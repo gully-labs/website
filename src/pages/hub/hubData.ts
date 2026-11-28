@@ -473,7 +473,7 @@ export interface PeddleProduct {
   line: string
 }
 export const PEDDLE_FAMILY: PeddleProduct[] = [
-  { key: 'peddleswap', name: 'PeddleSwap', kind: 'DEX', domain: 'peddleswap.xyz', url: 'https://peddleswap.xyz/', page: 'peddleswap', status: 'live', color: '#B8F03C', logo: '/venues/peddleswap.png', line: 'Swap tokens, earn fees from liquidity, lock tokens or LP, and bridge.' },
+  { key: 'peddleswap', name: 'PeddleSwap', kind: 'DEX', domain: 'peddleswap.xyz', url: 'https://peddleswap.xyz/', page: 'peddleswap', status: 'live', color: '#C4F44A', logo: '/venues/peddleswap.png', line: 'The official DEX of Gully Chain: swap, earn fees from liquidity, lock tokens or LP.' },
   { key: 'peddles', name: 'Peddles', kind: 'Launchpad', domain: 'peddles.xyz', url: 'https://peddles.xyz/', page: 'peddles', status: 'live', color: '#27B6FF', logo: '/venues/peddles.svg', line: 'Launch memecoins paired to tokenised stocks; holders are paid in that stock.' },
   { key: 'peddlequest', name: 'PeddleQuest', kind: 'Quests', domain: 'peddlequest.xyz', url: 'https://peddlequest.xyz/', page: 'peddlequest', status: 'live', color: '#FFD60A', logo: '/venues/peddlequest.png', line: 'Verified on-chain quests with XP, badges and reward pools escrowed first.' },
 ]
