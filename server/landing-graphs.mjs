@@ -17,7 +17,11 @@ export const fmtUsd = (v) => {
 }
 /** `fit`: bars and lines stretch to the card; dots and diagrams keep their shape. */
 const svg = (body, label, fit = false) => `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}"${fit ? ' preserveAspectRatio="none"' : ''} role="img" aria-label="${label}">${body}</svg>`
-const empty = (label) => svg(`<line x1="0" y1="${H - 1}" x2="${W}" y2="${H - 1}" class="g-axis"/>`, `${label}: no data yet`, true)
+/** No series: a resting line and plain words (`none`), never a drawn curve. */
+const empty = (label, none = '') => {
+  const rest = svg(`<line x1="0" y1="${H - 1}" x2="${W}" y2="${H - 1}" class="g-axis${none ? ' g-rest' : ''}"/>`, `${label}: ${none || 'no data yet'}`, true)
+  return none ? `<div class="g-wrap">${rest}<span class="g-none">${none}</span></div>` : rest
+}
 
 /** Bars, newest on the right. */
 export function bars(values, label, none) {
@@ -35,9 +39,9 @@ export function bars(values, label, none) {
 }
 
 /** A line with its area, drawn in on load. */
-export function line(values, label) {
+export function line(values, label, none = '') {
   const pts = values.map((x, i) => [i, num(x)]).filter((p) => p[1] != null)
-  if (pts.length < 2) return empty(label)
+  if (pts.length < 2) return empty(label, none)
   const ys = pts.map((p) => p[1])
   const lo = Math.min(...ys)
   const hi = Math.max(...ys)
@@ -105,14 +109,41 @@ export function spokes(nets, label) {
 
 const history = (hub, key) => (hub?.services ?? []).find((s) => s.key === key)?.history?.map((h) => h.ms) ?? []
 const service = (hub, key) => (hub?.services ?? []).find((s) => s.key === key)
-/** live | down | coming | reading, from the probes that make up a product. */
-function stateOf(hub, keys) {
-  if (!hub) return 'reading'
-  const svcs = (hub.services ?? []).filter((s) => keys.includes(s.key))
-  const real = svcs.filter((s) => s.state !== 'coming')
-  if (!real.length) return svcs.length ? 'coming' : 'reading'
-  return real.every((s) => s.state === 'up') ? 'live' : 'down'
+/* ---- THE status mapping (owner, 2026-11-28: every service card said "Down" while the services were up, because one
+   missed probe, or one probe of several, was read as an outage). Every chip on the server-drawn pages goes through
+   chipOf(); nothing else decides "Down".
+     live      every probe that counts answers (or the rest are being checked again)
+     degraded  some probes are confirmed down, some answer
+     down      every probe is confirmed down by the status source (state "down")
+     coming    the surface is still being set up
+     reading   the status source could not be read, or a probe missed one round: neutral, never red            ---- */
+export const STATUS_WORD = { live: 'Live', degraded: 'Degraded', down: 'Down', coming: 'Coming online', reading: 'Checking' }
+/** One probe's state. Answers from before `state` existed carry only `up`. A state this code does not know is unknown. */
+export const probeState = (s) => {
+  if (!s) return 'unknown'
+  if (s.state == null) return s.up === true ? 'up' : s.up === false ? 'down' : 'unknown'
+  return ['up', 'down', 'coming'].includes(s.state) ? s.state : 'unknown'
 }
+/** `hub`: the /api/hub answer, or null when it could not be read. `keys`: the probes that make up the card.
+    Returns { state, word, note, up, total, ms }: `note` is the short line beside the word, `ms` the mean response time
+    of the probes that answer (null when none was measured). */
+export function chipOf(hub, keys) {
+  const out = (state, note, extra = {}) => ({ state, word: STATUS_WORD[state], note, up: 0, total: 0, ms: null, ...extra })
+  if (!hub || !Array.isArray(hub.services)) return out('reading', 'status not available right now')
+  const svcs = hub.services.filter((s) => keys.includes(s.key))
+  const real = svcs.filter((s) => probeState(s) !== 'coming')
+  if (!real.length) return svcs.length ? out('coming', 'being set up') : out('reading', 'status not available right now')
+  const up = real.filter((s) => probeState(s) === 'up')
+  const down = real.filter((s) => probeState(s) === 'down')
+  const times = up.map((s) => num(s.ms)).filter((m) => m != null)
+  const ms = times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : null
+  const n = { up: up.length, total: real.length, ms }
+  if (down.length === real.length) return out('down', real.length > 1 ? `0/${real.length} answering` : 'not answering', n)
+  if (down.length) return out('degraded', `${up.length}/${real.length} answering`, n)
+  if (!up.length) return out('reading', 'no answer on the last check', n)
+  return out('live', ms == null ? 'response time not measured' : `${ms} ms`, n)
+}
+const stateOf = (hub, keys) => chipOf(hub, keys).state
 /** Null when there is nothing to add: an unreadable source is a dash, not a zero. */
 const sum = (xs) => (xs.length ? xs.reduce((a, b) => a + (num(b) ?? 0), 0) : null)
 
@@ -142,7 +173,7 @@ export function cards({ hub, products, live, stats }) {
   const peddle = (k, g) => {
     const v = venue(k)
     const value = usd(v?.tvlUsd)
-    return { state: v?.state === 'ok' ? 'live' : stats ? 'down' : 'reading', value, unit: value ? 'value locked' : '', graph: g(), how }
+    return { state: v?.state === 'ok' ? 'live' : 'reading', value, unit: value ? 'value locked' : '', graph: g(), how }
   }
   const launches = act.length ? sum(act.map((x) => x.launches)) : null
   const maps = (products?.holders?.daily ?? []).length ? sum(products.holders.daily.map((d) => d.maps)) : null
@@ -198,7 +229,7 @@ export function mapNodes({ hub, products, live, stages = {} }) {
   const frog = (q?.quests ?? []).filter((x) => /frog hop/i.test(x.title ?? ''))
   const scans = products?.security?.daily
   const api = (hub?.services ?? []).find((s) => s.key === 'ai-api')
-  const apiUp = !!api && (api.state === 'up' || api.up)
+  const apiUp = probeState(api) === 'up'
   const safe = service(hub, 'safe')
   const metric = {
     id: n(live?.id?.signins24h, 'sign-ins 24h'),
@@ -219,7 +250,7 @@ export function mapNodes({ hub, products, live, stages = {} }) {
     const st = stateOf(hub, keys[k])
     const stage = k === 'ai' && apiUp ? 'Live' : stages[k] ?? 'Live'
     const down = st === 'down' && stage !== 'Coming online'
-    out[k] = { tag: down ? 'Down' : stage, cls: down ? 'down' : /coming/i.test(stage) ? 'soon' : /live/i.test(stage) ? 'live' : 'beta', metric: metric[k], up: st === 'live', soon: /coming/i.test(stage) }
+    out[k] = { tag: down ? STATUS_WORD.down : stage, cls: down ? 'down' : /coming/i.test(stage) ? 'soon' : /live/i.test(stage) ? 'live' : 'beta', metric: metric[k], up: st === 'live', soon: /coming/i.test(stage) }
   }
   return out
 }
@@ -253,11 +284,15 @@ export const coreBars = (products, metric) => {
   return bars(hourly.map((h) => h[metric] ?? 0), `${METRIC[metric]} on Gully Chain testnet, last 24 hours`, `No ${METRIC[metric].toLowerCase()} in the last 24 hours`)
 }
 
+/** One cell of a board: filled when the surface answers, red only when the status source says it is down. */
+const CELL = { up: ['up', 'answering'], down: ['off', 'down'], coming: ['soon', 'coming online'], unknown: ['chk', 'being checked again'] }
+const cell = (s) => `<i class="c ${CELL[probeState(s)][0]}" title="${s.name}: ${CELL[probeState(s)][1]}"></i>`
+
 /** The hero's board: one cell per public surface, and the figures across them. */
 export function board({ hub, stats }) {
   const svcs = hub?.services ?? []
-  const real = svcs.filter((s) => s.state !== 'coming')
-  const up = real.filter((s) => s.state === 'up')
+  const real = svcs.filter((s) => probeState(s) !== 'coming')
+  const up = real.filter((s) => probeState(s) === 'up')
   const ms = up.map((s) => s.ms).filter((m) => num(m) != null)
   const series = []
   const len = Math.max(0, ...svcs.map((s) => s.history?.length ?? 0))
@@ -271,24 +306,23 @@ export function board({ hub, stats }) {
     block: fmtInt(hub?.chain?.head),
     tvl: fmtUsd(stats?.totals?.tvlUsd),
     vol: fmtUsd(stats?.totals?.volumeAllUsd),
-    cells: svcs.map((s) => `<i class="c ${s.state === 'up' ? 'up' : s.state === 'coming' ? 'soon' : 'off'}" title="${s.name}: ${s.state}"></i>`).join(''),
-    pulse: line(series, 'Mean response time across every surface, last hour'),
+    cells: svcs.map(cell).join(''),
+    pulse: line(series, 'Mean response time across every surface, last hour', hub ? 'No response times yet' : ''),
   }
 }
 
 /** A reading on the clock people here read: Los Angeles, labelled PT. Instants stay in UTC in the data. */
 export const ptTime = (t = Date.now()) => `${new Date(t).toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' })} PT`
 
-const WORD = { live: 'Live', down: 'Down', coming: 'Coming online', reading: 'Reading' }
 /** Everything a product page shows that moves. `page`: { card, hub: [probe keys], metric }. Same rules as the landing:
     an unreadable source is a dash and an empty frame, never a zero. */
 export function productView({ hub, products, live, stats }, page) {
   const card = page.card ? cards({ hub, products, live, stats })[page.card] : null
   const svcs = (hub?.services ?? []).filter((s) => page.hub.includes(s.key))
-  const state = card?.state ?? stateOf(hub, page.hub)
-  const up = svcs.filter((s) => s.state === 'up')
+  const chip = chipOf(hub, page.hub)
+  const state = card?.state ?? chip.state
   const mean = (xs) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null)
-  const msNow = mean(up.map((s) => s.ms).filter((m) => num(m) != null))
+  const msNow = chip.ms
   const len = Math.max(0, ...svcs.map((s) => s.history?.length ?? 0))
   const series = []
   for (let i = 0; i < len; i++) {
@@ -300,16 +334,17 @@ export function productView({ hub, products, live, stats }, page) {
   const meanMs = mean(series.filter((x) => x != null))
   return {
     state,
-    word: WORD[state] ?? state,
+    word: STATUS_WORD[state] ?? state,
+    note: chip.note,
     value: card?.value && card.value !== '–' ? card.value : '',
     unit: card?.unit ?? '',
-    up: hub ? `${up.length}/${svcs.length}` : '–',
+    up: hub ? `${chip.up}/${svcs.length}` : '–',
     ms: msNow == null ? '–' : `${msNow} ms`,
     answered: all.length ? `${((answered / all.length) * 100).toFixed(1)}%` : '–',
     meanMs: meanMs == null ? '–' : `${meanMs} ms`,
-    latency: line(series, 'Mean response time of this product, last hour'),
+    latency: line(series, 'Mean response time of this product, last hour', state === 'reading' ? 'No response times to show right now' : 'No response times yet'),
     activity: page.metric === 'blocks' ? blocks(products?.chain?.recent, 'Newest Gully Chain blocks') : page.metric ? coreBars(products, page.metric) : '',
-    cells: svcs.map((s) => `<i class="c ${s.state === 'up' ? 'up' : s.state === 'coming' ? 'soon' : 'off'}" title="${s.name}: ${s.state}"></i>`).join(''),
+    cells: svcs.map(cell).join(''),
   }
 }
 
@@ -335,13 +370,15 @@ export function priceBars(plans, label) {
   return svg(`<line x1="0" y1="${H - 16}" x2="${W}" y2="${H - 16}" class="g-axis"/>${body}`, label)
 }
 
-/** One app card's live reading: its state, response time, probes answering and the picture. `s`: the service as in
-    src/content/appServices.ts ({ probes, chart, caption }). Same rules as the landing: an unreadable source is a dash. */
+/** One app card's live reading: its chip (chipOf), the line beside it and the picture. `s`: the service as in
+    src/content/appServices.ts ({ probes, chart, caption }). A card with no probe (a page of this site) has no status
+    source to disagree with: it is Live with no figure. `ms` is the line beside the word: the response time when one
+    was measured, plain words when not. */
 export function serviceView(data, s) {
   const v = productView(data, { card: null, hub: s.probes, metric: s.chart === 'blocks' ? 'blocks' : null })
   const chart = s.chart === 'blocks' ? v.activity : s.chart === 'plans' ? priceBars(data.plans, s.caption) : v.latency
   const probed = s.probes.length > 0
-  return { state: probed ? v.state : 'live', word: probed ? v.word : 'Live', ms: probed ? v.ms : '–', up: probed ? v.up : '–', chart }
+  return { state: probed ? v.state : 'live', word: probed ? v.word : STATUS_WORD.live, ms: probed ? v.note : '', up: probed ? v.up : '–', chart }
 }
 
 /** The stock tracker's card on the home page: the figures and the picture of the widest gaps, from one /api/tracker read
@@ -357,7 +394,7 @@ export function trackerView(t) {
   const have = rows.length > 0
   return {
     state: have ? 'live' : 'reading',
-    word: have ? 'Live' : 'Reading',
+    word: have ? STATUS_WORD.live : STATUS_WORD.reading,
     stocks: have ? String(rows.length) : '–',
     flagged: have ? String(flagged) : '–',
     typical: median == null ? '–' : `${median.toFixed(2)}%`,

@@ -102,7 +102,9 @@ function events(name, prev, next) {
     const was = new Map(prev.services.map((s) => [s.key, s.state]))
     for (const s of next.services ?? []) {
       const w = was.get(s.key)
-      if (w && w !== s.state && s.state !== 'coming') toast(s.state === 'up' ? 'Back up' : 'Service down', s.name, '/status')
+      // Only what the status source says: down after it confirmed it, back up after a confirmed outage. A missed check is neither.
+      if (s.state === 'down' && w && w !== 'down') toast('Service down', s.name, '/status')
+      else if (s.state === 'up' && w === 'down') toast('Back up', s.name, '/status')
     }
   }
   if (name === 'live' && prev?.feed) {

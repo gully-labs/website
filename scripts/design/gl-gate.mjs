@@ -2,6 +2,8 @@
 // Gully Labs design gate (owner, 2026-11-26: one design standard, pixel perfect). Two checks on real pages in Chromium:
 //   layout: no sideways scroll, no blank region of 288x288 px or more inside the content column, no clipped text,
 //           no tap target under 44 px on phones, no console error, no failed request to our own hosts.
+//   status: on the server-drawn pages (home, projects) no chip says Down while /api/hub says the component is up
+//           (scripts/design/status-check.mjs; owner, 2026-11-28).
 //   pixel:  the first screen of each page, data masked (live numbers, charts, times), against the approved reference in
 //           design/reference/<screen>-<width>-<theme>.png; more than 8 % of pixels different fails.
 // Usage: node scripts/design/gl-gate.mjs --base https://gullylabs.xyz [--out dir] [--pixel] [--update-ref] [--audit]
@@ -12,6 +14,7 @@ import path from 'node:path'
 import { chromium } from 'playwright'
 import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
+import { collectStatus, statusFindings } from './status-check.mjs'
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1] }
 const flag = (k) => process.argv.includes(`--${k}`)
@@ -53,6 +56,8 @@ const BLOCKING = new Set(arg('blocking', SCREENS.map((s) => s.key).join(',')).sp
 const screens = pick ? SCREENS.filter((s) => pick.split(',').includes(s.path) || pick.split(',').includes(s.key)) : SCREENS
 const widths = arg('widths', '390,768,1440,1920').split(',').map(Number)
 const themes = arg('themes', 'dark,light').split(',')
+/** The pages drawn from /api/hub on the server: their chips are checked against it. */
+const STATUS_SCREENS = new Set(['home', 'projects'])
 const OWN = /(^|\.)gullylabs\.xyz$|^127\.0\.0\.1$|^localhost$/
 /** Live figures, charts and clocks change every minute: hidden (layout kept) before the pixel shot. [data-live] = the
  *  ECharts frames of the React pages, tracker-kpis = the tracker figures, tbody td = live table rows. */
@@ -77,6 +82,16 @@ for (const theme of themes) {
         const r = await page.evaluate(checkLayout, { phone: width <= 430 })
         for (const f of r) findings.push({ at, ...f })
         for (const e of errs) findings.push({ at, rule: 'console', note: e })
+        if (STATUS_SCREENS.has(s.key)) {
+          let st = statusFindings(await page.evaluate(collectStatus))
+          // A state that changed between the page's reading and ours is not a finding: look once more on a fresh load.
+          if (st.length) {
+            await page.reload({ waitUntil: 'load', timeout: 45_000 })
+            await page.waitForTimeout(2500)
+            st = statusFindings(await page.evaluate(collectStatus))
+          }
+          for (const f of st) findings.push({ at, ...f })
+        }
         if (AUDIT) await page.screenshot({ path: path.join(OUT, `${s.key}-${width}-${theme}-full.png`), fullPage: true, clip: undefined, timeout: 30_000 }).catch(() => {})
         if (PIXEL) {
           await page.addStyleTag({ content: MASK })

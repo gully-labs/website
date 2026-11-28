@@ -64,7 +64,7 @@ function State({ s }: { s: HubService | undefined }) {
     )
   const st = hubState(s)
   return (
-    <span className={`pill sm ${st === 'up' ? 'live' : st === 'coming' ? 'soon' : 'down'}`}>
+    <span className={`pill sm ${st === 'up' ? 'live' : st === 'coming' ? 'soon' : st === 'down' ? 'down' : ''}`}>
       <span className="dot" />
       {st}
     </span>
@@ -85,9 +85,9 @@ function Surface({ k, s, name, url }: { k: string; s?: HubService; name: string;
       {SURF_LINE[k] && <span className="svl">{SURF_LINE[k]}</span>}
       <span className="svm">
         <Count value={s?.up ? s.ms : null} fmt={(v) => `${Math.round(v)} ms`} />
-        <small>{s ? (s.up ? 'response, from our server' : 'no answer on the last check') : 'checking'}</small>
+        <small>{s ? (s.up ? 'response, from our server' : hubState(s) === 'down' ? 'not answering' : 'no answer on the last check, checking again') : 'checking'}</small>
       </span>
-      <Trend values={(s?.history ?? []).map((h) => h.ms)} color={s && !s.up ? C.down : C.s[0]} h={28} />
+      <Trend values={(s?.history ?? []).map((h) => h.ms)} color={hubState(s) === 'down' ? C.down : C.s[0]} h={28} />
     </a>
   )
 }
@@ -114,7 +114,7 @@ function StreetCard({ s }: { s?: HubService }) {
       </ul>
       <span className="svm">
         <Count value={s?.up ? s.ms : null} fmt={(v) => `${Math.round(v)} ms`} />
-        <small>{s ? (s.up ? 'response, from our server' : 'no answer on the last check') : 'checking'}</small>
+        <small>{s ? (s.up ? 'response, from our server' : hubState(s) === 'down' ? 'not answering' : 'no answer on the last check, checking again') : 'checking'}</small>
       </span>
       <Trend values={(s?.history ?? []).map((h) => h.ms)} color={C.s[1]} h={28} />
     </div>
@@ -304,7 +304,7 @@ export function LabsBoard() {
                 <State s={s} />
                 <span className="rm num">{s?.up && s.ms != null ? `${s.ms} ms` : hubState(s) === 'coming' ? 'soon' : '—'}</span>
                 <span className="rs">
-                  <Trend values={(s?.history ?? []).map((h) => h.ms)} color={s && !s.up ? C.down : C.s[1]} h={20} />
+                  <Trend values={(s?.history ?? []).map((h) => h.ms)} color={hubState(s) === 'down' ? C.down : C.s[1]} h={20} />
                 </span>
               </a>
             </li>

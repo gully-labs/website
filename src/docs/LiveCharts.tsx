@@ -91,7 +91,8 @@ const hhmmss = (t: number) => timePT(t, true)
 
 function LatencyTile({ path, label, probes }: { path: string; label: string; probes: Probe[] }) {
   const last = probes[probes.length - 1]
-  const state = !last ? 'checking' : last.ok ? 'up' : 'down'
+  // Down only when the API answered with an error; no answer in this browser is unknown, never red.
+  const state = !last ? 'checking' : last.ok ? 'up' : last.status ? 'down' : 'unknown'
   const good = useMemo(() => probes.filter((p) => p.ms !== null && p.ok), [probes])
   const data = useMemo(() => good.map((p) => p.ms as number), [good])
   const option = useMemo(() => sparklinePreset({ data, labels: good.map((p) => hhmmss(p.at)), color: state === 'down' ? C.error : C.gold, fmt: (v) => `${v} ms` }), [good, data, state])
@@ -102,7 +103,7 @@ function LatencyTile({ path, label, probes }: { path: string; label: string; pro
         <span className="font-mono text-[12px] text-ink">GET {path}</span>
         <span className="inline-flex items-center gap-2 font-mono text-[11px] text-ink-2">
           <span className={`size-[7px] rounded-full ${state === 'up' ? 'bg-green' : state === 'down' ? 'bg-error' : 'bg-faint'}`} style={state === 'up' ? { animation: 'gl-blink 1.6s ease-in-out infinite' } : undefined} />
-          {state === 'up' ? `${last.status} OK` : state === 'down' ? (last.status ? `${last.status}` : 'unreachable') : 'checking'}
+          {state === 'up' ? `${last.status} OK` : state === 'down' ? `${last.status}` : state === 'unknown' ? 'no answer in this browser' : 'checking'}
         </span>
       </div>
       <div className="flex items-end justify-between gap-4">

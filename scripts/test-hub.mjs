@@ -2,7 +2,7 @@
 // no upstream calls. Run: npm run test:hub
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { _resetHub, handleHub, readGateway, readQuests, readStatusPage, readX402, SURFACES } from '../server/hub.mjs'
+import { _expireHub, _resetHub, DOWN_AFTER, handleHub, readGateway, readQuests, readStatusPage, readX402, SURFACES } from '../server/hub.mjs'
 
 const X402 = { facilitator: 'gullypay', x402Version: 1, supportedSchemes: ['exact'], supportedNetworks: ['base', 'base-sepolia', 'ethereum', 'bsc', 'solana', 'gully-chain-testnet'], supportedAssets: ['USDC', 'USDT', 'ETH', 'WETH'], networks: { 'gully-chain-testnet': { chainId: 485590, name: 'Gully Chain Testnet' } } }
 const GATEWAY = { public: [{ id: 'evm:8453', alias: 'base', blockTimeMs: 2000, state: 'OK' }, { id: 'evm:485590', alias: 'gully-testnet', blockTimeMs: 105299, state: 'OK' }, { id: 'evm:56', alias: 'bsc', state: 'DEGRADED' }] }
@@ -102,6 +102,68 @@ test('GET /api/hub with a stub fetch: down surfaces are down, never zero', async
   _resetHub()
 })
 
+// Owner, 2026-11-28: every service card on the landing said "Down" while the services were up. One busy minute on the
+// server (probes timing out) was read as an outage. A missed probe is tried again in the same round; a surface that
+// still does not answer is "checking"; only DOWN_AFTER such rounds in a row are "down"; one answer makes it "up" again.
+test('a missed probe is retried, one missed round is "checking", "down" needs rounds in a row, an answer clears it', async () => {
+  const calls = new Map()
+  let mode = 'flaky'
+  _resetHub(async (url, init = {}) => {
+    const u = String(url)
+    calls.set(u, (calls.get(u) ?? 0) + 1)
+    if (init.method === 'POST') return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: '0x1' }), { status: 200 })
+    // holdermaps: the first try of every round times out, the second try answers.
+    if (u.startsWith('https://holdermaps.xyz') && calls.get(u) % 2 === 1) throw new DOMException('aborted', 'AbortError')
+    if (u.includes('analytics.gullylabs.xyz') && mode !== 'ok') throw new TypeError('fetch failed')
+    return new Response('ok', { status: 200 })
+  })
+  const round = async () => {
+    _expireHub()
+    let out = null
+    await handleHub({ method: 'GET' }, {}, new URL('http://x/api/hub'), (_r, code, body) => (out = JSON.parse(body)))
+    return (k) => out.services.find((s) => s.key === k)
+  }
+  let by = await round()
+  assert.equal(by('holders').state, 'up', 'the second try in the same round answered')
+  assert.equal(typeof by('holders').ms, 'number')
+  assert.deepEqual([by('analytics').state, by('analytics').up, by('analytics').ms], ['checking', false, null])
+  assert.equal(calls.get('https://analytics.gullylabs.xyz'), 2, 'tried twice in the round')
+  for (let i = 1; i < DOWN_AFTER; i++) by = await round()
+  assert.equal(by('analytics').state, 'down', `down after ${DOWN_AFTER} rounds in a row`)
+  mode = 'ok'
+  by = await round()
+  assert.equal(by('analytics').state, 'up')
+  mode = 'flaky'
+  by = await round()
+  assert.equal(by('analytics').state, 'checking', 'the count starts again after an answer')
+  // A surface still being set up is never tried twice and never "checking" or "down".
+  assert.equal(by('ai-api').state, 'up')
+  _resetHub()
+})
+
+test('the last reading is served while a new round runs: no caller waits on the probes', async () => {
+  let release
+  let slow = false
+  _resetHub(async (_url, init = {}) => {
+    if (slow) await new Promise((r) => (release = r))
+    return init.method === 'POST' ? new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: '0x1' }), { status: 200 }) : new Response('ok', { status: 200 })
+  })
+  const { hub } = await import('../server/hub.mjs')
+  const first = await hub()
+  slow = true
+  const realNow = Date.now
+  Date.now = () => realNow() + 90_000
+  try {
+    const again = await Promise.race([hub(), new Promise((r) => setTimeout(() => r('waited'), 200))])
+    assert.equal(again, first)
+  } finally {
+    Date.now = realNow
+    slow = false
+    release?.()
+    _resetHub()
+  }
+})
+
 test('every surface links to https and Gully Chain pieces are all listed', () => {
   for (const s of SURFACES) assert.match(s.url, /^https:\/\//)
   for (const k of ['street', 'explorer', 'faucet', 'bridge', 'docs', 'devportal', 'rpc-public']) assert.ok(SURFACES.some((s) => s.key === k && s.group === 'chain'), k)
@@ -140,7 +202,8 @@ test('surfaces still being set up read "coming" until they answer 200, never "do
   assert.equal(by('ai-api').state, 'coming')
   assert.equal(by('ai-api').ms, null)
   assert.equal(by('studio-dev').state, 'up')
-  assert.equal(by('copy').state, 'down')
+  // One round without an answer is "checking"; "down" is only said after DOWN_AFTER rounds in a row.
+  assert.equal(by('copy').state, 'checking')
   assert.equal(by('gullyai').state, 'up')
   for (const k of ['social', 'copy', 'safe', 'bridge', 'gullyai']) assert.ok(SURFACES.some((s) => s.key === k), k)
   _resetHub()

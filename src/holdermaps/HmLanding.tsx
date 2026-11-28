@@ -84,7 +84,7 @@ export function HmLanding() {
         <div className="hm-wrap">
           <div className="hmt-sh">
             <h2 id="hm-live">Today on HolderMaps</h2>
-            <Dot s={top.k === 'ok' ? 'up' : top.k === 'error' ? 'down' : 'reading'} label={top.k === 'ok' ? `read ${hh(now)}` : undefined} />
+            <Dot s={top.k === 'ok' ? 'up' : 'reading'} label={top.k === 'ok' ? `read ${hh(now)}` : undefined} />
           </div>
           <LivePanel feed={feed.k === 'ok' ? feed.data : null} feedState={feed.k} items={items} now={now} />
           <HmTabs
@@ -107,7 +107,7 @@ export function HmLanding() {
               <span className="gt-k" id="hm-chains">
                 <Link2 className="hm-ic" aria-hidden /> Every chain we map
               </span>
-              <Dot s={sources.k === 'ok' ? 'up' : sources.k === 'error' ? 'down' : 'reading'} label={sources.k === 'ok' ? `${live} live` : undefined} />
+              <Dot s={sources.k === 'ok' ? 'up' : 'reading'} label={sources.k === 'ok' ? `${live} live` : undefined} />
             </header>
             <Chains s={sources} />
           </section>
@@ -226,7 +226,7 @@ function LivePanel({ feed, feedState, items, now }: { feed: CheckedLaunches | nu
   ]
   return (
     <div className="hmt-side hmt-today">
-      <TChart label={<><Radar className="hm-ic" aria-hidden /> Live · holder activity</>} tabs={tabs} height={150} right={<Dot s={feedState === 'ok' ? 'up' : feedState === 'error' ? 'down' : 'reading'} label="" />} />
+      <TChart label={<><Radar className="hm-ic" aria-hidden /> Live · holder activity</>} tabs={tabs} height={150} right={<Dot s={feedState === 'ok' ? 'up' : 'reading'} label="" />} />
       <div className="gt-kpis k4">
         <Kpi label="Maps today" value={scans} spark={items ? items.slice(0, 12).map((x) => x.scans) : []} color={Y} sub={items ? `${items.length} tokens · top first` : 'reading'} />
         <Kpi label="Tokens mapped" value={hub.data?.holders?.tokens ?? (items ? items.length : null)} spark={(hub.data?.holders?.byChain ?? []).map((c) => c.maps)} color={Y} sub={hub.data?.holders ? `${hub.data.holders.byChain.length} chains today` : 'reading'} />
