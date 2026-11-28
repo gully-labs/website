@@ -672,7 +672,7 @@
   ],
   "/projects/peddleswap": [
    "PeddleSwap · Gully Labs",
-   "PeddleSwap is a Gully Labs project (DEX). Swap. Lock. Launch. Swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks."
+   "PeddleSwap is a Gully Labs project (DEX). The official DEX of Gully Chain: swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks."
   ],
   "/projects/peddles": [
    "Peddles · Gully Labs",
@@ -3375,10 +3375,10 @@
    {
     "key": "peddleswap",
     "name": "PeddleSwap",
-    "line": "Swap tokens, earn fees from liquidity, lock tokens or LP, and bridge.",
+    "line": "The official DEX of Gully Chain: swap, earn fees from liquidity, lock tokens or LP.",
     "icon": "/venues/peddleswap.png",
     "kind": "DEX",
-    "fact": "Robinhood, Base, Arc",
+    "fact": "Robinhood, Base, Arc, Anubis, Gully Chain testnet",
     "href": "/projects/peddleswap"
    },
    {
@@ -5916,7 +5916,7 @@
      "links": [
       [
        "/projects/peddleswap",
-       "PeddleSwap (DEX): Swap tokens, earn fees from liquidity, lock tokens or LP, and bridge."
+       "PeddleSwap (DEX): The official DEX of Gully Chain: swap, earn fees from liquidity, lock tokens or LP."
       ],
       [
        "/projects/peddles",
@@ -8145,7 +8145,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "DEX · Live · Robinhood, Base, Arc"
+      "DEX · Live · Robinhood, Base, Arc, Anubis, Gully Chain testnet"
      ],
      "list": [
       "AMM and router contracts",
