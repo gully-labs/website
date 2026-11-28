@@ -30,9 +30,14 @@ test('the first response is the page: one h1, products, footer and figures, no l
   assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1)
   assert.ok(!/id="root"|class="[^"]*(spinner|loader)[^"]*"|Loading…/.test(html), 'no app shell and no loader')
   for (const t of ['Chains, storage, analytics and builds, in one app.', 'You Think It, We Ship It', 'Everything in the app', 'Powered by Gully Labs', ...APPS.map((x) => x.title)]) assert.ok(html.includes(t), t)
-  // The home page promotes only what the app offers (owner, 2026-11-20): no other Gully project is named or sold on it.
+  // The home page sells what the app offers (owner, 2026-11-20). Since 2026-11-28 it also names the product family, in
+  // one compact row that links out (#family); everywhere else no other Gully project is named or sold.
   const main = html.slice(html.indexOf('<main>'), html.indexOf('</main>'))
-  for (const t of ['Gully Core', 'Gully Multisig', 'PeddleSwap', 'Peddles', 'HolderMaps', 'Gully Security', 'Gully Pay', 'Gully RPC', 'kre8', 'Gully Studio']) assert.ok(!main.includes(t), `${t} is a project: it belongs on /projects`)
+  const fam = main.slice(main.indexOf('<section class="s" id="family">'), main.indexOf('<section class="s" id="proof"'))
+  const rest = main.replace(fam, '')
+  for (const t of ['Gully Core', 'Gully Multisig', 'PeddleSwap', 'Peddles', 'HolderMaps', 'Gully Security', 'Gully Pay', 'Gully RPC', 'kre8', 'Gully Studio', 'Swoop']) assert.ok(!rest.includes(t), `${t} is a project: outside the family row it belongs on /projects`)
+  for (const t of ['Gully Chain', 'Gully Core', 'kre8', 'Swoop Ads', 'Gully Pay', 'Gully ID', 'Gully RPC']) assert.ok(fam.includes(`<b>${t}</b>`), `${t} is in the family row`)
+  for (const t of ['Gully Multisig', 'PeddleSwap', 'Gully Studio']) assert.ok(!fam.includes(t), `${t} is not in the family row`)
   assert.ok(!/admin\.|internal|e2e/i.test(main), 'no admin or internal text on a public page')
   assert.ok(!/gully safe|safe\.gullychain|deepcore/i.test(html))
 })
@@ -149,7 +154,8 @@ test('the app cards match the app: the sidebar pages are covered, each card open
   const covered = new Set([...APPS.flatMap((x) => x.pages), 'overview', 'activity', 'settings'])
   assert.deepEqual([...covered].sort(), sidebar.sort(), 'every page of the app is a card or part of the account')
   for (const t of APPS) {
-    assert.ok(html.includes(`id="p-${t.key}"`) && html.includes(`data-sv-chart="${t.key}"`), `${t.key}: panel and picture`)
+    assert.ok(html.includes(`id="sv-${t.key}"`) && html.includes(`data-sv-chart="${t.key}"`) && html.includes(`data-sv-state="${t.key}"`), `${t.key}: card, status and picture`)
+    assert.ok(html.includes(`<h3>${L.esc(t.benefit)}</h3>`), `${t.key}: the card leads with what it does for you`)
     assert.ok(html.includes(`href="${t.href}"`), `${t.key}: button`)
     assert.ok(/^https:\/\/app\.gullylabs\.xyz\//.test(t.href), `${t.key} opens the app`)
   }
@@ -199,4 +205,56 @@ test('the stock tracker is marketed on the home page: live figures, a chart, a l
   const js = L.landingAsset('/landing/live.js')
   assert.ok(js.includes("tracker: ['/api/tracker'"), 'the page script keeps the tracker figures current')
   assert.ok(/Tracker<\/span>/.test(page) || page.includes('href="/tracker"'), 'the header links the tracker')
+})
+
+// Owner, 2026-11-28: "why doesn't the landing market Gully Labs app features and services? bad UX".
+test('the landing sells in order: promise, the app, free tools, Zayden, prices, family, proof, questions, last action', async () => {
+  const order = ['class="hero"', 'id="app"', 'id="tools"', 'id="zayden"', 'id="pricing"', 'id="family"', 'id="proof"', 'id="faq"', 'id="start"'].map((x) => html.indexOf(x))
+  assert.ok(order.every((x) => x > 0), 'every section is on the page')
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'in this order')
+  // The hero: one promise, one primary action and the free tools one tap away.
+  const hero = html.slice(html.indexOf('class="hero"'), html.indexOf('id="app"'))
+  assert.ok(hero.includes('href="https://app.gullylabs.xyz"') && hero.includes('Open the app') && hero.includes('href="#tools"') && hero.includes('Try it free'))
+  // No long explanation above the cards: one short line.
+  const intro = html.slice(html.indexOf('id="app"'), html.indexOf('class="svs"'))
+  assert.ok((intro.match(/<p class="sub">([^<]*)</)?.[1] ?? '').length < 80, 'the line above the cards is short')
+  assert.ok(!html.includes('role="tablist"'), 'every service is on the page at once: no tabs to find')
+  // Free tools: each opens a page of this site that needs no account.
+  const CONTENT = JSON.parse(fs.readFileSync(new URL('../server/data/page-content.json', import.meta.url), 'utf8')).landing
+  const tools = html.slice(html.indexOf('id="tools"'), html.indexOf('id="zayden"'))
+  for (const t of [{ title: 'Stock token tracker', href: '/tracker' }, ...CONTENT.tools]) assert.ok(tools.includes(`<h3>${t.title}</h3>`) && tools.includes(`href="${t.href}"`), t.title)
+  assert.deepEqual(CONTENT.tools.map((t) => t.href), ['/holders', '/score', '/explain'])
+  assert.ok(tools.includes('Testnet'), 'Explain a transaction runs on the test network and says so')
+  // Zayden, by name, with a real reading or an honest neutral state.
+  const z = html.slice(html.indexOf('id="zayden"'), html.indexOf('id="pricing"'))
+  assert.ok(z.includes('Zayden') && z.includes('href="/ask"'))
+  assert.deepEqual(L.zaydenView(null), { state: 'reading', word: 'Checking', line: '' })
+  assert.deepEqual(L.zaydenView({ configured: true, provider: 'ok', indexSize: 1825 }), { state: 'live', word: 'Live', line: '1,825 passages of Gully docs to answer from' })
+  assert.equal(L.zaydenView({ configured: true, provider: 'unavailable', indexSize: 10 }).word, 'Answering from the docs')
+  assert.equal(L.zaydenView({ configured: false, indexSize: 0 }).word, 'Opens soon')
+  const withAsk = await L.renderLanding(headTags(meta), { ...data, ask: { configured: true, provider: 'ok', indexSize: 1825 } })
+  assert.ok(withAsk.includes('1,825 passages of Gully docs to answer from'))
+  // Prices: every figure is read from server/plans.mjs.
+  const P = await import('../server/plans.mjs')
+  const pr = html.slice(html.indexOf('id="pricing"'), html.indexOf('id="family"'))
+  for (const n of [P.PLANS.pro.priceUsdc, P.PLANS.business.priceUsdc, P.ANALYTICS_PLANS.starter.priceUsdc, P.ANALYTICS_PLANS.growth.priceUsdc, P.SECURITY.scan.priceUsd, P.HOLDER_DEEP.priceUsd]) assert.ok(pr.includes(`$${n}`), `$${n}`)
+  assert.ok(pr.includes('href="/pricing"'))
+  const src = fs.readFileSync(new URL('../server/landing.mjs', import.meta.url), 'utf8')
+  const home = src.slice(src.indexOf('/* ---- The home page'), src.indexOf('/** The two script files'))
+  assert.ok(!/\$\d/.test(home.replace(/\$0</, '')), 'no price is typed into the home page code')
+  // Questions and the last action.
+  assert.equal((html.match(/<details>/g) ?? []).length, CONTENT.faq.length)
+  assert.ok(CONTENT.faq.length >= 5 && CONTENT.faq.every((f) => !/\$\d/.test(f.a)), 'answers hold no typed prices')
+  const last = html.slice(html.indexOf('id="start"'), html.indexOf('</main>'))
+  assert.ok(last.includes('Open the app') && last.includes('Start free'))
+  // Rules that hold for the whole page.
+  assert.ok(!/waitlist|join the list|notify me/i.test(main()), 'no waitlists')
+  assert.ok(!/\b(leverage|seamless|robust|cutting-edge|unlock|supercharge|revolutionar)/i.test(main()), 'plain words')
+  function main() { return html.slice(html.indexOf('<main>'), html.indexOf('</main>')) }
+})
+
+test('a tool card shows the state of its service and a figure only when one was read', async () => {
+  const quiet = await L.renderLanding(headTags(meta), { hub: null, products: null, live: null, stats: null })
+  assert.ok(quiet.includes('data-tl="holdermaps" data-state="reading"><span data-u>Checking</span>'), 'unread: Checking, no dash and no zero')
+  assert.ok(!/data-tl="[a-z]*" data-state="down"/.test(quiet))
 })

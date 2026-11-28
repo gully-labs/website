@@ -672,7 +672,7 @@
   ],
   "/projects/peddleswap": [
    "PeddleSwap · Gully Labs",
-   "PeddleSwap is a Gully Labs project (DEX). Swap. Lock. Launch. Swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks."
+   "PeddleSwap is a Gully Labs project (DEX). The official DEX of Gully Chain: swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks."
   ],
   "/projects/peddles": [
    "Peddles · Gully Labs",
@@ -3067,6 +3067,7 @@
     "label": "Chains",
     "icon": "boxes",
     "title": "Your own chain",
+    "benefit": "Launch your own chain without running a server",
     "body": "Order an Arbitrum Orbit L2 or L3 on the stack Gully Chain runs: explorer, bridge, faucet and RPC included. A person at Gully Labs sets it up, and you follow every order in the app.",
     "steps": [
      "Tell us what you need",
@@ -3090,6 +3091,7 @@
     "label": "IPFS",
     "icon": "hard-drive",
     "title": "Gully IPFS",
+    "benefit": "Keep your files online, on two servers",
     "body": "Pin files to IPFS with your own keys, upload from the app and serve them at ipfs.gullylabs.xyz. Every pin is held on two nodes on different servers, and you see only your own pins and usage. Early access.",
     "steps": [
      "Create a key",
@@ -3113,6 +3115,7 @@
     "label": "Analytics",
     "icon": "chart-line",
     "title": "Gully Analytics",
+    "benefit": "See visits turn into wallets and transactions",
     "body": "Cookie-free analytics for your sites: page views plus wallet connects, chains and transactions, in one visit to wallet to transaction funnel. One script tag with data-web3.",
     "steps": [
      "Add a website",
@@ -3136,6 +3139,7 @@
     "label": "Development",
     "icon": "hammer",
     "title": "Development services",
+    "benefit": "Hire the team that ships its own products",
     "body": "Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs its own chain, payments, RPC and security products in production. Request a build or a quote from the app.",
     "steps": [
      "Describe the project",
@@ -3163,6 +3167,7 @@
     "label": "API keys",
     "icon": "key-round",
     "title": "Gully Labs API keys",
+    "benefit": "Build on live market data with one key",
     "body": "Keys for the Gully Labs API, how much each one is used, and a quickstart to make your first call. Free to start, with Pro and Business plans when you need more.",
     "steps": [
      "Create a key",
@@ -3187,6 +3192,7 @@
     "label": "Billing and team",
     "icon": "users",
     "title": "Billing and team",
+    "benefit": "Pay in the coin you hold and bring your team",
     "body": "Pay for a plan in the coin you choose, straight to the Gully Labs treasury, with a receipt for every payment. Invite teammates to the workspace and see who did what.",
     "steps": [
      "Pick a plan",
@@ -3198,6 +3204,79 @@
     "probes": [],
     "chart": "plans",
     "caption": "Gully Labs API plans, price per 30 days in USD"
+   }
+  ],
+  "tools": [
+   {
+    "key": "holders",
+    "icon": "radar",
+    "title": "Holder Map",
+    "body": "See who holds any token: the biggest wallets as bubbles, linked when they trade with each other, with bundled buyers and the deployer marked.",
+    "cta": "Map a token",
+    "href": "/holders"
+   },
+   {
+    "key": "score",
+    "icon": "shield-check",
+    "title": "Security scan",
+    "body": "Check a contract before you trust it: a score from 0 to 100 built from public evidence, such as verified code, who controls it and locked liquidity.",
+    "cta": "Check a contract",
+    "href": "/score"
+   },
+   {
+    "key": "explain",
+    "icon": "file-text",
+    "title": "Explain a transaction",
+    "body": "Paste a transaction and read what it did in plain words: who paid, what moved and what it cost, with every figure read from the chain.",
+    "cta": "Explain a transaction",
+    "href": "/explain",
+    "stage": "Testnet"
+   }
+  ],
+  "zayden": {
+   "title": "Ask Zayden",
+   "body": "Zayden is the Gully AI assistant. Ask about any Gully product, plan or doc and get a short answer with its sources. It is on every page of the app too.",
+   "cta": "Ask Zayden",
+   "href": "/ask",
+   "asks": [
+    "What does the Free plan include?",
+    "How do I pin a file to IPFS?",
+    "How do I order my own chain?"
+   ]
+  },
+  "family": [
+   "chain",
+   "core",
+   "kre8",
+   "swoop",
+   "pay",
+   "id",
+   "rpc"
+  ],
+  "faq": [
+   {
+    "q": "What is the Gully Labs app?",
+    "a": "One place to order your own chain, pin files to IPFS, track your sites, create API keys and request a build from the Gully Labs team. You sign in once and every service is in the same sidebar."
+   },
+   {
+    "q": "Do I need an account?",
+    "a": "Not for the free tools: the stock token tracker, Holder Map, the contract score and Explain a transaction open without signing in. The app needs a sign-in with a wallet or Gully ID. There is no form and no password."
+   },
+   {
+    "q": "How do I pay?",
+    "a": "In the coin you hold, sent straight to the Gully Labs treasury, with a receipt for every payment. Plans run for 30 days and we never hold your funds."
+   },
+   {
+    "q": "Can I start for free?",
+    "a": "Yes. The Free plan gives you API keys with no card and no payment. You move to a paid plan only when you need more."
+   },
+   {
+    "q": "Who sets up my chain?",
+    "a": "A person at Gully Labs. You tell us what you need in the app, we set up the chain with its explorer, bridge, faucet and RPC, and you follow the order until it is live."
+   },
+   {
+    "q": "Is everything on this page live?",
+    "a": "Every status and number here is read from the service itself each minute. When a reading is missing the page says so. Products that run on a test network are marked Testnet."
    }
   ],
   "products": [
@@ -3296,10 +3375,10 @@
    {
     "key": "peddleswap",
     "name": "PeddleSwap",
-    "line": "Swap tokens, earn fees from liquidity, lock tokens or LP, and bridge.",
+    "line": "The official DEX of Gully Chain: swap, earn fees from liquidity, lock tokens or LP.",
     "icon": "/venues/peddleswap.png",
     "kind": "DEX",
-    "fact": "Robinhood, Base, Arc",
+    "fact": "Robinhood, Base, Arc, Anubis, Gully Chain testnet",
     "href": "/projects/peddleswap"
    },
    {
@@ -3795,7 +3874,8 @@
      "h": null,
      "level": 2,
      "p": [
-      "Gully ID runs at gullyid.xyz. It is built and operated by Gully Labs, the company behind this site. Every Gully product sends you there to sign in with a passkey, email, Telegram, Farcaster or a wallet, then brings you back. It is the only official Gully ID address."
+      "Gully ID runs at gullyid.xyz. It is built and operated by Gully Labs, the company behind this site. Every Gully product sends you there to sign in with an email code, a wallet, Sign in with Solana or a passkey, then brings you back. It is the only official Gully ID address.",
+      "Money actions always ask for your passkey or wallet. No phone-number sign-in."
      ],
      "list": [],
      "links": [],
@@ -3815,7 +3895,7 @@
      "h": "How to recognise it",
      "level": 2,
      "p": [
-      "Gully ID never asks for your seed phrase, recovery phrase or private key. Anyone who does is not Gully ID. Sign in only when the address bar shows gullyid.xyz. Report a fake site or a vulnerability to hello@gullylabs.xyz."
+      "Gully ID never asks for your seed phrase, recovery phrase or private key. Anyone who does is not Gully ID. Sign in only when the address bar shows gullyid.xyz. Report a fake site or a vulnerability to team@gullylabs.xyz."
      ],
      "list": [],
      "links": [],
@@ -4266,7 +4346,10 @@
      "h": "Tell us what you are building",
      "level": 2,
      "p": [
-      "A short brief is enough. We answer with questions or a first scope."
+      "A short brief is enough. We answer with questions or a first scope.",
+      "Within two working daysA reply from the team that would build it, with questions or a first scope.",
+      "A short call if it helpsThirty minutes on goals, chains, timeline and budget.",
+      "A written proposalDeliverables, timeline and price, before any work starts."
      ],
      "list": [],
      "links": [],
@@ -5439,7 +5522,7 @@
      "h": "Everything in the app",
      "level": 2,
      "p": [
-      "Sign in with a wallet or Gully ID, then pick a service."
+      "Sign in once with a wallet or Gully ID, then pick what you need."
      ],
      "list": [],
      "links": [],
@@ -5449,6 +5532,7 @@
      "h": "Your own chain",
      "level": 3,
      "p": [
+      "Launch your own chain without running a server",
       "Order an Arbitrum Orbit L2 or L3 on the stack Gully Chain runs: explorer, bridge, faucet and RPC included. A person at Gully Labs sets it up, and you follow every order in the app."
      ],
      "list": [
@@ -5468,6 +5552,7 @@
      "h": "Gully IPFS",
      "level": 3,
      "p": [
+      "Keep your files online, on two servers",
       "Pin files to IPFS with your own keys, upload from the app and serve them at ipfs.gullylabs.xyz. Every pin is held on two nodes on different servers, and you see only your own pins and usage. Early access."
      ],
      "list": [
@@ -5491,6 +5576,7 @@
      "h": "Gully Analytics",
      "level": 3,
      "p": [
+      "See visits turn into wallets and transactions",
       "Cookie-free analytics for your sites: page views plus wallet connects, chains and transactions, in one visit to wallet to transaction funnel. One script tag with data-web3."
      ],
      "list": [
@@ -5514,6 +5600,7 @@
      "h": "Development services",
      "level": 3,
      "p": [
+      "Hire the team that ships its own products",
       "Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs its own chain, payments, RPC and security products in production. Request a build or a quote from the app."
      ],
      "list": [
@@ -5533,6 +5620,7 @@
      "h": "Gully Labs API keys",
      "level": 3,
      "p": [
+      "Build on live market data with one key",
       "Keys for the Gully Labs API, how much each one is used, and a quickstart to make your first call. Free to start, with Pro and Business plans when you need more."
      ],
      "list": [
@@ -5556,6 +5644,7 @@
      "h": "Billing and team",
      "level": 3,
      "p": [
+      "Pay in the coin you hold and bring your team",
       "Pay for a plan in the coin you choose, straight to the Gully Labs treasury, with a receipt for every payment. Invite teammates to the workspace and see who did what."
      ],
      "list": [
@@ -5569,6 +5658,141 @@
        "See plans"
       ]
      ],
+     "qa": []
+    },
+    {
+     "h": "Try it free, no account needed",
+     "level": 2,
+     "p": [
+      "Open it without signing in."
+     ],
+     "list": [],
+     "links": [
+      [
+       "/tracker",
+       "Stock token tracker"
+      ]
+     ],
+     "qa": []
+    },
+    {
+     "h": "Holder Map",
+     "level": 3,
+     "p": [
+      "See who holds any token: the biggest wallets as bubbles, linked when they trade with each other, with bundled buyers and the deployer marked."
+     ],
+     "list": [],
+     "links": [
+      [
+       "/holders",
+       "Map a token"
+      ]
+     ],
+     "qa": []
+    },
+    {
+     "h": "Security scan",
+     "level": 3,
+     "p": [
+      "Check a contract before you trust it: a score from 0 to 100 built from public evidence, such as verified code, who controls it and locked liquidity."
+     ],
+     "list": [],
+     "links": [
+      [
+       "/score",
+       "Check a contract"
+      ]
+     ],
+     "qa": []
+    },
+    {
+     "h": "Explain a transaction",
+     "level": 3,
+     "p": [
+      "Paste a transaction and read what it did in plain words: who paid, what moved and what it cost, with every figure read from the chain."
+     ],
+     "list": [],
+     "links": [
+      [
+       "/explain",
+       "Explain a transaction"
+      ]
+     ],
+     "qa": []
+    },
+    {
+     "h": "Ask Zayden",
+     "level": 2,
+     "p": [
+      "Zayden is the Gully AI assistant. Ask about any Gully product, plan or doc and get a short answer with its sources. It is on every page of the app too."
+     ],
+     "list": [],
+     "links": [
+      [
+       "/ask",
+       "Ask Zayden"
+      ]
+     ],
+     "qa": []
+    },
+    {
+     "h": "What is the Gully Labs app?",
+     "level": 3,
+     "p": [
+      "One place to order your own chain, pin files to IPFS, track your sites, create API keys and request a build from the Gully Labs team. You sign in once and every service is in the same sidebar."
+     ],
+     "list": [],
+     "links": [],
+     "qa": []
+    },
+    {
+     "h": "Do I need an account?",
+     "level": 3,
+     "p": [
+      "Not for the free tools: the stock token tracker, Holder Map, the contract score and Explain a transaction open without signing in. The app needs a sign-in with a wallet or Gully ID. There is no form and no password."
+     ],
+     "list": [],
+     "links": [],
+     "qa": []
+    },
+    {
+     "h": "How do I pay?",
+     "level": 3,
+     "p": [
+      "In the coin you hold, sent straight to the Gully Labs treasury, with a receipt for every payment. Plans run for 30 days and we never hold your funds."
+     ],
+     "list": [],
+     "links": [],
+     "qa": []
+    },
+    {
+     "h": "Can I start for free?",
+     "level": 3,
+     "p": [
+      "Yes. The Free plan gives you API keys with no card and no payment. You move to a paid plan only when you need more."
+     ],
+     "list": [],
+     "links": [],
+     "qa": []
+    },
+    {
+     "h": "Who sets up my chain?",
+     "level": 3,
+     "p": [
+      "A person at Gully Labs. You tell us what you need in the app, we set up the chain with its explorer, bridge, faucet and RPC, and you follow the order until it is live."
+     ],
+     "list": [],
+     "links": [],
+     "qa": []
+    },
+    {
+     "h": "Is everything on this page live?",
+     "level": 3,
+     "p": [
+      "Every status and number here is read from the service itself each minute. When a reading is missing the page says so. Products that run on a test network are marked Testnet."
+     ],
+     "list": [],
+     "links": [],
      "qa": []
     },
     {
@@ -5692,7 +5916,7 @@
      "links": [
       [
        "/projects/peddleswap",
-       "PeddleSwap (DEX): Swap tokens, earn fees from liquidity, lock tokens or LP, and bridge."
+       "PeddleSwap (DEX): The official DEX of Gully Chain: swap, earn fees from liquidity, lock tokens or LP."
       ],
       [
        "/projects/peddles",
@@ -7921,7 +8145,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "DEX · Live · Robinhood, Base, Arc"
+      "DEX · Live · Robinhood, Base, Arc, Anubis, Gully Chain testnet"
      ],
      "list": [
       "AMM and router contracts",
