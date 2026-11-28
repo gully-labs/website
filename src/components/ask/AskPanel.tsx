@@ -364,7 +364,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
                   <span className="font-mono text-[11px] tracking-[1px] text-faint">ZAYDEN · GULLY AI</span>
                   {e.a.degraded && (
                     <p role="note" data-testid="ask-degraded" className="m-0 rounded-input border border-gold-line px-3 py-2 text-[13px] text-gold">
-                      Not a written answer: {e.a.degraded === 'cap' ? 'Gully AI has reached its limit for today' : e.a.degraded === 'busy' ? 'Gully AI is very busy' : 'the writing service is not answering'}, so these are the closest passages from our docs.
+                      Zayden is answering from the docs only right now. Not a written answer: {e.a.degraded === 'cap' ? 'Gully AI has reached its limit for today' : e.a.degraded === 'busy' ? 'Gully AI is very busy' : 'the writing service is not answering'}, so these are the closest passages from our docs.
                     </p>
                   )}
                   <AnswerText text={e.a.answer} cites={e.a.citations} live={e.a.live ?? []} />

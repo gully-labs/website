@@ -27,7 +27,7 @@ export const surfaceEnabled = (id) => !!SURFACES[id] && env(SURFACES[id].flag) =
 /** "dm" and "private" places may carry a linked user's own data. "public" places (channels, casts, threads others can read) never do. */
 export const PLACES = ['dm', 'private', 'public']
 
-export const DEGRADED_NOTE = 'This is not a written answer: the closest passages from our docs.'
+export const DEGRADED_NOTE = 'Zayden is answering from the docs only right now. This is not a written answer: the closest passages from our docs.'
 const RISK_LINE = 'Information only, not financial advice. Check on-chain facts yourself.'
 const AI_LINE = 'AI answer from Zayden, Gully AI.'
 
