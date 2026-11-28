@@ -17,3 +17,8 @@ services, about, status, gully-id, pricing, ecosystem, terms, tracker, ask, hold
 with Light/Dark/System and the round 4-5 layouts), projects (Downloads button in the hero); added downloads, explain,
 ai-tools. Home unchanged. Repeatability (second run right after): every screen 0.00-0.55 %, /tracker up to 2.07 %.
 From this update every screen in SCREENS blocks in the deploy (`--blocking a,b` narrows it).
+
+Reference update 2026-11-28 (landing redesign, deliberate, PR "Landing sells the app"): home only, all 8 files
+(390/768/1440/1920 x dark/light). Changed: hero second button "Try it free", the live-numbers row moved down the page,
+the service tabs replaced by benefit cards. Made on the gully box from the candidate image of the PR head with the same
+gate (--update-ref); repeat run against them: 0 % on all 8. Other screens unchanged.
