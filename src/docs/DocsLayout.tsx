@@ -12,7 +12,7 @@ import { apiOrigin, DOC_KEYWORDS, DOC_PAGES, DocsBase, SITE, useDocHref, type Do
 import { GullySpot } from '../components/GullySpot'
 import { PoweredByBadge } from '../components/PoweredByBadge'
 
-type Health = 'checking' | 'live' | 'down'
+type Health = 'checking' | 'live' | 'down' | 'unknown'
 
 /** A small honest pill: does the public API answer right now? */
 function ApiPill() {
@@ -21,10 +21,12 @@ function ApiPill() {
     let alive = true
     const check = () =>
       fetch(`${apiOrigin()}/api/tracker`, { headers: { accept: 'application/json' } })
-        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        // Down only when the API itself answers with an error. A read that fails in this browser (offline, a
+        // filtered network) says nothing about the API: neutral, never red.
+        .then((r) => (r.ok ? r.json().then((d: { rows?: unknown }) => (Array.isArray(d.rows) ? 'live' : 'down') as Health) : r.status >= 500 ? ('down' as Health) : ('unknown' as Health)))
         .then(
-          (d: { rows?: unknown }) => alive && setH(Array.isArray(d.rows) ? 'live' : 'down'),
-          () => alive && setH('down'),
+          (s) => alive && setH(s),
+          () => alive && setH('unknown'),
         )
     check()
     const id = setInterval(check, 120_000)
@@ -33,7 +35,7 @@ function ApiPill() {
       clearInterval(id)
     }
   }, [])
-  const label = h === 'live' ? 'API live' : h === 'down' ? 'API unreachable' : 'API: checking'
+  const label = h === 'live' ? 'API live' : h === 'down' ? 'API not answering' : h === 'unknown' ? 'API status not available' : 'API: checking'
   return (
     <span role="status" className="inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-[5px] font-mono text-[11px] whitespace-nowrap text-ink-2">
       <span className={`size-[7px] rounded-full ${h === 'live' ? 'bg-green' : h === 'down' ? 'bg-error' : 'bg-faint'}`} style={h === 'live' ? { animation: 'gl-blink 1.6s ease-in-out infinite' } : undefined} />

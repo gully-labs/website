@@ -51,12 +51,13 @@ test('a source that cannot be read shows a dash, never a zero', async () => {
   assert.equal(v.value, '')
 })
 
-test('the figures are the probes: a down surface counts, a null reading is left out', () => {
+test('the figures are the probes: a down surface counts, a null reading is left out; one of two down is degraded, not down', () => {
   const v = G.productView(data, { card: 'core', hub: ['street', 'indexer'], metric: 'launches' })
   assert.equal(v.up, '1/2')
   assert.equal(v.ms, '90 ms')
   assert.equal(v.answered, '75.0%')
-  assert.equal(v.state, 'down')
+  assert.equal(v.state, 'degraded')
+  assert.equal(v.word, 'Degraded')
 })
 
 test('Token launch has the preset picker with the kit numbers, and says what each does not stop', async () => {

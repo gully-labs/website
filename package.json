@@ -103,6 +103,7 @@
     "test:pwa-unit": "node --test scripts/test-pwa-unit.mjs",
     "test:pwa": "node scripts/test-pwa.mjs",
     "test:peddles": "node --test scripts/test-peddles.mjs",
+    "test:status-chip": "node --test scripts/test-status-chip.mjs",
     "test:hub": "node --test scripts/test-hub.mjs",
     "test:hub-nav": "node --test scripts/test-hub-nav.mjs",
     "shots:hub": "node scripts/hub-shots.mjs shots/hub",

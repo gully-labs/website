@@ -45,13 +45,18 @@ export interface HubService {
   url: string
   up: boolean
   /** 'coming' is a surface still being set up that has not answered 200 yet (never shown as down). Older answers lack it. */
-  state?: 'up' | 'down' | 'coming'
+  state?: 'up' | 'checking' | 'down' | 'coming'
   code?: number | null
   ms: number | null
   history: { t: string; ms: number | null }[]
 }
-/** A surface's state, for answers from before `state` existed too. */
-export const hubState = (s: HubService | undefined): 'up' | 'down' | 'coming' | 'reading' => (!s ? 'reading' : (s.state ?? (s.up ? 'up' : 'down')))
+/** A surface's state, for answers from before `state` existed too. `down` only when the hub says so: a surface that
+    missed one check (`checking`), or a state this build does not know, is `reading` (neutral), never an outage. */
+export const hubState = (s: HubService | undefined): 'up' | 'down' | 'coming' | 'reading' => {
+  if (!s) return 'reading'
+  if (s.state == null) return s.up ? 'up' : 'down'
+  return s.state === 'up' || s.state === 'down' || s.state === 'coming' ? s.state : 'reading'
+}
 export interface HubQuest {
   id: string
   title: string

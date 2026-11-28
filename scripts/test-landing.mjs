@@ -51,6 +51,16 @@ test('every menu item has an icon; external links open in a new tab', () => {
   for (const m of html.matchAll(/<a href="(https?:[^"]*)"([^>]*)>/g)) assert.ok(/target="_blank"/.test(m[2]) && /noopener noreferrer/.test(m[2]), m[1])
 })
 
+test('the scripts reach the browser without comments and draw the same as the source', async () => {
+  for (const f of ['/landing/live.js', '/landing/graphs.mjs', '/landing/product.js']) assert.ok(!/^\s*(\/\/|\/\*)/m.test(L.landingAsset(f)), f)
+  const S = await import(`data:text/javascript;base64,${Buffer.from(L.landingAsset('/landing/graphs.mjs')).toString('base64')}`)
+  assert.deepEqual(Object.keys(S).sort(), Object.keys(G).sort())
+  assert.deepEqual(S.cards(data), G.cards(data))
+  assert.deepEqual(S.board(data), G.board(data))
+  assert.deepEqual(S.mapNodes(data), G.mapNodes(data))
+  assert.equal(L.stripComments("const a = 'https://x' // kept\n  // gone\n/* gone\n too */ const b = `/* kept */`\n"), "const a = 'https://x' // kept\n const b = `/* kept */`\n")
+})
+
 test('budget: the page and its scripts stay under 100 KB compressed', () => {
   const gz = (s) => zlib.gzipSync(s).length
   const scripts = gz(L.landingAsset('/landing/live.js')) + gz(L.landingAsset('/landing/graphs.mjs'))

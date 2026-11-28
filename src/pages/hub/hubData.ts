@@ -294,13 +294,15 @@ export function ago(iso: string, now = Date.now()) {
   return `${Math.round(s / 86400)} d ago`
 }
 
-/** Up when every monitored surface that is not still "coming" answers. */
+/** Up when a monitored surface that is not still "coming" answers. Down only when the hub says every one of them is
+    down (state "down", said after two missed checks in a row). A missed check or an unread hub is "reading". */
 export function upState(hub: HubBody | null, key: ProductKey): Reading['state'] {
   if (!hub) return 'reading'
   const svcs = hub.services.filter((s) => SERVICE_KEYS[key].includes(s.key))
   const real = svcs.filter((s) => s.state !== 'coming')
   if (!real.length) return svcs.length ? 'coming' : 'reading'
-  return real.every((s) => s.state === 'up' || (!s.state && s.up)) ? 'up' : 'down'
+  if (real.some((s) => s.state === 'up' || (!s.state && s.up))) return 'up'
+  return real.every((s) => s.state === 'down' || (!s.state && s.up === false)) ? 'down' : 'reading'
 }
 
 function latency(hub: HubBody | null, key: string): Row[] {

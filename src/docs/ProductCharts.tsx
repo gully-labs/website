@@ -114,7 +114,8 @@ const Unknown = ({ children = 'not tracked yet' }: { children?: React.ReactNode 
 
 function LatencyLine({ path, probes }: { path: string; probes: Probe[] }) {
   const last = probes[probes.length - 1]
-  const state = !last ? 'checking' : last.ok ? 'up' : 'down'
+  // Down only when the API answered with an error; no answer in this browser is unknown, never red.
+  const state = !last ? 'checking' : last.ok ? 'up' : last.status ? 'down' : 'unknown'
   const good = useMemo(() => probes.filter((p) => p.ok && p.ms !== null), [probes])
   const data = useMemo(() => good.map((p) => p.ms as number), [good])
   const option = useMemo(() => sparklinePreset({ data, labels: good.map((p) => hhmmss(p.at)), color: state === 'down' ? C.error : C.gold, fmt: (v) => `${v} ms` }), [good, data, state])
@@ -128,7 +129,9 @@ function LatencyLine({ path, probes }: { path: string; probes: Probe[] }) {
               <AnimatedNumber value={last.ms} format={NF.int} suffix=" ms" />
             </b>
           ) : state === 'down' ? (
-            'unreachable'
+            'not answering'
+          ) : state === 'unknown' ? (
+            'no answer in this browser'
           ) : (
             'measuring…'
           )}
@@ -159,7 +162,7 @@ interface AskStatus {
 /** GET /api/ask/status: whether Gully AI answers here, its model, index size and retrieval, plus latency. */
 export function AskStatusPanel() {
   const { data, probes, failed } = useJson<AskStatus>('/api/ask/status', { everyMs: 15_000, sameHost: true })
-  const chip = data ? (data.configured ? ['up', 'answering on this server'] : ['off', 'not configured on this server']) : failed ? ['down', 'unreadable'] : ['off', 'checking…']
+  const chip = data ? (data.configured ? ['up', 'answering on this server'] : ['off', 'not configured on this server']) : failed ? ['off', 'could not be read just now'] : ['off', 'checking…']
   return (
     <Panel
       title="GULLY AI NOW · LIVE FROM /api/ask/status"
@@ -303,7 +306,7 @@ export function StatusChip({ id, label }: { id: string; label: string }) {
         </>
       ) : (
         <span className="inline-flex items-center gap-2 text-muted">
-          <Dot tone={failed ? 'down' : 'off'} /> {failed ? 'GET /api/status could not be read just now' : data ? 'not reported yet' : 'checking…'}
+          <Dot tone="off" /> {failed ? 'GET /api/status could not be read just now' : data ? 'not reported yet' : 'checking…'}
         </span>
       )}
     </div>
@@ -325,11 +328,11 @@ export function AlertChannelsPanel() {
     <Panel title="ALERT DELIVERY · LIVE FROM /api/alerts/channels" aside={data ? 'read now' : failed ? 'unreadable' : 'reading…'}>
       <div className="flex flex-wrap gap-2 font-mono text-[12px]">
         <span className="inline-flex min-h-9 items-center gap-2 rounded-full border border-line px-3 text-ink-2">
-          <Dot tone={tg ? (tg.enabled ? 'up' : 'off') : failed ? 'down' : 'off'} />
+          <Dot tone={tg?.enabled ? 'up' : 'off'} />
           Telegram {tg ? (tg.enabled ? `on${tg.bot ? ` · @${tg.bot}` : ''}` : 'off on this server') : failed ? 'unreadable' : '…'}
         </span>
         <span className="inline-flex min-h-9 items-center gap-2 rounded-full border border-line px-3 text-ink-2">
-          <Dot tone={data?.webhook ? (data.webhook.enabled ? 'up' : 'off') : failed ? 'down' : 'off'} />
+          <Dot tone={data?.webhook?.enabled ? 'up' : 'off'} />
           Webhooks {data?.webhook ? (data.webhook.enabled ? 'on' : 'off') : failed ? 'unreadable' : '…'}
         </span>
       </div>

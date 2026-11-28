@@ -2,8 +2,10 @@
 // because most of these hosts do not open CORS to gullylabs.xyz (2026-10-26).
 //
 //   GET /api/hub   public, cached 60 s:
-//     services   every public Gully surface probed once a minute: up, state (up | down | coming), response time and
-//                the last hour's times. Gully Chain: site, Gully Street app and its feed, explorer, faucet, bridge,
+//     services   every public Gully surface probed once a minute: up, state (up | checking | down | coming), response
+//                time and the last hour's times. A probe that fails is tried once more in the same round. `down` is
+//                only said after DOWN_AFTER rounds in a row without an answer: one missed round is `checking`
+//                (owner, 2026-11-28: a busy minute on this server once painted every service "Down"). Gully Chain: site, Gully Street app and its feed, explorer, faucet, bridge,
 //                docs, developer portal, public RPC, indexer, copy trading, Gully Social, Gully Multisig (coming until it answers 200),
 //                Gully Sentry, Gully Offerwall.
 //                Gully Labs: Gully Pay (and its admin), Gully RPC (site, app, gateway), HolderMaps, Gully Security,
@@ -23,6 +25,10 @@ import { keccak_256 } from './vendor/noble.mjs'
 const TTL = 60_000
 const TIMEOUT = 4_000
 const HISTORY = 60
+/** A second try for a probe that failed, with more time: the first wave shares the server with every other probe. */
+const RETRY_TIMEOUT = 8_000
+/** Rounds in a row without an answer before a surface is `down`. Before that it is `checking`. */
+export const DOWN_AFTER = 2
 const UA = 'GullyLabs-Hub/1 (+https://gullylabs.xyz/products)'
 
 export const GULLY_CHAIN_ID = 485590
@@ -82,10 +88,12 @@ let fetchFn = (...a) => globalThis.fetch(...a)
 let cache = null
 let inflight = null
 const history = new Map()
+/** Rounds in a row each surface has not answered. */
+const misses = new Map()
 
-async function call(url, init = {}) {
+async function call(url, init = {}, timeout = TIMEOUT) {
   const ctl = new AbortController()
-  const t = setTimeout(() => ctl.abort(), TIMEOUT)
+  const t = setTimeout(() => ctl.abort(), timeout)
   try {
     return await fetchFn(url, { redirect: 'manual', ...init, signal: ctl.signal, headers: { 'user-agent': UA, ...(init.headers ?? {}) } })
   } finally {
@@ -102,8 +110,8 @@ async function getJson(url) {
   }
 }
 
-async function chainRpc(method, params = []) {
-  const r = await call(CHAIN_RPC(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })
+async function chainRpc(method, params = [], timeout = TIMEOUT) {
+  const r = await call(CHAIN_RPC(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }, timeout)
   if (!r.ok) throw new Error(`HTTP ${r.status}`)
   const j = await r.json()
   if (j?.error || typeof j?.result !== 'string') throw new Error('bad answer')
@@ -111,14 +119,14 @@ async function chainRpc(method, params = []) {
 }
 
 /** One probe: up when the host answers below 500 (a redirect counts), with the time it took; down on TLS or network errors. */
-export async function probe(s) {
+export async function probe(s, timeout = TIMEOUT) {
   const t0 = Date.now()
   try {
     if (s.rpc) {
-      await chainRpc('eth_blockNumber')
+      await chainRpc('eth_blockNumber', [], timeout)
       return { up: true, ms: Date.now() - t0, code: 200 }
     }
-    const r = await call(s.probe ?? s.url, { method: 'GET' })
+    const r = await call(s.probe ?? s.url, { method: 'GET' }, timeout)
     // Drain nothing: the body is not needed (and may be a page); cancel it so the socket is freed.
     try {
       await r.body?.cancel()
@@ -129,6 +137,25 @@ export async function probe(s) {
   } catch {
     return { up: false, ms: null, code: null }
   }
+}
+
+/** One round: every surface at once, then one more try, with more time, for each that did not answer. */
+async function probeAll() {
+  const first = await Promise.all(SURFACES.map((s) => probe(s)))
+  return Promise.all(first.map((p, i) => (p.up || SURFACES[i].soon ? p : probe(SURFACES[i], RETRY_TIMEOUT))))
+}
+
+/** The state of one surface after a round. `answered`: this round got an answer that counts as up. A surface still
+    being set up is `coming` until it answers. One missed round is `checking`, never `down`. */
+export function surfaceState(s, answered) {
+  if (answered) {
+    misses.set(s.key, 0)
+    return 'up'
+  }
+  if (s.soon) return 'coming'
+  const n = (misses.get(s.key) ?? 0) + 1
+  misses.set(s.key, n)
+  return n >= DOWN_AFTER ? 'down' : 'checking'
 }
 
 function remember(key, at, ms) {
@@ -247,11 +274,11 @@ async function statusPage() {
 
 async function read() {
   const at = new Date().toISOString()
-  const [probes, head, q, x, g, sp] = await Promise.all([Promise.all(SURFACES.map((s) => probe(s))), getJson(`${INDEXER()}/head`), quests(), getJson(X402()), getJson(`${GATEWAY()}/`), statusPage()])
+  const [probes, head, q, x, g, sp] = await Promise.all([probeAll(), getJson(`${INDEXER()}/head`), quests(), getJson(X402()), getJson(`${GATEWAY()}/`), statusPage()])
   const services = SURFACES.map((s, i) => {
     const p = probes[i]
     const up = s.soon ? p.code === 200 : p.up
-    return { key: s.key, group: s.group, name: s.name, url: s.url, up, state: up ? 'up' : s.soon ? 'coming' : 'down', code: p.code, ms: up ? p.ms : null, history: remember(s.key, at, up ? p.ms : null) }
+    return { key: s.key, group: s.group, name: s.name, url: s.url, up, state: surfaceState(s, up), code: p.code, ms: up ? p.ms : null, history: remember(s.key, at, up ? p.ms : null) }
   })
   const block = Number(head?.block)
   return {
@@ -268,12 +295,25 @@ async function read() {
 // questCount() selector, from keccak256("questCount()") (vendored noble, the same helper gully-chain.mjs uses).
 const QUEST_COUNT = '0x' + Array.from(keccak_256(new TextEncoder().encode('questCount()')).slice(0, 4), (b) => b.toString(16).padStart(2, '0')).join('')
 
+/** A reading older than this is not served while a new one is made: the caller waits for the new one. */
+const STALE = 5 * 60_000
+
 export async function hub() {
-  if (cache && Date.now() - cache.at < TTL) return cache.body
-  inflight ??= read().finally(() => (inflight = null))
-  const body = await inflight
-  cache = { at: Date.now(), body }
-  return body
+  const age = cache ? Date.now() - cache.at : Infinity
+  if (age < TTL) return cache.body
+  inflight ??= read()
+    .then((body) => {
+      cache = { at: Date.now(), body }
+      return body
+    })
+    .finally(() => (inflight = null))
+  // A round can take several seconds (a second try for a surface that did not answer). The last reading, with its own
+  // `generatedAt`, is served meanwhile, so no page waits on the probes.
+  if (age < STALE) {
+    inflight.catch(() => {})
+    return cache.body
+  }
+  return inflight
 }
 
 /** GET /api/hub. Returns true when it answered. */
@@ -288,10 +328,16 @@ export async function handleHub(req, res, url, send) {
   return true
 }
 
+/** Tests: the next hub() makes a new round and waits for it. */
+export function _expireHub() {
+  if (cache) cache.at = 0
+}
+
 /** Tests: swap fetch, forget the cache and history. */
 export function _resetHub(fn) {
   fetchFn = fn ?? ((...a) => globalThis.fetch(...a))
   cache = null
   inflight = null
   history.clear()
+  misses.clear()
 }

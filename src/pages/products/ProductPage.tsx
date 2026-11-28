@@ -149,7 +149,7 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
         ],
         main: <TChart label="Gully Sentry · watchers per 10 minutes" tabs={[watchTab]} height={150} />,
         side: (
-          <Panel label="Gully Chain assertions · Sentry check" right={ch ? verdict : <Dot s={hlState === 'loading' ? 'reading' : 'down'} />}>
+          <Panel label="Gully Chain assertions · Sentry check" right={ch ? verdict : <Dot s="reading" />}>
             {ch ? (
               <table className="gt-table">
                 <tbody>
@@ -196,7 +196,7 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
         ],
         main: <TChart label="Gully Chain · by hour" tabs={ct} />,
         side: (
-          <Panel label="Newest blocks · txs per block" right={<Dot s={recent.length ? 'up' : chainState(hp, hpState, 'chain') === 'offline' ? 'down' : 'reading'} label={recent.length ? `#${fmtInt(recent[recent.length - 1].number)}` : undefined} />}>
+          <Panel label="Newest blocks · txs per block" right={<Dot s={recent.length ? 'up' : 'reading'} label={recent.length ? `#${fmtInt(recent[recent.length - 1].number)}` : undefined} />}>
             {recent.length ? (
               <>
                 <BlockStrip blocks={recent} h={72} />
@@ -289,7 +289,7 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
         ],
         main: <TChart label="Gully Pay · response time" tabs={[latencyTab(live, ['pay', 'x402'])]} />,
         side: (
-          <Panel label="x402 facilitator · networks and assets" right={x ? <Dot s="up" label={`${x.networks.length} networks`} /> : <Dot s={hub ? 'down' : 'reading'} />}>
+          <Panel label="x402 facilitator · networks and assets" right={x ? <Dot s="up" label={`${x.networks.length} networks`} /> : <Dot s="reading" />}>
             {x ? (
               <>
                 <table className="gt-table">

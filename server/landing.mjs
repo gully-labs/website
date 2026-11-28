@@ -78,7 +78,7 @@ a{color:inherit;text-decoration:none}ul{list-style:none;margin:0;padding:0}h1,h2
 .spin,.spin-r,.un,.un-r{transform-box:view-box;transform-origin:center}.in .spin{animation:turn 160s linear infinite}.in .spin-r{animation:turn 110s linear infinite reverse}
 .node{transform-box:fill-box;transform-origin:center}.in .spin .node{animation:turn 160s linear infinite reverse}.in .spin-r .node{animation:turn 110s linear infinite}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--blue);border-radius:18px;background:var(--surface);box-shadow:var(--lift)}.kpis>div{padding:12px 20px;min-width:0}.kpis small{display:block;font-size:12px;color:var(--soft)}.kpis b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cells{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;margin-top:4px;min-height:10px}.c{height:8px;border-radius:2px;background:var(--ok)}.c.soon{background:var(--blue)}.c.off{background:var(--bad)}.bar-l{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:var(--soft)}
+.cells{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;margin-top:4px;min-height:10px}.c{height:8px;border-radius:2px;background:var(--ok)}.c.soon{background:var(--blue)}.c.chk{background:var(--soon)}.c.off{background:var(--bad)}.bar-l{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:var(--soft)}
 section.s{margin-top:32px}h2.t{font-size:clamp(26px,3vw,34px);line-height:1.15;font-weight:800;letter-spacing:-.02em}.hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}.hd img{width:34px;height:34px;border-radius:8px}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}.tb{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--soft);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.tb:hover{color:var(--fg)}.tb[aria-selected=true]{background:var(--solid);color:var(--on-solid)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.box{min-width:0;border:1px solid var(--blue);border-radius:20px;padding:20px 22px;background:var(--surface);box-shadow:var(--lift)}
@@ -91,7 +91,7 @@ section.s{margin-top:32px}h2.t{font-size:clamp(26px,3vw,34px);line-height:1.15;f
 .feats{margin-top:10px;font-size:14px}.feats li{display:flex;align-items:center;gap:8px;min-height:26px}.feats li:before{content:"";width:9px;height:9px;border-radius:3px;background:var(--sky)}.feats li.soon{color:var(--soft)}.feats li.soon:before{background:none;box-shadow:inset 0 0 0 1px var(--sky)}.feats small{font-size:12px}.box .cap{margin-top:12px}
 .fee{position:relative;display:flex;align-items:center;gap:20px;margin-top:12px;padding-top:0;padding-bottom:0;overflow:hidden}.fee>div{flex:1;padding:16px 0}.fee img{display:block;align-self:flex-end;height:144px;width:auto;flex:none;margin:12px -5px -2px -14px}.fee h2{font-size:20px;font-weight:800}.fee p{margin-top:4px;font-size:14px;color:var(--soft)}.fee b{font-size:40px;font-weight:600;font-variant-numeric:tabular-nums}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px}.tile{display:flex;align-items:center;gap:10px;min-height:60px;border:1px solid var(--blue);border-radius:14px;padding:10px 12px;background:var(--surface);box-shadow:var(--lift);transition:background .2s}.tile:hover{background:var(--blue)}.tile img{width:40px;height:40px;flex:none;border-radius:50%;background:var(--disc);box-shadow:0 0 0 1px var(--blue);object-fit:cover}.tile img.pad{padding:7px;object-fit:contain}.tile>span{min-width:0}.tile b{display:block;font-size:14px;font-weight:600}
-.st{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden}.st:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--soft)}[data-state=live] .st:before{background:var(--ok)}[data-state=down] .st:before{background:var(--bad)}[data-state=coming] .st:before{background:var(--soon)}
+.st{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden}.st:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--soft)}[data-state=live] .st:before{background:var(--ok)}[data-state=down] .st:before{background:var(--bad)}[data-state=coming] .st:before,[data-state=degraded] .st:before{background:var(--soon)}
 footer{margin-top:36px;padding:26px 0;border-top:1px solid var(--blue)}footer a:hover{color:var(--sky)}.f{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:20px 24px}.f img{display:block;height:34px;width:auto}.fbr p{margin-top:10px;max-width:24ch;font-size:14px;color:var(--soft)}.f .lab,.fp .lab{display:block;margin-bottom:4px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}.fp{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}.fp .lab{margin:0}.fp ul{display:flex;flex-wrap:wrap;gap:0 14px}.fn{margin-top:8px;font-size:12px;line-height:1.5;color:var(--soft);opacity:.8}
 .f li a,.fp li a{display:flex;align-items:center;gap:7px;min-height:44px;font-size:14px;line-height:1}.f .ic,.fp .ic{flex:none;width:15px;height:15px;color:var(--sky)}
 .fb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}.fb ul{display:flex;gap:12px}.fb>span{line-height:1}.fb li a{display:flex;align-items:center;gap:6px;min-height:44px;line-height:1}.fb .ic{width:15px;height:15px;color:var(--sky)}.fb .pb{margin-left:auto}.fb .pb img{height:40px}
@@ -187,7 +187,7 @@ ${pageFoot()}
 const SV = L.appServices
 const planList = () => Object.values(PLANS).map((p) => ({ name: p.name, usd: p.priceUsdc }))
 const LCSS = `.tk{margin:12px 0 4px}.tk b{font-size:20px}@media (max-width:520px){.tk{grid-template-columns:repeat(2,minmax(0,1fr))}.tk>div:nth-child(n+3){border-top:1px solid var(--blue)}}.hb{display:flex;flex-direction:column;gap:6px;min-width:0}.hb .big{display:block;font-size:44px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}.hb .g{height:110px}.hb .g svg{height:110px}.hb .cells{margin-top:8px}
-.sub{margin-top:6px;max-width:60ch;font-size:16px;color:var(--soft)}.pst{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}.pst:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--soft)}.pst[data-state=live]:before{background:var(--ok)}.pst[data-state=down]:before{background:var(--bad)}
+.sub{margin-top:6px;max-width:60ch;font-size:16px;color:var(--soft)}.pst{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}.pst:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--soft)}.pst[data-state=live]:before{background:var(--ok)}.pst[data-state=down]:before{background:var(--bad)}.pst[data-state=degraded]:before{background:var(--soon)}
 .dl{display:inline-flex;align-items:center;gap:6px;margin:12px 0 0 16px;min-height:44px;font-size:14px;color:var(--soft)}.dl:hover{color:var(--fg)}.grp{margin-top:28px}.grp:first-child{margin-top:0}.gl{margin:4px 0 0;color:var(--soft);font-size:15px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.three .box h3{font-size:20px}@media (max-width:760px){.three{grid-template-columns:minmax(0,1fr)}.hb .big{font-size:36px}}`
 export async function renderLanding(head, given = null, { preview = false } = {}) {
@@ -221,5 +221,35 @@ export function landingAsset(pathname) {
   // A blocking one-liner before the first paint, so a dismissed bar never shows or shifts the page (the CSP refuses inline scripts).
   if (pathname === '/landing/fx.js') return "try{if(localStorage.getItem('gl-follow-x-dismissed')==='1')document.documentElement.classList.add('fx-off')}catch(e){}" + THEME_BOOT
   const f = pathname === '/landing/graphs.mjs' ? 'landing-graphs.mjs' : pathname === '/landing/live.js' ? 'landing-live.mjs' : pathname === '/landing/product.js' ? 'product-live.mjs' : null
-  return f ? fs.readFileSync(new URL(`./${f}`, import.meta.url), 'utf8') : null
+  if (!f) return null
+  if (!assets.has(f)) assets.set(f, stripComments(fs.readFileSync(new URL(`./${f}`, import.meta.url), 'utf8')))
+  return assets.get(f)
+}
+const assets = new Map()
+
+/** The scripts as the browser gets them: without the comments. Only whole-line comments are removed (a line that
+    starts with // or a block that starts its line with a slash and a star), so no string or template is ever touched;
+    scripts/test-landing.mjs checks the stripped module draws the same as the source. */
+export function stripComments(src) {
+  const out = []
+  let block = false
+  for (const line of src.split('\n')) {
+    const t = line.trim()
+    if (block) {
+      const end = t.indexOf('*/')
+      if (end < 0) continue
+      block = false
+      if (t.slice(end + 2).trim()) out.push(t.slice(end + 2))
+      continue
+    }
+    if (t.startsWith('//')) continue
+    if (t.startsWith('/*')) {
+      const end = t.indexOf('*/', 2)
+      if (end < 0) block = true
+      else if (t.slice(end + 2).trim()) out.push(t.slice(end + 2))
+      continue
+    }
+    out.push(line)
+  }
+  return out.join('\n')
 }
