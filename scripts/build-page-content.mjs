@@ -144,8 +144,13 @@ export async function build() {
     h1: H.LANDING_HEADLINE.join(' '),
     sections: [
       sec(null, { p: [H.LANDING_LEDE] }),
-      sec('Everything in the app', { p: ['Sign in with a wallet or Gully ID, then pick a service.'] }),
-      ...A.APP_SERVICES.map((v) => sec(v.title, { level: 3, p: [v.body], list: v.steps, links: [[v.href, v.cta], ...(v.docs ? [[v.docs, `${v.title}: docs`]] : [])] })),
+      sec('Everything in the app', { p: ['Sign in once with a wallet or Gully ID, then pick what you need.'] }),
+      ...A.APP_SERVICES.map((v) => sec(v.title, { level: 3, p: [v.benefit, v.body], list: v.steps, links: [[v.href, v.cta], ...(v.docs ? [[v.docs, `${v.title}: docs`]] : [])] })),
+      sec('Try it free, no account needed', { p: ['Open it without signing in.'], links: [['/tracker', 'Stock token tracker']] }),
+      ...A.LANDING_TOOLS.map((v) => sec(v.title, { level: 3, p: [v.body], links: [[v.href, v.cta]] })),
+      sec(A.LANDING_ZAYDEN.title, { p: [A.LANDING_ZAYDEN.body], links: [[A.LANDING_ZAYDEN.href, A.LANDING_ZAYDEN.cta]] }),
+      sec('Questions', { p: [] }),
+      ...A.LANDING_FAQ.map((v) => sec(v.q, { level: 3, p: [v.a] })),
       sec(null, { links: [['/projects', 'Every other Gully project'], ['/services', 'Development services'], ['/status', 'Live status']] }),
     ],
   }
@@ -248,6 +253,10 @@ export async function build() {
     lede: H.LANDING_LEDE,
     latest: H.LATEST,
     appServices: A.APP_SERVICES,
+    tools: A.LANDING_TOOLS,
+    zayden: A.LANDING_ZAYDEN,
+    family: A.LANDING_FAMILY,
+    faq: A.LANDING_FAQ,
     // Gully Multisig and Gully Core: state and chains from the Gully Core manifest reading (src/content/gullyCore.generated.ts).
     products: [...H.HUB_PRODUCTS.map(productCard), chainProduct('safe', 'multisig', 'Live', GC.GULLY_CORE.multisigChains.map((n) => n.replace(/ (Network|Chain)$/, '').replace(/^Gully Chain testnet$/, 'Gully Chain')).join(' · ')), chainProduct('gully-core', 'core', GC.GULLY_CORE.liveMainnets.length ? 'Live' : 'Testnet', `${GC.GULLY_CORE.liveMainnets.length} mainnets · ${GC.GULLY_CORE.builderFeePct}% for builders`)],
     peddle: H.PEDDLE_FAMILY.map((p) => ({ key: p.key, name: p.name, line: p.line, icon: p.logo, kind: p.kind, fact: P.projects.find((x) => x.slug === p.page).chains.join(', '), href: `/projects/${p.page}` })),

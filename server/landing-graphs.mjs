@@ -83,7 +83,7 @@ export const diagrams = {
 /** The newest blocks as a chain: each block's fill is how many transactions it held. */
 export function blocks(recent, label) {
   const b = (recent ?? []).slice(-9)
-  if (!b.length) return empty(label)
+  if (!b.length) return empty(label, 'No blocks read right now')
   const max = Math.max(1, ...b.map((x) => x.txs ?? 0))
   const size = 22
   const gap = (W - b.length * size) / Math.max(1, b.length - 1)
@@ -144,6 +144,8 @@ export function chipOf(hub, keys) {
   return out('live', ms == null ? 'response time not measured' : `${ms} ms`, n)
 }
 const stateOf = (hub, keys) => chipOf(hub, keys).state
+/** A card's one live line: the state of the service behind it and its figure, when one was read. `v`: a cards() entry. */
+export const toolLine = (v) => `${STATUS_WORD[v.state] ?? STATUS_WORD.reading}${v.value && v.value !== '–' ? ` · ${v.value} ${v.unit}` : ''}`
 /** Null when there is nothing to add: an unreadable source is a dash, not a zero. */
 const sum = (xs) => (xs.length ? xs.reduce((a, b) => a + (num(b) ?? 0), 0) : null)
 
