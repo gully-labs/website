@@ -22,3 +22,5 @@ Reference update 2026-11-28 (landing redesign, deliberate, PR "Landing sells the
 (390/768/1440/1920 x dark/light). Changed: hero second button "Try it free", the live-numbers row moved down the page,
 the service tabs replaced by benefit cards. Made on the gully box from the candidate image of the PR head with the same
 gate (--update-ref); repeat run against them: 0 % on all 8. Other screens unchanged.
+Same day, after d08cc9b went live: the 8 home files re-recorded from the live site (the deploy gate had measured 3.4-6.8 %
+against the candidate-made files: http vs https and live data); repeat against them 0 %.
