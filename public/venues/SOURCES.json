@@ -1,10 +1,10 @@
 {
   "peddleswap": {
     "file": "/venues/peddleswap.png",
-    "from": "https://peddleswap.xyz/pwa/icon-512.png",
-    "page": "https://peddleswap.xyz/manifest.webmanifest",
-    "note": "its PWA icon, resized 512 to 256 px",
-    "fetchedAt": "2026-10-17T12:00:00Z"
+    "from": "https://peddleswap.xyz/brand/kit/icons/app-icon-192.png",
+    "page": "https://peddleswap.xyz/brand",
+    "note": "PeddleSwap brand kit app icon, byte for byte (= GRAPHICS/PeddleSwap NEW design/design_handoff_peddleswap_brand/icons/app-icon-192.png); official DEX of Gully Chain (owner 2026-11-28)",
+    "fetchedAt": "2026-11-28T12:00:00Z"
   },
   "peddles": {
     "file": "/venues/peddles.svg",

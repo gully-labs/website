@@ -1362,9 +1362,9 @@ export function recordFeedback({ id, rating, key }) {
 /* -------------------------------------------------------- degraded mode --- */
 
 const DEGRADED_INTRO = {
-  provider: "Gully AI's writing service is not answering right now, so this is not a written answer. These are the closest passages from our docs (no generated text):",
-  busy: "Gully AI is very busy right now, so this is not a written answer. These are the closest passages from our docs (no generated text):",
-  cap: "Gully AI has answered as many questions as it can today, so this is not a written answer. These are the closest passages from our docs (no generated text):",
+  provider: "Zayden is answering from the docs only right now: Gully AI's writing service is not answering, so this is not a written answer. These are the closest passages from our docs (no generated text):",
+  busy: "Zayden is answering from the docs only right now: Gully AI is very busy, so this is not a written answer. These are the closest passages from our docs (no generated text):",
+  cap: "Zayden is answering from the docs only right now: Gully AI has answered as many questions as it can today, so this is not a written answer. These are the closest passages from our docs (no generated text):",
 }
 const excerpt = (t, n = 260) => {
   const x = String(t).replace(/\s+/g, ' ').trim()
