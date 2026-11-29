@@ -50,8 +50,8 @@ export interface VenueOk {
   /** A testnet venue (Gully Chain): figures in test ETH only, every USD field null, nothing in the totals. */
   testnet?: boolean
   noUsd?: boolean
-  /** Testnet value locked in USD (DeFi + bridged, the shared indexer's answer), null when it is not available. Never in the totals. */
-  chainTvl?: { totalUsd: number; defiUsd: number | null; bridgedUsd: number | null; updatedAt: string | null } | null
+  /** Testnet value (all value bridged in, counted once; DeFi a part of it) and USD volume from the shared GET /stats/chain, null when not available. Never in the totals. */
+  chainTvl?: { totalUsd: number; defiUsd: number | null; bridgedUsd: number | null; volume24hUsd?: number | null; volume7dUsd?: number | null; volumeAllUsd?: number | null; txs24h?: number | null; updatedAt: string | null } | null
   native?: { symbol: string; testnet: boolean; volume24h: number; volumeAll: number; liquidity: number; mcap: number; daily: Point[]; /** the same figures in USD at the indexer's ETH/USD (Thin coins left out of liquidity and market cap); null without a rate */ usd?: { rate: number; volume24h: number; volumeAll: number; liquidity: number; mcap: number; thin: number } | null }
   volume7dUsd?: number | null
   /** Venues read straight from their contracts (server/peddles.mjs). `live` once every chain is scanned to head. */

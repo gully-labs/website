@@ -309,7 +309,7 @@ export function tapeItems(l: Live): TapeItem[] {
           ? { icon: 'activity', k: NAMES[v.key] || v.key, text: 'could not be read' }
           : v.noUsd
             ? v.chainTvl
-              ? { icon: 'coins', k: NAMES[v.key] || v.key, text: 'value locked (testnet)', v: fmtUsd(v.chainTvl.totalUsd) }
+              ? { icon: 'coins', k: NAMES[v.key] || v.key, text: `total value (testnet)${v.chainTvl.volume24hUsd != null ? ` · 24h volume ${fmtUsd(v.chainTvl.volume24hUsd)}` : ''}`, v: fmtUsd(v.chainTvl.totalUsd) }
               : { icon: 'coins', k: NAMES[v.key] || v.key, text: 'launches on testnet', v: v.counts?.launches == null ? '—' : String(v.counts.launches) }
             : { icon: 'coins', k: NAMES[v.key] || v.key, text: 'value locked', v: fmtUsd(v.tvlUsd) },
       )

@@ -436,21 +436,32 @@ async function peddlequest() {
 }
 
 /**
- * Gully Chain's value locked in dollars: DeFi + bridged, as the shared indexer sums it (GET /stats/chain-tvl, one answer
- * for every Gully surface). null when the answer is missing, not ok/partial, has no total or is older than 15 minutes:
- * callers show a quiet "not available", never a hostname or a retry text.
+ * Gully Chain's numbers in dollars from the ONE shared indexer answer (GET /stats/chain, read by every Gully surface):
+ * total value = all value bridged in, counted once; DeFi is a part of it (never added); volume in USD at trade time.
+ * null when the answer is missing, not ok/partial, has no total or is older than 15 minutes: callers show a quiet
+ * "not available", never a hostname or a retry text.
  */
 export async function gullyChainTvl(nowSec = Date.now() / 1000) {
   try {
-    const r = await gullyIndexerGet('/stats/chain-tvl', 60_000)
+    const r = await gullyIndexerGet('/stats/chain', 60_000)
     const o = r?.body
     if (r?.status !== 200 || !o || (o.status !== 'ok' && o.status !== 'partial')) return null
-    const usd = (x) => (x && typeof x.usd === 'number' && Number.isFinite(x.usd) ? x.usd : null)
-    const totalUsd = usd(o.total)
+    const n = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null)
+    const totalUsd = n(o.totalValueUsd)
     if (totalUsd === null) return null
     const updatedAt = typeof o.updatedAt === 'number' ? o.updatedAt : null
     if (updatedAt !== null && nowSec - updatedAt > 900) return null
-    return { totalUsd, defiUsd: usd(o.defi), bridgedUsd: usd(o.bridged), updatedAt: updatedAt === null ? null : new Date(updatedAt * 1000).toISOString() }
+    const v = o.volume || {}
+    return {
+      totalUsd,
+      defiUsd: n(o.defiTvlUsd),
+      bridgedUsd: totalUsd,
+      volume24hUsd: n(v.h24),
+      volume7dUsd: n(v.d7),
+      volumeAllUsd: n(v.all),
+      txs24h: n(o.txs?.h24),
+      updatedAt: updatedAt === null ? null : new Date(updatedAt * 1000).toISOString(),
+    }
   } catch {
     return null
   }
@@ -476,7 +487,7 @@ async function gullychain() {
     native: { symbol: n.symbol, testnet: true, volume24h: n.volume24h, volumeAll: n.volumeAll, liquidity: n.liquidity, mcap: n.mcap, daily: n.daily, usd: n.usd ?? null },
     testnet: true,
     noUsd: true,
-    // Testnet value in dollars (DeFi + bridged), shown on its own and still kept out of every real-money total.
+    // Testnet value and volume in dollars (GET /stats/chain), shown on its own and still kept out of every real-money total.
     chainTvl,
     counts: f.counts,
     chains: [{ chainId: GULLY_CHAIN.id, name: GULLY_CHAIN.name, testnet: true }],
