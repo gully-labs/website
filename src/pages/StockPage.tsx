@@ -21,6 +21,7 @@ import { ageText, CHAIN_NAME, DOWN, fmtCompactUsd, fmtGap, fmtPp, gapColor, gapP
 import { APP_URL, isLocalHost } from '../site-host'
 import { eyebrow } from '../components/ui'
 import { StockSwap } from '../components/swap/StockSwap'
+import { BestPriceNow } from '../components/tracker/BestPriceNow'
 import { HolderMap } from '../components/holders/HolderMap'
 import { HoldersChip } from '../components/holders/HoldersChip'
 import { TokenLogo } from '../components/logos/TokenLogo'
@@ -203,6 +204,7 @@ function Body({ data, row }: { data: Tracker; row: TrackerRow }) {
         <div className="flex min-w-0 flex-col gap-5">
           <div id="swap" className={`${card} scroll-mt-24`} style={rise(5)}>
             <h2 className="m-0 font-display text-h4 font-bold uppercase">Swap {row.ticker}</h2>
+            <BestPriceNow row={row} />
             <StockSwap row={row} alerts={alerts} />
           </div>
           <div className={card} style={rise(6)}>
