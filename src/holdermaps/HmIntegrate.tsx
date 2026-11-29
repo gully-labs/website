@@ -71,7 +71,20 @@ export function HmIntegrate({ chain, token, symbol }: { chain: string | null; to
           })}
         </div>
         {!fmt ? (
-          <p className="hm-note">Pick a format to get its snippet{real ? (symbol ? ` for $${symbol}` : ' for this token') : ''}. Free, no key needed for the embed, the widget and the badge.</p>
+          <>
+            <p className="hm-note">Pick a format to get its snippet{real ? (symbol ? ` for $${symbol}` : ' for this token') : ''}. Free, no key needed for the embed, the widget and the badge.</p>
+            <ul className="hmt-fmts" aria-label="What each format gives you">
+              {FMTS.map((f) => {
+                const I = f.icon
+                return (
+                  <li key={f.id}>
+                    <I className="hm-ic" aria-hidden />
+                    <span><b>{f.label}</b> {f.what}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          </>
         ) : (
           <>
             <p className="hm-note">{FMTS.find((f) => f.id === fmt)?.what}</p>
