@@ -419,7 +419,16 @@
 .hmt-sh { align-items: center; margin-bottom: 12px }
 .hmt-today { margin-bottom: 12px }
 @media (min-width: 1000px) { .hmt-today { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: stretch } .hmt-today .gt-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
-#chains, #build { align-self: start }
+#chains { align-self: start }
+/* The integrate panel stands as tall as the chain table beside it (that table grows with the roster), so the row
+   never ends in an empty block; with no format picked it lists what each format gives you. */
+#build { align-self: stretch; display: flex; flex-direction: column }
+#build > .hmt-card { flex: 1 }
+.hmt-fmts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
+.hmt-fmts li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; font-size: 13px; line-height: 1.5; color: var(--hm-muted) }
+.hmt-fmts .hm-ic { width: 16px; height: 16px; margin-top: 2px; color: var(--hm-yellow) }
+.hmt-fmts b { color: #fff; font-weight: 600 }
+.hmt-empty .hm-btn { min-height: 44px }
 .hmt-tabs .hmt-tab { min-height: 44px }
 /* The token page: the map first */
 .hmt-crumbs { gap: 2px 8px }
