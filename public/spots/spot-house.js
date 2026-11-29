@@ -16,7 +16,8 @@
     return false;
   }
   function theme(cfg) {
-    var t = document.documentElement.getAttribute('data-theme') || (cfg.house && cfg.house.theme);
+    // the page's own dark/light wins; a page whose data-theme is a kit name (Gully Chain 'night') takes the host's house.theme
+    var a = document.documentElement.getAttribute('data-theme'), t = a === 'dark' || a === 'light' ? a : (cfg.house && cfg.house.theme) || a;
     if (t === 'dark' || t === 'light') return t;
     return root.matchMedia && root.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   }
