@@ -29,7 +29,8 @@ const GH = 'gully-labs'
 const REPOS = [
   { repo: 'sdk', branch: 'main' },
   { repo: 'umami', branch: 'gully/analytics' },
-  ...['arbitrum-orbit-deployment-ui', 'orbit-setup-script', 'orbit-monitoring-tools', 'arbitrum-token-bridge', 'arbitrum-token-lists', 'stylus-sdk-rs', 'stylus-hello-world'].map((repo) => ({ repo, branch: 'gully/main' })),
+  // public forks only (arbitrum-orbit-deployment-ui, orbit-setup-script, orbit-monitoring-tools, arbitrum-token-lists are private)
+  ...['arbitrum-token-bridge', 'stylus-sdk-rs', 'stylus-hello-world'].map((repo) => ({ repo, branch: 'gully/main' })),
   { repo: '.github', branch: 'main', file: 'profile/README.md', title: 'Gully Labs on GitHub' },
   { repo: 'gully-core-sdk', branch: 'main' },
 ]
@@ -136,7 +137,10 @@ export async function refreshRemote({ fetchImpl = fetch, sources = remoteSources
         if (rejected.length) console.error(`ask remote: ${s.key}: ${rejected.length} chunk(s) refused by the public-text guard (${[...new Set(rejected.map((x) => x.reason))].join(', ')})`)
         next.sources[s.key] = { label: s.label, ok: true, at: now, lastGoodAt: now, error: null, rejected: rejected.length, chunks }
       } catch (e) {
-        next.sources[s.key] = { label: s.label, ok: false, at: now, lastGoodAt: old?.lastGoodAt ?? null, error: String(e?.message ?? e).slice(0, 200), chunks: old?.chunks ?? [] }
+        const error = String(e?.message ?? e).slice(0, 200)
+        // a GitHub README that answers 404 is gone or its repo went private: the last copy must not stay public
+        const gone = s.key.startsWith('github:') && /^HTTP 404\b/.test(error)
+        next.sources[s.key] = { label: s.label, ok: false, at: now, lastGoodAt: old?.lastGoodAt ?? null, error, chunks: gone ? [] : (old?.chunks ?? []) }
       }
     }),
   )

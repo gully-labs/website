@@ -38,6 +38,14 @@ test('public-text guard: refuses internal data, lets public docs through', () =>
   assert.deepEqual(rejected.map((r) => r.reason), ['server path'])
 })
 
+test('public-text guard: a private repo in the source LINK is refused, a public fork link is kept', () => {
+  const priv = chunk({ url: 'https://github.com/gully-labs/arbitrum-orbit-deployment-ui/blob/gully/main/README.md', text: 'Deploy an Orbit chain from the browser.' })
+  const pub = chunk({ url: 'https://github.com/gully-labs/arbitrum-token-bridge/blob/gully/main/README.md', text: 'The token bridge UI.' })
+  const { kept, rejected } = guardChunks([priv, pub])
+  assert.deepEqual(kept, [pub])
+  assert.deepEqual(rejected.map((r) => r.reason), ['private repo'])
+})
+
 test('public-text guard: the committed index and the corpus build are clean', () => {
   const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/data/ask-index.json'), 'utf8'))
   const { rejected } = guardChunks(d.chunks)
