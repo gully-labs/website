@@ -19,7 +19,7 @@ const data = {
   hub: { chain: { head: 4501 }, gateway: { ok: 5, total: 6, networks: [{ alias: 'gully-testnet', state: 'OK' }, { alias: 'base', state: 'DOWN' }] }, services: [svc('gully-id', 'up', 120), svc('safe', 'up', 180), svc('ai-api', 'coming', null), svc('pay', 'down', null)] },
   products: { chain: { hourly: [{ txs: 3 }, { txs: 0 }] }, activity: { hourly: [{ launches: 2, trades: 1, swaps: 0 }] }, holders: { daily: [{ maps: 5 }] }, security: { daily: [{ scans: 0 }], total: 0 } },
   live: { id: { totals: { users: 35 }, dailySignins: [{ n: 4 }] }, pay: { services: { api: 'operational', webhooks: 'degraded' } } },
-  stats: { totals: { tvlUsd: 64884 }, venues: [{ key: 'peddles', state: 'ok', tvlUsd: 64884, daily: [{ v: 1 }, { v: 2 }] }] },
+  stats: { totals: { tvlUsd: 64884 }, venues: [{ key: 'peddles', state: 'ok', tvlUsd: 64884, daily: [{ v: 1 }, { v: 2 }] }, { key: 'gullychain', state: 'ok', tvlUsd: null, chainTvl: { totalUsd: 17462.68 } }] },
 }
 const meta = pageMeta('gullylabs.xyz', '/preview/landing')
 const html = await L.renderLanding(headTags(meta), data)
@@ -42,11 +42,16 @@ test('the first response is the page: one h1, products, footer and figures, no l
   assert.ok(!/gully safe|safe\.gullychain|deepcore/i.test(html))
 })
 
+test('/projects shows Gully Chain total value from GET /stats/chain, marked for the agree check, testnet-labelled', () => {
+  assert.match(phtml, /<small>Gully Chain value · testnet<\/small><b data-chain-stat="total-value"[^>]*>\$17\.5K<\/b>/)
+})
+
 test('a source that cannot be read shows a dash, never a zero or an invented figure', async () => {
   const none = await L.renderLanding(headTags(meta), { hub: null, products: null, live: null, stats: null })
   assert.ok(none.includes('data-b="up">–<') && none.includes('data-b="ms">–<') && none.includes('data-b="block">–<'))
   const noneP = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), { hub: null, products: null, live: null, stats: null })
   assert.ok(noneP.includes('data-b="up">–<') && noneP.includes('data-b="tvl">–<'))
+  assert.match(noneP, /data-chain-stat="total-value"[^>]*>–</)
   const c = G.cards({})
   for (const [k, v] of Object.entries(c)) if (v.how == null) assert.equal(v.value, '–', k)
 })

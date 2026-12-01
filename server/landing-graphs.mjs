@@ -307,6 +307,8 @@ export function board({ hub, stats }) {
     ms: ms.length ? `${Math.round(ms.reduce((a, b) => a + b, 0) / ms.length)} ms` : '–',
     block: fmtInt(hub?.chain?.head),
     tvl: fmtUsd(stats?.totals?.tvlUsd),
+    // Gully Chain's total value (GET /stats/chain, all value bridged in, counted once; testnet, kept out of the real-money total)
+    chain: fmtUsd(stats?.venues?.find((v) => v.key === 'gullychain')?.chainTvl?.totalUsd),
     vol: fmtUsd(stats?.totals?.volumeAllUsd),
     cells: svcs.map(cell).join(''),
     pulse: line(series, 'Mean response time across every surface, last hour', hub ? 'No response times yet' : ''),
