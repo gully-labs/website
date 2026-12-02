@@ -295,12 +295,15 @@ export function gullyChainComponents(h) {
   return out
 }
 
-async function checkGullyChain() {
+/* Not part of the public round since 2026-12-01 (owner: no testnet on production sites): the test network's RPC and
+   indexer heads are on status.gullylabs.xyz and gullychain.xyz. Kept for a caller that wants the reading. */
+export async function checkGullyChain() {
   return gullyChainComponents(await gullyChainHealth())
 }
 
 function checkHolders() {
-  const out = [r('holders-gully', 'holders', 'Holder Map: Gully Chain Testnet', 'up', 'Read from the chain’s own archive node (every Transfer) and our indexer.')]
+  // (No row for the test network: this page lists production services. Owner, 2026-12-01.)
+  const out = []
   for (const [key, label] of [['robinhood', 'Robinhood Chain'], ['bsc', 'BNB Chain'], ['solana', 'Solana']]) {
     out.push(holderChainAvailable(key) ? r(`holders-${key}`, 'holders', `Holder Map: ${label} stock tokens`, 'up', 'Holder data source configured.') : r(`holders-${key}`, 'holders', `Holder Map: ${label} stock tokens`, 'off', `Holder data is not available on ${label} yet.`))
   }
@@ -321,7 +324,7 @@ async function settle(name, fn) {
 export async function runChecks({ now = Date.now(), record = true } = {}) {
   if (running) return running
   running = (async () => {
-    const groups = await Promise.all([settle('api', checkApi), settle('tracker', checkTracker), settle('telegram', checkTelegram), settle('telegram-gate', checkNewsGate), settle('payments', checkPayments), settle('pay-feeproxy', checkFeeProxy), settle('ai', checkAi), settle('security', checkSecurity), settle('monitors', checkMonitors), settle('holders', checkHolders), settle('gullychain', checkGullyChain)])
+    const groups = await Promise.all([settle('api', checkApi), settle('tracker', checkTracker), settle('telegram', checkTelegram), settle('telegram-gate', checkNewsGate), settle('payments', checkPayments), settle('pay-feeproxy', checkFeeProxy), settle('ai', checkAi), settle('security', checkSecurity), settle('monitors', checkMonitors), settle('holders', checkHolders)])
     const results = groups.flat()
     results.push(...(await settle('ai-surfaces', async () => checkSurfaces(r))))
     if (record) recordResults(results, now)

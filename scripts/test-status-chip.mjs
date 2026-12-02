@@ -90,13 +90,13 @@ test('every card of the landing goes through the mapping', () => {
 })
 
 test('product pages, the map and the board follow the same mapping', () => {
-  const hub = hubOf(svc('safe', 'checking'), svc('gully-id', 'up', 100), svc('street', 'up', 80), svc('indexer', 'down'), svc('holders', 'down'))
+  const hub = hubOf(svc('safe', 'checking'), svc('gully-id', 'up', 100), svc('core-site', 'up', 80), svc('core-app', 'down'), svc('holders', 'down'))
   const v = productView({ hub }, { card: null, hub: ['safe'], metric: null })
   assert.deepEqual([v.state, v.word, v.ms], ['reading', 'Checking', '–'])
-  const m = mapNodes({ hub, stages: { multisig: 'Live', holdermaps: 'Live', core: 'Testnet' } })
+  const m = mapNodes({ hub, stages: { multisig: 'Live', holdermaps: 'Live', core: 'Open beta' } })
   assert.deepEqual([m.multisig.tag, m.multisig.cls], ['Live', 'live'], 'a missed check keeps the stage, never Down')
   assert.deepEqual([m.holdermaps.tag, m.holdermaps.cls], ['Down', 'down'], 'confirmed down says Down')
-  assert.equal(m.core.tag, 'Testnet', 'one of two down is not Down')
+  assert.equal(m.core.tag, 'Open beta', 'one of two down is not Down')
   const c = cards({ hub })
   assert.deepEqual([c.multisig.state, c.holdermaps.state, c.core.state, c.id.state], ['reading', 'down', 'degraded', 'live'])
   // A venue whose figures could not be read is not an outage.

@@ -35,7 +35,7 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
   },
   '/explain': {
     title: 'Explain a transaction in plain words',
-    description: 'Paste a Gully Chain testnet transaction: Zayden, the Gully AI assistant, explains what it did, who paid and what moved, every figure read from the chain.',
+    description: 'Coming soon: paste a transaction and Zayden, the Gully AI assistant, explains what it did, who paid and what moved, with every figure read from the chain.',
   },
   '/ai-tools': {
     title: 'Use Gully with AI tools',

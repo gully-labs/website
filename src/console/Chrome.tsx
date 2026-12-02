@@ -9,7 +9,7 @@ import { APP_URL } from '../site-host'
 import { FOOTER_COPY, FOOTER_LEGAL, FOOTER_LINKS, FOOTER_MORE, FOOTER_TAGLINE, headerNav, PAGES_NAV, type NavLinkDef } from '../content/nav'
 import { ic, LivePill } from './ui'
 import { ThemeToggle } from '../components/ThemeToggle'
-import { PRODUCTS } from '../terminal/catalog'
+import { isTestnetOnly, PRODUCTS } from '../terminal/catalog'
 import { PRODUCT_ICON } from './productIcons'
 import { PEDDLE_FAMILY, type PeddleKey } from '../pages/hub/hubData'
 
@@ -153,10 +153,18 @@ export function ConsoleSheet({ home, close }: { home: boolean; close: () => void
         <ul className="sheet-list">
           {PRODUCTS.map((p) => (
             <li key={p.slug}>
-              <Link to={`/products/${p.slug}`} aria-current={pathname === `/products/${p.slug}` ? 'page' : undefined} onClick={close}>
-                {ic(PRODUCT_ICON[p.slug])}
-                <span className="lbl">{p.name}</span>
-              </Link>
+              {isTestnetOnly(p) ? (
+                // A product on a test network opens its own site, labelled (owner, 2026-12-01: no testnet on this site).
+                <a href={p.url} target="_blank" rel="noopener noreferrer" onClick={close}>
+                  {ic(PRODUCT_ICON[p.slug])}
+                  <span className="lbl">{p.name} · Testnet</span>
+                </a>
+              ) : (
+                <Link to={`/products/${p.slug}`} aria-current={pathname === `/products/${p.slug}` ? 'page' : undefined} onClick={close}>
+                  {ic(PRODUCT_ICON[p.slug])}
+                  <span className="lbl">{p.name}</span>
+                </Link>
+              )}
             </li>
           ))}
         </ul>
@@ -202,10 +210,17 @@ export function ConsoleFooter() {
               <ul>
                 {PRODUCTS.filter((p) => p.group === g).map((p) => (
                   <li key={p.slug}>
-                    <Link to={`/products/${p.slug}`}>
-                      {ic(PRODUCT_ICON[p.slug])}
-                      <span className="lbl">{p.name}</span>
-                    </Link>
+                    {isTestnetOnly(p) ? (
+                      <a href={p.url} target="_blank" rel="noopener noreferrer">
+                        {ic(PRODUCT_ICON[p.slug])}
+                        <span className="lbl">{p.name} · Testnet</span>
+                      </a>
+                    ) : (
+                      <Link to={`/products/${p.slug}`}>
+                        {ic(PRODUCT_ICON[p.slug])}
+                        <span className="lbl">{p.name}</span>
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

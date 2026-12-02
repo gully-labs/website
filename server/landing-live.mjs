@@ -1,6 +1,6 @@
 // The landing's only script (served at /landing/live.js). The page is complete without it: this keeps the figures,
 // graphics and board current from the same-origin APIs, and shows toasts for real events only. No framework.
-import { board, cards, coreBars, mapNodes, METRIC, metricNote, ptTime, serviceView, toolLine, trackerView } from '/landing/graphs.mjs'
+import { board, cards, mapNodes, ptTime, serviceView, toolLine, trackerView } from '/landing/graphs.mjs'
 
 const data = JSON.parse(document.getElementById('boot')?.textContent ?? '{}')
 const SOURCES = { hub: ['/api/hub', 60_000], products: ['/api/hub/products', 120_000], live: ['/api/hub/live', 60_000], stats: ['/api/stats', 60_000], tracker: ['/api/tracker', 60_000] }
@@ -12,8 +12,6 @@ function set(el, html) {
   if (drawn.has(el)) el.innerHTML = html
   drawn.set(el, html)
 }
-
-let metric = document.querySelector('[data-tab][aria-selected="true"]')?.dataset.metric ?? null
 
 function draw() {
   const c = cards(data)
@@ -44,7 +42,7 @@ function draw() {
     g.classList.toggle('is-up', v.up)
   })
   const b = board(data)
-  for (const [k, key] of [['up', 'up'], ['up2', 'up'], ['vol', 'vol'], ['tvl', 'tvl'], ['ms', 'ms'], ['block', 'block']]) {
+  for (const [k, key] of [['up', 'up'], ['up2', 'up'], ['vol', 'vol'], ['tvl', 'tvl'], ['ms', 'ms']]) {
     const el = document.querySelector(`[data-b="${k}"]`)
     if (el && el.textContent !== b[key]) el.textContent = b[key]
   }
@@ -54,8 +52,6 @@ function draw() {
   if (pulse) set(pulse, b.pulse)
   const at = document.querySelector('[data-b="at"]')
   if (at) at.textContent = ptTime()
-  const core = document.querySelector('[data-b="core"]')
-  if (core && metric) set(core, coreBars(data.products, metric))
   // The stock tracker card (the home page): its figures and the widest gaps.
   if (document.querySelector('[data-tk-chart]')) {
     const t = trackerView(data.tracker)
@@ -104,7 +100,6 @@ function toast(title, text, href, asked = false) {
   stack.append(t)
   setTimeout(() => t.remove(), 7000)
 }
-const FEED = { launch: 'New launch', token: 'New token', trade: 'New trade' }
 function events(name, prev, next) {
   if (name === 'hub' && prev) {
     const was = new Map(prev.services.map((s) => [s.key, s.state]))
@@ -114,11 +109,6 @@ function events(name, prev, next) {
       if (s.state === 'down' && w && w !== 'down') toast('Service down', s.name, '/status')
       else if (s.state === 'up' && w === 'down') toast('Back up', s.name, '/status')
     }
-  }
-  if (name === 'live' && prev?.feed) {
-    const seen = new Set(prev.feed.items.map((i) => i.id))
-    const fresh = (next.feed?.items ?? []).find((i) => !seen.has(i.id) && FEED[i.kind])
-    if (fresh) toast(FEED[fresh.kind], `On Gully Chain, block ${fresh.block}`, '/products/gully-core')
   }
 }
 
@@ -162,12 +152,6 @@ function pickTab(btn) {
   }
   // The home page: each service has a picture beside its panel.
   document.querySelectorAll('[data-for]').forEach((d) => (d.hidden = d.dataset.for !== btn.dataset.tab))
-  // /projects: the Gully Core builds share one live chart.
-  if (btn.dataset.metric) {
-    metric = btn.dataset.metric
-    document.querySelector('[data-b="mname"]').textContent = METRIC[metric]
-    document.querySelector('[data-b="mnote"]').textContent = metricNote(metric)
-  }
   draw()
 }
 tabs.forEach((t, i) => {

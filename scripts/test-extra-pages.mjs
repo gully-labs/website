@@ -24,13 +24,15 @@ test('/downloads: every group, coming soon items carry no store link or badge, l
   assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1)
   assert.ok(html.includes('application/ld+json'))
 })
-test('/explain: form only when the flag is on, an honest closed state otherwise', () => {
+// Owner, 2026-12-02: the explainer reads a test network today, so the page is Coming soon whatever the server flag says.
+test('/explain: Coming soon, with no form and no script, flag on or off', () => {
   const old = process.env.AI_EXPLAIN_TX
-  process.env.AI_EXPLAIN_TX = '0'
-  assert.ok(!renderExplain(head).includes('id="xform"') && renderExplain(head).includes('Opening soon'))
-  process.env.AI_EXPLAIN_TX = '1'
-  const on = renderExplain(head)
-  assert.ok(on.includes('id="xform"') && on.includes('/gl-kit/explain.js') && on.includes('fixed template'))
+  for (const flag of ['0', '1']) {
+    process.env.AI_EXPLAIN_TX = flag
+    const html = renderExplain(head)
+    assert.ok(html.includes('Coming soon') && html.includes('fixed template'), `flag ${flag}`)
+    assert.ok(!/id="xform"|<form|<input|\/gl-kit\/explain\.js|test\s?net/i.test(html), `flag ${flag}: no form, script or test-network wording`)
+  }
   if (old === undefined) delete process.env.AI_EXPLAIN_TX; else process.env.AI_EXPLAIN_TX = old
 })
 test('/ai-tools: every tool says Live or Coming soon; nothing unpublished is offered as an install that works today', () => {

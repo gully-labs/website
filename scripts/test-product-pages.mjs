@@ -14,7 +14,7 @@ const CONTENT = JSON.parse(fs.readFileSync(new URL('../server/data/page-content.
 
 const svc = (key, state, ms) => ({ key, name: key, state, ms, history: [{ ms: 100 }, { ms: ms ?? null }] })
 const data = {
-  hub: { chain: { head: 4501 }, gateway: { ok: 5, total: 6, networks: [] }, services: [svc('gully-id', 'up', 120), svc('street', 'up', 90), svc('indexer', 'down', null), svc('safe', 'up', 300)] },
+  hub: { chain: { head: 4501 }, gateway: { ok: 5, total: 6, networks: [] }, services: [svc('gully-id', 'up', 120), svc('core-site', 'up', 90), svc('core-app', 'down', null), svc('safe', 'up', 300)] },
   products: { chain: { recent: [{ txs: 3 }] }, activity: { hourly: [{ launches: 2, trades: 1, swaps: 0 }] }, holders: { daily: [{ maps: 5 }] }, security: { total: 4 } },
   live: { id: { totals: { users: 35 } }, pay: { services: { api: 'operational' } } },
   stats: { venues: [] },
@@ -52,7 +52,7 @@ test('a source that cannot be read shows a dash, never a zero', async () => {
 })
 
 test('the figures are the probes: a down surface counts, a null reading is left out; one of two down is degraded, not down', () => {
-  const v = G.productView(data, { card: 'core', hub: ['street', 'indexer'], metric: 'launches' })
+  const v = G.productView(data, { card: 'core', hub: ['core-site', 'core-app'] })
   assert.equal(v.up, '1/2')
   assert.equal(v.ms, '90 ms')
   assert.equal(v.answered, '75.0%')
@@ -72,7 +72,7 @@ test('Core pages state the one fee', async () => {
 })
 
 test('kit colours only, times in PT, script budget', async () => {
-  const html = await P.renderProduct('', 'product', 'chain', data)
+  const html = await P.renderProduct('', 'product', 'pay', data)
   assert.ok(!/#00[bBfF][0-9a-fA-F]{4}|cyan/i.test(html.replace(/<script[\s\S]*?<\/script>/g, '')))
   assert.ok(/M PT</.test(html))
   const js = ['server/product-live.mjs', 'server/landing-graphs.mjs'].map((f) => fs.readFileSync(new URL(`../${f}`, import.meta.url)))

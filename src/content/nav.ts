@@ -64,4 +64,4 @@ export const FOOTER_LEGAL: NavLinkDef[] = [
 ]
 
 export const FOOTER_TAGLINE = 'You Think It, We Ship It. · Web3 product studio and development services'
-export const FOOTER_COPY = '© 2026 Gully Labs LLC · Figures are read live from each product and the Gully Chain testnet; a source that cannot be read says so.'
+export const FOOTER_COPY = '© 2026 Gully Labs LLC · Figures are read live from each product; a source that cannot be read says so.'

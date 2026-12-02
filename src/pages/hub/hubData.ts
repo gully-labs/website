@@ -158,7 +158,9 @@ export function curve(a: [number, number], b: [number, number], c: [number, numb
   return `M${a[0]} ${a[1]} Q${(mx + (dx / d) * k).toFixed(1)} ${(my + (dy / d) * k).toFixed(1)} ${b[0]} ${b[1]}`
 }
 
-/** What is new across Gully Labs (owner, 2026-11-26: every surface lists the newest features and projects), each with
+/** No testnet on gullylabs.xyz (owner, 2026-12-01): a feature that runs only on a test network is 'In build' here, with
+ *  no test-network wording; its own site says where it stands.
+ *  What is new across Gully Labs (owner, 2026-11-26: every surface lists the newest features and projects), each with
  *  its state today as the stack registry and the live checks read it. 'In build' = built or building, not open yet. */
 export type LatestState = 'Live' | 'Testnet' | 'Devnet' | 'In build' | 'Planned'
 export const LATEST: { key: string; name: string; line: string; state: LatestState; href: string; icon: string }[] = [
@@ -167,10 +169,10 @@ export const LATEST: { key: string; name: string; line: string; state: LatestSta
   { key: 'gid', name: 'Gully ID sign-in and wallet', line: 'Email, wallet, Solana or passkey today; Google, Apple, X and Telegram as their keys arrive. One wallet address on five chains.', state: 'Live', href: 'https://gullyid.xyz', icon: I('id') },
   { key: 'chain-api', name: 'Gully Chain API', line: 'Etherscan-compatible calls on your Gully RPC key, with the same plans.', state: 'Live', href: 'https://gullyrpc.xyz/docs', icon: I('rpc') },
   { key: 'pay', name: 'Gully Pay at 0.85%', line: 'Stablecoin and x402 payments now cost 0.85% per payment.', state: 'Live', href: 'https://gullypay.xyz/pricing', icon: I('pay') },
-  { key: 'core-solana', name: 'Gully Core on Solana', line: 'The same Gully Core features and fees on Solana: CP-Swap and launches on devnet, router quotes live.', state: 'Devnet', href: 'https://docs.gullycore.xyz/solana/', icon: I('core') },
-  { key: 'mirrors', name: 'kre8 coin mirrors', line: 'Each kre8 coin mirrored to other chains at one address; automatic mirrors are being switched on.', state: 'Testnet', href: 'https://kre8.fun', icon: I('kre8') },
+  { key: 'core-solana', name: 'Gully Core on Solana', line: 'The same Gully Core features and fees, coming to Solana.', state: 'In build', href: 'https://docs.gullycore.xyz/solana/', icon: I('core') },
+  { key: 'mirrors', name: 'kre8 coin mirrors', line: 'Each kre8 coin mirrored to other chains at one address.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
   { key: 'portal', name: 'Gully Chain Portal', line: 'Your Gully ID pass on Gully Chain: wallet, swap, apps, rewards and connected-app controls.', state: 'In build', href: 'https://gullychain.xyz', icon: I('chain') },
-  { key: 'kre8-apps', name: 'kre8, kre8 Radio and kre8 Films apps', line: 'Phone apps for kre8, creator radio and premieres; the kre8 web app runs on testnet today.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
+  { key: 'kre8-apps', name: 'kre8, kre8 Radio and kre8 Films apps', line: 'Phone apps for kre8, creator radio and premieres.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
   { key: 'studio', name: 'Gully Studio Animation', line: 'Our own AI-made shows, beside the games.', state: 'In build', href: 'https://gullystudio.xyz', icon: I('studio') },
   { key: 'multichain', name: 'Multichain launches', line: 'One kre8 coin on Gully Chain, Base, BNB Chain and Robinhood Chain at one price, rehearsed on mainnet copies first.', state: 'Planned', href: 'https://kre8.fun', icon: I('kre8') },
 ]

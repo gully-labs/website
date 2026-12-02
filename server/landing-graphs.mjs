@@ -1,7 +1,9 @@
 // The landing's graphics, as plain functions from live data to SVG strings. One file for both sides: server/landing.mjs
 // draws them into the first HTML from the last known figures, and the browser imports this same file (served at
 // /landing/graphs.mjs) to redraw them on every poll, so the page never changes shape when it goes live.
-// Every number comes from /api/hub, /api/hub/products, /api/hub/live or /api/stats. A source that cannot be read gives
+// Every number comes from /api/hub, /api/hub/products, /api/hub/live or /api/stats. Mainnet data only (owner, 2026-12-01:
+// "take testnet off our production sites"): no block height, launch, trade or value of a test network is drawn here; a
+// product that runs only on a test network shows its stage word and links to its own site. A source that cannot be read gives
 // an empty frame and "–", never a zero. A graphic with no data source is a diagram of how the feature works, and says so
 // in its caption (`how`): it carries no figures, and the real number sits beside it.
 
@@ -80,20 +82,6 @@ export const diagrams = {
   quest: () => svg(`<g>${[0, 1, 2].map((i) => `${node(30 + i * 62, 40, 15, i < 2)}${i < 2 ? wire(`M${45 + i * 62} 40H${77 + i * 62}`) : ''}`).join('')}${wire('M169 40H190')}${head(198, 40)}${box(200, 26, 36, 28, true, 'XP')}<text class="g-t" x="92" y="78" text-anchor="middle">Verified quests</text></g>`, 'Diagram: complete verified steps and earn the proof'),
 }
 
-/** The newest blocks as a chain: each block's fill is how many transactions it held. */
-export function blocks(recent, label) {
-  const b = (recent ?? []).slice(-9)
-  if (!b.length) return empty(label, 'No blocks read right now')
-  const max = Math.max(1, ...b.map((x) => x.txs ?? 0))
-  const size = 22
-  const gap = (W - b.length * size) / Math.max(1, b.length - 1)
-  return svg(b.map((x, i) => {
-    const px = i * (size + gap)
-    const fill = Math.max(3, ((x.txs ?? 0) / max) * size)
-    return `<rect class="g-box" x="${px.toFixed(1)}" y="30" width="${size}" height="${size}" rx="4"/><rect class="g-bar" style="--i:${i}" x="${px.toFixed(1)}" y="${(52 - fill).toFixed(1)}" width="${size}" height="${fill.toFixed(1)}" rx="4"/>${i < b.length - 1 ? `<path class="g-link" d="M${(px + size).toFixed(1)} 41h${gap.toFixed(1)}"/>` : ''}`
-  }).join('') + `<text class="g-t" x="0" y="72">Newest blocks, filled by transactions</text>`, label)
-}
-
 /** One key in the middle, one spoke per network the gateway serves, filled when it answers. */
 export function spokes(nets, label) {
   if (!nets.length) return empty(label)
@@ -160,6 +148,7 @@ export const KEYS = {
   studio: ['studio', 'studio-dev', 'studio-docs'],
   ai: ['gullyai', 'ai-api'],
   multisig: ['safe'],
+  core: ['core-site', 'core-app'],
 }
 
 /** A figure worth showing: a dash for a source that cannot be read, nothing for a value too small to say anything. */
@@ -168,7 +157,6 @@ const usd = (v, min = 1000) => (num(v) == null || v < min ? '' : fmtUsd(v))
 /** One card per product: { state, value, unit, graph, how }. `how` marks a graphic as a diagram, not a metric. An empty
     value and unit leave the card's own fixed line (data-fb). */
 export function cards({ hub, products, live, stats }) {
-  const act = products?.activity?.hourly ?? []
   const venue = (k) => (stats?.venues ?? []).find((v) => v.key === k)
   const gw = hub?.gateway
   const how = 'How it works'
@@ -177,12 +165,11 @@ export function cards({ hub, products, live, stats }) {
     const value = usd(v?.tvlUsd)
     return { state: v?.state === 'ok' ? 'live' : 'reading', value, unit: value ? 'value locked' : '', graph: g(), how }
   }
-  const launches = act.length ? sum(act.map((x) => x.launches)) : null
   const maps = (products?.holders?.daily ?? []).length ? sum(products.holders.daily.map((d) => d.maps)) : null
   return {
     id: { state: stateOf(hub, KEYS.id), value: fmtInt(live?.id?.totals?.users), unit: 'accounts', graph: diagrams.id(), how },
     pay: { state: stateOf(hub, KEYS.pay), value: live?.pay ? `${Object.values(live.pay.services).filter((s) => s === 'operational').length}/${Object.keys(live.pay.services).length}` : '–', unit: 'services operational', graph: diagrams.pay(), how },
-    chain: { state: stateOf(hub, KEYS.chain), value: fmtInt(hub?.chain?.head ?? live?.head?.block), unit: 'latest block', graph: blocks(products?.chain?.recent, 'Newest Gully Chain blocks') },
+    chain: { state: stateOf(hub, KEYS.chain), value: '', unit: '', graph: '', how: '' },
     rpc: { state: stateOf(hub, KEYS.rpc), value: gw ? `${gw.ok}/${gw.total}` : '–', unit: 'networks answering', graph: spokes((gw?.networks ?? []).map((n) => ({ ok: n.state === 'OK' })), 'One API key, one spoke per network on the Gully RPC gateway') },
     holdermaps: { state: stateOf(hub, KEYS.holdermaps), value: fmtInt(maps), unit: 'maps opened', graph: diagrams.holders(), how },
     security: { state: stateOf(hub, KEYS.security), value: products?.security?.total ? fmtInt(products.security.total) : '', unit: products?.security?.total ? 'scans run' : '', graph: diagrams.security(), how },
@@ -194,7 +181,7 @@ export function cards({ hub, products, live, stats }) {
     bridge: { state: stateOf(hub, ['bridge']), value: '', unit: '', graph: '', how: '' },
     faucet: { state: stateOf(hub, ['faucet']), value: '', unit: '', graph: '', how: '' },
     explorer: { state: stateOf(hub, ['explorer']), value: '', unit: '', graph: '', how: '' },
-    core: { state: stateOf(hub, ['street', 'indexer']), value: launches ? fmtInt(launches) : '', unit: launches ? 'launches, 24 h' : '', graph: diagrams.core(), how },
+    core: { state: stateOf(hub, KEYS.core), value: '', unit: '', graph: diagrams.core(), how },
     peddleswap: peddle('peddleswap', diagrams.swap),
     peddles: peddle('peddles', diagrams.launch),
     peddlequest: peddle('peddlequest', diagrams.quest),
@@ -220,15 +207,13 @@ function curve(a, b, c, k = 18) {
 }
 
 /** Tag and one-line metric per node, from the live sources. `stages`: each product's stage (Live, Testnet, Open beta,
-    Coming online); a service that is down says so whatever its stage. An unreadable source is a dash, never a zero. */
-export function mapNodes({ hub, products, live, stages = {} }) {
+    Coming online); a service that is down says so whatever its stage. An unreadable source is a dash, never a zero.
+    A Testnet product has no metric: its stage word is all this site says. `facts`: fixed lines read by the server
+    (Gully Core: how many mainnets the manifest lists as live). */
+export function mapNodes({ hub, products, live, stages = {}, facts = {} }) {
   const n = (v, unit) => (num(v) == null ? '–' : `${fmtInt(v)} ${unit}`)
-  const act = products?.activity?.hourly
-  const total = (k) => (act?.length ? sum(act.map((x) => x[k])) : null)
   const pay = live?.pay?.services
   const gw = hub?.gateway
-  const q = hub?.quests
-  const frog = (q?.quests ?? []).filter((x) => /frog hop/i.test(x.title ?? ''))
   const scans = products?.security?.daily
   const api = (hub?.services ?? []).find((s) => s.key === 'ai-api')
   const apiUp = probeState(api) === 'up'
@@ -236,23 +221,23 @@ export function mapNodes({ hub, products, live, stages = {} }) {
   const metric = {
     id: n(live?.id?.signins24h, 'sign-ins 24h'),
     pay: pay ? `${Object.values(pay).filter((s) => s === 'operational').length}/${Object.keys(pay).length} services ok` : '–',
-    chain: num(live?.head?.block ?? hub?.chain?.head) == null ? '–' : `block ${fmtInt(live?.head?.block ?? hub?.chain?.head)}`,
+    chain: '',
     rpc: gw ? `${gw.ok}/${gw.total} networks ok` : '–',
     holdermaps: n(products?.holders?.today, 'maps today'),
     security: scans ? `${fmtInt(sum(scans.map((d) => d.scans)) ?? 0)} scans ${scans.length} d` : '–',
-    studio: !q ? '–' : frog.length ? `${fmtInt(frog.reduce((a, x) => a + (x.completions || 0), 0))} Frog Hop runs` : 'no Frog Hop runs yet',
+    studio: '',
     ai: apiUp ? 'API answering' : 'API coming online',
-    core: n(total('launches'), 'launches 24h'),
-    kre8: n(total('trades'), 'trades 24h'),
+    core: facts.core ?? '',
+    kre8: '',
     multisig: num(safe?.ms) == null ? '–' : `${fmtInt(safe.ms)} ms`,
   }
-  const keys = { ...KEYS, core: ['street', 'indexer'], kre8: ['street'], ai: ['ai-api'] }
+  const keys = { ...KEYS, kre8: ['street'], ai: ['ai-api'] }
   const out = {}
   for (const k of Object.keys(metric)) {
     const st = stateOf(hub, keys[k])
     const stage = k === 'ai' && apiUp ? 'Live' : stages[k] ?? 'Live'
     const down = st === 'down' && stage !== 'Coming online'
-    out[k] = { tag: down ? STATUS_WORD.down : stage, cls: down ? 'down' : /coming/i.test(stage) ? 'soon' : /live/i.test(stage) ? 'live' : 'beta', metric: metric[k], up: st === 'live', soon: /coming/i.test(stage) }
+    out[k] = { tag: down ? STATUS_WORD.down : stage, cls: down ? 'down' : /coming/i.test(stage) ? 'soon' : /live/i.test(stage) ? 'live' : 'beta', metric: /test\s?net/i.test(stage) ? '' : metric[k], up: st === 'live', soon: /coming/i.test(stage) }
   }
   return out
 }
@@ -277,15 +262,6 @@ export function constellation(layout, nodes, data) {
   return `<svg class="cmap-${layout}" viewBox="0 0 ${L.vb[0]} ${L.vb[1]}" role="group" aria-label="The Gully products as a connected map, with a live reading on each"><defs>${clips}</defs><g>${lines}${sparks}</g>${body}</svg>`
 }
 
-/** The Build panel's chart: real Gully Chain testnet activity by the hour, never a drawn curve. */
-export const METRIC = { launches: 'Launches', swaps: 'Swaps', trades: 'Trades', blocks: 'Newest blocks' }
-export const metricNote = (metric) => (metric === 'blocks' ? 'on Gully Chain testnet, filled by transactions' : 'on Gully Chain testnet, last 24 hours')
-export const coreBars = (products, metric) => {
-  if (metric === 'blocks') return blocks(products?.chain?.recent, 'Newest Gully Chain blocks')
-  const hourly = products?.activity?.hourly ?? []
-  return bars(hourly.map((h) => h[metric] ?? 0), `${METRIC[metric]} on Gully Chain testnet, last 24 hours`, `No ${METRIC[metric].toLowerCase()} in the last 24 hours`)
-}
-
 /** One cell of a board: filled when the surface answers, red only when the status source says it is down. */
 const CELL = { up: ['up', 'answering'], down: ['off', 'down'], coming: ['soon', 'coming online'], unknown: ['chk', 'being checked again'] }
 const cell = (s) => `<i class="c ${CELL[probeState(s)][0]}" title="${s.name}: ${CELL[probeState(s)][1]}"></i>`
@@ -305,10 +281,7 @@ export function board({ hub, stats }) {
   return {
     up: hub ? `${up.length}/${real.length}` : '–',
     ms: ms.length ? `${Math.round(ms.reduce((a, b) => a + b, 0) / ms.length)} ms` : '–',
-    block: fmtInt(hub?.chain?.head),
     tvl: fmtUsd(stats?.totals?.tvlUsd),
-    // Gully Chain's total value (GET /stats/chain, all value bridged in, counted once; testnet, kept out of the real-money total)
-    chain: fmtUsd(stats?.venues?.find((v) => v.key === 'gullychain')?.chainTvl?.totalUsd),
     vol: fmtUsd(stats?.totals?.volumeAllUsd),
     cells: svcs.map(cell).join(''),
     pulse: line(series, 'Mean response time across every surface, last hour', hub ? 'No response times yet' : ''),
@@ -318,7 +291,7 @@ export function board({ hub, stats }) {
 /** A reading on the clock people here read: Los Angeles, labelled PT. Instants stay in UTC in the data. */
 export const ptTime = (t = Date.now()) => `${new Date(t).toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' })} PT`
 
-/** Everything a product page shows that moves. `page`: { card, hub: [probe keys], metric }. Same rules as the landing:
+/** Everything a product page shows that moves. `page`: { card, hub: [probe keys] }. Same rules as the landing:
     an unreadable source is a dash and an empty frame, never a zero. */
 export function productView({ hub, products, live, stats }, page) {
   const card = page.card ? cards({ hub, products, live, stats })[page.card] : null
@@ -347,7 +320,6 @@ export function productView({ hub, products, live, stats }, page) {
     answered: all.length ? `${((answered / all.length) * 100).toFixed(1)}%` : '–',
     meanMs: meanMs == null ? '–' : `${meanMs} ms`,
     latency: line(series, 'Mean response time of this product, last hour', state === 'reading' ? 'No response times to show right now' : 'No response times yet'),
-    activity: page.metric === 'blocks' ? blocks(products?.chain?.recent, 'Newest Gully Chain blocks') : page.metric ? coreBars(products, page.metric) : '',
     cells: svcs.map(cell).join(''),
   }
 }
@@ -379,8 +351,8 @@ export function priceBars(plans, label) {
     source to disagree with: it is Live with no figure. `ms` is the line beside the word: the response time when one
     was measured, plain words when not. */
 export function serviceView(data, s) {
-  const v = productView(data, { card: null, hub: s.probes, metric: s.chart === 'blocks' ? 'blocks' : null })
-  const chart = s.chart === 'blocks' ? v.activity : s.chart === 'plans' ? priceBars(data.plans, s.caption) : v.latency
+  const v = productView(data, { card: null, hub: s.probes })
+  const chart = s.chart === 'plans' ? priceBars(data.plans, s.caption) : v.latency
   const probed = s.probes.length > 0
   return { state: probed ? v.state : 'live', word: probed ? v.word : STATUS_WORD.live, ms: probed ? v.note : '', up: probed ? v.up : '–', chart }
 }
