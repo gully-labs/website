@@ -7,7 +7,7 @@ import { Link } from 'react-router'
 import { lineChart, bars as drawBars, type LineChart, type Series } from '../console/charts'
 import { Count, Spark } from '../console/ui'
 import { hubState, type HubBody } from '../console/live'
-import type { LogoDef, ProductDef } from './catalog'
+import { productLink, type LogoDef, type ProductDef } from './catalog'
 import { PRODUCT_BRANDS } from '../data/productBrands.ts'
 
 /* ---------------------------------------------------------------- data ---- */
@@ -398,4 +398,5 @@ export function A({ href, className, children, ariaLabel }: { href: string; clas
   )
 }
 
-export const productHref = (p: ProductDef) => `/products/${p.slug}`
+/** A product's page here, or its own site when it runs only on a test network (catalog.ts productLink). */
+export const productHref = (p: ProductDef) => productLink(p)

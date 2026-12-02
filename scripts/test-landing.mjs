@@ -42,16 +42,19 @@ test('the first response is the page: one h1, products, footer and figures, no l
   assert.ok(!/gully safe|safe\.gullychain|deepcore/i.test(html))
 })
 
-test('/projects shows Gully Chain total value from GET /stats/chain, marked for the agree check, testnet-labelled', () => {
-  assert.match(phtml, /<small>Gully Chain value · testnet<\/small><b data-chain-stat="total-value"[^>]*>\$17\.5K<\/b>/)
+// Owner, 2026-12-01: no testnet on this site. The test network's value, blocks and activity are on gullychain.xyz only
+// (scripts/test-no-testnet.mjs holds the whole rule).
+test('/projects shows mainnet figures only: no Gully Chain test-network value, block or activity chart', () => {
+  assert.ok(!phtml.includes('data-chain-stat') && !/\$17\.5K/.test(phtml) && !phtml.includes('gl-live') && !phtml.includes('projects-live.js'))
+  assert.match(phtml, /<small>Value locked<\/small><b data-b="tvl">\$64\.9K<\/b>/)
+  assert.ok(!html.includes('data-b="block"') && html.includes('<small>Value locked</small><b data-b="tvl">$64.9K</b>'), 'the home page proof row reads value locked, not a block height')
 })
 
 test('a source that cannot be read shows a dash, never a zero or an invented figure', async () => {
   const none = await L.renderLanding(headTags(meta), { hub: null, products: null, live: null, stats: null })
-  assert.ok(none.includes('data-b="up">–<') && none.includes('data-b="ms">–<') && none.includes('data-b="block">–<'))
+  assert.ok(none.includes('data-b="up">–<') && none.includes('data-b="ms">–<') && none.includes('data-b="tvl">–<'))
   const noneP = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), { hub: null, products: null, live: null, stats: null })
   assert.ok(noneP.includes('data-b="up">–<') && noneP.includes('data-b="tvl">–<'))
-  assert.match(noneP, /data-chain-stat="total-value"[^>]*>–</)
   const c = G.cards({})
   for (const [k, v] of Object.entries(c)) if (v.how == null) assert.equal(v.value, '–', k)
 })
@@ -132,11 +135,11 @@ test('the owl, logotype, badge and the Gully Core mark are the official files, b
 })
 
 test('an all-zero chart keeps its resting line and says so; a chart with activity does not', () => {
-  const zero = G.coreBars({ activity: { hourly: [{ launches: 0 }, { launches: 0 }, { launches: 0 }] } }, 'launches')
-  assert.ok(zero.includes('No launches in the last 24 hours') && zero.includes('g-rest'), 'zero series: the line and the words')
-  const some = G.coreBars({ activity: { hourly: [{ launches: 0 }, { launches: 2 }] } }, 'launches')
+  const zero = G.bars([0, 0, 0], 'Maps', 'No maps in the last 24 hours')
+  assert.ok(zero.includes('No maps in the last 24 hours') && zero.includes('g-rest'), 'zero series: the line and the words')
+  const some = G.bars([0, 2], 'Maps', 'No maps in the last 24 hours')
   assert.ok(!some.includes('g-none') && some.includes('g-bar'), 'a series with activity draws bars')
-  assert.ok(!G.coreBars({ activity: { hourly: [] } }, 'swaps').includes('g-none'), 'an unreadable source stays an empty frame, not a claim of zero')
+  assert.ok(!G.bars([], 'Maps', 'No maps in the last 24 hours').includes('g-none'), 'an unreadable source stays an empty frame, not a claim of zero')
 })
 
 test('the footer is the app column + company; every project is one link away on /projects; every project tile is on /projects', () => {
@@ -169,9 +172,12 @@ test('the app cards match the app: the sidebar pages are covered, each card open
   assert.ok(html.includes('href="/projects"') && html.includes('>Projects<'), 'the header links /projects')
 })
 
-test('the chain picker is the Gully Core manifest reading: every chain, its state, live mainnets first, a real mark each', () => {
-  const { chains, liveMainnets } = C.gullyCore()
-  assert.ok(chains.length >= 6 && liveMainnets.length >= 1)
+test('the chain picker is the Gully Core manifest reading: every mainnet, its state, live mainnets first, a real mark each', () => {
+  const { chains: every, liveMainnets } = C.gullyCore()
+  // Mainnets only (owner, 2026-12-01): the test network is on its own site.
+  const chains = L.mainnets()
+  assert.ok(chains.length >= 5 && liveMainnets.length >= 1 && chains.length < every.length)
+  for (const c of every.filter((x) => x.kind === 'testnet')) assert.ok(!phtml.includes(`data-chain="${c.key}"`) && !phtml.includes(c.cta?.href ?? 'no testnet app'), `${c.key} is not in the picker`)
   for (const c of chains) {
     assert.ok(phtml.includes(`data-chain="${c.key}"`), c.key)
     assert.ok(phtml.includes(`data-detail="${c.key}"`), `${c.key} detail`)
@@ -229,7 +235,7 @@ test('the landing sells in order: promise, the app, free tools, Zayden, prices, 
   const tools = html.slice(html.indexOf('id="tools"'), html.indexOf('id="zayden"'))
   for (const t of [{ title: 'Stock token tracker', href: '/tracker' }, ...CONTENT.tools]) assert.ok(tools.includes(`<h3>${t.title}</h3>`) && tools.includes(`href="${t.href}"`), t.title)
   assert.deepEqual(CONTENT.tools.map((t) => t.href), ['/holders', '/score', '/explain'])
-  assert.ok(tools.includes('Testnet'), 'Explain a transaction runs on the test network and says so')
+  assert.ok(tools.includes('Coming soon') && !tools.includes('Testnet'), 'Explain a transaction is Coming soon (owner, 2026-12-02)')
   // Zayden, by name, with a real reading or an honest neutral state.
   const z = html.slice(html.indexOf('id="zayden"'), html.indexOf('id="pricing"'))
   assert.ok(z.includes('Zayden') && z.includes('href="/ask"'))

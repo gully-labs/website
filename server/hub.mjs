@@ -58,6 +58,9 @@ export const SURFACES = [
   // Gully Social (posts, follows, profiles; services/social in gully-street) answers /healthz.
   { key: 'social-api', group: 'chain', name: 'Gully Social service', url: 'https://kre8.fun', probe: 'https://social.kre8.fun/healthz' },
   { key: 'safe', group: 'chain', name: 'Gully Multisig', url: 'https://gullymultisig.xyz' },
+  // Gully Core: its site and its mainnet app (live on the mainnets the manifest lists). Its card reads these, never a test network's hosts.
+  { key: 'core-site', group: 'chain', name: 'Gully Core', url: 'https://gullycore.xyz' },
+  { key: 'core-app', group: 'chain', name: 'Gully Core app', url: 'https://app.gullycore.xyz' },
   // Gully Sentry: free testnet Sentry Keys and the watchers that check Gully Chain's assertions (2026-10-28).
   { key: 'sentry', group: 'chain', name: 'Gully Sentry', url: 'https://sentry.gullychain.xyz', probe: 'https://sentry.gullychain.xyz/api/healthz' },
   // Gully Offerwall (OfferwallManager on chain 485590, built on Gully Quests): its public stats answer JSON.

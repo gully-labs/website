@@ -237,7 +237,7 @@ function NoMatch({ checked, address }: { checked: ResolveChecked[]; address: boo
   if (!address)
     return (
       <p className="m-0 text-[14px] leading-[1.6] text-muted" data-no-match>
-        That is not a token address or a ticker we follow. Paste a 0x… address (any ERC-20 on Robinhood Chain, BNB Chain, Base, HyperEVM or Gully Chain Testnet), a Solana token address, or a stock ticker such as NVDA.
+        That is not a token address or a ticker we follow. Paste a 0x… address (any ERC-20 on Robinhood Chain, BNB Chain, Base or HyperEVM), a Solana token address, or a stock ticker such as NVDA.
       </p>
     )
   return (

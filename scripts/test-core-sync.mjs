@@ -54,12 +54,14 @@ test('the product catalog says where Gully Core and Gully Multisig run, from the
   const C = await loadTs('src/terminal/catalog.ts')
   const core = C.productBySlug('gully-core')
   const faq = C.productFaq(core).find(([q]) => q === 'Where is it live?')[1]
-  assert.ok(faq.startsWith(reading.whereLive), faq)
+  // gullylabs.xyz names mainnets only (owner, 2026-12-01: no testnet on production sites).
+  assert.ok(faq.startsWith('On ') && !/test\s?net/i.test(faq) && !/test\s?net/i.test(core.runs), faq)
   for (const n of reading.liveMainnets) assert.ok(faq.includes(n) && core.runs.includes(n), n)
   assert.match(C.pricingNote(core), /0\.3% of every trade/)
   const safe = C.productBySlug('safe')
   assert.equal(safe.url, reading.multisigUrl)
-  for (const n of reading.multisigChains) assert.ok(safe.line.includes(n) && safe.runs.includes(n), `Multisig on ${n}`)
+  for (const n of reading.multisigChains.filter((x) => !/test\s?net/i.test(x))) assert.ok(safe.line.includes(n) && safe.runs.includes(n), `Multisig on ${n}`)
+  assert.ok(!/test\s?net/i.test(safe.line + safe.runs), 'gullylabs.xyz names mainnets only')
   assert.ok(!/free on testnet/i.test(C.pricingNote(safe)))
 })
 

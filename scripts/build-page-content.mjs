@@ -79,15 +79,26 @@ export async function build() {
   const GC = await load('src/content/gullyCore.generated.ts')
   const B = await load('src/data/productBrands.ts')
   const A = await load('src/content/appServices.ts')
+  const HOSTS = await load('server/hosts.mjs')
+
+  /* No testnet on gullylabs.xyz (owner, 2026-12-01). A product that runs only on a test network has no page, title,
+     body or list entry here: every link to it goes to its own site (C.productLink). server/hosts.mjs answers its old
+     page with a 301 from the same list; the two must agree. */
+  const PUB = C.PUBLIC_PRODUCTS
+  const tnOnly = Object.fromEntries(C.PRODUCTS.filter(C.isTestnetOnly).map((p) => [p.slug, p.url]))
+  if (JSON.stringify(Object.entries(tnOnly).sort()) !== JSON.stringify(Object.entries(HOSTS.TESTNET_PRODUCT_URLS).sort())) throw new Error('server/hosts.mjs TESTNET_PRODUCT_URLS differs from the testnet-only products of src/terminal/catalog.ts')
+  const linkOf = (p) => C.productLink(p)
+  /** A link's words: a testnet-only product's link says so. */
+  const named = (p, text = p.name) => (C.isTestnetOnly(p) ? `${text} · Testnet` : text)
 
   /* ---- titles and descriptions ---- */
   const meta = {}
   for (const [p, e] of Object.entries(S.SEO_PAGES)) meta[p] = [S.fullTitle(p, e.title), e.description]
-  for (const p of C.PRODUCTS) {
+  for (const p of PUB) {
     const e = S.productSeo(p)
     meta[`/products/${p.slug}`] = [S.fullTitle('', e.title), e.description]
   }
-  // The Peddle family's pages. (Gully Chain has its product page, /products/chain.)
+  // The Peddle family's pages. (Gully Chain has its own site, gullychain.xyz.)
   const projects = P.projects.filter((p) => p.family === 'Peddle')
   for (const p of projects) {
     const e = S.projectSeo(p)
@@ -112,7 +123,7 @@ export async function build() {
   const groups = [
     ['labs', 'Gully Labs'],
     ['chain', 'Gully Chain'],
-  ].map(([g, label]) => ({ group: label, links: C.PRODUCTS.filter((p) => p.group === g).map((p) => [`/products/${p.slug}`, p.name]) }))
+  ].map(([g, label]) => ({ group: label, links: PUB.filter((p) => p.group === g).map((p) => [`/products/${p.slug}`, p.name]) }))
   groups.push({ group: 'Peddle', links: H.PEDDLE_FAMILY.map((p) => [p.url, p.name]) })
   const nav = {
     header: N.headerNav(false).map(link),
@@ -159,7 +170,8 @@ export async function build() {
     h1: 'Everything else we build and run.',
     sections: [
       sec(null, { p: ['Gully Core, Gully Chain, kre8, payments, identity, RPC, data and games: each runs on its own site, and each is read live.'] }),
-      sec('Products', { level: 3, links: C.PRODUCTS.filter((p) => !['ipfs'].includes(p.slug)).map((p) => [`/products/${p.slug}`, `${p.name}: ${p.line}`]) }),
+      sec('Products', { level: 3, links: PUB.filter((p) => !['ipfs'].includes(p.slug)).map((p) => [`/products/${p.slug}`, `${p.name}: ${p.line}`]) }),
+      sec('On their own sites', { level: 3, links: C.PRODUCTS.filter(C.isTestnetOnly).map((p) => [p.url, named(p)]) }),
       sec('Peddle family', { level: 3, links: H.PEDDLE_FAMILY.map((p) => [`/projects/${p.page}`, `${p.name} (${p.kind}): ${p.line}`]) }),
     ],
   }
@@ -172,14 +184,14 @@ export async function build() {
   }
   body['/explain'] = {
     h1: 'Explain a transaction in plain words.',
-    sections: [sec(null, { p: ['Paste a Gully Chain testnet transaction hash. The receipt, logs, method and token moves are read from the chain and priced in USD; Zayden, the Gully AI assistant, writes them up, and every figure must come from the transaction. When Zayden is not answering, a fixed template writes the explanation from the same facts and the page says so.'] }), sec(null, { links: [['/ai-tools', 'Use Gully with AI tools'], ['https://testnet.gullyscan.xyz', 'Gully Chain testnet explorer']] })],
+    sections: [sec(null, { p: ['Coming soon. Paste a transaction hash: the receipt, logs, method and token moves are read from the chain and priced in USD; Zayden, the Gully AI assistant, writes them up, and every figure must come from the transaction. When Zayden is not answering, a fixed template writes the explanation from the same facts and the page says so.'] }), sec(null, { links: [['/ai-tools', 'Use Gully with AI tools'], ['/ask', 'Ask Zayden']] })],
   }
   body['/ai-tools'] = {
     h1: 'Use Gully with AI tools.',
-    sections: [sec(null, { p: ['Zayden answers questions about every Gully product from the public docs today, on gullyai.xyz, in the docs and in Telegram. The Gully MCP server (read-only, for Claude, Cursor and other assistants), the Gully CLI and the Gully Dev Copilot editor extension are built and open as they are published. None of these tools can sign or send a transaction.'] }), sec(null, { links: [['https://gullyai.xyz', 'Ask Zayden'], ['/explain', 'Explain a transaction'], ['/downloads', 'All downloads']] })],
+    sections: [sec(null, { p: ['Zayden answers questions about every Gully product from the public docs today, on gullyai.xyz, in the docs and in Telegram. The Gully MCP server (read-only, for Claude, Cursor and other assistants), the Gully CLI and the Gully Dev Copilot editor extension are built and open as they are published. None of these tools can sign or send a transaction.'] }), sec(null, { links: [['https://gullyai.xyz', 'Ask Zayden'], ['/explain', 'Explain a transaction: coming soon'], ['/downloads', 'All downloads']] })],
   }
   // /services: every service with its deliverables and timeline.
-  body['/services'].sections.push(...C.SERVICES.map((s) => sec(s.title, { level: 3, p: [s.desc, `Typical timeline: ${s.timeline}.`], list: s.deliverables, links: [[`/products/${s.proof}`, `Our own product that proves it: ${C.productBySlug(s.proof)?.name ?? s.proof}`]] })))
+  body['/services'].sections.push(...C.SERVICES.map((s) => sec(s.title, { level: 3, p: [s.desc, `Typical timeline: ${s.timeline}.`], list: s.deliverables, links: [[linkOf(C.productBySlug(s.proof)), named(C.productBySlug(s.proof), `Our own product that proves it: ${C.productBySlug(s.proof).name}`)]] })))
 
   // /ecosystem: the third-party services the code integrates with.
   // (ecosystem.ts imports the browser's host table, so its list is read as text, like the /links list below.)
@@ -198,8 +210,8 @@ export async function build() {
   body['/links'].sections.push(sec(null, { links: hubLinks }))
 
   // One page per product.
-  const idx = (i) => C.PRODUCTS[(i + C.PRODUCTS.length) % C.PRODUCTS.length]
-  C.PRODUCTS.forEach((p, i) => {
+  const idx = (i) => PUB[(i + PUB.length) % PUB.length]
+  PUB.forEach((p, i) => {
     const svc = C.SERVICES.find((s) => s.key === C.SERVICE_FOR[p.slug])
     body[`/products/${p.slug}`] = {
       h1: p.name,
@@ -219,7 +231,7 @@ export async function build() {
       ],
     }
   })
-  const product = Object.fromEntries(C.PRODUCTS.map((p) => [p.slug, { name: p.name, line: p.line, url: p.url, urlLabel: p.urlLabel, cta: p.cta ?? null, cta2: p.cta2 ?? null, docs: p.docs ?? null, group: p.group, hub: p.hub, og: p.og, category: p.category, features: p.features, how: p.how, price: C.pricingNote(p), faq: C.productFaq(p) }]))
+  const product = Object.fromEntries(PUB.map((p) => [p.slug, { name: p.name, line: p.line, url: p.url, urlLabel: p.urlLabel, cta: p.cta ?? null, cta2: p.cta2 ?? null, docs: p.docs ?? null, group: p.group, hub: p.hub, og: p.og, category: p.category, features: p.features, how: p.how, price: C.pricingNote(p), faq: C.productFaq(p) }]))
 
   // One page per Peddle project.
   for (const p of projects) {
@@ -243,7 +255,7 @@ export async function build() {
   const statusWord = (p) => H.STATUS_LABEL[p.status]
   // `fact`: the card's fixed line when no live figure is worth showing.
   const FACT = { id: 'Passkeys, wallets, email', pay: 'Checkout and x402', chain: 'Arbitrum Orbit L3', rpc: 'One key, every network', holdermaps: 'Six chains', security: 'Scan, score, monitor', studio: 'Web and phone', ai: 'Zayden assistant' }
-  const productCard = (p) => ({ key: p.key, name: p.name, line: p.line, icon: p.icon, label: statusWord(p), fact: FACT[p.key], href: `/products/${p.page}` })
+  const productCard = (p) => ({ key: p.key, name: p.name, line: p.line, icon: p.icon, label: statusWord(p), fact: FACT[p.key], href: linkOf(C.productBySlug(p.page)) })
   const chainProduct = (slug, key, label, fact) => {
     const p = C.productBySlug(slug)
     return { key, name: p.name, line: p.short, icon: B.PRODUCT_BRANDS[key].icon.src, label, fact, href: `/products/${slug}` }
@@ -258,7 +270,7 @@ export async function build() {
     family: A.LANDING_FAMILY,
     faq: A.LANDING_FAQ,
     // Gully Multisig and Gully Core: state and chains from the Gully Core manifest reading (src/content/gullyCore.generated.ts).
-    products: [...H.HUB_PRODUCTS.map(productCard), chainProduct('safe', 'multisig', 'Live', GC.GULLY_CORE.multisigChains.map((n) => n.replace(/ (Network|Chain)$/, '').replace(/^Gully Chain testnet$/, 'Gully Chain')).join(' · ')), chainProduct('gully-core', 'core', GC.GULLY_CORE.liveMainnets.length ? 'Live' : 'Testnet', `${GC.GULLY_CORE.liveMainnets.length} mainnets · ${GC.GULLY_CORE.builderFeePct}% for builders`)],
+    products: [...H.HUB_PRODUCTS.map(productCard), chainProduct('safe', 'multisig', 'Live', GC.GULLY_CORE.multisigChains.filter((n) => !/test\s?net/i.test(n)).map((n) => n.replace(/ (Network|Chain)$/, '')).join(' · ')), chainProduct('gully-core', 'core', GC.GULLY_CORE.liveMainnets.length ? 'Live' : 'Coming online', `${GC.GULLY_CORE.liveMainnets.length} mainnets · ${GC.GULLY_CORE.builderFeePct}% for builders`)],
     peddle: H.PEDDLE_FAMILY.map((p) => ({ key: p.key, name: p.name, line: p.line, icon: p.logo, kind: p.kind, fact: P.projects.find((x) => x.slug === p.page).chains.join(', '), href: `/projects/${p.page}` })),
   }
 

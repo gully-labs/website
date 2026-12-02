@@ -66,10 +66,14 @@ const LOGO = {
   studio: kitLogo('studio', 44),
 } satisfies Record<string, LogoDef>
 
-const STREET = 'https://kre8.fun'
+/** The kre8 app runs on its testnet host today (kre8.fun itself is the landing). */
+const STREET = 'https://testnet.kre8.fun'
 /** "A, B and C" */
 const andList = (xs: readonly string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
-const MSIG_CHAINS = andList(GULLY_CORE.multisigChains)
+/* No testnet on gullylabs.xyz (owner, 2026-12-01): this site names mainnets only. The manifest reading still lists the
+   test network (the product sites and the docs use it), so it is left out here. */
+const MSIG_CHAINS = andList(GULLY_CORE.multisigChains.filter((n) => !/test\s?net/i.test(n)))
+const CORE_WHERE = `On ${andList(GULLY_CORE.liveMainnets)} mainnet${GULLY_CORE.liveMainnets.length === 1 ? '' : 's'}.`
 const MSIG_HOST = GULLY_CORE.multisigUrl.replace(/^https:\/\//, '')
 const CORE_MAINNETS = GULLY_CORE.liveMainnets.length
 
@@ -100,7 +104,7 @@ export const PRODUCTS: ProductDef[] = [
     ],
     faq: [
       ['Is it free?', 'Free up to 1,000 monthly active users; larger plans are billed through Gully Pay.'],
-      ['Which Gully products use it?', 'The Gully Chain faucet offers it as an optional sign-in today (it also funds a brand-new wallet). Sign in with Gully is built into Gully Pay and Gully RPC and switches on there next.'],
+      ['Which Gully products use it?', 'kre8, Swoop Ads, Gully Pay and the Gully Labs app sign in with it today, and every other Gully product is moving to it.'],
       ['Google and X sign-in?', 'Coming: the provider keys are pending.'],
     ],
     pricing: 'on-site',
@@ -284,7 +288,7 @@ export const PRODUCTS: ProductDef[] = [
       { t: 'Hosted checkout', d: 'Pay links and invoices; payments go straight to the merchant wallet.' },
       { t: 'Merchant OS', d: 'Stores, webhooks per step (paid, confirmed, settled) and receipts.' },
       { t: 'Gateway for every Gully product', d: 'Every Gully product bills through Gully Pay.' },
-      { t: 'USDC.e on Gully Chain', d: 'Checkout and x402 on Gully Chain testnet settle in USDC.e (bridged USDC).' },
+      { t: 'Paid in stablecoins', d: 'Checkout and x402 settle in USDC on the chains your buyers already use.' },
     ],
     how: [
       ['Open a store', 'Sign up and name your store; payouts go to your own wallet.'],
@@ -312,7 +316,7 @@ export const PRODUCTS: ProductDef[] = [
     category: 'DeveloperApplication',
     features: [
       { t: 'One URL shape', d: 'rpc.gullyrpc.xyz/<project>/evm/<chainId> for every network we serve.' },
-      { t: 'Gully Chain first', d: 'Every Gully node is served through Gully RPC, testnet included.' },
+      { t: 'Every Gully chain', d: 'Every chain Gully runs is served through Gully RPC, with the same key.' },
       { t: 'Usage per project', d: 'Requests, errors and latency per key, in the portal.' },
       { t: 'Billed through Gully Pay', d: 'Plans paid on chain; no cards on file.' },
     ],
@@ -424,7 +428,7 @@ export const PRODUCTS: ProductDef[] = [
     ],
     how: [
       ['Build in Unity', 'The Gully Game SDK for wallets, items and scores.'],
-      ['Ship on Gully Chain', 'Items and scores on chain 485590.'],
+      ['Ship on Gully Chain', 'Items and scores on chain.'],
       ['Sell with Gully Pay', 'Purchases settled on chain.'],
     ],
     faq: [['Do you build games for others?', 'Yes. Game development is one of our services.']],
@@ -586,13 +590,13 @@ export const PRODUCTS: ProductDef[] = [
     group: 'chain',
     line: 'Launch a token, run a launchpad or own a DEX on one shared core, on the chains your users already use.',
     short: `Launchpads and DEXes on one core, live on ${CORE_MAINNETS} mainnets.`,
-    runs: GULLY_CORE.whereLive.replace(/^On /, 'Runs on ').replace(/\.$/, ''),
+    runs: CORE_WHERE.replace(/^On /, 'Runs on ').replace(/\.$/, ''),
     logo: LOGO.core,
     url: 'https://gullycore.xyz',
     urlLabel: 'gullycore.xyz',
-    cta2: ['Launch on kre8.fun', `${STREET}/launch`],
+    cta2: ['Launch on kre8.fun · Testnet', `${STREET}/launch`],
     docs: 'https://docs.gullycore.xyz',
-    hub: ['street', 'indexer'],
+    hub: ['core-site', 'core-app'],
     og: PRODUCT_BRANDS.core.og!.src,
     category: 'FinanceApplication',
     features: [
@@ -609,13 +613,23 @@ export const PRODUCTS: ProductDef[] = [
     ],
     faq: [
       ['Who builds Gully Core?', 'Gully Labs. It is our own launchpad and DEX core, built on PancakeSwap Infinity’s audited core.'],
-      ['Where is it live?', `${GULLY_CORE.whereLive} The home is gullycore.xyz; the app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet). The list comes from the Gully Core manifest, gullycore.xyz/manifest.json.`],
+      ['Where is it live?', `${CORE_WHERE} The home is gullycore.xyz and the app is app.gullycore.xyz. The list comes from the Gully Core manifest, gullycore.xyz/manifest.json.`],
     ],
     pricing: 'core',
   },
 ]
 
 export const productBySlug = (s: string | undefined) => PRODUCTS.find((p) => p.slug === s) ?? null
+
+/* No testnet on gullylabs.xyz (owner, 2026-12-01: "take testnet off our production sites"). A product that runs only
+   on a test network has no page here: /products/<slug> answers 301 to the product's own site (server/hosts.mjs
+   movedPageUrl reads the same list from server/data/page-content.json), and every link to it on this site goes
+   straight to that site, labelled Testnet. Its copy below stays for the product's own site and the docs. */
+export const isTestnetOnly = (p: Pick<ProductDef, 'pricing'>) => p.pricing === 'free-testnet'
+/** The products with a page on gullylabs.xyz. */
+export const PUBLIC_PRODUCTS: ProductDef[] = PRODUCTS.filter((p) => !isTestnetOnly(p))
+/** Where a link to a product goes: its page here, or its own site when it is testnet-only. */
+export const productLink = (p: Pick<ProductDef, 'pricing' | 'slug' | 'url'>) => (isTestnetOnly(p) ? p.url : `/products/${p.slug}`)
 
 /** The product page's section headings (src/pages/products/ProductPage.tsx), also drawn in the page the server
     sends before scripts run (scripts/build-page-content.mjs). */
@@ -630,7 +644,7 @@ export const pricingNote = (p: Pick<ProductDef, 'pricing' | 'urlLabel'>) =>
         ? `Builders pay ${GULLY_CORE.builderFeePct ?? 0.3}% of every trade on the pools they create, and nothing else; the Safe can lower it per pool and never raises it above ${GULLY_CORE.builderFeeCapPct ?? 0.4}%. Gully’s own surfaces (kre8) keep their own fee schedule.`
         : p.pricing === 'quoted' ? 'Quoted per project. Tell us what you need below.' : `Plans and fees are published on ${p.urlLabel}, in USD.`
 /** Every question on a product's page: its own, then the one every product answers. */
-export const productFaq = (p: Pick<ProductDef, 'name' | 'faq'>): [string, string][] => [...p.faq, [`Does ${p.name} support Gully Chain?`, 'Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today).']]
+export const productFaq = (p: Pick<ProductDef, 'name' | 'faq'>): [string, string][] => [...p.faq, [`Does ${p.name} support Gully Chain?`, 'Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz.']]
 /** The line under a product's name: where it runs. */
 export const runsLine = (p: Pick<ProductDef, 'group' | 'runs'>) => p.runs ?? (p.group === 'chain' ? 'Runs on Gully Chain' : 'Supports Gully Chain')
 

@@ -443,40 +443,8 @@
     "group": "Gully Chain",
     "links": [
      [
-      "/products/chain",
-      "Gully Chain"
-     ],
-     [
-      "/products/street",
-      "kre8.fun"
-     ],
-     [
-      "/products/bridge",
-      "Gully Bridge"
-     ],
-     [
       "/products/safe",
       "Gully Multisig"
-     ],
-     [
-      "/products/gully-sentry",
-      "Gully Sentry"
-     ],
-     [
-      "/products/quests",
-      "Gully Quests"
-     ],
-     [
-      "/products/offerwall",
-      "Gully Offerwall"
-     ],
-     [
-      "/products/gully-social",
-      "Gully Social"
-     ],
-     [
-      "/products/copy-trading",
-      "Copy Trading"
      ],
      [
       "/products/gully-core",
@@ -503,7 +471,7 @@
    }
   ],
   "tagline": "You Think It, We Ship It. · Web3 product studio and development services",
-  "copy": "© 2026 Gully Labs LLC · Figures are read live from each product and the Gully Chain testnet; a source that cannot be read says so."
+  "copy": "© 2026 Gully Labs LLC · Figures are read live from each product; a source that cannot be read says so."
  },
  "meta": {
   "/": [
@@ -520,7 +488,7 @@
   ],
   "/explain": [
    "Explain a transaction in plain words · Gully Labs",
-   "Paste a Gully Chain testnet transaction: Zayden, the Gully AI assistant, explains what it did, who paid and what moved, every figure read from the chain."
+   "Coming soon: paste a transaction and Zayden, the Gully AI assistant, explains what it did, who paid and what moved, with every figure read from the chain."
   ],
   "/ai-tools": [
    "Use Gully with AI tools · Gully Labs",
@@ -602,25 +570,9 @@
    "Gully ID · Gully Labs",
    "Passwordless sign-in for any app: passkeys, wallets and email over OpenID Connect, with per-app consent. Live charts on this page."
   ],
-  "/products/chain": [
-   "Gully Chain · Gully Labs",
-   "An Arbitrum Orbit L3 for launches and trading, with Gully Core built in as its launchpad and DEX core. Live charts on this page."
-  ],
-  "/products/street": [
-   "kre8.fun · Gully Labs",
-   "The Gully Chain app: a social feed, five wallets per passkey, copy trading, Quests and the launchpad. Live charts on this page."
-  ],
-  "/products/bridge": [
-   "Gully Bridge · Gully Labs",
-   "Move ETH between Arbitrum Sepolia and Gully Chain: a Hyperlane fast lane (gETH) and the canonical bridge. Live charts on this page."
-  ],
   "/products/safe": [
    "Gully Multisig · Gully Labs",
-   "Team and treasury multisigs on Anubis Network, Robinhood Chain, Kinetiq Elysium and Gully Chain testnet, on the Safe 1.4.1 contracts, run by Gully Labs."
-  ],
-  "/products/gully-sentry": [
-   "Gully Sentry · Gully Labs",
-   "Free testnet Sentry Keys and light watchers that check every Gully Chain assertion against their own node. Live charts on this page."
+   "Team and treasury multisigs on Anubis Network, Robinhood Chain and Kinetiq Elysium, on the Safe 1.4.1 contracts, run by Gully Labs. Live charts on this page."
   ],
   "/products/pay": [
    "Gully Pay · Gully Labs",
@@ -649,22 +601,6 @@
   "/products/ipfs": [
    "Gully IPFS · Gully Labs",
    "Our IPFS node and read-only gateway for Gully content: token art, metadata, NFT art and .gully sites. Live charts on this page."
-  ],
-  "/products/quests": [
-   "Gully Quests · Gully Labs",
-   "On-chain quests on Gully Chain: tasks verified by contract, rewards paid from ETH pools. Live charts, features, pricing and FAQ on this page."
-  ],
-  "/products/offerwall": [
-   "Gully Offerwall · Gully Labs",
-   "Advertisers fund quests through Gully Pay; players complete them on Gully Chain and earn USDC or points; publishers embed the wall and earn a share."
-  ],
-  "/products/gully-social": [
-   "Gully Social · Gully Labs",
-   "The social layer of Gully Chain: posts, follows, replies and profiles tied to your wallet and .gully name, in the kre8.fun app. Live charts on this page."
-  ],
-  "/products/copy-trading": [
-   "Copy Trading · Gully Labs",
-   "Follow a Gully Chain trader and mirror their trades from your own passkey wallet, with your own limits and an on-chain fee capped at 1%."
   ],
   "/products/gully-core": [
    "Gully Core · Gully Labs",
@@ -1740,7 +1676,7 @@
     ],
     [
      "Which Gully products use it?",
-     "The Gully Chain faucet offers it as an optional sign-in today (it also funds a brand-new wallet). Sign in with Gully is built into Gully Pay and Gully RPC and switches on there next."
+     "kre8, Swoop Ads, Gully Pay and the Gully Labs app sign in with it today, and every other Gully product is moving to it."
     ],
     [
      "Google and X sign-in?",
@@ -1748,227 +1684,13 @@
     ],
     [
      "Does Gully ID support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-    ]
-   ]
-  },
-  "chain": {
-   "name": "Gully Chain",
-   "line": "An Arbitrum Orbit L3 for launches and trading, with Gully Core built in as its launchpad and DEX core.",
-   "url": "https://gullychain.xyz",
-   "urlLabel": "gullychain.xyz",
-   "cta": null,
-   "cta2": null,
-   "docs": "https://docs.gullychain.xyz",
-   "group": "chain",
-   "hub": [
-    "chain-site",
-    "rpc-public",
-    "explorer",
-    "faucet",
-    "indexer",
-    "docs",
-    "devportal"
-   ],
-   "og": "/brand/web/og/gully-chain.png",
-   "category": "BlockchainNetwork",
-   "features": [
-    {
-     "t": "Arbitrum Orbit L3",
-     "d": "Settles to Arbitrum. Chain id 485590 on testnet, with its own explorer, faucet and indexer."
-    },
-    {
-     "t": "Gully Core built in",
-     "d": "The launchpad is part of the chain: a token and its pool in one step, graduation to Gully Swap."
-    },
-    {
-     "t": "Served by Gully RPC",
-     "d": "A free public RPC, plus keyed access at rpc.gullyrpc.xyz/<project>/evm/485590."
-    },
-    {
-     "t": "Two bridges",
-     "d": "The canonical Arbitrum bridge and a Hyperlane fast lane (gETH) in Gully Bridge."
-    },
-    {
-     "t": "Names and quests",
-     "d": ".gully names, on-chain Quests with ETH reward pools and the Arcade, all in kre8.fun."
-    },
-    {
-     "t": "Open data",
-     "d": "Tokens, trades, names and quests as JSON from the indexer; every figure here comes from it."
-    }
-   ],
-   "how": [
-    [
-     "Add the network",
-     "Chain 485590 with the public RPC or your Gully RPC key, and the explorer."
-    ],
-    [
-     "Get test ETH",
-     "The faucet, or bridge from Arbitrum Sepolia through Gully Bridge."
-    ],
-    [
-     "Launch or build",
-     "Launch a token on Gully Core, or deploy your contracts with the developer portal."
-    ]
-   ],
-   "price": "Free on testnet. Mainnet pricing is published when mainnet opens.",
-   "faq": [
-    [
-     "Is Gully Chain on mainnet?",
-     "Not yet. The testnet (chain 485590) is live; mainnet follows the testnet programme."
-    ],
-    [
-     "Can you launch a chain like this for us?",
-     "Yes. Chain launch is one of our services: the same Orbit stack, explorer, bridge and RPC, run by us."
-    ],
-    [
-     "Where do I get an RPC key?",
-     "From Gully RPC: Free, Developer or Business plans at gullyrpc.xyz/pricing. The public endpoint stays free and rate-limited."
-    ],
-    [
-     "Does Gully Chain support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-    ]
-   ]
-  },
-  "street": {
-   "name": "kre8.fun",
-   "line": "The Gully Chain app: a social feed, five wallets per passkey, copy trading, Quests and the launchpad.",
-   "url": "https://kre8.fun",
-   "urlLabel": "kre8.fun",
-   "cta": null,
-   "cta2": null,
-   "docs": "https://docs.gullychain.xyz",
-   "group": "chain",
-   "hub": [
-    "street",
-    "social",
-    "copy"
-   ],
-   "og": "/brand/web/og/gully-chain.png",
-   "category": "FinanceApplication",
-   "features": [
-    {
-     "t": "Social feed",
-     "d": "Launches, trades and swaps on Gully Chain as they happen, from the indexer."
-    },
-    {
-     "t": "Passkey wallets",
-     "d": "Up to five wallets behind one passkey: no seed phrase to write down."
-    },
-    {
-     "t": "Copy trading",
-     "d": "Follow a wallet and mirror its trades with your own limits."
-    },
-    {
-     "t": "Launchpad and swap",
-     "d": "Gully Core launches and Gully Swap in the same app."
-    },
-    {
-     "t": "Quests and Arcade",
-     "d": "On-chain quests with ETH rewards, and games scored on chain."
-    },
-    {
-     "t": ".gully names",
-     "d": "A readable name for your wallet, shown across the feed."
-    }
-   ],
-   "how": [
-    [
-     "Sign in with a passkey",
-     "Your wallets are created for you, on Gully Chain testnet."
-    ],
-    [
-     "Fund a wallet",
-     "Faucet or bridge, then trade, launch or follow."
-    ],
-    [
-     "Earn on Quests",
-     "Complete quests to claim from their ETH reward pools."
-    ]
-   ],
-   "price": "Free on testnet. Mainnet pricing is published when mainnet opens.",
-   "faq": [
-    [
-     "Is kre8.fun custodial?",
-     "No. Your passkey controls your wallets."
-    ],
-    [
-     "Which network does it use?",
-     "Gully Chain testnet, chain 485590."
-    ],
-    [
-     "Does kre8.fun support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-    ]
-   ]
-  },
-  "bridge": {
-   "name": "Gully Bridge",
-   "line": "Move ETH between Arbitrum Sepolia and Gully Chain: a Hyperlane fast lane (gETH) and the canonical bridge.",
-   "url": "https://testnet-bridge.gullychain.xyz",
-   "urlLabel": "testnet-bridge.gullychain.xyz",
-   "cta": null,
-   "cta2": null,
-   "docs": "https://docs.gullychain.xyz",
-   "group": "chain",
-   "hub": [
-    "bridge"
-   ],
-   "og": "/brand/web/og/gully-chain.png",
-   "category": "FinanceApplication",
-   "features": [
-    {
-     "t": "Fast lane",
-     "d": "Hyperlane warp route: ETH locked on Arbitrum Sepolia mints gETH on Gully Chain in about a minute."
-    },
-    {
-     "t": "Canonical lane",
-     "d": "The Arbitrum Orbit bridge for native ETH, with its standard withdrawal window."
-    },
-    {
-     "t": "Fully backed",
-     "d": "Every gETH is backed by ETH held by the route on Arbitrum Sepolia; both figures are on this page."
-    },
-    {
-     "t": "Our own relayer",
-     "d": "Messages are relayed and validated by Gully-run Hyperlane agents."
-    }
-   ],
-   "how": [
-    [
-     "Pick a lane",
-     "Fast (gETH) for speed, Canonical for native ETH."
-    ],
-    [
-     "Sign once",
-     "Your wallet sends the deposit on the source chain."
-    ],
-    [
-     "Receive",
-     "gETH or ETH arrives in the same wallet on the other side."
-    ]
-   ],
-   "price": "Free on testnet. Mainnet pricing is published when mainnet opens.",
-   "faq": [
-    [
-     "What is gETH?",
-     "Gully Bridged ETH: an ERC-20 on Gully Chain, minted 1:1 against ETH locked on Arbitrum Sepolia."
-    ],
-    [
-     "Is this mainnet?",
-     "No. Both lanes run on testnets today."
-    ],
-    [
-     "Does Gully Bridge support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
     ]
    ]
   },
   "safe": {
    "name": "Gully Multisig",
-   "line": "Team and treasury multisigs on Anubis Network, Robinhood Chain, Kinetiq Elysium and Gully Chain testnet, on the Safe 1.4.1 contracts, run by Gully Labs.",
+   "line": "Team and treasury multisigs on Anubis Network, Robinhood Chain and Kinetiq Elysium, on the Safe 1.4.1 contracts, run by Gully Labs.",
    "url": "https://gullymultisig.xyz",
    "urlLabel": "gullymultisig.xyz",
    "cta": null,
@@ -1991,7 +1713,7 @@
     },
     {
      "t": "Where it runs",
-     "d": "Anubis Network, Robinhood Chain, Kinetiq Elysium and Gully Chain testnet: Gully runs its own Safe transaction service for each, with a chain switcher in the app."
+     "d": "Anubis Network, Robinhood Chain and Kinetiq Elysium: Gully runs its own Safe transaction service for each, with a chain switcher in the app."
     },
     {
      "t": "Gully ID as a signer",
@@ -2016,7 +1738,7 @@
    "faq": [
     [
      "Is Gully Multisig live?",
-     "Yes, on Anubis Network, Robinhood Chain, Kinetiq Elysium and Gully Chain testnet. This page shows its real state, checked every minute at gullymultisig.xyz, its only address."
+     "Yes, on Anubis Network, Robinhood Chain and Kinetiq Elysium. This page shows its real state, checked every minute at gullymultisig.xyz, its only address."
     ],
     [
      "Which contracts does it use?",
@@ -2024,84 +1746,7 @@
     ],
     [
      "Does Gully Multisig support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-    ]
-   ]
-  },
-  "gully-sentry": {
-   "name": "Gully Sentry",
-   "line": "Free testnet Sentry Keys and light watchers that check every Gully Chain assertion against their own node.",
-   "url": "https://sentry.gullychain.xyz/",
-   "urlLabel": "sentry.gullychain.xyz",
-   "cta": "Claim a free Sentry Key",
-   "cta2": [
-    "Run a sentry",
-    "https://sentry.gullychain.xyz/run/"
-   ],
-   "docs": "https://docs.gullychain.xyz/sentry/",
-   "group": "chain",
-   "hub": [
-    "sentry"
-   ],
-   "og": "/brand/web/og/gully-chain.png",
-   "category": "SecurityApplication",
-   "features": [
-    {
-     "t": "Free testnet Sentry Keys",
-     "d": "An ERC-721 licence on Gully Chain testnet (0xa24b…30Ac). Claim one free on sentry.gullychain.xyz."
-    },
-    {
-     "t": "A light watcher",
-     "d": "The gully-sentry CLI or Docker image follows its own Gully Chain node; no validator hardware."
-    },
-    {
-     "t": "Checks every assertion",
-     "d": "Each Gully Chain assertion posted to Arbitrum Sepolia is compared with what your own node computed."
-    },
-    {
-     "t": "Signed heartbeats",
-     "d": "Every 10 minutes the watcher signs an EIP-712 heartbeat, so the network can see who is watching."
-    },
-    {
-     "t": "Alarms",
-     "d": "A mismatch between an assertion and your node raises an alarm on the watcher and on the live network page."
-    },
-    {
-     "t": "Open network view",
-     "d": "Active keys, operators, heartbeats and the chain verdict are public at sentry.gullychain.xyz/network."
-    }
-   ],
-   "how": [
-    [
-     "Claim a key",
-     "Connect a wallet on sentry.gullychain.xyz and claim a free testnet Sentry Key."
-    ],
-    [
-     "Run a sentry",
-     "Start the gully-sentry CLI or Docker image with your key (sentry.gullychain.xyz/run)."
-    ],
-    [
-     "Watch the chain",
-     "It checks each assertion against its node and signs a heartbeat every 10 minutes."
-    ]
-   ],
-   "price": "Free on testnet. Mainnet pricing is published when mainnet opens.",
-   "faq": [
-    [
-     "Do testnet keys have value?",
-     "No. Testnet Sentry Keys have no value and do not convert to mainnet keys."
-    ],
-    [
-     "Who can claim one?",
-     "Anyone outside the United States and sanctioned regions. The risk and terms pages on sentry.gullychain.xyz apply."
-    ],
-    [
-     "What does a sentry check?",
-     "That every Gully Chain assertion posted to Arbitrum Sepolia matches the state its own node computed."
-    ],
-    [
-     "Does Gully Sentry support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
     ]
    ]
   },
@@ -2138,8 +1783,8 @@
      "d": "Every Gully product bills through Gully Pay."
     },
     {
-     "t": "USDC.e on Gully Chain",
-     "d": "Checkout and x402 on Gully Chain testnet settle in USDC.e (bridged USDC)."
+     "t": "Paid in stablecoins",
+     "d": "Checkout and x402 settle in USDC on the chains your buyers already use."
     }
    ],
    "how": [
@@ -2168,7 +1813,7 @@
     ],
     [
      "Does Gully Pay support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
     ]
    ]
   },
@@ -2194,8 +1839,8 @@
      "d": "rpc.gullyrpc.xyz/<project>/evm/<chainId> for every network we serve."
     },
     {
-     "t": "Gully Chain first",
-     "d": "Every Gully node is served through Gully RPC, testnet included."
+     "t": "Every Gully chain",
+     "d": "Every chain Gully runs is served through Gully RPC, with the same key."
     },
     {
      "t": "Usage per project",
@@ -2228,7 +1873,7 @@
     ],
     [
      "Does Gully RPC support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
     ]
    ]
   },
@@ -2286,7 +1931,7 @@
     ],
     [
      "Does HolderMaps support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
     ]
    ]
   },
@@ -2344,7 +1989,7 @@
     ],
     [
      "Does Gully Security support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
     ]
    ]
   },
@@ -2399,7 +2044,7 @@
     ],
     [
      "Does Gully AI support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
     ]
    ]
   },
@@ -2440,7 +2085,7 @@
     ],
     [
      "Ship on Gully Chain",
-     "Items and scores on chain 485590."
+     "Items and scores on chain."
     ],
     [
      "Sell with Gully Pay",
@@ -2455,7 +2100,7 @@
     ],
     [
      "Does Gully Studio support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
     ]
    ]
   },
@@ -2509,283 +2154,7 @@
     ],
     [
      "Does Gully IPFS support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-    ]
-   ]
-  },
-  "quests": {
-   "name": "Gully Quests",
-   "line": "On-chain quests on Gully Chain: tasks verified by contract, rewards paid from ETH pools.",
-   "url": "https://kre8.fun/quests",
-   "urlLabel": "kre8.fun/quests",
-   "cta": null,
-   "cta2": null,
-   "docs": "https://docs.gullycore.xyz/",
-   "group": "chain",
-   "hub": [
-    "street",
-    "indexer"
-   ],
-   "og": "/brand/web/og/gully-chain.png",
-   "category": "GameApplication",
-   "features": [
-    {
-     "t": "Verified on chain",
-     "d": "Names, holdings, launchpad trades, swaps, bridging, arcade scores and referrals."
-    },
-    {
-     "t": "ETH reward pools",
-     "d": "Each quest is funded up front; claims pay from its pool."
-    },
-    {
-     "t": "Open registry",
-     "d": "Anyone can read the QuestRegistry; the indexer serves stats and completions."
-    }
-   ],
-   "how": [
-    [
-     "Pick a quest",
-     "In kre8.fun’s Quests tab."
-    ],
-    [
-     "Do it on chain",
-     "The verifier checks your wallet."
-    ],
-    [
-     "Claim",
-     "The reward is paid from the quest’s pool."
-    ]
-   ],
-   "price": "Free on testnet. Mainnet pricing is published when mainnet opens.",
-   "faq": [
-    [
-     "Can we run quests for our launch?",
-     "Yes. Token launch and growth campaigns are one of our services."
-    ],
-    [
-     "Does Gully Quests support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-    ]
-   ]
-  },
-  "offerwall": {
-   "name": "Gully Offerwall",
-   "line": "Advertisers fund quests through Gully Pay; players complete them on Gully Chain and earn USDC or points; publishers embed the wall and earn a share.",
-   "url": "https://offers.kre8.fun/",
-   "urlLabel": "offers.kre8.fun",
-   "cta": null,
-   "cta2": null,
-   "docs": "https://docs.gullychain.xyz/offerwall/",
-   "group": "chain",
-   "hub": [
-    "offerwall"
-   ],
-   "og": "/brand/web/og/gully-chain.png",
-   "category": "GameApplication",
-   "features": [
-    {
-     "t": "Built on Gully Quests",
-     "d": "OfferwallManager on Gully Chain testnet 485590 creates each offer as a quest in the Gully Quests QuestRegistry, verified on chain."
-    },
-    {
-     "t": "USDC or points",
-     "d": "Players complete offers on Gully Chain and earn USDC or points from the advertiser’s budget."
-    },
-    {
-     "t": "Publishers earn a share",
-     "d": "Any site or game embeds the wall with an iframe or offerwall.js and earns a share of every completion."
-    },
-    {
-     "t": "Sign in with Gully ID",
-     "d": "Players and advertisers sign in with Gully ID (gullyid.xyz): passkey, wallet or email."
-    },
-    {
-     "t": "Funded through Gully Pay",
-     "d": "Advertisers pay for campaigns through Gully Pay checkout (rolling out)."
-    },
-    {
-     "t": "Open stats",
-     "d": "Completions, payouts and players as public JSON at offers.kre8.fun/v1/stats; the figures on this page come from it."
-    }
-   ],
-   "how": [
-    [
-     "Advertisers fund a campaign",
-     "Create offers in the dashboard and fund the budget through Gully Pay."
-    ],
-    [
-     "Publishers embed the wall",
-     "Add a placement, then the iframe or offerwall.js on any page."
-    ],
-    [
-     "Players complete and earn",
-     "Sign in with Gully ID, do the task on Gully Chain, receive USDC or points."
-    ]
-   ],
-   "price": "Free on testnet. Mainnet pricing is published when mainnet opens.",
-   "faq": [
-    [
-     "Which contracts run it?",
-     "OfferwallManager 0xD6a8c4151a7ED9865a540D20BDD42073DC9c74Bf on Gully Chain testnet 485590, built on the Gully Quests QuestRegistry 0xE3E57e15A9973281A8de2B3bedd512BE8C3813Bb."
-    ],
-    [
-     "Is it on mainnet?",
-     "Not yet. Gully Offerwall is live on Gully Chain testnet 485590; Gully Pay checkout for advertisers is rolling out."
-    ],
-    [
-     "Can our game or site show it?",
-     "Yes. Any site can embed the wall (iframe or offerwall.js) and earn a share of completions."
-    ],
-    [
-     "Does Gully Offerwall support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-    ]
-   ]
-  },
-  "gully-social": {
-   "name": "Gully Social",
-   "line": "The social layer of Gully Chain: posts, follows, replies and profiles tied to your wallet and .gully name, in the kre8.fun app.",
-   "url": "https://kre8.fun",
-   "urlLabel": "kre8.fun",
-   "cta": null,
-   "cta2": null,
-   "docs": "https://docs.gullychain.xyz",
-   "group": "chain",
-   "hub": [
-    "social-api",
-    "social",
-    "street"
-   ],
-   "og": "/brand/web/og/gully-chain.png",
-   "category": "SocialNetworkingApplication",
-   "features": [
-    {
-     "t": "Your profile is your wallet",
-     "d": "Posts, followers and points belong to your Gully Chain address and show your .gully name."
-    },
-    {
-     "t": "Posts, replies and likes",
-     "d": "Write in the Home feed beside launches, trades and swaps read live from the indexer."
-    },
-    {
-     "t": "Follows and People",
-     "d": "Follow traders and builders; Explore lists the newest, most followed and verified accounts."
-    },
-    {
-     "t": "Device keys, no pop-ups",
-     "d": "Each browser signs with its own device key, authorised once by your wallet or passkey account."
-    },
-    {
-     "t": "Get verified",
-     "d": "A verified badge for your X handle, paid in ETH or USDC.e on Gully Chain testnet and attested on chain."
-    },
-    {
-     "t": "Invites and share cards",
-     "d": "Invite codes earn points; every profile, trade and quest has a share card with live figures."
-    }
-   ],
-   "how": [
-    [
-     "Sign in with a passkey",
-     "Open kre8.fun; your wallet is your account."
-    ],
-    [
-     "Claim a .gully name",
-     "Your name shows on every post, reply and follow."
-    ],
-    [
-     "Post and follow",
-     "Write from Home and follow people from Explore or any profile."
-    ]
-   ],
-   "price": "Free on testnet. Mainnet pricing is published when mainnet opens.",
-   "faq": [
-    [
-     "Where is Gully Social?",
-     "Inside the kre8.fun app at kre8.fun: the Home feed, Explore and your profile."
-    ],
-    [
-     "Who owns my posts?",
-     "They are tied to your wallet address; nobody else can post as you without a key you authorised."
-    ],
-    [
-     "Which network does it use?",
-     "Gully Chain testnet, chain 485590."
-    ],
-    [
-     "Does Gully Social support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-    ]
-   ]
-  },
-  "copy-trading": {
-   "name": "Copy Trading",
-   "line": "Follow a Gully Chain trader and mirror their trades from your own passkey wallet, with your own limits and an on-chain fee capped at 1%.",
-   "url": "https://kre8.fun/copy",
-   "urlLabel": "kre8.fun/copy",
-   "cta": null,
-   "cta2": null,
-   "docs": "https://docs.gullychain.xyz",
-   "group": "chain",
-   "hub": [
-    "copy",
-    "street"
-   ],
-   "og": "/brand/web/og/gully-chain.png",
-   "category": "FinanceApplication",
-   "features": [
-    {
-     "t": "Leaderboard from the chain",
-     "d": "Every leader’s trades, volume, realised PnL and followers come from indexed Gully Chain trades."
-    },
-    {
-     "t": "Your own limits",
-     "d": "A fixed size or a share of the leader’s trade, a per-trade and a daily cap, slippage, a stop, and only-these or never-these tokens. Stop at any time."
-    },
-    {
-     "t": "Your wallet, a session key",
-     "d": "Copies run from one of your passkey wallets through a scoped session key, never a custodial balance."
-    },
-    {
-     "t": "Fees on chain",
-     "d": "GullyCopyFees takes the copy fee (0.5% default, 1% hard cap) and pays the leader’s share on chain."
-    },
-    {
-     "t": "Lead and earn",
-     "d": "Traders who are copied see their followers and fees earned on their leader page (/me/leader)."
-    }
-   ],
-   "how": [
-    [
-     "Pick a leader",
-     "Open Copy trading in the kre8.fun app and compare leaders."
-    ],
-    [
-     "Set your limits",
-     "Choose a wallet, the size per trade and the per-trade and daily caps."
-    ],
-    [
-     "Copy runs on chain",
-     "The engine mirrors each new trade within your limits; your copies list every fill."
-    ]
-   ],
-   "price": "Free on testnet. Mainnet pricing is published when mainnet opens.",
-   "faq": [
-    [
-     "Where is it?",
-     "In the kre8.fun app: kre8.fun/copy lists the leaders, /me/copies your copies and /me/leader your own leader stats."
-    ],
-    [
-     "Is it custodial?",
-     "No. Trades run from your own wallet through a session key you can revoke."
-    ],
-    [
-     "Which network does it use?",
-     "Gully Chain testnet, chain 485590."
-    ],
-    [
-     "Does Copy Trading support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
     ]
    ]
   },
@@ -2796,14 +2165,14 @@
    "urlLabel": "gullycore.xyz",
    "cta": null,
    "cta2": [
-    "Launch on kre8.fun",
-    "https://kre8.fun/launch"
+    "Launch on kre8.fun · Testnet",
+    "https://testnet.kre8.fun/launch"
    ],
    "docs": "https://docs.gullycore.xyz",
    "group": "chain",
    "hub": [
-    "street",
-    "indexer"
+    "core-site",
+    "core-app"
    ],
    "og": "/brand/products/gully-core-og-1200x630.png",
    "category": "FinanceApplication",
@@ -2851,11 +2220,11 @@
     ],
     [
      "Where is it live?",
-     "On Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet. The home is gullycore.xyz; the app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet). The list comes from the Gully Core manifest, gullycore.xyz/manifest.json."
+     "On Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets. The home is gullycore.xyz and the app is app.gullycore.xyz. The list comes from the Gully Core manifest, gullycore.xyz/manifest.json."
     ],
     [
      "Does Gully Core support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
     ]
    ]
   }
@@ -3012,16 +2381,16 @@
    {
     "key": "core-solana",
     "name": "Gully Core on Solana",
-    "line": "The same Gully Core features and fees on Solana: CP-Swap and launches on devnet, router quotes live.",
-    "state": "Devnet",
+    "line": "The same Gully Core features and fees, coming to Solana.",
+    "state": "In build",
     "href": "https://docs.gullycore.xyz/solana/",
     "icon": "/brand/products/gully-core-icon-ink.svg"
    },
    {
     "key": "mirrors",
     "name": "kre8 coin mirrors",
-    "line": "Each kre8 coin mirrored to other chains at one address; automatic mirrors are being switched on.",
-    "state": "Testnet",
+    "line": "Each kre8 coin mirrored to other chains at one address.",
+    "state": "In build",
     "href": "https://kre8.fun",
     "icon": "/brand/products/kre8-icon-192.png"
    },
@@ -3036,7 +2405,7 @@
    {
     "key": "kre8-apps",
     "name": "kre8, kre8 Radio and kre8 Films apps",
-    "line": "Phone apps for kre8, creator radio and premieres; the kre8 web app runs on testnet today.",
+    "line": "Phone apps for kre8, creator radio and premieres.",
     "state": "In build",
     "href": "https://kre8.fun",
     "icon": "/brand/products/kre8-icon-192.png"
@@ -3077,11 +2446,10 @@
     "cta": "Order a chain",
     "href": "https://app.gullylabs.xyz/create-chain",
     "probes": [
-     "rpc-public",
-     "indexer"
+     "api"
     ],
-    "chart": "blocks",
-    "caption": "Newest blocks on Gully Chain testnet, the chain we run on this stack"
+    "chart": "latency",
+    "caption": "Gully Labs app response time, where chain orders are placed and followed"
    },
    {
     "key": "ipfs",
@@ -3227,10 +2595,10 @@
     "key": "explain",
     "icon": "file-text",
     "title": "Explain a transaction",
-    "body": "Paste a transaction and read what it did in plain words: who paid, what moved and what it cost, with every figure read from the chain.",
-    "cta": "Explain a transaction",
+    "body": "Paste a transaction and read what it did in plain words: who paid, what moved and what it cost, with every figure read from the chain. Opening soon.",
+    "cta": "See what is coming",
     "href": "/explain",
-    "stage": "Testnet"
+    "stage": "Coming soon"
    }
   ],
   "zayden": {
@@ -3260,7 +2628,7 @@
    },
    {
     "q": "Do I need an account?",
-    "a": "Not for the free tools: the stock token tracker, Holder Map, the contract score and Explain a transaction open without signing in. The app needs a sign-in with a wallet or Gully ID. There is no form and no password."
+    "a": "Not for the free tools: the stock token tracker, Holder Map and the contract score open without signing in. The app needs a sign-in with a wallet or Gully ID. There is no form and no password."
    },
    {
     "q": "How do I pay?",
@@ -3276,7 +2644,7 @@
    },
    {
     "q": "Is everything on this page live?",
-    "a": "Every status and number here is read from the service itself each minute. When a reading is missing the page says so. Products that run on a test network are marked Testnet."
+    "a": "Every status and number here is read from the service itself each minute. When a reading is missing the page says so."
    }
   ],
   "products": [
@@ -3305,7 +2673,7 @@
     "icon": "/brand/web/logos/gc-icon.svg",
     "label": "Testnet",
     "fact": "Arbitrum Orbit L3",
-    "href": "/products/chain"
+    "href": "https://gullychain.xyz"
    },
    {
     "key": "rpc",
@@ -3355,10 +2723,10 @@
    {
     "key": "multisig",
     "name": "Gully Multisig",
-    "line": "Team and treasury multisigs on Anubis Network, Robinhood Chain, Kinetiq Elysium and Gully Chain testnet.",
+    "line": "Team and treasury multisigs on Anubis Network, Robinhood Chain and Kinetiq Elysium.",
     "icon": "/brand/web/logos/gc-icon.svg",
     "label": "Live",
-    "fact": "Anubis · Robinhood · Kinetiq Elysium · Gully Chain",
+    "fact": "Anubis · Robinhood · Kinetiq Elysium",
     "href": "/products/safe"
    },
    {
@@ -3378,7 +2746,7 @@
     "line": "The official DEX of Gully Chain: swap, earn fees from liquidity, lock tokens or LP.",
     "icon": "/venues/peddleswap.png",
     "kind": "DEX",
-    "fact": "Robinhood, Base, Arc, Anubis, Gully Chain testnet",
+    "fact": "Robinhood, Base, Arc, Anubis",
     "href": "/projects/peddleswap"
    },
    {
@@ -4371,8 +3739,8 @@
      ],
      "links": [
       [
-       "/products/chain",
-       "Our own product that proves it: Gully Chain"
+       "https://gullychain.xyz",
+       "Our own product that proves it: Gully Chain · Testnet"
       ]
      ],
      "qa": []
@@ -4392,8 +3760,8 @@
      ],
      "links": [
       [
-       "/products/quests",
-       "Our own product that proves it: Gully Quests"
+       "https://testnet.kre8.fun/quests",
+       "Our own product that proves it: Gully Quests · Testnet"
       ]
      ],
      "qa": []
@@ -4434,8 +3802,8 @@
      ],
      "links": [
       [
-       "/products/street",
-       "Our own product that proves it: kre8.fun"
+       "https://testnet.kre8.fun",
+       "Our own product that proves it: kre8.fun · Testnet"
       ]
      ],
      "qa": []
@@ -5709,13 +5077,13 @@
      "h": "Explain a transaction",
      "level": 3,
      "p": [
-      "Paste a transaction and read what it did in plain words: who paid, what moved and what it cost, with every figure read from the chain."
+      "Paste a transaction and read what it did in plain words: who paid, what moved and what it cost, with every figure read from the chain. Opening soon."
      ],
      "list": [],
      "links": [
       [
        "/explain",
-       "Explain a transaction"
+       "See what is coming"
       ]
      ],
      "qa": []
@@ -5749,7 +5117,7 @@
      "h": "Do I need an account?",
      "level": 3,
      "p": [
-      "Not for the free tools: the stock token tracker, Holder Map, the contract score and Explain a transaction open without signing in. The app needs a sign-in with a wallet or Gully ID. There is no form and no password."
+      "Not for the free tools: the stock token tracker, Holder Map and the contract score open without signing in. The app needs a sign-in with a wallet or Gully ID. There is no form and no password."
      ],
      "list": [],
      "links": [],
@@ -5789,7 +5157,7 @@
      "h": "Is everything on this page live?",
      "level": 3,
      "p": [
-      "Every status and number here is read from the service itself each minute. When a reading is missing the page says so. Products that run on a test network are marked Testnet."
+      "Every status and number here is read from the service itself each minute. When a reading is missing the page says so."
      ],
      "list": [],
      "links": [],
@@ -5842,24 +5210,8 @@
        "Gully ID: Passwordless sign-in for any app: passkeys, wallets and email over OpenID Connect, with per-app consent."
       ],
       [
-       "/products/chain",
-       "Gully Chain: An Arbitrum Orbit L3 for launches and trading, with Gully Core built in as its launchpad and DEX core."
-      ],
-      [
-       "/products/street",
-       "kre8.fun: The Gully Chain app: a social feed, five wallets per passkey, copy trading, Quests and the launchpad."
-      ],
-      [
-       "/products/bridge",
-       "Gully Bridge: Move ETH between Arbitrum Sepolia and Gully Chain: a Hyperlane fast lane (gETH) and the canonical bridge."
-      ],
-      [
        "/products/safe",
-       "Gully Multisig: Team and treasury multisigs on Anubis Network, Robinhood Chain, Kinetiq Elysium and Gully Chain testnet, on the Safe 1.4.1 contracts, run by Gully Labs."
-      ],
-      [
-       "/products/gully-sentry",
-       "Gully Sentry: Free testnet Sentry Keys and light watchers that check every Gully Chain assertion against their own node."
+       "Gully Multisig: Team and treasury multisigs on Anubis Network, Robinhood Chain and Kinetiq Elysium, on the Safe 1.4.1 contracts, run by Gully Labs."
       ],
       [
        "/products/pay",
@@ -5886,24 +5238,49 @@
        "Gully Studio: Our game studio: Unity 3D titles on Gully Chain with the Gully Game SDK, paid through Gully Pay."
       ],
       [
-       "/products/quests",
-       "Gully Quests: On-chain quests on Gully Chain: tasks verified by contract, rewards paid from ETH pools."
-      ],
-      [
-       "/products/offerwall",
-       "Gully Offerwall: Advertisers fund quests through Gully Pay; players complete them on Gully Chain and earn USDC or points; publishers embed the wall and earn a share."
-      ],
-      [
-       "/products/gully-social",
-       "Gully Social: The social layer of Gully Chain: posts, follows, replies and profiles tied to your wallet and .gully name, in the kre8.fun app."
-      ],
-      [
-       "/products/copy-trading",
-       "Copy Trading: Follow a Gully Chain trader and mirror their trades from your own passkey wallet, with your own limits and an on-chain fee capped at 1%."
-      ],
-      [
        "/products/gully-core",
        "Gully Core: Launch a token, run a launchpad or own a DEX on one shared core, on the chains your users already use."
+      ]
+     ],
+     "qa": []
+    },
+    {
+     "h": "On their own sites",
+     "level": 3,
+     "p": [],
+     "list": [],
+     "links": [
+      [
+       "https://gullychain.xyz",
+       "Gully Chain · Testnet"
+      ],
+      [
+       "https://testnet.kre8.fun",
+       "kre8.fun · Testnet"
+      ],
+      [
+       "https://testnet-bridge.gullychain.xyz",
+       "Gully Bridge · Testnet"
+      ],
+      [
+       "https://sentry.gullychain.xyz/",
+       "Gully Sentry · Testnet"
+      ],
+      [
+       "https://testnet.kre8.fun/quests",
+       "Gully Quests · Testnet"
+      ],
+      [
+       "https://offers.kre8.fun/",
+       "Gully Offerwall · Testnet"
+      ],
+      [
+       "https://testnet.kre8.fun",
+       "Gully Social · Testnet"
+      ],
+      [
+       "https://testnet.kre8.fun/copy",
+       "Copy Trading · Testnet"
       ]
      ],
      "qa": []
@@ -6018,7 +5395,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Paste a Gully Chain testnet transaction hash. The receipt, logs, method and token moves are read from the chain and priced in USD; Zayden, the Gully AI assistant, writes them up, and every figure must come from the transaction. When Zayden is not answering, a fixed template writes the explanation from the same facts and the page says so."
+      "Coming soon. Paste a transaction hash: the receipt, logs, method and token moves are read from the chain and priced in USD; Zayden, the Gully AI assistant, writes them up, and every figure must come from the transaction. When Zayden is not answering, a fixed template writes the explanation from the same facts and the page says so."
      ],
      "list": [],
      "links": [],
@@ -6035,8 +5412,8 @@
        "Use Gully with AI tools"
       ],
       [
-       "https://testnet.gullyscan.xyz",
-       "Gully Chain testnet explorer"
+       "/ask",
+       "Ask Zayden"
       ]
      ],
      "qa": []
@@ -6068,7 +5445,7 @@
       ],
       [
        "/explain",
-       "Explain a transaction"
+       "Explain a transaction: coming soon"
       ],
       [
        "/downloads",
@@ -6155,7 +5532,7 @@
       ],
       [
        "Which Gully products use it?",
-       "The Gully Chain faucet offers it as an optional sign-in today (it also funds a brand-new wallet). Sign in with Gully is built into Gully Pay and Gully RPC and switches on there next."
+       "kre8, Swoop Ads, Gully Pay and the Gully Labs app sign in with it today, and every other Gully product is moving to it."
       ],
       [
        "Google and X sign-in?",
@@ -6163,7 +5540,7 @@
       ],
       [
        "Does Gully ID support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
       ]
      ]
     },
@@ -6180,359 +5557,6 @@
       [
        "/products/gully-core",
        "Gully Core"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/chain",
-       "Gully Chain"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/products/chain": {
-   "h1": "Gully Chain",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Runs on Gully Chain."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://gullychain.xyz",
-       "Open gullychain.xyz"
-      ],
-      [
-       "https://docs.gullychain.xyz",
-       "Gully Chain docs"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Arbitrum Orbit L3: Settles to Arbitrum. Chain id 485590 on testnet, with its own explorer, faucet and indexer.",
-      "Gully Core built in: The launchpad is part of the chain: a token and its pool in one step, graduation to Gully Swap.",
-      "Served by Gully RPC: A free public RPC, plus keyed access at rpc.gullyrpc.xyz/<project>/evm/485590.",
-      "Two bridges: The canonical Arbitrum bridge and a Hyperlane fast lane (gETH) in Gully Bridge.",
-      "Names and quests: .gully names, on-chain Quests with ETH reward pools and the Arcade, all in kre8.fun.",
-      "Open data: Tokens, trades, names and quests as JSON from the indexer; every figure here comes from it."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Add the network: Chain 485590 with the public RPC or your Gully RPC key, and the explorer.",
-      "Get test ETH: The faucet, or bridge from Arbitrum Sepolia through Gully Bridge.",
-      "Launch or build: Launch a token on Gully Core, or deploy your contracts with the developer portal."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Prices in USD",
-     "level": 2,
-     "p": [
-      "Free on testnet. Mainnet pricing is published when mainnet opens."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "Is Gully Chain on mainnet?",
-       "Not yet. The testnet (chain 485590) is live; mainnet follows the testnet programme."
-      ],
-      [
-       "Can you launch a chain like this for us?",
-       "Yes. Chain launch is one of our services: the same Orbit stack, explorer, bridge and RPC, run by us."
-      ],
-      [
-       "Where do I get an RPC key?",
-       "From Gully RPC: Free, Developer or Business plans at gullyrpc.xyz/pricing. The public endpoint stays free and rate-limited."
-      ],
-      [
-       "Does Gully Chain support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/services?service=chain#contact",
-       "Service: L2/L3 chain launch"
-      ],
-      [
-       "/products/gully-id",
-       "Gully ID"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/street",
-       "kre8.fun"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/products/street": {
-   "h1": "kre8.fun",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Runs on Gully Chain."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://kre8.fun",
-       "Open kre8.fun"
-      ],
-      [
-       "https://docs.gullychain.xyz",
-       "kre8.fun docs"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Social feed: Launches, trades and swaps on Gully Chain as they happen, from the indexer.",
-      "Passkey wallets: Up to five wallets behind one passkey: no seed phrase to write down.",
-      "Copy trading: Follow a wallet and mirror its trades with your own limits.",
-      "Launchpad and swap: Gully Core launches and Gully Swap in the same app.",
-      "Quests and Arcade: On-chain quests with ETH rewards, and games scored on chain.",
-      ".gully names: A readable name for your wallet, shown across the feed."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Sign in with a passkey: Your wallets are created for you, on Gully Chain testnet.",
-      "Fund a wallet: Faucet or bridge, then trade, launch or follow.",
-      "Earn on Quests: Complete quests to claim from their ETH reward pools."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Prices in USD",
-     "level": 2,
-     "p": [
-      "Free on testnet. Mainnet pricing is published when mainnet opens."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "Is kre8.fun custodial?",
-       "No. Your passkey controls your wallets."
-      ],
-      [
-       "Which network does it use?",
-       "Gully Chain testnet, chain 485590."
-      ],
-      [
-       "Does kre8.fun support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/services?service=apps#contact",
-       "Service: dApp, web and mobile development"
-      ],
-      [
-       "/products/chain",
-       "Gully Chain"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/bridge",
-       "Gully Bridge"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/products/bridge": {
-   "h1": "Gully Bridge",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Runs on Gully Chain."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://testnet-bridge.gullychain.xyz",
-       "Open testnet-bridge.gullychain.xyz"
-      ],
-      [
-       "https://docs.gullychain.xyz",
-       "Gully Bridge docs"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Fast lane: Hyperlane warp route: ETH locked on Arbitrum Sepolia mints gETH on Gully Chain in about a minute.",
-      "Canonical lane: The Arbitrum Orbit bridge for native ETH, with its standard withdrawal window.",
-      "Fully backed: Every gETH is backed by ETH held by the route on Arbitrum Sepolia; both figures are on this page.",
-      "Our own relayer: Messages are relayed and validated by Gully-run Hyperlane agents."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Pick a lane: Fast (gETH) for speed, Canonical for native ETH.",
-      "Sign once: Your wallet sends the deposit on the source chain.",
-      "Receive: gETH or ETH arrives in the same wallet on the other side."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Prices in USD",
-     "level": 2,
-     "p": [
-      "Free on testnet. Mainnet pricing is published when mainnet opens."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "What is gETH?",
-       "Gully Bridged ETH: an ERC-20 on Gully Chain, minted 1:1 against ETH locked on Arbitrum Sepolia."
-      ],
-      [
-       "Is this mainnet?",
-       "No. Both lanes run on testnets today."
-      ],
-      [
-       "Does Gully Bridge support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/services?service=chain#contact",
-       "Service: L2/L3 chain launch"
-      ],
-      [
-       "/products/street",
-       "kre8.fun"
       ],
       [
        "/products",
@@ -6560,7 +5584,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Runs on Anubis Network, Robinhood Chain, Kinetiq Elysium and Gully Chain testnet."
+      "Runs on Anubis Network, Robinhood Chain and Kinetiq Elysium."
      ],
      "list": [],
      "links": [
@@ -6582,7 +5606,7 @@
      "list": [
       "M-of-N signing: Any number of owners and a threshold you choose.",
       "Team treasuries: Hold launch proceeds and protocol fees under shared control.",
-      "Where it runs: Anubis Network, Robinhood Chain, Kinetiq Elysium and Gully Chain testnet: Gully runs its own Safe transaction service for each, with a chain switcher in the app.",
+      "Where it runs: Anubis Network, Robinhood Chain and Kinetiq Elysium: Gully runs its own Safe transaction service for each, with a chain switcher in the app.",
       "Gully ID as a signer: A Gully ID passkey wallet can sign as one of the owners."
      ],
      "links": [],
@@ -6619,7 +5643,7 @@
      "qa": [
       [
        "Is Gully Multisig live?",
-       "Yes, on Anubis Network, Robinhood Chain, Kinetiq Elysium and Gully Chain testnet. This page shows its real state, checked every minute at gullymultisig.xyz, its only address."
+       "Yes, on Anubis Network, Robinhood Chain and Kinetiq Elysium. This page shows its real state, checked every minute at gullymultisig.xyz, its only address."
       ],
       [
        "Which contracts does it use?",
@@ -6627,7 +5651,7 @@
       ],
       [
        "Does Gully Multisig support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
       ]
      ]
     },
@@ -6646,133 +5670,8 @@
        "Service: Smart contract development"
       ],
       [
-       "/products/bridge",
-       "Gully Bridge"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/gully-sentry",
-       "Gully Sentry"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/products/gully-sentry": {
-   "h1": "Gully Sentry",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Runs on Gully Chain."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://sentry.gullychain.xyz/",
-       "Claim a free Sentry Key"
-      ],
-      [
-       "https://sentry.gullychain.xyz/run/",
-       "Run a sentry"
-      ],
-      [
-       "https://docs.gullychain.xyz/sentry/",
-       "Gully Sentry docs"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Free testnet Sentry Keys: An ERC-721 licence on Gully Chain testnet (0xa24b…30Ac). Claim one free on sentry.gullychain.xyz.",
-      "A light watcher: The gully-sentry CLI or Docker image follows its own Gully Chain node; no validator hardware.",
-      "Checks every assertion: Each Gully Chain assertion posted to Arbitrum Sepolia is compared with what your own node computed.",
-      "Signed heartbeats: Every 10 minutes the watcher signs an EIP-712 heartbeat, so the network can see who is watching.",
-      "Alarms: A mismatch between an assertion and your node raises an alarm on the watcher and on the live network page.",
-      "Open network view: Active keys, operators, heartbeats and the chain verdict are public at sentry.gullychain.xyz/network."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Claim a key: Connect a wallet on sentry.gullychain.xyz and claim a free testnet Sentry Key.",
-      "Run a sentry: Start the gully-sentry CLI or Docker image with your key (sentry.gullychain.xyz/run).",
-      "Watch the chain: It checks each assertion against its node and signs a heartbeat every 10 minutes."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Prices in USD",
-     "level": 2,
-     "p": [
-      "Free on testnet. Mainnet pricing is published when mainnet opens."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "Do testnet keys have value?",
-       "No. Testnet Sentry Keys have no value and do not convert to mainnet keys."
-      ],
-      [
-       "Who can claim one?",
-       "Anyone outside the United States and sanctioned regions. The risk and terms pages on sentry.gullychain.xyz apply."
-      ],
-      [
-       "What does a sentry check?",
-       "That every Gully Chain assertion posted to Arbitrum Sepolia matches the state its own node computed."
-      ],
-      [
-       "Does Gully Sentry support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/services?service=security#contact",
-       "Service: Security reviews and monitoring"
-      ],
-      [
-       "/products/safe",
-       "Gully Multisig"
+       "/products/gully-id",
+       "Gully ID"
       ],
       [
        "/products",
@@ -6824,7 +5723,7 @@
       "Hosted checkout: Pay links and invoices; payments go straight to the merchant wallet.",
       "Merchant OS: Stores, webhooks per step (paid, confirmed, settled) and receipts.",
       "Gateway for every Gully product: Every Gully product bills through Gully Pay.",
-      "USDC.e on Gully Chain: Checkout and x402 on Gully Chain testnet settle in USDC.e (bridged USDC)."
+      "Paid in stablecoins: Checkout and x402 settle in USDC on the chains your buyers already use."
      ],
      "links": [],
      "qa": []
@@ -6868,7 +5767,7 @@
       ],
       [
        "Does Gully Pay support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
       ]
      ]
     },
@@ -6887,8 +5786,8 @@
        "Service: Payments integration"
       ],
       [
-       "/products/gully-sentry",
-       "Gully Sentry"
+       "/products/safe",
+       "Gully Multisig"
       ],
       [
        "/products",
@@ -6937,7 +5836,7 @@
      "p": [],
      "list": [
       "One URL shape: rpc.gullyrpc.xyz/<project>/evm/<chainId> for every network we serve.",
-      "Gully Chain first: Every Gully node is served through Gully RPC, testnet included.",
+      "Every Gully chain: Every chain Gully runs is served through Gully RPC, with the same key.",
       "Usage per project: Requests, errors and latency per key, in the portal.",
       "Billed through Gully Pay: Plans paid on chain; no cards on file."
      ],
@@ -6979,7 +5878,7 @@
       ],
       [
        "Does Gully RPC support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
       ]
      ]
     },
@@ -7080,7 +5979,7 @@
       ],
       [
        "Does HolderMaps support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
       ]
      ]
     },
@@ -7181,7 +6080,7 @@
       ],
       [
        "Does Gully Security support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
       ]
      ]
     },
@@ -7291,7 +6190,7 @@
       ],
       [
        "Does Gully AI support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
       ]
      ]
     },
@@ -7372,7 +6271,7 @@
      "p": [],
      "list": [
       "Build in Unity: The Gully Game SDK for wallets, items and scores.",
-      "Ship on Gully Chain: Items and scores on chain 485590.",
+      "Ship on Gully Chain: Items and scores on chain.",
       "Sell with Gully Pay: Purchases settled on chain."
      ],
      "links": [],
@@ -7401,7 +6300,7 @@
       ],
       [
        "Does Gully Studio support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
       ]
      ]
     },
@@ -7511,7 +6410,7 @@
       ],
       [
        "Does Gully IPFS support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
       ]
      ]
     },
@@ -7532,478 +6431,6 @@
       [
        "/products/studio",
        "Gully Studio"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/quests",
-       "Gully Quests"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/products/quests": {
-   "h1": "Gully Quests",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Runs on Gully Chain."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://kre8.fun/quests",
-       "Open kre8.fun/quests"
-      ],
-      [
-       "https://docs.gullycore.xyz/",
-       "Gully Quests docs"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Verified on chain: Names, holdings, launchpad trades, swaps, bridging, arcade scores and referrals.",
-      "ETH reward pools: Each quest is funded up front; claims pay from its pool.",
-      "Open registry: Anyone can read the QuestRegistry; the indexer serves stats and completions."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Pick a quest: In kre8.fun’s Quests tab.",
-      "Do it on chain: The verifier checks your wallet.",
-      "Claim: The reward is paid from the quest’s pool."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Prices in USD",
-     "level": 2,
-     "p": [
-      "Free on testnet. Mainnet pricing is published when mainnet opens."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "Can we run quests for our launch?",
-       "Yes. Token launch and growth campaigns are one of our services."
-      ],
-      [
-       "Does Gully Quests support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/services?service=launch#contact",
-       "Service: Token launch, quests and growth"
-      ],
-      [
-       "/products/ipfs",
-       "Gully IPFS"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/offerwall",
-       "Gully Offerwall"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/products/offerwall": {
-   "h1": "Gully Offerwall",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Runs on Gully Chain."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://offers.kre8.fun/",
-       "Open offers.kre8.fun"
-      ],
-      [
-       "https://docs.gullychain.xyz/offerwall/",
-       "Gully Offerwall docs"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Built on Gully Quests: OfferwallManager on Gully Chain testnet 485590 creates each offer as a quest in the Gully Quests QuestRegistry, verified on chain.",
-      "USDC or points: Players complete offers on Gully Chain and earn USDC or points from the advertiser’s budget.",
-      "Publishers earn a share: Any site or game embeds the wall with an iframe or offerwall.js and earns a share of every completion.",
-      "Sign in with Gully ID: Players and advertisers sign in with Gully ID (gullyid.xyz): passkey, wallet or email.",
-      "Funded through Gully Pay: Advertisers pay for campaigns through Gully Pay checkout (rolling out).",
-      "Open stats: Completions, payouts and players as public JSON at offers.kre8.fun/v1/stats; the figures on this page come from it."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Advertisers fund a campaign: Create offers in the dashboard and fund the budget through Gully Pay.",
-      "Publishers embed the wall: Add a placement, then the iframe or offerwall.js on any page.",
-      "Players complete and earn: Sign in with Gully ID, do the task on Gully Chain, receive USDC or points."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Prices in USD",
-     "level": 2,
-     "p": [
-      "Free on testnet. Mainnet pricing is published when mainnet opens."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "Which contracts run it?",
-       "OfferwallManager 0xD6a8c4151a7ED9865a540D20BDD42073DC9c74Bf on Gully Chain testnet 485590, built on the Gully Quests QuestRegistry 0xE3E57e15A9973281A8de2B3bedd512BE8C3813Bb."
-      ],
-      [
-       "Is it on mainnet?",
-       "Not yet. Gully Offerwall is live on Gully Chain testnet 485590; Gully Pay checkout for advertisers is rolling out."
-      ],
-      [
-       "Can our game or site show it?",
-       "Yes. Any site can embed the wall (iframe or offerwall.js) and earn a share of completions."
-      ],
-      [
-       "Does Gully Offerwall support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/services?service=launch#contact",
-       "Service: Token launch, quests and growth"
-      ],
-      [
-       "/products/quests",
-       "Gully Quests"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/gully-social",
-       "Gully Social"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/products/gully-social": {
-   "h1": "Gully Social",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Runs on Gully Chain."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://kre8.fun",
-       "Open kre8.fun"
-      ],
-      [
-       "https://docs.gullychain.xyz",
-       "Gully Social docs"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Your profile is your wallet: Posts, followers and points belong to your Gully Chain address and show your .gully name.",
-      "Posts, replies and likes: Write in the Home feed beside launches, trades and swaps read live from the indexer.",
-      "Follows and People: Follow traders and builders; Explore lists the newest, most followed and verified accounts.",
-      "Device keys, no pop-ups: Each browser signs with its own device key, authorised once by your wallet or passkey account.",
-      "Get verified: A verified badge for your X handle, paid in ETH or USDC.e on Gully Chain testnet and attested on chain.",
-      "Invites and share cards: Invite codes earn points; every profile, trade and quest has a share card with live figures."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Sign in with a passkey: Open kre8.fun; your wallet is your account.",
-      "Claim a .gully name: Your name shows on every post, reply and follow.",
-      "Post and follow: Write from Home and follow people from Explore or any profile."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Prices in USD",
-     "level": 2,
-     "p": [
-      "Free on testnet. Mainnet pricing is published when mainnet opens."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "Where is Gully Social?",
-       "Inside the kre8.fun app at kre8.fun: the Home feed, Explore and your profile."
-      ],
-      [
-       "Who owns my posts?",
-       "They are tied to your wallet address; nobody else can post as you without a key you authorised."
-      ],
-      [
-       "Which network does it use?",
-       "Gully Chain testnet, chain 485590."
-      ],
-      [
-       "Does Gully Social support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/services?service=apps#contact",
-       "Service: dApp, web and mobile development"
-      ],
-      [
-       "/products/offerwall",
-       "Gully Offerwall"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/copy-trading",
-       "Copy Trading"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/products/copy-trading": {
-   "h1": "Copy Trading",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Runs on Gully Chain."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://kre8.fun/copy",
-       "Open kre8.fun/copy"
-      ],
-      [
-       "https://docs.gullychain.xyz",
-       "Copy Trading docs"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Leaderboard from the chain: Every leader’s trades, volume, realised PnL and followers come from indexed Gully Chain trades.",
-      "Your own limits: A fixed size or a share of the leader’s trade, a per-trade and a daily cap, slippage, a stop, and only-these or never-these tokens. Stop at any time.",
-      "Your wallet, a session key: Copies run from one of your passkey wallets through a scoped session key, never a custodial balance.",
-      "Fees on chain: GullyCopyFees takes the copy fee (0.5% default, 1% hard cap) and pays the leader’s share on chain.",
-      "Lead and earn: Traders who are copied see their followers and fees earned on their leader page (/me/leader)."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Pick a leader: Open Copy trading in the kre8.fun app and compare leaders.",
-      "Set your limits: Choose a wallet, the size per trade and the per-trade and daily caps.",
-      "Copy runs on chain: The engine mirrors each new trade within your limits; your copies list every fill."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Prices in USD",
-     "level": 2,
-     "p": [
-      "Free on testnet. Mainnet pricing is published when mainnet opens."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "Where is it?",
-       "In the kre8.fun app: kre8.fun/copy lists the leaders, /me/copies your copies and /me/leader your own leader stats."
-      ],
-      [
-       "Is it custodial?",
-       "No. Trades run from your own wallet through a session key you can revoke."
-      ],
-      [
-       "Which network does it use?",
-       "Gully Chain testnet, chain 485590."
-      ],
-      [
-       "Does Copy Trading support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/services?service=apps#contact",
-       "Service: dApp, web and mobile development"
-      ],
-      [
-       "/products/gully-social",
-       "Gully Social"
       ],
       [
        "/products",
@@ -8031,7 +6458,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Runs on Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet."
+      "Runs on Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets."
      ],
      "list": [],
      "links": [
@@ -8040,8 +6467,8 @@
        "Open gullycore.xyz"
       ],
       [
-       "https://kre8.fun/launch",
-       "Launch on kre8.fun"
+       "https://testnet.kre8.fun/launch",
+       "Launch on kre8.fun · Testnet"
       ],
       [
        "https://docs.gullycore.xyz",
@@ -8099,11 +6526,11 @@
       ],
       [
        "Where is it live?",
-       "On Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet. The home is gullycore.xyz; the app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet). The list comes from the Gully Core manifest, gullycore.xyz/manifest.json."
+       "On Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets. The home is gullycore.xyz and the app is app.gullycore.xyz. The list comes from the Gully Core manifest, gullycore.xyz/manifest.json."
       ],
       [
        "Does Gully Core support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain (chain 485590 on testnet today)."
+       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
       ]
      ]
     },
@@ -8122,8 +6549,8 @@
        "Service: Token launch, quests and growth"
       ],
       [
-       "/products/copy-trading",
-       "Copy Trading"
+       "/products/ipfs",
+       "Gully IPFS"
       ],
       [
        "/products",
@@ -8145,7 +6572,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "DEX · Live · Robinhood, Base, Arc, Anubis, Gully Chain testnet"
+      "DEX · Live · Robinhood, Base, Arc, Anubis"
      ],
      "list": [
       "AMM and router contracts",

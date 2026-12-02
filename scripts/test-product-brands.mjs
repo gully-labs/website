@@ -146,7 +146,7 @@ test('the landing draws every product node, tile and heading with its own regist
 test('the product pages draw the product mark; Gully Core and its builds draw the hex-C', async () => {
   const P = await import('../server/product-pages.mjs')
   const hero = async (kind, id) => (await P.renderProduct('', kind, id, data)).match(/<div class="pm"[^>]*><img src="([^"]+)"[^>]*data-brand="([^"]+)"/)
-  const want = { 'gully-core': 'core', chain: 'chain', street: 'kre8', safe: 'multisig', 'gully-id': 'id', pay: 'pay', rpc: 'rpc', holders: 'holdermaps', security: 'security', studio: 'studio', ai: 'ai', quests: 'chain' }
+  const want = { 'gully-core': 'core', safe: 'multisig', 'gully-id': 'id', pay: 'pay', rpc: 'rpc', holders: 'holdermaps', security: 'security', studio: 'studio', ai: 'ai', ipfs: 'chain' }
   for (const [slug, k] of Object.entries(want)) {
     const m = await hero('product', slug)
     assert.ok(m, `${slug}: a hero mark`)

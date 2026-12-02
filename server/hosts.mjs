@@ -279,15 +279,32 @@ export const STUDIO_URL = 'https://gullystudio.xyz'
 const GULLYPAY_PAGES = new Set(['docs', 'x402', 'overview', 'verticals', 'status', 'security', 'extension', 'about'])
 const RPC_PAGES = new Set(['docs', 'status'])
 
+/* No testnet on gullylabs.xyz (owner, 2026-12-01: "take testnet off our production sites"). A product that runs only on
+   a test network has no page here: /products/<slug> (and its unlinked preview) answers 301 to the product's own site,
+   where its state is labelled. The list is src/terminal/catalog.ts (pricing 'free-testnet');
+   scripts/build-page-content.mjs refuses to build when the two differ. */
+export const TESTNET_PRODUCT_URLS = {
+  chain: 'https://gullychain.xyz',
+  street: 'https://testnet.kre8.fun',
+  bridge: 'https://testnet-bridge.gullychain.xyz',
+  'gully-sentry': 'https://sentry.gullychain.xyz/',
+  quests: 'https://testnet.kre8.fun/quests',
+  offerwall: 'https://offers.kre8.fun/',
+  'gully-social': 'https://testnet.kre8.fun',
+  'copy-trading': 'https://testnet.kre8.fun/copy',
+}
+
 /** The new home of a moved main-site page (gullylabs.xyz), or null when the path still belongs to Gully Labs. */
 export function movedPageUrl(pathname) {
   const p = String(pathname ?? '').replace(/(.)\/+$/, '$1')
+  const tn = /^\/(?:preview\/)?products\/([a-z0-9-]+)$/.exec(p)
+  if (tn && Object.hasOwn(TESTNET_PRODUCT_URLS, tn[1])) return TESTNET_PRODUCT_URLS[tn[1]]
   // The DeepCore partnership ended on 2026-10-29: its old pages open Gully Core, Gully Chain's own launchpad and DEX core.
   if (p === '/products/deepcore' || p === '/projects/deepcore') return 'https://gullylabs.xyz/products/gully-core'
   // The product list moved to /projects (owner, 2026-11-20); each product keeps its own page at /products/<slug>.
   if (p === '/products') return 'https://gullylabs.xyz/projects'
-  // Gully Chain is a product (/products/chain), never a /projects page: old links to /projects/gullychain land there.
-  if (p === '/projects/gullychain') return 'https://gullylabs.xyz/products/chain'
+  // Gully Chain has its own site: old links to /projects/gullychain land there in one hop.
+  if (p === '/projects/gullychain') return `${CHAIN_URL}/`
   // Gully Chain: the L3 offer, its launch flow and Chain Kit.
   // The chain logos in public/chains are files, not the old /chains pages.
   if (/^\/chains\/[a-z0-9-]+\.(?:svg|png)$/.test(p)) return null

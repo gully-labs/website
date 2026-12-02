@@ -25,7 +25,7 @@ function draw() {
   put('value', v.value || v.up)
   put('unit', v.value ? v.unit : 'surfaces answering')
   for (const k of ['up', 'ms', 'answered', 'meanMs']) document.querySelectorAll(`b[data-v="${k}"]`).forEach((el) => (el.textContent = v[k]))
-  for (const k of ['latency', 'activity', 'cells']) put(k, v[k], true)
+  for (const k of ['latency', 'cells']) put(k, v[k], true)
 }
 async function poll(name, url) {
   if (document.hidden) return

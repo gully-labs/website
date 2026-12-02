@@ -188,7 +188,7 @@
           "state": "soon",
           "name": "kre8 Radio for iPhone",
           "willDo": "Creator radio stations and live shows, with background play and CarPlay.",
-          "today": "kre8 radio plays in the kre8 web app on testnet.",
+          "today": "kre8 radio plays in the kre8 web app.",
           "docs": "https://testnet.kre8.fun/radio"
         },
         {
@@ -197,7 +197,7 @@
           "state": "soon",
           "name": "kre8 Radio for Android",
           "willDo": "Creator radio stations and live shows, with background play and Android Auto.",
-          "today": "kre8 radio plays in the kre8 web app on testnet.",
+          "today": "kre8 radio plays in the kre8 web app.",
           "docs": "https://testnet.kre8.fun/radio"
         },
         {
@@ -206,7 +206,7 @@
           "state": "soon",
           "name": "kre8 Films for iPhone",
           "willDo": "Creator premieres, members-only films and watch parties, with downloads to watch offline.",
-          "today": "Films play in the kre8 web app on testnet.",
+          "today": "Films play in the kre8 web app.",
           "docs": "https://testnet.kre8.fun/watch"
         },
         {
@@ -215,7 +215,7 @@
           "state": "soon",
           "name": "kre8 Films for Android and Android TV",
           "willDo": "Creator premieres, members-only films and watch parties, on phones and TVs.",
-          "today": "Films play in the kre8 web app on testnet.",
+          "today": "Films play in the kre8 web app.",
           "docs": "https://testnet.kre8.fun/watch"
         }
       ]

@@ -53,7 +53,7 @@ export const projects: Project[] = [
     padSm: '36px 28px',
     url: 'https://peddleswap.xyz/',
     telegram: 'https://t.me/PeddleSwap',
-    chains: ['Robinhood', 'Base', 'Arc', 'Anubis', 'Gully Chain testnet'],
+    chains: ['Robinhood', 'Base', 'Arc', 'Anubis'],
     built: ['AMM and router contracts', 'Swap, liquidity and locker interface', 'Analytics and indexing'],
   },
   {

@@ -11,7 +11,9 @@ import { Seo } from '../../components/Seo'
 import { fmtInt, fmtPct, fmtUsd } from '../../console/charts'
 import { chainHead, useLive, type Live } from '../../console/live'
 import '../../terminal/terminal.css'
-import { pricingNote, PRODUCT_SECTIONS, productFaq, PRODUCTS, productBySlug, runsLine, SERVICE_FOR, SERVICES, type ProductDef } from '../../terminal/catalog'
+import { isTestnetOnly, pricingNote, PRODUCT_SECTIONS, productFaq, PUBLIC_PRODUCTS as PRODUCTS, productBySlug, runsLine, SERVICE_FOR, SERVICES, type ProductDef } from '../../terminal/catalog'
+import { GULLY_CORE } from '../../content/gullyCore.generated'
+import { GoTo } from '../GoTo'
 import { productSeo } from '../../content/seoPages'
 import { A, ACCENT, BlockStrip, Dot, Empty, fmtCompact, fmtEth, fmtMs, HBars, hourLabel, Kpi, latencySeries, Logo, minLabel, Panel, S, SecHead, stateOf, sum, TChart, UptimeGrid, useHubProducts, usePlans, useReveal, type ChartTab, type HubProducts, type Plans } from '../../terminal/kit'
 import { chainTabs } from '../../terminal/liveTabs'
@@ -56,6 +58,9 @@ function latencyTab(live: Live, keys: string[], label = 'Latency'): ChartTab {
     sub: `mean response now · ${series.length} surface${series.length === 1 ? '' : 's'} checked every minute`,
   }
 }
+
+/** A test network on the RPC gateway's list (by its chain id or alias): not listed on this site. */
+const isTestNetwork = (n: { alias: string; chainId?: number | null }) => [485590, 421614, 84532, 46630, 11155111].includes(Number(n.chainId)) || /test|sepolia|devnet/i.test(n.alias)
 
 function surfaceKpis(live: Live, keys: string[]): KpiDef[] {
   const svc = (live.hub?.services ?? []).filter((s) => keys.includes(s.key))
@@ -283,13 +288,13 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
       return {
         kpis: [
           { label: 'Services operational', value: pay?.up ?? null, fmt: pay ? (v) => `${v}/${pay.total}` : undefined, spark: (pay?.history ?? []).map((h) => h.v), sub: pay ? 'gullypay.xyz/api/status' : 'reading status' },
-          { label: 'x402 networks', value: x ? x.networks.length : null, sub: x ? `${x.networks.filter((n) => !n.testnet).length} mainnet · ${x.networks.filter((n) => n.testnet).length} testnet` : 'reading the facilitator' },
-          { label: 'Gully Chain', text: x ? <Dot s={x.gullyChain ? 'up' : 'coming'} label={x.gullyChain ? 'supported' : 'not yet'} /> : '—', sub: 'settlement on chain 485590' },
+          { label: 'x402 networks', value: x ? x.networks.filter((n) => !n.testnet).length : null, sub: x ? 'mainnets on the facilitator' : 'reading the facilitator' },
+          { label: 'Assets', text: x ? x.assets.join(', ') || '—' : '—', sub: 'settled to your own wallet' },
           { label: 'Payments processed', text: <span className="gt-zero">no payments yet</span>, sub: 'sign-up is open · no volume to show' },
         ],
         main: <TChart label="Gully Pay · response time" tabs={[latencyTab(live, ['pay', 'x402'])]} />,
         side: (
-          <Panel label="x402 facilitator · networks and assets" right={x ? <Dot s="up" label={`${x.networks.length} networks`} /> : <Dot s="reading" />}>
+          <Panel label="x402 facilitator · networks and assets" right={x ? <Dot s="up" label={`${x.networks.filter((n) => !n.testnet).length} networks`} /> : <Dot s="reading" />}>
             {x ? (
               <>
                 <table className="gt-table">
@@ -297,15 +302,14 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
                     <tr>
                       <th>Network</th>
                       <th>Chain id</th>
-                      <th>Kind</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {x.networks.map((n) => (
+                    {/* Mainnets only (owner, 2026-12-01: no testnet on this site); the developer docs list the test networks. */}
+                    {x.networks.filter((n) => !n.testnet).map((n) => (
                       <tr key={n.id}>
                         <td>{n.name}</td>
                         <td>{n.chainId ?? '—'}</td>
-                        <td>{n.testnet ? 'testnet' : 'mainnet'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -326,7 +330,7 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
         kpis: [
           { label: 'Gateway networks OK', value: g?.ok ?? null, fmt: g ? (v) => `${v}/${g.total}` : undefined, sub: 'rpc.gullyrpc.xyz, read now' },
           { label: 'Networks served', value: r?.served ?? null, fmt: r ? (v) => `${v}/${r.total}` : undefined, spark: (r?.history ?? []).map((h) => h.v), sub: 'live or beta · gullyrpc.xyz' },
-          { label: 'Gully Chain', text: g ? <Dot s={g.gullyChain ? 'up' : 'coming'} label={g.gullyChain ? 'served' : 'not yet'} /> : '—', sub: '/evm/485590, alias gully-testnet' },
+          { label: 'Portal response', value: hub?.services.find((s) => s.key === 'rpc-app')?.ms ?? null, fmt: (v) => fmtMs(v), spark: (hub?.services.find((s) => s.key === 'rpc-app')?.history ?? []).map((h) => h.ms), sub: 'app.gullyrpc.xyz' },
           { label: 'Gateway response', value: hub?.services.find((s) => s.key === 'rpc-gateway')?.ms ?? null, fmt: (v) => fmtMs(v), spark: (hub?.services.find((s) => s.key === 'rpc-gateway')?.history ?? []).map((h) => h.ms), sub: 'checked every minute' },
         ],
         main: <TChart label="Gully RPC · response time" tabs={[latencyTab(live, ['rpc-gateway', 'rpc-site', 'rpc-app'])]} />,
@@ -343,8 +347,9 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
                   </tr>
                 </thead>
                 <tbody>
-                  {[...g.networks]
-                    .sort((x, y) => (x.chainId === 485590 ? -1 : y.chainId === 485590 ? 1 : 0))
+                  {/* Mainnets only here (owner, 2026-12-01); gullyrpc.xyz lists every network it serves. */}
+                  {g.networks
+                    .filter((n) => !isTestNetwork(n))
                     .map((n) => (
                       <tr key={`${n.alias}${n.chainId}`}>
                         <td>{n.alias}</td>
@@ -382,12 +387,12 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
         ),
         side: (
           <Panel label="Most scanned today">
-            {hd ? <HBars rows={hd.top.map((t) => ({ label: `${t.symbol ? `$${t.symbol}` : `${t.token.slice(0, 8)}…`} · ${t.chain}`, value: t.scans, href: `https://holdermaps.xyz/${t.chain}/${t.token}` }))} empty="no maps opened yet today" /> : <Empty state={st === 'loading' ? 'loading' : 'offline'} />}
+            {hd ? <HBars rows={hd.top.filter((t) => t.chain !== 'gully').map((t) => ({ label: `${t.symbol ? `$${t.symbol}` : `${t.token.slice(0, 8)}…`} · ${t.chain}`, value: t.scans, href: `https://holdermaps.xyz/${t.chain}/${t.token}` }))} empty="no maps opened yet today" /> : <Empty state={st === 'loading' ? 'loading' : 'offline'} />}
           </Panel>
         ),
         extra: (
           <Panel label="Maps by chain today">
-            {hd ? <HBars rows={hd.byChain.map((c) => ({ label: c.chain === 'gully' ? 'Gully Chain' : c.chain, value: c.maps }))} empty="no maps opened yet today" /> : <Empty state={st === 'loading' ? 'loading' : 'offline'} />}
+            {hd ? <HBars rows={hd.byChain.filter((c) => c.chain !== 'gully').map((c) => ({ label: c.chain, value: c.maps }))} empty="no maps opened yet today" /> : <Empty state={st === 'loading' ? 'loading' : 'offline'} />}
           </Panel>
         ),
       }
@@ -416,13 +421,8 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
       }
     }
     case 'studio': {
-      const ar = live.arcade
       return {
-        kpis: [
-          { label: 'Frog Hop season', value: ar?.season ?? null, fmt: (v) => `#${v}`, sub: 'GullyArcade on Gully Chain' },
-          { label: 'Players this season', value: ar?.players ?? null, spark: ar?.history ?? [], sub: 'read on chain' },
-          ...surfaceKpis(live, p.hub).slice(0, 2),
-        ],
+        kpis: surfaceKpis(live, p.hub),
         main: lat,
         side: (
           <Panel label="Studio portals">
@@ -635,17 +635,34 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
       }
     }
     case 'gully-core': {
-      // Gully Core (our fork of the former partner's launchpad contracts, partnership ended 2026-10-29): Gully Chain's own launchpad and
-      // DEX core. Only Gully Chain figures, from the indexer; the former partner's own cross-chain API is not shown here.
+      // Gully Core: its site and mainnet app (from /api/hub) and the mainnets the manifest lists. The only activity series
+      // we read is the test network's, which this site does not show (owner, 2026-12-01).
+      const mains = GULLY_CORE.chains.filter((c) => c.kind === 'mainnet')
       return {
-        kpis: [
-          { label: 'Launches · 24 h', value: hp?.activity ? sum(a.map((x) => x.launches)) : null, spark: a.map((x) => x.launches), sub: 'Gully Core, from the indexer' },
-          { label: 'Curve trades · 24 h', value: hp?.activity ? sum(a.map((x) => x.trades)) : null, spark: a.map((x) => x.trades), color: S[1], sub: 'bonding-curve buys and sells' },
-          { label: 'Swaps · 24 h', value: hp?.activity ? sum(a.map((x) => x.swaps)) : null, spark: a.map((x) => x.swaps), color: S[2], sub: 'Gully Swap router' },
-          { label: 'Latest block', value: chainHead(live), fmt: (v) => `#${fmtInt(v)}`, sub: 'chain 485590 · testnet', spark: h.map((x) => x.txs) },
-        ],
-        main: <TChart label="On Gully Chain · launches & trades" tabs={[ct[3]]} />,
-        side: lat,
+        kpis: surfaceKpis(live, p.hub),
+        main: lat,
+        side: (
+          <Panel label="Where it runs" right={<Dot s="up" label={`${mains.filter((c) => c.status === 'live').length} mainnets`} />}>
+            <table className="gt-table">
+              <thead>
+                <tr>
+                  <th>Chain</th>
+                  <th>Chain id</th>
+                  <th>State</th>
+                </tr>
+              </thead>
+              <tbody>
+                {mains.map((c) => (
+                  <tr key={c.key}>
+                    <td>{c.name}</td>
+                    <td>{c.chainId}</td>
+                    <td>{c.state}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Panel>
+        ),
       }
     }
     default:
@@ -883,5 +900,8 @@ export function ProductPage() {
   const { key } = useParams()
   const p = productBySlug(key)
   if (!p) return <NotFound />
+  // A product that runs only on a test network has no page here: it opens its own site (the server answers the same
+  // address with a 301; this is the in-app navigation). Owner, 2026-12-01: no testnet on this site.
+  if (isTestnetOnly(p)) return <GoTo url={p.url} />
   return <ProductView key={p.slug} p={p} />
 }
