@@ -24,3 +24,9 @@ the service tabs replaced by benefit cards. Made on the gully box from the candi
 gate (--update-ref); repeat run against them: 0 % on all 8. Other screens unchanged.
 Same day, after d08cc9b went live: the 8 home files re-recorded from the live site (the deploy gate had measured 3.4-6.8 %
 against the candidate-made files: http vs https and live data); repeat against them 0 %.
+
+Reference update 2026-12-02 (no testnet on production sites, deliberate, PR #180): explain only, all 8 files. Changed: the
+page is "Coming soon" (owner, 2026-12-02): two buttons in the hero and a Coming soon box replace the form. Made on the
+gully box from the candidate of the PR head with the same gate (--update-ref); repeat against them: 0 blocking findings.
+Measured against the old files on that candidate: explain 4.7-12.2 %, home 0 %, projects 0-0.04 %, ai-tools 0.07-0.7 %,
+downloads 0.14-0.36 % (those four keep their files).
