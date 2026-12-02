@@ -66,7 +66,7 @@ export function HmNotFoundBody() {
       text={
         <>
           No HolderMaps page lives at <code className="hm-code">{typeof window !== 'undefined' ? window.location.pathname : '/'}</code>. A token map’s address is{' '}
-          <code className="hm-code">holdermaps.xyz/&lt;chain&gt;/&lt;token&gt;</code>, on Gully Chain, Robinhood Chain, BNB Chain, Base, HyperEVM or Solana.
+          <code className="hm-code">holdermaps.xyz/&lt;chain&gt;/&lt;token&gt;</code>, on Robinhood Chain, BNB Chain, Base, HyperEVM or Solana.
         </>
       }
     >

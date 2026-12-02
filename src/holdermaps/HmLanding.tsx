@@ -27,7 +27,7 @@ import { Feed } from '../pages/HoldersLanding'
 import { Dot, HBars, Kpi, TChart, useHubProducts, type ChartTab } from '../terminal/kit'
 import { useNow, usePoll, type Poll } from './hooks'
 import { NotReadable } from './charts'
-import { CHAIN_NAMES, fmtInt, fmtPct, PICK_CHAINS } from './insights'
+import { CHAIN_NAMES, fmtInt, fmtPct, isListedChain, PICK_CHAINS } from './insights'
 import { EXAMPLES, HmHeroMap } from './HmHeroMap'
 import { HmSearch } from './HmSearch'
 import { HmTabs } from './HmKit'
@@ -47,13 +47,13 @@ export function HmLanding() {
   const feed = usePoll<CheckedLaunches>('/api/holders/launches', 30_000)
   const top = usePoll<TopScanned>('/api/holders/top?limit=20', 60_000)
   const sources = usePoll<HolderSources>('/api/holders/sources', 0)
-  const items = top.k === 'ok' ? top.data.items : null
+  const items = top.k === 'ok' ? top.data.items.filter((x) => isListedChain(x.chain)) : null
   const [tab, setTab] = useState('top')
   useNewScanToast(items)
   const live = sources.k === 'ok' ? sources.data.chains.filter((c) => c.any !== 'none' || c.launches).length : null
   return (
     <div className="gt hmt hm-landing">
-      <Seo title="Who really holds a token? Holder bubble maps" description="Map any token’s holders on Gully Chain, Robinhood Chain, BNB Chain, Base, HyperEVM or Solana: top wallets, linked clusters and launch health, read live." />
+      <Seo title="Who really holds a token? Holder bubble maps" description="Map any token’s holders on Robinhood Chain, BNB Chain, Base, HyperEVM or Solana: top wallets, linked clusters and launch health, read live." />
       <section id="map" className="hmt-hero hmh" aria-labelledby="hm-h1">
         <div className="hm-wrap">
           <div className="hmt-copy">
@@ -151,13 +151,13 @@ function ChainChips({ s }: { s: Poll<HolderSources> }) {
         ))}
       </ul>
     )
-  const chains = [...s.data.chains].sort((a, b) => PICK_CHAINS.indexOf(a.chain as never) - PICK_CHAINS.indexOf(b.chain as never))
+  const chains = s.data.chains.filter((c) => isListedChain(c.chain)).sort((a, b) => PICK_CHAINS.indexOf(a.chain as never) - PICK_CHAINS.indexOf(b.chain as never))
   return (
     <ul className="hm-chainchips" aria-label="Where maps work today" data-holder-sources>
       {chains.map((c) => (
         <li key={c.chain} className={`${c.any === 'none' && !c.launches ? 'off' : ''} ${c.chain === 'gully' ? 'own' : ''}`}>
           <ChainLogo chain={c.chain} size={14} decorative />
-          <span>{c.chain === 'gully' ? 'Gully Chain testnet' : c.name}</span>
+          <span>{c.name}</span>
           {c.any === 'none' && <em>{c.launches ? 'launches only' : 'soon'}</em>}
         </li>
       ))}
@@ -180,7 +180,6 @@ function LivePanel({ feed, feedState, items, now }: { feed: CheckedLaunches | nu
   const hours = Array.from({ length: 24 }, (_, i) => end - (23 - i) * HOUR)
   const perHour = feed ? hours.map((h) => feed.launches.filter((l) => { const t = Date.parse(l.createdAt); return t >= h && t < h + HOUR }).length) : []
   const scans = items ? items.reduce((a, b) => a + b.scans, 0) : null
-  const chainH = hub.data?.chain?.hourly ?? []
   const daily = hub.data?.holders?.daily ?? []
   const hubState = hub.state === 'ok' ? 'ok' : hub.state === 'error' ? 'offline' : 'loading'
   const tabs: ChartTab[] = [
@@ -210,26 +209,13 @@ function LivePanel({ feed, feedState, items, now }: { feed: CheckedLaunches | nu
       head: feed ? fmtInt(feed.launches.length) : '—',
       sub: 'launches in the live feed · per hour, last 24 h',
     },
-    {
-      id: 'gully',
-      label: 'Gully Chain',
-      title: 'Gully Chain Testnet (485590) transactions per hour',
-      series: [{ name: 'Transactions', color: Y, values: chainH.map((r) => r.txs) }],
-      labels: chainH.map((r) => hh(r.t * 1000)),
-      fmt: (v) => fmtInt(v ?? 0),
-      integer: true,
-      state: hubState === 'ok' ? (hub.data?.chain ? 'ok' : 'offline') : hubState,
-      empty: 'Gully Chain could not be read · retrying every minute',
-      head: hub.data?.chain ? fmtInt(chainH.reduce((a, r) => a + r.txs, 0)) : '—',
-      sub: 'transactions on chain 485590 · every token on it maps here',
-    },
   ]
   return (
     <div className="hmt-side hmt-today">
       <TChart label={<><Radar className="hm-ic" aria-hidden /> Live · holder activity</>} tabs={tabs} height={150} right={<Dot s={feedState === 'ok' ? 'up' : 'reading'} label="" />} />
       <div className="gt-kpis k4">
         <Kpi label="Maps today" value={scans} spark={items ? items.slice(0, 12).map((x) => x.scans) : []} color={Y} sub={items ? `${items.length} tokens · top first` : 'reading'} />
-        <Kpi label="Tokens mapped" value={hub.data?.holders?.tokens ?? (items ? items.length : null)} spark={(hub.data?.holders?.byChain ?? []).map((c) => c.maps)} color={Y} sub={hub.data?.holders ? `${hub.data.holders.byChain.length} chains today` : 'reading'} />
+        <Kpi label="Tokens mapped" value={hub.data?.holders?.tokens ?? (items ? items.length : null)} spark={(hub.data?.holders?.byChain ?? []).filter((c) => isListedChain(c.chain)).map((c) => c.maps)} color={Y} sub={hub.data?.holders ? `${hub.data.holders.byChain.filter((c) => isListedChain(c.chain)).length} chains today` : 'reading'} />
         <Kpi label="Launches · 24 h" value={feed ? perHour.reduce((a, b) => a + b, 0) : null} spark={perHour.slice(-12)} color={Y} sub={feed ? 'per hour, last 12 h' : 'reading the feed'} />
         <Kpi label="Sources · 24 h" value={up} fmt={(v) => `${v}%`} spark={upLine} color={Y} sub={src.length ? `weakest of ${src.length}` : 'reading status'} />
       </div>
@@ -240,7 +226,7 @@ function LivePanel({ feed, feedState, items, now }: { feed: CheckedLaunches | nu
 function TopScans({ s }: { s: Poll<TopScanned> }) {
   if (s.k === 'loading') return <div className="hmt-skel" style={{ height: 220 }} role="status" aria-label="Reading the most scanned maps" />
   if (s.k === 'error') return <NotReadable text="Today’s scans could not be read just now; retrying every minute." />
-  const items = s.data.items
+  const items = s.data.items.filter((x) => isListedChain(x.chain))
   if (!items.length)
     return (
       <div className="hmt-empty" data-testid="most-scanned-empty">
@@ -309,7 +295,7 @@ function SourceHealth() {
 function Chains({ s }: { s: Poll<HolderSources> }) {
   if (s.k === 'error') return <NotReadable text="The chain list could not be read just now." />
   if (s.k !== 'ok') return <div className="hmt-skel" style={{ height: 240, margin: 16 }} role="status" aria-label="Reading chains" />
-  const chains = [...s.data.chains].sort((a, b) => PICK_CHAINS.indexOf(a.chain as never) - PICK_CHAINS.indexOf(b.chain as never))
+  const chains = s.data.chains.filter((c) => isListedChain(c.chain)).sort((a, b) => PICK_CHAINS.indexOf(a.chain as never) - PICK_CHAINS.indexOf(b.chain as never))
   const yn = (v: boolean, y: string, n: string) => <span className={v ? 'hmt-yes' : 'hmt-no'}>{v ? y : n}</span>
   return (
     <div className="hmt-scroll">
@@ -328,8 +314,7 @@ function Chains({ s }: { s: Poll<HolderSources> }) {
             <tr key={c.chain} className={c.chain === 'gully' ? 'own' : ''} style={{ ['--d' as string]: `${i * 60}ms` }}>
               <td>
                 <span className="c">
-                  <ChainLogo chain={c.chain} size={16} decorative /> {c.chain === 'gully' ? 'Gully Chain' : c.name}
-                  {c.chain === 'gully' && <span className="id">testnet</span>}
+                  <ChainLogo chain={c.chain} size={16} decorative /> {c.name}
                 </span>
               </td>
               <td>{yn(c.any !== 'none', c.any === 'full' ? 'full history' : 'top holders', 'soon')}</td>
@@ -339,7 +324,6 @@ function Chains({ s }: { s: Poll<HolderSources> }) {
           ))}
         </tbody>
       </table>
-      <p className="gt-note">Gully Chain is Gully Labs’ own L3 (testnet, chain 485590), read from our own archive node.</p>
     </div>
   )
 }

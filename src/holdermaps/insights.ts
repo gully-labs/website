@@ -17,6 +17,9 @@ export const CHAIN_NAMES: Record<string, string> = {
 
 /** The chain picker's order: Gully Chain first, then the rest (server/holders.mjs HOLDER_CHAINS). */
 export const PICK_CHAINS = ['gully', 'robinhood', 'base', 'bsc', 'hyperevm', 'solana'] as const
+/** The chains this site shows and offers (owner, 2026-12-01: no testnet on production sites). Gully Chain is a test
+    network today: its maps still open by direct link and through the API, but it is not listed, picked or counted here. */
+export const isListedChain = (c: string) => c !== 'gully'
 export const chainLabel = (c: string) => (c === 'gully' ? 'Gully Chain · 485590' : (CHAIN_NAMES[c] ?? c))
 
 const INFRA = new Set<string>(INFRA_KINDS)
