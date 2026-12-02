@@ -14,7 +14,7 @@ export function HmNotFound() {
   const top = usePoll<TopScanned>('/api/holders/top?limit=20', 60_000)
   return (
     <div className="gt hmt hm-404">
-      <Seo title="Not found" description="This page is not on the map. Search any token to see who really holds it, on Gully Chain, Robinhood Chain, BNB Chain, Base, HyperEVM or Solana." noindex />
+      <Seo title="Not found" description="This page is not on the map. Search any token to see who really holds it, on Robinhood Chain, BNB Chain, Base, HyperEVM or Solana." noindex />
       <Tape items={top.k === 'ok' ? top.data.items : null} state={top.k} />
       <div className="hm-wrap">
         <div className="hmt-sec">

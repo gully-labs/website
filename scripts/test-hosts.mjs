@@ -219,7 +219,7 @@ try {
     const ld = home.text.match(/<script type="application\/ld\+json">([^<]*)<\/script>/)
     check('holdermaps /: JSON-LD names HolderMaps as a WebApplication on holdermaps.xyz', !!ld && JSON.parse(ld[1])['@type'] === 'WebApplication' && JSON.parse(ld[1]).name === 'HolderMaps' && JSON.parse(ld[1]).url === 'https://holdermaps.xyz/')
     const desc = home.text.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? ''
-    check('holdermaps /: description is 140-160 characters and names Gully Chain', desc.length >= 140 && desc.length <= 160 && desc.includes('Gully Chain'), `${desc.length}: ${desc}`)
+    check('holdermaps /: description is 140-160 characters and names mainnets only (no test network: owner 2026-12-01)', desc.length >= 140 && desc.length <= 160 && desc.includes('Robinhood Chain') && !desc.includes('Gully Chain'), `${desc.length}: ${desc}`)
     const title = home.text.match(/<title>([^<]*)<\/title>/)?.[1] ?? ''
     check('holdermaps /: title at most 60 characters', title.length <= 60, `${title.length}: ${title}`)
     check('holdermaps /favicon.ico: HolderMaps\' own icon; gullylabs.xyz keeps its own', (await get(HM, '/favicon.ico')).text === 'HOLDERMAPS-ICO' && (await get(MAIN, '/favicon.ico')).text === 'GULLY-ICO' && (await get(HM, '/apple-touch-icon.png')).text === 'HOLDERMAPS-180')

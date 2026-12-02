@@ -33,7 +33,7 @@ const NAV: Item[] = [
 /** Every Gully product, each on its own domain (the switcher and the footer list). */
 const PRODUCTS: { name: string; sub: string; href: string; icon: Icon; self?: boolean }[] = [
   { name: 'HolderMaps', sub: 'Holder bubble maps', href: 'https://holdermaps.xyz', icon: MapIcon, self: true },
-  { name: 'Gully Chain', sub: 'L3 chains, testnet 485590', href: 'https://gullychain.xyz', icon: Boxes },
+  { name: 'Gully Chain', sub: 'Our own L3 · Testnet', href: 'https://gullychain.xyz', icon: Boxes },
   { name: 'Gully Pay', sub: 'Payments and checkout', href: 'https://gullypay.xyz', icon: CreditCard },
   { name: 'Gully RPC', sub: 'Node RPC gateway', href: 'https://gullyrpc.xyz', icon: Server },
   { name: 'Gully Security', sub: 'Scans and monitoring', href: 'https://gullysecurity.xyz', icon: ShieldCheck },
@@ -198,7 +198,7 @@ export function HmFooter() {
             <Link to="/" aria-label="HolderMaps home" className="hm-brand">
               <img src="/brand/holdermaps/holdermaps-wordmark-on-dark.svg" width={140} height={28} alt="HolderMaps" decoding="async" loading="lazy" />
             </Link>
-            <p>Who really holds a token: bubble maps, linked wallets and launch health for any token on Gully Chain, Robinhood Chain, BNB Chain, Base, HyperEVM and Solana. Free, no sign-up.</p>
+            <p>Who really holds a token: bubble maps, linked wallets and launch health for any token on Robinhood Chain, BNB Chain, Base, HyperEVM and Solana. Free, no sign-up.</p>
           </div>
           {COLS.map(([title, items]) => (
             <nav key={title} aria-label={title}>

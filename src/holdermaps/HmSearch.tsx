@@ -96,7 +96,7 @@ function NoMatch({ checked, address }: { checked: ResolveChecked[]; address: boo
       <div>
         {!address ? (
           <p>
-            That is not a token address or a ticker we follow. Paste a <code className="hm-code">0x…</code> address (any token on Gully Chain, Robinhood Chain, BNB Chain, Base or HyperEVM), a Solana mint, or a ticker such as NVDA.
+            That is not a token address or a ticker we follow. Paste a <code className="hm-code">0x…</code> address (any token on Robinhood Chain, BNB Chain, Base or HyperEVM), a Solana mint, or a ticker such as NVDA.
           </p>
         ) : (
           <>

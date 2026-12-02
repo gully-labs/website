@@ -30,11 +30,11 @@ const BubbleCanvas = lazy(() => import('../components/holders/BubbleCanvas'))
 type Pick = { chain: string; token: string; symbol: string | null; path: string; note: string }
 const hop = (chain: string, token: string, symbol: string): Pick => ({ chain, token, symbol, path: `/holders/${chain}/${token}`, note: 'Example' })
 
-/** Examples for a day with no scans, richest first; Gully Chain's is on the testnet and says so. Also the search's "Try". */
+/** Examples for a day with no scans (mainnet tokens only). Also the search's "Try". */
 export const EXAMPLES: (Pick & { label: string })[] = [
   { ...hop('robinhood', 'AAPL', 'AAPL'), label: 'AAPL' },
   { ...hop('robinhood', 'NVDA', 'NVDA'), label: 'NVDA' },
-  { ...hop('gully', '0xf0fd2800d4d6201857c674369411a7536e633008', 'PILLAR'), label: 'PILLAR · testnet' },
+  { ...hop('robinhood', 'TSLA', 'TSLA'), label: 'TSLA' },
 ]
 const MIN_WALLETS = 8
 const chainName = (c: string) => (c === 'gully' ? 'Gully Chain testnet' : (CHAIN_NAMES[c] ?? c))
