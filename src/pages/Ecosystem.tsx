@@ -268,7 +268,9 @@ export function Ecosystem() {
             <h2 id="eco-projects" className="heading-2">
               Our projects
             </h2>
-            <p className="m-0 text-[14px] text-muted">Live from each project’s own API{stats.k === 'ok' ? `, read ${fmtTime(stats.data.generatedAt)}` : ''}. A figure a project does not publish is “—”.</p>
+            <p className="m-0 text-[14px] text-muted">Live from each project’s own API
+              {/* The read time keeps its width while loading (unseen), so the filter beside it never wraps late (CLS). */}
+              <span style={stats.k === 'ok' ? undefined : { visibility: 'hidden' }} aria-hidden={stats.k === 'ok' ? undefined : true}>{`, read ${stats.k === 'ok' ? fmtTime(stats.data.generatedAt) : '00:00 PT'}`}</span>. A figure a project does not publish is “—”.</p>
           </div>
           <Segmented<Col> label="Highlight a figure" value={col} onChange={setCol} options={COLS.map((c) => ({ id: c.id, label: c.label }))} />
         </div>

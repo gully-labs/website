@@ -80,7 +80,7 @@ export function AskPage() {
               <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[1px] text-faint">
                 <Activity aria-hidden size={14} className="text-gold" /> WIDEST GAPS NOW · LIVE
               </span>
-              <LiveBreathe depth={0.82}>
+              <LiveBreathe depth={0.82} className="min-h-[222px]">
                 <LiveTopGaps count={8} />
               </LiveBreathe>
               <span className="text-[12px] leading-[1.5] text-muted">Gully AI reads these live when you ask about a stock. Press a bar to open its page.</span>
