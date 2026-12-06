@@ -73,6 +73,7 @@
 
 /* pills */
 .lc .pill{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--gl-line);background:var(--gl-surface);font-size:12.5px;font-weight:600;color:var(--gl-text-muted);white-space:nowrap}
+.lc .pill-t{display:inline-grid;font-variant-numeric:tabular-nums}.lc .pill-t>*{grid-area:1/1}.lc .pill-t>.pill-ghost{visibility:hidden}
 .lc .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--gl-text-muted);flex:none}
 .lc .pill.live{color:var(--gl-text,#fff)}.lc .pill.live .dot{background:var(--gl-cyan);animation:breathe 2.4s ease-in-out infinite}
 .lc .pill.down .dot{background:var(--down)}

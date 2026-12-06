@@ -106,7 +106,14 @@ export function LivePill() {
   return (
     <span className={`pill ${down ? 'down' : 'live'}`}>
       <span className="dot" />
-      <span>{down ? 'Stats unreadable' : at ? `Live · ${fmtTimeUtc(at)}` : 'Connecting'}</span>
+      {/* One grid cell holds the label and an unseen widest label, so the pill keeps its width as it goes from
+          Connecting to Live (the header beside it never shifts, CLS 2026-12-06). */}
+      <span className="pill-t">
+        <span>{down ? 'Stats unreadable' : at ? `Live · ${fmtTimeUtc(at)}` : 'Connecting'}</span>
+        <span className="pill-ghost" aria-hidden="true">
+          Live · 00:00:00 PT
+        </span>
+      </span>
     </span>
   )
 }

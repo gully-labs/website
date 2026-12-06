@@ -3,7 +3,7 @@ import { GullyAiLogo } from '../../brand/GullyAiBrand'
 import { ProductMark } from '../../brand/ProductMark'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { askStatus } from './askApi'
+import { askStatus, askStatusNow } from './askApi'
 import { ASK_CLOSE_EVENT, ASK_OPEN_EVENT } from './openAsk'
 
 // The panel (and its code) loads the first time it is opened.
@@ -20,7 +20,12 @@ const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(n
    window event, for links elsewhere on the page). `hideButton` keeps the shortcut but draws no button
    (a page that already is the chat). Hidden entirely while the server says Ask is not configured. */
 export function AskLauncher({ variant = 'header', hideButton = false }: { variant?: 'header' | 'floating'; hideButton?: boolean }) {
-  const [on, setOn] = useState(false)
+  // null while Gully AI's status is read: the button then holds its place unseen, so the dock and the header never
+  // shift when it appears (CLS, 2026-12-06). False = not switched on here: nothing is drawn.
+  const [on, setOn] = useState<boolean | null>(() => {
+    const s = askStatusNow()
+    return s === 'loading' ? null : !!s?.configured
+  })
   const [open, setOpen] = useState(false)
   const btn = useRef<HTMLButtonElement>(null)
   const dialog = useRef<HTMLDivElement>(null)
@@ -84,7 +89,9 @@ export function AskLauncher({ variant = 'header', hideButton = false }: { varian
     }
   }, [open])
 
-  if (!on) return null
+  if (on === false) return null
+  const hold = on === null
+  const held = hold ? { 'aria-hidden': true, tabIndex: -1, style: { visibility: 'hidden' as const } } : {}
   const shortcut = isMac() ? '⌘K' : 'Ctrl+K'
   return (
     <>
@@ -100,6 +107,7 @@ export function AskLauncher({ variant = 'header', hideButton = false }: { varian
             aria-label={`Ask Zayden, Gully AI's assistant (${shortcut})`}
             title={`Ask Zayden · Gully AI · ${shortcut}`}
             data-testid="ask-fab"
+            {...held}
             data-product-brand="gullyai"
             className="pointer-events-auto inline-flex h-11 animate-[gl-fade_.3s_.2s_ease_both] items-center gap-2 rounded-full border border-gold-line bg-surface-deep pr-4 pl-[5px] text-[14px] font-medium text-gold shadow-[0_10px_28px_rgba(0,0,0,.45)] transition-colors hover:border-gold max-[600px]:w-11 max-[600px]:justify-center max-[600px]:px-0 print:hidden"
           >
@@ -118,6 +126,7 @@ export function AskLauncher({ variant = 'header', hideButton = false }: { varian
             title={`Ask Zayden · Gully AI · ${shortcut}`}
             aria-label={`Ask Zayden, Gully AI's assistant (${shortcut})`}
             data-testid="ask-launcher"
+            {...held}
             data-product-brand="gullyai"
             className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-btn border border-gold-line bg-gold/8 px-3 text-[14px] text-gold transition-colors hover:border-gold hover:bg-gold/14"
           >

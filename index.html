@@ -25,6 +25,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@Gully_Labs" />
     <meta name="twitter:image" content="https://gullylabs.xyz/brand/kit/og-default-1200x630.png" />
+    <!-- Figtree is fetched with the page, not after the app's CSS: the app's first draw uses it, so no text swaps and moves (CLS). -->
+    <link rel="preload" href="/fonts/figtree-latin-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/figtree-latin-700.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Gully Analytics (our Umami fork): cookie-free page views, no query or hash, Do Not Track respected. One loader for every Gully host; it picks the host's website id from the shared config (gully-ops sites/_shared/analytics.json). -->
     <script defer src="https://analytics.gullylabs.xyz/a.js"></script>
   </head>
