@@ -78,7 +78,8 @@ export function HmLanding() {
           {top.k === 'loading' ? <div className="hmh-panel hmh-wait" role="status" aria-label="Reading today's maps" /> : <HmHeroMap top={items?.[0] ?? null} />}
         </div>
       </section>
-      {items && items.length > 0 && <Tape items={items} state={top.k} />}
+      {/* The strip holds its place while today's scans are read (it says so), so nothing below jumps when they land. */}
+      {!(items && items.length === 0) && <Tape items={items} state={top.k} />}
 
       <section id="live" className="hmt-sec" aria-labelledby="hm-live">
         <div className="hm-wrap">

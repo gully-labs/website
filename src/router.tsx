@@ -101,7 +101,8 @@ const mainRoutes = [
       { path: '/security/sample', element: <MainSecurityPage><SecuritySampleRoute /></MainSecurityPage> },
       { path: '/security/terms', element: <MainSecurityPage><Navigate to="/legal/scan-terms" replace /></MainSecurityPage> },
       // Public status: every check, 24 h of uptime and the incident history (GET /api/status).
-      { path: '/status', lazy: () => import('./pages/Status').then((m) => ({ Component: m.StatusPage })) },
+      // It waits (at most 2.5 s) for the first answer so the board and the chart draw once, at their final size (CLS).
+      { path: '/status', lazy: () => Promise.all([import('./pages/Status'), import('./lib/status').then((m) => m.statusSettled())]).then(([m]) => ({ Component: m.StatusPage })) },
       // The link hub for bios and KOL posts.
       { path: '/links', element: <LinksRoute /> },
       // The Gully Score (src/pages/score): the public index and one page per contract.

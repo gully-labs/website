@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { Activity, Database, Tag } from 'lucide-react'
 import { LiveBreathe } from '../../components/ask/LiveBreathe'
 import { AskPanel } from '../../components/ask/AskPanel'
-import { askStatus, type AskStatus } from '../../components/ask/askApi'
+import { askStatus, askStatusNow, type AskStatus } from '../../components/ask/askApi'
 import { AnimatedNumber } from '../../components/charts/AnimatedNumber'
 import { NF } from '../../components/charts/number-formats'
 import { Seo } from '../../components/Seo'
@@ -18,7 +18,7 @@ import { PRODUCT_BRANDS } from '../../brand/products'
    Lazy route; the landing never loads it. */
 
 function useStatus() {
-  const [s, setS] = useState<AskStatus | null | 'loading'>('loading')
+  const [s, setS] = useState<AskStatus | null | 'loading'>(askStatusNow)
   useEffect(() => {
     let alive = true
     askStatus().then((v) => alive && setS(v))

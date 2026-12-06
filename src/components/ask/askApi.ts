@@ -78,13 +78,25 @@ export interface Turn {
 }
 
 let statusPromise: Promise<AskStatus | null> | null = null
+let statusValue: AskStatus | null | undefined
 
 /** The status, read once per page load. Null when it could not be read. */
 export function askStatus(): Promise<AskStatus | null> {
   statusPromise ??= fetch('/api/ask/status', { headers: { accept: 'application/json' } })
     .then((r) => (r.ok ? (r.json() as Promise<AskStatus>) : null))
     .catch(() => null)
+    .then((v) => (statusValue = v))
   return statusPromise
+}
+
+/** The status if it has been read already, else 'loading': a component's first render uses it, so the page draws once. */
+export function askStatusNow(): AskStatus | null | 'loading' {
+  return statusValue === undefined ? 'loading' : statusValue
+}
+
+/** Resolves once the status is read or after `ms`: the /ask route waits for it before it draws (no jump when it lands). */
+export function askStatusSettled(ms = 2500): Promise<unknown> {
+  return Promise.race([askStatus(), new Promise((r) => setTimeout(r, ms))])
 }
 
 export class AskFailure extends Error {

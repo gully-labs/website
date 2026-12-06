@@ -21,7 +21,8 @@ export const chunks = {
   project: () => import('./ProjectDetail'),
   pricing: () => import('./Pricing'),
   products: () => import('./Products'),
-  ask: () => import('./ask/AskPage'),
+  // /ask waits (at most 2.5 s) for Gully AI's status so the panel draws once, not a skeleton that then jumps.
+  ask: () => Promise.all([import('./ask/AskPage'), import('../components/ask/askApi').then((m) => m.askStatusSettled())]).then(([m]) => m),
   security: () => import('./security/SecurityPage'),
   securityReports: () => import('./security/ReportPages'),
   notFound: () => import('./NotFound'),

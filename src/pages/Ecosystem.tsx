@@ -194,9 +194,14 @@ export function Ecosystem() {
   const [col, setCol] = useState<Col>('volume')
   const [kind, setKind] = useState<IntegrationKind | 'All'>('All')
   const [pads, setPads] = useState<LaunchpadsDoc['launchpads']>(null)
+  const [padsRead, setPadsRead] = useState(false)
   useEffect(() => {
     let alive = true
-    getJson<LaunchpadsDoc>('/api/ecosystem').then((d) => alive && setPads(d?.launchpads ?? null))
+    getJson<LaunchpadsDoc>('/api/ecosystem').then((d) => {
+      if (!alive) return
+      setPads(d?.launchpads ?? null)
+      setPadsRead(true)
+    })
     return () => {
       alive = false
     }
@@ -224,9 +229,15 @@ export function Ecosystem() {
           {[
             ['#projects', 'Our projects'],
             ['#integrates', 'Integrates with'],
-            ...(pads?.length ? [['#launchpads', 'Launchpads on the Holder Map']] : []),
+            // While /api/ecosystem is read the chip keeps its place, unseen, so the row never wraps late (CLS).
+            ...(pads?.length || !padsRead ? [['#launchpads', 'Launchpads on the Holder Map']] : []),
           ].map(([h, l]) => (
-            <a key={h} href={h} className="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 font-mono text-[12px] text-ink-2 transition-colors hover:border-gold hover:text-ink">
+            <a
+              key={h}
+              href={h}
+              {...(h === '#launchpads' && !padsRead ? { 'aria-hidden': true, tabIndex: -1, style: { visibility: 'hidden' as const } } : {})}
+              className="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 font-mono text-[12px] text-ink-2 transition-colors hover:border-gold hover:text-ink"
+            >
               {l}
             </a>
           ))}
