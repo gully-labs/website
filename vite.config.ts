@@ -37,6 +37,25 @@ function pwaServiceWorker(): Plugin {
   }
 }
 
+// The app's mono face (IBM Plex Mono, @fontsource, hashed file names) is fetched with the page: when it arrived after the
+// first draw, every small mono label changed height by a pixel and moved the boxes under it (CLS, 2026-12-06).
+// Figtree is preloaded in index.html itself (fixed public paths).
+const PRELOAD_FONTS = [/^assets\/ibm-plex-mono-latin-400-normal-[\w-]+\.woff2$/, /^assets\/ibm-plex-mono-latin-500-normal-[\w-]+\.woff2$/]
+function preloadFonts(): Plugin {
+  return {
+    name: 'preload-fonts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const files = Object.keys(ctx.bundle ?? {}).filter((f) => PRELOAD_FONTS.some((re) => re.test(f)))
+        const links = files.map((f) => `<link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin>`).join('')
+        return links ? html.replace('</head>', `${links}</head>`) : html
+      },
+    },
+  }
+}
+
 // In dev there is no serverless runtime, so answer /api/contact locally.
 function mockContactApi(): Plugin {
   return {
@@ -177,5 +196,5 @@ function serverModules(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), mockContactApi(), statsApi(), trackerApi(), serverModules(), pwaServiceWorker()],
+  plugins: [react(), tailwindcss(), mockContactApi(), statsApi(), trackerApi(), serverModules(), preloadFonts(), pwaServiceWorker()],
 })
