@@ -531,7 +531,9 @@ function shellBody(meta) {
   const main = `<main>${crumbs}<h1>${esc(body?.h1 ?? pageHeading(meta.title))}</h1><p>${esc(meta.description)}</p>${(body?.sections ?? []).map(shellSection).join('')}${nav}</main>`
   // The Terms / Privacy / Legal links every footer carries (gullylabs.xyz and holdermaps.xyz pages; set by pageMeta).
   const legal = meta.shellLegal ? `<nav aria-label="Legal">${meta.shellLegal.map(([href, text]) => shellLink(href, text)).join(' · ')}</nav>` : ''
-  const style = 'max-width:720px;margin:48px auto;padding:0 16px;font:16px/1.5 system-ui,sans-serif'
+  // Padding, not a top margin: a top margin collapses through #root into <body>, which then starts 48 px down and jumps
+  // to 0 when the app replaces this box (CLS 0.03-0.06 on every app page, 2026-12-06). Padding keeps <body> at 0.
+  const style = 'max-width:720px;margin:0 auto;padding:48px 16px;font:16px/1.5 system-ui,sans-serif'
   if (!meta.shellNav) return `<div data-shell style="${style}">${main}${legal ? `<footer>${legal}</footer>` : ''}</div>`
   const home = meta.shellNav === 'home'
   const header = `<header><a href="/">Gully Labs</a><nav aria-label="Main">${shellList(home ? N.headerHome : N.header)}</nav></header>`

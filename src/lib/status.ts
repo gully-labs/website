@@ -73,8 +73,23 @@ export function isStatusBody(b: unknown): b is StatusBody {
 }
 
 /** Polls GET /api/status every `pollMs` while the tab is visible. */
+/** The last good answer this page load: a component's first render starts from it (no jump when it lands). */
+let lastStatus: StatusBody | null = null
+let firstRead: Promise<void> | null = null
+
+/** Reads /api/status once; resolves when it answered or after `ms`, whichever is first (the /status route waits for it). */
+export function statusSettled(ms = 2500): Promise<unknown> {
+  firstRead ??= fetch(`${origin()}/api/status`, { headers: { accept: 'application/json' }, cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j: unknown) => {
+      if (isStatusBody(j)) lastStatus = j
+    })
+    .catch(() => {})
+  return Promise.race([firstRead, new Promise((r) => setTimeout(r, ms))])
+}
+
 export function useStatus(pollMs = 30_000): { data: StatusBody | null; error: string | null; loading: boolean; refresh: () => void } {
-  const [data, setData] = useState<StatusBody | null>(null)
+  const [data, setData] = useState<StatusBody | null>(() => lastStatus)
   const [error, setError] = useState<string | null>(null)
   const [nonce, setNonce] = useState(0)
   useEffect(() => {
@@ -90,6 +105,7 @@ export function useStatus(pollMs = 30_000): { data: StatusBody | null; error: st
         const j: unknown = r.ok ? await r.json() : null
         if (!alive) return
         if (isStatusBody(j)) {
+          lastStatus = j
           setData(j)
           setError(null)
         } else setError(r.ok ? 'The status answer could not be read.' : `The status could not be read (HTTP ${r.status}).`)

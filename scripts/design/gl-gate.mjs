@@ -2,6 +2,8 @@
 // Gully Labs design gate (owner, 2026-11-26: one design standard, pixel perfect). Two checks on real pages in Chromium:
 //   layout: no sideways scroll, no blank region of 288x288 px or more inside the content column, no clipped text,
 //           no tap target under 44 px on phones, no console error, no failed request to our own hosts.
+//   cls:    page layout shift (every layout-shift entry from navigation to the check, 2.5 s after load) above 0.02
+//           fails on every page (owner, 2026-12-06: the whole body moved 48 px after load).
 //   status: on the server-drawn pages (home, projects) no chip says Down while /api/hub says the component is up
 //           (scripts/design/status-check.mjs; owner, 2026-11-28).
 //   pixel:  the first screen of each page, data masked (live numbers, charts, times), against the approved reference in
@@ -25,6 +27,8 @@ const AUDIT = flag('audit')
 const PIXEL = flag('pixel') || flag('update-ref')
 const UPDATE = flag('update-ref')
 const LIMIT = Number(arg('limit', '8'))
+/** Page CLS limit, the same for every page (owner, 2026-12-06). */
+export const CLS_LIMIT = 0.02
 /** --ignore-net: network-level failures (a filtered laptop network) are not page findings. The box run never sets it. */
 const IGNORE_NET = flag('ignore-net')
 /** Screens that fail the deploy. The rest are measured and printed (REPORT lines) until their redesign round brings
@@ -70,6 +74,9 @@ const browser = await chromium.launch()
 for (const theme of themes) {
   for (const width of widths) {
     const ctx = await browser.newContext({ viewport: { width, height: width <= 430 ? 844 : 900 }, colorScheme: theme, deviceScaleFactor: 1, reducedMotion: 'reduce', isMobile: width <= 430, hasTouch: width <= 430 })
+    // Every layout shift from the first paint on. hadRecentInput entries are counted too: the gate gives no input before
+    // it reads the total, and mobile emulation can mark a load-time shift as after input.
+    await ctx.addInitScript(() => { window.__glCls = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__glCls.push({ v: e.value, src: (e.sources || []).map((s) => s.node && s.node.nodeType === 1 ? s.node.tagName.toLowerCase() + (s.node.id ? '#' + s.node.id : '') : '?').slice(0, 3).join(',') }) }).observe({ type: 'layout-shift', buffered: true }) } catch {} })
     for (const s of screens) {
       const page = await ctx.newPage()
       const errs = []
@@ -79,6 +86,9 @@ for (const theme of themes) {
       try {
         await page.goto(BASE + (s.path === '/' ? HOME : s.path), { waitUntil: 'load', timeout: 45_000 })
         await page.waitForTimeout(2500)
+        const shifts = await page.evaluate(() => window.__glCls || [])
+        const cls = shifts.reduce((a, e) => a + e.v, 0)
+        if (cls > CLS_LIMIT) { const top = [...shifts].sort((a, b) => b.v - a.v)[0]; findings.push({ at, rule: 'cls', note: `page layout shift ${cls.toFixed(4)} (limit ${CLS_LIMIT}); largest ${top.v.toFixed(4)} from ${top.src || '?'}` }) }
         const r = await page.evaluate(checkLayout, { phone: width <= 430 })
         for (const f of r) findings.push({ at, ...f })
         for (const e of errs) findings.push({ at, rule: 'console', note: e })

@@ -1,6 +1,6 @@
 import { ArrowUpRight, Clock, CornerDownLeft, LoaderCircle, RotateCcw, Sparkles, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { AskFailure, askStatus, postAsk, postFeedback, type AskAnswer, type AskStatus, type Citation, type LiveCite, type Turn } from './askApi'
+import { AskFailure, askStatus, askStatusNow, postAsk, postFeedback, type AskAnswer, type AskStatus, type Citation, type LiveCite, type Turn } from './askApi'
 import { Actions, LiveCard } from './AskCards'
 import { HolderMapHit } from './HolderMapHit'
 import { asOfLabel } from './askFormat'
@@ -209,7 +209,7 @@ function Sources({ cites, live }: { cites: Citation[]; live: LiveCite[] }) {
 }
 
 export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'page' | 'panel'; autoFocus?: boolean }) {
-  const [status, setStatus] = useState<AskStatus | null | 'loading'>('loading')
+  const [status, setStatus] = useState<AskStatus | null | 'loading'>(askStatusNow)
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const [stage, setStage] = useState('')

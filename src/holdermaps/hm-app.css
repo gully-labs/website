@@ -385,6 +385,11 @@
 .hmh .hm-chainchips li { min-height: 28px; padding: 0 8px; font-size: 12px }
 .hmh-panel { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--gt-rule-2); border-radius: 4px; background: var(--hm-night); overflow: hidden }
 .hmh-wait { min-height: 480px; animation: gl-skeleton 1.4s ease-in-out infinite }
+/* While the hero map is read, its panel holds the height the drawn map takes (head, canvas, clusters, findings; measured
+   2026-12-06), so the strip and the sections below do not jump down when it lands (CLS). */
+.hmh-wait, .hmh-panel:has(> .hmh-load) { min-height: 730px }
+@media (min-width: 600px) { .hmh-wait, .hmh-panel:has(> .hmh-load) { min-height: 718px } }
+@media (min-width: 1100px) { .hmh-wait, .hmh-panel:has(> .hmh-load) { min-height: 690px } }
 .hmh-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 52px; padding: 4px 8px 4px 16px; border-bottom: 1px solid var(--hm-line) }
 .hmh-tok { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; font-size: 14px }
 .hmh-tok b { font-weight: 600 }

@@ -106,7 +106,9 @@ export function Layout() {
           </a>
           <FollowBar />
           {hm ? <HmHeader /> : <ConsoleHeader />}
-          <main id="main" key={pathname} tabIndex={-1} className="animate-[gl-fade_.25s_ease-out_both] outline-none">
+          {/* min-h-screen: the footer starts below the first screen, so a page that draws its content late never moves a
+              footer that was in view (CLS, 2026-12-06). */}
+          <main id="main" key={pathname} tabIndex={-1} className="min-h-screen animate-[gl-fade_.25s_ease-out_both] outline-none">
             <Outlet />
           </main>
           {hm ? (
