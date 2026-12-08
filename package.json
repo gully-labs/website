@@ -113,7 +113,8 @@
     "test:gl-tokens": "node --test scripts/test-gl-tokens.mjs",
     "design:gate": "node scripts/design/gl-gate.mjs",
     "test:extra-pages": "node --test scripts/test-extra-pages.mjs",
-    "test:no-testnet": "node --test scripts/test-no-testnet.mjs"
+    "test:no-testnet": "node --test scripts/test-no-testnet.mjs",
+    "test:audit-wording": "node --test scripts/test-audit-wording.mjs"
   },
   "dependencies": {
     "@arbitrum/chain-sdk": "0.28.0",

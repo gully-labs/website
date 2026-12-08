@@ -4780,7 +4780,6 @@
    "icon": "https://gullycore.xyz/chains/solana.svg",
    "note": "Live on devnet for builders.",
    "line": "Live on devnet for builders",
-   "state": "Not audited yet. Mainnet follows an audit.",
    "audited": false,
    "built": [
     {
@@ -4850,7 +4849,7 @@
     "deployment": {
      "version": "0.2.0-devnet",
      "deployedAt": "2026-11-11",
-     "upstream": "Raydium CP-Swap (Apache-2.0), forked by Gully Labs; Gully additions are not audited"
+     "upstream": "Raydium CP-Swap (Apache-2.0), forked by Gully Labs"
     },
     "programs": {
      "cpSwap": {
@@ -4866,17 +4865,17 @@
      "lock": {
       "address": "CtyMoAv9sD1YycnAnqe35ifJfW4QxvNV96BXvczBEJjJ",
       "program": "Gully Lock",
-      "role": "Token and LP locks: extend only, the beneficiary withdraws after the unlock time. Not audited"
+      "role": "Token and LP locks: extend only, the beneficiary withdraws after the unlock time."
      },
      "airdrop": {
       "address": "7XCpJvdyuqa1MKNnMazeSC7Qqw7MgBYsaWKKd7YKMg6Y",
       "program": "Gully Airdrop",
-      "role": "Merkle airdrops: claim with a proof, unclaimed tokens swept to a fixed address after expiry. Not audited"
+      "role": "Merkle airdrops: claim with a proof, unclaimed tokens swept to a fixed address after expiry."
      },
      "split": {
       "address": "G8R846EdtZszS8b3uWgVSpycovnzCWkXGYiTxY8vy3gp",
       "program": "Gully Split",
-      "role": "Fixed-share splits: recipients claim their share of SOL and tokens. Not audited"
+      "role": "Fixed-share splits: recipients claim their share of SOL and tokens."
      }
     },
     "governance": {
