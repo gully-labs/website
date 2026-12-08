@@ -2407,9 +2407,9 @@
    {
     "key": "core-router",
     "name": "Gully Core router",
-    "line": "Swaps at the best price it finds, live on 5 chains: Base, BNB Chain, Robinhood Chain, Anubis Network and Kinetiq Elysium. Next as its own product: RouterHouse by Gully Core.",
+    "line": "Swaps at the best price it finds, live on 5 chains: Base, BNB Chain, Robinhood Chain, Anubis Network and Kinetiq Elysium. Now its own product: RouterHouse by Gully Core, at routerhouse.xyz.",
     "state": "Live",
-    "href": "https://app.gullycore.xyz/app/swap",
+    "href": "https://routerhouse.xyz",
     "icon": "/brand/products/gully-core-icon-ink.svg"
    },
    {
