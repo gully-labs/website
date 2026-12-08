@@ -279,8 +279,9 @@ export function Ecosystem() {
             The live figures could not be read just now. The projects are listed without numbers; this page retries every minute.
           </p>
         )}
-        {/* Four projects: 2 x 2, or one row of four when each card still gets ~310 px (no orphan card, D4-3). */}
-        <div data-testid="eco-projects" className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 min-[1360px]:grid-cols-4">
+        {/* One row when each card still gets ~310 px; below that two columns, and a last card left alone spans the row
+            (no orphan card, D4-3). Counted from the list, so a project added or retired never leaves a hole. */}
+        <div data-testid="eco-projects" className={`grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 ${rows.length % 2 ? 'min-[640px]:[&>*:last-child]:col-span-2' : ''} ${rows.length === 3 ? 'min-[1180px]:grid-cols-3 min-[1180px]:[&>*:last-child]:col-span-1' : rows.length === 4 ? 'min-[1360px]:grid-cols-4' : ''}`}>
           {rows.map(({ p, venue }) => (
             <ProjectCard key={p.slug} p={p} venue={venue} loading={stats.k === 'loading'} col={col} />
           ))}
