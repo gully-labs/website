@@ -1,6 +1,6 @@
 # Gully Labs
 
-> Gully Labs builds onchain tools: a tracker of tokenised stocks against their fair price, the Holder Map, Gully Pay, Gully Security, Gully AI and a Telegram bot, plus the projects the team has shipped: the Peddle family for trading and DeFi (PeddleSwap, a DEX at https://peddleswap.xyz; Peddles, a launchpad at https://peddles.xyz; PeddleQuest, quests at https://peddlequest.xyz) and Gully Chain. Everything below is public.
+> Gully Labs builds onchain tools: a tracker of tokenised stocks against their fair price, the Holder Map, Gully Pay, Gully Security, Gully AI and a Telegram bot, plus the projects the team has shipped: the Peddle family for trading and DeFi (PeddleSwap, the official DEX of Gully Chain, at https://peddleswap.xyz; Peddles, a launchpad at https://peddles.xyz) and Gully Chain. Everything below is public.
 
 Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github.com/gully-labs. Telegram news: https://t.me/GullyLabsNews. Bot: https://t.me/GullyLabsBot.
 
@@ -73,6 +73,7 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Locks, vesting, airdrops, splits and multisend](https://gullycore.xyz/) (live): Utility contracts for locking liquidity or tokens, distributing tokens and splitting revenue.
 - [Limit orders and DCA](https://gullycore.xyz/) (live): On-chain range (limit) orders and dollar-cost averaging contracts.
 - [Gully Core on five mainnets](https://gullycore.xyz/) (live): Gully Core on five mainnets (Anubis Network, Robinhood Chain, Base, BNB Chain, Kinetiq Elysium) and the Gully Chain testnet, as a service for builders: the same contracts and the same flat fee on each.
+- [SDK, widgets and scaffolders](https://gullycore.xyz/) (live): An SDK, a CLI, swap widgets and project scaffolders for builders, published on npm under @gullylabs.
 - [Swap](https://peddleswap.xyz) (live): V2 and V3 liquidity behind one router, with an Auto mode that picks the better venue.
 - [Volatility-aware dynamic fee](https://peddleswap.xyz) (live): A V3 pool can attach a fee module that raises the swap fee as spot drifts from the pool's TWAP.
 - [Token and LP locker](https://peddleswap.xyz) (live): Locks tokens, V2 LP and V3 positions with no admin unlock. Locked V3 positions keep earning fees.
@@ -85,18 +86,13 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Perps](https://peddles.xyz) (live): Perpetual markets via a factory and hook, live on all four mainnets.
 - [Terminal and Telegram trade bot](https://peddles.xyz) (live): A multi-chain token terminal at peddles.xyz/terminal and a Telegram trade bot that uses the same API.
 - [Arcade](https://peddles.xyz/arcade) (beta): A launchpad for browser games, with server-validated XP and leaderboards. Holders of a coin get ranked play on its game.
-- [Quest reward escrow](https://peddlequest.xyz) (live): Quest reward pools are escrowed on chain first and paid out by Merkle proof.
-- [Soulbound badges](https://peddlequest.xyz) (live): An optional non-transferable proof-of-completion badge minted after a quest.
-- [Promotion slots](https://peddlequest.xyz) (live): Trending and banner placement is sold on chain, so what was bought is publicly recorded.
-- [Task verification and eligibility rules](https://peddlequest.xyz) (live): Off-chain checks for X, Discord and wallet tasks, with eligibility and sybil rules set in the quest wizard.
 - [Live board and product launcher](https://gullylabs.xyz/projects) (live): Shows every Gully product as one compact card with its live state, and a live board with the Gully Chain head, surfaces up, Gully Quests and the networks Gully Pay and Gully RPC serve.
 - [Gully Multisig](https://gullymultisig.xyz) (live): Multisig wallets for teams and treasuries at gullymultisig.xyz: several owners, a confirmation threshold and batched transactions, on Anubis Network (chain 6714), Robinhood Chain (chain 4663) and Kinetiq Elysium (chain 99901) mainnets and, for developers, on Gully Chain Testnet (chain 485590).
 
 ## Projects
 
-- [PeddleSwap](https://peddleswap.xyz/): A Gully Labs project (Peddle family, DEX). Swap. Lock. Launch.. Swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks. (Live; Robinhood, Base, Arc)
+- [PeddleSwap](https://peddleswap.xyz/): A Gully Labs project (Peddle family, DEX). Swap. Lock. Launch.. The official DEX of Gully Chain: swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks. (Live; Robinhood, Base, Arc, Anubis)
 - [Peddles](https://peddles.xyz/): A Gully Labs project (Peddle family, Launchpad). Launch, trade and play. Memecoins paired to tokenised stocks. Holders are paid in that stock. (Live; Base, Robinhood, BNB Chain, Arc)
-- [PeddleQuest](https://peddlequest.xyz/): A Gully Labs project (Peddle family, Quest to earn). Quest on-chain, earn the proof. Verified quests on four chains. XP, soulbound badges, reward pools escrowed first. (Live; Base, Robinhood, BNB Chain, Arc)
 - [Gully Chain](https://gullychain.xyz/): Our own chain, with a launchpad built in. Gully Labs’ L3 testnet: the Gully Launchpad (bonding curve, graduation into a locked Gully Swap pool), .gully names and USDC.e. Figures are in test ETH and read from our own indexer. (Beta; Gully Chain Testnet)
 
 ## Docs
@@ -132,7 +128,7 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 
 ## Contracts
 
-- [Contracts registry](https://gullylabs.xyz/.well-known/contracts.json): 226 addresses on 7 chains, JSON, open CORS. Docs: https://docs.gullylabs.xyz/contracts
+- [Contracts registry](https://gullylabs.xyz/.well-known/contracts.json): 210 addresses on 7 chains, JSON, open CORS. Docs: https://docs.gullylabs.xyz/contracts
 - [Full text for LLMs](https://gullylabs.xyz/llms-full.txt): this index with every feature fact, the roadmap and every contract address.
 
 ## Optional

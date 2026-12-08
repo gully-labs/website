@@ -24,6 +24,10 @@ const vite = await createServer({ root: ROOT, configFile: false, plugins: [react
 after(() => vite.close())
 
 const nav = await vite.ssrLoadModule('/src/pages/developers/services/nav.ts')
+// The site's own header and footer (the tests at the end of this file). Loaded here, before any test runs: the
+// `after` hook above closes Vite as soon as the tests declared so far have finished.
+const site = await vite.ssrLoadModule('/src/content/nav.ts')
+const chrome = await vite.ssrLoadModule('/src/console/Chrome.tsx')
 const { APP_TABS } = await import('../server/hosts.mjs')
 
 const SIDEBAR_IDS = ['overview', 'activity', 'chains', 'ipfs', 'analytics', 'services', 'keys', 'billing', 'team', 'settings']
@@ -104,6 +108,80 @@ test('products: every product hash leaves for the product\'s own app; the app\'s
 test('server: hosts.mjs APP_TABS is exactly the app\'s page ids (sidebar, the two leftover pages, the removed pages, Gully AI, the products)', () => {
   const ids = [...nav.SIDEBAR.map((s) => s.id), 'merchant', 'scans', ...nav.REMOVED_TABS.map((t) => t.id), nav.AI_TAB.id, ...nav.HANDOFF_TABS.map((h) => h.id)]
   assert.deepEqual([...APP_TABS].sort(), [...new Set(ids)].sort())
+})
+
+/* ---- the site footer and header (owner, 2026-12-08: one compact footer, no link twice) ---- */
+const FOOTER_JSON = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/data/footer.json'), 'utf8'))
+const RETIRED = /PeddleQuest|peddlequest|Gully Offerwall|Gully Social|Copy Trading/
+const at = async (url, el) => {
+  const { MemoryRouter } = await import('react-router')
+  return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [url] }, createElement(el)))
+}
+const linksOf = (html) => [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({ href: /href="([^"]*)"/.exec(m[1])?.[1] ?? '', attrs: m[1], text: m[2].replace(/<svg[\s\S]*?<\/svg>|<img[^>]*>|<[^>]+>/g, '').trim() }))
+
+test('footer: ONE catalog (src/content/nav.ts = server/data/footer.json = the blog copy), four columns, no label or address twice, no retired name', () => {
+  const flat = (cols) => cols.map((c) => ({ id: c.id, title: c.title, wide: !!c.wide, tag: c.tag ?? null, href: c.href ?? null, links: c.links.map((l) => ({ label: l.label, href: l.to ?? l.href, icon: l.icon })) }))
+  assert.deepEqual(flat(site.FOOTER_COLUMNS), flat(FOOTER_JSON.columns), 'src/content/nav.ts FOOTER_COLUMNS differs from server/data/footer.json')
+  assert.deepEqual(site.FOOTER_LEGAL.map((l) => [l.label, l.to]), FOOTER_JSON.legal.map((l) => [l.label, l.href]))
+  assert.equal(site.FOOTER_TAGLINE, FOOTER_JSON.brand.tagline)
+  assert.equal(site.FOOTER_COPY, FOOTER_JSON.brand.copy)
+  assert.equal(site.FOOTER_FIGURES, FOOTER_JSON.brand.figures)
+  assert.equal(site.FOOTER_FIGURES, 'Figures are read live from each service; a source that cannot be read says so.')
+  for (const f of ['server/data/footer.json', 'ghost/footer-data.json', 'src/content/nav.ts']) assert.ok(!RETIRED.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), `${f} names a retired footer item`)
+  assert.deepEqual(fs.readFileSync(path.join(ROOT, 'ghost/footer-data.json'), 'utf8'), fs.readFileSync(path.join(ROOT, 'server/data/footer.json'), 'utf8'), 'the blog copy is the site catalog')
+  assert.ok(!fs.existsSync(path.join(ROOT, 'server/data/footer-app.json')), 'no second footer catalog')
+
+  const cols = site.FOOTER_COLUMNS
+  assert.deepEqual(cols.map((c) => c.title), ['Products', 'Gully Chain', 'Company', 'Follow'])
+  const all = [...cols.flatMap((c) => c.links), ...site.FOOTER_LEGAL, ...cols.filter((c) => c.href).map((c) => ({ label: c.title, href: c.href }))]
+  const where = (l) => (l.to ?? l.href).replace(/\/$/, '')
+  assert.equal(new Set(all.map((l) => l.label)).size, all.length, `a footer label repeats: ${all.map((l) => l.label).filter((x, i, a) => a.indexOf(x) !== i)}`)
+  assert.equal(new Set(all.map(where)).size, all.length, `a footer address repeats: ${all.map(where).filter((x, i, a) => a.indexOf(x) !== i)}`)
+  const products = cols[0].links
+  for (const [label, href] of [['Swoop Ads', 'https://swoopads.xyz'], ['Cairn', 'https://cairnfeeds.xyz'], ['PeddleSwap', 'https://peddleswap.xyz/'], ['Peddles', 'https://peddles.xyz/']]) assert.ok(products.some((l) => l.label === label && l.href === href), `${label} is under Products`)
+  // A tagged column (Testnet): the heading links the product's own site, every link is another host.
+  const chain = cols[1]
+  assert.deepEqual([chain.tag, chain.href], ['Testnet', 'https://gullychain.xyz'])
+  assert.ok(chain.links.some((l) => l.label === 'Gully Chain app' && l.href === 'https://app.gullychain.xyz'))
+  for (const l of chain.links) assert.ok(/^https:\/\//.test(l.href ?? '') && !l.to, `${l.label}: its own host`)
+  for (const c of cols.filter((x) => !x.tag)) for (const l of c.links) assert.ok(!/test\s?net|faucet/i.test(`${l.label} ${l.to ?? l.href}`), `${l.label}: test-network links belong to the tagged column`)
+  for (const l of all) assert.ok(!/testnet/i.test(l.label), `${l.label}: no Testnet tail on a single link`)
+})
+
+test('footer, rendered: brand line with the kit badge, the four columns, one legal line; every link once, with an icon; external links in a new tab', async () => {
+  const html = await at('/pricing', chrome.ConsoleFooter)
+  const home = await at('/', chrome.ConsoleFooter)
+  assert.equal(html.replace(' aria-current="page"', ''), home, 'the same footer on every page (no extra row off the home page)')
+  const links = linksOf(html)
+  const drawn = links.filter((l) => l.href !== '/') // the kit badge links home
+  const cat = [...site.FOOTER_COLUMNS.flatMap((c) => [...(c.href ? [{ label: c.title, href: c.href }] : []), ...c.links]), ...site.FOOTER_LEGAL]
+  assert.deepEqual(drawn.map((l) => l.href).sort(), cat.map((l) => l.to ?? l.href).sort(), 'the footer draws the catalog and nothing else')
+  assert.equal(new Set(drawn.map((l) => l.href.replace(/\/$/, ''))).size, drawn.length, 'an address is drawn twice')
+  for (const l of drawn) if (/^https?:/.test(l.href)) assert.ok(/target="_blank"/.test(l.attrs) && /rel="noopener noreferrer"/.test(l.attrs), `${l.text}: new tab`)
+  assert.equal((html.match(/<nav\b/g) ?? []).length, 5, 'four columns and the legal line')
+  assert.ok(html.includes('>Gully Chain<span class="ftag">Testnet</span>'), 'the Gully Chain heading carries the one Testnet chip, inside its link')
+  assert.equal((html.match(/Testnet/g) ?? []).length, 1, 'Testnet is said once')
+  assert.ok(html.includes('/brand/kit/powered-by-clear-white.svg') && html.includes('/brand/kit/powered-by-clear-navy.svg'), 'the kit badge, dark and light')
+  assert.ok(!RETIRED.test(html) && !/Gully Sentry/.test(html))
+  // Every catalog icon is a known Lucide icon here (a missing one would fall back to the grid).
+  for (const c of site.FOOTER_COLUMNS) for (const l of c.links) assert.ok(chrome.FOOTER_ICON[l.icon], `${l.label}: no Lucide icon for "${l.icon}" in src/console/Chrome.tsx`)
+  // The kit files are the kit's, byte for byte (public/brand/kit is checked against the kit lock by test-blog-theme).
+  for (const f of ['powered-by-clear-white.svg', 'powered-by-clear-navy.svg', 'wordmark-reversed.svg', 'wordmark-color.svg']) assert.ok(fs.existsSync(path.join(ROOT, 'public/brand/kit', f)), f)
+})
+
+test('header: every link has a name and a tooltip for when its label is hidden; the Menu sheet lists no address twice and no retired name', async () => {
+  const head = await at('/pricing', chrome.ConsoleHeader)
+  const nav = /<nav aria-label="Main">([\s\S]*?)<\/nav>/.exec(head)[1]
+  const items = linksOf(nav)
+  assert.deepEqual(items.map((l) => l.text), site.headerNav(false).map((l) => l.label))
+  for (const l of items) assert.ok(new RegExp(`title="${l.text}"`).test(l.attrs) && new RegExp(`aria-label="${l.text}"`).test(l.attrs), `${l.text}: title and aria-label`)
+  for (const name of ['Launch app', 'Start a project', 'Gully ID: sign in']) assert.ok(head.includes(`aria-label="${name}"`) && head.includes(`title="${name}"`), name)
+  const { MemoryRouter } = await import('react-router')
+  const sheet = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/pricing'] }, createElement(chrome.ConsoleSheet, { home: false, close: () => {} })))
+  const s = linksOf(sheet)
+  assert.equal(new Set(s.map((l) => l.href.replace(/\/$/, ''))).size, s.length, `the Menu sheet repeats an address: ${s.map((l) => l.href).filter((x, i, a) => a.indexOf(x) !== i)}`)
+  assert.ok(!RETIRED.test(sheet) && !/· Testnet/.test(sheet), 'retired names or Testnet tails in the Menu sheet')
+  assert.equal((sheet.match(/Testnet/g) ?? []).length, 1, 'the sheet says Testnet once, on the Gully Chain heading link')
 })
 
 test('DeepCore ban: no file under src/ names the old partner', () => {

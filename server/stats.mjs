@@ -1,7 +1,7 @@
 // Cross-venue figures for the home page: one live read of each Gully Labs project's own
 // public API, added up where the units agree (USD), with the source kept beside every
 // number. Runs on the server (server.mjs in production, a Vite middleware in dev) because
-// Peddles' and PeddleQuest's APIs do not allow a foreign browser origin, and because one
+// Peddles' API does not allow a foreign browser origin, and because one
 // cached read a minute is kinder to four upstreams than every visitor reading them.
 //
 // Rules, so the page can never show a number nobody measured:
@@ -57,7 +57,7 @@ async function getJson(url, ms = TIMEOUT_MS) {
 
 /* ------------------------------------------------------------- DefiLlama --- */
 
-// DefiLlama lists Peddles (volume + fees) and PeddleQuest (TVL + fees),
+// DefiLlama lists Peddles (volume + fees),
 // each from an adapter in its public repositories with a stated methodology. Where a venue's own
 // API has no dollar figure or no daily history, DefiLlama's is used and named as the source. Its
 // figures lag the venue's own by up to a day (DefiLlama runs adapters daily), which the provenance says.
@@ -389,52 +389,6 @@ export function peddlesFrom({ api, feesNative, dex, fees, snap, notes = [], sour
   }
 }
 
-async function peddlequest() {
-  // A quest platform: reward pools are escrowed on chain and there is no trading volume. Value locked (the escrowed
-  // reward pools) is DefiLlama's (its PeddleQuest TVL adapter). Quests created, rewards funded and fees are read on
-  // chain from PeddlesQuestEscrow, PeddlesPromotionMarket and PeddlesQuestBadge on all four chains, by the same scan
-  // as Peddles; until that scan is complete, fees are DefiLlama's.
-  const [tvl, fees] = await Promise.all([llama('tvl', 'peddlequest'), llama('fees', 'peddlequest')])
-  const nowSec = Math.floor(Date.now() / 1000)
-  const snap = onchainSnapshot()
-  const oc = onchainOf(snap)
-  const sum = (f) => snap.chains.reduce((a, c) => a + (c[f] ?? 0), 0)
-  const notes = ['Quests, not trading: no volume, so it has no bars in the daily volume chart. Value locked is the reward pools escrowed on chain, read from DefiLlama (its PeddleQuest adapter), which lags by up to a day.']
-  let feesAllUsd = fees.totalAllTime
-  let divergenceNote = null
-  if (oc.live) {
-    feesAllUsd = sum('questFeesUsd')
-    const df = divergence(feesAllUsd, fees.totalAllTime)
-    if (df) {
-      divergenceNote = `Our on-chain all-time fees (${fmtUsdPlain(df.ours)}) differ from DefiLlama's (${fmtUsdPlain(df.theirs)}) by ${pct(df.pct)}. Ours is shown.`
-      console.warn(`[stats] peddlequest: ${divergenceNote}`)
-      notes.push(divergenceNote)
-    }
-    notes.push(`Quests, rewards funded and fees are read on chain from PeddlesQuestEscrow, PeddlesPromotionMarket and PeddlesQuestBadge on ${chainList(snap.chains)}.`)
-  } else notes.push('Fees are read from DefiLlama while the on-chain scan catches up.')
-  const days = mergeDaily(snap.chains, [], nowSec, 'qf')
-  const built = await buildSeries({
-    fees: { own: days.onchainDays ? days.daily : [], ownSource: { name: oc.label, url: null }, llama: 'peddlequest' },
-    tvl: { llama: 'peddlequest' },
-  })
-  notes.push(...built.notes)
-  return {
-    ...seriesFields(built),
-    volume24hUsd: null,
-    volumeAllUsd: null,
-    volumeAllSince: null,
-    tvlUsd: tvl.tvlUsd,
-    fees24hUsd: fees.total24h,
-    feesAllUsd,
-    noVolume: true,
-    counts: { quests: oc.live ? sum('quests') : null, questRewardsUsd: oc.live ? sum('questRewardsUsd') : null },
-    onchain: { ...oc, divergence: divergenceNote, llamaFeesAllUsd: fees.totalAllTime },
-    sourceNote: oc.live ? `value locked from DefiLlama · quests and fees ${oc.label}` : 'value locked and fees from DefiLlama',
-    notes,
-    source: { url: `${oc.live ? `on chain: ${chainList(snap.chains)} + ` : ''}${tvl.url} + ${fees.url}`, readAt: tvl.at ?? new Date().toISOString() },
-  }
-}
-
 /**
  * Gully Chain's numbers in dollars from the ONE shared indexer answer (GET /stats/chain, read by every Gully surface):
  * total value = all value bridged in, counted once; DeFi is a part of it (never added); volume in USD at trade time.
@@ -503,7 +457,6 @@ async function gullychain() {
 export const VENUES = [
   { key: 'peddleswap', read: peddleswap },
   { key: 'peddles', read: peddles },
-  { key: 'peddlequest', read: peddlequest },
   { key: 'gullychain', read: gullychain },
 ]
 

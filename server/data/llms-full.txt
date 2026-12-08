@@ -1,6 +1,6 @@
 # Gully Labs
 
-> Gully Labs builds onchain tools: a tracker of tokenised stocks against their fair price, the Holder Map, Gully Pay, Gully Security, Gully AI and a Telegram bot, plus the projects the team has shipped: the Peddle family for trading and DeFi (PeddleSwap, a DEX at https://peddleswap.xyz; Peddles, a launchpad at https://peddles.xyz; PeddleQuest, quests at https://peddlequest.xyz) and Gully Chain. Everything below is public.
+> Gully Labs builds onchain tools: a tracker of tokenised stocks against their fair price, the Holder Map, Gully Pay, Gully Security, Gully AI and a Telegram bot, plus the projects the team has shipped: the Peddle family for trading and DeFi (PeddleSwap, the official DEX of Gully Chain, at https://peddleswap.xyz; Peddles, a launchpad at https://peddles.xyz) and Gully Chain. Everything below is public.
 
 Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github.com/gully-labs. Telegram news: https://t.me/GullyLabsNews. Bot: https://t.me/GullyLabsBot.
 
@@ -393,7 +393,7 @@ URL: https://docs.gullylabs.xyz/
 
 The home page shows live figures read from each Gully Labs project's own public API, each with its source.
 
-- Venues read: PeddleSwap, Peddles and PeddleQuest (server/stats.mjs).
+- Venues read: PeddleSwap and Peddles (server/stats.mjs).
 - A venue that cannot be read is reported as an error, never as zeros; a token-denominated figure is never added to a dollar total.
 
 URL: https://gullylabs.xyz/
@@ -695,6 +695,16 @@ Gully Core on five mainnets (Anubis Network, Robinhood Chain, Base, BNB Chain, K
 
 URL: https://gullycore.xyz/
 
+### SDK, widgets and scaffolders (Gully Core, live)
+
+An SDK, a CLI, swap widgets and project scaffolders for builders, published on npm under @gullylabs.
+
+- On npm: @gullylabs/core-sdk, @gullylabs/core-cli, @gullylabs/create-core-app, @gullylabs/core-widgets and @gullylabs/core-connect. The source is public at github.com/gully-labs/gully-core-sdk (MIT).
+- The SDK address book covers Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium.
+- The HTTP API (/v1 on app.gullycore.xyz) and the swap box embed are live on every chain the manifest lists as live.
+
+URL: https://gullycore.xyz/
+
 ### Swap (PeddleSwap, live)
 
 V2 and V3 liquidity behind one router, with an Auto mode that picks the better venue.
@@ -828,49 +838,6 @@ A launchpad for browser games, with server-validated XP and leaderboards. Holder
 
 URL: https://peddles.xyz/arcade
 
-### Quest reward escrow (PeddleQuest, live)
-
-Quest reward pools are escrowed on chain first and paid out by Merkle proof.
-
-- PeddlesQuestEscrow holds reward pools; creator deposits gross and the fee is taken once at deposit, never from participants
-- Participants claim by Merkle proof; the operator publishes the root
-- Same contract addresses on Base 8453, Robinhood Chain 4663, BSC 56 and Arc 5042 per docs/monetization.md (escrow 0x16267bE6...)
-- Contracts are described as unaudited; the repo says never to claim an audit
-- Starting fee model: quest creation free, deposit fee 3% (permanent cap 10%), per-quest pool cap $100,000
-
-URL: https://peddlequest.xyz
-
-### Soulbound badges (PeddleQuest, live)
-
-An optional non-transferable proof-of-completion badge minted after a quest.
-
-- PeddlesQuestBadge is soulbound; transfers revert with a Soulbound error
-- Badge mint fee starts at $0.30 with a $10 permanent cap
-- PeddlesQuestBadge address 0x6DA219d4... is the same on all four chains per docs/monetization.md
-
-URL: https://peddlequest.xyz
-
-### Promotion slots (PeddleQuest, live)
-
-Trending and banner placement is sold on chain, so what was bought is publicly recorded.
-
-- PeddlesPromotionMarket sells time-boxed trending slots and banners for native currency, flat rate per day
-- Starting rate is $3 per day with a $500 per day cap
-- Proceeds go to the treasury
-
-URL: https://peddlequest.xyz
-
-### Task verification and eligibility rules (PeddleQuest, live)
-
-Off-chain checks for X, Discord and wallet tasks, with eligibility and sybil rules set in the quest wizard.
-
-- Docs cover X verification, Discord verification and general verification
-- Quest wizard has an Eligibility step (src/modules/quest/pq-wizard/steps/EligibilityStep.tsx) that references sybil rules
-- Frontend routes include quest, leaderboard, loyalty, referral-invite and profile
-- Production builds carry the four mainnets only (testnets disabled)
-
-URL: https://peddlequest.xyz
-
 ### Live board and product launcher (Gully Labs, live)
 
 Shows every Gully product as one compact card with its live state, and a live board with the Gully Chain head, surfaces up, Gully Quests and the networks Gully Pay and Gully RPC serve.
@@ -905,21 +872,19 @@ URL: https://gullymultisig.xyz
 - Account abstraction and sponsored gas (building): An ERC-4337 bundler and EntryPoint with EIP-7702-ready smart accounts, plus a usage-billed paymaster so users can transact without holding gas. Both are coming with the testnet.
 - Pay gas in USDC (planned): Letting users pay fees in USDC instead of the chain token is planned as a monthly add-on. It is not built.
 - Gully Core built into client chains (planned): Putting the Gully Core launchpad on a client chain from the start, with a revenue share on launch fees, is planned. It is not built.
-- Peddles and PeddleQuest read on chain (building): Peddles and PeddleQuest figures would be read straight from their contracts instead of only from the venues' APIs, with a live ledger series and an on-chain panel on their project pages.
+- Peddles read on chain (building): Peddles figures would be read straight from its contracts instead of only from the venue's API, with a live ledger series and an on-chain panel on its project page.
 - Holder Map tab in the home console (building): The home page product console gains a Holder Map tab showing the live mini map of the newest launchpad launch with the latest launches under it.
 - Token logos on tracker, swap, score and widget (building): Stock rows, stock pages, the swap and the widget would show token logos from the logo service instead of a generic building icon, and the stock page keeps the self-gating Holder Map.
 - Gully Explorer for your chain (building): Gully Explorer, our own MIT-licensed block explorer, branded for your EVM chain and run by Gully Labs. It runs Gully Chain's testnet explorer today; per-chain deployments for Chain Kit are being built.
 - Verified contracts (building): Verified contracts show their source, ABI and compiler settings, with Read and Write tabs, from a self-hosted Sourcify server. A public explorer API is coming soon.
 - Chain launch interface (building): A rebranded Arbitrum Orbit deployment UI. It is not deployed and currently targets Arbitrum Sepolia only.
 - Gully Bridge (building): A fork of the Arbitrum token bridge for moving assets between a Gully chain and its parent chain. Only the README header is changed so far.
-- SDK, widgets and scaffolders (planned): An SDK, a CLI, swap widgets and project scaffolders for builders; the packages are not on npm yet.
 - Gully AI API (building): An OpenAI-compatible API for the gully-ai model at ai.gullylabs.xyz/v1, documented at gullyai.xyz/docs; it goes live when the GPU server arrives.
 
 ## Projects
 
-- [PeddleSwap](https://peddleswap.xyz/): A Gully Labs project (Peddle family, DEX). Swap. Lock. Launch.. Swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks. (Live; Robinhood, Base, Arc)
+- [PeddleSwap](https://peddleswap.xyz/): A Gully Labs project (Peddle family, DEX). Swap. Lock. Launch.. The official DEX of Gully Chain: swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks. (Live; Robinhood, Base, Arc, Anubis)
 - [Peddles](https://peddles.xyz/): A Gully Labs project (Peddle family, Launchpad). Launch, trade and play. Memecoins paired to tokenised stocks. Holders are paid in that stock. (Live; Base, Robinhood, BNB Chain, Arc)
-- [PeddleQuest](https://peddlequest.xyz/): A Gully Labs project (Peddle family, Quest to earn). Quest on-chain, earn the proof. Verified quests on four chains. XP, soulbound badges, reward pools escrowed first. (Live; Base, Robinhood, BNB Chain, Arc)
 - [Gully Chain](https://gullychain.xyz/): Our own chain, with a launchpad built in. Gully Labs’ L3 testnet: the Gully Launchpad (bonding curve, graduation into a locked Gully Swap pool), .gully names and USDC.e. Figures are in test ETH and read from our own indexer. (Beta; Gully Chain Testnet)
 
 ## Docs
@@ -953,7 +918,7 @@ URL: https://gullymultisig.xyz
 - [Roadmap](https://docs.gullylabs.xyz/roadmap): More
 - [Changelog](https://docs.gullylabs.xyz/changelog): More
 
-## Contracts (226, verified against Sourcify on 2026-10-18)
+## Contracts (210, verified against Sourcify on 2026-10-18)
 
 Each line: chain, name, address, owner, Sourcify-verified source (or "no verified source"), file the address is quoted from. JSON: https://gullylabs.xyz/.well-known/contracts.json
 
@@ -1167,19 +1132,3 @@ Each line: chain, name, address, owner, Sourcify-verified source (or "no verifie
 - Base | PeddleSwap V3 Factory | 0x8f5890e843C89a7f963ecdEFF84D0900518AE106 | gully-labs | https://repo.sourcify.dev/8453/0x8f5890e843C89a7f963ecdEFF84D0900518AE106 | peddleswap:contracts/deployments/8453.json
 - Base | PeddleSwap V3 Fee Adapter | 0xb142dD5163beBc9F4125c4abBfb97f9358973612 | gully-labs | https://repo.sourcify.dev/8453/0xb142dD5163beBc9F4125c4abBfb97f9358973612 | peddleswap:contracts/deployments/8453.json
 - Base | PeddleSwap V3 Pool Deployer | 0xFc0bd2e4e1E1d80749Df8865850025E419Fe37Fe | gully-labs | https://repo.sourcify.dev/8453/0xFc0bd2e4e1E1d80749Df8865850025E419Fe37Fe | peddleswap:contracts/deployments/8453.json
-- BNB Chain | PeddlesPromotionMarket | 0x704E5eA6752EbfcEDB377512b67c0138461f4849 | gully-labs | https://repo.sourcify.dev/56/0x704E5eA6752EbfcEDB377512b67c0138461f4849 | peddles-quest:docs/chains.md
-- BNB Chain | PeddlesQuestBadge | 0x6DA219d4072A91665F702e34ca6CcaCd3eA7AE91 | gully-labs | https://repo.sourcify.dev/56/0x6DA219d4072A91665F702e34ca6CcaCd3eA7AE91 | peddles-quest:docs/chains.md
-- BNB Chain | PeddlesQuestEscrow | 0x16267bE6D067b3d411bf779B5aD041f9eba4CadE | gully-labs | https://repo.sourcify.dev/56/0x16267bE6D067b3d411bf779B5aD041f9eba4CadE | peddles-quest:docs/chains.md
-- BNB Chain | PeddlesQuestRouter | 0x0c90BD0A17879C9b627705206522020078C51231 | gully-labs | https://repo.sourcify.dev/56/0x0c90BD0A17879C9b627705206522020078C51231 | peddles-quest:docs/chains.md
-- Robinhood Chain | PeddlesPromotionMarket | 0x704E5eA6752EbfcEDB377512b67c0138461f4849 | gully-labs | https://repo.sourcify.dev/4663/0x704E5eA6752EbfcEDB377512b67c0138461f4849 | peddles-quest:docs/chains.md
-- Robinhood Chain | PeddlesQuestBadge | 0x6DA219d4072A91665F702e34ca6CcaCd3eA7AE91 | gully-labs | https://repo.sourcify.dev/4663/0x6DA219d4072A91665F702e34ca6CcaCd3eA7AE91 | peddles-quest:docs/chains.md
-- Robinhood Chain | PeddlesQuestEscrow | 0x16267bE6D067b3d411bf779B5aD041f9eba4CadE | gully-labs | https://repo.sourcify.dev/4663/0x16267bE6D067b3d411bf779B5aD041f9eba4CadE | peddles-quest:docs/chains.md
-- Robinhood Chain | PeddlesQuestRouter | 0x0c90BD0A17879C9b627705206522020078C51231 | gully-labs | https://repo.sourcify.dev/4663/0x0c90BD0A17879C9b627705206522020078C51231 | peddles-quest:docs/chains.md
-- Arc | PeddlesPromotionMarket | 0x704E5eA6752EbfcEDB377512b67c0138461f4849 | gully-labs | https://repo.sourcify.dev/5042/0x704E5eA6752EbfcEDB377512b67c0138461f4849 | peddles-quest:docs/chains.md
-- Arc | PeddlesQuestBadge | 0x6DA219d4072A91665F702e34ca6CcaCd3eA7AE91 | gully-labs | https://repo.sourcify.dev/5042/0x6DA219d4072A91665F702e34ca6CcaCd3eA7AE91 | peddles-quest:docs/chains.md
-- Arc | PeddlesQuestEscrow | 0x16267bE6D067b3d411bf779B5aD041f9eba4CadE | gully-labs | https://repo.sourcify.dev/5042/0x16267bE6D067b3d411bf779B5aD041f9eba4CadE | peddles-quest:docs/chains.md
-- Arc | PeddlesQuestRouter | 0x0c90BD0A17879C9b627705206522020078C51231 | gully-labs | https://repo.sourcify.dev/5042/0x0c90BD0A17879C9b627705206522020078C51231 | peddles-quest:docs/chains.md
-- Base | PeddlesPromotionMarket | 0x704E5eA6752EbfcEDB377512b67c0138461f4849 | gully-labs | https://repo.sourcify.dev/8453/0x704E5eA6752EbfcEDB377512b67c0138461f4849 | peddles-quest:docs/chains.md
-- Base | PeddlesQuestBadge | 0x6DA219d4072A91665F702e34ca6CcaCd3eA7AE91 | gully-labs | https://repo.sourcify.dev/8453/0x6DA219d4072A91665F702e34ca6CcaCd3eA7AE91 | peddles-quest:docs/chains.md
-- Base | PeddlesQuestEscrow | 0x16267bE6D067b3d411bf779B5aD041f9eba4CadE | gully-labs | https://repo.sourcify.dev/8453/0x16267bE6D067b3d411bf779B5aD041f9eba4CadE | peddles-quest:docs/chains.md
-- Base | PeddlesQuestRouter | 0x0c90BD0A17879C9b627705206522020078C51231 | gully-labs | https://repo.sourcify.dev/8453/0x0c90BD0A17879C9b627705206522020078C51231 | peddles-quest:docs/chains.md

@@ -31,7 +31,8 @@ test('/explain: Coming soon, with no form and no script, flag on or off', () => 
     process.env.AI_EXPLAIN_TX = flag
     const html = renderExplain(head)
     assert.ok(html.includes('Coming soon') && html.includes('fixed template'), `flag ${flag}`)
-    assert.ok(!/id="xform"|<form|<input|\/gl-kit\/explain\.js|test\s?net/i.test(html), `flag ${flag}: no form, script or test-network wording`)
+    // (the site footer's one labelled "Gully Chain · Testnet" link group is the same on every page; the page itself has none)
+    assert.ok(!/id="xform"|<form|<input|\/gl-kit\/explain\.js|test\s?net/i.test(html.replace(/<footer[\s\S]*<\/footer>/, '')), `flag ${flag}: no form, script or test-network wording`)
   }
   if (old === undefined) delete process.env.AI_EXPLAIN_TX; else process.env.AI_EXPLAIN_TX = old
 })

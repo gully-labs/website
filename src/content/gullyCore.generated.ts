@@ -4,7 +4,8 @@
 // this file lags the live manifest.
 export type GullyCoreChainStatus = 'live' | 'testnet' | 'coming' | 'partial' | 'planned' | 'not-deployed'
 export interface GullyCoreChain {
-  chainId: number
+  /** null for a chain outside the EVM family (Solana). */
+  chainId: number | null
   key: string
   name: string
   kind: 'mainnet' | 'testnet'
@@ -96,7 +97,7 @@ export const GULLY_CORE: GullyCoreView = {
       "multisig": true,
       "app": "https://app.gullycore.xyz/",
       "explorer": "https://elysium.kinetiq.xyz/explorer",
-      "logo": "/chains/elysium.png"
+      "logo": "/chains/elysium.svg"
     },
     {
       "chainId": 485590,
@@ -121,6 +122,18 @@ export const GULLY_CORE: GullyCoreView = {
       "app": "https://app.gullycore.xyz/",
       "explorer": null,
       "logo": "/chains/hyperevm.png"
+    },
+    {
+      "chainId": null,
+      "key": "solana",
+      "name": "Solana",
+      "kind": "mainnet",
+      "status": "coming",
+      "state": "Coming",
+      "multisig": false,
+      "app": "https://app.gullycore.xyz",
+      "explorer": null,
+      "logo": "/chains/solana.svg"
     }
   ],
   "liveMainnets": [
@@ -134,7 +147,8 @@ export const GULLY_CORE: GullyCoreView = {
     "Gully Chain"
   ],
   "coming": [
-    "HyperEVM"
+    "HyperEVM",
+    "Solana"
   ],
   "whereLive": "On Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet.",
   "multisigChains": [
@@ -245,7 +259,7 @@ export const GULLY_CORE: GullyCoreView = {
       "id": "domain",
       "name": "Your domain",
       "group": "manage",
-      "status": "coming"
+      "status": "live"
     },
     {
       "id": "safe",
@@ -275,13 +289,13 @@ export const GULLY_CORE: GullyCoreView = {
       "id": "sdk",
       "name": "SDK",
       "group": "developers",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "cli",
       "name": "CLI",
       "group": "developers",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "api",

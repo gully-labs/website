@@ -160,14 +160,14 @@ export const LANDING_TOOLS: LandingTool[] = [
 /** Zayden, the Gully AI assistant. */
 export const LANDING_ZAYDEN = {
   title: 'Ask Zayden',
-  body: 'Zayden is the Gully AI assistant. Ask about any Gully product, plan or doc and get a short answer with its sources. It is on every page of the app too.',
+  body: 'Zayden is the Gully AI assistant. Ask about any Gully product, plan or doc. Zayden answers from the Gully docs and shows its sources. It is on every page of the app too.',
   cta: 'Ask Zayden',
   href: '/ask',
   asks: ['What does the Free plan include?', 'How do I pin a file to IPFS?', 'How do I order my own chain?'],
 }
 
-/** The product family row: each links to the product. Keys are product keys of the landing's tiles; Swoop Ads comes from LATEST. */
-export const LANDING_FAMILY = ['chain', 'core', 'kre8', 'swoop', 'pay', 'id', 'rpc']
+/** The product family row: each links to the product. Keys are product keys of the landing's tiles (server/landing.mjs TILES). */
+export const LANDING_FAMILY = ['chain', 'core', 'kre8', 'swoop', 'pay', 'id', 'rpc', 'cairn']
 
 /** Questions a first-time visitor asks. Answers hold no prices: the pricing section above the list shows them live. */
 export const LANDING_FAQ: { q: string; a: string }[] = [

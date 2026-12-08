@@ -14,7 +14,7 @@ import { PRODUCT_BRANDS } from '../../data/productBrands.ts'
 
 export type LayerKey = 'identity' | 'payments' | 'chain' | 'data' | 'play'
 export type ProductKey = 'id' | 'pay' | 'chain' | 'rpc' | 'holdermaps' | 'security' | 'studio' | 'ai'
-export type Status = 'live' | 'testnet' | 'beta' | 'soon'
+export type Status = 'live' | 'testnet' | 'beta' | 'soon' | 'docs'
 
 export interface HubProduct {
   key: ProductKey
@@ -44,7 +44,7 @@ export const LAYERS: { key: LayerKey; n: string; name: string }[] = [
   { key: 'data', n: '04', name: 'Data & security' },
   { key: 'play', n: '05', name: 'Games & AI' },
 ]
-export const STATUS_LABEL: Record<Status, string> = { live: 'Live', testnet: 'Testnet', beta: 'Open beta', soon: 'Coming online' }
+export const STATUS_LABEL: Record<Status, string> = { live: 'Live', testnet: 'Testnet', beta: 'Open beta', soon: 'Coming online', docs: 'Docs answers' }
 
 /** Each product's mark comes from the brand registry (src/data/productBrands.ts), never a path written here. */
 const I = (k: keyof typeof PRODUCT_BRANDS) => PRODUCT_BRANDS[k].icon.src
@@ -78,7 +78,7 @@ export const HUB_PRODUCTS: HubProduct[] = [
     pages: [['Gully Social', 'gully-social'], ['Copy Trading', 'copy-trading'], ['Gully Offerwall', 'offerwall'], ['Gully Quests', 'quests'], ['kre8.fun', 'street']],
   },
   {
-    key: 'rpc', name: 'Gully RPC', domain: 'gullyrpc.xyz', url: 'https://gullyrpc.xyz', page: 'rpc', layer: 'chain', status: 'beta', color: '#FF7300',
+    key: 'rpc', name: 'Gully RPC', domain: 'gullyrpc.xyz', url: 'https://gullyrpc.xyz', page: 'rpc', layer: 'chain', status: 'live', color: '#FF7300',
     icon: I('rpc'),
     line: 'One API key for Gully Chain, Ethereum, Base and more.',
     about: 'Multi-chain RPC with failover, live usage per key and a free tier. Gully Chain is served from Gully nodes; other chains through a partner network while Gully nodes are built.',
@@ -114,12 +114,12 @@ export const HUB_PRODUCTS: HubProduct[] = [
     links: [['Dev portal', 'https://dev.gullystudio.xyz'], ['Docs', 'https://docs.gullystudio.xyz']],
   },
   {
-    key: 'ai', name: 'Gully AI', domain: 'gullyai.xyz', url: 'https://gullyai.xyz', page: 'ai', layer: 'play', status: 'beta', color: '#00F0F2',
+    key: 'ai', name: 'Gully AI', domain: 'gullyai.xyz', url: 'https://gullyai.xyz', page: 'ai', layer: 'play', status: 'docs', color: '#00F0F2',
     icon: I('ai'),
-    line: 'Zayden, the Gully AI assistant, and an open-weight model API.',
-    about: 'Zayden answers questions about every Gully product from their public docs, on gullyai.xyz, in the docs and in Telegram. Behind it: open-weight models with an OpenAI-compatible API, per-product keys and metering.',
-    live: ['Zayden on gullyai.xyz and in the docs', 'Mission Control app with chain context', 'Telegram Mini App chat'],
-    next: ['OpenAI-compatible API on its own GPU box', 'Gully MCP server and Dev Copilot', 'Gully Credits billing'],
+    line: 'Zayden, the Gully AI assistant. It answers from the Gully docs for now.',
+    about: 'Zayden is the Gully AI assistant. Today it answers questions about every Gully product from their public docs, with sources, on gullyai.xyz, in the docs and in Telegram. Its own model is not connected yet, so there are no written answers and no model API for now.',
+    live: ['Zayden on gullyai.xyz and in the docs: answers from the docs, with sources', 'Telegram chat with @GullyLabsBot'],
+    next: ['Written answers from its own model', 'Gully MCP server, Gully CLI and Dev Copilot', 'Gully AI Pro plan'],
     links: [['Docs', 'https://gullyai.xyz/docs/']],
   },
 ]
@@ -138,7 +138,7 @@ export const EDGES: [ProductKey, ProductKey, 'live' | 'plan', string][] = [
   ['chain', 'holdermaps', 'live', 'Holder maps of Gully Chain tokens'],
   ['chain', 'security', 'live', 'Security scans of Gully Chain contracts'],
   ['chain', 'studio', 'live', 'Game scores, quests and prizes on chain'],
-  ['ai', 'studio', 'plan', 'LLM API for Gully products (coming online)'],
+  ['ai', 'studio', 'plan', 'Zayden inside Gully products (model not connected yet)'],
 ]
 export const JOURNEY: Record<'id' | 'pay' | 'chain', ProductKey[]> = { id: ['id'], pay: ['id', 'pay'], chain: ['id', 'pay', 'chain'] }
 
@@ -158,26 +158,38 @@ export function curve(a: [number, number], b: [number, number], c: [number, numb
   return `M${a[0]} ${a[1]} Q${(mx + (dx / d) * k).toFixed(1)} ${(my + (dy / d) * k).toFixed(1)} ${b[0]} ${b[1]}`
 }
 
-/** No testnet on gullylabs.xyz (owner, 2026-12-01): a feature that runs only on a test network is 'In build' here, with
- *  no test-network wording; its own site says where it stands.
+/** No testnet on gullylabs.xyz (owner, 2026-12-01): a feature that runs only on a test network is one labelled link
+ *  ('Testnet') to its own site, with no figure; nothing else on this site names a test network.
  *  What is new across Gully Labs (owner, 2026-11-26: every surface lists the newest features and projects), each with
  *  its state today as the stack registry and the live checks read it. 'In build' = built or building, not open yet. */
-export type LatestState = 'Live' | 'Testnet' | 'Devnet' | 'In build' | 'Planned'
+export type LatestState = 'Live' | 'Beta' | 'Testnet' | 'Coming' | 'In build' | 'Planned'
 export const LATEST: { key: string; name: string; line: string; state: LatestState; href: string; icon: string }[] = [
-  { key: 'swoop', name: 'Swoop Ads', line: 'Ads that pay creators: spots, offers, boosts and a public market for coins, creators and briefs.', state: 'Live', href: 'https://swoopads.xyz', icon: '/brand/products/swoop-app-icon.svg' },
-  { key: 'zayden', name: 'Zayden', line: 'The Gully AI assistant: answers about every Gully product, with sources.', state: 'Live', href: 'https://gullyai.xyz', icon: I('ai') },
-  { key: 'gid', name: 'Gully ID sign-in and wallet', line: 'Email, wallet, Solana or passkey today; Google, Apple, X and Telegram as their keys arrive. One wallet address on five chains.', state: 'Live', href: 'https://gullyid.xyz', icon: I('id') },
-  { key: 'chain-api', name: 'Gully Chain API', line: 'Etherscan-compatible calls on your Gully RPC key, with the same plans.', state: 'Live', href: 'https://gullyrpc.xyz/docs', icon: I('rpc') },
-  { key: 'pay', name: 'Gully Pay at 0.85%', line: 'Stablecoin and x402 payments now cost 0.85% per payment.', state: 'Live', href: 'https://gullypay.xyz/pricing', icon: I('pay') },
-  { key: 'core-solana', name: 'Gully Core on Solana', line: 'The same Gully Core features and fees, coming to Solana.', state: 'In build', href: 'https://docs.gullycore.xyz/solana/', icon: I('core') },
-  { key: 'mirrors', name: 'kre8 coin mirrors', line: 'Each kre8 coin gets a mirror on other chains at launch.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
-  { key: 'portal', name: 'Gully Chain Portal', line: 'Your Gully ID pass on Gully Chain: wallet, swap, apps, rewards and connected-app controls.', state: 'In build', href: 'https://gullychain.xyz', icon: I('chain') },
+  { key: 'swoop', name: 'Swoop Ads', line: 'Ads that pay creators, paid in USDC on Base: spots, video, sponsored quests and a public market for coins, creators and briefs.', state: 'Live', href: 'https://swoopads.xyz', icon: I('swoop') },
+  { key: 'pay-with-gully', name: 'Pay with Gully', line: 'One-tap checkout from a Gully ID wallet, open on Base, BNB Chain and Robinhood Chain. The buyer pays a small network fee.', state: 'Live', href: 'https://gullypay.xyz/docs/checkout/pay-with-gully', icon: I('pay') },
+  { key: 'core-router', name: 'Gully Core router', line: 'Swaps at the best price it finds, live on 5 chains: Base, BNB Chain, Robinhood Chain, Anubis Network and Kinetiq Elysium. Next as its own product: RouterHouse by Gully Core.', state: 'Live', href: 'https://app.gullycore.xyz/app/swap', icon: I('core') },
+  { key: 'gid', name: 'Gully ID sign-in and wallet', line: 'Email, wallet, Solana or passkey sign-in. One wallet address on Ethereum, Base, BNB Chain, Robinhood Chain and Kinetiq Elysium, with Solana balances from a linked wallet.', state: 'Live', href: 'https://gullyid.xyz', icon: I('id') },
+  { key: 'cairn', name: 'Cairn price feeds', line: 'Price feeds on Kinetiq Elysium, with stock feeds read from perpetual markets. Beta: not audited, signers run by Gully Labs.', state: 'Beta', href: 'https://cairnfeeds.xyz', icon: I('cairn') },
+  { key: 'chain-api', name: 'Gully Chain API', line: 'Etherscan-compatible calls on your Gully RPC key, with the same plans.', state: 'Live', href: 'https://gullyrpc.xyz/pricing/#chain-api', icon: I('rpc') },
+  { key: 'pay', name: 'Gully Pay at 0.85%', line: 'Stablecoin and x402 payments cost 0.85% per payment.', state: 'Live', href: 'https://gullypay.xyz/pricing', icon: I('pay') },
+  { key: 'zayden', name: 'Zayden', line: 'The Gully AI assistant. It answers from the Gully docs, with sources; its own model is not connected yet.', state: 'Beta', href: 'https://gullyai.xyz', icon: I('ai') },
+  { key: 'chain-app', name: 'Gully Chain app', line: 'Open now: wallet, swap, apps, quests and your .gully name with one Gully ID.', state: 'Live', href: 'https://app.gullychain.xyz', icon: I('chain') },
+  { key: 'season', name: 'Gully Season 1', line: 'Twelve weeks of quests on Gully Chain. Points and badges only: no token, no airdrop.', state: 'Live', href: 'https://app.gullychain.xyz/rewards', icon: I('chain') },
+  { key: 'mirrors', name: 'kre8 coin mirrors', line: 'Every new kre8 coin gets a mirror on other chains automatically, at its own address there.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
+  { key: 'core-solana', name: 'Gully Core on Solana', line: 'The same launch types and fees, coming to Solana. Builders can try it today.', state: 'Coming', href: 'https://docs.gullycore.xyz/solana/', icon: I('core') },
   { key: 'kre8-apps', name: 'kre8, kre8 Radio and kre8 Films apps', line: 'Phone apps for kre8, creator radio and premieres.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
   { key: 'studio', name: 'Gully Studio Animation', line: 'Our own AI-made shows, beside the games.', state: 'In build', href: 'https://gullystudio.xyz', icon: I('studio') },
   { key: 'multichain', name: 'Multichain launches', line: 'One kre8 coin on Gully Chain, Base, BNB Chain and Robinhood Chain at one price, rehearsed on mainnet copies first.', state: 'Planned', href: 'https://kre8.fun', icon: I('kre8') },
 ]
 export type NewsState = 'live' | 'new' | 'testnet' | 'beta' | 'rolling out' | 'coming soon'
 export const NEWS: { d: string; p: ProductKey; t: string; s: NewsState; href: string }[] = [
+  { d: '2026-12-08', p: 'chain', t: 'Gully Season 1 opens in the Gully Chain app: twelve weeks of quests, points and badges only', s: 'live', href: 'https://app.gullychain.xyz/rewards' },
+  { d: '2026-12-06', p: 'chain', t: 'Gully Core router live on five chains: Base, BNB Chain, Robinhood Chain, Anubis Network and Kinetiq Elysium', s: 'live', href: 'https://gullycore.xyz' },
+  { d: '2026-12-05', p: 'id', t: 'Gully ID wallet on Ethereum, and Solana balances from a linked wallet', s: 'live', href: 'https://gullyid.xyz' },
+  { d: '2026-12-04', p: 'chain', t: 'Cairn stock feeds on Kinetiq Elysium, read from perpetual markets (beta, not audited)', s: 'beta', href: 'https://cairnfeeds.xyz' },
+  { d: '2026-12-02', p: 'pay', t: 'Pay with Gully opens on Base, BNB Chain and Robinhood Chain', s: 'live', href: 'https://gullypay.xyz/docs/checkout/pay-with-gully' },
+  { d: '2026-12-01', p: 'chain', t: 'Cairn price feeds live on Kinetiq Elysium (beta, not audited, signers run by Gully Labs)', s: 'beta', href: 'https://cairnfeeds.xyz' },
+  { d: '2026-11-28', p: 'chain', t: 'The Gully Chain app opens at app.gullychain.xyz', s: 'live', href: 'https://app.gullychain.xyz' },
+  { d: '2026-11-28', p: 'chain', t: 'Swoop Ads takes real payments: ads paid in USDC on Base', s: 'live', href: 'https://swoopads.xyz' },
   { d: '2026-11-25', p: 'pay', t: 'Gully Pay stablecoin and x402 fee down from 1.0% to 0.85%', s: 'live', href: 'https://gullypay.xyz/pricing' },
   { d: '2026-11-25', p: 'id', t: 'Gully ID sign-in options: email, wallet, Solana and passkey, with Google, Apple, X and Telegram coming as their keys are set', s: 'live', href: 'https://gullyid.xyz' },
   { d: '2026-11-25', p: 'chain', t: 'Gully Core on Solana devnet in the shared manifest, with router quotes and wallet balances', s: 'testnet', href: 'https://docs.gullycore.xyz/solana/' },
@@ -386,8 +398,8 @@ export function reading(src: Sources, key: ProductKey, now = Date.now()): Readin
     const api = hub?.services.find((s) => s.key === 'ai-api')
     r.state = 'coming'
     const answering = api && (api.state === 'up' || api.up)
-    r.why = answering ? 'API answering' : 'API coming online: GPU box pending'
-    r.note = answering ? 'API answering' : 'API coming online'
+    r.why = answering ? 'Model answering' : 'Answers come from the docs: the model is not connected yet'
+    r.note = answering ? 'Model answering' : 'answers from the docs'
     r.series = { name: 'gullyai.xyz response time', unit: 'ms', kind: 'line', rows: latency(hub, 'gullyai') }
   }
   return r
@@ -457,10 +469,10 @@ export const fmtNum = (v: number | null | undefined) => (v == null || !Number.is
 export const kpiText = (k: Reading['kpi']) => (!k ? '–' : k.of != null ? `${k.v}/${k.of}` : fmtNum(k.v))
 
 /* ---------------------------------------------------------------- the Peddle family ----
-   PeddleSwap, Peddles and PeddleQuest are Gully Labs projects (owner, 2026-11-05): trading and DeFi beside the eight
+   PeddleSwap and Peddles are Gully Labs projects (owner, 2026-11-05): trading and DeFi beside the eight
    Gully-named products. Each runs on its own site; the figures come from /api/stats (server/stats.mjs), the same
    document the venue charts read. Logos are the projects' own files in public/venues (SOURCES.json), unchanged. */
-export type PeddleKey = 'peddleswap' | 'peddles' | 'peddlequest'
+export type PeddleKey = 'peddleswap' | 'peddles'
 export interface PeddleProduct {
   key: PeddleKey
   name: string
@@ -475,9 +487,8 @@ export interface PeddleProduct {
   line: string
 }
 export const PEDDLE_FAMILY: PeddleProduct[] = [
-  { key: 'peddleswap', name: 'PeddleSwap', kind: 'DEX', domain: 'peddleswap.xyz', url: 'https://peddleswap.xyz/', page: 'peddleswap', status: 'live', color: '#C4F44A', logo: '/venues/peddleswap.png', line: 'The official DEX of Gully Chain: swap, earn fees from liquidity, lock tokens or LP.' },
+  { key: 'peddleswap', name: 'PeddleSwap', kind: 'Official DEX', domain: 'peddleswap.xyz', url: 'https://peddleswap.xyz/', page: 'peddleswap', status: 'live', color: '#C4F44A', logo: '/venues/peddleswap.png', line: 'The official DEX of Gully Chain: swap, earn fees from liquidity, lock tokens or LP.' },
   { key: 'peddles', name: 'Peddles', kind: 'Launchpad', domain: 'peddles.xyz', url: 'https://peddles.xyz/', page: 'peddles', status: 'live', color: '#27B6FF', logo: '/venues/peddles.svg', line: 'Launch memecoins paired to tokenised stocks; holders are paid in that stock.' },
-  { key: 'peddlequest', name: 'PeddleQuest', kind: 'Quests', domain: 'peddlequest.xyz', url: 'https://peddlequest.xyz/', page: 'peddlequest', status: 'live', color: '#FFD60A', logo: '/venues/peddlequest.png', line: 'Verified on-chain quests with XP, badges and reward pools escrowed first.' },
 ]
 /** Every product the landing presents: the eight Gully-named ones and the Peddle family. */
 export const PRODUCT_COUNT = HUB_PRODUCTS.length + PEDDLE_FAMILY.length

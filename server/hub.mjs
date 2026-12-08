@@ -44,7 +44,8 @@ const STATUS_PAGE = () => env('GULLY_STATUS_PAGE_URL', 'https://status.gullylabs
     marks a surface still being set up: it reads "coming" (never "down") until it answers 200, and only 200 counts as up. */
 export const SURFACES = [
   { key: 'chain-site', group: 'chain', name: 'Gully Chain', url: 'https://gullychain.xyz' },
-  { key: 'street', group: 'chain', name: 'Gully Street app', url: 'https://kre8.fun' },
+  { key: 'street', group: 'chain', name: 'kre8 app', url: 'https://kre8.fun' },
+  { key: 'chain-app', group: 'chain', name: 'Gully Chain app', url: 'https://app.gullychain.xyz' },
   { key: 'explorer', group: 'chain', name: 'Explorer', url: 'https://testnet.gullyscan.xyz' },
   { key: 'faucet', group: 'chain', name: 'Faucet', url: 'https://faucet.gullychain.xyz' },
   { key: 'bridge', group: 'chain', name: 'Bridge', url: 'https://testnet-bridge.gullychain.xyz' },
@@ -53,10 +54,10 @@ export const SURFACES = [
   { key: 'rpc-public', group: 'chain', name: 'Public RPC', url: 'https://testnet-rpc.gullychain.xyz', rpc: true },
   { key: 'indexer', group: 'chain', name: 'Indexer', url: 'https://indexer.gullychain.xyz', probe: 'https://indexer.gullychain.xyz/head' },
   // Gully Street's social feed reads the indexer's /feed; copy trading has its own engine; Gully Multisig counts as live only on a 200.
-  { key: 'social', group: 'chain', name: 'Gully Street feed', url: 'https://kre8.fun', probe: 'https://indexer.gullychain.xyz/feed?limit=1' },
+  { key: 'social', group: 'chain', name: 'kre8 feed', url: 'https://kre8.fun', probe: 'https://indexer.gullychain.xyz/feed?limit=1' },
   { key: 'copy', group: 'chain', name: 'Copy trading engine', url: 'https://kre8.fun/copy', probe: 'https://copy.kre8.fun/health' },
   // Gully Social (posts, follows, profiles; services/social in gully-street) answers /healthz.
-  { key: 'social-api', group: 'chain', name: 'Gully Social service', url: 'https://kre8.fun', probe: 'https://social.kre8.fun/healthz' },
+  { key: 'social-api', group: 'chain', name: 'kre8 social service', url: 'https://kre8.fun', probe: 'https://social.kre8.fun/healthz' },
   { key: 'safe', group: 'chain', name: 'Gully Multisig', url: 'https://gullymultisig.xyz' },
   // Gully Core: its site and its mainnet app (live on the mainnets the manifest lists). Its card reads these, never a test network's hosts.
   { key: 'core-site', group: 'chain', name: 'Gully Core', url: 'https://gullycore.xyz' },
@@ -64,7 +65,7 @@ export const SURFACES = [
   // Gully Sentry: free testnet Sentry Keys and the watchers that check Gully Chain's assertions (2026-10-28).
   { key: 'sentry', group: 'chain', name: 'Gully Sentry', url: 'https://sentry.gullychain.xyz', probe: 'https://sentry.gullychain.xyz/api/healthz' },
   // Gully Offerwall (OfferwallManager on chain 485590, built on Gully Quests): its public stats answer JSON.
-  { key: 'offerwall', group: 'chain', name: 'Gully Offerwall', url: 'https://offers.kre8.fun', probe: 'https://offers.kre8.fun/v1/stats' },
+  { key: 'offerwall', group: 'chain', name: 'Swoop Ads API', url: 'https://offers.kre8.fun', probe: 'https://offers.kre8.fun/v1/stats' },
   { key: 'gully-id', group: 'labs', name: 'Gully ID', url: 'https://gullyid.xyz', probe: 'https://gullyid.xyz/health' },
   { key: 'pay', group: 'labs', name: 'Gully Pay', url: 'https://gullypay.xyz', probe: 'https://gullypay.xyz/api/status' },
   { key: 'x402', group: 'labs', name: 'Gully Pay x402', url: 'https://gullypay.xyz/api/x402/status' },
@@ -76,6 +77,8 @@ export const SURFACES = [
   { key: 'gullyai', group: 'labs', name: 'Gully AI', url: 'https://gullyai.xyz' },
   // The model goes live when the GPU box arrives: until the gateway answers 200 it is "coming", not down.
   { key: 'ai-api', group: 'labs', name: 'Gully AI API', url: 'https://gullyai.xyz/docs/', probe: 'https://ai.gullylabs.xyz/healthz', soon: true },
+  { key: 'swoop', group: 'labs', name: 'Swoop Ads', url: 'https://swoopads.xyz' },
+  { key: 'cairn', group: 'labs', name: 'Cairn', url: 'https://cairnfeeds.xyz' },
   { key: 'studio', group: 'labs', name: 'Gully Studio', url: 'https://gullystudio.xyz' },
   { key: 'studio-dev', group: 'labs', name: 'Gully Studio dev portal', url: 'https://dev.gullystudio.xyz', soon: true },
   { key: 'studio-docs', group: 'labs', name: 'Gully Studio docs', url: 'https://docs.gullystudio.xyz', soon: true },

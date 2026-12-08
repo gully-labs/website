@@ -8,64 +8,67 @@
             <p class="gl-footer-tagline">You Think It, We Ship It. Web3 product studio and development services</p>
         </div>
         <div class="gl-footer-cols">
-            <nav class="gl-footer-col" data-col="products" aria-labelledby="gl-foot-products">
+            <nav class="gl-footer-col gl-footer-col--wide" data-col="products" aria-labelledby="gl-foot-products">
                 <h2 class="gl-footer-head" id="gl-foot-products">Products</h2>
                 <ul class="gl-footer-list" role="list">
                     {{> "nav-entry" style="footer" ext=true href="https://gullycore.xyz" icon="rocket" label="Gully Core"}}
-                    {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/products/chain" icon="boxes" label="Gully Chain"}}
-                    {{> "nav-entry" style="footer" ext=true href="https://kre8.fun" icon="play" label="kre8"}}
                     {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/products/gully-id" icon="fingerprint-pattern" label="Gully ID"}}
                     {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/products/pay" icon="credit-card" label="Gully Pay"}}
                     {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/products/rpc" icon="server" label="Gully RPC"}}
                     {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/products/holders" icon="map" label="HolderMaps"}}
-                </ul>
-            </nav>
-            <nav class="gl-footer-col" data-col="more" aria-labelledby="gl-foot-more">
-                <h2 class="gl-footer-head" id="gl-foot-more">More products</h2>
-                <ul class="gl-footer-list" role="list">
                     {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/products/security" icon="shield-check" label="Gully Security"}}
                     {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/products/ai" icon="sparkles" label="Gully AI"}}
-                    {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/products/studio" icon="gamepad-2" label="Gully Studio"}}
                     {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/products/safe" icon="vault" label="Gully Multisig"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/products/studio" icon="gamepad-2" label="Gully Studio"}}
                     {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/products/ipfs" icon="hard-drive" label="Gully IPFS"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://swoopads.xyz" icon="radar" label="Swoop Ads"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://cairnfeeds.xyz" icon="chart-line" label="Cairn"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/tracker" icon="chart-candlestick" label="Stock tracker"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/score" icon="gauge" label="Gully Score"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://peddleswap.xyz/" icon="arrow-left-right" label="PeddleSwap"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://peddles.xyz/" icon="rocket" label="Peddles"}}
                 </ul>
             </nav>
-            <nav class="gl-footer-col" data-col="chain-tools" aria-labelledby="gl-foot-chain-tools">
-                <h2 class="gl-footer-head" id="gl-foot-chain-tools">Gully Chain tools</h2>
+            <nav class="gl-footer-col" data-col="chain" aria-labelledby="gl-foot-chain">
+                <h2 class="gl-footer-head" id="gl-foot-chain"><a href="https://gullychain.xyz" target="_blank" rel="noopener noreferrer">Gully Chain <span class="gl-badge">Testnet</span>{{> "ext-mark"}}</a></h2>
                 <ul class="gl-footer-list" role="list">
-                    {{> "nav-entry" style="footer" ext=true href="https://testnet.gullyscan.xyz" icon="chart-line" label="Explorer"}}
-                    {{> "nav-entry" style="footer" ext=true href="https://testnet-bridge.gullychain.xyz" icon="arrow-left-right" label="Bridge"}}
-                    {{> "nav-entry" style="footer" ext=true href="https://faucet.gullychain.xyz" icon="zap" label="Faucet"}}
-                    {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/products/gully-sentry" icon="radar" label="Sentry"}}
-                    {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/products/quests" icon="trophy" label="Quests"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://app.gullychain.xyz" icon="layout-grid" label="Gully Chain app"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://testnet.kre8.fun" icon="play" label="kre8"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://testnet-bridge.gullychain.xyz" icon="link" label="Bridge"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://testnet.gullyscan.xyz" icon="layers" label="Explorer"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://faucet.gullychain.xyz" icon="gift" label="Faucet"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://testnet.kre8.fun/quests" icon="trophy" label="Quests"}}
                     {{> "nav-entry" style="footer" ext=true href="https://docs.gullychain.xyz" icon="code-xml" label="Docs for builders"}}
                 </ul>
             </nav>
-            <nav class="gl-footer-col" data-col="company" aria-labelledby="gl-foot-company">
+            <nav class="gl-footer-col gl-footer-col--wide" data-col="company" aria-labelledby="gl-foot-company">
                 <h2 class="gl-footer-head" id="gl-foot-company">Company</h2>
                 <ul class="gl-footer-list" role="list">
+                    {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/projects" icon="boxes" label="Projects"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/services" icon="briefcase" label="Services"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/pricing" icon="tag" label="Pricing"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://app.gullylabs.xyz" icon="zap" label="Gully Labs app"}}
                     {{> "nav-entry" style="footer" ext=true href="https://docs.gullylabs.xyz" icon="book-open" label="Docs"}}
                     {{> "nav-entry" style="footer" href="https://blog.gullylabs.xyz" icon="message-circle" label="Blog"}}
                     {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/status" icon="activity" label="Status"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/ask" icon="sparkles" label="Ask Zayden"}}
+                    {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/gully-id" icon="key-round" label="Gully ID sign-in"}}
                     {{> "nav-entry" style="footer" ext=true href="https://gullylabs.xyz/services#contact" icon="mail" label="Contact"}}
+                </ul>
+            </nav>
+            <nav class="gl-footer-col" data-col="follow" aria-labelledby="gl-foot-follow">
+                <h2 class="gl-footer-head" id="gl-foot-follow">Follow</h2>
+                <ul class="gl-footer-list" role="list">
                     {{> "nav-entry" style="footer" ext=true href="https://x.com/Gully_Labs" icon="arrow-up-right" label="X"}}
                     {{> "nav-entry" style="footer" ext=true href="https://t.me/GullyLabsNews" icon="send" label="Telegram"}}
                     {{> "nav-entry" style="footer" ext=true href="https://github.com/gully-labs" icon="box" label="GitHub"}}
-                </ul>
-            </nav>
-            <nav class="gl-footer-col" data-col="peddle" aria-labelledby="gl-foot-peddle">
-                <h2 class="gl-footer-head" id="gl-foot-peddle">Peddle family</h2>
-                <ul class="gl-footer-list" role="list">
-                    {{> "nav-entry" style="footer" ext=true href="https://peddleswap.xyz/" icon="arrow-left-right" label="PeddleSwap"}}
-                    {{> "nav-entry" style="footer" ext=true href="https://peddles.xyz/" icon="rocket" label="Peddles"}}
-                    {{> "nav-entry" style="footer" ext=true href="https://peddlequest.xyz/" icon="trophy" label="PeddleQuest"}}
                 </ul>
             </nav>
         </div>
     </div>
     <div class="gl-footer-legal gl-page">
         <div class="gl-footer-legal-left">
-            <span class="gl-footer-copy">© 2026 Gully Labs LLC</span>
+            <span class="gl-footer-copy">© 2026 Gully Labs LLC · Figures are read live from each service; a source that cannot be read says so.</span>
             <nav class="gl-footer-legal-links" aria-label="Legal">
                 <a href="https://gullylabs.xyz/terms" target="_blank" rel="noopener noreferrer">Terms</a>
                 <a href="https://gullylabs.xyz/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>

@@ -186,7 +186,7 @@ test('generated worker: leaves /api, /pay and /admin requests alone (no respondW
   assert.equal(handled('/assets/index-abcdef12.js', 'cors', { authorization: 'x' }), false)
 })
 
-test('install card: shown only with a prompt or on iOS Safari, never installed, never within 30 days of a dismissal', () => {
+test('install card: shown only with a prompt or on iOS Safari, never installed, never again after a dismissal', () => {
   const now = Date.UTC(2026, 9, 19)
   const base = { standalone: false, dismissedRaw: null, now, hasPrompt: true, ios: false }
   assert.equal(installCardMode(base), 'prompt')
@@ -195,14 +195,16 @@ test('install card: shown only with a prompt or on iOS Safari, never installed, 
   assert.equal(installCardMode({ ...base, standalone: true }), null)
   assert.equal(installCardMode({ ...base, hasPrompt: false, ios: true, standalone: true }), null)
   assert.equal(installCardMode({ ...base, dismissedRaw: String(now - 29 * 86_400_000) }), null)
-  assert.equal(installCardMode({ ...base, dismissedRaw: String(now - 31 * 86_400_000) }), 'prompt')
+  assert.equal(installCardMode({ ...base, dismissedRaw: String(now - 31 * 86_400_000) }), null, 'a dismissal does not run out after 30 days')
+  assert.equal(installCardMode({ ...base, dismissedRaw: String(now - 3650 * 86_400_000) }), null, 'nor after ten years')
   assert.equal(installCardMode({ ...base, hasPrompt: false, ios: true, dismissedRaw: String(now - 86_400_000) }), null)
 })
 
-test('dismissal: 30 days exactly, junk values count as not dismissed', () => {
+test('dismissal: remembered for good (owner, 2026-12-08), junk values count as not dismissed', () => {
   const now = 1_800_000_000_000
-  assert.equal(dismissedRecently(String(now - 30 * 86_400_000 + 1), now), true)
-  assert.equal(dismissedRecently(String(now - 30 * 86_400_000), now), false)
+  assert.equal(dismissedRecently(String(now - 1), now), true)
+  assert.equal(dismissedRecently(String(now - 30 * 86_400_000), now), true)
+  assert.equal(dismissedRecently(String(now - 400 * 86_400_000), now), true)
   for (const junk of [null, undefined, '', 'abc', '0', '-5']) assert.equal(dismissedRecently(junk, now), false, String(junk))
 })
 

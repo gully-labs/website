@@ -176,7 +176,10 @@ export function cards({ hub, products, live, stats }) {
     studio: { state: stateOf(hub, KEYS.studio), value: '', unit: '', graph: diagrams.studio(), how },
     ai: { state: stateOf(hub, ['ai-api']) === 'live' ? 'live' : 'coming', value: '', unit: '', graph: diagrams.ai(), how },
     multisig: { state: stateOf(hub, KEYS.multisig), value: '', unit: '', graph: diagrams.multisig(), how },
-    quests: { state: stateOf(hub, ['street', 'indexer']), value: '', unit: '', graph: '', how: '' },
+    quests: { state: stateOf(hub, ['chain-app', 'indexer']), value: '', unit: '', graph: '', how: '' },
+    chainapp: { state: stateOf(hub, ['chain-app']), value: '', unit: '', graph: '', how: '' },
+    swoop: { state: stateOf(hub, ['swoop']), value: '', unit: '', graph: '', how: '' },
+    cairn: { state: stateOf(hub, ['cairn']), value: '', unit: '', graph: '', how: '' },
     kre8: { state: stateOf(hub, ['street']), value: '', unit: '', graph: '', how: '' },
     bridge: { state: stateOf(hub, ['bridge']), value: '', unit: '', graph: '', how: '' },
     faucet: { state: stateOf(hub, ['faucet']), value: '', unit: '', graph: '', how: '' },
@@ -184,7 +187,6 @@ export function cards({ hub, products, live, stats }) {
     core: { state: stateOf(hub, KEYS.core), value: '', unit: '', graph: diagrams.core(), how },
     peddleswap: peddle('peddleswap', diagrams.swap),
     peddles: peddle('peddles', diagrams.launch),
-    peddlequest: peddle('peddlequest', diagrams.quest),
   }
 }
 
@@ -226,7 +228,7 @@ export function mapNodes({ hub, products, live, stages = {}, facts = {} }) {
     holdermaps: n(products?.holders?.today, 'maps today'),
     security: scans ? `${fmtInt(sum(scans.map((d) => d.scans)) ?? 0)} scans ${scans.length} d` : '–',
     studio: '',
-    ai: apiUp ? 'API answering' : 'API coming online',
+    ai: apiUp ? 'model answering' : 'answers from the docs',
     core: facts.core ?? '',
     kre8: '',
     multisig: num(safe?.ms) == null ? '–' : `${fmtInt(safe.ms)} ms`,

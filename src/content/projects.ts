@@ -26,7 +26,7 @@ export interface Project {
   telegram?: string
   chains: string[]
   built: string[]
-  /** The product family it belongs to: PeddleSwap, Peddles and PeddleQuest are the Peddle family (owner, 2026-11-05). */
+  /** The product family it belongs to: PeddleSwap and Peddles are the Peddle family (owner, 2026-11-05). */
   family?: 'Peddle'
   /** This site's page for it when it is not a /projects page (a Gully product has a /products page instead). */
   page?: string
@@ -76,27 +76,6 @@ export const projects: Project[] = [
     telegram: 'https://t.me/peddlesnews',
     chains: ['Base', 'Robinhood', 'BNB Chain', 'Arc'],
     built: ['Stock-paired launch contracts and holder rewards', 'Terminal, perps and trade bot', 'Arcade: a game for every coin'],
-  },
-  {
-    slug: 'peddlequest',
-    key: 'peddlequest',
-    family: 'Peddle',
-    name: 'PeddleQuest',
-    tag: 'Quest to earn',
-    status: 'Live',
-    tagline: 'Quest on-chain, earn the proof',
-    description: 'Verified quests on four chains. XP, soulbound badges, reward pools escrowed first.',
-    logo: '/assets/peddlequest.webp',
-    bg: '#0a101c',
-    accent: '#ffd60a',
-    fit: 'contain',
-    pad: '40px 72px',
-    padSm: '24px 28px',
-    url: 'https://peddlequest.xyz/',
-    x: '@Ox_Forged',
-    telegram: 'https://t.me/PeddleQuestBot',
-    chains: ['Base', 'Robinhood', 'BNB Chain', 'Arc'],
-    built: ['On-chain quest verification and escrow', 'XP, crates and soulbound badges', 'Quest wizard and sybil rules for projects'],
   },
   {
     slug: 'gullychain',

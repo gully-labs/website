@@ -16,7 +16,6 @@ const PROJECTS = [
   { slug: 'deepcore', name: 'DeepCore', tagline: 'Launch on one core', tag: 'DeFi infrastructure', logo: '/assets/deepcore.webp', bg: '#061729', accent: '#2ee6c5', fit: 'contain' },
   { slug: 'peddleswap', name: 'PeddleSwap', tagline: 'Swap. Lock. Launch.', tag: 'DEX', logo: '/assets/peddleswap.webp', bg: '#15181b', accent: '#b8f03c', fit: 'contain' },
   { slug: 'peddles', name: 'Peddles', tagline: 'Launch, trade and play', tag: 'Launchpad', logo: '/assets/peddles.webp', bg: '#1c1f22', accent: '#27b6ff', fit: 'cover' },
-  { slug: 'peddlequest', name: 'PeddleQuest', tagline: 'Quest on-chain, earn the proof', tag: 'Quest to earn', logo: '/assets/peddlequest.webp', bg: '#0a101c', accent: '#ffd60a', fit: 'contain' },
 ]
 const STOCK_LOGOS = ['NVDA', 'TSLA', 'AAPL', 'MSFT', 'GOOGL', 'COIN', 'PLTR', 'META'].map((t) => {
   const f = fs.readdirSync(path.join(root, 'public/tokens/logos')).find((x) => x.startsWith(`${t}.`))

@@ -10,12 +10,12 @@ import { esc, type ChartEvent } from './charts/chart-utils'
 import { segBtn, segGroup } from './ui/seg'
 import { ChainLogo } from './logos/ChainLogo'
 
-/* Peddles and PeddleQuest, read from their own contracts (GET /api/peddles/onchain, server/peddles.mjs). Every
+/* Peddles, read from its own contracts (GET /api/peddles/onchain, server/peddles.mjs). Every
    figure names the contract it is read from, linked to that chain's explorer, and every contract in Peddles'
    docs is listed with whether it has code on chain. Nothing here is typed in: a figure the scan has not reached
    yet says so ("so far"), and a contract that could not be checked says that instead of a tick. */
 
-type Venue = 'peddles' | 'peddlequest'
+type Venue = 'peddles'
 const cardTitle = 'm-0 font-display text-[28px] font-bold uppercase'
 
 function Count({ value }: { value: number }) {
@@ -61,14 +61,8 @@ interface Tile {
   from: string[]
 }
 
-function tilesOf(venue: Venue, chains: OnchainChain[]): Tile[] {
+function tilesOf(chains: OnchainChain[]): Tile[] {
   const s = (f: (c: OnchainChain) => number) => chains.reduce((a, c) => a + f(c), 0)
-  if (venue === 'peddlequest')
-    return [
-      { label: 'QUESTS CREATED', value: s((c) => c.quests), usd: false, from: ['PeddlesQuestEscrow'] },
-      { label: 'REWARD POOLS FUNDED', value: s((c) => c.questRewardsUsd), usd: true, sub: s((c) => c.questUnpriced) ? `${s((c) => c.questUnpriced)} in assets with no price feed, not valued` : undefined, from: ['PeddlesQuestEscrow'] },
-      { label: 'FEES ALL-TIME', value: s((c) => c.questFeesUsd), usd: true, sub: 'quest, promotion and badge fees', from: ['PeddlesQuestEscrow', 'PeddlesPromotionMarket', 'PeddlesQuestBadge'] },
-    ]
   const fees = { swap: s((c) => c.feesBy.swap), opening: s((c) => c.feesBy.opening), launch: s((c) => c.feesBy.launch), terminal: s((c) => c.feesBy.terminal) }
   const burned = s((c) => c.pedlBurned)
   const tvls = chains.map((c) => c.tvlQuoteUsd)
@@ -92,10 +86,6 @@ const METRICS: Record<Venue, { id: Metric; label: string; usd: boolean }[]> = {
     { id: 'feesAllUsd', label: 'Fees', usd: true },
     { id: 'launches', label: 'Launches', usd: false },
     { id: 'swaps', label: 'Swaps', usd: false },
-  ],
-  peddlequest: [
-    { id: 'quests', label: 'Quests', usd: false },
-    { id: 'questFeesUsd', label: 'Fees', usd: true },
   ],
 }
 const ROW = 40
@@ -214,7 +204,7 @@ export function OnchainPanel({ venue, accent }: { venue: Venue; accent: string }
   const doc = st.k === 'ok' ? st.data : null
   const chains = doc?.chains ?? []
   const progress = chains.length ? chains.reduce((a, c) => a + c.progress, 0) / chains.length : 0
-  const tiles = doc ? tilesOf(venue, chains) : []
+  const tiles = doc ? tilesOf(chains) : []
   return (
     <section aria-labelledby={`${venue}-onchain`} className="flex flex-col gap-5 rounded-card border border-line bg-surface p-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -222,7 +212,7 @@ export function OnchainPanel({ venue, accent }: { venue: Venue; accent: string }
           <h2 id={`${venue}-onchain`} className={cardTitle}>
             On chain
           </h2>
-          <span className="font-mono text-[12px] text-faint">Read from the {venue === 'peddles' ? 'Peddles' : 'PeddleQuest'} contracts on {chains.map((c) => c.name).join(', ') || 'four chains'}, by our own server.</span>
+          <span className="font-mono text-[12px] text-faint">Read from the Peddles contracts on {chains.map((c) => c.name).join(', ') || 'four chains'}, by our own server.</span>
         </div>
         <span className="inline-flex items-center gap-2 font-mono text-[11px] text-ink-2">
           {doc?.live ? (

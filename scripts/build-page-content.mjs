@@ -120,20 +120,20 @@ export async function build() {
   }
 
   /* ---- header and footer ---- */
-  const groups = [
-    ['labs', 'Gully Labs'],
-    ['chain', 'Gully Chain'],
-  ].map(([g, label]) => ({ group: label, links: PUB.filter((p) => p.group === g).map((p) => [`/products/${p.slug}`, p.name]) }))
-  groups.push({ group: 'Peddle', links: H.PEDDLE_FAMILY.map((p) => [p.url, p.name]) })
+  // The footer is ONE catalog (src/content/nav.ts FOOTER_COLUMNS = server/data/footer.json; owner, 2026-12-08: no link
+  // twice). The pre-render lists it the way server/seo.mjs draws its shell: the Company links, the product columns
+  // (a group's name carries no "Testnet": only links may), then the Follow links.
+  const col = (id) => N.FOOTER_COLUMNS.find((c) => c.id === id)
+  const groups = N.FOOTER_COLUMNS.filter((c) => c.id === 'products' || c.tag).map((c) => ({ group: c.title, links: [...(c.href ? [[c.href, c.title]] : []), ...c.links.map(link)] }))
   const nav = {
     header: N.headerNav(false).map(link),
     headerHome: N.headerNav(true).map(link),
-    footer: N.FOOTER_LINKS.map(link),
-    more: N.FOOTER_MORE.map(link),
+    footer: col('company').links.map(link),
+    more: col('follow').links.map(link),
     legal: N.FOOTER_LEGAL.map(link),
     products: groups,
     tagline: N.FOOTER_TAGLINE,
-    copy: N.FOOTER_COPY,
+    copy: `${N.FOOTER_COPY} · ${N.FOOTER_FIGURES}`,
   }
 
   /* ---- page bodies ---- */

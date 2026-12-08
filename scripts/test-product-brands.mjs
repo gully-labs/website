@@ -175,3 +175,35 @@ test('the React catalog shows each product with its own kit logo (Gully Core: it
   const H = await import('../src/pages/hub/hubData.ts')
   for (const p of H.HUB_PRODUCTS) assert.equal(p.icon, icon(p.key), `hub ${p.key}`)
 })
+
+/* Owner, 2026-12-08: "old kre8 logos" on /projects. kre8 wears kit K2 (electric blue); the yellow 2026-10-30 icon and
+   wordmark are retired. No file this site serves (public/) may be either of them, under any name, and no page draws a
+   kre8 mark for a Gully Chain product. */
+const RETIRED = {
+  ea19d53a81352ff4853bf741671918c3cc73e929e7b256f1ea3ef5536a383c24: 'the retired yellow kre8 icon (kre8-icon-192.png, kit of 2026-10-30)',
+  d6ac79539b3ba0347cdb4f9e202ec14b8952d20bd4ef2af479d2ca5eddf34f5a: 'the retired kre8 wordmark (kre8-wordmark-128h.png, kit of 2026-10-30)',
+  acced9dd25adf3a7122a16a3092cbd0f76b257b: 'the PeddleQuest logo (retired from this site)',
+}
+test('no retired mark is served: the yellow kre8 icon and wordmark, the PeddleQuest logo', () => {
+  const all = (dir, out = []) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) all(p, out); else if (/\.(png|svg|webp|jpe?g|ico)$/i.test(e.name)) out.push(p) } return out }
+  const bad = []
+  for (const f of all(path.join(ROOT, 'public'))) {
+    const h = sha(f)
+    for (const [k, what] of Object.entries(RETIRED)) if (h.startsWith(k)) bad.push(`${path.relative(ROOT, f)} is ${what}`)
+  }
+  assert.deepEqual(bad, [])
+  assert.equal(PRODUCT_BRANDS.kre8.icon.sha256, '784a6b94d8b1805290ab356b47b44720962ca2b0ed30c5c125a8479004b68342', 'kre8 icon = kit K2 (gully-street public/brand/kre8-icon-192.png)')
+})
+
+test('/projects: Gully Quests and the other Gully Chain tools wear the Gully Chain mark, never kre8\'s; no PeddleQuest', async () => {
+  const { headTags, pageMeta } = await import('../server/seo.mjs')
+  const L = await import('../server/landing.mjs')
+  const html = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), data)
+  for (const k of ['quests', 'chainapp', 'bridge', 'faucet', 'explorer']) assert.equal(html.match(new RegExp(`data-p="${k}"[^>]*><img[^>]* src="([^"]+)"`))?.[1], icon('chain'), `${k} tile`)
+  assert.equal(html.match(/data-p="multisig"[^>]*><img[^>]* src="([^"]+)"/)[1], PRODUCT_BRANDS.labs.icon.src, 'Gully Multisig wears the Gully Labs kit mark, as its own site does')
+  assert.notEqual(icon('multisig'), icon('chain'))
+  for (const k of ['swoop', 'cairn']) assert.equal(html.match(new RegExp(`data-p="${k}"[^>]*><img[^>]* src="([^"]+)"`))?.[1], icon(k), `${k} tile`)
+  assert.ok(!/peddlequest/i.test(html), 'PeddleQuest is retired from this site')
+  // Every "New and coming" card draws a registry mark.
+  for (const m of html.matchAll(/<ul class="nw">([\s\S]*?)<\/ul>/g)) for (const i of m[1].matchAll(/<img src="([^"]+)"/g)) assert.ok(PATHS.has(i[1]), `${i[1]} is not a registry file`)
+})

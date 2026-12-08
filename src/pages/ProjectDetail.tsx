@@ -31,7 +31,7 @@ export function ProjectDetail() {
   const stats =
     venue?.state === 'ok'
       ? [
-          usd(p.key === 'peddlequest' ? 'ESCROWED (TVL)' : 'TVL', venue.tvlUsd),
+          usd('TVL', venue.tvlUsd),
           venue.volumeAllUsd === null && venue.volume30dUsd !== null && venue.volume30dUsd !== undefined ? usd('VOLUME 30 DAYS', venue.volume30dUsd) : usd('VOLUME ALL-TIME', venue.volumeAllUsd),
           usd('VOLUME 24H', venue.volume24hUsd),
           usd('FEES ALL-TIME', venue.feesAllUsd),
@@ -156,7 +156,7 @@ export function ProjectDetail() {
         </div>
       </div>
 
-      {(p.key === 'peddles' || p.key === 'peddlequest') && <OnchainPanel venue={p.key} accent={p.accent} />}
+      {p.key === 'peddles' && <OnchainPanel venue={p.key} accent={p.accent} />}
 
       <Link
         to={projectPath(next)}

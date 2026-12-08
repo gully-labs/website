@@ -346,6 +346,10 @@ async function handleRequest(req, res) {
   if (!isLocal && !host.startsWith('docs.') && (url.pathname === '/docs' || url.pathname.startsWith('/docs/'))) {
     return send(res, 301, '', { Location: 'https://docs.gullylabs.xyz' + (url.pathname.slice(5) || '/'), 'Cache-Control': 'public, max-age=3600' })
   }
+  // PeddleQuest is retired from this site (owner, 2026-12-08): its old page and share image go to /projects.
+  if (/^\/projects\/peddlequest\/?$/i.test(url.pathname) || url.pathname === '/social/og-project-peddlequest.png') {
+    return send(res, 301, '', { Location: '/projects', 'Cache-Control': 'public, max-age=3600' })
+  }
   // The merchant terms' old address (linked from early checkouts) moves to /legal/merchant-terms for good.
   if (url.pathname === '/gully-pay/merchant-terms' || url.pathname === '/gully-pay/merchant-terms/') {
     return send(res, 301, '', { Location: '/legal/merchant-terms', 'Cache-Control': 'public, max-age=86400' })
@@ -720,7 +724,7 @@ function startLoops() {
   loopsStarted = true
   // TRACKER_LOOP=off (tests) skips the five-minute upstream reads; the API still answers on demand.
   if (process.env.TRACKER_LOOP !== 'off') startTrackerLoop()
-  // Peddles and PeddleQuest read on chain: backfill once, then every 30 s (peddles.mjs). PEDDLES_LOOP=off skips it.
+  // Peddles read on chain: backfill once, then every 30 s (peddles.mjs). PEDDLES_LOOP=off skips it.
   startPeddlesLoop()
   // Holder Map alerts: each watched token's map is re-read every ten minutes (alerts.mjs).
   startHolderAlerts()

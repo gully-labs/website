@@ -135,12 +135,14 @@ export function swEligible(host, pathname) {
 /* ------------------------------------------------------------------ install card logic --- */
 
 export const INSTALL_DISMISS_KEY = 'gl-pwa-install-dismissed'
-export const INSTALL_DISMISS_DAYS = 30
+/** A dismissal never runs out (owner, 2026-12-08: the card must not come back after the X). */
+export const INSTALL_DISMISS_DAYS = Infinity
 
-/** True when `raw` (a stored timestamp in ms) is less than 30 days old. */
-export function dismissedRecently(raw, now = Date.now()) {
+/** True when `raw` (the stored time of the X, in ms) records a dismissal: once dismissed, always dismissed.
+    (The name is kept from when a dismissal lasted 30 days.) */
+export function dismissedRecently(raw, _now = Date.now()) {
   const t = Number(raw)
-  return Number.isFinite(t) && t > 0 && now - t < INSTALL_DISMISS_DAYS * 86_400_000
+  return Number.isFinite(t) && t > 0
 }
 
 /** iPhone, iPad or iPod in Safari itself (other iOS browsers cannot add to the Home Screen the same way). */
@@ -151,7 +153,7 @@ export function isIosSafari(ua, platform = '', touchPoints = 0) {
 
 /**
  * Which install card to show: 'prompt' (a beforeinstallprompt event is waiting), 'ios' (Share, Add to Home Screen
- * instructions) or null. Never when installed (standalone) or dismissed in the last 30 days.
+ * instructions) or null. Never when installed (standalone) and never again once dismissed.
  */
 export function installCardMode({ standalone, dismissedRaw, now = Date.now(), hasPrompt, ios }) {
   if (standalone || dismissedRecently(dismissedRaw, now)) return null

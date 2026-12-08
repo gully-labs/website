@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-11-25T18:50:21.763Z",
+ "updatedAt": "2026-12-08T11:03:47.687Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -350,8 +350,8 @@
    "title": "API reference",
    "url": "https://docs.gullylabs.xyz/api#stats",
    "section": "GET /api/stats",
-   "text": "The live totals on the Gully Labs home page: volume, TVL and fees across our projects, each read from that project’s own public API (and DefiLlama where noted) and added up in USD. No parameters, no key; cached on the server for a minute. No CORS header: read it from a server, not a browser on another site. generatedAt (string (ISO)): When this answer was built. totals (object): volumeAllUsd, volume24hUsd, tvlUsd, fees24hUsd, feesAllUsd: each the sum over the venues that publish it, or empty when none does. covers names the venues in each total; unread the venues that could not be read. daily ({ t, v }[]): Daily volume in USD summed across the venues read; t in Unix seconds. venues (Venue[]): One per project (peddleswap, peddles, peddlequest, gullychain): state: ok with its figures, daily, series ({ volume, fees, tvl }, each { t, v }[] in USD, the last 120 days), sources (who supplied each series: the venue's own API, or DefiLlama with fallback: true), lastActivity (when the last day with non-zero volume was, or absent when none is known), counts, notes and source (url, readAt), or state: error with error. A venue that fails is unreadable, never zero. Cache-Control: public, max-age=30. 502 only if the whole answer could not be built.",
-   "updatedAt": "2026-11-09T01:22:22.638Z"
+   "text": "The live totals on the Gully Labs home page: volume, TVL and fees across our projects, each read from that project’s own public API (and DefiLlama where noted) and added up in USD. No parameters, no key; cached on the server for a minute. No CORS header: read it from a server, not a browser on another site. generatedAt (string (ISO)): When this answer was built. totals (object): volumeAllUsd, volume24hUsd, tvlUsd, fees24hUsd, feesAllUsd: each the sum over the venues that publish it, or empty when none does. covers names the venues in each total; unread the venues that could not be read. daily ({ t, v }[]): Daily volume in USD summed across the venues read; t in Unix seconds. venues (Venue[]): One per project (peddleswap, peddles, gullychain): state: ok with its figures, daily, series ({ volume, fees, tvl }, each { t, v }[] in USD, the last 120 days), sources (who supplied each series: the venue's own API, or DefiLlama with fallback: true), lastActivity (when the last day with non-zero volume was, or absent when none is known), counts, notes and source (url, readAt), or state: error with error. A venue that fails is unreadable, never zero. Cache-Control: public, max-age=30. 502 only if the whole answer could not be built.",
+   "updatedAt": "2026-12-08T10:19:13.201Z"
   },
   {
    "id": "1ad89c4b87c3",
@@ -1430,8 +1430,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram#commands",
    "section": "Commands",
-   "text": "The Menu button next to the text box lists these. Each one opens the matching screen. /start (private): The main menu (with a code from the app: links this chat) /app (private): Opens the Mini App /gap NVDA (private, groups): One stock token’s card /top (private, groups): The tokens furthest from their real share price /movers (private): Biggest gap moves in 24 hours /launches (private, groups): Newest tokens launched on the launchpad /alerts (private): Your alerts: pause, mute, test or delete /ask (private): Ask Gully AI a question /help (private, groups): What the bot does /stop (private): Stop announcements, or unlink this chat /menu still works when typed; it is the same screen as /start.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "The Menu button next to the text box lists these. Each one opens the matching screen. /start (private): The main menu (with a code from the app: links this chat) /app (private): Opens the Mini App /gap NVDA (private, groups): One stock token’s card /top (private, groups): The tokens furthest from their real share price /movers (private): Biggest gap moves in 24 hours /launches (private, groups): Newest tokens launched on the launchpad /alerts (private): Your alerts: pause, mute, test or delete /ask (private): Ask Zayden (Gully AI) a question /help (private, groups): What the bot does /stop (private): Stop announcements, or unlink this chat /menu still works when typed; it is the same screen as /start.",
+   "updatedAt": "2026-12-08T10:19:13.201Z"
   },
   {
    "id": "c8004fd4b8e6",
@@ -2321,8 +2321,8 @@
    "title": "Services",
    "url": "https://gullylabs.xyz/services",
    "section": "Web3 development, shipped.",
-   "text": "Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs Gully Chain, Gully Pay, Gully RPC and Gully Security in production. Start a project See the proof A short brief is enough. We answer with questions or a first scope.",
-   "updatedAt": "2026-10-28T13:04:45.052Z"
+   "text": "Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs Gully Chain, Gully Pay, Gully RPC and Gully Security in production. Start a project See the proof practices · typical timelines A short brief is enough. We answer with questions or a first scope. Within two working daysA reply from the team that would build it, with questions or a first scope. A short call if it helpsThirty minutes on goals, chains, timeline and budget. A written proposalDeliverables, timeline and price, before any work starts.",
+   "updatedAt": "2026-12-08T10:19:13.201Z"
   },
   {
    "id": "8d81c93ea2a3",
@@ -2456,8 +2456,8 @@
    "title": "Gully Labs ecosystem",
    "url": "https://gullylabs.xyz/ecosystem",
    "section": "What we build, what we use",
-   "text": "Every project below is Gully Labs’ own: the Peddle family (PeddleSwap, Peddles, PeddleQuest) for trading and DeFi, and Gully Chain. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Every project below is Gully Labs’ own: the Peddle family (PeddleSwap, Peddles) for trading and DeFi, and Gully Chain. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner.",
+   "updatedAt": "2026-12-08T10:19:13.201Z"
   },
   {
    "id": "9d820fe4be65",
@@ -2492,8 +2492,8 @@
    "title": "Gully Id",
    "url": "https://gullylabs.xyz/gully-id",
    "section": "Gully ID is our sign-in service",
-   "text": "Gully ID runs at gullyid.xyz. It is built and operated by Gully Labs, the company behind this site. Every Gully product sends you there to sign in with a passkey, email, Telegram, Farcaster or a wallet, then brings you back. It is the only official Gully ID address.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Gully ID runs at gullyid.xyz. It is built and operated by Gully Labs, the company behind this site. Every Gully product sends you there to sign in with an email code, a wallet, Sign in with Solana or a passkey, then brings you back. It is the only official Gully ID address. Money actions always ask for your passkey or wallet. No phone-number sign-in.",
+   "updatedAt": "2026-12-08T10:19:13.201Z"
   },
   {
    "id": "83cad5d0b4e0",
@@ -2510,8 +2510,8 @@
    "title": "Gully Id",
    "url": "https://gullylabs.xyz/gully-id",
    "section": "How to recognise it",
-   "text": "Gully ID never asks for your seed phrase, recovery phrase or private key. Anyone who does is not Gully ID. Sign in only when the address bar shows gullyid.xyz. Report a fake site or a vulnerability to hello@gullylabs.xyz .",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Gully ID never asks for your seed phrase, recovery phrase or private key. Anyone who does is not Gully ID. Sign in only when the address bar shows gullyid.xyz. Report a fake site or a vulnerability to team@gullylabs.xyz .",
+   "updatedAt": "2026-12-08T10:19:13.201Z"
   },
   {
    "id": "72f3fe4c08ae",
@@ -2555,8 +2555,8 @@
    "title": "PeddleSwap, a Gully Labs project",
    "url": "https://gullylabs.xyz/projects/peddleswap",
    "section": null,
-   "text": "PeddleSwap (DEX). Swap. Lock. Launch. Swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks. Live. Built: AMM and router contracts; Swap, liquidity and locker interface; Analytics and indexing. Chains: Robinhood; Base; Arc. PeddleSwap's own site: https://peddleswap.xyz/",
-   "updatedAt": "2026-10-17T16:09:52.545Z"
+   "text": "PeddleSwap (DEX). Swap. Lock. Launch. The official DEX of Gully Chain: swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks. Live. Built: AMM and router contracts; Swap, liquidity and locker interface; Analytics and indexing. Chains: Robinhood; Base; Arc; Anubis. PeddleSwap's own site: https://peddleswap.xyz/",
+   "updatedAt": "2026-12-08T10:19:13.201Z"
   },
   {
    "id": "45b21eabdb7c",
@@ -2565,15 +2565,6 @@
    "url": "https://gullylabs.xyz/projects/peddles",
    "section": null,
    "text": "Peddles (Launchpad). Launch, trade and play. Memecoins paired to tokenised stocks. Holders are paid in that stock. Live. Built: Stock-paired launch contracts and holder rewards; Terminal, perps and trade bot; Arcade: a game for every coin. Chains: Base; Robinhood; BNB Chain; Arc. Peddles's own site: https://peddles.xyz/",
-   "updatedAt": "2026-10-17T16:09:52.545Z"
-  },
-  {
-   "id": "e038ac6c6f1a",
-   "source": "Site",
-   "title": "PeddleQuest, a Gully Labs project",
-   "url": "https://gullylabs.xyz/projects/peddlequest",
-   "section": null,
-   "text": "PeddleQuest (Quest to earn). Quest on-chain, earn the proof. Verified quests on four chains. XP, soulbound badges, reward pools escrowed first. Live. Built: On-chain quest verification and escrow; XP, crates and soulbound badges; Quest wizard and sybil rules for projects. Chains: Base; Robinhood; BNB Chain; Arc. PeddleQuest's own site: https://peddlequest.xyz/",
    "updatedAt": "2026-10-17T16:09:52.545Z"
   },
   {
@@ -2798,8 +2789,17 @@
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy#s4",
    "section": "Gully AI",
-   "text": "When you ask Gully AI a question (on the site, in the app or with /ask in Telegram), we log the question, how long the answer was (not the answer itself), which sources and live tools it used, whether you were signed in, and a salted hash of your IP address, or of your Telegram chat id. If you rate an answer with a thumbs up or down, we keep the rating with the question and the same hash, so we know which docs to write. We keep questions and ratings for 90 days. To write the answer, the question, your last few messages in that conversation and the matching passages of our docs are sent to Anthropic (Claude). When semantic search is switched on, the question is also sent to Voyage AI to compare it with our docs. When you are signed in to the app (or ask in a private Telegram chat linked to your wallet), Gully AI can read your own workspace’s store, API usage and alerts to answer, read-only; it never sees another workspace. The app also remembers your recent questions in your own browser.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "When you ask Gully AI a question (on the site, in the app or with /ask in Telegram), we log the question, how long the answer was (not the answer itself), which sources and live tools it used, whether you were signed in, and a salted hash of your IP address, or of your Telegram chat id. If you rate an answer with a thumbs up or down, we keep the rating with the question and the same hash, so we know which docs to write. If you rate an answer down we also keep the text of that answer and the pages it cited, so we can fix the docs. We keep questions and ratings for 90 days, then delete them. To have a question deleted earlier, send the contact form at gullylabs.xyz/services with the question text and roughly when you asked it. When the answer service is busy, down or over its daily limit, Gully AI shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows.",
+   "updatedAt": "2026-12-08T10:19:13.201Z"
+  },
+  {
+   "id": "6ca56151a07a",
+   "source": "Legal",
+   "title": "Privacy Policy",
+   "url": "https://gullylabs.xyz/privacy#s4",
+   "section": "Gully AI",
+   "text": "over its daily limit, Gully AI shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows. Gully AI is not a model that we train or host: it is software we wrote around third-party providers. To write the answer, the question, your last few messages in that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool’s result are sent to Anthropic (Claude). When semantic search is switched on, the question is also sent to Voyage AI to compare it with our docs. No wallet address or email is sent unless the tool result you asked for contains it. When you are signed in to the app (or ask in a private Telegram chat linked to your wallet), Gully AI can read your own workspace’s store, API usage and alerts to answer, read-only; it never sees another workspace. The app also remembers your recent questions in your own browser.",
+   "updatedAt": "2026-12-08T10:19:13.201Z"
   },
   {
    "id": "5feed74c7b0b",
@@ -3261,6 +3261,24 @@
    "updatedAt": "2026-11-06T16:07:55.653Z"
   },
   {
+   "id": "806bafd531bf",
+   "source": "Legal",
+   "title": "Terms of Service",
+   "url": "https://gullylabs.xyz/terms#s21",
+   "section": "Gully IPFS pinning and content policy",
+   "text": "21.1 What you pin. Gully IPFS lets you pin content to IPFS with your API keys and upload it in the app. You keep the rights to what you pin and you give Gully Labs the permission it needs to store, copy (each pin is held on two of our servers) and serve it through ipfs.gullylabs.xyz and the IPFS network. Content on IPFS is public: anyone with its CID can fetch it, from us or from any other node that holds it. 21.2 Content policy. You will not pin or upload: anything illegal where you or we are; sexual content involving minors, which we report to the authorities; non-consensual intimate images; malware, phishing pages or content made to deceive people into giving up keys, funds or data; other people’s private or personal data without their consent; content that infringes copyright, trademarks or other rights, including licensed assets you may not redistribute; content that incites violence or harasses a person.",
+   "updatedAt": "2026-12-08T10:19:13.201Z"
+  },
+  {
+   "id": "1606463a8f69",
+   "source": "Legal",
+   "title": "Terms of Service",
+   "url": "https://gullylabs.xyz/terms#s21",
+   "section": "Gully IPFS pinning and content policy",
+   "text": "private or personal data without their consent; content that infringes copyright, trademarks or other rights, including licensed assets you may not redistribute; content that incites violence or harasses a person. 21.3 Review and takedowns. Uploaded and pinned images and video are queued for review. When content breaks this policy or the law, or a valid notice says it infringes, we take it down: it is unpinned from every Gully node, the gateway refuses its CID, and we may suspend the key or the account (Section 6). Removing a CID from Gully IPFS cannot remove copies other IPFS nodes hold. To report content or send a copyright notice, write to with the CID and the reason; we answer valid notices promptly and may tell the account holder. 21.4 Limits. Each plan has a storage size, a pin count and a file size (shown in the app and the docs). At a limit, new pins and uploads are refused; nothing you pinned is deleted to make room. We do not guarantee that a pin is kept forever: if your account ends (Section 6), its pins are removed. Keep your own copy of anything you cannot lose.",
+   "updatedAt": "2026-12-08T10:19:13.201Z"
+  },
+  {
    "id": "239ecf073c48",
    "source": "Gully Pay contracts",
    "title": "Gully Pay fee split: which contract and why",
@@ -3608,8 +3626,8 @@
    "title": "Gully Labs Telegram bot (@GullyLabsBot)",
    "url": "https://t.me/GullyLabsBot",
    "section": "Help",
-   "text": "Gully Labs · see if stock tokens trade above or below the real share price. 📈 Stock tokens on Robinhood Chain, BNB Chain and Solana · 🔔 alerts right here · 🤖 Gully AI answers. Information only, not investment advice. Gully Labs bot See how far each stock token trades above or below the real share price (the share price comes from Chainlink). Tap the buttons below, or type: /start or /menu · the main menu /gap NVDA · one stock (add bsc , robinhood or solana ) /top · biggest gaps right now /movers · biggest changes /holders · 👥 Holder Map: who holds a token, and which wallets belong together /security · 🛡 Gully Security: contract scans, Gully Score and monitors /score 0x… · the Gully Score of a contract (add base , ethereum …) /ask · ask Gully AI a question /more · every Gully product: Gully Pay, Gully RPC, Gully Chain, HolderMaps, Gully Security, Gully AI, Gully Studio /contact · 💬 write to the Gully Labs team (we reply here) /app · open the Gully app inside Telegram 🔔 Want alerts? Link your wallet: app dashboard (app.gullylabs.xyz), Alerts tab, Connect Telegram. /stop announcements · no more news from Gully Labs (alerts keep coming) Information only, not investment advice. /alerts · your alerts /monitors · your contract monitors /stop · unlink this chat To use the bot you follow the Gully Labs News channel (https://t.me/GullyLabsNews); alerts you already set up still arrive either way.",
-   "updatedAt": "2026-11-09T01:22:22.638Z"
+   "text": "👋 Welcome to Gully Labs : Web3 and DeFi tools you can use today. Gully Labs · see if stock tokens trade above or below the real share price. 📈 Stock tokens on Robinhood Chain, BNB Chain and Solana · 🔔 alerts right here · 🤖 Gully AI answers. 👥 Holder Map shows who holds a token; 🛡 Gully Security scans contracts. Information only, not investment advice. Gully Labs bot See how far each stock token trades above or below the real share price (the share price comes from Chainlink). Tap the buttons below, or type: /start or /menu · the main menu /gap NVDA · one stock (add bsc , robinhood or solana ) /top · biggest gaps right now /movers · biggest changes /holders · 👥 Holder Map: who holds a token, and which wallets belong together /security · 🛡 Gully Security: contract scans, Gully Score and monitors /score 0x… · the Gully Score of a contract (add base , ethereum …) /ask · ask Zayden (Gully AI) a question /more · every Gully product: Gully Pay, Gully RPC, Gully Chain, HolderMaps, Gully Security, Gully AI, Gully Studio /contact · 💬 write to the Gully Labs team (we reply here) /app · open the Gully app inside Telegram 🔔 Want alerts? Link your wallet: app dashboard (app.gullylabs.xyz), Alerts tab, Connect Telegram. /stop announcements · no more news from Gully Labs (alerts keep coming) Information only, not investment advice. /alerts · your alerts /monitors · your contract monitors /stop · unlink this chat To use the bot you follow the Gully Labs News channel (https://t.me/GullyLabsNews); alerts you already set up still arrive either way.",
+   "updatedAt": "2026-12-08T10:19:13.201Z"
   },
   {
    "id": "44e023f8910c",
@@ -3617,8 +3635,8 @@
    "title": "Gully Labs Telegram bot (@GullyLabsBot)",
    "url": "https://t.me/GullyLabsBot",
    "section": "Commands",
-   "text": "The bot's commands. /start: Main menu. /app: Open the Gully app inside Telegram. /gap: One stock token, e.g. /gap NVDA. /top: Furthest from the real share price. /movers: Biggest gap moves in 24 hours. /holders: Holder Map: who holds a token. /alerts: Your alerts: pause, mute, test or delete. /security: Contract scans, Gully Score and monitors. /score: A contract’s Gully Score, e.g. /score 0x…. /ask: Ask Gully AI a question. /contact: Write to the Gully Labs team. /help: What this bot does. /stop: Stop announcements, or unlink this chat. 🤖 Gully AI Answers from the Gully Labs docs, with sources. Type your question in the reply box below, or tap an example. Information only, not investment advice.",
-   "updatedAt": "2026-11-09T01:22:22.638Z"
+   "text": "The bot's commands. /start: Main menu. /app: Open the Gully app inside Telegram. /gap: One stock token, e.g. /gap NVDA. /top: Furthest from the real share price. /movers: Biggest gap moves in 24 hours. /holders: Holder Map: who holds a token. /alerts: Your alerts: pause, mute, test or delete. /security: Contract scans, Gully Score and monitors. /score: A contract’s Gully Score, e.g. /score 0x…. /ask: Ask Zayden (Gully AI) a question. /contact: Write to the Gully Labs team. /help: What this bot does. /stop: Stop announcements, or unlink this chat. 🤖 Zayden · Gully AI Answers from the Gully Labs docs, with sources. Type your question in the reply box below, or tap an example. Information only, not investment advice.",
+   "updatedAt": "2026-12-08T10:19:13.201Z"
   },
   {
    "id": "dd88463c294b",
@@ -4298,8 +4316,8 @@
    "title": "Cross-venue live stats (Gully Labs)",
    "url": "https://gullylabs.xyz/",
    "section": "Cross-venue live stats",
-   "text": "Cross-venue live stats is part of Gully Labs. Status: live now. The home page shows live figures read from each Gully Labs project's own public API, each with its source. Venues read: PeddleSwap, Peddles and PeddleQuest (server/stats.mjs). A venue that cannot be read is reported as an error, never as zeros; a token-denominated figure is never added to a dollar total.",
-   "updatedAt": "2026-11-06T16:07:55.653Z",
+   "text": "Cross-venue live stats is part of Gully Labs. Status: live now. The home page shows live figures read from each Gully Labs project's own public API, each with its source. Venues read: PeddleSwap and Peddles (server/stats.mjs). A venue that cannot be read is reported as an error, never as zeros; a token-denominated figure is never added to a dollar total.",
+   "updatedAt": "2026-12-08T10:19:13.201Z",
    "feature": "site-home-stats",
    "status": "live"
   },
@@ -4524,13 +4542,13 @@
    "status": "planned"
   },
   {
-   "id": "d2e8de76e716",
+   "id": "0865b30b65e5",
    "source": "Roadmap",
-   "title": "Roadmap: Peddles and PeddleQuest read on chain (Ecosystem), not available yet",
+   "title": "Roadmap: Peddles read on chain (Ecosystem), not available yet",
    "url": "https://gullylabs.xyz/products",
-   "section": "Peddles and PeddleQuest read on chain (building)",
-   "text": "Peddles and PeddleQuest read on chain (Ecosystem) is being built and is NOT available yet: coming soon, with no date. Do not tell anyone they can use it today. Peddles and PeddleQuest figures would be read straight from their contracts instead of only from the venues' APIs, with a live ledger series and an on-chain panel on their project pages. Chains read: Base 8453, Robinhood Chain 4663, Arc 5042 and BNB Chain 56. Reads PoolRegistered, FeeAccrued, SniperFeeAccrued, CreatorSwept, HoldersSwept, LaunchFeePaid, FeeCollected, CollectionCreated, BuybackAndBurn (Base), PeddleQuest escrow, promotion market and badge events, and Uniswap v4 PoolManager Swap, ModifyLiquidity and Initialize events. PeddleQuest contracts are at the same addresses on all four chains: escrow 0x1626…CadE, market 0x704E…4849, badge 0x6DA2…AE91. Backfills once from the fee hook's deploy block, then updates every 30 seconds (PEDDLES_LOOP=off disables it). Contracts are re-checked for code at runtime. Endpoint GET /api/peddles/onchain (cache 20 s); also available as a Vercel function. DefiLlama stays as a cross-check; if our all-time differs by more than 10% ours is shown with a footnote. An asset with no price feed is counted as unpriced, never as $0. The home hero ledger gains a pulsing live dot and a LIVE swap counter; project pages for peddles and peddlequest gain an on-chain panel listing each contract with a link to the explorer.",
-   "updatedAt": "2026-10-19T01:11:03.920Z",
+   "section": "Peddles read on chain (building)",
+   "text": "Peddles read on chain (Ecosystem) is being built and is NOT available yet: coming soon, with no date. Do not tell anyone they can use it today. Peddles figures would be read straight from its contracts instead of only from the venue's API, with a live ledger series and an on-chain panel on its project page. Chains read: Base 8453, Robinhood Chain 4663, Arc 5042 and BNB Chain 56. Reads PoolRegistered, FeeAccrued, SniperFeeAccrued, CreatorSwept, HoldersSwept, LaunchFeePaid, FeeCollected, CollectionCreated, BuybackAndBurn (Base), and Uniswap v4 PoolManager Swap, ModifyLiquidity and Initialize events. Backfills once from the fee hook's deploy block, then updates every 30 seconds (PEDDLES_LOOP=off disables it). Contracts are re-checked for code at runtime. Endpoint GET /api/peddles/onchain (cache 20 s); also available as a Vercel function. DefiLlama stays as a cross-check; if our all-time differs by more than 10% ours is shown with a footnote. An asset with no price feed is counted as unpriced, never as $0. The home hero ledger gains a pulsing live dot and a LIVE swap counter; the Peddles project page gains an on-chain panel listing each contract with a link to the explorer.",
+   "updatedAt": "2026-12-08T10:19:13.201Z",
    "feature": "peddles-onchain-ledger",
    "status": "building"
   },
@@ -4755,15 +4773,15 @@
    "status": "live"
   },
   {
-   "id": "738f1f635481",
-   "source": "Roadmap",
-   "title": "Roadmap: SDK, widgets and scaffolders (Gully Core), not available yet",
-   "url": "https://gullylabs.xyz/products",
-   "section": "SDK, widgets and scaffolders (planned)",
-   "text": "SDK, widgets and scaffolders (Gully Core) is planned and is NOT available yet: coming soon, with no date. Do not tell anyone they can use it today. An SDK, a CLI, swap widgets and project scaffolders for builders; the packages are not on npm yet. The SDK (@gullylabs/gully-core-sdk), the CLI and the Mini App are built and tested but the manifest lists them as planned until the packages are published on npm (owner rule: only once Gully Core is live on every chain it targets). The HTTP API (/v1 on app.gullycore.xyz) and the swap box embed are live on every chain the manifest lists as live; the Telegram buy bot and the listings kit run on testnet.",
-   "updatedAt": "2026-11-10T04:14:14.061Z",
+   "id": "c11507d231b8",
+   "source": "Features",
+   "title": "SDK, widgets and scaffolders (Gully Core)",
+   "url": "https://gullycore.xyz/",
+   "section": "SDK, widgets and scaffolders",
+   "text": "SDK, widgets and scaffolders is part of Gully Core. Status: live now. An SDK, a CLI, swap widgets and project scaffolders for builders, published on npm under @gullylabs. On npm: @gullylabs/core-sdk, @gullylabs/core-cli, @gullylabs/create-core-app, @gullylabs/core-widgets and @gullylabs/core-connect. The source is public at github.com/gully-labs/gully-core-sdk (MIT). The SDK address book covers Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium. The HTTP API (/v1 on app.gullycore.xyz) and the swap box embed are live on every chain the manifest lists as live.",
+   "updatedAt": "2026-12-08T11:03:47.687Z",
    "feature": "deepcore-dev-tools",
-   "status": "planned"
+   "status": "live"
   },
   {
    "id": "3206ddfe33bf",
@@ -4896,50 +4914,6 @@
    "updatedAt": "2026-10-19T01:11:03.920Z",
    "feature": "peddles-arcade",
    "status": "beta"
-  },
-  {
-   "id": "3d33cbaba553",
-   "source": "Features",
-   "title": "Quest reward escrow (PeddleQuest)",
-   "url": "https://peddlequest.xyz",
-   "section": "Quest reward escrow",
-   "text": "Quest reward escrow is part of PeddleQuest. Status: live now. Quest reward pools are escrowed on chain first and paid out by Merkle proof. PeddlesQuestEscrow holds reward pools; creator deposits gross and the fee is taken once at deposit, never from participants Participants claim by Merkle proof; the operator publishes the root Same contract addresses on Base 8453, Robinhood Chain 4663, BSC 56 and Arc 5042 per docs/monetization.md (escrow 0x16267bE6...) Contracts are described as unaudited; the repo says never to claim an audit Starting fee model: quest creation free, deposit fee 3% (permanent cap 10%), per-quest pool cap $100,000",
-   "updatedAt": "2026-10-19T01:11:03.920Z",
-   "feature": "peddlequest-escrow",
-   "status": "live"
-  },
-  {
-   "id": "85c230b9a0ee",
-   "source": "Features",
-   "title": "Soulbound badges (PeddleQuest)",
-   "url": "https://peddlequest.xyz",
-   "section": "Soulbound badges",
-   "text": "Soulbound badges is part of PeddleQuest. Status: live now. An optional non-transferable proof-of-completion badge minted after a quest. PeddlesQuestBadge is soulbound; transfers revert with a Soulbound error Badge mint fee starts at $0.30 with a $10 permanent cap PeddlesQuestBadge address 0x6DA219d4... is the same on all four chains per docs/monetization.md",
-   "updatedAt": "2026-10-19T01:11:03.920Z",
-   "feature": "peddlequest-badges",
-   "status": "live"
-  },
-  {
-   "id": "dc641e8503ea",
-   "source": "Features",
-   "title": "Promotion slots (PeddleQuest)",
-   "url": "https://peddlequest.xyz",
-   "section": "Promotion slots",
-   "text": "Promotion slots is part of PeddleQuest. Status: live now. Trending and banner placement is sold on chain, so what was bought is publicly recorded. PeddlesPromotionMarket sells time-boxed trending slots and banners for native currency, flat rate per day Starting rate is $3 per day with a $500 per day cap Proceeds go to the treasury",
-   "updatedAt": "2026-10-19T01:11:03.920Z",
-   "feature": "peddlequest-promotion",
-   "status": "live"
-  },
-  {
-   "id": "9fe41d259751",
-   "source": "Features",
-   "title": "Task verification and eligibility rules (PeddleQuest)",
-   "url": "https://peddlequest.xyz",
-   "section": "Task verification and eligibility rules",
-   "text": "Task verification and eligibility rules is part of PeddleQuest. Status: live now. Off-chain checks for X, Discord and wallet tasks, with eligibility and sybil rules set in the quest wizard. Docs cover X verification, Discord verification and general verification Quest wizard has an Eligibility step (src/modules/quest/pq-wizard/steps/EligibilityStep.tsx) that references sybil rules Frontend routes include quest, leaderboard, loyalty, referral-invite and profile Production builds carry the four mainnets only (testnets disabled)",
-   "updatedAt": "2026-10-19T01:11:03.920Z",
-   "feature": "peddlequest-verification-sybil",
-   "status": "live"
   },
   {
    "id": "bac06cb174f3",

@@ -119,14 +119,17 @@ export function Layout() {
             </div>
           )}
           <ConsoleToasts />
-          {/* The bottom-right dock: Back to top, then Gully AI (also ⌘K / Ctrl+K). Toasts stack above it (offset
-              76 px, 72 px on phones); the site has no cookie bar or bottom bar for it to cover. On /ask the
-              chat is the page, so only the shortcut stays. */}
-          <div className="pointer-events-none fixed right-5 bottom-5 z-40 flex items-center gap-2 max-[600px]:right-4 max-[600px]:bottom-4 print:hidden" data-testid="corner-dock">
+          {/* The bottom-right dock: Back to top, then Ask Zayden (also ⌘K / Ctrl+K), with the install card above them.
+              Sticky, not fixed (owner, 2026-12-08: it covered the footer's links): it rides 16 px above the bottom of
+              the window and, at the end of the page, comes to rest in the free right end of the footer's last line
+              (the -60 px margin: 44 px of buttons + the footer's 16 px of padding; .lcp footer .fend keeps that space
+              clear). HolderMaps' footer keeps no such space, so there the dock rests in its own row under the footer.
+              On /ask the chat is the page, so only the shortcut stays. */}
+          <div className={`pointer-events-none sticky bottom-4 z-40 mr-5 mb-4 ml-auto flex h-11 w-fit items-center gap-2 max-[600px]:mr-4 print:hidden ${hm ? 'mt-4' : '-mt-[60px]'}`} data-testid="corner-dock">
+            <PwaCards kind="site" docked />
             <BackToTop />
             <AskLauncher variant="floating" hideButton={pathname === '/ask' || pathname === '/'} />
           </div>
-          <PwaCards kind="site" />
           {everOpened && (
             <Suspense fallback={null}>
               <ContactModal open={open} onClose={closeContact} form={form} setForm={setForm} sent={sent} setSent={setSent} />
