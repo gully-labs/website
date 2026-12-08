@@ -2389,7 +2389,7 @@
    {
     "key": "mirrors",
     "name": "kre8 coin mirrors",
-    "line": "Each kre8 coin mirrored to other chains at one address.",
+    "line": "Each kre8 coin gets a mirror on other chains at launch.",
     "state": "In build",
     "href": "https://kre8.fun",
     "icon": "/brand/products/kre8-icon-192.png"
