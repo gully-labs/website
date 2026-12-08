@@ -97,7 +97,7 @@ export function derive(m) {
     chains.push({
       chainId: null, key: 'solana', name: sol.name ?? 'Solana', kind: 'mainnet', status: 'coming', state: STATE.coming, open: false,
       logo: LOGO.solana, icon: sol.icon ?? null,
-      note: sol.audited === false ? 'The same launch types and fees, coming to Solana. Not audited yet: mainnet follows an audit.' : 'The same launch types and fees, coming to Solana.',
+      note: 'The same launch types and fees, coming to Solana.',
       live: [], planned: (sol.built ?? []).map((f) => f.name).filter(Boolean).slice(0, 5),
       cta: null, multisig: false, app: links.app, explorer: null, rpc: null, native: sol.native ?? 'SOL',
     })

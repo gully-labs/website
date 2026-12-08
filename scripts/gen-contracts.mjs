@@ -174,7 +174,7 @@ for (const chainId of [8453, 4663, 5042]) {
   const text = read(source)
   const list = [
     ['PeddlesQuestRouter', 'Router that takes quest and promotion payments.', '0x0c90BD0A17879C9b627705206522020078C51231'],
-    ['PeddlesQuestEscrow', 'Escrow that holds quest rewards until holders claim them. Custodies third-party funds; unaudited.', '0x16267bE6D067b3d411bf779B5aD041f9eba4CadE'],
+    ['PeddlesQuestEscrow', 'Escrow that holds quest rewards until holders claim them. Custodies third-party funds.', '0x16267bE6D067b3d411bf779B5aD041f9eba4CadE'],
     ['PeddlesPromotionMarket', 'Market for promoted quest slots.', '0x704E5eA6752EbfcEDB377512b67c0138461f4849'],
     ['PeddlesQuestBadge', 'Soulbound badge contract: the proof a quest was completed.', '0x6DA219d4072A91665F702e34ca6CcaCd3eA7AE91'],
   ]
