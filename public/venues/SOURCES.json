@@ -13,13 +13,6 @@
     "note": "its app icon SVG, byte for byte as served",
     "fetchedAt": "2026-10-17T12:00:00Z"
   },
-  "peddlequest": {
-    "file": "/venues/peddlequest.png",
-    "from": "https://peddlequest.xyz/android-chrome-512x512.png",
-    "page": "https://peddlequest.xyz/manifest.json",
-    "note": "its PWA icon, resized 512 to 256 px",
-    "fetchedAt": "2026-10-17T12:00:00Z"
-  },
   "_terms": "All five are Gully Labs venues; marks used with the owner's permission.",
   "gully": {
     "file": "/brand/gully-mark-96.png",

@@ -9,7 +9,7 @@ import { consoleToast } from './toast'
 
 export const GULLY_CHAIN_ID = 485590
 export const GULLY_RPC = 'https://testnet-rpc.gullychain.xyz'
-export const NAMES: Record<string, string> = { peddleswap: 'PeddleSwap', peddles: 'Peddles', peddlequest: 'PeddleQuest', gullychain: 'Gully Chain' }
+export const NAMES: Record<string, string> = { peddleswap: 'PeddleSwap', peddles: 'Peddles', gullychain: 'Gully Chain' }
 
 export interface Block {
   number: number
@@ -294,7 +294,7 @@ function seed(): TapeItem[] {
   }
   return [
     { icon: 'blocks', k: 'Gully Chain', text: `testnet · chain ${GULLY_CHAIN_ID} · reading the newest blocks` },
-    { icon: 'coins', k: 'Venues', text: 'PeddleSwap, Peddles, PeddleQuest, Gully Chain · reading value locked' },
+    { icon: 'coins', k: 'Venues', text: 'PeddleSwap, Peddles, Gully Chain · reading value locked' },
     { icon: 'activity', k: 'Gully Quests', text: 'reading quests on chain 485590' },
     { icon: 'server', k: 'Gully RPC', text: 'measuring testnet latency' },
     { icon: 'wallet', k: 'Gully Pay', text: 'reading payment chains' },

@@ -49,6 +49,17 @@
 .lc .gid-chip{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--gl-line-2,rgba(255,255,255,.22));border-radius:999px;color:var(--gl-text,#fff);font-size:14px;font-weight:600;white-space:nowrap;text-decoration:none;flex:none}
 .lc .gid-chip:hover{border-color:#00F7FC}.lc .gid-chip:focus-visible{outline:2px solid #00F7FC;outline-offset:2px}.lc .gid-chip img{display:block;flex:none}.lc .gid-sep{width:1px;height:16px;background:rgba(255,255,255,.28)}.lc .gid-a{font-weight:500;opacity:.8}
 @media (max-width:1439px){.lc .gid-chip{padding:0;width:44px}.lc .gid-t,.lc .gid-sep,.lc .gid-a{display:none}}
+/* The bar always fits on one line (2026-12-08: "Start a project" was cut off wherever the links showed their labels,
+   and the Menu button was hidden by the old .btn.ter rule, so phones had no menu). Launch app is its icon (the App
+   link beside it says the word); from 1280 px the links carry their labels, so the live pill is its dot there, as it
+   is under 768 px; under 480 px the pill and the arrow button give their room to the Menu button. Every icon-only
+   control keeps its name (aria-label) and a tooltip (title). */
+.lc .navr .btn.sec{padding:0;width:44px;min-height:44px}
+.lc .navr .btn.sec .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (min-width:1280px){.lc .nav ul{gap:0}.lc .nav ul a{gap:6px;padding:0 9px}.lc .navr .pill{padding:0 10px;gap:0}.lc .navr .pill .pill-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-width:767px){.lc .navr .pill{padding:0 10px;gap:0}.lc .navr .pill .pill-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-width:1023px){.lc .navr .btn.ter.menu-btn{display:inline-flex}}
+@media (max-width:479px){.lc .navr .pill,.lc .navr .btn.pri{display:none}.lc .nav .wrap{gap:8px}.lc .navr{gap:8px}}
 .lc .menu-btn{display:inline-flex}
 @media (min-width:1024px){.lc .menu-btn{display:none}}
 
@@ -197,14 +208,51 @@
 .lc .trust .badges img{display:block;width:190px;height:48px}
 .lc .trust .facts{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--gl-text-muted);font-variant-numeric:tabular-nums}
 .lc .trust .facts b{color:var(--gl-text,#fff);font-weight:600}
-.lcp footer{border-top:1px solid var(--gl-line);padding:16px 0 18px;background:var(--gl-surface)}
-.lcp footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 24px;align-items:center}
-.lcp footer .tagline{display:block;font-weight:600;font-size:13px;color:var(--gl-text-muted);margin-top:8px}
-.lcp footer ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px}
-.lcp footer ul a{color:var(--gl-text-muted);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:36px}
-.lcp footer ul a .ic{width:16px;height:16px}
-.lcp footer ul a:hover{color:var(--gl-text,#fff)}
-.lcp footer .copy2{font-size:12.5px;color:var(--gl-text-muted);width:100%}
+.lcp footer{border-top:1px solid var(--gl-line);padding:18px 0 16px;background:var(--gl-surface)}
+.lcp footer .wrap{display:grid;gap:14px}
+.lcp footer img{vertical-align:baseline}
+/* brand line: wordmark, tagline and the kit badge on one line where it fits */
+.lcp footer .fbrand{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;min-height:44px}
+.lcp footer .fbrand>img{width:122px;height:22px}
+.lcp footer .tagline{font-weight:600;font-size:13px;color:var(--gl-text-muted)}
+.lcp footer .gt-badge{display:inline-flex;align-items:center;min-height:44px;margin-left:auto}
+.lcp footer .gt-badge img{width:105px;height:36px}
+/* the catalog's columns: one row of six tracks from 1024 px (Products and Company take two each), three tracks from
+   600 px, stacked with two links to a row on phones */
+.lcp footer .fcols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 24px;padding-top:14px;border-top:1px solid var(--gl-line)}
+.lcp footer .fcol{min-width:0}
+.lcp footer .fcol .lab{display:flex;align-items:center;min-height:44px;margin:0}
+.lcp footer .fcol .lab a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:inherit;text-decoration:none}
+.lcp footer .fcol .lab a:hover{color:var(--gl-text,#fff)}
+.lcp footer .fcol .lab a .ic{width:14px;height:14px}
+.lc .ftag{display:inline-flex;align-items:center;height:18px;padding:0 7px;border:1px solid var(--gl-line-2);border-radius:999px;font-size:10.5px;letter-spacing:.06em;line-height:1}
+.lcp footer ul{list-style:none;margin:0;padding:0;font-size:13.5px}
+.lcp footer .fcol ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.lcp footer ul a{color:var(--gl-text-muted);text-decoration:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;min-width:44px;max-width:100%}
+.lcp footer ul a .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcp footer ul a .ic{width:16px;height:16px;flex:none;transition:color .15s}
+.lcp footer ul a:hover,.lcp footer ul a[aria-current]{color:var(--gl-text,#fff)}
+.lcp footer ul a:hover .ic,.lcp footer ul a[aria-current] .ic{color:var(--gl-cyan)}
+@media (min-width:600px){
+.lcp footer .fcols{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lcp footer .fcol.wide{grid-column:span 2}
+.lcp footer .fcol ul{grid-template-columns:minmax(0,1fr)}
+.lcp footer .fcol.wide ul{display:block;columns:2;column-gap:24px}
+.lcp footer .fcol.wide li{break-inside:avoid}
+}
+@media (min-width:1024px){
+.lcp footer .fcols{grid-template-columns:repeat(6,minmax(0,1fr))}
+.lcp footer ul a{min-height:30px}
+.lcp footer .fcol .lab,.lcp footer .fcol .lab a{min-height:28px}
+}
+/* the last line: copyright, the figures note and the legal links. Its right end stays free for the corner dock
+   (Back to top, Ask Zayden: 252 px, 96 px on phones), which rests there at the end of the page. */
+.lcp footer .fend{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;min-height:44px;padding:0 268px 0 0;border-top:1px solid var(--gl-line);margin-top:2px;padding-top:0}
+.lcp footer .copy2{margin:0;font-size:12.5px;line-height:1.5;color:var(--gl-text-muted)}
+.lcp footer .legal ul{display:flex;flex-wrap:wrap;gap:0 16px;font-size:13px}
+.lcp footer .legal ul a{min-height:44px}
+@media (min-width:601px){.lcp footer .fnote::before{content:'· '}}
+@media (max-width:600px){.lcp footer .fend{padding-right:112px}.lcp footer .fnote{display:block}.lcp footer .gt-badge{margin-left:0}.lcp footer .fcol[data-col='follow'] ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* toasts */
 .lc .toasts{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 32px));pointer-events:none}
@@ -280,15 +328,11 @@
 .lc .sheet-list a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;color:var(--gl-text-muted);font-weight:600;font-size:14px}
 .lc .sheet-list a:hover,.lc .sheet-list a[aria-current]{background:var(--gl-surface);color:var(--gl-text,#fff)}
 .lc .sheet-list a[aria-current] .ic{color:var(--gl-cyan)}
-.lcp footer .more ul{gap:4px 16px;font-size:12.5px}
-.lcp footer .more{width:100%}
-.lcp footer ul a[aria-current]{color:var(--gl-text,#fff)}
 .lc .lab .ic{display:inline;vertical-align:baseline}
 /* React port parity: the header and sheet sit outside .lcp; images keep the static page's box model */
 .lc .nav,.lc .sheet,.lc .toasts,.lc .gl-tip{font-family:var(--gl-font);font-weight:500;line-height:1.5;-webkit-font-smoothing:antialiased}
 .lc .brand img:first-child{height:33px}
 .lc .brand img:last-child{height:17px}
-.lcp footer img{display:inline;vertical-align:baseline}
 @media (max-width:639px){.lc .brand img:last-child{height:13px}}
 .lc .steps .si{display:inline;vertical-align:baseline}
 
@@ -325,19 +369,7 @@
 .lc .chainrow .bars:empty{height:56px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--gl-line-2) 0 11px,transparent 11px 14px);animation:breathe-a 2.4s ease-in-out infinite}
 
 /* products on their own domains (2026-10-26): footer product list, menu marks, hand-off cards */
-.lcp footer .fprods{width:100%;display:grid;gap:2px;padding-top:12px;border-top:1px solid var(--gl-line)}
-.lcp footer .fgrp{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:baseline;gap:0 12px}
-.lcp footer .fgrp ul{gap:0 14px}
-.lcp footer .fgrp ul a{min-height:28px}
-@media (max-width:599px){.lcp footer .fgrp{grid-template-columns:1fr}.lcp footer .fgrp .lab{margin-top:6px}}
 /* compact brand row: logo, tagline and badge on one line where it fits */
-.lcp footer .wrap>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
-.lcp footer .wrap>div:first-child>img{width:120px;height:auto}
-.lcp footer .wrap>div:first-child .tagline{margin-top:0}
-.lcp footer .wrap>div:first-child .gt-badge{margin-top:0}
-.lcp footer .wrap>div:first-child .gt-badge img{width:auto;height:36px}
-.lcp footer .fprods .ic{color:var(--gl-text-muted);transition:color .15s}
-.lcp footer ul a:hover .ic,.lcp footer ul a[aria-current] .ic{color:var(--gl-cyan)}
 .lc .sheet-list a .ic.ext{width:14px;height:14px;margin-left:auto;opacity:.7}
 .lc .handoff{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:18px;align-items:center}
 @media (min-width:860px){.lc .handoff{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;padding:22px 24px}}
@@ -475,22 +507,9 @@
 .lc .trust.slim{padding:10px 14px}
 @media (prefers-reduced-motion:reduce){.lc .lxs.up i{animation:none}}
 
-/* Phones (design standard, 2026-11-01): 44 px targets in the header and a compact footer. The product list is in the
-   menu sheet and on /products, so the footer keeps two columns of links. */
+/* Phones (design standard, 2026-11-01): 44 px targets in the header. */
 @media (max-width:1023px){.lc .navr .btn.sm,.lc .navr .menu-btn{min-height:44px;min-width:44px}.lc .brand{display:inline-flex;align-items:center;min-height:44px}}
-@media (max-width:599px){
-.lcp footer .fprods{display:none}
-.lcp footer .gt-badge{display:inline-flex;align-items:center;min-height:44px}
-.lcp footer nav[aria-label='Footer']{width:100%}
-.lcp footer nav[aria-label='Footer'] ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-.lcp footer ul a{min-height:44px;min-width:44px}
-.lcp footer .more ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;font-size:13.5px}
-}
-@media (max-width:1023px){.lcp footer ul a,.lcp footer .fgrp ul a{min-height:44px}.lcp footer .gt-badge{display:inline-flex;align-items:center;min-height:44px}}
 
 /* Legal links on every footer, the home included (2026-11-03): Terms, Privacy, Legal (every Gully product's). */
-.lcp footer .legal{width:100%;padding-top:10px;border-top:1px solid var(--gl-line)}
-.lcp footer .legal ul{gap:0 18px;font-size:13px}
-.lcp footer .legal ul a{min-height:44px}
 /* The theme toggle in the console header (design round 4): icon only until the bar has room for its word. */
-@media (max-width:1679px){.lc .navr [data-theme-toggle]{padding:0;width:44px}.lc .navr [data-theme-toggle] .gid-t{display:none}}
+.lc .navr [data-theme-toggle]{padding:0;width:44px}.lc .navr [data-theme-toggle] .gid-t{display:none}

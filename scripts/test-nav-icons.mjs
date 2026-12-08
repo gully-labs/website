@@ -62,12 +62,14 @@ try {
   const chrome = await vite.ssrLoadModule('/src/console/Chrome.tsx')
   const hm = await vite.ssrLoadModule('/src/holdermaps/HmChrome.tsx')
   const admin = await vite.ssrLoadModule('/src/pages/admin/AdminNav.tsx')
-  const { PRODUCTS } = await vite.ssrLoadModule('/src/terminal/catalog.ts')
 
   checkSurface('gullylabs.xyz header', at('/', h(chrome.ConsoleHeader)), { min: 6 })
-  checkSurface('gullylabs.xyz Menu sheet', at('/products/pay', h(chrome.ConsoleSheet, { home: false, close: () => {} })), { min: 12 + PRODUCTS.length })
-  // Off the home page the footer also lists the site pages.
-  checkSurface('gullylabs.xyz footer', at('/pricing', h(chrome.ConsoleFooter)), { min: 6 + PRODUCTS.length + 8 })
+  const nav = await vite.ssrLoadModule('/src/content/nav.ts')
+  const catalog = nav.FOOTER_COLUMNS.reduce((n, c) => n + c.links.length + (c.href ? 1 : 0), 0)
+  // The sheet: the header's items and pages, then the catalog's product columns (an address already listed is not repeated).
+  checkSurface('gullylabs.xyz Menu sheet', at('/products/pay', h(chrome.ConsoleSheet, { home: false, close: () => {} })), { min: 30 })
+  // The footer: every catalog link, the tagged heading link, the kit badge and the three legal links.
+  checkSurface('gullylabs.xyz footer', at('/pricing', h(chrome.ConsoleFooter)), { min: catalog + 3 })
   checkSurface('HolderMaps header', at('/', h(hm.HmHeader)), { min: 5 }) // Map a token is the header's button, not a menu item
   checkSurface('HolderMaps footer', at('/', h(hm.HmFooter)), { min: 8 })
   checkSurface('admin section nav', at('/admin', h(admin.AdminNav, { section: 'health', go: () => {} })), { min: 5 })

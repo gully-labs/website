@@ -16,7 +16,7 @@
    `ownKit`   false when the product has no kit of its own and borrows its parent's mark (said here, not hidden).
    No imports: Node reads this file itself (type stripping) in scripts/build-page-content.mjs. */
 
-export type BrandKey = 'labs' | 'core' | 'chain' | 'kre8' | 'multisig' | 'id' | 'pay' | 'rpc' | 'holdermaps' | 'security' | 'studio' | 'ai'
+export type BrandKey = 'labs' | 'core' | 'chain' | 'kre8' | 'multisig' | 'id' | 'pay' | 'rpc' | 'holdermaps' | 'security' | 'studio' | 'ai' | 'swoop' | 'cairn'
 
 export interface BrandFile {
   src: string
@@ -71,17 +71,18 @@ export const PRODUCT_BRANDS: Record<BrandKey, ProductBrand> = {
   },
   kre8: {
     name: 'kre8',
-    kit: 'kre8.fun kit (2026-10-30)',
+    kit: 'kre8 kit K2 (the recolored kit v3, owner 2026-11-19): electric blue #4C63FF on graphite #0D0F12',
     ownKit: true,
-    icon: { src: '/brand/products/kre8-icon-192.png', source: 'Desktop/GRAPHICS/kre8_brand_kit/png/transparent/kre8-icon-192.png', sha256: 'ea19d53a81352ff4853bf741671918c3cc73e929e7b256f1ea3ef5536a383c24', w: 192, h: 192, ground: true },
-    logo: { src: '/brand/products/kre8-wordmark-128h.png', source: 'Desktop/GRAPHICS/kre8_brand_kit/png/transparent/kre8-wordmark-128h.png', sha256: 'd6ac79539b3ba0347cdb4f9e202ec14b8952d20bd4ef2af479d2ca5eddf34f5a', w: 413, h: 128 },
+    icon: { src: '/brand/products/kre8-k2-icon-192.png', source: 'Desktop/PROJECTS/gully-street/public/brand/kre8-icon-192.png', sha256: '784a6b94d8b1805290ab356b47b44720962ca2b0ed30c5c125a8479004b68342', w: 192, h: 192, ground: false },
+    logo: { src: '/brand/products/kre8-k2-wordmark-128h.png', source: 'Desktop/PROJECTS/gully-street/public/brand/kre8/kre8-wordmark-128h.png', sha256: 'c73fc7bead94c8cdbf2dd72a8640811d457d827a3727407faa10168ebd2a3168', w: 413, h: 128 },
+    note: 'The files are the ones testnet.kre8.fun serves (gully-street public/brand, kit K2). The yellow 2026-10-30 icon and wordmark are retired: scripts/test-product-brands.mjs fails if either is served again.',
   },
   multisig: {
     name: 'Gully Multisig',
-    kit: 'none of its own: the Gully Chain kit v4 mark',
+    kit: 'none of its own: gullymultisig.xyz wears the Gully Labs kit (2026-11-06), so its mark is the Gully Labs mark',
     ownKit: false,
-    icon: { src: '/brand/web/logos/gc-icon.svg', source: `${GLG}/Gully Chain/brand-kit-v4/logo/gc-icon.svg`, sha256: '4f86d2a0c2bb1afda317f21ae7c2198564ca61241f2c48cc75df1cb87033739b', w: 220, h: 220, ground: false },
-    note: 'No Gully Multisig kit exists on the owner laptop (2026-11-10); it keeps the Gully Chain mark until one is supplied.',
+    icon: { src: '/brand/kit/mark-reversed.svg', source: 'Desktop/GRAPHICS/Gully Labs branding kit (1)/kit/logo/mark-reversed.svg', sha256: 'fb8954c41543fc9eeb6e365e693ebe16a5baf57cd216ee692baac32fe0392ff3', w: 100, h: 96, ground: false },
+    note: 'No Gully Multisig kit exists. Its own site (gullymultisig.xyz, redesigned 2026-11-22) uses the Gully Labs kit mark, so this site draws the same file, not the Gully Chain G.',
   },
   id: {
     name: 'Gully ID',
@@ -137,6 +138,19 @@ export const PRODUCT_BRANDS: Record<BrandKey, ProductBrand> = {
     icon: { src: '/brand/hub/icons/ai.png', source: `${GLG}/GullyAI/kit/favicon/android-chrome-192.png`, sha256: 'f0fa62d127b3a6aa245c73537aaedcb8b9f45af8391301d54360c6c052c1dbd0', w: 192, h: 192, ground: true },
     logo: { src: '/brand/web/logos/gullyai-logo.png', source: null, sha256: 'b88113644ce3833607d2dd474a561e4bdec8d811e09834494c9b02dc9346c377', w: 267, h: 96 },
     note: 'The Gully AI kit has no web-size lockup (gullyai-logo-transparent.png is 1778 x 640, 0.8 MB): the product page draws a resize of it until the owner supplies one.',
+  },
+  swoop: {
+    name: 'Swoop Ads',
+    kit: 'Swoop Ads kit',
+    ownKit: true,
+    icon: { src: '/brand/products/swoop-app-icon.svg', source: null, sha256: '7763d3a029d02bb62f5e917b292861b559283217b247d2f789035c14f1ce7329', w: 1024, h: 1024, ground: true },
+    note: 'The Swoop kit app icon as swoopads.xyz serves it; the kit folder is not on the owner laptop path the other kits use.',
+  },
+  cairn: {
+    name: 'Cairn',
+    kit: 'Cairn kit, direction B (owner pick 2026-11-30)',
+    ownKit: true,
+    icon: { src: '/brand/products/cairn-app-icon.svg', source: 'Desktop/PROJECTS/gully-protocol/design/cairn-2026-11-30/kit/b/app-icon-1024.svg', sha256: 'ddd631b79409ada5dcbb7f65282613f98aa83e84f341454eb6cf797b4b2a8e8d', w: 1024, h: 1024, ground: true },
   },
 }
 

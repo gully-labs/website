@@ -130,5 +130,11 @@
     "from": "https://gullycore.xyz/chains/elysium.png (byte-identical to gully-labs/gully-ops l3/safe/assets/chains/99901/chain_logo.png, Kinetiq's official Elysium mark; sha256 2e79a1c428baa7e0337ebd34a3266cd0978ba2ad21d02626c2626308f8779f36)",
     "terms": "Kinetiq’s own mark; nominative use only.",
     "fetchedAt": "2026-11-10T04:10:00Z"
+  },
+  "elysium-disc": {
+    "file": "/chains/elysium.svg",
+    "from": "https://gullycore.xyz/chains/elysium.svg (the Gully Core manifest's icon for Kinetiq Elysium: Kinetiq's dark logomark on a white backing disc, gully-ops design/chains/elysium.svg)",
+    "fetchedAt": "2026-12-08T10:30:00Z",
+    "note": "Drawn on dark discs: /chains/elysium.png is the dark mark alone and is invisible there."
   }
 }

@@ -71,37 +71,38 @@
   },
   "kre8": {
    "name": "kre8",
-   "kit": "kre8.fun kit (2026-10-30)",
+   "kit": "kre8 kit K2 (the recolored kit v3, owner 2026-11-19): electric blue #4C63FF on graphite #0D0F12",
    "ownKit": true,
    "icon": {
-    "src": "/brand/products/kre8-icon-192.png",
-    "source": "Desktop/GRAPHICS/kre8_brand_kit/png/transparent/kre8-icon-192.png",
-    "sha256": "ea19d53a81352ff4853bf741671918c3cc73e929e7b256f1ea3ef5536a383c24",
+    "src": "/brand/products/kre8-k2-icon-192.png",
+    "source": "Desktop/PROJECTS/gully-street/public/brand/kre8-icon-192.png",
+    "sha256": "784a6b94d8b1805290ab356b47b44720962ca2b0ed30c5c125a8479004b68342",
     "w": 192,
     "h": 192,
-    "ground": true
+    "ground": false
    },
    "logo": {
-    "src": "/brand/products/kre8-wordmark-128h.png",
-    "source": "Desktop/GRAPHICS/kre8_brand_kit/png/transparent/kre8-wordmark-128h.png",
-    "sha256": "d6ac79539b3ba0347cdb4f9e202ec14b8952d20bd4ef2af479d2ca5eddf34f5a",
+    "src": "/brand/products/kre8-k2-wordmark-128h.png",
+    "source": "Desktop/PROJECTS/gully-street/public/brand/kre8/kre8-wordmark-128h.png",
+    "sha256": "c73fc7bead94c8cdbf2dd72a8640811d457d827a3727407faa10168ebd2a3168",
     "w": 413,
     "h": 128
-   }
+   },
+   "note": "The files are the ones testnet.kre8.fun serves (gully-street public/brand, kit K2). The yellow 2026-10-30 icon and wordmark are retired: scripts/test-product-brands.mjs fails if either is served again."
   },
   "multisig": {
    "name": "Gully Multisig",
-   "kit": "none of its own: the Gully Chain kit v4 mark",
+   "kit": "none of its own: gullymultisig.xyz wears the Gully Labs kit (2026-11-06), so its mark is the Gully Labs mark",
    "ownKit": false,
    "icon": {
-    "src": "/brand/web/logos/gc-icon.svg",
-    "source": "Desktop/GULLY LABS GRAPHICS/Gully Chain/brand-kit-v4/logo/gc-icon.svg",
-    "sha256": "4f86d2a0c2bb1afda317f21ae7c2198564ca61241f2c48cc75df1cb87033739b",
-    "w": 220,
-    "h": 220,
+    "src": "/brand/kit/mark-reversed.svg",
+    "source": "Desktop/GRAPHICS/Gully Labs branding kit (1)/kit/logo/mark-reversed.svg",
+    "sha256": "fb8954c41543fc9eeb6e365e693ebe16a5baf57cd216ee692baac32fe0392ff3",
+    "w": 100,
+    "h": 96,
     "ground": false
    },
-   "note": "No Gully Multisig kit exists on the owner laptop (2026-11-10); it keeps the Gully Chain mark until one is supplied."
+   "note": "No Gully Multisig kit exists. Its own site (gullymultisig.xyz, redesigned 2026-11-22) uses the Gully Labs kit mark, so this site draws the same file, not the Gully Chain G."
   },
   "id": {
    "name": "Gully ID",
@@ -264,6 +265,33 @@
     "h": 96
    },
    "note": "The Gully AI kit has no web-size lockup (gullyai-logo-transparent.png is 1778 x 640, 0.8 MB): the product page draws a resize of it until the owner supplies one."
+  },
+  "swoop": {
+   "name": "Swoop Ads",
+   "kit": "Swoop Ads kit",
+   "ownKit": true,
+   "icon": {
+    "src": "/brand/products/swoop-app-icon.svg",
+    "source": null,
+    "sha256": "7763d3a029d02bb62f5e917b292861b559283217b247d2f789035c14f1ce7329",
+    "w": 1024,
+    "h": 1024,
+    "ground": true
+   },
+   "note": "The Swoop kit app icon as swoopads.xyz serves it; the kit folder is not on the owner laptop path the other kits use."
+  },
+  "cairn": {
+   "name": "Cairn",
+   "kit": "Cairn kit, direction B (owner pick 2026-11-30)",
+   "ownKit": true,
+   "icon": {
+    "src": "/brand/products/cairn-app-icon.svg",
+    "source": "Desktop/PROJECTS/gully-protocol/design/cairn-2026-11-30/kit/b/app-icon-1024.svg",
+    "sha256": "ddd631b79409ada5dcbb7f65282613f98aa83e84f341454eb6cf797b4b2a8e8d",
+    "w": 1024,
+    "h": 1024,
+    "ground": true
+   }
   }
  },
  "nav": {
@@ -333,17 +361,43 @@
     "Projects"
    ],
    [
+    "/services",
+    "Services"
+   ],
+   [
+    "/pricing",
+    "Pricing"
+   ],
+   [
+    "https://app.gullylabs.xyz",
+    "Gully Labs app"
+   ],
+   [
     "https://docs.gullylabs.xyz",
     "Docs"
    ],
    [
-    "https://app.gullylabs.xyz",
-    "App"
+    "https://blog.gullylabs.xyz",
+    "Blog"
    ],
    [
     "/status",
     "Status"
    ],
+   [
+    "/ask",
+    "Ask Zayden"
+   ],
+   [
+    "/gully-id",
+    "Gully ID sign-in"
+   ],
+   [
+    "/services#contact",
+    "Contact"
+   ]
+  ],
+  "more": [
    [
     "https://x.com/Gully_Labs",
     "X"
@@ -355,36 +409,6 @@
    [
     "https://github.com/gully-labs",
     "GitHub"
-   ]
-  ],
-  "more": [
-   [
-    "/projects",
-    "Projects"
-   ],
-   [
-    "/services",
-    "Services"
-   ],
-   [
-    "/tracker",
-    "Tracker"
-   ],
-   [
-    "/score",
-    "Gully Score"
-   ],
-   [
-    "/pricing",
-    "Pricing"
-   ],
-   [
-    "/ask",
-    "Gully AI"
-   ],
-   [
-    "/gully-id",
-    "Gully ID sign-in"
    ]
   ],
   "legal": [
@@ -403,8 +427,12 @@
   ],
   "products": [
    {
-    "group": "Gully Labs",
+    "group": "Products",
     "links": [
+     [
+      "https://gullycore.xyz",
+      "Gully Core"
+     ],
      [
       "/products/gully-id",
       "Gully ID"
@@ -430,31 +458,33 @@
       "Gully AI"
      ],
      [
+      "/products/safe",
+      "Gully Multisig"
+     ],
+     [
       "/products/studio",
       "Gully Studio"
      ],
      [
       "/products/ipfs",
       "Gully IPFS"
-     ]
-    ]
-   },
-   {
-    "group": "Gully Chain",
-    "links": [
-     [
-      "/products/safe",
-      "Gully Multisig"
      ],
      [
-      "/products/gully-core",
-      "Gully Core"
-     ]
-    ]
-   },
-   {
-    "group": "Peddle",
-    "links": [
+      "https://swoopads.xyz",
+      "Swoop Ads"
+     ],
+     [
+      "https://cairnfeeds.xyz",
+      "Cairn"
+     ],
+     [
+      "/tracker",
+      "Stock tracker"
+     ],
+     [
+      "/score",
+      "Gully Score"
+     ],
      [
       "https://peddleswap.xyz/",
       "PeddleSwap"
@@ -462,16 +492,49 @@
      [
       "https://peddles.xyz/",
       "Peddles"
+     ]
+    ]
+   },
+   {
+    "group": "Gully Chain",
+    "links": [
+     [
+      "https://gullychain.xyz",
+      "Gully Chain"
      ],
      [
-      "https://peddlequest.xyz/",
-      "PeddleQuest"
+      "https://app.gullychain.xyz",
+      "Gully Chain app"
+     ],
+     [
+      "https://testnet.kre8.fun",
+      "kre8"
+     ],
+     [
+      "https://testnet-bridge.gullychain.xyz",
+      "Bridge"
+     ],
+     [
+      "https://testnet.gullyscan.xyz",
+      "Explorer"
+     ],
+     [
+      "https://faucet.gullychain.xyz",
+      "Faucet"
+     ],
+     [
+      "https://testnet.kre8.fun/quests",
+      "Quests"
+     ],
+     [
+      "https://docs.gullychain.xyz",
+      "Docs for builders"
      ]
     ]
    }
   ],
-  "tagline": "You Think It, We Ship It. · Web3 product studio and development services",
-  "copy": "© 2026 Gully Labs LLC · Figures are read live from each product; a source that cannot be read says so."
+  "tagline": "You Think It, We Ship It. Web3 product studio and development services",
+  "copy": "© 2026 Gully Labs LLC · Figures are read live from each service; a source that cannot be read says so."
  },
  "meta": {
   "/": [
@@ -480,7 +543,7 @@
   ],
   "/projects": [
    "Projects: everything else we build · Gully Labs",
-   "Every Gully Labs project, read live: Gully Core, Gully Chain, kre8, Gully Pay, Gully ID, Gully RPC, HolderMaps, Gully Security, Gully Studio and Peddle."
+   "Every Gully Labs project, read live: Gully Core, Gully Chain, kre8, Swoop Ads, Cairn, Gully Pay, Gully ID, Gully RPC, HolderMaps, Gully Security and more."
   ],
   "/downloads": [
    "Downloads: every Gully app, plugin and package · Gully Labs",
@@ -613,10 +676,6 @@
   "/projects/peddles": [
    "Peddles · Gully Labs",
    "Peddles is a Gully Labs project (Launchpad). Launch, trade and play. Memecoins paired to tokenised stocks. Holders are paid in that stock."
-  ],
-  "/projects/peddlequest": [
-   "PeddleQuest · Gully Labs",
-   "PeddleQuest is a Gully Labs project (Quest to earn). Verified quests on four chains. XP, soulbound badges, reward pools escrowed first."
   ],
   "/tracker/robinhood/NVDA": [
    "NVDA token vs fair price on Robinhood Chain · Gully Labs",
@@ -2239,11 +2298,6 @@
    "name": "Peddles",
    "url": "https://peddles.xyz/",
    "tag": "Launchpad"
-  },
-  "peddlequest": {
-   "name": "PeddleQuest",
-   "url": "https://peddlequest.xyz/",
-   "tag": "Quest to earn"
   }
  },
  "hub": [
@@ -2286,10 +2340,6 @@
   [
    "Peddles",
    "https://peddles.xyz/"
-  ],
-  [
-   "PeddleQuest",
-   "https://peddlequest.xyz/"
   ]
  ],
  "services": [
@@ -2341,66 +2391,98 @@
    {
     "key": "swoop",
     "name": "Swoop Ads",
-    "line": "Ads that pay creators: spots, offers, boosts and a public market for coins, creators and briefs.",
+    "line": "Ads that pay creators, paid in USDC on Base: spots, video, sponsored quests and a public market for coins, creators and briefs.",
     "state": "Live",
     "href": "https://swoopads.xyz",
     "icon": "/brand/products/swoop-app-icon.svg"
    },
    {
-    "key": "zayden",
-    "name": "Zayden",
-    "line": "The Gully AI assistant: answers about every Gully product, with sources.",
+    "key": "pay-with-gully",
+    "name": "Pay with Gully",
+    "line": "One-tap checkout from a Gully ID wallet, open on Base, BNB Chain and Robinhood Chain. The buyer pays a small network fee.",
     "state": "Live",
-    "href": "https://gullyai.xyz",
-    "icon": "/brand/hub/icons/ai.png"
+    "href": "https://gullypay.xyz/docs/checkout/pay-with-gully",
+    "icon": "/brand/hub/icons/pay.png"
+   },
+   {
+    "key": "core-router",
+    "name": "Gully Core router",
+    "line": "Swaps at the best price it finds, live on 5 chains: Base, BNB Chain, Robinhood Chain, Anubis Network and Kinetiq Elysium. Next as its own product: RouterHouse by Gully Core.",
+    "state": "Live",
+    "href": "https://app.gullycore.xyz/app/swap",
+    "icon": "/brand/products/gully-core-icon-ink.svg"
    },
    {
     "key": "gid",
     "name": "Gully ID sign-in and wallet",
-    "line": "Email, wallet, Solana or passkey today; Google, Apple, X and Telegram as their keys arrive. One wallet address on five chains.",
+    "line": "Email, wallet, Solana or passkey sign-in. One wallet address on Ethereum, Base, BNB Chain, Robinhood Chain and Kinetiq Elysium, with Solana balances from a linked wallet.",
     "state": "Live",
     "href": "https://gullyid.xyz",
     "icon": "/brand/hub/icons/gully-id.svg"
+   },
+   {
+    "key": "cairn",
+    "name": "Cairn price feeds",
+    "line": "Price feeds on Kinetiq Elysium, with stock feeds read from perpetual markets. Beta: not audited, signers run by Gully Labs.",
+    "state": "Beta",
+    "href": "https://cairnfeeds.xyz",
+    "icon": "/brand/products/cairn-app-icon.svg"
    },
    {
     "key": "chain-api",
     "name": "Gully Chain API",
     "line": "Etherscan-compatible calls on your Gully RPC key, with the same plans.",
     "state": "Live",
-    "href": "https://gullyrpc.xyz/docs",
+    "href": "https://gullyrpc.xyz/pricing/#chain-api",
     "icon": "/brand/hub/icons/rpc.png"
    },
    {
     "key": "pay",
     "name": "Gully Pay at 0.85%",
-    "line": "Stablecoin and x402 payments now cost 0.85% per payment.",
+    "line": "Stablecoin and x402 payments cost 0.85% per payment.",
     "state": "Live",
     "href": "https://gullypay.xyz/pricing",
     "icon": "/brand/hub/icons/pay.png"
    },
    {
-    "key": "core-solana",
-    "name": "Gully Core on Solana",
-    "line": "The same Gully Core features and fees, coming to Solana.",
-    "state": "In build",
-    "href": "https://docs.gullycore.xyz/solana/",
-    "icon": "/brand/products/gully-core-icon-ink.svg"
+    "key": "zayden",
+    "name": "Zayden",
+    "line": "The Gully AI assistant. It answers from the Gully docs, with sources; its own model is not connected yet.",
+    "state": "Beta",
+    "href": "https://gullyai.xyz",
+    "icon": "/brand/hub/icons/ai.png"
+   },
+   {
+    "key": "chain-app",
+    "name": "Gully Chain app",
+    "line": "Open now: wallet, swap, apps, quests and your .gully name with one Gully ID.",
+    "state": "Live",
+    "href": "https://app.gullychain.xyz",
+    "icon": "/brand/web/logos/gc-icon.svg"
+   },
+   {
+    "key": "season",
+    "name": "Gully Season 1",
+    "line": "Twelve weeks of quests on Gully Chain. Points and badges only: no token, no airdrop.",
+    "state": "Live",
+    "href": "https://app.gullychain.xyz/rewards",
+    "icon": "/brand/web/logos/gc-icon.svg"
    },
    {
     "key": "mirrors",
     "name": "kre8 coin mirrors",
-    "line": "Each kre8 coin gets a mirror on other chains at launch.",
+    "line": "Every new kre8 coin gets a mirror on other chains automatically, at its own address there.",
     "state": "In build",
     "href": "https://kre8.fun",
-    "icon": "/brand/products/kre8-icon-192.png"
+    "icon": "/brand/products/kre8-k2-icon-192.png"
    },
    {
-    "key": "portal",
-    "name": "Gully Chain Portal",
-    "line": "Your Gully ID pass on Gully Chain: wallet, swap, apps, rewards and connected-app controls.",
-    "state": "In build",
-    "href": "https://gullychain.xyz",
-    "icon": "/brand/web/logos/gc-icon.svg"
+    "key": "core-solana",
+    "name": "Gully Core on Solana",
+    "line": "The same launch types and fees, coming to Solana. Builders can try it today.",
+    "state": "Coming",
+    "href": "https://docs.gullycore.xyz/solana/",
+    "icon": "/brand/products/gully-core-icon-ink.svg"
    },
    {
     "key": "kre8-apps",
@@ -2408,7 +2490,7 @@
     "line": "Phone apps for kre8, creator radio and premieres.",
     "state": "In build",
     "href": "https://kre8.fun",
-    "icon": "/brand/products/kre8-icon-192.png"
+    "icon": "/brand/products/kre8-k2-icon-192.png"
    },
    {
     "key": "studio",
@@ -2424,7 +2506,7 @@
     "line": "One kre8 coin on Gully Chain, Base, BNB Chain and Robinhood Chain at one price, rehearsed on mainnet copies first.",
     "state": "Planned",
     "href": "https://kre8.fun",
-    "icon": "/brand/products/kre8-icon-192.png"
+    "icon": "/brand/products/kre8-k2-icon-192.png"
    }
   ],
   "appServices": [
@@ -2603,7 +2685,7 @@
   ],
   "zayden": {
    "title": "Ask Zayden",
-   "body": "Zayden is the Gully AI assistant. Ask about any Gully product, plan or doc and get a short answer with its sources. It is on every page of the app too.",
+   "body": "Zayden is the Gully AI assistant. Ask about any Gully product, plan or doc. Zayden answers from the Gully docs and shows its sources. It is on every page of the app too.",
    "cta": "Ask Zayden",
    "href": "/ask",
    "asks": [
@@ -2619,7 +2701,8 @@
    "swoop",
    "pay",
    "id",
-   "rpc"
+   "rpc",
+   "cairn"
   ],
   "faq": [
    {
@@ -2680,7 +2763,7 @@
     "name": "Gully RPC",
     "line": "One API key for Gully Chain, Ethereum, Base and more.",
     "icon": "/brand/hub/icons/rpc.png",
-    "label": "Open beta",
+    "label": "Live",
     "fact": "One key, every network",
     "href": "/products/rpc"
    },
@@ -2714,9 +2797,9 @@
    {
     "key": "ai",
     "name": "Gully AI",
-    "line": "Zayden, the Gully AI assistant, and an open-weight model API.",
+    "line": "Zayden, the Gully AI assistant. It answers from the Gully docs for now.",
     "icon": "/brand/hub/icons/ai.png",
-    "label": "Open beta",
+    "label": "Docs answers",
     "fact": "Zayden assistant",
     "href": "/products/ai"
    },
@@ -2724,7 +2807,7 @@
     "key": "multisig",
     "name": "Gully Multisig",
     "line": "Team and treasury multisigs on Anubis Network, Robinhood Chain and Kinetiq Elysium.",
-    "icon": "/brand/web/logos/gc-icon.svg",
+    "icon": "/brand/kit/mark-reversed.svg",
     "label": "Live",
     "fact": "Anubis · Robinhood · Kinetiq Elysium",
     "href": "/products/safe"
@@ -2745,7 +2828,7 @@
     "name": "PeddleSwap",
     "line": "The official DEX of Gully Chain: swap, earn fees from liquidity, lock tokens or LP.",
     "icon": "/venues/peddleswap.png",
-    "kind": "DEX",
+    "kind": "Official DEX",
     "fact": "Robinhood, Base, Arc, Anubis",
     "href": "/projects/peddleswap"
    },
@@ -2757,15 +2840,6 @@
     "kind": "Launchpad",
     "fact": "Base, Robinhood, BNB Chain, Arc",
     "href": "/projects/peddles"
-   },
-   {
-    "key": "peddlequest",
-    "name": "PeddleQuest",
-    "line": "Verified on-chain quests with XP, badges and reward pools escrowed first.",
-    "icon": "/venues/peddlequest.png",
-    "kind": "Quests",
-    "fact": "Base, Robinhood, BNB Chain, Arc",
-    "href": "/projects/peddlequest"
    }
   ]
  },
@@ -3069,7 +3143,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Every project below is Gully Labs’ own: the Peddle family (PeddleSwap, Peddles, PeddleQuest) for trading and DeFi, and Gully Chain. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner."
+      "Every project below is Gully Labs’ own: the Peddle family (PeddleSwap, Peddles) for trading and DeFi, and Gully Chain. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner."
      ],
      "list": [],
      "links": [
@@ -5092,7 +5166,7 @@
      "h": "Ask Zayden",
      "level": 2,
      "p": [
-      "Zayden is the Gully AI assistant. Ask about any Gully product, plan or doc and get a short answer with its sources. It is on every page of the app too."
+      "Zayden is the Gully AI assistant. Ask about any Gully product, plan or doc. Zayden answers from the Gully docs and shows its sources. It is on every page of the app too."
      ],
      "list": [],
      "links": [
@@ -5293,15 +5367,11 @@
      "links": [
       [
        "/projects/peddleswap",
-       "PeddleSwap (DEX): The official DEX of Gully Chain: swap, earn fees from liquidity, lock tokens or LP."
+       "PeddleSwap (Official DEX): The official DEX of Gully Chain: swap, earn fees from liquidity, lock tokens or LP."
       ],
       [
        "/projects/peddles",
        "Peddles (Launchpad): Launch memecoins paired to tokenised stocks; holders are paid in that stock."
-      ],
-      [
-       "/projects/peddlequest",
-       "PeddleQuest (Quests): Verified on-chain quests with XP, badges and reward pools escrowed first."
       ]
      ],
      "qa": []
@@ -6611,34 +6681,6 @@
       [
        "https://peddles.xyz/",
        "Open Peddles"
-      ],
-      [
-       "/ecosystem",
-       "Every Gully Labs project"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/projects/peddlequest": {
-   "h1": "PeddleQuest",
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Quest to earn · Live · Base, Robinhood, BNB Chain, Arc"
-     ],
-     "list": [
-      "On-chain quest verification and escrow",
-      "XP, crates and soulbound badges",
-      "Quest wizard and sybil rules for projects"
-     ],
-     "links": [
-      [
-       "https://peddlequest.xyz/",
-       "Open PeddleQuest"
       ],
       [
        "/ecosystem",

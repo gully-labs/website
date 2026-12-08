@@ -1,4 +1,4 @@
-/* The Peddle family (owner, 2026-11-05): PeddleSwap (DEX), Peddles (launchpad) and PeddleQuest (quests) are Gully Labs
+/* The Peddle family (owner, 2026-11-05): PeddleSwap (DEX) and Peddles (launchpad) are Gully Labs
    projects, presented beside the Gully-named products on the landing and on /products. One card each: the project's own
    logo (public/venues, unchanged), what it is, its live figures from /api/stats counted up, a 30-day sparkline, a status
    chip and "Open" in a new tab. A venue that cannot be read says so; a figure it does not publish is left out. */

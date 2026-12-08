@@ -69,7 +69,6 @@ const CASES = [
   ['Project: Gully Core', 'What is the launchpad API?', /api#launchpad|deepcore/],
   ['Project: PeddleSwap', 'What is PeddleSwap?', /projects\/peddleswap/],
   ['Project: Peddles', 'What is Peddles?', /projects\/peddles(?!\w)/],
-  ['Project: PeddleQuest', 'What is PeddleQuest?', /projects\/peddlequest/],
   // The feature catalog (fixture): available features are found, with their honest status.
   ['Catalog (live)', 'What are the Launch Health checks in the Holder Map?', /gullylabs\.xyz\/holders|holder-map/, (c) => c.source === 'Features' || /holder/.test(c.url)],
   ['Catalog (beta)', 'Can merchants take Solana Pay payments with a QR code?', /solana-pay/, (c) => c.source === 'Features' && /beta/.test(c.text)],

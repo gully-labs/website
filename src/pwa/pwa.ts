@@ -48,7 +48,7 @@ const readDismissed = () => {
   }
 }
 
-/** Remember "not now" for 30 days (the install card's X). */
+/** Remember "not now" for good (the install card's X): the card never comes back in this browser. */
 export function dismissInstall() {
   try {
     localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now()))

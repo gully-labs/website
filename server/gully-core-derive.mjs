@@ -16,7 +16,8 @@ const LOGO = {
   base: '/chains/base.svg',
   bnb: '/chains/bnb-chain.svg',
   hyperevm: '/chains/hyperevm.png',
-  elysium: '/chains/elysium.png',
+  solana: '/chains/solana.svg',
+  elysium: '/chains/elysium.svg',
 }
 /** Plain words for the features the chain picker lists, in display order (manifest feature ids). */
 const SHOW = [
@@ -89,6 +90,18 @@ export function derive(m) {
       native: c.native ?? null,
     }
   })
+  // Solana is not in chains[] (that list is EVM only): the manifest carries it as solana.mainnet. While it is not live
+  // there, it stands beside the other "Coming" chain with no cluster name and no figure (this site shows mainnets only).
+  const sol = m.solana?.mainnet
+  if (sol && sol.kind === 'mainnet' && sol.status !== 'live') {
+    chains.push({
+      chainId: null, key: 'solana', name: sol.name ?? 'Solana', kind: 'mainnet', status: 'coming', state: STATE.coming, open: false,
+      logo: LOGO.solana, icon: sol.icon ?? null,
+      note: sol.audited === false ? 'The same launch types and fees, coming to Solana. Not audited yet: mainnet follows an audit.' : 'The same launch types and fees, coming to Solana.',
+      live: [], planned: (sol.built ?? []).map((f) => f.name).filter(Boolean).slice(0, 5),
+      cta: null, multisig: false, app: links.app, explorer: null, rpc: null, native: sol.native ?? 'SOL',
+    })
+  }
   const liveMainnets = chains.filter((c) => c.kind === 'mainnet' && c.status === 'live').map((c) => c.name)
   const testnets = chains.filter((c) => c.kind === 'testnet' && c.status === 'testnet').map((c) => c.name)
   const coming = chains.filter((c) => !c.open).map((c) => c.name)
@@ -138,7 +151,8 @@ export function generatedTs(d) {
 // this file lags the live manifest.
 export type GullyCoreChainStatus = 'live' | 'testnet' | 'coming' | 'partial' | 'planned' | 'not-deployed'
 export interface GullyCoreChain {
-  chainId: number
+  /** null for a chain outside the EVM family (Solana). */
+  chainId: number | null
   key: string
   name: string
   kind: 'mainnet' | 'testnet'

@@ -45,7 +45,7 @@ export interface VenueOk {
   source: { url: string; readAt: string }
   /** Where the daily series and figures come from, one line, for the venue chip's hover ("on chain · Base, …"). */
   sourceNote?: string
-  /** A venue with no trading at all (PeddleQuest): no bars, and the legend says why. */
+  /** A venue with no trading at all (none today): no bars, and the legend says why. */
   noVolume?: boolean
   /** A testnet venue (Gully Chain): figures in test ETH only, every USD field null, nothing in the totals. */
   testnet?: boolean
@@ -151,8 +151,6 @@ export function metricsOf(v: Venue | undefined): [FigureLine, FigureLine] {
   switch (v.key) {
     case 'peddles':
       return [usd('VOLUME ALL-TIME', v.volumeAllUsd), usd('FEES ALL-TIME', v.feesAllUsd)]
-    case 'peddlequest':
-      return [usd('ESCROWED (TVL)', v.tvlUsd), usd('FEES ALL-TIME', v.feesAllUsd)]
     case 'gullychain':
       return [
         { label: 'LAUNCHES', value: v.counts.launches === null || v.counts.launches === undefined ? '—' : String(v.counts.launches), missing: v.counts.launches === null || v.counts.launches === undefined },

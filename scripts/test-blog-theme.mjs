@@ -86,22 +86,14 @@ test('every menu icon exists and every nav entry has one', () => {
   }
 })
 
-test('the Products menu names the same products and links as gullylabs.xyz', () => {
-  const cat = fs.readFileSync(path.join(ROOT, 'src/terminal/catalog.ts'), 'utf8')
-  const street = (cat.match(/const STREET = '([^']+)'/) || [])[1]
-  // Gully Multisig's address is read from the Gully Core manifest (src/content/gullyCore.generated.ts), as the catalog does.
-  const multisig = (fs.readFileSync(path.join(ROOT, 'src/content/gullyCore.generated.ts'), 'utf8').match(/"multisigUrl": "([^"]+)"/) || [])[1]
-  assert.ok(multisig, 'multisigUrl in the generated Gully Core view')
-  const site = [...cat.matchAll(/\n    name: '([^']+)',[\s\S]*?\n    url: (?:'([^']+)'|`\$\{STREET\}([^`]*)`|STREET|GULLY_CORE\.multisigUrl),/g)].map((m) => [m[1], m[2] || (m[0].endsWith('GULLY_CORE.multisigUrl,') ? multisig : street + (m[3] || ''))])
-  assert.ok(site.length >= 15, `catalog parsed: ${site.length}`)
-  const menu = [...read('partials/links/products.hbs').matchAll(/href="([^"]+)" icon="[^"]+" label="([^"]+)"/g)].map((m) => [m[2], m[1]])
-  for (const [name, url] of site) {
-    const hit = menu.find(([n]) => n === name)
-    assert.ok(hit, `missing in the blog menu: ${name}`)
-    // Gully Core follows the footer data (gullycore.xyz) until the catalog entry is moved there too; every other product follows the catalog.
-    const want = name === 'Gully Core' ? FOOTER.columns.flatMap((x) => x.links).find((l) => l.label === 'Gully Core').href : url
-    assert.equal(hit[1].replace(/\/$/, ''), want.replace(/\/$/, ''), name)
-  }
+test('the Products menu is the Products and Gully Chain columns of the footer catalog: same names, links and order', () => {
+  const abs = (h) => (h.startsWith('/') ? 'https://gullylabs.xyz' + h : h)
+  const want = FOOTER.columns.filter((c) => c.id === 'products' || c.tag).flatMap((c) => [...(c.href ? [[c.title, c.href]] : []), ...c.links.map((l) => [l.label, abs(l.href)])])
+  assert.ok(want.length >= 20, `catalog parsed: ${want.length}`)
+  const menu = [...read('partials/links/products.hbs').matchAll(/href="([^"]+)" icon="([^"]+)" label="([^"]+)"/g)].map((m) => [m[3], m[1], m[2]])
+  assert.deepEqual(menu.map(([n, u]) => [n, u]), want)
+  for (const [n, , icon] of menu) assert.ok(fs.existsSync(path.join(THEME, `partials/icons/${icon}.hbs`)), `${n}: icon ${icon}`)
+  assert.ok(!/PeddleQuest|Gully Offerwall|Gully Social|Copy Trading|Gully Sentry/.test(read('partials/links/products.hbs')), 'retired names are not in the menu')
 })
 
 test('the blog footer is the shared footer data: generated from the pinned copy, the pinned copy equals the website file', () => {
@@ -109,8 +101,24 @@ test('the blog footer is the shared footer data: generated from the pinned copy,
   assert.match(fs.readFileSync(path.join(ROOT, 'ghost/footer-data.pin'), 'utf8'), /^[0-9a-f]{7,40}\s*$/)
   const site = path.join(ROOT, 'server/data/footer.json')
   if (fs.existsSync(site)) assert.deepEqual(FOOTER, JSON.parse(fs.readFileSync(site, 'utf8')), 'ghost/footer-data.json is behind server/data/footer.json: re-pin')
-  for (const c of [...FOOTER.columns, FOOTER.peddle]) assert.ok(c.links.length <= 7, `${c.title} has ${c.links.length} rows`)
+  // One compact footer (owner, 2026-12-08): four columns at most, the long ones set in two sub-columns of eight rows.
+  assert.ok(FOOTER.columns.length <= 4, `${FOOTER.columns.length} columns`)
+  for (const c of FOOTER.columns) assert.ok(c.links.length <= (c.wide ? 16 : 8), `${c.title} has ${c.links.length} rows`)
   const html = read('partials/footer.hbs')
-  for (const l of [...FOOTER.columns.flatMap((c) => c.links), ...FOOTER.peddle.links, ...FOOTER.legal]) assert.ok(html.includes(`label="${l.label}"`) || html.includes(`>${l.label}</a>`), l.label)
+  const all = [...FOOTER.columns.flatMap((c) => c.links), ...FOOTER.legal]
+  for (const l of all) assert.ok(html.includes(`label="${l.label}"`) || html.includes(`>${l.label}</a>`), l.label)
+  // No link twice, no retired name, and a tagged column (Testnet) links only to other hosts, its heading being the link.
+  const heads = FOOTER.columns.filter((c) => c.href).map((c) => ({ label: c.title, href: c.href }))
+  const norm = (h) => h.replace(/\/$/, '')
+  assert.equal(new Set([...all, ...heads].map((l) => l.label)).size, all.length + heads.length, 'a footer label repeats')
+  assert.equal(new Set([...all, ...heads].map((l) => norm(l.href))).size, all.length + heads.length, 'a footer address repeats')
+  assert.ok(!/PeddleQuest|peddlequest|Gully Offerwall|Gully Social|Copy Trading/.test(JSON.stringify(FOOTER) + html), 'a retired name is in the footer')
+  assert.equal(FOOTER.peddle, undefined, 'the Peddle family is part of Products, not a group of its own')
+  for (const c of FOOTER.columns.filter((x) => x.tag)) {
+    assert.match(c.href, /^https:\/\//, `${c.title}: the heading links the product's own site`)
+    for (const l of c.links) assert.match(l.href, /^https:\/\//, `${l.label}: a link in a ${c.tag} column goes to its own host`)
+    assert.ok(html.includes(`<a href="${c.href}" target="_blank" rel="noopener noreferrer">${c.title} <span class="gl-badge">${c.tag}</span>`), `${c.title}: heading link with the ${c.tag} chip`)
+  }
+  assert.ok(!/· Testnet/.test(html), 'no Testnet tail on single links')
   assert.ok(!/products\/gully-core/.test(html), 'Gully Core must follow the data (gullycore.xyz)')
 })

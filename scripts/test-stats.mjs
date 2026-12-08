@@ -89,7 +89,7 @@ const iso = (t) => new Date(t * 1000).toISOString()
 test('every venue carries series for volume, fees and value locked, with a source per series', async () => {
   S.resetStatsForTest()
   const doc = await S.readStats()
-  assert.equal(doc.venues.length, 4)
+  assert.equal(doc.venues.length, 3)
   assert.ok(!doc.venues.some((v) => /deepcore/i.test(v.key)), 'DeepCore partnership ended 2026-10-29')
   assert.ok(!calls.some((u) => /deepcore/.test(u)), 'nothing is read from DeepCore')
   assert.ok(!doc.venues.some((v) => /cartel/i.test(v.key)), 'Cartel Family never comes back')
@@ -186,16 +186,14 @@ test("TVL: DefiLlama's history, with the venue's own reading as today's point an
   assert.equal(lastPt.t, today)
   assert.equal(lastPt.v, 72_000, "today is the Peddles API's own reading")
   assert.match(p.sources.tvl.name, /DefiLlama \+ Peddles API \(latest point\)/)
-  const q = venue(await S.readStats(), 'peddlequest')
-  assert.equal(q.series.tvl.at(-1).v, 5019, 'PeddleQuest has no API of its own: DefiLlama only')
-  assert.equal(q.sources.tvl.name, 'DefiLlama')
+  assert.equal(venue(await S.readStats(), 'peddlequest'), undefined, 'PeddleQuest is retired from this site: not a venue any more')
 })
 
 test('a venue that cannot supply a metric says so with [] and a null source, never zeros', async () => {
-  const q = venue(await S.readStats(), 'peddlequest')
-  assert.deepEqual(q.series.volume, [])
-  assert.equal(q.sources.volume, null)
-  assert.ok(q.series.fees.length > 0)
+  const q = venue(await S.readStats(), 'peddleswap')
+  assert.deepEqual(q.series.fees, [])
+  assert.equal(q.sources.fees, null)
+  assert.ok(q.series.tvl.length > 0)
 })
 
 test('an unknown DefiLlama slug degrades quietly with a note; the venue stays ok', async () => {
@@ -221,8 +219,7 @@ test('DefiLlama down: venues stay readable on their own APIs, series fall back t
   llamaDown = true
   try {
     const doc = await S.readStats()
-    assert.deepEqual(doc.totals.unread.filter((k) => k !== 'peddlequest'), [])
-    assert.equal(venue(doc, 'peddlequest').state, 'error', 'PeddleQuest has no other source, so it says unreadable')
+    assert.deepEqual(doc.totals.unread, [])
     assert.equal(venue(doc, 'peddleswap').series.volume.length, 30)
     assert.deepEqual(venue(doc, 'peddles').series.volume, [])
   } finally {
@@ -352,7 +349,7 @@ test('findIssues: unreadable, missing series, and a flat series over a moving ve
   assert.deepEqual(moved.map((i) => i.kind), ['flat'])
   assert.match(moved[0].detail, /all-time volume moved/)
   assert.deepEqual(W.findIssues(docOf(flat({ volume24hUsd: 25 }))).map((i) => i.kind), ['flat'], '24 h volume while the series is flat')
-  assert.deepEqual(W.findIssues(docOf({ key: 'peddlequest', state: 'ok', series: { volume: [], tvl: pts([1, 2]), fees: pts([1, 2]) }, volume24hUsd: null })), [], 'PeddleQuest has no volume by design')
+  assert.deepEqual(W.findIssues(docOf({ key: 'somequest', state: 'ok', series: { volume: [], tvl: pts([1, 2]), fees: pts([1, 2]) }, volume24hUsd: null })), [], 'a venue the watchdog has no expectations for raises nothing')
 })
 
 test('watchdog: ONE alert per venue per day, however many passes', async () => {
@@ -383,7 +380,7 @@ test('watchdog: ONE alert per venue per day, however many passes', async () => {
 test('watchdog: another venue is its own alert; the daily total is capped; a failed send waits an hour', async () => {
   sent.length = 0
   const day = NOW + 13 * 86_400_000
-  const many = docOf(...['peddleswap', 'peddles', 'peddlequest', 'x1', 'x2', 'x3', 'x4', 'x5'].map((key) => ({ key, state: 'error', error: 'down' })))
+  const many = docOf(...['peddleswap', 'peddles', 'x0', 'x1', 'x2', 'x3', 'x4', 'x5'].map((key) => ({ key, state: 'error', error: 'down' })))
   await W.watchdogTick({ now: day, doc: many })
   assert.equal(sent.length, W.MAX_PER_DAY, `capped at ${W.MAX_PER_DAY}`)
   await W.watchdogTick({ now: day + 20 * 60_000, doc: many })

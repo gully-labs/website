@@ -46,8 +46,9 @@ test('the first response is the page: one h1, products, footer and figures, no l
 // (scripts/test-no-testnet.mjs holds the whole rule).
 test('/projects shows mainnet figures only: no Gully Chain test-network value, block or activity chart', () => {
   assert.ok(!phtml.includes('data-chain-stat') && !/\$17\.5K/.test(phtml) && !phtml.includes('gl-live') && !phtml.includes('projects-live.js'))
-  assert.match(phtml, /<small>Value locked<\/small><b data-b="tvl">\$64\.9K<\/b>/)
-  assert.ok(!html.includes('data-b="block"') && html.includes('<small>Value locked</small><b data-b="tvl">$64.9K</b>'), 'the home page proof row reads value locked, not a block height')
+  assert.match(phtml, /<small>Value locked · PeddleSwap \+ Peddles<\/small><b data-b="tvl">\$64\.9K<\/b>/, 'the figure says whose value it is')
+  assert.match(phtml, /<small>All-time volume · Peddles<\/small>/)
+  assert.ok(!html.includes('data-b="block"') && html.includes('<small>Value locked · Peddle family</small><b data-b="tvl">$64.9K</b>'), 'the home page proof row reads value locked, not a block height')
 })
 
 test('a source that cannot be read shows a dash, never a zero or an invented figure', async () => {
@@ -142,13 +143,40 @@ test('an all-zero chart keeps its resting line and says so; a chart with activit
   assert.ok(!G.bars([], 'Maps', 'No maps in the last 24 hours').includes('g-none'), 'an unreadable source stays an empty frame, not a claim of zero')
 })
 
-test('the footer is the app column + company; every project is one link away on /projects; every project tile is on /projects', () => {
-  const F = JSON.parse(fs.readFileSync(new URL('../server/data/footer-app.json', import.meta.url), 'utf8'))
-  for (const c of F.columns) assert.ok(c.links.length <= 7, `${c.title}: ${c.links.length} rows`)
-  const app = F.columns.find((c) => c.id === 'app').links
-  assert.deepEqual(app.map((l) => l.service), APPS.map((x) => x.key), 'the footer lists the services of the app, in order')
-  for (const l of app) assert.equal(l.href, APPS.find((x) => x.key === l.service).href.replace(/#.*/, '') + (l.href.includes('#') ? l.href.slice(l.href.indexOf('#')) : ''), l.label)
-  for (const l of F.columns.flatMap((c) => c.links)) assert.ok(html.includes(`<span>${l.label}</span>`) && phtml.includes(`<span>${l.label}</span>`), `${l.label} is in the footer of both pages`)
+test('the footer is the one catalog (server/data/footer.json): compact, no link twice, no retired name; every project tile is on /projects', () => {
+  const F = JSON.parse(fs.readFileSync(new URL('../server/data/footer.json', import.meta.url), 'utf8'))
+  assert.ok(!fs.existsSync(new URL('../server/data/footer-app.json', import.meta.url)), 'one footer catalog: footer-app.json is gone')
+  assert.deepEqual(F.columns.map((c) => c.title), ['Products', 'Gully Chain', 'Company', 'Follow'])
+  for (const c of F.columns) assert.ok(c.links.length <= (c.wide ? 16 : 8), `${c.title}: ${c.links.length} rows`)
+  const all = [...F.columns.flatMap((c) => c.links), ...F.legal]
+  const heads = F.columns.filter((c) => c.href).map((c) => ({ label: c.title, href: c.href }))
+  const norm = (h) => h.replace(/\/$/, '')
+  assert.equal(new Set([...all, ...heads].map((l) => l.label)).size, all.length + heads.length, 'a footer label repeats')
+  assert.equal(new Set([...all, ...heads].map((l) => norm(l.href))).size, all.length + heads.length, 'a footer address repeats')
+  assert.ok(!/PeddleQuest|peddlequest|Gully Offerwall|Gully Social|Copy Trading/.test(JSON.stringify(F)), 'a retired name is in the footer catalog')
+  for (const want of [['Swoop Ads', 'https://swoopads.xyz'], ['Cairn', 'https://cairnfeeds.xyz'], ['PeddleSwap', 'https://peddleswap.xyz/'], ['Peddles', 'https://peddles.xyz/']]) assert.ok(F.columns[0].links.some((l) => l.label === want[0] && l.href === want[1]), `${want[0]} is under Products`)
+  assert.ok(F.columns[1].links.some((l) => l.label === 'Gully Chain app' && l.href === 'https://app.gullychain.xyz'), 'the Gully Chain app')
+  assert.match(F.brand.figures, /^Figures are read live from each service; a source that cannot be read says so\.$/)
+  for (const [name, page] of [['landing', html], ['/projects', phtml]]) {
+    const foot = page.slice(page.indexOf('<footer'), page.indexOf('</footer>'))
+    const links = [...foot.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], m[2].replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g, '').trim(), m[0]])
+    for (const l of all) assert.ok(foot.includes(`href="${l.href}"`) && foot.includes(`<span>${l.label}</span>`), `${name}: ${l.label} is in the footer`)
+    const drawn = links.filter(([href]) => href !== '/') // the kit badge links home
+    assert.equal(new Set(drawn.map(([href]) => norm(href))).size, drawn.length, `${name}: a footer address repeats`)
+    assert.equal(drawn.length, all.length + heads.length, `${name}: the footer draws the catalog and nothing else`)
+    // A tagged column: the heading is the link, with the tag as a chip; every link in it opens the product's own host in a new tab.
+    for (const c of F.columns.filter((x) => x.tag)) {
+      assert.ok(foot.includes(`href="${c.href}" target="_blank" rel="noopener noreferrer">${c.title}<span class="tg">${c.tag}</span>`), `${name}: ${c.title} heading link with its chip`)
+      for (const l of c.links) assert.ok(links.some(([href, , tag]) => href === l.href && /target="_blank"/.test(tag)), `${name}: ${l.label} opens in a new tab`)
+    }
+    assert.ok(!/· Testnet/.test(foot), `${name}: no Testnet tail on single links`)
+    assert.equal((foot.match(/powered-by-clear-(?:white|navy)\.svg/g) ?? []).length, 2, `${name}: the kit badge, dark and light`)
+    for (const l of F.legal) assert.ok(foot.includes(`href="${l.href}"`), `${name}: ${l.label}`)
+  }
+  // The header: every link keeps a name and a tooltip when its text is hidden (under 900 px).
+  const top = html.slice(html.indexOf('<header class="top"'), html.indexOf('</header>'))
+  const navLinks = [...top.matchAll(/<li><a\b([^>]*)>/g)].map((m) => m[1])
+  assert.ok(navLinks.length >= 5 && navLinks.every((t) => /aria-label="[^"]{3,}"/.test(t) && /title="[^"]{3,}"/.test(t)), 'header links carry aria-label and title')
   assert.ok(html.slice(html.indexOf('<footer')).includes('href="/projects"'), 'the footer links /projects')
   const grouped = new Set(L.GROUPS.flatMap((g) => g.keys))
   assert.deepEqual([...grouped].sort(), L.TILES.map((t) => t.key).sort(), 'every tile is in a group of /projects and every group member has a tile')

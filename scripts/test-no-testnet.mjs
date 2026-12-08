@@ -172,11 +172,11 @@ test('a test-network product is one labelled link to its own site: no page, no f
   assert.equal(H.movedPageUrl('/projects/gullychain'), 'https://gullychain.xyz/')
   // every Testnet tile links to a testnet host and carries its stage word only, also after the page script redraws
   const tiles = [...projects.matchAll(/<a class="tile" data-p="([^"]+)" data-state="[^"]*" href="([^"]+)"[^>]*>[\s\S]*?<span class="st" data-fb="([^"]*)" data-u>([^<]*)<\/span>/g)]
-  const testnet = tiles.filter((t) => t[3] === 'Testnet')
+  const testnet = tiles.filter((t) => /Testnet$/.test(t[3]))
   assert.deepEqual(testnet.map((t) => t[1]).sort(), ['bridge', 'chain', 'explorer', 'faucet', 'kre8', 'quests'])
   for (const [, key, href, , shown] of testnet) {
     assert.ok(TESTNET_LINK_HOST.test(hostOf(href)), `${key} links to its own site: ${href}`)
-    assert.equal(shown, 'Testnet', `${key} shows no figure`)
+    assert.match(shown, /^(?:Gully Chain · )?Testnet$/, `${key} shows no figure`)
     const card = G.cards(data)[key]
     assert.equal(card.value, '', `${key}: the page script has no figure to draw either`)
   }

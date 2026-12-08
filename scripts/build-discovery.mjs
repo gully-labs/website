@@ -47,7 +47,7 @@ export async function build() {
   const head = [
     '# Gully Labs',
     '',
-    '> Gully Labs builds onchain tools: a tracker of tokenised stocks against their fair price, the Holder Map, Gully Pay, Gully Security, Gully AI and a Telegram bot, plus the projects the team has shipped: the Peddle family for trading and DeFi (PeddleSwap, a DEX at https://peddleswap.xyz; Peddles, a launchpad at https://peddles.xyz; PeddleQuest, quests at https://peddlequest.xyz) and Gully Chain. Everything below is public.',
+    '> Gully Labs builds onchain tools: a tracker of tokenised stocks against their fair price, the Holder Map, Gully Pay, Gully Security, Gully AI and a Telegram bot, plus the projects the team has shipped: the Peddle family for trading and DeFi (PeddleSwap, the official DEX of Gully Chain, at https://peddleswap.xyz; Peddles, a launchpad at https://peddles.xyz) and Gully Chain. Everything below is public.',
     '',
     `Site: ${SITE}. X: https://x.com/Gully_Labs. GitHub: https://github.com/gully-labs. Telegram news: https://t.me/GullyLabsNews. Bot: https://t.me/GullyLabsBot.`,
     '',

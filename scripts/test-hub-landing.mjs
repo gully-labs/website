@@ -47,7 +47,7 @@ test('readings from live sources: each product gets its own figure', () => {
   assert.equal(R.security.kpi.v, 0, 'a real zero from the counter stays a zero')
   assert.equal(R.ai.state, 'coming')
   assert.equal(R.ai.kpi, null)
-  assert.match(R.ai.why, /GPU box/)
+  assert.match(R.ai.why, /model is not connected/)
   // Frog Hop is not in the listed quests: the newest real win, not an invented count
   assert.equal(R.studio.kpi, null)
   assert.match(R.studio.why, /^Frog Hop win \d+ min ago$/)
@@ -108,19 +108,18 @@ test('formatting and map geometry', () => {
   assert.equal(H.ago('2026-10-27T22:10:00Z', NOW), '4 h ago')
 })
 
-/* ---- the Peddle family (owner, 2026-11-05): PeddleSwap, Peddles and PeddleQuest are Gully Labs projects ---- */
+/* ---- the Peddle family (owner, 2026-11-05): PeddleSwap and Peddles are Gully Labs projects (PeddleQuest retired from this site 2026-12-08) ---- */
 const crypto = await import('node:crypto')
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(new URL(`../${p}`, import.meta.url))).digest('hex')
 
-test('Peddle family: PeddleSwap (DEX), Peddles (launchpad) and PeddleQuest, official logos byte for byte, links to their own sites', () => {
+test('Peddle family: PeddleSwap (DEX) and Peddles (launchpad), official logos byte for byte, links to their own sites', () => {
   assert.deepEqual(H.PEDDLE_FAMILY.map((p) => [p.key, p.kind, p.url]), [
-    ['peddleswap', 'DEX', 'https://peddleswap.xyz/'],
+    ['peddleswap', 'Official DEX', 'https://peddleswap.xyz/'],
     ['peddles', 'Launchpad', 'https://peddles.xyz/'],
-    ['peddlequest', 'Quests', 'https://peddlequest.xyz/'],
   ])
   // the logo files are the projects' own (public/venues/SOURCES.json): unchanged bytes
-  const want = { peddleswap: 'f773774bd341bcb8b6200bd8d2513ad67e8ec8fe38ab9e6df6d29942a5dd5239', peddles: 'cfc3e2fa5c7c215be68a3ae3f9f76fd4704232c0344aab5306cfad2821598d2e', peddlequest: 'acced9dd25adf3a7122a16a3092cbd0f76b257bc00760ad1c728695c9c143945' }
+  const want = { peddleswap: 'f773774bd341bcb8b6200bd8d2513ad67e8ec8fe38ab9e6df6d29942a5dd5239', peddles: 'cfc3e2fa5c7c215be68a3ae3f9f76fd4704232c0344aab5306cfad2821598d2e' }
   const sources = JSON.parse(read('public/venues/SOURCES.json'))
   for (const p of H.PEDDLE_FAMILY) {
     assert.equal(p.logo, sources[p.key].file, `${p.key} uses its file in public/venues`)
@@ -133,9 +132,9 @@ test('Peddle family: PeddleSwap (DEX), Peddles (launchpad) and PeddleQuest, offi
   for (const p of H.PEDDLE_FAMILY) assert.match(projects, new RegExp(`slug: '${p.page}',\\s+key: '${p.key}',\\s+family: 'Peddle'`), p.key)
 })
 
-test('product count: eleven projects (eight Gully-named + the Peddle family) are on /projects; the home page is the app (2026-11-20)', async () => {
-  assert.equal(H.PRODUCT_COUNT, 11)
-  assert.equal(H.PRODUCT_COUNT_WORD, 'eleven')
+test('product count: ten projects (eight Gully-named + PeddleSwap and Peddles) are on /projects; the home page is the app (2026-11-20)', async () => {
+  assert.equal(H.PRODUCT_COUNT, 10)
+  assert.equal(H.PRODUCT_COUNT_WORD, 'ten')
   assert.ok(H.LANDING_TITLE.length + 13 <= 60 && H.LANDING_DESCRIPTION.length >= 120 && H.LANDING_DESCRIPTION.length <= 160, 'the home title and description are in range')
   // The server's head tags come from the same table as the page's (src/content/seoPages.ts, through
   // server/data/page-content.json), and its list from src/content/appServices.ts (home) and hubData (/projects).
@@ -154,20 +153,18 @@ test('product count: eleven projects (eight Gully-named + the Peddle family) are
   // llms.txt / llms-full.txt name the family and link the two sites
   for (const f of ['server/data/llms.txt', 'server/data/llms-full.txt']) {
     const t = read(f)
-    assert.match(t.split('\n').slice(0, 4).join('\n'), /Peddle family for trading and DeFi \(PeddleSwap, a DEX at https:\/\/peddleswap\.xyz; Peddles, a launchpad at https:\/\/peddles\.xyz/, f)
+    assert.match(t.split('\n').slice(0, 4).join('\n'), /Peddle family for trading and DeFi \(PeddleSwap, the official DEX of Gully Chain, at https:\/\/peddleswap\.xyz; Peddles, a launchpad at https:\/\/peddles\.xyz\)/, f)
     assert.ok(t.includes('- [PeddleSwap](https://peddleswap.xyz/): A Gully Labs project (Peddle family, DEX).'), f)
     assert.ok(t.includes('- [Peddles](https://peddles.xyz/): A Gully Labs project (Peddle family, Launchpad).'), f)
   }
   // /projects (server-drawn, server/landing.mjs), /ecosystem and the footer present them
-  assert.ok(read('server/landing.mjs').includes("keys: ['peddleswap', 'peddles', 'peddlequest']"))
+  assert.ok(read('server/landing.mjs').includes("keys: ['peddleswap', 'peddles']"))
   assert.ok(read('src/pages/Ecosystem.tsx').includes('FAMILY'))
-  // the site footer lists the family under "Peddle" (external hosts open in a new tab through NavLink's href branch);
-  // the header and the Menu sheet do not change
-  const chrome = read('src/console/Chrome.tsx')
-  const foot = chrome.slice(chrome.indexOf('export function ConsoleFooter'))
-  assert.ok(foot.includes('data-testid="footer-peddle"') && foot.includes('PEDDLE_LINKS.map'), 'Peddle group in the footer')
-  assert.ok(chrome.includes("PEDDLE_FAMILY.map((p) => ({ label: p.name, icon: PEDDLE_ICON[p.key], href: p.url }))"))
-  assert.equal(chrome.slice(0, chrome.indexOf('export function ConsoleFooter')).split('PEDDLE_LINKS').length - 1, 1, 'defined once above, used only in the footer')
+  // the site footer lists PeddleSwap and Peddles under Products, from the one footer catalog (server/data/footer.json)
+  const footer = JSON.parse(read('server/data/footer.json'))
+  const labels = JSON.stringify(footer)
+  for (const p of H.PEDDLE_FAMILY) assert.ok(labels.includes(`"${p.name}"`) && labels.includes(p.url), `${p.name} in the footer catalog`)
+  assert.ok(!/PeddleQuest/i.test(labels), 'PeddleQuest is retired from this site')
   // the sitemap carries their pages
   const { sitemapFor } = await import('../server/seo.mjs')
   const xml = sitemapFor('gullylabs.xyz')
@@ -180,7 +177,6 @@ test('Peddle family readings: live figures from /api/stats, nothing invented', (
     venues: [
       { key: 'peddleswap', state: 'ok', tvlUsd: 52310.5, volumeAllUsd: null, volume30dUsd: 4100.25, volume24hUsd: 90, feesAllUsd: null, fees24hUsd: 0.27, series: { volume: [day(0, 100), day(1, 140), day(2, 90)], fees: [], tvl: [day(0, 50000), day(1, 52000)] } },
       { key: 'peddles', state: 'ok', tvlUsd: 19090.9, volumeAllUsd: 6373.01, volume24hUsd: 12, feesAllUsd: 431.24, fees24hUsd: 1, daily: [day(0, 10), day(1, 30)] },
-      { key: 'peddlequest', state: 'error' },
       { key: 'gullychain', state: 'ok', tvlUsd: 1 },
     ],
   }
@@ -192,15 +188,16 @@ test('Peddle family readings: live figures from /api/stats, nothing invented', (
   assert.deepEqual(R.peddles.volume, { label: 'volume, all time', v: 6373.01 })
   assert.deepEqual(R.peddles.fees, { label: 'fees, all time', v: 431.24 })
   assert.deepEqual(R.peddles.spark, [10, 30], 'older documents: the daily volume')
-  assert.equal(R.peddlequest.state, 'error')
-  assert.equal(R.peddlequest.tvl, null)
-  assert.match(R.peddlequest.why, /unreadable/)
+  assert.equal(R.peddlequest, undefined, 'PeddleQuest is retired from this site')
+  const down = H.peddleReadings({ venues: [{ key: 'peddles', state: 'error' }] })
+  assert.deepEqual([down.peddles.state, down.peddles.tvl], ['error', null])
+  assert.match(down.peddles.why, /unreadable/)
   // a venue with value locked but no volume history draws its value locked
-  const tvlOnly = H.peddleReadings({ venues: [{ key: 'peddlequest', state: 'ok', tvlUsd: 400, volumeAllUsd: null, volume24hUsd: null, series: { volume: [], tvl: [day(0, 380), day(1, 400)] } }] })
-  assert.deepEqual([tvlOnly.peddlequest.spark, tvlOnly.peddlequest.sparkOf, tvlOnly.peddlequest.volume], [[380, 400], 'tvl', null])
+  const tvlOnly = H.peddleReadings({ venues: [{ key: 'peddleswap', state: 'ok', tvlUsd: 400, volumeAllUsd: null, volume24hUsd: null, series: { volume: [], tvl: [day(0, 380), day(1, 400)] } }] })
+  assert.deepEqual([tvlOnly.peddleswap.spark, tvlOnly.peddleswap.sparkOf, tvlOnly.peddleswap.volume], [[380, 400], 'tvl', null])
   // a real zero stays a zero; a missing figure stays missing
   const zero = H.peddleReadings({ venues: [{ key: 'peddles', state: 'ok', tvlUsd: 0, volumeAllUsd: null, volume24hUsd: null }] })
   assert.deepEqual([zero.peddles.tvl, zero.peddles.volume, zero.peddles.fees], [{ label: 'value locked', v: 0 }, null, null])
   // before the first answer: loading, no figures
-  for (const k of ['peddleswap', 'peddles', 'peddlequest']) assert.deepEqual([H.peddleReadings(null)[k].state, H.peddleReadings(null)[k].tvl], ['loading', null])
+  for (const k of ['peddleswap', 'peddles']) assert.deepEqual([H.peddleReadings(null)[k].state, H.peddleReadings(null)[k].tvl], ['loading', null])
 })

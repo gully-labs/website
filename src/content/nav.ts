@@ -35,25 +35,90 @@ export const PAGES_NAV: NavLinkDef[] = [
   { label: 'Status', to: '/status' },
 ]
 
-export const FOOTER_LINKS: NavLinkDef[] = [
-  { label: 'Projects', to: '/projects' },
-  { label: 'Docs', href: NAV_DOCS_URL },
-  { label: 'App', href: NAV_APP_URL },
-  { label: 'Status', to: '/status' },
-  { label: 'X', href: 'https://x.com/Gully_Labs' },
-  { label: 'Telegram', href: 'https://t.me/GullyLabsNews' },
-  { label: 'GitHub', href: 'https://github.com/gully-labs' },
-]
+/* The footer (owner, 2026-12-08: one compact footer, no link twice). ONE catalog for every surface:
+   server/data/footer.json holds the same columns for the server-drawn pages and the blog theme, and
+   scripts/test-hub-nav.mjs fails when the two differ, when a label or an address repeats, or when a retired name
+   comes back. `icon` is a Lucide name (server/landing-icons.mjs; src/console/Chrome.tsx maps it to the component). */
+export interface FooterLinkDef extends NavLinkDef {
+  icon: string
+}
+export interface FooterColumnDef {
+  id: string
+  title: string
+  /** Set in two sub-columns where there is room. */
+  wide?: boolean
+  /** A chip beside the heading. A column with a tag links only to each product's own host, in a new tab. */
+  tag?: string
+  /** Where the heading itself goes (so the tag is only ever the label of a link). */
+  href?: string
+  links: FooterLinkDef[]
+}
 
-/** The footer's second row, on every page but the home page (which links these in its own sections). */
-export const FOOTER_MORE: NavLinkDef[] = [
-  { label: 'Projects', to: '/projects' },
-  { label: 'Services', to: '/services' },
-  { label: 'Tracker', to: '/tracker' },
-  { label: 'Gully Score', to: '/score' },
-  { label: 'Pricing', to: '/pricing' },
-  { label: 'Gully AI', to: '/ask' },
-  { label: 'Gully ID sign-in', to: '/gully-id' },
+export const FOOTER_COLUMNS: FooterColumnDef[] = [
+  {
+    id: 'products',
+    title: 'Products',
+    wide: true,
+    links: [
+      { label: 'Gully Core', href: 'https://gullycore.xyz', icon: 'rocket' },
+      { label: 'Gully ID', to: '/products/gully-id', icon: 'fingerprint-pattern' },
+      { label: 'Gully Pay', to: '/products/pay', icon: 'credit-card' },
+      { label: 'Gully RPC', to: '/products/rpc', icon: 'server' },
+      { label: 'HolderMaps', to: '/products/holders', icon: 'map' },
+      { label: 'Gully Security', to: '/products/security', icon: 'shield-check' },
+      { label: 'Gully AI', to: '/products/ai', icon: 'sparkles' },
+      { label: 'Gully Multisig', to: '/products/safe', icon: 'vault' },
+      { label: 'Gully Studio', to: '/products/studio', icon: 'gamepad-2' },
+      { label: 'Gully IPFS', to: '/products/ipfs', icon: 'hard-drive' },
+      { label: 'Swoop Ads', href: 'https://swoopads.xyz', icon: 'radar' },
+      { label: 'Cairn', href: 'https://cairnfeeds.xyz', icon: 'chart-line' },
+      { label: 'Stock tracker', to: '/tracker', icon: 'chart-candlestick' },
+      { label: 'Gully Score', to: '/score', icon: 'gauge' },
+      { label: 'PeddleSwap', href: 'https://peddleswap.xyz/', icon: 'arrow-left-right' },
+      { label: 'Peddles', href: 'https://peddles.xyz/', icon: 'rocket' },
+    ],
+  },
+  {
+    id: 'chain',
+    title: 'Gully Chain',
+    tag: 'Testnet',
+    href: 'https://gullychain.xyz',
+    links: [
+      { label: 'Gully Chain app', href: 'https://app.gullychain.xyz', icon: 'layout-grid' },
+      { label: 'kre8', href: 'https://testnet.kre8.fun', icon: 'play' },
+      { label: 'Bridge', href: 'https://testnet-bridge.gullychain.xyz', icon: 'link' },
+      { label: 'Explorer', href: 'https://testnet.gullyscan.xyz', icon: 'layers' },
+      { label: 'Faucet', href: 'https://faucet.gullychain.xyz', icon: 'gift' },
+      { label: 'Quests', href: 'https://testnet.kre8.fun/quests', icon: 'trophy' },
+      { label: 'Docs for builders', href: 'https://docs.gullychain.xyz', icon: 'code-xml' },
+    ],
+  },
+  {
+    id: 'company',
+    title: 'Company',
+    wide: true,
+    links: [
+      { label: 'Projects', to: '/projects', icon: 'boxes' },
+      { label: 'Services', to: '/services', icon: 'briefcase' },
+      { label: 'Pricing', to: '/pricing', icon: 'tag' },
+      { label: 'Gully Labs app', href: NAV_APP_URL, icon: 'zap' },
+      { label: 'Docs', href: NAV_DOCS_URL, icon: 'book-open' },
+      { label: 'Blog', href: NAV_BLOG_URL, icon: 'message-circle' },
+      { label: 'Status', to: '/status', icon: 'activity' },
+      { label: 'Ask Zayden', to: '/ask', icon: 'sparkles' },
+      { label: 'Gully ID sign-in', to: '/gully-id', icon: 'key-round' },
+      { label: 'Contact', to: '/services#contact', icon: 'mail' },
+    ],
+  },
+  {
+    id: 'follow',
+    title: 'Follow',
+    links: [
+      { label: 'X', href: 'https://x.com/Gully_Labs', icon: 'arrow-up-right' },
+      { label: 'Telegram', href: 'https://t.me/GullyLabsNews', icon: 'send' },
+      { label: 'GitHub', href: 'https://github.com/gully-labs', icon: 'box' },
+    ],
+  },
 ]
 
 /** Every page: the Terms, the Privacy Policy and the index of every Gully product's (2026-11-03). */
@@ -63,5 +128,6 @@ export const FOOTER_LEGAL: NavLinkDef[] = [
   { label: 'Legal', to: '/legal' },
 ]
 
-export const FOOTER_TAGLINE = 'You Think It, We Ship It. · Web3 product studio and development services'
-export const FOOTER_COPY = '© 2026 Gully Labs LLC · Figures are read live from each product; a source that cannot be read says so.'
+export const FOOTER_TAGLINE = 'You Think It, We Ship It. Web3 product studio and development services'
+export const FOOTER_COPY = '© 2026 Gully Labs LLC'
+export const FOOTER_FIGURES = 'Figures are read live from each service; a source that cannot be read says so.'

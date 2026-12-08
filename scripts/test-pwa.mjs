@@ -247,7 +247,7 @@ await step('install card on the site', async () => {
   check('the install card reads "Install Gully Labs" with an Install button and a dismiss', (await installCard(page).textContent()).includes('Install Gully Labs') && (await page.getByTestId('pwa-install').isVisible()) && (await page.getByTestId('pwa-dismiss').isVisible()))
   await page.getByTestId('pwa-install').click()
   check('Install shows the browser prompt, then the card goes', (await page.evaluate(() => window.__prompted)) === 1 && (await installCard(page).count()) === 0)
-  // Dismiss: remembered for 30 days.
+  // Dismiss: remembered for good (owner, 2026-12-08).
   await fireInstallPrompt(page)
   await installCard(page).waitFor({ timeout: 8000 })
   await page.getByTestId('pwa-dismiss').click()
@@ -255,12 +255,12 @@ await step('install card on the site', async () => {
   await page.reload()
   await fireInstallPrompt(page)
   await page.waitForTimeout(3600)
-  check('dismissed: the card stays away after a reload (30 days)', (await installCard(page).count()) === 0)
+  check('dismissed: the card stays away after a reload', (await installCard(page).count()) === 0)
   await page.evaluate(() => localStorage.setItem('gl-pwa-install-dismissed', String(Date.now() - 31 * 86_400_000)))
   await page.reload()
   await fireInstallPrompt(page)
-  await installCard(page).waitFor({ timeout: 8000 })
-  check('a dismissal older than 30 days no longer counts', await installCard(page).isVisible())
+  await page.waitForTimeout(3600)
+  check('a dismissal older than 30 days still counts: the card never comes back', (await installCard(page).count()) === 0)
   await ctx.close()
   // Already installed: standalone display mode.
   const sctx = await ctxFor()
@@ -363,14 +363,27 @@ await step('layout at 390 px', async () => {
   check('site 390: the install card is compact (one row)', c.height <= 72, `${Math.round(c.height)} px`)
   let [sw, vw] = await hscroll(page)
   check('site 390: no horizontal scroll with the install card', sw <= vw, `${sw} / ${vw}`)
-  // Scroll to the bottom: the dock's Back to top appears; still no overlap.
+  // 44 px targets on the card.
+  const taps = []
+  for (const id of ['pwa-install', 'pwa-dismiss']) taps.push(await box(page.getByTestId(id)))
+  check('site 390: Install and the X are 44 px targets', taps.every((b) => b && b.width >= 43.5 && b.height >= 43.5), JSON.stringify(taps))
+  // Scroll to the bottom: the dock comes to rest in the footer's free corner and the card steps aside, so nothing
+  // covers a footer link (owner, 2026-12-08).
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await page.waitForTimeout(600)
   const btt = page.getByTestId('corner-dock').locator('button, a')
   const dockBoxes = []
   for (const el of await btt.all()) if (await el.isVisible()) dockBoxes.push(await box(el))
+  check('site 390: at the end of the page the install card is out of the way', !(await installCard(page).isVisible()))
+  const links = await page.evaluate(() => [...document.querySelectorAll('footer a')].map((a) => { const r = a.getBoundingClientRect(); return { t: a.textContent.trim().slice(0, 24), x: r.x, y: r.y, width: r.width, height: r.height } }).filter((r) => r.width > 0))
+  const covered = links.filter((l) => dockBoxes.some((d) => overlap(l, d)))
+  check('site 390: at the end of the page the dock covers no footer link', dockBoxes.length >= 1 && links.length > 20 && covered.length === 0, JSON.stringify({ covered, dockBoxes }))
+  // Back up the page the card returns, clear of every control in the dock.
+  await page.evaluate(() => window.scrollTo(0, 600))
+  await page.waitForTimeout(600)
   c = await box(installCard(page))
-  check('site 390: the card clears every control in the dock after scrolling down', dockBoxes.length >= 1 && dockBoxes.every((d) => !overlap(c, d)), JSON.stringify({ c, dockBoxes }))
+  f = await box(fab)
+  check('site 390: scrolled back up, the card is shown again and clears the dock', (await installCard(page).isVisible()) && !overlap(c, f), JSON.stringify({ c, f }))
   await page.getByTestId('pwa-dismiss').click()
   // The update card takes the same slot.
   deployNewBuild('e2e-layout')

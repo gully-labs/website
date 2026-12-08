@@ -1,4 +1,4 @@
-/* GET /api/peddles/onchain (server/peddles.mjs), typed: Peddles' and PeddleQuest's figures per chain, read from their
+/* GET /api/peddles/onchain (server/peddles.mjs), typed: Peddles' figures per chain, read from its
    contracts, and every contract in Peddles' docs with whether it has code on chain and what is read from it. */
 import { useEffect, useState } from 'react'
 

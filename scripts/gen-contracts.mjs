@@ -98,7 +98,7 @@ for (const [chainId, source] of [
     name: 'Gully Labs: Treasury',
     role: pay
       ? 'Gully Labs treasury Safe (2-of-3, Safe 1.5.0). Receives plan payments and is the fee address (feeAddress) of every Gully Pay fee split.'
-      : 'Gully Labs treasury Safe (2-of-3, Safe 1.5.0), the same address as on every other chain. Owner and treasury of the PeddleQuest contracts on this chain.',
+      : 'Gully Labs treasury Safe (2-of-3, Safe 1.5.0), the same address as on every other chain.',
     kind: pay ? ['treasury', 'fee-address'] : ['treasury'],
     project: 'Gully Labs',
     source,
@@ -217,7 +217,9 @@ fs.mkdirSync(path.dirname(CACHE), { recursive: true })
 fs.writeFileSync(CACHE, JSON.stringify(cache, null, 1) + '\n')
 
 // ------------------------------------------------------------------------------------------ write
-const order = { 'Gully Labs': 0, Peddles: 2, PeddleSwap: 3, PeddleQuest: 4 }
+// PeddleQuest is retired from this site (owner, 2026-12-08): its contracts are read above but never listed.
+for (let i = entries.length - 1; i >= 0; i--) if (entries[i].project === 'PeddleQuest') entries.splice(i, 1)
+const order = { 'Gully Labs': 0, Peddles: 2, PeddleSwap: 3 }
 entries.sort((a, b) => order[a.project] - order[b.project] || a.chainId - b.chainId || a.name.localeCompare(b.name))
 const block = `// BEGIN ENTRIES\nexport const contracts: ContractEntry[] = [\n${entries.map((e) => `  ${JSON.stringify(e)},`).join('\n')}\n]\n// END ENTRIES`
 const src = fs.readFileSync(OUT, 'utf8')

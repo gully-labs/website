@@ -27,7 +27,7 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
   },
   '/projects': {
     title: 'Projects: everything else we build',
-    description: 'Every Gully Labs project, read live: Gully Core, Gully Chain, kre8, Gully Pay, Gully ID, Gully RPC, HolderMaps, Gully Security, Gully Studio and Peddle.',
+    description: 'Every Gully Labs project, read live: Gully Core, Gully Chain, kre8, Swoop Ads, Cairn, Gully Pay, Gully ID, Gully RPC, HolderMaps, Gully Security and more.',
   },
   '/downloads': {
     title: 'Downloads: every Gully app, plugin and package',

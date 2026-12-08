@@ -23,9 +23,9 @@ export const MAX_PER_DAY = 6
 const RETRY_MS = 3_600_000
 export const REPEAT_MS = 7 * 86_400_000
 const FLAT_DAYS = 3
-// Series a venue is expected to draw. PeddleQuest is quests, not trading: no volume.
-const EXPECT = { peddleswap: ['volume', 'tvl'], peddles: ['volume', 'tvl'], peddlequest: ['tvl', 'fees'] }
-const NAMES = { peddleswap: 'PeddleSwap', peddles: 'Peddles', peddlequest: 'PeddleQuest' }
+// Series a venue is expected to draw.
+const EXPECT = { peddleswap: ['volume', 'tvl'], peddles: ['volume', 'tvl'] }
+const NAMES = { peddleswap: 'PeddleSwap', peddles: 'Peddles' }
 
 const FILE = () => path.join(DATA_DIR, 'stats-watchdog.json')
 const readState = () => {

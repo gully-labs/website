@@ -740,7 +740,7 @@ export const features: Feature[] = [
     status: "live",
     summary: "The home page shows live figures read from each Gully Labs project's own public API, each with its source.",
     facts: [
-      "Venues read: PeddleSwap, Peddles and PeddleQuest (server/stats.mjs).",
+      "Venues read: PeddleSwap and Peddles (server/stats.mjs).",
       "A venue that cannot be read is reported as an error, never as zeros; a token-denominated figure is never added to a dollar total."
     ],
     url: "https://gullylabs.xyz/",
@@ -1087,17 +1087,16 @@ export const features: Feature[] = [
   {
     id: "peddles-onchain-ledger",
     product: "Ecosystem",
-    name: "Peddles and PeddleQuest read on chain",
+    name: "Peddles read on chain",
     status: "building",
-    summary: "Peddles and PeddleQuest figures would be read straight from their contracts instead of only from the venues' APIs, with a live ledger series and an on-chain panel on their project pages.",
+    summary: "Peddles figures would be read straight from its contracts instead of only from the venue's API, with a live ledger series and an on-chain panel on its project page.",
     facts: [
       "Chains read: Base 8453, Robinhood Chain 4663, Arc 5042 and BNB Chain 56.",
-      "Reads PoolRegistered, FeeAccrued, SniperFeeAccrued, CreatorSwept, HoldersSwept, LaunchFeePaid, FeeCollected, CollectionCreated, BuybackAndBurn (Base), PeddleQuest escrow, promotion market and badge events, and Uniswap v4 PoolManager Swap, ModifyLiquidity and Initialize events.",
-      "PeddleQuest contracts are at the same addresses on all four chains: escrow 0x16267bE6D067b3d411bf779B5aD041f9eba4CadE, market 0x704E5eA6752EbfcEDB377512b67c0138461f4849, badge 0x6DA219d4072A91665F702e34ca6CcaCd3eA7AE91.",
+      "Reads PoolRegistered, FeeAccrued, SniperFeeAccrued, CreatorSwept, HoldersSwept, LaunchFeePaid, FeeCollected, CollectionCreated, BuybackAndBurn (Base), and Uniswap v4 PoolManager Swap, ModifyLiquidity and Initialize events.",
       "Backfills once from the fee hook's deploy block, then updates every 30 seconds (PEDDLES_LOOP=off disables it). Contracts are re-checked for code at runtime.",
       "Endpoint GET /api/peddles/onchain (cache 20 s); also available as a Vercel function.",
       "DefiLlama stays as a cross-check; if our all-time differs by more than 10% ours is shown with a footnote. An asset with no price feed is counted as unpriced, never as $0.",
-      "The home hero ledger gains a pulsing live dot and a LIVE swap counter; project pages for peddles and peddlequest gain an on-chain panel listing each contract with a link to the explorer."
+      "The home hero ledger gains a pulsing live dot and a LIVE swap counter; the Peddles project page gains an on-chain panel listing each contract with a link to the explorer."
     ],
     url: "https://gullylabs.xyz/projects/peddles",
     source: [
@@ -1509,11 +1508,12 @@ export const features: Feature[] = [
     id: "deepcore-dev-tools",
     product: "Gully Core",
     name: "SDK, widgets and scaffolders",
-    status: "planned",
-    summary: "An SDK, a CLI, swap widgets and project scaffolders for builders; the packages are not on npm yet.",
+    status: "live",
+    summary: "An SDK, a CLI, swap widgets and project scaffolders for builders, published on npm under @gullylabs.",
     facts: [
-      "The SDK (@gullylabs/gully-core-sdk), the CLI and the Mini App are built and tested but the manifest lists them as planned until the packages are published on npm (owner rule: only once Gully Core is live on every chain it targets).",
-      "The HTTP API (/v1 on app.gullycore.xyz) and the swap box embed are live on every chain the manifest lists as live; the Telegram buy bot and the listings kit run on testnet."
+      "On npm: @gullylabs/core-sdk, @gullylabs/core-cli, @gullylabs/create-core-app, @gullylabs/core-widgets and @gullylabs/core-connect. The source is public at github.com/gully-labs/gully-core-sdk (MIT).",
+      "The SDK address book covers Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium.",
+      "The HTTP API (/v1 on app.gullycore.xyz) and the swap box embed are live on every chain the manifest lists as live."
     ],
     url: "https://gullycore.xyz/",
     source: [
@@ -1763,83 +1763,6 @@ export const features: Feature[] = [
       "peddles-arcade:CLAUDE.md",
       "peddles-arcade:docs/architecture.md",
       "peddles-launchpad:CLAUDE.md"
-    ]
-  },
-  {
-    id: "peddlequest-escrow",
-    product: "PeddleQuest",
-    name: "Quest reward escrow",
-    status: "live",
-    summary: "Quest reward pools are escrowed on chain first and paid out by Merkle proof.",
-    facts: [
-      "PeddlesQuestEscrow holds reward pools; creator deposits gross and the fee is taken once at deposit, never from participants",
-      "Participants claim by Merkle proof; the operator publishes the root",
-      "Same contract addresses on Base 8453, Robinhood Chain 4663, BSC 56 and Arc 5042 per docs/monetization.md (escrow 0x16267bE6...)",
-      "Contracts are described as unaudited; the repo says never to claim an audit",
-      "Starting fee model: quest creation free, deposit fee 3% (permanent cap 10%), per-quest pool cap $100,000"
-    ],
-    url: "https://peddlequest.xyz",
-    source: [
-      "peddles-quest:contracts/src/PeddlesQuestEscrow.sol",
-      "peddles-quest:docs/monetization.md",
-      "peddles-quest:CLAUDE.md"
-    ]
-  },
-  {
-    id: "peddlequest-badges",
-    product: "PeddleQuest",
-    name: "Soulbound badges",
-    status: "live",
-    summary: "An optional non-transferable proof-of-completion badge minted after a quest.",
-    facts: [
-      "PeddlesQuestBadge is soulbound; transfers revert with a Soulbound error",
-      "Badge mint fee starts at $0.30 with a $10 permanent cap",
-      "PeddlesQuestBadge address 0x6DA219d4... is the same on all four chains per docs/monetization.md"
-    ],
-    url: "https://peddlequest.xyz",
-    source: [
-      "peddles-quest:contracts/src/PeddlesQuestBadge.sol",
-      "peddles-quest:docs/monetization.md",
-      "peddles-quest:docs/badges.md"
-    ]
-  },
-  {
-    id: "peddlequest-promotion",
-    product: "PeddleQuest",
-    name: "Promotion slots",
-    status: "live",
-    summary: "Trending and banner placement is sold on chain, so what was bought is publicly recorded.",
-    facts: [
-      "PeddlesPromotionMarket sells time-boxed trending slots and banners for native currency, flat rate per day",
-      "Starting rate is $3 per day with a $500 per day cap",
-      "Proceeds go to the treasury"
-    ],
-    url: "https://peddlequest.xyz",
-    source: [
-      "peddles-quest:contracts/src/PeddlesPromotionMarket.sol",
-      "peddles-quest:CLAUDE.md",
-      "peddles-quest:docs/monetization.md"
-    ]
-  },
-  {
-    id: "peddlequest-verification-sybil",
-    product: "PeddleQuest",
-    name: "Task verification and eligibility rules",
-    status: "live",
-    summary: "Off-chain checks for X, Discord and wallet tasks, with eligibility and sybil rules set in the quest wizard.",
-    facts: [
-      "Docs cover X verification, Discord verification and general verification",
-      "Quest wizard has an Eligibility step (src/modules/quest/pq-wizard/steps/EligibilityStep.tsx) that references sybil rules",
-      "Frontend routes include quest, leaderboard, loyalty, referral-invite and profile",
-      "Production builds carry the four mainnets only (testnets disabled)"
-    ],
-    url: "https://peddlequest.xyz",
-    source: [
-      "peddles-quest:docs/verification.md",
-      "peddles-quest:docs/x-verification.md",
-      "peddles-quest:docs/discord-verification.md",
-      "peddles-quest:src/modules/quest/pq-wizard/steps/EligibilityStep.tsx",
-      "peddles-quest:CLAUDE.md"
     ]
   },
   {

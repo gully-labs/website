@@ -9,9 +9,12 @@
   "nav": "sites/_shared/gullycore-nav/nav.json",
   "fees": "sites/_gullycore/live-reads.json",
   "launchFee": "sites/_gullycore/launch-fee.json",
+  "feeSchedule": "sites/_gullycore/fee-schedule.json",
+  "swap": "sites/_gullycore/swap-routes.json",
   "appRoutes": "sites/_gullycore/app-routes.json @ 24047d15",
   "docs": "sites/_gullycore/docs/*.md",
-  "demos": "sites/_shared/gullycore-demos/projects.json"
+  "demos": "sites/_shared/gullycore-demos/projects.json",
+  "solana": "sites/_gullycore/solana.json + records/gully-core-solana-<cluster>.json"
  },
  "ia": {
   "menu": [
@@ -351,6 +354,7 @@
    "contracts": [
     "fillRouter"
    ],
+   "servedBy": "routerApi",
    "app": {
     "path": "swap",
     "url": "https://app.gullycore.xyz/app/swap",
@@ -759,8 +763,8 @@
    "note": null,
    "motif": "domain",
    "state": {
-    "kind": "coming",
-    "label": "Building"
+    "kind": "live",
+    "label": "Live"
    },
    "contracts": [],
    "app": {
@@ -775,13 +779,13 @@
     "external": false
    },
    "status": {
-    "56": "coming",
+    "56": "live",
     "999": "coming",
-    "4663": "coming",
-    "6714": "coming",
-    "8453": "coming",
-    "99901": "coming",
-    "485590": "coming"
+    "4663": "live",
+    "6714": "live",
+    "8453": "live",
+    "99901": "live",
+    "485590": "live"
    }
   },
   {
@@ -820,12 +824,12 @@
    "id": "verify",
    "name": "Verified source",
    "group": "manage",
-   "line": "Every contract’s source is public on our Sourcify.",
+   "line": "Every contract’s source is public.",
    "note": null,
    "motif": "verify",
    "state": {
     "kind": "live",
-    "label": "On Sourcify"
+    "label": "Verified"
    },
    "contracts": [],
    "app": null,
@@ -859,10 +863,10 @@
    "contracts": [],
    "app": null,
    "docs": {
-    "href": "https://gullycore.xyz/brand/07-badges/powered-by-ink-680x240.svg",
-    "slug": null,
-    "exists": null,
-    "external": true
+    "href": "https://docs.gullycore.xyz/badge/",
+    "slug": "badge",
+    "exists": true,
+    "external": false
    },
    "status": {
     "56": "live",
@@ -888,10 +892,10 @@
    "contracts": [],
    "app": null,
    "docs": {
-    "href": "https://gullyid.xyz",
-    "slug": null,
-    "exists": null,
-    "external": true
+    "href": "https://docs.gullycore.xyz/sign-in/",
+    "slug": "sign-in",
+    "exists": true,
+    "external": false
    },
    "status": {
     "56": "live",
@@ -911,8 +915,8 @@
    "note": null,
    "motif": "sdk",
    "state": {
-    "kind": "planned",
-    "label": "From a checkout"
+    "kind": "live",
+    "label": "On npm"
    },
    "contracts": [],
    "app": null,
@@ -923,13 +927,13 @@
     "external": false
    },
    "status": {
-    "56": "planned",
+    "56": "live",
     "999": "coming",
-    "4663": "planned",
-    "6714": "planned",
-    "8453": "planned",
-    "99901": "planned",
-    "485590": "planned"
+    "4663": "live",
+    "6714": "live",
+    "8453": "live",
+    "99901": "live",
+    "485590": "live"
    }
   },
   {
@@ -940,8 +944,8 @@
    "note": null,
    "motif": "cli",
    "state": {
-    "kind": "planned",
-    "label": "From a checkout"
+    "kind": "live",
+    "label": "On npm"
    },
    "contracts": [],
    "app": null,
@@ -952,13 +956,13 @@
     "external": false
    },
    "status": {
-    "56": "planned",
+    "56": "live",
     "999": "coming",
-    "4663": "planned",
-    "6714": "planned",
-    "8453": "planned",
-    "99901": "planned",
-    "485590": "planned"
+    "4663": "live",
+    "6714": "live",
+    "8453": "live",
+    "99901": "live",
+    "485590": "live"
    }
   },
   {
@@ -1035,7 +1039,7 @@
    "docs": {
     "href": "https://docs.gullycore.xyz/mini-app/",
     "slug": "mini-app",
-    "exists": false,
+    "exists": true,
     "external": false
    },
    "status": {
@@ -1062,10 +1066,10 @@
    "contracts": [],
    "app": null,
    "docs": {
-    "href": "https://t.me/GullyBuyBot",
-    "slug": null,
-    "exists": null,
-    "external": true
+    "href": "https://docs.gullycore.xyz/buy-bot/",
+    "slug": "buy-bot",
+    "exists": true,
+    "external": false
    },
    "status": {
     "56": "testnet",
@@ -1659,7 +1663,7 @@
    "native": "ETH",
    "quote": "ETH",
    "note": null,
-   "rpc": "https://rpc.gullychain.xyz",
+   "rpc": "https://testnet-rpc.gullychain.xyz",
    "explorer": "https://testnet.gullyscan.xyz",
    "app": "https://testnet.gullycore.xyz/",
    "governance": "1-of-1 Safe",
@@ -1676,7 +1680,7 @@
     "kre8": true
    },
    "health": {
-    "rpc": "https://rpc.gullychain.xyz"
+    "rpc": "https://testnet-rpc.gullychain.xyz"
    },
    "deployment": {
     "version": "1.0.0-testnet",
@@ -4067,7 +4071,7 @@
    "explorer": "https://elysium.kinetiq.xyz/explorer",
    "app": "https://app.gullycore.xyz/",
    "governance": null,
-   "icon": "https://gullycore.xyz/chains/elysium.png",
+   "icon": "https://gullycore.xyz/chains/elysium.svg",
    "statusBy": {
     "multisig": "live"
    },
@@ -4595,6 +4599,507 @@
    }
   }
  ],
+ "swap": {
+  "note": "One honest swap list. status: live (Gully Core pools swap now), testnet, soon (not open). routedFills: live/testnet = best price across other venues is on; core-pools-only = no other venue on this chain; off = other venues exist but routing is not switched on yet.",
+  "routerApi": {
+   "serves": [
+    485590,
+    6714,
+    8453,
+    56,
+    4663,
+    99901
+   ],
+   "checkedAt": "2026-12-05",
+   "readBy": "GET /v1/chains/<chainId>/sources"
+  },
+  "fees": {
+   "feeSchedule": "fillRouterFee",
+   "fillRouterFeeBps": 15,
+   "onCorePools": 0,
+   "builderFeePct": 0.3
+  },
+  "chains": [
+   {
+    "chainId": 6714,
+    "key": "anubis",
+    "name": "Anubis Network",
+    "family": "evm",
+    "native": "gasDAI",
+    "quote": "DAI",
+    "icon": "https://gullycore.xyz/chains/anubis.svg",
+    "status": "live",
+    "routedFills": "core-pools-only",
+    "venues": [],
+    "route": "gully-core",
+    "note": "Gully Core pools only. gasDAI pays gas only, so there is no native swap leg."
+   },
+   {
+    "chainId": 485590,
+    "key": "gully-chain-testnet",
+    "name": "Gully Chain Testnet",
+    "family": "evm",
+    "native": "ETH",
+    "quote": "ETH",
+    "icon": "https://gullycore.xyz/chains/gully-chain-testnet.svg",
+    "status": "testnet",
+    "routedFills": "core-pools-only",
+    "venues": [],
+    "route": "gully-core",
+    "note": "Gully Core pools only, testnet tokens."
+   },
+   {
+    "chainId": 4663,
+    "key": "robinhood",
+    "name": "Robinhood Chain",
+    "family": "evm",
+    "native": "ETH",
+    "quote": "ETH",
+    "icon": "https://gullycore.xyz/chains/robinhood.svg",
+    "status": "live",
+    "routedFills": "live",
+    "venues": [
+     "Uniswap v3",
+     "Ramses CL",
+     "Uniswap v2"
+    ],
+    "route": "gully-core",
+    "note": "Best price across Gully Core pools and other venues. Gully Core pools first; a fill at another venue goes through the FillRouter."
+   },
+   {
+    "chainId": 8453,
+    "key": "base",
+    "name": "Base",
+    "family": "evm",
+    "native": "ETH",
+    "quote": "ETH",
+    "icon": "https://gullycore.xyz/chains/base.svg",
+    "status": "live",
+    "routedFills": "live",
+    "venues": [
+     "Aerodrome Slipstream",
+     "Uniswap v3",
+     "PancakeSwap v3",
+     "Uniswap v2"
+    ],
+    "route": "gully-core",
+    "note": "Best price across Gully Core pools and other venues. Gully Core pools first; a fill at another venue goes through the FillRouter."
+   },
+   {
+    "chainId": 56,
+    "key": "bnb",
+    "name": "BNB Chain",
+    "family": "evm",
+    "native": "BNB",
+    "quote": "BNB",
+    "icon": "https://gullycore.xyz/chains/bnb.svg",
+    "status": "live",
+    "routedFills": "live",
+    "venues": [
+     "PancakeSwap v3",
+     "PancakeSwap v2",
+     "Uniswap v3"
+    ],
+    "route": "gully-core",
+    "note": "Best price across Gully Core pools and other venues. Gully Core pools first; a fill at another venue goes through the FillRouter."
+   },
+   {
+    "chainId": 999,
+    "key": "hyperevm",
+    "name": "HyperEVM",
+    "family": "evm",
+    "native": "HYPE",
+    "quote": "HYPE",
+    "icon": "https://gullycore.xyz/chains/hyperevm.svg",
+    "status": "soon",
+    "routedFills": "soon",
+    "venues": [],
+    "route": null,
+    "note": null
+   },
+   {
+    "chainId": 99901,
+    "key": "elysium",
+    "name": "Kinetiq Elysium",
+    "family": "evm",
+    "native": "HYPE",
+    "quote": "HYPE",
+    "icon": "https://gullycore.xyz/chains/elysium.svg",
+    "status": "live",
+    "routedFills": "core-pools-only",
+    "venues": [],
+    "route": "gully-core",
+    "note": "Gully Core pools only. There is no other venue on this chain; quotes read through Gully RPC."
+   },
+   {
+    "chainId": 1,
+    "key": "ethereum",
+    "name": "Ethereum",
+    "family": "evm",
+    "native": "ETH",
+    "quote": null,
+    "icon": null,
+    "status": "soon",
+    "routedFills": "soon",
+    "venues": [],
+    "route": "aggregator",
+    "note": "Not open yet. Gully Core is not deployed on Ethereum; swaps will route through an aggregator without a Gully contract."
+   },
+   {
+    "chainId": null,
+    "key": "solana",
+    "name": "Solana",
+    "family": "solana",
+    "native": "SOL",
+    "quote": null,
+    "icon": null,
+    "status": "soon",
+    "routedFills": "soon",
+    "venues": [],
+    "route": "gully-router-solana",
+    "note": "Not open yet. The Gully Router quotes Solana pools today; Gully CP-Swap is live on devnet only.",
+    "preview": {
+     "devnet": true,
+     "devnetCluster": "solana-devnet",
+     "mainnetQuotes": "dev endpoint, rate limited, no transactions sent by Gully"
+    }
+   }
+  ]
+ },
+ "solana": {
+  "note": "Gully Core on Solana. status: live (mainnet), devnet (Solana devnet only, devnet SOL has no value), soon (not built or not deployed). Fees are the same schedule as the EVM chains: rates in millionths (1e6 = 100%), the launch fee $2 in SOL.",
+  "mainnet": {
+   "key": "solana",
+   "family": "solana",
+   "cluster": "mainnet-beta",
+   "name": "Solana",
+   "kind": "mainnet",
+   "status": "coming",
+   "label": "Coming",
+   "native": "SOL",
+   "icon": "https://gullycore.xyz/chains/solana.svg",
+   "note": "Live on devnet for builders.",
+   "line": "Live on devnet for builders",
+   "state": "Not audited yet. Mainnet follows an audit.",
+   "audited": false,
+   "built": [
+    {
+     "id": "pools",
+     "name": "Swap pools"
+    },
+    {
+     "id": "launchTypes",
+     "name": "Launch types"
+    },
+    {
+     "id": "launchpads",
+     "name": "Hosted launchpads"
+    },
+    {
+     "id": "locks",
+     "name": "Locks and vesting"
+    },
+    {
+     "id": "airdrops",
+     "name": "Airdrops"
+    },
+    {
+     "id": "splits",
+     "name": "Splits"
+    }
+   ],
+   "docs": "https://docs.gullycore.xyz/solana/",
+   "preview": {
+    "label": "Live on devnet for builders",
+    "href": "https://testnet.gullycore.xyz/app/solana",
+    "cluster": "solana-devnet"
+   },
+   "surfaces": {
+    "site": true,
+    "docs": true,
+    "core": false,
+    "wallet": false
+   }
+  },
+  "clusters": [
+   {
+    "key": "solana-devnet",
+    "family": "solana",
+    "cluster": "devnet",
+    "name": "Solana Devnet",
+    "kind": "devnet",
+    "status": "devnet",
+    "native": "SOL",
+    "note": "Devnet only: devnet SOL has no value. Mainnet waits for an audit of Gully's changes, deploy rent and the mainnet Squads.",
+    "rpc": "https://api.devnet.solana.com",
+    "explorer": "https://explorer.solana.com",
+    "explorerQuery": "?cluster=devnet",
+    "explorerAccount": "https://explorer.solana.com/address/{address}?cluster=devnet",
+    "explorerTx": "https://explorer.solana.com/tx/{signature}?cluster=devnet",
+    "icon": "https://gullycore.xyz/chains/solana.svg",
+    "surfaces": {
+     "site": true,
+     "docs": true,
+     "core": true,
+     "wallet": true
+    },
+    "health": {
+     "rpc": "https://api.devnet.solana.com",
+     "router": "https://api.gullylabs.xyz/solana-router/devnet"
+    },
+    "deployment": {
+     "version": "0.2.0-devnet",
+     "deployedAt": "2026-11-11",
+     "upstream": "Raydium CP-Swap (Apache-2.0), forked by Gully Labs; Gully additions are not audited"
+    },
+    "programs": {
+     "cpSwap": {
+      "address": "JBguvgwdAn4RexixPqBu8y4hfMzRZi3hm5y5oisnyEzR",
+      "program": "Gully CP-Swap",
+      "role": "Constant-product pools, the builder and kre8 fee tiers, the fee settings account"
+     },
+     "launch": {
+      "address": "7qWhkFQxe58ojmUSUwDh24rFtjmJdscGnp5AUM37SGNa",
+      "program": "Gully Launch",
+      "role": "Token launches: six launch types, seed pool, airdrop at launch, hosted launchpads, creator tax harvest, launch fee"
+     },
+     "lock": {
+      "address": "CtyMoAv9sD1YycnAnqe35ifJfW4QxvNV96BXvczBEJjJ",
+      "program": "Gully Lock",
+      "role": "Token and LP locks: extend only, the beneficiary withdraws after the unlock time. Not audited"
+     },
+     "airdrop": {
+      "address": "7XCpJvdyuqa1MKNnMazeSC7Qqw7MgBYsaWKKd7YKMg6Y",
+      "program": "Gully Airdrop",
+      "role": "Merkle airdrops: claim with a proof, unclaimed tokens swept to a fixed address after expiry. Not audited"
+     },
+     "split": {
+      "address": "G8R846EdtZszS8b3uWgVSpycovnzCWkXGYiTxY8vy3gp",
+      "program": "Gully Split",
+      "role": "Fixed-share splits: recipients claim their share of SOL and tokens. Not audited"
+     }
+    },
+    "governance": {
+     "kind": "squads",
+     "multisig": "95GbCxFc7wEMpnvq7ME7Sk8FX86YsBSRWBeVRkFbDv46",
+     "threshold": 2,
+     "members": 3,
+     "upgradeAuthority": "8PFcZhTgnfmnHBwaVkQyMQUQNPD8T7frrmhvNVNJ7dJK",
+     "vaults": {
+      "admin": "8PFcZhTgnfmnHBwaVkQyMQUQNPD8T7frrmhvNVNJ7dJK",
+      "treasury": "6qFWns54ZqgDb8sLH6cPqW8tHqr6qeDJ4Z9zXjc8gEsg"
+     },
+     "note": "Squads 2-of-3 on Solana is what the chain Safe is on the EVM chains: vault 0 is the upgrade authority of every program, the fee settings admin and the kit settings admin; vault 1 receives every Gully fee."
+    },
+    "accounts": {
+     "feeSettings": "G3kRG1HAMUcZoCqtzE56QagpocCjgrKm4a3VqC52eA1j",
+     "kitSettings": "5bi3FtvtNaptU27UWqM1sXyZKZt3QtKUCnY7GAzU4xWv",
+     "configs": {
+      "builder": "2VU7HYxokxJEYM9xhwL8njBnikJQG4hHrADZQb3ZKRFf",
+      "kre8": "4vfW7KeiMQ2WwBei9LH4kx67Nd19FLstoXUeww4jsqdy"
+     }
+    },
+    "fees": {
+     "builderFeeRate": 3000,
+     "builderFeeCap": 4000,
+     "kre8TradeFeeRate": 10000,
+     "kre8CreatorFeeRate": 5000,
+     "creatorTaxShareRate": 100000,
+     "launchFeeLamports": 13800000,
+     "launchFeeUsd": 2,
+     "antiSnipeStartRate": 500000,
+     "antiSnipeDurationSeconds": 60,
+     "raiseNoticeSeconds": 604800
+    },
+    "router": {
+     "devnet": "https://api.gullylabs.xyz/solana-router/devnet",
+     "mainnetQuotes": "https://api.gullylabs.xyz/solana-router/dev",
+     "feeBpsOtherVenues": 15,
+     "feeBpsGullyCorePools": 0
+    }
+   }
+  ],
+  "support": {
+   "note": "One feature list, two chain families. evm: live (on a mainnet), testnet (Gully Chain Testnet only), soon. solana: live, devnet, soon.",
+   "families": [
+    "evm",
+    "solana"
+   ],
+   "features": [
+    {
+     "id": "pools",
+     "name": "Swap pools",
+     "evm": "live",
+     "evmFeature": "router",
+     "evmNote": null,
+     "solana": "devnet",
+     "solanaNote": "Gully CP-Swap (constant product)."
+    },
+    {
+     "id": "cl",
+     "name": "Concentrated liquidity",
+     "evm": "live",
+     "evmFeature": "dex",
+     "evmNote": null,
+     "solana": "soon",
+     "solanaNote": "Needs its own program and a licence check; no Orca or Meteora code."
+    },
+    {
+     "id": "launch",
+     "name": "Token launch",
+     "evm": "live",
+     "evmFeature": "launch",
+     "evmNote": null,
+     "solana": "devnet",
+     "solanaNote": "One transaction: mint, seed pool, opening buy."
+    },
+    {
+     "id": "launchTypes",
+     "name": "Launch types",
+     "evm": "live",
+     "evmFeature": "launch",
+     "evmNote": null,
+     "solana": "devnet",
+     "solanaNote": "Custom, Fair launch, Anti-sniper, Stealth, No tax and Standard: the same list as the EVM launch kit."
+    },
+    {
+     "id": "antiSnipe",
+     "name": "Anti-snipe launch fee",
+     "evm": "live",
+     "evmFeature": "launch",
+     "evmNote": null,
+     "solana": "devnet",
+     "solanaNote": "Standard: 50% at open, falling to the steady fee over 60 seconds. Other launch types set their own opening fee and window."
+    },
+    {
+     "id": "creatorTax",
+     "name": "Creator tax",
+     "evm": "live",
+     "evmFeature": "launch",
+     "evmNote": null,
+     "solana": "devnet",
+     "solanaNote": "Token-2022 transfer fee, harvested; Gully keeps 10%."
+    },
+    {
+     "id": "launchFee",
+     "name": "Launch fee ($2)",
+     "evm": "live",
+     "evmFeature": "launch",
+     "evmNote": null,
+     "solana": "devnet",
+     "solanaNote": "$2 in SOL, set by the Squads."
+    },
+    {
+     "id": "launchpads",
+     "name": "Hosted launchpads",
+     "evm": "live",
+     "evmFeature": "launchpad",
+     "evmNote": null,
+     "solana": "devnet",
+     "solanaNote": "A builder registers a launchpad with its own terms inside caps the Squads sets; Gully takes 0.30% and nothing else."
+    },
+    {
+     "id": "locks",
+     "name": "Locks and vesting",
+     "evm": "live",
+     "evmFeature": "locks",
+     "evmNote": null,
+     "solana": "devnet",
+     "solanaNote": "Token and LP locks until a set time. No step-by-step vesting yet."
+    },
+    {
+     "id": "airdrops",
+     "name": "Airdrops",
+     "evm": "live",
+     "evmFeature": "splits",
+     "evmNote": null,
+     "solana": "devnet",
+     "solanaNote": "Merkle airdrops, also at launch (up to 10% of supply)."
+    },
+    {
+     "id": "splits",
+     "name": "Splits",
+     "evm": "live",
+     "evmFeature": "splits",
+     "evmNote": null,
+     "solana": "devnet",
+     "solanaNote": "Fixed shares for up to 16 recipients."
+    },
+    {
+     "id": "vaults",
+     "name": "Vaults",
+     "evm": "live",
+     "evmFeature": "vaults",
+     "evmNote": null,
+     "solana": "soon",
+     "solanaNote": null
+    },
+    {
+     "id": "orders",
+     "name": "Orders and DCA",
+     "evm": "live",
+     "evmFeature": "terminal",
+     "evmNote": null,
+     "solana": "soon",
+     "solanaNote": null
+    },
+    {
+     "id": "router",
+     "name": "Router",
+     "evm": "live",
+     "evmFeature": "router",
+     "evmNote": null,
+     "solana": "devnet",
+     "solanaNote": "Gully Router quotes Gully CP-Swap on devnet; mainnet quotes on a rate-limited dev endpoint."
+    },
+    {
+     "id": "hooks",
+     "name": "Hooks and attribution",
+     "evm": "live",
+     "evmFeature": "hooks",
+     "evmNote": null,
+     "solana": "soon",
+     "solanaNote": null
+    },
+    {
+     "id": "stocks",
+     "name": "Stock markets",
+     "evm": "live",
+     "evmFeature": "stocks",
+     "evmNote": null,
+     "solana": "soon",
+     "solanaNote": null
+    },
+    {
+     "id": "multisig",
+     "name": "Multisig governance",
+     "evm": "live",
+     "evmFeature": null,
+     "evmNote": "Chain Safe, Gully Multisig app.",
+     "solana": "devnet",
+     "solanaNote": "Squads 2-of-3 holds the upgrade authority and the fees."
+    },
+    {
+     "id": "names",
+     "name": ".gully names",
+     "evm": "testnet",
+     "evmFeature": null,
+     "evmNote": "Gully Chain Testnet.",
+     "solana": "soon",
+     "solanaNote": null
+    },
+    {
+     "id": "demos",
+     "name": "Demo dapps",
+     "evm": "testnet",
+     "evmFeature": null,
+     "evmNote": "Five demo sites on Gully Chain Testnet.",
+     "solana": "devnet",
+     "solanaNote": "Skyline Pad, Pebble and Tidal Swap switch between Gully Chain Testnet and Solana Devnet in one app; Keystone (vaults) and Meridian (stocks) show Solana as Soon."
+    }
+   ]
+  }
+ },
  "fees": {
   "outsideBuilders": {
    "builderFeePct": 0.3,
@@ -4607,6 +5112,8 @@
   "gullySurfaces": {
    "tradeFeePct": 1,
    "split": "50/50 creator and Gully",
+   "creatorPct": 50,
+   "gullyPct": 50,
    "creatorTaxSharePct": 10,
    "launchFee": "$2, paid in the chain's native coin (fees.launch)",
    "note": "Gully's own surfaces (kre8) keep the release-2 rules. The launch fee is $2 on every chain, except where fees.launch says otherwise."
@@ -4710,6 +5217,664 @@
    "485590": "0x8aE0C023A4e345Ff9D14E123848816ad332fDe95"
   }
  },
+ "feeSchedule": {
+  "note": "One fee schedule on every chain. want[chainId] is the value the chain must carry (bps 1e4 = 100%, pips 1e6 = 100%, wei of the native coin, dur seconds); reasons[chainId] says why a chain differs on purpose.",
+  "layers": [
+   {
+    "id": "launchFee",
+    "group": "launch",
+    "label": "Launch fee (Gully terms)",
+    "contract": "launchpadKitV2",
+    "sig": "launchFeeWei()",
+    "selector": "0x83eeb3bb",
+    "fmt": "wei",
+    "pendingSig": "pendingLaunchFee()",
+    "pendingSelector": "0x853b8dea",
+    "want": {
+     "56": "2900000000000000",
+     "4663": "980000000000000",
+     "6714": "0",
+     "8453": "980000000000000",
+     "99901": "10000000000000000",
+     "485590": "980000000000000"
+    },
+    "reasons": {
+     "6714": "none (gasDAI is gas-only, so the fee stays 0 until a kit that takes it in a token ships)",
+     "99901": "0.01 HYPE, about $0.72 (the kit's cap of 0.01 native is below $2 in HYPE)"
+    }
+   },
+   {
+    "id": "launchFeeCap",
+    "group": "launch",
+    "label": "Launch fee cap",
+    "contract": "launchpadKitV2",
+    "sig": "maxLaunchFeeWei()",
+    "selector": "0x566ece9b",
+    "fmt": "wei",
+    "want": {
+     "56": "10000000000000000",
+     "4663": "10000000000000000",
+     "6714": "10000000000000000",
+     "8453": "10000000000000000",
+     "99901": "10000000000000000",
+     "485590": "10000000000000000"
+    }
+   },
+   {
+    "id": "launchFeeNotice",
+    "group": "launch",
+    "label": "Launch fee raise notice",
+    "contract": "launchpadKitV2",
+    "sig": "launchFeeNoticeSeconds()",
+    "selector": "0xfd60b9ee",
+    "fmt": "dur",
+    "want": {
+     "56": "604800",
+     "4663": "604800",
+     "6714": "604800",
+     "8453": "604800",
+     "99901": "604800",
+     "485590": "604800"
+    }
+   },
+   {
+    "id": "gullyTradeShare",
+    "group": "launch",
+    "label": "Gully terms: protocol share of the trade fee",
+    "contract": "launchpadKitV2",
+    "sig": "PROTOCOL_TRADE_SHARE_BPS()",
+    "selector": "0xec97b381",
+    "fmt": "bps",
+    "want": {
+     "56": "5000",
+     "4663": "5000",
+     "6714": "5000",
+     "8453": "5000",
+     "99901": "5000",
+     "485590": "5000"
+    }
+   },
+   {
+    "id": "minTradeFee",
+    "group": "launch",
+    "label": "Minimum trade fee of a launch",
+    "contract": "launchpadKitV2",
+    "sig": "MIN_TRADE_FEE_PIPS()",
+    "selector": "0x082ee566",
+    "fmt": "pips",
+    "want": {
+     "56": "10000",
+     "4663": "10000",
+     "6714": "10000",
+     "8453": "10000",
+     "99901": "10000",
+     "485590": "10000"
+    }
+   },
+   {
+    "id": "creatorTaxFloor",
+    "group": "launch",
+    "label": "Gully terms: protocol floor on the creator tax",
+    "contract": "launchpadKitV2",
+    "sig": "GULLY_TAX_PROTOCOL_FLOOR_BPS()",
+    "selector": "0x91d997bd",
+    "fmt": "bps",
+    "want": {
+     "56": "1000",
+     "4663": "1000",
+     "6714": "1000",
+     "8453": "1000",
+     "99901": "1000",
+     "485590": "1000"
+    }
+   },
+   {
+    "id": "integratorLaunchFeeCap",
+    "group": "launch",
+    "label": "Launchpad (integrator) launch fee cap",
+    "contract": "launchpadKitV2",
+    "sig": "maxIntegratorLaunchFeeWei()",
+    "selector": "0xd847c4a9",
+    "fmt": "wei",
+    "want": {
+     "56": "1000000000000000",
+     "4663": "1000000000000000",
+     "6714": "1000000000000000",
+     "8453": "1000000000000000",
+     "99901": "1000000000000000",
+     "485590": "1000000000000000"
+    }
+   },
+   {
+    "id": "creatorTaxCap",
+    "group": "launch",
+    "label": "Creator tax cap (launch guard)",
+    "contract": "launchGuardHook",
+    "sig": "MAX_TAX_BPS()",
+    "selector": "0x2c597de9",
+    "fmt": "bps",
+    "want": {
+     "56": "1000",
+     "4663": "1000",
+     "6714": "1000",
+     "8453": "1000",
+     "99901": "1000",
+     "485590": "1000"
+    }
+   },
+   {
+    "id": "guardLpShare",
+    "group": "launch",
+    "label": "LP share of the launch trade fee (CL guard)",
+    "contract": "launchGuardHook",
+    "sig": "LP_SHARE_BPS()",
+    "selector": "0xbd8e6f37",
+    "fmt": "bps",
+    "want": {
+     "56": "0",
+     "4663": "0",
+     "6714": "0",
+     "8453": "0",
+     "99901": "0",
+     "485590": "0"
+    }
+   },
+   {
+    "id": "binGuardLpShare",
+    "group": "launch",
+    "label": "LP share of the launch trade fee (Bin guard)",
+    "contract": "binLaunchGuardHook",
+    "sig": "LP_SHARE_BPS()",
+    "selector": "0xbd8e6f37",
+    "fmt": "bps",
+    "want": {
+     "56": "0",
+     "4663": "0",
+     "6714": "0",
+     "8453": "0",
+     "99901": "0",
+     "485590": "0"
+    }
+   },
+   {
+    "id": "lockerMinProtocol",
+    "group": "lockers",
+    "label": "LP locker protocol floor (CL)",
+    "contract": "lpLocker",
+    "sig": "minProtocolBps()",
+    "selector": "0x8a5308df",
+    "fmt": "bps",
+    "want": {
+     "56": "0",
+     "4663": "0",
+     "6714": "0",
+     "8453": "0",
+     "99901": "0",
+     "485590": "0"
+    }
+   },
+   {
+    "id": "lockerMaxProtocol",
+    "group": "lockers",
+    "label": "LP locker protocol cap (CL)",
+    "contract": "lpLocker",
+    "sig": "maxProtocolBps()",
+    "selector": "0x3156b29c",
+    "fmt": "bps",
+    "want": {
+     "56": "5000",
+     "4663": "5000",
+     "6714": "5000",
+     "8453": "5000",
+     "99901": "5000",
+     "485590": "5000"
+    }
+   },
+   {
+    "id": "binLockerMinProtocol",
+    "group": "lockers",
+    "label": "LP locker protocol floor (Bin)",
+    "contract": "binLpLocker",
+    "sig": "minProtocolBps()",
+    "selector": "0x8a5308df",
+    "fmt": "bps",
+    "want": {
+     "56": "0",
+     "4663": "0",
+     "6714": "0",
+     "8453": "0",
+     "99901": "0",
+     "485590": "0"
+    }
+   },
+   {
+    "id": "binLockerMaxProtocol",
+    "group": "lockers",
+    "label": "LP locker protocol cap (Bin)",
+    "contract": "binLpLocker",
+    "sig": "maxProtocolBps()",
+    "selector": "0x3156b29c",
+    "fmt": "bps",
+    "want": {
+     "56": "5000",
+     "4663": "5000",
+     "6714": "5000",
+     "8453": "5000",
+     "99901": "5000",
+     "485590": "5000"
+    }
+   },
+   {
+    "id": "positionLockFee",
+    "group": "locks",
+    "label": "Position lock fee",
+    "contract": "positionLock",
+    "sig": "feeWei()",
+    "selector": "0x428c090b",
+    "fmt": "wei",
+    "want": {
+     "56": "10000000000000",
+     "4663": "10000000000000",
+     "6714": "0",
+     "8453": "10000000000000",
+     "99901": "10000000000000",
+     "485590": "10000000000000"
+    },
+    "reasons": {
+     "6714": "gasDAI is gas-only: no call can carry native value"
+    }
+   },
+   {
+    "id": "tokenLockFee",
+    "group": "locks",
+    "label": "Token lock fee",
+    "contract": "tokenLock",
+    "sig": "feeWei()",
+    "selector": "0x428c090b",
+    "fmt": "wei",
+    "want": {
+     "56": "10000000000000",
+     "4663": "10000000000000",
+     "6714": "0",
+     "8453": "10000000000000",
+     "99901": "10000000000000",
+     "485590": "10000000000000"
+    },
+    "reasons": {
+     "6714": "gasDAI is gas-only: no call can carry native value"
+    }
+   },
+   {
+    "id": "lockFeeCap",
+    "group": "locks",
+    "label": "Lock fee cap",
+    "contract": "positionLock",
+    "sig": "maxFeeWei()",
+    "selector": "0x46bfa520",
+    "fmt": "wei",
+    "want": {
+     "56": "100000000000000",
+     "4663": "100000000000000",
+     "6714": "100000000000000",
+     "8453": "100000000000000",
+     "99901": "100000000000000",
+     "485590": "100000000000000"
+    }
+   },
+   {
+    "id": "vaultPerformanceFee",
+    "group": "vaults",
+    "label": "Vault performance fee",
+    "contract": "vaultFactory",
+    "sig": "performanceFeeBps()",
+    "selector": "0xb9d4e879",
+    "fmt": "bps",
+    "want": {
+     "56": "700",
+     "4663": "700",
+     "6714": "700",
+     "8453": "700",
+     "99901": "700",
+     "485590": "700"
+    }
+   },
+   {
+    "id": "vaultPerformanceFeeCap",
+    "group": "vaults",
+    "label": "Vault performance fee cap",
+    "contract": "vaultFactory",
+    "sig": "maxPerformanceFeeBps()",
+    "selector": "0x390b7fce",
+    "fmt": "bps",
+    "want": {
+     "56": "2000",
+     "4663": "2000",
+     "6714": "2000",
+     "8453": "2000",
+     "99901": "2000",
+     "485590": "2000"
+    }
+   },
+   {
+    "id": "vaultCreationFee",
+    "group": "vaults",
+    "label": "Vault creation fee",
+    "contract": "vaultFactory",
+    "sig": "feeWei()",
+    "selector": "0x428c090b",
+    "fmt": "wei",
+    "want": {
+     "56": "10000000000000",
+     "4663": "10000000000000",
+     "6714": "0",
+     "8453": "10000000000000",
+     "99901": "10000000000000",
+     "485590": "10000000000000"
+    },
+    "reasons": {
+     "6714": "gasDAI is gas-only: no call can carry native value"
+    }
+   },
+   {
+    "id": "vaultCreationFeeCap",
+    "group": "vaults",
+    "label": "Vault creation fee cap",
+    "contract": "vaultFactory",
+    "sig": "maxFeeWei()",
+    "selector": "0x46bfa520",
+    "fmt": "wei",
+    "want": {
+     "56": "100000000000000",
+     "4663": "100000000000000",
+     "6714": "100000000000000",
+     "8453": "100000000000000",
+     "99901": "100000000000000",
+     "485590": "100000000000000"
+    }
+   },
+   {
+    "id": "rangeOrdersFee",
+    "group": "orders",
+    "label": "Range orders fee",
+    "contract": "rangeOrders",
+    "sig": "protocolFeeBps()",
+    "selector": "0x35659fb8",
+    "fmt": "bps",
+    "want": {
+     "56": "10",
+     "4663": "10",
+     "6714": "10",
+     "8453": "10",
+     "99901": "10",
+     "485590": "10"
+    }
+   },
+   {
+    "id": "dcaFee",
+    "group": "orders",
+    "label": "DCA fee",
+    "contract": "dca",
+    "sig": "protocolFeeBps()",
+    "selector": "0x35659fb8",
+    "fmt": "bps",
+    "want": {
+     "56": "10",
+     "4663": "10",
+     "6714": "10",
+     "8453": "10",
+     "99901": "10",
+     "485590": "10"
+    }
+   },
+   {
+    "id": "ordersFeeCap",
+    "group": "orders",
+    "label": "Orders fee cap",
+    "contract": "rangeOrders",
+    "sig": "maxProtocolFeeBps()",
+    "selector": "0xf6e2d5a6",
+    "fmt": "bps",
+    "want": {
+     "56": "50",
+     "4663": "50",
+     "6714": "50",
+     "8453": "50",
+     "99901": "50",
+     "485590": "50"
+    }
+   },
+   {
+    "id": "fillRouterFee",
+    "group": "router",
+    "label": "FillRouter fee (fills at another venue only)",
+    "contract": "fillRouter",
+    "sig": "feeBps()",
+    "selector": "0x24a9d853",
+    "fmt": "bps",
+    "want": {
+     "56": "15",
+     "4663": "15",
+     "6714": "15",
+     "8453": "15",
+     "99901": "15",
+     "485590": "15"
+    }
+   },
+   {
+    "id": "fillRouterFeeCap",
+    "group": "router",
+    "label": "FillRouter fee cap",
+    "contract": "fillRouter",
+    "sig": "maxFeeBps()",
+    "selector": "0xbf769a3f",
+    "fmt": "bps",
+    "want": {
+     "56": "50",
+     "4663": "50",
+     "6714": "50",
+     "8453": "50",
+     "99901": "50",
+     "485590": "50"
+    }
+   },
+   {
+    "id": "splitFee",
+    "group": "splits",
+    "label": "Split creation fee",
+    "contract": "splitFactory",
+    "sig": "splitFeeWei()",
+    "selector": "0x6596180d",
+    "fmt": "wei",
+    "want": {
+     "56": "10000000000000",
+     "4663": "10000000000000",
+     "6714": "0",
+     "8453": "10000000000000",
+     "99901": "10000000000000",
+     "485590": "10000000000000"
+    },
+    "reasons": {
+     "6714": "gasDAI is gas-only: no call can carry native value"
+    }
+   },
+   {
+    "id": "splitShare",
+    "group": "splits",
+    "label": "Split protocol share",
+    "contract": "splitFactory",
+    "sig": "protocolShareBps()",
+    "selector": "0x37ed3f1e",
+    "fmt": "bps",
+    "want": {
+     "56": "50",
+     "4663": "50",
+     "6714": "50",
+     "8453": "50",
+     "99901": "50",
+     "485590": "50"
+    }
+   },
+   {
+    "id": "dropFee",
+    "group": "splits",
+    "label": "Drop creation fee",
+    "contract": "dropFactory",
+    "sig": "feeWei()",
+    "selector": "0x428c090b",
+    "fmt": "wei",
+    "want": {
+     "56": "10000000000000",
+     "4663": "10000000000000",
+     "6714": "0",
+     "8453": "10000000000000",
+     "99901": "10000000000000",
+     "485590": "10000000000000"
+    },
+    "reasons": {
+     "6714": "gasDAI is gas-only: no call can carry native value"
+    }
+   },
+   {
+    "id": "multisendFee",
+    "group": "splits",
+    "label": "Multisend fee",
+    "contract": "multisend",
+    "sig": "feeWei()",
+    "selector": "0x428c090b",
+    "fmt": "wei",
+    "want": {
+     "56": "10000000000000",
+     "4663": "10000000000000",
+     "6714": "0",
+     "8453": "10000000000000",
+     "99901": "10000000000000",
+     "485590": "10000000000000"
+    },
+    "reasons": {
+     "6714": "gasDAI is gas-only: no call can carry native value"
+    }
+   },
+   {
+    "id": "lpRewardsFee",
+    "group": "lp-rewards",
+    "label": "LP rewards protocol share",
+    "contract": "liquidityRewardsHook",
+    "sig": "protocolFeeBps()",
+    "selector": "0x35659fb8",
+    "fmt": "bps",
+    "want": {
+     "56": "100",
+     "4663": "100",
+     "6714": "100",
+     "8453": "100",
+     "99901": "100",
+     "485590": "100"
+    }
+   },
+   {
+    "id": "lpRewardsFeeCap",
+    "group": "lp-rewards",
+    "label": "LP rewards protocol share cap",
+    "contract": "liquidityRewardsHook",
+    "sig": "maxProtocolFeeBps()",
+    "selector": "0xf6e2d5a6",
+    "fmt": "bps",
+    "want": {
+     "56": "300",
+     "4663": "300",
+     "6714": "300",
+     "8453": "300",
+     "99901": "300",
+     "485590": "300"
+    }
+   },
+   {
+    "id": "siteFee",
+    "group": "sites",
+    "label": "Site fee (launchpad, DEX, stock market)",
+    "contract": "padFactory",
+    "sig": "padFeeWei()",
+    "selector": "0x675cbff9",
+    "fmt": "wei",
+    "want": {
+     "56": "0",
+     "4663": "0",
+     "6714": "0",
+     "8453": "0",
+     "99901": "0",
+     "485590": "0"
+    }
+   },
+   {
+    "id": "siteFeeCap",
+    "group": "sites",
+    "label": "Site fee cap",
+    "contract": "padFactory",
+    "sig": "maxPadFeeWei()",
+    "selector": "0xe1737fdc",
+    "fmt": "wei",
+    "want": {
+     "56": "10000000000000000",
+     "4663": "10000000000000000",
+     "6714": "10000000000000000",
+     "8453": "10000000000000000",
+     "99901": "10000000000000000",
+     "485590": "10000000000000000"
+    }
+   },
+   {
+    "id": "builderFee",
+    "group": "core",
+    "label": "Builder fee (FeeControllerV5)",
+    "contract": "feeControllerV5",
+    "sig": "builderFee()",
+    "selector": "0x2957789c",
+    "fmt": "pips",
+    "want": {
+     "56": "3000",
+     "4663": "3000",
+     "6714": "3000",
+     "8453": "3000",
+     "99901": "3000",
+     "485590": "3000"
+    }
+   },
+   {
+    "id": "builderFeeCap",
+    "group": "core",
+    "label": "Builder fee cap (FeeControllerV5)",
+    "contract": "feeControllerV5",
+    "sig": "MAX_PROTOCOL_FEE()",
+    "selector": "0xb8ca3b83",
+    "fmt": "pips",
+    "want": {
+     "56": "4000",
+     "4663": "4000",
+     "6714": "4000",
+     "8453": "4000",
+     "99901": "4000",
+     "485590": "4000"
+    }
+   },
+   {
+    "id": "builderFeeNotice",
+    "group": "core",
+    "label": "Builder fee raise notice (FeeControllerV5)",
+    "contract": "feeControllerV5",
+    "sig": "FEE_RAISE_NOTICE()",
+    "selector": "0x9f9d65ed",
+    "fmt": "dur",
+    "want": {
+     "56": "604800",
+     "4663": "604800",
+     "6714": "604800",
+     "8453": "604800",
+     "99901": "604800",
+     "485590": "604800"
+    }
+   }
+  ]
+ },
  "links": {
   "site": "https://gullycore.xyz",
   "docs": "https://docs.gullycore.xyz",
@@ -4718,12 +5883,14 @@
   "multisig": "https://gullymultisig.xyz",
   "explorer": "https://gullyscan.xyz",
   "testnetExplorer": "https://testnet.gullyscan.xyz",
-  "status": "https://status.gullychain.xyz",
+  "status": "https://status.gullylabs.xyz",
   "blog": "https://blog.gullychain.xyz",
   "labs": "https://gullylabs.xyz",
   "id": "https://gullyid.xyz",
   "pay": "https://gullypay.xyz",
-  "manifest": "https://gullycore.xyz/manifest.json"
+  "manifest": "https://gullycore.xyz/manifest.json",
+  "x": "https://x.com/gullycore",
+  "github": "https://github.com/gully-labs/gully-core-sdk"
  },
  "demos": [
   {
@@ -4733,6 +5900,10 @@
    "chainId": 485590,
    "name": "Pebble",
    "page": "https://gullycore.xyz/demos/token/",
+   "families": {
+    "evm": "testnet",
+    "solana": "devnet"
+   },
    "route": "/tokens/0x1698d9a050AC67f8C952BaE4D0ba205e7f843F52"
   },
   {
@@ -4742,6 +5913,10 @@
    "chainId": 485590,
    "name": "Skyline Pad",
    "page": "https://gullycore.xyz/demos/launchpad/",
+   "families": {
+    "evm": "testnet",
+    "solana": "devnet"
+   },
    "pad": "0x3744Be678C492c95B429FaD4B64eF1cDf4722818"
   },
   {
@@ -4751,6 +5926,10 @@
    "chainId": 485590,
    "name": "Tidal Swap",
    "page": "https://gullycore.xyz/demos/dex/",
+   "families": {
+    "evm": "testnet",
+    "solana": "devnet"
+   },
    "pad": "0x7E15F46Ccb6054CD6021b0cf7e64aC1F23c56fCb"
   },
   {
@@ -4760,6 +5939,10 @@
    "chainId": 485590,
    "name": "Meridian Stocks",
    "page": "https://gullycore.xyz/demos/stocks/",
+   "families": {
+    "evm": "testnet",
+    "solana": "soon"
+   },
    "pad": "0x8A99FFF0130f9C87CC48BBf6Dfae616590Fa5D24"
   },
   {
@@ -4769,10 +5952,24 @@
    "chainId": 485590,
    "name": "Keystone Vault",
    "page": "https://gullycore.xyz/demos/vault/",
+   "families": {
+    "evm": "testnet",
+    "solana": "soon"
+   },
    "route": "/vaults/0x62F883c29012f51076f77b60Cf1a8dC81f959C3b"
   }
  ],
  "docsPages": {
+  "api": {
+   "title": "API reference",
+   "nav": "API reference",
+   "description": "Every public read of the Gully Core API at app.gullycore.xyz, with parameters, answers and Try it out. Tokens, pools, trades, launches, locks, airdrops, stock prices and swap routing."
+  },
+  "badge": {
+   "title": "Powered by badge",
+   "nav": "Badge",
+   "description": "Show the official Powered by Gully Core and Locked by Gully Core badges on your site. Free to use, in ink, cream and transparent versions."
+  },
   "bring-your-own-domain": {
    "title": "Bring your own domain",
    "nav": "Your domain",
@@ -4787,6 +5984,16 @@
    "title": "Build a Launchpad",
    "nav": "Build a Launchpad",
    "description": "A launch site of your own on the shared core: your name, your brand, your terms. No contracts to deploy and nothing to host."
+  },
+  "buy-bot": {
+   "title": "Telegram buy bot",
+   "nav": "Buy bot",
+   "description": "Post every buy of your token to your Telegram group, with the buyer, the amount and the market cap. Add the bot, run one command and pick how it looks."
+  },
+  "buys-feed": {
+   "title": "Buys feed",
+   "nav": "Buys feed",
+   "description": "Every buy and sell on Gully Core as one simple feed, per chain, token or pool. It is what the buy bot and the buy-alert widget read."
   },
   "chains": {
    "title": "Chains",
@@ -4818,6 +6025,11 @@
    "nav": "Overview",
    "description": "Gully Core docs for builders: launchpads, DEXes, stock markets, vaults, hook pools, orders, router, locks and splits, the SDK, the CLI, fees, chains and contracts."
   },
+  "launch-a-token-on-base-bnb-robinhood-elysium": {
+   "title": "Launch a token on Base, BNB Chain, Robinhood Chain or Kinetiq Elysium",
+   "nav": "Launch on Base, BNB, Robinhood, Elysium",
+   "description": "How to launch a token with Gully Core on Base, BNB Chain, Robinhood Chain or Kinetiq Elysium: one transaction makes the token, opens its pool and locks the liquidity. App steps and a CLI example."
+  },
   "launch-a-token": {
    "title": "Launch a token",
    "nav": "Launch a token",
@@ -4838,6 +6050,11 @@
    "nav": "Locks",
    "description": "Launch liquidity is locked forever by contracts with no owner. Any CL position or token can be time-locked or vested, and every lock is public."
   },
+  "mini-app": {
+   "title": "Mini App",
+   "nav": "Mini App",
+   "description": "Gully Core on your phone: markets, trading, every builder, Earn and your portfolio in one narrow app that opens inside a wallet or a social app."
+  },
   "orders": {
    "title": "Limit orders and DCA",
    "nav": "Orders",
@@ -4853,6 +6070,11 @@
    "nav": "Products",
    "description": "What you can build on Gully Core: launchpad, DEX, stock market, vaults, hook pools, orders, router, locks and splits."
   },
+  "quests": {
+   "title": "Quests",
+   "nav": "Quests",
+   "description": "Quests pay a reward when someone finishes a task, and a contract checks the chain to prove it. How they work and how to start one."
+  },
   "router": {
    "title": "Router and swaps",
    "nav": "Router",
@@ -4863,6 +6085,16 @@
    "nav": "SDK",
    "description": "The Gully Core TypeScript SDK, module by module: chains, address book, launches, launchpads and DEXes, market data, locks, drops, splits and routing."
   },
+  "sign-in": {
+   "title": "Sign in with Gully ID",
+   "nav": "Gully ID and Pay",
+   "description": "Add Sign in with Gully ID to your launchpad or app with one button, and take payments through Gully Pay. Passkey, wallet or email, no passwords."
+  },
+  "solana": {
+   "title": "Gully Core on Solana (devnet)",
+   "nav": "Solana (devnet)",
+   "description": "Gully Core on Solana devnet: the swap, launch, lock, airdrop and split programs, the Squads multisig that governs them, and the same fee schedule as the EVM chains."
+  },
   "splits": {
    "title": "Splits, airdrops and multisend",
    "nav": "Splits",
@@ -4871,12 +6103,17 @@
   "start": {
    "title": "Start building",
    "nav": "Start building",
-   "description": "Start building on Gully Core: use the app, pick a chain, create a launchpad, DEX or stock market in one transaction, and use the CLI from a checkout."
+   "description": "Start building on Gully Core: use the app, pick a chain, create a launchpad, DEX or stock market in one transaction, and use the SDK and CLI from npm."
   },
   "stock-market": {
    "title": "Stock market",
    "nav": "Stock market",
    "description": "A hosted site that lists only tokenised-stock pairs, with market hours, price bands and issuer notes shown for each pair."
+  },
+  "token-branding": {
+   "title": "Token branding",
+   "nav": "Token branding",
+   "description": "Change your token's logo, description and links after launch. The creator signs the change with their wallet; nothing is stored on chain."
   },
   "trust": {
    "title": "Trust and audits",
@@ -4937,6 +6174,6 @@
  ],
  "generated": {
   "by": "sites/_gullycore/tools/build-manifest.mjs",
-  "commit": "654ac10e5295d4e6d2a12538469949b034fbc148"
+  "commit": "a8b66f0a4526b10189b6a7fb9b49f62577bb678b"
  }
 }

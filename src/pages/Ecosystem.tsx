@@ -223,7 +223,7 @@ export function Ecosystem() {
         <span className={eyebrow}>ECOSYSTEM · GULLY LABS</span>
         <h1 className="heading-1">What we build, what we use</h1>
         <p className="m-0 max-w-[720px] text-[18px] leading-[1.6] text-muted">
-          Every project below is Gully Labs’ own: the Peddle family (PeddleSwap, Peddles, PeddleQuest) for trading and DeFi, and Gully Chain. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner.
+          Every project below is Gully Labs’ own: the Peddle family (PeddleSwap, Peddles) for trading and DeFi, and Gully Chain. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner.
         </p>
         <nav aria-label="On this page" className="flex flex-wrap gap-2">
           {[
