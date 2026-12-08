@@ -170,7 +170,7 @@ export const LATEST: { key: string; name: string; line: string; state: LatestSta
   { key: 'chain-api', name: 'Gully Chain API', line: 'Etherscan-compatible calls on your Gully RPC key, with the same plans.', state: 'Live', href: 'https://gullyrpc.xyz/docs', icon: I('rpc') },
   { key: 'pay', name: 'Gully Pay at 0.85%', line: 'Stablecoin and x402 payments now cost 0.85% per payment.', state: 'Live', href: 'https://gullypay.xyz/pricing', icon: I('pay') },
   { key: 'core-solana', name: 'Gully Core on Solana', line: 'The same Gully Core features and fees, coming to Solana.', state: 'In build', href: 'https://docs.gullycore.xyz/solana/', icon: I('core') },
-  { key: 'mirrors', name: 'kre8 coin mirrors', line: 'Each kre8 coin mirrored to other chains at one address.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
+  { key: 'mirrors', name: 'kre8 coin mirrors', line: 'Each kre8 coin gets a mirror on other chains at launch.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
   { key: 'portal', name: 'Gully Chain Portal', line: 'Your Gully ID pass on Gully Chain: wallet, swap, apps, rewards and connected-app controls.', state: 'In build', href: 'https://gullychain.xyz', icon: I('chain') },
   { key: 'kre8-apps', name: 'kre8, kre8 Radio and kre8 Films apps', line: 'Phone apps for kre8, creator radio and premieres.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
   { key: 'studio', name: 'Gully Studio Animation', line: 'Our own AI-made shows, beside the games.', state: 'In build', href: 'https://gullystudio.xyz', icon: I('studio') },
