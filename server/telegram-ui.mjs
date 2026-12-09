@@ -263,7 +263,8 @@ export function scoreLookupView(chain, address) {
   }
 }
 
-/** Every Gully product on its own domain (gully-protocol CLAUDE.md services table, 2026-10-26). */
+/** Every Gully product on its own domain (gully-protocol CLAUDE.md services table; RouterHouse, Cairn, Swoop, Gully ID,
+ *  Gully Core and kre8 added 2026-12-09 with the Telegram sync: the menu had drifted from the products). */
 export const PRODUCT_URLS = Object.freeze({
   pay: 'https://gullypay.xyz',
   rpc: 'https://gullyrpc.xyz',
@@ -272,35 +273,50 @@ export const PRODUCT_URLS = Object.freeze({
   security: 'https://gullysecurity.xyz',
   ai: 'https://gullyai.xyz',
   studio: 'https://gullystudio.xyz',
+  routerhouse: 'https://routerhouse.xyz',
+  cairn: 'https://cairnfeeds.xyz',
+  core: 'https://gullycore.xyz',
+  swoop: 'https://swoopads.xyz',
+  id: 'https://gullyid.xyz',
+  kre8: 'https://testnet.kre8.fun',
 })
-/** Official GullyChain community (owner, 2026-10-26). */
+/** Official Gully Chain community (owner, 2026-10-26; X 2026-12-08). */
 export const GULLYCHAIN_SOCIALS = Object.freeze({
   news: 'https://t.me/GullyChain',
   deploys: 'https://t.me/GullyChainDeploys',
   buybot: 'https://t.me/GullyBuyBot',
   chainbot: 'https://t.me/GullyChainBot',
   discord: 'https://discord.com/invite/tY2ErsNNBp',
+  x: 'https://x.com/Gully_Chain',
 })
 
-/** 🧭 More from Gully Labs: every product on its own domain, plans, docs, blog and both news channels. */
+/** 🧭 More from Gully Labs: every product on its own domain, plans, docs, blog and the news channels. */
 export const moreView = () => ({
   text: [
     '<b>🧭 More from Gully Labs</b>',
-    '🧾 <b>Gully Pay</b>: checkout and payments in stablecoins (USD first), on Gully Chain too.',
-    '🔌 <b>Gully RPC</b>: connect your app to every chain we serve, Gully Chain included.',
-    '⛓ <b>Gully Chain</b>: our chain, with its own app, bridge, quests and launchpad.',
-    '👥 <b>HolderMaps</b> · 🛡 <b>Gully Security</b> · 🤖 <b>Gully AI</b> · 🎮 <b>Gully Studio</b> (games).',
+    '🔀 <b>RouterHouse</b>: swaps at the best price across every venue, by Gully Core.',
+    '🪨 <b>Cairn</b>: prices for apps on Kinetiq Elysium, stocks included. Free to read.',
+    '🧱 <b>Gully Core</b>: launchpad and DEX contracts on five mainnets.',
+    '🧾 <b>Gully Pay</b>: stablecoin checkout; Pay with Gully on Base, BNB Chain and Robinhood Chain.',
+    '📣 <b>Swoop Ads</b>: the ad network that pays creators, paid in USD.',
+    '🪪 <b>Gully ID</b>: one account and wallet for every Gully app.',
+    '🔌 <b>Gully RPC</b>: connect your app to every chain we serve.',
+    '⛓ <b>Gully Chain</b> and 🎬 <b>kre8</b>: our chain and the creator app, on testnet.',
+    '👥 <b>HolderMaps</b> · 🛡 <b>Gully Security</b> · 🤖 <b>Gully AI</b> (Zayden) · 🎮 <b>Gully Studio</b> (games).',
     '',
     'Plans and prices, the docs, the blog and the news channels are below.',
   ].join('\n'),
   keyboard: [
-    [ubtn('🧾 Gully Pay ↗', PRODUCT_URLS.pay), ubtn('🔌 Gully RPC ↗', PRODUCT_URLS.rpc)],
-    [ubtn('⛓ Gully Chain ↗', PRODUCT_URLS.chain), ubtn('👥 HolderMaps ↗', PRODUCT_URLS.holdermaps)],
+    [ubtn('🔀 RouterHouse ↗', PRODUCT_URLS.routerhouse), ubtn('🪨 Cairn ↗', PRODUCT_URLS.cairn)],
+    [ubtn('🧱 Gully Core ↗', PRODUCT_URLS.core), ubtn('🧾 Gully Pay ↗', PRODUCT_URLS.pay)],
+    [ubtn('📣 Swoop Ads ↗', PRODUCT_URLS.swoop), ubtn('🪪 Gully ID ↗', PRODUCT_URLS.id)],
+    [ubtn('🔌 Gully RPC ↗', PRODUCT_URLS.rpc), ubtn('⛓ Gully Chain ↗', PRODUCT_URLS.chain)],
+    [ubtn('🎬 kre8 (testnet) ↗', PRODUCT_URLS.kre8), ubtn('👥 HolderMaps ↗', PRODUCT_URLS.holdermaps)],
     [ubtn('🛡 Gully Security ↗', PRODUCT_URLS.security), ubtn('🤖 Gully AI ↗', PRODUCT_URLS.ai)],
     [ubtn('🎮 Gully Studio ↗', PRODUCT_URLS.studio), ubtn('💳 Plans & prices ↗', `${SITE}/pricing`)],
     [ubtn('📚 Docs ↗', 'https://docs.gullylabs.xyz'), ubtn('📝 Blog ↗', 'https://blog.gullylabs.xyz')],
-    [ubtn('📣 Gully Labs News ↗', 'https://t.me/GullyLabsNews'), ubtn('⛓ GullyChain News ↗', GULLYCHAIN_SOCIALS.news)],
-    [ubtn('🚀 GullyChain Deploys ↗', GULLYCHAIN_SOCIALS.deploys), ubtn('💬 GullyChain Discord ↗', GULLYCHAIN_SOCIALS.discord)],
+    [ubtn('📣 Gully Labs News ↗', 'https://t.me/GullyLabsNews'), ubtn('⛓ Gully Chain News ↗', GULLYCHAIN_SOCIALS.news)],
+    [ubtn('🚀 Gully Chain Deploys ↗', GULLYCHAIN_SOCIALS.deploys), ubtn('💬 Gully Chain Discord ↗', GULLYCHAIN_SOCIALS.discord)],
     nav('m'),
   ],
 })
