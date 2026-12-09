@@ -294,8 +294,8 @@ export const GULLYCHAIN_SOCIALS = Object.freeze({
 export const moreView = () => ({
   text: [
     '<b>🧭 More from Gully Labs</b>',
-    '🔀 <b>RouterHouse</b>: one swap API that compares every venue, by Gully Core.',
-    '🪨 <b>Cairn</b>: price feeds on Kinetiq Elysium, stock feeds included. Free to read.',
+    '🔀 <b>RouterHouse</b>: swaps at the best price across every venue, by Gully Core.',
+    '🪨 <b>Cairn</b>: prices for apps on Kinetiq Elysium, stocks included. Free to read.',
     '🧱 <b>Gully Core</b>: launchpad and DEX contracts on five mainnets.',
     '🧾 <b>Gully Pay</b>: stablecoin checkout; Pay with Gully on Base, BNB Chain and Robinhood Chain.',
     '📣 <b>Swoop Ads</b>: the ad network that pays creators, paid in USD.',

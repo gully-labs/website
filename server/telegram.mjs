@@ -604,7 +604,7 @@ export const BOT_DESCRIPTION = [
   '',
   'In this bot: see whether stock tokens on Robinhood Chain, BNB Chain and Solana trade above or below the real share price, get alerts, check who holds a token with Holder Map, scan contracts with Gully Security and ask Zayden, Gully AI.',
   '',
-  'More: RouterHouse, Cairn price feeds, Gully Pay and every Gully product.',
+  'More: RouterHouse, Cairn, Gully Pay and every Gully product.',
   '',
   'Information only, not investment advice. Crypto assets are risky. gullylabs.xyz',
 ].join('\n')
