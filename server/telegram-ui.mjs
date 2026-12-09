@@ -305,8 +305,7 @@ export const moreView = () => ({
     '👥 <b>HolderMaps</b> · 🛡 <b>Gully Security</b> · 🤖 <b>Gully AI</b> (Zayden) · 🎮 <b>Gully Studio</b> (games).',
     '',
     'Plans and prices, the docs, the blog and the news channels are below.',
-  ].join('
-'),
+  ].join('\n'),
   keyboard: [
     [ubtn('🔀 RouterHouse ↗', PRODUCT_URLS.routerhouse), ubtn('🪨 Cairn ↗', PRODUCT_URLS.cairn)],
     [ubtn('🧱 Gully Core ↗', PRODUCT_URLS.core), ubtn('🧾 Gully Pay ↗', PRODUCT_URLS.pay)],
