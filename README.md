@@ -17,15 +17,10 @@
   <a href="https://t.me/GullyLabsBot"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/bot-dark.svg"><img alt="Gully Labs bot on Telegram" src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/bot-light.svg" height="40"></picture></a>
   <a href="https://github.com/gully-labs"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/github-dark.svg"><img alt="Gully Labs on GitHub" src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/github-light.svg" height="40"></picture></a>
 </p>
-<p align="center">
-  <a href="https://github.com/gully-labs/website/blob/HEAD/LICENSE"><img alt="Licence" src="https://img.shields.io/github/license/gully-labs/website?color=3754A0"></a>
-</p>
 
-| | |
-|---|---|
-| **What it is** | The React + Vite source of [gullylabs.xyz](https://gullylabs.xyz): the hub for every Gully product, the docs and the app. |
-| **Install** | `npm ci` |
-| **First call** | `npm run dev`: opens the site locally (Vite) |
+**What it is:** The React + Vite source of [gullylabs.xyz](https://gullylabs.xyz): the hub for every Gully product, the docs and the app.  
+**Install:** `npm ci`  
+**First call:** `npm run dev`: opens the site locally (Vite)
 
 ---
 <!-- gully-header:end -->
