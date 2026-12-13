@@ -1057,7 +1057,7 @@
    "name": "Telegram buy bot",
    "group": "developers",
    "line": "Every buy of your token, posted to your group.",
-   "note": "Posts Gully Core launches and buys on Gully Chain testnet via @GullyBuyBot. Mainnet chains follow when the bots get a multi-chain feed.",
+   "note": "Posts Gully Core launches and buys on Gully Chain testnet via @GullyEcoBot. Mainnet chains follow when the bots get a multi-chain feed.",
    "motif": "bot",
    "state": {
     "kind": "testnet",
