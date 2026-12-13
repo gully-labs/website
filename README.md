@@ -1,29 +1,33 @@
-<!-- gully-header:start -->
-<p align="center">
-  <a href="https://gullylabs.xyz">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/gully-labs-logo.png">
-      <img alt="Gully Labs" src=".github/assets/gully-labs-logo-on-light.png" width="300">
-    </picture>
-  </a>
-</p>
-
-<p align="center"><b>You Think It, We Ship It.</b></p>
-
-<p align="center">The source of gullylabs.xyz: the hub for every Gully product, the docs and the app.</p>
+<!-- gully-header:start (generated: gully-labs/.github brand/readme, do not edit by hand) -->
+<a href="https://gullylabs.xyz">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/banners/website-dark-narrow.svg">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/banners/website-light-narrow.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/banners/website-dark.svg">
+    <img alt="Gully Labs: website. The Gully Labs hub, one codebase. The source of gullylabs.xyz: every Gully product, the docs and the app." src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/banners/website-light.svg" width="100%">
+  </picture>
+</a>
 
 <p align="center">
-  <a href="https://gullylabs.xyz"><img src="https://img.shields.io/badge/gullylabs.xyz-3754A0?style=for-the-badge&labelColor=0E1C38&logo=googlechrome&logoColor=0E1C38" alt="Website"></a>
-  <a href="https://docs.gullylabs.xyz"><img src="https://img.shields.io/badge/Docs-0E1C38?style=for-the-badge&labelColor=0E1C38&logo=readthedocs&logoColor=3754A0" alt="Docs"></a>
-  <a href="https://discord.com/invite/tY2ErsNNBp"><img src="https://img.shields.io/badge/Discord-0E1C38?style=for-the-badge&labelColor=0E1C38&logo=discord&logoColor=5865F2" alt="Discord"></a>
-  <a href="https://x.com/Gully_Labs"><img src="https://img.shields.io/badge/@Gully__Labs-0E1C38?style=for-the-badge&labelColor=0E1C38&logo=x&logoColor=white" alt="X"></a>
+  <a href="https://gullylabs.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/site-dark.svg"><img alt="Website: gullylabs.xyz" src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/site-light.svg" height="40"></picture></a>
+  <a href="https://docs.gullylabs.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/docs-dark.svg"><img alt="Docs" src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/docs-light.svg" height="40"></picture></a>
+  <a href="https://status.gullylabs.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/status-dark.svg"><img alt="Status page" src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/status-light.svg" height="40"></picture></a>
+  <a href="https://x.com/Gully_Labs"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/x-dark.svg"><img alt="Gully Labs on X" src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/x-light.svg" height="40"></picture></a>
+  <a href="https://t.me/GullyLabsNews"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/news-dark.svg"><img alt="Gully Labs news on Telegram" src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/news-light.svg" height="40"></picture></a>
+  <a href="https://t.me/GullyLabsBot"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/bot-dark.svg"><img alt="Gully Labs bot on Telegram" src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/bot-light.svg" height="40"></picture></a>
+  <a href="https://github.com/gully-labs"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/github-dark.svg"><img alt="Gully Labs on GitHub" src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/labs/github-light.svg" height="40"></picture></a>
+</p>
+<p align="center">
+  <a href="https://github.com/gully-labs/website/blob/HEAD/LICENSE"><img alt="Licence" src="https://img.shields.io/github/license/gully-labs/website?color=3754A0"></a>
 </p>
 
-<p align="center"><sub>Built and run by <a href="https://gullylabs.xyz">Gully Labs</a>. You Think It, We Ship It.</sub></p>
+| | |
+|---|---|
+| **What it is** | The React + Vite source of [gullylabs.xyz](https://gullylabs.xyz): the hub for every Gully product, the docs and the app. |
+| **Install** | `npm ci` |
+| **First call** | `npm run dev`: opens the site locally (Vite) |
 
 ---
-<p align="center"><sub>Community: <a href="https://t.me/GullyChain">Telegram news</a> · <a href="https://t.me/GullyChainDeploys">Deploys</a> · <a href="https://t.me/GullyBuyBot">BuyBot</a> · <a href="https://t.me/GullyChainBot">Chain Bot</a> · <a href="https://discord.com/invite/tY2ErsNNBp">Discord</a></sub></p>
-
 <!-- gully-header:end -->
 
 # Gully Labs website
