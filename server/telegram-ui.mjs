@@ -280,11 +280,15 @@ export const PRODUCT_URLS = Object.freeze({
   id: 'https://gullyid.xyz',
   kre8: 'https://testnet.kre8.fun',
 })
+/** The Gully Chain buy-alert bot: @GullyEcoBot ("Gully Eco") replaced @GullyBuyBot (owner, 2026-12-13). The ONE place its
+ * username lives on this site; admin-integrations-bots.mjs reads it from here. */
+export const GULLY_ECO_BOT = 'GullyEcoBot'
+export const GULLY_ECO_BOT_URL = `https://t.me/${GULLY_ECO_BOT}`
 /** Official Gully Chain community (owner, 2026-10-26; X 2026-12-08). */
 export const GULLYCHAIN_SOCIALS = Object.freeze({
   news: 'https://t.me/GullyChain',
   deploys: 'https://t.me/GullyChainDeploys',
-  buybot: 'https://t.me/GullyBuyBot',
+  ecobot: GULLY_ECO_BOT_URL,
   chainbot: 'https://t.me/GullyChainBot',
   discord: 'https://discord.com/invite/tY2ErsNNBp',
   x: 'https://x.com/Gully_Chain',
