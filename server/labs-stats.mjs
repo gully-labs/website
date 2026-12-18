@@ -325,7 +325,7 @@ export function shapeDoc(raw, now = Date.now()) {
   ]
   // Live events for toasts: real, on-chain, newest first.
   const events = [
-    ...(raw.rhFills?.fills ?? []).filter((f) => MAINNETS.has(f.chainId)).map((f) => ({ product: 'routerhouse', kind: 'swap', at: new Date(f.ts * 1000).toISOString(), chainId: f.chainId, chain: f.chain, text: `${f.in?.symbol ?? '?'} to ${f.out?.symbol ?? '?'} via ${f.venue}`, usd: num(f.usd), tx: f.tx })),
+    ...(raw.rhFills?.fills ?? []).filter((f) => MAINNETS.has(f.chainId)).map((f) => ({ product: 'routerhouse', kind: 'swap', at: new Date(f.ts * 1000).toISOString(), chainId: f.chainId, chain: f.chain, text: `${f.in?.symbol ?? 'a token'} to ${f.out?.symbol ?? 'a token'} via ${f.venue}`, usd: num(f.usd), tx: f.tx })),
     ...(raw.core?.data?.items ?? []).filter((i) => MAINNETS.has(i.chainId)).flatMap((i) => (i.feed ?? []).map((e) => ({ product: 'gullycore', kind: e.kind, at: e.at, chainId: i.chainId, chain: CHAIN_NAMES[i.chainId], text: e.kind === 'trade' ? `${e.symbolIn} swapped` : e.kind, usd: num(e.usd), tx: e.txHash }))),
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 20)
   const issues = []
