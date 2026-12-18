@@ -277,3 +277,27 @@ section{padding-top:40px}
 /* no layout shift: the page is drawn in one go by board.js before it shows (revealed after 3 s even without it) */
 html:not(.ready) .top>*,html:not(.ready) main,html:not(.ready) .foot{visibility:hidden;animation:reveal 0s 3s forwards}
 @keyframes reveal{to{visibility:visible}}
+
+/* ---- owner review 2026-12-18 ---- */
+/* held / soon: a muted dash in the number slot and a small chip (never a word styled as a figure) */
+.fig .v.dash{font:500 28px/1.1 var(--mono);color:var(--muted)}
+.card .figs .v.dash{font-size:20px}
+.fig .w .chip{height:20px;font-size:11px;margin-top:2px}
+.fig.held .v,.fig.soon .v{font-family:var(--mono)}
+/* one-line labels, numbers on one baseline */
+.card .figs{align-items:start}
+.card .figs .fig .l,.fig .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* equal card heights per row: the footer sits at the bottom */
+.wall{align-items:stretch}
+.wall .card{display:flex;flex-direction:column;gap:14px}
+.wall .card .ft{margin-top:auto}
+/* sparse series: one honest line, not an empty chart */
+.sparse{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--soft);min-height:32px}
+.sparse .pips{display:flex;gap:2px;margin-left:auto}
+.sparse .pips i{width:4px;height:12px;border-radius:1px;background:var(--line2)}
+.sparse .pips i.on{background:var(--sky)}
+/* the live slot in the hero: fixed height, never over content */
+.live-slot{margin-top:16px;min-height:64px;max-width:440px}
+.live-slot .toast{animation:tin .35s var(--ease) both;box-shadow:none}
+.live-slot .idle{display:flex;align-items:center;gap:8px;min-height:64px;padding:0 12px;border:1px dashed var(--line2);border-radius:12px;font-size:13px;color:var(--muted)}
+.toasts{display:none}

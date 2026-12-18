@@ -160,14 +160,14 @@ function routerhouse(raw, now) {
   const cChain = { ok: chain.length > 0 && chain.every((x) => x.found && x.ok), detail: `newest ${chain.length} fills found on chain, status success (Gully RPC receipts)` }
   const fees = raw.rhFees
   const feesFig = bad(fees) || !fees.totals
-    ? { key: 'fees30d', label: 'Router fees', value: null, unit: 'usd', window: '30 d', source: SOURCES.rhFees(), state: 'soon', check: `fee read not published yet (${why(fees) || 'no totals'})` }
+    ? { key: 'fees30d', label: 'Fees', value: null, unit: 'usd', window: '30 d', source: SOURCES.rhFees(), state: 'soon', check: `fee read not published yet (${why(fees) || 'no totals'})` }
     : fig('fees30d', 'Router fees', num(fees.totals?.usd), 'usd', '30 d', SOURCES.rhFees(), { ok: true, detail: 'read from chain by the listing service' })
   const figures = [
-    fig('volume24h', 'Volume', num(r.users24h?.usd), 'usd', '24 h', SOURCES.rhVolume(), { ok: c24.ok && cChain.ok, detail: `${c24.detail}; ${cChain.detail}` }),
-    fig('volume30d', 'Volume', user30, 'usd', '30 d', SOURCES.rh30(), c30),
-    fig('volumeAll', 'Volume', userAll, 'usd', firstDay ? `since ${firstDay}` : 'all time', SOURCES.rhAll(), cAll),
+    fig('volume24h', '24 h volume', num(r.users24h?.usd), 'usd', '24 h', SOURCES.rhVolume(), { ok: c24.ok && cChain.ok, detail: `${c24.detail}; ${cChain.detail}` }),
+    fig('volume30d', '30 d volume', user30, 'usd', '30 d', SOURCES.rh30(), c30),
+    fig('volumeAll', 'All-time volume', userAll, 'usd', firstDay ? `since ${firstDay}` : 'all time', SOURCES.rhAll(), cAll),
     fig('swaps24h', 'Swaps', num(r.users24h?.fills), 'count', '24 h', SOURCES.rhVolume(), c24),
-    fig('chains', 'Chains with swaps', byChain.filter((x) => (x.fills ?? 0) > 0).length, 'count', '24 h', SOURCES.rhVolume(), c24),
+    fig('chains', 'Chains', byChain.filter((x) => (x.fills ?? 0) > 0).length, 'count', '24 h', SOURCES.rhVolume(), c24),
     feesFig,
   ]
   const series = (all.series ?? []).slice(-30).map((d) => ({ t: d.day, v: +((d.usd ?? 0) - (d.testUsd ?? 0)).toFixed(2) }))
@@ -206,10 +206,10 @@ function gullycore(raw, now) {
   const cVol = { ok: indexed.ok && items.every(volOk), detail: `${indexed.detail}; per chain, hourly buckets never exceed the 24 h figure and the feed's trades add up to it` }
   const figures = [
     fig('tvl', 'Value locked', tvl.some((x) => x !== null) ? +sum(tvl).toFixed(2) : 0, 'usd', 'now', SOURCES.core(), { ok: indexed.ok, detail: `${indexed.detail}; ${unpricedTvl} unpriced tokens not valued` }),
-    fig('volume24h', 'Volume', +sum(vol).toFixed(2), 'usd', '24 h', SOURCES.core(), cVol),
+    fig('volume24h', '24 h volume', +sum(vol).toFixed(2), 'usd', '24 h', SOURCES.core(), cVol),
     fig('swaps24h', 'Swaps', swaps, 'count', '24 h', SOURCES.core(), cVol),
     fig('pools', 'Pools', sum(items.map((i) => i.pools?.total)), 'count', 'now', SOURCES.core(), indexed),
-    fig('feesPaid', 'Fees paid to Core', +sum(feesPaid).toFixed(2), 'usd', 'all time', SOURCES.core(), indexed),
+    fig('feesPaid', 'Fees paid', +sum(feesPaid).toFixed(2), 'usd', 'all time', SOURCES.core(), indexed),
   ]
   const byChain = items.map((i) => ({ chainId: i.chainId, name: CHAIN_NAMES[i.chainId] ?? String(i.chainId), usd: num(i.valueLocked?.usd), pools: i.pools?.total ?? 0 }))
   const hours = new Map()
@@ -228,10 +228,10 @@ function pay(raw, now) {
   const testnetPayments = sum((d.chainMix ?? []).filter((c) => /test|sepolia/i.test(c.network)).map((c) => c.payments))
   const cVol = { ok: dailySum === d.totals.volumeCents && testnetPayments === 0, detail: `30 d total (${d.totals.volumeCents} c) = sum of daily (${dailySum} c); no testnet payments in it (${testnetPayments} found)` }
   const figures = [
-    fig('volume30d', 'Payment volume', +(d.totals.volumeCents / 100).toFixed(2), 'usd', '30 d', SOURCES.pay(), cVol),
+    fig('volume30d', '30 d volume', +(d.totals.volumeCents / 100).toFixed(2), 'usd', '30 d', SOURCES.pay(), cVol),
     fig('payments30d', 'Payments', d.totals.payments, 'count', '30 d', SOURCES.pay(), cVol),
     fig('merchants', 'Merchants', d.totals.merchants, 'count', 'all time', SOURCES.pay(), { ok: true, detail: 'count from the Gully Pay API' }),
-    { key: 'fees30d', label: 'Fees earned', value: null, unit: 'usd', window: '30 d', source: SOURCES.pay(), state: 'soon', check: 'not published by Gully Pay yet' },
+    { key: 'fees30d', label: 'Fees', value: null, unit: 'usd', window: '30 d', source: SOURCES.pay(), state: 'soon', check: 'not published by Gully Pay yet' },
   ]
   const series = (d.daily ?? []).map((x) => ({ t: x.date, v: +(x.volumeCents / 100).toFixed(2) }))
   return { ...p, state: age > STALE_SEC.pay ? 'stale' : 'ok', readAt: iso(at), ageSec: age, figures, series, seriesLabel: 'Payment volume per day, USD, 30 d' }
@@ -250,8 +250,8 @@ function cairn(raw, now) {
   const lastUpdate = Math.max(0, ...feeds.map((f) => f.updatedAt ?? 0))
   const figures = [
     fig('feeds', 'Feeds', feeds.length, 'count', 'now', SOURCES.cairn(), { ok: !!d.block, detail: `read from chain ${d.chainId} at block ${d.block}` }),
-    fig('fresh', 'Feeds up to date', fresh.length, 'count', 'now', SOURCES.cairn(), cStale),
-    fig('rounds', 'Updates written', sum(feeds.map((f) => f.rounds)), 'count', 'all time', SOURCES.cairn(), { ok: !!d.block, detail: 'sum of each feed\'s latest round id on chain' }),
+    fig('fresh', 'Up to date', fresh.length, 'count', 'now', SOURCES.cairn(), cStale),
+    fig('rounds', 'Updates', sum(feeds.map((f) => f.rounds)), 'count', 'all time', SOURCES.cairn(), { ok: !!d.block, detail: 'sum of each feed\'s latest round id on chain' }),
   ]
   return { ...p, state: age > STALE_SEC.cairnRead ? 'stale' : 'ok', readAt: iso(at), ageSec: age, figures, feeds, lastUpdate: lastUpdate ? iso(lastUpdate * 1000) : null, paused: fresh.length === 0 }
 }
@@ -270,8 +270,8 @@ function zayden(raw, now) {
     const c = { ok: sum(hours.map((h) => h.requests)) === d.totals24h?.requests, detail: '24 h total = sum of hourly' }
     return {
       figures: [
-        fig('answers24h', 'Questions answered', (d.totals24h?.requests ?? 0) - (d.totals24h?.errors ?? 0), 'count', '24 h', SOURCES.zayden(), c),
-        fig('docs24h', 'Answers from docs', d.totals24h?.docs ?? null, 'count', '24 h', SOURCES.zayden(), { ok: sum(hours.map((h) => h.docs)) === d.totals24h?.docs, detail: '24 h total = sum of hourly' }),
+        fig('answers24h', 'Answers', (d.totals24h?.requests ?? 0) - (d.totals24h?.errors ?? 0), 'count', '24 h', SOURCES.zayden(), c),
+        fig('docs24h', 'From docs', d.totals24h?.docs ?? null, 'count', '24 h', SOURCES.zayden(), { ok: sum(hours.map((h) => h.docs)) === d.totals24h?.docs, detail: '24 h total = sum of hourly' }),
       ],
       series: hours.map((h) => ({ t: h.t, v: h.requests })),
       seriesLabel: 'Questions per hour, 24 h',
@@ -286,8 +286,8 @@ function rpc(raw, now) {
     return {
       figures: [
         fig('requests24h', 'Requests', num(d.now?.requests24h), 'count', '24 h', SOURCES.rpc(), ok),
-        fig('rps', 'Requests per second', num(d.now?.rps), 'rate', 'now', SOURCES.rpc(), ok),
-        fig('success', 'Answered without error', num(d.now?.successPct24h), 'pct', '24 h', SOURCES.rpc(), ok),
+        fig('rps', 'Per second', num(d.now?.rps), 'rate', 'now', SOURCES.rpc(), ok),
+        fig('success', 'Success', num(d.now?.successPct24h), 'pct', '24 h', SOURCES.rpc(), ok),
       ],
       series: (d.rps ?? []).map((x) => ({ t: new Date(x.t * 1000).toISOString(), v: x.v })),
       seriesLabel: 'Requests per second, last 30 min',
@@ -303,8 +303,8 @@ function swoop(raw, now) {
     const c = { ok: sum(s.map((x) => x.completions)) <= (d.totals?.completions ?? -1) && sum(s.map((x) => x.paid)) <= (num(d.totals?.paid) ?? -1) + 0.005, detail: 'hourly buckets never exceed the 24 h totals' }
     return {
       figures: [
-        fig('paid24h', 'Paid to people (USDC)', num(d.totals?.paid), 'usd', '24 h', SOURCES.swoop(), c),
-        fig('completions24h', 'Offers completed', d.totals?.completions ?? null, 'count', '24 h', SOURCES.swoop(), c),
+        fig('paid24h', 'Paid (USDC)', num(d.totals?.paid), 'usd', '24 h', SOURCES.swoop(), c),
+        fig('completions24h', 'Completed', d.totals?.completions ?? null, 'count', '24 h', SOURCES.swoop(), c),
         fig('liveOffers', 'Live offers', d.liveOffers ?? null, 'count', 'now', SOURCES.swoop(), { ok: true, detail: 'count from the offers API' }),
       ],
       series: s.map((x) => ({ t: x.t, v: x.completions })),
@@ -318,9 +318,12 @@ function gid(raw, now) {
   return hourlyProduct(base, raw.gid, now, STALE_SEC.gid, (d) => ({
     figures: [
       fig('users', 'Accounts', d.totals?.users ?? null, 'count', 'all time', SOURCES.gid(), { ok: true, detail: 'count from the Oriden API (gullyid.xyz until oriden.xyz opens)' }),
-      fig('signins', 'Sign-ins', d.totals?.signins ?? null, 'count', 'all time', SOURCES.gid(), { ok: true, detail: 'count from the Oriden API (gullyid.xyz until oriden.xyz opens)' }),
+      // the 24 h figure is rolling and the hourly buckets start on the hour: the buckets may hold more (25 h), never far less
+      fig('signins24h', 'Sign-ins', num(d.signins24h), 'count', '24 h', SOURCES.gid(), { ok: num(d.signins24h) !== null && sum((d.hourly ?? []).map((h) => h.n)) >= num(d.signins24h), detail: 'the hourly buckets (25 h) hold at least the rolling 24 h figure' }),
+      fig('mau', 'Monthly active', num(d.mau), 'count', '30 d', SOURCES.gid(), { ok: num(d.mau) !== null, detail: 'count from the Oriden API' }),
     ],
-    series: [],
+    series: (d.dailySignins ?? []).map((x) => ({ t: x.day, v: x.n })),
+    seriesLabel: 'Sign-ins per day, 30 d',
   }))
 }
 
@@ -338,8 +341,8 @@ function venue(raw, id, now) {
   const tvlCheck = { ok: tvl.length > 0 && near(num(v.tvlUsd), num(tvl.at(-1)?.v), Math.max(1, Math.abs(num(v.tvlUsd) ?? 0) * 0.1)), detail: `value locked within 10 % of the series' last day (${src('tvl')})` }
   const v30 = vol.length >= 2 ? +sum(last30(vol).map((x) => x.v)).toFixed(2) : null
   const vCheck = { ok: v30 !== null && near(sum((v.daily ?? []).slice(-30).map((x) => x.v)), v30, 0.05), detail: '30 d volume = sum of the daily series' }
-  const figures = [fig('volume30d', 'Volume', v30, 'usd', '30 d', src('volume'), vCheck), fig('tvl', 'Value locked', num(v.tvlUsd), 'usd', 'now', src('tvl'), tvlCheck)]
-  if (num(v.volumeAllUsd) !== null) figures.push(fig('volumeAll', 'Volume', num(v.volumeAllUsd), 'usd', v.volumeAllSince ? `since ${v.volumeAllSince.slice(0, 10)}` : 'all time', src('volume'), { ok: num(v.volumeAllUsd) + 0.05 >= sum(vol.map((x) => x.v)), detail: 'all-time volume is at least the sum of the daily series' }))
+  const figures = [fig('volume30d', '30 d volume', v30, 'usd', '30 d', src('volume'), vCheck), fig('tvl', 'Value locked', num(v.tvlUsd), 'usd', 'now', src('tvl'), tvlCheck)]
+  if (num(v.volumeAllUsd) !== null) figures.push(fig('volumeAll', 'All-time volume', num(v.volumeAllUsd), 'usd', v.volumeAllSince ? `since ${v.volumeAllSince.slice(0, 10)}` : 'all time', src('volume'), { ok: num(v.volumeAllUsd) + 0.05 >= sum(vol.map((x) => x.v)), detail: 'all-time volume is at least the sum of the daily series' }))
   if (fees.length) {
     const f30 = +sum(last30(fees).map((x) => x.v)).toFixed(2)
     figures.push(fig('fees30d', 'Fees', f30, 'usd', '30 d', src('fees'), { ok: num(v.feesAllUsd) === null || f30 <= num(v.feesAllUsd) + 0.05, detail: '30 d fees never exceed all-time fees' }))
