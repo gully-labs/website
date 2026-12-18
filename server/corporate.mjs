@@ -49,7 +49,7 @@ export async function renderCorporate(head, { doc, analytics = true } = {}) {
   </section>
   <section class="shelf" aria-label="Our products" data-shelf><ul class="plain">${plain}</ul></section>
 </main>
-<footer class="foot" data-foot></footer>
+<footer class="foot" data-foot><div class="wrap"><span>© 2026 Gully Labs</span><a href="mailto:team@gullylabs.xyz">team@gullylabs.xyz</a><a href="/projects">All projects</a><nav aria-label="Legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/legal">Legal</a></nav></div></footer>
 </div>
 ${d ? `<script type="application/json" id="labs-boot">${json(d)}</script>` : ''}
 <script src="/corp/icons.js"></script>

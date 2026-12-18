@@ -133,7 +133,7 @@ export const GROUPS = [
   { key: 'chain', title: 'Gully Chain and Gully Core', line: 'The chain, its launchpad and DEX core, the consumer app and the tools around them.', keys: ['core', 'chain', 'chainapp', 'kre8', 'multisig', 'quests', 'explorer', 'bridge', 'faucet'] },
   { key: 'pay', title: 'Payments, identity and RPC', line: 'Checkout, sign-in, one API key for every network, and ads that pay creators.', keys: ['pay', 'id', 'rpc', 'swoop'] },
   { key: 'data', title: 'Data and security', line: 'Who holds a token, whether a contract is safe, and prices on chain.', keys: ['holdermaps', 'security', 'cairn'] },
-  { key: 'play', title: 'Games and AI', line: 'The game studio and Zayden, the Gully AI assistant.', keys: ['studio', 'ai'] },
+  { key: 'play', title: 'Film, games and AI', line: 'ICEKUT (film, music and games, coming soon) and Zayden, the Gully AI assistant.', keys: ['studio', 'ai'] },
   { key: 'peddle', title: 'Peddle family', line: 'Gully Labs projects for trading and DeFi, each on its own site.', keys: ['peddleswap', 'peddles'] },
 ]
 

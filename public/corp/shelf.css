@@ -287,3 +287,5 @@ html.fit .intro{padding-top:32px}
 .feed .list{min-height:184px}
 html.flow .main>*,html.flow .shelf>*{min-width:0}
 @media (max-width:420px){html.flow .top .wrap{gap:8px}html.flow .acts{gap:6px}html.flow .acts .btn.solid{padding:0 12px}html.flow .acts .btn.solid .lg{display:none}}
+.foot nav[aria-label=Legal]{display:flex;gap:4px 20px;flex-wrap:wrap;margin-left:auto}
+.btn.solid .lg{margin-left:-4px}

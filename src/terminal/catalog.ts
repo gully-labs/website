@@ -410,28 +410,28 @@ export const PRODUCTS: ProductDef[] = [
   },
   {
     slug: 'studio',
-    name: 'Gully Studio',
+    // ICEKUT replaced the old game studio on 2026-12-18 (its domains 301 to icekut.xyz); the slug stays 'studio'.
+    name: 'ICEKUT',
     group: 'labs',
-    line: 'Our game studio: Unity 3D titles on Gully Chain with the Gully Game SDK, paid through Gully Pay.',
-    short: 'Unity 3D games on Gully Chain.',
+    line: 'Film, music and games from one studio. Coming soon: the first title is in development, with no date yet.',
+    short: 'Film, music and games. Coming soon.',
     logo: LOGO.studio,
-    url: 'https://gullystudio.xyz',
-    urlLabel: 'gullystudio.xyz',
-    docs: 'https://docs.gullystudio.xyz',
-    hub: ['studio', 'studio-dev', 'studio-docs'],
-    og: '/brand/web/og/gully-studio.jpg',
-    category: 'GameApplication',
+    url: 'https://icekut.xyz',
+    urlLabel: 'icekut.xyz',
+    hub: ['studio'],
+    og: '/brand/web/og/gully-labs.jpg',
+    category: 'EntertainmentApplication',
     features: [
-      { t: 'Unity 3D', d: 'Games built in Unity with the Gully Game SDK for wallets and items.' },
-      { t: 'Scores on chain', d: 'Seasons and scores on the GullyArcade contract on Gully Chain.' },
-      { t: 'Gully Pay inside', d: 'In-game purchases settle through Gully Pay.' },
+      { t: 'Film', d: 'Original shows and films. Coming soon.' },
+      { t: 'Music', d: 'Original music. Coming soon.' },
+      { t: 'Games', d: 'Original games. Coming soon.' },
     ],
     how: [
-      ['Build in Unity', 'The Gully Game SDK for wallets, items and scores.'],
-      ['Ship on Gully Chain', 'Items and scores on chain.'],
-      ['Sell with Gully Pay', 'Purchases settled on chain.'],
+      ['One studio', 'Film, music and games made in one place.'],
+      ['First title', 'In development, no release date yet.'],
+      ['Follow along', 'News lands on icekut.xyz first.'],
     ],
-    faq: [['Do you build games for others?', 'Yes. Game development is one of our services.']],
+    faq: [['When is the first title out?', 'It is in development. There is no release date yet.']],
     pricing: 'quoted',
   },
   {
@@ -649,7 +649,7 @@ export const productFaq = (p: Pick<ProductDef, 'name' | 'faq'>): [string, string
 export const runsLine = (p: Pick<ProductDef, 'group' | 'runs'>) => p.runs ?? (p.group === 'chain' ? 'Runs on Gully Chain' : 'Supports Gully Chain')
 
 /* ---------------------------------------------------------------- services ---- */
-export type ServiceKey = 'chain' | 'contracts' | 'security' | 'apps' | 'payments' | 'infra' | 'launch' | 'ai' | 'games'
+export type ServiceKey = 'chain' | 'contracts' | 'security' | 'apps' | 'payments' | 'infra' | 'launch' | 'ai'
 export interface ServiceDef {
   key: ServiceKey
   title: string
@@ -668,10 +668,9 @@ export const SERVICES: ServiceDef[] = [
   { key: 'infra', title: 'RPC and infrastructure', desc: 'Nodes, gateways and observability with Gully RPC.', deliverables: ['Dedicated or shared nodes', 'RPC gateway with keys', 'Usage metering', 'Status page and alerts'], timeline: '1–4 weeks', proof: 'rpc' },
   { key: 'launch', title: 'Token launch, quests and growth', desc: 'Launch on Gully Core, map the holders, and grow with on-chain Quests.', deliverables: ['Launch plan and contracts', 'Gully Core launch', 'Quests campaign with reward pools', 'HolderMaps health checks'], timeline: '1–4 weeks', proof: 'gully-core' },
   { key: 'ai', title: 'AI integration', desc: 'Assistants that cite their sources and read live on-chain data, like Gully AI.', deliverables: ['Retrieval over your docs', 'Live data tools', 'Chat on web and Telegram', 'Evaluation and logs'], timeline: '2–6 weeks', proof: 'ai' },
-  { key: 'games', title: 'Game development', desc: 'Unity 3D games with on-chain items and scores, from Gully Studio.', deliverables: ['Unity 3D game', 'Gully Game SDK integration', 'On-chain scores and items', 'In-game payments'], timeline: '8–24 weeks', proof: 'studio' },
 ]
 
 /** The service a product page offers to build "one like it" (its Start a project link and its Links section). */
-export const SERVICE_FOR: Partial<Record<Slug, ServiceKey>> = { 'gully-sentry': 'security', chain: 'chain', street: 'apps', bridge: 'chain', safe: 'contracts', pay: 'payments', rpc: 'infra', holders: 'apps', security: 'security', ai: 'ai', studio: 'games', ipfs: 'infra', quests: 'launch', offerwall: 'launch', 'gully-social': 'apps', 'copy-trading': 'apps', 'gully-core': 'launch' }
+export const SERVICE_FOR: Partial<Record<Slug, ServiceKey>> = { 'gully-sentry': 'security', chain: 'chain', street: 'apps', bridge: 'chain', safe: 'contracts', pay: 'payments', rpc: 'infra', holders: 'apps', security: 'security', ai: 'ai', ipfs: 'infra', quests: 'launch', offerwall: 'launch', 'gully-social': 'apps', 'copy-trading': 'apps', 'gully-core': 'launch' }
 
 export const BUDGETS = ['Under $10k', '$10k–$25k', '$25k–$50k', '$50k–$100k', '$100k+', 'Not sure yet']

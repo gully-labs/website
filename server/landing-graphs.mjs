@@ -69,11 +69,11 @@ const head = (x, y) => `<path class="g-arrow" d="M${x - 7} ${y - 6}l8 6-8 6"/>`
 
 /** Diagrams: how a feature works. They carry no figures. */
 export const diagrams = {
-  id: () => svg(`<g>${box(6, 34, 70, 28, true, 'One passkey')}${wire('M76 48L150 15M76 48L150 37M76 48L150 59M76 48L150 81')}${['Pay', 'Chain', 'RPC', 'Studio'].map((t, i) => box(150, 4 + i * 22, 84, 20, false, t)).join('')}</g>`, 'Diagram: one passkey signs in to every Gully app'),
+  id: () => svg(`<g>${box(6, 34, 70, 28, true, 'One passkey')}${wire('M76 48L150 15M76 48L150 37M76 48L150 59M76 48L150 81')}${['Pay', 'Chain', 'RPC', 'Multisig'].map((t, i) => box(150, 4 + i * 22, 84, 20, false, t)).join('')}</g>`, 'Diagram: one passkey signs in to every Gully app'),
   pay: () => svg(`<g>${box(4, 34, 58, 28, false, 'Buyer')}${wire('M62 48H91')}${box(92, 26, 64, 44, true, 'Checkout')}${wire('M156 48H176')}${head(184, 48)}${box(186, 34, 50, 28, false, 'You')}<text class="g-t" x="124" y="84" text-anchor="middle">cards, USDC, x402</text></g>`, 'Diagram: a buyer pays through checkout and the money settles to your wallet'),
   holders: () => svg(`<g>${node(62, 44, 32, true)}${node(120, 22, 15)}${node(128, 66, 20)}${wire('M92 40L108 28M90 56L110 62')}${node(192, 46, 25, true)}${node(226, 20, 10)}${wire('M211 30L219 25')}</g>`, 'Diagram: holders drawn as bubbles, linked when wallets trade with each other'),
   security: () => svg(`<g>${box(4, 26, 62, 44, false, 'Contract')}${wire('M66 48H88')}${[0, 1, 2].map((i) => `<rect class="g-box${i === 1 ? ' on' : ''}" x="90" y="${22 + i * 19}" width="${[70, 54, 62][i]}" height="12" rx="4"/>`).join('')}${wire('M162 48H180')}${head(188, 48)}${box(190, 26, 46, 44, true, 'Report')}</g>`, 'Diagram: a contract is scanned, checks run, and a report comes out'),
-  studio: () => svg(`<g>${box(84, 20, 72, 56, true, 'Game')}${wire('M84 32H50M84 48H50M84 64H50M156 48H190')}${box(4, 22, 46, 20, false, 'ID')}${box(4, 44, 46, 20, false, 'Pay')}${box(4, 66, 46, 20, false, 'Chain')}${box(190, 34, 46, 28, false, 'Friends')}</g>`, 'Diagram: games with Gully ID, Gully Pay and Gully Chain inside, played with friends'),
+  studio: () => svg(`<g>${box(4, 22, 56, 20, false, 'Film')}${box(4, 44, 56, 20, false, 'Music')}${box(4, 66, 56, 20, false, 'Games')}${wire('M60 32H96M60 54H96M60 76H96')}${box(96, 26, 84, 48, true, 'One studio')}${wire('M180 50H196')}<text class="g-t" x="218" y="54" text-anchor="middle">Soon</text></g>`, 'Diagram: film, music and games from one studio, coming soon'),
   ai: () => svg(`<g>${box(6, 10, 128, 26, false, 'Your question')}${box(50, 46, 184, 26, true, 'An answer, with sources')}<circle class="g-node on" cx="62" cy="84" r="3"/><circle class="g-node on" cx="74" cy="84" r="3"/><circle class="g-node on" cx="86" cy="84" r="3"/></g>`, 'Diagram: a question and an answer with its sources'),
   multisig: () => svg(`<g>${node(26, 14, 11, true)}${node(26, 48, 11, true)}${node(26, 82, 11)}${wire('M37 14L104 42M37 48H104M37 82L104 54')}${box(104, 28, 66, 40, true, 'Threshold')}${wire('M170 48H192')}${head(200, 48)}<text class="g-t" x="222" y="52" text-anchor="middle">Sent</text></g>`, 'Diagram: owners sign until the threshold is met, then the transaction runs'),
   core: () => svg(`<g><path class="g-line" pathLength="1" d="M8 86C60 84 110 72 150 26" vector-effect="non-scaling-stroke"/>${wire('M152 24H190')}${head(198, 24)}${box(200, 10, 36, 28, true, 'Pool')}<text class="g-t" x="66" y="66">Curve</text><text class="g-t" x="150" y="52">Graduates</text></g>`, 'Diagram: a token trades on its curve, then graduates to a pool'),
@@ -145,7 +145,7 @@ export const KEYS = {
   rpc: ['rpc-site', 'rpc-app', 'rpc-gateway'],
   holdermaps: ['holders'],
   security: ['security'],
-  studio: ['studio', 'studio-dev', 'studio-docs'],
+  studio: ['studio'],
   ai: ['gullyai', 'ai-api'],
   multisig: ['safe'],
   core: ['core-site', 'core-app'],
@@ -173,7 +173,7 @@ export function cards({ hub, products, live, stats }) {
     rpc: { state: stateOf(hub, KEYS.rpc), value: gw ? `${gw.ok}/${gw.total}` : '–', unit: 'networks answering', graph: spokes((gw?.networks ?? []).map((n) => ({ ok: n.state === 'OK' })), 'One API key, one spoke per network on the Gully RPC gateway') },
     holdermaps: { state: stateOf(hub, KEYS.holdermaps), value: fmtInt(maps), unit: 'maps opened', graph: diagrams.holders(), how },
     security: { state: stateOf(hub, KEYS.security), value: products?.security?.total ? fmtInt(products.security.total) : '', unit: products?.security?.total ? 'scans run' : '', graph: diagrams.security(), how },
-    studio: { state: stateOf(hub, KEYS.studio), value: '', unit: '', graph: diagrams.studio(), how },
+    studio: { state: 'coming', value: '', unit: '', graph: diagrams.studio(), how },
     ai: { state: stateOf(hub, ['ai-api']) === 'live' ? 'live' : 'coming', value: '', unit: '', graph: diagrams.ai(), how },
     multisig: { state: stateOf(hub, KEYS.multisig), value: '', unit: '', graph: diagrams.multisig(), how },
     quests: { state: stateOf(hub, ['chain-app', 'indexer']), value: '', unit: '', graph: '', how: '' },
@@ -196,7 +196,7 @@ const MAPS = {
   wide: { vb: [926, 646], r: 34, rc: 47, spark: 3, t: [13, 23, 40], at: { id: [163, 114], pay: [451, 58], rpc: [740, 114], holdermaps: [785, 330], security: [622, 548], studio: [280, 548], ai: [118, 330], chain: [451, 300], core: [451, 548], kre8: [118, 548], multisig: [785, 548] } },
   tall: { vb: [360, 600], r: 24, rc: 32, spark: 2.4, t: [8, 15, 28], at: { id: [64, 62], pay: [180, 62], rpc: [296, 62], ai: [64, 216], chain: [180, 216], holdermaps: [296, 216], studio: [64, 376], core: [180, 376], security: [296, 376], kre8: [100, 530], multisig: [260, 530] } },
 }
-const EDGES = [['id', 'chain', 'live'], ['id', 'pay', 'plan'], ['id', 'rpc', 'plan'], ['id', 'studio', 'live'], ['pay', 'chain', 'live'], ['pay', 'rpc', 'plan'], ['pay', 'studio', 'live'], ['rpc', 'chain', 'live'], ['chain', 'holdermaps', 'live'], ['chain', 'security', 'live'], ['chain', 'studio', 'live'], ['ai', 'studio', 'plan'], ['chain', 'core', 'live'], ['chain', 'kre8', 'live'], ['chain', 'multisig', 'live']]
+const EDGES = [['id', 'chain', 'live'], ['id', 'pay', 'plan'], ['id', 'rpc', 'plan'], ['pay', 'chain', 'live'], ['pay', 'rpc', 'plan'], ['rpc', 'chain', 'live'], ['chain', 'holdermaps', 'live'], ['chain', 'security', 'live'], ['chain', 'core', 'live'], ['chain', 'kre8', 'live'], ['chain', 'multisig', 'live']]
 /** Rings on the kit palette; the logos carry each product's own colour. */
 const RING = '#6F8DDF'
 function curve(a, b, c, k = 18) {

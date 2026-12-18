@@ -274,9 +274,7 @@ const LABS: { k: string; name: string; url: string }[] = [
   { k: 'security', name: 'Gully Security', url: 'https://gullysecurity.xyz' },
   { k: 'gullyai', name: 'Gully AI', url: 'https://gullyai.xyz' },
   { k: 'ai-api', name: 'Gully AI API', url: 'https://gullyai.xyz/docs/' },
-  { k: 'studio', name: 'Gully Studio', url: 'https://gullystudio.xyz' },
-  { k: 'studio-dev', name: 'Studio dev portal', url: 'https://dev.gullystudio.xyz' },
-  { k: 'studio-docs', name: 'Studio docs', url: 'https://docs.gullystudio.xyz' },
+  { k: 'studio', name: 'ICEKUT (coming soon)', url: 'https://icekut.xyz' },
   { k: 'ipfs', name: 'Gully IPFS gateway', url: 'https://docs.gullylabs.xyz/ipfs' },
   { k: 'status', name: 'Status page', url: 'https://status.gullylabs.xyz' },
 ]

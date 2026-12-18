@@ -20,7 +20,7 @@
         { "label": "Gully Security", "href": "/products/security", "icon": "shield-check" },
         { "label": "Gully AI", "href": "/products/ai", "icon": "sparkles" },
         { "label": "Gully Multisig", "href": "/products/safe", "icon": "vault" },
-        { "label": "Gully Studio", "href": "/products/studio", "icon": "gamepad-2" },
+        { "label": "ICEKUT", "href": "/products/studio", "icon": "gamepad-2" },
         { "label": "Gully IPFS", "href": "/products/ipfs", "icon": "hard-drive" },
         { "label": "Swoop Ads", "href": "https://swoopads.xyz", "icon": "radar" },
         { "label": "Cairn", "href": "https://cairnfeeds.xyz", "icon": "chart-line" },

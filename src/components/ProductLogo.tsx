@@ -6,8 +6,7 @@
    and every source is at least 2x its display size (or SVG), so nothing is upscaled. The slot has a fixed
    height and the logo sits left aligned and vertically centred in it; below 640 px everything scales by 0.875.
 
-   Known kit gaps (owner to supply, not hand-cut here):
-   - Gully Studio's kit has no logo without the "WEB3 GAMING STUDIO & AD NETWORK" tagline. */
+   'studio' is ICEKUT (replaced Gully Studio 2026-12-18): its Cold Seal lockup for dark grounds. */
 import { PRODUCT_BRANDS } from '../data/productBrands.ts'
 
 export type KitLogoKey = 'chain' | 'pay' | 'rpc' | 'holders' | 'security' | 'studio'
@@ -42,10 +41,10 @@ export const PRODUCT_LOGOS: Record<KitLogoKey, LogoFile> = {
   // The HolderMaps kit (2026-10-26) transparent lockup, PNG (the kit SVG's globe image has no source), 1x and 2x.
   holders: fromRegistry('holdermaps', 36),
   security: fromRegistry('security', 31),
-  studio: fromRegistry('studio', 50),
+  studio: fromRegistry('studio', 36),
 }
 
-/** The slot's fixed height in CSS px at desktop size (Studio's taller lockup overflows it evenly, by design). */
+/** The slot's fixed height in CSS px at desktop size. */
 export const PRODUCT_LOGO_SLOT = 40
 /** The widest logo at desktop size (Gully Security, 31 x 6.03). In a slot narrower than this, every logo shrinks by
     the same factor (container query units), so cap heights stay matched across cards and nothing is cropped. */

@@ -53,7 +53,8 @@ test('public-text guard: the committed index and the corpus build are clean', ()
 })
 
 test('docs sites: fixed hosts, same-host https pages only, chrome stripped', () => {
-  assert.ok(DOC_SITES.length >= 7)
+  assert.ok(DOC_SITES.length >= 6)
+  assert.ok(!DOC_SITES.some((s) => /gullystudio/.test(s.host)), 'gullystudio.xyz 301s to icekut.xyz: not a docs site')
   for (const s of DOC_SITES) assert.match(s.host, /^[a-z0-9.-]+\.(xyz|fun)$/)
   const site = { host: 'docs.swoopads.xyz' }
   const sitemap = '<urlset><url><loc>https://docs.swoopads.xyz/tag/</loc></url><url><loc>https://evil.example/x</loc></url><url><loc>http://docs.swoopads.xyz/plain</loc></url><url><loc>https://docs.swoopads.xyz/assets/a.js</loc></url><url><loc>https://docs.swoopads.xyz/api/key</loc></url></urlset>'

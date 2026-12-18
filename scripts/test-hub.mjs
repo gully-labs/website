@@ -3,7 +3,7 @@
 import './_retired-env.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { _expireHub, _resetHub, DOWN_AFTER, handleHub, readGateway, readQuests, readStatusPage, readX402, SURFACES } from '../server/hub.mjs'
+import { _expireHub, _resetHub, DOWN_AFTER, handleHub, readGateway, readQuests, readStatusPage, readX402, SURFACES, surfaceState } from '../server/hub.mjs'
 
 const X402 = { facilitator: 'gullypay', x402Version: 1, supportedSchemes: ['exact'], supportedNetworks: ['base', 'base-sepolia', 'ethereum', 'bsc', 'solana', 'gully-chain-testnet'], supportedAssets: ['USDC', 'USDT', 'ETH', 'WETH'], networks: { 'gully-chain-testnet': { chainId: 485590, name: 'Gully Chain Testnet' } } }
 const GATEWAY = { public: [{ id: 'evm:8453', alias: 'base', blockTimeMs: 2000, state: 'OK' }, { id: 'evm:485590', alias: 'gully-testnet', blockTimeMs: 105299, state: 'OK' }, { id: 'evm:56', alias: 'bsc', state: 'DEGRADED' }] }
@@ -183,8 +183,8 @@ test('the public hub lists no admin console', async () => {
   assert.ok(!/admin/i.test(out.body), 'the /api/hub answer mentions admin')
   _resetHub()
   // The status page lists admin consoles among its components: they are left out of the public answer.
-  const sp = readStatusPage('<span class="banner ok" role="status">x</span><section class="svc"><span class="nm">Gully Studio</span><span class="pill up">Operational</span></section><section class="svc"><span class="nm">Gully Studio admin</span><span class="pill up">Operational</span></section>')
-  assert.deepEqual(sp.services.map((s) => s.name), ['Gully Studio'])
+  const sp = readStatusPage('<span class="banner ok" role="status">x</span><section class="svc"><span class="nm">Gully Pay</span><span class="pill up">Operational</span></section><section class="svc"><span class="nm">Gully Pay admin</span><span class="pill up">Operational</span></section>')
+  assert.deepEqual(sp.services.map((s) => s.name), ['Gully Pay'])
   assert.equal(sp.total, 1)
 })
 
@@ -192,7 +192,6 @@ test('surfaces still being set up read "coming" until they answer 200, never "do
   _resetHub(async (url, init = {}) => {
     const u = String(url)
     if (u.includes('ai.gullylabs.xyz')) return new Response('', { status: 404 })
-    if (u.includes('dev.gullystudio')) return new Response('ok', { status: 200 })
     if (u.includes('copy.kre8.fun')) return new Response('', { status: 502 })
     if (init.method === 'POST') return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: '0x1' }), { status: 200 })
     return new Response('ok', { status: 200 })
@@ -203,7 +202,13 @@ test('surfaces still being set up read "coming" until they answer 200, never "do
   const by = (k) => b.services.find((s) => s.key === k)
   assert.equal(by('ai-api').state, 'coming')
   assert.equal(by('ai-api').ms, null)
-  assert.equal(by('studio-dev').state, 'up')
+  // A Coming soon product (ICEKUT) reads "coming" even though its page answers 200.
+  assert.equal(by('studio').name, 'ICEKUT')
+  assert.equal(by('studio').url, 'https://icekut.xyz')
+  assert.equal(by('studio').state, 'coming')
+  assert.ok(!b.services.some((s) => /gullystudio/.test(s.url)), 'no gullystudio.xyz surface')
+  // A surface still being set up is "up" once it answers 200.
+  assert.equal(surfaceState({ key: 'test-soon', soon: true }, true), 'up')
   // One round without an answer is "checking"; "down" is only said after DOWN_AFTER rounds in a row.
   assert.equal(by('copy').state, 'checking')
   assert.equal(by('gullyai').state, 'up')

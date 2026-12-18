@@ -225,7 +225,7 @@ export const PRODUCTS: ProductDef[] = [
   { key: 'ipfs', name: 'Gully IPFS', url: 'https://docs.gullylabs.xyz/ipfs', icon: HardDrive, blurb: 'Our IPFS node and read-only gateway for Gully content: token art, metadata and .gully sites.' },
   { key: 'holders', name: 'HolderMaps', url: 'https://holdermaps.xyz', icon: ScanSearch, blurb: 'Who really holds a token: bubble maps, clusters and deep checks.' },
   { key: 'security', name: 'Gully Security', url: 'https://gullysecurity.xyz', icon: ShieldCheck, blurb: 'AI security scans, monitors and reports for any contract.' },
-  { key: 'studio', name: 'Gully Studio', url: 'https://gullystudio.xyz', icon: Gamepad2, blurb: 'Our game studio: Unity 3D titles on Gully Chain with the Gully Game SDK.' },
+  { key: 'studio', name: 'ICEKUT', url: 'https://icekut.xyz', icon: Gamepad2, blurb: 'Film, music and games from one studio. Coming soon: the first title is in development.' },
 ]
 export const productByKey = (k: ProductKey) => PRODUCTS.find((p) => p.key === k) as ProductDef
 

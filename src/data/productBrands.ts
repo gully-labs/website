@@ -125,12 +125,14 @@ export const GULLY_PRODUCT_BRANDS: Record<BrandKey, ProductBrand> = {
     logo: { src: '/brand/products/gullysecurity-logo-primary.svg', source: `${GLG}/Gully Security/GullySecurity-Brand-Kit/logo/logo-primary.svg`, sha256: '7c57ab95e38cc12a43bf3778bbda01327651a1778cecc5a0243e2a76a03b3a50', w: 627, h: 104 },
     extra: { logoOnLight: { src: '/brand/products/gullysecurity-logo-on-light.svg', source: `${GLG}/Gully Security/GullySecurity-Brand-Kit/logo/logo-on-light.svg`, sha256: 'b32fceed37521c009d0f0a8ad6ba027c2b3e37dcce3748a85e753a8b9db37353' } },
   },
+  // Key 'studio' kept: ICEKUT (icekut.xyz, Coming soon) replaced Gully Studio on 2026-12-18 (gullystudio.xyz 301s there).
   studio: {
-    name: 'Gully Studio',
-    kit: 'Gully Studio brand kit',
+    name: 'ICEKUT',
+    kit: 'ICEKUT Cold Seal kit',
     ownKit: true,
-    icon: { src: '/brand/hub/icons/studio.png', source: `${GLG}/Gully Studio/brand-kit/icon/gullystudio-icon-128.png`, sha256: '99b76311fec96cd73102a9758eb59ec05ade20b33ee1bca1148d44e89d007db2', w: 128, h: 128, ground: true },
-    logo: { src: '/brand/products/gullystudio-logo-transparent.png', source: `${GLG}/Gully Studio/brand-kit/logo/gullystudio-logo-transparent.png`, sha256: '9ce0e64869cb4f7294917a7ca56a585329b2e1b51e671e0fba1d0d2fe5c0141a', w: 2070, h: 593 },
+    icon: { src: '/brand/products/icekut-cold-seal-emblem-small-dark.svg', source: `Desktop/ICEKUT/01 Brand Kit/Logo/SVG/icekut-cold-seal-emblem-small-dark.svg`, sha256: 'e45fbfea68250489e43e8044a38472817fff49d9bd6f549c57f769026873c823', w: 224, h: 224, ground: false },
+    logo: { src: '/brand/products/icekut-cold-seal-lockup-dark.svg', source: `Desktop/ICEKUT/01 Brand Kit/Logo/SVG/icekut-cold-seal-lockup-dark.svg`, sha256: 'ca6279c38a86aa815a602545a80c30dfa2f03cddd94989f308cba514f3c22f1a', w: 921, h: 223 },
+    extra: { iconOnLight: { src: '/brand/products/icekut-cold-seal-emblem-small-light.svg', source: `Desktop/ICEKUT/01 Brand Kit/Logo/SVG/icekut-cold-seal-emblem-small-light.svg`, sha256: '2f4d658775742e6165fa463a669489a1e5dd7822fd087f794bb4f4c161e93023', w: 224, h: 224 } },
   },
   ai: {
     name: 'Gully AI',

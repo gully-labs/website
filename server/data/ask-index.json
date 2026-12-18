@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-08T11:03:47.687Z",
+ "updatedAt": "2026-12-18T20:40:45.498Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -107,8 +107,8 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#chain",
    "section": "Gully Chain and Gully Core",
-   "text": "Gully Chain Testnet is chain 485590: add it to viem, ethers or wagmi with the chain object above. Contract addresses, ABIs, the bridge,.gully names, account abstraction and the Gully Core launchpad and DEX core are documented for builders at docs.gullychain.xyz; Gully Core itself, on its five mainnets and the testnet, at docs.gullycore.xyz.",
-   "updatedAt": "2026-11-10T10:16:59.823Z"
+   "text": "The Gully Chain testnet (chain 485590) is retired. Contract addresses, ABIs, the bridge,.gully names, account abstraction and the Gully Core launchpad and DEX core are documented for builders at docs.gullychain.xyz; Gully Core itself, on its five mainnets and the testnet, at docs.gullycore.xyz.",
+   "updatedAt": "2026-12-18T20:40:45.498Z"
   },
   {
    "id": "d90b86f5bd54",
@@ -3077,8 +3077,8 @@
    "title": "Terms of Service",
    "url": "https://gullylabs.xyz/terms#s1",
    "section": "These terms",
-   "text": "These terms cover every service Gully Labs runs on gullylabs.xyz and its hosts. Some services have their own terms too, and those win where they are more specific: the Gully Pay merchant terms for businesses that run a store, the security scan terms for AI Security Scans, and the HolderMaps terms at holdermaps.xyz/terms for HolderMaps. How we handle personal data is in the Privacy Policy. Other Gully products (Gully Chain, kre8.fun, Gully Pay, Gully ID, Gully RPC, Gully AI, Gully Security and Gully Studio) have their own terms, all listed on gullylabs.xyz/legal. If you use the services for a company, you agree to these terms for it and confirm you may do so; “you” then means the company too.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "These terms cover every service Gully Labs runs on gullylabs.xyz and its hosts. Some services have their own terms too, and those win where they are more specific: the Gully Pay merchant terms for businesses that run a store, the security scan terms for AI Security Scans, and the HolderMaps terms at holdermaps.xyz/terms for HolderMaps. How we handle personal data is in the Privacy Policy. Other Gully products (Gully Chain, kre8.fun, Gully Pay, Gully ID, Gully RPC, Gully AI and Gully Security) have their own terms, all listed on gullylabs.xyz/legal. If you use the services for a company, you agree to these terms for it and confirm you may do so; “you” then means the company too.",
+   "updatedAt": "2026-12-18T20:40:45.498Z"
   },
   {
    "id": "5f46e76f5b48",
@@ -3626,8 +3626,8 @@
    "title": "Gully Labs Telegram bot (@GullyLabsBot)",
    "url": "https://t.me/GullyLabsBot",
    "section": "Help",
-   "text": "👋 Welcome to Gully Labs : Web3 and DeFi tools you can use today. Gully Labs · see if stock tokens trade above or below the real share price. 📈 Stock tokens on Robinhood Chain, BNB Chain and Solana · 🔔 alerts right here · 🤖 Gully AI answers. 👥 Holder Map shows who holds a token; 🛡 Gully Security scans contracts. Information only, not investment advice. Gully Labs bot See how far each stock token trades above or below the real share price (the share price comes from Chainlink). Tap the buttons below, or type: /start or /menu · the main menu /gap NVDA · one stock (add bsc , robinhood or solana ) /top · biggest gaps right now /movers · biggest changes /holders · 👥 Holder Map: who holds a token, and which wallets belong together /security · 🛡 Gully Security: contract scans, Gully Score and monitors /score 0x… · the Gully Score of a contract (add base , ethereum …) /ask · ask Zayden (Gully AI) a question /more · every Gully product: Gully Pay, Gully RPC, Gully Chain, HolderMaps, Gully Security, Gully AI, Gully Studio /contact · 💬 write to the Gully Labs team (we reply here) /app · open the Gully app inside Telegram 🔔 Want alerts? Link your wallet: app dashboard (app.gullylabs.xyz), Alerts tab, Connect Telegram. /stop announcements · no more news from Gully Labs (alerts keep coming) Information only, not investment advice. /alerts · your alerts /monitors · your contract monitors /stop · unlink this chat To use the bot you follow the Gully Labs News channel (https://t.me/GullyLabsNews); alerts you already set up still arrive either way.",
-   "updatedAt": "2026-12-08T10:19:13.201Z"
+   "text": "👋 Welcome to Gully Labs : Web3 and DeFi tools you can use today. Gully Labs · see if stock tokens trade above or below the real share price. 📈 Stock tokens on Robinhood Chain, BNB Chain and Solana · 🔔 alerts right here · 🤖 Gully AI answers. 👥 Holder Map shows who holds a token; 🛡 Gully Security scans contracts. Information only, not investment advice. Gully Labs bot See how far each stock token trades above or below the real share price (the share price comes from Chainlink). Tap the buttons below, or type: /start or /menu · the main menu /gap NVDA · one stock (add bsc , robinhood or solana ) /top · biggest gaps right now /movers · biggest changes /holders · 👥 Holder Map: who holds a token, and which wallets belong together /security · 🛡 Gully Security: contract scans, Gully Score and monitors /score 0x… · the Gully Score of a contract (add base , ethereum …) /ask · ask Zayden (Gully AI) a question /more · every Gully product: Gully Pay, Gully RPC, Gully Chain, HolderMaps, Gully Security, Gully AI, ICEKUT /contact · 💬 write to the Gully Labs team (we reply here) /app · open the Gully app inside Telegram 🔔 Want alerts? Link your wallet: app dashboard (app.gullylabs.xyz), Alerts tab, Connect Telegram. /stop announcements · no more news from Gully Labs (alerts keep coming) Information only, not investment advice. /alerts · your alerts /monitors · your contract monitors /stop · unlink this chat To use the bot you follow the Gully Labs News channel (https://t.me/GullyLabsNews); alerts you already set up still arrive either way.",
+   "updatedAt": "2026-12-18T20:40:45.498Z"
   },
   {
    "id": "44e023f8910c",
@@ -3689,8 +3689,8 @@
    "title": "gullylabs.xyz website (gully-labs/website README)",
    "url": "https://github.com/gully-labs/website/blob/main/README.md",
    "section": null,
-   "text": "You Think It, We Ship It. The source of gullylabs.xyz: the hub for every Gully product, the docs and the app. Built and run by Gully Labs. You Think It, We Ship It. Community: Telegram news · Deploys · BuyBot · Chain Bot · Discord",
-   "updatedAt": "2026-11-08T23:47:13.346Z"
+   "text": "*What it is: The React + Vite source of gullylabs.xyz: the hub for every Gully product, the docs and the app. *Install: npm ci *First call: npm run dev: opens the site locally (Vite)",
+   "updatedAt": "2026-12-18T20:40:45.498Z"
   },
   {
    "id": "0f128ece1572",
@@ -4921,8 +4921,8 @@
    "title": "Live board and product launcher (Gully Labs)",
    "url": "https://gullylabs.xyz/projects",
    "section": "Live board and product launcher",
-   "text": "Live board and product launcher is part of Gully Labs. Status: live now. Shows every Gully product as one compact card with its live state, and a live board with the Gully Chain head, surfaces up, Gully Quests and the networks Gully Pay and Gully RPC serve. GET /api/hub probes every public Gully surface once a minute from the server and caches the answer for 60 seconds (server/hub.mjs). New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Gully Multisig (gullymultisig.xyz), Gully AI (gullyai.xyz and its API), the Gully Pay admin and the Gully Studio portals. A surface still being set up reads \"coming\" until it answers 200; it is never shown as up or down before that. The same board appears on gullylabs.xyz, /projects and the Gully Labs App (app.gullylabs.xyz).",
-   "updatedAt": "2026-11-20T20:54:22.009Z",
+   "text": "Live board and product launcher is part of Gully Labs. Status: live now. Shows every Gully product as one compact card with its live state, and a live board with the Gully Chain head, surfaces up, Gully Quests and the networks Gully Pay and Gully RPC serve. GET /api/hub probes every public Gully surface once a minute from the server and caches the answer for 60 seconds (server/hub.mjs). New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Gully Multisig (gullymultisig.xyz), Gully AI (gullyai.xyz and its API), and the Gully Pay admin. A surface still being set up reads \"coming\" until it answers 200; it is never shown as up or down before that. The same board appears on gullylabs.xyz, /projects and the Gully Labs App (app.gullylabs.xyz).",
+   "updatedAt": "2026-12-18T20:40:45.498Z",
    "feature": "gully-labs-live-board",
    "status": "live"
   },

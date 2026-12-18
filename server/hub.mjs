@@ -9,7 +9,7 @@
 //                docs, developer portal, public RPC, indexer, copy trading, Gully Social, Gully Multisig (coming until it answers 200),
 //                Gully Sentry, Gully Offerwall.
 //                Gully Labs: Gully Pay (and its admin), Gully RPC (site, app, gateway), HolderMaps, Gully Security,
-//                Gully AI (site; the API is coming until the GPU box is up), Gully Studio (and its portals),
+//                Gully AI (site; the API is coming until the GPU box is up), ICEKUT (coming soon),
 //                Gully IPFS and the status page.
 //     chain      Gully Chain testnet head from its indexer (the browser reads the RPC itself; this is the fallback).
 //     quests     Gully Quests (on chain, QuestRegistry 0xE3E5…13Bb): the indexer's /quests/stats and /quests, else
@@ -43,7 +43,8 @@ const GATEWAY = () => env('GULLYRPC_GATEWAY_URL', 'https://rpc.gullyrpc.xyz')
 const STATUS_PAGE = () => env('GULLY_STATUS_PAGE_URL', 'https://status.gullylabs.xyz')
 
 /** Every surface the hub shows, in display order. `probe` is the URL checked; `url` is where a person goes. `soon`
-    marks a surface still being set up: it reads "coming" (never "down") until it answers 200, and only 200 counts as up. */
+    marks a surface still being set up: it reads "coming" (never "down") until it answers 200, and only 200 counts as up.
+    `comingSoon` marks a product whose site is only a Coming soon page: it always reads "coming", even when the page answers. */
 export const SURFACES = [
   { key: 'chain-site', group: 'chain', name: 'Gully Chain', url: 'https://gullychain.xyz' },
   { key: 'street', group: 'chain', name: 'kre8 app', url: 'https://kre8.fun' },
@@ -75,9 +76,8 @@ export const SURFACES = [
   { key: 'ai-api', group: 'labs', name: 'Gully AI API', url: 'https://gullyai.xyz/docs/', probe: 'https://ai.gullylabs.xyz/healthz', soon: true },
   { key: 'swoop', group: 'labs', name: 'Swoop Ads', url: 'https://swoopads.xyz' },
   { key: 'cairn', group: 'labs', name: 'Cairn', url: 'https://cairnfeeds.xyz' },
-  { key: 'studio', group: 'labs', name: 'Gully Studio', url: 'https://gullystudio.xyz' },
-  { key: 'studio-dev', group: 'labs', name: 'Gully Studio dev portal', url: 'https://dev.gullystudio.xyz', soon: true },
-  { key: 'studio-docs', group: 'labs', name: 'Gully Studio docs', url: 'https://docs.gullystudio.xyz', soon: true },
+  // ICEKUT (film, music and games) replaced Gully Studio on 2026-12-18; gullystudio.xyz and its portals 301 to icekut.xyz.
+  { key: 'studio', group: 'labs', name: 'ICEKUT', url: 'https://icekut.xyz', comingSoon: true },
   // The gateway serves only pinned content: the inline empty-directory CID answers without the network.
   { key: 'ipfs', group: 'labs', name: 'Gully IPFS', url: 'https://docs.gullylabs.xyz/ipfs', probe: 'https://ipfs.gullylabs.xyz/ipfs/bafyaabakaieac' },
   // The app's own services (owner, 2026-11-20: the landing promotes what the app offers, so each has a probe).
@@ -281,7 +281,7 @@ async function read() {
   const services = SURFACES.map((s, i) => {
     const p = probes[i]
     const up = s.soon ? p.code === 200 : p.up
-    return { key: s.key, group: s.group, name: s.name, url: s.url, up, state: surfaceState(s, up), code: p.code, ms: up ? p.ms : null, history: remember(s.key, at, up ? p.ms : null) }
+    return { key: s.key, group: s.group, name: s.name, url: s.url, up, state: s.comingSoon ? 'coming' : surfaceState(s, up), code: p.code, ms: up ? p.ms : null, history: remember(s.key, at, up ? p.ms : null) }
   })
   const block = Number(head?.block)
   return {

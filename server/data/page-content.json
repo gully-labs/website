@@ -226,23 +226,32 @@
    }
   },
   "studio": {
-   "name": "Gully Studio",
-   "kit": "Gully Studio brand kit",
+   "name": "ICEKUT",
+   "kit": "ICEKUT Cold Seal kit",
    "ownKit": true,
    "icon": {
-    "src": "/brand/hub/icons/studio.png",
-    "source": "Desktop/GULLY LABS GRAPHICS/Gully Studio/brand-kit/icon/gullystudio-icon-128.png",
-    "sha256": "99b76311fec96cd73102a9758eb59ec05ade20b33ee1bca1148d44e89d007db2",
-    "w": 128,
-    "h": 128,
-    "ground": true
+    "src": "/brand/products/icekut-cold-seal-emblem-small-dark.svg",
+    "source": "Desktop/ICEKUT/01 Brand Kit/Logo/SVG/icekut-cold-seal-emblem-small-dark.svg",
+    "sha256": "e45fbfea68250489e43e8044a38472817fff49d9bd6f549c57f769026873c823",
+    "w": 224,
+    "h": 224,
+    "ground": false
    },
    "logo": {
-    "src": "/brand/products/gullystudio-logo-transparent.png",
-    "source": "Desktop/GULLY LABS GRAPHICS/Gully Studio/brand-kit/logo/gullystudio-logo-transparent.png",
-    "sha256": "9ce0e64869cb4f7294917a7ca56a585329b2e1b51e671e0fba1d0d2fe5c0141a",
-    "w": 2070,
-    "h": 593
+    "src": "/brand/products/icekut-cold-seal-lockup-dark.svg",
+    "source": "Desktop/ICEKUT/01 Brand Kit/Logo/SVG/icekut-cold-seal-lockup-dark.svg",
+    "sha256": "ca6279c38a86aa815a602545a80c30dfa2f03cddd94989f308cba514f3c22f1a",
+    "w": 921,
+    "h": 223
+   },
+   "extra": {
+    "iconOnLight": {
+     "src": "/brand/products/icekut-cold-seal-emblem-small-light.svg",
+     "source": "Desktop/ICEKUT/01 Brand Kit/Logo/SVG/icekut-cold-seal-emblem-small-light.svg",
+     "sha256": "2f4d658775742e6165fa463a669489a1e5dd7822fd087f794bb4f4c161e93023",
+     "w": 224,
+     "h": 224
+    }
    }
   },
   "ai": {
@@ -509,7 +518,7 @@
      ],
      [
       "/products/studio",
-      "Gully Studio"
+      "ICEKUT"
      ],
      [
       "/products/ipfs",
@@ -704,8 +713,8 @@
    "Answers about Gully with sources and live figures; the Gully AI API opens when its GPU box is up. Live charts on this page."
   ],
   "/products/studio": [
-   "Gully Studio · Gully Labs",
-   "Our game studio: Unity 3D titles on Gully Chain with the Gully Game SDK, paid through Gully Pay. Live charts on this page."
+   "ICEKUT · Gully Labs",
+   "Film, music and games from one studio. Coming soon: the first title is in development, with no date yet. Live charts on this page."
   ],
   "/products/ipfs": [
    "Gully IPFS · Gully Labs",
@@ -2154,57 +2163,55 @@
    ]
   },
   "studio": {
-   "name": "Gully Studio",
-   "line": "Our game studio: Unity 3D titles on Gully Chain with the Gully Game SDK, paid through Gully Pay.",
-   "url": "https://gullystudio.xyz",
-   "urlLabel": "gullystudio.xyz",
+   "name": "ICEKUT",
+   "line": "Film, music and games from one studio. Coming soon: the first title is in development, with no date yet.",
+   "url": "https://icekut.xyz",
+   "urlLabel": "icekut.xyz",
    "cta": null,
    "cta2": null,
-   "docs": "https://docs.gullystudio.xyz",
+   "docs": null,
    "group": "labs",
    "hub": [
-    "studio",
-    "studio-dev",
-    "studio-docs"
+    "studio"
    ],
-   "og": "/brand/web/og/gully-studio.jpg",
-   "category": "GameApplication",
+   "og": "/brand/web/og/gully-labs.jpg",
+   "category": "EntertainmentApplication",
    "features": [
     {
-     "t": "Unity 3D",
-     "d": "Games built in Unity with the Gully Game SDK for wallets and items."
+     "t": "Film",
+     "d": "Original shows and films. Coming soon."
     },
     {
-     "t": "Scores on chain",
-     "d": "Seasons and scores on the GullyArcade contract on Gully Chain."
+     "t": "Music",
+     "d": "Original music. Coming soon."
     },
     {
-     "t": "Gully Pay inside",
-     "d": "In-game purchases settle through Gully Pay."
+     "t": "Games",
+     "d": "Original games. Coming soon."
     }
    ],
    "how": [
     [
-     "Build in Unity",
-     "The Gully Game SDK for wallets, items and scores."
+     "One studio",
+     "Film, music and games made in one place."
     ],
     [
-     "Ship on Gully Chain",
-     "Items and scores on chain."
+     "First title",
+     "In development, no release date yet."
     ],
     [
-     "Sell with Gully Pay",
-     "Purchases settled on chain."
+     "Follow along",
+     "News lands on icekut.xyz first."
     ]
    ],
    "price": "Quoted per project. Tell us what you need below.",
    "faq": [
     [
-     "Do you build games for others?",
-     "Yes. Game development is one of our services."
+     "When is the first title out?",
+     "It is in development. There is no release date yet."
     ],
     [
-     "Does Gully Studio support Gully Chain?",
+     "Does ICEKUT support Gully Chain?",
      "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
     ]
    ]
@@ -2372,8 +2379,8 @@
    "https://gullysecurity.xyz"
   ],
   [
-   "Gully Studio",
-   "https://gullystudio.xyz"
+   "ICEKUT",
+   "https://icekut.xyz"
   ],
   [
    "Gully AI",
@@ -2420,10 +2427,6 @@
   [
    "AI integration",
    "Assistants that cite their sources and read live on-chain data, like Gully AI."
-  ],
-  [
-   "Game development",
-   "Unity 3D games with on-chain items and scores, from Gully Studio."
   ]
  ],
  "landing": {
@@ -2540,11 +2543,11 @@
    },
    {
     "key": "studio",
-    "name": "Gully Studio Animation",
-    "line": "Our own AI-made shows, beside the games.",
-    "state": "In build",
-    "href": "https://gullystudio.xyz",
-    "icon": "/brand/hub/icons/studio.png"
+    "name": "ICEKUT",
+    "line": "Film, music and games from one studio. The first title is in development, no date yet.",
+    "state": "Coming",
+    "href": "https://icekut.xyz",
+    "icon": "/brand/products/icekut-cold-seal-emblem-small-dark.svg"
    },
    {
     "key": "multichain",
@@ -2833,10 +2836,10 @@
    },
    {
     "key": "studio",
-    "name": "Gully Studio",
-    "line": "3D games to play with friends on web and phone.",
-    "icon": "/brand/hub/icons/studio.png",
-    "label": "Live",
+    "name": "ICEKUT",
+    "line": "Film, music and games from one studio. Coming soon.",
+    "icon": "/brand/products/icekut-cold-seal-emblem-small-dark.svg",
+    "label": "Coming online",
     "fact": "Web and phone",
     "href": "/products/studio"
    },
@@ -4011,27 +4014,6 @@
       ]
      ],
      "qa": []
-    },
-    {
-     "h": "Game development",
-     "level": 3,
-     "p": [
-      "Unity 3D games with on-chain items and scores, from Gully Studio.",
-      "Typical timeline: 8–24 weeks."
-     ],
-     "list": [
-      "Unity 3D game",
-      "Gully Game SDK integration",
-      "On-chain scores and items",
-      "In-game payments"
-     ],
-     "links": [
-      [
-       "/products/studio",
-       "Our own product that proves it: Gully Studio"
-      ]
-     ],
-     "qa": []
     }
    ]
   },
@@ -4056,7 +4038,7 @@
      "h": "These terms",
      "level": 2,
      "p": [
-      "These terms cover every service Gully Labs runs on gullylabs.xyz and its hosts. Some services have their own terms too, and those win where they are more specific: the Gully Pay merchant terms for businesses that run a store, the security scan terms for AI Security Scans, and the HolderMaps terms at holdermaps.xyz/terms for HolderMaps. How we handle personal data is in the Privacy Policy. Other Gully products (Gully Chain, kre8.fun, Gully Pay, Gully ID, Gully RPC, Gully AI, Gully Security and Gully Studio) have their own terms, all listed on gullylabs.xyz/legal.",
+      "These terms cover every service Gully Labs runs on gullylabs.xyz and its hosts. Some services have their own terms too, and those win where they are more specific: the Gully Pay merchant terms for businesses that run a store, the security scan terms for AI Security Scans, and the HolderMaps terms at holdermaps.xyz/terms for HolderMaps. How we handle personal data is in the Privacy Policy. Other Gully products (Gully Chain, kre8.fun, Gully Pay, Gully ID, Gully RPC, Gully AI and Gully Security) have their own terms, all listed on gullylabs.xyz/legal.",
       "If you use the services for a company, you agree to these terms for it and confirm you may do so; “you” then means the company too."
      ],
      "list": [],
@@ -5355,7 +5337,7 @@
       ],
       [
        "/products/studio",
-       "Gully Studio: Our game studio: Unity 3D titles on Gully Chain with the Gully Game SDK, paid through Gully Pay."
+       "ICEKUT: Film, music and games from one studio. Coming soon: the first title is in development, with no date yet."
       ],
       [
        "/products/gully-core",
@@ -6334,7 +6316,7 @@
       ],
       [
        "/products/studio",
-       "Gully Studio"
+       "ICEKUT"
       ]
      ],
      "qa": []
@@ -6342,7 +6324,7 @@
    ]
   },
   "/products/studio": {
-   "h1": "Gully Studio",
+   "h1": "ICEKUT",
    "crumbs": [
     [
      "/projects",
@@ -6359,12 +6341,8 @@
      "list": [],
      "links": [
       [
-       "https://gullystudio.xyz",
-       "Open gullystudio.xyz"
-      ],
-      [
-       "https://docs.gullystudio.xyz",
-       "Gully Studio docs"
+       "https://icekut.xyz",
+       "Open icekut.xyz"
       ]
      ],
      "qa": []
@@ -6374,9 +6352,9 @@
      "level": 2,
      "p": [],
      "list": [
-      "Unity 3D: Games built in Unity with the Gully Game SDK for wallets and items.",
-      "Scores on chain: Seasons and scores on the GullyArcade contract on Gully Chain.",
-      "Gully Pay inside: In-game purchases settle through Gully Pay."
+      "Film: Original shows and films. Coming soon.",
+      "Music: Original music. Coming soon.",
+      "Games: Original games. Coming soon."
      ],
      "links": [],
      "qa": []
@@ -6386,9 +6364,9 @@
      "level": 2,
      "p": [],
      "list": [
-      "Build in Unity: The Gully Game SDK for wallets, items and scores.",
-      "Ship on Gully Chain: Items and scores on chain.",
-      "Sell with Gully Pay: Purchases settled on chain."
+      "One studio: Film, music and games made in one place.",
+      "First title: In development, no release date yet.",
+      "Follow along: News lands on icekut.xyz first."
      ],
      "links": [],
      "qa": []
@@ -6411,11 +6389,11 @@
      "links": [],
      "qa": [
       [
-       "Do you build games for others?",
-       "Yes. Game development is one of our services."
+       "When is the first title out?",
+       "It is in development. There is no release date yet."
       ],
       [
-       "Does Gully Studio support Gully Chain?",
+       "Does ICEKUT support Gully Chain?",
        "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
       ]
      ]
@@ -6429,10 +6407,6 @@
       [
        "/status",
        "Status of every Gully service"
-      ],
-      [
-       "/services?service=games#contact",
-       "Service: Game development"
       ],
       [
        "/products/ai",
@@ -6546,7 +6520,7 @@
       ],
       [
        "/products/studio",
-       "Gully Studio"
+       "ICEKUT"
       ],
       [
        "/products",

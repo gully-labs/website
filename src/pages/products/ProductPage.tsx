@@ -425,7 +425,7 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
         kpis: surfaceKpis(live, p.hub),
         main: lat,
         side: (
-          <Panel label="Studio portals">
+          <Panel label="icekut.xyz · coming soon">
             <UptimeGrid hub={hub} keys={p.hub} compact />
           </Panel>
         ),

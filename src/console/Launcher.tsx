@@ -37,7 +37,7 @@ export const LAUNCH: LaunchItem[] = [
   { key: 'holders', name: 'HolderMaps', url: 'https://holdermaps.xyz', icon: ScanSearch, line: 'Who holds a token: bubble maps and deep checks.', hub: ['holders'] },
   { key: 'security', name: 'Gully Security', url: 'https://gullysecurity.xyz', icon: ShieldCheck, line: 'AI contract scans, monitors and reports.', hub: ['security'] },
   { key: 'ai', name: 'Gully AI', url: 'https://gullyai.xyz', icon: Bot, line: 'Site and docs live; the API opens with the GPU box.', hub: ['gullyai'] },
-  { key: 'studio', name: 'Gully Studio', url: 'https://gullystudio.xyz', icon: Gamepad2, line: 'Unity 3D games on Gully Chain, with dev and docs portals.', hub: ['studio'] },
+  { key: 'studio', name: 'ICEKUT', url: 'https://icekut.xyz', icon: Gamepad2, line: 'Film, music and games from one studio. Coming soon.', hub: ['studio'] },
   { key: 'ipfs', name: 'Gully IPFS', url: 'https://docs.gullylabs.xyz/ipfs', icon: HardDrive, line: 'Token art, metadata and .gully sites, pinned for good.', hub: ['ipfs'] },
   { key: 'status', name: 'Status', url: 'https://status.gullylabs.xyz', icon: Activity, line: 'Every Gully service, checked each minute.', hub: ['status'] },
 ]
@@ -186,7 +186,7 @@ export function whatsNew(hub: HubBody | null): NewItem[] {
     { product: 'Gully Pay', text: 'Mobile apps', url: 'https://gullypay.xyz', tag: 'in progress' },
     { product: 'HolderMaps', text: 'Standalone app with the new design', url: 'https://holdermaps.xyz', hub: ['holders'] },
     { product: 'Gully AI', text: 'gullyai.xyz with docs; the API at ai.gullylabs.xyz/v1 opens with the GPU box', url: 'https://gullyai.xyz', hub: ['gullyai'] },
-    { product: 'Gully Studio', text: 'gullystudio.xyz, plus dev and docs portals', url: 'https://gullystudio.xyz', hub: ['studio'] },
+    { product: 'ICEKUT', text: 'Film, music and games from one studio: first title in development', url: 'https://icekut.xyz', tag: 'coming' },
   ]
 }
 

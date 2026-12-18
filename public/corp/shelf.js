@@ -297,7 +297,7 @@
       <div class="acts">
         <button class="btn icon" type="button" data-theme-toggle aria-label="Theme">${I('moon')}</button>
         <a class="btn hide-s" href="${APP_URL}" target="_blank" rel="noopener">${I('arrow-up-right', 's16')}Open app</a>
-        <a class="btn solid" href="${X_URL}" target="_blank" rel="noopener" aria-label="Follow Gully Labs on X">${xBtn()}Follow<span class="lg">&nbsp;on X</span></a>
+        <a class="btn solid" href="${X_URL}" target="_blank" rel="noopener" aria-label="Follow Gully Labs on X">${xBtn()}Follow<span class="lg">on X</span></a>
         <button class="btn icon burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Menu" data-burger>${I('menu')}</button>
       </div></div>`
     const dr = document.querySelector('[data-drawer]')
@@ -306,7 +306,8 @@
     document.querySelector('[data-foot]').innerHTML = `<div class="wrap"><img class="on-dark" src="${M}labs-mark-reversed.svg" alt="" width="20" height="20"><img class="on-light" src="${M}labs-mark-color.svg" alt="" width="20" height="20"><span>© 2026 Gully Labs</span>
       <a href="mailto:team@gullylabs.xyz">${I('mail', 's16')}team@gullylabs.xyz</a><a href="https://status.gullylabs.xyz/" target="_blank" rel="noopener">${I('activity', 's16')}Status</a><a href="https://docs.gullylabs.xyz/" target="_blank" rel="noopener">${I('book-open', 's16')}Docs</a>
       <a href="mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz">${I('message-circle', 's16')}Report a problem</a>
-      <a class="sp" href="/terms">${I('file-text', 's16')}Terms</a><a href="/privacy">${I('lock', 's16')}Privacy</a></div>`
+      <a href="/projects">${I('layout-grid', 's16')}All projects</a>
+      <nav aria-label="Legal"><a href="/terms">${I('file-text', 's16')}Terms</a><a href="/privacy">${I('lock', 's16')}Privacy</a><a href="/legal">${I('scale', 's16')}Legal</a></nav></div>`
     const closeAll = () => document.querySelectorAll('[data-menu]').forEach((b) => { b.setAttribute('aria-expanded', 'false'); document.getElementById(b.dataset.menu).classList.remove('open') })
     document.querySelectorAll('[data-menu]').forEach((b) => {
       const m = document.getElementById(b.dataset.menu)

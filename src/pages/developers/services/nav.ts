@@ -72,7 +72,7 @@ export const HANDOFF_TABS: { id: HandoffTab; label: string; icon: LucideIcon; pr
   { id: 'rpc', label: 'Gully RPC', icon: Server, product: 'rpc', href: 'https://app.gullyrpc.xyz' },
   { id: 'holders', label: 'HolderMaps', icon: ScanSearch, product: 'holders', href: 'https://holdermaps.xyz' },
   { id: 'security', label: 'Gully Security', icon: ShieldCheck, product: 'security', href: 'https://gullysecurity.xyz' },
-  { id: 'studio', label: 'Gully Studio', icon: Gamepad2, product: 'studio', href: 'https://gullystudio.xyz' },
+  { id: 'studio', label: 'ICEKUT', icon: Gamepad2, product: 'studio', href: 'https://icekut.xyz' },
 ]
 export const isHandoffTab = (id: string): id is HandoffTab => HANDOFF_TABS.some((s) => s.id === id)
 
