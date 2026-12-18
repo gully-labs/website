@@ -388,6 +388,11 @@ export function shapeDoc(raw, now = Date.now()) {
 
 let cache = null // { at, doc }
 let inflight = null
+/** Tests: serve a fixed document. */
+export function setLabsStatsForTest(doc) {
+  cache = { at: Date.now(), doc }
+}
+
 export async function labsStats({ fresh = false, now = Date.now() } = {}) {
   if (!fresh && cache && now - cache.at < TTL) return cache.doc
   if (!inflight) inflight = collect().then((raw) => ((cache = { at: Date.now(), doc: shapeDoc(raw) }), cache.doc)).finally(() => (inflight = null))
@@ -396,12 +401,17 @@ export async function labsStats({ fresh = false, now = Date.now() } = {}) {
 }
 
 export async function handleLabsStats(req, res, url, send) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, JSON.stringify({ error: 'GET only' }), { 'Content-Type': 'application/json', Allow: 'GET' })
+  let body
+  let code = 200
   try {
-    const doc = await labsStats()
-    send(res, 200, doc, { 'cache-control': 'public, max-age=30', 'access-control-allow-origin': '*' })
+    body = JSON.stringify(await labsStats())
   } catch (e) {
-    send(res, 503, { error: 'stats unavailable', detail: String(e?.message ?? e).slice(0, 120) }, { 'cache-control': 'no-store' })
+    code = 503
+    body = JSON.stringify({ error: 'stats unavailable', detail: String(e?.message ?? e).slice(0, 120) })
   }
+  // send() writes the headers and ends with a string body (server.mjs): called once, outside the try.
+  send(res, code, req.method === 'HEAD' ? '' : body, { 'Content-Type': 'application/json', 'Cache-Control': code === 200 ? 'public, max-age=30' : 'no-store', 'Access-Control-Allow-Origin': '*' })
 }
 
 /* ------------------------------------------------------------------------------------------- watchdog --- */

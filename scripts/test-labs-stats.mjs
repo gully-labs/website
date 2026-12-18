@@ -177,3 +177,21 @@ test('no retired names in the board: Gully AI, Gully Chain', () => {
   const s = JSON.stringify(shapeDoc(raw(), NOW).products.map((p) => [p.name, p.line]))
   assert.ok(!/Gully AI|Gully Chain|Gully ID/.test(s), s)
 })
+
+test('GET /api/labs/stats answers JSON through the server send() (owner-seen 502, 2026-12-18: an object body threw after the headers)', async () => {
+  const { handleLabsStats } = await import('../server/labs-stats.mjs')
+  const { setLabsStatsForTest } = await import('../server/labs-stats.mjs')
+  setLabsStatsForTest(shapeDoc(raw(), NOW))
+  let out = null
+  const res = { headersSent: false }
+  // the real server.mjs send(): writeHead then end(body); end() of a non-string throws
+  const send = (_r, code, body, headers) => {
+    if (out) throw new Error('send called twice')
+    if (typeof body !== 'string') throw new TypeError('body must be a string')
+    out = { code, body, headers }
+  }
+  await handleLabsStats({ method: 'GET' }, res, new URL('http://x/api/labs/stats'), send)
+  assert.equal(out.code, 200)
+  assert.equal(out.headers['Content-Type'], 'application/json')
+  assert.equal(JSON.parse(out.body).products.length, 16)
+})
