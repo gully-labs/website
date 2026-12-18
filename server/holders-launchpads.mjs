@@ -130,7 +130,8 @@ export const LAUNCHPADS = [
     url: 'https://gullychain.xyz',
     lookup: 'api',
     api: {
-      base: 'https://indexer.gullychain.xyz',
+      // the Gully Chain testnet indexer is retired (2026-12-15): this entry is kept only while GULLY_INDEXER names a host
+      base: /^https:\/\//.test(process.env.GULLY_INDEXER ?? '') ? String(process.env.GULLY_INDEXER).replace(/\/+$/, '') : '',
       baseEnv: 'GULLY_INDEXER',
       path: '/tokens/{token}',
       root: 'token',
@@ -142,7 +143,7 @@ export const LAUNCHPADS = [
       gully: { chainId: 485590 },
     },
   },
-]
+].filter((e) => e.api?.base !== '') // a retired source (empty base) is left out, never called
 
 const isAddr = (a) => typeof a === 'string' && /^0x[0-9a-fA-F]{40}$/.test(a)
 const lc = (a) => (isAddr(a) ? a.toLowerCase() : null)

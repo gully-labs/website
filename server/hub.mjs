@@ -34,8 +34,10 @@ const UA = 'GullyLabs-Hub/1 (+https://gullylabs.xyz/products)'
 export const GULLY_CHAIN_ID = 485590
 export const QUEST_REGISTRY = '0xE3E57e15A9973281A8de2B3bedd512BE8C3813Bb'
 const env = (k, d) => String(process.env[k] ?? d).replace(/\/+$/, '')
-const INDEXER = () => env('GULLY_INDEXER', 'https://indexer.gullychain.xyz')
-const CHAIN_RPC = () => env('GULLY_RPC_485590', 'https://testnet-rpc.gullychain.xyz').split(',')[0]
+// Gully Chain testnet is retired (owner 2026-12-15): its RPC, indexer and Sentry hosts are no longer called. Set the env to read a
+// replacement; empty = not read (the source reports unread, never zeros).
+const INDEXER = () => env('GULLY_INDEXER', '')
+const CHAIN_RPC = () => env('GULLY_RPC_485590', '').split(',')[0]
 const X402 = () => env('GULLYPAY_X402_URL', 'https://gullypay.xyz/x402/status')
 const GATEWAY = () => env('GULLYRPC_GATEWAY_URL', 'https://rpc.gullyrpc.xyz')
 const STATUS_PAGE = () => env('GULLY_STATUS_PAGE_URL', 'https://status.gullylabs.xyz')
@@ -47,14 +49,9 @@ export const SURFACES = [
   { key: 'street', group: 'chain', name: 'kre8 app', url: 'https://kre8.fun' },
   { key: 'chain-app', group: 'chain', name: 'Gully Chain app', url: 'https://app.gullychain.xyz' },
   { key: 'explorer', group: 'chain', name: 'Explorer', url: 'https://testnet.gullyscan.xyz' },
-  { key: 'faucet', group: 'chain', name: 'Faucet', url: 'https://faucet.gullychain.xyz' },
-  { key: 'bridge', group: 'chain', name: 'Bridge', url: 'https://testnet-bridge.gullychain.xyz' },
   { key: 'docs', group: 'chain', name: 'Docs', url: 'https://docs.gullychain.xyz' },
   { key: 'devportal', group: 'chain', name: 'Developer portal', url: 'https://dev.gullychain.xyz' },
-  { key: 'rpc-public', group: 'chain', name: 'Public RPC', url: 'https://testnet-rpc.gullychain.xyz', rpc: true },
-  { key: 'indexer', group: 'chain', name: 'Indexer', url: 'https://indexer.gullychain.xyz', probe: 'https://indexer.gullychain.xyz/head' },
   // Gully Street's social feed reads the indexer's /feed; copy trading has its own engine; Gully Multisig counts as live only on a 200.
-  { key: 'social', group: 'chain', name: 'kre8 feed', url: 'https://kre8.fun', probe: 'https://indexer.gullychain.xyz/feed?limit=1' },
   { key: 'copy', group: 'chain', name: 'Copy trading engine', url: 'https://kre8.fun/copy', probe: 'https://copy.kre8.fun/health' },
   // Gully Social (posts, follows, profiles; services/social in gully-street) answers /healthz.
   { key: 'social-api', group: 'chain', name: 'kre8 social service', url: 'https://kre8.fun', probe: 'https://social.kre8.fun/healthz' },
@@ -63,7 +60,6 @@ export const SURFACES = [
   { key: 'core-site', group: 'chain', name: 'Gully Core', url: 'https://gullycore.xyz' },
   { key: 'core-app', group: 'chain', name: 'Gully Core app', url: 'https://app.gullycore.xyz' },
   // Gully Sentry: free testnet Sentry Keys and the watchers that check Gully Chain's assertions (2026-10-28).
-  { key: 'sentry', group: 'chain', name: 'Gully Sentry', url: 'https://sentry.gullychain.xyz', probe: 'https://sentry.gullychain.xyz/api/healthz' },
   // Gully Offerwall (OfferwallManager on chain 485590, built on Gully Quests): its public stats answer JSON.
   { key: 'offerwall', group: 'chain', name: 'Swoop Ads API', url: 'https://offers.kre8.fun', probe: 'https://offers.kre8.fun/v1/stats' },
   { key: 'gully-id', group: 'labs', name: 'Gully ID', url: 'https://gullyid.xyz', probe: 'https://gullyid.xyz/health' },
@@ -98,6 +94,7 @@ const history = new Map()
 const misses = new Map()
 
 async function call(url, init = {}, timeout = TIMEOUT) {
+  if (!/^https?:\/\/[^/]/.test(String(url))) throw new Error('source not configured (retired host)')
   const ctl = new AbortController()
   const t = setTimeout(() => ctl.abort(), timeout)
   try {

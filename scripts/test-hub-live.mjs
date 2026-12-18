@@ -1,5 +1,6 @@
 // GET /api/hub/live (server/hub-live.mjs): the landing's cross-origin sources, read server-side with a stub fetch.
 //   npm run test:hub-live      (no network)
+import './_retired-env.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'

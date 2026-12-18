@@ -2,6 +2,7 @@
 // real sources (scripts/fixtures/hub-landing-*.json: /api/hub, /api/hub/products, gullyid.xyz stats, gullyrpc.xyz
 // status.json, the indexer feed, all read 2026-10-27/28).
 //   npm run test:hub-landing      (no build, no network; node strips the TypeScript types)
+import './_retired-env.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'

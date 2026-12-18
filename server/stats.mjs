@@ -457,7 +457,7 @@ async function gullychain() {
 export const VENUES = [
   { key: 'peddleswap', read: peddleswap },
   { key: 'peddles', read: peddles },
-  { key: 'gullychain', read: gullychain },
+  // gullychain: retired with the Gully Chain testnet (owner 2026-12-15); its indexer is no longer read.
 ]
 
 let cache = null

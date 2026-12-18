@@ -6,7 +6,7 @@ import { Activity, ArrowUpRight, Blocks, Check, CircleDollarSign, Coins, Gamepad
 import { MarkLogo, ProductLogo as KitProductLogo } from '../components/ProductLogo'
 import { countUp, fmtInt, fmtTime, fmtTimeUtc, spark } from './charts'
 import { dismissToast, toastStore, type ToastIcon } from './toast'
-import { tapeItems, useLive, type TapeItem } from './live'
+import { GULLY_RPC, tapeItems, useLive, type TapeItem } from './live'
 
 type Icon = ComponentType<LucideProps>
 export const ic = (I: Icon, cls = 'ic') => <I className={cls} aria-hidden focusable={false} />
@@ -323,7 +323,7 @@ export function TrustBand({ mascot = true }: { mascot?: boolean }) {
             Stats API <b>{stats ? `${ok}/${stats.venues.length} venues ok` : 'reading…'}</b>
           </span>
           <span>
-            Gully Chain RPC <b>{chainState === 'error' ? 'unreadable' : rpcMs.length ? `ok · ${rpcMs[rpcMs.length - 1]} ms` : 'reading…'}</b>
+            Gully Chain RPC <b>{!GULLY_RPC ? 'retired' : chainState === 'error' ? 'unreadable' : rpcMs.length ? `ok · ${rpcMs[rpcMs.length - 1]} ms` : 'reading…'}</b>
           </span>
           <span>
             Last read <b>{stats ? fmtTime(stats.generatedAt) : '—'}</b>

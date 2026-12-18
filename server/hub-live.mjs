@@ -8,7 +8,7 @@
 //     rpc    Gully RPC live / beta / coming-soon per feature and chain (gullyrpc.xyz/status.json)
 //     head   Gully Chain latest block (indexer /head)
 //     feed   Gully Chain newest on-chain events (indexer /feed, 12 items)
-//     sentryNet     Gully Sentry network (sentry.gullychain.xyz/api/v1/network/stats): active keys, operators and
+//     sentryNet     Gully Sentry network (Gully Sentry's network stats; retired with the Gully Chain testnet 2026-12-15): active keys, operators and
 //                   keys heard per 10-minute slot over 24 h, filled to 144 slots (a slot with no heartbeat is a real 0;
 //                   the sum is the heartbeats in 24 h)
 //     sentrySale    Gully Sentry testnet keys (…/api/v1/sale/stats): minted, max supply, available
@@ -31,11 +31,13 @@ const SOURCES = {
   id: () => `${env('GULLY_ID_URL', 'https://gullyid.xyz')}/v1/stats/public`,
   pay: () => `${env('GULLYPAY_URL', 'https://gullypay.xyz')}/api/status`,
   rpc: () => `${env('GULLYRPC_SITE_URL', 'https://gullyrpc.xyz')}/status.json`,
-  head: () => `${env('GULLY_INDEXER', 'https://indexer.gullychain.xyz')}/head`,
-  feed: () => `${env('GULLY_INDEXER', 'https://indexer.gullychain.xyz')}/feed?limit=12`,
-  sentryNet: () => `${env('GULLY_SENTRY_URL', 'https://sentry.gullychain.xyz')}/api/v1/network/stats`,
-  sentrySale: () => `${env('GULLY_SENTRY_URL', 'https://sentry.gullychain.xyz')}/api/v1/sale/stats`,
-  sentryChain: () => `${env('GULLY_SENTRY_URL', 'https://sentry.gullychain.xyz')}/api/v1/chain/health`,
+  // head, feed and the three Gully Sentry reads are retired with the Gully Chain testnet (2026-12-15): read only when the env
+  // names a replacement host, otherwise reported unread.
+  head: () => (env('GULLY_INDEXER', '') ? `${env('GULLY_INDEXER', '')}/head` : ''),
+  feed: () => (env('GULLY_INDEXER', '') ? `${env('GULLY_INDEXER', '')}/feed?limit=12` : ''),
+  sentryNet: () => (env('GULLY_SENTRY_URL', '') ? `${env('GULLY_SENTRY_URL', '')}/api/v1/network/stats` : ''),
+  sentrySale: () => (env('GULLY_SENTRY_URL', '') ? `${env('GULLY_SENTRY_URL', '')}/api/v1/sale/stats` : ''),
+  sentryChain: () => (env('GULLY_SENTRY_URL', '') ? `${env('GULLY_SENTRY_URL', '')}/api/v1/chain/health` : ''),
   offers: () => `${env('GULLY_OFFERWALL_URL', 'https://offers.kre8.fun')}/v1/stats`,
   copy: () => `${env('GULLY_COPY_ENGINE_URL', 'https://copy.kre8.fun')}/health`,
   social: () => `${env('GULLY_SOCIAL_URL', 'https://social.kre8.fun')}/v1/posts`,
@@ -50,6 +52,7 @@ let cache = null
 let inflight = null
 
 async function getJson(url) {
+  if (!url) return null // retired source: not called
   const ctl = new AbortController()
   const t = setTimeout(() => ctl.abort(), TIMEOUT)
   try {

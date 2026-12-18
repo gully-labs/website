@@ -72,7 +72,7 @@ export const TOPICS = {
 }
 
 const env = (k, d = '') => String(process.env[k] ?? d).trim().replace(/\/+$/, '')
-const indexerUrl = () => env('GULLY_INDEXER', 'https://indexer.gullychain.xyz')
+const indexerUrl = () => env('GULLY_INDEXER', '') // Gully Chain testnet indexer retired 2026-12-15
 const mainnetIndexerUrl = () => env('REVENUE_MAINNET_INDEXER')
 const gullyIdUrl = () => env('GULLY_ID_URL', 'https://gullyid.xyz')
 const gullyIdToken = () => String(process.env.GULLY_ID_ADMIN_TOKEN ?? '').trim()

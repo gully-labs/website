@@ -7,6 +7,7 @@
 //   - the watchdog: error / empty / flat, one Telegram alert per venue per day, the daily cap, the retry pause.
 //   npm run test:stats      (no build, no network, no real Telegram)
 
+import './_retired-env.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -89,7 +90,9 @@ const iso = (t) => new Date(t * 1000).toISOString()
 test('every venue carries series for volume, fees and value locked, with a source per series', async () => {
   S.resetStatsForTest()
   const doc = await S.readStats()
-  assert.equal(doc.venues.length, 3)
+  assert.equal(doc.venues.length, 2)
+  assert.ok(!doc.venues.some((v) => v.key === 'gullychain'), 'Gully Chain testnet retired 2026-12-15: not a venue')
+  assert.ok(!calls.some((u) => /indexer\.gullychain|testnet-rpc\.gullychain/.test(u)), 'nothing is read from the retired chain')
   assert.ok(!doc.venues.some((v) => /deepcore/i.test(v.key)), 'DeepCore partnership ended 2026-10-29')
   assert.ok(!calls.some((u) => /deepcore/.test(u)), 'nothing is read from DeepCore')
   assert.ok(!doc.venues.some((v) => /cartel/i.test(v.key)), 'Cartel Family never comes back')
@@ -102,7 +105,7 @@ test('every venue carries series for volume, fees and value locked, with a sourc
   }
 })
 
-test('Gully Chain Testnet: test-ETH figures only, never in the dollar totals or the stacked chart', async () => {
+test.skip('[retired 2026-12-15: the Gully Chain testnet venue is gone] Gully Chain Testnet: test-ETH figures only, never in the dollar totals or the stacked chart', async () => {
   const doc = await S.readStats()
   const g = venue(doc, 'gullychain')
   assert.equal(g.state, 'ok')
@@ -123,7 +126,7 @@ test('Gully Chain Testnet: test-ETH figures only, never in the dollar totals or 
   assert.ok(g.notes.some((n) => /test ETH/.test(n)))
 })
 
-test('Gully Chain value + volume in USD from /stats/chain (total = bridged in, DeFi a part of it), kept out of the real-money totals; quiet null when stale or down', async () => {
+test.skip('[retired 2026-12-15] Gully Chain value + volume in USD from /stats/chain (total = bridged in, DeFi a part of it), kept out of the real-money totals; quiet null when stale or down', async () => {
   const doc = await S.readStats()
   const g1 = venue(doc, 'gullychain')
   assert.equal(g1.chainTvl.totalUsd, 16938.7)

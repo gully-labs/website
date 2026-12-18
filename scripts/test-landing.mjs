@@ -1,5 +1,6 @@
 // The server-rendered landing (server/landing.mjs): the first response is the page, nothing waits on a script.
 // No build, no network. npm run test:landing
+import './_retired-env.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
