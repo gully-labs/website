@@ -16,6 +16,7 @@ export const PRODUCT_BRANDS = {
     accent: '#FFD52E',
     dir: '/brand/holdermaps',
     icons: { 16: 'icon-16.png', 32: 'icon-32.png', 48: 'icon-48.png', 180: 'icon-180.png', 192: 'icon-192.png', 512: 'icon-512.png' },
+    svg: 'icon-transparent.svg', // the kit's brand-kit/icon/icon-transparent.svg, byte-identical
     og: '/brand/holdermaps/og-image-1200x630.png',
     twitter: '/brand/holdermaps/twitter-card-1200x600.png',
     ogAlt: 'HolderMaps',
@@ -73,7 +74,7 @@ export function headBrand(brandKey, { origin = '', icons = true, siteName = true
   return {
     siteName: siteName ? b.name : null,
     themeColor: b.background,
-    icons: icons ? { 16: icon(b, 16), 32: icon(b, 32), 48: icon(b, 48), 180: icon(b, 180) } : null,
+    icons: icons ? { 16: icon(b, 16), 32: icon(b, 32), 48: icon(b, 48), 180: icon(b, 180), svg: b.svg ? `${b.dir}/${b.svg}` : null } : null,
     ogAlt: b.ogAlt,
     twitterImage: b.twitter && origin ? origin + b.twitter : null,
   }
