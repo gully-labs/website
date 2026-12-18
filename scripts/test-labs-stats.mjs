@@ -4,7 +4,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { collect, shapeDoc, labsWatchdogTick, SOURCES } from '../server/labs-stats.mjs'
+import { collect, shapeDoc, labsWatchdogTick, SOURCES, decodeSymbol } from '../server/labs-stats.mjs'
 
 const dir = new URL('./fixtures/labs-stats/', import.meta.url)
 const fx = (n) => JSON.parse(fs.readFileSync(new URL(`${n}.json`, dir), 'utf8'))
@@ -101,8 +101,9 @@ test('totals: only reconciled figures are added, and the rest are named', () => 
 
 test('soon products carry no figures', () => {
   const d = shapeDoc(raw(), NOW)
-  for (const id of ['kre8', 'morion']) assert.equal(P(d, id).state, 'soon')
-  for (const id of ['multisig', 'holdermaps', 'gullysecurity', 'gullystudio']) assert.equal(P(d, id).state, 'nofigures')
+  assert.equal(P(d, 'morion').state, 'soon')
+  assert.equal(P(d, 'kre8').state, 'launching')
+  for (const id of ['morionsafe', 'holdermaps', 'gullysecurity', 'gullystudio']) assert.equal(P(d, id).state, 'nofigures')
   for (const p of d.products) if (p.state === 'soon' || p.state === 'nofigures') assert.equal(p.figures.length, 0)
 })
 
@@ -206,4 +207,48 @@ test('owner review 2026-12-18: figure labels are distinct per product and short 
     for (const l of labels) assert.ok(l.length <= 15, `${p.id}: "${l}" is too long for one line`)
   }
   assert.ok(P(d, 'oriden').series.length > 0, 'Oriden has its sign-ins per day')
+})
+
+// Owner review 2026-12-18 (screenshot): the tape said "a token to HYPE". Regression tests first.
+test('tape: a token the listing does not name is named from chain, never "a token"', () => {
+  const fills = structuredClone(fx('rh-fills'))
+  const f = fills.fills.find((x) => x.chainId !== 485590) ?? fills.fills[0]
+  f.chainId = 99901
+  f.in = { token: '0xB47C4C8F73F009cC0c0d3f92B388d13e293f0B65', symbol: null }
+  f.out = { token: '0x0000000000000000000000000000000000000000', symbol: 'HYPE' }
+  const named = shapeDoc(raw({ rhFills: fills, symbols: { '99901:0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65': 'USDC' } }), NOW)
+  assert.ok(named.events.some((e) => /^USDC to HYPE via /.test(e.text)), JSON.stringify(named.events.map((e) => e.text)))
+  const unnamed = shapeDoc(raw({ rhFills: fills }), NOW)
+  assert.ok(unnamed.events.some((e) => /^0xB47C…0B65 to HYPE/.test(e.text)), 'no symbol anywhere: a short address')
+  for (const d of [named, unnamed]) assert.ok(!d.events.some((e) => /a token/.test(e.text)))
+})
+
+test('collect: unnamed tokens are read from chain once (symbol()), cached', async () => {
+  const fills = structuredClone(fx('rh-fills'))
+  const T = '0x00000000000000000000000000000000000c0ffe' // not cached by any other test
+  for (const f of fills.fills) { f.chainId = 99901; f.in = { token: T, symbol: null } }
+  let calls = 0
+  const opts = { get: async (u) => (u === SOURCES.rhFills() ? fills : {}), getReceipt: async () => ({ status: '0x1', logs: [1] }), samples: 0, readVenues: async () => ({}), probe: async () => false, getSymbol: async () => (calls++, 'USDC') }
+  const r = await collect(opts)
+  assert.equal(r.symbols[`99901:${T}`], 'USDC')
+  await collect(opts)
+  assert.equal(calls, 1)
+})
+
+test('decodeSymbol: string and bytes32 returns, junk refused', () => {
+  const str = '0x' + '20'.padStart(64, '0') + '4'.padStart(64, '0') + Buffer.from('USDC').toString('hex').padEnd(64, '0')
+  assert.equal(decodeSymbol(str), 'USDC')
+  assert.equal(decodeSymbol('0x' + Buffer.from('MKR').toString('hex').padEnd(64, '0')), 'MKR')
+  assert.equal(decodeSymbol('0x'), null)
+  assert.equal(decodeSymbol(null), null)
+})
+
+test('renames: Tendra and Morion Safe link the old live host until the new one answers 200', () => {
+  const d = shapeDoc(raw(), NOW)
+  const pay = P(d, 'gullypay'), safe = P(d, 'morionsafe')
+  assert.deepEqual([pay.name, pay.was, pay.status, pay.href, pay.link], ['Tendra', 'Gully Pay', 'renaming', 'https://gullypay.xyz/', true])
+  assert.deepEqual([safe.name, safe.was, safe.status, safe.href, safe.link], ['Morion Safe', 'Gully Multisig', 'renaming', 'https://gullymultisig.xyz/', true])
+  const up = shapeDoc(raw({ up: { gullypay: true, morionsafe: true } }), NOW)
+  assert.equal(P(up, 'gullypay').href, 'https://tendra.xyz/')
+  assert.equal(P(up, 'morionsafe').href, 'https://safe.morionhq.xyz/')
 })
