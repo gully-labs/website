@@ -90,6 +90,7 @@
    "name": "Oriden",
    "line": "Sign in, one wallet",
    "href": "https://oriden.xyz/",
+   "fallback": "https://gullyid.xyz/",
    "probe": true,
    "status": "launching",
    "group": "identity",

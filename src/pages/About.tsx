@@ -116,7 +116,7 @@ export function About() {
       </section>
 
       <section className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,400px),1fr))] gap-5 border-t border-line bg-bg-alt px-page py-24">
-        <Link to="/#projects" className={linkCard} style={rise(0)}>
+        <Link to="/projects" className={linkCard} style={rise(0)}>
           <span className="flex items-center justify-between">
             <span className="flex size-12 items-center justify-center rounded-btn border border-gold-line text-gold transition-colors group-hover:bg-gold group-hover:text-bg">
               <FlaskConical aria-hidden size={22} strokeWidth={1.6} />

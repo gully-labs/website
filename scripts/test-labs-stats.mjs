@@ -153,17 +153,19 @@ test('Swoop: hourly buckets above the 24 h total hold the figure back', () => {
   assert.equal(F(shapeDoc(raw({ swoop: bent }), NOW), 'swoop', 'completions24h').state, 'held')
 })
 
-test('Oriden (ex Gully ID): never named Gully ID; linked only once oriden.xyz answers 200', () => {
+test('Oriden (ex Gully ID): never named Gully ID; links its live host (gullyid.xyz) until oriden.xyz answers 200, never a dead link', () => {
   const d = shapeDoc(raw(), NOW)
   assert.ok(!JSON.stringify(d).includes('Gully ID'))
   assert.equal(P(d, 'oriden').name, 'Oriden')
-  assert.equal(P(d, 'oriden').link, false)
+  assert.equal(P(d, 'oriden').link, true)
+  assert.equal(P(d, 'oriden').href, 'https://gullyid.xyz/')
   assert.equal(P(d, 'oriden').status, 'launching')
   assert.equal(F(d, 'oriden', 'users').state, 'ok')
   assert.equal(F(d, 'oriden', 'signins24h').state, 'ok')
   assert.ok(P(d, 'oriden').series.length >= 7)
   const up = shapeDoc(raw({ oridenUp: true }), NOW)
   assert.equal(P(up, 'oriden').link, true)
+  assert.equal(P(up, 'oriden').href, 'https://oriden.xyz/')
   assert.equal(P(up, 'oriden').status, 'live')
 })
 

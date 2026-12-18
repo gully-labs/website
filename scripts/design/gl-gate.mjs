@@ -6,6 +6,8 @@
 //           fails on every page (owner, 2026-12-06: the whole body moved 48 px after load).
 //   status: on the server-drawn pages (home, projects) no chip says Down while /api/hub says the component is up
 //           (scripts/design/status-check.mjs; owner, 2026-11-28).
+//   nav:    the home page's header menus and phone drawer with a real mouse, keyboard and touch, and the links of the
+//           other pages' headers (scripts/design/nav-check.mjs; owner report 2026-12-18). Findings count for `home`.
 //   pixel:  the first screen of each page, data masked (live numbers, charts, times), against the approved reference in
 //           design/reference/<screen>-<width>-<theme>.png; more than 8 % of pixels different fails.
 // Usage: node scripts/design/gl-gate.mjs --base https://gullylabs.xyz [--out dir] [--pixel] [--update-ref] [--audit]
@@ -17,6 +19,7 @@ import { chromium } from 'playwright'
 import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
 import { collectStatus, statusFindings } from './status-check.mjs'
+import { navCheck } from './nav-check.mjs'
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1] }
 const flag = (k) => process.argv.includes(`--${k}`)
@@ -132,6 +135,15 @@ for (const theme of themes) {
     }
     await ctx.close()
   }
+}
+// Navigation (nav-check.mjs). A finding must show twice: one more look on a fresh run before it counts.
+if (screens.some((s) => s.key === 'home') && !flag('no-nav')) {
+  try {
+    const run = () => navCheck(browser, BASE, { home: HOME, pages: HOME === '/' })
+    let nav = await run()
+    if (nav.length) { const again = new Set((await run()).map((f) => f.at + f.note)); nav = nav.filter((f) => again.has(f.at + f.note)) }
+    findings.push(...nav)
+  } catch (e) { findings.push({ at: 'home nav', rule: 'nav', note: String(e.message ?? e).slice(0, 200) }) }
 }
 await browser.close()
 fs.writeFileSync(path.join(OUT, 'findings.json'), JSON.stringify({ base: BASE, at: new Date().toISOString(), findings, pixels }, null, 2))

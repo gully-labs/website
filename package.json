@@ -99,6 +99,7 @@
     "test:stats": "node --test scripts/test-stats.mjs",
     "test:labs-stats": "node --test scripts/test-labs-stats.mjs",
     "test:corporate": "node --test scripts/test-corporate.mjs",
+    "test:corp-nav": "node scripts/test-corp-nav.mjs",
     "test:no-retired-hosts": "node --test scripts/test-no-retired-hosts.mjs",
     "test:token-logos": "node --test scripts/test-token-logos.mjs",
     "test:chart-kit": "node --test scripts/test-chart-kit.mjs",

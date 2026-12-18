@@ -50,6 +50,8 @@ html.fit .bands::before,html.fit .bands::after{content:'';position:absolute;left
 html.fit .bands::before{top:var(--oy);height:calc(64px * var(--s));border-bottom:1px solid var(--line)}
 html.fit .bands::after{top:calc(var(--oy) + 816px * var(--s));height:calc(48px * var(--s));border-top:1px solid var(--line)}
 html.fit .stage>*{position:relative;z-index:1}
+/* the header (and its open menus) above the page: the rule above would put <main> over them (owner report 2026-12-18) */
+html.fit .stage>.top{z-index:20}
 .wrap{padding-inline:48px}
 @media (max-width:640px){html.flow .wrap{padding-inline:16px}}
 
@@ -68,17 +70,30 @@ html.flow .nav{display:none}
 .nav>li>button:hover,.nav>li>button[aria-expanded=true]{background:var(--hover);color:var(--fg)}
 .nav .chev{transition:transform .2s var(--ease)}
 .nav button[aria-expanded=true] .chev{transform:rotate(180deg)}
-.menu{position:absolute;top:52px;left:0;min-width:288px;padding:8px;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .16s,transform .16s var(--ease)}
-.menu.open{opacity:1;transform:none;pointer-events:auto}
+/* Header menus (shelf.js: one model for mouse, touch and keyboard). Closed = hidden from the keyboard too. An open menu
+   always ends inside the window: 784 design px on the fixed stage (864 - 64 header - 16), the window height in the
+   stacked layout, and it scrolls inside itself past that. */
+.menu{position:absolute;top:52px;left:0;min-width:288px;max-height:784px;overflow-y:auto;overscroll-behavior:contain;padding:8px;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translateY(-4px);pointer-events:none;transition:opacity .16s,transform .16s var(--ease),visibility 0s .16s}
+.menu.open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
+html.flow .menu{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px)}
 .menu a,.menu button.mi{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 10px;border-radius:10px;border:0;background:none;text-align:left;cursor:pointer}
-.menu a:hover,.menu button.mi:hover,.menu a:focus-visible{background:var(--hover)}
+.menu a:hover,.menu button.mi:hover,.menu a:focus-visible,.menu button.mi:focus-visible{background:var(--hover)}
+.menu .tx,.drawer .tx{min-width:0;flex:1 1 auto}
+.menu .tx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .menu small{display:block;color:var(--muted);font-size:12px;line-height:16px}
 .menu .ib{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--surface2);color:var(--sky);flex:none}
 .menu img{width:24px;height:24px;border-radius:6px;flex:none}
 .menu .chip{margin-left:auto}
-.menu.wide{min-width:600px;display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
-.menu h4{grid-column:1/-1;display:flex;align-items:center;gap:6px;font:500 11px/16px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 4px}
-.menu .part{padding-left:46px}
+/* Products: sixteen products in eight groups, three columns of whole groups on the stage (two in the stacked layout) */
+.menu.wide{width:864px}
+.menu.wide .cols{columns:3;column-gap:8px}
+html.flow .menu.wide{width:600px}
+html.flow .menu.wide .cols{columns:2}
+.grp{break-inside:avoid}
+.menu .grp{padding-bottom:4px}
+.menu.wide a,.menu.wide button.mi{padding:4px 10px}
+.menu h4{display:flex;align-items:center;gap:6px;font:500 11px/16px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 4px}
+.menu.wide .part,.drawer .part{padding-left:46px}
 .menu .part img{width:16px;height:16px}
 .acts{margin-left:auto;display:flex;align-items:center;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:transparent;color:var(--fg);font-size:15px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s var(--ease)}
@@ -93,9 +108,13 @@ html.flow .burger{display:inline-flex}
 @media (min-width:1024px){html.flow .burger{display:none}}
 @media (max-width:640px){html.flow .acts .hide-s{display:none}}
 .drawer{display:none}
-html.flow .drawer{display:block;position:fixed;inset:64px 0 0;z-index:19;background:var(--bg);padding:12px 16px 24px;overflow:auto;opacity:0;pointer-events:none;transition:opacity .2s}
-html.flow .drawer.open{opacity:1;pointer-events:auto}
-.drawer h3{font:500 12px/16px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 4px 8px}
+html.flow .drawer{display:block;position:fixed;inset:64px 0 0;z-index:19;background:var(--bg);padding:12px 16px 24px;overflow:hidden auto;overscroll-behavior:contain;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility 0s .2s}
+html.flow .drawer.open{opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+html.flow.drawer-open,html.flow.drawer-open body{overflow:hidden}
+.drawer .chip{margin-left:auto}
+.drawer small{display:block;color:var(--muted);font-size:12px;line-height:16px}
+.drawer .part img{width:16px;height:16px}
+.drawer h3{display:flex;align-items:center;gap:6px;font:500 12px/16px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 4px 8px}
 .drawer a{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 8px;border-radius:10px}
 .drawer img{width:24px;height:24px}
 .drawer .cta{display:grid;gap:8px;margin-top:20px}
@@ -296,3 +315,6 @@ html.flow .main>*,html.flow .shelf>*{min-width:0}
 .drawer .ib{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--surface2);color:var(--sky);flex:none}
 .eyebrow{flex-wrap:nowrap}
 .eyebrow>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* a Stats menu row rings its figure (shelf.js goto) */
+.flash{animation:flash 2.4s var(--ease) both;border-radius:14px}
+@keyframes flash{0%,55%{box-shadow:0 0 0 2px var(--sky),0 0 0 7px color-mix(in srgb,var(--sky) 28%,transparent)}100%{box-shadow:0 0 0 2px transparent,0 0 0 7px transparent}}
