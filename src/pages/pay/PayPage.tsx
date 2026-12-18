@@ -2,6 +2,7 @@ import { TZ } from '../../lib/time'
 import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { Seo } from '../../components/Seo'
+import { PAY_NAME } from '../../data/productBrands.ts'
 import { Checkout, PaidPanel, type Phase } from './Checkout'
 import { GULLY_BRAND, pills } from './brand'
 import { CheckoutFrame, PayPanel } from './CheckoutFrame'
@@ -44,7 +45,7 @@ function InvoiceView({ invoice, onPaid }: { invoice: Invoice; onPaid: (i: Invoic
       summary={
         <OrderSummary
           brand={GULLY_BRAND}
-          eyebrow={invoice.linkId ? 'Gully Pay' : `Invoice ${invoice.number}`}
+          eyebrow={invoice.linkId ? PAY_NAME : `Invoice ${invoice.number}`}
           title={invoice.title}
           items={[{ description: invoice.title, quantity: 1, unitUsd: invoice.usd, totalUsd: invoice.usd }]}
           total={invoice.usd}

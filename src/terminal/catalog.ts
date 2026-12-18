@@ -3,7 +3,7 @@
    server/seo.mjs restates each product's title and description (PRODUCT_PAGES) for crawlers; keep the two in step. */
 
 import { GULLY_CORE } from '../content/gullyCore.generated.ts'
-import { PRODUCT_BRANDS, type BrandKey } from '../data/productBrands.ts'
+import { PAY_NAME, PRODUCT_BRANDS, payText, type BrandKey } from '../data/productBrands.ts'
 
 export type Group = 'chain' | 'labs'
 export type Slug = 'gully-id' | 'chain' | 'street' | 'bridge' | 'safe' | 'pay' | 'rpc' | 'holders' | 'security' | 'ai' | 'studio' | 'ipfs' | 'quests' | 'offerwall' | 'gully-social' | 'copy-trading' | 'gully-core' | 'gully-sentry'
@@ -272,7 +272,7 @@ export const PRODUCTS: ProductDef[] = [
   },
   {
     slug: 'pay',
-    name: 'Gully Pay',
+    name: PAY_NAME,
     group: 'labs',
     line: 'x402 payments, hosted checkout and a merchant OS, settled on chain to your own wallet.',
     short: 'x402 payments and checkout.',
@@ -287,7 +287,7 @@ export const PRODUCTS: ProductDef[] = [
       { t: 'x402 facilitator', d: 'Pay-per-request for APIs and agents, Gully Chain among its networks.' },
       { t: 'Hosted checkout', d: 'Pay links and invoices; payments go straight to the merchant wallet.' },
       { t: 'Merchant OS', d: 'Stores, webhooks per step (paid, confirmed, settled) and receipts.' },
-      { t: 'Gateway for every Gully product', d: 'Every Gully product bills through Gully Pay.' },
+      { t: 'Gateway for every Gully product', d: payText('Every Gully product bills through Gully Pay.') },
       { t: 'Paid in stablecoins', d: 'Checkout and x402 settle in USDC on the chains your buyers already use.' },
     ],
     how: [
@@ -296,7 +296,7 @@ export const PRODUCTS: ProductDef[] = [
       ['Get the webhook', 'One signed webhook per step, with receipts.'],
     ],
     faq: [
-      ['How many payments has Gully Pay processed?', 'None yet. Sign-up is open; this page shows the live networks and uptime instead of volume.'],
+      [payText('How many payments has Gully Pay processed?'), 'None yet. Sign-up is open; this page shows the live networks and uptime instead of volume.'],
       ['Is it custodial?', 'No. Funds settle to the merchant wallet.'],
     ],
     pricing: 'on-site',

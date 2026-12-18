@@ -294,6 +294,52 @@
    }
   }
  },
+ "tendra": {
+  "pay": {
+   "name": "Tendra",
+   "kit": "Tendra kit, direction A \"Ivory & Gold\" (frozen 2026-12-18): dark #0E0D0B, ink #F2EDE1, metal #C9AA6C",
+   "ownKit": true,
+   "icon": {
+    "src": "/brand/tendra/icon/app-icon.svg",
+    "source": "Desktop/PROJECTS/gully-protocol/design/tendra-rename-2026-12-18/direction-a/kit/icon/app-icon.svg",
+    "sha256": "0546c0526721abac11d483dd9de447cb35008560cd2762d330b1d21ef13cd10e",
+    "w": 1024,
+    "h": 1024,
+    "ground": true
+   },
+   "logo": {
+    "src": "/brand/tendra/logo/lockup-horizontal-ivory.svg",
+    "source": "Desktop/PROJECTS/gully-protocol/design/tendra-rename-2026-12-18/direction-a/kit/logo/lockup-horizontal-ivory.svg",
+    "sha256": "a5ca25a7a694114b3aeac330b60959b41f106b1a291b7c98513616899127e25e",
+    "w": 397,
+    "h": 100
+   },
+   "extra": {
+    "mark": {
+     "src": "/brand/tendra/logo/mark-metal.svg",
+     "source": "Desktop/PROJECTS/gully-protocol/design/tendra-rename-2026-12-18/direction-a/kit/logo/mark-metal.svg",
+     "sha256": "d692ce6e66b08b8c9e93a0c858670c54ec1883a5d11f168c1835ec6360aceb4b",
+     "w": 100,
+     "h": 100
+    },
+    "markOnLight": {
+     "src": "/brand/tendra/logo/mark-ink.svg",
+     "source": "Desktop/PROJECTS/gully-protocol/design/tendra-rename-2026-12-18/direction-a/kit/logo/mark-ink.svg",
+     "sha256": "bd7423ec6c2cb5a0f572c0fd016f67c9501f13fa71e213ffe746089fd8b06330",
+     "w": 100,
+     "h": 100
+    },
+    "payButton": {
+     "src": "/brand/tendra/buttons/pay-with-tendra-m-dark.svg",
+     "source": "Desktop/PROJECTS/gully-protocol/design/tendra-rename-2026-12-18/direction-a/kit/buttons/pay-with-tendra-m-dark.svg",
+     "sha256": "b5cdd36007dca6d065b1c424bf2b2c24fde24385c9b701307d0f24c2f1679c34",
+     "w": 210,
+     "h": 44
+    }
+   },
+   "note": "Gully Pay renamed Tendra (owner 2026-12-18); shown only with TENDRA_BRAND on. gullypay.xyz stays the checkout and API host."
+  }
+ },
  "nav": {
   "header": [
    [

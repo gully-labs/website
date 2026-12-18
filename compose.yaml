@@ -19,6 +19,8 @@ services:
         VITE_WALLETCONNECT_PROJECT_ID: ${VITE_WALLETCONNECT_PROJECT_ID:-}
         VITE_JUPITER_FEE_BPS: ${VITE_JUPITER_FEE_BPS:-}
         VITE_JUPITER_FEE_ACCOUNT: ${VITE_JUPITER_FEE_ACCOUNT:-}
+        # Tendra brand switch (default off); set with TENDRA_BRAND=on (server, from .env) in the same .env.
+        VITE_TENDRA_BRAND: ${VITE_TENDRA_BRAND:-}
     image: gully-web:${GULLY_WEB_TAG:-latest}
     container_name: gully-web
     restart: unless-stopped

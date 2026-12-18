@@ -11,6 +11,8 @@ import { copyWithToast } from '../ui/toast'
 import { useCountUp } from './count'
 import { payHref } from '../../site-host'
 import { K } from './theme'
+import { payText } from '../../data/productBrands.ts'
+import { PAY_WITH_TENDRA_ON, PAY_WITH_TENDRA_WRAP, PayWithTendraArt } from '../pay/PayWithTendra'
 
 /* The Deep check screens: the live status of a check that is waiting, queued or running, and its report (funding
    trace, shared-funder clusters, deployer record, snipers and bundles). Every figure, finding, source and
@@ -61,7 +63,7 @@ export function DeepStatusPanel({ check, onChange }: { check: DeepCheck; onChang
         <div className="flex flex-col gap-2">
           {pay.provider === 'gullypay' ? (
             <p className="m-0 text-[14px] leading-[1.55] text-muted">
-              Pay <b className="text-ink">${pay.usd}</b> with Gully Pay (USDC or USDT) to start the check. It runs the moment Gully Pay confirms the payment, and this page updates by itself.
+              Pay <b className="text-ink">${pay.usd}</b>{payText(' with Gully Pay (USDC or USDT) to start the check. It runs the moment Gully Pay confirms the payment, and this page updates by itself.')}
               {pay.expiresAt && <> The checkout is open until {when(pay.expiresAt)}; an unpaid check is cancelled after that.</>}
             </p>
           ) : (
@@ -71,7 +73,11 @@ export function DeepStatusPanel({ check, onChange }: { check: DeepCheck; onChang
             </p>
           )}
           <span className="flex flex-wrap items-center gap-2">
-            {pay.provider === 'gullypay' ? (
+            {pay.provider === 'gullypay' && PAY_WITH_TENDRA_ON ? (
+              <a href={pay.payUrl} {...ext} className={PAY_WITH_TENDRA_WRAP} data-deep-pay="gullypay" aria-label={`Pay with Tendra · $${pay.usd} (opens in a new tab)`}>
+                <PayWithTendraArt alt="" />
+              </a>
+            ) : pay.provider === 'gullypay' ? (
               <a href={pay.payUrl} {...ext} className={`${btnGold} inline-flex min-h-11 items-center gap-2 px-5 text-[14px]`} data-deep-pay="gullypay">
                 <Receipt className="icon-md" aria-hidden /> Pay with Gully Pay · ${pay.usd} <ExternalLink className="icon-sm" aria-hidden />
               </a>

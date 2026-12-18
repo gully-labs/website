@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from
 import { useNavigate, useParams } from 'react-router'
 import { AssetPicker } from '../../components/pay/AssetPicker'
 import { SecuredBy } from '../../components/pay/SecuredBy'
+import { PAY_NAME, payText } from '../../data/productBrands.ts'
 import { Seo } from '../../components/Seo'
 import { isSolanaChain } from '../../components/solana/constants'
 import { payApi, type PayAsset, type PayLink } from './api'
@@ -29,7 +30,7 @@ const toCents = (s: string) => {
   return BigInt(a) * 100n + BigInt((b + '00').slice(0, 2))
 }
 
-const SEO = <Seo title="Pay Gully Labs" bare noindex description="Pay with crypto in ETH, BNB, USDC or USDT, wallet to wallet, through Gully Pay." />
+const SEO = <Seo title="Pay Gully Labs" bare noindex description={payText('Pay with crypto in ETH, BNB, USDC or USDT, wallet to wallet, through Gully Pay.')} />
 
 export function LinkPage() {
   const { id } = useParams()
@@ -154,7 +155,7 @@ function LinkView({ link, viewer = null }: { link: PayLink; viewer?: Viewer | nu
       brand={GULLY_BRAND}
       bar={live}
       summary={
-        <OrderSummary brand={GULLY_BRAND} eyebrow="Gully Pay" title={link.title} items={linkItems(link)} total={link.amount.type === 'fixed' ? link.amount.usd : null} description={link.description}>
+        <OrderSummary brand={GULLY_BRAND} eyebrow={PAY_NAME} title={link.title} items={linkItems(link)} total={link.amount.type === 'fixed' ? link.amount.usd : null} description={link.description}>
           <LinkCharts assets={link.assets} />
         </OrderSummary>
       }

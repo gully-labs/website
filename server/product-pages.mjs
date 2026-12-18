@@ -2,6 +2,7 @@
 // response is the page, the only script (product-live.mjs) keeps the figures current. Products read their words from
 // server/data/page-content.json (src/terminal/catalog.ts); the Core builds' words live here. Preview only for now:
 // /preview/products/<slug> and /preview/build/<key>, noindex, until the owner flips them.
+import { tendraContent } from './tendra-brand.mjs'
 import fs from 'node:fs'
 import { hub } from './hub.mjs'
 import { hubProducts } from './hub-products.mjs'
@@ -11,7 +12,7 @@ import { BUILD, CSS, TILES, cap, esc, icon, iconOf, mainnets, pageFoot, pageTop 
 import { feeCurve, productView, ptTime } from './landing-graphs.mjs'
 import { gullyCore } from './gully-core.mjs'
 
-const CONTENT = JSON.parse(fs.readFileSync(new URL('./data/page-content.json', import.meta.url), 'utf8'))
+const CONTENT = tendraContent(JSON.parse(fs.readFileSync(new URL('./data/page-content.json', import.meta.url), 'utf8')))
 const SLUGS = Object.keys(CONTENT.product)
 const ext = (h) => /^https?:/.test(h)
 const within = (p, ms) => Promise.race([p.catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))])

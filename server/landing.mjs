@@ -3,6 +3,7 @@
 // (landing-live.mjs, with landing-graphs.mjs) keeps the figures current; without it the page is still whole.
 // Words come from server/data/page-content.json (built from the files the rest of the site reads), logos from
 // public/brand/kit (the 2026-11 kit, byte-identical) and each product's own kit.
+import { tendraContent } from './tendra-brand.mjs'
 import fs from 'node:fs'
 import { hub } from './hub.mjs'
 import { hubProducts } from './hub-products.mjs'
@@ -15,7 +16,7 @@ import { ICONS } from './landing-icons.mjs'
 import { gullyCore } from './gully-core.mjs'
 import { TOKEN_CSS, THEME_BOOT } from './gl-tokens.mjs'
 
-const CONTENT = JSON.parse(fs.readFileSync(new URL('./data/page-content.json', import.meta.url), 'utf8'))
+const CONTENT = tendraContent(JSON.parse(fs.readFileSync(new URL('./data/page-content.json', import.meta.url), 'utf8')))
 const L = CONTENT.landing
 /** The product brand registry (src/data/productBrands.ts, carried in page-content.json): every product mark on the page. */
 const BR = CONTENT.brands

@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Bell, Check, CircleAlert, CircleCheck, CreditCar
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { toastError, toastSuccess } from '../../components/ui/toast'
+import { payText } from '../../data/productBrands.ts'
 import { api } from '../developers/api'
 import { GullyIdButton, gullyIdAccessToken, gullyIdRedirectToken, isGullyIdReturn } from '../developers/gullyId'
 import { checkChainId, deliveryLabel, getOffer, getQuote, gullyExchange, hasGullySession, notifyMainnet, startCheckout, type Offer, type Order, type Quote, type Tier } from './chainApi'
@@ -418,7 +419,7 @@ function SetupToday({ offer }: { offer: Offer }) {
           <ul className={ul}>
             {row('Your request, the chain id check and its reservation')}
             {row(`Your ${offer.freeDays} free days`)}
-            {row('Monthly renewal with Gully Pay', chip(a.renewals, 'setup-renewals'))}
+            {row(payText('Monthly renewal with Gully Pay'), chip(a.renewals, 'setup-renewals'))}
             {row('A step-by-step setup log on your order page')}
           </ul>
         </div>
@@ -426,7 +427,7 @@ function SetupToday({ offer }: { offer: Offer }) {
           <h3 className={h}>Automatic once Gully connects it</h3>
           <ul className={ul}>
             {row("Creating your chain's own server", chip(a.servers, 'setup-servers'))}
-            {row('Gully Pay passing your free trial to the setup queue', chip(a.billingNotices, 'setup-notices'))}
+            {row(payText('Gully Pay passing your free trial to the setup queue'), chip(a.billingNotices, 'setup-notices'))}
           </ul>
           <p className="m-0 text-[12px] text-faint">
             Built and rehearsed end to end: the rollup on Arbitrum Sepolia, node stack, public RPC, bridge contracts, faucet, explorer, bundler, your Safes and the handover of the chain to them.
@@ -436,7 +437,7 @@ function SetupToday({ offer }: { offer: Offer }) {
           <h3 className={h}>Set up by our team</h3>
           <ul className={ul}>
             {row("Funding your chain's accounts on Arbitrum Sepolia")}
-            {row('Hyperlane, the gas paymaster, monitoring and Gully Pay on your chain')}
+            {row(payText('Hyperlane, the gas paymaster, monitoring and Gully Pay on your chain'))}
           </ul>
           <p className="m-0 text-[12px] text-faint" data-testid="setup-today-fallback">
             {both ? 'The rest runs by itself; the order page shows each step.' : `Until both automatic parts are on, our team sets each chain up within ${offer.setupDays} business days.`}
@@ -627,13 +628,13 @@ export function CreateChainPage() {
             </Card>
           )}
           {d.step === 4 && (
-            <Card n={5} id="step-pay" title={free ? 'Send your request' : 'Pay with Gully Pay'} intro={free ? 'The review is done. One click records your request; nothing is charged.' : 'You pay on the secure Gully Pay checkout.'}>
+            <Card n={5} id="step-pay" title={free ? 'Send your request' : payText('Pay with Gully Pay')} intro={free ? 'The review is done. One click records your request; nothing is charged.' : payText('You pay on the secure Gully Pay checkout.')}>
               {free ? (
                 <p className="m-0 text-[14px] text-muted" data-testid="nothing-due">
                   Nothing to pay. We record your request and our team sets up your chain within {offer.setupDays} business days. Updates appear on your order page.
                 </p>
               ) : offer.checkout.enabled ? (
-                <p className="m-0 text-[14px] text-muted">You pay on Gully Pay's secure checkout, then come back here to follow your order.</p>
+                <p className="m-0 text-[14px] text-muted">{payText("You pay on Gully Pay's secure checkout, then come back here to follow your order.")}</p>
               ) : (
                 <p className="m-0 text-[14px] text-muted" data-testid="checkout-off">
                   Payments are not open yet, so this request cannot be sent. Nothing is charged.

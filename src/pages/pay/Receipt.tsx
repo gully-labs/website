@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { GULLY_BRAND, pills, storeName, type Brand } from './brand'
 import { TokenLogo } from '../../components/logos/TokenLogo'
 import { SecuredBy } from '../../components/pay/SecuredBy'
+import { payText } from '../../data/productBrands.ts'
 import { isSolanaChain } from '../../components/solana/constants'
 import { CheckoutFrame, GullyLockup, GullyMark, PayPanel } from './CheckoutFrame'
 import { Notice } from './PayStates'
@@ -65,7 +66,7 @@ export function Receipt({ api = '/api/pay', back = (id: string) => `/pay/${id}` 
   const paidAsset = p ? inv?.assets.find((a) => a.id === p.asset) : undefined
 
   useEffect(() => {
-    document.title = `Receipt${inv ? ` · ${who}` : ''} · Gully Pay`
+    document.title = payText(`Receipt${inv ? ` · ${who}` : ''} · Gully Pay`)
   }, [inv, who])
 
   useEffect(() => {
@@ -237,13 +238,13 @@ export function Receipt({ api = '/api/pay', back = (id: string) => `/pay/${id}` 
             )}
 
             <p className="m-0 text-[12px] leading-[1.6] text-[#6b7090]">
-              This receipt records a payment checked on chain by Gully Pay: the transaction succeeded, paid {store ? `${who}'s wallet` : 'the Gully Labs treasury'} exactly the amount quoted for this
+              {payText('This receipt records a payment checked on chain by Gully Pay: the transaction succeeded, paid ')}{store ? `${who}'s wallet` : 'the Gully Labs treasury'} exactly the amount quoted for this
               invoice, and had the chain’s required confirmations. Anyone can check it on the chain’s explorer with the transaction hash above.{' '}
               {store ? `${who} is the seller; questions about the order go to it.` : ''} It is not a tax invoice.
             </p>
             <SecuredBy light merchant={store ? who : null} treasury={store ? null : (p.to ?? null)} treasuryHref={!store && p.to && paidAsset ? `${paidAsset.explorer}/${isSolanaChain(paidAsset.chainId) ? 'account' : 'address'}/${p.to}` : null} safe={!isSolanaChain(p.chainId)} className="print:break-inside-avoid" />
             <p className="m-0 inline-flex items-center gap-2 font-mono text-[11px] tracking-[1px] text-[#6b7090]">
-              SECURED BY <GullyMark size={18} /> GULLY PAY · GULLYLABS.XYZ
+              SECURED BY <GullyMark size={18} light />{payText(' GULLY PAY · GULLYLABS.XYZ')}
             </p>
           </article>
         }

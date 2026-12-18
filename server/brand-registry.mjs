@@ -1,9 +1,10 @@
 // The product brand registry on the server: src/data/productBrands.ts, carried in server/data/page-content.json
 // (`brands`, written by scripts/build-page-content.mjs). Every product mark the server draws comes from here, and
 // GET /api/brands gives the same table to any other site (absolute URLs, the kit source and SHA-256 of each file).
+import { tendraContent } from './tendra-brand.mjs'
 import fs from 'node:fs'
 
-export const BRANDS = JSON.parse(fs.readFileSync(new URL('./data/page-content.json', import.meta.url), 'utf8')).brands
+export const BRANDS = tendraContent(JSON.parse(fs.readFileSync(new URL('./data/page-content.json', import.meta.url), 'utf8'))).brands
 
 /** The registry with absolute URLs on `origin`, for other sites. */
 export function brandsJson(origin = 'https://gullylabs.xyz') {
