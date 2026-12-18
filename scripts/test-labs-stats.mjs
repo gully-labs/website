@@ -157,6 +157,8 @@ test('Oriden (ex Gully ID): never named Gully ID; linked only once oriden.xyz an
   assert.equal(P(d, 'oriden').link, false)
   assert.equal(P(d, 'oriden').status, 'launching')
   assert.equal(F(d, 'oriden', 'users').state, 'ok')
+  assert.equal(F(d, 'oriden', 'signins24h').state, 'ok')
+  assert.ok(P(d, 'oriden').series.length >= 7)
   const up = shapeDoc(raw({ oridenUp: true }), NOW)
   assert.equal(P(up, 'oriden').link, true)
   assert.equal(P(up, 'oriden').status, 'live')
@@ -194,4 +196,14 @@ test('GET /api/labs/stats answers JSON through the server send() (owner-seen 502
   assert.equal(out.code, 200)
   assert.equal(out.headers['Content-Type'], 'application/json')
   assert.equal(JSON.parse(out.body).products.length, 16)
+})
+
+test('owner review 2026-12-18: figure labels are distinct per product and short enough for one line', () => {
+  const d = shapeDoc(raw(), NOW)
+  for (const p of d.products) {
+    const labels = p.figures.map((f) => f.label)
+    assert.equal(new Set(labels).size, labels.length, `${p.id}: ${labels.join(' | ')}`)
+    for (const l of labels) assert.ok(l.length <= 15, `${p.id}: "${l}" is too long for one line`)
+  }
+  assert.ok(P(d, 'oriden').series.length > 0, 'Oriden has its sign-ins per day')
 })

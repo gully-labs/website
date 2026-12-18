@@ -29,7 +29,7 @@
   const fmt = (f) => (f.unit === 'usd' ? usd(f.value) : f.unit === 'pct' ? `${f.value.toFixed(1)}%` : f.unit === 'rate' ? `${f.value.toFixed(1)}/s` : count(f.value))
   const pt = (iso) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT'
   const ago = (iso) => { const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000); return s < 90 ? 'just now' : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 172800 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago` }
-  const WORD = { ok: 'Live', live: 'Live', nofigures: 'Live', stale: 'Stale', error: 'Not answering', soon: 'Opens soon', launching: 'Launching', held: 'Checking', paused: 'Paused' }
+  const WORD = { ok: 'Live', live: 'Live', nofigures: 'Live', stale: 'Stale', error: 'Not answering', soon: 'Opens soon', launching: 'Launching', held: 'Held · reconciling', paused: 'Paused' }
   const chip = (st, txt) => `<span class="chip ${st}"><i></i>${txt || WORD[st] || st}</span>`
   const stateOf = (p) => (p.status === 'launching' ? 'launching' : p.state === 'ok' && p.paused ? 'paused' : p.state)
   const href = (p) => (p.link ? ` href="${p.href}" target="_blank" rel="noopener"` : '')
@@ -37,8 +37,8 @@
   function figure(f, opts = {}) {
     if (!f) return ''
     if (f.state === 'ok') return `<div class="fig"><div class="l">${opts.icon ? I(opts.icon, 's16') : ''}${esc(opts.label || f.label)}</div><div class="v num" data-count="${f.value}" data-unit="${f.unit}">${fmt(f)}</div><div class="w">${esc(f.window)}</div></div>`
-    const word = f.state === 'soon' ? 'Soon' : 'Checking'
-    return `<div class="fig ${f.state}" title="${esc(f.check)}"><div class="l">${opts.icon ? I(opts.icon, 's16') : ''}${esc(opts.label || f.label)}</div><div class="v">${word}</div><div class="w">${esc(f.window)} · ${f.state === 'soon' ? 'not published yet' : 'held until it reconciles'}</div></div>`
+    const tag = f.state === 'soon' ? chip('soon', 'Soon') : chip('held', 'Held · reconciling')
+    return `<div class="fig ${f.state}" title="${esc(f.check)}"><div class="l">${opts.icon ? I(opts.icon, 's16') : ''}${esc(opts.label || f.label)}</div><div class="v dash" aria-label="${f.state === 'soon' ? 'not published yet' : 'held until it reconciles'}">—</div><div class="w">${tag}</div></div>`
   }
   function line(series, { c = 'var(--s1)', h = 48, label = '' } = {}) {
     const v = (series || []).map((p) => p.v)
@@ -49,9 +49,22 @@
     const last = xy[xy.length - 1]
     return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="--c:${c}" role="img" aria-label="${esc(label)}"><path class="area" d="${d}L${w} ${h}L0 ${h}Z"/><path class="ln draw" d="${d}" style="--len:600"/><circle class="dot live" cx="${last[0]}" cy="${last[1]}" r="3"/></svg>`
   }
-  function bars(series, { c = 'var(--s1)', h = 56, label = '', unit = 'usd' } = {}) {
+  /** A series with fewer than 3 non-zero points is not drawn as a chart: one honest line says what there is. */
+  function sparse(series, what = 'day') {
+    const s = series || []
+    const n = s.filter((p) => p.v > 0).length
+    if (s.length && n >= 3) return null
+    const word = what === 'hour' ? 'hour' : 'day'
+    // No point at all: no chart and no note (the figures above say what happened; a rolling 24 h figure can hold an
+    // event from before the first full hour, so "no activity" would contradict it). One or two points: an honest line.
+    if (n === 0) return ''
+    return `<div class="sparse">${I('activity', 's16')}<span>${n} active ${word}${n === 1 ? '' : 's'} in ${s.length}</span><span class="pips">${s.map((p) => `<i class="${p.v > 0 ? 'on' : ''}"></i>`).join('')}</span></div>`
+  }
+  function bars(series, { c = 'var(--s1)', h = 56, label = '', unit = 'usd', per = 'day' } = {}) {
     const s = series || []
     if (!s.length) return ''
+    const sp = sparse(s, per)
+    if (sp !== null) return sp
     const w = 240, gap = 2, bw = Math.max(1, (w - gap * (s.length - 1)) / s.length), max = Math.max(...s.map((p) => p.v), 1e-9)
     return `<svg class="spark bars" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="--c:${c};height:${h}px" role="img" aria-label="${esc(label)}">${s.map((p, i) => {
       const bh = p.v > 0 ? Math.max(2, (p.v / max) * (h - 4)) : 2
@@ -144,10 +157,11 @@
 
     const chartOf = {
       routerhouse: () => bars(rh.series, { label: rh.seriesLabel }),
-      gullycore: () => bars(core.series, { label: core.seriesLabel, c: 'var(--s2)' }),
+      gullycore: () => bars(core.series, { label: core.seriesLabel, c: 'var(--s2)', per: 'hour' }),
       gullyrpc: () => line(P('gullyrpc').series, { label: 'Requests per second', c: 'var(--s3)' }),
-      zayden: () => bars(P('zayden').series, { label: 'Questions per hour', unit: 'count', c: 'var(--s5)' }),
-      swoop: () => bars(P('swoop').series, { label: 'Offers completed per hour', unit: 'count', c: 'var(--s4)' }),
+      zayden: () => bars(P('zayden').series, { label: 'Questions per hour', unit: 'count', c: 'var(--s5)', per: 'hour' }),
+      oriden: () => bars(P('oriden').series, { label: 'Sign-ins per day', unit: 'count', c: 'var(--s3)' }),
+      swoop: () => bars(P('swoop').series, { label: 'Offers completed per hour', unit: 'count', c: 'var(--s4)', per: 'hour' }),
       cairn: () => { const c = P('cairn'), now = Date.parse(d.generatedAt) / 1000; return `<div class="feeds" role="img" aria-label="${c.feeds.length} feeds">${c.feeds.map((f) => `<i class="${f.updatedAt && now - f.updatedAt <= f.staleAfter ? 'ok' : ''}" data-tip="${esc(f.pair)}: last update ${f.updatedAt ? pt(new Date(f.updatedAt * 1000).toISOString()) : 'none'}"></i>`).join('')}</div>` },
     }
     const capOf = { cairn: () => (P('cairn').paused ? `Updates paused since ${pt(P('cairn').lastUpdate)}.` : 'Every feed up to date.'), gullyrpc: () => 'Requests per second, last 30 min' }
@@ -156,7 +170,7 @@
       const st = stateOf(p)
       const figs = p.state === 'error' ? `<div class="empty">${I('activity', 's16')}Not answering right now. Shown again when it does, never as zero.</div>` : `<div class="figs">${p.figures.slice(0, 3).map((f) => figure(f)).join('')}</div>`
       const chart = p.state === 'error' ? '' : (chartOf[p.id]?.() ?? bars(p.series, { label: p.seriesLabel }))
-      const cap = capOf[p.id]?.() ?? p.seriesLabel ?? ''
+      const cap = capOf[p.id]?.() ?? (/<svg class="spark/.test(chart) ? p.seriesLabel ?? '' : '')
       return `<article class="card" id="p-${p.id}"><div class="hd">${mark(p, 32)}<div><b>${esc(p.name)}</b><small>${esc(p.line)}</small></div>${chip(st)}</div>${figs}${chart}${cap ? `<div class="cap">${esc(cap)}</div>` : ''}
         <div class="ft"><span>${p.readAt ? 'Read ' + pt(p.readAt) : ''}</span>${p.link ? `<a href="${p.href}" target="_blank" rel="noopener">Open ${esc(p.name)}${I('arrow-up-right', 's16')}</a>` : `<span>${esc(p.href.replace(/^https:\/\/|\/$/g, ''))} opens soon</span>`}</div></article>`
     }).join('')
@@ -192,23 +206,27 @@
   }
   // After load: only the marks the current theme shows (each official X mark is a 98 KB PNG).
   function deferred() { document.querySelectorAll('img[data-src]').forEach((i) => { if (!i.getClientRects().length) return; i.src = i.dataset.src; i.removeAttribute('data-src') }) }
-  // Toasts: real on-chain events only, newest first; one at a time, then the next.
+  // Live slot (owner review 2026-12-18): a real on-chain event of the last 10 minutes shows as a toast IN the hero, never
+  // over content; with none that fresh the slot says when the last swap landed (all swaps stay in the tape). Fixed height.
+  const FRESH_MS = 10 * 60_000
   function toasts() {
-    const box = document.createElement('div'); box.className = 'toasts'; box.setAttribute('aria-live', 'polite'); document.body.append(box)
+    const box = document.querySelector('[data-live]')
+    if (!box) return
     let i = 0
     const show = () => {
-      const ev = (D().events || []).slice(0, 12)
-      if (!ev.length || document.hidden) return
+      if (document.hidden) return
+      const all = D().events || []
+      const ev = all.filter((e) => Date.now() - Date.parse(e.at) <= FRESH_MS).slice(0, 12)
+      if (!ev.length) {
+        box.innerHTML = `<div class="idle">${I('activity', 's16')}<span>${all.length ? `Last swap ${ago(all[0].at)}. Every swap is in the tape below.` : 'No swaps in the last read.'}</span></div>`
+        return
+      }
       const e = ev[i++ % ev.length]
-      const el = document.createElement('div'); el.className = 'toast'
-      el.innerHTML = `${mark(e.product, 28)}<div><b>${e.kind === 'swap' ? 'Swap routed' : 'Swap on ' + esc(P(e.product)?.name)}</b> ${e.usd !== null ? usd(e.usd) : 'unpriced'}<small>${esc(e.text)} · ${ago(e.at)}</small></div><span class="chainrow">${chainMark(e.chainId)}</span>`
-      box.append(el)
-      while (box.children.length > 1) box.firstElementChild.remove()
+      box.innerHTML = `<div class="toast">${mark(e.product, 28)}<div><b>${e.kind === 'swap' ? 'Swap routed' : 'Swap on ' + esc(P(e.product)?.name)}</b> ${e.usd !== null ? usd(e.usd) : 'unpriced'}<small>${esc(e.text)} · ${ago(e.at)}</small></div><span class="chainrow">${chainMark(e.chainId)}</span></div>`
       const p = document.querySelector(`.pulse[data-p="${e.product}"]`), n = document.querySelector(`[data-n="${e.product}"]`)
       if (p) { p.classList.remove('go'); void p.getBoundingClientRect(); p.classList.add('go'); n?.classList.add('hit'); setTimeout(() => n?.classList.remove('hit'), 900) }
-      setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320) }, 6000)
     }
-    setTimeout(show, 2500)
+    show()
     setInterval(show, 9000)
   }
   async function refresh() {

@@ -50,3 +50,15 @@ test('the page: dark by default, Follow on X first, Open app to app.gullylabs.xy
   assert.deepEqual(inline.map((m) => m[0]), [], 'the CSP allows no inline scripts')
   assert.ok(!/Gully ID|Gully AI/.test(html))
 })
+
+test('owner review 2026-12-18: no word styled as a figure, toasts only for fresh events and never over content, sparse charts as a line', () => {
+  const js = fs.readFileSync(new URL('../public/corp/board.js', import.meta.url), 'utf8')
+  const css = fs.readFileSync(new URL('../public/corp/board.css', import.meta.url), 'utf8')
+  assert.ok(!/'Checking'/.test(js), 'held figures show a dash and a chip, not the word Checking')
+  assert.match(js, /Held · reconciling/)
+  assert.match(js, /FRESH_MS = 10 \* 60_000/)
+  assert.match(js, /\.filter\(\(e\) => Date\.now\(\) - Date\.parse\(e\.at\) <= FRESH_MS\)/)
+  assert.match(css, /\.toasts\{display:none\}/, 'no fixed toast stack over the content')
+  assert.match(js, /function sparse\(/)
+  assert.match(css, /\.wall \.card \.ft\{margin-top:auto\}/, 'equal card heights per row')
+})

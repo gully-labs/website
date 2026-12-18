@@ -38,6 +38,7 @@ export async function renderCorporate(head, { doc, analytics = true } = {}) {
         <a class="btn" href="https://app.gullylabs.xyz/" target="_blank" rel="noopener" data-i="arrow-up-right">Open app</a>
       </div>
       <div class="prodrow" data-prodrow aria-label="Our products"></div>
+      <div class="live-slot" data-live aria-live="polite"></div>
     </div>
     <div class="net" data-net aria-hidden="true"></div>
   </div></div>
