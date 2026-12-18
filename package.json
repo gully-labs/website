@@ -96,6 +96,8 @@
     "test:launchpads": "node --test scripts/test-launchpads.mjs",
     "test:status": "node --test scripts/test-status.mjs",
     "test:stats": "node --test scripts/test-stats.mjs",
+    "test:labs-stats": "node --test scripts/test-labs-stats.mjs",
+    "test:corporate": "node --test scripts/test-corporate.mjs",
     "test:no-retired-hosts": "node --test scripts/test-no-retired-hosts.mjs",
     "test:token-logos": "node --test scripts/test-token-logos.mjs",
     "test:chart-kit": "node --test scripts/test-chart-kit.mjs",

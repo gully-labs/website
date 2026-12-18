@@ -1,0 +1,92 @@
+{
+ "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, renames only). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
+ "source": "gully-ops origin/main:stack/registry/products.json",
+ "sha256": "e6f82a9344d6bfec03ea63f050ba986c91fd9e551214e48e29f5c41e441a96d5",
+ "products": [
+  {
+   "id": "gully-labs",
+   "name": "Gully Labs"
+  },
+  {
+   "id": "gully-core",
+   "name": "Gully Core"
+  },
+  {
+   "id": "gully-core-solana",
+   "name": "Gully Core on Solana"
+  },
+  {
+   "id": "gully-chain",
+   "name": "Gully Chain"
+  },
+  {
+   "id": "kre8",
+   "name": "kre8"
+  },
+  {
+   "id": "gully-id",
+   "name": "Gully ID",
+   "rename": "Oriden"
+  },
+  {
+   "id": "gully-pay",
+   "name": "Gully Pay"
+  },
+  {
+   "id": "gully-rpc",
+   "name": "Gully RPC"
+  },
+  {
+   "id": "swoop",
+   "name": "Swoop Ads"
+  },
+  {
+   "id": "multisig",
+   "name": "Gully Multisig"
+  },
+  {
+   "id": "gully-ai",
+   "name": "Zayden"
+  },
+  {
+   "id": "gully-security",
+   "name": "Gully Security"
+  },
+  {
+   "id": "holdermaps",
+   "name": "HolderMaps"
+  },
+  {
+   "id": "gully-studio",
+   "name": "Gully Studio"
+  },
+  {
+   "id": "gully-devtools",
+   "name": "Gully developer tools (MCP server, CLI, extension)"
+  },
+  {
+   "id": "gully-bots",
+   "name": "Gully bots"
+  },
+  {
+   "id": "peddleswap",
+   "name": "PeddleSwap"
+  },
+  {
+   "id": "cairn",
+   "name": "Cairn"
+  },
+  {
+   "id": "routerhouse",
+   "name": "RouterHouse"
+  },
+  {
+   "id": "gully-portal",
+   "name": "Gully Chain Portal"
+  },
+  {
+   "id": "morion",
+   "name": "Morion"
+  }
+ ]
+}

@@ -1,0 +1,179 @@
+// Blocking checks for server/labs-stats.mjs (the corporate page's stats board). Fixtures are real answers read from the
+// gully box on 2026-12-18 04:00 UTC (scripts/fixtures/labs-stats). Each test pins one reconciliation rule: a figure that
+// does not reconcile is held back, a stale or unreadable source is never shown as zero, testnet never enters money.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { collect, shapeDoc, labsWatchdogTick, SOURCES } from '../server/labs-stats.mjs'
+
+const dir = new URL('./fixtures/labs-stats/', import.meta.url)
+const fx = (n) => JSON.parse(fs.readFileSync(new URL(`${n}.json`, dir), 'utf8'))
+const NOW = Date.parse('2026-12-18T04:01:00Z')
+const okChain = [{ chainId: 4663, tx: '0x1', found: true, ok: true, logs: 4 }]
+function raw(over = {}) {
+  return {
+    rhVolume: fx('rh-volume'), rhAll: fx('rh-stats-365d'), rh30: fx('rh-stats-30d'), rhFills: fx('rh-fills'), rhFees: { __status: 404, __body: fx('rh-fees') },
+    rhStatus: fx('rh-status'), core: fx('core-overview'), pay: fx('pay'), cairn: fx('cairn'), zayden: fx('zayden'), rpc: fx('rpc'), swoop: fx('swoop'), gid: fx('gid'),
+    venues: fx('labs-stats'), oridenUp: false, rhChain: okChain, ...over,
+  }
+}
+const P = (doc, id) => doc.products.find((p) => p.id === id)
+const F = (doc, id, key) => P(doc, id).figures.find((f) => f.key === key)
+
+test('RouterHouse: 24 h volume reconciles with chains and the chain check', () => {
+  const d = shapeDoc(raw(), NOW)
+  assert.equal(F(d, 'routerhouse', 'volume24h').state, 'ok')
+  assert.equal(F(d, 'routerhouse', 'volume24h').value, 45.91)
+})
+
+test('RouterHouse: a fill the chain does not know holds the volume back', () => {
+  const d = shapeDoc(raw({ rhChain: [{ chainId: 4663, tx: '0x1', found: false, ok: false }] }), NOW)
+  assert.equal(F(d, 'routerhouse', 'volume24h').state, 'held')
+  assert.equal(F(d, 'routerhouse', 'volume24h').value, null)
+  assert.ok(d.issues.some((i) => i.product === 'routerhouse' && i.kind === 'check'))
+})
+
+test('RouterHouse: all-time volume leaves our own test swaps out and names its start date', () => {
+  const d = shapeDoc(raw(), NOW)
+  const f = F(d, 'routerhouse', 'volumeAll')
+  const a = fx('rh-stats-365d')
+  assert.equal(f.value, +(a.totals.usd - a.test.usd).toFixed(2))
+  assert.match(f.window, /^since \d{4}-\d{2}-\d{2}$/)
+})
+
+test('RouterHouse fees: unpublished = Soon, never 0', () => {
+  const f = F(shapeDoc(raw(), NOW), 'routerhouse', 'fees30d')
+  assert.equal(f.state, 'soon')
+  assert.equal(f.value, null)
+})
+
+test('Gully Core: testnet 485590 never enters value locked or volume', () => {
+  const d = shapeDoc(raw(), NOW)
+  const t = fx('core-overview').data.items.filter((i) => i.chainId !== 485590)
+  const tvl = t.reduce((a, i) => a + Number(i.valueLocked?.usd ?? 0), 0)
+  assert.equal(F(d, 'gullycore', 'tvl').value, +tvl.toFixed(2))
+  assert.ok(!P(d, 'gullycore').byChain.some((c) => c.chainId === 485590))
+  assert.ok(!d.events.some((e) => e.chainId === 485590))
+})
+
+test('Gully Pay: a 30 d total that does not equal its daily sum (or holds testnet payments) is held back', () => {
+  const d = shapeDoc(raw(), NOW) // the live answer on 2026-12-18: 5210 c vs daily 5100 c, one Gully Chain testnet payment
+  assert.equal(F(d, 'gullypay', 'volume30d').state, 'held')
+  const fixed = fx('pay')
+  fixed.totals.volumeCents = fixed.daily.reduce((a, x) => a + x.volumeCents, 0)
+  fixed.chainMix = fixed.chainMix.map((c) => ({ ...c, payments: /test/.test(c.network) ? 0 : c.payments }))
+  assert.equal(F(shapeDoc(raw({ pay: fixed }), NOW), 'gullypay', 'volume30d').state, 'ok')
+})
+
+test('Cairn: every feed past staleAfter counts as not up to date and raises a paused issue', () => {
+  const d = shapeDoc(raw(), NOW)
+  assert.equal(F(d, 'cairn', 'feeds').value, 16)
+  assert.equal(F(d, 'cairn', 'fresh').value, 0)
+  assert.ok(d.issues.some((i) => i.product === 'cairn' && i.kind === 'paused'))
+})
+
+test('an unreadable source is error, never zeros', () => {
+  const d = shapeDoc(raw({ rpc: { __error: 'timeout' }, core: { __status: 502 } }), NOW)
+  assert.equal(P(d, 'gullyrpc').state, 'error')
+  assert.equal(P(d, 'gullyrpc').figures.length, 0)
+  assert.equal(P(d, 'gullycore').state, 'error')
+  const tvl = d.totals.find((t) => t.label === 'Value locked')
+  assert.ok(!tvl.covers.includes('gullycore'))
+  assert.ok(tvl.notCounted.includes('gullycore') || !tvl.covers.includes('gullycore'))
+})
+
+test('stale: RouterHouse heads older than 15 min mark the product stale and alert', () => {
+  const d = shapeDoc(raw(), NOW + 60 * 60_000)
+  assert.equal(P(d, 'routerhouse').state, 'stale')
+  assert.ok(d.issues.some((i) => i.product === 'routerhouse' && i.kind === 'stale'))
+})
+
+test('totals: only reconciled figures are added, and the rest are named', () => {
+  const d = shapeDoc(raw(), NOW)
+  const v30 = d.totals.find((t) => t.label === 'Volume' && t.window === '30 d')
+  assert.deepEqual(v30.covers, ['routerhouse', 'peddleswap', 'peddles'])
+  assert.deepEqual(v30.notCounted, ['gullypay'])
+  const tvl = d.totals.find((t) => t.label === 'Value locked')
+  assert.deepEqual(tvl.covers, ['gullycore', 'peddleswap', 'peddles'])
+  const fees = d.totals.find((t) => t.label === 'Fees')
+  assert.deepEqual(fees.covers, ['peddles'])
+})
+
+test('soon products carry no figures', () => {
+  const d = shapeDoc(raw(), NOW)
+  for (const id of ['kre8', 'morion']) assert.equal(P(d, id).state, 'soon')
+  for (const id of ['multisig', 'holdermaps', 'gullysecurity', 'gullystudio']) assert.equal(P(d, id).state, 'nofigures')
+  for (const p of d.products) if (p.state === 'soon' || p.state === 'nofigures') assert.equal(p.figures.length, 0)
+})
+
+test('events are real fills and Core trades, newest first, mainnets only', () => {
+  const d = shapeDoc(raw(), NOW)
+  assert.ok(d.events.length > 0)
+  for (let i = 1; i < d.events.length; i++) assert.ok(Date.parse(d.events[i - 1].at) >= Date.parse(d.events[i].at))
+  assert.ok(d.events.every((e) => /^0x[0-9a-f]{64}$/i.test(e.tx)))
+})
+
+test('collect: a source that throws becomes __error; chain check reads receipts', async () => {
+  const get = async (u) => {
+    if (u === SOURCES.rpc()) throw new Error('boom')
+    if (u === SOURCES.rhFills()) return fx('rh-fills')
+    return {}
+  }
+  const r = await collect({ get, getReceipt: async () => ({ status: '0x1', logs: [1] }), samples: 2, readVenues: async () => fx('labs-stats'), probe: async () => false })
+  assert.equal(r.rpc.__error, 'boom')
+  assert.equal(r.rhChain.length, 2)
+  assert.ok(r.rhChain.every((x) => x.ok))
+})
+
+test('watchdog: one alert per product per day per problem', async () => {
+  const d = shapeDoc(raw(), NOW)
+  const sent = []
+  const notify = async (m) => (sent.push(m.title), { sent: true })
+  await labsWatchdogTick({ now: NOW, doc: d, notify })
+  const n = sent.length
+  assert.ok(n > 0)
+  await labsWatchdogTick({ now: NOW, doc: d, notify })
+  assert.equal(sent.length, n)
+})
+
+test('Gully Core: feed trades must add up to the 24 h volume (rolling window vs hourly buckets)', () => {
+  assert.equal(F(shapeDoc(raw(), NOW), 'gullycore', 'volume24h').state, 'ok')
+  const bent = fx('core-overview')
+  bent.data.items.find((i) => i.chainId === 99901).volume.last24h.usd = '9.99'
+  assert.equal(F(shapeDoc(raw({ core: bent }), NOW), 'gullycore', 'volume24h').state, 'held')
+})
+
+test('Swoop: hourly buckets above the 24 h total hold the figure back', () => {
+  assert.equal(F(shapeDoc(raw(), NOW), 'swoop', 'completions24h').state, 'ok')
+  const bent = fx('swoop')
+  bent.series[3].completions = 9
+  assert.equal(F(shapeDoc(raw({ swoop: bent }), NOW), 'swoop', 'completions24h').state, 'held')
+})
+
+test('Oriden (ex Gully ID): never named Gully ID; linked only once oriden.xyz answers 200', () => {
+  const d = shapeDoc(raw(), NOW)
+  assert.ok(!JSON.stringify(d).includes('Gully ID'))
+  assert.equal(P(d, 'oriden').name, 'Oriden')
+  assert.equal(P(d, 'oriden').link, false)
+  assert.equal(P(d, 'oriden').status, 'launching')
+  assert.equal(F(d, 'oriden', 'users').state, 'ok')
+  const up = shapeDoc(raw({ oridenUp: true }), NOW)
+  assert.equal(P(up, 'oriden').link, true)
+  assert.equal(P(up, 'oriden').status, 'live')
+})
+
+test('PeddleSwap and Peddles: figures from the venue ledger, reconciled; a missing ledger is error, never zeros', () => {
+  const d = shapeDoc(raw(), NOW)
+  assert.equal(F(d, 'peddleswap', 'tvl').state, 'ok')
+  assert.equal(F(d, 'peddleswap', 'tvl').value, 16.25)
+  assert.equal(F(d, 'peddles', 'volumeAll').state, 'ok')
+  assert.equal(F(d, 'peddles', 'fees30d').state, 'ok')
+  const gone = shapeDoc(raw({ venues: { __error: 'timeout' } }), NOW)
+  assert.equal(P(gone, 'peddles').state, 'error')
+  assert.equal(P(gone, 'peddles').figures.length, 0)
+})
+
+test('no retired names in the board: Gully AI, Gully Chain', () => {
+  const s = JSON.stringify(shapeDoc(raw(), NOW).products.map((p) => [p.name, p.line]))
+  assert.ok(!/Gully AI|Gully Chain|Gully ID/.test(s), s)
+})

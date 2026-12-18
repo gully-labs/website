@@ -1,0 +1,32 @@
+{
+  "$comment": "The products gullylabs.xyz shows (products row, nav sub-menu, footer, stats board): ONE list, read by server/labs-stats.mjs and the page (public/corp/board.js through /api/labs/stats). It must match the Gully registry (gully-ops stack/registry/products.json, vendored ids in registry-products.json): scripts/test-corporate.mjs fails on any difference not explained in `excluded` or `extra`. Marks are official files in public/corp/marks (SHA256SUMS; sources in public/corp/SOURCES.md). status: live | launching | soon. link: false = the host does not answer 200 yet (no link, no dead links).",
+  "excluded": {
+    "gully-labs": "this site itself",
+    "gully-core-solana": "part of Gully Core",
+    "gully-chain": "retired 2026-12-17; Morion is the chain",
+    "gully-portal": "retired with Gully Chain",
+    "gully-devtools": "developer tools, listed in docs, not a product",
+    "gully-bots": "internal bots"
+  },
+  "extra": {
+    "peddles": "Gully Labs launchpad (owner 2026-11-05 and 2026-12-18: 'all projects including PeddleSwap'); not in the registry yet"
+  },
+  "products": [
+    { "id": "routerhouse", "registry": "routerhouse", "name": "RouterHouse", "line": "Swaps across venues", "href": "https://routerhouse.xyz/", "status": "live", "group": "trade", "mark": { "dark": "routerhouse-mark-on-dark.svg", "light": "routerhouse-mark-on-light.svg" } },
+    { "id": "gullycore", "registry": "gully-core", "name": "Gully Core", "line": "Swap, launch, lock", "href": "https://gullycore.xyz/", "status": "live", "group": "trade", "mark": { "dark": "gully-core-icon-orange.svg", "light": "gully-core-icon-orange.svg" } },
+    { "id": "peddleswap", "registry": "peddleswap", "name": "PeddleSwap", "line": "Swap, earn, lock", "href": "https://peddleswap.xyz/", "status": "live", "group": "trade", "mark": { "dark": "peddleswap-app-icon-48.png", "light": "peddleswap-app-icon-48.png" } },
+    { "id": "peddles", "registry": null, "name": "Peddles", "line": "Launch and trade", "href": "https://peddles.xyz/", "status": "live", "group": "trade", "mark": { "dark": "peddles.svg", "light": "peddles.svg" } },
+    { "id": "gullypay", "registry": "gully-pay", "name": "Gully Pay", "line": "Payments for every app", "href": "https://gullypay.xyz/", "status": "live", "group": "pay", "mark": { "dark": "gullypay-mark.svg", "light": "gullypay-mark.svg" } },
+    { "id": "swoop", "registry": "swoop", "name": "Swoop Ads", "line": "Ads that pay creators", "href": "https://swoopads.xyz/", "status": "live", "group": "pay", "mark": { "dark": "swoop-app-icon.svg", "light": "swoop-app-icon.svg" } },
+    { "id": "zayden", "registry": "gully-ai", "name": "Zayden", "line": "Explains before you sign", "href": "https://askzayden.xyz/", "status": "live", "group": "data", "mark": { "dark": "zayden-mark-on-dark.svg", "light": "zayden-mark-on-light.svg" } },
+    { "id": "oriden", "registry": "gully-id", "name": "Oriden", "line": "Sign in, one wallet", "href": "https://oriden.xyz/", "status": "launching", "link": false, "group": "data", "mark": { "dark": "oriden-icon-square-small-dark.svg", "light": "oriden-icon-square-small-light.svg" } },
+    { "id": "gullyrpc", "registry": "gully-rpc", "name": "Gully RPC", "line": "Nodes for every chain", "href": "https://gullyrpc.xyz/", "status": "live", "group": "data", "mark": { "dark": "gullyrpc-icon-64.png", "light": "gullyrpc-icon-64.png" } },
+    { "id": "cairn", "registry": "cairn", "name": "Cairn", "line": "Price feeds on chain", "href": "https://cairnfeeds.xyz/", "status": "live", "group": "data", "mark": { "dark": "cairn-app-icon.svg", "light": "cairn-app-icon.svg" } },
+    { "id": "multisig", "registry": "multisig", "name": "Gully Multisig", "line": "Shared wallets", "href": "https://gullymultisig.xyz/", "status": "live", "group": "data", "mark": { "dark": "multisig-mark-color.svg", "light": "multisig-mark-color.svg" } },
+    { "id": "holdermaps", "registry": "holdermaps", "name": "HolderMaps", "line": "Who holds a token", "href": "https://holdermaps.xyz/", "status": "live", "group": "data", "mark": { "dark": "holdermaps-icon-48.png", "light": "holdermaps-icon-48.png" } },
+    { "id": "gullysecurity", "registry": "gully-security", "name": "Gully Security", "line": "Token safety checks", "href": "https://gullysecurity.xyz/", "status": "live", "group": "data", "mark": { "dark": "gullysecurity-icon.png", "light": "gullysecurity-icon.png" } },
+    { "id": "kre8", "registry": "kre8", "name": "kre8", "line": "Creators get paid", "href": "https://kre8.fun/", "status": "soon", "group": "next", "mark": { "dark": "kre8-icon-48.png", "light": "kre8-icon-48.png" } },
+    { "id": "gullystudio", "registry": "gully-studio", "name": "Gully Studio", "line": "Games and animation", "href": "https://gullystudio.xyz/", "status": "live", "group": "data", "mark": { "dark": "gullystudio-icon.png", "light": "gullystudio-icon.png" } },
+    { "id": "morion", "registry": "morion", "name": "Morion", "line": "New chain", "href": "https://morionhq.xyz/", "status": "soon", "group": "next", "mark": { "dark": "morion-mark-on-dark.svg", "light": "morion-mark-on-light.svg" } }
+  ]
+}

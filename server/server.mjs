@@ -46,6 +46,8 @@ import { handleIpfsPins, startIpfsPins } from './ipfs-pins.mjs'
 import { handleHub } from './hub.mjs'
 import { handleHubProducts } from './hub-products.mjs'
 import { handleHubLive } from './hub-live.mjs'
+import { handleLabsStats, startLabsStatsWatchdog } from './labs-stats.mjs'
+import { renderCorporate } from './corporate.mjs'
 import { handleProductStatus } from './product-status.mjs'
 import { API_URL, APP_URL, appTabUrl, holderMapsPrimary, holderMapsRoute, holderShortPath, HOLDERMAPS_URL, hostPolicy, isApiHost, isAppHost, isEmbedHost, isHolderMapsHost, isPayHost, isSecurityHost, legalCanonicalPath, MAIN_URL, movedDocsUrl, movedPageUrl, PAY_URL, securityPrimary, securityRoute, SECURITY_URL } from './hosts.mjs'
 import { gullyIdConfig } from './gully-id.mjs'
@@ -374,9 +376,15 @@ async function handleRequest(req, res) {
     const meta = pageMeta(host, url.pathname)
     if (meta.found) return send(res, 200, await renderLanding(headTags(meta), null, { preview: true }), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' })
   }
+  // Home page since 2026-12-18: the corporate Board (owner pick "A · Board"): company line, Follow on X, Open app and the
+  // live stats of every product (server/corporate.mjs). /preview/corporate serves it on any other host (local runs, the suite).
   if (url.pathname === '/' && host === 'gullylabs.xyz' && (req.method === 'GET' || req.method === 'HEAD')) {
     const meta = pageMeta(host, '/')
-    if (meta.found) return send(res, 200, await renderLanding(headTags(meta), null, { preview: false }), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
+    if (meta.found) return send(res, 200, await renderCorporate(headTags(meta)), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
+  }
+  if (url.pathname === '/preview/corporate' && (req.method === 'GET' || req.method === 'HEAD')) {
+    const meta = pageMeta(host, '/preview/landing')
+    if (meta.found) return send(res, 200, await renderCorporate(headTags(meta), { analytics: false }), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' })
   }
   // /projects (owner, 2026-11-20): every Gully project and product that is not a service of the app, drawn by the server
   // like the home page. Local runs (and the suite) serve it too; the other hosts send /projects to the main site.
@@ -436,6 +444,7 @@ async function handleRequest(req, res) {
   if (url.pathname === '/api/hub/products') return void (await handleHubProducts(req, res, url, send))
   // The landing's cross-origin sources (hub-live.mjs): Gully ID stats, Gully Pay status, Gully RPC status.json, the indexer.
   if (url.pathname === '/api/hub/live') return void (await handleHubLive(req, res, url, send))
+  if (url.pathname === '/api/labs/stats') return void (await handleLabsStats(req, res, url, send))
   // Gully IPFS (ipfs.mjs): repo size, pinned CIDs and gateway health, read from the node over the docker network. Public.
   // Self-serve pinning (ipfs-pins.mjs): the Pinning Service API at /api/ipfs/psa, uploads, and the replica's sync routes.
   if (url.pathname.startsWith('/api/ipfs/')) {
@@ -742,6 +751,7 @@ function startLoops() {
   startIntakeDigest()
   // Every 15 min: are the home ledger's venue feeds and series sane? One Telegram admin alert per venue per day (stats-watchdog.mjs).
   if (process.env.STATS_WATCHDOG !== 'off' && process.env.TRACKER_LOOP !== 'off') startStatsWatchdog()
+  if (process.env.STATS_WATCHDOG !== 'off' && process.env.TRACKER_LOOP !== 'off') startLabsStatsWatchdog()
   // Gully Security's scan queue (server/security): requeues interrupted scans and starts the runner.
   startSecurityEngine()
   startDeepRunner() // Holder Map Deep checks interrupted by a restart run again
