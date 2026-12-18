@@ -249,6 +249,6 @@ test('renames: Tendra and Morion Safe link the old live host until the new one a
   assert.deepEqual([pay.name, pay.was, pay.status, pay.href, pay.link], ['Tendra', 'Gully Pay', 'renaming', 'https://gullypay.xyz/', true])
   assert.deepEqual([safe.name, safe.was, safe.status, safe.href, safe.link], ['Morion Safe', 'Gully Multisig', 'renaming', 'https://gullymultisig.xyz/', true])
   const up = shapeDoc(raw({ up: { gullypay: true, morionsafe: true } }), NOW)
-  assert.equal(P(up, 'gullypay').href, 'https://tendra.xyz/')
+  assert.equal(P(up, 'gullypay').href, 'https://tendrahq.xyz/')
   assert.equal(P(up, 'morionsafe').href, 'https://safe.morionhq.xyz/')
 })
