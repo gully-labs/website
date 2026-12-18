@@ -40,7 +40,7 @@ export const BUILD = [
   { key: 'chain', label: 'Create a chain', icon: 'boxes', title: 'Your own chain', body: 'An Arbitrum Orbit chain on the stack Gully Chain runs: explorer, bridge and RPC included. We launch it with you.', steps: ['Tell us what you need', 'We set up the chain', 'You go live'], cta: 'Start a chain', href: '/services#contact' },
   { key: 'locks', label: 'Locks + splits', icon: 'lock', title: 'Locks, vesting and splits', body: 'Lock liquidity, vest tokens, run airdrops and split revenue with your team.', steps: ['Pick a position', 'Set the date', 'Lock it'], cta: 'Set up a lock', href: `${CORE}/locks/new` },
 ]
-const NAV = [['/#app', 'The app', 'layout-grid'], ['/tracker', 'Tracker', 'chart-candlestick'], ['/projects', 'Projects', 'boxes'], ['/services', 'Development', 'hammer'], ['https://docs.gullylabs.xyz', 'Docs', 'book-open'], ['/status', 'Status', 'activity']]
+const NAV = [['https://app.gullylabs.xyz', 'The app', 'layout-grid'], ['/tracker', 'Tracker', 'chart-candlestick'], ['/projects', 'Projects', 'boxes'], ['/services', 'Development', 'hammer'], ['https://docs.gullylabs.xyz', 'Docs', 'book-open'], ['/status', 'Status', 'activity']]
 /** Product tiles: the landing's list, kre8 beside its chain, the Gully Core emblem from its own kit. */
 /** Features with their own host and a real probe, so their status is read like any product's. */
 /* Gully Chain's own tools have no kit of their own: each one wears the Gully Chain kit v4 mark and says so in its line

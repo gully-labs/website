@@ -52,7 +52,7 @@ export function ProjectDetail() {
       <Seo {...projectSeo(p)} />
 
       <Link
-        to="/#projects"
+        to="/projects"
         className="inline-flex min-h-11 items-center self-start font-mono text-[13px] text-muted transition-colors hover:text-ink"
       >
         ← ALL PROJECTS

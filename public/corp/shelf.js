@@ -281,18 +281,35 @@
   const statLinks = [['volume', 'chart-line', 'Volume', 'Swaps and payments, 30 d'], ['locked', 'lock', 'Value locked', 'Pools on mainnets'], ['fees', 'scale', 'Fees', 'What the products earn, 30 d'], ['feed', 'activity', 'Live on chain', 'Swaps and new accounts as they land']]
   const sub = (rows) => rows.map(([h, ic, t, s]) => `<a href="${h}"${/^http/.test(h) ? ' target="_blank" rel="noopener"' : ''}><span class="ib">${I(ic, 's16')}</span><span>${t}<small>${s}</small></span></a>`).join('')
   const stSub = () => statLinks.map(([k, ic, t, s]) => `<button class="mi" type="button" data-goto="${k}"><span class="ib">${I(ic, 's16')}</span><span>${t}<small>${s}</small></span></button>`).join('')
-  const menuRow = (p, part) => `<a class="${part ? 'part' : ''}" href="${p.link ? p.href : '#'}"${p.link ? ' target="_blank" rel="noopener"' : ` data-pick="${p.id}"`}>${mark(p, part ? 16 : 24)}<span>${esc(p.name)}<small>${esc(p.line)}</small></span>${statusOf(p) !== 'live' ? chip(statusOf(p), statusText(p)) : ''}</a>`
-  const prodMenu = (h = 'h4') => [...GROUPS, { id: 'more', name: 'More from Gully Labs' }].map((g) => {
+  // One row per product: its mark, name, one line, and a short status chip unless it is live. A product whose site
+  // answers is a link (new tab); one that has no site yet is a button that opens its card here. Never href="#".
+  const menuRow = (p, part) => {
+    const st = statusOf(p)
+    const inner = `${mark(p, part ? 16 : 24)}<span class="tx">${esc(p.name)}<small>${esc(st === 'renaming' && p.was ? `Was ${p.was} · ${p.line}` : p.line)}</small></span>${st !== 'live' ? chip(st, WORD[st]) : ''}`
+    const tip = `data-tip="${esc(`${p.name} · ${statusText(p)}`)}"`
+    return p.link ? `<a class="${part ? 'part' : ''}" href="${esc(p.href)}" target="_blank" rel="noopener" ${tip}>${inner}</a>` : `<button class="mi${part ? ' part' : ''}" type="button" data-pick="${p.id}" ${tip}>${inner}</button>`
+  }
+  const prodMenu = (h = 'h4') => [...GROUPS, { id: 'more', name: 'More from Gully Labs', icon: 'boxes' }].map((g) => {
     const ps = DOC.products.filter((p) => p.group === g.id && !p.part)
-    return ps.length ? `<${h}>${g.name}</${h}>${ps.map((p) => menuRow(p) + DOC.products.filter((x) => x.part === p.id).map((x) => menuRow(x, true)).join('')).join('')}` : ''
+    return ps.length ? `<div class="grp"><${h}>${I(g.icon, 's16')}${g.name}</${h}>${ps.map((p) => menuRow(p) + DOC.products.filter((x) => x.part === p.id).map((x) => menuRow(x, true)).join('')).join('')}</div>` : ''
   }).join('')
+  /** A Stats row: bring the figure into view (the stacked layout scrolls), give it the focus and ring it. */
+  function goto(k) {
+    const t = document.getElementById(k)
+    if (!t) return
+    closeGroup()
+    if (window.GL_STAGE?.flow) t.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' })
+    t.focus({ preventScroll: true })
+    t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash')
+    clearTimeout(t._fl); t._fl = setTimeout(() => t.classList.remove('flash'), 2400)
+  }
   function shell() {
     document.querySelector('[data-top]').innerHTML = `<div class="wrap">
       <a class="brand" href="/" aria-label="Gully Labs home"><img class="on-dark" src="${M}labs-logotype-reversed.svg" alt="Gully Labs" width="132" height="24"><img class="on-light" src="${M}labs-logotype-color.svg" alt="Gully Labs" width="132" height="24"></a>
       <ul class="nav">
-        <li><button type="button" aria-expanded="false" aria-haspopup="true" data-menu="m1">${I('layout-grid', 's16')}Products${I('chevron-down', 's16 chev')}</button><div class="menu wide" id="m1">${prodMenu()}</div></li>
-        <li><button type="button" aria-expanded="false" aria-haspopup="true" data-menu="m2">${I('chart-line', 's16')}Stats${I('chevron-down', 's16 chev')}</button><div class="menu" id="m2">${stSub()}</div></li>
-        <li><button type="button" aria-expanded="false" aria-haspopup="true" data-menu="m3">${I('briefcase', 's16')}Company${I('chevron-down', 's16 chev')}</button><div class="menu" id="m3">${sub(coLinks)}</div></li>
+        <li><button type="button" aria-expanded="false" aria-controls="m1" data-menu="m1">${I('layout-grid', 's16')}Products${I('chevron-down', 's16 chev')}</button><div class="menu wide" id="m1" role="group" aria-label="Products"><div class="cols">${prodMenu()}</div></div></li>
+        <li><button type="button" aria-expanded="false" aria-controls="m2" data-menu="m2">${I('chart-line', 's16')}Stats${I('chevron-down', 's16 chev')}</button><div class="menu" id="m2" role="group" aria-label="Stats">${stSub()}</div></li>
+        <li><button type="button" aria-expanded="false" aria-controls="m3" data-menu="m3">${I('briefcase', 's16')}Company${I('chevron-down', 's16 chev')}</button><div class="menu" id="m3" role="group" aria-label="Company">${sub(coLinks)}</div></li>
       </ul>
       <div class="acts">
         <button class="btn icon" type="button" data-theme-toggle aria-label="Theme">${I('moon')}</button>
@@ -301,34 +318,74 @@
         <button class="btn icon burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Menu" data-burger>${I('menu')}</button>
       </div></div>`
     const dr = document.querySelector('[data-drawer]')
-    dr.innerHTML = `${prodMenu('h3')}<h3>Stats</h3>${stSub()}<h3>Company</h3>${sub(coLinks)}
+    dr.innerHTML = `${prodMenu('h3')}<div class="grp"><h3>${I('chart-line', 's16')}Stats</h3>${stSub()}</div><div class="grp"><h3>${I('briefcase', 's16')}Company</h3>${sub(coLinks)}</div>
       <div class="cta"><a class="btn solid" href="${X_URL}" target="_blank" rel="noopener">${xBtn()}Follow @Gully_Labs on X</a><a class="btn" href="${APP_URL}" target="_blank" rel="noopener">${I('arrow-up-right', 's16')}Open app</a></div>`
     document.querySelector('[data-foot]').innerHTML = `<div class="wrap"><img class="on-dark" src="${M}labs-mark-reversed.svg" alt="" width="20" height="20"><img class="on-light" src="${M}labs-mark-color.svg" alt="" width="20" height="20"><span>© 2026 Gully Labs</span>
       <a href="mailto:team@gullylabs.xyz">${I('mail', 's16')}team@gullylabs.xyz</a><a href="https://status.gullylabs.xyz/" target="_blank" rel="noopener">${I('activity', 's16')}Status</a><a href="https://docs.gullylabs.xyz/" target="_blank" rel="noopener">${I('book-open', 's16')}Docs</a>
       <a href="mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz">${I('message-circle', 's16')}Report a problem</a>
       <a href="/projects">${I('layout-grid', 's16')}All projects</a>
       <nav aria-label="Legal"><a href="/terms">${I('file-text', 's16')}Terms</a><a href="/privacy">${I('lock', 's16')}Privacy</a><a href="/legal">${I('scale', 's16')}Legal</a></nav></div>`
-    const closeAll = () => document.querySelectorAll('[data-menu]').forEach((b) => { b.setAttribute('aria-expanded', 'false'); document.getElementById(b.dataset.menu).classList.remove('open') })
-    document.querySelectorAll('[data-menu]').forEach((b) => {
-      const m = document.getElementById(b.dataset.menu)
-      const set = (on) => { b.setAttribute('aria-expanded', String(on)); m.classList.toggle('open', on) }
-      b.addEventListener('click', (e) => { e.stopPropagation(); const on = b.getAttribute('aria-expanded') !== 'true'; closeAll(); set(on) })
-      b.parentElement.addEventListener('mouseenter', () => matchMedia('(hover:hover)').matches && set(true))
-      b.parentElement.addEventListener('mouseleave', () => matchMedia('(hover:hover)').matches && set(false))
+    // Header menus, one model for mouse, touch and keyboard (owner report 2026-12-18: hover opened a menu and the click
+    // that followed closed it). A click, tap, Enter or Space opens a menu and pins it: it stays until Escape, a click
+    // outside, a choice, or another menu opens. The mouse resting on a button opens it unpinned (it closes when the
+    // mouse leaves, or it takes over from a pinned menu); a click on a menu the mouse opened pins it, never closes it.
+    // Only a click on a menu that a click or key opened closes it.
+    const menus = [...document.querySelectorAll('[data-menu]')].map((b) => ({ b, m: document.getElementById(b.dataset.menu), li: b.parentElement }))
+    const rows = (x) => [...x.m.querySelectorAll('a,button')]
+    let cur = null, pinned = false, hov = false, hideT = 0
+    const shut = (x) => { x.b.setAttribute('aria-expanded', 'false'); x.m.classList.remove('open'); if (cur === x) { cur = null; pinned = false; hov = false } }
+    const closeAll = (refocus) => { clearTimeout(hideT); const x = cur; if (!x) return; const had = x.li.contains(document.activeElement); shut(x); if (refocus && had) x.b.focus() }
+    function show(x, pin, focus, byHover = false) {
+      clearTimeout(hideT)
+      if (cur && cur !== x) shut(cur)
+      cur = x; pinned = pin; hov = byHover
+      x.b.setAttribute('aria-expanded', 'true'); x.m.classList.add('open')
+      // never past the right edge of the window (the stage is scaled: window px back to design px)
+      x.m.style.marginLeft = ''
+      const over = x.m.getBoundingClientRect().right - (document.documentElement.clientWidth - 8)
+      if (over > 0) x.m.style.marginLeft = `${-Math.ceil(over / (window.GL_STAGE?.s || 1))}px`
+      x.m.scrollTop = 0
+      if (focus) rows(x).at(focus === 'last' ? -1 : 0)?.focus()
+    }
+    const mouse = (e) => e.pointerType === 'mouse' && matchMedia('(hover:hover)').matches
+    menus.forEach((x, i) => {
+      x.b.addEventListener('click', () => (cur === x && pinned && !hov ? closeAll() : show(x, true)))
+      x.li.addEventListener('pointerenter', (e) => { if (!mouse(e)) return; clearTimeout(hideT); if (cur !== x) show(x, cur ? pinned : false, null, true) })
+      x.li.addEventListener('pointerleave', (e) => { if (mouse(e) && cur === x && !pinned) hideT = setTimeout(() => cur === x && !pinned && shut(x), 200) })
+      x.li.addEventListener('focusout', (e) => { if (cur === x && e.relatedTarget && !x.li.contains(e.relatedTarget)) shut(x) })
+      x.li.addEventListener('keydown', (e) => {
+        const r = rows(x), at = r.indexOf(document.activeElement), onBtn = document.activeElement === x.b
+        const side = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+        if (side) { const n = menus[(i + side + menus.length) % menus.length]; e.preventDefault(); if (cur) show(n, true, onBtn ? null : 'first'); if (onBtn || !cur) n.b.focus() }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); if (cur !== x) show(x, true); else { pinned = true; hov = false } r[onBtn ? 0 : (at + 1) % r.length]?.focus() }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); if (cur !== x) show(x, true); else { pinned = true; hov = false } r[onBtn ? r.length - 1 : (at - 1 + r.length) % r.length]?.focus() }
+        else if (e.key === 'Home' && at >= 0) { e.preventDefault(); r[0].focus() }
+        else if (e.key === 'End' && at >= 0) { e.preventDefault(); r.at(-1).focus() }
+      })
     })
-    document.addEventListener('click', closeAll)
-    document.addEventListener('keydown', (e) => e.key === 'Escape' && closeAll())
+    // The phone drawer: Menu opens it, a choice or Escape closes it, the page behind does not scroll.
     const bg = document.querySelector('[data-burger]')
-    bg.addEventListener('click', () => { const on = bg.getAttribute('aria-expanded') !== 'true'; bg.setAttribute('aria-expanded', String(on)); dr.classList.toggle('open', on); bg.innerHTML = I(on ? 'x' : 'menu') })
+    const drawer = (on) => { bg.setAttribute('aria-expanded', String(on)); dr.classList.toggle('open', on); document.documentElement.classList.toggle('drawer-open', on); bg.innerHTML = I(on ? 'x' : 'menu'); if (on) dr.scrollTop = 0 }
+    const drawerOpen = () => bg.getAttribute('aria-expanded') === 'true'
+    bg.addEventListener('click', () => drawer(!drawerOpen()))
+    addEventListener('gl-stage', () => { if (drawerOpen() && (!window.GL_STAGE?.flow || getComputedStyle(bg).display === 'none')) drawer(false) })
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return
+      closeAll(true)
+      if (drawerOpen()) { drawer(false); bg.focus() }
+    })
+    document.addEventListener('click', (e) => {
+      const row = e.target.closest('.menu a,.menu button,.drawer a,.drawer button')
+      if (row || !e.target.closest('.nav>li')) closeAll(!!row)
+      if (row && drawerOpen()) drawer(false)
+      const gt = e.target.closest('[data-goto]')
+      if (gt) goto(gt.dataset.goto)
+    })
     const root = document.documentElement, order = ['dark', 'light', 'system']
     const name = (t) => t[0].toUpperCase() + t.slice(1)
     const apply = (t) => { root.dataset.theme = t; const b = document.querySelector('[data-theme-toggle]'); const n = order[(order.indexOf(t) + 1) % 3]; b.innerHTML = I(t === 'light' ? 'sun' : t === 'system' ? 'gauge' : 'moon'); b.setAttribute('aria-label', `Theme: ${name(t)}. Switch to ${name(n)}`); b.dataset.tip = `Theme: ${name(t)}` }
     apply(order.includes(root.dataset.theme) ? root.dataset.theme : 'dark')
     document.querySelector('[data-theme-toggle]').addEventListener('click', () => { const n = order[(order.indexOf(root.dataset.theme) + 1) % 3]; try { localStorage.setItem('gl-theme', n) } catch {} apply(n) })
-    document.addEventListener('click', (e) => {
-      const gt = e.target.closest('[data-goto]')
-      if (gt) { closeAll(); const t = document.getElementById(gt.dataset.goto); t?.focus?.(); t?.animate?.([{ outline: '2px solid var(--sky)' }, { outline: '2px solid transparent' }], { duration: 1200 }) }
-    })
   }
 
   /* ---------------------------------------------------------------- intro: totals, live feed */
@@ -379,7 +436,7 @@
   document.addEventListener('click', (e) => {
     const tb = e.target.closest('.tab[data-pick]')
     if (tb) { sel[tb.dataset.g] = tb.dataset.pick; retile(tb.dataset.g).querySelector(`#t-${tb.dataset.pick}`)?.focus(); return }
-    const pk = e.target.closest('a[data-pick]')
+    const pk = e.target.closest('[data-pick]:not(.tab)')
     if (pk) { e.preventDefault(); const p = P(pk.dataset.pick); const g = p?.part ? P(p.part)?.group : p?.group; if (g && GROUPS.some((x) => x.id === g)) openGroup(g) }
     const rb = e.target.closest('[data-range]')
     if (rb && !rb.disabled) {
