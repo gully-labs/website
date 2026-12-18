@@ -1,5 +1,6 @@
 import { Wordmark } from '../../components/brand'
-import { GULLY_MARK_SRC } from '../../components/pay/SecuredBy'
+import { GULLY_MARK_LIGHT_SRC, GULLY_MARK_SRC } from '../../components/pay/SecuredBy'
+import { payText } from '../../data/productBrands.ts'
 import { Check, Copy, ExternalLink, ShieldCheck, Store } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { SecuredBy } from '../../components/pay/SecuredBy'
@@ -41,9 +42,10 @@ export function GullyLockup({ height = 34, light = false, className = '' }: { he
   return <Wordmark height={Math.round(height * 0.8)} theme={light ? 'light' : 'dark'} className={className} />
 }
 
-/** The Gully Pay kit's mark (logo/gullypay-mark.svg), for the "Secured by Gully Pay" lines. */
-export function GullyMark({ size = 20, className = '' }: { size?: number; className?: string }) {
-  return <img src={GULLY_MARK_SRC} alt="" width={size} height={size} decoding="async" className={`inline-block shrink-0 ${className}`} style={{ width: size, height: size }} />
+/** The Gully Pay kit's mark (logo/gullypay-mark.svg), for the "Secured by Gully Pay" lines (TENDRA_BRAND on: the
+    Tendra kit's metal mark, its ink mark with `light`). */
+export function GullyMark({ size = 20, className = '', light = false }: { size?: number; className?: string; light?: boolean }) {
+  return <img src={light ? GULLY_MARK_LIGHT_SRC : GULLY_MARK_SRC} alt="" width={size} height={size} decoding="async" className={`inline-block shrink-0 ${className}`} style={{ width: size, height: size }} />
 }
 
 /* --------------------------------------------------------------- root --- */
@@ -149,8 +151,8 @@ function Foot({ brand }: { brand: Brand }) {
   return (
     <footer className="mt-auto border-t border-line">
       <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 text-[12px] text-faint max-lg:pb-24 sm:px-6">
-        <a href="https://gullylabs.xyz" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-mono tracking-[1px] text-faint hover:text-ink" aria-label="Secured by Gully Pay (opens in a new tab)">
-          SECURED BY <ShieldCheck size={15} className="text-gold" aria-hidden /> <GullyMark size={20} /> <span className="text-gold">GULLY PAY</span>
+        <a href="https://gullylabs.xyz" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-mono tracking-[1px] text-faint hover:text-ink" aria-label={payText('Secured by Gully Pay (opens in a new tab)')}>
+          SECURED BY <ShieldCheck size={15} className="text-gold" aria-hidden /> <GullyMark size={20} /> <span className="text-gold">{payText('GULLY PAY')}</span>
         </a>
         <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-5">
           <a href={`${SITE_URL}/terms`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 underline-offset-4 hover:text-ink hover:underline">

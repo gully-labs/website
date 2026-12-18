@@ -278,7 +278,8 @@ export async function build() {
   const hub = [...H.HUB_PRODUCTS, ...H.PEDDLE_FAMILY].map((p) => [p.name, p.url])
   const services = C.SERVICES.map((s) => [s.title, s.desc])
   // The product brand registry (src/data/productBrands.ts): the server-drawn pages and GET /api/brands read it here.
-  return { version: 1, brands: B.PRODUCT_BRANDS, nav, meta, stocks, stockCopy: K.STOCK_COPY, product, project, hub, services, landing, body }
+  // tendra: the Tendra entry the server swaps in for `pay` when TENDRA_BRAND is on (server/tendra-brand.mjs).
+  return { version: 1, brands: B.PRODUCT_BRANDS, tendra: { pay: B.TENDRA_PAY_BRAND }, nav, meta, stocks, stockCopy: K.STOCK_COPY, product, project, hub, services, landing, body }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

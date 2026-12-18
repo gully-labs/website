@@ -1,6 +1,8 @@
-/* The site header's and footer's links (src/console/Chrome.tsx draws them, with an icon each). Plain data with no
-   imports, so scripts/build-page-content.mjs can read the same lists for the page a crawler is served: the header,
+/* The site header's and footer's links (src/console/Chrome.tsx draws them, with an icon each). Plain data whose
+   one import (src/data/productBrands.ts, the payment product's name behind the TENDRA_BRAND switch) itself imports
+   nothing, so scripts/build-page-content.mjs can read the same lists for the page a crawler is served: the header,
    the footer and its product list are then the same links before and after scripts run. */
+import { PAY_NAME } from '../data/productBrands.ts'
 
 export interface NavLinkDef {
   label: string
@@ -62,7 +64,7 @@ export const FOOTER_COLUMNS: FooterColumnDef[] = [
     links: [
       { label: 'Gully Core', href: 'https://gullycore.xyz', icon: 'rocket' },
       { label: 'Gully ID', to: '/products/gully-id', icon: 'fingerprint-pattern' },
-      { label: 'Gully Pay', to: '/products/pay', icon: 'credit-card' },
+      { label: PAY_NAME, to: '/products/pay', icon: 'credit-card' },
       { label: 'Gully RPC', to: '/products/rpc', icon: 'server' },
       { label: 'HolderMaps', to: '/products/holders', icon: 'map' },
       { label: 'Gully Security', to: '/products/security', icon: 'shield-check' },

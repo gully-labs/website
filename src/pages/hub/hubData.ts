@@ -10,7 +10,7 @@
 import type { HubBody } from '../../console/live'
 import type { HubProducts } from '../../terminal/kit'
 import { SEO_PAGES } from '../../content/seoPages.ts'
-import { PRODUCT_BRANDS } from '../../data/productBrands.ts'
+import { PAY_NAME, PRODUCT_BRANDS, payText } from '../../data/productBrands.ts'
 
 export type LayerKey = 'identity' | 'payments' | 'chain' | 'data' | 'play'
 export type ProductKey = 'id' | 'pay' | 'chain' | 'rpc' | 'holdermaps' | 'security' | 'studio' | 'ai'
@@ -59,7 +59,7 @@ export const HUB_PRODUCTS: HubProduct[] = [
     links: [['Developers', 'https://gullyid.xyz/developers'], ['Console', 'https://gullyid.xyz/developers/console']],
   },
   {
-    key: 'pay', name: 'Gully Pay', domain: 'gullypay.xyz', url: 'https://gullypay.xyz', page: 'pay', layer: 'payments', status: 'live', color: '#3479FD',
+    key: 'pay', name: PAY_NAME, domain: 'gullypay.xyz', url: 'https://gullypay.xyz', page: 'pay', layer: 'payments', status: 'live', color: '#3479FD',
     icon: I('pay'),
     line: 'Checkout, payment links and x402 for merchants and AI agents.',
     about: 'Accept cards, Apple Pay and USDC on Base, Ethereum, BNB Chain, Solana and Gully Chain, and let AI agents pay your API over x402. On Gully Chain it settles in USDC.e.',
@@ -170,7 +170,7 @@ export const LATEST: { key: string; name: string; line: string; state: LatestSta
   { key: 'gid', name: 'Gully ID sign-in and wallet', line: 'Email, wallet, Solana or passkey sign-in. One wallet address on Ethereum, Base, BNB Chain, Robinhood Chain and Kinetiq Elysium, with Solana balances from a linked wallet.', state: 'Live', href: 'https://gullyid.xyz', icon: I('id') },
   { key: 'cairn', name: 'Cairn price feeds', line: 'Price feeds on Kinetiq Elysium, with stock feeds read from perpetual markets. Beta: signers run by Gully Labs.', state: 'Beta', href: 'https://cairnfeeds.xyz', icon: I('cairn') },
   { key: 'chain-api', name: 'Gully Chain API', line: 'Etherscan-compatible calls on your Gully RPC key, with the same plans.', state: 'Live', href: 'https://gullyrpc.xyz/pricing/#chain-api', icon: I('rpc') },
-  { key: 'pay', name: 'Gully Pay at 0.85%', line: 'Stablecoin and x402 payments cost 0.85% per payment.', state: 'Live', href: 'https://gullypay.xyz/pricing', icon: I('pay') },
+  { key: 'pay', name: payText('Gully Pay at 0.85%'), line: 'Stablecoin and x402 payments cost 0.85% per payment.', state: 'Live', href: 'https://gullypay.xyz/pricing', icon: I('pay') },
   { key: 'zayden', name: 'Zayden', line: 'The Gully AI assistant. It answers from the Gully docs, with sources; its own model is not connected yet.', state: 'Beta', href: 'https://gullyai.xyz', icon: I('ai') },
   { key: 'chain-app', name: 'Gully Chain app', line: 'Open now: wallet, swap, apps, quests and your .gully name with one Gully ID.', state: 'Live', href: 'https://app.gullychain.xyz', icon: I('chain') },
   { key: 'season', name: 'Gully Season 1', line: 'Twelve weeks of quests on Gully Chain. Points and badges only: no token, no airdrop.', state: 'Live', href: 'https://app.gullychain.xyz/rewards', icon: I('chain') },

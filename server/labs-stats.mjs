@@ -28,9 +28,10 @@
 import fs from 'node:fs'
 import { notifyAdminAlert } from './intake-notify.mjs'
 import { readStats } from './stats.mjs'
+import { tendraBoardProducts } from './tendra-brand.mjs'
 
 /** The product list (one source for the page and this board): server/data/labs-products.json. */
-export const PRODUCTS = JSON.parse(fs.readFileSync(new URL('./data/labs-products.json', import.meta.url), 'utf8')).products
+export const PRODUCTS = tendraBoardProducts(JSON.parse(fs.readFileSync(new URL('./data/labs-products.json', import.meta.url), 'utf8')).products)
 const META = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]))
 
 const env = (k, d) => String(process.env[k] ?? d).replace(/\/+$/, '')

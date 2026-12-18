@@ -6,6 +6,7 @@
 // the table <Seo> reads too), so the served HTML and the page cannot drift. Each indexed page is served with one h1,
 // its copy, headings and links, the header and footer links, and JSON-LD of its own type.
 
+import { tendraContent } from './tendra-brand.mjs'
 import fs from 'node:fs'
 import { APP_HOST, APP_URL, holderInternalPath, holderMapsPrimary, holderShortPath, HOLDERMAPS_URL, isApiHost, isAppHost, isEmbedHost, isHolderMapsHost, isPayHost, isSecurityHost, movedDocsUrl, movedPageUrl, PAY_URL, securityInternalPath, securityPrimary, securityShortPath, SECURITY_URL } from './hosts.mjs'
 import { published, publishedJobs } from './security-store.mjs'
@@ -23,7 +24,7 @@ const DOCS = 'https://docs.gullylabs.xyz'
 const APP = APP_URL
 
 /** What the build wrote for every indexed gullylabs.xyz page (scripts/build-page-content.mjs). */
-const CONTENT = JSON.parse(fs.readFileSync(new URL('./data/page-content.json', import.meta.url), 'utf8'))
+const CONTENT = tendraContent(JSON.parse(fs.readFileSync(new URL('./data/page-content.json', import.meta.url), 'utf8')))
 /** When that file was built: the lastmod of the pages whose content only changes with a release. */
 const BUILT_ON = (() => {
   try {

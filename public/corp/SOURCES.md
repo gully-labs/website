@@ -13,6 +13,7 @@ Every file is the product's own official file, byte for byte (hashes in SHA256SU
 | peddleswap-app-icon-48.png | PeddleSwap | gully-ops `sites/_shared/family-strip/marks` (= peddleswap.xyz/brand/kit/icons) |
 | peddles.svg | Peddles | website `public/venues/peddles.svg` (Peddles' original SVG) |
 | oriden-icon-square-small-{dark,light}.svg | Oriden (ex Gully ID) | gully-protocol `design/oriden-rename-2026-12-18/kit/icon` (owner-approved 2026-12-18) |
+| tendra/logo/mark-{metal,ink}.svg (+ tendra/MANIFEST.sha256) | Tendra (ex Gully Pay; drawn only with TENDRA_BRAND=on) | gully-protocol `design/tendra-rename-2026-12-18/direction-a/kit/logo` (frozen kit, owner-approved 2026-12-18), same kit-relative path |
 | gullypay-mark.svg, cairn-app-icon.svg, swoop-app-icon.svg | Gully Pay, Cairn, Swoop Ads | website `public/brand/products` |
 | gullyrpc-icon-64.png | Gully RPC | gully-rpc `branding/kit/icon/gullyrpc-icon-64.png` |
 | multisig-mark-color.svg | Gully Multisig | gully-ops `sites/gullymultisig.xyz/landing/brand/mark-color.svg` |

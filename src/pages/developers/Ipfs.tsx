@@ -12,6 +12,8 @@ import { useWrite } from './portal'
 import { ServiceHeader, type Status, type Tile } from './services/ServiceHeader'
 import { docsPage } from './services/links'
 import { RefreshChip } from './ui'
+import { payText } from '../../data/productBrands.ts'
+import { PAY_WITH_TENDRA_ON, PAY_WITH_TENDRA_WRAP, PayWithTendraArt } from '../../components/pay/PayWithTendra'
 import { input, mono, panel, panelTitle, pillGold, pillLine, pillSm, rise } from './styles'
 
 /* Gully IPFS (app.gullylabs.xyz/#ipfs): this account's own pins and usage, never the node's internals (those are on
@@ -197,7 +199,7 @@ function PlansPanel({ a }: { a: IpfsAccount }) {
   const gb = (b: number) => `${+(b / 1024 ** 3).toFixed(1)} GB`
   return (
     <div className="flex flex-col gap-2">
-      <p className="m-0 text-[13px] text-muted">One month at a time, paid through Gully Pay. {a.billing?.paidUntil ? `Your plan runs until ${new Date(a.billing.paidUntil).toISOString().slice(0, 10)}.` : 'Nothing renews by itself.'}</p>
+      <p className="m-0 text-[13px] text-muted">{payText('One month at a time, paid through Gully Pay. ')}{a.billing?.paidUntil ? `Your plan runs until ${new Date(a.billing.paidUntil).toISOString().slice(0, 10)}.` : 'Nothing renews by itself.'}</p>
       <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-2 p-0">
         {a.billing?.plans.map((p) => (
           <li key={p.id} className="flex flex-col gap-1 rounded-[10px] border border-line p-3" data-plan={p.id}>
@@ -206,9 +208,15 @@ function PlansPanel({ a }: { a: IpfsAccount }) {
               {gb(p.storageBytes)} stored · {p.maxPins} pins · files up to {gb(p.maxFileBytes)}
             </span>
             <span className="text-[13px] text-ink-2">${(p.monthlyCents / 100).toFixed(2)} a month</span>
+            {PAY_WITH_TENDRA_ON && a.plan.id !== p.id && busy !== p.id ? (
+              <button type="button" className={PAY_WITH_TENDRA_WRAP} disabled={!can} onClick={() => void buy(p)}>
+                <PayWithTendraArt />
+              </button>
+            ) : (
             <button type="button" className={`${pillGold} min-h-11 self-start`} disabled={!can || busy === p.id || a.plan.id === p.id} onClick={() => void buy(p)}>
               <CreditCard size={15} aria-hidden /> {a.plan.id === p.id ? 'Your plan' : busy === p.id ? 'Opening…' : 'Pay with Gully Pay'}
             </button>
+            )}
           </li>
         ))}
       </ul>
