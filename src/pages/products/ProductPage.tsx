@@ -121,12 +121,12 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
       }
     }
     case 'gully-sentry': {
-      // Gully Sentry's own public figures (sentry.gullychain.xyz/api/v1/{network,sale}/stats and /chain/health), read
+      // Gully Sentry's own public figures (retired with the Gully Chain testnet on 2026-12-15), read
       // server-side through /api/hub/live: its CORS refuses gullylabs.xyz in the browser.
       const net = hl?.sentryNet ?? null
       const sale = hl?.sentrySale ?? null
       const ch = hl?.sentryChain ?? null
-      const why = (x: unknown) => (x ? undefined : hlState === 'loading' ? 'reading sentry.gullychain.xyz' : 'sentry.gullychain.xyz unreadable right now · retrying')
+      const why = (x: unknown) => (x ? undefined : 'retired with the Gully Chain testnet (2026-12-15)')
       const netSt = net ? 'ok' : hlState === 'loading' ? 'loading' : 'offline'
       const slots = net?.series ?? []
       const watchTab: ChartTab = {
@@ -140,7 +140,7 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
         state: netSt,
         empty: 'Gully Sentry network stats unreadable right now · retrying',
         head: net ? fmtInt(net.heartbeats24h) : '—',
-        sub: 'signed heartbeats in the last 24 h · sentry.gullychain.xyz/api/v1/network/stats',
+        sub: 'signed heartbeats in the last 24 h',
       }
       const verdict = ch ? <Dot s={ch.verdict === 'ok' ? 'up' : 'down'} label={ch.verdict === 'ok' ? 'assertions match' : ch.verdict} /> : '—'
       const age = (sec: number | null) => (sec == null ? '—' : sec < 3600 ? `${Math.round(sec / 60)} min ago` : `${(sec / 3600).toFixed(1)} h ago`)
@@ -181,7 +181,7 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
                 </tbody>
               </table>
             ) : (
-              <Empty state={hlState === 'loading' ? 'loading' : 'offline'} text="sentry.gullychain.xyz/api/v1/chain/health unreadable right now · retrying" />
+              <Empty state={hlState === 'loading' ? 'loading' : 'offline'} text="Retired with the Gully Chain testnet (2026-12-15)" />
             )}
             <p className="gt-note">
               Sentry Key (ERC-721, testnet) <A href={`https://testnet.gullyscan.xyz/address/${KEY}`}><code>{KEY.slice(0, 6)}…{KEY.slice(-4)}</code></A> · testnet keys have no value and do not convert to mainnet keys · not offered to US persons or sanctioned regions (<A href="https://sentry.gullychain.xyz/risk/">risk</A>, <A href="https://sentry.gullychain.xyz/terms/">terms</A>)

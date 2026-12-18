@@ -28,9 +28,9 @@ const TIMEOUT = 5_000
 const UA = 'GullyLabs-Hub/1 (+https://gullylabs.xyz/products)'
 const HOUR = 3600
 const env = (k, d) => String(process.env[k] ?? d).replace(/\/+$/, '')
-const CHAIN_RPC = () => env('GULLY_RPC_485590', 'https://testnet-rpc.gullychain.xyz').split(',')[0]
+const CHAIN_RPC = () => env('GULLY_RPC_485590', '').split(',')[0] // retired Gully Chain testnet (2026-12-15): empty = not read
 const PARENT_RPC = () => env('GULLY_RPC_421614', 'https://sepolia-rollup.arbitrum.io/rpc').split(',')[0]
-const INDEXER = () => env('GULLY_INDEXER', 'https://indexer.gullychain.xyz')
+const INDEXER = () => env('GULLY_INDEXER', '')
 
 /** gETH "Gully Bridged ETH" (Hyperlane synthetic, Gully Chain) and its HypNative router on Arbitrum Sepolia
     (gully-ops/l3/hyperlane, route GETH/arbitrumsepolia-gullychaintestnet, deployed 2026-10-26). */
@@ -50,6 +50,7 @@ const blockCache = new Map()
 const HISTORY_FILE = () => path.join(DATA_DIR, 'hub-products.json')
 
 async function call(url, init = {}) {
+  if (!/^https?:\/\/[^/]/.test(String(url))) throw new Error('source not configured (retired host)')
   const ctl = new AbortController()
   const t = setTimeout(() => ctl.abort(), TIMEOUT)
   try {

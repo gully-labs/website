@@ -103,7 +103,7 @@ export function decodeRevert(data) {
 
 export function realDeps(env = process.env) {
   const rpcUrl = env.EXPLAIN_RPC_URL || 'https://rpc.gullyrpc.xyz/gullychain/evm/485590'
-  const indexer = (env.GULLY_INDEXER || 'https://indexer.gullychain.xyz').replace(/\/+$/, '')
+  const indexer = (env.GULLY_INDEXER || '').replace(/\/+$/, '')
   const sourcify = (env.EXPLAIN_SOURCIFY_URL || 'https://verify.gullychain.xyz').replace(/\/+$/, '')
   let id = 0
   const getJson = async (url) => {

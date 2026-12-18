@@ -47,9 +47,9 @@ export const GULLY_CHAIN = {
   key: 'gully',
   name: 'Gully Chain Testnet',
   testnet: true,
-  rpc: 'https://testnet-rpc.gullychain.xyz',
+  rpc: '', // retired with the Gully Chain testnet (owner 2026-12-15): never called
   explorer: 'https://testnet.gullyscan.xyz',
-  indexer: 'https://indexer.gullychain.xyz',
+  indexer: '', // retired (2026-12-15): GULLY_INDEXER names a replacement
   site: 'https://gullychain.xyz',
   weth: '0x26acccb2e98ca9e067e58668aa3b101bef432754',
   positionManager: '0x90adce86fce80e9facd436efbb4c8a25d3d38f75',
@@ -111,6 +111,7 @@ export function resetGullyChainForTest() {
 
 /** GET <indexer><path> as JSON, cached for `ttl`. Resolves { status, body } (404 included); throws when unreachable. */
 export async function indexerGet(path, ttl = TTL.token) {
+  if (!indexerBase()) throw new Error('Gully Chain indexer retired (2026-12-15): not read')
   const key = `idx:${path}`
   const hit = cache.get(key)
   const now = nowFn()

@@ -8,7 +8,8 @@ import { C, fmtDay, fmtTimeUtc, fmtUsd } from './charts'
 import { consoleToast } from './toast'
 
 export const GULLY_CHAIN_ID = 485590
-export const GULLY_RPC = 'https://testnet-rpc.gullychain.xyz'
+/** The Gully Chain testnet is retired (owner 2026-12-15): the browser no longer calls its RPC (it logged a CORS error on every page). */
+export const GULLY_RPC = ''
 export const NAMES: Record<string, string> = { peddleswap: 'PeddleSwap', peddles: 'Peddles', gullychain: 'Gully Chain' }
 
 export interface Block {
@@ -102,7 +103,7 @@ export interface IpfsStats {
   history: { t: string; pinned: number | null; up: boolean; ms: number | null }[]
 }
 
-const empty: Live = { stats: null, statsState: 'loading', status: null, payChains: null, chain: null, chainState: 'loading', rpcMs: [], arcade: null, products: null, ipfs: null, hub: null }
+const empty: Live = { stats: null, statsState: 'loading', status: null, payChains: null, chain: null, chainState: GULLY_RPC ? 'loading' : 'error', rpcMs: [], arcade: null, products: null, ipfs: null, hub: null }
 const Ctx = createContext<Live>(empty)
 export const useLive = () => useContext(Ctx)
 
@@ -110,6 +111,7 @@ export const useLive = () => useContext(Ctx)
 const STATUS_URL = import.meta.env.DEV ? 'https://gullylabs.xyz/api/status' : '/api/status'
 
 async function rpc(calls: { method: string; params: unknown[] }[]) {
+  if (!GULLY_RPC) throw new Error('Gully Chain RPC retired')
   const r = await fetch(GULLY_RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(calls.map((c, i) => ({ jsonrpc: '2.0', id: i + 1, ...c }))) })
   if (!r.ok) throw new Error(String(r.status))
   const j = (await r.json()) as { id: number; result: unknown }[]
@@ -222,13 +224,13 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       }
     }
     void pollStats()
-    void pollChain()
+    if (GULLY_RPC) void pollChain()
     void pollExtras()
-    const a = setInterval(pollStats, 30_000), b = setInterval(pollChain, 8_000), c = setInterval(pollExtras, 60_000)
+    const a = setInterval(pollStats, 30_000), b = GULLY_RPC ? setInterval(pollChain, 8_000) : undefined, c = setInterval(pollExtras, 60_000)
     const vis = () => {
       if (!document.hidden) {
         void pollStats()
-        void pollChain()
+        if (GULLY_RPC) void pollChain()
       }
     }
     document.addEventListener('visibilitychange', vis)

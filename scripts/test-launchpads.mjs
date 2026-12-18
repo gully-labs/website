@@ -2,6 +2,7 @@
 // RPCs are stubs, so no call leaves the machine. Covers both venues, every holder chain, the archive-RPC creation
 // block, the PoolRegistered fallback, caching (positive, negative, failure), the call bounds and failing safe to null.
 // Run: npm run test:launchpads
+import './_retired-env.mjs'
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 

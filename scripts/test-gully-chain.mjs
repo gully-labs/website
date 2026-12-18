@@ -4,6 +4,7 @@
 // override: fee on transfer, a revert, a false return), the behaviour points, the ledger figures and the chain health.
 //   npm run test:gully-chain      (no build, no network)
 
+import './_retired-env.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'

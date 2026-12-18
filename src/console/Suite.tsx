@@ -127,7 +127,6 @@ const CHAIN_ORDER: { k: string; name: string; url: string }[] = [
   { k: 'bridge', name: 'Bridge', url: 'https://testnet-bridge.gullychain.xyz' },
   { k: 'docs', name: 'Docs', url: 'https://docs.gullychain.xyz' },
   { k: 'devportal', name: 'Developer portal', url: 'https://dev.gullychain.xyz' },
-  { k: 'rpc-public', name: 'Public RPC', url: 'https://testnet-rpc.gullychain.xyz' },
   { k: 'copy', name: 'Copy trading', url: 'https://copy.kre8.fun' },
   { k: 'safe', name: 'Gully Multisig', url: 'https://gullymultisig.xyz' },
 ]

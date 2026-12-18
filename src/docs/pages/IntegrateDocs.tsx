@@ -54,19 +54,8 @@ curl https://gullypay.xyz/api/x402/status        # networks (Gully Chain include
 # Create a checkout from your server with your merchant key, send the buyer to the returned URL,
 # and read the signed webhook when it is paid: https://gullypay.xyz/docs`
 
-const CHAIN = `// Gully Chain Testnet in any EVM library: chain id 485590
-import { createPublicClient, defineChain, http } from 'viem'
-
-export const gullyChainTestnet = defineChain({
-  id: 485590,
-  name: 'Gully Chain Testnet',
-  nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
-  rpcUrls: { default: { http: ['https://testnet-rpc.gullychain.xyz'] } },
-  blockExplorers: { default: { name: 'Gully Explorer', url: 'https://testnet.gullyscan.xyz' } },
-  testnet: true,
-})
-const client = createPublicClient({ chain: gullyChainTestnet, transport: http() })
-console.log(await client.getChainId()) // 485590`
+const CHAIN = `// Gully Chain Testnet (chain id 485590) was retired on 2026-12-15: its RPC no longer answers.
+// A new chain opens soon; its chain object will be published here and in @gullylabs/chain.`
 
 export function IntegrateDocs() {
   return (
@@ -130,7 +119,7 @@ export function IntegrateDocs() {
       <Section id="chain" title="Gully Chain and Gully Core">
         <CodeBlock lang="js" code={CHAIN} />
         <P>
-          Gully Chain Testnet is chain <C>485590</C>: add it to viem, ethers or wagmi with the chain object above. Contract addresses, ABIs, the bridge, <C>.gully</C> names, account abstraction and the Gully Core launchpad and DEX core are documented for builders at{' '}
+          The Gully Chain testnet (chain <C>485590</C>) is retired. Contract addresses, ABIs, the bridge, <C>.gully</C> names, account abstraction and the Gully Core launchpad and DEX core are documented for builders at{' '}
           <Ext href="https://docs.gullychain.xyz/">docs.gullychain.xyz</Ext>; Gully Core itself, on its five mainnets and the testnet, at <Ext href="https://docs.gullycore.xyz/">docs.gullycore.xyz</Ext>.
         </P>
       </Section>
