@@ -91,7 +91,7 @@ export function TermsPage() {
             <Link to="/privacy" className={link}>
               Privacy Policy
             </Link>
-            . Other Gully products (Gully Chain, kre8.fun, Gully Pay, Gully ID, Gully RPC, Gully AI, Gully Security and Gully Studio) have their own terms, all listed on{' '}
+            . Other Gully products (Gully Chain, kre8.fun, Gully Pay, Gully ID, Gully RPC, Gully AI and Gully Security) have their own terms, all listed on{' '}
             <Link to="/legal" className={link}>
               gullylabs.xyz/legal
             </Link>

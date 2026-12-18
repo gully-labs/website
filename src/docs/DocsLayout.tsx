@@ -68,7 +68,7 @@ const PRODUCT_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
   { label: 'Gully RPC docs', href: 'https://gullyrpc.xyz/docs/', icon: Server },
   { label: 'HolderMaps', href: 'https://holdermaps.xyz/', icon: ScanSearch },
   { label: 'Gully Security', href: 'https://gullysecurity.xyz/', icon: ShieldCheck },
-  { label: 'Gully Studio', href: 'https://gullystudio.xyz/', icon: Gamepad2 },
+  { label: 'ICEKUT (coming soon)', href: 'https://icekut.xyz/', icon: Gamepad2 },
 ]
 
 type Hit = { slug: DocSlug; title: string; group: string }

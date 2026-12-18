@@ -31,7 +31,7 @@ export const PRODUCTS = [
   { id: 'holder-map', name: 'Holder Map', re: /holder/i, page: 'https://docs.gullylabs.xyz/holder-map' },
   { id: 'pay', name: 'Gully Pay', re: /gully pay|gullypay|gully-pay|merchant|solana pay|payments?\b/i, page: 'https://gullypay.xyz' },
   { id: 'analytics', name: 'Gully Analytics', re: /analytics|umami/i, page: 'https://docs.gullylabs.xyz/analytics' },
-  { id: 'studio', name: 'Gully Studio', re: /gullystudio|gully studio|unity/i, page: 'https://gullystudio.xyz' },
+  { id: 'studio', name: 'ICEKUT', re: /icekut/i, page: 'https://icekut.xyz' },
   { id: 'ai', name: 'Gully AI', re: /gully-ai|gully ai|\/ask\b/i, page: 'https://docs.gullylabs.xyz/gully-ai' },
   { id: 'telegram', name: 'Telegram bot', re: /telegram|\/tg\b/i, page: 'https://docs.gullylabs.xyz/telegram' },
   { id: 'tracker', name: 'Tracker', re: /tracker|tokenised stock|tokenized stock|\bwidget\b|\/api\b|api-keys|plans-alerts/i, page: 'https://gullylabs.xyz/tracker' },

@@ -70,7 +70,7 @@ export const FOOTER_COLUMNS: FooterColumnDef[] = [
       { label: 'Gully Security', to: '/products/security', icon: 'shield-check' },
       { label: 'Gully AI', to: '/products/ai', icon: 'sparkles' },
       { label: 'Gully Multisig', to: '/products/safe', icon: 'vault' },
-      { label: 'Gully Studio', to: '/products/studio', icon: 'gamepad-2' },
+      { label: 'ICEKUT', to: '/products/studio', icon: 'gamepad-2' },
       { label: 'Gully IPFS', to: '/products/ipfs', icon: 'hard-drive' },
       { label: 'Swoop Ads', href: 'https://swoopads.xyz', icon: 'radar' },
       { label: 'Cairn', href: 'https://cairnfeeds.xyz', icon: 'chart-line' },

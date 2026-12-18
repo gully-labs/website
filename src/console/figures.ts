@@ -24,6 +24,7 @@ export function productFigures(l: Live): Record<ProductKey, ProductFigure> {
     // HolderMaps' own holder sources (GET /api/status, group holders): the weakest one's 24 h uptime.
     holders: { value: hUp, fmt: fmtPct, label: holders.length ? `uptime 24h · ${holders.length} HolderMaps sources` : 'HolderMaps sources · reading', spark: (holders[0]?.history ?? []).map((_, i) => (holders.every((c) => c.history[i]?.up == null) ? null : Math.round(Math.min(...holders.map((c) => c.history[i]?.up ?? 1)) * 1000) / 10)), color: C.s[2] },
     security: { value: secUp, fmt: fmtPct, label: sec.length ? 'uptime 24h · scan engine + monitors' : 'chains scanned', spark: (sec[0]?.history ?? []).map((h) => h.up), color: C.s[0] },
-    studio: { value: l.arcade?.players ?? null, label: l.arcade ? `players · Frog Hop season ${l.arcade.season} · testnet` : 'Frog Hop players · testnet', spark: l.arcade?.history ?? [], color: C.s[3] },
+    // ICEKUT (replaced the old game studio 2026-12-18) is a Coming soon page: no figure to read yet.
+    studio: { value: null, label: 'Coming soon · icekut.xyz', spark: [], color: C.s[3] },
   }
 }

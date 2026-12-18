@@ -105,13 +105,14 @@ export const HUB_PRODUCTS: HubProduct[] = [
     links: [['Scan a contract', 'https://gullysecurity.xyz']],
   },
   {
-    key: 'studio', name: 'Gully Studio', domain: 'gullystudio.xyz', url: 'https://gullystudio.xyz', page: 'studio', layer: 'play', status: 'live', color: '#1E8BFF',
+    // ICEKUT replaced the old game studio on 2026-12-18 (its domains 301 to icekut.xyz); the key stays 'studio'.
+    key: 'studio', name: 'ICEKUT', domain: 'icekut.xyz', url: 'https://icekut.xyz', page: 'studio', layer: 'play', status: 'soon', color: '#99DFFD',
     icon: I('studio'),
-    line: '3D games to play with friends on web and phone.',
-    about: 'The Gully Labs game studio: Unity 6 games with Gully ID sign-in, Gully Pay purchases, and scores, quests and prizes on Gully Chain.',
-    live: ['Frog Hop (testnet)', 'Open-source Gully Game SDK', 'Developer portal and docs'],
-    next: ['More games'],
-    links: [['Dev portal', 'https://dev.gullystudio.xyz'], ['Docs', 'https://docs.gullystudio.xyz']],
+    line: 'Film, music and games from one studio. Coming soon.',
+    about: 'ICEKUT makes film, music and games from one studio. Its first title is in development, with no release date yet.',
+    live: [],
+    next: ['First title: in development, no date yet'],
+    links: [['Coming soon page', 'https://icekut.xyz']],
   },
   {
     key: 'ai', name: 'Gully AI', domain: 'gullyai.xyz', url: 'https://gullyai.xyz', page: 'ai', layer: 'play', status: 'docs', color: '#00F0F2',
@@ -130,15 +131,11 @@ export const EDGES: [ProductKey, ProductKey, 'live' | 'plan', string][] = [
   ['id', 'chain', 'live', 'Faucet sign-in and passkey accounts on Gully Chain'],
   ['id', 'pay', 'plan', 'Sign in with Gully on Gully Pay (built, flagged off)'],
   ['id', 'rpc', 'plan', 'Sign in with Gully on the RPC portal (built, flagged off)'],
-  ['id', 'studio', 'live', 'Gully ID sign-in inside Studio games'],
   ['pay', 'chain', 'live', 'x402 and checkout settle on chain 485590 (testnet)'],
   ['pay', 'rpc', 'plan', 'Gully RPC paid plans billed through Gully Pay'],
-  ['pay', 'studio', 'live', 'Gully Pay purchases in Studio games'],
   ['rpc', 'chain', 'live', 'Serves Gully Chain on the RPC gateway'],
   ['chain', 'holdermaps', 'live', 'Holder maps of Gully Chain tokens'],
   ['chain', 'security', 'live', 'Security scans of Gully Chain contracts'],
-  ['chain', 'studio', 'live', 'Game scores, quests and prizes on chain'],
-  ['ai', 'studio', 'plan', 'Zayden inside Gully products (model not connected yet)'],
 ]
 export const JOURNEY: Record<'id' | 'pay' | 'chain', ProductKey[]> = { id: ['id'], pay: ['id', 'pay'], chain: ['id', 'pay', 'chain'] }
 
@@ -177,7 +174,7 @@ export const LATEST: { key: string; name: string; line: string; state: LatestSta
   { key: 'mirrors', name: 'kre8 coin mirrors', line: 'Every new kre8 coin gets a mirror on other chains automatically, at its own address there.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
   { key: 'core-solana', name: 'Gully Core on Solana', line: 'The same launch types and fees, coming to Solana. Builders can try it today.', state: 'Coming', href: 'https://docs.gullycore.xyz/solana/', icon: I('core') },
   { key: 'kre8-apps', name: 'kre8, kre8 Radio and kre8 Films apps', line: 'Phone apps for kre8, creator radio and premieres.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
-  { key: 'studio', name: 'Gully Studio Animation', line: 'Our own AI-made shows, beside the games.', state: 'In build', href: 'https://gullystudio.xyz', icon: I('studio') },
+  { key: 'studio', name: 'ICEKUT', line: 'Film, music and games from one studio. The first title is in development, no date yet.', state: 'Coming', href: 'https://icekut.xyz', icon: I('studio') },
   { key: 'multichain', name: 'Multichain launches', line: 'One kre8 coin on Gully Chain, Base, BNB Chain and Robinhood Chain at one price, rehearsed on mainnet copies first.', state: 'Planned', href: 'https://kre8.fun', icon: I('kre8') },
 ]
 export type NewsState = 'live' | 'new' | 'testnet' | 'beta' | 'rolling out' | 'coming soon'
@@ -214,7 +211,7 @@ export const NEWS: { d: string; p: ProductKey; t: string; s: NewsState; href: st
   { d: '2026-10-27', p: 'chain', t: 'Sentry Node Keys site at sentry.gullychain.xyz; the free testnet mint opens soon', s: 'coming soon', href: 'https://sentry.gullychain.xyz' },
   { d: '2026-10-27', p: 'chain', t: 'Faucet drain protection: Gully ID sign-in, budgets and limits', s: 'live', href: 'https://faucet.gullychain.xyz' },
   { d: '2026-10-27', p: 'chain', t: 'Gully Chain token lists 2.0.1 (default and extended) on gullychain.xyz', s: 'live', href: 'https://gullychain.xyz/tokenlist.json' },
-  { d: '2026-10-27', p: 'studio', t: 'Gully Offerwall contracts on Gully Chain testnet', s: 'testnet', href: 'https://docs.gullystudio.xyz' },
+  { d: '2026-10-27', p: 'chain', t: 'Gully Offerwall contracts on Gully Chain testnet', s: 'testnet', href: 'https://offers.kre8.fun/' },
   { d: '2026-10-26', p: 'chain', t: 'Gully Quests on testnet: on-chain quests with ETH rewards', s: 'testnet', href: 'https://kre8.fun/quests' },
   { d: '2026-10-26', p: 'pay', t: 'Magento 2 and OpenCart 4 plugins, Shopify connector (beta), WooCommerce 1.1', s: 'live', href: 'https://gullypay.xyz' },
   { d: '2026-10-26', p: 'holdermaps', t: 'HolderMaps on its own domain, with Gully Chain maps', s: 'live', href: 'https://holdermaps.xyz' },
@@ -289,7 +286,7 @@ export const SERVICE_KEYS: Record<ProductKey, string[]> = {
   rpc: ['rpc-site', 'rpc-app', 'rpc-gateway'],
   holdermaps: ['holders'],
   security: ['security'],
-  studio: ['studio', 'studio-dev', 'studio-docs'],
+  studio: ['studio'],
   ai: ['gullyai', 'ai-api'],
 }
 
@@ -325,7 +322,7 @@ function latency(hub: HubBody | null, key: string): Row[] {
 }
 
 /** One product's live reading. Never invents a figure: missing sources give `why`, not zeros. */
-export function reading(src: Sources, key: ProductKey, now = Date.now()): Reading {
+export function reading(src: Sources, key: ProductKey, _now = Date.now()): Reading {
   const { hub, products: prod, live } = src
   const wait = src.liveState === 'loading' && !live
   const r: Reading = { state: upState(hub, key), kpi: null, why: null, series: null, extra: [], source: '' }
@@ -381,18 +378,11 @@ export function reading(src: Sources, key: ProductKey, now = Date.now()): Readin
       r.extra.push(['Published reports', prod.security.published])
     } else r.why = prod ? 'Scan counter unreadable right now' : 'Loading…'
   } else if (key === 'studio') {
-    r.source = 'gullylabs.xyz/api/hub (Gully Quests)'
-    if (hub?.quests) {
-      const listed = hub.quests.quests.filter((q) => /frog hop/i.test(q.title))
-      const last = hub.quests.recent.find((q) => q.title && /frog hop/i.test(q.title) && q.at)
-      if (listed.length) r.kpi = { v: listed.reduce((s, q) => s + (q.completions || 0), 0), label: 'Frog Hop quest completions (testnet)', short: 'Frog Hop runs' }
-      else if (last?.at) r.why = r.note = `Frog Hop win ${ago(last.at, now)}`
-      else {
-        r.why = 'No Frog Hop quest runs in the feed yet'
-        r.note = 'no Frog Hop runs yet'
-      }
-    } else r.why = 'Loading…'
-    r.series = { name: 'gullystudio.xyz response time', unit: 'ms', kind: 'line', rows: latency(hub, 'studio') }
+    // ICEKUT: a Coming soon page, nothing to count yet.
+    r.source = 'icekut.xyz'
+    r.state = 'coming'
+    r.why = r.note = 'Coming soon: first title in development'
+    r.series = { name: 'icekut.xyz response time', unit: 'ms', kind: 'line', rows: latency(hub, 'studio') }
   } else if (key === 'ai') {
     r.source = 'gullylabs.xyz/api/hub'
     const api = hub?.services.find((s) => s.key === 'ai-api')

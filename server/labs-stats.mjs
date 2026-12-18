@@ -32,6 +32,7 @@ import fs from 'node:fs'
 import { notifyAdminAlert } from './intake-notify.mjs'
 import { readStats } from './stats.mjs'
 import { tendraBoardProducts } from './tendra-brand.mjs'
+import { historyStore, range, dailySum, bucketAvg } from './labs-history.mjs'
 
 /** The product list (one source for the page and this board): server/data/labs-products.json. */
 export const PRODUCTS = tendraBoardProducts(JSON.parse(fs.readFileSync(new URL('./data/labs-products.json', import.meta.url), 'utf8')).products)
@@ -43,7 +44,7 @@ export const SOURCES = {
   rhVolume: () => `${RH()}/v1/volume`,
   rhAll: () => `${RH()}/v1/stats?period=365d`,
   rh30: () => `${RH()}/v1/stats?period=30d`,
-  rhFills: () => `${RH()}/v1/stats/fills?limit=20`,
+  rhFills: () => `${RH()}/v1/stats/fills?limit=50`,
   rhFees: () => `${RH()}/v1/stats/fees?period=30d`,
   rhStatus: () => `${RH()}/v1/status`,
   core: () => `${env('GULLY_CORE_API', 'https://api.gullycore.xyz')}/v1/overview`,
@@ -221,7 +222,20 @@ function routerhouse(raw, now) {
     feesFig,
   ]
   const series = (all.series ?? []).slice(-30).map((d) => ({ t: d.day, v: +((d.usd ?? 0) - (d.testUsd ?? 0)).toFixed(2) }))
-  return { ...p, state: stale ? 'stale' : 'ok', readAt: iso(oldest), ageSec: age, figures, byChain, series, seriesLabel: 'Volume per day, USD, 30 d (test swaps out)' }
+  // 30 d split by chain and by venue (the listing's own split; it counts our test swaps in, and says so)
+  const byChain30 = bad(m30) ? [] : (m30.byChain ?? []).filter((c) => MAINNETS.has(c.chainId)).map((c) => ({ chainId: c.chainId, name: CHAIN_NAMES[c.chainId] ?? c.name, usd: num(c.usd), fills: num(c.fills) }))
+  const venues = new Map()
+  for (const x of bad(m30) ? [] : m30.byVenue ?? []) {
+    if (!MAINNETS.has(x.chainId)) continue
+    const v = venues.get(x.venue) ?? { venue: x.venue, usd: 0, fills: 0, chains: [] }
+    v.usd = +(v.usd + (num(x.usd) ?? 0)).toFixed(2)
+    v.fills += num(x.fills) ?? 0
+    v.chains.push(x.chainId)
+    venues.set(x.venue, v)
+  }
+  const byVenue30 = [...venues.values()].sort((a, b) => b.usd - a.usd)
+  const splitNote = !bad(m30) && num(m30.test?.fills) ? `30 d, incl. ${m30.test.fills} RouterHouse test swaps` : '30 d'
+  return { ...p, state: stale ? 'stale' : 'ok', readAt: iso(oldest), ageSec: age, figures, byChain, byChain30, byVenue30, splitNote, series, seriesLabel: 'Volume per day, USD, 30 d (test swaps out)' }
 }
 
 function gullycore(raw, now) {
@@ -412,7 +426,7 @@ export function shapeDoc(raw, now = Date.now()) {
     const href = up ? m.href : m.fallback ?? m.href
     const link = up || !!m.fallback
     const status = m.id === 'oriden' && up ? 'live' : m.status
-    return { ...b, id: m.id, name: m.name, ...(m.was ? { was: m.was } : {}), line: m.line, href, link, status, group: m.group, mark: m.mark, note: b.note }
+    return { ...b, id: m.id, name: m.name, ...(m.was ? { was: m.was } : {}), line: m.line, href, link, status, group: m.group, home: m.home === true, ...(m.part ? { part: m.part } : {}), mark: m.mark, note: b.note }
   })
   const get = (id, key) => products.find((p) => p.id === id)?.figures.find((f) => f.key === key)
   const total = (label, window, parts) => {
@@ -441,9 +455,156 @@ export function shapeDoc(raw, now = Date.now()) {
   return { generatedAt: new Date(now).toISOString(), products, totals, events, chainChecks: raw.rhChain ?? [], issues }
 }
 
+/* ----------------------------------------------------------------------------------- chart ranges + events --- */
+
+const HOUR = 3_600_000
+const hourOf = (ms) => new Date(Math.floor(ms / HOUR) * HOUR).toISOString()
+
+/** RouterHouse fills of the last 24 h per hour, only when the fill list is complete and adds up to the 24 h figure. */
+export function rhHourly(raw, now) {
+  const r = raw.rhVolume?.routed
+  const fills = (raw.rhFills?.fills ?? []).filter((f) => MAINNETS.has(f.chainId))
+  if (!r || bad(raw.rhFills)) return null
+  const since = now - 24 * HOUR
+  const day = fills.filter((f) => f.ts * 1000 >= since)
+  const complete = fills.length > day.length || (raw.rhFills.fills ?? []).length < 50 // the list reaches back past 24 h
+  const ok = complete && day.length === num(r.users24h?.fills) && near(sum(day.map((f) => f.usd)), num(r.users24h?.usd), 0.05)
+  if (!ok) return null
+  const m = new Map()
+  for (let h = Math.floor(since / HOUR) * HOUR + HOUR; h <= now; h += HOUR) m.set(new Date(h).toISOString(), 0)
+  for (const f of day) {
+    const k = hourOf(f.ts * 1000)
+    if (m.has(k)) m.set(k, +(m.get(k) + (num(f.usd) ?? 0)).toFixed(2))
+  }
+  return [...m.entries()].map(([t, v]) => ({ t, v }))
+}
+
+const R = (pts, o) => ({ '24h': range(pts.h24 ?? [], { ...o, ...o.h24, window: '24h' }), '7d': range(pts.d7 ?? [], { ...o, ...o.d7, window: '7d' }), '30d': range(pts.d30 ?? [], { ...o, ...o.d30, window: '30d' }) })
+const firstOf = (rs, order) => order.find((k) => rs[k]) ?? null
+
+/** Adds `ranges` (24 h / 7 d / 30 d chart data, real points only) and `extra` charts to the products of a board
+    document, recording what the feeds published in `store` so the longer windows fill up from real reads. */
+export function withRanges(doc, raw, store, now = Date.parse(doc.generatedAt)) {
+  const P = (id) => doc.products.find((p) => p.id === id)
+  const RR = (pts, o) => R(pts, { ...o, now })
+  const since = now - 31 * 86_400_000
+  const keep = (key, pts) => (store.put(key, pts), store.get(key, since))
+  const q15 = new Date(Math.floor(now / 900_000) * 900_000).toISOString()
+  const snap = (id, key) => {
+    const f = P(id)?.figures?.find((x) => x.key === key)
+    return f && f.state === 'ok' && f.value !== null ? keep(`${id}:${key}`, [{ t: q15, v: f.value }]) : store.get(`${id}:${key}`, since)
+  }
+  const set = (id, ranges, order, extra) => {
+    const p = P(id)
+    if (!p) return
+    p.ranges = ranges
+    p.defaultRange = firstOf(ranges, order)
+    if (extra?.length) p.extra = extra
+  }
+  const tvlExtra = (id, source) => {
+    const pts = snap(id, 'tvl')
+    const rs = RR({ h24: pts, d7: pts, d30: pts }, { unit: 'usd', label: 'Value locked, USD', step: '15m', source, recorded: true })
+    return firstOf(rs, ['24h', '7d', '30d']) ? [{ key: 'tvl', label: 'Value locked', ranges: rs }] : []
+  }
+
+  // RouterHouse: hourly from the reconciled fill list (24 h), daily from the listing (7 d, 30 d); test swaps out.
+  {
+    const p = P('routerhouse')
+    if (p && p.state !== 'error') {
+      const hourly = rhHourly(raw, now)
+      const h = keep('routerhouse:volumeHour', hourly ?? [])
+      const daily = (p.series ?? []).filter((x) => x.t)
+      set('routerhouse', RR({ h24: h, d7: daily, d30: daily }, { unit: 'usd', source: SOURCES.rhAll(), h24: { label: 'Volume per hour, USD', step: 'hour', source: SOURCES.rhFills() }, d7: { label: 'Volume per day, USD', step: 'day' }, d30: { label: 'Volume per day, USD', step: 'day' } }), ['24h', '7d', '30d'])
+    }
+  }
+  // Hourly feeds (Gully Core volume, Zayden answers, Swoop completions): 24 h from the feed, 7 d hourly and 30 d daily
+  // from what this server recorded of the same feed.
+  const hourlyFeed = (id, key, [perHour, perDay], unit, source, extra) => {
+    const p = P(id)
+    if (!p || p.state === 'error') return
+    const h = keep(`${id}:${key}`, p.series ?? [])
+    set(id, RR({ h24: h, d7: h, d30: dailySum(h) }, { unit, source, h24: { label: perHour, step: 'hour' }, d7: { label: perHour, step: 'hour', recorded: true }, d30: { label: perDay, step: 'day', recorded: true } }), ['24h', '7d', '30d'], extra)
+  }
+  hourlyFeed('gullycore', 'volumeHour', ['Volume per hour, USD', 'Volume per day, USD'], 'usd', SOURCES.core(), P('gullycore') ? tvlExtra('gullycore', SOURCES.core()) : [])
+  hourlyFeed('zayden', 'answersHour', ['Questions per hour', 'Questions per day'], 'count', SOURCES.zayden())
+  hourlyFeed('swoop', 'completionsHour', ['Offers completed per hour', 'Offers completed per day'], 'count', SOURCES.swoop())
+
+  // PeddleSwap and Peddles: daily volume from the venue ledger (7 d, 30 d), value locked recorded.
+  for (const id of ['peddleswap', 'peddles']) {
+    const p = P(id)
+    if (!p || p.state === 'error') continue
+    const daily = p.series ?? []
+    const src = p.figures.find((f) => f.key === 'volume30d')?.source
+    set(id, RR({ d7: daily, d30: daily }, { unit: 'usd', label: 'Volume per day, USD', step: 'day', source: src }), ['30d', '7d'], tvlExtra(id, p.figures.find((f) => f.key === 'tvl')?.source))
+  }
+  // Tendra (Gully Pay API): payment volume per day. While the 30 d total is held, the chart says so instead of drawing.
+  {
+    const p = P('gullypay')
+    if (p && p.state !== 'error') {
+      const daily = p.series ?? []
+      const held = p.figures.find((f) => f.key === 'volume30d')?.state === 'held'
+      const rs = RR({ d7: daily, d30: daily }, { unit: 'usd', label: 'Payment volume per day, USD', step: 'day', source: SOURCES.pay() })
+      for (const k of Object.keys(rs)) if (rs[k] && held) rs[k] = { ...rs[k], held: true, points: [], check: p.figures.find((f) => f.key === 'volume30d')?.check }
+      set('gullypay', rs, ['30d', '7d'])
+    }
+  }
+  // Oriden: sign-ins per hour (24 h) and per day (7 d, 30 d); new accounts per day as an extra chart.
+  {
+    const p = P('oriden'), g = raw.gid
+    if (p && p.state !== 'error' && !bad(g)) {
+      const h = keep('oriden:signinsHour', (g.hourly ?? []).map((x) => ({ t: x.hour ?? x.t, v: num(x.n) ?? 0 })))
+      const daily = (g.dailySignins ?? []).map((x) => ({ t: x.day, v: num(x.n) ?? 0 }))
+      const newUsers = (g.dailyNewUsers ?? []).map((x) => ({ t: x.day, v: num(x.n) ?? 0 }))
+      const nu = RR({ d7: newUsers, d30: newUsers }, { unit: 'count', label: 'New accounts per day', step: 'day', source: SOURCES.gid() })
+      set('oriden', RR({ h24: h, d7: daily, d30: daily }, { unit: 'count', source: SOURCES.gid(), h24: { label: 'Sign-ins per hour', step: 'hour' }, d7: { label: 'Sign-ins per day', step: 'day' }, d30: { label: 'Sign-ins per day', step: 'day' } }), ['24h', '7d', '30d'], firstOf(nu, ['30d']) ? [{ key: 'newUsers', label: 'New accounts', ranges: nu }] : [])
+    }
+  }
+  // Railhaus (Gully RPC metrics): requests per second, 5 min averages recorded from the feed's 30 min window.
+  {
+    const p = P('gullyrpc')
+    if (p && p.state !== 'error') {
+      const five = keep('gullyrpc:rps5m', bucketAvg(p.series ?? [], 300_000))
+      set('gullyrpc', RR({ h24: five, d7: bucketAvg(five, HOUR), d30: bucketAvg(five, 6 * HOUR) }, { unit: 'rate', source: SOURCES.rpc(), recorded: true, h24: { label: 'Requests per second, 5 min average', step: '5m' }, d7: { label: 'Requests per second, hourly average', step: 'hour' }, d30: { label: 'Requests per second, 6 h average', step: '6h' } }), ['24h', '7d', '30d'])
+    }
+  }
+  // Cairn: feed updates on chain (sum of each feed's latest round id), recorded every 15 min: a flat line while paused.
+  {
+    const p = P('cairn')
+    if (p && p.state !== 'error') {
+      const pts = snap('cairn', 'rounds')
+      set('cairn', RR({ h24: pts, d7: pts, d30: pts }, { unit: 'count', label: 'Feed updates on chain, all time', step: '15m', source: SOURCES.cairn(), recorded: true }), ['24h', '7d', '30d'])
+      if (!p.defaultRange) delete p.ranges
+    }
+  }
+  store.save()
+  return doc
+}
+
+/** Live events the feeds do not list one by one: a rise in Oriden accounts or Swoop completed offers between two reads. */
+const DERIVED = []
+export function derivedEvents(prev, doc, now = Date.parse(doc.generatedAt)) {
+  if (!prev) return []
+  const fig = (d, id, key) => d.products.find((p) => p.id === id)?.figures?.find((f) => f.key === key && f.state === 'ok')?.value ?? null
+  const out = []
+  const a0 = fig(prev, 'oriden', 'users'), a1 = fig(doc, 'oriden', 'users')
+  if (a0 !== null && a1 !== null && a1 > a0) out.push({ product: 'oriden', kind: 'account', at: new Date(now).toISOString(), text: `${a1 - a0} new Oriden account${a1 - a0 === 1 ? '' : 's'}`, usd: null, count: a1 - a0 })
+  const c0 = fig(prev, 'swoop', 'completions24h'), c1 = fig(doc, 'swoop', 'completions24h')
+  const p0 = fig(prev, 'swoop', 'paid24h'), p1 = fig(doc, 'swoop', 'paid24h')
+  if (c0 !== null && c1 !== null && c1 > c0) out.push({ product: 'swoop', kind: 'offer', at: new Date(now).toISOString(), text: `${c1 - c0} offer${c1 - c0 === 1 ? '' : 's'} completed on Swoop Ads`, usd: p0 !== null && p1 !== null && p1 > p0 ? +(p1 - p0).toFixed(2) : null, count: c1 - c0 })
+  return out
+}
+function mergeDerived(doc, ev, now) {
+  DERIVED.unshift(...ev)
+  const cut = now - 24 * HOUR
+  while (DERIVED.length && (DERIVED.length > 20 || Date.parse(DERIVED.at(-1).at) < cut)) DERIVED.pop()
+  if (DERIVED.length) doc.events = [...doc.events, ...DERIVED].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 24)
+  return doc
+}
+
 /* -------------------------------------------------------------------------------------------- serving --- */
 
 let cache = null // { at, doc }
+let store = null // labs-history store (DATA_DIR/labs-history.json), opened on the first read
 let inflight = null
 /** Tests: serve a fixed document. */
 export function setLabsStatsForTest(doc) {
@@ -452,7 +613,19 @@ export function setLabsStatsForTest(doc) {
 
 export async function labsStats({ fresh = false, now = Date.now() } = {}) {
   if (!fresh && cache && now - cache.at < TTL) return cache.doc
-  if (!inflight) inflight = collect().then((raw) => ((cache = { at: Date.now(), doc: shapeDoc(raw) }), cache.doc)).finally(() => (inflight = null))
+  if (!inflight)
+    inflight = collect()
+      .then((raw) => {
+        const t = Date.now()
+        const doc = shapeDoc(raw, t)
+        try {
+          withRanges(doc, raw, (store ||= historyStore()), t)
+        } catch {}
+        mergeDerived(doc, derivedEvents(cache?.doc, doc, t), t)
+        cache = { at: Date.now(), doc }
+        return doc
+      })
+      .finally(() => (inflight = null))
   if (cache && !fresh) return cache.doc // serve the last good document while one read refreshes
   return inflight
 }

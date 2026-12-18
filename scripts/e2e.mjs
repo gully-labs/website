@@ -619,7 +619,7 @@ await step('app pages', async () => {
   check('sidebar: the ten Labs-services pages, in order, nothing else', JSON.stringify(navIds) === JSON.stringify(APP_PAGES), JSON.stringify(navIds))
   const iconless = await appNav.locator('a').evaluateAll((as) => as.filter((a) => !a.querySelector('svg')).map((a) => a.textContent))
   check('sidebar: every item has an icon', iconless.length === 0, iconless.join(', '))
-  check('sidebar: no other product and no HolderMaps / Security tool is listed', (await appNav.getByRole('link', { name: /Products|Merchant|Tracker|Gully AI|Gully Score|Widgets|Telegram|Alerts|Gully Chain|Gully Pay|Gully RPC|HolderMaps|Gully Security|Gully Studio/ }).count()) === 0)
+  check('sidebar: no other product and no HolderMaps / Security tool is listed', (await appNav.getByRole('link', { name: /Products|Merchant|Tracker|Gully AI|Gully Score|Widgets|Telegram|Alerts|Gully Chain|Gully Pay|Gully RPC|HolderMaps|Gully Security|ICEKUT/ }).count()) === 0)
   const prod = page.getByTestId('app-sidebar').getByTestId('products-link')
   check('sidebar footer: one "All Gully projects" link to the web, in a new tab', (await prod.count()) === 1 && (await prod.getAttribute('href')) === 'https://gullylabs.xyz/projects' && (await prod.getAttribute('target')) === '_blank' && /noopener/.test((await prod.getAttribute('rel')) ?? ''))
   check('sidebar: a flat list, no group headings (no Trade / Build / Manage)', (await appNav.locator('[data-nav-group]').count()) === 0)
@@ -3004,7 +3004,7 @@ await step('discovery files and contracts page', async () => {
 // console (admin.<product>), and the server-rendered HTML of the public hosts links none. Chunks reachable only through
 // the admin dashboard's own lazy chunk (AdminPage-*.js, loaded on admin.gullylabs.xyz) may name them.
 await step('no admin hosts on public pages', async () => {
-  const ADMIN_HOSTS = /admin\.(gullylabs|gullypay|kre8|gullycore|gullyid|gullychain|gullyai|gullystudio|gullyrpc|gullymultisig|gullysecurity|holdermaps)\b/
+  const ADMIN_HOSTS = /admin\.(gullylabs|gullypay|kre8|gullycore|gullyid|gullychain|gullyai|gullyrpc|gullymultisig|gullysecurity|holdermaps)\b/
   const ASSETS = path.join(ROOT, 'dist', 'assets')
   const html = fs.readFileSync(path.join(ROOT, 'dist', 'index.html'), 'utf8')
   const entries = [...html.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g)].map((m) => m[1])

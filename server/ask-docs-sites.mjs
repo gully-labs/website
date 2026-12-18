@@ -14,7 +14,6 @@ export const DOC_SITES = [
   { key: 'docs:kre8', label: 'kre8 docs', source: 'kre8 docs', host: 'docs.kre8.fun', start: ['/'] },
   { key: 'docs:id', label: 'Gully ID docs', source: 'Gully ID docs', host: 'gullyid.xyz', start: ['/developers'] },
   { key: 'docs:rpc', label: 'Gully RPC docs', source: 'Gully RPC docs', host: 'gullyrpc.xyz', start: ['/', '/docs'] },
-  { key: 'docs:studio', label: 'Gully Studio site', source: 'Gully Studio docs', host: 'gullystudio.xyz', start: ['/'] },
   { key: 'docs:multisig', label: 'Gully Multisig docs', source: 'Gully Multisig docs', host: 'gullymultisig.xyz', start: ['/'] },
 ]
 export const MAX_PAGES = 40

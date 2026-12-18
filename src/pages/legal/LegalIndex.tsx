@@ -53,7 +53,6 @@ export const LEGAL_INDEX: Entry[] = [
   { key: 'rpc', name: 'Gully RPC', logo: logoOf('rpc'), line: 'The RPC gateway and node platform that serves Gully Chain and other networks. Acceptable use is part of its Terms.', terms: 'https://gullyrpc.xyz/terms', privacy: 'https://gullyrpc.xyz/privacy' },
   { key: 'ai', name: 'Gully AI', logo: logoOf('ai'), line: 'The Gully assistant: answers from our docs and live data, with its sources.', terms: 'https://gullyai.xyz/terms', privacy: 'https://gullyai.xyz/privacy' },
   { key: 'security', name: 'Gully Security', logo: logoOf('security'), line: 'Automated security scans and contract monitoring. Its scan terms are part of its Terms.', terms: 'https://gullysecurity.xyz/terms', privacy: 'https://gullysecurity.xyz/privacy' },
-  { key: 'studio', name: 'Gully Studio', logo: logoOf('studio'), line: 'Gully Labs’ game studio.', terms: 'https://gullystudio.xyz/terms', privacy: 'https://gullystudio.xyz/privacy' },
 ]
 
 /** A product's kit logo at a fixed height (official files, never redrawn). */

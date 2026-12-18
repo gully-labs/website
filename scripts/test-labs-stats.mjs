@@ -4,7 +4,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { collect, shapeDoc, labsWatchdogTick, SOURCES, decodeSymbol } from '../server/labs-stats.mjs'
+import { collect, shapeDoc, labsWatchdogTick, SOURCES, decodeSymbol, withRanges, rhHourly, derivedEvents } from '../server/labs-stats.mjs'
+import { historyStore, range } from '../server/labs-history.mjs'
 
 const dir = new URL('./fixtures/labs-stats/', import.meta.url)
 const fx = (n) => JSON.parse(fs.readFileSync(new URL(`${n}.json`, dir), 'utf8'))
@@ -103,7 +104,8 @@ test('soon products carry no figures', () => {
   const d = shapeDoc(raw(), NOW)
   assert.equal(P(d, 'morion').state, 'soon')
   assert.equal(P(d, 'kre8').state, 'launching')
-  for (const id of ['morionsafe', 'holdermaps', 'gullysecurity', 'gullystudio']) assert.equal(P(d, id).state, 'nofigures')
+  assert.equal(P(d, 'icekut').state, 'soon')
+  for (const id of ['morionsafe', 'holdermaps', 'gullysecurity']) assert.equal(P(d, id).state, 'nofigures')
   for (const p of d.products) if (p.state === 'soon' || p.state === 'nofigures') assert.equal(p.figures.length, 0)
 })
 
@@ -251,4 +253,59 @@ test('renames: Tendra and Morion Safe link the old live host until the new one a
   const up = shapeDoc(raw({ up: { gullypay: true, morionsafe: true } }), NOW)
   assert.equal(P(up, 'gullypay').href, 'https://tendrahq.xyz/')
   assert.equal(P(up, 'morionsafe').href, 'https://safe.morionhq.xyz/')
+})
+
+/* ---------------------------------------------------------------- Shelf charts (owner 2026-12-18): real points only */
+
+test('ranges: every chart point is a point the feed published; a window with fewer than three points is not offered', () => {
+  const d = shapeDoc(raw(), NOW)
+  withRanges(d, raw(), historyStore({ file: null, now: () => NOW }), NOW)
+  const rh = P(d, 'routerhouse')
+  const days = new Map(rh.series.map((x) => [x.t, x.v]))
+  for (const p of rh.ranges['30d'].points) assert.equal(p.v, days.get(p.t), `30 d point ${p.t} is the listing's own day`)
+  for (const p of d.products) for (const [k, r] of Object.entries(p.ranges ?? {})) if (r && !r.held) assert.ok(r.points.length >= 3, `${p.id} ${k}`)
+  // soon / launching products get no chart at all
+  for (const id of ['morion', 'kre8', 'icekut']) assert.equal(P(d, id).ranges, undefined, id)
+  // an hourly feed's 7 d window is recorded, and says since when while it is shorter than 7 days
+  const z = P(d, 'zayden').ranges
+  assert.ok(z['24h'])
+  if (z['7d']) assert.ok(z['7d'].recorded && z['7d'].since)
+  assert.equal(z['30d'], null, 'one day of recorded hours is not a 30 d chart')
+})
+
+test('ranges: a held figure draws no chart (Tendra 30 d payments)', () => {
+  const d = shapeDoc(raw(), NOW)
+  withRanges(d, raw(), historyStore({ file: null, now: () => NOW }), NOW)
+  const r = P(d, 'gullypay').ranges['30d']
+  assert.ok(r.held)
+  assert.deepEqual(r.points, [])
+})
+
+test('ranges: the history store keeps real reads across restarts and fills the longer windows', () => {
+  const st = historyStore({ file: null, now: () => NOW })
+  const hour = (h) => new Date(NOW - h * 3600_000).toISOString()
+  st.put('zayden:answersHour', [{ t: hour(100), v: 2 }, { t: hour(60), v: 3 }, { t: hour(30), v: 1 }, { t: hour(2), v: 4 }])
+  const d = shapeDoc(raw(), NOW)
+  withRanges(d, raw(), st, NOW)
+  const pts = P(d, 'zayden').ranges['7d'].points
+  assert.ok(pts.some((p) => p.t === hour(100)), 'a point read four days ago is in the 7 d window')
+  assert.equal(range([{ t: hour(1), v: 1 }, { t: hour(2), v: 1 }], { now: NOW, window: '24h', unit: 'count', label: 'x', step: 'hour' }), null)
+})
+
+test('RouterHouse hourly: only when the fill list is complete and adds up to the 24 h figure', () => {
+  const now = Date.parse('2026-12-18T12:00:00Z')
+  const fill = (h, usd) => ({ chainId: 56, ts: Math.floor((now - h * 3600_000) / 1000), usd })
+  const r = { rhVolume: { routed: { users24h: { usd: 3, fills: 2 } } }, rhFills: { fills: [fill(1, 1), fill(5, 2), fill(30, 9)] } }
+  const h = rhHourly(r, now)
+  assert.equal(h.length, 24)
+  assert.equal(+h.reduce((a, b) => a + b.v, 0).toFixed(2), 3)
+  assert.equal(rhHourly({ ...r, rhVolume: { routed: { users24h: { usd: 4, fills: 2 } } } }, now), null, 'does not add up: no hourly chart')
+})
+
+test('live events: a rise in Oriden accounts or Swoop completed offers between two reads is an event; no rise, no event', () => {
+  const doc = (users, done) => ({ generatedAt: '2026-12-18T12:00:00Z', products: [{ id: 'oriden', figures: [{ key: 'users', state: 'ok', value: users }] }, { id: 'swoop', figures: [{ key: 'completions24h', state: 'ok', value: done }, { key: 'paid24h', state: 'ok', value: 0.1 }] }] })
+  assert.deepEqual(derivedEvents(null, doc(1, 1)), [])
+  assert.deepEqual(derivedEvents(doc(5, 2), doc(5, 2)), [])
+  const ev = derivedEvents(doc(5, 2), doc(6, 3))
+  assert.deepEqual(ev.map((e) => [e.product, e.kind, e.count]), [['oriden', 'account', 1], ['swoop', 'offer', 1]])
 })

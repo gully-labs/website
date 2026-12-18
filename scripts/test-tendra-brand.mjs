@@ -79,7 +79,8 @@ test('off: the server keeps page-content.json, /api/brands and the home board as
   assert.equal(brandsJson().brands.pay.name, 'Gully Pay')
   const L = await import('../server/labs-stats.mjs')
   const row = L.PRODUCTS.find((p) => p.id === 'gullypay')
-  assert.deepEqual([row.name, row.mark.dark, row.mark.light], ['Gully Pay', 'gullypay-mark.svg', 'gullypay-mark.svg'])
+  // The home shelf names Tendra and draws the Tendra kit already (owner 2026-12-18, Shelf pick: the old Gully Pay cube was wrong there)
+  assert.deepEqual([row.name, row.was, row.mark.dark, row.mark.light], ['Tendra', 'Gully Pay', 'tendra/logo/mark-metal.svg', 'tendra/logo/mark-ink.svg'])
 })
 
 test('on: Tendra name, Tendra kit files and the Pay with Tendra button; links unchanged', () => {
@@ -122,7 +123,7 @@ test('on: the server content names Tendra on the payment product only; links, le
   const row = board.find((p) => p.id === 'gullypay')
   const before = BOARD.find((p) => p.id === 'gullypay')
   assert.deepEqual([row.name, row.href, row.registry, row.mark.dark, row.mark.light], ['Tendra', before.href, before.registry, 'tendra/logo/mark-metal.svg', 'tendra/logo/mark-ink.svg'])
-  assert.equal(before.name, 'Gully Pay', 'the input is not changed')
+  assert.equal(before.name, 'Tendra', 'the home list already names Tendra (Shelf, 2026-12-18)')
 })
 
 /** Renders in a fresh Node with the given TENDRA_BRAND (the server reads it when its modules load). */
@@ -147,7 +148,7 @@ test('server-drawn product page, /api/brands and the board, switch off then on',
   assert.ok(off.html.includes('Gully Pay') && !off.html.includes('Tendra'))
   assert.ok(off.html.includes(GULLY_PAY_TODAY.icon[0]))
   assert.equal(off.brand.name, 'Gully Pay')
-  assert.equal(off.board.name, 'Gully Pay')
+  assert.equal(off.board.name, 'Tendra', 'the home shelf names Tendra with the switch off too (Shelf, 2026-12-18)')
   const on = render('on')
   assert.ok(on.html.includes('Tendra'))
   assert.ok(on.html.includes('/brand/tendra/icon/app-icon.svg'))

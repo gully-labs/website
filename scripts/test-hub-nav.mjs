@@ -88,7 +88,7 @@ test('products: every product hash leaves for the product\'s own app; the app\'s
     rpc: 'https://app.gullyrpc.xyz',
     holders: 'https://holdermaps.xyz',
     security: 'https://gullysecurity.xyz',
-    studio: 'https://gullystudio.xyz',
+    studio: 'https://icekut.xyz',
   }
   assert.deepEqual(nav.HANDOFF_TABS.map((h) => h.id).sort(), Object.keys(want).sort())
   for (const [id, url] of Object.entries(want)) {

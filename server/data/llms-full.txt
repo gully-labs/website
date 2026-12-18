@@ -843,7 +843,7 @@ URL: https://peddles.xyz/arcade
 Shows every Gully product as one compact card with its live state, and a live board with the Gully Chain head, surfaces up, Gully Quests and the networks Gully Pay and Gully RPC serve.
 
 - GET /api/hub probes every public Gully surface once a minute from the server and caches the answer for 60 seconds (server/hub.mjs).
-- New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Gully Multisig (gullymultisig.xyz), Gully AI (gullyai.xyz and its API), the Gully Pay admin and the Gully Studio portals.
+- New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Gully Multisig (gullymultisig.xyz), Gully AI (gullyai.xyz and its API), and the Gully Pay admin.
 - A surface still being set up reads "coming" until it answers 200; it is never shown as up or down before that.
 - The same board appears on gullylabs.xyz, /projects and the Gully Labs App (app.gullylabs.xyz).
 

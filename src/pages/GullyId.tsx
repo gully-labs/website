@@ -27,7 +27,6 @@ const USED_BY: [string, string][] = [
   ['Gully RPC', 'https://gullyrpc.xyz/'],
   ['Gully Security', 'https://gullysecurity.xyz/'],
   ['Gully AI', 'https://gullyai.xyz/'],
-  ['Gully Studio', 'https://gullystudio.xyz/'],
 ]
 
 /** Sign-in options on gullyid.xyz today (GET /v1/auth/methods, 2026-11-25): social options open as their keys are set. */

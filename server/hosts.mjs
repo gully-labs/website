@@ -263,7 +263,7 @@ export function currentPageUrl(url) {
                      2026-10-29 (it was app.gullychain.xyz, which now 301s there)
      Gully Pay       gullypay.xyz (x402, checkout, merchants, USDC; developer docs at /docs)
      Gully RPC       gullyrpc.xyz, app.gullyrpc.xyz (keys, portal)
-     Gully Studio    gullystudio.xyz
+     ICEKUT          icekut.xyz (replaced Gully Labs' old game studio 2026-12-18; its domains 301 there)
    Gully Security (gullysecurity.xyz) and HolderMaps (holdermaps.xyz) keep their own switches above (SECURITY_PRIMARY,
    HOLDERMAPS_PRIMARY). What never moves: pay.gullylabs.xyz (Gully Labs' own checkout: plans, paid scans, live
    invoices), /terms, /privacy, /legal and /legal/*, every /api/* path, /embed/*, widget.js and the badges: other sites and the SDK call them. */
@@ -273,7 +273,7 @@ export const CHAIN_APP_URL = String(process.env.GULLY_APP_URL || 'https://kre8.f
 export const CHAIN_DOCS_URL = 'https://docs.gullychain.xyz'
 export const GULLYPAY_URL = 'https://gullypay.xyz'
 export const RPC_URL = 'https://gullyrpc.xyz'
-export const STUDIO_URL = 'https://gullystudio.xyz'
+export const STUDIO_URL = 'https://icekut.xyz'
 
 // Pages gullypay.xyz and gullyrpc.xyz serve under the same name (checked 2026-10-26).
 const GULLYPAY_PAGES = new Set(['docs', 'x402', 'overview', 'verticals', 'status', 'security', 'extension', 'about'])
@@ -322,7 +322,7 @@ export function movedPageUrl(pathname) {
   // Gully RPC.
   const rpc = /^\/(?:rpc|gully-rpc)(?:\/([a-z0-9-]+))?(\/|$)/.exec(p)
   if (rpc) return `${RPC_URL}/${rpc[1] && RPC_PAGES.has(rpc[1]) ? `${rpc[1]}/` : ''}`
-  // Gully Studio.
+  // The old game studio pages: ICEKUT replaced it.
   if (/^\/(studio|gully-studio|games)(\/|$)/.test(p)) return `${STUDIO_URL}/`
   return null
 }

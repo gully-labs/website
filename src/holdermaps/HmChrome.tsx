@@ -37,7 +37,7 @@ const PRODUCTS: { name: string; sub: string; href: string; icon: Icon; self?: bo
   { name: 'Gully Pay', sub: 'Payments and checkout', href: 'https://gullypay.xyz', icon: CreditCard },
   { name: 'Gully RPC', sub: 'Node RPC gateway', href: 'https://gullyrpc.xyz', icon: Server },
   { name: 'Gully Security', sub: 'Scans and monitoring', href: 'https://gullysecurity.xyz', icon: ShieldCheck },
-  { name: 'Gully Studio', sub: 'Game studio', href: 'https://gullystudio.xyz', icon: Gamepad2 },
+  { name: 'ICEKUT', sub: 'Film, music and games · Coming soon', href: 'https://icekut.xyz', icon: Gamepad2 },
   { name: 'Gully Labs', sub: 'The studio behind them', href: 'https://gullylabs.xyz', icon: Sparkles },
   { name: 'Status', sub: 'Every surface, live', href: 'https://gullylabs.xyz/status', icon: Activity },
 ]

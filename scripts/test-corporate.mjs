@@ -34,12 +34,22 @@ test('names and status are the registry\'s: a rename shows the new name ("Old �
   for (const p of list.products) {
     const r = registry.products.find((x) => x.id === p.registry)
     if (!r) continue
+    // A name or domain the owner gave before the registry has it (labs-products.json `pending`, with its plan): Railhaus
+    // (renaming from Gully RPC), ICEKUT (replaces Gully Studio), Tendra on tendrahq.xyz.
+    const pend = list.pending?.[r.id]
+    if (pend) assert.ok(pend.owner && pend.plan, `${r.id}: a pending name needs the owner date and the plan`)
+    if (pend?.kind === 'rename') {
+      assert.equal(p.name, pend.name); assert.equal(p.was, r.name); assert.equal(p.status, 'renaming'); assert.ok(p.fallback, `${p.id}: links its live host until the new one answers`)
+      continue
+    }
+    if (pend?.kind === 'replaces') { assert.equal(p.name, pend.name); assert.ok(!p.was, `${p.id} is its own brand, not "${r.name} → ${pend.name}"`); continue }
     if (r.rename) {
       assert.equal(p.name, r.rename, `${r.id} is renamed ${r.rename}`)
       assert.ok(['renaming', 'launching'].includes(p.status), `${p.id}: a rename in progress is Renaming or Launching, not ${p.status}`)
       if (p.was) assert.equal(p.was, r.name, `${p.id}: was = the registry name`)
       assert.ok(p.was || p.status === 'launching', `${p.id}: a renaming product shows "${r.name} → ${r.rename}"`)
-      assert.ok(p.probe && new URL(p.href).hostname.endsWith(r.renameDomain), `${p.id}: linked at ${r.renameDomain} once it answers (probe)`)
+      const dom = pend?.kind === 'domain' ? pend.domain : r.renameDomain
+      assert.ok(p.probe && new URL(p.href).hostname.endsWith(dom), `${p.id}: linked at ${dom} once it answers (probe)`)
     } else {
       assert.equal(p.name, r.name, `${p.id}: the registry calls it ${r.name}`)
       assert.ok(!p.was && !['renaming'].includes(p.status), `${p.id}: no rename in the registry`)
@@ -47,7 +57,7 @@ test('names and status are the registry\'s: a rename shows the new name ("Old �
   }
   const text = JSON.stringify(list.products.map((p) => [p.name, p.line]))
   assert.ok(!/Gully ID|Gully AI|Gully Chain|Gully Multisig|Gully Pay/.test(text), text)
-  const groups = new Set(['trade', 'pay', 'identity', 'ai', 'chain', 'data', 'creators'])
+  const groups = new Set(['trade', 'pay', 'identity', 'ai', 'chain', 'data', 'creators', 'more'])
   for (const p of list.products) assert.ok(groups.has(p.group), `${p.id}: group ${p.group}`)
   for (const p of list.products) assert.ok(['live', 'launching', 'renaming', 'soon'].includes(p.status), `${p.id}: status ${p.status}`)
 })
@@ -68,7 +78,7 @@ test('no retired mark: nothing under public/corp and no product mark matches a r
 test('every mark is its product\'s current kit file, byte for byte (kit roots reachable from this machine)', () => {
   const repo = fileURLToPath(new URL('..', import.meta.url))
   const projects = path.resolve(repo, '..')
-  const ROOT = { GRAPHICS: path.resolve(projects, '..', 'GRAPHICS'), PROTOCOL: path.join(projects, 'gully-protocol') }
+  const ROOT = { GRAPHICS: path.resolve(projects, '..', 'GRAPHICS'), DESKTOP: path.resolve(projects, '..'), PROTOCOL: path.join(projects, 'gully-protocol') }
   let checked = 0, skipped = 0
   for (const f of Object.keys(sums)) {
     if (f.startsWith('chain-')) continue // chain marks: public/chains/SOURCES.json
@@ -97,37 +107,46 @@ test('the page: dark by default, Follow on X first, Open app to app.gullylabs.xy
   const doc = { generatedAt: '2026-12-18T04:01:00Z', products: [], totals: [], events: [], issues: [] }
   const html = await renderCorporate('<title>t</title>', { doc, analytics: false })
   assert.match(html, /<html lang="en" data-theme="dark">/)
-  assert.ok(html.indexOf('https://x.com/Gully_Labs') < html.indexOf('https://app.gullylabs.xyz/'))
   assert.match(html, /<script type="application\/json" id="labs-boot">/)
   const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/(ld\+)?json)[^>]*>/g)]
   assert.deepEqual(inline.map((m) => m[0]), [], 'the CSP allows no inline scripts')
   assert.ok(!/Gully ID|Gully AI/.test(html))
+  const js = fs.readFileSync(new URL('../public/corp/shelf.js', import.meta.url), 'utf8')
+  assert.ok(js.indexOf("X_URL = 'https://x.com/Gully_Labs'") >= 0 && /APP_URL = 'https:\/\/app\.gullylabs\.xyz\/'/.test(js))
 })
 
-test('owner review 2026-12-18: no word styled as a figure, toasts only for fresh events and never over content, sparse charts as a line', () => {
-  const js = fs.readFileSync(new URL('../public/corp/board.js', import.meta.url), 'utf8')
-  const css = fs.readFileSync(new URL('../public/corp/board.css', import.meta.url), 'utf8')
-  assert.ok(!/'Checking'/.test(js), 'held figures show a dash and a chip, not the word Checking')
-  assert.match(js, /Held · reconciling/)
-  assert.match(js, /FRESH_MS = 10 \* 60_000/)
-  assert.match(js, /\.filter\(\(e\) => Date\.now\(\) - Date\.parse\(e\.at\) <= FRESH_MS\)/)
-  assert.match(css, /\.toasts\{display:none\}/, 'no fixed toast stack over the content')
-  assert.match(js, /function sparse\(/)
-  assert.match(css, /\.wall \.card \.ft\{margin-top:auto\}/, 'equal card heights per row')
-})
-
-test('owner review 2026-12-18 (2): one product visual in the hero (no chip wall), orbit nodes are labelled links, tape in one font, live slot a card', async () => {
+test('owner pick 2026-12-18 (Shelf): the twelve focus products plus Cairn on the shelf, each once; the rest in the Products menu only', async () => {
+  const home = list.products.filter((p) => p.home).map((p) => p.name)
+  assert.deepEqual(home, ['RouterHouse', 'Gully Core', 'PeddleSwap', 'Peddles', 'Tendra', 'Oriden', 'Zayden', 'Morion', 'Railhaus', 'Cairn', 'kre8', 'Swoop Ads', 'ICEKUT'])
+  const g = Object.fromEntries(list.products.filter((p) => p.home).map((p) => [p.id, p.group]))
+  assert.deepEqual([g.routerhouse, g.gullycore, g.peddleswap, g.peddles, g.gullypay, g.oriden, g.zayden, g.morion, g.gullyrpc, g.cairn, g.kre8, g.swoop, g.icekut], ['trade', 'trade', 'trade', 'trade', 'pay', 'identity', 'ai', 'chain', 'chain', 'data', 'creators', 'creators', 'creators'])
+  for (const id of ['holdermaps', 'gullysecurity', 'morionsafe']) assert.equal(list.products.find((p) => p.id === id)?.home, false, `${id} leaves the shelf (menu only)`)
+  assert.equal(list.products.find((p) => p.id === 'morionsafe').part, 'morion', 'Morion Safe is folded into Morion (one Morion mark on the shelf)')
+  assert.ok(!list.products.some((p) => p.name === 'Gully Studio'), 'Gully Studio is replaced by ICEKUT')
+  // Tendra is drawn with the Tendra kit (the old Gully Pay cube is gone); Railhaus keeps the Gully RPC mark until a direction is picked
+  assert.deepEqual(list.products.find((p) => p.id === 'gullypay').mark, { dark: 'tendra/logo/mark-metal.svg', light: 'tendra/logo/mark-ink.svg' })
+  assert.equal(list.products.find((p) => p.id === 'gullyrpc').mark.dark, 'gullyrpc-icon-64.png')
+  assert.ok(!fs.existsSync(new URL('../public/corp/marks/gullypay-mark.svg', import.meta.url)))
   const html = await renderCorporate('<title>t</title>', { doc: { generatedAt: '2026-12-18T04:01:00Z', products: [], totals: [], events: [], issues: [] }, analytics: false })
-  const hero = html.slice(html.indexOf('<div class="hero"'), html.indexOf('<div class="tape"'))
-  assert.ok(!/data-prodrow/.test(hero), 'no product chip wall in the hero')
-  assert.match(hero, /<nav class="net" data-net aria-label="Our products">/, 'the orbit is reachable (not aria-hidden)')
-  assert.match(html, /<div class="plist" data-more>/, 'every product, grouped, below the hero')
-  const js = fs.readFileSync(new URL('../public/corp/board.js', import.meta.url), 'utf8')
-  assert.match(js, /<a \$\{a\} href=/, 'orbit nodes are links')
-  assert.match(js, /class="lbl/, 'orbit nodes carry a visible label on hover/focus')
-  assert.ok(!/class="mono">\$\{ago/.test(js), 'tape times are in the body font')
-  assert.ok(!/class="idle"/.test(js), 'the live slot is never a dashed placeholder')
+  assert.match(html, /Thirteen products in seven groups\./)
+  const plain = html.slice(html.indexOf('<ul class="plain">'), html.indexOf('</ul>', html.indexOf('<ul class="plain">')))
+  assert.equal((plain.match(/<li>/g) || []).length, 13)
+})
+
+test('owner pick 2026-12-18 (Shelf): fixed 16:9 stage scaled to fit, phones stacked; honest charts and live events', () => {
+  const stage = fs.readFileSync(new URL('../public/corp/stage.js', import.meta.url), 'utf8')
+  assert.match(stage, /const W = 1536, H = 864/)
+  assert.match(stage, /Math\.min\(vw \/ W, vh \/ H\)/)
+  assert.match(stage, /vw < 768 \|\| vh > vw \|\| s < MIN/)
+  const css = fs.readFileSync(new URL('../public/corp/shelf.css', import.meta.url), 'utf8')
+  assert.match(css, /html\.fit \.stage\{position:fixed;[^}]*width:1536px;height:864px;transform:scale\(var\(--s,1\)\)/)
+  assert.match(css, /prefers-reduced-motion:reduce/)
+  const js = fs.readFileSync(new URL('../public/corp/shelf.js', import.meta.url), 'utf8')
+  assert.match(js, /timeZone: 'America\/Los_Angeles'/, 'chart times in PT')
+  assert.match(js, /FRESH_MS = 10 \* 60_000/, 'only events of the last 10 minutes animate in')
+  assert.match(js, /Held until it reconciles/, 'a held figure never draws a chart')
+  assert.ok(!/Math\.random/.test(js), 'no made-up points')
   assert.ok(!/a token/.test(js))
-  const css = fs.readFileSync(new URL('../public/corp/board.css', import.meta.url), 'utf8')
-  assert.match(css, /a\.node:focus-visible \.lbl\{opacity:1/)
+  assert.match(js, /s === 'paused' && p\.lastUpdate \? `Paused · last update/, 'Cairn shows Paused with its age, never Live, while its feeds are stale')
+  assert.ok(!/class="toasts/.test(js), 'no floating toast stack over the content: live events show in the feed')
 })

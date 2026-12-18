@@ -49,9 +49,12 @@ test('readings from live sources: each product gets its own figure', () => {
   assert.equal(R.ai.state, 'coming')
   assert.equal(R.ai.kpi, null)
   assert.match(R.ai.why, /model is not connected/)
-  // Frog Hop is not in the listed quests: the newest real win, not an invented count
+  // ICEKUT (key studio) is a Coming soon page: no figure, never Live
   assert.equal(R.studio.kpi, null)
-  assert.match(R.studio.why, /^Frog Hop win \d+ min ago$/)
+  assert.equal(R.studio.state, 'coming')
+  assert.match(R.studio.why, /^Coming soon/)
+  assert.equal(H.productOf('studio').status, 'soon')
+  assert.equal(H.productOf('studio').url, 'https://icekut.xyz')
 })
 
 test('no sources: no figures, every product says why', () => {

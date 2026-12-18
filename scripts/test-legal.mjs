@@ -81,7 +81,7 @@ try {
     check(`gullylabs.xyz${p}: OG + Twitter tags with the kit image, JSON-LD WebPage published by Gully Labs LLC`, res.text.includes('<meta property="og:image" content="https://gullylabs.xyz/brand/kit/og-default-1200x630.png" />') && res.text.includes(`<meta property="og:title" content="${title}" />`) && ld.some((l) => l['@type'] === 'WebPage' && l.url === `https://${MAIN}${p}` && l.publisher?.name === 'Gully Labs LLC'))
   }
   const idx = await get(MAIN, '/legal')
-  const want = ['holdermaps.xyz', 'gullychain.xyz', 'kre8.fun', 'gullypay.xyz', 'gullyid.xyz', 'gullyrpc.xyz', 'gullyai.xyz', 'gullysecurity.xyz', 'gullystudio.xyz'].flatMap((d) => [`https://${d}/terms`, `https://${d}/privacy`])
+  const want = ['holdermaps.xyz', 'gullychain.xyz', 'kre8.fun', 'gullypay.xyz', 'gullyid.xyz', 'gullyrpc.xyz', 'gullyai.xyz', 'gullysecurity.xyz'].flatMap((d) => [`https://${d}/terms`, `https://${d}/privacy`])
   check('gullylabs.xyz/legal: links every product\'s Terms and Privacy Policy, kre8 content policy and copyright, the merchant and scan terms', [...want, 'https://kre8.fun/content-policy', 'https://kre8.fun/copyright', '/legal/merchant-terms', '/legal/scan-terms', '/terms', '/privacy'].every((u) => idx.text.includes(`href="${u}"`)) && idx.text.includes('Privacy Policy'), want.filter((u) => !idx.text.includes(`href="${u}"`)).join(' '))
 
   for (const [from, to] of [['/legal/terms', '/terms'], ['/legal/privacy', '/privacy'], ['/terms/', '/terms'], ['/legal/terms?x=1', '/terms?x=1']]) {
