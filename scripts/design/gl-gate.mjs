@@ -74,6 +74,9 @@ const browser = await chromium.launch()
 for (const theme of themes) {
   for (const width of widths) {
     const ctx = await browser.newContext({ viewport: { width, height: width <= 430 ? 844 : 900 }, colorScheme: theme, deviceScaleFactor: 1, reducedMotion: 'reduce', isMobile: width <= 430, hasTouch: width <= 430 })
+    // The theme is the visitor's saved choice (owner 2026-12-17/18: dark is the default and the device is never followed
+    // unless the visitor picks System), so the light pass saves Light the way the toggle does.
+    await ctx.addInitScript((t) => { try { localStorage.setItem('gl-theme', t) } catch {} }, theme)
     // Every layout shift from the first paint on. hadRecentInput entries are counted too: the gate gives no input before
     // it reads the total, and mobile emulation can mark a load-time shift as after input.
     await ctx.addInitScript(() => { window.__glCls = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__glCls.push({ v: e.value, src: (e.sources || []).map((s) => s.node && s.node.nodeType === 1 ? s.node.tagName.toLowerCase() + (s.node.id ? '#' + s.node.id : '') : '?').slice(0, 3).join(',') }) }).observe({ type: 'layout-shift', buffered: true }) } catch {} })

@@ -289,3 +289,10 @@ html.flow .main>*,html.flow .shelf>*{min-width:0}
 @media (max-width:420px){html.flow .top .wrap{gap:8px}html.flow .acts{gap:6px}html.flow .acts .btn.solid{padding:0 12px}html.flow .acts .btn.solid .lg{display:none}}
 .foot nav[aria-label=Legal]{display:flex;gap:4px 20px;flex-wrap:wrap;margin-left:auto}
 .btn.solid .lg{margin-left:-4px}
+/* no shift when the live line arrives; the Stats menu rows in the phone drawer are 48 px like the others */
+.eyebrow{min-height:22px}
+.drawer button.mi{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 8px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer}
+.drawer button.mi small{display:block;color:var(--muted);font-size:12px;line-height:16px}
+.drawer .ib{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--surface2);color:var(--sky);flex:none}
+.eyebrow{flex-wrap:nowrap}
+.eyebrow>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
