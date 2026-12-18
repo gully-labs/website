@@ -1,7 +1,7 @@
 {
  "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, renames, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
  "source": "gully-ops origin/main:stack/registry/products.json",
- "sha256": "1d5b543bd9c7c3ae384fe5d07731238d75dfc638261987020d60bc579d483512",
+ "sha256": "f9c4721c8953bc7445d061b5cb67b3a4cf3cce18a27c95fb4e48a78b6064870b",
  "products": [
   {
    "id": "gully-labs",
@@ -53,7 +53,7 @@
    "id": "gully-pay",
    "name": "Gully Pay",
    "rename": "Tendra",
-   "renameDomain": "tendra.xyz",
+   "renameDomain": "tendrahq.xyz",
    "chains": [
     "soon"
    ]

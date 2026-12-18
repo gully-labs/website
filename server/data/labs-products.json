@@ -254,12 +254,6 @@
    "owner": "2026-12-18",
    "plan": "gully-protocol design/railhaus-brand-2026-12-18/RENAME.md",
    "note": "Renaming from Gully RPC; the Gully RPC mark stays until the owner picks a Railhaus direction"
-  },
-  "gully-pay": {
-   "domain": "tendrahq.xyz",
-   "kind": "domain",
-   "owner": "2026-12-18",
-   "plan": "owner: Tendra's domain is tendrahq.xyz (the registry still says tendra.xyz; gully-ops stack/registry/products.json to follow)"
   }
  }
 }
