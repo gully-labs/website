@@ -21,10 +21,17 @@
 //   Zayden       api.gullyai.xyz/v1/stats (requests per hour, 24 h).
 //   Gully RPC    app.gullyrpc.xyz/api/public/stats (requests 24 h, success %, requests/s).
 //   Swoop        offers.kre8.fun/v1/stats (offer completions and USDC paid, 24 h).
-//   Gully ID     gullyid.xyz/v1/stats/public (accounts, sign-ins).
-//   kre8, Gully Multisig, Morion: no public figures yet -> 'soon'.
+//   Oriden       (ex Gully ID) gullyid.xyz/v1/stats/public (accounts, sign-ins); oriden.xyz is linked only once it answers 200.
+//   PeddleSwap, Peddles: this server's own venue ledger (server/stats.mjs readStats: their APIs, on chain, DefiLlama).
+//   Products with no public figures yet are listed with their status, never with zeros.
 
+import fs from 'node:fs'
 import { notifyAdminAlert } from './intake-notify.mjs'
+import { readStats } from './stats.mjs'
+
+/** The product list (one source for the page and this board): server/data/labs-products.json. */
+export const PRODUCTS = JSON.parse(fs.readFileSync(new URL('./data/labs-products.json', import.meta.url), 'utf8')).products
+const META = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]))
 
 const env = (k, d) => String(process.env[k] ?? d).replace(/\/+$/, '')
 const RH = () => env('RH_LISTING_URL', 'https://app.routerhouse.xyz/api/listing')
@@ -83,9 +90,24 @@ async function receipt(chainId, tx) {
 }
 
 /** Reads every source; a failed source is { __error }. Injectable for tests. */
-export async function collect({ get = getJson, getReceipt = receipt, samples = 3 } = {}) {
+async function probeOriden() {
+  const r = await fetch(META.oriden.href, { method: 'HEAD', redirect: 'manual', headers: { 'user-agent': UA }, signal: AbortSignal.timeout(TIMEOUT) })
+  return r.status === 200
+}
+
+export async function collect({ get = getJson, getReceipt = receipt, samples = 3, readVenues = () => readStats(), probe = probeOriden } = {}) {
   const keys = Object.keys(SOURCES)
   const out = {}
+  try {
+    out.venues = await readVenues()
+  } catch (e) {
+    out.venues = { __error: String(e?.message ?? e).slice(0, 160) }
+  }
+  try {
+    out.oridenUp = await probe()
+  } catch {
+    out.oridenUp = false
+  }
   await Promise.all(
     keys.map(async (k) => {
       try {
@@ -292,25 +314,50 @@ function swoop(raw, now) {
 }
 
 function gid(raw, now) {
-  const base = { id: 'gullyid', name: 'Gully ID', href: 'https://gullyid.xyz/', app: 'https://gullyid.xyz/', line: 'One sign-in, one wallet', mark: 'gullyid' }
+  const base = { id: 'oriden' }
   return hourlyProduct(base, raw.gid, now, STALE_SEC.gid, (d) => ({
     figures: [
-      fig('users', 'Accounts', d.totals?.users ?? null, 'count', 'all time', SOURCES.gid(), { ok: true, detail: 'count from Gully ID' }),
-      fig('signins', 'Sign-ins', d.totals?.signins ?? null, 'count', 'all time', SOURCES.gid(), { ok: true, detail: 'count from Gully ID' }),
+      fig('users', 'Accounts', d.totals?.users ?? null, 'count', 'all time', SOURCES.gid(), { ok: true, detail: 'count from the Oriden API (gullyid.xyz until oriden.xyz opens)' }),
+      fig('signins', 'Sign-ins', d.totals?.signins ?? null, 'count', 'all time', SOURCES.gid(), { ok: true, detail: 'count from the Oriden API (gullyid.xyz until oriden.xyz opens)' }),
     ],
     series: [],
   }))
 }
 
-const SOON = [
-  { id: 'kre8', name: 'kre8', href: 'https://kre8.fun/', line: 'Creators get paid', mark: 'kre8', note: 'Launches and volume show here once kre8 is live on Robinhood Chain.' },
-  { id: 'multisig', name: 'Gully Multisig', href: 'https://gullymultisig.xyz/', line: 'Shared wallets', mark: 'multisig', note: 'Safes and value secured show here once read from chain.' },
-  { id: 'morion', name: 'Morion', href: 'https://morionhq.xyz/', line: 'New chain', mark: 'morion', note: 'Opens soon.' },
-]
+/** PeddleSwap and Peddles, from this server's venue ledger (server/stats.mjs, which has its own watchdog). */
+function venue(raw, id, now) {
+  const doc = raw.venues
+  if (bad(doc) || !Array.isArray(doc?.venues)) return { id, state: 'error', error: why(doc), figures: [], series: [] }
+  const v = doc.venues.find((x) => x.key === id)
+  if (!v || v.state !== 'ok') return { id, state: 'error', error: v?.error ?? 'not in the venue ledger', figures: [], series: [] }
+  const at = Date.parse(doc.generatedAt)
+  const age = ageSec(at, now)
+  const vol = v.series?.volume ?? [], tvl = v.series?.tvl ?? [], fees = v.series?.fees ?? []
+  const last30 = (xs) => xs.slice(-30)
+  const src = (k) => v.sources?.[k]?.url || v.sources?.[k]?.name || 'gullylabs.xyz/api/stats'
+  const tvlCheck = { ok: tvl.length > 0 && near(num(v.tvlUsd), num(tvl.at(-1)?.v), Math.max(1, Math.abs(num(v.tvlUsd) ?? 0) * 0.1)), detail: `value locked within 10 % of the series' last day (${src('tvl')})` }
+  const v30 = vol.length >= 2 ? +sum(last30(vol).map((x) => x.v)).toFixed(2) : null
+  const vCheck = { ok: v30 !== null && near(sum((v.daily ?? []).slice(-30).map((x) => x.v)), v30, 0.05), detail: '30 d volume = sum of the daily series' }
+  const figures = [fig('volume30d', 'Volume', v30, 'usd', '30 d', src('volume'), vCheck), fig('tvl', 'Value locked', num(v.tvlUsd), 'usd', 'now', src('tvl'), tvlCheck)]
+  if (num(v.volumeAllUsd) !== null) figures.push(fig('volumeAll', 'Volume', num(v.volumeAllUsd), 'usd', v.volumeAllSince ? `since ${v.volumeAllSince.slice(0, 10)}` : 'all time', src('volume'), { ok: num(v.volumeAllUsd) + 0.05 >= sum(vol.map((x) => x.v)), detail: 'all-time volume is at least the sum of the daily series' }))
+  if (fees.length) {
+    const f30 = +sum(last30(fees).map((x) => x.v)).toFixed(2)
+    figures.push(fig('fees30d', 'Fees', f30, 'usd', '30 d', src('fees'), { ok: num(v.feesAllUsd) === null || f30 <= num(v.feesAllUsd) + 0.05, detail: '30 d fees never exceed all-time fees' }))
+  }
+  const stale = age === null || age > 30 * 60
+  return { id, state: stale ? 'stale' : 'ok', readAt: iso(at), ageSec: age, figures, series: last30(vol).map((x) => ({ t: new Date(x.t * 1000).toISOString().slice(0, 10), v: +(+x.v).toFixed(2) })), seriesLabel: 'Volume per day, USD, 30 d' }
+}
 
 /** Pure: the board document from one collect(). */
 export function shapeDoc(raw, now = Date.now()) {
-  const products = [routerhouse(raw, now), gullycore(raw, now), pay(raw, now), cairn(raw, now), rpc(raw, now), zayden(raw, now), swoop(raw, now), gid(raw, now), ...SOON.map((s) => ({ ...s, state: 'soon', figures: [] }))]
+  const built = Object.fromEntries([routerhouse(raw, now), gullycore(raw, now), pay(raw, now), cairn(raw, now), rpc(raw, now), zayden(raw, now), swoop(raw, now), gid(raw, now), venue(raw, 'peddleswap', now), venue(raw, 'peddles', now)].map((x) => [x.id, x]))
+  // Every product of the list, in its order; one without a feed carries its status and no figures (never zeros).
+  const products = PRODUCTS.map((m) => {
+    const b = built[m.id] ?? { state: m.status === 'live' ? 'nofigures' : m.status, figures: [] }
+    const link = m.id === 'oriden' ? raw.oridenUp === true : m.link !== false
+    const status = m.id === 'oriden' && link ? 'live' : m.status
+    return { ...b, id: m.id, name: m.name, line: m.line, href: m.href, link, status, group: m.group, mark: m.mark, note: b.note }
+  })
   const get = (id, key) => products.find((p) => p.id === id)?.figures.find((f) => f.key === key)
   const total = (label, window, parts) => {
     const shown = parts.map(([id, key]) => [id, get(id, key)]).filter(([, f]) => f && f.state === 'ok' && f.value !== null)
@@ -319,9 +366,9 @@ export function shapeDoc(raw, now = Date.now()) {
   }
   const totals = [
     total('Volume', '24 h', [['routerhouse', 'volume24h'], ['gullycore', 'volume24h']]),
-    total('Volume', '30 d', [['routerhouse', 'volume30d'], ['gullypay', 'volume30d']]),
-    total('Value locked', 'now', [['gullycore', 'tvl']]),
-    total('Fees', '30 d', [['routerhouse', 'fees30d'], ['gullypay', 'fees30d']]),
+    total('Volume', '30 d', [['routerhouse', 'volume30d'], ['peddleswap', 'volume30d'], ['peddles', 'volume30d'], ['gullypay', 'volume30d']]),
+    total('Value locked', 'now', [['gullycore', 'tvl'], ['peddleswap', 'tvl'], ['peddles', 'tvl']]),
+    total('Fees', '30 d', [['peddles', 'fees30d'], ['routerhouse', 'fees30d'], ['gullypay', 'fees30d']]),
   ]
   // Live events for toasts: real, on-chain, newest first.
   const events = [

@@ -14,7 +14,7 @@ function raw(over = {}) {
   return {
     rhVolume: fx('rh-volume'), rhAll: fx('rh-stats-365d'), rh30: fx('rh-stats-30d'), rhFills: fx('rh-fills'), rhFees: { __status: 404, __body: fx('rh-fees') },
     rhStatus: fx('rh-status'), core: fx('core-overview'), pay: fx('pay'), cairn: fx('cairn'), zayden: fx('zayden'), rpc: fx('rpc'), swoop: fx('swoop'), gid: fx('gid'),
-    rhChain: okChain, ...over,
+    venues: fx('labs-stats'), oridenUp: false, rhChain: okChain, ...over,
   }
 }
 const P = (doc, id) => doc.products.find((p) => p.id === id)
@@ -78,7 +78,8 @@ test('an unreadable source is error, never zeros', () => {
   assert.equal(P(d, 'gullyrpc').figures.length, 0)
   assert.equal(P(d, 'gullycore').state, 'error')
   const tvl = d.totals.find((t) => t.label === 'Value locked')
-  assert.equal(tvl.usd, null)
+  assert.ok(!tvl.covers.includes('gullycore'))
+  assert.ok(tvl.notCounted.includes('gullycore') || !tvl.covers.includes('gullycore'))
 })
 
 test('stale: RouterHouse heads older than 15 min mark the product stale and alert', () => {
@@ -90,15 +91,19 @@ test('stale: RouterHouse heads older than 15 min mark the product stale and aler
 test('totals: only reconciled figures are added, and the rest are named', () => {
   const d = shapeDoc(raw(), NOW)
   const v30 = d.totals.find((t) => t.label === 'Volume' && t.window === '30 d')
-  assert.deepEqual(v30.covers, ['routerhouse'])
+  assert.deepEqual(v30.covers, ['routerhouse', 'peddleswap', 'peddles'])
   assert.deepEqual(v30.notCounted, ['gullypay'])
+  const tvl = d.totals.find((t) => t.label === 'Value locked')
+  assert.deepEqual(tvl.covers, ['gullycore', 'peddleswap', 'peddles'])
   const fees = d.totals.find((t) => t.label === 'Fees')
-  assert.equal(fees.usd, null)
+  assert.deepEqual(fees.covers, ['peddles'])
 })
 
 test('soon products carry no figures', () => {
   const d = shapeDoc(raw(), NOW)
-  for (const id of ['kre8', 'multisig', 'morion']) assert.equal(P(d, id).state, 'soon')
+  for (const id of ['kre8', 'morion']) assert.equal(P(d, id).state, 'soon')
+  for (const id of ['multisig', 'holdermaps', 'gullysecurity', 'gullystudio']) assert.equal(P(d, id).state, 'nofigures')
+  for (const p of d.products) if (p.state === 'soon' || p.state === 'nofigures') assert.equal(p.figures.length, 0)
 })
 
 test('events are real fills and Core trades, newest first, mainnets only', () => {
@@ -114,7 +119,7 @@ test('collect: a source that throws becomes __error; chain check reads receipts'
     if (u === SOURCES.rhFills()) return fx('rh-fills')
     return {}
   }
-  const r = await collect({ get, getReceipt: async () => ({ status: '0x1', logs: [1] }), samples: 2 })
+  const r = await collect({ get, getReceipt: async () => ({ status: '0x1', logs: [1] }), samples: 2, readVenues: async () => fx('labs-stats'), probe: async () => false })
   assert.equal(r.rpc.__error, 'boom')
   assert.equal(r.rhChain.length, 2)
   assert.ok(r.rhChain.every((x) => x.ok))
@@ -143,4 +148,32 @@ test('Swoop: hourly buckets above the 24 h total hold the figure back', () => {
   const bent = fx('swoop')
   bent.series[3].completions = 9
   assert.equal(F(shapeDoc(raw({ swoop: bent }), NOW), 'swoop', 'completions24h').state, 'held')
+})
+
+test('Oriden (ex Gully ID): never named Gully ID; linked only once oriden.xyz answers 200', () => {
+  const d = shapeDoc(raw(), NOW)
+  assert.ok(!JSON.stringify(d).includes('Gully ID'))
+  assert.equal(P(d, 'oriden').name, 'Oriden')
+  assert.equal(P(d, 'oriden').link, false)
+  assert.equal(P(d, 'oriden').status, 'launching')
+  assert.equal(F(d, 'oriden', 'users').state, 'ok')
+  const up = shapeDoc(raw({ oridenUp: true }), NOW)
+  assert.equal(P(up, 'oriden').link, true)
+  assert.equal(P(up, 'oriden').status, 'live')
+})
+
+test('PeddleSwap and Peddles: figures from the venue ledger, reconciled; a missing ledger is error, never zeros', () => {
+  const d = shapeDoc(raw(), NOW)
+  assert.equal(F(d, 'peddleswap', 'tvl').state, 'ok')
+  assert.equal(F(d, 'peddleswap', 'tvl').value, 16.25)
+  assert.equal(F(d, 'peddles', 'volumeAll').state, 'ok')
+  assert.equal(F(d, 'peddles', 'fees30d').state, 'ok')
+  const gone = shapeDoc(raw({ venues: { __error: 'timeout' } }), NOW)
+  assert.equal(P(gone, 'peddles').state, 'error')
+  assert.equal(P(gone, 'peddles').figures.length, 0)
+})
+
+test('no retired names in the board: Gully AI, Gully Chain', () => {
+  const s = JSON.stringify(shapeDoc(raw(), NOW).products.map((p) => [p.name, p.line]))
+  assert.ok(!/Gully AI|Gully Chain|Gully ID/.test(s), s)
 })

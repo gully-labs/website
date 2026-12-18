@@ -47,6 +47,7 @@ import { handleHub } from './hub.mjs'
 import { handleHubProducts } from './hub-products.mjs'
 import { handleHubLive } from './hub-live.mjs'
 import { handleLabsStats, startLabsStatsWatchdog } from './labs-stats.mjs'
+import { renderCorporate } from './corporate.mjs'
 import { handleProductStatus } from './product-status.mjs'
 import { API_URL, APP_URL, appTabUrl, holderMapsPrimary, holderMapsRoute, holderShortPath, HOLDERMAPS_URL, hostPolicy, isApiHost, isAppHost, isEmbedHost, isHolderMapsHost, isPayHost, isSecurityHost, legalCanonicalPath, MAIN_URL, movedDocsUrl, movedPageUrl, PAY_URL, securityPrimary, securityRoute, SECURITY_URL } from './hosts.mjs'
 import { gullyIdConfig } from './gully-id.mjs'
@@ -375,9 +376,15 @@ async function handleRequest(req, res) {
     const meta = pageMeta(host, url.pathname)
     if (meta.found) return send(res, 200, await renderLanding(headTags(meta), null, { preview: true }), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' })
   }
+  // Home page since 2026-12-18: the corporate Board (owner pick "A · Board"): company line, Follow on X, Open app and the
+  // live stats of every product (server/corporate.mjs). /preview/corporate serves it on any other host (local runs, the suite).
   if (url.pathname === '/' && host === 'gullylabs.xyz' && (req.method === 'GET' || req.method === 'HEAD')) {
     const meta = pageMeta(host, '/')
-    if (meta.found) return send(res, 200, await renderLanding(headTags(meta), null, { preview: false }), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
+    if (meta.found) return send(res, 200, await renderCorporate(headTags(meta)), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
+  }
+  if (url.pathname === '/preview/corporate' && (req.method === 'GET' || req.method === 'HEAD')) {
+    const meta = pageMeta(host, '/preview/landing')
+    if (meta.found) return send(res, 200, await renderCorporate(headTags(meta), { analytics: false }), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' })
   }
   // /projects (owner, 2026-11-20): every Gully project and product that is not a service of the app, drawn by the server
   // like the home page. Local runs (and the suite) serve it too; the other hosts send /projects to the main site.
