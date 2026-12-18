@@ -57,7 +57,7 @@ const onHolderMaps = typeof location !== 'undefined' && /^(www\.)?holdermaps\.xy
 /* The Gully Labs kit (2026-11, src/index.css :root[data-product-brand='gullylabs']): the navy the site, app, admin and docs
    wear, and on the main site (html.gl-main) its light theme. Charts read the theme once, when their code loads. */
 const GULLYLABS: Partial<typeof GULLY> = {
-  bg: '#0b1730', gold: '#6f8ddf', goldHover: '#9db4ee', ink2: '#d6dce8', muted: '#c9d2e8', dim: '#aab6d0', faint: '#a9b5cf',
+  bg: '#081329', gold: '#6f8ddf', goldHover: '#9db4ee', ink2: '#d6dce8', muted: '#c9d2e8', dim: '#aab6d0', faint: '#a9b5cf',
   axis: '#8a97b5', grid: '#16264a', line: '#22345a', lineStrong: '#2f4470', lineHover: '#3f5789', surface: '#13233f', surfaceDeep: '#0e1c38',
 }
 const GULLYLABS_LIGHT: Partial<typeof GULLY> = {
@@ -70,7 +70,7 @@ const onGullyLabs = !!docRoot && docRoot.dataset.productBrand === 'gullylabs'
 const lightTheme =
   !!docRoot &&
   docRoot.classList.contains('gl-main') &&
-  (docRoot.getAttribute('data-theme') === 'light' || (!docRoot.hasAttribute('data-theme') && typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: light)').matches))
+  (docRoot.getAttribute('data-theme') === 'light' || (docRoot.getAttribute('data-theme') === 'system' && typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: light)').matches))
 
 export const C: Readonly<typeof GULLY> = { ...GULLY, ...(onHolderMaps ? HOLDERMAPS : onGullyLabs ? (lightTheme ? { ...GULLYLABS, ...GULLYLABS_LIGHT } : GULLYLABS) : {}) }
 

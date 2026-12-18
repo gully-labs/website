@@ -1,7 +1,7 @@
 {
  "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, renames, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
  "source": "gully-ops origin/main:stack/registry/products.json",
- "sha256": "c9c95590d48355da6260e34509fdb876e6f19908c3532cdbfbac750d17d127d2",
+ "sha256": "1d5b543bd9c7c3ae384fe5d07731238d75dfc638261987020d60bc579d483512",
  "products": [
   {
    "id": "gully-labs",
@@ -107,6 +107,11 @@
   {
    "id": "gully-studio",
    "name": "Gully Studio",
+   "chains": []
+  },
+  {
+   "id": "icekut",
+   "name": "ICEKUT",
    "chains": []
   },
   {

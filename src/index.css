@@ -158,11 +158,13 @@
 @font-face { font-family: Figtree; src: url(/fonts/figtree-latin-500.woff2) format('woff2'); font-weight: 400 500; font-display: swap; }
 @font-face { font-family: Figtree; src: url(/fonts/figtree-latin-700.woff2) format('woff2'); font-weight: 600 800; font-display: swap; }
 :root[data-product-brand='gullylabs'] {
-  --color-bg: #0b1730;
-  --color-bg-alt: #0e1c38;
-  --color-bg-footer: #0e1c38;
+  /* owner request 2026-12-18 "a darker blue": ground #0b1730 -> #081329, alt + footer #0e1c38 -> #0b1834 / #060f22,
+     deep surface #0e1c38 -> #0b1834 (one new step under the kit navy; kit navy, blues and marks unchanged) */
+  --color-bg: #081329;
+  --color-bg-alt: #0b1834;
+  --color-bg-footer: #060f22;
   --color-surface: #13233f;
-  --color-surface-deep: #0e1c38;
+  --color-surface-deep: #0b1834;
   --color-surface-hover: #1a2c4d;
   --color-line: #22345a;
   --color-line-strong: #2f4470;
@@ -181,7 +183,7 @@
   --color-mascot-bg: #13233f;
   --font-display: Figtree, system-ui, sans-serif;
   --font-sans: Figtree, system-ui, sans-serif;
-  --gl-bg: #0b1730;
+  --gl-bg: #081329;
   --gl-surface: #13233f;
   --gl-cyan: #6f8ddf;
   --gl-blue: #3754a0;
@@ -196,7 +198,7 @@
   --gl-hover: #1a2c4d;
   --gl-grid: #16264a;
   --gl-dim: #aab6d0;
-  --gt-bg: #0b1730;
+  --gt-bg: #081329;
   --gt-surface: #13233f;
   --gt-raise: #1a2c4d;
   --gt-rule: #22345a;
@@ -576,10 +578,11 @@ h1.uppercase, h2.uppercase, h3.uppercase, h4.uppercase { text-transform: none; l
    The React pages on gullylabs.xyz wear the same Gully Labs kit tokens as the server-drawn pages (server/gl-tokens.mjs):
    navy #0E1C38 / blue #3754A0 / light blue #6F8DDF / ground #F1F3F8, Figtree, Light / Dark / System. Scoped to
    html.gl-main (set in main.tsx for the main host only), so HolderMaps, Security, the app, docs and pay keep their own
-   kits. A saved choice (localStorage gl-theme, set by /landing/fx.js) sets data-theme; no choice follows the device. */
-html.gl-main { --gl-head-bg: rgba(11, 23, 48, .88); }
+   kits. /landing/fx.js sets data-theme from the saved choice (gl-theme = dark | light | system); no choice = dark (owner
+   2026-12-17/18: dark is the default, the device is followed only when the visitor picks System). */
+html.gl-main { --gl-head-bg: rgba(8, 19, 41, .88); }
 @media (prefers-color-scheme: light) {
-  html.gl-main:not([data-theme=dark]) {
+  html.gl-main[data-theme=system] {
     color-scheme: light;
     --color-bg: #F1F3F8; --color-bg-alt: #E9EDF5; --color-bg-footer: #E4E9F4;
     --color-surface: #FFFFFF; --color-surface-deep: #F7F8FC; --color-surface-hover: #EEF1F8;
@@ -617,5 +620,5 @@ html.gl-main body { background: var(--color-bg); color: var(--color-ink); }
 /* Kit logos: reversed on dark, colour on light (both byte-identical kit files; Wordmark theme="auto" and the console
    chrome render one img each). !important: the console sheet sets display on its own images. */
 .gl-on-light { display: none !important; }
-@media (prefers-color-scheme: light) { html.gl-main:not([data-theme=dark]) .gl-on-light { display: block !important; } html.gl-main:not([data-theme=dark]) .gl-on-dark { display: none !important; } }
+@media (prefers-color-scheme: light) { html.gl-main[data-theme=system] .gl-on-light { display: block !important; } html.gl-main[data-theme=system] .gl-on-dark { display: none !important; } }
 html.gl-main[data-theme=light] .gl-on-light { display: block !important; } html.gl-main[data-theme=light] .gl-on-dark { display: none !important; }

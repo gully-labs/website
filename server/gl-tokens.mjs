@@ -3,10 +3,15 @@
 // Every server-drawn page (landing, /projects, product pages) reads these names and nothing else; the design reference
 // (design/gullylabs-2026-11-26/index.html in gully-protocol) prints the same table. Text pairs are WCAG AA or better
 // (scripts/test-gl-tokens.mjs checks them).
-// Theme: no saved choice follows the device (System); a saved choice (localStorage gl-theme = dark | light) wins.
+// Theme (owner 2026-12-17/18, "always make dark mode default"): no saved choice = Dark, never the device; the toggle goes
+// Dark -> Light -> System and is remembered (localStorage gl-theme = dark | light | system).
+// Darker blue (owner request 2026-12-18, "make it a darker blue"): the kit has no navy darker than #0E1C38, so ONE new
+// ground step was added below it; logo, accent blue, light blue and every mark are unchanged. Old -> new (dark theme):
+//   bg + hero1 #0E1C38 -> #081329, hero2 #081226 -> #060F22, hero3 / ink / disc #060C1C -> #040A18.
+// The kit navy #0E1C38 stays as the panel (gu-surface) and the text on white buttons. AA re-checked: scripts/test-gl-tokens.mjs.
 export const TOKENS = {
   dark: {
-    bg: '#0E1C38', hero1: '#0E1C38', hero2: '#081226', hero3: '#060C1C', ink: '#060C1C', disc: '#060C1C',
+    bg: '#081329', hero1: '#081329', hero2: '#060F22', hero3: '#040A18', ink: '#040A18', disc: '#040A18',
     surface: 'rgba(111,141,223,.05)', surface2: 'rgba(111,141,223,.09)', fg: '#FFFFFF', soft: '#C9D2E8',
     blue: '#3754A0', sky: '#6F8DDF', solid: '#FFFFFF', 'on-solid': '#0E1C38', hover: 'rgba(55,84,160,.4)',
     'chip-edge': 'rgba(255,255,255,.22)', sep: 'rgba(255,255,255,.28)', line: 'rgba(201,210,232,.25)',
@@ -34,11 +39,11 @@ const decl = (t) => Object.entries(t).map(([k, v]) => `--${k}:${v}`).join(';')
  *  --gu-*: the Gully Labs set is above (light = the kit's own navy/blue defaults; dark from the kit file colours). */
 export const GU_FONTS = '--gu-family:Figtree,system-ui,sans-serif;--gu-family-num:"IBM Plex Mono",ui-monospace,monospace;--gu-radius:14px'
 export const TOKEN_CSS = `:root{color-scheme:dark;--ground:#F1F3F8;--navy:#0E1C38;${GU_FONTS};${decl(TOKENS.dark)}}`
-  + `@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;${decl(TOKENS.light)}}}`
+  + `@media (prefers-color-scheme:light){:root[data-theme=system]{color-scheme:light;${decl(TOKENS.light)}}}`
   + `:root[data-theme=light]{color-scheme:light;${decl(TOKENS.light)}}:root[data-theme=dark]{color-scheme:dark;${decl(TOKENS.dark)}}`
   // Logos: the reversed kit files on dark, the colour files on light (both byte-identical kit files).
-  + `:root[data-theme=dark] .on-light,:root[data-theme=light] .on-dark{display:none!important}@media (prefers-color-scheme:dark){:root:not([data-theme]) .on-light{display:none!important}}@media (prefers-color-scheme:light){:root:not([data-theme]) .on-dark{display:none!important}}`
+  + `:root[data-theme=dark] .on-light,:root[data-theme=light] .on-dark{display:none!important}:root:not([data-theme]) .on-light,:root[data-theme=system] .on-light{display:none!important}@media (prefers-color-scheme:light){:root[data-theme=system] .on-light{display:block!important}:root[data-theme=system] .on-dark{display:none!important}}`
 /** The blocking theme script (served as /landing/fx.js, before the first paint; the CSP refuses inline scripts). */
-export const THEME_BOOT = "try{var t=localStorage.getItem('gl-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}"
-  + "document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-theme-toggle]');if(!b)return;var r=document.documentElement,c=r.getAttribute('data-theme'),n=c==='dark'?'light':c==='light'?'':'dark';if(n)r.setAttribute('data-theme',n);else r.removeAttribute('data-theme');try{n?localStorage.setItem('gl-theme',n):localStorage.removeItem('gl-theme')}catch(x){}var l=n==='dark'?'Dark':n==='light'?'Light':'System';b.setAttribute('aria-label','Theme: '+l+'. Change theme');var s=b.querySelector('[data-theme-word]');if(s)s.textContent=l})"
+export const THEME_BOOT = "try{var t=localStorage.getItem('gl-theme');document.documentElement.setAttribute('data-theme',t==='light'||t==='system'?t:'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}"
+  + "document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-theme-toggle]');if(!b)return;var r=document.documentElement,c=r.getAttribute('data-theme'),n=c==='light'?'system':c==='system'?'dark':'light';r.setAttribute('data-theme',n);try{localStorage.setItem('gl-theme',n)}catch(x){}var l=n==='dark'?'Dark':n==='light'?'Light':'System';b.setAttribute('aria-label','Theme: '+l+'. Change theme');var s=b.querySelector('[data-theme-word]');if(s)s.textContent=l})"
   + ";document.addEventListener('DOMContentLoaded',function(){var c=document.documentElement.getAttribute('data-theme'),l=c==='dark'?'Dark':c==='light'?'Light':'System';document.querySelectorAll('[data-theme-toggle]').forEach(function(b){b.setAttribute('aria-label','Theme: '+l+'. Change theme');var s=b.querySelector('[data-theme-word]');if(s)s.textContent=l})})"

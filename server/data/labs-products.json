@@ -6,7 +6,8 @@
   "gully-chain": "retired 2026-12-17; Morion is the chain",
   "gully-portal": "retired with Gully Chain",
   "gully-devtools": "developer tools, listed in docs, not a product",
-  "gully-bots": "internal bots"
+  "gully-bots": "internal bots",
+  "gully-studio": "retired 2026-12-18, replaced by ICEKUT (registry: retired.replacedBy icekut)"
  },
  "extra": {},
  "products": [
@@ -187,7 +188,7 @@
   },
   {
    "id": "icekut",
-   "registry": "gully-studio",
+   "registry": "icekut",
    "name": "ICEKUT",
    "line": "Film, music and games",
    "href": "https://icekut.xyz/",
@@ -253,13 +254,6 @@
    "owner": "2026-12-18",
    "plan": "gully-protocol design/railhaus-brand-2026-12-18/RENAME.md",
    "note": "Renaming from Gully RPC; the Gully RPC mark stays until the owner picks a Railhaus direction"
-  },
-  "gully-studio": {
-   "name": "ICEKUT",
-   "kind": "replaces",
-   "owner": "2026-12-18",
-   "plan": "gully-protocol memory icekut-replaces-gully-studio (gullystudio.xyz moves to icekut.xyz)",
-   "note": "ICEKUT replaces Gully Studio"
   },
   "gully-pay": {
    "domain": "tendrahq.xyz",
