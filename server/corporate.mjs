@@ -1,5 +1,5 @@
 // gullylabs.xyz home page: the corporate Board (owner pick "A · Board", 2026-12-18). One page: company line, Follow on X
-// (main action), Open app (app.gullylabs.xyz), every product from server/data/labs-products.json, and the live stats
+// (main action), Open app (app.gullylabs.xyz), every product from server/data/labs-products.json (orbit in the hero, grouped list below), and the live stats
 // board from GET /api/labs/stats (server/labs-stats.mjs). The server inlines the current board document as JSON (not a
 // script: the CSP allows no inline scripts) so the first paint has real figures; public/corp/board.js draws and refreshes.
 // Assets: public/corp (official marks byte-identical, SHA256SUMS; fonts; icons = Lucide, ISC).
@@ -37,24 +37,24 @@ export async function renderCorporate(head, { doc, analytics = true } = {}) {
         <a class="btn solid" href="https://x.com/Gully_Labs" target="_blank" rel="noopener"><img class="xm on-dark" data-src="/corp/marks/x-black.png" alt="" width="16" height="16"><img class="xm on-light" data-src="/corp/marks/x-white.png" alt="" width="16" height="16">Follow @Gully_Labs on X</a>
         <a class="btn" href="https://app.gullylabs.xyz/" target="_blank" rel="noopener" data-i="arrow-up-right">Open app</a>
       </div>
-      <div class="prodrow" data-prodrow aria-label="Our products"></div>
       <div class="live-slot" data-live aria-live="polite"></div>
     </div>
-    <div class="net" data-net aria-hidden="true"></div>
+    <nav class="net" data-net aria-label="Our products"></nav>
   </div></div>
   <div class="tape" id="activity" aria-label="Latest swaps on chain"><div class="row" data-tape></div></div>
   <section class="wrap" id="volume">
     <div class="sh"><h2 data-i="chart-line">Across every product</h2><span class="readat" data-read></span></div>
     <div class="totals" data-totals></div>
   </section>
+  <section class="wrap" id="products">
+    <div class="sh"><h2 data-i="boxes">Every product</h2><span class="readat">Status from the Gully registry and each product's own feed</span></div>
+    <div class="plist" data-more></div>
+  </section>
   <section class="wrap">
     <div class="sh"><h2 data-i="layout-grid">Product by product</h2><span class="readat">${'Hover a chart for each figure'}</span></div>
     <div class="wall" data-wall></div>
   </section>
-  <section class="wrap">
-    <div class="sh"><h2 data-i="boxes">More from Gully Labs</h2></div>
-    <div class="more" data-more></div>
-  </section>
+
 </main>
 <footer class="foot" data-foot></footer>
 ${d ? `<script type="application/json" id="labs-boot">${json(d)}</script>` : ''}

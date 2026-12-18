@@ -1,6 +1,6 @@
 # Marks on the gullylabs.xyz home page (public/corp/marks)
 
-Every file is the product's own official file, byte for byte (hashes in SHA256SUMS; scripts/test-corporate.mjs checks them).
+Every file is the product's own official file, byte for byte (hashes in SHA256SUMS; kit paths in server/data/marks-sources.json; scripts/test-corporate.mjs checks both and the retired list server/data/retired-marks.json).
 
 | File | Product | Source |
 |---|---|---|
@@ -15,7 +15,7 @@ Every file is the product's own official file, byte for byte (hashes in SHA256SU
 | oriden-icon-square-small-{dark,light}.svg | Oriden (ex Gully ID) | gully-protocol `design/oriden-rename-2026-12-18/kit/icon` (owner-approved 2026-12-18) |
 | gullypay-mark.svg, cairn-app-icon.svg, swoop-app-icon.svg | Gully Pay, Cairn, Swoop Ads | website `public/brand/products` |
 | gullyrpc-icon-64.png | Gully RPC | gully-rpc `branding/kit/icon/gullyrpc-icon-64.png` |
-| multisig-mark-color.svg | Gully Multisig | gully-ops `sites/gullymultisig.xyz/landing/brand/mark-color.svg` |
+| (Morion Safe) | Morion Safe (was Gully Multisig) | the Morion kit marks above (a section of the Morion app); the old Multisig landing mark was the Gully Labs mark, retired here 2026-12-18 |
 | holdermaps-icon-48.png | HolderMaps | website `public/brand/holdermaps/icon-48.png` |
 | gullysecurity-icon.png, gullystudio-icon.png | Gully Security, Gully Studio | website `public/brand/hub/icons` |
 | chain-*.{svg,png} | chains | website `public/chains` (SOURCES.json there) |

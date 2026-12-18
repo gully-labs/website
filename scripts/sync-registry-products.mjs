@@ -8,10 +8,17 @@ execFileSync('git', ['-C', ops, 'fetch', '-q', 'origin'])
 const raw = execFileSync('git', ['-C', ops, 'show', 'origin/main:stack/registry/products.json'])
 const d = JSON.parse(raw.toString('utf8'))
 const out = {
-  $comment: 'Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, renames only). scripts/test-corporate.mjs compares server/data/labs-products.json against it.',
+  $comment: 'Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, renames, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.',
   source: 'gully-ops origin/main:stack/registry/products.json',
   sha256: crypto.createHash('sha256').update(raw).digest('hex'),
-  products: d.products.map((p) => ({ id: p.id, name: p.name, ...(p.rename ? { rename: p.rename.name } : {}) })),
+  products: d.products.map((p) => ({
+    id: p.id,
+    name: p.name,
+    ...(p.rename ? { rename: p.rename.name, renameDomain: p.rename.domain } : {}),
+    // chain states as the registry has them (live | beta | testnet | devnet | soon | off): the page's status chip is
+    // checked against them (a product is not called Live when no chain of it is live).
+    chains: typeof p.chains === 'string' ? ['derived'] : [...new Set(Object.values(p.chains ?? {}))].sort(),
+  })),
 }
 fs.writeFileSync(new URL('../server/data/registry-products.json', import.meta.url), JSON.stringify(out, null, 1) + '\n')
 console.log(`registry-products.json: ${out.products.length} products, sha ${out.sha256.slice(0, 12)}`)

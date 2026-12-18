@@ -1,0 +1,30 @@
+{
+ "$comment": "Where every mark in public/corp/marks comes from: the product's CURRENT kit (owner 2026-12-18, 'stale logos'). scripts/test-corporate.mjs hashes each kit file and fails when it differs from the copy here (roots it cannot reach, e.g. inside the Docker build, are skipped and counted). Roots: GRAPHICS = Desktop\\GRAPHICS, PROTOCOL = gully-protocol checkout, repo:<name> = that Gully repo at origin/main (git show), url = the product's own site (checked from the box).",
+ "files": {
+  "labs-logotype-color.svg": { "product": "Gully Labs", "root": "GRAPHICS", "path": "Gully Labs branding kit (1)/kit/logo/logotype-color.svg" },
+  "labs-logotype-reversed.svg": { "product": "Gully Labs", "root": "GRAPHICS", "path": "Gully Labs branding kit (1)/kit/logo/logotype-reversed.svg" },
+  "labs-mark-color.svg": { "product": "Gully Labs", "root": "GRAPHICS", "path": "Gully Labs branding kit (1)/kit/logo/mark-color.svg" },
+  "labs-mark-reversed.svg": { "product": "Gully Labs", "root": "GRAPHICS", "path": "Gully Labs branding kit (1)/kit/logo/mark-reversed.svg" },
+  "routerhouse-mark-on-dark.svg": { "product": "RouterHouse", "root": "GRAPHICS", "path": "GULLY LABS GRAPHICS/RouterHouse/brand-kit/mark/mark-roofline-on-dark.svg" },
+  "routerhouse-mark-on-light.svg": { "product": "RouterHouse", "root": "GRAPHICS", "path": "GULLY LABS GRAPHICS/RouterHouse/brand-kit/mark/mark-roofline-on-light.svg" },
+  "gully-core-icon-orange.svg": { "product": "Gully Core", "root": "repo:gully-ops", "path": "sites/_shared/brand/gully-core-kit/02-icon/gully-core-icon-orange.svg" },
+  "peddleswap-app-icon-48.png": { "product": "PeddleSwap", "root": "GRAPHICS", "path": "PeddleSwap NEW design/design_handoff_peddleswap_brand/icons/app-icon-48.png" },
+  "peddles.svg": { "product": "Peddles", "root": "url", "path": "https://peddles.xyz/brand/svg/app-icon-ink.svg" },
+  "gullypay-mark.svg": { "product": "Gully Pay (Tendra after the flip)", "root": "GRAPHICS", "path": "GULLY LABS GRAPHICS/Gully Pay/brand-kit/logo/gullypay-mark.svg" },
+  "oriden-icon-square-small-dark.svg": { "product": "Oriden", "root": "PROTOCOL", "path": "design/oriden-rename-2026-12-18/kit/icon/oriden-icon-square-small-dark.svg" },
+  "oriden-icon-square-small-light.svg": { "product": "Oriden", "root": "PROTOCOL", "path": "design/oriden-rename-2026-12-18/kit/icon/oriden-icon-square-small-light.svg" },
+  "zayden-mark-on-dark.svg": { "product": "Zayden", "root": "PROTOCOL", "path": "design/zayden-a-2026-12-17/kit/logo/zayden-mark-on-dark.svg" },
+  "zayden-mark-on-light.svg": { "product": "Zayden", "root": "PROTOCOL", "path": "design/zayden-a-2026-12-17/kit/logo/zayden-mark-on-light.svg" },
+  "morion-mark-on-dark.svg": { "product": "Morion, Morion Safe", "root": "PROTOCOL", "path": "design/morion-brand-2026-12-16/kit/logo/morion-mark-on-dark.svg" },
+  "morion-mark-on-light.svg": { "product": "Morion, Morion Safe", "root": "PROTOCOL", "path": "design/morion-brand-2026-12-16/kit/logo/morion-mark-on-light.svg" },
+  "gullyrpc-icon-64.png": { "product": "Gully RPC", "root": "GRAPHICS", "path": "GULLY LABS GRAPHICS/GullyRPC/brand-kit/icon/gullyrpc-icon-64.png" },
+  "cairn-app-icon.svg": { "product": "Cairn", "root": "PROTOCOL", "path": "design/cairn-2026-11-30/kit/b/app-icon-1024.svg" },
+  "holdermaps-icon-48.png": { "product": "HolderMaps", "root": "GRAPHICS", "path": "GULLY LABS GRAPHICS/HolderMaps/brand-kit/icon/icon-48.png" },
+  "gullysecurity-icon.png": { "product": "Gully Security", "root": "GRAPHICS", "path": "GULLY LABS GRAPHICS/Gully Security/GullySecurity-Brand-Kit/icon/icon-gold-512.png" },
+  "kre8-icon-48.png": { "product": "kre8", "root": "PROTOCOL", "path": "design/kre8-p3-kit-2026-11-18/kit-v3/png/transparent/kre8-icon-48.png" },
+  "swoop-app-icon.svg": { "product": "Swoop Ads", "root": "repo:gully-offerwall", "path": "sites/swoop/packages/ui/assets/icons/app-icon.svg" },
+  "gullystudio-icon.png": { "product": "Gully Studio", "root": "repo:gully-ops", "path": "sites/_shared/studio-brand/icon/gullystudio-icon-128.png" },
+  "x-black.png": { "product": "X", "root": "repo:gully-ops", "path": "sites/_shared/signin-icons/x-black.png" },
+  "x-white.png": { "product": "X", "root": "repo:gully-ops", "path": "sites/_shared/signin-icons/x-white.png" }
+ }
+}

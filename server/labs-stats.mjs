@@ -21,7 +21,10 @@
 //   Zayden       api.gullyai.xyz/v1/stats (requests per hour, 24 h).
 //   Gully RPC    app.gullyrpc.xyz/api/public/stats (requests 24 h, success %, requests/s).
 //   Swoop        offers.kre8.fun/v1/stats (offer completions and USDC paid, 24 h).
-//   Oriden       (ex Gully ID) gullyid.xyz/v1/stats/public (accounts, sign-ins); oriden.xyz is linked only once it answers 200.
+//   Oriden       (ex Gully ID) gullyid.xyz/v1/stats/public (accounts, sign-ins). A product with `probe` (Oriden, Tendra,
+//                Morion Safe) is linked at its new host only once that answers 200; until then at `fallback` or not at all.
+//   Token names  a fill the listing names no symbol for is named from chain: ERC-20 symbol() through Gully RPC, cached;
+//                never "a token" (owner 2026-12-18).
 //   PeddleSwap, Peddles: this server's own venue ledger (server/stats.mjs readStats: their APIs, on chain, DefiLlama).
 //   Products with no public figures yet are listed with their status, never with zeros.
 
@@ -89,13 +92,38 @@ async function receipt(chainId, tx) {
   return j?.result ?? null
 }
 
-/** Reads every source; a failed source is { __error }. Injectable for tests. */
-async function probeOriden() {
-  const r = await fetch(META.oriden.href, { method: 'HEAD', redirect: 'manual', headers: { 'user-agent': UA }, signal: AbortSignal.timeout(TIMEOUT) })
+/** Does a new host answer 200 yet (Oriden, Tendra, Morion Safe)? */
+async function probeHost(url) {
+  const r = await fetch(url, { method: 'HEAD', redirect: 'manual', headers: { 'user-agent': UA }, signal: AbortSignal.timeout(TIMEOUT) })
   return r.status === 200
 }
 
-export async function collect({ get = getJson, getReceipt = receipt, samples = 3, readVenues = () => readStats(), probe = probeOriden } = {}) {
+/** ERC-20 symbol() from chain (string or bytes32 return), through Gully RPC. */
+const SYMBOLS = new Map() // `${chainId}:${token}` -> symbol (a token's symbol does not change; misses are retried next read)
+async function symbolOnChain(chainId, token) {
+  const r = await fetch(RPC(chainId), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'user-agent': UA },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: token, data: '0x95d89b41' }, 'latest'] }),
+    signal: AbortSignal.timeout(TIMEOUT),
+  })
+  return decodeSymbol((await r.json())?.result)
+}
+export function decodeSymbol(hex) {
+  if (typeof hex !== 'string' || !/^0x[0-9a-f]*$/i.test(hex) || hex.length < 66) return null
+  const b = Buffer.from(hex.slice(2), 'hex')
+  let s
+  if (b.length >= 96 && b.readUInt32BE(28) === 32) {
+    const len = b.readUInt32BE(60)
+    s = b.subarray(64, 64 + Math.min(len, 32)).toString('utf8')
+  } else s = b.subarray(0, 32).toString('utf8').replace(/\0+$/, '')
+  s = s.replace(/[^\x20-\x7E]/g, '').trim()
+  return /^[A-Za-z0-9.$+_-]{1,16}$/.test(s) ? s : null
+}
+const shortAddr = (a) => (typeof a === 'string' && /^0x[0-9a-f]{40}$/i.test(a) ? `${a.slice(0, 6)}…${a.slice(-4)}` : 'unknown token')
+
+/** Reads every source; a failed source is { __error }. Injectable for tests. */
+export async function collect({ get = getJson, getReceipt = receipt, samples = 3, readVenues = () => readStats(), probe = probeHost, getSymbol = symbolOnChain } = {}) {
   const keys = Object.keys(SOURCES)
   const out = {}
   try {
@@ -103,11 +131,16 @@ export async function collect({ get = getJson, getReceipt = receipt, samples = 3
   } catch (e) {
     out.venues = { __error: String(e?.message ?? e).slice(0, 160) }
   }
-  try {
-    out.oridenUp = await probe()
-  } catch {
-    out.oridenUp = false
-  }
+  out.up = {}
+  await Promise.all(
+    PRODUCTS.filter((p) => p.probe).map(async (p) => {
+      try {
+        out.up[p.id] = (await probe(p.href)) === true
+      } catch {
+        out.up[p.id] = false
+      }
+    }),
+  )
   await Promise.all(
     keys.map(async (k) => {
       try {
@@ -115,6 +148,22 @@ export async function collect({ get = getJson, getReceipt = receipt, samples = 3
       } catch (e) {
         out[k] = { __error: String(e?.message ?? e).slice(0, 160) }
       }
+    }),
+  )
+  // Token names the listing does not know: read from chain once, then cached.
+  out.symbols = {}
+  const want = new Set()
+  for (const f of out.rhFills?.fills ?? []) for (const side of [f.in, f.out]) if (side && !side.symbol && /^0x[0-9a-f]{40}$/i.test(side.token ?? '') && MAINNETS.has(f.chainId)) want.add(`${f.chainId}:${side.token.toLowerCase()}`)
+  await Promise.all(
+    [...want].map(async (k) => {
+      if (!SYMBOLS.has(k)) {
+        const [c, t] = k.split(':')
+        try {
+          const s = await getSymbol(Number(c), t)
+          if (s) SYMBOLS.set(k, s)
+        } catch {}
+      }
+      if (SYMBOLS.has(k)) out.symbols[k] = SYMBOLS.get(k)
     }),
   )
   // Chain check: the newest fills must be real, successful transactions on their chain.
@@ -356,10 +405,13 @@ export function shapeDoc(raw, now = Date.now()) {
   const built = Object.fromEntries([routerhouse(raw, now), gullycore(raw, now), pay(raw, now), cairn(raw, now), rpc(raw, now), zayden(raw, now), swoop(raw, now), gid(raw, now), venue(raw, 'peddleswap', now), venue(raw, 'peddles', now)].map((x) => [x.id, x]))
   // Every product of the list, in its order; one without a feed carries its status and no figures (never zeros).
   const products = PRODUCTS.map((m) => {
-    const b = built[m.id] ?? { state: m.status === 'live' ? 'nofigures' : m.status, figures: [] }
-    const link = m.id === 'oriden' ? raw.oridenUp === true : m.link !== false
-    const status = m.id === 'oriden' && link ? 'live' : m.status
-    return { ...b, id: m.id, name: m.name, line: m.line, href: m.href, link, status, group: m.group, mark: m.mark, note: b.note }
+    const b = built[m.id] ?? { state: m.status === 'live' || m.status === 'renaming' ? 'nofigures' : m.status, figures: [] }
+    // A new host is linked once it answers 200; until then the old live host (fallback) or no link at all.
+    const up = m.probe ? (raw.up?.[m.id] ?? (m.id === 'oriden' ? raw.oridenUp : false)) === true : true
+    const href = up ? m.href : m.fallback ?? m.href
+    const link = up || !!m.fallback
+    const status = m.id === 'oriden' && up ? 'live' : m.status
+    return { ...b, id: m.id, name: m.name, ...(m.was ? { was: m.was } : {}), line: m.line, href, link, status, group: m.group, mark: m.mark, note: b.note }
   })
   const get = (id, key) => products.find((p) => p.id === id)?.figures.find((f) => f.key === key)
   const total = (label, window, parts) => {
@@ -373,9 +425,10 @@ export function shapeDoc(raw, now = Date.now()) {
     total('Value locked', 'now', [['gullycore', 'tvl'], ['peddleswap', 'tvl'], ['peddles', 'tvl']]),
     total('Fees', '30 d', [['peddles', 'fees30d'], ['routerhouse', 'fees30d'], ['gullypay', 'fees30d']]),
   ]
-  // Live events for toasts: real, on-chain, newest first.
+  // Live events for toasts: real, on-chain, newest first. Token names: the listing's, else the chain's, else a short address.
+  const sym = (c, side) => side?.symbol || raw.symbols?.[`${c}:${String(side?.token ?? '').toLowerCase()}`] || shortAddr(side?.token)
   const events = [
-    ...(raw.rhFills?.fills ?? []).filter((f) => MAINNETS.has(f.chainId)).map((f) => ({ product: 'routerhouse', kind: 'swap', at: new Date(f.ts * 1000).toISOString(), chainId: f.chainId, chain: f.chain, text: `${f.in?.symbol ?? 'a token'} to ${f.out?.symbol ?? 'a token'} via ${f.venue}`, usd: num(f.usd), tx: f.tx })),
+    ...(raw.rhFills?.fills ?? []).filter((f) => MAINNETS.has(f.chainId)).map((f) => ({ product: 'routerhouse', kind: 'swap', at: new Date(f.ts * 1000).toISOString(), chainId: f.chainId, chain: f.chain, text: `${sym(f.chainId, f.in)} to ${sym(f.chainId, f.out)} via ${f.venue}`, usd: num(f.usd), tx: f.tx })),
     ...(raw.core?.data?.items ?? []).filter((i) => MAINNETS.has(i.chainId)).flatMap((i) => (i.feed ?? []).map((e) => ({ product: 'gullycore', kind: e.kind, at: e.at, chainId: i.chainId, chain: CHAIN_NAMES[i.chainId], text: e.kind === 'trade' ? `${e.symbolIn} swapped` : e.kind, usd: num(e.usd), tx: e.txHash }))),
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 20)
   const issues = []
