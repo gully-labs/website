@@ -38,16 +38,25 @@ const { check } = t
 
 const calls = []
 const stub = http.createServer((req, res) => {
-  let raw = ''
-  req.on('data', (c) => (raw += c))
-  req.on('end', () => {
+  const chunks = []
+  req.on('data', (c) => chunks.push(c))
+  req.on('end', async () => {
+    const raw = Buffer.concat(chunks)
     const m = req.url.match(/^\/bot([^/]+)\/(\w+)$/)
     const send = (j) => {
       res.writeHead(200, { 'content-type': 'application/json' })
       res.end(JSON.stringify(j))
     }
     if (!m || m[1] !== TOKEN) return send({ ok: false, description: 'Unauthorized' })
-    const body = raw ? JSON.parse(raw) : {}
+    // The bot uploads its kit avatar at start (setMyProfilePhoto, multipart; server/telegram.mjs syncProfile since
+    // 2026-11-27): a file upload is form data, not JSON.
+    const ct = String(req.headers['content-type'] ?? '')
+    let body = {}
+    if (ct.startsWith('multipart/form-data')) {
+      const fd = await new Response(raw, { headers: { 'content-type': ct } }).formData()
+      body = { multipart: true }
+      for (const [k, v] of fd) body[k] = typeof v === 'string' ? v : { file: true, name: v.name, size: v.size, type: v.type }
+    } else body = raw.length ? JSON.parse(raw.toString('utf8')) : {}
     calls.push({ method: m[2], body })
     if (m[2] === 'getMe') return send({ ok: true, result: { id: BOT_ID, is_bot: true, username: 'GullyMiniTestBot' } })
     if (m[2] === 'getChatMember') return send({ ok: true, result: { status: Number(body.user_id) === OUTSIDER || left.has(Number(body.user_id)) ? 'left' : 'member', user: { id: Number(body.user_id) } } })
