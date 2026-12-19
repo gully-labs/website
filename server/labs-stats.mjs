@@ -294,8 +294,8 @@ function pay(raw, now) {
   const figures = [
     fig('volume30d', '30 d volume', +(d.totals.volumeCents / 100).toFixed(2), 'usd', '30 d', SOURCES.pay(), cVol),
     fig('payments30d', 'Payments', d.totals.payments, 'count', '30 d', SOURCES.pay(), cVol),
-    fig('merchants', 'Merchants', d.totals.merchants, 'count', 'all time', SOURCES.pay(), { ok: true, detail: 'count from the Gully Pay API' }),
-    { key: 'fees30d', label: 'Fees', value: null, unit: 'usd', window: '30 d', source: SOURCES.pay(), state: 'soon', check: 'not published by Gully Pay yet' },
+    fig('merchants', 'Merchants', d.totals.merchants, 'count', 'all time', SOURCES.pay(), { ok: true, detail: 'count from the Tendra API' }),
+    { key: 'fees30d', label: 'Fees', value: null, unit: 'usd', window: '30 d', source: SOURCES.pay(), state: 'soon', check: 'not published by Tendra yet' },
   ]
   const series = (d.daily ?? []).map((x) => ({ t: x.date, v: +(x.volumeCents / 100).toFixed(2) }))
   return { ...p, state: age > STALE_SEC.pay ? 'stale' : 'ok', readAt: iso(at), ageSec: age, figures, series, seriesLabel: 'Payment volume per day, USD, 30 d' }

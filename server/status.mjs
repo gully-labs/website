@@ -33,6 +33,7 @@ import { checkSurfaces } from './surfaces/status.mjs'
 import { status as securityStatus } from './security-engine.mjs'
 import { monitorStats } from './sec-monitor.mjs'
 import * as holders from './holders.mjs'
+import { payName } from './tendra-brand.mjs'
 import { chainHealth as gullyChainHealth, GULLY_CHAIN } from './gully-chain.mjs'
 
 export const INTERVAL_MS = 60_000
@@ -186,7 +187,7 @@ async function checkNewsGate() {
 /* The fee-proxy monitor (server/fee-proxy-monitor.mjs): a treasury set to a fee proxy refuses every checkout, and
    funds sent straight to a proxy are stuck until recovered. */
 function checkFeeProxy() {
-  const name = 'Gully Pay fee proxies'
+  const name = `${payName()} fee proxies`
   const v = feeProxyView()
   if (v.config.length) return [r('pay-feeproxy', 'payments', name, 'down', 'The treasury is set to a fee proxy contract, so checkout is refused until it is changed.')]
   if (!v.running && !v.checkedAt) return [r('pay-feeproxy', 'payments', name, 'off', 'The fee-proxy monitor is not running on this server.')]
@@ -202,7 +203,7 @@ async function checkPayments() {
   if (!chains.length) chains = CHAIN_LIST.filter((c) => !c.testnet && [8453, 1, 56, 42161].includes(c.id))
   const evm = chains.map(async (c) => {
     const id = `pay-${c.key ?? c.id}`
-    const name = `Gully Pay RPC: ${c.name}`
+    const name = `${payName()} RPC: ${c.name}`
     try {
       const { out, ms } = await timed(() => rpc(c.id, 'eth_blockNumber', []))
       const block = typeof out === 'string' ? Number(BigInt(out)) : null
@@ -213,7 +214,7 @@ async function checkPayments() {
     }
   })
   const sol = (async () => {
-    const name = 'Gully Pay RPC: Solana'
+    const name = `${payName()} RPC: Solana`
     try {
       const { out, ms } = await timed(() => solanaRpc('getSlot', []))
       const slot = Number(out)

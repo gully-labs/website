@@ -30,7 +30,7 @@ export const SITE_MANIFEST = {
   id: '/',
   name: 'Gully Labs',
   short_name: 'Gully Labs',
-  description: 'Gully Labs builds and releases Web3 projects: live fair-price tracker, Holder Maps, Gully Pay and more.',
+  description: 'Gully Labs builds and releases Web3 projects: live fair-price tracker, Holder Maps, Tendra and more.',
   start_url: '/',
   scope: '/',
   display: 'standalone',

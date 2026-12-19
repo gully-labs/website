@@ -19,6 +19,7 @@ import { handleDeepcoreLaunches } from './server/deepcore.mjs'
 import { handleSolana } from './server/solana-routes.mjs'
 import { handleHolders } from './server/holders.mjs'
 import { handleEcosystem } from './server/ecosystem.mjs'
+import { tendraSource } from './server/tendra-brand.mjs'
 import { buildPrecacheList, generateSw, versionStamp } from './server/pwa-build.mjs'
 
 // The service worker (server/pwa.mjs holds its rules): emitted as dist/sw.js with the app shell's precache list and a
@@ -33,6 +34,19 @@ function pwaServiceWorker(): Plugin {
       const html = bundle['index.html']
       const indexHtml = html && html.type === 'asset' ? String(html.source) : ''
       this.emitFile({ type: 'asset', fileName: 'sw.js', source: generateSw({ precache, version: versionStamp(precache, indexHtml) }) })
+    },
+  }
+}
+
+// Gully Pay is named Tendra (owner, 2026-12-18): with VITE_TENDRA_BRAND on, the copy of every page but the legal texts
+// says so (server/tendra-brand.mjs; the server-drawn pages read TENDRA_BRAND).
+function tendraCopy(): Plugin {
+  return {
+    name: 'tendra-copy',
+    enforce: 'pre',
+    transform(code, id) {
+      const out = tendraSource(code, id)
+      return out === null ? null : { code: out, map: null }
     },
   }
 }
@@ -196,5 +210,5 @@ function serverModules(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), mockContactApi(), statsApi(), trackerApi(), serverModules(), preloadFonts(), pwaServiceWorker()],
+  plugins: [tendraCopy(), react(), tailwindcss(), mockContactApi(), statsApi(), trackerApi(), serverModules(), preloadFonts(), pwaServiceWorker()],
 })

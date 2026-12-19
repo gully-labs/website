@@ -29,6 +29,7 @@
 // A trailing "!" opens the route as a new message instead of editing (used on Gully AI answers, so an
 // answer is never overwritten by the next screen).
 
+import { payName } from './tendra-brand.mjs'
 import { TZ, dayLA, timeLA } from './time-la.mjs'
 import { holderHomeUrl, holderPageUrl, securityUrl } from './hosts.mjs'
 export const SITE = 'https://gullylabs.xyz'
@@ -202,7 +203,7 @@ export function helpView(linked) {
     '/security · 🛡 Gully Security: contract scans, Gully Score and monitors',
     '/score 0x… · the Gully Score of a contract (add <code>base</code>, <code>ethereum</code>…)',
     '/ask · ask Zayden (Gully AI) a question',
-    '/more · every Gully product: Gully Pay, Gully RPC, Gully Chain, HolderMaps, Gully Security, Gully AI, ICEKUT',
+    `/more · every Gully product: ${payName()}, Gully RPC, Gully Chain, HolderMaps, Gully Security, Gully AI, ICEKUT`,
     '/contact · 💬 write to the Gully Labs team (we reply here)',
     '/app · open the Gully app inside Telegram',
     ...(linked ? ['/alerts · your alerts', '/monitors · your contract monitors', '/stop · unlink this chat'] : ['🔔 Want alerts? Link your wallet: app dashboard (app.gullylabs.xyz), Alerts tab, Connect Telegram.']),
@@ -297,7 +298,7 @@ export const moreView = () => ({
     '🔀 <b>RouterHouse</b>: swaps at the best price across every venue, by Gully Core.',
     '🪨 <b>Cairn</b>: prices for apps on Kinetiq Elysium, stocks included. Free to read.',
     '🧱 <b>Gully Core</b>: launchpad and DEX contracts on five mainnets.',
-    '🧾 <b>Gully Pay</b>: stablecoin checkout; Pay with Gully on Base, BNB Chain and Robinhood Chain.',
+    `🧾 <b>${payName()}</b>: stablecoin checkout; Pay with Gully on Base, BNB Chain and Robinhood Chain.`,
     '📣 <b>Swoop Ads</b>: the ad network that pays creators, paid in USD.',
     '🪪 <b>Gully ID</b>: one account and wallet for every Gully app.',
     '🔌 <b>Gully RPC</b>: connect your app to every chain we serve.',
@@ -308,7 +309,7 @@ export const moreView = () => ({
   ].join('\n'),
   keyboard: [
     [ubtn('🔀 RouterHouse ↗', PRODUCT_URLS.routerhouse), ubtn('🪨 Cairn ↗', PRODUCT_URLS.cairn)],
-    [ubtn('🧱 Gully Core ↗', PRODUCT_URLS.core), ubtn('🧾 Gully Pay ↗', PRODUCT_URLS.pay)],
+    [ubtn('🧱 Gully Core ↗', PRODUCT_URLS.core), ubtn(`🧾 ${payName()} ↗`, PRODUCT_URLS.pay)],
     [ubtn('📣 Swoop Ads ↗', PRODUCT_URLS.swoop), ubtn('🪪 Gully ID ↗', PRODUCT_URLS.id)],
     [ubtn('🔌 Gully RPC ↗', PRODUCT_URLS.rpc), ubtn('⛓ Gully Chain ↗', PRODUCT_URLS.chain)],
     [ubtn('🎬 kre8 (testnet) ↗', PRODUCT_URLS.kre8), ubtn('👥 HolderMaps ↗', PRODUCT_URLS.holdermaps)],

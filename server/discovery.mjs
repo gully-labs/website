@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { tendraText, tendraOn } from './tendra-brand.mjs'
 
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data')
 const FILES = {
@@ -13,7 +14,10 @@ const FILES = {
 }
 const cache = new Map()
 const body = (file) => {
-  if (!cache.has(file)) cache.set(file, fs.readFileSync(path.join(DIR, file)))
+  if (!cache.has(file)) {
+    const raw = fs.readFileSync(path.join(DIR, file))
+    cache.set(file, tendraOn() ? Buffer.from(tendraText(raw.toString('utf8'))) : raw)
+  }
   return cache.get(file)
 }
 

@@ -20,6 +20,7 @@
 //
 // Nothing is invented: a source that cannot be read is null (or `up: false` for a probe), never zero.
 
+import { payName } from './tendra-brand.mjs'
 import { keccak_256 } from './vendor/noble.mjs'
 
 const TTL = 60_000
@@ -64,8 +65,8 @@ export const SURFACES = [
   // Gully Offerwall (OfferwallManager on chain 485590, built on Gully Quests): its public stats answer JSON.
   { key: 'offerwall', group: 'chain', name: 'Swoop Ads API', url: 'https://offers.kre8.fun', probe: 'https://offers.kre8.fun/v1/stats' },
   { key: 'gully-id', group: 'labs', name: 'Gully ID', url: 'https://gullyid.xyz', probe: 'https://gullyid.xyz/health' },
-  { key: 'pay', group: 'labs', name: 'Gully Pay', url: 'https://gullypay.xyz', probe: 'https://gullypay.xyz/api/status' },
-  { key: 'x402', group: 'labs', name: 'Gully Pay x402', url: 'https://gullypay.xyz/api/x402/status' },
+  { key: 'pay', group: 'labs', name: payName(), url: 'https://gullypay.xyz', probe: 'https://gullypay.xyz/api/status' },
+  { key: 'x402', group: 'labs', name: `${payName()} x402`, url: 'https://gullypay.xyz/api/x402/status' },
   { key: 'rpc-site', group: 'labs', name: 'Gully RPC', url: 'https://gullyrpc.xyz', probe: 'https://gullyrpc.xyz/status.json' },
   { key: 'rpc-app', group: 'labs', name: 'Gully RPC app', url: 'https://app.gullyrpc.xyz' },
   { key: 'rpc-gateway', group: 'labs', name: 'Gully RPC gateway', url: 'https://rpc.gullyrpc.xyz' },

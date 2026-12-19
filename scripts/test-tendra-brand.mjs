@@ -186,3 +186,17 @@ test('kit: every copied file is byte-identical to the frozen kit (its MANIFEST.s
   const sums = Object.fromEntries(fs.readFileSync(path.join(ROOT, 'public/corp/SHA256SUMS'), 'utf8').trim().split('\n').map((l) => { const [h, f] = l.split(/\s+\*?/); return [f, h] }))
   for (const f of Object.values(T.TENDRA_BOARD_MARK)) assert.equal(sha(path.join(ROOT, 'public/corp/marks', f)), sums[f], f)
 })
+
+test('whole pages and the React copy: every page but the legal texts says Tendra with the switch on', () => {
+  const page = '<title>Gully Pay for merchants</title><a href="https://gullypay.xyz/docs">Gully Pay docs</a>'
+  assert.equal(T.tendraPage(page, '/downloads', false), page)
+  assert.equal(T.tendraPage(page, '/downloads', true), '<title>Tendra for merchants</title><a href="https://gullypay.xyz/docs">Tendra docs</a>')
+  for (const p of ['/legal', '/legal/merchant-terms', '/terms', '/privacy']) assert.equal(T.tendraPage(page, p, true), page, p)
+  const code = "const a = 'Gully Pay RPC: ' // /gully-pay gullypay.xyz"
+  assert.equal(T.tendraSource(code, '/app/src/components/status/StatusBoard.tsx', true), "const a = 'Tendra RPC: ' // /gully-pay gullypay.xyz")
+  assert.equal(T.tendraSource(code, '/app/src/components/status/StatusBoard.tsx', false), null)
+  for (const f of ['/app/src/pages/legal/Terms.tsx', '/app/src/holdermaps/HmLegal.tsx', '/app/src/data/productBrands.ts', '/app/node_modules/x/index.ts', '/app/src/index.css']) assert.equal(T.tendraSource(code, f, true), null, f)
+  assert.deepEqual([T.payName(false), T.payName(true)], ['Gully Pay', 'Tendra'])
+  // The status page reads the chain out of the check's name: both sides change together.
+  assert.match(fs.readFileSync(path.join(ROOT, 'server/status.mjs'), 'utf8'), /`\$\{payName\(\)\} RPC: \$\{c\.name\}`/)
+})
