@@ -39,7 +39,7 @@ test('the generated client view is what the committed copy generates', () => {
 test('the reading is sane: live mainnets first, every chain has a mark this site serves, Multisig chains flagged', () => {
   assert.ok(reading.chains.length >= 6)
   assert.equal(reading.chains[0].status, 'live')
-  assert.ok(reading.liveMainnets.length >= 1 && reading.testnets.length >= 1)
+  assert.ok(reading.liveMainnets.length >= 1)
   for (const c of reading.chains) assert.ok(c.logo && (c.logo.startsWith('http') || fs.existsSync(path.join(ROOT, 'public', c.logo))), `${c.key}: ${c.logo}`)
   assert.ok(reading.multisigChains.length >= 2)
   assert.match(reading.multisigUrl, /^https:\/\/gullymultisig\.xyz$/)

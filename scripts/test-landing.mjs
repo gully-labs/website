@@ -147,7 +147,7 @@ test('an all-zero chart keeps its resting line and says so; a chart with activit
 test('the footer is the one catalog (server/data/footer.json): compact, no link twice, no retired name; every project tile is on /projects', () => {
   const F = JSON.parse(fs.readFileSync(new URL('../server/data/footer.json', import.meta.url), 'utf8'))
   assert.ok(!fs.existsSync(new URL('../server/data/footer-app.json', import.meta.url)), 'one footer catalog: footer-app.json is gone')
-  assert.deepEqual(F.columns.map((c) => c.title), ['Products', 'Company', 'Follow'])
+  assert.deepEqual(F.columns.map((c) => c.title), ['Products', 'Tools', 'Company', 'Follow'])
   for (const c of F.columns) assert.ok(c.links.length <= (c.wide ? 20 : 8), `${c.title}: ${c.links.length} rows`)
   const all = [...F.columns.flatMap((c) => c.links), ...F.legal]
   const heads = F.columns.filter((c) => c.href).map((c) => ({ label: c.title, href: c.href }))
@@ -206,7 +206,7 @@ test('the chain picker is the Gully Core manifest reading: every mainnet, its st
   const { chains: every, liveMainnets } = C.gullyCore()
   // Mainnets only (owner, 2026-12-01): the test network is on its own site.
   const chains = L.mainnets()
-  assert.ok(chains.length >= 5 && liveMainnets.length >= 1 && chains.length < every.length)
+  assert.ok(chains.length >= 5 && liveMainnets.length >= 1 && chains.length === every.filter((x) => x.kind !== 'testnet').length)
   for (const c of every.filter((x) => x.kind === 'testnet')) assert.ok(!phtml.includes(`data-chain="${c.key}"`) && !phtml.includes(c.cta?.href ?? 'no testnet app'), `${c.key} is not in the picker`)
   for (const c of chains) {
     assert.ok(phtml.includes(`data-chain="${c.key}"`), c.key)

@@ -1,10 +1,10 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Gully AI",
+    "title": "Zayden",
     "version": "0.1.0",
     "summary": "Ask questions about Gully Labs products and get answers with sources.",
-    "description": "Gully AI answers questions about Gully Labs and its products from the public docs and from live public figures, and always names its sources. This document covers the public HTTP routes: ask a question, rate the answer, and read what Gully AI knows and whether it is answering now.\n\n## Calling it\n\nNo key is needed. Every POST must carry the header `X-Requested-With: gully` and a JSON body. That header cannot be sent from a page on another site, so call the POST routes from your server or from the command line. The two GET routes (status and knowledge) are readable from any origin, including a browser page.\n\n## Limits\n\n| What | Limit |\n|---|---|\n| Question length | 500 characters |\n| Request body | 16 KB |\n| History read | last 4 entries, 600 characters each |\n| Questions from one place | 6 a minute, 60 a day |\n| Written answers, whole service | about 2,000 a day |\n| Docs-passages answers from one place (when the service is full or busy) | 20 a minute, 200 a day |\n| Ratings from one place | 30 a minute, for answers of the last 24 hours |\n\nThese are the defaults; the operators may change them, and `GET /api/ask/knowledge` reports the values in force. One place means one IPv4 address or one IPv6 /64. A day runs on US Pacific time. Over a limit the answer is HTTP 429, with a `Retry-After` header (seconds) on questions. No `X-RateLimit-*` headers are sent. When the whole service has reached its daily limit a question is still answered with HTTP 200, as docs passages with no generated text (`degraded` is set).\n\n## Errors\n\nEvery error is JSON: `{ \"error\": \"<plain words>\" }`, sometimes with a short `code`. Rely on the HTTP status first; most errors carry no code.\n\n| HTTP | code | Meaning |\n|---|---|---|\n| 202 | pending | The transaction is not in a block yet. Ask again shortly. |\n| 400 | none | The body is not the expected JSON, a field is missing or malformed, the question is empty or too long, or the question looks like a private key or recovery phrase. |\n| 400 | bad_input | The transaction hash is not 0x followed by 64 hex characters. |\n| 400 | wrong_chain | Only Gully Chain Testnet is supported for now. |\n| 402 | credits | Not enough credits. Nothing is charged today; this answer exists for a later paid tier. |\n| 403 | none | The `X-Requested-With: gully` header is missing. |\n| 404 | none | The answer can no longer be rated (unknown id or past the rating window), or the route is not switched on yet. |\n| 404 | not_found | No transaction with that hash was found on Gully Chain Testnet. |\n| 405 | none | Wrong method. Questions, ratings and explanations are POST; status and knowledge are GET. |\n| 413 | none | The request body is too large. |\n| 429 | none | Too many requests from one place this minute or today. Wait `Retry-After` seconds when the header is present. |\n| 429 | none | The service has answered as many requests as it can today. Resets at the start of the next day (US Pacific time). On questions this is not an error: the answer becomes docs passages instead. |\n| 500 | none | The rating could not be saved. Try again. |\n| 502 | none | The answer could not be written just now. Try again. |\n| 503 | none | Gully AI is not available yet (`configured` is false), busy, or its writing service did not answer and no docs passages could be found. Try again shortly. |\n| 503 | busy | Too many answers are being written at once. Try again in a minute. |\n| 503 | provider-unavailable | The writing service is unavailable. Try again later. |\n| 503 | unavailable | The chain could not be read just now. Try again shortly. |\n\n## Good to know\n\nAnswers are information only: no advice and no predictions. Questions are logged without a raw IP address (a salted hash only) and kept for a limited time; the knowledge route gives the details and how to ask for deletion.",
+    "description": "Zayden answers questions about Gully Labs and its products from the public docs and from live public figures, and always names its sources. This document covers the public HTTP routes: ask a question, rate the answer, and read what Zayden knows and whether it is answering now.\n\n## Calling it\n\nNo key is needed. Every POST must carry the header `X-Requested-With: gully` and a JSON body. That header cannot be sent from a page on another site, so call the POST routes from your server or from the command line. The two GET routes (status and knowledge) are readable from any origin, including a browser page.\n\n## Limits\n\n| What | Limit |\n|---|---|\n| Question length | 500 characters |\n| Request body | 16 KB |\n| History read | last 4 entries, 600 characters each |\n| Questions from one place | 6 a minute, 60 a day |\n| Written answers, whole service | about 2,000 a day |\n| Docs-passages answers from one place (when the service is full or busy) | 20 a minute, 200 a day |\n| Ratings from one place | 30 a minute, for answers of the last 24 hours |\n\nThese are the defaults; the operators may change them, and `GET /api/ask/knowledge` reports the values in force. One place means one IPv4 address or one IPv6 /64. A day runs on US Pacific time. Over a limit the answer is HTTP 429, with a `Retry-After` header (seconds) on questions. No `X-RateLimit-*` headers are sent. When the whole service has reached its daily limit a question is still answered with HTTP 200, as docs passages with no generated text (`degraded` is set).\n\n## Errors\n\nEvery error is JSON: `{ \"error\": \"<plain words>\" }`, sometimes with a short `code`. Rely on the HTTP status first; most errors carry no code.\n\n| HTTP | code | Meaning |\n|---|---|---|\n| 202 | pending | The transaction is not in a block yet. Ask again shortly. |\n| 400 | none | The body is not the expected JSON, a field is missing or malformed, the question is empty or too long, or the question looks like a private key or recovery phrase. |\n| 400 | bad_input | The transaction hash is not 0x followed by 64 hex characters. |\n| 400 | wrong_chain | Only Gully Chain Testnet is supported for now. |\n| 402 | credits | Not enough credits. Nothing is charged today; this answer exists for a later paid tier. |\n| 403 | none | The `X-Requested-With: gully` header is missing. |\n| 404 | none | The answer can no longer be rated (unknown id or past the rating window), or the route is not switched on yet. |\n| 404 | not_found | No transaction with that hash was found on Gully Chain Testnet. |\n| 405 | none | Wrong method. Questions, ratings and explanations are POST; status and knowledge are GET. |\n| 413 | none | The request body is too large. |\n| 429 | none | Too many requests from one place this minute or today. Wait `Retry-After` seconds when the header is present. |\n| 429 | none | The service has answered as many requests as it can today. Resets at the start of the next day (US Pacific time). On questions this is not an error: the answer becomes docs passages instead. |\n| 500 | none | The rating could not be saved. Try again. |\n| 502 | none | The answer could not be written just now. Try again. |\n| 503 | none | Zayden is not available yet (`configured` is false), busy, or its writing service did not answer and no docs passages could be found. Try again shortly. |\n| 503 | busy | Too many answers are being written at once. Try again in a minute. |\n| 503 | provider-unavailable | The writing service is unavailable. Try again later. |\n| 503 | unavailable | The chain could not be read just now. Try again shortly. |\n\n## Good to know\n\nAnswers are information only: no advice and no predictions. Questions are logged without a raw IP address (a salted hash only) and kept for a limited time; the knowledge route gives the details and how to ask for deletion.",
     "x-generated-by": "scripts/gen-openapi.mjs"
   },
   "servers": [
@@ -16,11 +16,11 @@
   "tags": [
     {
       "name": "Ask",
-      "description": "Ask Gully AI a question about Gully Labs and its products, and rate the answer."
+      "description": "Ask Zayden a question about Gully Labs and its products, and rate the answer."
     },
     {
       "name": "About",
-      "description": "What Gully AI knows, where a question goes and whether it is answering now."
+      "description": "What Zayden knows, where a question goes and whether it is answering now."
     },
     {
       "name": "Explain",
@@ -34,7 +34,7 @@
         "tags": [
           "Ask"
         ],
-        "summary": "Ask Gully AI a question",
+        "summary": "Ask Zayden a question",
         "description": "Answers one question about Gully Labs and its products from the public docs, with numbered sources. Some answers also read live public figures (for example a plan price in USD or the status page) and return them as cards.\n\n**Limits.** A question is at most 500 characters and the body at most 16 KB. One visitor may ask 6 questions a minute and 60 a day. The service as a whole writes about 2,000 answers a day.\n\n**History.** Send the earlier turns of the same conversation in `history`. Only the last 4 entries are read and each is cut to 600 characters.\n\n**When the service is full or its writing service is down** the answer is still HTTP 200: `degraded` names the reason, `model` is null and `answer` holds the closest docs passages with links, with no generated text. The `X-Ask-Degraded` header carries the same reason.\n\n**Streaming.** Send `Accept: text/event-stream` to get server-sent events: zero or more `status` events (`{ \"stage\": ... }`), then one `answer` event with the same JSON as the plain answer, or one `error` event (`{ \"error\", \"status\", \"code\"? }`). A request refused before work starts (bad body, missing header, over the limit) is answered with a plain JSON error and its HTTP status, not a stream. Once the stream is open the HTTP status is 200 even when it ends in an `error` event.\n\n**Privacy.** Emails, phone numbers and keys in a question are masked before it is logged or sent on. Never send a private key or recovery phrase: such a question is refused. `GET /api/ask/knowledge` says where a question goes and what is kept.\n\nA visitor signed in to the Gully Labs app in the same browser can also ask about their own workspace; `signedIn` says whether that applied. No key is needed.\n\nInformation only: no advice and no predictions.",
         "security": [],
         "parameters": [
@@ -71,7 +71,7 @@
                 "question": {
                   "summary": "One question",
                   "value": {
-                    "question": "What does Gully AI know about?"
+                    "question": "What does Zayden know about?"
                   }
                 },
                 "followUp": {
@@ -81,7 +81,7 @@
                     "history": [
                       {
                         "role": "user",
-                        "content": "What does Gully AI know about?"
+                        "content": "What does Zayden know about?"
                       },
                       {
                         "role": "assistant",
@@ -126,11 +126,11 @@
                     "summary": "A written answer",
                     "value": {
                       "id": "a_AAAAAAAAAAAAAAAA",
-                      "answer": "Gully AI answers questions about Gully Labs products from the public docs [1].",
+                      "answer": "Zayden answers questions about Gully Labs products from the public docs [1].",
                       "citations": [
                         {
                           "n": 1,
-                          "title": "Gully AI",
+                          "title": "Zayden",
                           "url": "https://docs.gullylabs.xyz/gully-ai",
                           "source": "docs"
                         }
@@ -148,11 +148,11 @@
                     "summary": "Docs passages while the service is full",
                     "value": {
                       "id": "a_AAAAAAAAAAAAAAAA",
-                      "answer": "Gully AI has answered as many questions as it can today, so this is not a written answer. These are the closest passages from our docs (no generated text):\n\n[1] Gully AI · Limits: Each visitor can ask a few questions a minute.",
+                      "answer": "Zayden has answered as many questions as it can today, so this is not a written answer. These are the closest passages from our docs (no generated text):\n\n[1] Zayden · Limits: Each visitor can ask a few questions a minute.",
                       "citations": [
                         {
                           "n": 1,
-                          "title": "Gully AI",
+                          "title": "Zayden",
                           "url": "https://docs.gullylabs.xyz/gully-ai",
                           "source": "docs"
                         }
@@ -174,7 +174,7 @@
                   "type": "string",
                   "description": "Server-sent events. Each event is `event: <name>` then `data: <one line of JSON>` then a blank line. Names: `status` (data: StreamStatus), `answer` (data: Answer), `error` (data: StreamError). The stream closes after `answer` or `error`."
                 },
-                "example": "event: status\ndata: {\"stage\":\"thinking\"}\n\nevent: status\ndata: {\"stage\":\"writing\"}\n\nevent: answer\ndata: {\"id\":\"a_AAAAAAAAAAAAAAAA\",\"answer\":\"Gully AI answers questions about Gully Labs products from the public docs [1].\",\"citations\":[{\"n\":1,\"title\":\"Gully AI\",\"url\":\"https://docs.gullylabs.xyz/gully-ai\",\"source\":\"docs\"}],\"live\":[],\"cards\":[],\"actions\":[],\"usedTools\":[],\"model\":\"example-model\",\"retrieval\":\"bm25\",\"signedIn\":false}\n\n"
+                "example": "event: status\ndata: {\"stage\":\"thinking\"}\n\nevent: status\ndata: {\"stage\":\"writing\"}\n\nevent: answer\ndata: {\"id\":\"a_AAAAAAAAAAAAAAAA\",\"answer\":\"Zayden answers questions about Gully Labs products from the public docs [1].\",\"citations\":[{\"n\":1,\"title\":\"Zayden\",\"url\":\"https://docs.gullylabs.xyz/gully-ai\",\"source\":\"docs\"}],\"live\":[],\"cards\":[],\"actions\":[],\"usedTools\":[],\"model\":\"example-model\",\"retrieval\":\"bm25\",\"signedIn\":false}\n\n"
               }
             }
           },
@@ -273,7 +273,7 @@
             }
           },
           "503": {
-            "description": "Gully AI is not available yet, or it is busy and no docs passages could be returned.",
+            "description": "Zayden is not available yet, or it is busy and no docs passages could be returned.",
             "content": {
               "application/json": {
                 "schema": {
@@ -291,12 +291,12 @@
           {
             "lang": "curl",
             "label": "JSON",
-            "source": "curl -X POST https://gullylabs.xyz/api/ask -H \"Content-Type: application/json\" -H \"X-Requested-With: gully\" -d '{\"question\":\"What does Gully AI know about?\"}'"
+            "source": "curl -X POST https://gullylabs.xyz/api/ask -H \"Content-Type: application/json\" -H \"X-Requested-With: gully\" -d '{\"question\":\"What does Zayden know about?\"}'"
           },
           {
             "lang": "curl",
             "label": "Stream",
-            "source": "curl -X POST https://gullylabs.xyz/api/ask -N -H \"Accept: text/event-stream\" -H \"Content-Type: application/json\" -H \"X-Requested-With: gully\" -d '{\"question\":\"What does Gully AI know about?\"}'"
+            "source": "curl -X POST https://gullylabs.xyz/api/ask -N -H \"Accept: text/event-stream\" -H \"Content-Type: application/json\" -H \"X-Requested-With: gully\" -d '{\"question\":\"What does Zayden know about?\"}'"
           }
         ]
       }
@@ -307,8 +307,8 @@
         "tags": [
           "About"
         ],
-        "summary": "Whether Gully AI is answering now",
-        "description": "Whether Gully AI is set up, how many docs passages it can search, when they were last refreshed and whether today's service limit is near. Read-only, no key, readable from any origin. Cached for 60 seconds. HEAD is accepted too.",
+        "summary": "Whether Zayden is answering now",
+        "description": "Whether Zayden is set up, how many docs passages it can search, when they were last refreshed and whether today's service limit is near. Read-only, no key, readable from any origin. Cached for 60 seconds. HEAD is accepted too.",
         "security": [],
         "responses": {
           "200": {
@@ -368,8 +368,8 @@
         "tags": [
           "About"
         ],
-        "summary": "What Gully AI knows and where a question goes",
-        "description": "The sources Gully AI answers from, grouped by product (Covered, Thin or Missing), the services that receive the text of a question, what is logged and for how long, how to ask for deletion, and the limits in force. Read-only, no key, readable from any origin. Cached for 300 seconds. HEAD is accepted too.",
+        "summary": "What Zayden knows and where a question goes",
+        "description": "The sources Zayden answers from, grouped by product (Covered, Thin or Missing), the services that receive the text of a question, what is logged and for how long, how to ask for deletion, and the limits in force. Read-only, no key, readable from any origin. Cached for 300 seconds. HEAD is accepted too.",
         "security": [],
         "responses": {
           "200": {
@@ -391,13 +391,13 @@
                   "products": [
                     {
                       "id": "ai",
-                      "name": "Gully AI",
+                      "name": "Zayden",
                       "status": "Covered",
                       "passages": 12,
                       "lastIndexedAt": "2026-01-01T00:00:00.000Z",
                       "pages": [
                         {
-                          "title": "Gully AI",
+                          "title": "Zayden",
                           "url": "https://docs.gullylabs.xyz/gully-ai",
                           "updatedAt": "2026-01-01T00:00:00.000Z"
                         }
@@ -421,7 +421,7 @@
                   "updatedAt": "2026-01-01T00:00:00.000Z",
                   "retrieval": "bm25",
                   "owned": false,
-                  "note": "Gully AI is software written around third-party model providers.",
+                  "note": "Zayden is software written around third-party model providers.",
                   "providers": [
                     {
                       "name": "Example provider",
@@ -1391,7 +1391,7 @@
         "properties": {
           "configured": {
             "type": "boolean",
-            "description": "false while Gully AI is not set up: questions are answered with 503."
+            "description": "false while Zayden is not set up: questions are answered with 503."
           },
           "model": {
             "type": "string",
@@ -1477,7 +1477,7 @@
                     "Thin",
                     "Missing"
                   ],
-                  "description": "How much Gully AI has to answer from for this product."
+                  "description": "How much Zayden has to answer from for this product."
                 },
                 "passages": {
                   "type": "integer"
@@ -1576,7 +1576,7 @@
           },
           "owned": {
             "type": "boolean",
-            "description": "false: Gully AI is software around third-party model providers, not a model Gully Labs trains or hosts."
+            "description": "false: Zayden is software around third-party model providers, not a model Gully Labs trains or hosts."
           },
           "note": {
             "type": "string"
@@ -2041,7 +2041,7 @@
           },
           "configured": {
             "type": "boolean",
-            "description": "false on the 503 sent while Gully AI is not set up."
+            "description": "false on the 503 sent while Zayden is not set up."
           }
         }
       }
@@ -2188,7 +2188,7 @@
     {
       "code": null,
       "http": 503,
-      "meaning": "Gully AI is not available yet (`configured` is false), busy, or its writing service did not answer and no docs passages could be found. Try again shortly.",
+      "meaning": "Zayden is not available yet (`configured` is false), busy, or its writing service did not answer and no docs passages could be found. Try again shortly.",
       "operations": [
         "askQuestion"
       ]

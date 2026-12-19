@@ -9,7 +9,6 @@
 //   bot_discord   GET /users/@me and GET /applications/@me with the bot token: the token works, the bot belongs to the saved
 //                 application id, and the saved public key is the application's (verify_key).
 //   bot_telegram  getMe with the token.
-//   bot_gullybots GET https://status.gullylabs.xyz/api/status.json: the public "Telegram bots" row (no token involved).
 // One action writes to Discord (not a message): "Register slash commands" (PUT the command list; the same call is idempotent).
 // Steps in the guides are from the Discord / Telegram / Neynar docs as known on 2026-11-25; every guide says to check the page.
 
@@ -146,7 +145,7 @@ export async function runBotCheck(id, read, fetchImpl = fetch) {
   const g = BOT_GROUPS.find((x) => x.id === id)
   if (!g || !g.test) return { ok: false, status: 404, result: 'unknown', detail: 'No such check.' }
   const missing = g.fields.filter((x) => !x.optional && !read(x.name)).map((x) => x.label)
-  if (g.test !== 'gullybots' && g.test !== 'telegram' && missing.length) return { ok: false, status: 200, result: 'incomplete', detail: `Not set yet: ${missing.join(', ')}.` }
+  if (g.test !== 'telegram' && missing.length) return { ok: false, status: 200, result: 'incomplete', detail: `Not set yet: ${missing.join(', ')}.` }
   try {
     if (g.test === 'discord') {
       const auth = { authorization: `Bot ${read('DISCORD_BOT_TOKEN')}` }
@@ -167,13 +166,6 @@ export async function runBotCheck(id, read, fetchImpl = fetch) {
       const r = await getJson(fetchImpl, `${TELEGRAM()}/bot${t}/getMe`)
       if (r.status === 200 && r.data?.ok) return { ok: true, status: 200, result: 'ok', detail: `Telegram answers as @${clip(r.data.result?.username)}.` }
       return { ok: false, status: 200, result: 'rejected', detail: r.status === 401 || r.status === 404 ? 'Telegram did not accept this token.' : `Telegram answered ${r.status}.` }
-    }
-    if (g.test === 'gullybots') {
-      const r = await getJson(fetchImpl, STATUS_URL())
-      const row = (r.data?.services ?? []).find((s) => s?.id === 'telegram-bots')
-      if (!row) return { ok: false, status: 200, result: 'unknown', detail: 'The status page has no Telegram bots row just now.' }
-      const up = row.status === 'up'
-      return { ok: up, status: 200, result: up ? 'ok' : 'down', detail: up ? 'Status page: Telegram bots are posting.' : `Status page: Telegram bots row is ${clip(row.status)}. The details are on the internal status page (which bot has not posted in its window).` }
     }
   } catch {
     return { ok: false, status: 200, result: 'unreachable', detail: 'The service could not be reached just now. Try again later.' }

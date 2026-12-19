@@ -1,6 +1,6 @@
 # Gully Labs
 
-> Gully Labs builds onchain tools: a tracker of tokenised stocks against their fair price, the Holder Map, Gully Pay, Gully Security, Gully AI and a Telegram bot, plus the projects the team has shipped: the Peddle family for trading and DeFi (PeddleSwap, the official DEX of Gully Chain, at https://peddleswap.xyz; Peddles, a launchpad at https://peddles.xyz) and Gully Chain. Everything below is public.
+> Gully Labs builds onchain tools: a tracker of tokenised stocks against their fair price, the Holder Map, Gully Pay, Gully Security, Zayden and a Telegram bot, plus the projects the team has shipped: the Peddle family for trading and DeFi (PeddleSwap, a DEX, at https://peddleswap.xyz; Peddles, a launchpad at https://peddles.xyz) and Morion, our chain, coming soon. Everything below is public.
 
 Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github.com/gully-labs. Telegram news: https://t.me/GullyLabsNews. Bot: https://t.me/GullyLabsBot.
 
@@ -21,34 +21,34 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Holder Map alerts](https://docs.gullylabs.xyz/holder-map) (live): Alerts when the largest cluster or the top-10 share of a token reaches a level or drops, by Telegram or webhook.
 - [Deep check](https://docs.gullylabs.xyz/holder-map) (live): A paid, bounded investigation of one token that traces where top holders were funded from, shared funders, the deployer's record and snipers.
 - [Launchpad partner webhooks](https://docs.gullylabs.xyz/holder-map) (live): Lets a launchpad tell Gully Labs about a new token and receive a signed risk flag when the pre-built Holder Map shows warning signs.
-- [Invoices and pay links](https://gullypay.xyz/docs) (live): Non-custodial crypto billing: invoices and reusable pay links where the payer sends a plain transfer straight to the treasury (or the merchant), read back from the chain.
+- [Invoices and pay links](https://tendrahq.xyz/docs) (live): Non-custodial crypto billing: invoices and reusable pay links where the payer sends a plain transfer straight to the treasury (or the merchant), read back from the chain.
 - [Solana Pay](https://docs.gullylabs.xyz/solana-pay) (live): Takes SOL, USDC and USDT on Solana through Solana Pay transfer requests with a per-quote reference key.
-- [Signed payment webhooks](https://gullypay.xyz/docs) (live): Sends signed events when an invoice is paid, expires or is cancelled.
-- [Pay with crypto button](https://gullypay.xyz/docs) (live): An optional script that opens a Gully Pay checkout in a popup from a normal link.
-- [Live gas costs per chain](https://gullypay.xyz/docs) (live): Shows what a Gully Pay payment costs in gas right now on each payment chain.
-- [Merchant checkout](https://gullypay.xyz/docs) (live): Lets any workspace run its own non-custodial crypto checkout, paid straight into its own wallets, for a transaction fee only.
-- [Fee split and no-stuck-funds guards](https://gullypay.xyz/docs) (live): Collects the merchant fee inside the payment through Request Network's ERC20FeeProxy on stablecoins, with guards so funds can never end up stuck in the proxy.
-- [One-click Safe deployment](https://gullypay.xyz/docs) (live): Deploys a Safe multisig at the same address on another chain from inside the app, with the user's own wallet signing.
+- [Signed payment webhooks](https://tendrahq.xyz/docs) (live): Sends signed events when an invoice is paid, expires or is cancelled.
+- [Pay with crypto button](https://tendrahq.xyz/docs) (live): An optional script that opens a Gully Pay checkout in a popup from a normal link.
+- [Live gas costs per chain](https://tendrahq.xyz/docs) (live): Shows what a Gully Pay payment costs in gas right now on each payment chain.
+- [Merchant checkout](https://tendrahq.xyz/docs) (live): Lets any workspace run its own non-custodial crypto checkout, paid straight into its own wallets, for a transaction fee only.
+- [Fee split and no-stuck-funds guards](https://tendrahq.xyz/docs) (live): Collects the merchant fee inside the payment through Request Network's ERC20FeeProxy on stablecoins, with guards so funds can never end up stuck in the proxy.
+- [One-click Safe deployment](https://tendrahq.xyz/docs) (live): Deploys a Safe multisig at the same address on another chain from inside the app, with the user's own wallet signing.
 - [AI Security Scan](https://gullylabs.xyz/security) (live): A self-serve automated scan of a deployed contract, a Solidity repository, an upload or a web2 codebase. It is an AI review only until the static-tools worker runs, and is never called an audit.
 - [Published scan reports](https://gullylabs.xyz/security/reports) (live): Scan reports can be published and read as web pages, with findings, locations and draft proofs of concept.
 - [Contract monitors](https://docs.gullylabs.xyz/gully-security) (live): Watches a contract and tells you by Telegram or signed webhook when a privileged change happens.
 - [Security Review](https://gullylabs.xyz/security) (live): People on the team read the code in scope and write up what they find. Quoted per project after a request.
 - [Gully Score](https://gullylabs.xyz/score) (live): A 0 to 100 reading of how a contract is controlled and how it has behaved, from public evidence only, with every component, weight and source shown.
 - [Score badge](https://docs.gullylabs.xyz/gully-score) (live): An SVG badge of a contract's score that a project can embed on its own site.
-- [Gully AI assistant](https://gullylabs.xyz/ask) (live): Answers questions about Gully Labs from its own docs and live data, cites its sources and says it does not know when it does not.
-- [@GullyLabsBot commands and alerts](https://docs.gullylabs.xyz/telegram) (live): A Telegram bot with a menu for gaps, movers, Holder Map, contract scans, Gully Score and Gully AI, plus alert delivery.
+- [Zayden assistant](https://gullylabs.xyz/ask) (live): Answers questions about Gully Labs from its own docs and live data, cites its sources and says it does not know when it does not.
+- [@GullyLabsBot commands and alerts](https://docs.gullylabs.xyz/telegram) (live): A Telegram bot with a menu for gaps, movers, Holder Map, contract scans, Gully Score and Zayden, plus alert delivery.
 - [News channel gate](https://docs.gullylabs.xyz/news-gate) (live): Asks users to follow @GullyLabsNews to use the bot's features, while leaving alerts, mute, pause, delete and unlink open.
 - [Telegram Mini App](https://gullylabs.xyz/tg) (live): The Gully app inside Telegram, with stock gaps and alerts for the account linked to your chat.
 - [Gully Analytics](https://gullylabs.xyz/analytics) (live): Privacy-friendly web analytics with Web3 events, a fork of Umami, that a wallet signs up for in the app and pays for with Gully Pay.
 - [Gully Labs App dashboard](https://app.gullylabs.xyz/) (live): A wallet-signed-in dashboard at app.gullylabs.xyz for the services Gully Labs runs: chain orders, Gully IPFS, Gully Analytics, development requests, keys, usage, billing, team and settings. Other Gully products live in their own apps.
 - [Teams and workspaces](https://docs.gullylabs.xyz/teams) (live): Every wallet is a workspace; owners invite teammates by wallet or link with roles, and an activity log records changes.
-- [Public status page](https://gullylabs.xyz/status) (live): A public page and JSON endpoint showing the health of the API, tracker data, launch poller, Telegram bot, payment RPCs, Gully AI, the scan engine, monitors and Holder Map sources.
+- [Public status page](https://gullylabs.xyz/status) (live): A public page and JSON endpoint showing the health of the API, tracker data, launch poller, Telegram bot, payment RPCs, Zayden, the scan engine, monitors and Holder Map sources.
 - [Docs site and changelog](https://docs.gullylabs.xyz/) (live): Documentation for every product at docs.gullylabs.xyz, with a searchable sidebar, an API reference, a roadmap and a dated changelog.
 - [Cross-venue live stats](https://gullylabs.xyz/) (live): The home page shows live figures read from each Gully Labs project's own public API, each with its source.
 - [Engineering services](https://gullylabs.xyz/services) (live): Gully Labs takes on smart contract, dApp, chain infrastructure and security work on request.
 - [Blog](https://blog.gullylabs.xyz/) (live): A self-hosted Ghost blog at blog.gullylabs.xyz with generated share images.
 - [Token logo service](https://gullylabs.xyz/) (live): Serves token logos by chain and address for the whole stack, from the first source that returns a valid image.
-- [Gully Chains sign-up (no waitlist)](https://gullylabs.xyz/) (live): Gully Chain is open to everyone on gullychain.xyz. The old waitlist endpoints still answer for older clients and gate nothing.
+- [Gully Chains sign-up (no waitlist)](https://gullylabs.xyz/) (live): Closed: Gully Chain is retired and Morion (morionhq.xyz) is not live yet. The old waitlist endpoints still answer for older clients and gate nothing.
 - [Map any token](https://gullylabs.xyz/holders) (live): The Holder Map accepts any ERC-20 on four EVM chains and any SPL token on Solana, not only launchpad launches and stock tokens. A pasted address is checked to be a token first.
 - [Launchpad registry (Peddles, PeddleSwap)](https://docs.gullylabs.xyz/holder-map-integrate) (live): A registry of launchpads lets the Holder Map recognise a token as a launch from a known launchpad. Peddles and PeddleSwap are the first two entries.
 - [Integrate the Holder Map](https://docs.gullylabs.xyz/holder-map-integrate) (live): A docs page and a partner guide that explain the embed, the iframe, the public API and the share card, and invite launchpads to be listed.
@@ -57,7 +57,7 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Inline Holder Map in any chat](https://docs.gullylabs.xyz/telegram) (live): Typing @GullyLabsBot followed by a token address or ticker in any Telegram chat answers with the Holder Map share card, a short caption of measured facts and buttons.
 - [Daily Launch radar post](https://t.me/GullyLabsNews) (live): A daily post for the @GullyLabsNews channel naming the cleanest and the most concentrated new launches, from maps the Holder Map has already built.
 - [Ecosystem and partners pages](https://gullylabs.xyz/ecosystem) (live): Public pages that list the third-party data and infrastructure Gully Labs relies on, and what launchpads, wallets, explorers and chains get from a partnership.
-- [Gully Chains offer (moved to gullychain.xyz)](https://gullychain.xyz/) (live): The managed-chain offer moved to Gully Chain's own site on 2026-10-26: gullylabs.xyz/chains answers 301 to gullychain.xyz. The plans config is still served here for older clients.
+- [Managed chains offer (closed)](https://gullychain.xyz/) (live): The managed-chain offer is closed; chain launch is a quoted service. The plans config is still served here for older clients.
 - [Included services on the testnet](https://gullychain.xyz/) (testnet): The Chain Kit explorer is planned. The Gully Bridge and faucet, Gully Analytics, Holder Map and Security monitors, Gully Pay and Hyperlane setup are listed as testnet services for a Gully Chains chain.
 - [Tracker API client](https://docs.gullylabs.xyz/api) (beta): @gullylabs/tracker is a typed client for the stock token tracker API, with no dependencies. It runs anywhere fetch exists.
 - [Embeddable tracker widget](https://gullylabs.xyz/tracker) (beta): @gullylabs/widget puts the tracker on any page as a ticker, a one-stock badge or a sortable table. It ships a loader script and a React component.
@@ -72,7 +72,7 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Best-price router](https://gullycore.xyz/) (live): Swaps routed across Gully Core pools and other venues.
 - [Locks, vesting, airdrops, splits and multisend](https://gullycore.xyz/) (live): Utility contracts for locking liquidity or tokens, distributing tokens and splitting revenue.
 - [Limit orders and DCA](https://gullycore.xyz/) (live): On-chain range (limit) orders and dollar-cost averaging contracts.
-- [Gully Core on five mainnets](https://gullycore.xyz/) (live): Gully Core on five mainnets (Anubis Network, Robinhood Chain, Base, BNB Chain, Kinetiq Elysium) and the Gully Chain testnet, as a service for builders: the same contracts and the same flat fee on each.
+- [Gully Core on five mainnets](https://gullycore.xyz/) (live): Gully Core on five mainnets (Anubis Network, Robinhood Chain, Base, BNB Chain, Kinetiq Elysium), as a service for builders: the same contracts and the same flat fee on each.
 - [SDK, widgets and scaffolders](https://gullycore.xyz/) (live): An SDK, a CLI, swap widgets and project scaffolders for builders, published on npm under @gullylabs.
 - [Swap](https://peddleswap.xyz) (live): V2 and V3 liquidity behind one router, with an Auto mode that picks the better venue.
 - [Volatility-aware dynamic fee](https://peddleswap.xyz) (live): A V3 pool can attach a fee module that raises the swap fee as spot drifts from the pool's TWAP.
@@ -86,14 +86,13 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Perps](https://peddles.xyz) (live): Perpetual markets via a factory and hook, live on all four mainnets.
 - [Terminal and Telegram trade bot](https://peddles.xyz) (live): A multi-chain token terminal at peddles.xyz/terminal and a Telegram trade bot that uses the same API.
 - [Arcade](https://peddles.xyz/arcade) (beta): A launchpad for browser games, with server-validated XP and leaderboards. Holders of a coin get ranked play on its game.
-- [Live board and product launcher](https://gullylabs.xyz/projects) (live): Shows every Gully product as one compact card with its live state, and a live board with the Gully Chain head, surfaces up, Gully Quests and the networks Gully Pay and Gully RPC serve.
+- [Live board and product launcher](https://gullylabs.xyz/projects) (live): Shows every Gully product as one compact card with its live state, and a live board with surfaces up, Gully Quests and the networks Gully Pay and Railhaus serve.
 - [Gully Multisig](https://gullymultisig.xyz) (live): Multisig wallets for teams and treasuries at gullymultisig.xyz: several owners, a confirmation threshold and batched transactions, on Anubis Network (chain 6714), Robinhood Chain (chain 4663) and Kinetiq Elysium (chain 99901) mainnets and, for developers, on Gully Chain Testnet (chain 485590).
 
 ## Projects
 
-- [PeddleSwap](https://peddleswap.xyz/): A Gully Labs project (Peddle family, DEX). Swap. Lock. Launch.. The official DEX of Gully Chain: swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks. (Live; Robinhood, Base, Arc, Anubis)
+- [PeddleSwap](https://peddleswap.xyz/): A Gully Labs project (Peddle family, DEX). Swap. Lock. Launch.. Swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks. (Live; Robinhood, Base, Arc, Anubis)
 - [Peddles](https://peddles.xyz/): A Gully Labs project (Peddle family, Launchpad). Launch, trade and play. Memecoins paired to tokenised stocks. Holders are paid in that stock. (Live; Base, Robinhood, BNB Chain, Arc)
-- [Gully Chain](https://gullychain.xyz/): Our own chain, with a launchpad built in. Gully Labs’ L3 testnet: the Gully Launchpad (bonding curve, graduation into a locked Gully Swap pool), .gully names and USDC.e. Figures are in test ETH and read from our own indexer. (Beta; Gully Chain Testnet)
 
 ## Docs
 
@@ -112,7 +111,7 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Gully Analytics](https://docs.gullylabs.xyz/analytics): Products
 - [Gully Security](https://docs.gullylabs.xyz/gully-security): Products
 - [Gully Score](https://docs.gullylabs.xyz/gully-score): Products
-- [Gully AI](https://docs.gullylabs.xyz/gully-ai): Products
+- [Zayden](https://docs.gullylabs.xyz/gully-ai): Products
 - [Telegram bot](https://docs.gullylabs.xyz/telegram): Products
 - [Telegram Mini App](https://docs.gullylabs.xyz/telegram-mini-app): Products
 - [News channel gate](https://docs.gullylabs.xyz/news-gate): Products

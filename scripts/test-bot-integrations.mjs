@@ -128,16 +128,16 @@ test('Discord Check: token, application id and public key, read-only', async () 
   assert.equal((await runBotCheck('bot_discord', () => '', f)).result, 'incomplete')
 })
 
-test('Telegram Check is getMe; Gully Chain bots Check reads the public status row', async () => {
+test('Telegram Check is getMe; the retired Gully Chain bots have no Check', async () => {
   let f = fake([[/getMe$/, { status: 200, data: { ok: true, result: { username: 'GullyLabsBot' } } }]])
   const r = await runBotCheck('bot_telegram', (n) => (n === 'TELEGRAM_BOT_TOKEN' ? TG : ''), f)
   assert.equal(r.result, 'ok')
   assert.match(r.detail, /@GullyLabsBot/)
   assert.ok(!r.detail.includes(TG))
-  f = fake([[/status\.json$/, { status: 200, data: { services: [{ id: 'telegram-bots', status: 'down' }] } }]])
+  f = fake([])
   const s = await runBotCheck('bot_gullybots', () => '', f)
-  assert.equal(s.result, 'down')
-  assert.equal(f.calls[0].auth, undefined, 'no token is sent to the status page')
+  assert.notEqual(s.result, 'ok')
+  assert.equal(f.calls.length, 0)
 })
 
 test('Register slash commands: PUT the command list, globally and on the test server', async () => {

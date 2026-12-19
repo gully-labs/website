@@ -302,7 +302,7 @@ function latency(hub: HubBody | null, key: string): Row[] {
 }
 
 /** One product's live reading. Never invents a figure: missing sources give `why`, not zeros. */
-export function reading(src: Sources, key: ProductKey, _now = Date.now()): Reading {
+export function reading(src: Sources, key: ProductKey): Reading {
   const { hub, products: prod, live } = src
   const wait = src.liveState === 'loading' && !live
   const r: Reading = { state: upState(hub, key), kpi: null, why: null, series: null, extra: [], source: '' }
@@ -375,8 +375,8 @@ export function reading(src: Sources, key: ProductKey, _now = Date.now()): Readi
   return r
 }
 
-export function readings(src: Sources, now = Date.now()) {
-  return Object.fromEntries(HUB_PRODUCTS.map((p) => [p.key, reading(src, p.key, now)])) as Record<ProductKey, Reading>
+export function readings(src: Sources) {
+  return Object.fromEntries(HUB_PRODUCTS.map((p) => [p.key, reading(src, p.key)])) as Record<ProductKey, Reading>
 }
 
 /** Suite-wide numbers for the hero and the status pill. */

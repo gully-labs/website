@@ -193,7 +193,7 @@ const DOCS_URL = 'https://docs.gullylabs.xyz/gully-ai'
 
 /** Routes under the public prefixes that stay out of the document, each with the reason. */
 export const EXCLUDED = {
-  '/api/ask/embed': 'browser calls of the partner embed only: the Origin must be on that project'\''s allowlist (server/surfaces/embed.mjs)',
+  '/api/ask/embed': 'browser calls of the partner embed only: the Origin must be on the allowlist of that project (server/surfaces/embed.mjs)',
 }
 
 /** Documented routes: where the handler lives (the method is read from it). */

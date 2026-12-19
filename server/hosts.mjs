@@ -335,7 +335,7 @@ export function movedDocsUrl(pathname) {
     '/gully-pay': `${GULLYPAY_URL}/docs`,
     '/gully-pay-merchants': `${GULLYPAY_URL}/docs`,
     '/chain-kit': `${CHAIN_DOCS_URL}/`,
-    '/roadmap-l3': `${CHAIN_DOCS_URL}/network/`,
+    '/roadmap-l3': `${CHAIN_DOCS_URL}/`,
   }
   if (map[p]) return map[p]
   if (p === '/gully-security' && securityPrimary()) return `${SECURITY_URL}/`

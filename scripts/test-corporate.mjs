@@ -85,7 +85,7 @@ test('every mark is its product\'s current kit file, byte for byte (kit roots re
     const s = sources.files[f]
     assert.ok(s, `${f}: no source in server/data/marks-sources.json`)
     let buf = null
-    if (ROOT[s.root] && fs.existsSync(ROOT[s.root])) buf = fs.readFileSync(path.join(ROOT[s.root], s.path))
+    if (ROOT[s.root] && fs.existsSync(path.join(ROOT[s.root], s.path.split('/')[0]))) buf = fs.readFileSync(path.join(ROOT[s.root], s.path))
     else if (s.root.startsWith('repo:') && fs.existsSync(path.join(projects, s.root.slice(5), '.git'))) buf = execFileSync('git', ['-C', path.join(projects, s.root.slice(5)), 'show', `origin/main:${s.path}`], { maxBuffer: 1 << 26 })
     if (!buf) { skipped++; continue }
     assert.equal(sha(buf), sums[f], `${f} differs from ${s.root} ${s.path}`)

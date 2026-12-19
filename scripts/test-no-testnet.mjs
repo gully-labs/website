@@ -163,7 +163,7 @@ test('a test-network product is one labelled link to its own site: no page, no f
   for (const p of only) {
     assert.equal(H.movedPageUrl(`/products/${p.slug}`), p.url, p.slug)
     assert.equal(H.movedPageUrl(`/preview/products/${p.slug}/`), p.url, p.slug)
-    assert.ok(TESTNET_LINK_HOST.test(hostOf(p.url)) || hostOf(p.url) === 'morionhq.xyz', `${p.url} is a testnet host the gate knows, or Morion's Coming soon site`)
+    assert.ok(TESTNET_LINK_HOST.test(hostOf(p.url)) || ['morionhq.xyz', 'swoopads.xyz'].includes(hostOf(p.url)), `${p.url} is the product's own site`)
     assert.equal(pageMeta(HOST, `/products/${p.slug}`).found, false, `${p.slug} has no page here`)
     for (const html of [home, projects]) assert.ok(!html.includes(`href="/products/${p.slug}"`), `no link to /products/${p.slug}`)
     assert.ok(!(sitemapFor(HOST) ?? '').includes(`/products/${p.slug}<`), `${p.slug} is not in the sitemap`)
@@ -173,7 +173,7 @@ test('a test-network product is one labelled link to its own site: no page, no f
   // every Testnet tile links to a testnet host and carries its stage word only, also after the page script redraws
   const tiles = [...projects.matchAll(/<a class="tile" data-p="([^"]+)" data-state="[^"]*" href="([^"]+)"[^>]*>[\s\S]*?<span class="st" data-fb="([^"]*)" data-u>([^<]*)<\/span>/g)]
   const testnet = tiles.filter((t) => /Testnet$/.test(t[3]))
-  assert.deepEqual(testnet.map((t) => t[1]).sort(), ['bridge', 'chain', 'explorer', 'faucet', 'kre8', 'quests'])
+  assert.deepEqual(testnet.map((t) => t[1]).sort(), [], 'no test-network tile since Gully Chain retired (2026-12-17)')
   for (const [, key, href, , shown] of testnet) {
     assert.ok(TESTNET_LINK_HOST.test(hostOf(href)), `${key} links to its own site: ${href}`)
     assert.match(shown, /^(?:Gully Chain · )?Testnet$/, `${key} shows no figure`)
@@ -182,7 +182,7 @@ test('a test-network product is one labelled link to its own site: no page, no f
   }
   // the map: a Testnet node has a stage word and no metric; Gully Core says how many mainnets
   const nodes = G.mapNodes({ ...data, stages: Object.fromEntries(L.TILES.map((p) => [p.key, p.label])), facts: { core: '5 mainnets' } })
-  for (const k of ['chain', 'kre8']) assert.deepEqual([nodes[k].tag, nodes[k].metric], ['Testnet', ''])
+  for (const k of ['chain', 'kre8']) { assert.doesNotMatch(nodes[k].tag, /testnet/i); assert.equal(nodes[k].metric, '') }
   assert.equal(nodes.core.metric, '5 mainnets')
   // no test-network series or reading is drawn, or even sent to the page
   for (const html of [home, projects]) {
