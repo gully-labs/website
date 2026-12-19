@@ -602,7 +602,7 @@ function bannerFile() {
 export const BOT_DESCRIPTION = [
   'Gully Labs builds Web3 and DeFi tools.',
   '',
-  'In this bot: see whether stock tokens on Robinhood Chain, BNB Chain and Solana trade above or below the real share price, get alerts, check who holds a token with Holder Map, scan contracts with Gully Security and ask Zayden, Zayden.',
+  'In this bot: see whether stock tokens on Robinhood Chain, BNB Chain and Solana trade above or below the real share price, get alerts, check who holds a token with Holder Map, scan contracts with Gully Security and ask Zayden.',
   '',
   'More: RouterHouse, Cairn, Gully Pay and every Gully product.',
   '',
@@ -821,10 +821,10 @@ async function settingsScreen(link, fromId, chatId) {
 
 /** Zayden: the answer screen for one question (Ask's own per-chat and daily limits apply). */
 async function aiAnswer(chatId, question) {
-  if (!askReady()) return { text: '<b>🤖 Zayden · Zayden</b>\nGully AI is not available yet. The docs: <a href="https://docs.gullylabs.xyz">docs.gullylabs.xyz</a>', keyboard: [[ubtn('📄 Docs ↗', 'https://docs.gullylabs.xyz'), btn('🏠 Menu', 'm!')]] }
+  if (!askReady()) return { text: '<b>🤖 Zayden</b>\nZayden is not available yet. The docs: <a href="https://docs.gullylabs.xyz">docs.gullylabs.xyz</a>', keyboard: [[ubtn('📄 Docs ↗', 'https://docs.gullylabs.xyz'), btn('🏠 Menu', 'm!')]] }
   const q = String(question).replace(/\s+/g, ' ').trim()
-  if (!q) return { text: '<b>🤖 Zayden · Zayden</b>\nType a question after the command: <code>/ask how do gap alerts work?</code>', keyboard: [[btn('💬 Ask', 'ai!'), btn('🏠 Menu', 'm!')]] }
-  if (q.length > MAX_QUESTION) return { text: `<b>🤖 Zayden · Zayden</b>\nA question can be at most ${MAX_QUESTION} characters.`, keyboard: [[btn('💬 Ask another', 'ai!'), btn('🏠 Menu', 'm!')]] }
+  if (!q) return { text: '<b>🤖 Zayden</b>\nType a question after the command: <code>/ask how do gap alerts work?</code>', keyboard: [[btn('💬 Ask', 'ai!'), btn('🏠 Menu', 'm!')]] }
+  if (q.length > MAX_QUESTION) return { text: `<b>🤖 Zayden</b>\nA question can be at most ${MAX_QUESTION} characters.`, keyboard: [[btn('💬 Ask another', 'ai!'), btn('🏠 Menu', 'm!')]] }
   tg('sendChatAction', { chat_id: String(chatId), action: 'typing' }).catch(() => undefined)
   let r
   try {

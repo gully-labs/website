@@ -128,7 +128,7 @@ const CHAIN_ORDER: { k: string; name: string; url: string }[] = [
   { k: 'docs', name: 'Docs', url: 'https://docs.gullychain.xyz' },
   { k: 'devportal', name: 'Developer portal', url: 'https://dev.gullychain.xyz' },
   { k: 'copy', name: 'Copy trading', url: 'https://copy.kre8.fun' },
-  { k: 'safe', name: 'Gully Multisig', url: 'https://gullymultisig.xyz' },
+  { k: 'safe', name: 'Morion Safe', url: 'https://safe.morionhq.xyz' },
 ]
 
 /** Every Gully Chain surface, live: kre8.fun with its features, then explorer, faucet, bridge, docs, developer portal, public RPC. */

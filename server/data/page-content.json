@@ -91,18 +91,18 @@
    "note": "The files are the ones testnet.kre8.fun serves (gully-street public/brand, kit K2). The yellow 2026-10-30 icon and wordmark are retired: scripts/test-product-brands.mjs fails if either is served again."
   },
   "multisig": {
-   "name": "Gully Multisig",
-   "kit": "none of its own: gullymultisig.xyz wears the Gully Labs kit (2026-11-06), so its mark is the Gully Labs mark",
+   "name": "Morion Safe",
+   "kit": "Morion Shard kit: Morion Safe is part of Morion (ex Gully Multisig, 2026-12-18)",
    "ownKit": false,
    "icon": {
-    "src": "/brand/kit/mark-reversed.svg",
-    "source": "Desktop/GRAPHICS/Gully Labs branding kit (1)/kit/logo/mark-reversed.svg",
-    "sha256": "fb8954c41543fc9eeb6e365e693ebe16a5baf57cd216ee692baac32fe0392ff3",
-    "w": 100,
-    "h": 96,
+    "src": "/brand/products/morion-mark-on-dark.svg",
+    "source": "gully-protocol design/morion-brand-2026-12-16",
+    "sha256": "fa1c3fd1b5c8a86e6030cadd9a7c0f6c0bd3d9ed64053f524d099f6b706a7e38",
+    "w": 64,
+    "h": 64,
     "ground": false
    },
-   "note": "No Gully Multisig kit exists. Its own site (gullymultisig.xyz, redesigned 2026-11-22) uses the Gully Labs kit mark, so this site draws the same file, not the Gully Chain G."
+   "note": "Morion Safe is a part of Morion and wears the Morion mark, as safe.morionhq.xyz does."
   },
   "id": {
    "name": "Oriden",
@@ -255,25 +255,33 @@
    }
   },
   "ai": {
-   "name": "Gully AI",
-   "kit": "GullyAI kit (Neon Robot)",
+   "name": "Zayden",
+   "kit": "Zayden kit (ex Gully AI, 2026-12-17)",
    "ownKit": true,
    "icon": {
-    "src": "/brand/hub/icons/ai.png",
-    "source": "Desktop/GULLY LABS GRAPHICS/GullyAI/kit/favicon/android-chrome-192.png",
-    "sha256": "f0fa62d127b3a6aa245c73537aaedcb8b9f45af8391301d54360c6c052c1dbd0",
+    "src": "/brand/zayden/icon-192.png",
+    "source": "gully-protocol design/zayden-a-2026-12-17/kit/favicon/icon-192.png",
+    "sha256": "014583cb84f02c4c8a76ce3dede2fbdc536b70a257c314a36ce20b7508a91560",
     "w": 192,
     "h": 192,
     "ground": true
    },
    "logo": {
-    "src": "/brand/web/logos/gullyai-logo.png",
-    "source": null,
-    "sha256": "b88113644ce3833607d2dd474a561e4bdec8d811e09834494c9b02dc9346c377",
-    "w": 267,
-    "h": 96
+    "src": "/brand/zayden/zayden-lockup-horizontal-on-dark@2x.png",
+    "source": "gully-protocol design/zayden-a-2026-12-17/kit/logo/png/zayden-lockup-horizontal-on-dark@2x.png",
+    "sha256": "8e12a5bdb3168e523eee99145b767f76517e284f80eb62902339b97ad8e17242",
+    "w": 468,
+    "h": 128
    },
-   "note": "The Gully AI kit has no web-size lockup (gullyai-logo-transparent.png is 1778 x 640, 0.8 MB): the product page draws a resize of it until the owner supplies one."
+   "extra": {
+    "logo1x": {
+     "src": "/brand/zayden/zayden-lockup-horizontal-on-dark.png",
+     "source": "gully-protocol design/zayden-a-2026-12-17/kit/logo/png/zayden-lockup-horizontal-on-dark.png",
+     "sha256": "c4406cdf49ca7ef61498aa8f1ab7745a9169f96e1ebcdcefbebaeb6fcfc97913",
+     "w": 234,
+     "h": 64
+    }
+   }
   },
   "swoop": {
    "name": "Swoop Ads",
@@ -514,7 +522,7 @@
      ],
      [
       "/products/safe",
-      "Gully Multisig"
+      "Morion Safe"
      ],
      [
       "/products/studio",
@@ -652,7 +660,7 @@
    "Passwordless sign-in for any app: passkeys, wallets and email over OpenID Connect, with per-app consent. Live charts on this page."
   ],
   "/products/safe": [
-   "Gully Multisig · Gully Labs",
+   "Morion Safe · Gully Labs",
    "Team and treasury multisigs on Anubis Network, Robinhood Chain and Kinetiq Elysium, on the Safe 1.4.1 contracts, run by Gully Labs. Live charts on this page."
   ],
   "/products/pay": [
@@ -1766,13 +1774,13 @@
    ]
   },
   "safe": {
-   "name": "Gully Multisig",
+   "name": "Morion Safe",
    "line": "Team and treasury multisigs on Anubis Network, Robinhood Chain and Kinetiq Elysium, on the Safe 1.4.1 contracts, run by Gully Labs.",
-   "url": "https://gullymultisig.xyz",
-   "urlLabel": "gullymultisig.xyz",
+   "url": "https://safe.morionhq.xyz",
+   "urlLabel": "safe.morionhq.xyz",
    "cta": null,
    "cta2": null,
-   "docs": "https://gullymultisig.xyz",
+   "docs": "https://safe.morionhq.xyz",
    "group": "chain",
    "hub": [
     "safe"
@@ -1814,15 +1822,15 @@
    "price": "Free to use. You pay only the chain’s gas.",
    "faq": [
     [
-     "Is Gully Multisig live?",
-     "Yes, on Anubis Network, Robinhood Chain and Kinetiq Elysium. This page shows its real state, checked every minute at gullymultisig.xyz, its only address."
+     "Is Morion Safe live?",
+     "Yes, on Anubis Network, Robinhood Chain and Kinetiq Elysium. This page shows its real state, checked every minute at safe.morionhq.xyz."
     ],
     [
      "Which contracts does it use?",
      "Safe 1.4.1, with verified source on every chain it serves. Gully Labs runs the app and the services; Safe does not."
     ],
     [
-     "Does Gully Multisig work on Morion?",
+     "Does Morion Safe work on Morion?",
      "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
     ]
    ]
@@ -2454,7 +2462,7 @@
     "line": "The Zayden assistant. It answers from the Gully docs, with sources; its own model is not connected yet.",
     "state": "Beta",
     "href": "https://askzayden.xyz",
-    "icon": "/brand/hub/icons/ai.png"
+    "icon": "/brand/zayden/icon-192.png"
    },
    {
     "key": "mirrors",
@@ -2786,16 +2794,16 @@
     "key": "ai",
     "name": "Zayden",
     "line": "Zayden, the Gully Labs assistant. It answers from the Gully docs for now.",
-    "icon": "/brand/hub/icons/ai.png",
+    "icon": "/brand/zayden/icon-192.png",
     "label": "Docs answers",
     "fact": "Zayden assistant",
     "href": "/products/ai"
    },
    {
     "key": "multisig",
-    "name": "Gully Multisig",
+    "name": "Morion Safe",
     "line": "Team and treasury multisigs on Anubis Network, Robinhood Chain and Kinetiq Elysium.",
-    "icon": "/brand/kit/mark-reversed.svg",
+    "icon": "/brand/products/morion-mark-on-dark.svg",
     "label": "Live",
     "fact": "Anubis · Robinhood · Kinetiq Elysium",
     "href": "/products/safe"
@@ -5242,7 +5250,7 @@
       ],
       [
        "/products/safe",
-       "Gully Multisig: Team and treasury multisigs on Anubis Network, Robinhood Chain and Kinetiq Elysium, on the Safe 1.4.1 contracts, run by Gully Labs."
+       "Morion Safe: Team and treasury multisigs on Anubis Network, Robinhood Chain and Kinetiq Elysium, on the Safe 1.4.1 contracts, run by Gully Labs."
       ],
       [
        "/products/pay",
@@ -5402,12 +5410,12 @@
      "qa": []
     },
     {
-     "h": "Gully AI and developer tools",
+     "h": "Zayden and developer tools",
      "level": 2,
      "p": [],
      "list": [
       "Gully MCP server: coming soon. Read-only Gully Chain, Gully Core and docs tools for AI assistants such as Claude and Cursor.",
-      "Gully CLI: coming soon. One command line for Gully AI, Gully Core, chain reads and docs.",
+      "Gully CLI: coming soon. One command line for Zayden, Gully Core, chain reads and docs.",
       "Gully Dev Copilot for VS Code: coming soon. Explain code and contracts, draft tests and check an integration, inside your editor."
      ],
      "links": [],
@@ -5591,7 +5599,7 @@
       ],
       [
        "/products/safe",
-       "Gully Multisig"
+       "Morion Safe"
       ]
      ],
      "qa": []
@@ -5599,7 +5607,7 @@
    ]
   },
   "/products/safe": {
-   "h1": "Gully Multisig",
+   "h1": "Morion Safe",
    "crumbs": [
     [
      "/projects",
@@ -5616,12 +5624,12 @@
      "list": [],
      "links": [
       [
-       "https://gullymultisig.xyz",
-       "Open gullymultisig.xyz"
+       "https://safe.morionhq.xyz",
+       "Open safe.morionhq.xyz"
       ],
       [
-       "https://gullymultisig.xyz",
-       "Gully Multisig docs"
+       "https://safe.morionhq.xyz",
+       "Morion Safe docs"
       ]
      ],
      "qa": []
@@ -5669,15 +5677,15 @@
      "links": [],
      "qa": [
       [
-       "Is Gully Multisig live?",
-       "Yes, on Anubis Network, Robinhood Chain and Kinetiq Elysium. This page shows its real state, checked every minute at gullymultisig.xyz, its only address."
+       "Is Morion Safe live?",
+       "Yes, on Anubis Network, Robinhood Chain and Kinetiq Elysium. This page shows its real state, checked every minute at safe.morionhq.xyz."
       ],
       [
        "Which contracts does it use?",
        "Safe 1.4.1, with verified source on every chain it serves. Gully Labs runs the app and the services; Safe does not."
       ],
       [
-       "Does Gully Multisig work on Morion?",
+       "Does Morion Safe work on Morion?",
        "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
       ]
      ]
@@ -5814,7 +5822,7 @@
       ],
       [
        "/products/safe",
-       "Gully Multisig"
+       "Morion Safe"
       ],
       [
        "/products",

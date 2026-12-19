@@ -104,8 +104,8 @@ export function AskLauncher({ variant = 'header', hideButton = false }: { varian
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-keyshortcuts="Meta+K Control+K"
-            aria-label={`Ask Zayden, Zayden's assistant (${shortcut})`}
-            title={`Ask Zayden · Zayden · ${shortcut}`}
+            aria-label={`Ask Zayden (${shortcut})`}
+            title={`Ask Zayden · ${shortcut}`}
             data-testid="ask-fab"
             {...held}
             data-product-brand="gullyai"
@@ -123,8 +123,8 @@ export function AskLauncher({ variant = 'header', hideButton = false }: { varian
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-keyshortcuts="Meta+K Control+K"
-            title={`Ask Zayden · Zayden · ${shortcut}`}
-            aria-label={`Ask Zayden, Zayden's assistant (${shortcut})`}
+            title={`Ask Zayden · ${shortcut}`}
+            aria-label={`Ask Zayden (${shortcut})`}
             data-testid="ask-launcher"
             {...held}
             data-product-brand="gullyai"

@@ -119,7 +119,7 @@ export const LINES = [
   { id: 'gully_rpc', name: 'Railhaus', group: 'products', rate: 'plans and overage' },
   { id: 'gully_pay', name: 'Gully Pay fees', group: 'products', rate: 'merchant and platform fees' },
   { id: 'site_plans', name: 'gullylabs.xyz plans', group: 'products', rate: 'site plans and invoices' },
-  { id: 'multisig', name: 'Gully Multisig', group: 'products', rate: 'not priced' },
+  { id: 'multisig', name: 'Morion Safe', group: 'products', rate: 'not priced' },
   { id: 'chain_gas', name: 'Chain gas', group: 'chain', rate: 'gas used x base fee, gross' },
 ]
 
@@ -128,7 +128,7 @@ const NOT_TRACKED = {
   ads: { source: 'gully-offerwall Ads API', missing: 'Ads are off. The Ads API only answers per creator (/v1/ads/creator/earnings); it needs a platform total the admin can read.' },
   integrator: { source: 'xchain-buy /stats', missing: 'xchain-buy /stats reports buys and volume, not the fee. It needs to record the 0.25% per buy, or a read of the Relay and LI.FI payouts.' },
   gully_rpc: { source: 'gully-rpc portal marginView', missing: 'The numbers exist in the portal admin (lib/pricing/margin.ts) behind a signed-in session. It needs a read-only server endpoint and key.' },
-  multisig: { source: 'none', missing: 'Gully Multisig has no price and no billing yet.', status: 'not_billed' },
+  multisig: { source: 'none', missing: 'Morion Safe has no price and no billing yet.', status: 'not_billed' },
 }
 
 const cell = (status, fields = {}) => ({ status, events: [], unpriced: 0, ...fields })

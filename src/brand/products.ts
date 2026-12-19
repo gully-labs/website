@@ -18,6 +18,7 @@ export type ProductBrandKey = 'holdermaps' | 'gullyai'
 
 /** The HolderMaps lockup from the brand registry (src/data/productBrands.ts). */
 const HM = REGISTRY.holdermaps.logo!
+const ZAYDEN = REGISTRY.ai
 
 export interface ProductBrand {
   name: string
@@ -45,10 +46,10 @@ export const PRODUCT_BRANDS: Record<ProductBrandKey, ProductBrand> = {
     name: 'Zayden',
     background: '#000406',
     accent: '#00F5F3',
-    logo: { src: '/brand/gullyai/logo-360w.png', src2x: '/brand/gullyai/logo-720w.png', w: 720, h: 240 },
-    mark: '/brand/gullyai/app-icon-192.png',
-    og: '/brand/gullyai/og-1200x630.png',
-    mascot: { src: '/brand/gullyai/mascot-192w.png', w: 192, h: 189 },
+    logo: { src: ZAYDEN.extra!.logo1x.src, src2x: ZAYDEN.logo!.src, w: 468, h: 128 },
+    mark: ZAYDEN.icon.src,
+    og: '/brand/zayden/og-default-1200x630.png',
+    mascot: { src: '/brand/zayden/zayden-mascot-03_thinking-256w.png', w: 256, h: 252 },
   },
 }
 

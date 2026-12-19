@@ -23,7 +23,7 @@ export const PRODUCTS = [
   { id: 'kre8', name: 'kre8', re: /kre8/i, page: 'https://kre8.fun' },
   { id: 'gully-id', name: 'Oriden', re: /oriden|gullyid|gully id|passkey sign-in/i, page: 'https://oriden.xyz' },
   { id: 'gully-rpc', name: 'Railhaus', re: /railhaus|gullyrpc|gully rpc/i, page: 'https://railhaus.xyz' },
-  { id: 'multisig', name: 'Gully Multisig', re: /gullymultisig|multisig/i, page: 'https://gullymultisig.xyz' },
+  { id: 'multisig', name: 'Morion Safe', re: /gullymultisig|multisig/i, page: 'https://safe.morionhq.xyz' },
   { id: 'gully-core', name: 'Gully Core', re: /gullycore|gully core|core-sdk|\/gully-core/i, page: 'https://gullycore.xyz' },
   { id: 'gully-chain', name: 'Morion', re: /morion|gullychain|gully chain|\bl3\b|\/chains?\b|\/chain-kit|chain kit|orbit/i, page: 'https://morionhq.xyz' },
   { id: 'ipfs', name: 'Gully IPFS', re: /ipfs/i, page: 'https://docs.gullylabs.xyz/ipfs' },

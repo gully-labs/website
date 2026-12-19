@@ -6,7 +6,7 @@
 //                time and the last hour's times. A probe that fails is tried once more in the same round. `down` is
 //                only said after DOWN_AFTER rounds in a row without an answer: one missed round is `checking`
 //                (owner, 2026-11-28: a busy minute on this server once painted every service "Down"). Gully Chain: site, Gully Street app and its feed, explorer, faucet, bridge,
-//                docs, developer portal, public RPC, indexer, copy trading, Gully Social, Gully Multisig (coming until it answers 200),
+//                docs, developer portal, public RPC, indexer, copy trading, Gully Social, Morion Safe (coming until it answers 200),
 //                Gully Sentry, Gully Offerwall.
 //                Gully Labs: Gully Pay (and its admin), Railhaus (site, app, gateway), HolderMaps, Gully Security,
 //                Zayden (site; the API is coming until the GPU box is up), ICEKUT (coming soon),
@@ -50,11 +50,11 @@ export const SURFACES = [
   { key: 'chain-site', group: 'chain', name: 'Morion', url: 'https://morionhq.xyz', comingSoon: true },
   { key: 'street', group: 'chain', name: 'kre8', url: 'https://kre8.fun', comingSoon: true },
   { key: 'docs', group: 'chain', name: 'Morion docs', url: 'https://docs.morionhq.xyz' },
-  // Gully Street's social feed reads the indexer's /feed; copy trading has its own engine; Gully Multisig counts as live only on a 200.
+  // Gully Street's social feed reads the indexer's /feed; copy trading has its own engine; Morion Safe counts as live only on a 200.
   { key: 'copy', group: 'chain', name: 'Copy trading engine', url: 'https://kre8.fun/copy', probe: 'https://copy.kre8.fun/health' },
   // Gully Social (posts, follows, profiles; services/social in gully-street) answers /healthz.
   { key: 'social-api', group: 'chain', name: 'kre8 social service', url: 'https://kre8.fun', probe: 'https://social.kre8.fun/healthz' },
-  { key: 'safe', group: 'chain', name: 'Gully Multisig', url: 'https://gullymultisig.xyz' },
+  { key: 'safe', group: 'chain', name: 'Morion Safe', url: 'https://safe.morionhq.xyz' },
   // Gully Core: its site and its mainnet app (live on the mainnets the manifest lists). Its card reads these, never a test network's hosts.
   { key: 'core-site', group: 'chain', name: 'Gully Core', url: 'https://gullycore.xyz' },
   { key: 'core-app', group: 'chain', name: 'Gully Core app', url: 'https://app.gullycore.xyz' },

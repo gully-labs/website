@@ -201,8 +201,7 @@ test('/projects: no tile of a retired Gully Chain tool; Morion wears its own mar
   const html = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), data)
   for (const k of ['quests', 'chainapp', 'bridge', 'faucet', 'explorer']) assert.ok(!html.includes(`data-p="${k}"`), `${k} is retired with Gully Chain`)
   assert.equal(html.match(/data-p="chain"[^>]*><img[^>]* src="([^"]+)"/)?.[1], icon('chain'), 'Morion tile')
-  assert.equal(html.match(/data-p="multisig"[^>]*><img[^>]* src="([^"]+)"/)[1], PRODUCT_BRANDS.labs.icon.src, 'Gully Multisig wears the Gully Labs kit mark, as its own site does')
-  assert.notEqual(icon('multisig'), icon('chain'))
+  assert.equal(html.match(/data-p="multisig"[^>]*><img[^>]* src="([^"]+)"/)[1], icon('chain'), 'Morion Safe wears the Morion mark, as its own site does')
   for (const k of ['swoop', 'cairn']) assert.equal(html.match(new RegExp(`data-p="${k}"[^>]*><img[^>]* src="([^"]+)"`))?.[1], icon(k), `${k} tile`)
   assert.ok(!/peddlequest/i.test(html), 'PeddleQuest is retired from this site')
   // Every "New and coming" card draws a registry mark.

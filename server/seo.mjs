@@ -412,7 +412,7 @@ function pageMetaFor(host, pathname) {
   }
   // The Gully Labs App.
   if (isAppHost(host) && /^\/create-chain\/orders(\/|$)/.test(p)) return { title: 'Your chain order · Gully Labs', description: 'The status of your chain order.', canonical: null, noindex: true, found: true, image: `${SITE}/social/og-developers.png` }
-  if (isAppHost(host) && p === '/create-chain') return { title: 'Request a testnet chain · Gully Labs', description: `Request your own Arbitrum Orbit testnet chain, free for ${CHAIN_PLANS.testnet.freeDays} days: explorer, bridge, faucet, Railhaus, contract verification, status monitoring, Gully Multisig and account abstraction included. Our team sets it up within ${SETUP_BUSINESS_DAYS} business days.`, canonical: `${APP}/create-chain`, found: true, image: `${SITE}/social/og-developers.png` }
+  if (isAppHost(host) && p === '/create-chain') return { title: 'Request a testnet chain · Gully Labs', description: `Request your own Arbitrum Orbit testnet chain, free for ${CHAIN_PLANS.testnet.freeDays} days: explorer, bridge, faucet, Railhaus, contract verification, status monitoring, Morion Safe and account abstraction included. Our team sets it up within ${SETUP_BUSINESS_DAYS} business days.`, canonical: `${APP}/create-chain`, found: true, image: `${SITE}/social/og-developers.png` }
   if (isAppHost(host))
     return { title: APP_TITLE, description: APP_DESCRIPTION, canonical: `${APP}/`, found: true, image: `${SITE}/social/og-developers.png` }
   // The admin app is one page at the root of its host; any other path is not a page.

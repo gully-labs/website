@@ -190,7 +190,7 @@ export function cards({ hub, products, live, stats }) {
   }
 }
 
-/* ---- the constellation: the same geometry as src/pages/hub/hubData.ts MAP, with Gully Core, kre8 and Gully Multisig added
+/* ---- the constellation: the same geometry as src/pages/hub/hubData.ts MAP, with Gully Core, kre8 and Morion Safe added
    on the bottom row, where nothing else sits. Rings, tags and metrics redraw from live data; links never move. ---- */
 const MAPS = {
   wide: { vb: [926, 646], r: 34, rc: 47, spark: 3, t: [13, 23, 40], at: { id: [163, 114], pay: [451, 58], rpc: [740, 114], holdermaps: [785, 330], security: [622, 548], studio: [280, 548], ai: [118, 330], chain: [451, 300], core: [451, 548], kre8: [118, 548], multisig: [785, 548] } },

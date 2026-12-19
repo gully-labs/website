@@ -697,7 +697,7 @@ export const AI_EXAMPLES = ['How do gap alerts work?', 'What does the gap measur
 
 export function aiIntroView() {
   return {
-    text: ['<b>🤖 Zayden · Zayden</b>', 'Answers from the Gully Labs docs, with sources. Type your question in the reply box below, or tap an example.', '', '<i>Information only, not investment advice.</i>'].join('\n'),
+    text: ['<b>🤖 Zayden</b>', 'Answers from the Gully Labs docs, with sources. Type your question in the reply box below, or tap an example.', '', '<i>Information only, not investment advice.</i>'].join('\n'),
     keyboard: [...AI_EXAMPLES.map((q, i) => [btn(`❓ ${q}`, `aiq:${i}`)]), nav('m')],
   }
 }
@@ -723,7 +723,7 @@ function cardChart(ch) {
 
 /** Zayden's answer: the text with its [n] / [Ln] labels, the live cards as short lines, then sources and the one-tap actions as buttons. */
 export function aiAnswerView(r) {
-  if (!r.ok) return { text: `<b>🤖 Zayden · Zayden</b>\n${esc(friendlyError(r.error, 'Zayden could not answer just now. Try again in a minute.'))}`, keyboard: [[btn('💬 Ask another', 'ai!'), btn('🏠 Menu', 'm!')]] }
+  if (!r.ok) return { text: `<b>🤖 Zayden</b>\n${esc(friendlyError(r.error, 'Zayden could not answer just now. Try again in a minute.'))}`, keyboard: [[btn('💬 Ask another', 'ai!'), btn('🏠 Menu', 'm!')]] }
   const note = r.degraded ? '<i>This is not a written answer: the closest passages from our docs.</i>' + String.fromCharCode(10) : ''
   const body = note + esc(String(r.answer).replace(/\*\*([^*]+)\*\*/g, '$1'))
   const sources = (r.citations ?? []).filter((c) => /^https:\/\//.test(String(c.url))).slice(0, 3)
@@ -736,7 +736,7 @@ export function aiAnswerView(r) {
   const actions = (r.actions ?? []).filter((a) => /^https:\/\//.test(String(a.url))).slice(0, 3)
   const refs = [...sources.map((c) => `[${c.n}] ${esc(c.title)}`), ...live.map((l) => `[${esc(l.n)}] ${esc(l.label)}${asOfText(l.asOf) ? `, as of ${esc(asOfText(l.asOf))}` : ''}`)]
   return {
-    text: `<b>🤖 Zayden · Zayden</b>\n${body}${cards.length ? `\n\n${cards.join('\n\n')}` : ''}${refs.length ? `\n\n<b>Sources</b>\n${refs.join('\n')}` : ''}\n\n<i>Information only, not investment advice.</i>`,
+    text: `<b>🤖 Zayden</b>\n${body}${cards.length ? `\n\n${cards.join('\n\n')}` : ''}${refs.length ? `\n\n<b>Sources</b>\n${refs.join('\n')}` : ''}\n\n<i>Information only, not investment advice.</i>`,
     keyboard: [...actions.map((a) => [ubtn(`👉 ${String(a.label).slice(0, 56)} ↗`, a.url)]), ...sources.map((c) => [ubtn(`📄 [${c.n}] ${String(c.title).slice(0, 48)} ↗`, c.url)]), [btn('💬 Ask another', 'ai!'), btn('🏠 Menu', 'm!')]],
   }
 }

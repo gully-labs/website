@@ -26,9 +26,9 @@ export const PRODUCT_BRANDS = {
     background: '#000406',
     // "AI" in the logo.
     accent: '#00F5F3',
-    dir: '/brand/gullyai',
-    icons: { 16: 'favicon-16.png', 32: 'favicon-32.png', 48: 'favicon-48.png', 180: 'app-icon-180.png', 192: 'app-icon-192.png', 512: 'app-icon-512.png' },
-    og: '/brand/gullyai/og-1200x630.png',
+    dir: '/brand/zayden',
+    icons: { 16: 'favicon-16.png', 32: 'favicon-32.png', 48: 'favicon-48.png', 180: 'apple-touch-icon-180.png', 192: 'icon-192.png', 512: 'icon-512.png' },
+    og: '/brand/zayden/og-default-1200x630.png',
     twitter: null,
     ogAlt: 'Zayden logo and the Zayden robot: ask anything about Gully Labs.',
   },

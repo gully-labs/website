@@ -29,7 +29,7 @@ export interface LaunchItem {
 /** Every Gully product, one card each, in the order a newcomer meets them. */
 export const LAUNCH: LaunchItem[] = [
   { key: 'street', name: 'kre8.fun', url: 'https://kre8.fun', icon: Rocket, line: 'The creator app. Coming soon.', hub: ['street'] },
-  { key: 'safe', name: 'Gully Multisig', url: 'https://gullymultisig.xyz', icon: Vault, line: 'Multisig wallets on Anubis and Kinetiq Elysium.', hub: ['safe'] },
+  { key: 'safe', name: 'Morion Safe', url: 'https://safe.morionhq.xyz', icon: Vault, line: 'Multisig wallets on Anubis and Kinetiq Elysium.', hub: ['safe'] },
   { key: 'pay', name: 'Gully Pay', url: 'https://tendrahq.xyz', icon: CircleDollarSign, line: 'Open sign-up, hosted checkout, x402 on five chains.', hub: ['pay', 'x402'] },
   { key: 'rpc', name: 'Railhaus', url: 'https://railhaus.xyz', icon: Server, line: 'One key for every network.', hub: ['rpc-site', 'rpc-gateway'] },
   { key: 'holders', name: 'HolderMaps', url: 'https://holdermaps.xyz', icon: ScanSearch, line: 'Who holds a token: bubble maps and deep checks.', hub: ['holders'] },
@@ -162,7 +162,7 @@ interface NewItem {
 /** What shipped since the hub update (2026-10-26). Rows the hub checks show their live state. */
 export function whatsNew(): NewItem[] {
   return [
-    { product: 'Gully Multisig', text: 'Multisig wallets on Anubis and Kinetiq Elysium', url: 'https://gullymultisig.xyz', hub: ['safe'] },
+    { product: 'Morion Safe', text: 'Multisig wallets on Anubis and Kinetiq Elysium', url: 'https://safe.morionhq.xyz', hub: ['safe'] },
     { product: 'Gully Pay', text: 'Open sign-up and hosted checkout; x402 on Base, Ethereum, BNB Chain and Solana', url: 'https://tendrahq.xyz', hub: ['pay', 'x402'] },
     { product: 'Gully Pay', text: 'Mobile apps', url: 'https://tendrahq.xyz', tag: 'in progress' },
     { product: 'HolderMaps', text: 'Standalone app with the new design', url: 'https://holdermaps.xyz', hub: ['holders'] },

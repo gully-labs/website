@@ -14,7 +14,7 @@ export const DOC_SITES = [
   { key: 'docs:kre8', label: 'kre8 docs', source: 'kre8 docs', host: 'docs.kre8.fun', start: ['/'] },
   { key: 'docs:id', label: 'Oriden docs', source: 'Oriden docs', host: 'gullyid.xyz', start: ['/developers'] },
   { key: 'docs:rpc', label: 'Railhaus docs', source: 'Railhaus docs', host: 'gullyrpc.xyz', start: ['/', '/docs'] },
-  { key: 'docs:multisig', label: 'Gully Multisig docs', source: 'Gully Multisig docs', host: 'gullymultisig.xyz', start: ['/'] },
+  { key: 'docs:multisig', label: 'Morion Safe docs', source: 'Morion Safe docs', host: 'safe.morionhq.xyz', start: ['/'] },
 ]
 export const MAX_PAGES = 40
 const SKIP_PATH = /^\/(?:admin|api|auth|oauth2?|login|logout|account|wallet|assets|static|_)(?:\/|$)|\.(?:png|jpe?g|gif|svg|webp|ico|css|js|json|xml|zip|pdf|woff2?)$/i

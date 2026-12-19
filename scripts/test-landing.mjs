@@ -36,9 +36,9 @@ test('the first response is the page: one h1, products, footer and figures, no l
   const main = html.slice(html.indexOf('<main>'), html.indexOf('</main>'))
   const fam = main.slice(main.indexOf('<section class="s" id="family">'), main.indexOf('<section class="s" id="proof"'))
   const rest = main.replace(fam, '')
-  for (const t of ['Gully Core', 'Gully Multisig', 'PeddleSwap', 'Peddles', 'HolderMaps', 'Gully Security', 'Gully Pay', 'Railhaus', 'kre8', 'ICEKUT', 'Swoop']) assert.ok(!rest.includes(t), `${t} is a project: outside the family row it belongs on /projects`)
+  for (const t of ['Gully Core', 'Morion Safe', 'PeddleSwap', 'Peddles', 'HolderMaps', 'Gully Security', 'Gully Pay', 'Railhaus', 'kre8', 'ICEKUT', 'Swoop']) assert.ok(!rest.includes(t), `${t} is a project: outside the family row it belongs on /projects`)
   for (const t of ['Morion', 'Gully Core', 'kre8', 'Swoop Ads', 'Gully Pay', 'Oriden', 'Railhaus']) assert.ok(fam.includes(`<b>${t}</b>`), `${t} is in the family row`)
-  for (const t of ['Gully Multisig', 'PeddleSwap', 'ICEKUT']) assert.ok(!fam.includes(t), `${t} is not in the family row`)
+  for (const t of ['Morion Safe', 'PeddleSwap', 'ICEKUT']) assert.ok(!fam.includes(t), `${t} is not in the family row`)
   assert.ok(!/admin\.|internal|e2e/i.test(main), 'no admin or internal text on a public page')
   assert.ok(!/gully safe|safe\.gullychain|deepcore/i.test(html))
 })
@@ -218,7 +218,7 @@ test('the chain picker is the Gully Core manifest reading: every mainnet, its st
   }
   const first = phtml.indexOf('data-chain=')
   assert.ok(phtml.slice(first, first + 60).includes(`data-chain="${chains[0].key}"`) && chains[0].status === 'live', 'a live mainnet comes first')
-  for (const c of chains) assert.ok(!c.live.includes('Gully Multisig') || c.multisig, c.key)
+  for (const c of chains) assert.ok(!c.live.includes('Morion Safe') || c.multisig, c.key)
   assert.ok(!phtml.includes('core-chains'), 'no hard-coded chain list is left')
 })
 

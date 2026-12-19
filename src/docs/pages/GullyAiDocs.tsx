@@ -38,7 +38,7 @@ export function GullyAiDocs() {
         <GullyAiBanner>Answers from our own docs and live data, with every source linked.</GullyAiBanner>
         <P>
           Zayden answers questions about Gully Labs and its products: the stock token tracker and its API, the widget, API keys, plans and alerts, the Holder Map, Gully Analytics, Gully Pay and merchant stores, Morion, Gully Core, kre8, Oriden, Railhaus, Gully IPFS,
-          Gully Multisig, Swoop Ads, the roadmap, the Telegram bot, privacy and the services we offer. Only public docs and pages are indexed; see <DocLink to="gully-ai" hash="knows">What Zayden knows</DocLink> for the list, product by product.
+          Morion Safe, Swoop Ads, the roadmap, the Telegram bot, privacy and the services we offer. Only public docs and pages are indexed; see <DocLink to="gully-ai" hash="knows">What Zayden knows</DocLink> for the list, product by product.
         </P>
         <Details summary="What it answers: the details">
           <List>

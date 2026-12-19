@@ -222,7 +222,7 @@
     },
     {
       "id": "ai",
-      "title": "Gully AI and developer tools",
+      "title": "Zayden and developer tools",
       "items": [
         {
           "id": "gully-mcp",
@@ -238,7 +238,7 @@
           "platform": "npm",
           "state": "soon",
           "name": "Gully CLI",
-          "willDo": "One command line for Gully AI, Gully Core, chain reads and docs.",
+          "willDo": "One command line for Zayden, Gully Core, chain reads and docs.",
           "today": "Use @gullylabs/core-cli for Gully Core today.",
           "docs": "https://gullylabs.xyz/ai-tools"
         },

@@ -269,7 +269,7 @@ export async function build() {
     zayden: A.LANDING_ZAYDEN,
     family: A.LANDING_FAMILY,
     faq: A.LANDING_FAQ,
-    // Gully Multisig and Gully Core: state and chains from the Gully Core manifest reading (src/content/gullyCore.generated.ts).
+    // Morion Safe and Gully Core: state and chains from the Gully Core manifest reading (src/content/gullyCore.generated.ts).
     products: [...H.HUB_PRODUCTS.map(productCard), chainProduct('safe', 'multisig', 'Live', GC.GULLY_CORE.multisigChains.filter((n) => !/test\s?net/i.test(n)).map((n) => n.replace(/ (Network|Chain)$/, '')).join(' · ')), chainProduct('gully-core', 'core', GC.GULLY_CORE.liveMainnets.length ? 'Live' : 'Coming online', `${GC.GULLY_CORE.liveMainnets.length} mainnets · ${GC.GULLY_CORE.builderFeePct}% for builders`)],
     peddle: H.PEDDLE_FAMILY.map((p) => ({ key: p.key, name: p.name, line: p.line, icon: p.logo, kind: p.kind, fact: P.projects.find((x) => x.slug === p.page).chains.join(', '), href: `/projects/${p.page}` })),
   }

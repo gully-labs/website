@@ -1773,7 +1773,7 @@ export const features: Feature[] = [
     summary: "Shows every Gully product as one compact card with its live state, and a live board with surfaces up, Gully Quests and the networks Gully Pay and Railhaus serve.",
     facts: [
       "GET /api/hub probes every public Gully surface once a minute from the server and caches the answer for 60 seconds (server/hub.mjs).",
-      "New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Gully Multisig (gullymultisig.xyz), Zayden (gullyai.xyz and its API), and the Gully Pay admin.",
+      "New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Morion Safe (safe.morionhq.xyz), Zayden (gullyai.xyz and its API), and the Gully Pay admin.",
       "A surface still being set up reads \"coming\" until it answers 200; it is never shown as up or down before that.",
       "The same board appears on gullylabs.xyz, /projects and the Gully Labs App (app.gullylabs.xyz)."
     ],
@@ -1786,18 +1786,18 @@ export const features: Feature[] = [
   {
     id: "gully-safe-multisig",
     product: "Gully Chain",
-    name: "Gully Multisig",
+    name: "Morion Safe",
     status: "live",
-    summary: "Multisig wallets for teams and treasuries at gullymultisig.xyz: several owners, a confirmation threshold and batched transactions, on Anubis Network (chain 6714), Robinhood Chain (chain 4663) and Kinetiq Elysium (chain 99901) mainnets and, for developers, on Gully Chain Testnet (chain 485590).",
+    summary: "Multisig wallets for teams and treasuries at safe.morionhq.xyz: several owners, a confirmation threshold and batched transactions, on Anubis Network (chain 6714), Robinhood Chain (chain 4663) and Kinetiq Elysium (chain 99901).",
     facts: [
       "Runs the open-source Safe stack on Gully infrastructure: Gully Labs' build of the Safe{Wallet} web app, a config service, a client gateway and one Safe transaction service per chain. It is run by Gully Labs, not by Safe.",
       "On Anubis Network (chain 6714, a mainnet) the contracts are the unmodified Safe 1.4.1 contracts at the canonical addresses, deployed through Safe's singleton factory.",
       "The 16 Safe contracts on Anubis are an exact match on verify.gullychain.xyz, Gully's source verification service; on Kinetiq Elysium the Safe 1.4.1 set and the passkey signer contracts are deployed through Gully's own route at Gully Chain's addresses and verified there too.",
       "An Oriden passkey wallet can be a Safe owner and sign (approveHash); a chain switcher in the header moves between the served chains.",
       "On Anubis gasDAI pays gas only and cannot be sent as a value: a Safe there holds and sends ERC-20 tokens.",
-      "The hub shows Gully Multisig as live while gullymultisig.xyz answers (server/hub.mjs); multisig.gullychain.xyz redirects there; the docs are at docs.gullychain.xyz/multisig/."
+      "The hub shows Morion Safe as live while safe.morionhq.xyz answers (server/hub.mjs)."
     ],
-    url: "https://gullymultisig.xyz",
+    url: "https://safe.morionhq.xyz",
     source: [
       "gully-ops:l3/safe/README.md",
       "website:server/hub.mjs"
