@@ -150,3 +150,17 @@ test('owner pick 2026-12-18 (Shelf): fixed 16:9 stage scaled to fit, phones stac
   assert.match(js, /s === 'paused' && p\.lastUpdate \? `Paused · last update/, 'Cairn shows Paused with its age, never Live, while its feeds are stale')
   assert.ok(!/class="toasts/.test(js), 'no floating toast stack over the content: live events show in the feed')
 })
+
+// Site audit 2026-12-19: tooltips showed raw checks ("30 d total (5210 c) = sum of daily…", API addresses), amber text was
+// 4.2:1 on white, and the tooltip box was an unnamed role=tooltip.
+test('tooltips are plain words, light amber text reads, the tooltip box is not announced empty', () => {
+  const js = fs.readFileSync(new URL('../public/corp/shelf.js', import.meta.url), 'utf8')
+  assert.doesNotMatch(js, /esc\(f\.check\)/)
+  assert.doesNotMatch(js, /setAttribute\('role', 'tooltip'\)/)
+  const css = fs.readFileSync(new URL('../public/corp/shelf.css', import.meta.url), 'utf8')
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0)
+  const light = [...css.matchAll(/--warn:(#[0-9A-F]{6});--bad:#B8321F/g)].map((m) => m[1])
+  assert.equal(light.length, 2)
+  for (const c of light) assert.ok(1.05 / (lum(c) + 0.05) >= 4.8, `${c} on white`)
+  assert.match(fs.readFileSync(new URL('../src/components/live/gl-labs.css', import.meta.url), 'utf8'), /data-theme=light\] \.gl-live \{ --gl-ink: #0E1C38/)
+})
