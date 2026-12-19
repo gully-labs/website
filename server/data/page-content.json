@@ -5432,11 +5432,11 @@
      "qa": []
     },
     {
-     "h": "Gully ID and Gully Pay",
+     "h": "Oriden and Gully Pay",
      "level": 2,
      "p": [],
      "list": [
-      "@gullylabs/id: Sign in with Gully ID. Version 0.1.0.",
+      "@gullylabs/id: Sign in with Oriden. Version 0.1.0.",
       "@gullylabs/pay: Accept payments through Gully Pay. Version 0.1.1.",
       "Gully Lens for Chrome: coming soon. Explain a transaction, contract or signature in plain words before you sign. Read-only."
      ],

@@ -61,7 +61,7 @@
     },
     {
       "id": "id",
-      "title": "Gully ID and Gully Pay",
+      "title": "Oriden and Gully Pay",
       "items": [
         {
           "id": "id-sdk",
@@ -71,7 +71,7 @@
           "url": "https://www.npmjs.com/package/@gullylabs/id",
           "version": "0.1.0",
           "install": "npm i @gullylabs/id",
-          "summary": "Sign in with Gully ID.",
+          "summary": "Sign in with Oriden.",
           "docs": "https://gullyid.xyz/developers"
         },
         {
