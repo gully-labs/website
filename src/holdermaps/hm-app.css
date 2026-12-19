@@ -72,7 +72,7 @@
 .hmt-tab { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 44px; padding: 0 16px; border-right: 1px solid var(--hm-line); color: var(--hm-muted); font: 700 14px/1 var(--hm-label); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: color .15s, background .15s }
 .hmt-tab .hm-ic { width: 15px; height: 15px }
 .hmt-tab:hover { color: var(--gt-text) }
-.hmt-tab[aria-selected='true'] { color: #0a0a0a; background: var(--hm-yellow) }
+.hmt-tab[aria-selected='true'] { color: #0a0a0a; background: #ffd52e }
 .hmt-tab:focus-visible { outline: 2px solid var(--hm-yellow); outline-offset: -2px }
 .hmt-tabpanel { border: 1px solid var(--hm-line); border-radius: 0 0 4px 4px; background: var(--hm-night); padding: 16px; min-width: 0; animation: hm-in .3s ease both }
 @media (min-width: 900px) { .hmt-tabpanel { padding: 20px } }
@@ -135,7 +135,7 @@
 .hmt-steps .bar i { display: block; height: 100%; width: 100%; background: var(--hm-yellow); transform: scaleX(0); transform-origin: left; transition: transform .45s ease }
 .hmt-steps li.on .n { border-color: var(--hm-yellow); color: var(--hm-yellow) }
 .hmt-steps li.on .bar i { animation: hm-fill 1.6s ease-in-out infinite }
-.hmt-steps li.done .n { background: var(--hm-yellow); border-color: var(--hm-yellow); color: #0a0a0a }
+.hmt-steps li.done .n { background: #ffd52e; border-color: #ffd52e; color: #0a0a0a }
 .hmt-steps li.done .bar i { transform: scaleX(1) }
 @keyframes hm-fill { 0% { transform: scaleX(0) } 60% { transform: scaleX(1) } 100% { transform: scaleX(1); opacity: .35 } }
 @media (max-width: 559px) { .hmt-steps .d { display: none } .hmt-steps li { padding: 9px 8px; column-gap: 6px } .hmt-steps .t { font-size: 12px } }
@@ -176,7 +176,7 @@
 .hmt-seg button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px; border-right: 1px solid var(--hm-line); font: 700 13.5px/1 var(--hm-label); letter-spacing: .06em; text-transform: uppercase; color: var(--hm-muted); cursor: pointer }
 .hmt-seg button:last-child { border-right: 0 }
 .hmt-seg button .hm-ic { width: 15px; height: 15px }
-.hmt-seg button[aria-pressed='true'] { background: var(--hm-yellow); color: #0a0a0a }
+.hmt-seg button[aria-pressed='true'] { background: #ffd52e; color: #0a0a0a }
 .hmt-seg button:focus-visible { outline: 2px solid var(--hm-yellow); outline-offset: -2px }
 .hmt-snip { position: relative; margin: 0; padding: 12px 14px; border: 1px solid var(--hm-line); border-radius: 4px; background: var(--gt-bg); color: var(--color-ink-2); font: 400 12.5px/1.6 'IBM Plex Mono', ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; max-height: 180px; overflow: auto }
 .hmt-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 14px; border: 1px dashed var(--gt-rule-2); border-radius: 4px }

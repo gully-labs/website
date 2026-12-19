@@ -74,6 +74,7 @@ html[data-theme=light] .hm { color-scheme: light; --hm-ink: #ffffff; --hm-night:
     --color-ink: #0a0f1a; --color-ink-2: #26344a; --color-muted: #46566d; --color-dim: #52627a; --color-faint: #52627a; --color-gold: #7a5600; --color-gold-hover: #634600; --color-gold-line: #d9c07a; --color-green: #0a7a57; --color-success-bg: #e3f5ee; --color-success-line: #9ed9c2; --color-error: #b8321f; --color-error-line: #f2c9c2; --color-mascot-bg: #eef2f7;
     --gl-bg: #f6f8fb; --gl-surface: #ffffff; --gl-ink: #ffffff; --gl-text: #0a0f1a; --gl-cyan: #7a5600; --gl-blue: #a66a00; --gl-line: #d9e0ea; --gl-line-2: #bcc8d8; --gl-hover: #eef2f7; --gl-grid: #e6ebf2; --gl-text-muted: #46566d; --gl-dim: #52627a; }
 html[data-theme=light] .hm main .hm-btn:not(.ghost) { background: #ffd52e; border-color: #ffd52e; color: #0a0a0a }
+.hm main .hm-btn.ghost { color: var(--hm-white) }
 html[data-theme=light][data-product-brand='holdermaps'] { --color-bg: #f6f8fb }
 @media (prefers-color-scheme: light) {
   html[data-theme=system] .hm { color-scheme: light; --hm-ink: #ffffff; --hm-night: #ffffff; --hm-carbon: #ffffff; --hm-yellow: #7a5600; --hm-yellow-hi: #634600; --hm-yellow-lo: #7a5600; --hm-white: #0a0f1a; --hm-grad: #7a5600; --hm-line: #d9e0ea; --hm-muted: #46566d;
