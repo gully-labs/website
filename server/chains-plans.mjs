@@ -94,7 +94,7 @@ export const BUNDLE = {
     { id: 'explorer', name: 'Block explorer', icon: 'search', body: 'Your own branded explorer.', delivery: 'team', status: 'available' },
     { id: 'bridge', name: 'Bridge to the parent chain', icon: 'bridge', body: 'Move assets to and from the chain you settle to.', delivery: 'team', status: 'available' },
     { id: 'faucet', name: 'Faucet', icon: 'droplets', body: 'Test funds for your builders.', delivery: 'team', status: 'available', testnetOnly: true },
-    { id: 'rpc', name: 'Gully RPC endpoint', icon: 'server', body: 'Public and keyed RPC endpoints on Gully RPC.', delivery: 'team', status: 'available' },
+    { id: 'rpc', name: 'Railhaus endpoint', icon: 'server', body: 'Public and keyed RPC endpoints on Railhaus.', delivery: 'team', status: 'available' },
     { id: 'verify', name: 'Contract verification', icon: 'badge-check', body: 'Verify contract source on your explorer.', delivery: 'team', status: 'available' },
     { id: 'monitoring', name: 'Status monitoring', icon: 'activity', body: 'Uptime, sequencer and batch checks on a status page.', delivery: 'team', status: 'available' },
     { id: 'multisig', name: 'Gully Multisig for the chain owner role', icon: 'shield', body: 'The chain owner role held by a multisig you control.', delivery: 'team', status: 'available' },

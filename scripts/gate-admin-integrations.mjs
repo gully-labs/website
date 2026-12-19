@@ -1,4 +1,4 @@
-// Real-browser gate for the admin Integrations page: the Developer tools group and the Gully AI model provider group
+// Real-browser gate for the admin Integrations page: the Developer tools group and the Zayden model provider group
 // (fixtures only, no real values; the provider address is a closed local port, so Check never leaves this machine).
 //
 //   npm run build && node scripts/gate-admin-integrations.mjs      (needs playwright's chromium)
@@ -84,9 +84,9 @@ try {
       check(`${tag}: no sideways scroll`, over <= 1, String(over))
       const small = await page.evaluate(() => [...document.querySelectorAll('[data-testid="integrations-devtools"] button, [data-testid="integrations-devtools"] input')].filter((e) => e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().height < 36).length)
       check(`${tag}: buttons and inputs at least 36 px tall`, small === 0, String(small))
-      // Gully AI: model provider
+      // Zayden: model provider
       const ai = page.getByTestId('integrations-ai')
-      check(`${tag}: Gully AI model provider group renders with its title`, (await ai.isVisible().catch(() => false)) && (await ai.innerText()).includes('Gully AI: model provider'))
+      check(`${tag}: Zayden model provider group renders with its title`, (await ai.isVisible().catch(() => false)) && (await ai.innerText()).includes('Zayden: model provider'))
       const stRow = page.getByTestId('status-ai_provider')
       check(`${tag}: status line says configured, with the last check or that there is none yet`, (await stRow.getAttribute('data-state')) === 'configured' && /Not checked yet|Last check/.test(await stRow.innerText()))
       check(`${tag}: the key fields are password inputs, the cap shows its value, the key is nowhere on the page`, (await page.locator('input#int-ANTHROPIC_API_KEY[type=password]').count()) === 1 && (await page.locator('input#int-VOYAGE_API_KEY[type=password]').count()) === 1 && (await page.getByTestId('int-ASK_DAILY_CAP-value').innerText().catch(() => '')).includes('750') && !(await page.content()).includes('Gt5_'))
@@ -99,7 +99,7 @@ try {
       await page.waitForTimeout(400)
       check(`${tag}: the status line then shows the last check`, /Last check: unreachable/.test(await stRow.innerText()))
       const aiSmall = await page.evaluate(() => [...document.querySelectorAll('[data-testid="integrations-ai"] button, [data-testid="integrations-ai"] input')].filter((e) => e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().height < 36).length)
-      check(`${tag}: Gully AI buttons and inputs at least 36 px tall`, aiSmall === 0, String(aiSmall))
+      check(`${tag}: Zayden buttons and inputs at least 36 px tall`, aiSmall === 0, String(aiSmall))
       const over2 = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       check(`${tag}: no sideways scroll with the guide open`, over2 <= 1, String(over2))
       check(`${tag}: no console errors`, errors.filter((e) => !/401|403|Failed to load resource/.test(e)).length === 0, errors.join(' | '))

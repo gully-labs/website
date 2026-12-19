@@ -3,7 +3,7 @@
 //
 //   node scripts/test-chain-orders.mjs      (no build and no npm packages needed; TEST_PORT overrides the port, default 9183)
 //
-// The real server runs IN THIS PROCESS with a fresh temporary DATA_DIR, a fake Gully ID and a fake Gully Pay on local
+// The real server runs IN THIS PROCESS with a fresh temporary DATA_DIR, a fake Oriden and a fake Gully Pay on local
 // ports (chain-flow-mocks.mjs). Nothing here reaches a real payment service.
 
 import crypto from 'node:crypto'
@@ -163,7 +163,7 @@ try {
   const tampered = await A.post('/api/chain-orders', good({ dueCents: 1, quote: { dueCents: 1 } }))
   check('step 3: prices in the body are ignored', tampered.status === 201 && tampered.data.order.quote.dueCents === 100)
 
-  /* ---- step 4: Gully ID ---- */
+  /* ---- step 4: Oriden ---- */
   const wallet = client()
   const store = await import('../server/store.mjs')
   store.touchAccount(addr('c'))

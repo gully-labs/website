@@ -1,5 +1,5 @@
 import { TZ, dayPT, timePT } from '../../lib/time'
-/* Small helpers shared by Gully AI's panel and cards (kept out of the component files for fast refresh). */
+/* Small helpers shared by Zayden's panel and cards (kept out of the component files for fast refresh). */
 
 const isOwnHost = (u: string) => /^https:\/\/([\w-]+\.)?gullylabs\.xyz(\/|$)/.test(u)
 /** Same host: open in place. Another host (the app from the site, or any other site): a new tab. */

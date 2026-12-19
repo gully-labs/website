@@ -73,7 +73,7 @@ export function HolderSearchHero() {
         </div>
       </div>
       <p className="m-0 text-[13px] leading-[1.4] text-muted">
-        Paste any token address or ticker → see who really holds it. <span className="max-[419px]:hidden">Six chains, Gully Chain included, no sign-up. </span>
+        Paste any token address or ticker → see who really holds it. <span className="max-[419px]:hidden">Five chains, no sign-up. </span>
         <SmartLink href={holderHref('/holders')} arrow={false} className="text-gold">
           Holder Map →
         </SmartLink>

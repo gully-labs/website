@@ -157,14 +157,14 @@ try {
   check('every chunk has id, source, title, url, text and updatedAt', local.chunks.every((c) => c.id && c.source && c.title && /^https:\/\/((docs\.)?gullylabs\.xyz\/|github\.com\/gully-labs\/[\w-]+\/blob\/|t\.me\/GullyLabsBot$)/.test(c.url) && c.text.length > 20 && c.updatedAt), local.chunks.filter((c) => !/^https:\/\/((docs\.)?gullylabs\.xyz\/|github\.com\/gully-labs\/[\w-]+\/blob\/|t\.me\/GullyLabsBot$)/.test(c.url)).map((c) => c.url).slice(0, 3).join(' '))
   /* ----------------------------------------------------- new sources --- */
   const has = (pred) => local.chunks.some(pred)
-  check('sources: the privacy policy, by numbered section (#s4 is Gully AI)', has((c) => c.source === 'Legal' && c.url === 'https://gullylabs.xyz/privacy#s4' && c.section === 'Gully AI' && /90 days/.test(c.text)))
+  check('sources: the privacy policy, by numbered section (#s4 is Zayden)', has((c) => c.source === 'Legal' && c.url === 'https://gullylabs.xyz/privacy#s4' && c.section === 'Zayden' && /90 days/.test(c.text)))
   check('sources: the privacy retention table is indexed as prose', has((c) => c.url === 'https://gullylabs.xyz/privacy#s11' && /Sign-in sessions: 30 days/.test(c.text)))
   check('sources: the terms of service, by numbered section (#s12 is Information, not advice)', has((c) => c.source === 'Legal' && c.url === 'https://gullylabs.xyz/terms#s12' && c.section === 'Information, not advice' && /not investment/.test(c.text)))
   check('sources: the merchant terms, by numbered section', has((c) => c.source === 'Legal' && /\/legal\/merchant-terms#s5$/.test(c.url) && c.section))
   check('sources: contracts/CHOICE.md and TESTNET-RESULTS.md at their GitHub section anchors', has((c) => c.source === 'Gully Pay contracts' && /contracts\/CHOICE\.md#[a-z0-9-]+$/.test(c.url)) && has((c) => /contracts\/TESTNET-RESULTS\.md#/.test(c.url)))
   check('sources: no 32-byte hex (keys, hashes) and no full addresses in the contract notes and roadmap', local.chunks.filter((c) => c.source === 'Gully Pay contracts' || c.source === 'Roadmap').every((c) => !/0x[0-9a-fA-F]{64}/.test(c.text) && !/0x[0-9a-fA-F]{40}/.test(c.text) && !/private[ _-]?key\s*[=:]/i.test(c.text)))
   check('sources: ops/l3/SPEC.md as "Roadmap", and the roadmap docs page (the L3 page moved to docs.gullychain.xyz)', has((c) => c.source === 'Roadmap' && /ops\/l3\/SPEC\.md#/.test(c.url)) && has((c) => c.url.startsWith('https://docs.gullylabs.xyz/roadmap#')))
-  check('sources: the Telegram bot help and commands, and the Mini App', has((c) => c.source === 'Telegram bot' && /\/ask: Ask (Gully AI|Zayden)/.test(c.text)) && has((c) => c.source === 'Telegram Mini App' && c.url === 'https://gullylabs.xyz/tg'))
+  check('sources: the Telegram bot help and commands, and the Mini App', has((c) => c.source === 'Telegram bot' && /\/ask: Ask (Zayden|Zayden)/.test(c.text)) && has((c) => c.source === 'Telegram Mini App' && c.url === 'https://gullylabs.xyz/tg'))
   check('sources: the docs that moved to the products own domains (Gully Pay, Chain Kit, the L3 roadmap) are no longer indexed here', !has((c) => /^https:\/\/docs\.gullylabs\.xyz\/(gully-pay|gully-pay-merchants|chain-kit|roadmap-l3)(#|$)/.test(c.url)))
   check('sources: the Gully IPFS docs page', has((c) => c.url.startsWith('https://docs.gullylabs.xyz/ipfs#')))
   check('sources: the blog comes from the Ghost Content API at runtime (ask-remote), not the build', !has((c) => c.source === 'Blog'))
@@ -629,7 +629,7 @@ try {
       check('provider down: /api/ask/status says provider unavailable with a since, and no message text', st.data?.provider === 'unavailable' && typeof st.data?.since === 'string' && !/credit|billing/i.test(st.text), st.text)
       const { checkAi } = await import('../server/status.mjs')
       const aiPart = checkAi()[0]
-      check('provider down: /status shows Gully AI degraded, without provider text', aiPart.state === 'degraded' && /unavailable right now/.test(aiPart.detail) && !/credit|billing|anthropic/i.test(aiPart.detail), JSON.stringify(aiPart))
+      check('provider down: /status shows Zayden degraded, without provider text', aiPart.state === 'degraded' && /unavailable right now/.test(aiPart.detail) && !/credit|billing|anthropic/i.test(aiPart.detail), JSON.stringify(aiPart))
       const line = logged.find((l) => /provider account problem/.test(l)) ?? ''
       check('provider down: the server log says why (the provider message, at most 200 characters) without the key', /credit balance is too low/.test(line) && !line.includes(KEY) && line.length < 320, line)
       const sse = await fetch(`${BASE}/api/ask`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'gully', accept: 'text/event-stream', 'cf-connecting-ip': freshIp() }, body: JSON.stringify({ question: 'Do I need an API key?' }) })
@@ -688,7 +688,7 @@ try {
     check('cap: at 100 % the answer is docs passages only (degraded: cap), still 200', over.status === 200 && over.data.degraded === 'cap' && over.data.citations.length > 0 && over.data.model === null, over.text.slice(0, 200))
     check('cap: /api/ask/status shows the cap level, no counts', (await call('/api/ask/status')).data.cap === 'full')
     const aiRow = (await import('../server/status.mjs')).checkAi()[0]
-    check('cap: the status row for Gully AI says answers are docs-only', aiRow.state === 'degraded' && /cap/i.test(aiRow.detail), JSON.stringify(aiRow))
+    check('cap: the status row for Zayden says answers are docs-only', aiRow.state === 'degraded' && /cap/i.test(aiRow.detail), JSON.stringify(aiRow))
     const opsCap = await call('/api/admin/ask/ops', { auth: ADMIN })
     check('cap: the admin tiles show 100 % of the cap and the level', opsCap.data.capLevel === 'full' && opsCap.data.capPct >= 100, opsCap.text.slice(0, 200))
     delete process.env.ASK_DAILY_CAP
@@ -710,7 +710,7 @@ try {
       await askPost({ question: 'Third failing question?' })
       const st = await call('/api/ask/status')
       const row = (await import('../server/status.mjs')).checkAi()[0]
-      check('status: three failed calls in a row turn the Gully AI row degraded (the API still answers 200)', st.data.provider === 'degraded' && row.state === 'degraded' && /docs passages/.test(row.detail), JSON.stringify(row))
+      check('status: three failed calls in a row turn the Zayden row degraded (the API still answers 200)', st.data.provider === 'degraded' && row.state === 'degraded' && /docs passages/.test(row.detail), JSON.stringify(row))
       reply = null
       await askPost({ question: 'And now it works again?' })
       check('status: one good answer clears it', (await call('/api/ask/status')).data.provider === 'ok')
@@ -749,7 +749,7 @@ try {
     const qs = await call('/api/admin/ask/queues', { auth: ADMIN })
     check('admin queues: unanswered questions and thumbs-down answers with the answer text and sources', qs.status === 200 && Array.isArray(qs.data.unanswered) && qs.data.thumbsDown.some((f) => f.answer && f.question), qs.text.slice(0, 300))
     const bl = await call('/api/admin/ask/backlog', { auth: ADMIN })
-    check('admin backlog: Markdown with the thin products, the unanswered questions and the rated-down answers', bl.status === 200 && /^# Gully AI docs backlog/.test(bl.text) && /## Products with thin or missing coverage/.test(bl.text) && /## Answers rated down/.test(bl.text) && !/203\.0\.113\./.test(bl.text))
+    check('admin backlog: Markdown with the thin products, the unanswered questions and the rated-down answers', bl.status === 200 && /^# Zayden docs backlog/.test(bl.text) && /## Products with thin or missing coverage/.test(bl.text) && /## Answers rated down/.test(bl.text) && !/203\.0\.113\./.test(bl.text))
     const ev = await call('/api/admin/ask/eval', { method: 'POST', body: { layer: 'retrieval' }, auth: ADMIN })
     check('eval: the retrieval layer runs free (no provider call), skips cases whose source group is not indexed, and passes the rest', ev.status === 200 && ev.data.layer === 'retrieval' && ev.data.total >= 15 && ev.data.skipped > 0 && ev.data.failed === 0, JSON.stringify({ ...ev.data, results: ev.data.results?.filter((r) => r.status === 'fail') }).slice(0, 500))
     // The answer layer against a fake provider that answers from source 1 and says it does not know for the unknown cases.

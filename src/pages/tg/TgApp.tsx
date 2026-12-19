@@ -39,7 +39,7 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: 'gaps', label: 'Gaps', icon: <ChartNoAxesColumn size={14} aria-hidden /> },
   { id: 'alerts', label: 'My alerts', icon: <BellRing size={14} aria-hidden /> },
 ]
-const ASK_TAB = { id: 'ask' as Tab, label: 'Gully AI', icon: <Sparkles size={14} aria-hidden /> }
+const ASK_TAB = { id: 'ask' as Tab, label: 'Zayden', icon: <Sparkles size={14} aria-hidden /> }
 const BOT_URL = 'https://t.me/GullyLabsBot'
 
 export function TgApp() {
@@ -140,7 +140,7 @@ function Brand({ right }: { right?: React.ReactNode }) {
 
 function Signed({ wa, initData, ink }: { wa: WebApp; initData: string; ink: string }) {
   const [fresh, setFresh] = useState(0)
-  // The Gully AI tab shows only when the server has the surface on (the chip route answers 404 otherwise).
+  // The Zayden tab shows only when the server has the surface on (the chip route answers 404 otherwise).
   const { load: askChip } = useTgApi<{ state: 'free' | 'credits' | 'soon'; balance: number | null }>(initData, '/api/tg/ask/chip')
   const { load: me } = useTgApi<Me>(initData, `/api/tg/me${fresh ? `?fresh=1&n=${fresh}` : ''}`)
   const tracker = useTracker()

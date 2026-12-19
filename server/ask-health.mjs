@@ -1,4 +1,4 @@
-// Gully AI: the provider's health across restarts.
+// Zayden: the provider's health across restarts.
 //
 // ask.mjs keeps the provider state in memory (ok / unavailable / failing). A restart used to forget it, so the status
 // row read "up" until the first question failed. Two things fix that, both used by startAsk():

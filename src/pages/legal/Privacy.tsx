@@ -14,18 +14,18 @@ import { Ext, Glance, Intro, L, LEGAL, LegalPage, link, Mail, P, S } from './kit
    holders-deep-routes.mjs, holders-partners.mjs, chains-waitlist.mjs, chains-launch.mjs, developer.mjs, ecosystem.mjs,
    intake-notify.mjs, telegram-relay.mjs, pwa.mjs, index.html (the analytics script), compose.yaml and ops/backup.sh),
    last on 2026-11-03. When one of those changes what it stores or how long it keeps it, change this page.
-   Section ids are s1…s15: Gully AI's index (scripts/build-ask-index.mjs) cites them; the RETENTION table is s11. */
+   Section ids are s1…s15: Zayden's index (scripts/build-ask-index.mjs) cites them; the RETENTION table is s11. */
 
 export const PRIVACY_VERSION = LEGAL.updatedIso
 export const SECTIONS = [
   'Who we are',
   'What we collect and why',
   'Website interactions and analytics',
-  'Gully AI',
+  'Zayden',
   'Telegram',
   'Gully Security',
   'Holder Map and Gully Score',
-  'Billing: Gully Pay and public chains',
+  'Billing: Tendra and public chains',
   'Cookies and browser storage',
   'When we share your information',
   'How long we keep it',
@@ -41,10 +41,10 @@ const RETENTION: [string, string][] = [
   ['Team invites', '7 days to accept; closed invites are deleted 30 days after they close'],
   ['Workspace activity log', 'The newest 1,000 events, none older than 180 days'],
   ['API usage counts per key', 'Hourly counts 31 days; the last 50 requests and daily totals until the key or account is deleted'],
-  ['Gully AI questions and ratings', '90 days'],
+  ['Zayden questions and ratings', '90 days'],
   ['Telegram link codes', '10 minutes to use; deleted a day after they expire'],
   ['Unpaid payment quotes', 'Deleted 7 days after they expire'],
-  ['Webhook deliveries', 'The newest 1,000 for Gully Pay; the newest 50 per gap alert'],
+  ['Webhook deliveries', 'The newest 1,000 for Tendra; the newest 50 per gap alert'],
   ['Contact form messages', 'The newest 5,000 messages'],
   ['Security scans: the code, the fetched sources, tool output and the report', 'Deleted within a day of the scan being finished and 180 days old (a daily clean-up); the scan’s entry in your list (without the code) is not deleted automatically'],
   ['Code uploaded for a scan', 'Moved into the scan when it starts; deleted at once if a free scan cannot start or you cancel an unpaid scan; a paid scan left unpaid for 24 hours has its uploaded code deleted and its invoice cancelled'],
@@ -76,7 +76,7 @@ const RETENTION_DAYS: [string, number][] = [
   ['Backups', 7],
   ['Sign-in sessions', 30],
   ['Hourly API usage counts', 31],
-  ['Gully AI questions and ratings', 90],
+  ['Zayden questions and ratings', 90],
   ['Workspace activity log', 180],
   ['Security scan code and output', 180],
 ]
@@ -132,7 +132,7 @@ export function PrivacyPage() {
         testId="privacy-page"
         related={[
           { href: '/terms', label: 'Terms of Service' },
-          { href: '/legal/merchant-terms', label: 'Gully Pay merchant terms' },
+          { href: '/legal/merchant-terms', label: 'Tendra merchant terms' },
           { href: '/legal/scan-terms', label: 'Security scan terms' },
           { href: '/legal', label: 'All Gully legal pages' },
         ]}
@@ -142,7 +142,7 @@ export function PrivacyPage() {
               The privacy of your data is a big deal to us. In this policy we lay out what data we collect and why, how it is handled, who else sees it, and your rights. We collect as little as we can to run what you use, we don’t sell it, and we don’t use it for advertising.
             </P>
             <P>
-              This policy covers gullylabs.xyz, docs.gullylabs.xyz, the Gully Labs App at app.gullylabs.xyz, blog.gullylabs.xyz, analytics.gullylabs.xyz, the checkout pages at pay.gullylabs.xyz, the API at api.gullylabs.xyz, the widgets and badges at embed.gullylabs.xyz, Gully AI, and the @GullyLabsBot Telegram bot and its Mini App. HolderMaps has its own policy at holdermaps.xyz/privacy. Using the services is also governed by our Terms of Service.
+              This policy covers gullylabs.xyz, docs.gullylabs.xyz, the Gully Labs App at app.gullylabs.xyz, blog.gullylabs.xyz, analytics.gullylabs.xyz, the checkout pages at pay.gullylabs.xyz, the API at api.gullylabs.xyz, the widgets and badges at embed.gullylabs.xyz, Zayden, and the @GullyLabsBot Telegram bot and its Mini App. HolderMaps has its own policy at holdermaps.xyz/privacy. Using the services is also governed by our Terms of Service.
             </P>
           </Intro>
         }
@@ -150,7 +150,7 @@ export function PrivacyPage() {
       >
         <S n={1} title="Who we are">
           <P>
-            Gully Labs LLC, based in Oregon, USA (“<b>Gully Labs</b>”, “<b>we</b>”, “<b>us</b>”), builds and runs these sites and services. We decide what personal data they collect and why, so we are responsible for it. If you run a Gully Pay store or use Gully Analytics on your own site, you are responsible for your own customers’ and visitors’ data, and we process it for you to provide the service.
+            Gully Labs LLC, based in Oregon, USA (“<b>Gully Labs</b>”, “<b>we</b>”, “<b>us</b>”), builds and runs these sites and services. We decide what personal data they collect and why, so we are responsible for it. If you run a Tendra store or use Gully Analytics on your own site, you are responsible for your own customers’ and visitors’ data, and we process it for you to provide the service.
           </P>
           <P>
             Questions or requests about your data: <Mail />.
@@ -198,12 +198,12 @@ export function PrivacyPage() {
           </P>
         </S>
 
-        <S n={4} title="Gully AI">
+        <S n={4} title="Zayden">
           <P>
-            When you ask Gully AI a question (on the site, in the app or with /ask in Telegram), we log the question, how long the answer was (not the answer itself), which sources and live tools it used, whether you were signed in, and a salted hash of your IP address, or of your Telegram chat id. If you rate an answer with a thumbs up or down, we keep the rating with the question and the same hash, so we know which docs to write. If you rate an answer down we also keep the text of that answer and the pages it cited, so we can fix the docs. We keep questions and ratings for 90 days, then delete them. To have a question deleted earlier, send the contact form at gullylabs.xyz/services with the question text and roughly when you asked it. When the answer service is busy, down or over its daily limit, Gully AI shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows.
+            When you ask Zayden a question (on the site, in the app or with /ask in Telegram), we log the question, how long the answer was (not the answer itself), which sources and live tools it used, whether you were signed in, and a salted hash of your IP address, or of your Telegram chat id. If you rate an answer with a thumbs up or down, we keep the rating with the question and the same hash, so we know which docs to write. If you rate an answer down we also keep the text of that answer and the pages it cited, so we can fix the docs. We keep questions and ratings for 90 days, then delete them. To have a question deleted earlier, send the contact form at gullylabs.xyz/services with the question text and roughly when you asked it. When the answer service is busy, down or over its daily limit, Zayden shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows.
           </P>
           <P>
-            Gully AI is not a model that we train or host: it is software we wrote around third-party providers. To write the answer, the question, your last few messages in that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool’s result are sent to Anthropic (Claude). When semantic search is switched on, the question is also sent to Voyage AI to compare it with our docs. No wallet address or email is sent unless the tool result you asked for contains it. When you are signed in to the app (or ask in a private Telegram chat linked to your wallet), Gully AI can read your own workspace’s store, API usage and alerts to answer, read-only; it never sees another workspace. The app also remembers your recent questions in your own browser.
+            Zayden is not a model that we train or host: it is software we wrote around third-party providers. To write the answer, the question, your last few messages in that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool’s result are sent to Anthropic (Claude). When semantic search is switched on, the question is also sent to Voyage AI to compare it with our docs. No wallet address or email is sent unless the tool result you asked for contains it. When you are signed in to the app (or ask in a private Telegram chat linked to your wallet), Zayden can read your own workspace’s store, API usage and alerts to answer, read-only; it never sees another workspace. The app also remembers your recent questions in your own browser.
           </P>
         </S>
 
@@ -249,7 +249,7 @@ export function PrivacyPage() {
             <b>Holder Map.</b> Looking up a map needs no account. To show the maps opened most today we count one view per visitor per token per day, using a hash of the IP address made with a random key that is held in memory only and replaced every day; the counts are reset each UTC day. New maps are limited per IP address for a minute, in memory only. To build a map we send the token’s address (never anything about you) to public blockchain nodes (including dRPC and Gully Chain’s own nodes), Blockscout, Moralis, Solana nodes and the launchpad APIs we read launches from. Holder alerts are kept like other alerts, until you delete them.
           </P>
           <P>
-            <b>Deep checks.</b> For a Deep check we keep the chain and token, its price, its status, the Gully Pay invoice that paid for it and the report, under an id that is hard to guess; anyone with the report’s link can read it. To count free checks, re-run credits and duplicates, a check is tied to your workspace when you are signed in, and otherwise to a shortened SHA-256 hash of your IP address. That hash is not salted, so it is pseudonymous: anyone who knows the address can compute it. Your browser remembers the ids of the last 20 checks you started.
+            <b>Deep checks.</b> For a Deep check we keep the chain and token, its price, its status, the Tendra invoice that paid for it and the report, under an id that is hard to guess; anyone with the report’s link can read it. To count free checks, re-run credits and duplicates, a check is tied to your workspace when you are signed in, and otherwise to a shortened SHA-256 hash of your IP address. That hash is not salted, so it is pseudonymous: anyone who knows the address can compute it. Your browser remembers the ids of the last 20 checks you started.
           </P>
           <P>
             <b>Partner launches and webhooks.</b> When a launchpad sends us its new launches with its API key, we keep each launch’s chain, token and transaction, the map’s result, the workspace’s webhook address, its signing secret and its threshold, and a log of deliveries. Badges and the map frame on embed.gullylabs.xyz are drawn from maps we already hold, set no cookies and record nothing about who views them.
@@ -259,12 +259,12 @@ export function PrivacyPage() {
           </P>
         </S>
 
-        <S n={8} title="Billing: Gully Pay and public chains">
+        <S n={8} title="Billing: Tendra and public chains">
           <P>
             Payments happen on public blockchains. A transaction, the addresses in it and the amount are public and permanent, and nobody (us included) can change or delete them. We never hold your funds.
           </P>
           <P>
-            When you pay us or a Gully Pay store, we record the transaction hash, chain, asset, amount, its US dollar value at the time, the paying address and the block, to confirm and receipt the payment. A store’s owner sees its own payments, and its webhook sends the payment, including the paying address, to the address the store sets. A store can put a customer name and email on an invoice; the store decides that, and is responsible for it. We count how often an invoice page is opened, without storing who opened it.
+            When you pay us or a Tendra store, we record the transaction hash, chain, asset, amount, its US dollar value at the time, the paying address and the block, to confirm and receipt the payment. A store’s owner sees its own payments, and its webhook sends the payment, including the paying address, to the address the store sets. A store can put a customer name and email on an invoice; the store decides that, and is responsible for it. We count how often an invoice page is opened, without storing who opened it.
           </P>
           <P>For a store we keep its name, logo (copied once from the address given, never hot-linked), accent colour, support email, website, receiving wallets, which version of the merchant terms it accepted and with which wallet, its invoices, links, fees and statements.</P>
         </S>
@@ -278,7 +278,7 @@ export function PrivacyPage() {
               <b>No advertising or cross-site tracking cookies</b>, and Gully Analytics uses none.
             </li>
             <li>
-              <b>Browser storage</b> remembers choices on your device only: the app’s sidebar, invites you declined, that you accepted the swap risk notice, recent Gully AI questions in the app, requests you already sent (Chain Kit, devnet waitlist), that you closed the announcement bar or the install card, the Deep checks you started, and chart and tab choices.
+              <b>Browser storage</b> remembers choices on your device only: the app’s sidebar, invites you declined, that you accepted the swap risk notice, recent Zayden questions in the app, requests you already sent (Chain Kit, devnet waitlist), that you closed the announcement bar or the install card, the Deep checks you started, and chart and tab choices.
             </li>
             <li>
               <b>Installing the site or app</b> as a web app adds a service worker that keeps copies of our own page files on your device, so pages open faster and offline. It never stores API answers, payment pages, embeds or anything about your account. Removing the app or clearing the site’s data deletes them.
@@ -297,7 +297,7 @@ export function PrivacyPage() {
               <b>OVHcloud</b> hosts the servers our sites, data and backups live on.
             </li>
             <li>
-              <b>Anthropic</b> and, when switched on, <b>Voyage AI</b>: Gully AI questions, as above. Anthropic also reviews the code of Gully Security scans.
+              <b>Anthropic</b> and, when switched on, <b>Voyage AI</b>: Zayden questions, as above. Anthropic also reviews the code of Gully Security scans.
             </li>
             <li>
               <b>Etherscan, Blockscout, Sourcify, GitHub and the npm registry</b>: the contract, repository or dependency list a Gully Security scan or a Gully Score reads, as above.
@@ -350,12 +350,12 @@ export function PrivacyPage() {
             </table>
           </div>
           <RetentionChart />
-          <P>Sessions last 30 days. Gully AI questions and ratings are kept 90 days. The activity log keeps 180 days, and so does a security scan’s code. Backups are kept 7 days. Accounts, payments and stores are not deleted automatically today.</P>
+          <P>Sessions last 30 days. Zayden questions and ratings are kept 90 days. The activity log keeps 180 days, and so does a security scan’s code. Backups are kept 7 days. Accounts, payments and stores are not deleted automatically today.</P>
         </S>
 
         <S n={12} title="How we secure your data">
           <P>
-            We store hashes instead of secrets wherever we can (session ids, API keys, invite and link codes, IP addresses in the Gully AI log and the Holder Map counts), use HTTPS everywhere, keep our servers behind Cloudflare, and back the data up every night to the same server, keeping 7 days. No system is perfectly secure; if a breach affects your data, we will tell you as the law requires.
+            We store hashes instead of secrets wherever we can (session ids, API keys, invite and link codes, IP addresses in the Zayden log and the Holder Map counts), use HTTPS everywhere, keep our servers behind Cloudflare, and back the data up every night to the same server, keeping 7 days. No system is perfectly secure; if a breach affects your data, we will tell you as the law requires.
           </P>
         </S>
 

@@ -89,7 +89,7 @@ export async function build() {
   if (JSON.stringify(Object.entries(tnOnly).sort()) !== JSON.stringify(Object.entries(HOSTS.TESTNET_PRODUCT_URLS).sort())) throw new Error('server/hosts.mjs TESTNET_PRODUCT_URLS differs from the testnet-only products of src/terminal/catalog.ts')
   const linkOf = (p) => C.productLink(p)
   /** A link's words: a testnet-only product's link says so. */
-  const named = (p, text = p.name) => (C.isTestnetOnly(p) ? `${text} · Testnet` : text)
+  const named = (p, text = p.name) => (C.isTestnetOnly(p) ? `${text} · ${/morionhq/.test(p.url) ? 'Coming soon' : 'Testnet'}` : text)
 
   /* ---- titles and descriptions ---- */
   const meta = {}
@@ -184,7 +184,7 @@ export async function build() {
   }
   body['/explain'] = {
     h1: 'Explain a transaction in plain words.',
-    sections: [sec(null, { p: ['Coming soon. Paste a transaction hash: the receipt, logs, method and token moves are read from the chain and priced in USD; Zayden, the Gully AI assistant, writes them up, and every figure must come from the transaction. When Zayden is not answering, a fixed template writes the explanation from the same facts and the page says so.'] }), sec(null, { links: [['/ai-tools', 'Use Gully with AI tools'], ['/ask', 'Ask Zayden']] })],
+    sections: [sec(null, { p: ['Coming soon. Paste a transaction hash: the receipt, logs, method and token moves are read from the chain and priced in USD; Zayden, the Gully Labs assistant, writes them up, and every figure must come from the transaction. When Zayden is not answering, a fixed template writes the explanation from the same facts and the page says so.'] }), sec(null, { links: [['/ai-tools', 'Use Gully with AI tools'], ['/ask', 'Ask Zayden']] })],
   }
   body['/ai-tools'] = {
     h1: 'Use Gully with AI tools.',

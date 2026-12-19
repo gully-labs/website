@@ -18,7 +18,7 @@ const defaultAssets = (v: MerchantView) => {
   return on.length ? on : v.assets.map((a) => a.id)
 }
 
-/** `?paylink=<usd>` with #merchant (Gully AI's "Create a pay link for $25"): the amount the New link form
+/** `?paylink=<usd>` with #merchant (Zayden's "Create a pay link for $25"): the amount the New link form
     opens with ('' for no amount), read once and taken off the address. The user still saves the link. */
 function paylinkFromUrl(): string | null {
   if (!/^#merchant(\/|$)/.test(window.location.hash)) return null

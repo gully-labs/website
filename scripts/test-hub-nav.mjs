@@ -76,7 +76,7 @@ test('removed pages: Products and the five HolderMaps / Gully Security tools lea
     assert.ok(nav.isRemovedTab(t.id))
     assert.equal(nav.leavingFor(t.id)?.href, t.href)
   }
-  // Gully AI is not a page any more: the floating assistant opens instead.
+  // Zayden is not a page any more: the floating assistant opens instead.
   assert.equal(nav.AI_TAB.id, 'ai')
   assert.equal(nav.redirectFor('ai'), null)
 })
@@ -100,12 +100,12 @@ test('products: every product hash leaves for the product\'s own app; the app\'s
   }
   // The old Gully Chain hashes go to Gully Chain's app; #chains alone is this app's Chains page.
   for (const h of ['chains/launch', 'chain-kit', 'deepcore']) assert.equal(nav.redirectFor(h), 'https://kre8.fun', h)
-  // The app's own pages and the Gully AI drawer never leave. (#ipfs is a page of this app now.)
+  // The app's own pages and the Zayden drawer never leave. (#ipfs is a page of this app now.)
   for (const id of [...SIDEBAR_IDS, 'ai', 'merchant', 'scans', '', 'receipt=1:0xabc', 'chains', 'ipfs/anything']) assert.equal(nav.redirectFor(id), null, id)
   assert.equal(nav.leavingFor('overview'), null)
 })
 
-test('server: hosts.mjs APP_TABS is exactly the app\'s page ids (sidebar, the two leftover pages, the removed pages, Gully AI, the products)', () => {
+test('server: hosts.mjs APP_TABS is exactly the app\'s page ids (sidebar, the two leftover pages, the removed pages, Zayden, the products)', () => {
   const ids = [...nav.SIDEBAR.map((s) => s.id), 'merchant', 'scans', ...nav.REMOVED_TABS.map((t) => t.id), nav.AI_TAB.id, ...nav.HANDOFF_TABS.map((h) => h.id)]
   assert.deepEqual([...APP_TABS].sort(), [...new Set(ids)].sort())
 })

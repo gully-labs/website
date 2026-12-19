@@ -37,18 +37,13 @@ export const BUILD = [
   { key: 'dex', label: 'DEX', icon: 'arrow-left-right', title: 'Your own DEX', body: 'A swap site on Gully Core pools, ready to host with no contracts to deploy.', steps: ['Pick a chain', 'Choose your pairs', 'Publish your site'], cta: 'Build a DEX', href: `${CORE}/dexes/new?kind=dex` },
   { key: 'stock', label: 'Stock market', icon: 'chart-candlestick', title: 'Your own stock market', body: 'A market site for tokenised stocks, built on the same core.', steps: ['Pick a chain', 'Choose your stocks', 'Publish your site'], cta: 'Build a stock market', href: `${CORE}/pads/new?kind=stocks` },
   { key: 'vault', label: 'Vault', icon: 'vault', title: 'Managed liquidity', body: 'A vault that follows a pool and manages liquidity for its depositors.', steps: ['Pick a pool', 'Set the strategy', 'Open deposits'], cta: 'Build a vault', href: `${CORE}/vaults/new` },
-  { key: 'chain', label: 'Create a chain', icon: 'boxes', title: 'Your own chain', body: 'An Arbitrum Orbit chain on the stack Gully Chain runs: explorer, bridge and RPC included. We launch it with you.', steps: ['Tell us what you need', 'We set up the chain', 'You go live'], cta: 'Start a chain', href: '/services#contact' },
+  { key: 'chain', label: 'Create a chain', icon: 'boxes', title: 'Your own chain', body: 'An Arbitrum Orbit chain with everything around it: explorer, bridge and RPC included. We launch it with you.', steps: ['Tell us what you need', 'We set up the chain', 'You go live'], cta: 'Start a chain', href: '/services#contact' },
   { key: 'locks', label: 'Locks + splits', icon: 'lock', title: 'Locks, vesting and splits', body: 'Lock liquidity, vest tokens, run airdrops and split revenue with your team.', steps: ['Pick a position', 'Set the date', 'Lock it'], cta: 'Set up a lock', href: `${CORE}/locks/new` },
 ]
 const NAV = [['https://app.gullylabs.xyz', 'The app', 'layout-grid'], ['/tracker', 'Tracker', 'chart-candlestick'], ['/projects', 'Projects', 'boxes'], ['/services', 'Development', 'hammer'], ['https://docs.gullylabs.xyz', 'Docs', 'book-open'], ['/status', 'Status', 'activity']]
 /** Product tiles: the landing's list, kre8 beside its chain, the Gully Core emblem from its own kit. */
 /** Features with their own host and a real probe, so their status is read like any product's. */
-/* Gully Chain's own tools have no kit of their own: each one wears the Gully Chain kit v4 mark and says so in its line
-   ("Gully Chain · Testnet"), so five equal marks read as one family, not as five unnamed products. Gully Quests is a
-   Gully Chain product (its quests open in the Gully Chain app), not a kre8 one. */
-const CHAIN_TOOL = 'Gully Chain · Testnet'
-const TOOLS = [{ key: 'chainapp', name: 'Gully Chain app', icon: BR.chain.icon.src, href: 'https://app.gullychain.xyz', label: 'Live' }, { key: 'bridge', name: 'Gully Bridge', icon: BR.chain.icon.src, href: 'https://testnet-bridge.gullychain.xyz', label: CHAIN_TOOL }, { key: 'faucet', name: 'Faucet', icon: BR.chain.icon.src, href: 'https://faucet.gullychain.xyz', label: CHAIN_TOOL }, { key: 'explorer', name: 'Explorer', icon: BR.chain.icon.src, href: 'https://testnet.gullyscan.xyz', label: CHAIN_TOOL }, { key: 'quests', name: 'Gully Quests', icon: BR.chain.icon.src, href: 'https://app.gullychain.xyz/rewards', label: CHAIN_TOOL }]
-const KRE8 = { key: 'kre8', name: 'kre8', icon: BR.kre8.icon.src, href: 'https://testnet.kre8.fun', label: 'Testnet' }
+const KRE8 = { key: 'kre8', name: 'kre8', icon: BR.kre8.icon.src, href: 'https://kre8.fun', label: 'Coming' }
 /** Products with their own site and kit that are not among the eight hub products. Cairn is a beta: its tile says so. */
 const MORE = [{ key: 'swoop', name: 'Swoop Ads', icon: BR.swoop.icon.src, href: 'https://swoopads.xyz', label: 'Live' }, { key: 'cairn', name: 'Cairn', icon: BR.cairn.icon.src, href: 'https://cairnfeeds.xyz', label: 'Beta' }]
 /* No testnet on this site (owner, 2026-12-01: "take testnet off our production sites"): a product that runs only on a
@@ -56,8 +51,8 @@ const MORE = [{ key: 'swoop', name: 'Swoop Ads', icon: BR.swoop.icon.src, href: 
 export const isTestnet = (p) => /test\s?net/i.test(p?.label ?? '')
 /** The chains this site names: the mainnets of the Gully Core manifest reading. */
 export const mainnets = () => gullyCore().chains.filter((c) => c.kind !== 'testnet')
-/** A tile's brand: its own registry entry, the Gully Chain mark for the chain's tools, none for the Peddle projects. */
-const brandOf = (p) => BR[p.key] ?? (TOOLS.some((t) => t.key === p.key) ? BR.chain : null)
+/** A tile's brand: its own registry entry, none for the Peddle projects. */
+const brandOf = (p) => BR[p.key] ?? null
 export const iconOf = (p) => brandOf(p)?.icon.src ?? p.icon
 /** A transparent mark sits inset in its disc; a mark drawn on its own ground (an app tile) fills it. */
 export const insetIcon = (p) => { const b = brandOf(p); return b ? !b.icon.ground : /\.svg$/.test(p.icon) }
@@ -127,13 +122,13 @@ const STATE_KEY = { Live: 'live', Beta: 'test', Testnet: 'test', Coming: 'build'
 export const latest = (title = 'New across Gully Labs', line = 'The newest products and features, with where each one stands today.') => `<section class="s" id="new"><div class="w"><h2 class="t">${esc(title)}</h2><p class="sub">${esc(line)}</p><ul class="nw">${(L.latest ?? []).map((n) => `<li><a href="${esc(n.href)}"${ext(n.href) ? ' target="_blank" rel="noopener noreferrer"' : ''}><img src="${esc(n.icon)}" alt="" width="36" height="36" loading="lazy"><span class="nw-t"><b>${esc(n.name)}</b><span>${esc(n.line)}</span></span><span class="chip" data-s="${STATE_KEY[n.state] ?? 'plan'}">${esc(n.state)}</span></a></li>`).join('')}</ul></div></section>`
 const tile = (p, v) => `<a class="tile" data-p="${p.key}" data-state="${v.state}" href="${esc(p.href)}"${ext(p.href) ? ' target="_blank" rel="noopener noreferrer"' : ''}><img${insetIcon(p) ? ' class="pad"' : ''} src="${esc(iconOf(p))}" alt="" width="40" height="40" loading="lazy"><span><b>${esc(p.name)}</b><span class="st" data-fb="${esc(p.kind ?? p.label)}" data-u>${esc(v.value && !isTestnet(p) ? `${v.value} ${v.unit}` : p.kind ?? p.label)}</span></span></a>`
 const byKey = Object.fromEntries(L.products.map((p) => [p.key, p]))
-export const TILES = [byKey.core, byKey.chain, KRE8, ...L.products.filter((p) => !['core', 'chain'].includes(p.key)), ...MORE, ...TOOLS, ...L.peddle]
+export const TILES = [byKey.core, byKey.chain, KRE8, ...L.products.filter((p) => !['core', 'chain'].includes(p.key)), ...MORE, ...L.peddle]
 /** The /projects page: every Gully project and product that is not a service of the app, in groups. */
 export const GROUPS = [
-  { key: 'chain', title: 'Gully Chain and Gully Core', line: 'The chain, its launchpad and DEX core, the consumer app and the tools around them.', keys: ['core', 'chain', 'chainapp', 'kre8', 'multisig', 'quests', 'explorer', 'bridge', 'faucet'] },
+  { key: 'chain', title: 'Launch and trade', line: 'The launchpad and DEX core, the consumer app, the multisig and our own chain, coming soon.', keys: ['core', 'kre8', 'multisig', 'chain'] },
   { key: 'pay', title: 'Payments, identity and RPC', line: 'Checkout, sign-in, one API key for every network, and ads that pay creators.', keys: ['pay', 'id', 'rpc', 'swoop'] },
   { key: 'data', title: 'Data and security', line: 'Who holds a token, whether a contract is safe, and prices on chain.', keys: ['holdermaps', 'security', 'cairn'] },
-  { key: 'play', title: 'Film, games and AI', line: 'ICEKUT (film, music and games, coming soon) and Zayden, the Gully AI assistant.', keys: ['studio', 'ai'] },
+  { key: 'play', title: 'Film, games and AI', line: 'ICEKUT (film, music and games, coming soon) and Zayden, the Gully Labs assistant.', keys: ['studio', 'ai'] },
   { key: 'peddle', title: 'Peddle family', line: 'Gully Labs projects for trading and DeFi, each on its own site.', keys: ['peddleswap', 'peddles'] },
 ]
 
@@ -181,7 +176,7 @@ export async function renderProjects(head, given = null, { preview = false } = {
   const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head}<link rel="preload" href="/fonts/figtree-latin-700.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="/landing/graphs.mjs"><script src="/landing/fx.js"></script><style>${CSS}${LCSS}</style>${preview ? '' : ANALYTICS}</head><body>
 ${pageTop()}
 <main>
-<section class="hero"><div class="w"><div><p class="eye">Projects by Gully Labs</p><h1>Everything else we build and run.</h1><p class="lede">Gully Core, Gully Chain, kre8, payments, identity, RPC, data and games: each runs on its own site, and each is read live below.</p><div class="cta">${cap('#groups', 'Browse the projects', 'solid')}${cap('/', 'What the app offers')}${cap('/downloads', 'Downloads')}</div></div>
+<section class="hero"><div class="w"><div><p class="eye">Projects by Gully Labs</p><h1>Everything else we build and run.</h1><p class="lede">Gully Core, kre8, payments, identity, RPC, data and games: each runs on its own site, and each is read live below.</p><div class="cta">${cap('#groups', 'Browse the projects', 'solid')}${cap('/', 'What the app offers')}${cap('/downloads', 'Downloads')}</div></div>
 <div class="cmap" data-anim><img class="cfield" src="/brand/hub/art/hero-field-kit.svg" alt="" width="1200" height="760">${constellation('wide', MAP_NODES, data)}${constellation('tall', MAP_NODES, data)}</div></div></section>
 <section class="s" aria-label="Live numbers" style="margin-top:8px"><div class="w"><div class="kpis"><div><small>Value locked · PeddleSwap + Peddles</small><b data-b="tvl">${esc(b.tvl)}</b></div><div><small>All-time volume · Peddles</small><b data-b="vol">${esc(b.vol)}</b></div><div><small>Services up</small><b data-b="up">${esc(b.up)}</b></div><div><small>Mean response</small><b data-b="ms">${esc(b.ms)}</b></div></div><a class="bar-l" href="/status">${icon('activity')}<span>Every public surface, checked each minute</span></a><div class="cells" data-b="cells">${b.cells}</div></div></section>
 <section class="s" id="build"><div class="w"><div class="hd"><img src="${esc(BR.core.icon.src)}" alt="" width="34" height="34" data-brand="core"><h2 class="t">Build on Gully Core</h2></div><div class="tabs" role="tablist" aria-label="What to build">${BUILD.map((t, i) => `<button type="button" class="tb" role="tab" id="t-${t.key}" aria-controls="p-${t.key}" aria-selected="${i === 0}" data-tab="${t.key}">${icon(t.icon)}${esc(t.label)}</button>`).join('')}</div><div class="two" data-anim><div class="box">${BUILD.map((t, i) => `<div role="tabpanel" id="p-${t.key}" aria-labelledby="t-${t.key}"${i ? ' hidden' : ''}><h3>${esc(t.title)}</h3><p>${esc(t.body)}</p><ol class="steps">${t.steps.map((x, n) => `<li><i>0${n + 1}</i>${esc(x)}</li>`).join('')}</ol>${cap(t.href, t.cta, 'solid')}</div>`).join('')}</div><div class="box"><span class="capt"><b>Where it runs</b> · ${RUNS.length ? `live on ${esc(coreFact)}, one fee on each` : 'the chain list could not be read right now'}</span><ul class="runs">${RUNS.map((c) => `<li data-state="live">${c.logo ? `<img src="${esc(c.logo)}" alt="" width="28" height="28" loading="lazy">` : ''}<span><b>${esc(c.name)}</b><span class="st">${esc(c.state)}</span></span></li>`).join('')}</ul>${a(gullyCore().links.site, `${icon('arrow-up-right')}<span>Open gullycore.xyz</span>`, 'bar-l')}</div></div></div></section>

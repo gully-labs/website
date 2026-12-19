@@ -1,6 +1,6 @@
 // Holder Map intelligence on top of holders.mjs's map: the Launch Health score, the deployer's history,
 // clusters seen in other launches, one wallet's trading on a launch, live updates, the "new launches,
-// checked" feed, "most scanned today", the search resolver and the facts Gully AI is given.
+// checked" feed, "most scanned today", the search resolver and the facts Zayden is given.
 //
 // Every figure comes from the chain's Transfer logs, the Gully Launchpad indexer or the map itself, with the
 // time it was read (the former partner launchpad's API was retired on 2026-11-08). Where a part cannot be read it is left out and said so: the
@@ -321,9 +321,9 @@ function fromChecks(out, det, launches, q) {
   return { matches: out, checked }
 }
 
-/* ------------------------------------------------------------- Gully AI --- */
+/* ------------------------------------------------------------- Zayden --- */
 
-/** The computed facts of a map for Gully AI (no raw holder lists). */
+/** The computed facts of a map for Zayden (no raw holder lists). */
 export function holdersFacts(map) {
   if (map.state !== 'ok') return { state: map.state, reason: map.reason ?? null }
   return {

@@ -207,8 +207,8 @@ interface AuthOptions {
   passwordLogin: boolean
 }
 
-/** Sign-in: Sign in with Gully ID (allowlisted accounts, server/admin-auth.mjs) and, while ADMIN_PASSWORD_LOGIN=on, the
-    break-glass admin token. The Gully ID button is the kit file, byte-identical (public/brand/oriden). */
+/** Sign-in: Sign in with Oriden (allowlisted accounts, server/admin-auth.mjs) and, while ADMIN_PASSWORD_LOGIN=on, the
+    break-glass admin token. The Oriden button is the kit file, byte-identical (public/brand/oriden). */
 function Login({ onToken, error }: { onToken: (t: string) => void; error: string | null }) {
   const [t, setT] = useState('')
   const [opts, setOpts] = useState<AuthOptions | null>(null)
@@ -820,7 +820,7 @@ function Sec({ id, at, children }: { id: string; at: string; children: React.Rea
 
 export function AdminPage() {
   const [token, setTok] = useState<string | null>(getToken)
-  // A Gully ID session lives in an HttpOnly cookie; its CSRF token is the bearer for every admin call (server/admin-auth.mjs).
+  // An Oriden session lives in an HttpOnly cookie; its CSRF token is the bearer for every admin call (server/admin-auth.mjs).
   // It is kept in memory only: a reload asks the server for it again.
   const [gidSession, setGidSession] = useState<'checking' | 'yes' | 'no'>(() => (getToken() ? 'no' : 'checking'))
   const { data, err, reload } = useAdmin(token)

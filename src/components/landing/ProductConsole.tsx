@@ -57,12 +57,12 @@ function tabsFor(plans: PlansState, ask: boolean | null): Tab[] {
     { id: 'alerts', name: 'Alerts', icon: BellRing, status: 'LIVE', live: true, pitch: 'Set a gap rule once; get a Telegram message with Open and Mute buttons, a signed webhook, or both.', cta: { label: 'Set an alert', href: PORTAL_ALERTS }, height: 560, Demo: AlertsDemo },
     { id: 'analytics', name: 'Gully Analytics', icon: ChartNoAxesCombined, status: 'FREE TRIAL', live: true, pitch: `Page views next to wallet connects, chains and transactions. Cookie-free, built on Umami, sign up with your wallet${trial ? `, ${trial} days free` : ''}.`, cta: { label: 'Start free trial', href: ANALYTICS_SIGNUP }, height: 600, Demo: AnalyticsDemo },
     { id: 'chainkit', name: 'Chain Kit', icon: Boxes, status: 'WAITLIST', live: false, pitch: 'Gully Explorer, our own block explorer, with your domain, colours and token list, run by us. Join the waitlist: per-chain explorers are being built. Change the brand below and watch it update.', cta: { label: 'Join the Chain Kit waitlist', to: '/chain-kit' }, height: 620, Demo: ChainKitDemo },
-    { id: 'chains', name: 'Gully Chains', icon: Layers, status: 'SOON', live: false, pitch: 'Arbitrum Orbit L3 chains, launched and operated by Gully Labs. In development: none of it is live yet.', cta: { label: 'Ask about a chain', contact: true }, height: 360 },
+    { id: 'chains', name: 'Managed chains', icon: Layers, status: 'SOON', live: false, pitch: 'Arbitrum Orbit L3 chains, launched and operated by Gully Labs. In development: none of it is live yet.', cta: { label: 'Ask about a chain', contact: true }, height: 360 },
     { id: 'security', name: 'Gully Security', icon: ShieldCheck, status: 'LIVE', live: true, pitch: 'The AI Security Scan, the Gully Score and contract monitors are live. Scans are an AI review only for now, and each report says so. A human Security Review is quoted on request; a full audit is not offered yet.', cta: { label: 'Open Gully Security', to: '/security' }, height: 360 },
     { id: 'api', name: 'API + SDK', icon: Code2, status: 'LIVE', live: true, pitch: `Every tracker row as JSON: ${anon ? `${anon} calls a minute` : 'free calls'} with no key, a free key${free ? ` (${free.perMin.toLocaleString('en-US')} a minute)` : ''} with wallet sign-in, and a typed SDK (MIT).`, cta: { label: 'Get a key', href: PORTAL }, height: 560, Demo: ApiDemo },
     { id: 'widget', name: 'Widget', icon: Puzzle, status: 'LIVE', live: true, pitch: 'One script tag puts a live ticker, a one-stock badge or a table of the widest gaps on any site.', cta: { label: 'Build a widget', to: '/widget' }, height: 520, Demo: WidgetDemo },
     { id: 'pay', name: 'Gully Pay', icon: CircleDollarSign, status: 'LIVE', live: true, pitch: `Plans paid from your wallet straight to ours in ETH, BNB, USDC or USDT${payOn ? ` on ${payOn}` : ''}, checked on chain. No custody.`, cta: { label: 'See plans', to: '/#pricing' }, height: 540, Demo: PayDemo },
-    { id: 'ask', name: 'Gully AI', icon: Sparkles, status: ask ? 'LIVE' : 'SOON', live: !!ask, pitch: 'Questions about any Gully product, answered from our docs with the sources cited.', cta: { label: 'Open Gully AI', to: '/ask' }, height: ask ? 560 : 200 },
+    { id: 'ask', name: 'Zayden', icon: Sparkles, status: ask ? 'LIVE' : 'SOON', live: !!ask, pitch: 'Questions about any Gully product, answered from our docs with the sources cited.', cta: { label: 'Open Zayden', to: '/ask' }, height: ask ? 560 : 200 },
   ]
 }
 
@@ -240,11 +240,11 @@ function AskPane({ configured }: { configured: boolean | null }) {
     <div className="flex min-h-[200px] flex-col items-start justify-center gap-3 rounded-card border border-dashed border-line-strong bg-surface p-5">
       <span className="font-mono text-[11px] tracking-[1px] text-gold">{configured === null ? 'CHECKING…' : 'COMING ONLINE SOON'}</span>
       <p className="m-0 max-w-[520px] text-[14px] leading-[1.5] text-muted">
-        Gully AI answers questions about the tracker, the API, Analytics, Chain Kit and Gully Pay from our own docs, and cites where each answer came from.
+        Zayden answers questions about the tracker, the API, Analytics, Chain Kit and Gully Pay from our own docs, and cites where each answer came from.
         {configured === false ? ' It is not switched on here yet; the docs are open meanwhile.' : ''}
       </p>
       <Link to="/ask" className="inline-flex min-h-11 items-center gap-2 text-[14px] font-medium text-gold hover:text-gold-hover">
-        Go to Gully AI <ArrowRight aria-hidden size={14} />
+        Go to Zayden <ArrowRight aria-hidden size={14} />
       </Link>
     </div>
   )

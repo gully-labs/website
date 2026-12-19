@@ -1,4 +1,4 @@
-// Gully AI on Discord: ONE Discord application for Gully (not one per product), signed HTTP interactions only (no gateway,
+// Zayden on Discord: ONE Discord application for Gully (not one per product), signed HTTP interactions only (no gateway,
 // no message-content intent, so the bot reads nothing but the commands people send it).
 //
 //   POST /api/discord/interactions   Discord's Interactions Endpoint URL.
@@ -15,7 +15,7 @@
 //
 // Commands: /ask question [share], /explain target (tx hash or address), /token address. Replies are ephemeral by default;
 // "share:true" posts publicly with a follow-up button (a modal; follow-ups continue in the thread the reply opens when the
-// bot may create threads). Nothing here ever carries wallet data: a Discord user is not linked to a Gully ID here, so every
+// bot may create threads). Nothing here ever carries wallet data: a Discord user is not linked to an Oriden here, so every
 // call has ctx = null, in a server and in a DM alike. (Linking is a later step; see SPEC.md.)
 
 import crypto from 'node:crypto'
@@ -48,7 +48,7 @@ export function verifyDiscordSignature({ publicKeyHex, signatureHex, timestamp, 
 /* ------------------------------------------------------------ commands --- */
 
 export const COMMANDS = [
-  { name: 'ask', description: 'Ask Zayden (Gully AI) about Gully Labs, Gully Chain, Gully Core or a project', type: 1, dm_permission: true, options: [{ type: 3, name: 'question', description: 'Your question', required: true, max_length: 500 }, { type: 5, name: 'share', description: 'Post the answer for everyone here (default: only you see it)', required: false }] },
+  { name: 'ask', description: 'Ask Zayden (Zayden) about Gully Labs, Gully Chain, Gully Core or a project', type: 1, dm_permission: true, options: [{ type: 3, name: 'question', description: 'Your question', required: true, max_length: 500 }, { type: 5, name: 'share', description: 'Post the answer for everyone here (default: only you see it)', required: false }] },
   { name: 'explain', description: 'Explain a transaction or a contract in plain words', type: 1, dm_permission: true, options: [{ type: 3, name: 'target', description: 'A transaction hash (0x + 64 hex) or an address (0x + 40 hex)', required: true, max_length: 66 }, { type: 5, name: 'share', description: 'Post the answer for everyone here', required: false }] },
   { name: 'token', description: 'What Gully knows about a token (holders, Gully Score, checks)', type: 1, dm_permission: true, options: [{ type: 3, name: 'address', description: 'Token contract address (0x + 40 hex)', required: true, max_length: 42 }, { type: 5, name: 'share', description: 'Post the answer for everyone here', required: false }] },
 ]
@@ -63,7 +63,7 @@ export function installUrl(appId = env('DISCORD_APP_ID')) {
 const ADDR = /^0x[0-9a-fA-F]{40}$/
 const TX = /^0x[0-9a-fA-F]{64}$/
 
-/** Turns a command into the question for Gully AI, or an error line. Only validated hex ever reaches the prompt. */
+/** Turns a command into the question for Zayden, or an error line. Only validated hex ever reaches the prompt. */
 export function questionFor(name, opts) {
   if (name === 'ask') return { q: String(opts.question ?? '') }
   if (name === 'explain') {
@@ -119,7 +119,7 @@ export function mayShare(interaction) {
 export function handleInteraction(it, deps = {}) {
   const doFetch = deps.fetch ?? fetch
   if (it.type === T.PING) return { status: 200, body: { type: T.PONG } }
-  if (!surfaceEnabled('discord')) return { status: 200, body: { type: T.MESSAGE, data: { content: 'Gully AI is not switched on here yet.', flags: EPHEMERAL } } }
+  if (!surfaceEnabled('discord')) return { status: 200, body: { type: T.MESSAGE, data: { content: 'Zayden is not switched on here yet.', flags: EPHEMERAL } } }
   const user = it.member?.user ?? it.user ?? {}
   const inGuild = !!it.guild_id
   const place = inGuild ? 'public' : 'dm'

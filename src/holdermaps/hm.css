@@ -4,7 +4,7 @@
    rules, Barlow Condensed uppercase labels, IBM Plex Mono numbers, square 4 px buttons (owner choice).
    .hm (the layout root on holdermaps.xyz only) sets the Terminal tokens (--gt-*) and re-points the site's Tailwind
    and console tokens, so shared components (the HolderMap, the Deep check report) take the same colours. */
-.hm {
+.hm, .hm-nav, .hm-sheet, .hm-foot {
   --hm-ink: #000000;
   --hm-night: #0a0f1a;
   --hm-carbon: #0a0f1a;
@@ -62,10 +62,29 @@
   --gl-hover: #101827;
   --gl-grid: #0f1828;
   --gl-text-muted: #9fb3cc;
-  background: #000;
   font-family: var(--gt-sans);
 }
+.hm { background: var(--gt-bg); color: var(--gt-text) }
 :root[data-product-brand='holdermaps'] { --color-bg: #000000 }
+/* Dark / Light / System (data-theme, set by /landing/fx.js; dark is the default). The kit has no logo for a light
+   ground, so the top bar, its menu and the footer stay on the kit's black in every theme and only the page turns light. */
+html[data-theme=light] .hm { color-scheme: light; --hm-ink: #ffffff; --hm-night: #ffffff; --hm-carbon: #ffffff; --hm-yellow: #7a5600; --hm-yellow-hi: #634600; --hm-yellow-lo: #7a5600; --hm-white: #0a0f1a; --hm-grad: #7a5600; --hm-line: #d9e0ea; --hm-muted: #46566d;
+    --gt-bg: #f6f8fb; --gt-surface: #ffffff; --gt-raise: #eef2f7; --gt-rule: #d9e0ea; --gt-rule-2: #bcc8d8; --gt-grid: rgba(70, 86, 109, .1); --gt-text: #0a0f1a; --gt-muted: #46566d; --gt-dim: #52627a; --gt-ink: #ffffff; --gt-accent: #7a5600; --gt-accent-dim: rgba(122, 86, 0, .1); --gt-s1: #a66a00; --gt-s2: #7a5600;
+    --color-bg: #f6f8fb; --color-bg-alt: #eef2f7; --color-surface: #ffffff; --color-surface-deep: #f6f8fb; --color-surface-hover: #eef2f7; --color-line: #d9e0ea; --color-line-strong: #bcc8d8; --color-line-hover: #8fa1b8; --color-grid: #e6ebf2; --color-axis: #52627a;
+    --color-ink: #0a0f1a; --color-ink-2: #26344a; --color-muted: #46566d; --color-dim: #52627a; --color-faint: #52627a; --color-gold: #7a5600; --color-gold-hover: #634600; --color-gold-line: #d9c07a; --color-green: #0a7a57; --color-success-bg: #e3f5ee; --color-success-line: #9ed9c2; --color-error: #b8321f; --color-error-line: #f2c9c2; --color-mascot-bg: #eef2f7;
+    --gl-bg: #f6f8fb; --gl-surface: #ffffff; --gl-ink: #ffffff; --gl-text: #0a0f1a; --gl-cyan: #7a5600; --gl-blue: #a66a00; --gl-line: #d9e0ea; --gl-line-2: #bcc8d8; --gl-hover: #eef2f7; --gl-grid: #e6ebf2; --gl-text-muted: #46566d; --gl-dim: #52627a; }
+html[data-theme=light] .hm main .hm-btn:not(.ghost) { background: #ffd52e; border-color: #ffd52e; color: #0a0a0a }
+html[data-theme=light][data-product-brand='holdermaps'] { --color-bg: #f6f8fb }
+@media (prefers-color-scheme: light) {
+  html[data-theme=system] .hm { color-scheme: light; --hm-ink: #ffffff; --hm-night: #ffffff; --hm-carbon: #ffffff; --hm-yellow: #7a5600; --hm-yellow-hi: #634600; --hm-yellow-lo: #7a5600; --hm-white: #0a0f1a; --hm-grad: #7a5600; --hm-line: #d9e0ea; --hm-muted: #46566d;
+    --gt-bg: #f6f8fb; --gt-surface: #ffffff; --gt-raise: #eef2f7; --gt-rule: #d9e0ea; --gt-rule-2: #bcc8d8; --gt-grid: rgba(70, 86, 109, .1); --gt-text: #0a0f1a; --gt-muted: #46566d; --gt-dim: #52627a; --gt-ink: #ffffff; --gt-accent: #7a5600; --gt-accent-dim: rgba(122, 86, 0, .1); --gt-s1: #a66a00; --gt-s2: #7a5600;
+    --color-bg: #f6f8fb; --color-bg-alt: #eef2f7; --color-surface: #ffffff; --color-surface-deep: #f6f8fb; --color-surface-hover: #eef2f7; --color-line: #d9e0ea; --color-line-strong: #bcc8d8; --color-line-hover: #8fa1b8; --color-grid: #e6ebf2; --color-axis: #52627a;
+    --color-ink: #0a0f1a; --color-ink-2: #26344a; --color-muted: #46566d; --color-dim: #52627a; --color-faint: #52627a; --color-gold: #7a5600; --color-gold-hover: #634600; --color-gold-line: #d9c07a; --color-green: #0a7a57; --color-success-bg: #e3f5ee; --color-success-line: #9ed9c2; --color-error: #b8321f; --color-error-line: #f2c9c2; --color-mascot-bg: #eef2f7;
+    --gl-bg: #f6f8fb; --gl-surface: #ffffff; --gl-ink: #ffffff; --gl-text: #0a0f1a; --gl-cyan: #7a5600; --gl-blue: #a66a00; --gl-line: #d9e0ea; --gl-line-2: #bcc8d8; --gl-hover: #eef2f7; --gl-grid: #e6ebf2; --gl-text-muted: #46566d; --gl-dim: #52627a; }
+  html[data-theme=system] .hm main .hm-btn:not(.ghost) { background: #ffd52e; border-color: #ffd52e; color: #0a0a0a }
+  html[data-theme=system][data-product-brand='holdermaps'] { --color-bg: #f6f8fb }
+}
+.hm-nav [data-theme-toggle], .hm-sheet [data-theme-toggle] { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--hm-line); border-radius: 4px; background: transparent; color: #fff; font: 500 13px/1 var(--gt-sans); cursor: pointer }
 .hm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 .hm-ic { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round }
 .hm-wrap { width: 100%; max-width: 1344px; margin: 0 auto; padding: 0 16px }
@@ -143,7 +162,7 @@
 /* landing hero: the animated mascot beside the live figures */
 .hm-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: center }
 @media (max-width: 959px) { .hm-hero { grid-template-columns: minmax(0, 1fr) } }
-.hm-h1 { margin: 0; font-weight: 900; font-size: clamp(38px, 5.4vw, 68px); line-height: 1; letter-spacing: -.02em; color: #fff }
+.hm-h1 { margin: 0; font-weight: 900; font-size: clamp(38px, 5.4vw, 68px); line-height: 1; letter-spacing: -.02em; color: var(--gt-text) }
 .hm-h1 em { font-style: normal; background: var(--hm-grad); -webkit-background-clip: text; background-clip: text; color: transparent }
 .hm-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: end; gap: 12px; padding: 16px; border: 1px solid var(--hm-line); border-radius: 20px; background: radial-gradient(120% 90% at 85% 100%, rgba(255, 213, 46, .14), transparent 60%), var(--hm-carbon); overflow: hidden; min-width: 0 }
 @media (max-width: 479px) { .hm-stage { grid-template-columns: minmax(0, 1fr) 96px } }
@@ -155,7 +174,7 @@
 .hm-figs { display: flex; flex-direction: column; gap: 12px; min-width: 0 }
 .hm-fig { border: 1px solid var(--hm-line); border-radius: 14px; background: var(--hm-ink); padding: 12px 14px; min-width: 0 }
 .hm-fig .k { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--hm-muted) }
-.hm-fig .v { display: block; font-weight: 800; font-size: 28px; letter-spacing: -.02em; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums }
+.hm-fig .v { display: block; font-weight: 800; font-size: 28px; letter-spacing: -.02em; line-height: 1.1; color: var(--gt-text); font-variant-numeric: tabular-nums }
 .hm-fig .s { display: block; font-size: 12px; color: var(--hm-muted) }
 .hm-live { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--hm-yellow) }
 .hm-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--hm-yellow); animation: hm-pulse 2s ease-out infinite }

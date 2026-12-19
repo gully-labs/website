@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { dateTimePT } from '../lib/time'
 import { Details } from './DocPage'
 
-/* "What Gully AI knows" (docs.gullylabs.xyz/gully-ai#knows, and linked from /ask): read live from GET /api/ask/knowledge
+/* "What Zayden knows" (docs.gullylabs.xyz/gully-ai#knows, and linked from /ask): read live from GET /api/ask/knowledge
    on the host the docs are served from. Sources by product with their pages and last-updated dates, which model
    providers see what, how long the log is kept and how to ask for a deletion. Plain text only; nothing here is typed in
    by hand except the sentence around it. A read that failed says so, it never shows an empty list as if nothing was known. */
@@ -45,7 +45,7 @@ const day = (iso: string | null) => (iso ? dateTimePT(iso).split(',')[0] : 'not 
 export function AskKnowledgeSources() {
   const { d, failed } = useKnowledge()
   if (failed) return <p className="m-0 text-[14px] text-muted">The list of sources could not be read just now. Try again in a minute.</p>
-  if (!d) return <p className="m-0 font-mono text-[12px] text-faint">Reading what Gully AI knows…</p>
+  if (!d) return <p className="m-0 font-mono text-[12px] text-faint">Reading what Zayden knows…</p>
   return (
     <div className="flex flex-col gap-3" data-testid="ask-knowledge-public">
       <p className="m-0 font-mono text-[12px] text-faint">
@@ -66,7 +66,7 @@ export function AskKnowledgeSources() {
               {p.moreSources > 0 && <li className="font-mono text-[11px] text-faint">and {p.moreSources} more pages</li>}
             </ul>
           ) : (
-            <p className={`m-0 rounded-input border px-3 py-2 text-[14px] ${chip[p.status]}`}>Gully AI has no public pages for {p.name} yet, so it will say it does not know rather than guess.</p>
+            <p className={`m-0 rounded-input border px-3 py-2 text-[14px] ${chip[p.status]}`}>Zayden has no public pages for {p.name} yet, so it will say it does not know rather than guess.</p>
           )}
         </Details>
       ))}

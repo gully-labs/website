@@ -1,9 +1,9 @@
-// Sign in with Gully ID on the Gully Labs App (app.gullylabs.xyz), next to wallet sign-in (SIWE).
+// Sign in with Oriden on the Gully Labs App (app.gullylabs.xyz), next to wallet sign-in (SIWE).
 //
 // The browser signs in on gullyid.xyz (sdk.js popup, OIDC code + PKCE, client `gully-labs`, registered in gully-ops
-// gully/gully-id/clients.json) and posts ONLY the access token to POST /api/developer/gully. We ask Gully ID who it
+// gully/gully-id/clients.json) and posts ONLY the access token to POST /api/developer/gully. We ask Oriden who it
 // belongs to (GET <issuer>/v1/profile), check the token was issued to our client, and sign the browser in as the
-// Gully ID's main wallet: an account here is a wallet address (developer.mjs), and Gully ID has already proven that
+// Oriden's main wallet: an account here is a wallet address (developer.mjs), and Oriden has already proven that
 // wallet (a passkey smart account it deployed, or a SIWE-verified EOA). The Gully token is never stored.
 //
 //   GULLY_ID_ISSUER     issuer, default https://gullyid.xyz (http only for localhost, for tests); GULLY_ID_URL is an alias
@@ -32,7 +32,7 @@ export function gullyIdConfig(env = process.env) {
 const fail = (status, code, error) => ({ ok: false, status, code, error })
 
 /**
- * Resolves a Gully ID access token to { ok: true, sub, address, name } or { ok: false, status, code, error }.
+ * Resolves an Oriden access token to { ok: true, sub, address, name } or { ok: false, status, code, error }.
  * `address` is the main wallet, lower-cased.
  */
 export async function gullyIdWallet(accessToken, { config = gullyIdConfig(), fetchImpl = fetch } = {}) {
@@ -47,7 +47,7 @@ export async function gullyIdWallet(accessToken, { config = gullyIdConfig(), fet
   if (!r.ok) return fail(503, 'gully-id-unavailable', 'Oriden is unavailable right now. Try again, or connect a wallet.')
   const p = await r.json().catch(() => null)
   if (!p || typeof p.sub !== 'string' || !p.sub || p.sub.length > 64) return fail(401, 'gully-token-invalid', 'Oriden sign-in failed or expired. Try again.')
-  // A token issued to another Gully app must not open this one (Gully ID returns the client it was issued to).
+  // A token issued to another Gully app must not open this one (Oriden returns the client it was issued to).
   if (p.client !== config.clientId) return fail(401, 'gully-wrong-client', 'This Oriden sign-in was made for another app. Sign in again.')
   const address = typeof p.wallet?.address === 'string' ? p.wallet.address.toLowerCase() : ''
   if (!/^0x[0-9a-f]{40}$/.test(address)) {

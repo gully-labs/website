@@ -1,4 +1,4 @@
-// Retrieval eval for Gully AI: recall@5, MRR, latency and memory of open CPU embedding models (and an optional
+// Retrieval eval for Zayden: recall@5, MRR, latency and memory of open CPU embedding models (and an optional
 // cross-encoder reranker) against the committed index and scripts/ai-eval/retrieval-questions.tsv.
 //
 //   cd ops/ai-sidecar && npm i            (transformers.js, ONNX; weights download to ops/ai-sidecar/models, not git)

@@ -1,4 +1,4 @@
-// Gully AI: the PUBLIC docs sites of our other products, as remote sources (used by ask-remote.mjs).
+// Zayden: the PUBLIC docs sites of our other products, as remote sources (used by ask-remote.mjs).
 //
 // Only the hosts listed in DOC_SITES are ever fetched, https only, same host only (a sitemap or a page cannot send the
 // reader elsewhere), at most MAX_PAGES pages per site, 4 at a time. Each page is cut to its main text (navigation,
@@ -10,10 +10,10 @@ import { chunkSection, clean, markdownSections } from './ask-index.mjs'
 /** `start` pages are read when the host has no sitemap.xml. */
 export const DOC_SITES = [
   { key: 'docs:core', label: 'Gully Core docs', source: 'Gully Core docs', host: 'docs.gullycore.xyz', start: ['/'] },
-  { key: 'docs:chain', label: 'Gully Chain docs', source: 'Gully Chain docs', host: 'docs.gullychain.xyz', start: ['/'] },
+  { key: 'docs:chain', label: 'Morion docs', source: 'Morion docs', host: 'docs.morionhq.xyz', start: ['/'] },
   { key: 'docs:kre8', label: 'kre8 docs', source: 'kre8 docs', host: 'docs.kre8.fun', start: ['/'] },
   { key: 'docs:id', label: 'Oriden docs', source: 'Oriden docs', host: 'gullyid.xyz', start: ['/developers'] },
-  { key: 'docs:rpc', label: 'Gully RPC docs', source: 'Gully RPC docs', host: 'gullyrpc.xyz', start: ['/', '/docs'] },
+  { key: 'docs:rpc', label: 'Railhaus docs', source: 'Railhaus docs', host: 'gullyrpc.xyz', start: ['/', '/docs'] },
   { key: 'docs:multisig', label: 'Gully Multisig docs', source: 'Gully Multisig docs', host: 'gullymultisig.xyz', start: ['/'] },
 ]
 export const MAX_PAGES = 40

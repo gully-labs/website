@@ -442,10 +442,10 @@ function SelfServePay() {
         </h2>
         <span className="text-[13px] text-muted">x402, pay links, invoices, a hosted checkout and signed webhooks: Gully Pay runs on its own platform at gullypay.xyz.</span>
       </span>
-      <ExtLink href="https://gullypay.xyz" className={`${pillGold} min-h-11`}>
+      <ExtLink href="https://tendrahq.xyz" className={`${pillGold} min-h-11`}>
         <Store size={15} aria-hidden /> Open Gully Pay
       </ExtLink>
-      <ExtLink href="https://gullypay.xyz/docs" className={`${pillSm} min-h-11`}>
+      <ExtLink href="https://tendrahq.xyz/docs" className={`${pillSm} min-h-11`}>
         <BookOpen size={14} aria-hidden /> How it works
       </ExtLink>
     </section>

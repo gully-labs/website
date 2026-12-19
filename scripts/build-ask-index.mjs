@@ -7,7 +7,7 @@
 //   - the Gully Pay contract notes (contracts/CHOICE.md, contracts/TESTNET-RESULTS.md) and the L3 spec
 //     (ops/l3/SPEC.md, labelled "Roadmap"), capped in length, hashes and addresses shortened, at their GitHub
 //     section anchors in the public gully-labs/website repo;
-//   - the Telegram bot's help, menu and Gully AI screens (server/telegram-ui.mjs) and its command list;
+//   - the Telegram bot's help, menu and Zayden screens (server/telegram-ui.mjs) and its command list;
 //   - the Telegram Mini App's copy (src/pages/tg/*.tsx);
 //   - the feature catalog (src/content/features.ts, source "Features"): one chunk per feature that is live, beta or
 //     testnet; building and planned features only as "Roadmap" chunks that say they are NOT available yet. A missing
@@ -576,7 +576,7 @@ function featureChunks(features) {
 
 const stripHtml = (s) => clean(String(s).replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'))
 
-/** The bot's own words: menu, help (with and without a linked wallet), the Gully AI intro and the command list. */
+/** The bot's own words: menu, help (with and without a linked wallet), the Zayden intro and the command list. */
 function telegramChunks() {
   // server/telegram.mjs keeps the menu's commands in `const COMMANDS = { name: '<emoji> description', … }` (read as text:
   // importing the bot module here would start its side effects). The leading emoji is dropped for the index.

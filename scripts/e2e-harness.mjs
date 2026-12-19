@@ -2,7 +2,7 @@
 // DATA_DIR, with every outbound call the SERVER makes stubbed (globalThis.fetch is replaced before the
 // server loads), and gives the browser side fixtures and page checks.
 //
-// Server-side stubs (no network): Anthropic (Gully AI), Telegram Bot API, JSON-RPC for every payment chain
+// Server-side stubs (no network): Anthropic (Zayden), Telegram Bot API, JSON-RPC for every payment chain
 // (Chainlink feeds, blocks), the venue stats APIs and DexScreener/GeckoTerminal (refused, so the
 // tracker's own build fails fast; the browser gets fixtures for /api/tracker*). Anything else outbound is
 // refused and recorded in `blockedOutbound`, and the suite fails if any were made.
@@ -216,7 +216,7 @@ export function holdersFixture(kind = 'launch', at = Date.now()) {
   }
 }
 
-/** The other Holder Map endpoints (server/holders.mjs), deterministic: resolve, the checked-launch feed, top scanned, live, wallet and Gully AI. */
+/** The other Holder Map endpoints (server/holders.mjs), deterministic: resolve, the checked-launch feed, top scanned, live, wallet and Zayden. */
 export function holdersExtraFixtures(at = Date.now()) {
   const launch = holdersFixture('launch', at)
   const path = `/holders/robinhood/${E2E_LAUNCH_TOKEN}`

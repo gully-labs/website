@@ -1,4 +1,4 @@
-// Gully AI settings reader (server/ai-settings.mjs) and its users: the saved file wins over the environment, a save is
+// Zayden settings reader (server/ai-settings.mjs) and its users: the saved file wins over the environment, a save is
 // in use on the next request with no restart, and no value reaches a log. The provider is a local stub: no network.
 //   node --test scripts/test-ai-settings.mjs
 import assert from 'node:assert/strict'
@@ -80,7 +80,7 @@ test('hot reload: a saved key is used by the next model call, with no restart; t
   assert.equal(calls.at(-1).key, ENVKEY)
   assert.equal(calls.at(-1).url, '/v1/messages')
 
-  // the provider starts refusing: Gully AI reads unavailable
+  // the provider starts refusing: Zayden reads unavailable
   save('ANTHROPIC_API_KEY', FILEKEY2)
   assert.equal((await ask.providerRecheck()).result, 'unavailable')
   assert.equal(ask.askStatus().provider, 'unavailable')

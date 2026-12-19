@@ -39,7 +39,7 @@ export function renderDownloads(head) {
   const live = items.filter((i) => i.state !== 'soon').length
   const groups = DL.groups.map((g) => `<div class="dlg"><h2 class="t" id="dl-${esc(g.id)}">${esc(g.title)}</h2>${renderDl({ product: DL.product, title: g.title, items: g.items })}</div>`).join('')
   const ld = JSON.stringify(jsonLd({ ...DL, items })).replace(/</g, '\\u003c')
-  return page(head, `${hero('Downloads', 'Every Gully download in one place.', `Packages, plugins and apps for Gully Core, Gully Chain, Oriden, Gully Pay, Swoop Ads, kre8 and Gully AI. ${live} available today; the rest say what they will do and what works now. Nothing here needs an account.`)}
+  return page(head, `${hero('Downloads', 'Every Gully download in one place.', `Packages, plugins and apps for Gully Core, Gully Chain, Oriden, Gully Pay, Swoop Ads, kre8 and Zayden. ${live} available today; the rest say what they will do and what works now. Nothing here needs an account.`)}
 <section class="s"><div class="w">${groups}<p class="sub" style="margin-top:20px">No account, no tracking and no cookies are needed to download. Checksums let you verify files.</p></div></section><script type="application/ld+json">${ld}</script>`, { extraCss: DL_CSS })
 }
 
@@ -47,17 +47,17 @@ export function renderDownloads(head) {
     only, so the page says what it will do and shows no form, no example and no figure. The server flag and the API
     (server/ai/explain-tx.mjs, POST /api/ai/explain-tx) are untouched. */
 export function renderExplain(head) {
-  return page(head, `${hero('Gully AI · Zayden', 'Explain a transaction in plain words.', 'Coming soon. Paste a transaction and read what it did, who paid, what moved and what it cost in USD, read from the chain itself. Every figure will come from the transaction; nothing is guessed.', `${cap('/ask', 'Ask Zayden', 'solid')}${cap('/ai-tools', 'Use Gully with AI tools')}`)}
+  return page(head, `${hero('Zayden · Zayden', 'Explain a transaction in plain words.', 'Coming soon. Paste a transaction and read what it did, who paid, what moved and what it cost in USD, read from the chain itself. Every figure will come from the transaction; nothing is guessed.', `${cap('/ask', 'Ask Zayden', 'solid')}${cap('/ai-tools', 'Use Gully with AI tools')}`)}
 <section class="s"><div class="w"><div class="box" style="margin-top:14px"><h3>Coming soon <span class="chip">Coming soon</span></h3><p>The explainer is built and opens here when it reads mainnet transactions. Until then, Zayden answers questions about every Gully product from the docs.</p></div>
-<div class="how"><div class="box"><h3>1 · Read from the chain</h3><p>The receipt, the logs, the method from the verified source and the token moves, priced in USD.</p></div><div class="box"><h3>2 · Zayden writes it up</h3><p>Zayden, the Gully AI assistant, turns those facts into a short explanation. A number that is not in the facts is refused.</p></div><div class="box"><h3>3 · When Zayden is busy</h3><p>If the model does not answer, you still get the explanation, written from the facts by a fixed template, and the page says so.</p></div></div>
+<div class="how"><div class="box"><h3>1 · Read from the chain</h3><p>The receipt, the logs, the method from the verified source and the token moves, priced in USD.</p></div><div class="box"><h3>2 · Zayden writes it up</h3><p>Zayden, the Gully Labs assistant, turns those facts into a short explanation. A number that is not in the facts is refused.</p></div><div class="box"><h3>3 · When Zayden is busy</h3><p>If the model does not answer, you still get the explanation, written from the facts by a fixed template, and the page says so.</p></div></div>
 <p class="sub" style="margin-top:14px">Explanations are not advice.</p></div></section>`)
 }
 
 const TOOLS = [
-  { state: 'live', name: 'Zayden on gullyai.xyz', body: 'Ask Zayden, the Gully AI assistant, about any Gully product. Answers come from the public docs of every product, with the sources linked.', href: 'https://gullyai.xyz', cta: 'Ask Zayden' },
+  { state: 'live', name: 'Zayden on gullyai.xyz', body: 'Ask Zayden, the Gully Labs assistant, about any Gully product. Answers come from the public docs of every product, with the sources linked.', href: 'https://gullyai.xyz', cta: 'Ask Zayden' },
   { state: 'live', name: 'Zayden in the docs and Telegram', body: 'The Ask box on every Gully docs site and the Gully Labs Telegram bot answer the same way, from the same docs.', href: 'https://docs.gullylabs.xyz', cta: 'Open the docs' },
   { state: 'soon', name: 'Gully MCP server', body: 'An open-source, read-only Model Context Protocol server for Claude, Cursor and other AI assistants: chain info, balances, transactions, logs, Gully Core addresses, token holders, swap quotes and docs search. It never signs or sends anything.', code: '{\n  "mcpServers": {\n    "gully": { "command": "npx", "args": ["-y", "gully-mcp"] }\n  }\n}', note: 'Not on npm yet: this is how it will be added once it is published.' },
-  { state: 'soon', name: 'Gully CLI', body: 'One command line for Gully AI (ask, explain), Gully Core, chain reads and docs. Telemetry is off.', code: 'npx @gullylabs/cli ai ask "How do I launch a token on Gully Core?"', note: 'Not on npm yet. For Gully Core today: npx @gullylabs/core-cli' },
+  { state: 'soon', name: 'Gully CLI', body: 'One command line for Zayden (ask, explain), Gully Core, chain reads and docs. Telemetry is off.', code: 'npx @gullylabs/cli ai ask "How do I launch a token on Gully Core?"', note: 'Not on npm yet. For Gully Core today: npx @gullylabs/core-cli' },
   { state: 'soon', name: 'Gully Dev Copilot for VS Code and Cursor', body: 'Explain code and contracts, draft Foundry tests and check an integration from your editor. Every request is shown to you before it is sent, and secrets are removed.' },
   { state: 'soon', name: 'Explain a transaction', body: 'Paste a transaction and get what it did in plain words, with every figure from the chain.' },
 ]
@@ -65,7 +65,7 @@ const TOOLS = [
 /** /ai-tools: what exists today and what is coming, never a promise dressed as a feature. */
 export function renderAiTools(head) {
   const cards = TOOLS.map((t) => `<div class="box"><h3>${esc(t.name)} <span class="chip" data-s="${t.state}">${t.state === 'live' ? 'Live' : 'Coming soon'}</span></h3><p>${esc(t.body)}</p>${t.code ? `<pre class="code"><code>${esc(t.code)}</code></pre>` : ''}${t.note ? `<p class="xnote">${icon('book-open')}<span>${esc(t.note)}</span></p>` : ''}${t.href ? cap(t.href, t.cta, 'solid') : ''}</div>`).join('')
-  return page(head, `${hero('Gully AI', 'Use Gully with AI tools.', 'Zayden answers from the docs today. The MCP server, the CLI and the editor extension are built and open as they are published. Every tool here only reads: none of them can sign or send a transaction.', `${cap('https://gullyai.xyz', 'Ask Zayden', 'solid')}${cap('/downloads', 'All downloads')}`)}
+  return page(head, `${hero('Zayden', 'Use Gully with AI tools.', 'Zayden answers from the docs today. The MCP server, the CLI and the editor extension are built and open as they are published. Every tool here only reads: none of them can sign or send a transaction.', `${cap('https://gullyai.xyz', 'Ask Zayden', 'solid')}${cap('/downloads', 'All downloads')}`)}
 <section class="s"><div class="w"><div class="tools">${cards}</div>
 <p class="sub" style="margin-top:14px">What leaves your machine: only the question you send. Addresses, keys and recovery phrases are removed before anything reaches a model, and a private key is refused outright.</p></div></section>`)
 }

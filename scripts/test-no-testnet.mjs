@@ -163,13 +163,13 @@ test('a test-network product is one labelled link to its own site: no page, no f
   for (const p of only) {
     assert.equal(H.movedPageUrl(`/products/${p.slug}`), p.url, p.slug)
     assert.equal(H.movedPageUrl(`/preview/products/${p.slug}/`), p.url, p.slug)
-    assert.ok(TESTNET_LINK_HOST.test(hostOf(p.url)), `${p.url} is a testnet host the gate knows`)
+    assert.ok(TESTNET_LINK_HOST.test(hostOf(p.url)) || hostOf(p.url) === 'morionhq.xyz', `${p.url} is a testnet host the gate knows, or Morion's Coming soon site`)
     assert.equal(pageMeta(HOST, `/products/${p.slug}`).found, false, `${p.slug} has no page here`)
     for (const html of [home, projects]) assert.ok(!html.includes(`href="/products/${p.slug}"`), `no link to /products/${p.slug}`)
     assert.ok(!(sitemapFor(HOST) ?? '').includes(`/products/${p.slug}<`), `${p.slug} is not in the sitemap`)
   }
   for (const p of C.PUBLIC_PRODUCTS) assert.equal(H.movedPageUrl(`/products/${p.slug}`), null, p.slug)
-  assert.equal(H.movedPageUrl('/projects/gullychain'), 'https://gullychain.xyz/')
+  assert.equal(H.movedPageUrl('/projects/gullychain'), 'https://morionhq.xyz/')
   // every Testnet tile links to a testnet host and carries its stage word only, also after the page script redraws
   const tiles = [...projects.matchAll(/<a class="tile" data-p="([^"]+)" data-state="[^"]*" href="([^"]+)"[^>]*>[\s\S]*?<span class="st" data-fb="([^"]*)" data-u>([^<]*)<\/span>/g)]
   const testnet = tiles.filter((t) => /Testnet$/.test(t[3]))

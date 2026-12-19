@@ -7,7 +7,7 @@
 //   - tracker freshness per chain (when its pools were last read; fresh within 15 min);
 //   - the Telegram bot webhook (Telegram's getWebhookInfo: pending updates and the last delivery error);
 //   - Gully Pay RPC per payment chain (eth_blockNumber / Solana getSlot, timed);
-//   - Gully AI (configured, index size, retrieval mode);
+//   - Zayden (configured, index size, retrieval mode);
 //   - the Gully Security scan engine (AI configured, static-tools worker, queue);
 //   - contract monitors (live count, per-chain read errors in the last 10 min);
 //   - Holder Map sources per chain (whether the chain has a data source configured);
@@ -230,17 +230,17 @@ async function checkPayments() {
 export function checkAi() {
   try {
     const s = askStatus()
-    if (!s.configured) return [r('ai', 'ai', 'Gully AI', 'off', 'Gully AI is not configured on this server.')]
-    if (!s.indexSize) return [r('ai', 'ai', 'Gully AI', 'degraded', 'Configured, but its search index is empty.')]
+    if (!s.configured) return [r('ai', 'ai', 'Zayden', 'off', 'Zayden is not configured on this server.')]
+    if (!s.indexSize) return [r('ai', 'ai', 'Zayden', 'degraded', 'Configured, but its search index is empty.')]
     // The model provider's account is failing (billing or key): every question fails until the owner fixes it.
-    if (s.provider === 'unavailable') return [r('ai', 'ai', 'Gully AI', 'degraded', `Answers are unavailable right now${s.since ? ` (since ${s.since.slice(0, 16).replace('T', ' ')} UTC)` : ''}; we're on it. The docs still work.`)]
+    if (s.provider === 'unavailable') return [r('ai', 'ai', 'Zayden', 'degraded', `Answers are unavailable right now${s.since ? ` (since ${s.since.slice(0, 16).replace('T', ' ')} UTC)` : ''}; we're on it. The docs still work.`)]
     // The answer service keeps failing (outage, rate limit): users get docs passages instead of written answers.
-    if (s.provider === 'degraded') return [r('ai', 'ai', 'Gully AI', 'degraded', `The answer service is failing${s.since ? ` (since ${s.since.slice(0, 16).replace('T', ' ')} UTC)` : ''}: Gully AI shows the closest docs passages instead of written answers.`)]
+    if (s.provider === 'degraded') return [r('ai', 'ai', 'Zayden', 'degraded', `The answer service is failing${s.since ? ` (since ${s.since.slice(0, 16).replace('T', ' ')} UTC)` : ''}: Zayden shows the closest docs passages instead of written answers.`)]
     // The service-wide daily cap is used up: answers are docs passages only until the day turns over.
-    if (s.cap === 'full') return [r('ai', 'ai', 'Gully AI', 'degraded', 'The daily answer cap is reached: Gully AI shows the closest docs passages instead of written answers until the day turns over.')]
-    return [r('ai', 'ai', 'Gully AI', 'up', `${s.indexSize} indexed passages; ${s.retrieval === 'hybrid' ? 'hybrid (keyword + semantic)' : 'keyword'} search.`)]
+    if (s.cap === 'full') return [r('ai', 'ai', 'Zayden', 'degraded', 'The daily answer cap is reached: Zayden shows the closest docs passages instead of written answers until the day turns over.')]
+    return [r('ai', 'ai', 'Zayden', 'up', `${s.indexSize} indexed passages; ${s.retrieval === 'hybrid' ? 'hybrid (keyword + semantic)' : 'keyword'} search.`)]
   } catch {
-    return [r('ai', 'ai', 'Gully AI', 'unknown', 'Its status could not be read.')]
+    return [r('ai', 'ai', 'Zayden', 'unknown', 'Its status could not be read.')]
   }
 }
 

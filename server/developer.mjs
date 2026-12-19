@@ -5,8 +5,8 @@
 //   GET  /api/developer/nonce                 -> { nonce, expiresAt }            single use, 10 minutes
 //   POST /api/developer/siwe    { message, signature }  -> { address }  and sets the session cookie
 //   GET  /api/developer/session also answers gullyId: { enabled, issuer, clientId } (the GULLY_ID_SIGNIN flag)
-//   POST /api/developer/gully   { accessToken }         -> { address, via: 'gully-id' }  Sign in with Gully ID: the
-//                               account is the Gully ID's main wallet (gully-id.mjs); same session cookie as SIWE
+//   POST /api/developer/gully   { accessToken }         -> { address, via: 'gully-id' }  Sign in with Oriden: the
+//                               account is the Oriden's main wallet (gully-id.mjs); same session cookie as SIWE
 //   POST /api/developer/logout
 //   GET  /api/developer/account               -> address, limits, keys (prefix only, never secrets)
 //   POST /api/developer/keys    { name }      -> { key, secret }   the secret is shown once
@@ -162,7 +162,7 @@ export function sessionAddress(req) {
 
 /**
  * Read-only: the signed-in wallet, its active workspace and its role there, resolved exactly as the portal's
- * gate does (a removed member falls back to their own workspace), or null when signed out or blocked. Gully AI
+ * gate does (a removed member falls back to their own workspace), or null when signed out or blocked. Zayden
  * uses it to scope its "my" tools; it never writes the session.
  */
 export function sessionContext(req) {
@@ -180,7 +180,7 @@ export function sessionContext(req) {
   return { user, workspace, role }
 }
 
-/** Read-only: { address, sub } of a Sign in with Gully ID session, or null (signed out, blocked, or signed in by wallet). */
+/** Read-only: { address, sub } of a Sign in with Oriden session, or null (signed out, blocked, or signed in by wallet). */
 export function sessionGullyId(req) {
   const s = currentSession(req)
   if (!s || s.via !== 'gully-id' || !s.gullySub) return null
@@ -252,7 +252,7 @@ export async function handleDeveloper(req, res, url) {
     return json(res, 200, { address: v.address }, { 'Set-Cookie': sessionCookie(req, id, Math.floor(SESSION_TTL_MS / 1000)) }), true
   }
 
-  // Sign in with Gully ID: the browser hands us a Gully ID access token (sdk.js popup on gullyid.xyz, client gully-labs).
+  // Sign in with Oriden: the browser hands us an Oriden access token (sdk.js popup on gullyid.xyz, client gully-labs).
   if (p === '/api/developer/gully') {
     if (!post) return json(res, 405, { error: 'POST only' }), true
     const cfg = gullyIdConfig()
@@ -274,7 +274,7 @@ export async function handleDeveloper(req, res, url) {
   // never logs 401s from /account and /me in the console.
   if (p === '/api/developer/session') {
     if (req.method !== 'GET') return json(res, 405, { error: 'GET only' }), true
-    // gullyId: the Sign in with Gully ID flag (GULLY_ID_SIGNIN), readable without signing in (gully-id spec 9).
+    // gullyId: the Sign in with Oriden flag (GULLY_ID_SIGNIN), readable without signing in (gully-id spec 9).
     const g = gullyIdConfig()
     return json(res, 200, { signedIn: Boolean(currentSession(req)), gullyId: { enabled: g.enabled, issuer: g.url, clientId: g.clientId } }, { 'Cache-Control': 'no-store' }), true
   }

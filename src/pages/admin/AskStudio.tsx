@@ -310,7 +310,7 @@ interface Gaps {
   totals: { questions: number; unanswered: number; ratedUp: number; ratedDown: number }
 }
 
-/** Questions Gully AI could not answer or people rated down, worst first: which docs to write. */
+/** Questions Zayden could not answer or people rated down, worst first: which docs to write. */
 function GapsCard({ token }: { token: string }) {
   const [g, setG] = useState<Gaps | null>(null)
   const [err, setErr] = useState<string | null>(null)

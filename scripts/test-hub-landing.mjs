@@ -32,7 +32,7 @@ test('catalog: eight Gully-named products in story order, every link and news it
   for (const p of H.HUB_PRODUCTS) for (const L of [H.MAP.wide, H.MAP.tall]) assert.ok(L.at[p.key], `${p.key} placed`)
   // honest labels checked live on 2026-10-27
   assert.ok(H.NEWS.some((n) => /tip pages/.test(n.t) && n.s === 'rolling out'))
-  assert.ok(H.NEWS.some((n) => /Sentry/.test(n.t) && n.s === 'coming soon'))
+  assert.ok(!H.NEWS.some((n) => /Sentry|Gully Chain/.test(n.t)), 'nothing of the retired chain is news')
   assert.ok(H.NEWS.some((n) => /Merchant review/.test(n.t) && n.s === 'live'))
 })
 
@@ -119,7 +119,7 @@ const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(new URL(`.
 
 test('Peddle family: PeddleSwap (DEX) and Peddles (launchpad), official logos byte for byte, links to their own sites', () => {
   assert.deepEqual(H.PEDDLE_FAMILY.map((p) => [p.key, p.kind, p.url]), [
-    ['peddleswap', 'Official DEX', 'https://peddleswap.xyz/'],
+    ['peddleswap', 'DEX', 'https://peddleswap.xyz/'],
     ['peddles', 'Launchpad', 'https://peddles.xyz/'],
   ])
   // the logo files are the projects' own (public/venues/SOURCES.json): unchanged bytes
@@ -157,7 +157,7 @@ test('product count: ten projects (eight Gully-named + PeddleSwap and Peddles) a
   // llms.txt / llms-full.txt name the family and link the two sites
   for (const f of ['server/data/llms.txt', 'server/data/llms-full.txt']) {
     const t = read(f)
-    assert.match(t.split('\n').slice(0, 4).join('\n'), /Peddle family for trading and DeFi \(PeddleSwap, the official DEX of Gully Chain, at https:\/\/peddleswap\.xyz; Peddles, a launchpad at https:\/\/peddles\.xyz\)/, f)
+    assert.match(t.split('\n').slice(0, 4).join('\n'), /Peddle family for trading and DeFi \(PeddleSwap, a DEX, at https:\/\/peddleswap\.xyz; Peddles, a launchpad at https:\/\/peddles\.xyz\)/, f)
     assert.ok(t.includes('- [PeddleSwap](https://peddleswap.xyz/): A Gully Labs project (Peddle family, DEX).'), f)
     assert.ok(t.includes('- [Peddles](https://peddles.xyz/): A Gully Labs project (Peddle family, Launchpad).'), f)
   }

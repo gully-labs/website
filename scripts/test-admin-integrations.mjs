@@ -276,7 +276,7 @@ try {
     check('devtools: every field name is on the allow-list and only those', noList.length === 16 && (await put(owner, 'GITHUB_TOKEN', 'ghp_' + 'a'.repeat(36))).status === 404)
   }
 
-  // ---------------------------------------------------------------- Gully AI: model provider
+  // ---------------------------------------------------------------- Zayden: model provider
   {
     ints.resetLimits()
     const tail = (s) => 'Qz7_'.repeat(23) + s
@@ -297,8 +297,8 @@ try {
     })
 
     const g0 = await list()
-    check('ai: the group is on the page with its guide (Console, spend limit first) and six fields', g0.title === 'Gully AI: model provider' && g0.section === 'ai' && g0.canCheck === true && g0.fields.map((f) => f.name).join() === 'ANTHROPIC_API_KEY,VOYAGE_API_KEY,ASK_DAILY_CAP,ASK_PRICE_INPUT_PER_MTOK,ASK_PRICE_OUTPUT_PER_MTOK,ASK_FALLBACK_MODEL' && g0.guide.links.some((x) => x.url.startsWith('https://console.anthropic.com/')) && /spend limit/i.test(g0.guide.steps.join(' ')) && g0.guide.steps.findIndex((x) => /spend limit/i.test(x)) < g0.guide.steps.findIndex((x) => /Paste it below/.test(x)))
-    check('ai: nothing set = "not configured", Gully AI off, no last check', g0.status.state === 'not_configured' && g0.status.lastCheck === null && ask.askConfigured() === false)
+    check('ai: the group is on the page with its guide (Console, spend limit first) and six fields', g0.title === 'Zayden: model provider' && g0.section === 'ai' && g0.canCheck === true && g0.fields.map((f) => f.name).join() === 'ANTHROPIC_API_KEY,VOYAGE_API_KEY,ASK_DAILY_CAP,ASK_PRICE_INPUT_PER_MTOK,ASK_PRICE_OUTPUT_PER_MTOK,ASK_FALLBACK_MODEL' && g0.guide.links.some((x) => x.url.startsWith('https://console.anthropic.com/')) && /spend limit/i.test(g0.guide.steps.join(' ')) && g0.guide.steps.findIndex((x) => /spend limit/i.test(x)) < g0.guide.steps.findIndex((x) => /Paste it below/.test(x)))
+    check('ai: nothing set = "not configured", Zayden off, no last check', g0.status.state === 'not_configured' && g0.status.lastCheck === null && ask.askConfigured() === false)
     check('ai: the keys are write-only fields, the settings are plain', g0.fields.find((f) => f.name === 'ANTHROPIC_API_KEY').value === undefined && g0.fields.find((f) => f.name === 'VOYAGE_API_KEY').value === undefined && g0.fields.find((f) => f.name === 'VOYAGE_API_KEY').optional && g0.fields.find((f) => f.name === 'ASK_DAILY_CAP').value === null)
     check('ai: Check with no key says so and makes no call', (await chk()).data.result === 'incomplete' && seen.length === 0)
 
@@ -313,14 +313,14 @@ try {
     check('ai check: one GET /v1/models?limit=1 with the key in use, no body', c1.status === 200 && c1.data.result === 'rejected' && seen.length === 1 && seen[0].url === 'https://api.anthropic.com/v1/models?limit=1' && seen[0].method === 'GET' && seen[0].body === undefined && seen[0].key === ENVKEY)
     check('ai check: the answer has no key in it', !c1.text.includes(ENVKEY) && !c1.text.includes('sk-ant-'))
     const g1 = await list()
-    check('ai: a refused key shows "rejected", from the server settings, with the check time; Gully AI reads unavailable', g1.status.state === 'rejected' && g1.status.source === 'server' && g1.status.lastCheck?.result === 'rejected' && !!g1.status.lastCheck.at && ask.askStatus().provider === 'unavailable')
+    check('ai: a refused key shows "rejected", from the server settings, with the check time; Zayden reads unavailable', g1.status.state === 'rejected' && g1.status.source === 'server' && g1.status.lastCheck?.result === 'rejected' && !!g1.status.lastCheck.at && ask.askStatus().provider === 'unavailable')
 
     // the owner saves a new key: used at once, no restart
     accept = new Set([FILEKEY])
     const w = await wv('ANTHROPIC_API_KEY', `  ${FILEKEY}\n`)
     check('ai save: 200, write-only answer, probed once with the NEW key (saved value wins over the server setting)', w.status === 200 && w.data.field.set === true && w.data.field.value === undefined && !w.text.includes(FILEKEY) && !w.text.includes('Qz7_') && w.data.check?.result === 'accepted' && seen.length === 2 && seen[1].key === FILEKEY)
     check('ai save: the file holds the bare key, this process only (0400)', fs.readFileSync(fileOf('ANTHROPIC_API_KEY'), 'utf8') === FILEKEY && (posix ? (fs.statSync(fileOf('ANTHROPIC_API_KEY')).mode & 0o777) === 0o400 : (fs.statSync(fileOf('ANTHROPIC_API_KEY')).mode & 0o222) === 0))
-    check('ai save: no restart: the unavailable state is cleared and Gully AI is configured', ask.askStatus().provider === 'ok' && ask.askStatus().configured === true && ask.askProviderHealth().lastError === null)
+    check('ai save: no restart: the unavailable state is cleared and Zayden is configured', ask.askStatus().provider === 'ok' && ask.askStatus().configured === true && ask.askProviderHealth().lastError === null)
     const g2 = await list()
     check('ai: status "configured", saved on this page, last check accepted', g2.status.state === 'configured' && g2.status.source === 'saved' && g2.status.lastCheck?.result === 'accepted' && /saved on this page/.test(g2.status.label))
     check('ai: the stored health file says ok again (survives a restart)', JSON.parse(fs.readFileSync(path.join(tmp, 'ask-health.json'), 'utf8')).ok === true)
@@ -332,7 +332,7 @@ try {
 
     // a replacement key the provider refuses
     const w2 = await wv('ANTHROPIC_API_KEY', FILEKEY2)
-    check('ai save: a saved key the provider refuses is kept but reported (rejected), Gully AI unavailable', w2.status === 200 && w2.data.check?.result === 'rejected' && seen.at(-1).key === FILEKEY2 && ask.askStatus().provider === 'unavailable' && (await list()).status.state === 'rejected')
+    check('ai save: a saved key the provider refuses is kept but reported (rejected), Zayden unavailable', w2.status === 200 && w2.data.check?.result === 'rejected' && seen.at(-1).key === FILEKEY2 && ask.askStatus().provider === 'unavailable' && (await list()).status.state === 'rejected')
     accept = new Set([FILEKEY2])
     check('ai check: once the provider accepts it, Check clears the state', (await chk()).data.result === 'accepted' && ask.askStatus().provider === 'ok')
 

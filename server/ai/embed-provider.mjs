@@ -1,4 +1,4 @@
-// Embedding provider switch for Gully AI (not wired into ask.mjs yet; see the eval report for the wiring plan).
+// Embedding provider switch for Zayden (not wired into ask.mjs yet; see the eval report for the wiring plan).
 //   ASK_EMBED_PROVIDER=voyage (default) | local
 //   ASK_EMBED_SHADOW=1   compute BOTH providers for each query and log the overlap, but serve only the primary
 //   ASK_LOCAL_EMBED_URL  base URL of the ops/ai-sidecar service (e.g. http://ai-sidecar:8801)

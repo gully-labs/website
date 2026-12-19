@@ -23,7 +23,7 @@ export const ADMIN_SECTIONS: { id: string; label: string; icon: LucideIcon }[] =
   { id: 'chainkit', label: 'Chain Kit', icon: Boxes },
   { id: 'integrations', label: 'Integrations', icon: KeyRound },
   { id: 'inbox', label: 'Enquiries', icon: Inbox },
-  { id: 'ai', label: 'Gully AI', icon: Sparkles },
+  { id: 'ai', label: 'Zayden', icon: Sparkles },
 ]
 
 /** The wrapper class every section uses, so a jump lands below the sticky header. */

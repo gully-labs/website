@@ -13,7 +13,7 @@ import { chip, pillCls } from './ui'
 /* Admin: posts to the Gully Labs News channel (@GullyLabsNews) through the bot, plus the automatic posts.
    Server: server/telegram-channel.mjs behind /api/admin/channel* (admin token). The preview renders the
    server-sanitized Telegram HTML (POST /api/admin/channel/validate) as React elements, never as innerHTML.
-   "✨ Draft with Gully AI" calls the content studio's draft route (kind telegram_post) and only fills the
+   "✨ Draft with Zayden" calls the content studio's draft route (kind telegram_post) and only fills the
    composer: nothing is posted until the admin presses Post now or Schedule. */
 
 type Status = 'draft' | 'scheduled' | 'sent' | 'failed' | 'deleted'
@@ -284,12 +284,12 @@ function Composer({ token, view, editing, onDone, reload }: { token: string; vie
     }
   }
   const aiDraft = async () => {
-    if (!topic.trim()) return toastInfo('Give Gully AI a topic first')
+    if (!topic.trim()) return toastInfo('Give Zayden a topic first')
     setBusy('ai')
     const r = await fetch('/api/admin/ask/draft', { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'telegram_post', topic: topic.trim() }) }).catch(() => null)
     const j = r ? await r.json().catch(() => null) : null
     setBusy(null)
-    if (!r?.ok) return toastError('Gully AI could not draft this', { detail: j?.error ?? 'The server could not be reached.' })
+    if (!r?.ok) return toastError('Zayden could not draft this', { detail: j?.error ?? 'The server could not be reached.' })
     const text = String(j.markdown ?? '').replace(/\n*Sources:[^\n]*$/i, '').replace(/\s*\[\d{1,2}\]/g, '').trim()
     set({ text })
     toastSuccess('Draft ready: edit it, then post', { detail: j.warnings?.length ? j.warnings.join(' ') : 'Nothing is posted until you press Post now or Schedule.' })
@@ -309,11 +309,11 @@ function Composer({ token, view, editing, onDone, reload }: { token: string; vie
         )}
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex min-w-[200px] flex-1 flex-col gap-2 text-[13px] text-ink-2">
-            Gully AI topic
+            Zayden topic
             <input value={topic} maxLength={300} onChange={(e) => setTopic(e.target.value)} placeholder="Telegram gap alerts are live" className={field} />
           </label>
           <button type="button" onClick={aiDraft} disabled={!!busy} className={ghostBtn}>
-            {busy === 'ai' ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : <span aria-hidden>✨</span>} Draft with Gully AI
+            {busy === 'ai' ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : <span aria-hidden>✨</span>} Draft with Zayden
           </button>
         </div>
 

@@ -1,4 +1,4 @@
-// One entry point for the Gully AI surfaces, called from server.mjs. Every surface is off until its flag is "1"; with all
+// One entry point for the Zayden surfaces, called from server.mjs. Every surface is off until its flag is "1"; with all
 // flags off nothing here answers (the routes 404 as if absent).
 import { sessionContext } from '../developer.mjs'
 import { channelUrl, followsChannel, linkForTelegramUser, requiredChannel, telegramToken } from '../telegram.mjs'

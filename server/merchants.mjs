@@ -1068,7 +1068,7 @@ function merchantView(ws, role) {
 }
 
 /**
- * Read-only summary of ONE workspace's store for Gully AI (get_my_store): set up or not, paused and why,
+ * Read-only summary of ONE workspace's store for Zayden (get_my_store): set up or not, paused and why,
  * receiving wallets per chain, and fees accrued / collected on chain / billed / outstanding. No payer data,
  * no webhook secret, nothing about any other workspace.
  */

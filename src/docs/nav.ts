@@ -18,7 +18,7 @@ export const DOC_PAGES = [
   { slug: 'analytics', title: 'Gully Analytics', group: 'Products' },
   { slug: 'gully-security', title: 'Gully Security', group: 'Products' },
   { slug: 'gully-score', title: 'Gully Score', group: 'Products' },
-  { slug: 'gully-ai', title: 'Gully AI', group: 'Products' },
+  { slug: 'gully-ai', title: 'Zayden', group: 'Products' },
   { slug: 'telegram', title: 'Telegram bot', group: 'Products' },
   { slug: 'telegram-mini-app', title: 'Telegram Mini App', group: 'Products' },
   { slug: 'news-gate', title: 'News channel gate', group: 'Products' },
@@ -71,17 +71,17 @@ export const SITE = 'https://gullylabs.xyz'
 
 /** Docs of the products on their own domains (2026-10-26): the old slugs here 301 there (server/hosts.mjs movedDocsUrl). */
 export const PRODUCT_DOCS: { name: string; href: string; note: string }[] = [
-  { name: 'Gully Chain', href: 'https://docs.gullychain.xyz/', note: 'The L3, Gully Core launchpad, bridging, names, account abstraction and the network details.' },
-  { name: 'Gully Pay', href: 'https://gullypay.xyz/docs', note: 'x402, checkout, merchant stores, webhooks and USDC.' },
-  { name: 'Gully RPC', href: 'https://gullyrpc.xyz/docs/', note: 'Endpoints, API keys, served networks and limits.' },
+  { name: 'Morion', href: 'https://docs.morionhq.xyz/', note: 'Our own chain. Coming soon; the docs are open to read.' },
+  { name: 'Gully Pay', href: 'https://tendrahq.xyz/docs', note: 'x402, checkout, merchant stores, webhooks and USDC.' },
+  { name: 'Railhaus', href: 'https://railhaus.xyz/docs/', note: 'Endpoints, API keys, served networks and limits.' },
   { name: 'Gully Security', href: 'https://gullysecurity.xyz/', note: 'AI security scans, monitors and published reports.' },
 ]
 export type MovedDocSlug = 'gully-pay' | 'gully-pay-merchants' | 'chain-kit' | 'roadmap-l3'
 export const MOVED_DOCS: Record<MovedDocSlug, string> = {
-  'gully-pay': 'https://gullypay.xyz/docs',
-  'gully-pay-merchants': 'https://gullypay.xyz/docs',
-  'chain-kit': 'https://docs.gullychain.xyz/',
-  'roadmap-l3': 'https://docs.gullychain.xyz/network/',
+  'gully-pay': 'https://tendrahq.xyz/docs',
+  'gully-pay-merchants': 'https://tendrahq.xyz/docs',
+  'chain-kit': 'https://docs.morionhq.xyz/',
+  'roadmap-l3': 'https://docs.morionhq.xyz/',
 }
 
 /** The docs' own base path: '/' on docs.gullylabs.xyz, '/docs' when mounted under the main host. */

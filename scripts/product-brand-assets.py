@@ -1,4 +1,4 @@
-"""Product brand assets for Gully AI, composed only from its kit files (no redrawing).
+"""Product brand assets for Zayden, composed only from its kit files (no redrawing).
 
 HolderMaps is not built here: its brand kit (Desktop/GULLY LABS GRAPHICS/HolderMaps/brand-kit) ships final icons,
 logos, share images and badges, copied byte-exact to public/brand/holdermaps (favicon.ico packs the kit's 16/32/48
@@ -6,7 +6,7 @@ PNGs unchanged).
 
     python -I scripts/product-brand-assets.py "C:/Users/Admin/Desktop/GULLY LABS GRAPHICS" .
 
-The Gully AI kit (Desktop/GULLY LABS GRAPHICS/GullyAI) ships one logo PNG, on a dark backdrop (not transparent),
+The Zayden kit (Desktop/GULLY LABS GRAPHICS/GullyAI) ships one logo PNG, on a dark backdrop (not transparent),
 plus mascots; no tokens, favicons or share image. This script:
   - reads the kit files in place (nothing is copied: no page uses the full-size master);
   - cuts the logo's own mark (the robot on the G) out of the logo, rectangle by
@@ -16,7 +16,7 @@ plus mascots; no tokens, favicons or share image. This script:
     tagline in Poppins 800 (the stack's own font, @fontsource/poppins);
   - writes downscaled header logos (the master is 2172 px wide; a header shows them ~170 px wide), their
     edges feathered into the backdrop colour so they sit on a page of that colour with no visible box.
-The palette Gully AI's CSS uses (src/brand/products.ts, src/index.css) is sampled from the same logo; the
+The palette Zayden's CSS uses (src/brand/products.ts, src/index.css) is sampled from the same logo; the
 sampled values are printed at the end so a kit update can be re-checked.
 """
 import statistics as st

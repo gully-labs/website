@@ -16,7 +16,7 @@ const CHAIN_NAMES: Record<string, string> = {
   base: 'Base',
   hyperevm: 'HyperEVM',
   solana: 'Solana',
-  gully: 'Gully Chain Testnet',
+  gully: 'Retired testnet',
 }
 
 export function HoldersPage() {

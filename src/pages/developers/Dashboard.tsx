@@ -23,7 +23,7 @@ import { openAsk } from '../../components/ask/openAsk'
 import { pillSm } from './styles'
 
 /* The signed-in Gully Labs App (app.gullylabs.xyz): the AppShell frame (a ten-item sidebar with the workspace
-   switcher and the wallet menu; a slim header with the breadcrumb; Gully AI as a floating assistant on every page)
+   switcher and the wallet menu; a slim header with the breadcrumb; Zayden as a floating assistant on every page)
    around one page at a time. Only the services Gully Labs itself offers are pages here (owner, 2026-11-08); the
    other Gully products are on the web (gullylabs.xyz/projects) and in their own apps.
 
@@ -31,7 +31,7 @@ import { pillSm } from './styles'
    #services, #keys, #billing, #team, #settings. Old hashes (#quickstart, #requests, #widget) open Keys at that
    section; #security-new, #security-reports and #security-review open Security there; #profile, #company and
    #sessions open Settings there. #invite=<token> shows the invite landing above the page; #receipt=<chain>:<tx> a
-   printable receipt. #ai opens the Gully AI drawer over the Overview.
+   printable receipt. #ai opens the Zayden drawer over the Overview.
 
    Hashes that leave (services/nav.ts redirectFor): the pages this app no longer has (#products, #tracker, #alerts,
    #score, #widgets, #telegram) go to the page on the web where the feature lives now; a product hash (#chain, #pay,
@@ -54,7 +54,7 @@ const SIDEBAR_IDS = new Set<string>(SIDEBAR.map((s) => s.id))
 // Old hashes: Keys and Settings sections, Security's sections, and the Gully Chain features that moved to gullychain.xyz.
 const LEGACY: Record<string, AppTab> = { quickstart: 'keys', requests: 'keys', widget: 'keys', profile: 'settings', company: 'settings', sessions: 'settings', 'security-new': 'security', 'security-reports': 'security', 'security-monitors': 'security', 'security-review': 'security', ...Object.fromEntries(LEGACY_CHAIN_HASHES.map((h) => [h, 'chain'])) }
 
-/** Every page: the tabs above plus the hashes that leave (services/nav.ts) and the old Gully AI page. */
+/** Every page: the tabs above plus the hashes that leave (services/nav.ts) and the old Zayden page. */
 type AppTab = Tab | RemovedTab | HandoffTab | typeof AI_TAB.id
 const ALL_TABS: { id: AppTab; label: string; icon: ReactNode }[] = [...TABS, ...[...REMOVED_TABS, AI_TAB, ...HANDOFF_TABS].map((s) => ({ id: s.id, label: s.label, icon: <s.icon size={ICON} aria-hidden /> }))]
 
@@ -137,7 +137,7 @@ export function Dashboard({ account, reload, onSignOut }: { account: Account; re
     [go],
   )
 
-  // #ai (the old Gully AI page): the Overview with the Gully AI drawer open.
+  // #ai (the old Zayden page): the Overview with the Zayden drawer open.
   useEffect(() => {
     if (tab !== AI_TAB.id) return
     go('overview')

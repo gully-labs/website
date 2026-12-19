@@ -2,7 +2,7 @@
 //
 //   npm run test:gully-id-page     (no build, no server, no network)
 //
-// Checks: the page renders the kit lockup (byte-identical to the Gully ID brand kit v1 file), says Gully Labs operates
+// Checks: the page renders the kit lockup (byte-identical to the Oriden brand kit v1 file), says Gully Labs operates
 // gullyid.xyz and that it never asks for a seed phrase or private key, links gullyid.xyz and its /about /privacy /terms
 // /security pages in a new tab; it has its own head tags and is in the sitemap; the footer links it.
 
@@ -52,9 +52,9 @@ try {
   const { GullyId } = await import('../src/pages/GullyId.tsx')
   const html = renderToStaticMarkup(createElement(GullyId))
   check('shows the kit lockup as an image', html.includes('src="/brand/oriden/oriden-lockup-horizontal-on-dark.svg"') && html.includes('alt="Oriden"'))
-  check('says Gully Labs operates gullyid.xyz', /built and operated by Gully Labs/.test(html) && html.includes('gullyid.xyz'))
+  check('says Gully Labs operates oriden.xyz', /built and operated by Gully Labs/.test(html) && html.includes('oriden.xyz'))
   check('says it never asks for a seed phrase or private key', html.includes('never asks for your seed phrase, recovery phrase or private key'))
-  for (const u of ['https://gullyid.xyz', 'https://gullyid.xyz/about', 'https://gullyid.xyz/privacy', 'https://gullyid.xyz/terms', 'https://gullyid.xyz/security'])
+  for (const u of ['https://oriden.xyz', 'https://oriden.xyz/about', 'https://oriden.xyz/privacy', 'https://oriden.xyz/terms', 'https://oriden.xyz/security'])
     check(`links ${u} in a new tab`, new RegExp(`href="${u.replace(/[.]/g, '\.')}" target="_blank" rel="noopener noreferrer"`).test(html))
   check('names the contact', html.includes('mailto:team@gullylabs.xyz'))
 } catch (e) {

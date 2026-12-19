@@ -17,7 +17,7 @@ import { Intro, L, LEGAL, LegalPage, link as a, Mail, P, S } from './kit'
    re-run credits, the unpaid-upload sweep), server/security/config.mjs (the 30-minute scan limit), server/security/
    index.mjs (the 180-day prune), server/plans.mjs SECURITY and the privacy policy's Gully Security section.
    The price and the free scans per plan are read live from GET /api/plans; nothing numeric about them is typed here.
-   When one of those rules changes, change this page. Section ids s1…s10 (Gully AI cites them). */
+   When one of those rules changes, change this page. Section ids s1…s10 (Zayden cites them). */
 
 export const SCAN_TERMS_VERSION = LEGAL.updatedIso
 const SECTIONS = ['What a scan is', 'What it is not', 'Prices and free scans', 'How long it takes', 'Refunds and re-run credits', 'Your code', 'Your part', 'Publishing a report', 'Disclaimer and liability', 'Changes and contact']
@@ -122,7 +122,7 @@ export function ScanTermsPage() {
             </figure>
             <L>
               <li>The checkout shows the price before you confirm. If it changed meanwhile (your free scans ran out in another tab), the scan is not started and you are asked to confirm again. Nothing is charged silently.</li>
-              <li>A paid scan is paid with a Gully Pay invoice in crypto (USDC, USDT or the chain’s coin), straight to the Gully Labs treasury. The scan starts when the payment confirms. An unpaid invoice expires after 7 days.</li>
+              <li>A paid scan is paid with a Tendra invoice in crypto (USDC, USDT or the chain’s coin), straight to the Gully Labs treasury. The scan starts when the payment confirms. An unpaid invoice expires after 7 days.</li>
               <li>Prices exclude any taxes you owe where you are.</li>
             </L>
           </S>

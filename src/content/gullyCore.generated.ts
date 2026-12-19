@@ -281,7 +281,7 @@ export const GULLY_CORE: GullyCoreView = {
     },
     {
       "id": "signin",
-      "name": "Gully ID and Pay",
+      "name": "Oriden and Pay",
       "group": "manage",
       "status": "live"
     },

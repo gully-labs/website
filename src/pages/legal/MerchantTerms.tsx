@@ -3,10 +3,10 @@ import { Seo } from '../../components/Seo'
 import { FeeCurve } from '../../components/pay/FeeCurve'
 import { Intro, L, LegalPage, Mail, P, S } from './kit'
 
-/* gullylabs.xyz/legal/merchant-terms: the terms for stores run with Gully Pay from the Gully Labs App (server/merchants.mjs
+/* gullylabs.xyz/legal/merchant-terms: the terms for stores run with Tendra from the Gully Labs App (server/merchants.mjs
    still runs them here: the Merchant tab, pay.gullylabs.xyz/pay/m/*, weekly statements), adapted from the Common Paper
    Cloud Service Agreement Standard Terms Version 2.1 (CC BY 4.0; the licence note is at the foot of the page and in
-   LICENSES/POLICIES.md). Gully Pay the product (gullypay.xyz) has its own terms at gullypay.xyz/terms. The fee rate and free allowance are read live from GET /api/pay/m/config,
+   LICENSES/POLICIES.md). Tendra the product (tendrahq.xyz) has its own terms at tendrahq.xyz/terms. The fee rate and free allowance are read live from GET /api/pay/m/config,
    the same values the server charges; nothing numeric about fees is typed here.
    MERCHANT_TERMS_VERSION must match server/merchants.mjs, which records which version a store accepted (it is not
    bumped with the 2026-11-03 publication: bumping it marks every store's acceptance out of date, an owner decision). */
@@ -50,9 +50,9 @@ export function MerchantTermsPage() {
     <>
       <Seo page="/legal/merchant-terms" />
       <LegalPage
-        kicker="Legal · Gully Pay stores"
+        kicker="Legal · Tendra stores"
         title="Merchant terms"
-        product="Gully Pay stores in the Gully Labs App"
+        product="Tendra stores in the Gully Labs App"
         sections={SECTIONS}
         adapted="common-paper"
         version={`Version ${MERCHANT_TERMS_VERSION}, the version stores accept`}
@@ -60,14 +60,14 @@ export function MerchantTermsPage() {
         related={[
           { href: '/terms', label: 'Terms of Service' },
           { href: '/privacy', label: 'Privacy Policy' },
-          { href: 'https://docs.gullylabs.xyz/gully-pay-merchants', label: 'Gully Pay for merchants docs' },
-          { href: 'https://gullypay.xyz/terms', label: 'Gully Pay (gullypay.xyz) terms' },
+          { href: 'https://docs.gullylabs.xyz/gully-pay-merchants', label: 'Tendra for merchants docs' },
+          { href: 'https://tendrahq.xyz/terms', label: 'Tendra (tendrahq.xyz) terms' },
           { href: '/legal', label: 'All Gully legal pages' },
         ]}
         intro={
           <Intro>
             <P>
-              These terms are an agreement between Gully Labs LLC, Oregon, USA (“<b>Gully Labs</b>”, “we”) and the business that runs a store with Gully Pay (“<b>Merchant</b>”, “you”). You accept them when you tick “I agree” in the Merchant tab of the Gully Labs App, which records the version and the wallet that accepted.
+              These terms are an agreement between Gully Labs LLC, Oregon, USA (“<b>Gully Labs</b>”, “we”) and the business that runs a store with Tendra (“<b>Merchant</b>”, “you”). You accept them when you tick “I agree” in the Merchant tab of the Gully Labs App, which records the version and the wallet that accepted.
             </P>
           </Intro>
         }
@@ -75,7 +75,7 @@ export function MerchantTermsPage() {
 
           <S n={1} title="The service">
             <P>
-              <b>1.1 Access and use.</b> While these terms are in force, you may use Gully Pay (the hosted checkout, pay links, invoices, the payments dashboard, webhooks and the related APIs and documentation, together the “<b>Service</b>”) to take payments for your own business.
+              <b>1.1 Access and use.</b> While these terms are in force, you may use Tendra (the hosted checkout, pay links, invoices, the payments dashboard, webhooks and the related APIs and documentation, together the “<b>Service</b>”) to take payments for your own business.
             </P>
             <P>
               <b>1.2 Non-custodial.</b> Payments go directly to your wallet. Gully Labs never holds your funds: each payment is a transfer from your customer’s wallet to the receiving wallet you set, in your customer’s own transaction. We never have your keys and cannot move, freeze, hold, reverse or refund a payment. The Service shows a checkout, gives a quote and reads the payment back from a public node of the chain.
@@ -128,7 +128,7 @@ export function MerchantTermsPage() {
               <FeeCurve />
             </figure>
             <P>
-              <b>5.2 Statements.</b> Every Monday at 00:00 UTC we issue a statement for fees accrued and not yet billed, once they reach {cfg ? money(cfg.minStatementUsd) : 'the minimum shown in your portal'}; smaller amounts roll into the next week. A statement is a Gully Labs invoice, payable in crypto through the Gully Pay checkout, and is due within {days} days of issue. When a customer pays in a stablecoin from a connected wallet, the fee on that payment may instead be deducted at payment time, in the same transaction, through Request Network’s open-source fee contract (ERC20FeeProxy), which sends it straight to Gully Labs; a statement then bills only the fees not collected that way.
+              <b>5.2 Statements.</b> Every Monday at 00:00 UTC we issue a statement for fees accrued and not yet billed, once they reach {cfg ? money(cfg.minStatementUsd) : 'the minimum shown in your portal'}; smaller amounts roll into the next week. A statement is a Gully Labs invoice, payable in crypto through the Tendra checkout, and is due within {days} days of issue. When a customer pays in a stablecoin from a connected wallet, the fee on that payment may instead be deducted at payment time, in the same transaction, through Request Network’s open-source fee contract (ERC20FeeProxy), which sends it straight to Gully Labs; a statement then bills only the fees not collected that way.
             </P>
             <P>
               <b>5.3 Disputes.</b> If you disagree in good faith with a statement, tell us at <Mail /> before it is due and pay any undisputed part on time. We will work with you to resolve it within 15 days.

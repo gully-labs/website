@@ -29,7 +29,7 @@ test('holdermaps.xyz gets the HolderMaps kit SVG, never the Gully Labs mark', ()
   assert.ok(!html.includes('mark-color.svg'))
 })
 
-test('a brand with no SVG in its kit drops the host SVG (Gully AI never shows the Gully Labs mark as its tab icon)', () => {
+test('a brand with no SVG in its kit drops the host SVG (Zayden never shows the Gully Labs mark as its tab icon)', () => {
   const html = renderHead(INDEX, { ...pageMeta('gullylabs.xyz', '/'), brand: headBrand('gullyai', { origin: 'https://gullylabs.xyz' }) })
   assert.ok(!SVG.test(html))
 })

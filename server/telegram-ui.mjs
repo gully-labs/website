@@ -16,7 +16,7 @@
 //   dc: dl: dla: dlk:          retired 2026-11-08 (the launch list, cards and launch-alert stepper): a short note
 //   ma[:p2]                    my alerts                  ac:<id>       one alert
 //   ap|ar|am|at:<id>           pause, resume, mute 24h, test        ad:<id> delete? → adx:<id> delete
-//   ai                         Gully AI prompt (force_reply)        aiq:<n> an example question
+//   ai                         Zayden prompt (force_reply)        aiq:<n> an example question
 //   set                        settings      smu mute all 24h      snt:0|1 usage notices      sul → suly unlink
 //   mute:<id>                  Mute 24h on an alert delivery (kept from the first bot)
 //   bco | bci                  🔕 Stop announcements (on every broadcast) | switch them back on
@@ -26,7 +26,7 @@
 //   mon[:p2]                   my security monitors       mo:<id>       one monitor
 //   mop|mor|mom:<id>           pause, resume, mute 24h a monitor
 //   mmu:<id>                   Mute 24h on a monitor alert delivery (never gated, like mute:<id>)
-// A trailing "!" opens the route as a new message instead of editing (used on Gully AI answers, so an
+// A trailing "!" opens the route as a new message instead of editing (used on Zayden answers, so an
 // answer is never overwritten by the next screen).
 
 import { payName } from './tendra-brand.mjs'
@@ -162,7 +162,7 @@ export const callbackDataOf = (kb) => (kb ?? []).flat().map((b) => b.callback_da
 export const MENU_KEYBOARD = [
   [btn('📈 Stocks', 'stk'), btn('🔥 Top gaps', 'top')],
   [btn('🚀 Movers', 'mv:24h')],
-  [btn('🔔 My alerts', 'ma'), btn('🤖 Gully AI', 'ai')],
+  [btn('🔔 My alerts', 'ma'), btn('🤖 Zayden', 'ai')],
   [btn('👥 Holder Map', 'hm'), btn('🛡 Security', 'sec')],
   [ubtn('💼 App dashboard ↗', PORTAL), btn('🧭 More', 'more'), btn('⚙️ Settings', 'set')],
 ]
@@ -180,7 +180,7 @@ export function menuCaption(n) {
   return [
     '👋 <b>Welcome to Gully Labs</b>: Web3 and DeFi tools you can use today.',
     '<b>Gully Labs</b> · see if stock tokens trade above or below the real share price.',
-    `📈 ${count} on Robinhood Chain, BNB Chain and Solana · 🔔 alerts right here · 🤖 Gully AI answers.`,
+    `📈 ${count} on Robinhood Chain, BNB Chain and Solana · 🔔 alerts right here · 🤖 Zayden answers.`,
     '👥 Holder Map shows who holds a token; 🛡 Gully Security scans contracts.',
     '',
     '<i>Information only, not investment advice.</i>',
@@ -202,8 +202,8 @@ export function helpView(linked) {
     '/holders · 👥 Holder Map: who holds a token, and which wallets belong together',
     '/security · 🛡 Gully Security: contract scans, Gully Score and monitors',
     '/score 0x… · the Gully Score of a contract (add <code>base</code>, <code>ethereum</code>…)',
-    '/ask · ask Zayden (Gully AI) a question',
-    `/more · every Gully product: ${payName()}, Gully RPC, Gully Chain, HolderMaps, Gully Security, Gully AI, ICEKUT`,
+    '/ask · ask Zayden (Zayden) a question',
+    `/more · every Gully product: ${payName()}, Railhaus, HolderMaps, Gully Security, Zayden, ICEKUT`,
     '/contact · 💬 write to the Gully Labs team (we reply here)',
     '/app · open the Gully app inside Telegram',
     ...(linked ? ['/alerts · your alerts', '/monitors · your contract monitors', '/stop · unlink this chat'] : ['🔔 Want alerts? Link your wallet: app dashboard (app.gullylabs.xyz), Alerts tab, Connect Telegram.']),
@@ -264,31 +264,22 @@ export function scoreLookupView(chain, address) {
   }
 }
 
-/** Every Gully product on its own domain (gully-protocol CLAUDE.md services table; RouterHouse, Cairn, Swoop, Gully ID,
+/** Every Gully product on its own domain (gully-protocol CLAUDE.md services table; RouterHouse, Cairn, Swoop, Oriden,
  *  Gully Core and kre8 added 2026-12-09 with the Telegram sync: the menu had drifted from the products). */
 export const PRODUCT_URLS = Object.freeze({
-  pay: 'https://gullypay.xyz',
-  rpc: 'https://gullyrpc.xyz',
-  chain: 'https://gullychain.xyz',
+  pay: 'https://tendrahq.xyz',
+  rpc: 'https://railhaus.xyz',
+  chain: 'https://morionhq.xyz',
   holdermaps: 'https://holdermaps.xyz',
   security: 'https://gullysecurity.xyz',
-  ai: 'https://gullyai.xyz',
+  ai: 'https://askzayden.xyz',
   studio: 'https://icekut.xyz',
   routerhouse: 'https://routerhouse.xyz',
   cairn: 'https://cairnfeeds.xyz',
   core: 'https://gullycore.xyz',
   swoop: 'https://swoopads.xyz',
-  id: 'https://gullyid.xyz',
-  kre8: 'https://testnet.kre8.fun',
-})
-/** Official Gully Chain community (owner, 2026-10-26; X 2026-12-08). */
-export const GULLYCHAIN_SOCIALS = Object.freeze({
-  news: 'https://t.me/GullyChain',
-  deploys: 'https://t.me/GullyChainDeploys',
-  buybot: 'https://t.me/GullyBuyBot',
-  chainbot: 'https://t.me/GullyChainBot',
-  discord: 'https://discord.com/invite/tY2ErsNNBp',
-  x: 'https://x.com/Gully_Chain',
+  id: 'https://oriden.xyz',
+  kre8: 'https://kre8.fun',
 })
 
 /** 🧭 More from Gully Labs: every product on its own domain, plans, docs, blog and the news channels. */
@@ -301,9 +292,9 @@ export const moreView = () => ({
     `🧾 <b>${payName()}</b>: stablecoin checkout; Pay with Gully on Base, BNB Chain and Robinhood Chain.`,
     '📣 <b>Swoop Ads</b>: the ad network that pays creators, paid in USD.',
     '🪪 <b>Oriden</b>: one account and wallet for every Gully app.',
-    '🔌 <b>Gully RPC</b>: connect your app to every chain we serve.',
-    '⛓ <b>Gully Chain</b> and 🎬 <b>kre8</b>: our chain and the creator app, on testnet.',
-    '👥 <b>HolderMaps</b> · 🛡 <b>Gully Security</b> · 🤖 <b>Gully AI</b> (Zayden) · 🎬 <b>ICEKUT</b> (film, music and games, coming soon).',
+    '🔌 <b>Railhaus</b>: connect your app to every chain we serve.',
+    '⛓ <b>Morion</b> and 🎬 <b>kre8</b>: our chain and the creator app, both coming soon.',
+    '👥 <b>HolderMaps</b> · 🛡 <b>Gully Security</b> · 🤖 <b>Zayden</b> · 🎬 <b>ICEKUT</b> (film, music and games, coming soon).',
     '',
     'Plans and prices, the docs, the blog and the news channels are below.',
   ].join('\n'),
@@ -311,13 +302,12 @@ export const moreView = () => ({
     [ubtn('🔀 RouterHouse ↗', PRODUCT_URLS.routerhouse), ubtn('🪨 Cairn ↗', PRODUCT_URLS.cairn)],
     [ubtn('🧱 Gully Core ↗', PRODUCT_URLS.core), ubtn(`🧾 ${payName()} ↗`, PRODUCT_URLS.pay)],
     [ubtn('📣 Swoop Ads ↗', PRODUCT_URLS.swoop), ubtn('🪪 Oriden ↗', PRODUCT_URLS.id)],
-    [ubtn('🔌 Gully RPC ↗', PRODUCT_URLS.rpc), ubtn('⛓ Gully Chain ↗', PRODUCT_URLS.chain)],
+    [ubtn('🔌 Railhaus ↗', PRODUCT_URLS.rpc), ubtn('⛓ Morion ↗', PRODUCT_URLS.chain)],
     [ubtn('🎬 kre8 (testnet) ↗', PRODUCT_URLS.kre8), ubtn('👥 HolderMaps ↗', PRODUCT_URLS.holdermaps)],
-    [ubtn('🛡 Gully Security ↗', PRODUCT_URLS.security), ubtn('🤖 Gully AI ↗', PRODUCT_URLS.ai)],
+    [ubtn('🛡 Gully Security ↗', PRODUCT_URLS.security), ubtn('🤖 Zayden ↗', PRODUCT_URLS.ai)],
     [ubtn('🎬 ICEKUT ↗', PRODUCT_URLS.studio), ubtn('💳 Plans & prices ↗', `${SITE}/pricing`)],
     [ubtn('📚 Docs ↗', 'https://docs.gullylabs.xyz'), ubtn('📝 Blog ↗', 'https://blog.gullylabs.xyz')],
-    [ubtn('📣 Gully Labs News ↗', 'https://t.me/GullyLabsNews'), ubtn('⛓ Gully Chain News ↗', GULLYCHAIN_SOCIALS.news)],
-    [ubtn('🚀 Gully Chain Deploys ↗', GULLYCHAIN_SOCIALS.deploys), ubtn('💬 Gully Chain Discord ↗', GULLYCHAIN_SOCIALS.discord)],
+    [ubtn('📣 Gully Labs News ↗', 'https://t.me/GullyLabsNews')],
     nav('m'),
   ],
 })
@@ -699,20 +689,20 @@ export const deleteConfirmView = (a, chains) => ({
   keyboard: [[btn('🗑 Yes, delete', `adx:${a.id}`), btn('⬅ Back', `ac:${a.id}`)], [btn('🏠 Menu', 'm')]],
 })
 
-/* ------------------------------------------------------------ Gully AI --- */
+/* ------------------------------------------------------------ Zayden --- */
 
 export const AI_PROMPT = '🤖 Ask Zayden: type your question about Gully Labs, stock tokens, alerts or plans.'
-export const AI_PROMPT_RE = /^🤖 Ask (Gully AI|Zayden):/
+export const AI_PROMPT_RE = /^🤖 Ask (Zayden|Zayden):/
 export const AI_EXAMPLES = ['How do gap alerts work?', 'What does the gap measure?', 'What do the plans include?']
 
 export function aiIntroView() {
   return {
-    text: ['<b>🤖 Zayden · Gully AI</b>', 'Answers from the Gully Labs docs, with sources. Type your question in the reply box below, or tap an example.', '', '<i>Information only, not investment advice.</i>'].join('\n'),
+    text: ['<b>🤖 Zayden · Zayden</b>', 'Answers from the Gully Labs docs, with sources. Type your question in the reply box below, or tap an example.', '', '<i>Information only, not investment advice.</i>'].join('\n'),
     keyboard: [...AI_EXAMPLES.map((q, i) => [btn(`❓ ${q}`, `aiq:${i}`)]), nav('m')],
   }
 }
 
-/** Gully AI's answer: text plus up to 3 source buttons. */
+/** Zayden's answer: text plus up to 3 source buttons. */
 /** "2026-10-17T10:01:00Z" -> "03:01 PT" (today) or "17 Oct 03:01 PT". */
 function asOfText(iso) {
   const t = Date.parse(iso ?? '')
@@ -721,7 +711,7 @@ function asOfText(iso) {
   const hm = timeLA(d)
   return dayLA(d) === dayLA() ? hm : `${d.toLocaleDateString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short' })} ${hm}`
 }
-/** A Gully AI card's chart as one line of block characters: the chat's mini chart. */
+/** A Zayden card's chart as one line of block characters: the chat's mini chart. */
 function cardChart(ch) {
   const vals = ch?.type === 'spark' ? ch.points : ch?.type === 'bars' ? ch.bars.map((b) => b.value) : null
   const ok = (vals ?? []).filter((v) => typeof v === 'number' && Number.isFinite(v))
@@ -731,9 +721,9 @@ function cardChart(ch) {
   return vals.map((v) => (typeof v !== 'number' ? ' ' : span < 1e-12 ? BLOCKS[3] : BLOCKS[Math.round(((v - min) / span) * 7)])).join('')
 }
 
-/** Gully AI's answer: the text with its [n] / [Ln] labels, the live cards as short lines, then sources and the one-tap actions as buttons. */
+/** Zayden's answer: the text with its [n] / [Ln] labels, the live cards as short lines, then sources and the one-tap actions as buttons. */
 export function aiAnswerView(r) {
-  if (!r.ok) return { text: `<b>🤖 Zayden · Gully AI</b>\n${esc(friendlyError(r.error, 'Gully AI could not answer just now. Try again in a minute.'))}`, keyboard: [[btn('💬 Ask another', 'ai!'), btn('🏠 Menu', 'm!')]] }
+  if (!r.ok) return { text: `<b>🤖 Zayden · Zayden</b>\n${esc(friendlyError(r.error, 'Zayden could not answer just now. Try again in a minute.'))}`, keyboard: [[btn('💬 Ask another', 'ai!'), btn('🏠 Menu', 'm!')]] }
   const note = r.degraded ? '<i>This is not a written answer: the closest passages from our docs.</i>' + String.fromCharCode(10) : ''
   const body = note + esc(String(r.answer).replace(/\*\*([^*]+)\*\*/g, '$1'))
   const sources = (r.citations ?? []).filter((c) => /^https:\/\//.test(String(c.url))).slice(0, 3)
@@ -746,7 +736,7 @@ export function aiAnswerView(r) {
   const actions = (r.actions ?? []).filter((a) => /^https:\/\//.test(String(a.url))).slice(0, 3)
   const refs = [...sources.map((c) => `[${c.n}] ${esc(c.title)}`), ...live.map((l) => `[${esc(l.n)}] ${esc(l.label)}${asOfText(l.asOf) ? `, as of ${esc(asOfText(l.asOf))}` : ''}`)]
   return {
-    text: `<b>🤖 Zayden · Gully AI</b>\n${body}${cards.length ? `\n\n${cards.join('\n\n')}` : ''}${refs.length ? `\n\n<b>Sources</b>\n${refs.join('\n')}` : ''}\n\n<i>Information only, not investment advice.</i>`,
+    text: `<b>🤖 Zayden · Zayden</b>\n${body}${cards.length ? `\n\n${cards.join('\n\n')}` : ''}${refs.length ? `\n\n<b>Sources</b>\n${refs.join('\n')}` : ''}\n\n<i>Information only, not investment advice.</i>`,
     keyboard: [...actions.map((a) => [ubtn(`👉 ${String(a.label).slice(0, 56)} ↗`, a.url)]), ...sources.map((c) => [ubtn(`📄 [${c.n}] ${String(c.title).slice(0, 48)} ↗`, c.url)]), [btn('💬 Ask another', 'ai!'), btn('🏠 Menu', 'm!')]],
   }
 }

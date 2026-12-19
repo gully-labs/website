@@ -22,7 +22,7 @@ import { HmStage } from '../holdermaps/HmHero'
 import '../holdermaps/hm.css'
 
 /* /holders: the Holder Map's front door. A search for any token: an address on Robinhood Chain, BNB Chain, Base,
-   HyperEVM, Gully Chain Testnet or Solana (every supported chain is checked at once), a launchpad launch or a tracked stock ticker
+   HyperEVM or Solana (every supported chain is checked at once), a launchpad launch or a tracked stock ticker
    (GET /api/holders/resolve), the newest launchpad launches as they are checked (GET /api/holders/launches,
    every 30 s), the maps people opened most today (GET /api/holders/top) and how to read a map. Every
    figure is read live; a launch still being checked says so. */
@@ -86,8 +86,8 @@ export function HoldersLanding() {
         title={isHolderMapsHost() ? 'Who really holds a token? Holder bubble maps' : 'Holder Map: who really holds a token'}
         description={
           isHolderMapsHost()
-            ? 'Map any token’s holders on Gully Chain, Robinhood Chain, BNB Chain, Base, HyperEVM or Solana: top wallets, linked clusters and launch health, read live.'
-            : 'See who holds any token on Robinhood Chain, BNB Chain, Base, HyperEVM, Gully Chain or Solana: the biggest wallets and the ones that trade with each other. Launchpad launches also get bundled-buy checks, the deployer’s record and a health score you can check part by part.'
+            ? 'Map any token’s holders on Robinhood Chain, BNB Chain, Base, HyperEVM or Solana: top wallets, linked clusters and launch health, read live.'
+            : 'See who holds any token on Robinhood Chain, BNB Chain, Base, HyperEVM or Solana: the biggest wallets and the ones that trade with each other. Launchpad launches also get bundled-buy checks, the deployer’s record and a health score you can check part by part.'
         }
       />
       <section id="map" className="hm-hero scroll-mt-20">

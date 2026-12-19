@@ -14,8 +14,8 @@ import { api } from './api'
 /* Chains (app.gullylabs.xyz/#chains): the chains this account ordered from Gully Labs (Create a chain, /create-chain:
    an Arbitrum Orbit L2/L3 set up by a person at Gully Labs, paid through Gully Pay), each with its status, and the
    offer as the server states it (GET /api/chain-orders/offer: free testnet days, add-ons, whether mainnet is open).
-   Orders belong to a Gully ID sign-in (server/chain-orders.mjs): a workspace signed in with a wallet alone sees that
-   said plainly, with the way to the order flow (which signs in with Gully ID itself). Nothing here is priced or
+   Orders belong to an Oriden sign-in (server/chain-orders.mjs): a workspace signed in with a wallet alone sees that
+   said plainly, with the way to the order flow (which signs in with Oriden itself). Nothing here is priced or
    provisioned in the browser. */
 
 const TIER_TONE: Record<Order['tier'], PillTone> = { testnet: 'warn', mainnet: 'live' }
@@ -95,7 +95,7 @@ function NoOrders() {
       <img src="/brand/kit/owl/owl-presenting-400.webp" srcSet="/brand/kit/owl/owl-presenting-400.webp 1x, /brand/kit/owl/owl-presenting-800.webp 2x" alt="" width={65} height={120} decoding="async" className="block h-[120px] w-auto shrink-0" />
       <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2">
         <h2 className={panelTitle}>No chains yet</h2>
-        <p className="m-0 text-[14px] leading-[1.55] text-muted">Order your own Arbitrum Orbit chain: explorer, bridge, faucet, RPC through Gully RPC, Gully Core and Gully Multisig included, set up by a person at Gully Labs. The order shows here the moment it is placed.</p>
+        <p className="m-0 text-[14px] leading-[1.55] text-muted">Order your own Arbitrum Orbit chain: explorer, bridge, faucet, RPC through Railhaus, Gully Core and Gully Multisig included, set up by a person at Gully Labs. The order shows here the moment it is placed.</p>
         <div className="flex flex-wrap gap-2">
           <a href="/create-chain" className={`${pillGold} min-h-11`} data-testid="create-chain">
             <Rocket size={16} aria-hidden /> Create a chain
@@ -110,7 +110,7 @@ function NoOrders() {
 }
 
 export function ChainsTab() {
-  // Does this browser hold a Gully ID session? Only then can the orders be read.
+  // Does this browser hold an Oriden session? Only then can the orders be read.
   const [gid, setGid] = useState<boolean | null>(null)
   useEffect(() => {
     let alive = true
@@ -143,7 +143,7 @@ export function ChainsTab() {
         eyebrow="Create a chain · sold by Gully Labs"
         desc="Your own Arbitrum Orbit L2 or L3, ordered here and set up by a person at Gully Labs. Each order's status moves on a verified Gully Pay payment or a Gully admin, never from the browser."
         status={status}
-        page={{ href: 'https://gullychain.xyz', label: 'Gully Chain' }}
+        page={{ href: 'https://morionhq.xyz', label: 'Morion' }}
         actions={
           <a href="/create-chain" className={`${pillGold} min-h-11`} data-testid="chains-create">
             <Plus size={16} aria-hidden /> Create a chain

@@ -8,14 +8,14 @@
 //                (owner, 2026-11-28: a busy minute on this server once painted every service "Down"). Gully Chain: site, Gully Street app and its feed, explorer, faucet, bridge,
 //                docs, developer portal, public RPC, indexer, copy trading, Gully Social, Gully Multisig (coming until it answers 200),
 //                Gully Sentry, Gully Offerwall.
-//                Gully Labs: Gully Pay (and its admin), Gully RPC (site, app, gateway), HolderMaps, Gully Security,
-//                Gully AI (site; the API is coming until the GPU box is up), ICEKUT (coming soon),
+//                Gully Labs: Gully Pay (and its admin), Railhaus (site, app, gateway), HolderMaps, Gully Security,
+//                Zayden (site; the API is coming until the GPU box is up), ICEKUT (coming soon),
 //                Gully IPFS and the status page.
 //     chain      Gully Chain testnet head from its indexer (the browser reads the RPC itself; this is the fallback).
 //     quests     Gully Quests (on chain, QuestRegistry 0xE3E5…13Bb): the indexer's /quests/stats and /quests, else
 //                questCount() over RPC.
 //     x402       Gully Pay's facilitator networks and assets (gullypay.xyz/x402/status).
-//     gateway    Gully RPC's gateway networks and their state (rpc.gullyrpc.xyz).
+//     gateway    Railhaus's gateway networks and their state (rpc.gullyrpc.xyz).
 //     statusPage status.gullylabs.xyz: the overall banner and each service's pill, parsed from its HTML.
 //
 // Nothing is invented: a source that cannot be read is null (or `up: false` for a probe), never zero.
@@ -47,12 +47,9 @@ const STATUS_PAGE = () => env('GULLY_STATUS_PAGE_URL', 'https://status.gullylabs
     marks a surface still being set up: it reads "coming" (never "down") until it answers 200, and only 200 counts as up.
     `comingSoon` marks a product whose site is only a Coming soon page: it always reads "coming", even when the page answers. */
 export const SURFACES = [
-  { key: 'chain-site', group: 'chain', name: 'Gully Chain', url: 'https://gullychain.xyz' },
-  { key: 'street', group: 'chain', name: 'kre8 app', url: 'https://kre8.fun' },
-  { key: 'chain-app', group: 'chain', name: 'Gully Chain app', url: 'https://app.gullychain.xyz' },
-  { key: 'explorer', group: 'chain', name: 'Explorer', url: 'https://testnet.gullyscan.xyz' },
-  { key: 'docs', group: 'chain', name: 'Docs', url: 'https://docs.gullychain.xyz' },
-  { key: 'devportal', group: 'chain', name: 'Developer portal', url: 'https://dev.gullychain.xyz' },
+  { key: 'chain-site', group: 'chain', name: 'Morion', url: 'https://morionhq.xyz', comingSoon: true },
+  { key: 'street', group: 'chain', name: 'kre8', url: 'https://kre8.fun', comingSoon: true },
+  { key: 'docs', group: 'chain', name: 'Morion docs', url: 'https://docs.morionhq.xyz' },
   // Gully Street's social feed reads the indexer's /feed; copy trading has its own engine; Gully Multisig counts as live only on a 200.
   { key: 'copy', group: 'chain', name: 'Copy trading engine', url: 'https://kre8.fun/copy', probe: 'https://copy.kre8.fun/health' },
   // Gully Social (posts, follows, profiles; services/social in gully-street) answers /healthz.
@@ -64,17 +61,17 @@ export const SURFACES = [
   // Gully Sentry: free testnet Sentry Keys and the watchers that check Gully Chain's assertions (2026-10-28).
   // Gully Offerwall (OfferwallManager on chain 485590, built on Gully Quests): its public stats answer JSON.
   { key: 'offerwall', group: 'chain', name: 'Swoop Ads API', url: 'https://offers.kre8.fun', probe: 'https://offers.kre8.fun/v1/stats' },
-  { key: 'gully-id', group: 'labs', name: 'Oriden', url: 'https://gullyid.xyz', probe: 'https://gullyid.xyz/health' },
-  { key: 'pay', group: 'labs', name: payName(), url: 'https://gullypay.xyz', probe: 'https://gullypay.xyz/api/status' },
+  { key: 'gully-id', group: 'labs', name: 'Oriden', url: 'https://oriden.xyz', probe: 'https://gullyid.xyz/health' },
+  { key: 'pay', group: 'labs', name: payName(), url: 'https://tendrahq.xyz', probe: 'https://gullypay.xyz/api/status' },
   { key: 'x402', group: 'labs', name: `${payName()} x402`, url: 'https://gullypay.xyz/api/x402/status' },
-  { key: 'rpc-site', group: 'labs', name: 'Gully RPC', url: 'https://gullyrpc.xyz', probe: 'https://gullyrpc.xyz/status.json' },
-  { key: 'rpc-app', group: 'labs', name: 'Gully RPC app', url: 'https://app.gullyrpc.xyz' },
-  { key: 'rpc-gateway', group: 'labs', name: 'Gully RPC gateway', url: 'https://rpc.gullyrpc.xyz' },
+  { key: 'rpc-site', group: 'labs', name: 'Railhaus', url: 'https://railhaus.xyz', probe: 'https://gullyrpc.xyz/status.json' },
+  { key: 'rpc-app', group: 'labs', name: 'Railhaus app', url: 'https://app.railhaus.xyz' },
+  { key: 'rpc-gateway', group: 'labs', name: 'Railhaus gateway', url: 'https://rpc.gullyrpc.xyz' },
   { key: 'holders', group: 'labs', name: 'HolderMaps', url: 'https://holdermaps.xyz' },
   { key: 'security', group: 'labs', name: 'Gully Security', url: 'https://gullysecurity.xyz' },
-  { key: 'gullyai', group: 'labs', name: 'Gully AI', url: 'https://gullyai.xyz' },
+  { key: 'gullyai', group: 'labs', name: 'Zayden', url: 'https://askzayden.xyz' },
   // The model goes live when the GPU box arrives: until the gateway answers 200 it is "coming", not down.
-  { key: 'ai-api', group: 'labs', name: 'Gully AI API', url: 'https://gullyai.xyz/docs/', probe: 'https://ai.gullylabs.xyz/healthz', soon: true },
+  { key: 'ai-api', group: 'labs', name: 'Zayden API', url: 'https://askzayden.xyz/docs/', probe: 'https://ai.gullylabs.xyz/healthz', soon: true },
   { key: 'swoop', group: 'labs', name: 'Swoop Ads', url: 'https://swoopads.xyz' },
   { key: 'cairn', group: 'labs', name: 'Cairn', url: 'https://cairnfeeds.xyz' },
   // ICEKUT (film, music and games) replaced Gully Studio on 2026-12-18; gullystudio.xyz and its portals 301 to icekut.xyz.
@@ -250,7 +247,7 @@ export function readX402(j) {
   }
 }
 
-/** Gully RPC's gateway root: the public networks and their state. */
+/** Railhaus's gateway root: the public networks and their state. */
 export function readGateway(j) {
   if (!j || !Array.isArray(j.public)) return null
   const networks = j.public.map((n) => ({ alias: String(n.alias ?? ''), chainId: Number(String(n.id ?? '').split(':')[1]) || null, state: String(n.state ?? ''), blockTimeMs: Number.isFinite(Number(n.blockTimeMs)) ? Number(n.blockTimeMs) : null }))

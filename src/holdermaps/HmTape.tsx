@@ -25,7 +25,7 @@ export function Tape({ items, state }: { items: TopScanned['items'] | null; stat
           <Link to={holderHref(x.path)} tabIndex={dup ? -1 : undefined} className="inline-flex items-center max-[859px]:min-h-11">
             <ChainLogo chain={x.chain} size={14} decorative />
             <b>{x.symbol ?? `${x.token.slice(0, 6)}…`}</b>
-            <span>{x.chain === 'gully' ? 'Gully Chain' : (CHAIN_NAMES[x.chain] ?? x.chain)}</span>
+            <span>{x.chain === 'gully' ? 'Retired testnet' : (CHAIN_NAMES[x.chain] ?? x.chain)}</span>
             <em>
               {fmtInt(x.scans)} {x.scans === 1 ? 'scan' : 'scans'}
             </em>

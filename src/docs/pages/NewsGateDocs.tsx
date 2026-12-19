@@ -28,7 +28,7 @@ export function NewsGateDocs() {
 
       <Section id="rule" title="The rule">
         <P>
-          Menus, commands, Gully AI and the <DocLink to="telegram-mini-app">Mini App</DocLink> need you to follow the channel. If you do not, the bot answers with “Follow Gully Labs News to use this bot” and two buttons: Join the channel, and “✅ I’ve joined”, which checks again straight away. When the check passes, the main menu opens.
+          Menus, commands, Zayden and the <DocLink to="telegram-mini-app">Mini App</DocLink> need you to follow the channel. If you do not, the bot answers with “Follow Gully Labs News to use this bot” and two buttons: Join the channel, and “✅ I’ve joined”, which checks again straight away. When the check passes, the main menu opens.
         </P>
         <P>
           The channel is set on the server by <C>TELEGRAM_REQUIRED_CHANNEL</C>: <C>@GullyLabsNews</C> by default, and the value <C>off</C> disables the gate.
@@ -72,7 +72,7 @@ export function NewsGateDocs() {
           </li>
         </List>
         <P>
-          Creating a new alert, opening a stock, the top gaps, launches and Gully AI wait for the channel. A first <C>/start</C> in a private chat is still recorded before the gate answers.
+          Creating a new alert, opening a stock, the top gaps, launches and Zayden wait for the channel. A first <C>/start</C> in a private chat is still recorded before the gate answers.
         </P>
       </Section>
 

@@ -6,7 +6,7 @@ import { Activity, ArrowUpRight, Blocks, Check, CircleDollarSign, Coins, Gamepad
 import { MarkLogo, ProductLogo as KitProductLogo } from '../components/ProductLogo'
 import { countUp, fmtInt, fmtTime, fmtTimeUtc, spark } from './charts'
 import { dismissToast, toastStore, type ToastIcon } from './toast'
-import { GULLY_RPC, tapeItems, useLive, type TapeItem } from './live'
+import { tapeItems, useLive, type TapeItem } from './live'
 
 type Icon = ComponentType<LucideProps>
 export const ic = (I: Icon, cls = 'ic') => <I className={cls} aria-hidden focusable={false} />
@@ -197,7 +197,7 @@ export function Stepper({ steps, cta }: { steps: Step[]; cta: ReactNode }) {
 export const BUILD_STEPS: Step[] = [
   { icon: LayoutGrid, title: 'Pick a product', body: <>Payments, a chain, RPC, holder data, a security scan or a game SDK: <b>every product has a free tier</b> and a one-page quickstart.</> },
   { icon: KeyRound, title: 'Get your keys', body: <>Sign in to the Gully App with a wallet or passkey. <b>Keys are instant</b>; billing runs through Gully Pay when you need more.</> },
-  { icon: Rocket, title: 'Ship', body: <>Drop in the SDK or a single script tag, point it at Gully RPC, and go live. <b>Status, usage and alerts</b> stay in the same dashboard.</> },
+  { icon: Rocket, title: 'Ship', body: <>Drop in the SDK or a single script tag, point it at Railhaus, and go live. <b>Status, usage and alerts</b> stay in the same dashboard.</> },
 ]
 
 /* ---------- products ---------- */
@@ -218,10 +218,10 @@ export interface ProductDef {
 /* The products: six on their own domains since 2026-10-26 (Gully Labs is the hub that points to them), plus Gully IPFS,
    a Gully Labs service documented at docs.gullylabs.xyz/ipfs. */
 export const PRODUCTS: ProductDef[] = [
-  { key: 'chain', name: 'Gully Chain', url: 'https://gullychain.xyz', app: 'https://kre8.fun', docs: 'https://docs.gullychain.xyz', icon: Network, blurb: 'An L3 chain for launches and trading, with Gully Core built in.' },
-  { key: 'pay', name: 'Gully Pay', url: 'https://gullypay.xyz', docs: 'https://gullypay.xyz/docs', icon: CircleDollarSign, blurb: 'x402 payments, checkout and a merchant OS, settled on chain.' },
-  { key: 'rpc', name: 'Gully RPC', url: 'https://gullyrpc.xyz', app: 'https://app.gullyrpc.xyz', docs: 'https://gullyrpc.xyz/docs/', icon: Server, blurb: 'Node control plane and RPC gateway for every Gully chain.' },
-  // A Gully Labs service (no own domain or kit): grouped with Gully RPC as infrastructure.
+  { key: 'chain', name: 'Morion', url: 'https://morionhq.xyz', docs: 'https://docs.morionhq.xyz', icon: Network, blurb: 'Our own chain. Coming soon.' },
+  { key: 'pay', name: 'Gully Pay', url: 'https://tendrahq.xyz', docs: 'https://tendrahq.xyz/docs', icon: CircleDollarSign, blurb: 'x402 payments, checkout and a merchant OS, settled on chain.' },
+  { key: 'rpc', name: 'Railhaus', url: 'https://railhaus.xyz', app: 'https://app.railhaus.xyz', docs: 'https://railhaus.xyz/docs/', icon: Server, blurb: 'Node control plane and RPC gateway for every Gully chain.' },
+  // A Gully Labs service (no own domain or kit): grouped with Railhaus as infrastructure.
   { key: 'ipfs', name: 'Gully IPFS', url: 'https://docs.gullylabs.xyz/ipfs', icon: HardDrive, blurb: 'Our IPFS node and read-only gateway for Gully content: token art, metadata and .gully sites.' },
   { key: 'holders', name: 'HolderMaps', url: 'https://holdermaps.xyz', icon: ScanSearch, blurb: 'Who really holds a token: bubble maps, clusters and deep checks.' },
   { key: 'security', name: 'Gully Security', url: 'https://gullysecurity.xyz', icon: ShieldCheck, blurb: 'AI security scans, monitors and reports for any contract.' },
@@ -304,7 +304,7 @@ export function ProductGrid({ figs, hrefOf, statusHref }: { figs: Record<Product
 
 /* ---------- trust band ---------- */
 export function TrustBand({ mascot = true }: { mascot?: boolean }) {
-  const { stats, status, chainState, rpcMs } = useLive()
+  const { stats, status } = useLive()
   const ok = stats ? stats.venues.filter((v) => v.state === 'ok').length : null
   const up = status ? status.components.filter((c) => c.state === 'up').length : null
   const on = status ? status.components.filter((c) => c.state !== 'off').length : null
@@ -321,9 +321,6 @@ export function TrustBand({ mascot = true }: { mascot?: boolean }) {
         <div className="facts">
           <span>
             Stats API <b>{stats ? `${ok}/${stats.venues.length} venues ok` : 'reading…'}</b>
-          </span>
-          <span>
-            Gully Chain RPC <b>{!GULLY_RPC ? 'retired' : chainState === 'error' ? 'unreadable' : rpcMs.length ? `ok · ${rpcMs[rpcMs.length - 1]} ms` : 'reading…'}</b>
           </span>
           <span>
             Last read <b>{stats ? fmtTime(stats.generatedAt) : '—'}</b>

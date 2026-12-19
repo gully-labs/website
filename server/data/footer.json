@@ -1,11 +1,7 @@
 {
   "version": 2,
   "note": "ONE catalog for the footer on every Gully Labs surface: the React pages (src/content/nav.ts FOOTER_COLUMNS is the same data, checked by scripts/test-hub-nav.mjs), the server-drawn pages (server/landing.mjs pageFoot) and the blog theme (ghost/footer-data.json, a pinned copy). Rules (owner, 2026-12-08), checked by the tests: no label and no href appears twice; a column with a tag (Testnet) holds only links to that product's OWN host, opened in a new tab, and its heading is itself the link to href (so the word Testnet is only ever the label of a link); retired names and features of kre8 are not footer items (the tests hold the list). icon: names from server/landing-icons.mjs. wide: the column is set in two sub-columns where there is room.",
-  "brand": {
-    "tagline": "You Think It, We Ship It. Web3 product studio and development services",
-    "copy": "© 2026 Gully Labs LLC",
-    "figures": "Figures are read live from each service; a source that cannot be read says so."
-  },
+  "brand": {"tagline": "You Think It, We Ship It. Web3 product studio and development services", "copy": "© 2026 Gully Labs LLC", "figures": "Figures are read live from each service; a source that cannot be read says so."},
   "columns": [
     {
       "id": "products",
@@ -15,34 +11,22 @@
         { "label": "Gully Core", "href": "https://gullycore.xyz", "icon": "rocket" },
         { "label": "Oriden", "href": "/products/gully-id", "icon": "fingerprint-pattern" },
         { "label": "Gully Pay", "href": "/products/pay", "icon": "credit-card" },
-        { "label": "Gully RPC", "href": "/products/rpc", "icon": "server" },
+        { "label": "Railhaus", "href": "/products/rpc", "icon": "server" },
         { "label": "HolderMaps", "href": "/products/holders", "icon": "map" },
         { "label": "Gully Security", "href": "/products/security", "icon": "shield-check" },
-        { "label": "Gully AI", "href": "/products/ai", "icon": "sparkles" },
+        { "label": "Zayden", "href": "/products/ai", "icon": "sparkles" },
         { "label": "Gully Multisig", "href": "/products/safe", "icon": "vault" },
         { "label": "ICEKUT", "href": "/products/studio", "icon": "gamepad-2" },
         { "label": "Gully IPFS", "href": "/products/ipfs", "icon": "hard-drive" },
+        { "label": "Morion", "href": "https://morionhq.xyz", "icon": "layers" },
+        { "label": "kre8", "href": "https://kre8.fun", "icon": "play" },
+        { "label": "RouterHouse", "href": "https://routerhouse.xyz", "icon": "link" },
         { "label": "Swoop Ads", "href": "https://swoopads.xyz", "icon": "radar" },
         { "label": "Cairn", "href": "https://cairnfeeds.xyz", "icon": "chart-line" },
         { "label": "Stock tracker", "href": "/tracker", "icon": "chart-candlestick" },
         { "label": "Gully Score", "href": "/score", "icon": "gauge" },
         { "label": "PeddleSwap", "href": "https://peddleswap.xyz/", "icon": "arrow-left-right" },
         { "label": "Peddles", "href": "https://peddles.xyz/", "icon": "rocket" }
-      ]
-    },
-    {
-      "id": "chain",
-      "title": "Gully Chain",
-      "tag": "Testnet",
-      "href": "https://gullychain.xyz",
-      "links": [
-        { "label": "Gully Chain app", "href": "https://app.gullychain.xyz", "icon": "layout-grid" },
-        { "label": "kre8", "href": "https://testnet.kre8.fun", "icon": "play" },
-        { "label": "Bridge", "href": "https://testnet-bridge.gullychain.xyz", "icon": "link" },
-        { "label": "Explorer", "href": "https://testnet.gullyscan.xyz", "icon": "layers" },
-        { "label": "Faucet", "href": "https://faucet.gullychain.xyz", "icon": "gift" },
-        { "label": "Quests", "href": "https://testnet.kre8.fun/quests", "icon": "trophy" },
-        { "label": "Docs for builders", "href": "https://docs.gullychain.xyz", "icon": "code-xml" }
       ]
     },
     {

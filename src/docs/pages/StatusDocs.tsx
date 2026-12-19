@@ -89,7 +89,7 @@ export function StatusDocs() {
             ['Telegram bot: News channel gate', 'telegram', 'Telegram’s getChatMember shows the bot is an admin of the News channel. If it is not, the gate cannot check membership and lets everyone through: degraded'],
             ['Gully Pay RPC, per payment chain', 'payments', 'A node answers eth_blockNumber (Solana: getSlot). Slower than 4 s is degraded'],
             ['Gully Pay fee proxies', 'payments', 'The treasury is not a fee proxy contract (if it is, checkout is refused: down), and no payment sits on a fee proxy waiting for recovery (degraded)'],
-            ['Gully AI', 'ai', 'Configured, with a non-empty search index, and the AI provider answering for our account (a billing or key problem is degraded until an answer succeeds again)'],
+            ['Zayden', 'ai', 'Configured, with a non-empty search index, and the AI provider answering for our account (a billing or key problem is degraded until an answer succeeds again)'],
             ['Security scan engine', 'security', 'The AI scan is configured. The detail says whether the static-analysis tools are running and what is queued'],
             ['Contract monitors', 'security', 'Watched contracts are read without errors; a chain failing in the last 10 minutes is degraded'],
             ['Holder Map sources, per chain', 'holders', 'The chain has a holder data source configured on this server'],

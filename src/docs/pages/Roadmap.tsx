@@ -94,14 +94,14 @@ export function Roadmap() {
       slug="roadmap"
       eyebrow="MORE · ROADMAP"
       title="Roadmap"
-      description="What Gully Labs is building, with an honest status for each track: the Gully L3 (planned) and Gully Security (the AI Security Scan, Gully Score and monitors are live; Security Reviews are quoted on request; audits are not offered)."
+      description="What Gully Labs is building, with an honest status for each track: Morion, our own chain (planned) and Gully Security (the AI Security Scan, Gully Score and monitors are live; Security Reviews are quoted on request; audits are not offered)."
       lead="What we are building and where each track stands. LIVE means in production; PLANNED means nothing exists yet. The changelog says when something ships."
       sections={sections}
     >
       <Section id="status" title="Status">
         <div className="flex flex-col gap-2">
-          <Track icon={Layers} title="Gully Chain" status="live" to="roadmap" href="https://docs.gullychain.xyz/">
-            An Arbitrum chain settling to Arbitrum One, with Chain Kit, Gully Pay and Hyperlane. Spec written, devnet prepared, nothing running.
+          <Track icon={Layers} title="Morion" status="planned" to="roadmap" href="https://docs.morionhq.xyz/">
+            Our own Arbitrum Orbit chain. The docs are open; the network is not live yet.
           </Track>
           <Track icon={ShieldCheck} title="Gully Security" status="live" to="roadmap" hash="security">
             Live: the AI Security Scan (an AI review only until the static-tools worker runs), the Gully Score and contract monitors. Security Reviews are quoted on request. Full audits are planned and not offered.

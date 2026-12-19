@@ -18,7 +18,7 @@ const sections = [
   { id: 'geo', title: 'GET /api/geo' },
   { id: 'launchpad', title: 'Launchpad' },
   { id: 'solana', title: 'Solana' },
-  { id: 'ask', title: 'Gully AI' },
+  { id: 'ask', title: 'Zayden' },
   { id: 'plans', title: 'Plans and alert channels' },
   { id: 'pay', title: 'Gully Pay' },
   { id: 'healthz', title: 'GET /healthz' },
@@ -61,7 +61,7 @@ export function ApiReference() {
       slug="api"
       eyebrow="BUILD · API"
       title="API reference"
-      description="Every public Gully Labs endpoint: the tracker (rows, history, movers, gap index), Holder Map, Gully Score, Gully Security, stats, status, geo, launchpad launches, Solana and Jupiter, Gully AI, plans and Gully Pay, with response fields, caching, CORS, rate limits and errors."
+      description="Every public Gully Labs endpoint: the tracker (rows, history, movers, gap index), Holder Map, Gully Score, Gully Security, stats, status, geo, launchpad launches, Solana and Jupiter, Zayden, plans and Gully Pay, with response fields, caching, CORS, rate limits and errors."
       lead="Read-only JSON for the tracker, the Holder Map, Gully Score and more, plus the routes our own checkout and AI pages call. No key is needed to start; a key raises the tracker’s rate limit."
       sections={sections}
     >
@@ -70,9 +70,9 @@ export function ApiReference() {
           head={['Item', 'Value', 'Notes']}
           rows={[
             ['Base URL', 'https://api.gullylabs.xyz', <>Every endpoint lives under /api, except /healthz and the Score badge. The same paths still answer on <C>https://gullylabs.xyz</C> (no redirect, POSTs included) with a <C>Link: &lt;https://api.gullylabs.xyz/api/…&gt;; rel=&quot;canonical&quot;</C> header, so moving is a change of host only.</>],
-            ['Methods', 'GET, OPTIONS', <>The data endpoints are read-only; anything else answers <C>405</C>. The few POST routes (checkout, Gully AI, review requests, Solana) are listed with their section.</>],
+            ['Methods', 'GET, OPTIONS', <>The data endpoints are read-only; anything else answers <C>405</C>. The few POST routes (checkout, Zayden, review requests, Solana) are listed with their section.</>],
             ['Format', 'JSON', 'UTF-8. Times are ISO 8601 in UTC, except history points (Unix seconds) and gap-index points (Unix milliseconds).'],
-            ['CORS', 'Access-Control-Allow-Origin: *', <>On <C>/api/tracker*</C>, <C>/api/holders/*</C>, <C>/api/score*</C>, <C>/api/status</C>, <C>/api/plans</C>, <C>/api/alerts/channels</C> and the Security list and stats: call them from any browser origin. The routes behind our own pages (stats, geo, launchpad, Solana, Gully AI, Gully Pay) send no CORS header.</>],
+            ['CORS', 'Access-Control-Allow-Origin: *', <>On <C>/api/tracker*</C>, <C>/api/holders/*</C>, <C>/api/score*</C>, <C>/api/status</C>, <C>/api/plans</C>, <C>/api/alerts/channels</C> and the Security list and stats: call them from any browser origin. The routes behind our own pages (stats, geo, launchpad, Solana, Zayden, Gully Pay) send no CORS header.</>],
             ['Auth', 'Optional', <>Send <C>Authorization: Bearer &lt;key&gt;</C> on the tracker and Holder Map for a higher limit. See <DocLink to="api-keys">API keys</DocLink>.</>],
             ['Not found', '404, with a short JSON message', <>Any unknown <C>/api/…</C> path answers JSON, never the HTML page.</>],
           ]}
@@ -429,9 +429,9 @@ export function ApiReference() {
         </P>
       </Section>
 
-      <Section id="ask" title="Gully AI: /api/ask">
+      <Section id="ask" title="Zayden: /api/ask">
         <P>
-          Questions about Gully Labs, answered from the docs and live tools with citations. These routes serve our own pages: no CORS, and the two POSTs need the header <C>X-Requested-With: gully</C> (<C>403</C> without it). More in <DocLink to="gully-ai">Gully AI</DocLink>.
+          Questions about Gully Labs, answered from the docs and live tools with citations. These routes serve our own pages: no CORS, and the two POSTs need the header <C>X-Requested-With: gully</C> (<C>403</C> without it). More in <DocLink to="gully-ai">Zayden</DocLink>.
         </P>
         <Fields
           head={['Path', 'Answers', 'Limits']}

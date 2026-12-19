@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates the public OpenAPI 3.1 document of the Gully AI API from the code:
+// Generates the public OpenAPI 3.1 document of the Zayden API from the code:
 //   openapi/gully-ai.json
 // What is read from code (by parsing source text; nothing is imported, so no dependency is needed):
 //   the route list (every '/api/ask...' and '/api/ai...' path literal under server/ and api/), each route's
@@ -192,7 +192,9 @@ const PH_TIME = '2026-01-01T00:00:00.000Z'
 const DOCS_URL = 'https://docs.gullylabs.xyz/gully-ai'
 
 /** Routes under the public prefixes that stay out of the document, each with the reason. */
-export const EXCLUDED = {}
+export const EXCLUDED = {
+  '/api/ask/embed': 'browser calls of the partner embed only: the Origin must be on that project'\''s allowlist (server/surfaces/embed.mjs)',
+}
 
 /** Documented routes: where the handler lives (the method is read from it). */
 const DOCUMENTED = {
@@ -219,15 +221,15 @@ const ERR = {
   '429:cap': { code: null, ops: ['explainTransaction'], meaning: 'The service has answered as many requests as it can today. Resets at the start of the next day (US Pacific time). On questions this is not an error: the answer becomes docs passages instead.' },
   500: { code: null, ops: ['rateAnswer'], meaning: 'The rating could not be saved. Try again.' },
   502: { code: null, ops: ['askQuestion'], meaning: 'The answer could not be written just now. Try again.' },
-  503: { code: null, ops: ['askQuestion'], meaning: 'Gully AI is not available yet (`configured` is false), busy, or its writing service did not answer and no docs passages could be found. Try again shortly.' },
+  503: { code: null, ops: ['askQuestion'], meaning: 'Zayden is not available yet (`configured` is false), busy, or its writing service did not answer and no docs passages could be found. Try again shortly.' },
   '503:busy': { code: 'busy', ops: ['askQuestion'], meaning: 'Too many answers are being written at once. Try again in a minute.' },
   '503:provider-unavailable': { code: 'provider-unavailable', ops: ['askQuestion'], meaning: 'The writing service is unavailable. Try again later.' },
   '503:unavailable': { code: 'unavailable', ops: ['explainTransaction'], meaning: 'The chain could not be read just now. Try again shortly.' },
 }
 
 const TAGS = [
-  { name: 'Ask', description: 'Ask Gully AI a question about Gully Labs and its products, and rate the answer.' },
-  { name: 'About', description: 'What Gully AI knows, where a question goes and whether it is answering now.' },
+  { name: 'Ask', description: 'Ask Zayden a question about Gully Labs and its products, and rate the answer.' },
+  { name: 'About', description: 'What Zayden knows, where a question goes and whether it is answering now.' },
   { name: 'Explain', description: 'A transaction in plain words. Not switched on yet.' },
 ]
 
@@ -273,8 +275,8 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
 
   const answerExample = {
     id: PH_ID,
-    answer: 'Gully AI answers questions about Gully Labs products from the public docs [1].',
-    citations: [{ n: 1, title: 'Gully AI', url: DOCS_URL, source: 'docs' }],
+    answer: 'Zayden answers questions about Gully Labs products from the public docs [1].',
+    citations: [{ n: 1, title: 'Zayden', url: DOCS_URL, source: 'docs' }],
     live: [],
     cards: [],
     actions: [],
@@ -285,8 +287,8 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
   }
   const passagesExample = {
     id: PH_ID,
-    answer: 'Gully AI has answered as many questions as it can today, so this is not a written answer. These are the closest passages from our docs (no generated text):\n\n[1] Gully AI · Limits: Each visitor can ask a few questions a minute.',
-    citations: [{ n: 1, title: 'Gully AI', url: DOCS_URL, source: 'docs' }],
+    answer: 'Zayden has answered as many questions as it can today, so this is not a written answer. These are the closest passages from our docs (no generated text):\n\n[1] Zayden · Limits: Each visitor can ask a few questions a minute.',
+    citations: [{ n: 1, title: 'Zayden', url: DOCS_URL, source: 'docs' }],
     live: [],
     cards: [],
     actions: [],
@@ -323,7 +325,7 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
       post: {
         operationId: 'askQuestion',
         tags: ['Ask'],
-        summary: 'Ask Gully AI a question',
+        summary: 'Ask Zayden a question',
         description: [
           'Answers one question about Gully Labs and its products from the public docs, with numbered sources. Some answers also read live public figures (for example a plan price in USD or the status page) and return them as cards.',
           `**Limits.** A question is at most ${L.maxQuestion} characters and the body at most ${kb(L.maxBodyBytes)}. One visitor may ask ${L.perVisitorPerMinute} questions a minute and ${L.perVisitorPerDay} a day. The service as a whole writes about ${L.perDayService.toLocaleString('en-US')} answers a day.`,
@@ -342,8 +344,8 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
             'application/json': {
               schema: { $ref: '#/components/schemas/AskRequest' },
               examples: {
-                question: { summary: 'One question', value: { question: 'What does Gully AI know about?' } },
-                followUp: { summary: 'A follow-up with history', value: { question: 'And how do I rate an answer?', history: [{ role: 'user', content: 'What does Gully AI know about?' }, { role: 'assistant', content: 'It answers from the public docs of Gully Labs products.' }] } },
+                question: { summary: 'One question', value: { question: 'What does Zayden know about?' } },
+                followUp: { summary: 'A follow-up with history', value: { question: 'And how do I rate an answer?', history: [{ role: 'user', content: 'What does Zayden know about?' }, { role: 'assistant', content: 'It answers from the public docs of Gully Labs products.' }] } },
               },
             },
           },
@@ -369,11 +371,11 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
           413: { description: `The body is larger than ${kb(L.maxBodyBytes)}.`, content: errBody({ error: `The request is larger than ${kb(L.maxBodyBytes)}.` }) },
           429: { description: 'Too many questions from one place this minute or today.', headers: retryAfter, content: errBody({ error: `At most ${L.perVisitorPerMinute} questions a minute. Try again shortly.` }) },
           502: { description: 'The answer could not be written and no docs passages could be returned.', content: errBody({ error: 'The answer could not be written just now. Try again.' }) },
-          503: { description: 'Gully AI is not available yet, or it is busy and no docs passages could be returned.', content: errBody({ error: 'Ask is busy just now. Try again in a minute.', code: 'busy' }) },
+          503: { description: 'Zayden is not available yet, or it is busy and no docs passages could be returned.', content: errBody({ error: 'Ask is busy just now. Try again in a minute.', code: 'busy' }) },
         },
         'x-code-samples': [
-          { lang: 'curl', label: 'JSON', source: curlPost('/api/ask', { question: 'What does Gully AI know about?' }) },
-          { lang: 'curl', label: 'Stream', source: curlPost('/api/ask', { question: 'What does Gully AI know about?' }).replace('-H "Content-Type', '-N -H "Accept: text/event-stream" -H "Content-Type') },
+          { lang: 'curl', label: 'JSON', source: curlPost('/api/ask', { question: 'What does Zayden know about?' }) },
+          { lang: 'curl', label: 'Stream', source: curlPost('/api/ask', { question: 'What does Zayden know about?' }).replace('-H "Content-Type', '-N -H "Accept: text/event-stream" -H "Content-Type') },
         ],
       },
     },
@@ -381,8 +383,8 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
       get: {
         operationId: 'getAskStatus',
         tags: ['About'],
-        summary: 'Whether Gully AI is answering now',
-        description: `Whether Gully AI is set up, how many docs passages it can search, when they were last refreshed and whether today's service limit is near. Read-only, no key, readable from any origin. Cached for ${L.statusCacheSeconds} seconds. HEAD is accepted too.`,
+        summary: 'Whether Zayden is answering now',
+        description: `Whether Zayden is set up, how many docs passages it can search, when they were last refreshed and whether today's service limit is near. Read-only, no key, readable from any origin. Cached for ${L.statusCacheSeconds} seconds. HEAD is accepted too.`,
         security: [],
         responses: {
           200: {
@@ -399,8 +401,8 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
       get: {
         operationId: 'getAskKnowledge',
         tags: ['About'],
-        summary: 'What Gully AI knows and where a question goes',
-        description: `The sources Gully AI answers from, grouped by product (Covered, Thin or Missing), the services that receive the text of a question, what is logged and for how long, how to ask for deletion, and the limits in force. Read-only, no key, readable from any origin. Cached for ${L.knowledgeCacheSeconds} seconds. HEAD is accepted too.`,
+        summary: 'What Zayden knows and where a question goes',
+        description: `The sources Zayden answers from, grouped by product (Covered, Thin or Missing), the services that receive the text of a question, what is logged and for how long, how to ask for deletion, and the limits in force. Read-only, no key, readable from any origin. Cached for ${L.knowledgeCacheSeconds} seconds. HEAD is accepted too.`,
         security: [],
         responses: {
           200: {
@@ -410,13 +412,13 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
               'application/json': {
                 schema: { $ref: '#/components/schemas/Knowledge' },
                 example: {
-                  products: [{ id: 'ai', name: 'Gully AI', status: 'Covered', passages: 12, lastIndexedAt: PH_TIME, pages: [{ title: 'Gully AI', url: DOCS_URL, updatedAt: PH_TIME }], moreSources: 0 }],
+                  products: [{ id: 'ai', name: 'Zayden', status: 'Covered', passages: 12, lastIndexedAt: PH_TIME, pages: [{ title: 'Zayden', url: DOCS_URL, updatedAt: PH_TIME }], moreSources: 0 }],
                   general: { name: 'General', passages: 40, lastIndexedAt: PH_TIME },
                   totals: { passages: 500, words: 60000, pages: 80, covered: 10, thin: 3, missing: 1 },
                   updatedAt: PH_TIME,
                   retrieval: 'bm25',
                   owned: false,
-                  note: 'Gully AI is software written around third-party model providers.',
+                  note: 'Zayden is software written around third-party model providers.',
                   providers: [{ name: 'Example provider', purpose: 'writes the answer', model: 'example-model', active: true, sends: 'your question and the matching passages of the public docs' }],
                   retention: { logDays: L.logDays, logHolds: 'the question, the sources used and a salted hash of your IP address', ratingsHold: 'the rating, the question and the same hash', rawIp: false },
                   deletion: { how: 'Send the contact form and say which question you want removed.', url: `${base}/services` },
@@ -495,11 +497,11 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
   return {
     openapi: '3.1.0',
     info: {
-      title: 'Gully AI',
+      title: 'Zayden',
       version: JSON.parse(read('package.json')).version,
       summary: 'Ask questions about Gully Labs products and get answers with sources.',
       description: [
-        'Gully AI answers questions about Gully Labs and its products from the public docs and from live public figures, and always names its sources. This document covers the public HTTP routes: ask a question, rate the answer, and read what Gully AI knows and whether it is answering now.',
+        'Zayden answers questions about Gully Labs and its products from the public docs and from live public figures, and always names its sources. This document covers the public HTTP routes: ask a question, rate the answer, and read what Zayden knows and whether it is answering now.',
         `## Calling it\n\nNo key is needed. Every POST must carry the header \`X-Requested-With: gully\` and a JSON body. That header cannot be sent from a page on another site, so call the POST routes from your server or from the command line. The two GET routes (status and knowledge) are readable from any origin, including a browser page.`,
         `## Limits\n\n| What | Limit |\n|---|---|\n| Question length | ${L.maxQuestion} characters |\n| Request body | ${kb(L.maxBodyBytes)} |\n| History read | last ${L.maxHistoryTurns} entries, ${L.maxHistoryChars} characters each |\n| Questions from one place | ${L.perVisitorPerMinute} a minute, ${L.perVisitorPerDay} a day |\n| Written answers, whole service | about ${L.perDayService.toLocaleString('en-US')} a day |\n| Docs-passages answers from one place (when the service is full or busy) | ${L.passagesPerMinute} a minute, ${L.passagesPerDay} a day |\n| Ratings from one place | ${L.ratingsPerMinute} a minute, for answers of the last ${L.ratingWindowHours} hours |\n\nThese are the defaults; the operators may change them, and \`GET /api/ask/knowledge\` reports the values in force. One place means one IPv4 address or one IPv6 /64. A day runs on US Pacific time. Over a limit the answer is HTTP 429, with a \`Retry-After\` header (seconds) on questions. No \`X-RateLimit-*\` headers are sent. When the whole service has reached its daily limit a question is still answered with HTTP 200, as docs passages with no generated text (\`degraded\` is set).`,
         `## Errors\n\nEvery error is JSON: \`{ "error": "<plain words>" }\`, sometimes with a short \`code\`. Rely on the HTTP status first; most errors carry no code.\n\n${errorTable}`,
@@ -605,7 +607,7 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
           type: 'object',
           required: ['configured', 'model', 'indexSize', 'updatedAt', 'retrieval', 'provider', 'cap'],
           properties: {
-            configured: { type: 'boolean', description: 'false while Gully AI is not set up: questions are answered with 503.' },
+            configured: { type: 'boolean', description: 'false while Zayden is not set up: questions are answered with 503.' },
             model: { type: 'string', description: 'Name of the model that writes answers.' },
             indexSize: { type: 'integer', description: 'Docs passages that can be searched.' },
             updatedAt: { ...nullableTime, description: 'When the passages were last refreshed.' },
@@ -626,7 +628,7 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
                 properties: {
                   id: { type: 'string' },
                   name: { type: 'string' },
-                  status: { type: 'string', enum: ['Covered', 'Thin', 'Missing'], description: 'How much Gully AI has to answer from for this product.' },
+                  status: { type: 'string', enum: ['Covered', 'Thin', 'Missing'], description: 'How much Zayden has to answer from for this product.' },
                   passages: { type: 'integer' },
                   lastIndexedAt: nullableTime,
                   pages: { type: 'array', maxItems: 40, items: { type: 'object', properties: { title: { type: 'string' }, url: { type: 'string' }, updatedAt: nullableTime } } },
@@ -638,7 +640,7 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
             totals: { type: 'object', properties: { passages: { type: 'integer' }, words: { type: 'integer' }, pages: { type: 'integer' }, covered: { type: 'integer' }, thin: { type: 'integer' }, missing: { type: 'integer' } } },
             updatedAt: nullableTime,
             retrieval: { type: 'string', enum: ['hybrid', 'bm25'] },
-            owned: { type: 'boolean', description: 'false: Gully AI is software around third-party model providers, not a model Gully Labs trains or hosts.' },
+            owned: { type: 'boolean', description: 'false: Zayden is software around third-party model providers, not a model Gully Labs trains or hosts.' },
             note: { type: 'string' },
             providers: { type: 'array', description: 'The services that receive text, and exactly what they receive.', items: { type: 'object', properties: { name: { type: 'string' }, purpose: { type: 'string' }, model: { type: ['string', 'null'] }, active: { type: 'boolean' }, sends: { type: 'string' } } } },
             retention: { type: 'object', properties: { logDays: { type: 'integer' }, logHolds: { type: 'string' }, ratingsHold: { type: 'string' }, rawIp: { type: 'boolean', description: 'false: a raw IP address is never stored.' } } },
@@ -689,7 +691,7 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
           properties: {
             error: { type: 'string', description: 'The reason, in plain words.' },
             code: { type: 'string', enum: [...new Set(errors.map((e) => e.code).filter(Boolean))].sort(), description: 'A short code. Most errors carry none.' },
-            configured: { type: 'boolean', description: 'false on the 503 sent while Gully AI is not set up.' },
+            configured: { type: 'boolean', description: 'false on the 503 sent while Zayden is not set up.' },
           },
         },
       },

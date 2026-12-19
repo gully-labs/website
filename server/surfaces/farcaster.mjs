@@ -1,4 +1,4 @@
-// Gully AI on Farcaster: answers a cast that mentions @gullyai with a reply cast, and serves the Mini App manifest.
+// Zayden on Farcaster: answers a cast that mentions @gullyai with a reply cast, and serves the Mini App manifest.
 //
 //   POST /api/farcaster/webhook        cast.created mention events (HMAC-signed by the access provider)
 //   GET  /.well-known/farcaster.json   Mini App manifest (only when FARCASTER_ACCOUNT_ASSOCIATION is set)
@@ -13,7 +13,7 @@
 //
 // Posting is DRY RUN unless FARCASTER_POSTING=live. In dry run the reply is recorded in memory (admin can read it) and
 // nothing is sent. Hard rules: only ever replies to a cast that mentions us (never unprompted), one reply thread per
-// mention, never in reply to our own casts, a per-author and a global hourly cap, no links except the sources Gully AI
+// mention, never in reply to our own casts, a per-author and a global hourly cap, no links except the sources Zayden
 // already cites, no wallet data (place is always public).
 
 import crypto from 'node:crypto'
@@ -106,12 +106,12 @@ export function miniappManifest() {
   if (!assoc?.header || !assoc?.payload || !assoc?.signature) return null
   return {
     accountAssociation: assoc,
-    miniapp: { version: '1', name: 'Gully AI', homeUrl: 'https://gullylabs.xyz/ask?surface=farcaster', iconUrl: 'https://gullylabs.xyz/brand/icon/app-icon-1024.png', subtitle: 'Ask about Gully and your chain', description: 'Zayden, the Gully AI assistant, answers questions about Gully Chain, Gully Core and the projects built on them. Information only.', primaryCategory: 'utility' },
+    miniapp: { version: '1', name: 'Zayden', homeUrl: 'https://gullylabs.xyz/ask?surface=farcaster', iconUrl: 'https://gullylabs.xyz/brand/icon/app-icon-1024.png', subtitle: 'Ask about Gully and your chain', description: 'Zayden, the Gully Labs assistant, answers questions about Gully Chain, Gully Core and the projects built on them. Information only.', primaryCategory: 'utility' },
   }
 }
 
 /** The share-embed meta tag value (fc:miniapp) for the /ask page. */
-export const miniappEmbed = () => JSON.stringify({ version: '1', imageUrl: 'https://gullylabs.xyz/brand/kit/og-default-1200x630.png', button: { title: 'Ask Zayden', action: { type: 'launch_frame', name: 'Gully AI', url: 'https://gullylabs.xyz/ask?surface=farcaster' } } })
+export const miniappEmbed = () => JSON.stringify({ version: '1', imageUrl: 'https://gullylabs.xyz/brand/kit/og-default-1200x630.png', button: { title: 'Ask Zayden', action: { type: 'launch_frame', name: 'Zayden', url: 'https://gullylabs.xyz/ask?surface=farcaster' } } })
 
 export async function handleFarcaster(req, res, url, deps = {}) {
   const send = (status, body, h = {}) => (res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...h }), res.end(JSON.stringify(body)), true)

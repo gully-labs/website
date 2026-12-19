@@ -1,12 +1,14 @@
 import { createElement, type ReactElement } from 'react'
 
-/* Sign in with Gully ID on the Gully Labs App, next to Connect wallet. The Gully ID SDK (https://gullyid.xyz/sdk/v1.js,
+/* Sign in with Oriden on the Gully Labs App, next to Connect wallet. The Oriden SDK (https://gullyid.xyz/sdk/v1.js,
    latest 1.x; /sdk.js while gully-id #50 is not live) loads only when the button is pressed; it runs the sign-in in a popup on gullyid.xyz (client gully-labs,
    gully-ops gully/gully-id/clients.json) and we post ONLY its access token to /api/developer/gully, which signs the
-   browser in as the Gully ID's main wallet (server/gully-id.mjs).
+   browser in as the Oriden's main wallet (server/gully-id.mjs).
    Written without JSX so scripts/test-gully-id.mjs can render the button under plain Node. */
 
+/** Protocol address: the issuer and the SDK host stay on gullyid.xyz (tokens name it). Links for people use ORIDEN_URL. */
 export const GULLY_ID_URL = 'https://gullyid.xyz'
+export const ORIDEN_URL = 'https://oriden.xyz'
 export const GULLY_ID_CLIENT_ID = 'gully-labs'
 /** SDK channel (gully-id spec: /sdk/v1.js), then the legacy URL. */
 export const GULLY_ID_SDK_PATHS = ['/sdk/v1.js', '/sdk.js']
@@ -52,7 +54,7 @@ export async function gullyIdAccessToken(): Promise<string> {
   return s.accessToken
 }
 
-/** True when this page load is Gully ID's redirect back (the SDK falls back to redirect mode when a popup is blocked). */
+/** True when this page load is Oriden's redirect back (the SDK falls back to redirect mode when a popup is blocked). */
 export const isGullyIdReturn = (search: string) => /[?&]code=/.test(search) && /[?&]state=/.test(search)
 
 /** Finishes a redirect-mode sign-in (no-op without one); resolves the access token or null. */
@@ -62,7 +64,7 @@ export async function gullyIdRedirectToken(): Promise<string | null> {
   return s?.accessToken ?? null
 }
 
-/** The official "Sign in with Gully ID" button (kit SVG, label inside the image; dark variant on the dark app). */
+/** The official "Sign in with Oriden" button (kit SVG, label inside the image; dark variant on the dark app). */
 export function GullyIdButton({ onClick, busy = false, disabled = false }: { onClick: () => void; busy?: boolean; disabled?: boolean }): ReactElement {
   return createElement(
     'button',

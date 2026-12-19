@@ -9,10 +9,10 @@ import { toastError } from '../ui/toast'
 import { isLocalHost, SITE_URL } from '../../site-host'
 import { track } from '../../lib/track'
 
-/* Gully AI: a question box with answers drawn from the docs, the site and live tools. Each answer cites its
+/* Zayden: a question box with answers drawn from the docs, the site and live tools. Each answer cites its
    sources ([1] doc sections, [L1] live reads with their time), shows live cards with a mini chart for the
    figures it read, offers one-tap next steps (deep links and pre-filled forms), and can be rated.
-   Used by the /ask page (variant "page"), the docs' and the app's Gully AI side panel / sheet (variant
+   Used by the /ask page (variant "page"), the docs' and the app's Zayden side panel / sheet (variant
    "panel"). In the app the session cookie goes along, so "is my store paused?" reads your own workspace.
    Lazy-loaded everywhere: neither the landing nor the docs pages pay for it until it is opened. */
 
@@ -42,7 +42,7 @@ const STAGE: Record<string, string> = {
 }
 const TOOL_LABEL: Record<string, string> = { get_plans: 'plans', get_stock: 'HolderMaps', get_top_gaps: 'HolderMaps', get_ledger: 'ledger', get_alert_channels: 'alert channels', get_pay_chains: 'Gully Pay config', get_holders: 'Holder Map', search_docs: 'a second search', get_my_store: 'your store', get_my_usage: 'your usage', get_my_alerts: 'your alerts', get_status: 'status', get_pay_gas: 'gas costs', get_security_offer: 'Gully Security', get_gully_score: 'Gully Score', get_published_reports: 'published reports' }
 
-/** Where Gully AI was used, for the ask-asked event: the app, the docs side panel, the /ask page, the home console. */
+/** Where Zayden was used, for the ask-asked event: the app, the docs side panel, the /ask page, the home console. */
 function askSurface(variant: 'page' | 'panel'): string {
   const host = window.location.host
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
@@ -55,7 +55,7 @@ function askSurface(variant: 'page' | 'panel'): string {
 
 type Exchange = { id: number; q: string; a: AskAnswer | null; error: string | null; rating?: 'up' | 'down' | null; down?: boolean }
 
-const PROVIDER_DOWN = "Gully AI is unavailable right now. We're on it — try again later."
+const PROVIDER_DOWN = "Zayden is unavailable right now. We're on it — try again later."
 
 /** The host this page is on: a link to it opens in place; any other host (the docs, the app, GitHub) opens in a new tab. */
 const isOwnHost = (u: string) => {
@@ -219,7 +219,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
   const abortRef = useRef<AbortController | null>(null)
   const ids = useId()
   const nextId = useRef(1)
-  // Gully AI as a whole is down (the provider refuses our account): a calm notice, no red card, no retry button.
+  // Zayden as a whole is down (the provider refuses our account): a calm notice, no red card, no retry button.
   const [providerDown, setProviderDown] = useState(false)
 
   useEffect(() => {
@@ -279,7 +279,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
       setLog((l) => l.map((x) => (x.id === id ? { ...x, error: msg } : x)))
       // The error also shows under the question with Try again; the toast is what screen readers hear
       // (the answer log only announces additions) and what you see if you scrolled away.
-      toastError('Gully AI could not answer', { detail: msg, id: 'ask:error' })
+      toastError('Zayden could not answer', { detail: msg, id: 'ask:error' })
     } finally {
       setBusy(false)
       setStage('')
@@ -293,7 +293,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
 
   if (status === 'loading')
     return (
-      <div role="status" aria-label="Loading Gully AI" className="flex flex-col gap-3">
+      <div role="status" aria-label="Loading Zayden" className="flex flex-col gap-3">
         <div className="h-[14px] w-[160px] gl-skeleton rounded-full bg-surface" />
         <div className="flex flex-wrap gap-2">
           {[220, 180, 240].map((w) => (
@@ -306,8 +306,8 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
   if (!status || !status.configured)
     return (
       <div role="status" className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5">
-        <span className="font-mono text-[11px] tracking-[1px] text-gold">GULLY AI</span>
-        <p className="m-0 text-[16px] text-ink">Gully AI is not switched on here yet.</p>
+        <span className="font-mono text-[11px] tracking-[1px] text-gold">ZAYDEN</span>
+        <p className="m-0 text-[16px] text-ink">Zayden is not switched on here yet.</p>
         <p className="m-0 text-[14px] leading-[1.6] text-muted">
           Until it is, the answers are in the <a href="https://docs.gullylabs.xyz" {...newTab} className="text-gold underline decoration-gold-line underline-offset-2">docs<span className="sr-only"> (opens in a new tab)</span></a>, and the team is one message away through the{' '}
           <a href="https://gullylabs.xyz/services?contact=1" {...linkProps('https://gullylabs.xyz/services?contact=1')} className="text-gold underline decoration-gold-line underline-offset-2">contact form</a>.
@@ -316,7 +316,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
         <ul className="m-0 grid list-none gap-2 p-0 min-[640px]:grid-cols-2">
           {[
             ['Gully Labs docs', 'Every product, how it works', 'https://docs.gullylabs.xyz'],
-            ['Gully Chain docs', 'Build on the chain, RPC, bridge', 'https://docs.gullychain.xyz'],
+            ['Morion docs', 'Our own chain, coming soon', 'https://docs.morionhq.xyz'],
             ['Prices', 'What each plan costs', '/pricing'],
             ['System status', 'What is up right now', '/status'],
             ['Stock tracker', 'Live gaps to fair price', '/tracker'],
@@ -340,7 +340,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
       <div className={`flex min-h-0 flex-col gap-6 ${page ? '' : 'flex-1 overflow-y-auto pr-1'}`} aria-busy={busy}>
         {!log.length && (
           <div className="flex flex-col gap-3">
-            <p className="m-0 text-[15px] leading-[1.5] text-ink-2">Hi, I'm Zayden, Gully AI's assistant. I answer from the Gully Labs docs and live data, with sources. I'm an AI, so check anything important.</p>
+            <p className="m-0 text-[15px] leading-[1.5] text-ink-2">Hi, I'm Zayden, Zayden's assistant. I answer from the Gully Labs docs and live data, with sources. I'm an AI, so check anything important.</p>
             <span id={`${ids}-starters`} className="font-mono text-[11px] tracking-[1px] text-faint">
               TRY ONE OF THESE
             </span>
@@ -361,10 +361,10 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
               <p className="m-0 self-end rounded-card rounded-br-btn border border-line-strong bg-surface-hover px-4 py-2 text-[15px] text-ink">{e.q}</p>
               {e.a ? (
                 <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
-                  <span className="font-mono text-[11px] tracking-[1px] text-faint">ZAYDEN · GULLY AI</span>
+                  <span className="font-mono text-[11px] tracking-[1px] text-faint">ZAYDEN · ZAYDEN</span>
                   {e.a.degraded && (
                     <p role="note" data-testid="ask-degraded" className="m-0 rounded-input border border-gold-line px-3 py-2 text-[13px] text-gold">
-                      Zayden is answering from the docs only right now. Not a written answer: {e.a.degraded === 'cap' ? 'Gully AI has reached its limit for today' : e.a.degraded === 'busy' ? 'Gully AI is very busy' : 'the writing service is not answering'}, so these are the closest passages from our docs.
+                      Zayden is answering from the docs only right now. Not a written answer: {e.a.degraded === 'cap' ? 'Zayden has reached its limit for today' : e.a.degraded === 'busy' ? 'Zayden is very busy' : 'the writing service is not answering'}, so these are the closest passages from our docs.
                     </p>
                   )}
                   <AnswerText text={e.a.answer} cites={e.a.citations} live={e.a.live ?? []} />

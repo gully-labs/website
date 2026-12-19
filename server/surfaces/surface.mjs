@@ -1,4 +1,4 @@
-// Gully AI everywhere: the thin surface adapter shared by the Discord, Farcaster, Telegram Mini App and embed surfaces
+// Zayden everywhere: the thin surface adapter shared by the Discord, Farcaster, Telegram Mini App and embed surfaces
 // (design: design/gully-ai-everywhere-2026-11-23/SPEC.md in gully-protocol). Everything here is pure or injectable so
 // it is testable with fake platform fixtures and no network. Every surface is OFF until its flag is "1".
 //
@@ -29,7 +29,7 @@ export const PLACES = ['dm', 'private', 'public']
 
 export const DEGRADED_NOTE = 'Zayden is answering from the docs only right now. This is not a written answer: the closest passages from our docs.'
 const RISK_LINE = 'Information only, not financial advice. Check on-chain facts yourself.'
-const AI_LINE = 'AI answer from Zayden, Gully AI.'
+const AI_LINE = 'AI answer from Zayden, Zayden.'
 
 /** The safety footer: short on tight surfaces, always present. */
 export function footerFor(surfaceId, { topic = 'general' } = {}) {
@@ -105,7 +105,7 @@ export const setCreditsHook = (fn) => (creditsHook = typeof fn === 'function' ? 
 export async function answerForSurface({ surface, userKey, question, place = 'public', locale = '', ctx = null, project = null, history = [], askFn = realAsk }) {
   const s = SURFACES[surface]
   if (!s) return { ok: false, status: 400, message: 'Unknown surface.' }
-  if (!surfaceEnabled(surface)) return { ok: false, status: 503, message: 'Gully AI is not switched on here yet.' }
+  if (!surfaceEnabled(surface)) return { ok: false, status: 503, message: 'Zayden is not switched on here yet.' }
   if (!PLACES.includes(place)) place = 'public'
   const q = cleanQuestion(question)
   if (!q) return { ok: false, status: 400, message: 'Ask a question after the command.' }
@@ -115,7 +115,7 @@ export async function answerForSurface({ surface, userKey, question, place = 'pu
   const cr = await creditsHook({ surface, userKey, estimate: 1, place })
   if (!cr.ok) {
     note(s.id, 'refused')
-    return { ok: false, status: 402, message: cr.message || 'You are out of free Gully AI answers. Add credits at gullylabs.xyz/ask.' }
+    return { ok: false, status: 402, message: cr.message || 'You are out of free Zayden answers. Add credits at gullylabs.xyz/ask.' }
   }
   const lang = String(locale || '').slice(0, 12).replace(/[^A-Za-z-]/g, '')
   const asked = lang && !/^en/i.test(lang) ? `${q}\n(Answer in the language with code "${lang}".)` : q
@@ -127,7 +127,7 @@ export async function answerForSurface({ surface, userKey, question, place = 'pu
   })
   if (!r.ok) {
     note(s.id, r.status === 429 ? 'refused' : 'failed')
-    return { ok: false, status: r.status ?? 502, message: r.error || 'Gully AI could not answer just now.', retryAfter: r.retryAfter }
+    return { ok: false, status: r.status ?? 502, message: r.error || 'Zayden could not answer just now.', retryAfter: r.retryAfter }
   }
   note(s.id, 'ok')
   const topic = (r.usedTools ?? []).some((t) => /holder|token|score|market|gap/.test(t)) ? 'token' : 'general'

@@ -58,7 +58,7 @@ export function HmTokenPage() {
           <Link to="/">HolderMaps</Link>
           <ChevronRight aria-hidden className="hm-ic sm" />
           <span className="chain">
-            <ChainLogo chain={chain} size={14} decorative /> {chain === 'gully' ? 'Gully Chain · 485590' : chainName}
+            <ChainLogo chain={chain} size={14} decorative /> {chain === 'gully' ? 'Retired testnet' : chainName}
           </span>
           <ChevronRight aria-hidden className="hm-ic sm" />
           <span aria-current="page" className="tok">

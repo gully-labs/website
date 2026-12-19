@@ -178,8 +178,8 @@ export function pricingChains() {
 }
 
 const DOCS_PAGES = {
-  '/': ['Gully Labs docs', 'Docs for Gully Labs: the stock token tracker on Robinhood Chain, BNB Chain and Solana, its public API, the widget and API keys, plus the Holder Map, Gully Score, Gully AI, the Telegram bot, swaps and status. Gully Chain, Gully Pay, Gully RPC and Gully Security have their own docs on their own domains.'],
-  '/integrate': ['Integrate in 5 minutes · Gully Labs docs', 'Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Oriden, Gully Pay, Gully Chain and Gully Security.'],
+  '/': ['Gully Labs docs', 'Docs for Gully Labs: the stock token tracker on Robinhood Chain, BNB Chain and Solana, its public API, the widget and API keys, plus the Holder Map, Gully Score, Zayden, the Telegram bot, swaps and status. Morion, Gully Pay, Railhaus and Gully Security have their own docs on their own domains.'],
+  '/integrate': ['Integrate in 5 minutes · Gully Labs docs', 'Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Oriden, Gully Pay and Gully Security.'],
   '/methodology': ['Methodology · Gully Labs docs', 'How fair prices, onchain prices, gaps and staleness are read and computed for every tokenised stock.'],
   '/api': ['API reference · Gully Labs docs', 'The public tracker API: endpoints, fields, rate limits and errors. Free to call with no key.'],
   '/widget': ['Widget guide · Gully Labs docs', 'Embed the live tracker with one script tag: ticker, badge and table, with every option.'],
@@ -197,7 +197,7 @@ const DOCS_PAGES = {
   '/holder-map': ['Holder Map · Gully Labs docs', 'How the Holder Map works: data sources per chain, clusters and hidden links, the launch health score part by part, live mode, alerts, the API and the honesty rules.'],
   '/holder-map-integrate': ['Integrate the Holder Map · Gully Labs docs', 'Put the Holder Map on a launchpad or any site: the one-tag embed, the framed page, the public JSON API and share card, and how to get a launchpad listed.'],
   '/gully-score': ['Gully Score methodology · Gully Labs docs', 'How the Gully Score is worked out: every component, its weight and source, what happens when data is missing, the badge and widget, and why nobody can pay to change a score.'],
-  '/gully-ai': ['Gully AI · Gully Labs docs', 'How Gully AI answers questions about Gully Labs: its sources and citations, the live tools it reads, where it runs (site, ⌘K, docs, app, Telegram), its limits and what it logs.'],
+  '/gully-ai': ['Zayden · Gully Labs docs', 'How Zayden answers questions about Gully Labs: its sources and citations, the live tools it reads, where it runs (site, ⌘K, docs, app, Telegram), its limits and what it logs.'],
   '/telegram': ['Telegram bot and Mini App · Gully Labs docs', 'The @GullyLabsBot Telegram bot and its Mini App: commands, menus, gap and launch alerts with Mute, connecting a chat from the app, the @GullyLabsNews channel requirement, groups and announcements.'],
   '/chain-kit': ['Chain Kit · Gully Labs docs', 'Chain Kit: a branded block explorer for your EVM chain, built on our own Gully Explorer and operated by Gully Labs. What is planned, how to join the waitlist, and its status.'],
   '/swaps': ['Swaps · Gully Labs docs', 'How swaps work on Gully Labs stock pages: LI.FI on Robinhood Chain and BNB Chain, Jupiter on Solana, the region check (GET /api/geo), the Jupiter proxy, fees, and why your wallet signs everything.'],
@@ -268,7 +268,7 @@ export const LEGAL_INDEX_LINKS = [
   ['/privacy', 'Gully Labs Privacy Policy'],
   ['/legal/merchant-terms', 'Gully Labs merchant terms'],
   ['/legal/scan-terms', 'Gully Labs security scan terms'],
-  ...[['HolderMaps', 'holdermaps.xyz'], ['Gully Chain', 'gullychain.xyz'], ['kre8.fun', 'kre8.fun'], ['Gully Pay', 'gullypay.xyz'], ['Oriden', 'gullyid.xyz'], ['Gully RPC', 'gullyrpc.xyz'], ['Gully AI', 'gullyai.xyz'], ['Gully Security', 'gullysecurity.xyz']].flatMap(([n, d]) => [
+  ...[['HolderMaps', 'holdermaps.xyz'], ['Morion', 'morionhq.xyz'], ['kre8.fun', 'kre8.fun'], ['Gully Pay', 'tendrahq.xyz'], ['Oriden', 'oriden.xyz'], ['Railhaus', 'railhaus.xyz'], ['Zayden', 'askzayden.xyz'], ['Gully Security', 'gullysecurity.xyz']].flatMap(([n, d]) => [
     [`https://${d}/terms`, `${n} Terms of Service`],
     [`https://${d}/privacy`, `${n} Privacy Policy`],
   ]),
@@ -315,7 +315,7 @@ const HM_LD = {
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   publisher: { '@type': 'Organization', name: 'Gully Labs', url: 'https://gullylabs.xyz' },
 }
-/** Gully AI's share image and theme colour (its kit) on its pages on gullylabs.xyz and the docs; the site's tab icon and
+/** Zayden's share image and theme colour (its kit) on its pages on gullylabs.xyz and the docs; the site's tab icon and
     site name stay Gully Labs'. */
 const GULLYAI_OG = `${SITE}${PRODUCT_BRANDS.gullyai.og}`
 const GULLYAI_BRAND = headBrand('gullyai', { icons: false, siteName: false })
@@ -412,7 +412,7 @@ function pageMetaFor(host, pathname) {
   }
   // The Gully Labs App.
   if (isAppHost(host) && /^\/create-chain\/orders(\/|$)/.test(p)) return { title: 'Your chain order · Gully Labs', description: 'The status of your chain order.', canonical: null, noindex: true, found: true, image: `${SITE}/social/og-developers.png` }
-  if (isAppHost(host) && p === '/create-chain') return { title: 'Request a testnet chain · Gully Labs', description: `Request your own Arbitrum Orbit testnet chain, free for ${CHAIN_PLANS.testnet.freeDays} days: explorer, bridge, faucet, Gully RPC, contract verification, status monitoring, Gully Multisig and account abstraction included. Our team sets it up within ${SETUP_BUSINESS_DAYS} business days.`, canonical: `${APP}/create-chain`, found: true, image: `${SITE}/social/og-developers.png` }
+  if (isAppHost(host) && p === '/create-chain') return { title: 'Request a testnet chain · Gully Labs', description: `Request your own Arbitrum Orbit testnet chain, free for ${CHAIN_PLANS.testnet.freeDays} days: explorer, bridge, faucet, Railhaus, contract verification, status monitoring, Gully Multisig and account abstraction included. Our team sets it up within ${SETUP_BUSINESS_DAYS} business days.`, canonical: `${APP}/create-chain`, found: true, image: `${SITE}/social/og-developers.png` }
   if (isAppHost(host))
     return { title: APP_TITLE, description: APP_DESCRIPTION, canonical: `${APP}/`, found: true, image: `${SITE}/social/og-developers.png` }
   // The admin app is one page at the root of its host; any other path is not a page.
@@ -428,7 +428,7 @@ function pageMetaFor(host, pathname) {
   // A Holder Map Deep check's report (holders-deep-routes.mjs): a real page for whoever holds the unguessable link, never indexed.
   if (/^\/holders\/deep\/hd_[\w-]{16}$/.test(p)) return { title: 'Deep check · Holder Map · Gully Labs', description: 'A Holder Map Deep check report: funding trace, shared-funder clusters, deployer record, snipers and bundles.', canonical: null, found: true, noindex: true, image: `${SITE}/social/og-holders.png` }
   // Holder Maps (holders.mjs): a page per token or tracked stock token; the share image is the map's own card.
-  const hm = p.match(/^\/(embed\/)?holders\/(robinhood|bsc|base|hyperevm|solana|gully)\/([A-Za-z0-9]{1,64})$/)
+  const hm = p.match(/^\/(embed\/)?holders\/(robinhood|bsc|base|hyperevm|solana|gully)\/([A-Za-z0-9]{1,64}|[A-Za-z]{1,6}\.[A-Za-z])$/)
   if (hm) {
     const chainName = CHAIN_NAMES_ALL[hm[2]]
     const sym = holderSymbol(hm[2], hm[3])

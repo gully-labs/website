@@ -12,7 +12,7 @@ import { fmtUsd, GHOST_H, known, sum } from './chartFmt'
 import { Daily, type Line } from './DailyChart'
 
 /* The admin dashboard's live charts, from GET /api/admin/charts (server/admin-charts.mjs): revenue by
-   asset or chain, new accounts, API calls, alerts fired, Gully AI questions, pay-link payments and
+   asset or chain, new accounts, API calls, alerts fired, Zayden questions, pay-link payments and
    webhook delivery success. Refreshed every 60 seconds; each refresh merges into the live charts, so
    bars and lines glide to their new values. A day the server did not record is drawn as a gap and
    reads "not tracked yet" in the tooltip, never 0; a series the server does not record at all says so
@@ -212,9 +212,9 @@ function Charts({ data, split, setSplit }: { data: AdminChartsData; split: 'asse
       </section>
 
       <section className={card}>
-        <Head title="Gully AI questions" figure={<AnimatedNumber value={ask ? sum(Object.values(ask).flat()) : null} fallback="not tracked yet" />} note={data.ask.note} />
+        <Head title="Zayden questions" figure={<AnimatedNumber value={ask ? sum(Object.values(ask).flat()) : null} fallback="not tracked yet" />} note={data.ask.note} />
         {ask ? (
-          <Daily days={d} lines={[...colored(ask), ...(data.ask.unanswered ? [{ name: 'Not answered', data: data.ask.unanswered, color: C.error, kind: 'line' as const }] : [])]} label="Gully AI questions per day by channel" empty="Gully AI questions will draw here" />
+          <Daily days={d} lines={[...colored(ask), ...(data.ask.unanswered ? [{ name: 'Not answered', data: data.ask.unanswered, color: C.error, kind: 'line' as const }] : [])]} label="Zayden questions per day by channel" empty="Zayden questions will draw here" />
         ) : (
           <NotTracked text={data.ask.note} />
         )}

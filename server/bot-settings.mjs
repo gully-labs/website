@@ -1,4 +1,4 @@
-// Bot and app keys for the Gully AI surfaces and the Gully Labs Telegram bot: where they come from.
+// Bot and app keys for the Zayden surfaces and the Gully Labs Telegram bot: where they come from.
 //
 // The owner enters them on admin.gullylabs.xyz > Integrations (groups in admin-integrations-bots.mjs), which writes one
 // file per name into the integrations folder (admin-integrations.mjs STORAGE). This module is the reader:

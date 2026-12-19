@@ -28,7 +28,7 @@ export function LogoWall({ items = PRODUCTS }: { items?: ProductDef[] }) {
               <span className="gt-line">{p.short}</span>
               <span className="gt-meta">
                 <Dot s={s} />
-                <span className="gt-grp">{p.group === 'chain' ? 'on Gully Chain' : 'Gully Labs'}</span>
+                <span className="gt-grp">{p.group === 'chain' ? 'Launch and trade' : 'Gully Labs'}</span>
                 <ArrowRight className="gt-ic go" aria-hidden />
               </span>
             </A>

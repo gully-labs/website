@@ -1,14 +1,14 @@
-// Gully AI "Explain this transaction" for Gully Chain testnet (485590). Flag AI_EXPLAIN_TX (default 0 = off).
+// Zayden "Explain this transaction" for Gully Chain testnet (485590). Flag AI_EXPLAIN_TX (default 0 = off).
 //
 // Pipeline, server side only:
-//   1. buildFacts({chainId, txHash}): receipt + logs from Gully RPC (keyless, rpc.gullyrpc.xyz/gullychain/evm/485590),
+//   1. buildFacts({chainId, txHash}): receipt + logs from Railhaus (keyless, rpc.gullyrpc.xyz/gullychain/evm/485590),
 //      method decoded from the Sourcify ABI when the contract's source is published there, token transfers priced in USD
 //      by the indexer, fee in USD, success or the revert reason, and Account Abstraction attribution: a bundled
 //      user operation is credited to its sender, not to the bundler EOA that signed the outer transaction (gully-ops #659).
-//   2. explain(facts): the Gully AI gateway writes plain words from the facts. Facts are the ONLY source of figures:
+//   2. explain(facts): the Zayden gateway writes plain words from the facts. Facts are the ONLY source of figures:
 //      every number in the answer must appear in the facts object; a wrong figure, a forbidden word or a model failure
 //      falls back to a deterministic template built from the same facts. Empty facts never reach the model.
-//   3. handleExplainTx: POST /api/ai/explain-tx, same allowance and daily cap as Gully AI (ask.takeAllowance) plus a
+//   3. handleExplainTx: POST /api/ai/explain-tx, same allowance and daily cap as Zayden (ask.takeAllowance) plus a
 //      credits hook (setExplainCreditsHook) that the gcredits service plugs into later. Not built here.
 //
 // No dependencies beyond node, the vendored keccak and the gateway. Every network call is injectable for tests.

@@ -635,7 +635,7 @@ async function scoreForIp(ip, chain, address) {
 }
 
 /**
- * One contract's public score for in-process callers (Gully AI's get_gully_score): the same cache, TTL and
+ * One contract's public score for in-process callers (Zayden's get_gully_score): the same cache, TTL and
  * per-caller limit as GET /api/score/:chain/:address. `chain` is a chain key or id; `caller` is the rate-limit
  * key (the asker's hashed IP or chat). Resolves the public view, or { error, status }.
  */

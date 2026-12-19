@@ -52,7 +52,7 @@ const GULLY_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
   { label: 'Products', href: `${SITE}/products`, icon: Package },
   { label: 'Gully Score', href: `${SITE}/score`, icon: Gauge },
   { label: 'Widget builder', href: `${SITE}/widget`, icon: Puzzle },
-  { label: 'Gully AI', href: `${SITE}/ask`, icon: MessageCircleQuestion },
+  { label: 'Zayden', href: `${SITE}/ask`, icon: MessageCircleQuestion },
   { label: 'Alerts', href: `${SITE}/#alerts`, icon: BellRing },
   { label: 'Pricing', href: `${SITE}/pricing`, icon: Tags },
   { label: 'Status', href: `${SITE}/status`, icon: HeartPulse },
@@ -63,9 +63,9 @@ const GULLY_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
 ]
 /** The products on their own domains, each with its own docs or home (2026-10-26). */
 const PRODUCT_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
-  { label: 'Gully Chain docs', href: 'https://docs.gullychain.xyz/', icon: Network },
-  { label: 'Gully Pay docs', href: 'https://gullypay.xyz/docs', icon: CircleDollarSign },
-  { label: 'Gully RPC docs', href: 'https://gullyrpc.xyz/docs/', icon: Server },
+  { label: 'Morion docs', href: 'https://docs.morionhq.xyz/', icon: Network },
+  { label: 'Gully Pay docs', href: 'https://tendrahq.xyz/docs', icon: CircleDollarSign },
+  { label: 'Railhaus docs', href: 'https://railhaus.xyz/docs/', icon: Server },
   { label: 'HolderMaps', href: 'https://holdermaps.xyz/', icon: ScanSearch },
   { label: 'Gully Security', href: 'https://gullysecurity.xyz/', icon: ShieldCheck },
   { label: 'ICEKUT (coming soon)', href: 'https://icekut.xyz/', icon: Gamepad2 },
@@ -151,7 +151,7 @@ function DocSearch({ onPick }: { onPick: () => void }) {
         />
       </div>
       <span id={`${id}-count`} role="status" aria-live="polite" className={query ? 'px-1 font-mono text-[11px] text-faint' : 'sr-only'}>
-        {query ? (hits.length ? `${hits.length} page${hits.length === 1 ? '' : 's'} · Enter opens the first` : 'No page matches. Try Gully AI (⌘K).') : ''}
+        {query ? (hits.length ? `${hits.length} page${hits.length === 1 ? '' : 's'} · Enter opens the first` : 'No page matches. Try Zayden (⌘K).') : ''}
       </span>
       {query && hits.length > 0 && (
         <ul id={`${id}-results`} className="m-0 flex list-none flex-col gap-1 p-0" style={{ animation: 'gl-fade .15s ease both' }}>
@@ -272,14 +272,14 @@ export function DocsLayout() {
               {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
             </button>
             <NavLink to={home} end className="flex min-h-11 min-w-0 items-center gap-3 text-ink no-underline max-[419px]:min-w-11 max-[419px]:justify-center" aria-label="Gully Labs Docs, home">
-              {/* A smaller wordmark on narrow phones, so the menu, Gully AI and site buttons fit at 390 px. */}
+              {/* A smaller wordmark on narrow phones, so the menu, Zayden and site buttons fit at 390 px. */}
               <span className="flex max-[479px]:hidden">
                 <Wordmark height={24} decorative />
               </span>
               <span className="hidden max-[479px]:flex max-[419px]:hidden">
                 <Wordmark height={20} decorative />
               </span>
-              {/* Under 420px the wordmark would sit under the Gully AI button: the round mark stands in. */}
+              {/* Under 420px the wordmark would sit under the Zayden button: the round mark stands in. */}
               <span className="hidden max-[419px]:flex" data-testid="docs-header-mark">
                 <Mascot size={32} decorative />
               </span>

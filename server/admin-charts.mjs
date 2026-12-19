@@ -5,7 +5,7 @@
 //   accounts       wallet accounts (developers.json createdAt) and Gully Analytics accounts per day
 //   api            origin API requests per day (access.mjs api-usage.json: anonymous, keyed, limited)
 //   alerts         alert deliveries per day from alerts.json (gap vs legacy launch alerts; test sends left out)
-//   ask            Gully AI questions per day from DATA_DIR/ask-log.jsonl, by channel
+//   ask            Zayden questions per day from DATA_DIR/ask-log.jsonl, by channel
 //   payLinks       invoices made by pay links that were paid, per day (count and USD)
 //   webhooks       delivery outcomes per day: Gully Pay merchant webhooks (pay-webhooks.mjs) and alert
 //                  webhooks (alerts.json), with the success rate delivered / (delivered + failed)
@@ -221,7 +221,7 @@ export function adminCharts(daysIn) {
     accounts: accounts(keys),
     api: api(keys),
     alerts: alerts(keys, alertList),
-    ask: askSeries ?? { byChannel: null, unanswered: null, note: 'Gully AI is not switched on on this server (no ANTHROPIC_API_KEY), so no questions are recorded.' },
+    ask: askSeries ?? { byChannel: null, unanswered: null, note: 'Zayden is not switched on on this server (no ANTHROPIC_API_KEY), so no questions are recorded.' },
     payLinks: payLinks(keys),
     webhooks: webhooks(keys, alertList),
   }

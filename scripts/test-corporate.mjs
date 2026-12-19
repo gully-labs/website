@@ -144,7 +144,7 @@ test('owner pick 2026-12-18 (Shelf): fixed 16:9 stage scaled to fit, phones stac
   const js = fs.readFileSync(new URL('../public/corp/shelf.js', import.meta.url), 'utf8')
   assert.match(js, /timeZone: 'America\/Los_Angeles'/, 'chart times in PT')
   assert.match(js, /FRESH_MS = 10 \* 60_000/, 'only events of the last 10 minutes animate in')
-  assert.match(js, /Held until it reconciles/, 'a held figure never draws a chart')
+  assert.match(js, /Being checked: two counts do not match yet/, 'a held figure never draws a chart')
   assert.ok(!/Math\.random/.test(js), 'no made-up points')
   assert.ok(!/a token/.test(js))
   assert.match(js, /s === 'paused' && p\.lastUpdate \? `Paused · last update/, 'Cairn shows Paused with its age, never Live, while its feeds are stale')

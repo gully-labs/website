@@ -1,11 +1,11 @@
-// Sign in with Gully ID on the Gully Labs App (app.gullylabs.xyz).
+// Sign in with Oriden on the Gully Labs App (app.gullylabs.xyz).
 //
 //   npm run test:gully-id     (no build needed) starts its own server IN THIS PROCESS on port 8806 (TEST_PORT overrides)
-//                              with a fresh DATA_DIR and a mock Gully ID (/v1/profile) on a random local port.
+//                              with a fresh DATA_DIR and a mock Oriden (/v1/profile) on a random local port.
 //
-// Checks: the official button renders (kit SVG, label "Sign in with Gully ID") and is on the signed-out app page; the
-// SVG is byte-identical to the Gully ID brand kit v1; the app host's CSP allows https://gullyid.xyz scripts (the main
-// site's does not); POST /api/developer/gully signs in as the Gully ID's wallet and refuses bad tokens, tokens made
+// Checks: the official button renders (kit SVG, label "Sign in with Oriden") and is on the signed-out app page; the
+// SVG is byte-identical to the Oriden brand kit v1; the app host's CSP allows https://gullyid.xyz scripts (the main
+// site's does not); POST /api/developer/gully signs in as the Oriden's wallet and refuses bad tokens, tokens made
 // for another app, Gully IDs without a wallet, cross-site posts and GULLY_ID_SIGNIN=off.
 
 import crypto from 'node:crypto'

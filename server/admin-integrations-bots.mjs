@@ -37,14 +37,14 @@ export const BOT_GROUPS = [
     id: 'bot_discord',
     section: 'bots',
     title: 'Gully Discord app (one app for every Gully Labs product)',
-    body: 'The one "Gully" Discord application: Gully AI (/ask, /explain, /token), and later buy and launch alerts and quest roles. kre8 has its own app on admin.kre8.fun and Swoop its own on admin.swoopads.xyz. The application id, public key and server id are not secret; the bot token and the client secret are write-only.',
-    usedIn: 'Gully AI on Discord (signed HTTP interactions, flag AI_SURFACE_DISCORD), Discord account linking for Gully AI (flag AI_LINKING). A saved value is used within seconds, no restart.',
+    body: 'The one "Gully" Discord application: Zayden (/ask, /explain, /token), and later buy and launch alerts and quest roles. kre8 has its own app on admin.kre8.fun and Swoop its own on admin.swoopads.xyz. The application id, public key and server id are not secret; the bot token and the client secret are write-only.',
+    usedIn: 'Zayden on Discord (signed HTTP interactions, flag AI_SURFACE_DISCORD), Discord account linking for Zayden (flag AI_LINKING). A saved value is used within seconds, no restart.',
     guide: {
       steps: [
         'Open the Discord Developer Portal, signed in with the Gully Labs owner account, and choose New Application. Name: Gully. Accept the terms.',
         'General Information: copy the Application ID and the Public Key into the fields below and save them.',
         'Bot: choose Reset Token, copy the token once and paste it below as the bot token. Leave Public Bot on only if other servers may add it. Turn every Privileged Gateway Intent OFF (presence, server members, message content): the app never reads messages.',
-        'OAuth2: copy the Client Secret below (only needed for Gully AI account linking). Add the redirect https://gullylabs.xyz/api/surfaces/link/discord/callback.',
+        'OAuth2: copy the Client Secret below (only needed for Zayden account linking). Add the redirect https://gullylabs.xyz/api/surfaces/link/discord/callback.',
         'Press Check below: it should name the bot and say the public key matches.',
         'General Information: paste the Interactions Endpoint URL shown below and save. Discord sends a test ping; the save only succeeds when this server answers it (the public key must be saved here first).',
         'Press Register slash commands below. Global commands can take up to an hour to show; with a test server id saved they show there at once.',
@@ -74,8 +74,8 @@ export const BOT_GROUPS = [
   {
     id: 'bot_telegram',
     section: 'bots',
-    title: 'Gully Labs Telegram bot (gap tracker and Gully AI)',
-    body: 'The website\'s own Telegram bot, @GullyLabsBot: the gap tracker, alerts and Gully AI in chats and the Mini App. It runs today with the token in the server file ("set on the server"); save one here only to rotate it, and the saved one wins. It must stay its own bot: a token another service polls (the Gully Chain bots) cannot also run here.',
+    title: 'Gully Labs Telegram bot (gap tracker and Zayden)',
+    body: 'The website\'s own Telegram bot, @GullyLabsBot: the gap tracker, alerts and Zayden in chats and the Mini App. It runs today with the token in the server file ("set on the server"); save one here only to rotate it, and the saved one wins. It must stay its own bot: a token another service polls (the Gully Chain bots) cannot also run here.',
     usedIn: 'server/telegram.mjs: a saved token is used at once and the webhook, commands and menu button are registered again for it.',
     guide: {
       steps: [
@@ -98,12 +98,12 @@ export const BOT_GROUPS = [
   {
     id: 'bot_farcaster',
     section: 'bots',
-    title: 'Gully AI on Farcaster',
-    body: 'Replies to casts that mention the Gully AI account, through a Neynar webhook and managed signer. Posting stays a dry run until the server flag FARCASTER_POSTING=live. The account fid and the Mini App association are not secret.',
+    title: 'Zayden on Farcaster',
+    body: 'Replies to casts that mention the Zayden account, through a Neynar webhook and managed signer. Posting stays a dry run until the server flag FARCASTER_POSTING=live. The account fid and the Mini App association are not secret.',
     usedIn: 'server/surfaces/farcaster.mjs (flag AI_SURFACE_FARCASTER). A saved value is used within seconds, no restart.',
     guide: {
       steps: [
-        'Create or pick the Farcaster account Gully AI answers as. Its fid is on the profile (Settings > Advanced, or the account\'s About page).',
+        'Create or pick the Farcaster account Zayden answers as. Its fid is on the profile (Settings > Advanced, or the account\'s About page).',
         'Sign in to the Neynar developer portal with that account and create an app. Copy the API key below.',
         'Create a managed signer for the account in the portal and approve it in the Farcaster app. Copy the signer UUID below.',
         'Webhooks: create one for cast.created filtered to mentions of the fid, URL https://api.gullylabs.xyz/api/farcaster/webhook. Copy its signing secret below.',
@@ -121,20 +121,6 @@ export const BOT_GROUPS = [
       f('FARCASTER_ACCOUNT_ASSOCIATION', 'Mini App account association', 'the JSON from the manifest tool', jsonAssociation, { plain: true, optional: true, multiline: true }),
     ],
     info: () => [{ label: 'Webhook URL (paste into Neynar)', value: 'https://api.gullylabs.xyz/api/farcaster/webhook' }],
-  },
-  {
-    id: 'bot_gullybots',
-    section: 'bots',
-    title: 'Gully Chain bots (@GullyBuyBot, @GullyChainBot, @GullyQuestBot): status only',
-    body: 'These run in the gully-bots service on the other Gully box, not in this website, so their tokens are not entered on this page. Check reads the public status row "Telegram bots".',
-    usedIn: 'gully-bots (compose project gully-bots on gully-l3): bots service (@GullyBuyBot BUYBOT_TOKEN, @GullyChainBot TRADEBOT_TOKEN, channels @GullyChain and @GullyChainDeploys) and questbot (@GullyQuestBot QUESTBOT_TOKEN).',
-    guideOnly: true,
-    fields: [],
-    test: 'gullybots',
-    notes: [
-      { id: 'gb_where', title: 'Where the tokens live', text: 'One file per token in the gully-bots secrets folder on gully-l3 (buybot_token, tradebot_token, questbot_token), written in place by deploy/fill-keys.sh from your keys file. Each bot re-reads its file every 60 seconds, so a new token needs no restart. All three are set today.', links: [] },
-      { id: 'gb_discord', title: 'Discord for the quest bot', text: 'The quest bot\'s Discord half folds into the one Gully Discord app above: one application can take interactions either over the gateway or at the Interactions Endpoint URL, not both, so the quest commands move behind the same endpoint before that app gets a bot there. Leave gully-bots\' discord_bot_token empty.', links: [] },
-    ],
   },
 ]
 
@@ -195,7 +181,7 @@ export async function runBotCheck(id, read, fetchImpl = fetch) {
   return { ok: false, status: 404, result: 'unknown', detail: 'No such check.' }
 }
 
-/** The one write action: register the Gully AI slash commands (global, and on the test server when one is saved). */
+/** The one write action: register the Zayden slash commands (global, and on the test server when one is saved). */
 export async function runBotAction(id, read, fetchImpl = fetch) {
   if (id !== 'bot_discord_register') return { ok: false, status: 404, result: 'unknown', detail: 'No such action.' }
   const app = read('DISCORD_APP_ID')

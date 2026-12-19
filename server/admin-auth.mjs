@@ -1,6 +1,6 @@
 // Who may use the admin dashboard (admin.gullylabs.xyz, /api/admin/*). Owner decision 2026-10-30:
 //
-//   1. Sign in with Gully ID + allowlist (admin-gully-id.mjs, shared with the other Gully admin consoles).
+//   1. Sign in with Oriden + allowlist (admin-gully-id.mjs, shared with the other Gully admin consoles).
 //      GET /auth/gully/start (admin host) runs a server-side OIDC code flow with PKCE on client gully-labs; the callback
 //      GET /auth/gully/callback (registered automatically: admin.gullylabs.xyz is an origin of gully-labs) checks the
 //      token at gullyid.xyz /v1/profile, requires client === gully-labs and the sub in ADMIN_GULLY_SUBS, and sets an
@@ -8,11 +8,11 @@
 //      then sends the session's CSRF token as `Authorization: Bearer <csrf>`, so the dashboard code is unchanged: a
 //      cross-site page can neither read that token nor add the header, and the cookie alone is never enough.
 //   2. Break-glass: the old `Authorization: Bearer <ADMIN_TOKEN>` while ADMIN_PASSWORD_LOGIN=on (default on for this
-//      release). The owner sets ADMIN_PASSWORD_LOGIN=off once a Gully ID sign-in works; scripts that call /api/admin
+//      release). The owner sets ADMIN_PASSWORD_LOGIN=off once an Oriden sign-in works; scripts that call /api/admin
 //      with ADMIN_TOKEN stop working then.
 //
 //   3. Passkey step-up (Integrations writes, admin-integrations.mjs): GET /auth/gully/stepup on the admin host, for a
-//      Gully ID session only, runs the same code flow again with prompt=login and max_age=300 and comes back to the same
+//      Oriden session only, runs the same code flow again with prompt=login and max_age=300 and comes back to the same
 //      callback. The id_token must name the same sub, carry amr "passkey" (or webauthn / hwk) and an auth_time at most
 //      5 minutes old (integrations-guard.mjs, shared with the other Gully admin consoles). The session then holds `su`
 //      (that auth_time) and writes are open for 5 minutes. The break-glass token can never step up.
@@ -69,7 +69,7 @@ function state() {
   return st
 }
 
-/** (Re)reads the settings. Tests pass a fetch for a mock Gully ID and a clock. */
+/** (Re)reads the settings. Tests pass a fetch for a mock Oriden and a clock. */
 export function configureAdminAuth({ fetchImpl, now = Date.now } = {}) {
   const c = adminAuthConfig(process.env, { clientId: 'gully-labs' })
   st = {
@@ -117,7 +117,7 @@ export function checkAdmin(req) {
   return { ok: false, status: 401, error: b ? 'Wrong admin token.' : 'Sign in first.', counts: !!b }
 }
 
-/** The Gully ID admin session behind this request (cookie + its CSRF bearer), or null (no session, or the token). */
+/** The Oriden admin session behind this request (cookie + its CSRF bearer), or null (no session, or the token). */
 export function adminSessionOf(req) {
   const { sessions } = state()
   const s = sessions.get(cookieOf(req))

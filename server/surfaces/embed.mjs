@@ -1,4 +1,4 @@
-// "Ask this project": the embeddable Gully AI for third-party sites (flag AI_SURFACE_EMBED=1).
+// "Ask this project": the embeddable Zayden for third-party sites (flag AI_SURFACE_EMBED=1).
 //
 //   POST /api/ask/embed   { project, question, history? }   browser calls: Origin must be on the project's allowlist,
 //                         header X-Gully-Site-Key (a public key bound to those origins); server calls: Authorization: Bearer sk_...

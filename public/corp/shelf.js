@@ -84,7 +84,7 @@
   const CHARTS = new Set()
   function chartEl(rg, { label = '', small = false } = {}) {
     if (!rg) return ''
-    if (rg.held) return `<div class="empty"><span>${I('shield-check', 's16')}</span><span>Held until it reconciles.<small>${esc(rg.check || '')}</small></span></div>`
+    if (rg.held) return `<div class="empty"><span>${I('shield-check', 's16')}</span><span>Being checked: two counts do not match yet.<small>It shows again when they agree.</small></span></div>`
     const last = rg.points.at(-1)
     const aria = `${label}${label ? ': ' : ''}${rg.label}, ${rg.points.length} points, latest ${val(last.v, rg.unit)} (${when(last.t)}). Arrow keys read each point.`
     return `<div class="chart${small ? ' small' : ''}" tabindex="0" role="img" aria-label="${esc(aria)}" data-chart="${encodeURIComponent(JSON.stringify({ u: rg.unit, s: rg.step, p: rg.points }))}"><canvas aria-hidden="true"></canvas><div class="ctip" aria-hidden="true"></div></div>`

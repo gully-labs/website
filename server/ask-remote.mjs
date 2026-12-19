@@ -1,7 +1,7 @@
 // Gully Ask: the remote part of the corpus, refreshed at runtime every 6 hours into DATA_DIR/ask-remote.json.
 //
 //   - README of each public gully-labs repo (raw.githubusercontent.com), HTML and badges stripped;
-//   - the PUBLIC docs sites of our other products (Swoop Ads, Gully Core, Gully Chain, kre8, Gully ID, Gully RPC, Gully Multisig:
+//   - the PUBLIC docs sites of our other products (Swoop Ads, Gully Core, Gully Chain, kre8, Oriden, Railhaus, Gully Multisig:
 //     ask-docs-sites.mjs), same-host https pages from a fixed allow-list;
 //   - every chunk of every source passes ask-public-guard.mjs: a chunk that looks like internal data (admin consoles, box
 //     addresses, server paths, keys, private repos, internal notes) is dropped and counted in the source's `rejected`;
@@ -52,7 +52,7 @@ export function remoteSources() {
     },
   }))
   list.push(...DOC_SITES.map((site) => docSource(site, getText)))
-  // Swoop Ads docs (docs.swoopads.xyz), read from the docs site's own search JSON, so Gully AI and the Swoop Copilot know the same pages.
+  // Swoop Ads docs (docs.swoopads.xyz), read from the docs site's own search JSON, so Zayden and the Swoop Copilot know the same pages.
   if (process.env.ASK_SWOOP_DOCS !== '0') {
     const base = String(process.env.ASK_SWOOP_DOCS_URL ?? 'https://docs.swoopads.xyz').replace(/\/$/, '')
     list.push({

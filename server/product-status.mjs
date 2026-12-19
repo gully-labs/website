@@ -2,7 +2,7 @@
 // because those hosts do not open CORS to gullylabs.xyz. Each figure is the product's OWN public status:
 //
 //   Gully Pay   https://gullypay.xyz/api/status     services operational / services listed, and the overall status
-//   Gully RPC   https://gullyrpc.xyz/status.json    networks served (live or beta) / networks listed
+//   Railhaus   https://gullyrpc.xyz/status.json    networks served (live or beta) / networks listed
 //
 //   GET /api/products/status   public, cached 60 s, with a short history per product (one point a minute, the last hour).
 // A product that cannot be read is null, never zero.

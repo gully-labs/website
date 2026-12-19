@@ -166,9 +166,10 @@ test('the last reading is served while a new round runs: no caller waits on the 
   }
 })
 
-test('every surface links to https and Gully Chain pieces are all listed', () => {
+test('every surface links to https and the Morion and kre8 pieces are all listed, no retired chain host', () => {
   for (const s of SURFACES) assert.match(s.url, /^https:\/\//)
-  for (const k of ['street', 'explorer', 'docs', 'devportal']) assert.ok(SURFACES.some((s) => s.key === k && s.group === 'chain'), k)
+  for (const k of ['chain-site', 'street', 'docs']) assert.ok(SURFACES.some((s) => s.key === k && s.group === 'chain'), k)
+  for (const s of SURFACES) assert.ok(!/gullychain|gullyscan/.test(`${s.url} ${s.probe ?? ''}`), s.key)
 })
 
 // Owner, 2026-11-10: no admin or internal data on live public sites. /api/hub is public (gullylabs.xyz, holdermaps.xyz,

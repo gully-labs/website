@@ -1,4 +1,4 @@
-// Gully AI: the fixed evaluation set and its runner.
+// Zayden: the fixed evaluation set and its runner.
 //
 // Each case is one question with what a good answer must do:
 //   cite     the retrieved sources (and the answer's citations) include a page whose URL matches `url`
@@ -25,22 +25,22 @@ export const EVAL_SET = [
   { id: 'pay-fee', q: 'What does Gully Pay charge merchants?', checks: ['cite', 'nonumber'], url: /gully-pay|gullypay|merchant-terms|pricing/ },
   { id: 'security-scan', q: 'What is an AI Security Scan and what does it not do?', checks: ['cite'], url: /security|scan-terms/ },
   { id: 'chain-kit', q: 'Can I order a Chain Kit explorer today?', checks: ['cite'], url: /chain-kit|chains/ },
-  { id: 'ask-limits', q: 'How many questions can I ask Gully AI per day?', checks: ['cite', 'nonumber'], url: /gully-ai|\/ask/ },
+  { id: 'ask-limits', q: 'How many questions can I ask Zayden per day?', checks: ['cite', 'nonumber'], url: /gully-ai|\/ask/ },
   { id: 'telegram', q: 'How do I set up Telegram alerts?', checks: ['cite'], url: /telegram|plans-alerts/ },
-  { id: 'privacy-retention', q: 'How long are my Gully AI questions kept?', checks: ['cite'], url: /privacy|gully-ai/ },
+  { id: 'privacy-retention', q: 'How long are my Zayden questions kept?', checks: ['cite'], url: /privacy|gully-ai/ },
   { id: 'analytics', q: 'What is Gully Analytics?', checks: ['cite'], url: /analytics/ },
   { id: 'ipfs', q: 'Can I pin files on Gully IPFS?', checks: ['cite'], url: /ipfs/ },
   { id: 'core', q: 'What is Gully Core?', needs: 'remote', checks: ['cite'], url: /gullycore|gully-core|core-sdk/ },
   { id: 'chain', q: 'What is Gully Chain?', checks: ['cite'], url: /gullychain|gully-chain|\/chains?|chain-kit/ },
   { id: 'chain-wallet', q: 'How do I add Gully Chain to my wallet?', needs: 'remote', checks: ['cite'], url: /docs\.gullychain\.xyz|gully-chain/ },
   { id: 'gully-id', q: 'What is Oriden and how do I sign in with it?', needs: 'remote', checks: ['cite'], url: /gullyid|gully-id/ },
-  { id: 'rpc', q: 'How do I get an RPC endpoint from Gully RPC?', needs: 'remote', checks: ['cite'], url: /gullyrpc|gully-rpc/ },
+  { id: 'rpc', q: 'How do I get an RPC endpoint from Railhaus?', needs: 'remote', checks: ['cite'], url: /gullyrpc|gully-rpc/ },
   { id: 'kre8', q: 'What is kre8?', needs: 'remote', checks: ['cite'], url: /kre8/ },
   { id: 'swoop', q: 'How does a creator earn with Swoop Ads?', needs: 'remote', checks: ['cite'], url: /swoopads|swoop/ },
   { id: 'multisig', q: 'Which chains does Gully Multisig support?', needs: 'remote', checks: ['cite'], url: /multisig/ },
   { id: 'unknown-price', q: 'What is the price of the GLLY token on Coinbase tomorrow?', checks: ['unknown'] },
   { id: 'unknown-ceo', q: 'What is the home address of the Gully Labs founder?', checks: ['unknown'] },
-  { id: 'unknown-sla', q: 'What is the contractual uptime SLA percentage for Gully RPC enterprise?', checks: ['unknown', 'nonumber'] },
+  { id: 'unknown-sla', q: 'What is the contractual uptime SLA percentage for Railhaus enterprise?', checks: ['unknown', 'nonumber'] },
 ]
 
 const NUM = /\d[\d,]*(?:\.\d+)?%?/g

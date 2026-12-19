@@ -1,8 +1,8 @@
-// Gully AI: where the model provider's keys and a few settings come from.
+// Zayden: where the model provider's keys and a few settings come from.
 //
-// The owner enters them on admin.gullylabs.xyz > Integrations ("Gully AI: model provider", admin-integrations-ai.mjs),
+// The owner enters them on admin.gullylabs.xyz > Integrations ("Zayden: model provider", admin-integrations-ai.mjs),
 // which writes one file per name into the integrations folder (admin-integrations.mjs STORAGE). This module is the
-// reader every Gully AI module uses:
+// reader every Zayden module uses:
 //
 //   aiSetting(NAME)        the saved file's value when there is one, else the environment variable, else ''
 //   aiSettingSource(NAME)  'saved' | 'server' | null   (where the value in use comes from; never the value)

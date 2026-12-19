@@ -7,7 +7,7 @@ import { CHAIN_NAMES, PICK_CHAINS } from './insights'
    the HolderMaps kit (the .hm root re-points the site's tokens; src/holdermaps/hm.css), laid out on the Basecamp
    template (src/pages/legal/kit.tsx; LICENSES/POLICIES.md). Facts from the code: the chains and their data sources
    (server/holders.mjs HOLDER_CHAINS: public RPCs including dRPC, Blockscout, Moralis, Solana RPC, the launchpad log APIs,
-   Gully Chain's own nodes), wallet labels (Blockscout's public name tags and our own registry), the Deep check
+   wallet labels (Blockscout's public name tags and our own registry), the Deep check
    (server/plans.mjs HOLDER_DEEP, read live from GET /api/holders/deep: never typed here), its re-run credit and its
    storage (holders-deep-routes.mjs), view counts and per-IP limits (holders-intel.mjs, holders.mjs), the analytics
    script (index.html) and backups (ops/backup.sh). Everything not specific to HolderMaps is in the Gully Labs Terms and
@@ -23,7 +23,7 @@ const RELATED = [
   { href: SITE_LEGAL.index, label: 'All Gully legal pages' },
 ]
 
-export const HM_TERMS_SECTIONS = ['These terms', 'What HolderMaps is', 'Using HolderMaps', 'The Deep check', 'Where the data comes from', 'Labels and clusters can be wrong', 'Not financial advice', 'Gully Chain tokens', 'Acceptable use', 'Liability, law and contact'] as const
+export const HM_TERMS_SECTIONS = ['These terms', 'What HolderMaps is', 'Using HolderMaps', 'The Deep check', 'Where the data comes from', 'Labels and clusters can be wrong', 'Not financial advice', 'Acceptable use', 'Liability, law and contact'] as const
 
 export function HmTermsPage() {
   const deep = useDeepOffer()
@@ -75,7 +75,7 @@ export function HmTermsPage() {
               A Deep check is a bounded, automated investigation of one token’s holders: where the biggest wallets got their first funds, wallets that share a funder, the deployer’s other tokens, and early buyers. It costs {price} per token
               {free ? `; some Gully Labs plans include up to ${free} free checks a month` : ''}, and the price is always shown before you confirm. Nothing is charged silently.
             </li>
-            <li>You pay through a Gully Pay invoice, in crypto, from your own wallet. Blockchain payments are final and cannot be charged back.</li>
+            <li>You pay through a Tendra invoice, in crypto, from your own wallet. Blockchain payments are final and cannot be charged back.</li>
             <li>A check works within fixed limits. It says what it could not read and can finish partial. A paid check that fails gives you a credit for one free re-run instead of an on-chain refund. If you think something went wrong, write to <Mail />.</li>
             <li>Paying buys the work, never a better result: nobody can pay to change what a map or a check finds.</li>
             <li>Anyone with a report’s link can read it. You decide who you share it with.</li>
@@ -84,7 +84,7 @@ export function HmTermsPage() {
 
         <S n={5} title="Where the data comes from">
           <P>
-            Every map is built from public blockchain data that we read from third parties: public RPC nodes (including dRPC), Blockscout, Moralis, Solana RPC nodes, the public log APIs of the launchpads we cover, and Gully Chain’s own nodes and indexer. They can be late, incomplete or wrong, and a source can stop answering; when a source fails, the map says so instead of guessing. We don’t control these services.
+            Every map is built from public blockchain data that we read from third parties: public RPC nodes (including dRPC), Blockscout, Moralis, Solana RPC nodes, and the public log APIs of the launchpads we cover. They can be late, incomplete or wrong, and a source can stop answering; when a source fails, the map says so instead of guessing. We don’t control these services.
           </P>
         </S>
 
@@ -100,19 +100,14 @@ export function HmTermsPage() {
           </P>
         </S>
 
-        <S n={8} title="Gully Chain tokens">
-          <P>
-            HolderMaps supports tokens on Gully Chain, Gully Labs’ own chain. Gully Chain is a testnet today: its tokens and balances have no monetary value, and the chain can be reset. A map of a Gully Chain token is as informational as any other.
-          </P>
-        </S>
 
-        <S n={9} title="Acceptable use">
+        <S n={8} title="Acceptable use">
           <P>
             Don’t use HolderMaps to harass, threaten or dox anyone, to run scams or market manipulation, or to present a map as proof of wrongdoing by a named person. Don’t overload or attack the service. The acceptable use rules of the Gully Labs Terms apply too.
           </P>
         </S>
 
-        <S n={10} title="Liability, law and contact">
+        <S n={9} title="Liability, law and contact">
           <P>
             HolderMaps is provided “as is”, with no warranty that a map, label or check is complete or correct. The disclaimers, the cap on liability and the indemnity in the Gully Labs Terms apply to HolderMaps. These terms are governed by the laws of the State of Oregon, USA, and any dispute goes to the state and federal courts located in Oregon, except where consumer law gives you the right to bring a claim where you live.
           </P>
@@ -158,7 +153,7 @@ export function HmPrivacyPage() {
               <b>Lookups.</b> The tokens you map are public chain data. To show the maps opened most today we count one view per visitor per token per day, using a hash of your IP address made with a random key that is held in memory only and replaced every day; the counts are reset each UTC day. New maps are limited per IP address for a minute, in memory only. We don’t store your IP address.
             </li>
             <li>
-              <b>Deep checks.</b> For a check we keep the chain and token, its price, its status, the Gully Pay invoice that paid for it and the report, under an id that is hard to guess. To count free checks, re-run credits and duplicates, a check is tied to your Gully Labs workspace when you are signed in, and otherwise to a shortened SHA-256 hash of your IP address. That hash is not salted, so it is pseudonymous: anyone who knows the address can compute it.
+              <b>Deep checks.</b> For a check we keep the chain and token, its price, its status, the Tendra invoice that paid for it and the report, under an id that is hard to guess. To count free checks, re-run credits and duplicates, a check is tied to your Gully Labs workspace when you are signed in, and otherwise to a shortened SHA-256 hash of your IP address. That hash is not salted, so it is pseudonymous: anyone who knows the address can compute it.
             </li>
             <li>
               <b>Payments.</b> A Deep check is paid on a public blockchain: the transaction, the paying address and the amount are public and permanent. We record them to confirm the payment.
@@ -184,10 +179,10 @@ export function HmPrivacyPage() {
               <b>OVHcloud</b> hosts the server HolderMaps and its data run on.
             </li>
             <li>
-              <b>Blockchain data providers</b>: to build a map we send the token’s address, never anything about you, to public RPC nodes (including dRPC), Blockscout, Moralis, Solana RPC nodes, launchpad log APIs and Gully Chain’s own nodes.
+              <b>Blockchain data providers</b>: to build a map we send the token’s address, never anything about you, to public RPC nodes (including dRPC), Blockscout, Moralis, Solana RPC nodes and launchpad log APIs.
             </li>
             <li>
-              <b>Gully Pay</b>: a paid Deep check is a Gully Pay invoice on pay.gullylabs.xyz, which records the payment as above.
+              <b>Tendra</b>: a paid Deep check is a Tendra invoice on pay.gullylabs.xyz, which records the payment as above.
             </li>
           </L>
           <P>We don’t sell personal data or share it for advertising.</P>

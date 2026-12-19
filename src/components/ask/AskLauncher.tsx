@@ -11,7 +11,7 @@ const AskPanel = lazy(() => import('./AskPanel').then((m) => ({ default: m.AskPa
 
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 
-/* "Gully AI": opens Ask as a side panel on wide screens and a sheet on phones.
+/* "Zayden": opens Ask as a side panel on wide screens and a sheet on phones.
      variant "header"   a button in a header (the docs).
      variant "floating" a pill fixed at the bottom right (the main site, in its dock beside Back to top;
                         the app shell). It sits under the toasts (offset 76 px, 72 px on phones) and
@@ -20,7 +20,7 @@ const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(n
    window event, for links elsewhere on the page). `hideButton` keeps the shortcut but draws no button
    (a page that already is the chat). Hidden entirely while the server says Ask is not configured. */
 export function AskLauncher({ variant = 'header', hideButton = false }: { variant?: 'header' | 'floating'; hideButton?: boolean }) {
-  // null while Gully AI's status is read: the button then holds its place unseen, so the dock and the header never
+  // null while Zayden's status is read: the button then holds its place unseen, so the dock and the header never
   // shift when it appears (CLS, 2026-12-06). False = not switched on here: nothing is drawn.
   const [on, setOn] = useState<boolean | null>(() => {
     const s = askStatusNow()
@@ -104,8 +104,8 @@ export function AskLauncher({ variant = 'header', hideButton = false }: { varian
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-keyshortcuts="Meta+K Control+K"
-            aria-label={`Ask Zayden, Gully AI's assistant (${shortcut})`}
-            title={`Ask Zayden · Gully AI · ${shortcut}`}
+            aria-label={`Ask Zayden, Zayden's assistant (${shortcut})`}
+            title={`Ask Zayden · Zayden · ${shortcut}`}
             data-testid="ask-fab"
             {...held}
             data-product-brand="gullyai"
@@ -123,15 +123,15 @@ export function AskLauncher({ variant = 'header', hideButton = false }: { varian
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-keyshortcuts="Meta+K Control+K"
-            title={`Ask Zayden · Gully AI · ${shortcut}`}
-            aria-label={`Ask Zayden, Gully AI's assistant (${shortcut})`}
+            title={`Ask Zayden · Zayden · ${shortcut}`}
+            aria-label={`Ask Zayden, Zayden's assistant (${shortcut})`}
             data-testid="ask-launcher"
             {...held}
             data-product-brand="gullyai"
             className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-btn border border-gold-line bg-gold/8 px-3 text-[14px] text-gold transition-colors hover:border-gold hover:bg-gold/14"
           >
             <ProductMark product="gullyai" size={24} decorative className="rounded-full" />
-            <span className="max-[520px]:sr-only">Gully AI</span>
+            <span className="max-[520px]:sr-only">Zayden</span>
           </button>
         ))}
       {/* Portalled to <body>: a header's backdrop-filter would otherwise contain a fixed element. */}

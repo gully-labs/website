@@ -8,7 +8,7 @@
 // (getMe, setWebhook, setMyCommands, setChatMenuButton, sendMessage, sendAnimation, editMessageText,
 // answerCallbackQuery), keeps the messages it was sent so edits behave like Telegram's ("message is not
 // modified", "message to edit not found"), parses the banner's multipart upload and can answer 429.
-// Tracker rows, history, movers and (for the Gully AI buttons) Ask are synthetic,
+// Tracker rows, history, movers and (for the Zayden buttons) Ask are synthetic,
 // through the bot's test hooks; nothing upstream is read. The token is a made-up one.
 
 import crypto from 'node:crypto'
@@ -306,9 +306,9 @@ try {
   check('/start sends an animation (sendAnimation), uploaded as the 960×540 kit MP4 the first time', !!an1 && an1.body.multipart === true && an1.body.animation?.file === true && an1.body.animation.type === 'video/mp4' && an1.body.animation.name === 'gully-labs.mp4' && an1.body.animation.size === BANNER_MP4.length && an1.body.animation.size < 1_048_576 && an1.body.width === '960' && an1.body.height === '540', JSON.stringify({ ...an1?.body.animation, w: an1?.body.width, h: an1?.body.height }))
   check('a file_id cached for an older banner file is not reused', an1?.body.animation !== 'STALE_GIF_FILE_ID' && calls.every((c) => c.body.animation !== 'STALE_GIF_FILE_ID'))
   const cap1 = an1?.body.caption ?? ''
-  check('the caption: welcome, Gully Labs, the live count of stock tokens, alerts, Gully AI, Holder Map + Security, not advice', cap1.startsWith('👋 <b>Welcome to Gully Labs</b>: Web3 and DeFi tools you can use today.') && cap1.includes('<b>Gully Labs</b> · see if stock tokens trade above or below the real share price.') && cap1.includes('Holder Map shows who holds a token') && cap1.includes(`📈 ${ROWS.length} stock tokens on Robinhood Chain, BNB Chain and Solana`) && cap1.includes('🔔 alerts right here') && cap1.includes('🤖 Gully AI answers') && cap1.includes('Information only, not investment advice.') && cap1.length < 1024 && an1.body.parse_mode === 'HTML', cap1)
+  check('the caption: welcome, Gully Labs, the live count of stock tokens, alerts, Zayden, Holder Map + Security, not advice', cap1.startsWith('👋 <b>Welcome to Gully Labs</b>: Web3 and DeFi tools you can use today.') && cap1.includes('<b>Gully Labs</b> · see if stock tokens trade above or below the real share price.') && cap1.includes('Holder Map shows who holds a token') && cap1.includes(`📈 ${ROWS.length} stock tokens on Robinhood Chain, BNB Chain and Solana`) && cap1.includes('🔔 alerts right here') && cap1.includes('🤖 Zayden answers') && cap1.includes('Information only, not investment advice.') && cap1.length < 1024 && an1.body.parse_mode === 'HTML', cap1)
   const menuKb = an1?.body.reply_markup?.inline_keyboard ?? []
-  check('the banner carries the main menu: 📱 Open app, then 10 buttons in 5 rows (no launches since 2026-11-08)', menuKb.length === 6 && flat(menuKb).length === 11 && JSON.stringify(flat(menuKb).map((b) => b.text)) === JSON.stringify(['📱 Open app', '📈 Stocks', '🔥 Top gaps', '🚀 Movers', '🔔 My alerts', '🤖 Gully AI', '👥 Holder Map', '🛡 Security', '💼 App dashboard ↗', '🧭 More', '⚙️ Settings']))
+  check('the banner carries the main menu: 📱 Open app, then 10 buttons in 5 rows (no launches since 2026-11-08)', menuKb.length === 6 && flat(menuKb).length === 11 && JSON.stringify(flat(menuKb).map((b) => b.text)) === JSON.stringify(['📱 Open app', '📈 Stocks', '🔥 Top gaps', '🚀 Movers', '🔔 My alerts', '🤖 Zayden', '👥 Holder Map', '🛡 Security', '💼 App dashboard ↗', '🧭 More', '⚙️ Settings']))
   check('📱 Open app is an inline web_app button to the Mini App (private chat)', menuKb[0]?.[0]?.web_app?.url === 'https://gullylabs.xyz/tg' && menuKb[0][0].callback_data === undefined && menuKb[0][0].url === undefined)
   check('the menu: App dashboard is a url button, the others are routes', button(menuKb, /App dashboard/)?.url === 'https://app.gullylabs.xyz' && JSON.stringify(data(menuKb)) === JSON.stringify(['stk', 'top', 'mv:24h', 'ma', 'ai', 'hm', 'sec', 'more', 'set']))
   const storedBanner = JSON.parse(fs.readFileSync(path.join(tmp, 'telegram.json'), 'utf8')).banner
@@ -392,7 +392,7 @@ try {
 
   /* ---------------------------------------------------------------- /ask --- */
   await say(privateChat(600), '/ask how do alerts work?')
-  check('/ask without ANTHROPIC_API_KEY says Gully AI is not available yet', /not available yet/.test(lastText(600)) && claudeCalls.length === 0)
+  check('/ask without ANTHROPIC_API_KEY says Zayden is not available yet', /not available yet/.test(lastText(600)) && claudeCalls.length === 0)
   process.env.ANTHROPIC_API_KEY = `sk-ant-test-${crypto.randomBytes(12).toString('hex')}`
   await say(privateChat(601), '/ask how do Telegram alerts work?')
   const askView = view(601)
@@ -696,7 +696,7 @@ try {
   const keepOne = await dev.post('/api/developer/alerts', { name: 'Keep one', condition: { type: 'gap', pct: 2 }, telegram: true })
   check('a gap alert can still be created for the linked chat', keepOne.status === 201, `${keepOne.status} ${keepOne.data?.error ?? ''}`)
 
-  /* -------------------------------------------------------------- Gully AI --- */
+  /* -------------------------------------------------------------- Zayden --- */
   const askedQ = []
   tg.setAskForTest(async (chatId, q) => {
     askedQ.push([chatId, q])
@@ -704,11 +704,11 @@ try {
   })
   const c850 = privateChat(850)
   await press(c850, 'ai', { msgId: null })
-  check('🤖 Gully AI: an intro screen and a force_reply prompt', calls.some((c) => c.method === 'sendMessage' && c.body.chat_id === '850' && c.body.reply_markup?.force_reply === true && /^🤖 Ask Zayden:/.test(c.body.text)) && /Gully AI<\/b>\nAnswers from the Gully Labs docs/.test(view(850).text) && data(view(850).kb).includes('aiq:0'))
+  check('🤖 Zayden: an intro screen and a force_reply prompt', calls.some((c) => c.method === 'sendMessage' && c.body.chat_id === '850' && c.body.reply_markup?.force_reply === true && /^🤖 Ask Zayden:/.test(c.body.text)) && /Zayden<\/b>\nAnswers from the Gully Labs docs/.test(view(850).text) && data(view(850).kb).includes('aiq:0'))
   await say(c850, 'What do the plans include?')
   const ai = view(850)
-  check('Gully AI: the answer, escaped, with at most 3 source url buttons', askedQ.at(-1)?.[1] === 'What do the plans include?' && ai.text.includes('Plans &lt;b&gt;x&lt;/b&gt; and bold.') && flat(ai.kb).filter((b) => b.url).length === 3 && flat(ai.kb).filter((b) => b.url).every((b) => /^https:\/\/docs\.gullylabs\.xyz\/p[123]$/.test(b.url)))
-  check('Gully AI: [💬 Ask another] [🏠 Menu]', JSON.stringify(ai.kb.at(-1).map((b) => b.text)) === JSON.stringify(['💬 Ask another', '🏠 Menu']))
+  check('Zayden: the answer, escaped, with at most 3 source url buttons', askedQ.at(-1)?.[1] === 'What do the plans include?' && ai.text.includes('Plans &lt;b&gt;x&lt;/b&gt; and bold.') && flat(ai.kb).filter((b) => b.url).length === 3 && flat(ai.kb).filter((b) => b.url).every((b) => /^https:\/\/docs\.gullylabs\.xyz\/p[123]$/.test(b.url)))
+  check('Zayden: [💬 Ask another] [🏠 Menu]', JSON.stringify(ai.kb.at(-1).map((b) => b.text)) === JSON.stringify(['💬 Ask another', '🏠 Menu']))
   const nAi = sent(850).length
   await press(c850, 'ai!', { msgId: ai.id })
   check('Ask another sends a new prompt and leaves the answer untouched', sent(850).length === nAi + 1 && sent(850).at(-1).body.reply_markup?.force_reply === true && !calls.slice(-3).some((c) => c.method === 'editMessageText' && c.body.message_id === ai.id))
@@ -717,11 +717,11 @@ try {
   await press(c850, 'aiq:1', { msgId: null })
   check('an example question is answered', askedQ.at(-1)?.[1] === 'What does the gap measure?')
   ui.clearStatesForTest()
-  await say(c850, 'after a restart?', 850, { reply_to_message: { message_id: 5, from: { id: BOT_ID, is_bot: true }, text: '🤖 Ask Gully AI: type your question about Gully Labs, the tracker, alerts or plans.' } })
-  check('Gully AI: a reply to the prompt works without state', askedQ.at(-1)?.[1] === 'after a restart?')
+  await say(c850, 'after a restart?', 850, { reply_to_message: { message_id: 5, from: { id: BOT_ID, is_bot: true }, text: '🤖 Ask Zayden: type your question about Gully Labs, the tracker, alerts or plans.' } })
+  check('Zayden: a reply to the prompt works without state', askedQ.at(-1)?.[1] === 'after a restart?')
   tg.setAskForTest(null)
 
-  /* ------------------------------------------------- Gully AI in groups (AI_TG_MODES) --- */
+  /* ------------------------------------------------- Zayden in groups (AI_TG_MODES) --- */
   {
     const grp = { id: -100901, type: 'supergroup', title: 'Dev chat' }
     const asked = []
@@ -824,15 +824,15 @@ try {
   const kbCalls = calls.filter((c) => c.body?.reply_markup?.inline_keyboard)
   check('web_app buttons only go to private chats (Telegram refuses them in groups)', kbCalls.some((c) => Number(c.body.chat_id) < 0) && !kbCalls.some((c) => Number(c.body.chat_id) < 0 && flat(c.body.reply_markup.inline_keyboard).some((b) => b.web_app)))
   // Plain words for everyone (owner, 2026-10-18): no source names, no technical terms, no raw timestamps on any
-  // screen, alert or button. Gully AI's answers come from the docs and may name the API, so they are left out.
+  // screen, alert or button. Zayden's answers come from the docs and may name the API, so they are left out.
   const JARGON = /api\.|\bAPI\b|(?<!Gully )\bRPC\b|\bfeeds?\b|\bUTC\b|endpoint|indexer|\bpool\b|not reported|unreadable|on[- ]chain|fair price|\d{4}-\d{2}-\d{2} \d{2}:\d{2}/i
-  const shownTexts = calls.filter((c) => VIEW.has(c.method) || c.method === 'answerCallbackQuery').map((c) => c.body.text ?? c.body.caption ?? '').filter((x) => !/^<b>🤖 (Zayden · )?Gully AI<\/b>/.test(x))
-  const buttonTexts = calls.flatMap((c) => flat(c.body?.reply_markup?.inline_keyboard).map((b) => b.text)).filter((x) => !/^📄 \[\d\] /.test(x)) // Gully AI's source buttons carry doc titles
+  const shownTexts = calls.filter((c) => VIEW.has(c.method) || c.method === 'answerCallbackQuery').map((c) => c.body.text ?? c.body.caption ?? '').filter((x) => !/^<b>🤖 (Zayden · )?Zayden<\/b>/.test(x))
+  const buttonTexts = calls.flatMap((c) => flat(c.body?.reply_markup?.inline_keyboard).map((b) => b.text)).filter((x) => !/^📄 \[\d\] /.test(x)) // Zayden's source buttons carry doc titles
   const descriptions = cmdList.map((c) => c.description)
   const jargon = [...shownTexts, ...buttonTexts, ...descriptions].filter((x) => JARGON.test(x))
-  check(`plain words: no screen, alert, toast, button or command says "api.", "API", "RPC" (the product name Gully RPC is fine), "feed", "UTC", "pool", "on-chain" or a raw time (${shownTexts.length} texts, ${buttonTexts.length} buttons)`, shownTexts.length > 100 && jargon.length === 0, jargon.slice(0, 3).join(' | '))
+  check(`plain words: no screen, alert, toast, button or command says "api.", "API", "RPC" (the product name Railhaus is fine), "feed", "UTC", "pool", "on-chain" or a raw time (${shownTexts.length} texts, ${buttonTexts.length} buttons)`, shownTexts.length > 100 && jargon.length === 0, jargon.slice(0, 3).join(' | '))
   const moreUrls = flat(ui.moreView().keyboard).map((b) => b.url).filter(Boolean)
-  check('More: every product on its own domain plus the Gully Chain news, deploys and Discord links, no waitlist', ['https://routerhouse.xyz', 'https://cairnfeeds.xyz', 'https://gullycore.xyz', 'https://swoopads.xyz', 'https://gullyid.xyz', 'https://gullypay.xyz', 'https://gullyrpc.xyz', 'https://gullychain.xyz', 'https://holdermaps.xyz', 'https://gullysecurity.xyz', 'https://gullyai.xyz', 'https://icekut.xyz', 'https://t.me/GullyChain', 'https://t.me/GullyChainDeploys', 'https://discord.com/invite/tY2ErsNNBp'].every((u) => moreUrls.includes(u)) && !/waitlist/i.test(ui.moreView().text) && !/GullyChain/.test(ui.moreView().text + flat(ui.moreView().keyboard).map((b) => b.text).join(' ')) && !/not audited|unaudited/i.test(ui.moreView().text), JSON.stringify(moreUrls))
+  check('More: every product on its own domain, no retired chain link, no waitlist', ['https://routerhouse.xyz', 'https://cairnfeeds.xyz', 'https://gullycore.xyz', 'https://swoopads.xyz', 'https://oriden.xyz', 'https://tendrahq.xyz', 'https://railhaus.xyz', 'https://morionhq.xyz', 'https://holdermaps.xyz', 'https://gullysecurity.xyz', 'https://askzayden.xyz', 'https://icekut.xyz', 'https://discord.com/invite/tY2ErsNNBp'].every((u) => moreUrls.includes(u)) && !/waitlist/i.test(ui.moreView().text) && !moreUrls.some((u) => /GullyChain/i.test(u)) && !/GullyChain/.test(ui.moreView().text + flat(ui.moreView().keyboard).map((b) => b.text).join(' ')) && !/not audited|unaudited/i.test(ui.moreView().text), JSON.stringify(moreUrls))
   const chainlink = shownTexts.filter((x) => /Chainlink/.test(x))
   check('Chainlink is named at most once per screen, and only in the help text', chainlink.every((x) => /Gully Labs bot/.test(x) && x.split('Chainlink').length === 2), chainlink.filter((x) => !/Gully Labs bot/.test(x)).slice(0, 2).join(' | '))
   check('"Information only" appears at most once per screen', shownTexts.every((x) => x.split(/information only/i).length <= 2), shownTexts.find((x) => x.split(/information only/i).length > 2))

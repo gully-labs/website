@@ -4,7 +4,7 @@ import { useLocation } from 'react-router'
 import { scrollBehavior } from './LayoutNav'
 
 /** A round "back to top" button, shown on long pages once you are well down them. It sits in the
-    layout's bottom-right dock, left of the Gully AI button (Layout.tsx), so the two never overlap. */
+    layout's bottom-right dock, left of the Zayden button (Layout.tsx), so the two never overlap. */
 export function BackToTop() {
   const [show, setShow] = useState(false)
   const { pathname } = useLocation()

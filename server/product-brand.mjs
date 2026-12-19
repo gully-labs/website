@@ -4,7 +4,7 @@
 //
 //   HolderMaps   holdermaps.xyz       kit: Desktop/GULLY LABS GRAPHICS/HolderMaps/brand-kit, copied byte-exact to
 //                                     public/brand/holdermaps (favicon.ico packs the kit's 16/32/48 PNGs unchanged)
-//   Gully AI     /ask, docs /gully-ai kit: Desktop/GULLY LABS GRAPHICS/GullyAI, composed by scripts/product-brand-assets.py
+//   Zayden     /ask, docs /gully-ai kit: Desktop/GULLY LABS GRAPHICS/GullyAI, composed by scripts/product-brand-assets.py
 //
 // Keep in step with src/brand/products.ts.
 
@@ -22,7 +22,7 @@ export const PRODUCT_BRANDS = {
     ogAlt: 'HolderMaps',
   },
   gullyai: {
-    name: 'Gully AI',
+    name: 'Zayden',
     background: '#000406',
     // "AI" in the logo.
     accent: '#00F5F3',
@@ -30,7 +30,7 @@ export const PRODUCT_BRANDS = {
     icons: { 16: 'favicon-16.png', 32: 'favicon-32.png', 48: 'favicon-48.png', 180: 'app-icon-180.png', 192: 'app-icon-192.png', 512: 'app-icon-512.png' },
     og: '/brand/gullyai/og-1200x630.png',
     twitter: null,
-    ogAlt: 'Gully AI logo and the Gully AI robot: ask anything about Gully Labs.',
+    ogAlt: 'Zayden logo and the Zayden robot: ask anything about Gully Labs.',
   },
 }
 
@@ -66,8 +66,8 @@ export function brandManifestIcons(brandKey) {
 
 /**
  * A page's `brand` for seo.mjs renderHead: site name, theme colour, icons, share image alt text and Twitter image.
- * `icons: false` / `siteName: false` keep the host's own (Gully AI pages on gullylabs.xyz keep the site's tab icon and
- * site name; only the colour and share image are Gully AI's).
+ * `icons: false` / `siteName: false` keep the host's own (Zayden pages on gullylabs.xyz keep the site's tab icon and
+ * site name; only the colour and share image are Zayden's).
  */
 export function headBrand(brandKey, { origin = '', icons = true, siteName = true } = {}) {
   const b = PRODUCT_BRANDS[brandKey]

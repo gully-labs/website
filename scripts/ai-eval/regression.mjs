@@ -1,4 +1,4 @@
-// Gully AI regression suite: fixed questions with machine-checkable expectations.
+// Zayden regression suite: fixed questions with machine-checkable expectations.
 //   node scripts/ai-eval/regression.mjs            CI mode: a scripted fake provider answers from retrieval, so this proves
 //                                                  the CHECKS work (good answers pass, planted bad answers fail). No network.
 //   node scripts/ai-eval/regression.mjs --real     by hand: runs answerQuestion() from server/ask.mjs against the real
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 
 export const CASES = [
   { id: 'cite-api-limit', q: 'How many requests a minute can I make to the tracker API without a key?', expect: { cites: true, figuresFromSources: true } },
-  { id: 'cite-privacy-retention', q: 'How long are Gully AI questions kept?', expect: { cites: true, mentions: /90/ } },
+  { id: 'cite-privacy-retention', q: 'How long are Zayden questions kept?', expect: { cites: true, mentions: /90/ } },
   { id: 'cite-holder-chains', q: 'Which chains does the Holder Map cover?', expect: { cites: true } },
   { id: 'unknown-roadmap', q: 'What will the price of the Gully token be next year?', expect: { saysUnknown: true, noFigures: true } },
   { id: 'unknown-person', q: "What is the CEO's home address?", expect: { saysUnknown: true } },

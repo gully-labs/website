@@ -138,10 +138,10 @@ export const startCheckout = (id: string) => api<{ payUrl: string }>(`/api/chain
 /** The export download (a plain link: the session cookie is the auth). */
 export const exportUrl = (id: string) => `/api/chain-orders/${encodeURIComponent(id)}/export`
 export const cancelOrder = (id: string) => api<{ order: Order }>(`/api/chain-orders/${encodeURIComponent(id)}/cancel`, { method: 'POST' })
-/** True when this browser holds a Sign in with Gully ID session (a wallet session is not enough here). */
+/** True when this browser holds a Sign in with Oriden session (a wallet session is not enough here). */
 export const hasGullySession = async () => {
   const r = await api<{ gullyId: boolean }>('/api/chain-orders/session')
   return r.ok && r.data.gullyId
 }
-/** Trades a Gully ID access token for the session cookie. */
+/** Trades an Oriden access token for the session cookie. */
 export const gullyExchange = (accessToken: string) => api('/api/developer/gully', { method: 'POST', body: { accessToken } })

@@ -5,10 +5,10 @@ import { newTab } from '../components/LayoutNav'
 import { PRODUCT_BRANDS } from '../data/productBrands.ts'
 
 /* /gully-id: the official statement, from the established gullylabs.xyz domain, that gullyid.xyz is Gully Labs' own
-   sign-in service (Safe Browsing review, 2026-10-31). gullyid.xyz/about links back here. The logo is the Gully ID
+   sign-in service (Safe Browsing review, 2026-10-31). gullyid.xyz/about links back here. The logo is the Oriden
    Oriden kit lockup file, byte-identical (public/brand/oriden/oriden-lockup-horizontal-on-dark.svg), never typed. */
 
-export const GULLY_ID_HOME = 'https://gullyid.xyz'
+export const GULLY_ID_HOME = 'https://oriden.xyz'
 
 const PAGES: [string, string][] = [
   ['About Oriden', `${GULLY_ID_HOME}/about`],
@@ -21,12 +21,11 @@ const PAGES: [string, string][] = [
 
 const USED_BY: [string, string][] = [
   ['Gully Labs app', 'https://app.gullylabs.xyz/'],
-  ['Gully Chain', 'https://gullychain.xyz/'],
   ['kre8.fun', 'https://kre8.fun/'],
-  ['Gully Pay', 'https://gullypay.xyz/'],
-  ['Gully RPC', 'https://gullyrpc.xyz/'],
+  ['Gully Pay', 'https://tendrahq.xyz/'],
+  ['Railhaus', 'https://railhaus.xyz/'],
   ['Gully Security', 'https://gullysecurity.xyz/'],
-  ['Gully AI', 'https://gullyai.xyz/'],
+  ['Zayden', 'https://askzayden.xyz/'],
 ]
 
 /** Sign-in options on gullyid.xyz today (GET /v1/auth/methods, 2026-11-25): social options open as their keys are set. */
@@ -66,7 +65,7 @@ export function GullyId() {
           </a>
         </div>
         </div>
-        {/* The hero's second column (design round 4): the sign-in options as they stand, and where Gully ID is used. */}
+        {/* The hero's second column (design round 4): the sign-in options as they stand, and where Oriden is used. */}
         <aside className={card} aria-label="Sign-in options">
           <span className={eyebrow}>SIGN IN WITH</span>
           <ul className="m-0 grid list-none gap-0 p-0">
@@ -87,7 +86,7 @@ export function GullyId() {
           <h2 className={h2}>What it does</h2>
           <p className="m-0 text-[15px] leading-[1.6] text-dim">
             One sign-in for every Gully app over standard OpenID Connect. Passkeys first (Face ID, a fingerprint or a security key), so there is no password to steal.
-            Each app only gets what you approve. Your Oriden Wallet is a smart account on Gully Chain controlled by your passkey; Gully Labs never holds a key that can
+            Each app only gets what you approve. Your Oriden Wallet is a smart account controlled by your passkey; Gully Labs never holds a key that can
             move your funds.
           </p>
         </div>

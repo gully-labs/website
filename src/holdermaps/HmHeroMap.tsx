@@ -37,7 +37,7 @@ export const EXAMPLES: (Pick & { label: string })[] = [
   { ...hop('robinhood', 'TSLA', 'TSLA'), label: 'TSLA' },
 ]
 const MIN_WALLETS = 8
-const chainName = (c: string) => (c === 'gully' ? 'Gully Chain testnet' : (CHAIN_NAMES[c] ?? c))
+const chainName = (c: string) => (c === 'gully' ? 'Retired testnet' : (CHAIN_NAMES[c] ?? c))
 
 /** Bubbles and links for the canvas, the same rules as the token page's map, at the current shares. */
 function toCanvas(m: HolderMapOk, max: number, portrait: boolean) {

@@ -9,15 +9,14 @@ import { usePoll } from './poll'
 import { mono, panel, panelTitle } from './styles'
 
 /* The public Overview of the Gully Labs App (owner, 2026-11-09: every Gully app is public by default; read views work
-   signed out, the wallet or Gully ID is asked at the action). Signed out, app.gullylabs.xyz shows what is public about
+   signed out, the wallet or Oriden is asked at the action). Signed out, app.gullylabs.xyz shows what is public about
    the services Gully Labs runs, read from the same public endpoints the landing uses and nothing else:
-     /api/hub           every Gully surface probed each minute (state, response time), the Gully Chain head
-     /api/hub/products  Gully Chain transactions per hour, holder maps opened per day, security scans per day
-     /api/hub/live      Gully ID sign-ins per hour (public stats)
+     /api/hub           every Gully surface probed each minute (state, response time)
+     /api/hub/products  holder maps opened per day, security scans per day
+     /api/hub/live      Oriden sign-ins per hour (public stats)
    No account data: Keys, Billing, Team, Settings and every /api/developer/* read stay behind sign-in (Dashboard.tsx).
    Live UI: gl-stat tiles that count up and gl-chart bars that never draw an empty frame (GlLive.tsx). */
 
-const PT = 'America/Los_Angeles'
 const hourMs = (t: string | number) => (typeof t === 'number' ? (t < 1e12 ? t * 1000 : t) : Date.parse(t))
 const fmt = (n: number) => n.toLocaleString('en-US')
 const DOT: Record<ReturnType<typeof hubState>, string> = { up: 'bg-green', down: 'bg-error', coming: 'bg-faint', reading: 'bg-line-strong' }
@@ -75,11 +74,9 @@ export function PublicOverview() {
   const live = usePoll<HubLive>('/api/hub/live', 60_000)
   const svcs = (hub.data?.services ?? []).filter((s) => s.state !== 'coming')
   const up = hub.data ? svcs.filter((s) => hubState(s) === 'up').length : null
-  const head = live.data?.head?.block ?? hub.data?.chain?.head ?? null
-  const chainHourly = prod.data?.chain?.hourly ?? []
-  const txs: LivePoint[] = chainHourly.map((h) => [hourMs(h.t), h.txs ?? 0] as LivePoint).filter(([t]) => Number.isFinite(t))
   const signins: LivePoint[] = (live.data?.id?.hourly ?? []).map((h) => [hourMs(h.hour), h.n] as LivePoint).filter(([t]) => Number.isFinite(t))
   const maps = prod.data?.holders ?? null
+  const mapsDaily: LivePoint[] = (maps?.daily ?? []).map((d) => [Date.parse(d.day), d.maps] as LivePoint).filter(([t]) => Number.isFinite(t))
   const scans = prod.data?.security ?? null
   const loading = { hub: !hub.data && !hub.error && !hub.timedOut, prod: !prod.data && !prod.error && !prod.timedOut, live: !live.data && !live.error && !live.timedOut }
   return (
@@ -91,26 +88,25 @@ export function PublicOverview() {
           Every figure is read live from the Gully Labs services; a source that cannot be read says so. Sign in to see your own keys, usage, billing and team.
         </p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="public-kpis">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="public-kpis">
         <Tile label="SURFACES ANSWERING" value={up !== null && svcs.length ? Math.round((up / svcs.length) * 1000) / 10 : null} unit="percent" note={hub.data ? `${up} of ${svcs.length} surfaces, checked each minute` : hub.error ? 'Status unreadable right now' : 'Reading…'} loading={loading.hub} />
-        <Tile label="GULLY CHAIN BLOCK" value={head} note="latest block, chain 485590 (testnet)" spark={chainHourly.slice(-12).map((h) => h.txs ?? 0)} loading={loading.live && loading.hub} />
         <Tile label="ORIDEN SIGN-INS" value={live.data?.id?.signins24h ?? null} note={live.data?.id ? 'last 24 hours, every app' : live.error ? 'Oriden stats unreadable right now' : 'Reading…'} spark={(live.data?.id?.hourly ?? []).slice(-12).map((h) => h.n)} loading={loading.live} />
         <Tile label="HOLDER MAPS TODAY" value={maps ? maps.today : null} note={maps ? `${fmt(maps.tokens)} tokens mapped today` : prod.error ? 'Map counter unreadable right now' : 'Reading…'} spark={maps?.daily.slice(-12).map((d) => d.maps)} loading={loading.prod} />
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
-        <section className={panel} aria-labelledby="pub-chain">
-          <h2 id="pub-chain" className={panelTitle}>
-            Gully Chain transactions per hour
+        <section className={panel} aria-labelledby="pub-maps">
+          <h2 id="pub-maps" className={panelTitle}>
+            Holder maps opened per day
           </h2>
-          <LiveChart series={txs} kind="bars" unit="plain" height={160} empty={prod.error ? 'The indexer did not answer' : 'No transactions in the last 24 hours'} loading={loading.prod} label="Gully Chain testnet transactions per hour, last 24 hours (Pacific time)" />
-          <span className={mono}>indexer.gullychain.xyz · hours in {PT === 'America/Los_Angeles' ? 'PT' : PT}</span>
+          <LiveChart series={mapsDaily} kind="bars" unit="plain" height={160} empty={prod.error ? 'The map counter did not answer' : 'No maps opened yet'} loading={loading.prod} label="Holder maps opened per day" />
+          <span className={mono}>HolderMaps public counter</span>
         </section>
         <section className={panel} aria-labelledby="pub-id">
           <h2 id="pub-id" className={panelTitle}>
             Oriden sign-ins per hour
           </h2>
           <LiveChart series={signins} kind="bars" unit="plain" height={160} empty={live.error ? 'Oriden stats did not answer' : 'No sign-ins in the last 24 hours'} loading={loading.live} label="Oriden sign-ins per hour, last 24 hours (Pacific time)" />
-          <span className={mono}>gullyid.xyz/v1/stats/public · hours in PT</span>
+          <span className={mono}>Oriden public stats · hours in PT</span>
         </section>
       </div>
       <Services hub={hub.data} />

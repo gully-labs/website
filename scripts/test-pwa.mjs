@@ -39,7 +39,7 @@ async function ctxFor({ width = 1440, height = 900, mobile = false, signedIn = f
   const ctx = await browser.newContext({ viewport: { width, height }, ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}), ...(userAgent ? { userAgent } : {}), serviceWorkers: 'allow' })
   if (signedIn) await ctx.addCookies([{ name: 'gl_dev', value: COOKIE, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }])
   await ctx.route(/^https?:\/\/(?!localhost[:/]|127\.0\.0\.1[:/])/, (route) => route.abort('blockedbyclient'))
-  // The Gully AI button shows only when the server has a key: this server has none, and the layout checks need the button.
+  // The Zayden button shows only when the server has a key: this server has none, and the layout checks need the button.
   await ctx.route('**/api/ask/status', (route) => route.fulfill({ json: { configured: true } }))
   return ctx
 }
@@ -348,7 +348,7 @@ const overlap = (a, b) => !!a && !!b && a.x < b.x + b.width && b.x < a.x + a.wid
 const hscroll = (page) => page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
 
 await step('layout at 390 px', async () => {
-  // Site: the install card, then the update card, beside the dock (Back to top and Gully AI).
+  // Site: the install card, then the update card, beside the dock (Back to top and Zayden).
   const ctx = await ctxFor({ width: 390, height: 844, mobile: true })
   const page = await ctx.newPage()
   await page.goto(BASE + '/pricing')
@@ -359,7 +359,7 @@ await step('layout at 390 px', async () => {
   await page.waitForTimeout(400)
   let c = await box(installCard(page))
   let f = await box(fab)
-  check('site 390: the install card is inside the viewport and does not overlap the Gully AI button', c.x >= 0 && c.x + c.width <= 390 && c.y >= 0 && c.y + c.height <= 844 && !overlap(c, f), `card ${JSON.stringify(c)} fab ${JSON.stringify(f)}`)
+  check('site 390: the install card is inside the viewport and does not overlap the Zayden button', c.x >= 0 && c.x + c.width <= 390 && c.y >= 0 && c.y + c.height <= 844 && !overlap(c, f), `card ${JSON.stringify(c)} fab ${JSON.stringify(f)}`)
   check('site 390: the install card is compact (one row)', c.height <= 72, `${Math.round(c.height)} px`)
   let [sw, vw] = await hscroll(page)
   check('site 390: no horizontal scroll with the install card', sw <= vw, `${sw} / ${vw}`)
@@ -395,10 +395,10 @@ await step('layout at 390 px', async () => {
   c = await box(page.getByTestId('pwa-update-card'))
   f = await box(fab)
   ;[sw, vw] = await hscroll(page)
-  check('site 390: the update card is inside the viewport, clear of the Gully AI button, no horizontal scroll', c.x >= 0 && c.x + c.width <= 390 && !overlap(c, f) && sw <= vw, `card ${JSON.stringify(c)} fab ${JSON.stringify(f)} scroll ${sw}/${vw}`)
+  check('site 390: the update card is inside the viewport, clear of the Zayden button, no horizontal scroll', c.x >= 0 && c.x + c.width <= 390 && !overlap(c, f) && sw <= vw, `card ${JSON.stringify(c)} fab ${JSON.stringify(f)} scroll ${sw}/${vw}`)
   await ctx.close()
 
-  // App: the tab bar and the Gully AI button sit at the bottom; the card sits above both.
+  // App: the tab bar and the Zayden button sit at the bottom; the card sits above both.
   const actx = await ctxFor({ width: 390, height: 844, mobile: true, signedIn: true })
   const ap = await actx.newPage()
   await ap.goto(BASE + '/app')
@@ -412,7 +412,7 @@ await step('layout at 390 px', async () => {
   f = await box(afab)
   const tabs = await box(ap.getByTestId('tab-bar'))
   ;[sw, vw] = await hscroll(ap)
-  check('app 390: the install card clears the Gully AI button and the tab bar, inside the viewport, no horizontal scroll', c.x >= 0 && c.x + c.width <= 390 && !overlap(c, f) && !overlap(c, tabs) && sw <= vw, `card ${JSON.stringify(c)} fab ${JSON.stringify(f)} tabs ${JSON.stringify(tabs)}`)
+  check('app 390: the install card clears the Zayden button and the tab bar, inside the viewport, no horizontal scroll', c.x >= 0 && c.x + c.width <= 390 && !overlap(c, f) && !overlap(c, tabs) && sw <= vw, `card ${JSON.stringify(c)} fab ${JSON.stringify(f)} tabs ${JSON.stringify(tabs)}`)
   await actx.close()
 
   // Desktop widths too.
@@ -427,7 +427,7 @@ await step('layout at 390 px', async () => {
     const dc = await box(installCard(dp))
     const df = await box(dp.getByTestId('ask-fab'))
     const [dsw, dvw] = await hscroll(dp)
-    check(`site ${w}: the install card clears the Gully AI button, no horizontal scroll`, !overlap(dc, df) && dsw <= dvw, `card ${JSON.stringify(dc)} fab ${JSON.stringify(df)}`)
+    check(`site ${w}: the install card clears the Zayden button, no horizontal scroll`, !overlap(dc, df) && dsw <= dvw, `card ${JSON.stringify(dc)} fab ${JSON.stringify(df)}`)
     await dctx.close()
   }
 })

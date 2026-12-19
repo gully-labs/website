@@ -64,11 +64,11 @@ export const GULLY_PRODUCT_BRANDS: Record<BrandKey, ProductBrand> = {
     note: 'The Gully Core kit ships no 1200x630 share image: og is its X banner scaled onto its own cream ground (scripts/gully-core-og.py), nothing redrawn.',
   },
   chain: {
-    name: 'Gully Chain',
-    kit: 'Gully Chain kit v4 (2026-10-30), icon-only: the name comes from its badge',
+    name: 'Morion',
+    kit: 'Morion kit C "Shard" (owner 2026-12-16): the chain that replaces the retired test chain; not live yet',
     ownKit: true,
-    icon: { src: '/brand/web/logos/gc-icon.svg', source: `${GLG}/Gully Chain/brand-kit-v4/logo/gc-icon.svg`, sha256: '4f86d2a0c2bb1afda317f21ae7c2198564ca61241f2c48cc75df1cb87033739b', w: 220, h: 220, ground: false },
-    logo: { src: '/brand/products/gc-badge-dark.png', source: `${GLG}/Gully Chain/brand-kit-v4/badge-dark.png`, sha256: '8ca009ecda8e77d99376532634d06e67815b971119edb3f4f97f4467aa7863e9', w: 960, h: 256 },
+    icon: { src: '/brand/products/morion-mark-on-dark.svg', source: 'Desktop/PROJECTS/gully-ops/sites/_shared/family-strip/marks/morion-mark-on-dark.svg', sha256: 'fa1c3fd1b5c8a86e6030cadd9a7c0f6c0bd3d9ed64053f524d099f6b706a7e38', w: 100, h: 100, ground: false },
+    logo: { src: '/brand/products/morion-lockup-horizontal-on-dark.svg', source: 'Desktop/PROJECTS/gully-protocol/design/morion-brand-2026-12-16/kit/logo/morion-lockup-horizontal-on-dark.svg', sha256: '7137d13a04c4d03d7c06ca0be67d0b083b0e4452ac63dbd31041d9ec9ca150f3', w: 508, h: 93 },
   },
   kre8: {
     name: 'kre8',

@@ -6,7 +6,7 @@ import { gullyIdAccessToken } from '../developers/gullyId'
 import { deliveryLabel, gullyExchange, hasGullySession, usd, type Quote, type QuoteLine } from './chainApi'
 
 /* The pieces the wizard and the order page share. The site's own header and footer come from the Layout the routes sit in
-   (src/router.tsx); this file adds the Gully ID chip to that header, the page frame, the chain diagram and the price card. */
+   (src/router.tsx); this file adds the Oriden chip to that header, the page frame, the chain diagram and the price card. */
 
 /** The page body: one column of cards under the site header. */
 export function ChainShell({ children }: { children: ReactNode }) {
@@ -15,7 +15,7 @@ export function ChainShell({ children }: { children: ReactNode }) {
 
 export const SESSION_EVENT = 'gl-gid-session'
 
-/** Gully ID session state for this browser; it follows a sign-in made anywhere on the page. */
+/** Oriden session state for this browser; it follows a sign-in made anywhere on the page. */
 export function useGullySession(): boolean | null {
   const [state, setState] = useState<boolean | null>(null)
   useEffect(() => {
@@ -31,7 +31,7 @@ export function useGullySession(): boolean | null {
   return state
 }
 
-/** The Gully ID account chip, placed in the site header's right-hand group. Signed out it starts the sign-in. */
+/** The Oriden account chip, placed in the site header's right-hand group. Signed out it starts the sign-in. */
 export function GullyIdChip() {
   const state = useGullySession()
   const [busy, setBusy] = useState(false)
