@@ -4,8 +4,8 @@
 //   GET    /api/admin/integrations          { groups: [{ id, title, body, fields: [{ name, label, hint, optional,
 //                                            dflt, set, updatedAt, updatedBy }] }], stepUp: { via, until } }
 //                                            Never a value: only set or unset, and who changed it when.
-//   PUT    /api/admin/integrations/:NAME    { value }  write it (passkey step-up within 5 minutes)
-//   DELETE /api/admin/integrations/:NAME              remove it (passkey step-up within 5 minutes)
+//   PUT    /api/admin/integrations/:NAME    { value }  write it (passkey step-up within 60 minutes)
+//   DELETE /api/admin/integrations/:NAME              remove it (passkey step-up within 60 minutes)
 //
 // A write needs an Oriden admin session (the break-glass ADMIN_TOKEN is refused: it has no passkey) whose passkey
 // step-up (admin-auth.mjs GET /auth/gully/stepup) is at most 5 minutes old, the session's CSRF bearer (admin.mjs), and
@@ -223,7 +223,7 @@ export async function handleIntegrationsAdmin(req, res, url) {
     if (req.method !== 'POST') return json(res, 405, { error: 'POST only' }, { Allow: 'POST' }), true
     if (!BOT_GROUPS.some((g) => g.actions?.some((a) => a.id === act))) return json(res, 404, { error: 'not found' }), true
     if (!s) return json(res, 403, { code: 'gully_id_required', error: 'Sign in with Oriden first. The admin token cannot.' }), true
-    if (!stepUpUntil(s)) return json(res, 401, { code: 'step_up_required', error: 'Confirm with your passkey first (valid 5 minutes).', stepup: '/auth/gully/stepup' }), true
+    if (!stepUpUntil(s)) return json(res, 401, { code: 'step_up_required', error: 'Confirm with your passkey first (it holds for 60 minutes).', stepup: '/auth/gully/stepup' }), true
     if (!writes.take(s.sub)) return json(res, 429, { code: 'rate_limited', error: 'Too many changes. Wait a few minutes.' }), true
     const r = await runBotAction(act, (n) => botSetting(n), checkFetch())
     audit(s.sub, act, 'action', r.result)
@@ -250,7 +250,7 @@ export async function handleIntegrationsAdmin(req, res, url) {
     return json(res, 404, { code: 'unknown_name', error: 'That setting is not one of the integrations.' }), true
   }
   if (!s) return json(res, 403, { code: 'gully_id_required', error: 'Sign in with Oriden to change integrations. The admin token cannot.' }), true
-  if (!stepUpUntil(s)) return json(res, 401, { code: 'step_up_required', error: 'Confirm with your passkey first (valid 5 minutes).', stepup: '/auth/gully/stepup' }), true
+  if (!stepUpUntil(s)) return json(res, 401, { code: 'step_up_required', error: 'Confirm with your passkey first (it holds for 60 minutes).', stepup: '/auth/gully/stepup' }), true
   if (!writes.take(s.sub)) return json(res, 429, { code: 'rate_limited', error: 'Too many changes. Wait a few minutes.' }), true
   try {
     if (action === 'clear') {

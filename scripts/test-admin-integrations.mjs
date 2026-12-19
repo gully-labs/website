@@ -150,7 +150,16 @@ try {
     const ok = await round('/auth/gully/stepup', { cookie: owner.cookie })
     check('step-up: a fresh passkey sign-in as the same admin opens writes, back on the Integrations section', ok.r.status === 302 && ok.r.headers.location === '/?stepup=ok#integrations')
     const l = await api('/api/admin/integrations', owner)
-    check('list: shows until when the step-up holds (5 minutes)', l.data.stepUp.via === 'gully_id' && Math.abs(l.data.stepUp.until - (clock + 300_000)) < 2000)
+    check('list: shows until when the step-up holds (60 minutes)', l.data.stepUp.via === 'gully_id' && Math.abs(l.data.stepUp.until - (clock + 3_600_000)) < 2000)
+    const pop = await round('/auth/gully/stepup?popup=1', { cookie: owner.cookie })
+    const popHtml = pop.r.text
+    check('step-up in the small window: the page says confirmed and closes itself', pop.r.status === 200 && /Confirmed/.test(popHtml) && popHtml.includes('<script src="/auth/gully/confirmed.js"></script>'))
+    const js = await get('/auth/gully/confirmed.js')
+    check('the closing script is served as JavaScript', js.status === 200 && /javascript/.test(js.headers['content-type'] ?? '') && /window\.close\(\)/.test(js.text))
+    const bad = await round('/auth/gully/stepup?popup=1', { cookie: owner.cookie, amr: ['pwd'] })
+    check('a refused step-up in the small window says why and stays open', bad.r.status === 200 && /passkey/i.test(bad.r.text))
+    auth.configureAdminAuth({ now: () => clock })
+    check('after a restart the passkey confirmation still holds', !!(await api('/api/admin/integrations', owner)).data.stepUp.until)
   }
 
   {
@@ -396,8 +405,10 @@ try {
   }
 
   {
+    clock += 55 * 60_000
+    check('step-up still holds after 55 minutes', (await put(owner, 'OVH_REGION', 'GRA11')).status === 200)
     clock += 6 * 60_000
-    check('step-up expires after 5 minutes', (await put(owner, 'OVH_REGION', 'GRA11')).status === 401)
+    check('step-up expires after 60 minutes', (await put(owner, 'OVH_REGION', 'GRA11')).status === 401)
     const second = await signIn(OTHER)
     check('another admin session has its own step-up (none yet)', (await put(second, 'OVH_REGION', 'GRA11')).status === 401)
     await round('/auth/gully/stepup', { cookie: owner.cookie })

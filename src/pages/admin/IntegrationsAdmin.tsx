@@ -7,7 +7,7 @@ import { field44, goldCtl, ctl, pillCls } from './ui'
 /* Admin: Integrations (server/admin-integrations.mjs). Write-only settings the Chain Kit runner reads. The cards, names
    and hints all come from the admin API, so none of them are in this bundle. A value is typed, saved and never shown
    again: the page only says set or unset, and who changed it when. Saving or clearing needs a passkey confirmation
-   through Oriden in the last 5 minutes. Loaded on demand (AdminPage lazy-loads this file). */
+   through Oriden in the last 60 minutes, confirmed in a small window. Loaded on demand (AdminPage lazy-loads this file). */
 
 interface Field {
   name: string
@@ -320,12 +320,41 @@ export default function IntegrationsAdmin({ token }: { token: string }) {
   useEffect(() => {
     const q = new URLSearchParams(location.search).get('stepup')
     if (!q) return
-    if (q === 'ok') toastSuccess('Passkey confirmed', { detail: 'You can change integrations for 5 minutes.' })
+    if (q === 'ok') toastSuccess('Passkey confirmed', { detail: 'You can change integrations for 60 minutes.' })
     else toastError('Passkey not confirmed', { detail: q === 'not_passkey' ? 'Use a passkey, not another sign-in method.' : q === 'stale' ? 'That sign-in was too old. Try again.' : q === 'other_account' ? 'Confirm with the same Oriden account you are signed in with.' : 'Try again.' })
     history.replaceState(null, '', `${location.pathname}${location.hash}`)
   }, [])
   const until = data?.stepUp.until ?? null
   const unlocked = !!until && until > now
+  const [confirming, setConfirming] = useState(false)
+  /** One passkey tap in a small window; this page, and anything typed in it, stays. */
+  const confirm = async () => {
+    const w = window.open('/auth/gully/stepup?popup=1', 'gully-confirm', 'popup,width=480,height=720')
+    if (!w) {
+      location.href = '/auth/gully/stepup'
+      return
+    }
+    setConfirming(true)
+    const end = Date.now() + 180_000
+    try {
+      while (Date.now() < end) {
+        await new Promise((r) => setTimeout(r, 1500))
+        const closed = w.closed
+        const r = await call(token, '/api/admin/integrations', 'GET')
+        const u = (r.data as Data | null)?.stepUp.until ?? null
+        if (r.ok && u && u > Date.now()) {
+          setData(r.data as Data)
+          setNow(Date.now())
+          toastSuccess('Passkey confirmed', { detail: 'You can change integrations for 60 minutes.' })
+          return
+        }
+        if (closed) return toastError('Passkey not confirmed', { detail: 'The window closed before the passkey was confirmed. Press Confirm again.' })
+      }
+      toastError('Passkey not confirmed', { detail: 'Not confirmed in 3 minutes. Press Confirm again.' })
+    } finally {
+      setConfirming(false)
+    }
+  }
   return (
     <section className={card} aria-labelledby="admin-integrations" data-testid="admin-integrations">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -340,9 +369,9 @@ export default function IntegrationsAdmin({ token }: { token: string }) {
               <ShieldCheck size={16} aria-hidden /> Unlocked until {dateTimePT(until)}
             </span>
           ) : (
-            <a href="/auth/gully/stepup" className={goldCtl} data-testid="integrations-stepup">
-              <ShieldCheck size={16} aria-hidden /> Confirm with your passkey
-            </a>
+            <button type="button" onClick={() => void confirm()} disabled={confirming} className={goldCtl} data-testid="integrations-stepup">
+              <ShieldCheck size={16} aria-hidden /> {confirming ? 'Waiting for your passkey…' : 'Confirm with your passkey'}
+            </button>
           ))}
       </div>
       <p className="m-0 text-[14px] text-muted">Values are write-only. Once saved they are never shown again, here or anywhere else. Wallet private keys and seed phrases are refused.</p>
