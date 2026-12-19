@@ -155,7 +155,7 @@ export async function build() {
     h1: H.LANDING_HEADLINE.join(' '),
     sections: [
       sec(null, { p: [H.LANDING_LEDE] }),
-      sec('Everything in the app', { p: ['Sign in once with a wallet or Gully ID, then pick what you need.'] }),
+      sec('Everything in the app', { p: ['Sign in once with a wallet or Oriden, then pick what you need.'] }),
       ...A.APP_SERVICES.map((v) => sec(v.title, { level: 3, p: [v.benefit, v.body], list: v.steps, links: [[v.href, v.cta], ...(v.docs ? [[v.docs, `${v.title}: docs`]] : [])] })),
       sec('Try it free, no account needed', { p: ['Open it without signing in.'], links: [['/tracker', 'Stock token tracker']] }),
       ...A.LANDING_TOOLS.map((v) => sec(v.title, { level: 3, p: [v.body], links: [[v.href, v.cta]] })),

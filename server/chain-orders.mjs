@@ -803,7 +803,7 @@ export async function handleChainOrders(req, res, url) {
   if (p === '/api/chain-orders/session') return json(res, 200, { gullyId: !!sessionGullyId(req) }, noStore), true
 
   const who = sessionGullyId(req)
-  if (!who) return json(res, 401, { error: 'Sign in with Gully ID to continue.', code: 'gully-id-required' }), true
+  if (!who) return json(res, 401, { error: 'Sign in with Oriden to continue.', code: 'gully-id-required' }), true
   if (!get && !sameSite(req)) return json(res, 403, { error: 'Cross-site request refused.' }), true
 
   if (p === '/api/chain-orders') {

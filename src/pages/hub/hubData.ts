@@ -50,11 +50,11 @@ export const STATUS_LABEL: Record<Status, string> = { live: 'Live', testnet: 'Te
 const I = (k: keyof typeof PRODUCT_BRANDS) => PRODUCT_BRANDS[k].icon.src
 export const HUB_PRODUCTS: HubProduct[] = [
   {
-    key: 'id', name: 'Gully ID', domain: 'gullyid.xyz', url: 'https://gullyid.xyz', page: 'gully-id', layer: 'identity', status: 'live', color: '#00D2FF',
+    key: 'id', name: 'Oriden', domain: 'gullyid.xyz', url: 'https://gullyid.xyz', page: 'gully-id', layer: 'identity', status: 'live', color: '#00D2FF',
     icon: I('id'),
     line: 'Passwordless sign-in for any app.',
     about: 'One account for kre8, Swoop, Gully Pay and more: sign in with an email code, a wallet, Solana or a passkey over standard OpenID Connect, with per-app consent, slow visible recovery and a wallet with one address on every Gully Core EVM chain. Free up to 1,000 monthly active users.',
-    live: ['Email code, wallet, Sign in with Solana and passkey sign-in', 'Gully ID wallet: one address on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium and Gully Chain', 'Send, receive, swap, earn and bridge in the wallet', 'Connected apps page with one-tap revoke', 'TV sign-in with a code', 'Sign in with Gully SDK and developer console'],
+    live: ['Email code, wallet, Sign in with Solana and passkey sign-in', 'Oriden wallet: one address on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium and Gully Chain', 'Send, receive, swap, earn and bridge in the wallet', 'Connected apps page with one-tap revoke', 'TV sign-in with a code', 'Sign in with Oriden SDK and developer console'],
     next: ['Continue with Google, Apple, X and Telegram (shown as Coming soon until their keys are set)', 'Browser extension'],
     links: [['Developers', 'https://gullyid.xyz/developers'], ['Console', 'https://gullyid.xyz/developers/console']],
   },
@@ -129,8 +129,8 @@ export const productOf = (k: ProductKey) => HUB_PRODUCTS.find((p) => p.key === k
 /** How the products connect: 'live' in production or on testnet today, 'plan' flagged off or not built yet. */
 export const EDGES: [ProductKey, ProductKey, 'live' | 'plan', string][] = [
   ['id', 'chain', 'live', 'Faucet sign-in and passkey accounts on Gully Chain'],
-  ['id', 'pay', 'plan', 'Sign in with Gully on Gully Pay (built, flagged off)'],
-  ['id', 'rpc', 'plan', 'Sign in with Gully on the RPC portal (built, flagged off)'],
+  ['id', 'pay', 'plan', 'Sign in with Oriden on Gully Pay (built, flagged off)'],
+  ['id', 'rpc', 'plan', 'Sign in with Oriden on the RPC portal (built, flagged off)'],
   ['pay', 'chain', 'live', 'x402 and checkout settle on chain 485590 (testnet)'],
   ['pay', 'rpc', 'plan', 'Gully RPC paid plans billed through Gully Pay'],
   ['rpc', 'chain', 'live', 'Serves Gully Chain on the RPC gateway'],
@@ -162,14 +162,14 @@ export function curve(a: [number, number], b: [number, number], c: [number, numb
 export type LatestState = 'Live' | 'Beta' | 'Testnet' | 'Coming' | 'In build' | 'Planned'
 export const LATEST: { key: string; name: string; line: string; state: LatestState; href: string; icon: string }[] = [
   { key: 'swoop', name: 'Swoop Ads', line: 'Ads that pay creators, paid in USDC on Base: spots, video, sponsored quests and a public market for coins, creators and briefs.', state: 'Live', href: 'https://swoopads.xyz', icon: I('swoop') },
-  { key: 'pay-with-gully', name: 'Pay with Gully', line: 'One-tap checkout from a Gully ID wallet, open on Base, BNB Chain and Robinhood Chain. The buyer pays a small network fee.', state: 'Live', href: 'https://gullypay.xyz/docs/checkout/pay-with-gully', icon: I('pay') },
+  { key: 'pay-with-gully', name: 'Pay with Gully', line: 'One-tap checkout from an Oriden wallet, open on Base, BNB Chain and Robinhood Chain. The buyer pays a small network fee.', state: 'Live', href: 'https://gullypay.xyz/docs/checkout/pay-with-gully', icon: I('pay') },
   { key: 'core-router', name: 'Swap on RouterHouse', line: 'Swap on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium and Solana. RouterHouse by Gully Core compares every venue for each trade, and you sign with your own wallet.', state: 'Live', href: 'https://app.routerhouse.xyz', icon: I('core') },
-  { key: 'gid', name: 'Gully ID sign-in and wallet', line: 'Email, wallet, Solana or passkey sign-in. One wallet address on Ethereum, Base, BNB Chain, Robinhood Chain and Kinetiq Elysium, with Solana balances from a linked wallet.', state: 'Live', href: 'https://gullyid.xyz', icon: I('id') },
+  { key: 'gid', name: 'Oriden sign-in and wallet', line: 'Email, wallet, Solana or passkey sign-in. One wallet address on Ethereum, Base, BNB Chain, Robinhood Chain and Kinetiq Elysium, with Solana balances from a linked wallet.', state: 'Live', href: 'https://gullyid.xyz', icon: I('id') },
   { key: 'cairn', name: 'Cairn price feeds', line: 'Price feeds on Kinetiq Elysium, with stock feeds read from perpetual markets. Beta: signers run by Gully Labs.', state: 'Beta', href: 'https://cairnfeeds.xyz', icon: I('cairn') },
   { key: 'chain-api', name: 'Gully Chain API', line: 'Etherscan-compatible calls on your Gully RPC key, with the same plans.', state: 'Live', href: 'https://gullyrpc.xyz/pricing/#chain-api', icon: I('rpc') },
   { key: 'pay', name: payText('Gully Pay at 0.85%'), line: 'Stablecoin and x402 payments cost 0.85% per payment.', state: 'Live', href: 'https://gullypay.xyz/pricing', icon: I('pay') },
   { key: 'zayden', name: 'Zayden', line: 'The Gully AI assistant. It answers from the Gully docs, with sources; its own model is not connected yet.', state: 'Beta', href: 'https://gullyai.xyz', icon: I('ai') },
-  { key: 'chain-app', name: 'Gully Chain app', line: 'Open now: wallet, swap, apps, quests and your .gully name with one Gully ID.', state: 'Live', href: 'https://app.gullychain.xyz', icon: I('chain') },
+  { key: 'chain-app', name: 'Gully Chain app', line: 'Open now: wallet, swap, apps, quests and your .gully name with one Oriden account.', state: 'Live', href: 'https://app.gullychain.xyz', icon: I('chain') },
   { key: 'season', name: 'Gully Season 1', line: 'Twelve weeks of quests on Gully Chain. Points and badges only: no token, no airdrop.', state: 'Live', href: 'https://app.gullychain.xyz/rewards', icon: I('chain') },
   { key: 'mirrors', name: 'kre8 coin mirrors', line: 'Every new kre8 coin gets a mirror on other chains automatically, at its own address there.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
   { key: 'core-solana', name: 'Gully Core on Solana', line: 'The same launch types and fees, coming to Solana. Builders can try it today.', state: 'Coming', href: 'https://docs.gullycore.xyz/solana/', icon: I('core') },
@@ -181,20 +181,20 @@ export type NewsState = 'live' | 'new' | 'testnet' | 'beta' | 'rolling out' | 'c
 export const NEWS: { d: string; p: ProductKey; t: string; s: NewsState; href: string }[] = [
   { d: '2026-12-08', p: 'chain', t: 'Gully Season 1 opens in the Gully Chain app: twelve weeks of quests, points and badges only', s: 'live', href: 'https://app.gullychain.xyz/rewards' },
   { d: '2026-12-06', p: 'chain', t: 'Gully Core router live on five chains: Base, BNB Chain, Robinhood Chain, Anubis Network and Kinetiq Elysium', s: 'live', href: 'https://gullycore.xyz' },
-  { d: '2026-12-05', p: 'id', t: 'Gully ID wallet on Ethereum, and Solana balances from a linked wallet', s: 'live', href: 'https://gullyid.xyz' },
+  { d: '2026-12-05', p: 'id', t: 'Oriden wallet on Ethereum, and Solana balances from a linked wallet', s: 'live', href: 'https://gullyid.xyz' },
   { d: '2026-12-04', p: 'chain', t: 'Cairn stock feeds on Kinetiq Elysium, read from perpetual markets (beta)', s: 'beta', href: 'https://cairnfeeds.xyz' },
   { d: '2026-12-02', p: 'pay', t: 'Pay with Gully opens on Base, BNB Chain and Robinhood Chain', s: 'live', href: 'https://gullypay.xyz/docs/checkout/pay-with-gully' },
   { d: '2026-12-01', p: 'chain', t: 'Cairn price feeds live on Kinetiq Elysium (beta, signers run by Gully Labs)', s: 'beta', href: 'https://cairnfeeds.xyz' },
   { d: '2026-11-28', p: 'chain', t: 'The Gully Chain app opens at app.gullychain.xyz', s: 'live', href: 'https://app.gullychain.xyz' },
   { d: '2026-11-28', p: 'chain', t: 'Swoop Ads takes real payments: ads paid in USDC on Base', s: 'live', href: 'https://swoopads.xyz' },
   { d: '2026-11-25', p: 'pay', t: 'Gully Pay stablecoin and x402 fee down from 1.0% to 0.85%', s: 'live', href: 'https://gullypay.xyz/pricing' },
-  { d: '2026-11-25', p: 'id', t: 'Gully ID sign-in options: email, wallet, Solana and passkey, with Google, Apple, X and Telegram coming as their keys are set', s: 'live', href: 'https://gullyid.xyz' },
+  { d: '2026-11-25', p: 'id', t: 'Oriden sign-in options: email, wallet, Solana and passkey, with Google, Apple, X and Telegram coming as their keys are set', s: 'live', href: 'https://gullyid.xyz' },
   { d: '2026-11-25', p: 'chain', t: 'Gully Core on Solana devnet in the shared manifest, with router quotes and wallet balances', s: 'testnet', href: 'https://docs.gullycore.xyz/solana/' },
   { d: '2026-11-25', p: 'ai', t: 'Zayden, the Gully AI assistant, answers from the docs of every Gully product', s: 'live', href: 'https://gullyai.xyz' },
   { d: '2026-11-23', p: 'rpc', t: 'Gully Chain API: Etherscan-compatible calls on your Gully RPC key', s: 'live', href: 'https://gullyrpc.xyz/docs' },
   { d: '2026-11-22', p: 'chain', t: 'Swoop Ads opens at swoopads.xyz: ads that pay creators', s: 'live', href: 'https://swoopads.xyz' },
   { d: '2026-11-09', p: 'chain', t: 'Gully Core live on five mainnets: Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium, beside the Gully Chain testnet', s: 'live', href: 'https://gullycore.xyz' },
-  { d: '2026-11-09', p: 'chain', t: 'Gully Multisig on Kinetiq Elysium, at its own address gullymultisig.xyz, with Gully ID passkeys as signers', s: 'live', href: 'https://gullymultisig.xyz' },
+  { d: '2026-11-09', p: 'chain', t: 'Gully Multisig on Kinetiq Elysium, at its own address gullymultisig.xyz, with Oriden passkeys as signers', s: 'live', href: 'https://gullymultisig.xyz' },
   { d: '2026-11-08', p: 'chain', t: 'Gully Explorer moves to gullyscan.xyz; the testnet explorer is testnet.gullyscan.xyz', s: 'live', href: 'https://testnet.gullyscan.xyz' },
   { d: '2026-11-07', p: 'chain', t: 'Gully Core release 3 on Anubis Network mainnet: 48 contracts, source-verified', s: 'live', href: 'https://gullycore.xyz' },
   { d: '2026-11-05', p: 'chain', t: 'Gully Multisig on Anubis Network: the unmodified Safe 1.4.1 contracts at the canonical addresses', s: 'live', href: 'https://gullymultisig.xyz' },
@@ -203,13 +203,13 @@ export const NEWS: { d: string; p: ProductKey; t: string; s: NewsState; href: st
   { d: '2026-10-28', p: 'pay', t: 'USDC.e is the dollar on Gully Chain: checkout and x402 on Gully Chain testnet settle in USDC.e', s: 'testnet', href: 'https://gullypay.xyz' },
   { d: '2026-10-28', p: 'chain', t: 'Gully Offerwall on Gully Chain testnet: advertisers fund quests, players earn USDC or points, publishers embed the wall', s: 'testnet', href: 'https://offers.kre8.fun/' },
   { d: '2026-10-28', p: 'chain', t: 'Gully Sentry: free testnet Sentry Keys and watchers', s: 'testnet', href: 'https://sentry.gullychain.xyz/' },
-  { d: '2026-10-27', p: 'id', t: 'Gully ID moves to gullyid.xyz, with a developer console', s: 'live', href: 'https://gullyid.xyz/developers' },
+  { d: '2026-10-27', p: 'id', t: 'Oriden moves to gullyid.xyz, with a developer console', s: 'live', href: 'https://gullyid.xyz/developers' },
   { d: '2026-10-27', p: 'chain', t: 'Contract verification for Gully Chain: self-hosted Sourcify, 218 contracts verified', s: 'live', href: 'https://verify.gullychain.xyz' },
   { d: '2026-10-27', p: 'rpc', t: 'Keyless Gully Chain endpoint on the gateway: rpc.gullyrpc.xyz/gullychain/evm/485590', s: 'live', href: 'https://gullyrpc.xyz' },
   { d: '2026-10-27', p: 'pay', t: 'Merchant review: KYB application, automated checks and Stripe Connect verification', s: 'live', href: 'https://gullypay.xyz/setup' },
   { d: '2026-10-27', p: 'pay', t: 'Creator tip pages at pay.gullypay.xyz/<username>', s: 'rolling out', href: 'https://gullypay.xyz' },
   { d: '2026-10-27', p: 'chain', t: 'Sentry Node Keys site at sentry.gullychain.xyz; the free testnet mint opens soon', s: 'coming soon', href: 'https://sentry.gullychain.xyz' },
-  { d: '2026-10-27', p: 'chain', t: 'Faucet drain protection: Gully ID sign-in, budgets and limits', s: 'live', href: 'https://faucet.gullychain.xyz' },
+  { d: '2026-10-27', p: 'chain', t: 'Faucet drain protection: Oriden sign-in, budgets and limits', s: 'live', href: 'https://faucet.gullychain.xyz' },
   { d: '2026-10-27', p: 'chain', t: 'Gully Chain token lists 2.0.1 (default and extended) on gullychain.xyz', s: 'live', href: 'https://gullychain.xyz/tokenlist.json' },
   { d: '2026-10-27', p: 'chain', t: 'Gully Offerwall contracts on Gully Chain testnet', s: 'testnet', href: 'https://offers.kre8.fun/' },
   { d: '2026-10-26', p: 'chain', t: 'Gully Quests on testnet: on-chain quests with ETH rewards', s: 'testnet', href: 'https://kre8.fun/quests' },
@@ -329,10 +329,10 @@ export function reading(src: Sources, key: ProductKey, _now = Date.now()): Readi
   if (key === 'id') {
     r.source = 'gullyid.xyz/v1/stats/public'
     const d = live?.id
-    if (!d) r.why = wait ? 'Loading…' : 'Gully ID stats unreadable right now'
+    if (!d) r.why = wait ? 'Loading…' : 'Oriden stats unreadable right now'
     else {
       if (num(d.signins24h) != null) r.kpi = { v: d.signins24h as number, label: 'sign-ins, last 24 h', short: 'sign-ins 24h' }
-      r.series = { name: 'Gully ID sign-ins per hour (PT)', unit: 'sign-ins', kind: 'bars', rows: d.hourly.map((h) => ({ v: h.n, x: hh(h.hour) })) }
+      r.series = { name: 'Oriden sign-ins per hour (PT)', unit: 'sign-ins', kind: 'bars', rows: d.hourly.map((h) => ({ v: h.n, x: hh(h.hour) })) }
       r.extra = [['Accounts', d.totals.users], ['Passkeys', d.totals.passkeys], ['Apps signed into, 30 d', d.appsActive30d]]
     }
   } else if (key === 'pay') {
@@ -421,7 +421,7 @@ const KIND: Record<string, string> = { trade: 'Trade', launch: 'Token launch', s
 export function liveEvents(src: Sources, max = 8): LiveEvent[] {
   const ev: LiveEvent[] = []
   for (const q of src.hub?.quests?.recent ?? []) if (q.at) ev.push({ at: q.at, p: 'chain', kind: 'quest', t: `Quest completed: ${q.title ?? `#${q.questId}`}` })
-  for (const s of (src.live?.id?.recent ?? []).slice(0, 5)) ev.push({ at: s.at, p: 'id', kind: 'signin', t: `Gully ID sign-in with ${METHOD[s.method] ?? s.method}` })
+  for (const s of (src.live?.id?.recent ?? []).slice(0, 5)) ev.push({ at: s.at, p: 'id', kind: 'signin', t: `Oriden sign-in with ${METHOD[s.method] ?? s.method}` })
   for (const f of (src.live?.feed?.items ?? []).slice(0, 6)) {
     const at = Number(f.timestamp)
     if (!Number.isFinite(at)) continue
@@ -449,7 +449,7 @@ export function changes(prev: Seen | null, next: Seen, src: Sources): { title: s
   if (!prev) return []
   const out: { title: string; text: string; icon: 'activity' | 'blocks' | 'zap' | 'check' }[] = []
   if (next.quest != null && prev.quest != null && next.quest > prev.quest) out.push({ title: 'Quest completed', text: `${next.quest - prev.quest} new on Gully Chain`, icon: 'check' })
-  if (next.idAt && prev.idAt && next.idAt > prev.idAt) out.push({ title: 'New Gully ID sign-in', text: `With ${METHOD[src.live?.id?.recent?.[0]?.method ?? ''] ?? 'a passkey or wallet'}`, icon: 'zap' })
+  if (next.idAt && prev.idAt && next.idAt > prev.idAt) out.push({ title: 'New Oriden sign-in', text: `With ${METHOD[src.live?.id?.recent?.[0]?.method ?? ''] ?? 'a passkey or wallet'}`, icon: 'zap' })
   if (next.feedId && prev.feedId && next.feedId !== prev.feedId) out.push({ title: 'New on Gully Chain', text: `A ${src.live?.feed?.items?.[0]?.kind ?? 'transaction'} just landed on chain 485590`, icon: 'blocks' })
   if (next.maps != null && prev.maps != null && next.maps > prev.maps) out.push({ title: 'Holder map opened', text: `${next.maps - prev.maps} new on HolderMaps today`, icon: 'activity' })
   return out

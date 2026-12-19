@@ -123,8 +123,8 @@ try {
   check('chain id: not a number', (await A.call('/api/chain-orders/check?chainId=abc')).data.free === false)
   await B.signIn('tok-b')
   check('wizard probe: signed out answers 200, false', (await A.call('/api/chain-orders/session')).data.gullyId === false)
-  check('signed out: an order is 401 and names Gully ID', (await A.post('/api/chain-orders', good())).data?.code === 'gully-id-required')
-  check('sign in with Gully ID works', (await A.signIn('tok-a')).status === 200)
+  check('signed out: an order is 401 and names Oriden', (await A.post('/api/chain-orders', good())).data?.code === 'gully-id-required')
+  check('sign in with Oriden works', (await A.signIn('tok-a')).status === 200)
   check('wizard probe: signed in', (await A.call('/api/chain-orders/session')).data.gullyId === true)
   const bad = async (over) => (await A.post('/api/chain-orders', good(over))).status
   check('step 1: a bad name is refused', (await bad({ name: '<script>' })) === 400)
@@ -168,7 +168,7 @@ try {
   const store = await import('../server/store.mjs')
   store.touchAccount(addr('c'))
   wallet.setCookie(`gl_dev=${store.createSession(addr('c'))}`)
-  check('step 4: a wallet session is not Gully ID', (await wallet.post('/api/chain-orders', good())).data?.code === 'gully-id-required')
+  check('step 4: a wallet session is not Oriden', (await wallet.post('/api/chain-orders', good())).data?.code === 'gully-id-required')
   check('step 4: a POST without the CSRF header is refused', (await A.call('/api/chain-orders', { method: 'POST', body: good() })).status === 403)
   check('step 4: a POST from another site is refused', (await A.post('/api/chain-orders', good(), { origin: 'https://evil.example' })).status === 403)
 
@@ -389,7 +389,7 @@ try {
   const stay = (await A.post('/api/chain-orders', good())).data.order
   const raw = JSON.parse(fs.readFileSync(path.join(tmp, 'chain-orders.json'), 'utf8'))
   check('reservation: 7 days after creation an unpaid order is released', orders.sweepOrders(Date.parse(stay.createdAt) + 8 * 86_400_000) >= 1 && raw.orders.length > 0 && (await A.call(`/api/chain-orders/${stay.id}`)).data.order.status === 'cancelled')
-  check('the session cookie is the only identity: another Gully ID sees nothing of mine', (await B.call('/api/chain-orders')).data.orders.every((o) => !o.id || o.chainId === dupId))
+  check('the session cookie is the only identity: another Oriden account sees nothing of mine', (await B.call('/api/chain-orders')).data.orders.every((o) => !o.id || o.chainId === dupId))
   const stop = (await import('../server/gullypay.mjs')).gullyPayEnabled
   delete process.env.CHAIN_GULLYPAY_API_KEY
   check('checkout off: the offer says so', (await A.call('/api/chain-orders/offer')).data.checkout.enabled === false && typeof stop === 'function')

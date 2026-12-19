@@ -37,7 +37,7 @@ test('the first response is the page: one h1, products, footer and figures, no l
   const fam = main.slice(main.indexOf('<section class="s" id="family">'), main.indexOf('<section class="s" id="proof"'))
   const rest = main.replace(fam, '')
   for (const t of ['Gully Core', 'Gully Multisig', 'PeddleSwap', 'Peddles', 'HolderMaps', 'Gully Security', 'Gully Pay', 'Gully RPC', 'kre8', 'ICEKUT', 'Swoop']) assert.ok(!rest.includes(t), `${t} is a project: outside the family row it belongs on /projects`)
-  for (const t of ['Gully Chain', 'Gully Core', 'kre8', 'Swoop Ads', 'Gully Pay', 'Gully ID', 'Gully RPC']) assert.ok(fam.includes(`<b>${t}</b>`), `${t} is in the family row`)
+  for (const t of ['Gully Chain', 'Gully Core', 'kre8', 'Swoop Ads', 'Gully Pay', 'Oriden', 'Gully RPC']) assert.ok(fam.includes(`<b>${t}</b>`), `${t} is in the family row`)
   for (const t of ['Gully Multisig', 'PeddleSwap', 'ICEKUT']) assert.ok(!fam.includes(t), `${t} is not in the family row`)
   assert.ok(!/admin\.|internal|e2e/i.test(main), 'no admin or internal text on a public page')
   assert.ok(!/gully safe|safe\.gullychain|deepcore/i.test(html))

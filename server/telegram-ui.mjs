@@ -300,7 +300,7 @@ export const moreView = () => ({
     '🧱 <b>Gully Core</b>: launchpad and DEX contracts on five mainnets.',
     `🧾 <b>${payName()}</b>: stablecoin checkout; Pay with Gully on Base, BNB Chain and Robinhood Chain.`,
     '📣 <b>Swoop Ads</b>: the ad network that pays creators, paid in USD.',
-    '🪪 <b>Gully ID</b>: one account and wallet for every Gully app.',
+    '🪪 <b>Oriden</b>: one account and wallet for every Gully app.',
     '🔌 <b>Gully RPC</b>: connect your app to every chain we serve.',
     '⛓ <b>Gully Chain</b> and 🎬 <b>kre8</b>: our chain and the creator app, on testnet.',
     '👥 <b>HolderMaps</b> · 🛡 <b>Gully Security</b> · 🤖 <b>Gully AI</b> (Zayden) · 🎬 <b>ICEKUT</b> (film, music and games, coming soon).',
@@ -310,7 +310,7 @@ export const moreView = () => ({
   keyboard: [
     [ubtn('🔀 RouterHouse ↗', PRODUCT_URLS.routerhouse), ubtn('🪨 Cairn ↗', PRODUCT_URLS.cairn)],
     [ubtn('🧱 Gully Core ↗', PRODUCT_URLS.core), ubtn(`🧾 ${payName()} ↗`, PRODUCT_URLS.pay)],
-    [ubtn('📣 Swoop Ads ↗', PRODUCT_URLS.swoop), ubtn('🪪 Gully ID ↗', PRODUCT_URLS.id)],
+    [ubtn('📣 Swoop Ads ↗', PRODUCT_URLS.swoop), ubtn('🪪 Oriden ↗', PRODUCT_URLS.id)],
     [ubtn('🔌 Gully RPC ↗', PRODUCT_URLS.rpc), ubtn('⛓ Gully Chain ↗', PRODUCT_URLS.chain)],
     [ubtn('🎬 kre8 (testnet) ↗', PRODUCT_URLS.kre8), ubtn('👥 HolderMaps ↗', PRODUCT_URLS.holdermaps)],
     [ubtn('🛡 Gully Security ↗', PRODUCT_URLS.security), ubtn('🤖 Gully AI ↗', PRODUCT_URLS.ai)],

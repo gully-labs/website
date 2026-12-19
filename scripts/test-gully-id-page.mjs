@@ -41,9 +41,9 @@ registerHooks({
   },
 })
 
-// GULLY LABS GRAPHICS/Gully ID/brand-kit/logo/gullyid-lockup-on-dark.svg (brand kit v1)
-const KIT_LOCKUP_SHA256 = 'f21e59f3690c25c3a10a4fc78d39c97e57a13c21a4d7b034d4ad9a32f3212c63'
-const lockup = fs.readFileSync(path.join(root, 'public/brand/gullyid/gullyid-lockup-on-dark.svg'))
+// the Oriden kit, logo/oriden-lockup-horizontal-on-dark.svg
+const KIT_LOCKUP_SHA256 = '98ec4ba14e68ea3c4872956d603a70d40058997c1c248c208ccd69d0a0706861'
+const lockup = fs.readFileSync(path.join(root, 'public/brand/oriden/oriden-lockup-horizontal-on-dark.svg'))
 check('the lockup is the kit file, byte-identical', crypto.createHash('sha256').update(lockup).digest('hex') === KIT_LOCKUP_SHA256)
 
 try {
@@ -51,22 +51,22 @@ try {
   const { createElement } = await import('react')
   const { GullyId } = await import('../src/pages/GullyId.tsx')
   const html = renderToStaticMarkup(createElement(GullyId))
-  check('shows the kit lockup as an image', html.includes('src="/brand/gullyid/gullyid-lockup-on-dark.svg"') && html.includes('alt="Gully ID"'))
+  check('shows the kit lockup as an image', html.includes('src="/brand/oriden/oriden-lockup-horizontal-on-dark.svg"') && html.includes('alt="Oriden"'))
   check('says Gully Labs operates gullyid.xyz', /built and operated by Gully Labs/.test(html) && html.includes('gullyid.xyz'))
   check('says it never asks for a seed phrase or private key', html.includes('never asks for your seed phrase, recovery phrase or private key'))
   for (const u of ['https://gullyid.xyz', 'https://gullyid.xyz/about', 'https://gullyid.xyz/privacy', 'https://gullyid.xyz/terms', 'https://gullyid.xyz/security'])
     check(`links ${u} in a new tab`, new RegExp(`href="${u.replace(/[.]/g, '\.')}" target="_blank" rel="noopener noreferrer"`).test(html))
-  check('names the contact', html.includes('mailto:hello@gullylabs.xyz'))
+  check('names the contact', html.includes('mailto:team@gullylabs.xyz'))
 } catch (e) {
   check(`renders (${e?.stack ?? e})`, false)
 }
 
 const { pageMeta, sitemapFor } = await import('../server/seo.mjs')
 const m = pageMeta('gullylabs.xyz', '/gully-id')
-check('/gully-id has its own head tags', m.found && m.canonical === 'https://gullylabs.xyz/gully-id' && /Gully ID/.test(m.title) && m.description.length > 60, JSON.stringify(m).slice(0, 200))
+check('/gully-id has its own head tags', m.found && m.canonical === 'https://gullylabs.xyz/gully-id' && /Oriden/.test(m.title) && m.description.length > 60, JSON.stringify(m).slice(0, 200))
 check('/gully-id is in the sitemap', sitemapFor('gullylabs.xyz').includes('<loc>https://gullylabs.xyz/gully-id</loc>'))
 check('the router has the page', fs.readFileSync(path.join(root, 'src/router.tsx'), 'utf8').includes("path: '/gully-id'"))
-check('the footer links it (site footer + the hub footer)', /<Link to="\/gully-id"/.test(fs.readFileSync(path.join(root, 'src/components/Footer.tsx'), 'utf8')) && /'Gully ID sign-in': KeyRound/.test(fs.readFileSync(path.join(root, 'src/console/Chrome.tsx'), 'utf8')))
+check('the footer links it (site footer + the hub footer)', /<Link to="\/gully-id"/.test(fs.readFileSync(path.join(root, 'src/components/Footer.tsx'), 'utf8')) && /'Oriden sign-in': KeyRound/.test(fs.readFileSync(path.join(root, 'src/console/Chrome.tsx'), 'utf8')))
 
 console.log(`\n${t.passed} passed, ${t.failed} failed`)
 process.exit(t.failed ? 1 : 0)

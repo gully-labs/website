@@ -63,7 +63,7 @@ export const FOOTER_COLUMNS: FooterColumnDef[] = [
     wide: true,
     links: [
       { label: 'Gully Core', href: 'https://gullycore.xyz', icon: 'rocket' },
-      { label: 'Gully ID', to: '/products/gully-id', icon: 'fingerprint-pattern' },
+      { label: 'Oriden', to: '/products/gully-id', icon: 'fingerprint-pattern' },
       { label: PAY_NAME, to: '/products/pay', icon: 'credit-card' },
       { label: 'Gully RPC', to: '/products/rpc', icon: 'server' },
       { label: 'HolderMaps', to: '/products/holders', icon: 'map' },
@@ -108,7 +108,7 @@ export const FOOTER_COLUMNS: FooterColumnDef[] = [
       { label: 'Blog', href: NAV_BLOG_URL, icon: 'message-circle' },
       { label: 'Status', to: '/status', icon: 'activity' },
       { label: 'Ask Zayden', to: '/ask', icon: 'sparkles' },
-      { label: 'Gully ID sign-in', to: '/gully-id', icon: 'key-round' },
+      { label: 'Oriden sign-in', to: '/gully-id', icon: 'key-round' },
       { label: 'Contact', to: '/services#contact', icon: 'mail' },
     ],
   },

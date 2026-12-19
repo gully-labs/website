@@ -115,7 +115,7 @@ export const LINES = [
   { id: 'quests', name: 'Quest funding fee', group: 'creators', rate: 'fee on each quest funded' },
   { id: 'hyperlane', name: 'Hyperlane fees', group: 'bridge', rate: '0.0001 ETH a message, delivery margin 10%' },
   { id: 'integrator', name: 'Integrator fee', group: 'bridge', rate: '0.25% on Relay and LI.FI quotes' },
-  { id: 'gully_id', name: 'Gully ID plans', group: 'products', rate: 'Build, Scale, Verified, Secure+' },
+  { id: 'gully_id', name: 'Oriden plans', group: 'products', rate: 'Build, Scale, Verified, Secure+' },
   { id: 'gully_rpc', name: 'Gully RPC', group: 'products', rate: 'plans and overage' },
   { id: 'gully_pay', name: 'Gully Pay fees', group: 'products', rate: 'merchant and platform fees' },
   { id: 'site_plans', name: 'gullylabs.xyz plans', group: 'products', rate: 'site plans and invoices' },
@@ -527,15 +527,15 @@ async function snapshot() {
   const idSide = gullyIdNetwork()
   const idOther = idSide === 'mainnet' ? 'testnet' : 'mainnet'
   if (!gullyIdToken()) {
-    const c = cell('not_tracked', { source: 'Gully ID /v1/admin/revenue', missing: 'The numbers exist. This server has no GULLY_ID_ADMIN_TOKEN, and that token can also lock accounts, so a read-only key is the safer way in.' })
+    const c = cell('not_tracked', { source: 'Oriden /v1/admin/revenue', missing: 'The numbers exist. This server has no GULLY_ID_ADMIN_TOKEN, and that token can also lock accounts, so a read-only key is the safer way in.' })
     cells.gully_id = { mainnet: c, testnet: c }
   } else if (idRead.ok && idRead.v) {
     cells.gully_id = {
-      [idSide]: tracked(idRead.v.events, { allUsd: idRead.v.allUsd, source: 'Gully ID /v1/admin/revenue: Verified, Secure+ and developer plans (windows up to 30 days from its daily rows)', note: `Counted on ${idSide} by GULLY_ID_REVENUE_NETWORK.` }),
-      [idOther]: notLive('Gully ID checkouts are counted on the other side.'),
+      [idSide]: tracked(idRead.v.events, { allUsd: idRead.v.allUsd, source: 'Oriden /v1/admin/revenue: Verified, Secure+ and developer plans (windows up to 30 days from its daily rows)', note: `Counted on ${idSide} by GULLY_ID_REVENUE_NETWORK.` }),
+      [idOther]: notLive('Oriden checkouts are counted on the other side.'),
     }
   } else {
-    const c = errorCell('Gully ID /v1/admin/revenue')
+    const c = errorCell('Oriden /v1/admin/revenue')
     cells.gully_id = { mainnet: c, testnet: c }
   }
 

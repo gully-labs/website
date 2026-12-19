@@ -105,9 +105,9 @@ async function toPay(page, chainId, { width, first = false, due = '$1.00', tag =
   if (first) await shot(page, `${tag}3-price-${width}`)
   await next(page)
 
-  await page.getByRole('heading', { name: 'Sign in with Gully ID' }).waitFor()
+  await page.getByRole('heading', { name: 'Sign in with Oriden' }).waitFor()
   if (first) {
-    check(`${width} step 4: Next waits for Gully ID`, await page.getByTestId('next').isDisabled())
+    check(`${width} step 4: Next waits for Oriden`, await page.getByTestId('next').isDisabled())
     await shot(page, `${tag}4-signin-${width}`)
     await page.getByTestId('gully-id-signin').click()
   }
@@ -126,7 +126,7 @@ async function layoutChecks(width) {
   const w = watch(page, `${width} layout`)
   await page.goto(`${BASE}/create-chain`)
   await page.getByTestId('chain-name').waitFor()
-  check(`${width} layout: the site header with its nav, and the Gully ID chip in it`, (await page.locator('header.nav nav[aria-label="Main"]').count()) === 1 && (await page.locator('header.nav').getByTestId('gully-id-chip').count()) === 1)
+  check(`${width} layout: the site header with its nav, and the Oriden account chip in it`, (await page.locator('header.nav nav[aria-label="Main"]').count()) === 1 && (await page.locator('header.nav').getByTestId('gully-id-chip').count()) === 1)
   check(`${width} layout: five numbered steps, the first is current`, (await page.locator('[data-testid^="step-"]').count()) === 5 && (await page.getByTestId('step-1').getAttribute('aria-current')) === 'step' && (await page.getByTestId('step-1').innerText()).trim().startsWith('1'))
   check(`${width} layout: the empty summary shows the owl`, await page.getByTestId('chain-empty').isVisible())
   check(`${width} layout: helper text under the fields and a logo drop zone`, /unique|tell chains apart/i.test(await page.locator('main').innerText()) && (await page.getByRole('button', { name: 'Add a logo' }).count()) === 1 && (await page.getByRole('group', { name: 'Gas token' }).count()) === 1)
@@ -304,7 +304,7 @@ const ctx = await context(1440)
 const page = await ctx.newPage()
 await page.goto(`${BASE}/create-chain/orders/co_nothinghere00`)
 await page.getByTestId('gully-id-signin').waitFor()
-check('a signed-out order page asks for Gully ID', true)
+check('a signed-out order page asks for Oriden', true)
 await ctx.close()
 
 await browser.close()

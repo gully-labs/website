@@ -256,7 +256,7 @@ export async function handleDeveloper(req, res, url) {
   if (p === '/api/developer/gully') {
     if (!post) return json(res, 405, { error: 'POST only' }), true
     const cfg = gullyIdConfig()
-    if (!cfg.enabled) return json(res, 404, { error: 'Sign in with Gully ID is switched off on this server. Connect a wallet instead.' }), true
+    if (!cfg.enabled) return json(res, 404, { error: 'Sign in with Oriden is switched off on this server. Connect a wallet instead.' }), true
     if (!sameSite(req)) return json(res, 403, { error: 'Cross-site request refused.' }), true
     if (!allow('gully', ip, 20, 600_000)) return json(res, 429, { error: 'Too many sign-in attempts. Try again in ten minutes.' }), true
     const host = hostOf(req)

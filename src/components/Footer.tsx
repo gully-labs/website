@@ -103,7 +103,7 @@ export function Footer() {
               Legal
             </Link>
             <Link to="/gully-id" className={legalLink}>
-              Gully ID
+              Oriden
             </Link>
           </nav>
         </span>

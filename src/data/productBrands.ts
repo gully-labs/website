@@ -86,11 +86,11 @@ export const GULLY_PRODUCT_BRANDS: Record<BrandKey, ProductBrand> = {
     note: 'No Gully Multisig kit exists. Its own site (gullymultisig.xyz, redesigned 2026-11-22) uses the Gully Labs kit mark, so this site draws the same file, not the Gully Chain G.',
   },
   id: {
-    name: 'Gully ID',
-    kit: 'Gully ID brand kit v1 (2026-10-28), cyan lynx',
+    name: 'Oriden',
+    kit: 'Oriden kit (ex Gully ID, frozen 2026-12-18): ivory #F6F2EC, violet #D8A4F0 on dark, #7A2C8E on light',
     ownKit: true,
-    icon: { src: '/brand/hub/icons/gully-id.svg', source: `${GLG}/Gully ID/brand-kit/icon/gullyid-app-icon.svg`, sha256: '620228e8ee1ca88103ec731334144ef955ebf453e03c2c23bf0c5454d8e86f34', w: 1024, h: 1024, ground: false },
-    logo: { src: '/brand/gullyid/gullyid-lockup-on-dark.svg', source: `${GLG}/Gully ID/brand-kit/logo/gullyid-lockup-on-dark.svg`, sha256: 'f21e59f3690c25c3a10a4fc78d39c97e57a13c21a4d7b034d4ad9a32f3212c63', w: 1661.47, h: 491.14 },
+    icon: { src: '/brand/oriden/oriden-icon-square-light.svg', source: 'gully-protocol design/oriden-rename-2026-12-18/kit/icon/oriden-icon-square-light.svg', sha256: 'ee804b1ded9190808711030da8e3f732b4e6f4c7231550256039cbfd8d38df70', w: 64, h: 64, ground: true },
+    logo: { src: '/brand/oriden/oriden-lockup-horizontal-on-dark.svg', source: 'gully-protocol design/oriden-rename-2026-12-18/kit/logo/oriden-lockup-horizontal-on-dark.svg', sha256: '98ec4ba14e68ea3c4872956d603a70d40058997c1c248c208ccd69d0a0706861', w: 375.75, h: 72.75 },
   },
   pay: {
     name: 'Gully Pay',

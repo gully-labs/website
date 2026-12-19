@@ -27,11 +27,11 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
   },
   '/projects': {
     title: 'Projects: everything else we build',
-    description: 'Every Gully Labs project, read live: Gully Core, Gully Chain, kre8, Swoop Ads, Cairn, Gully Pay, Gully ID, Gully RPC, HolderMaps, Gully Security and more.',
+    description: 'Every Gully Labs project, read live: Gully Core, Gully Chain, kre8, Swoop Ads, Cairn, Gully Pay, Oriden, Gully RPC, HolderMaps, Gully Security and more.',
   },
   '/downloads': {
     title: 'Downloads: every Gully app, plugin and package',
-    description: 'Packages, plugins and apps for Gully Core, Gully Chain, Gully ID, Gully Pay, Swoop Ads, kre8 and Gully AI, with versions, checksums and what is coming soon.',
+    description: 'Packages, plugins and apps for Gully Core, Gully Chain, Oriden, Gully Pay, Swoop Ads, kre8 and Gully AI, with versions, checksums and what is coming soon.',
   },
   '/explain': {
     title: 'Explain a transaction in plain words',
@@ -106,8 +106,8 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
     description: 'What launchpads, wallets, explorers and chains get from Gully Labs: the embeddable Holder Map, the Gully Score badge, the SDK and launch webhooks.',
   },
   '/gully-id': {
-    title: 'Gully ID: the Gully Labs sign-in service',
-    description: 'Gully ID (gullyid.xyz) is the sign-in and wallet service built and run by Gully Labs: one passkey for every Gully app, never a seed phrase or a key.',
+    title: 'Oriden: the Gully Labs sign-in service',
+    description: 'Oriden (gullyid.xyz) is the sign-in and wallet service built and run by Gully Labs: one passkey for every Gully app, never a seed phrase or a key.',
   },
   '/about': {
     title: 'About',

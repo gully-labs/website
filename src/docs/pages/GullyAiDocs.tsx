@@ -37,7 +37,7 @@ export function GullyAiDocs() {
       <Section id="what" title="What it answers">
         <GullyAiBanner>Answers from our own docs and live data, with every source linked.</GullyAiBanner>
         <P>
-          Gully AI answers questions about Gully Labs and its products: the stock token tracker and its API, the widget, API keys, plans and alerts, the Holder Map, Gully Analytics, Gully Pay and merchant stores, Chain Kit, Gully Chain, Gully Core, kre8, Gully ID, Gully RPC, Gully IPFS,
+          Gully AI answers questions about Gully Labs and its products: the stock token tracker and its API, the widget, API keys, plans and alerts, the Holder Map, Gully Analytics, Gully Pay and merchant stores, Chain Kit, Gully Chain, Gully Core, kre8, Oriden, Gully RPC, Gully IPFS,
           Gully Multisig, Swoop Ads, the roadmap, the Telegram bot, privacy and the services we offer. Only public docs and pages are indexed; see <DocLink to="gully-ai" hash="knows">What Gully AI knows</DocLink> for the list, product by product.
         </P>
         <Details summary="What it answers: the details">

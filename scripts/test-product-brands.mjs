@@ -86,7 +86,7 @@ test('the server reads the registry itself: page-content.json `brands` is the re
 })
 
 /** Quoted strings (or a CSS url()) that name a product mark: a registry file, or any file in the product mark folders. */
-const MARK = /["'`(](\/brand\/(?:hub\/icons|web\/logos|products|gullyid\/gullyid-lockup|kit\/mark-reversed|holdermaps\/holdermaps-logo)[^"'`)\s]*)/g
+const MARK = /["'`(](\/brand\/(?:hub\/icons|web\/logos|products|oriden\/oriden-lockup|kit\/mark-reversed|holdermaps\/holdermaps-logo)[^"'`)\s]*)/g
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name)

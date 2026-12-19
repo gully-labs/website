@@ -6,12 +6,12 @@ import { PRODUCT_BRANDS } from '../data/productBrands.ts'
 
 /* /gully-id: the official statement, from the established gullylabs.xyz domain, that gullyid.xyz is Gully Labs' own
    sign-in service (Safe Browsing review, 2026-10-31). gullyid.xyz/about links back here. The logo is the Gully ID
-   brand kit v1 lockup file, byte-identical (public/brand/gullyid/gullyid-lockup-on-dark.svg), never typed. */
+   Oriden kit lockup file, byte-identical (public/brand/oriden/oriden-lockup-horizontal-on-dark.svg), never typed. */
 
 export const GULLY_ID_HOME = 'https://gullyid.xyz'
 
 const PAGES: [string, string][] = [
-  ['About Gully ID', `${GULLY_ID_HOME}/about`],
+  ['About Oriden', `${GULLY_ID_HOME}/about`],
   ['Security', `${GULLY_ID_HOME}/security`],
   ['Privacy', `${GULLY_ID_HOME}/privacy`],
   ['Terms', `${GULLY_ID_HOME}/terms`],
@@ -51,13 +51,13 @@ export function GullyId() {
       <section className="grid items-start gap-8 min-[1180px]:grid-cols-[minmax(0,760px)_minmax(340px,1fr)]">
         <div className="flex max-w-[760px] flex-col gap-5">
         <span className={eyebrow}>GULLY LABS · SIGN-IN SERVICE</span>
-        <img src={PRODUCT_BRANDS.id.logo!.src} width={176} height={52} alt="Gully ID" className="h-[52px] w-auto self-start" />
+        <img src={PRODUCT_BRANDS.id.logo!.src} width={269} height={52} alt="Oriden" className="h-[52px] w-auto self-start" />
         <h1 className="m-0 font-display text-h1 font-extrabold">
-          Gully ID is <span className="text-gold">our</span> sign-in service
+          Oriden is <span className="text-gold">our</span> sign-in service
         </h1>
         <p className="m-0 text-[17px] leading-[1.6] text-dim">
-          Gully ID runs at <b className="font-mono text-ink">gullyid.xyz</b>. It is built and operated by Gully Labs, the company behind this site. Every Gully product sends you
-          there to sign in with an email code, a wallet, Sign in with Solana or a passkey, then brings you back. It is the only official Gully ID address.
+          Oriden runs at <b className="font-mono text-ink">gullyid.xyz</b>. It is built and operated by Gully Labs, the company behind this site. Every Gully product sends you
+          there to sign in with an email code, a wallet, Sign in with Solana or a passkey, then brings you back. It is the only official Oriden address.
         </p>
         <div className="flex flex-wrap gap-3">
           <a href={GULLY_ID_HOME} {...newTab} className={`${btnOutline} inline-flex min-h-11 items-center gap-1 px-5 text-[14px]`}>
@@ -87,7 +87,7 @@ export function GullyId() {
           <h2 className={h2}>What it does</h2>
           <p className="m-0 text-[15px] leading-[1.6] text-dim">
             One sign-in for every Gully app over standard OpenID Connect. Passkeys first (Face ID, a fingerprint or a security key), so there is no password to steal.
-            Each app only gets what you approve. Your Gully Wallet is a smart account on Gully Chain controlled by your passkey; Gully Labs never holds a key that can
+            Each app only gets what you approve. Your Oriden Wallet is a smart account on Gully Chain controlled by your passkey; Gully Labs never holds a key that can
             move your funds.
           </p>
         </div>
@@ -95,7 +95,7 @@ export function GullyId() {
           <ShieldCheck aria-hidden size={22} className="text-gold" />
           <h2 className={h2}>How to recognise it</h2>
           <p className="m-0 text-[15px] leading-[1.6] text-dim">
-            <b className="text-ink">Gully ID never asks for your seed phrase, recovery phrase or private key.</b> Anyone who does is not Gully ID. Sign in only when the
+            <b className="text-ink">Oriden never asks for your seed phrase, recovery phrase or private key.</b> Anyone who does is not Oriden. Sign in only when the
             address bar shows <span className="font-mono text-ink">gullyid.xyz</span>. Report a fake site or a vulnerability to{' '}
             <a href="mailto:team@gullylabs.xyz" className="text-ink underline underline-offset-4 hover:text-gold">
               team@gullylabs.xyz
@@ -106,7 +106,7 @@ export function GullyId() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className={h2}>Products that sign in with Gully ID</h2>
+        <h2 className={h2}>Products that sign in with Oriden</h2>
         <ul className="m-0 flex list-none flex-wrap gap-x-6 p-0">
           {USED_BY.map(([name, href]) => (
             <li key={name}>
@@ -120,7 +120,7 @@ export function GullyId() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className={h2}>Gully ID pages</h2>
+        <h2 className={h2}>Oriden pages</h2>
         <ul className="m-0 flex list-none flex-wrap gap-x-6 p-0">
           {PAGES.map(([name, href]) => (
             <li key={name}>

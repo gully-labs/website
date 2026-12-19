@@ -175,7 +175,7 @@ test('header: every link has a name and a tooltip for when its label is hidden; 
   const items = linksOf(nav)
   assert.deepEqual(items.map((l) => l.text), site.headerNav(false).map((l) => l.label))
   for (const l of items) assert.ok(new RegExp(`title="${l.text}"`).test(l.attrs) && new RegExp(`aria-label="${l.text}"`).test(l.attrs), `${l.text}: title and aria-label`)
-  for (const name of ['Launch app', 'Start a project', 'Gully ID: sign in']) assert.ok(head.includes(`aria-label="${name}"`) && head.includes(`title="${name}"`), name)
+  for (const name of ['Launch app', 'Start a project', 'Oriden: sign in']) assert.ok(head.includes(`aria-label="${name}"`) && head.includes(`title="${name}"`), name)
   const { MemoryRouter } = await import('react-router')
   const sheet = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/pricing'] }, createElement(chrome.ConsoleSheet, { home: false, close: () => {} })))
   const s = linksOf(sheet)

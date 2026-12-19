@@ -94,7 +94,7 @@ export function PublicOverview() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="public-kpis">
         <Tile label="SURFACES ANSWERING" value={up !== null && svcs.length ? Math.round((up / svcs.length) * 1000) / 10 : null} unit="percent" note={hub.data ? `${up} of ${svcs.length} surfaces, checked each minute` : hub.error ? 'Status unreadable right now' : 'Reading…'} loading={loading.hub} />
         <Tile label="GULLY CHAIN BLOCK" value={head} note="latest block, chain 485590 (testnet)" spark={chainHourly.slice(-12).map((h) => h.txs ?? 0)} loading={loading.live && loading.hub} />
-        <Tile label="GULLY ID SIGN-INS" value={live.data?.id?.signins24h ?? null} note={live.data?.id ? 'last 24 hours, every app' : live.error ? 'Gully ID stats unreadable right now' : 'Reading…'} spark={(live.data?.id?.hourly ?? []).slice(-12).map((h) => h.n)} loading={loading.live} />
+        <Tile label="ORIDEN SIGN-INS" value={live.data?.id?.signins24h ?? null} note={live.data?.id ? 'last 24 hours, every app' : live.error ? 'Oriden stats unreadable right now' : 'Reading…'} spark={(live.data?.id?.hourly ?? []).slice(-12).map((h) => h.n)} loading={loading.live} />
         <Tile label="HOLDER MAPS TODAY" value={maps ? maps.today : null} note={maps ? `${fmt(maps.tokens)} tokens mapped today` : prod.error ? 'Map counter unreadable right now' : 'Reading…'} spark={maps?.daily.slice(-12).map((d) => d.maps)} loading={loading.prod} />
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
@@ -107,9 +107,9 @@ export function PublicOverview() {
         </section>
         <section className={panel} aria-labelledby="pub-id">
           <h2 id="pub-id" className={panelTitle}>
-            Gully ID sign-ins per hour
+            Oriden sign-ins per hour
           </h2>
-          <LiveChart series={signins} kind="bars" unit="plain" height={160} empty={live.error ? 'Gully ID stats did not answer' : 'No sign-ins in the last 24 hours'} loading={loading.live} label="Gully ID sign-ins per hour, last 24 hours (Pacific time)" />
+          <LiveChart series={signins} kind="bars" unit="plain" height={160} empty={live.error ? 'Oriden stats did not answer' : 'No sign-ins in the last 24 hours'} loading={loading.live} label="Oriden sign-ins per hour, last 24 hours (Pacific time)" />
           <span className={mono}>gullyid.xyz/v1/stats/public · hours in PT</span>
         </section>
       </div>

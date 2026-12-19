@@ -651,7 +651,7 @@ await step('app pages', async () => {
   await open('chains')
   check('chains: the page header', (await page.locator('main[data-page="chains"] h1').textContent())?.trim() === 'Chains')
   await page.getByTestId('chains-needs-gully-id').waitFor({ timeout: 15_000 })
-  check('chains: a wallet session is told plainly that orders need Gully ID, with Create a chain', (await page.getByTestId('chains-needs-gully-id').locator('a[href="/create-chain"]').count()) === 1 && (await page.locator('main[data-page="chains"] a[href="/create-chain"]').count()) >= 1)
+  check('chains: a wallet session is told plainly that orders need Oriden, with Create a chain', (await page.getByTestId('chains-needs-gully-id').locator('a[href="/create-chain"]').count()) === 1 && (await page.locator('main[data-page="chains"] a[href="/create-chain"]').count()) >= 1)
   await page.getByTestId('chains-offer').waitFor({ timeout: 15_000 })
   check('chains: the offer line comes from the server (free testnet days)', /testnet free for \d+ days/.test((await page.getByTestId('chains-offer').textContent()) ?? ''), await page.getByTestId('chains-offer').textContent())
   await shot(page, 'app-1440-chains')
@@ -678,7 +678,7 @@ await step('app pages', async () => {
   await open('keys')
   check('keys: no Widget sub-tab (the widget builder is on the web)', (await page.getByRole('tab', { name: /Widget/ }).count()) === 0 && (await page.getByRole('tab', { name: /Quickstart/ }).count()) === 1)
   await open('settings')
-  check('settings: the Gully ID card links gullyid.xyz in a new tab', (await page.getByTestId('gully-id-card').locator('a[href="https://gullyid.xyz"][target="_blank"]').count()) === 1)
+  check('settings: the Oriden card links gullyid.xyz in a new tab', (await page.getByTestId('gully-id-card').locator('a[href="https://gullyid.xyz"][target="_blank"]').count()) === 1)
   for (const id of APP_PAGES) {
     await open(id)
     const noise = await page.locator(`main[data-page="${id}"]`).evaluate((el) => /\[object Object\]|\bundefined\b|\bnull\b|DeepCore/.test(el.innerText))

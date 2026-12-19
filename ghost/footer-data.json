@@ -13,7 +13,7 @@
       "wide": true,
       "links": [
         { "label": "Gully Core", "href": "https://gullycore.xyz", "icon": "rocket" },
-        { "label": "Gully ID", "href": "/products/gully-id", "icon": "fingerprint-pattern" },
+        { "label": "Oriden", "href": "/products/gully-id", "icon": "fingerprint-pattern" },
         { "label": "Gully Pay", "href": "/products/pay", "icon": "credit-card" },
         { "label": "Gully RPC", "href": "/products/rpc", "icon": "server" },
         { "label": "HolderMaps", "href": "/products/holders", "icon": "map" },
@@ -58,7 +58,7 @@
         { "label": "Blog", "href": "https://blog.gullylabs.xyz", "icon": "message-circle" },
         { "label": "Status", "href": "/status", "icon": "activity" },
         { "label": "Ask Zayden", "href": "/ask", "icon": "sparkles" },
-        { "label": "Gully ID sign-in", "href": "/gully-id", "icon": "key-round" },
+        { "label": "Oriden sign-in", "href": "/gully-id", "icon": "key-round" },
         { "label": "Contact", "href": "/services#contact", "icon": "mail" }
       ]
     },

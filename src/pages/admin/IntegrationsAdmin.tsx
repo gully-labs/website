@@ -321,7 +321,7 @@ export default function IntegrationsAdmin({ token }: { token: string }) {
     const q = new URLSearchParams(location.search).get('stepup')
     if (!q) return
     if (q === 'ok') toastSuccess('Passkey confirmed', { detail: 'You can change integrations for 5 minutes.' })
-    else toastError('Passkey not confirmed', { detail: q === 'not_passkey' ? 'Use a passkey, not another sign-in method.' : q === 'stale' ? 'That sign-in was too old. Try again.' : q === 'other_account' ? 'Confirm with the same Gully ID you are signed in with.' : 'Try again.' })
+    else toastError('Passkey not confirmed', { detail: q === 'not_passkey' ? 'Use a passkey, not another sign-in method.' : q === 'stale' ? 'That sign-in was too old. Try again.' : q === 'other_account' ? 'Confirm with the same Oriden account you are signed in with.' : 'Try again.' })
     history.replaceState(null, '', `${location.pathname}${location.hash}`)
   }, [])
   const until = data?.stepUp.until ?? null
@@ -334,7 +334,7 @@ export default function IntegrationsAdmin({ token }: { token: string }) {
         </h2>
         {data &&
           (data.stepUp.via !== 'gully_id' ? (
-            <span className="text-[13px] text-muted">Sign in with Gully ID to change these. The admin token cannot.</span>
+            <span className="text-[13px] text-muted">Sign in with Oriden to change these. The admin token cannot.</span>
           ) : unlocked ? (
             <span className="inline-flex items-center gap-1 text-[13px] text-green">
               <ShieldCheck size={16} aria-hidden /> Unlocked until {dateTimePT(until)}
