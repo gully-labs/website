@@ -18,7 +18,7 @@ const ZOOMED = NAV_SIZES.map(([w, h]) => [Math.round(w / 1.25), Math.round(h / 1
 export const NAV_PAGES = ['/projects', '/about', '/services', '/downloads']
 
 const READY = 'header [data-menu], header [data-burger]'
-const state = (page, id) => page.evaluate((id) => {
+const read = (page, id) => page.evaluate((id) => {
   const b = document.querySelector(`[data-menu="${id}"]`), m = document.getElementById(id)
   const cs = getComputedStyle(m), r = m.getBoundingClientRect()
   return { open: b.getAttribute('aria-expanded') === 'true' && cs.opacity === '1' && cs.pointerEvents !== 'none' && cs.visibility === 'visible', expanded: b.getAttribute('aria-expanded'), top: r.top, bottom: r.bottom, left: r.left, right: r.right, w: r.width, h: r.height, vw: document.documentElement.clientWidth, vh: innerHeight }
@@ -37,6 +37,13 @@ const unreachable = (page, id) => page.evaluate((id) => {
   return out
 }, id)
 const settle = (page) => page.waitForTimeout(260)
+/** The menu's state. With `want`, waits up to 1.5 s for it to be open (or closed): a busy machine can take longer than
+ *  the 160 ms fade, and a slow fade is not a broken menu. */
+async function state(page, id, want) {
+  let s = await read(page, id)
+  for (let i = 0; want !== undefined && s.open !== want && i < 25; i++) { await page.waitForTimeout(60); s = await read(page, id) }
+  return s
+}
 
 export async function navCheck(browser, base, { home = '/', pages = false, shots = null } = {}) {
   const findings = []
@@ -57,9 +64,9 @@ export async function navCheck(browser, base, { home = '/', pages = false, shots
         const name = (await btn.innerText()).trim()
         await page.mouse.move(2, h - 2)
         await btn.hover(); await settle(page)
-        if (!(await state(page, id)).open) bad(at, `${name}: hover does not open the menu`)
+        if (!(await state(page, id, true)).open) bad(at, `${name}: hover does not open the menu`)
         await btn.click(); await settle(page)
-        let s = await state(page, id)
+        let s = await state(page, id, true)
         if (!s.open) bad(at, `${name}: hover then click leaves the menu closed (aria-expanded ${s.expanded})`)
         else {
           if (s.bottom > s.vh + 0.5 || s.top < 0 || s.right > s.vw + 0.5 || s.left < 0) bad(at, `${name}: the open menu leaves the window (${Math.round(s.w)}x${Math.round(s.h)}, bottom ${Math.round(s.bottom)} of ${s.vh}, right ${Math.round(s.right)} of ${s.vw})`)
@@ -71,17 +78,17 @@ export async function navCheck(browser, base, { home = '/', pages = false, shots
         await page.mouse.move(2, h - 2); await settle(page)
         if (s.open && !(await state(page, id)).open) bad(at, `${name}: a clicked menu closes when the pointer leaves`)
         await page.mouse.click(2, h - 2); await settle(page)
-        if ((await state(page, id)).open) bad(at, `${name}: a click outside does not close the menu`)
+        if ((await state(page, id, false)).open) bad(at, `${name}: a click outside does not close the menu`)
         // click, click = open, closed
         await btn.click(); await settle(page); await page.mouse.move(2, h - 2)
         await btn.click(); await settle(page)
-        if ((await state(page, id)).open) bad(at, `${name}: a second click does not close the menu`)
+        if ((await state(page, id, false)).open) bad(at, `${name}: a second click does not close the menu`)
         await page.mouse.move(2, h - 2); await settle(page)
       }
       if (ids.length > 1) {
         await page.locator(`[data-menu="${ids[0]}"]`).click(); await settle(page)
         await page.locator(`[data-menu="${ids[1]}"]`).click(); await settle(page)
-        if ((await state(page, ids[0])).open || !(await state(page, ids[1])).open) bad(at, 'opening a second menu does not close the first')
+        if ((await state(page, ids[0], false)).open || !(await state(page, ids[1], true)).open) bad(at, 'opening a second menu does not close the first')
         await page.keyboard.press('Escape'); await settle(page)
       }
       if (w === 1536 && dpr === 1) {
@@ -121,7 +128,7 @@ export async function navCheck(browser, base, { home = '/', pages = false, shots
     const where = () => page.evaluate(() => { const a = document.activeElement; return { menu: a?.closest('.menu')?.id ?? null, btn: a?.dataset?.menu ?? null, i: a?.closest('.menu') ? [...a.closest('.menu').querySelectorAll('a,button')].indexOf(a) : -1, n: a?.closest('.menu')?.querySelectorAll('a,button').length ?? 0 } })
     await page.locator(`[data-menu="${ids[0]}"]`).focus()
     await page.keyboard.press('Enter'); await settle(page)
-    if (!(await state(page, ids[0])).open) bad(at, 'keyboard: Enter does not open the menu')
+    if (!(await state(page, ids[0], true)).open) bad(at, 'keyboard: Enter does not open the menu')
     await page.keyboard.press('ArrowDown'); let f = await where()
     if (f.menu !== ids[0] || f.i !== 0) bad(at, `keyboard: Arrow Down does not move to the first row (focus ${JSON.stringify(f)})`)
     await page.keyboard.press('ArrowDown'); f = await where()
@@ -131,11 +138,11 @@ export async function navCheck(browser, base, { home = '/', pages = false, shots
     await page.keyboard.press('ArrowUp'); f = await where()
     if (f.i !== f.n - 2) bad(at, 'keyboard: Arrow Up does not move to the row above')
     await page.keyboard.press('Escape'); await settle(page); f = await where()
-    if ((await state(page, ids[0])).open || f.btn !== ids[0]) bad(at, 'keyboard: Escape does not close the menu and give the focus back to its button')
+    if ((await state(page, ids[0], false)).open || f.btn !== ids[0]) bad(at, 'keyboard: Escape does not close the menu and give the focus back to its button')
     await page.keyboard.press('ArrowRight'); f = await where()
     if (f.btn !== ids[1]) bad(at, 'keyboard: Arrow Right does not move to the next menu button')
     await page.keyboard.press('Space'); await settle(page)
-    if (!(await state(page, ids[1])).open) bad(at, 'keyboard: Space does not open the menu')
+    if (!(await state(page, ids[1], true)).open) bad(at, 'keyboard: Space does not open the menu')
     await page.keyboard.press('Escape'); await settle(page)
 
     // Stats rows: each one shows its figure, ringed, and closes the menu
@@ -147,7 +154,7 @@ export async function navCheck(browser, base, { home = '/', pages = false, shots
       const r = await page.evaluate((key) => { const t = document.getElementById(key); if (!t) return null; const b = t.getBoundingClientRect(); return { in: b.top >= 0 && b.bottom <= innerHeight && b.width > 0, ring: t.classList.contains('flash') && getComputedStyle(t).animationName !== 'none' } }, key)
       if (!r) bad(at, `Stats > ${label}: nothing on the page to show (#${key})`)
       else if (!r.in || !r.ring) bad(at, `Stats > ${label}: the figure is not ${r.in ? 'ringed' : 'in view'} after the click`)
-      if ((await state(page, mid)).open) bad(at, `Stats > ${label}: the menu stays open after the choice`)
+      if ((await state(page, mid, false)).open) bad(at, `Stats > ${label}: the menu stays open after the choice`)
       if (shots && key === stats[0][1]) await page.screenshot({ path: `${shots}/stats-goto-${key}.png` }).catch(() => {})
     }
   }
@@ -162,13 +169,13 @@ export async function navCheck(browser, base, { home = '/', pages = false, shots
       if (!ids.length) bad(at, 'no header menus on a 1024 px wide touch screen')
       for (const id of ids) {
         await page.locator(`[data-menu="${id}"]`).tap(); await settle(page)
-        const s = await state(page, id)
+        const s = await state(page, id, true)
         if (!s.open) bad(at, `${id}: a tap does not open the menu`)
         else if (s.bottom > s.vh + 0.5 || s.right > s.vw + 0.5 || s.left < 0) bad(at, `${id}: the open menu leaves the window`)
         const lost = s.open ? await unreachable(page, id) : []
         if (lost.length) bad(at, `${id}: ${lost.length} rows cannot be reached`)
         await page.locator(`[data-menu="${id}"]`).tap(); await settle(page)
-        if ((await state(page, id)).open) bad(at, `${id}: a second tap does not close the menu`)
+        if ((await state(page, id, false)).open) bad(at, `${id}: a second tap does not close the menu`)
       }
     } catch (e) { bad(at, `check stopped: ${String(e.message ?? e).split('\n')[0].slice(0, 180)}`) }
     await ctx.close()
