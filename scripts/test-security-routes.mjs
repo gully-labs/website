@@ -131,6 +131,7 @@ try {
   {
     // Found live 2026-12-19: the provider refused the key, the engine still said "the AI review runs now" and took scans.
     const ask = await import('../server/ask.mjs')
+    process.env.ANTHROPIC_API_KEY = 'test-key-0123456789abcdef'
     ask.setProviderProbeFetch(async () => ({ status: 401 }))
     await ask.checkProvider()
     engineAdapter.resetStatusCacheForTest()
@@ -138,6 +139,7 @@ try {
     check('a refused AI key: the public engine says offline, not "runs now"', pe.data.engines.find((e) => e.id === 'ai').status === 'offline' && pe.data.state === 'offline', JSON.stringify(pe.data.engines))
     const rk = await create(D, { kind: 'github', repo: stubs.REPO })
     check('a refused AI key: a code scan is 503 and nothing is stored or charged', rk.status === 503 && rk.data.code === 'engine-unavailable')
+    delete process.env.ANTHROPIC_API_KEY
     ask.setProviderProbeFetch(null)
     ask.resetAskProviderForTest()
     engineAdapter.resetStatusCacheForTest()
