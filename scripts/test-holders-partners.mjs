@@ -4,6 +4,7 @@
 //
 //   node scripts/test-holders-partners.mjs        (no build needed; TEST_PORT overrides the port, default 8797)
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -15,7 +16,7 @@ import { guardTestRun, makeChecker, makeClient } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8797
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-hm-partners-'))
+const tmp = tempDir('gully-hm-partners-')
 const dist = path.join(tmp, 'dist')
 fs.mkdirSync(dist)
 fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html><html><head><title>Gully Labs</title></head><body></body></html>')

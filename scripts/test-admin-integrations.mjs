@@ -7,6 +7,7 @@
 // Covers: the step-up (passkey, fresh, same account), the break-glass token cannot write, the allow-list, write-only
 // answers, the files (content, mode 0400, removal), refusals of wallet keys and seed phrases, the one hex-key exception,
 // rate limit, the audit log, and that no OVH text reaches the public app source.
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -18,7 +19,7 @@ import { guardTestRun, hostRequest, makeChecker } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8799
 const BASE = `http://localhost:${PORT}`
 await guardTestRun(PORT)
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-admin-int-'))
+const tmp = tempDir('gully-admin-int-')
 const dist = path.join(tmp, 'dist')
 const DIR = path.join(tmp, 'integrations')
 fs.mkdirSync(path.join(dist, 'assets'), { recursive: true })

@@ -7,6 +7,7 @@
 // The real server runs IN THIS PROCESS on TEST_PORT (default 8841) with a temporary DATA_DIR and a stub dist/; every
 // request names its host in the Host header, as Cloudflare does.
 
+import { tempDir } from './_temp-dir.mjs'
 import { execFileSync } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -21,7 +22,7 @@ const exists = (f) => fs.existsSync(path.join(ROOT, f))
 const PORT = Number(process.env.TEST_PORT) || 8841
 const BASE = `http://localhost:${PORT}`
 await guardTestRun(PORT)
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-legal-'))
+const tmp = tempDir('gully-legal-')
 const dist = path.join(tmp, 'dist')
 fs.mkdirSync(path.join(dist, 'assets'), { recursive: true })
 fs.writeFileSync(

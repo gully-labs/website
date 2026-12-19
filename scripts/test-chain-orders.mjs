@@ -6,6 +6,7 @@
 // The real server runs IN THIS PROCESS with a fresh temporary DATA_DIR, a fake Oriden and a fake Gully Pay on local
 // ports (chain-flow-mocks.mjs). Nothing here reaches a real payment service.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -14,7 +15,7 @@ import { deliver, fakeGullyId, fakeGullyPay, GP, sessionEvent } from './chain-fl
 
 const PORT = Number(process.env.TEST_PORT) || 9183
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-chain-orders-'))
+const tmp = tempDir('gully-chain-orders-')
 const addr = (c) => '0x' + c.repeat(40)
 const USERS = { 'tok-a': { sub: 'sub-a', address: addr('a') }, 'tok-b': { sub: 'sub-b', address: addr('b') }, 'tok-c': { sub: 'sub-c', address: addr('d') }, 'tok-e': { sub: 'sub-e', address: addr('e') }, 'tok-f': { sub: 'sub-f', address: addr('f') } }
 const gid = await fakeGullyId(USERS)
@@ -541,7 +542,7 @@ try {
   /* ---- setup queue (chain-queue.mjs): the order page reads the Chain Kit queue; the offer says what is switched on ---- */
   {
     const cq = await import('../server/chain-queue.mjs')
-    const integ = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-ck-integ-'))
+    const integ = tempDir('gully-ck-integ-')
     process.env.CHAINKIT_INTEGRATIONS_DIR = integ
     const auto0 = (await fetch(`${BASE}/api/chain-orders/offer`).then((r) => r.json())).automation
     check('setup: nothing connected reads as off, renewals on with the store set', auto0?.servers === false && auto0?.billingNotices === false && auto0?.renewals === true, auto0)

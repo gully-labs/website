@@ -1,6 +1,7 @@
 // The server-rendered landing (server/landing.mjs): the first response is the page, nothing waits on a script.
 // No build, no network. npm run test:landing
 import './_retired-env.mjs'
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -8,7 +9,7 @@ import path from 'node:path'
 import test from 'node:test'
 import zlib from 'node:zlib'
 
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'landing-'))
+process.env.DATA_DIR = tempDir('landing-')
 process.env.GULLY_CORE_STATIC = '1'
 const { headTags, pageMeta, sitemapFor, robotsFor } = await import('../server/seo.mjs')
 const L = await import('../server/landing.mjs')

@@ -8,6 +8,7 @@
 // Nothing real is called: TELEGRAM_API points at a local Bot API stub that records every call, the launch feed
 // and the cached maps are fixtures, and the clock is fixed. The token and the channel are made up.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -18,7 +19,7 @@ import { guardTestRun, makeChecker, makeClient } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8812
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-radar-'))
+const tmp = tempDir('gully-radar-')
 const TOKEN = `7000000003:${crypto.randomBytes(24).toString('base64url')}`
 const CHANNEL = '@GullyTestNews'
 const ADMIN = crypto.randomBytes(24).toString('hex')

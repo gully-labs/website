@@ -10,6 +10,7 @@
 // over-long title wrap within the width and end in an ellipsis; the disk cache stays within its bounds;
 // a missing content key is 503. `--out <dir>` also writes the rendered samples there.
 
+import { tempDir } from './_temp-dir.mjs'
 import fs from 'node:fs'
 import http from 'node:http'
 import os from 'node:os'
@@ -48,7 +49,7 @@ const ghost = http.createServer((req, res) => {
 })
 await new Promise((r) => ghost.listen(0, '127.0.0.1', r))
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-og-'))
+const tmp = tempDir('gully-og-')
 const dist = path.join(tmp, 'dist')
 fs.mkdirSync(dist, { recursive: true })
 fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html><html><head><title>Gully Labs</title></head><body></body></html>')

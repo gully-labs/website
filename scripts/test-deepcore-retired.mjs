@@ -6,6 +6,7 @@
 //
 //   npm run test:deepcore-retired        (no build needed; TEST_PORT overrides the port, default 8796)
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -17,7 +18,7 @@ import { makeChecker, makeClient, guardTestRun } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8796
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-dc-'))
+const tmp = tempDir('gully-dc-')
 const t = makeChecker()
 const { check } = t
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))

@@ -6,6 +6,7 @@
 // The real server runs IN THIS PROCESS with a fresh temporary DATA_DIR; chainlist is switched off (CHAINLIST_URL=off)
 // except for one check that serves a tiny chainlist from a local stub. Throwaway wallets sign in with SIWE.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -17,7 +18,7 @@ import { guardTestRun, makeChecker, makeClient } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 9181
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-chains-launch-'))
+const tmp = tempDir('gully-chains-launch-')
 
 Object.assign(process.env, { PORT: String(PORT), DATA_DIR: tmp, TRACKER_DATA: path.join(tmp, 'tracker-history.json'), DIST_DIR: path.join(tmp, 'no-dist'), ADMIN_TOKEN: crypto.randomBytes(24).toString('hex'), TRACKER_LOOP: 'off', DEEPCORE_LOOP: 'off', TRACKER_SKIP_APIS: '1', ASK_REMOTE: 'off', CHAINLIST_URL: 'off' })
 delete process.env.TELEGRAM_BOT_TOKEN

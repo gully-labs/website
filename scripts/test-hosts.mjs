@@ -1,3 +1,4 @@
+import { tempDir } from './_temp-dir.mjs'
 import http from 'node:http'
 // Host routing for the service hosts (pay., api., embed.; status. is a separate service and not routed here).
 //
@@ -20,7 +21,7 @@ import { guardTestRun, hostRequest, makeChecker } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8799
 const BASE = `http://localhost:${PORT}`
 await guardTestRun(PORT)
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-hosts-'))
+const tmp = tempDir('gully-hosts-')
 const dist = path.join(tmp, 'dist')
 fs.mkdirSync(path.join(dist, 'assets'), { recursive: true })
 fs.writeFileSync(

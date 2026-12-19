@@ -4,6 +4,7 @@
 // queue for media, takedown (unpin, purge, denylist, re-pin refused) and the replica's sync routes.
 // Scanning against a fake scanner (low score passes, flagged / busy / video wait, highest first) and the hash denylist.
 //   node --test scripts/test-ipfs-pins.mjs
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -12,7 +13,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
 
-const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ipfs-pins-'))
+const DIR = tempDir('ipfs-pins-')
 process.env.DATA_DIR = DIR
 process.env.IPFS_FREE_STORAGE_GB = String(1 / 1024) // 1 MB
 process.env.IPFS_FREE_MAX_FILE_MB = '0.5'

@@ -8,6 +8,7 @@
 // Chain, Arbitrum) is its own local JSON-RPC stub (GULLY_RPC_<chainId>) with its own Chainlink feed
 // answer, so nothing upstream is read. Random wallets sign in; no real wallet is used.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -19,7 +20,7 @@ import { makeChecker, makeClient, guardTestRun } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8792
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-pay-'))
+const tmp = tempDir('gully-pay-')
 const ADMIN = crypto.randomBytes(24).toString('hex')
 const TREASURY = privateKeyToAccount(generatePrivateKey()).address.toLowerCase()
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'

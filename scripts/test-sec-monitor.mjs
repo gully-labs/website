@@ -11,6 +11,7 @@
 // restart resume, range halving and back-off, plan limits and coverage, HMAC-signed deliveries, and that the loop
 // only starts from startLoops().
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -22,7 +23,7 @@ import { guardTestRun, makeChecker, makeClient } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8797
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-secmon-'))
+const tmp = tempDir('gully-secmon-')
 const ADMIN = crypto.randomBytes(24).toString('hex')
 const t = makeChecker()
 const { check } = t

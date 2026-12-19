@@ -1,13 +1,14 @@
 // The holdermaps.xyz hero's map (server/holders-hero.mjs), with a stubbed builder: it never waits, keeps a last good copy
 // across a restart, falls through the examples, and never replaces a good copy with nothing.
 //   npm run test:holders-hero      (no network)
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-hero-'))
+const tmp = tempDir('gully-hero-')
 process.env.DATA_DIR = tmp
 const H = await import('../server/holders-hero.mjs')
 

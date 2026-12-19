@@ -10,6 +10,7 @@
 // as on the server today, so scans are "AI review only"). Payments are marked paid in process (the invoice
 // paid hook), since Gully Pay's own checks have their own suite.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import zlib from 'node:zlib'
@@ -22,7 +23,7 @@ import { guardTestRun, makeChecker, makeClient } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8797
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-security-'))
+const tmp = tempDir('gully-security-')
 const ADMIN = crypto.randomBytes(24).toString('hex')
 const TREASURY = '0x' + crypto.randomBytes(20).toString('hex')
 

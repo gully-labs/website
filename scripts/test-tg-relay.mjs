@@ -5,6 +5,7 @@
 // The real server runs IN THIS PROCESS with a fresh temporary DATA_DIR. TELEGRAM_API points at a local stub that
 // records every call; nothing real is ever contacted. The token and the chats are made up.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -15,7 +16,7 @@ import { guardTestRun, makeChecker } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8830
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-tg-relay-'))
+const tmp = tempDir('gully-tg-relay-')
 const BOT_ID = 7000000005
 const TOKEN = `${BOT_ID}:${crypto.randomBytes(24).toString('base64url')}`
 const ADMIN = -1009000001

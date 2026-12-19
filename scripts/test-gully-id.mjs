@@ -8,6 +8,7 @@
 // site's does not); POST /api/developer/gully signs in as the Oriden's wallet and refuses bad tokens, tokens made
 // for another app, Gully IDs without a wallet, cross-site posts and GULLY_ID_SIGNIN=off.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -77,7 +78,7 @@ const MOCK = `http://127.0.0.1:${mock.address().port}`
 
 const PORT = Number(process.env.TEST_PORT) || 8806
 await guardTestRun(PORT)
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-gid-'))
+const tmp = tempDir('gully-gid-')
 Object.assign(process.env, { PORT: String(PORT), DATA_DIR: tmp, TRACKER_DATA: path.join(tmp, 'tracker-history.json'), DIST_DIR: path.join(tmp, 'no-dist'), ADMIN_TOKEN: crypto.randomBytes(24).toString('hex'), TRACKER_LOOP: 'off', DEEPCORE_LOOP: 'off', TRACKER_SKIP_APIS: '1', ASK_REMOTE: 'off', GULLY_ID_URL: MOCK })
 for (const k of ['TELEGRAM_BOT_TOKEN', 'ANTHROPIC_API_KEY', 'GULLY_TREASURY_ADDRESS', 'GULLY_ID_SIGNIN', 'GULLY_ID_CLIENT_ID', 'GULLY_ID_ISSUER']) delete process.env[k]
 process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }))

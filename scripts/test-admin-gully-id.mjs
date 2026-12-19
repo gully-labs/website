@@ -6,6 +6,7 @@
 // HTTP server here (authorize is simulated, /oauth2/token checks PKCE, /v1/profile answers per token). Covers: an
 // allowlisted sub gets in, a non-listed sub gets 403, a token for another client is refused, state binding, cookie
 // flags, CSRF (the cookie alone is never enough), idle and absolute expiry, sign-out, ADMIN_PASSWORD_LOGIN on/off.
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -16,7 +17,7 @@ import { guardTestRun, hostRequest, makeChecker } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8798
 const BASE = `http://localhost:${PORT}`
 await guardTestRun(PORT)
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-admin-gid-'))
+const tmp = tempDir('gully-admin-gid-')
 const dist = path.join(tmp, 'dist')
 fs.mkdirSync(path.join(dist, 'assets'), { recursive: true })
 fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html><html><head><title>Gully Labs</title></head><body><div id="root"></div></body></html>')

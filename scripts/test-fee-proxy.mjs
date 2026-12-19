@@ -8,6 +8,7 @@
 // Call data is checked by decoding it with viem (an encoder independent of the server's hand-written one);
 // the stub's logs are encoded with viem too, in the exact layout the fork tests in contracts/ saw on chain.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -87,7 +88,7 @@ const server = stubs[8453]
 for (const [id, s] of Object.entries(stubs)) process.env[`GULLY_RPC_${id}`] = `http://127.0.0.1:${s.address().port}`
 delete process.env.GULLY_BASE_RPC
 process.env.GULLY_TREASURY_ADDRESS = TREASURY
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-feeproxy-'))
+const tmp = tempDir('gully-feeproxy-')
 process.env.DATA_DIR = tmp // the monitor's state file
 
 const P = await import('../server/payments.mjs')

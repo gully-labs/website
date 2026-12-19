@@ -7,6 +7,7 @@
 // Gully Analytics is a local STUB of the Umami 3.4 endpoints the server uses (ANALYTICS_UPSTREAM), and Base
 // is a local JSON-RPC stub (GULLY_RPC_8453). Random wallets sign in; nothing upstream is read.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -18,7 +19,7 @@ import { makeChecker, makeClient, guardTestRun } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8793
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-analytics-'))
+const tmp = tempDir('gully-analytics-')
 const ADMIN = crypto.randomBytes(24).toString('hex')
 const UMAMI_ADMIN_PASSWORD = 'stub-admin-' + crypto.randomBytes(12).toString('hex')
 const TREASURY = privateKeyToAccount(generatePrivateKey()).address.toLowerCase()

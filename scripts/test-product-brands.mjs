@@ -6,6 +6,7 @@
 //   - the server-drawn landing and product pages draw each product with its registry mark (Gully Core: the hex-C);
 //   - the copy the server reads (page-content.json `brands`) is the registry, and GET /api/brands serves it.
 // No build, no network. npm run test:product-brands
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
@@ -15,7 +16,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'brands-'))
+process.env.DATA_DIR = tempDir('brands-')
 process.env.GULLY_CORE_STATIC = '1'
 const { PRODUCT_BRANDS } = await import('../src/data/productBrands.ts')
 const CONTENT = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/data/page-content.json'), 'utf8'))

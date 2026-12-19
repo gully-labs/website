@@ -6,6 +6,7 @@
 // The real server runs IN THIS PROCESS with a fresh temporary DATA_DIR. Callers are told apart by the
 // cf-connecting-ip header, which the rate limit reads.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -15,7 +16,7 @@ import { guardTestRun, makeChecker } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 9101
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-chains-'))
+const tmp = tempDir('gully-chains-')
 const ADMIN = crypto.randomBytes(24).toString('hex')
 const t = makeChecker()
 const { check } = t

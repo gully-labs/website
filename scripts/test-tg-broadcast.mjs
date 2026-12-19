@@ -8,6 +8,7 @@
 // every call and can answer 403 "bot was blocked", 400 "chat not found" or a temporary failure for chosen chats.
 // The token, the channel and every chat id are made up.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -19,7 +20,7 @@ import { guardTestRun, makeChecker, makeClient } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8803
 await guardTestRun(PORT, { watchdogMs: 6 * 60_000 })
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-tg-broadcast-'))
+const tmp = tempDir('gully-tg-broadcast-')
 const BOT_ID = 7000000003
 const TOKEN = `${BOT_ID}:${crypto.randomBytes(24).toString('base64url')}`
 const CHANNEL = '@GullyTestNews'

@@ -11,6 +11,7 @@
 // Tracker rows, history, movers and (for the Zayden buttons) Ask are synthetic,
 // through the bot's test hooks; nothing upstream is read. The token is a made-up one.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -22,7 +23,7 @@ import { makeChecker, makeClient, guardTestRun } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8795
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-telegram-'))
+const tmp = tempDir('gully-telegram-')
 const BOT_ID = 7000000001
 const TOKEN = `${BOT_ID}:${crypto.randomBytes(24).toString('base64url')}`
 const BOT = 'GullyTestBot'
