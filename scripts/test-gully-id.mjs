@@ -41,7 +41,7 @@ const html = renderToStaticMarkup(GullyIdButton({ onClick: () => {} }))
 // React 19 may hoist a <link rel="preload"> for the image ahead of the button.
 check('the Oriden account option renders as a button', /<button[^>]*type="button"[^>]*>\s*<img /.test(html), html.slice(0, 120))
 check('the button is labelled "Sign in with Oriden"', html.includes('aria-label="Sign in with Oriden"') && html.includes('alt="Sign in with Oriden"'))
-check('the button shows the kit SVG', html.includes(`src="${GULLY_ID_BUTTON_SRC}"`) && GULLY_ID_BUTTON_SRC === '/brand/oriden/sign-in-with-oriden-dark-m.svg')
+check('the button shows the kit SVGs, one per theme', ['dark', 'light'].every((t) => html.includes(`src="${GULLY_ID_BUTTON_SRC[t]}"`) && html.includes(`gl-on-${t}`)))
 const busy = renderToStaticMarkup(GullyIdButton({ onClick: () => {}, busy: true }))
 check('busy: disabled + aria-busy', busy.includes('disabled=""') && busy.includes('aria-busy="true"'))
 check('issuer is gullyid.xyz, client gully-labs', GULLY_ID_URL === 'https://gullyid.xyz' && GULLY_ID_CLIENT_ID === 'gully-labs')
@@ -51,10 +51,13 @@ check('redirect return detected only with code + state', isGullyIdReturn('?code=
 const page = fs.readFileSync(path.join(root, 'src/pages/developers/DevelopersPage.tsx'), 'utf8')
 check('the signed-out app page renders the Oriden account option first, Connect wallet under it', /<GullyIdButton onClick=\{gully\}/.test(page) && page.includes('gullyOn={session.gullyId !== false}') && page.indexOf('<GullyIdButton') < page.indexOf("'Connect wallet'"))
 
-// Oriden kit, buttons/sign-in-with-oriden-dark-m.svg: never redraw or re-export, copy byte-identically.
-const KIT_SHA = 'a2a0cbed271587831231191b95fe87af6bb9bce5c7ea8d6bdc3c4b54d75a28ac'
-const svg = fs.readFileSync(path.join(root, 'public', GULLY_ID_BUTTON_SRC))
-check('the button SVG is byte-identical to the Oriden kit', crypto.createHash('sha256').update(svg).digest('hex') === KIT_SHA)
+// Oriden kit, buttons/sign-in-with-oriden-{light,dark}-m.svg: never redraw or re-export, copy byte-identically.
+const KIT_SHA = { dark: '5f133615fff46d558b0d3d759516749d7ae55711a50a2c93a93186a2144e3ca2', light: '78ad706d206f1b9169380da0d8879aaaae3ceea4c08ddfaaf1fada7673701c31' }
+for (const [t, sha] of Object.entries(KIT_SHA)) {
+  const [file, v] = GULLY_ID_BUTTON_SRC[t].split('?v=')
+  const svg = fs.readFileSync(path.join(root, 'public', file))
+  check(`the ${t}-theme button is byte-identical to the Oriden kit and its address carries the hash`, crypto.createHash('sha256').update(svg).digest('hex') === sha && v === sha.slice(0, 12))
+}
 
 /* ------------------------------------------------- the server --- */
 

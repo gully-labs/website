@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { LiveDayBars } from './DailyChart'
 import { byChain } from '../../components/pay/assets'
 import { Wordmark } from '../../components/brand'
+import { GULLY_ID_BUTTON_SRC } from '../developers/gullyId'
 import type { PayAsset } from '../developers/api'
 import type { Invoice } from '../pay/invoice'
 import { adminCall } from './payAdmin'
@@ -240,7 +241,8 @@ function Login({ onToken, error }: { onToken: (t: string) => void; error: string
         </div>
         {gid && (
           <a href="/auth/gully/start" className="flex justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold" data-testid="admin-gully-id">
-            <img src="/brand/oriden/sign-in-with-oriden-dark-m.svg" width={216} height={56} alt="Sign in with Oriden" />
+            <img className="gl-on-dark" src={GULLY_ID_BUTTON_SRC.dark} width={216} height={56} alt="Sign in with Oriden" />
+            <img className="gl-on-light" src={GULLY_ID_BUTTON_SRC.light} width={216} height={56} alt="Sign in with Oriden" />
           </a>
         )}
         {gid && pw && (
