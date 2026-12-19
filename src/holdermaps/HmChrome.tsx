@@ -4,7 +4,8 @@
    origin (other Gully products included) open in a new tab. The footer carries the kit "Powered by Gully Labs" badge. */
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { Activity, ArrowUpRight, BookOpen, Boxes, Code2, CreditCard, FileText, Flame, Gamepad2, LayoutGrid, Link2, Map as MapIcon, Menu, Plug, Radar, ScanSearch, Server, ShieldCheck, Sparkles, X, type LucideProps } from 'lucide-react'
+import { Activity, ArrowUpRight, BookOpen, Code2, CreditCard, FileText, Flame, Gamepad2, LayoutGrid, Link2, Map as MapIcon, Menu, Plug, Radar, ScanSearch, Server, ShieldCheck, Sparkles, X, type LucideProps } from 'lucide-react'
+import { ThemeToggle } from '../components/ThemeToggle'
 import type { ComponentType } from 'react'
 import './hm.css'
 import { PRODUCT_BRANDS } from '../data/productBrands.ts'
@@ -33,9 +34,8 @@ const NAV: Item[] = [
 /** Every Gully product, each on its own domain (the switcher and the footer list). */
 const PRODUCTS: { name: string; sub: string; href: string; icon: Icon; self?: boolean }[] = [
   { name: 'HolderMaps', sub: 'Holder bubble maps', href: 'https://holdermaps.xyz', icon: MapIcon, self: true },
-  { name: 'Gully Chain', sub: 'Our own L3 · Testnet', href: 'https://gullychain.xyz', icon: Boxes },
-  { name: 'Gully Pay', sub: 'Payments and checkout', href: 'https://gullypay.xyz', icon: CreditCard },
-  { name: 'Gully RPC', sub: 'Node RPC gateway', href: 'https://gullyrpc.xyz', icon: Server },
+  { name: 'Tendra', sub: 'Payments and checkout', href: 'https://tendrahq.xyz', icon: CreditCard },
+  { name: 'Railhaus', sub: 'Node RPC gateway', href: 'https://railhaus.xyz', icon: Server },
   { name: 'Gully Security', sub: 'Scans and monitoring', href: 'https://gullysecurity.xyz', icon: ShieldCheck },
   { name: 'ICEKUT', sub: 'Film, music and games · Coming soon', href: 'https://icekut.xyz', icon: Gamepad2 },
   { name: 'Gully Labs', sub: 'The studio behind them', href: 'https://gullylabs.xyz', icon: Sparkles },
@@ -124,6 +124,7 @@ export function HmHeader() {
             </ul>
           </nav>
           <div className="hm-navr">
+            <ThemeToggle force className="" />
             <Link className="hm-btn" to="/#map">
               {ic(ScanSearch)}
               <span className="lbl">Map a token</span>
@@ -180,7 +181,6 @@ const COLS: [string, Item[]][] = [
     'Gully',
     [
       { label: 'Gully Labs', icon: Sparkles, href: 'https://gullylabs.xyz' },
-      { label: 'Gully Chain', icon: Boxes, href: 'https://gullychain.xyz' },
       // HolderMaps' own Terms and Privacy Policy (holdermaps.xyz/terms, /privacy), and every Gully product's (2026-11-03).
       { label: 'Terms', icon: FileText, to: '/terms' },
       { label: 'Privacy', icon: FileText, to: '/privacy' },

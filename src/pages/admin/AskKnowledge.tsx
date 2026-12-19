@@ -6,7 +6,7 @@ import { toastError, toastSuccess } from '../../components/ui/toast'
 import { chip, ctl } from './ui'
 import { ArrowMark } from './newTab'
 
-/* The Gully AI knowledge console (admin): what it knows by product (a coverage matrix with every source and its
+/* The Zayden knowledge console (admin): what it knows by product (a coverage matrix with every source and its
    last-updated date), the queues of questions that got no answer and answers rated down with a one-click docs
    backlog export, index versions with what each rebuild added, removed and changed, capacity and cost tiles with the
    daily cap, and the fixed eval set (run it, read the history). All of it reads /api/admin/ask/* with the admin token
@@ -105,7 +105,7 @@ export function KnowledgeConsole({ token }: { token: string }) {
     <section className={card} aria-labelledby="ask-know-title" data-testid="ask-knowledge">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="ask-know-title" className={h2}>
-          What Gully AI knows
+          What Zayden knows
         </h2>
         <span className={small}>{kd ? `${kd.totals.passages.toLocaleString('en-GB')} passages · ${kd.totals.pages} pages · ${kd.retrieval} search · index ${when(kd.updatedAt)}` : (k.err ?? 'Reading…')}</span>
       </div>
@@ -257,7 +257,7 @@ export function QueuesCard({ token }: { token: string }) {
           <h2 id="ask-queues-title" className={h2}>
             Docs backlog
           </h2>
-          <span className={small}>Last 30 days: questions Gully AI said it did not know, and answers rated down, with what it said and cited.</span>
+          <span className={small}>Last 30 days: questions Zayden said it did not know, and answers rated down, with what it said and cited.</span>
         </div>
         <button type="button" onClick={exportBacklog} disabled={busy} className={ctl}>
           {busy ? <LoaderCircle size={15} aria-hidden className="animate-spin" /> : <Download size={15} aria-hidden />} Add to docs backlog (export .md)

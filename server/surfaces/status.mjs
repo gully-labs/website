@@ -1,8 +1,8 @@
-// Status rows for the Gully AI surfaces: counts only, never content. A surface whose flag is off has NO row (nothing to
+// Status rows for the Zayden surfaces: counts only, never content. A surface whose flag is off has NO row (nothing to
 // report); an enabled surface is 'degraded' until its keys are set, 'down' after 3 failed answers in a row, else 'up'.
 import { SURFACES, surfaceCounts, surfaceEnabled, surfaceStatus } from './surface.mjs'
 
-const NAMES = { discord: 'Gully AI on Discord', farcaster: 'Gully AI on Farcaster', tgapp: 'Gully AI in the Telegram Mini App', embed: 'Gully AI embed widget' }
+const NAMES = { discord: 'Zayden on Discord', farcaster: 'Zayden on Farcaster', tgapp: 'Zayden in the Telegram Mini App', embed: 'Zayden embed widget' }
 
 /** `r` is status.mjs's row builder: r(id, group, name, state, detail). */
 export function checkSurfaces(r) {

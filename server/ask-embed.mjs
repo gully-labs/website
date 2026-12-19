@@ -1,4 +1,4 @@
-// Gully AI: the semantic half of hybrid retrieval. Chunks and questions are embedded with Voyage AI's hosted
+// Zayden: the semantic half of hybrid retrieval. Chunks and questions are embedded with Voyage AI's hosted
 // embeddings API (the embeddings provider Anthropic recommends; plain fetch, no SDK, no local model), and
 // ask.mjs fuses the nearest chunks with BM25 (ask-index.mjs rrf()).
 //

@@ -5,7 +5,7 @@ import { MiniSpark } from '../charts/MiniSpark'
 import type { AskAction, AskCard, CardStat } from './askApi'
 import { asOfLabel, hrefProps } from './askFormat'
 
-/* Gully AI's live cards and one-tap actions, under an answer. The server builds both from the tool results
+/* Zayden's live cards and one-tap actions, under an answer. The server builds both from the tool results
    (server/ask.mjs cardsFrom / actionsFrom), so every figure here is exactly what the tool read, with its
    read time. The mini charts are the kit's MiniSpark and MiniBars (src/components/charts): they draw in on
    view, answer pointer and keyboard with the value under the cursor, and ghost when there is too little. */

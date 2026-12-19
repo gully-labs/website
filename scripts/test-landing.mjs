@@ -36,8 +36,8 @@ test('the first response is the page: one h1, products, footer and figures, no l
   const main = html.slice(html.indexOf('<main>'), html.indexOf('</main>'))
   const fam = main.slice(main.indexOf('<section class="s" id="family">'), main.indexOf('<section class="s" id="proof"'))
   const rest = main.replace(fam, '')
-  for (const t of ['Gully Core', 'Gully Multisig', 'PeddleSwap', 'Peddles', 'HolderMaps', 'Gully Security', 'Gully Pay', 'Gully RPC', 'kre8', 'ICEKUT', 'Swoop']) assert.ok(!rest.includes(t), `${t} is a project: outside the family row it belongs on /projects`)
-  for (const t of ['Gully Chain', 'Gully Core', 'kre8', 'Swoop Ads', 'Gully Pay', 'Oriden', 'Gully RPC']) assert.ok(fam.includes(`<b>${t}</b>`), `${t} is in the family row`)
+  for (const t of ['Gully Core', 'Gully Multisig', 'PeddleSwap', 'Peddles', 'HolderMaps', 'Gully Security', 'Gully Pay', 'Railhaus', 'kre8', 'ICEKUT', 'Swoop']) assert.ok(!rest.includes(t), `${t} is a project: outside the family row it belongs on /projects`)
+  for (const t of ['Morion', 'Gully Core', 'kre8', 'Swoop Ads', 'Gully Pay', 'Oriden', 'Railhaus']) assert.ok(fam.includes(`<b>${t}</b>`), `${t} is in the family row`)
   for (const t of ['Gully Multisig', 'PeddleSwap', 'ICEKUT']) assert.ok(!fam.includes(t), `${t} is not in the family row`)
   assert.ok(!/admin\.|internal|e2e/i.test(main), 'no admin or internal text on a public page')
   assert.ok(!/gully safe|safe\.gullychain|deepcore/i.test(html))
@@ -147,8 +147,8 @@ test('an all-zero chart keeps its resting line and says so; a chart with activit
 test('the footer is the one catalog (server/data/footer.json): compact, no link twice, no retired name; every project tile is on /projects', () => {
   const F = JSON.parse(fs.readFileSync(new URL('../server/data/footer.json', import.meta.url), 'utf8'))
   assert.ok(!fs.existsSync(new URL('../server/data/footer-app.json', import.meta.url)), 'one footer catalog: footer-app.json is gone')
-  assert.deepEqual(F.columns.map((c) => c.title), ['Products', 'Gully Chain', 'Company', 'Follow'])
-  for (const c of F.columns) assert.ok(c.links.length <= (c.wide ? 16 : 8), `${c.title}: ${c.links.length} rows`)
+  assert.deepEqual(F.columns.map((c) => c.title), ['Products', 'Tools', 'Company', 'Follow'])
+  for (const c of F.columns) assert.ok(c.links.length <= (c.wide ? 20 : 8), `${c.title}: ${c.links.length} rows`)
   const all = [...F.columns.flatMap((c) => c.links), ...F.legal]
   const heads = F.columns.filter((c) => c.href).map((c) => ({ label: c.title, href: c.href }))
   const norm = (h) => h.replace(/\/$/, '')
@@ -156,7 +156,8 @@ test('the footer is the one catalog (server/data/footer.json): compact, no link 
   assert.equal(new Set([...all, ...heads].map((l) => norm(l.href))).size, all.length + heads.length, 'a footer address repeats')
   assert.ok(!/PeddleQuest|peddlequest|Gully Offerwall|Gully Social|Copy Trading/.test(JSON.stringify(F)), 'a retired name is in the footer catalog')
   for (const want of [['Swoop Ads', 'https://swoopads.xyz'], ['Cairn', 'https://cairnfeeds.xyz'], ['PeddleSwap', 'https://peddleswap.xyz/'], ['Peddles', 'https://peddles.xyz/']]) assert.ok(F.columns[0].links.some((l) => l.label === want[0] && l.href === want[1]), `${want[0]} is under Products`)
-  assert.ok(F.columns[1].links.some((l) => l.label === 'Gully Chain app' && l.href === 'https://app.gullychain.xyz'), 'the Gully Chain app')
+  assert.ok(F.columns[0].links.some((l) => l.label === 'Morion' && l.href === 'https://morionhq.xyz'), 'Morion')
+  assert.ok(!/gullychain/i.test(JSON.stringify(F)), 'nothing of the retired chain')
   assert.match(F.brand.figures, /^Figures are read live from each service; a source that cannot be read says so\.$/)
   for (const [name, page] of [['landing', html], ['/projects', phtml]]) {
     const foot = page.slice(page.indexOf('<footer'), page.indexOf('</footer>'))
@@ -205,7 +206,7 @@ test('the chain picker is the Gully Core manifest reading: every mainnet, its st
   const { chains: every, liveMainnets } = C.gullyCore()
   // Mainnets only (owner, 2026-12-01): the test network is on its own site.
   const chains = L.mainnets()
-  assert.ok(chains.length >= 5 && liveMainnets.length >= 1 && chains.length < every.length)
+  assert.ok(chains.length >= 5 && liveMainnets.length >= 1 && chains.length === every.filter((x) => x.kind !== 'testnet').length)
   for (const c of every.filter((x) => x.kind === 'testnet')) assert.ok(!phtml.includes(`data-chain="${c.key}"`) && !phtml.includes(c.cta?.href ?? 'no testnet app'), `${c.key} is not in the picker`)
   for (const c of chains) {
     assert.ok(phtml.includes(`data-chain="${c.key}"`), c.key)

@@ -43,7 +43,7 @@ export const APP_SERVICES: AppService[] = [
     icon: 'boxes',
     title: 'Your own chain',
     benefit: 'Launch your own chain without running a server',
-    body: 'Order an Arbitrum Orbit L2 or L3 on the stack Gully Chain runs: explorer, bridge, faucet and RPC included. A person at Gully Labs sets it up, and you follow every order in the app.',
+    body: 'Order an Arbitrum Orbit L2 or L3 with everything around it: explorer, bridge, faucet and RPC included. A person at Gully Labs sets it up, and you follow every order in the app.',
     steps: ['Tell us what you need', 'We set up the chain', 'Follow the order and go live'],
     cta: 'Order a chain',
     href: `${APP_URL}/create-chain`,
@@ -157,10 +157,10 @@ export const LANDING_TOOLS: LandingTool[] = [
   { key: 'explain', icon: 'file-text', title: 'Explain a transaction', body: 'Paste a transaction and read what it did in plain words: who paid, what moved and what it cost, with every figure read from the chain. Opening soon.', cta: 'See what is coming', href: '/explain', stage: 'Coming soon' },
 ]
 
-/** Zayden, the Gully AI assistant. */
+/** Zayden, the Gully Labs assistant. */
 export const LANDING_ZAYDEN = {
   title: 'Ask Zayden',
-  body: 'Zayden is the Gully AI assistant. Ask about any Gully product, plan or doc. Zayden answers from the Gully docs and shows its sources. It is on every page of the app too.',
+  body: 'Zayden is the Gully Labs assistant. Ask about any Gully product, plan or doc. Zayden answers from the Gully docs and shows its sources. It is on every page of the app too.',
   cta: 'Ask Zayden',
   href: '/ask',
   asks: ['What does the Free plan include?', 'How do I pin a file to IPFS?', 'How do I order my own chain?'],

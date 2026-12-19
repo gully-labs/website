@@ -55,10 +55,10 @@ export const STATUS_GROUPS: { id: StatusGroup; label: string }[] = [
   { id: 'tracker', label: 'Tracker freshness' },
   { id: 'telegram', label: 'Telegram bot' },
   { id: 'payments', label: 'Gully Pay RPC' },
-  { id: 'ai', label: 'Gully AI' },
+  { id: 'ai', label: 'Zayden' },
   { id: 'security', label: 'Gully Security' },
   { id: 'holders', label: 'Holder Map sources' },
-  { id: 'chains', label: 'Gully Chain' },
+  { id: 'chains', label: 'Chain and launch' },
 ]
 
 export const STATE_WORDS: Record<StatusState, string> = { up: 'Operational', degraded: 'Degraded', down: 'Down', off: 'Not configured', unknown: 'Not checked yet' }

@@ -7,7 +7,7 @@ import { SITE_URL } from '../../site-host'
 import { newTab } from '../LayoutNav'
 import { ASK_CLOSE_EVENT } from './openAsk'
 
-/* The first result in Gully AI (⌘K): when the typed text is a 0x address, a Solana mint or a ticker the Holder
+/* The first result in Zayden (⌘K): when the typed text is a 0x address, a Solana mint or a ticker the Holder
    Map follows, "Open Holder Map for …" comes before asking the AI. It uses the same GET /api/holders/resolve as
    the /holders search (debounced, so it asks only once typing pauses). Anything else shows nothing. */
 

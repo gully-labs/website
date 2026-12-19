@@ -50,23 +50,23 @@
    "note": "The Gully Core kit ships no 1200x630 share image: og is its X banner scaled onto its own cream ground (scripts/gully-core-og.py), nothing redrawn."
   },
   "chain": {
-   "name": "Gully Chain",
-   "kit": "Gully Chain kit v4 (2026-10-30), icon-only: the name comes from its badge",
+   "name": "Morion",
+   "kit": "Morion kit C \"Shard\" (owner 2026-12-16): the chain that replaces the retired test chain; not live yet",
    "ownKit": true,
    "icon": {
-    "src": "/brand/web/logos/gc-icon.svg",
-    "source": "Desktop/GULLY LABS GRAPHICS/Gully Chain/brand-kit-v4/logo/gc-icon.svg",
-    "sha256": "4f86d2a0c2bb1afda317f21ae7c2198564ca61241f2c48cc75df1cb87033739b",
-    "w": 220,
-    "h": 220,
+    "src": "/brand/products/morion-mark-on-dark.svg",
+    "source": "Desktop/PROJECTS/gully-ops/sites/_shared/family-strip/marks/morion-mark-on-dark.svg",
+    "sha256": "fa1c3fd1b5c8a86e6030cadd9a7c0f6c0bd3d9ed64053f524d099f6b706a7e38",
+    "w": 100,
+    "h": 100,
     "ground": false
    },
    "logo": {
-    "src": "/brand/products/gc-badge-dark.png",
-    "source": "Desktop/GULLY LABS GRAPHICS/Gully Chain/brand-kit-v4/badge-dark.png",
-    "sha256": "8ca009ecda8e77d99376532634d06e67815b971119edb3f4f97f4467aa7863e9",
-    "w": 960,
-    "h": 256
+    "src": "/brand/products/morion-lockup-horizontal-on-dark.svg",
+    "source": "Desktop/PROJECTS/gully-protocol/design/morion-brand-2026-12-16/kit/logo/morion-lockup-horizontal-on-dark.svg",
+    "sha256": "7137d13a04c4d03d7c06ca0be67d0b083b0e4452ac63dbd31041d9ec9ca150f3",
+    "w": 508,
+    "h": 93
    }
   },
   "kre8": {
@@ -498,7 +498,7 @@
      ],
      [
       "/products/rpc",
-      "Gully RPC"
+      "Railhaus"
      ],
      [
       "/products/holders",
@@ -510,7 +510,7 @@
      ],
      [
       "/products/ai",
-      "Gully AI"
+      "Zayden"
      ],
      [
       "/products/safe",
@@ -521,8 +521,16 @@
       "ICEKUT"
      ],
      [
-      "/products/ipfs",
-      "Gully IPFS"
+      "https://morionhq.xyz",
+      "Morion"
+     ],
+     [
+      "https://kre8.fun",
+      "kre8"
+     ],
+     [
+      "https://routerhouse.xyz",
+      "RouterHouse"
      ],
      [
       "https://swoopads.xyz",
@@ -533,57 +541,12 @@
       "Cairn"
      ],
      [
-      "/tracker",
-      "Stock tracker"
-     ],
-     [
-      "/score",
-      "Gully Score"
-     ],
-     [
       "https://peddleswap.xyz/",
       "PeddleSwap"
      ],
      [
       "https://peddles.xyz/",
       "Peddles"
-     ]
-    ]
-   },
-   {
-    "group": "Gully Chain",
-    "links": [
-     [
-      "https://gullychain.xyz",
-      "Gully Chain"
-     ],
-     [
-      "https://app.gullychain.xyz",
-      "Gully Chain app"
-     ],
-     [
-      "https://testnet.kre8.fun",
-      "kre8"
-     ],
-     [
-      "https://testnet-bridge.gullychain.xyz",
-      "Bridge"
-     ],
-     [
-      "https://testnet.gullyscan.xyz",
-      "Explorer"
-     ],
-     [
-      "https://faucet.gullychain.xyz",
-      "Faucet"
-     ],
-     [
-      "https://testnet.kre8.fun/quests",
-      "Quests"
-     ],
-     [
-      "https://docs.gullychain.xyz",
-      "Docs for builders"
      ]
     ]
    }
@@ -593,24 +556,24 @@
  },
  "meta": {
   "/": [
-   "Gully Labs · Chains, IPFS, analytics and builds in one app",
+   "Gully Labs · products for onchain builders and creators",
    "The Gully Labs app: order your own chain, pin files to IPFS, track your sites, create API keys and request a build. Free live stock token tracker."
   ],
   "/projects": [
    "Projects: everything else we build · Gully Labs",
-   "Every Gully Labs project, read live: Gully Core, Gully Chain, kre8, Swoop Ads, Cairn, Gully Pay, Oriden, Gully RPC, HolderMaps, Gully Security and more."
+   "Every Gully Labs project, read live: Gully Core, kre8, Swoop Ads, Cairn, Gully Pay, Oriden, Railhaus, HolderMaps, Gully Security and more."
   ],
   "/downloads": [
    "Downloads: every Gully app, plugin and package · Gully Labs",
-   "Packages, plugins and apps for Gully Core, Gully Chain, Oriden, Gully Pay, Swoop Ads, kre8 and Gully AI, with versions, checksums and what is coming soon."
+   "Packages, plugins and apps for Gully Core, Oriden, Gully Pay, Swoop Ads, kre8 and Zayden, with versions, checksums and what is coming soon."
   ],
   "/explain": [
    "Explain a transaction in plain words · Gully Labs",
-   "Coming soon: paste a transaction and Zayden, the Gully AI assistant, explains what it did, who paid and what moved, with every figure read from the chain."
+   "Coming soon: paste a transaction and Zayden, the Gully Labs assistant, explains what it did, who paid and what moved, with every figure read from the chain."
   ],
   "/ai-tools": [
    "Use Gully with AI tools · Gully Labs",
-   "Zayden the Gully AI assistant, the read-only Gully MCP server for Claude and Cursor, the Gully CLI and the editor extension: what works today and what is next."
+   "Zayden the Gully Labs assistant, the read-only Gully MCP server for Claude and Cursor, the Gully CLI and the editor add-on: what works today and what is next."
   ],
   "/tracker": [
    "Stock token tracker: price vs fair price · Gully Labs",
@@ -622,7 +585,7 @@
   ],
   "/status": [
    "Status · Gully Labs",
-   "Live status of Gully Labs: the API, tracker freshness per chain, the Telegram bot, Gully Pay, Gully AI and the scan engine, with 24 h uptime and incidents."
+   "Live status of Gully Labs: the API, tracker freshness per chain, the Telegram bot, Gully Pay, Zayden and the scan engine, with 24 h uptime and incidents."
   ],
   "/widget": [
    "Tracker widget · Gully Labs",
@@ -637,8 +600,8 @@
    "Privacy-friendly analytics for dapps: page views plus wallet connects, chains and transactions, in one visit to wallet to transaction funnel."
   ],
   "/ask": [
-   "Gully AI: ask about Gully Labs · Gully Labs",
-   "Ask Gully AI about Gully Labs: its products, the tracker and API, plans and docs. Every answer cites its sources and quotes live figures where they matter."
+   "Zayden: ask about Gully Labs · Gully Labs",
+   "Ask Zayden about Gully Labs: its products, the tracker and API, plans and docs. Every answer cites its sources and quotes live figures where they matter."
   ],
   "/legal/merchant-terms": [
    "Gully Pay merchant terms · Gully Labs",
@@ -650,19 +613,19 @@
   ],
   "/terms": [
    "Terms of Service · Gully Labs",
-   "The terms for using Gully Labs: the site, the app, the API and widgets, Gully AI, Gully Score and the Telegram bot. Self-custody, information not advice."
+   "The terms for using Gully Labs: the site, the app, the API and widgets, Zayden, Gully Score and the Telegram bot. Self-custody, information not advice."
   ],
   "/privacy": [
    "Privacy Policy · Gully Labs",
-   "What Gully Labs collects across the site, the app, Gully Analytics, Gully AI and the Telegram bot, why, who else sees it and how long it is kept."
+   "What Gully Labs collects across the site, the app, Gully Analytics, Zayden and the Telegram bot, why, who else sees it and how long it is kept."
   ],
   "/legal": [
    "Legal: Terms and Privacy · Gully Labs",
-   "The Terms of Service and Privacy Policy of every Gully Labs product in one place: Gully Labs, HolderMaps, Gully Chain, kre8.fun, Gully Pay and more."
+   "The Terms of Service and Privacy Policy of every Gully Labs product in one place: Gully Labs, HolderMaps, kre8.fun, Gully Pay and more."
   ],
   "/links": [
    "Links · Gully Labs",
-   "Every Gully Labs link in one place: the site, the app, the stock tracker, Gully AI, Gully Analytics, Gully Pay, the docs, the Telegram bot and news."
+   "Every Gully Labs link in one place: the site, the app, the stock tracker, Zayden, Gully Analytics, Gully Pay, the docs, the Telegram bot and news."
   ],
   "/score": [
    "Gully Score: transparent contract scores · Gully Labs",
@@ -678,7 +641,7 @@
   ],
   "/gully-id": [
    "Oriden: the Gully Labs sign-in service · Gully Labs",
-   "Oriden (gullyid.xyz) is the sign-in and wallet service built and run by Gully Labs: one passkey for every Gully app, never a seed phrase or a key."
+   "Oriden (oriden.xyz) is the sign-in and wallet service built and run by Gully Labs: one passkey for every Gully app, never a seed phrase or a key."
   ],
   "/about": [
    "About · Gully Labs",
@@ -697,20 +660,20 @@
    "x402 payments, hosted checkout and a merchant OS, settled on chain to your own wallet. Live charts, features, pricing and FAQ on this page."
   ],
   "/products/rpc": [
-   "Gully RPC · Gully Labs",
+   "Railhaus · Gully Labs",
    "One key for every network: the node control plane and RPC gateway behind every Gully chain. Live charts, features, pricing and FAQ on this page."
   ],
   "/products/holders": [
    "HolderMaps · Gully Labs",
-   "Who really holds a token: bubble maps, wallet clusters and deep checks, Gully Chain tokens included. Live charts on this page."
+   "Who really holds a token: bubble maps, wallet clusters and deep checks. Live charts, features, pricing and FAQ on this page."
   ],
   "/products/security": [
    "Gully Security · Gully Labs",
-   "AI security scans, contract monitors and the Gully Score for any contract, Gully Chain contracts included. Live charts on this page."
+   "AI security scans, contract monitors and the Gully Score for any contract. Live charts, features, pricing and FAQ on this page."
   ],
   "/products/ai": [
-   "Gully AI · Gully Labs",
-   "Answers about Gully with sources and live figures; the Gully AI API opens when its GPU box is up. Live charts on this page."
+   "Zayden · Gully Labs",
+   "Answers about Gully with sources and live figures; the Zayden API opens when its GPU box is up. Live charts on this page."
   ],
   "/products/studio": [
    "ICEKUT · Gully Labs",
@@ -726,7 +689,7 @@
   ],
   "/projects/peddleswap": [
    "PeddleSwap · Gully Labs",
-   "PeddleSwap is a Gully Labs project (DEX). The official DEX of Gully Chain: swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks."
+   "PeddleSwap is a Gully Labs project (DEX). Swap. Lock. Launch. Swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks."
   ],
   "/projects/peddles": [
    "Peddles · Gully Labs",
@@ -1739,11 +1702,11 @@
   "gully-id": {
    "name": "Oriden",
    "line": "Passwordless sign-in for any app: passkeys, wallets and email over OpenID Connect, with per-app consent.",
-   "url": "https://gullyid.xyz",
+   "url": "https://oriden.xyz",
    "urlLabel": "gullyid.xyz",
    "cta": null,
    "cta2": null,
-   "docs": "https://gullyid.xyz/developers",
+   "docs": "https://oriden.xyz/developers",
    "group": "labs",
    "hub": [
     "gully-id"
@@ -1797,8 +1760,8 @@
      "Coming: the provider keys are pending."
     ],
     [
-     "Does Oriden support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+     "Does Oriden work on Morion?",
+     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
     ]
    ]
   },
@@ -1809,7 +1772,7 @@
    "urlLabel": "gullymultisig.xyz",
    "cta": null,
    "cta2": null,
-   "docs": "https://docs.gullychain.xyz/multisig/",
+   "docs": "https://gullymultisig.xyz",
    "group": "chain",
    "hub": [
     "safe"
@@ -1856,22 +1819,22 @@
     ],
     [
      "Which contracts does it use?",
-     "Safe 1.4.1, verified on verify.gullychain.xyz for every chain it serves. Gully Labs runs the app and the services; Safe does not."
+     "Safe 1.4.1, with verified source on every chain it serves. Gully Labs runs the app and the services; Safe does not."
     ],
     [
-     "Does Gully Multisig support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+     "Does Gully Multisig work on Morion?",
+     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
     ]
    ]
   },
   "pay": {
    "name": "Gully Pay",
    "line": "x402 payments, hosted checkout and a merchant OS, settled on chain to your own wallet.",
-   "url": "https://gullypay.xyz",
+   "url": "https://tendrahq.xyz",
    "urlLabel": "gullypay.xyz",
    "cta": null,
    "cta2": null,
-   "docs": "https://gullypay.xyz/docs",
+   "docs": "https://tendrahq.xyz/docs",
    "group": "labs",
    "hub": [
     "pay",
@@ -1882,7 +1845,7 @@
    "features": [
     {
      "t": "x402 facilitator",
-     "d": "Pay-per-request for APIs and agents, Gully Chain among its networks."
+     "d": "Pay-per-request for APIs and agents on several networks."
     },
     {
      "t": "Hosted checkout",
@@ -1926,19 +1889,19 @@
      "No. Funds settle to the merchant wallet."
     ],
     [
-     "Does Gully Pay support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+     "Does Gully Pay work on Morion?",
+     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
     ]
    ]
   },
   "rpc": {
-   "name": "Gully RPC",
+   "name": "Railhaus",
    "line": "One key for every network: the node control plane and RPC gateway behind every Gully chain.",
-   "url": "https://gullyrpc.xyz",
+   "url": "https://railhaus.xyz",
    "urlLabel": "gullyrpc.xyz",
    "cta": null,
    "cta2": null,
-   "docs": "https://gullyrpc.xyz/docs/",
+   "docs": "https://railhaus.xyz/docs/",
    "group": "labs",
    "hub": [
     "rpc-site",
@@ -1954,7 +1917,7 @@
     },
     {
      "t": "Every Gully chain",
-     "d": "Every chain Gully runs is served through Gully RPC, with the same key."
+     "d": "Every chain Gully runs is served through Railhaus, with the same key."
     },
     {
      "t": "Usage per project",
@@ -1968,7 +1931,7 @@
    "how": [
     [
      "Get a key",
-     "Create a project in the Gully RPC app."
+     "Create a project in the Railhaus app."
     ],
     [
      "Swap the URL",
@@ -1986,14 +1949,14 @@
      "The live list is on this page, read from the gateway itself."
     ],
     [
-     "Does Gully RPC support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+     "Does Railhaus work on Morion?",
+     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
     ]
    ]
   },
   "holders": {
    "name": "HolderMaps",
-   "line": "Who really holds a token: bubble maps, wallet clusters and deep checks, Gully Chain tokens included.",
+   "line": "Who really holds a token: bubble maps, wallet clusters and deep checks.",
    "url": "https://holdermaps.xyz",
    "urlLabel": "holdermaps.xyz",
    "cta": null,
@@ -2026,7 +1989,7 @@
    "how": [
     [
      "Paste a token",
-     "Any contract on a supported chain, Gully Chain included."
+     "Any contract on a supported chain."
     ],
     [
      "Read the map",
@@ -2041,17 +2004,17 @@
    "faq": [
     [
      "Which chains?",
-     "Gully Chain, Robinhood Chain, BNB Chain, Base, HyperEVM and Solana."
+     "Robinhood Chain, BNB Chain, Base, HyperEVM and Solana."
     ],
     [
-     "Does HolderMaps support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+     "Does HolderMaps work on Morion?",
+     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
     ]
    ]
   },
   "security": {
    "name": "Gully Security",
-   "line": "AI security scans, contract monitors and the Gully Score for any contract, Gully Chain contracts included.",
+   "line": "AI security scans, contract monitors and the Gully Score for any contract.",
    "url": "https://gullysecurity.xyz",
    "urlLabel": "gullysecurity.xyz",
    "cta": null,
@@ -2102,19 +2065,19 @@
      "No. An automated scan is not an audit; Security Reviews are done by people and quoted per project."
     ],
     [
-     "Does Gully Security support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+     "Does Gully Security work on Morion?",
+     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
     ]
    ]
   },
   "ai": {
-   "name": "Gully AI",
-   "line": "Answers about Gully with sources and live figures; the Gully AI API opens when its GPU box is up.",
-   "url": "https://gullyai.xyz",
+   "name": "Zayden",
+   "line": "Answers about Gully with sources and live figures; the Zayden API opens when its GPU box is up.",
+   "url": "https://askzayden.xyz",
    "urlLabel": "gullyai.xyz",
    "cta": null,
    "cta2": null,
-   "docs": "https://gullyai.xyz/docs/",
+   "docs": "https://askzayden.xyz/docs/",
    "group": "labs",
    "hub": [
     "gullyai",
@@ -2157,8 +2120,8 @@
      "Yes. AI integration is one of our services."
     ],
     [
-     "Does Gully AI support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+     "Does Zayden work on Morion?",
+     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
     ]
    ]
   },
@@ -2211,8 +2174,8 @@
      "It is in development. There is no release date yet."
     ],
     [
-     "Does ICEKUT support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+     "Does ICEKUT work on Morion?",
+     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
     ]
    ]
   },
@@ -2265,8 +2228,8 @@
      "Not as a public service: the gateway serves Gully content only."
     ],
     [
-     "Does Gully IPFS support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+     "Does Gully IPFS work on Morion?",
+     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
     ]
    ]
   },
@@ -2278,7 +2241,7 @@
    "cta": null,
    "cta2": [
     "Launch on kre8.fun · Testnet",
-    "https://testnet.kre8.fun/launch"
+    "https://kre8.fun/launch"
    ],
    "docs": "https://docs.gullycore.xyz",
    "group": "chain",
@@ -2335,8 +2298,8 @@
      "On Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets. The home is gullycore.xyz and the app is app.gullycore.xyz. The list comes from the Gully Core manifest, gullycore.xyz/manifest.json."
     ],
     [
-     "Does Gully Core support Gully Chain?",
-     "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+     "Does Gully Core work on Morion?",
+     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
     ]
    ]
   }
@@ -2356,19 +2319,19 @@
  "hub": [
   [
    "Oriden",
-   "https://gullyid.xyz"
+   "https://oriden.xyz"
   ],
   [
    "Gully Pay",
-   "https://gullypay.xyz"
+   "https://tendrahq.xyz"
   ],
   [
-   "Gully Chain",
-   "https://gullychain.xyz"
+   "Morion",
+   "https://morionhq.xyz"
   ],
   [
-   "Gully RPC",
-   "https://gullyrpc.xyz"
+   "Railhaus",
+   "https://railhaus.xyz"
   ],
   [
    "HolderMaps",
@@ -2383,8 +2346,8 @@
    "https://icekut.xyz"
   ],
   [
-   "Gully AI",
-   "https://gullyai.xyz"
+   "Zayden",
+   "https://askzayden.xyz"
   ],
   [
    "PeddleSwap",
@@ -2398,7 +2361,7 @@
  "services": [
   [
    "L2/L3 chain launch",
-   "Your own Arbitrum Orbit rollup, run by us: the stack behind Gully Chain."
+   "Your own Arbitrum Orbit rollup, run by us from setup to monitoring."
   ],
   [
    "Smart contract development",
@@ -2418,7 +2381,7 @@
   ],
   [
    "RPC and infrastructure",
-   "Nodes, gateways and observability with Gully RPC."
+   "Nodes, gateways and observability with Railhaus."
   ],
   [
    "Token launch, quests and growth",
@@ -2426,7 +2389,7 @@
   ],
   [
    "AI integration",
-   "Assistants that cite their sources and read live on-chain data, like Gully AI."
+   "Assistants that cite their sources and read live on-chain data, like Zayden."
   ]
  ],
  "landing": {
@@ -2435,7 +2398,7 @@
    "and builds,",
    "in one app."
   ],
-  "lede": "The Gully Labs app is where you order your own chain, pin files to IPFS, track your sites and hire the team that runs Gully Chain in production.",
+  "lede": "The Gully Labs app is where you order your own chain, pin files to IPFS, track your sites and hire the team that builds and runs these products.",
   "latest": [
    {
     "key": "swoop",
@@ -2450,7 +2413,7 @@
     "name": "Pay with Gully",
     "line": "One-tap checkout from an Oriden wallet, open on Base, BNB Chain and Robinhood Chain. The buyer pays a small network fee.",
     "state": "Live",
-    "href": "https://gullypay.xyz/docs/checkout/pay-with-gully",
+    "href": "https://tendrahq.xyz/docs/checkout/pay-with-gully",
     "icon": "/brand/hub/icons/pay.png"
    },
    {
@@ -2466,7 +2429,7 @@
     "name": "Oriden sign-in and wallet",
     "line": "Email, wallet, Solana or passkey sign-in. One wallet address on Ethereum, Base, BNB Chain, Robinhood Chain and Kinetiq Elysium, with Solana balances from a linked wallet.",
     "state": "Live",
-    "href": "https://gullyid.xyz",
+    "href": "https://oriden.xyz",
     "icon": "/brand/oriden/oriden-icon-square-light.svg"
    },
    {
@@ -2478,44 +2441,20 @@
     "icon": "/brand/products/cairn-app-icon.svg"
    },
    {
-    "key": "chain-api",
-    "name": "Gully Chain API",
-    "line": "Etherscan-compatible calls on your Gully RPC key, with the same plans.",
-    "state": "Live",
-    "href": "https://gullyrpc.xyz/pricing/#chain-api",
-    "icon": "/brand/hub/icons/rpc.png"
-   },
-   {
     "key": "pay",
     "name": "Gully Pay at 0.85%",
     "line": "Stablecoin and x402 payments cost 0.85% per payment.",
     "state": "Live",
-    "href": "https://gullypay.xyz/pricing",
+    "href": "https://tendrahq.xyz/pricing",
     "icon": "/brand/hub/icons/pay.png"
    },
    {
     "key": "zayden",
     "name": "Zayden",
-    "line": "The Gully AI assistant. It answers from the Gully docs, with sources; its own model is not connected yet.",
+    "line": "The Zayden assistant. It answers from the Gully docs, with sources; its own model is not connected yet.",
     "state": "Beta",
-    "href": "https://gullyai.xyz",
+    "href": "https://askzayden.xyz",
     "icon": "/brand/hub/icons/ai.png"
-   },
-   {
-    "key": "chain-app",
-    "name": "Gully Chain app",
-    "line": "Open now: wallet, swap, apps, quests and your .gully name with one Oriden account.",
-    "state": "Live",
-    "href": "https://app.gullychain.xyz",
-    "icon": "/brand/web/logos/gc-icon.svg"
-   },
-   {
-    "key": "season",
-    "name": "Gully Season 1",
-    "line": "Twelve weeks of quests on Gully Chain. Points and badges only: no token, no airdrop.",
-    "state": "Live",
-    "href": "https://app.gullychain.xyz/rewards",
-    "icon": "/brand/web/logos/gc-icon.svg"
    },
    {
     "key": "mirrors",
@@ -2552,7 +2491,7 @@
    {
     "key": "multichain",
     "name": "Multichain launches",
-    "line": "One kre8 coin on Gully Chain, Base, BNB Chain and Robinhood Chain at one price, rehearsed on mainnet copies first.",
+    "line": "One kre8 coin on Base, BNB Chain and Robinhood Chain at one price, rehearsed on mainnet copies first.",
     "state": "Planned",
     "href": "https://kre8.fun",
     "icon": "/brand/products/kre8-k2-icon-192.png"
@@ -2568,7 +2507,7 @@
     "icon": "boxes",
     "title": "Your own chain",
     "benefit": "Launch your own chain without running a server",
-    "body": "Order an Arbitrum Orbit L2 or L3 on the stack Gully Chain runs: explorer, bridge, faucet and RPC included. A person at Gully Labs sets it up, and you follow every order in the app.",
+    "body": "Order an Arbitrum Orbit L2 or L3 with everything around it: explorer, bridge, faucet and RPC included. A person at Gully Labs sets it up, and you follow every order in the app.",
     "steps": [
      "Tell us what you need",
      "We set up the chain",
@@ -2734,7 +2673,7 @@
   ],
   "zayden": {
    "title": "Ask Zayden",
-   "body": "Zayden is the Gully AI assistant. Ask about any Gully product, plan or doc. Zayden answers from the Gully docs and shows its sources. It is on every page of the app too.",
+   "body": "Zayden is the Gully Labs assistant. Ask about any Gully product, plan or doc. Zayden answers from the Gully docs and shows its sources. It is on every page of the app too.",
    "cta": "Ask Zayden",
    "href": "/ask",
    "asks": [
@@ -2800,17 +2739,17 @@
    },
    {
     "key": "chain",
-    "name": "Gully Chain",
-    "line": "The Arbitrum Orbit L3 for creators and culture.",
-    "icon": "/brand/web/logos/gc-icon.svg",
-    "label": "Testnet",
+    "name": "Morion",
+    "line": "Our own chain. Coming soon.",
+    "icon": "/brand/products/morion-mark-on-dark.svg",
+    "label": "Coming online",
     "fact": "Arbitrum Orbit L3",
-    "href": "https://gullychain.xyz"
+    "href": "https://morionhq.xyz"
    },
    {
     "key": "rpc",
-    "name": "Gully RPC",
-    "line": "One API key for Gully Chain, Ethereum, Base and more.",
+    "name": "Railhaus",
+    "line": "One API key for Ethereum, Base, BNB Chain and more.",
     "icon": "/brand/hub/icons/rpc.png",
     "label": "Live",
     "fact": "One key, every network",
@@ -2845,8 +2784,8 @@
    },
    {
     "key": "ai",
-    "name": "Gully AI",
-    "line": "Zayden, the Gully AI assistant. It answers from the Gully docs for now.",
+    "name": "Zayden",
+    "line": "Zayden, the Gully Labs assistant. It answers from the Gully docs for now.",
     "icon": "/brand/hub/icons/ai.png",
     "label": "Docs answers",
     "fact": "Zayden assistant",
@@ -2875,9 +2814,9 @@
    {
     "key": "peddleswap",
     "name": "PeddleSwap",
-    "line": "The official DEX of Gully Chain: swap, earn fees from liquidity, lock tokens or LP.",
+    "line": "Swap, earn fees from liquidity, lock tokens or LP.",
     "icon": "/venues/peddleswap.png",
-    "kind": "Official DEX",
+    "kind": "DEX",
     "fact": "Robinhood, Base, Arc, Anubis",
     "href": "/projects/peddleswap"
    },
@@ -2952,7 +2891,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Every part of the stack we can check from our own server, checked once a minute: the API, how fresh the tracker is on each chain, the launch poller, the Telegram bot, the payment RPCs, Gully AI, the security scan engine, contract monitors and the Holder Map sources. Not configured means the feature is switched off on this server, not broken."
+      "Every part of the stack we can check from our own server, checked once a minute: the API, how fresh the tracker is on each chain, the launch poller, the Telegram bot, the payment RPCs, Zayden, the security scan engine, contract monitors and the Holder Map sources. Not configured means the feature is switched off on this server, not broken."
      ],
      "list": [],
      "links": [],
@@ -3038,8 +2977,8 @@
      "h": null,
      "level": 2,
      "p": [
-      "The tracker, its API and widget, plans and alerts, Gully Analytics, Gully Pay, Chain Kit, Gully Chain, Gully Core, kre8, Oriden, Gully RPC, Gully IPFS, Swoop Ads and our other projects. Answers come from our public docs and site, with the sources linked, and live figures where they matter.",
-      "Gully AI reads these live when you ask about a stock. Press a bar to open its page."
+      "The tracker, its API and widget, plans and alerts, Gully Analytics, Gully Pay, Chain Kit, Gully Chain, Gully Core, kre8, Oriden, Railhaus, Gully IPFS, Swoop Ads and our other projects. Answers come from our public docs and site, with the sources linked, and live figures where they matter.",
+      "Zayden reads these live when you ask about a stock. Press a bar to open its page."
      ],
      "list": [],
      "links": [
@@ -3119,19 +3058,19 @@
       ],
       [
        "https://gullylabs.xyz/ask",
-       "Gully AI: Ask anything about Gully Labs, with sources"
+       "Zayden: Ask anything about Gully Labs, with sources"
       ],
       [
        "https://gullylabs.xyz/analytics",
        "Gully Analytics: Web analytics that see the wallet"
       ],
       [
-       "https://gullychain.xyz/",
-       "Gully Chain: The L3 with Gully Core built in: launch, trade, run your own chain"
+       "https://morionhq.xyz/",
+       "Morion: Our own chain. Coming soon"
       ],
       [
-       "https://gullyrpc.xyz/",
-       "Gully RPC: One RPC key for every Gully chain"
+       "https://railhaus.xyz/",
+       "Railhaus: One RPC key for every Gully chain"
       ],
       [
        "https://gullylabs.xyz/pricing",
@@ -3192,7 +3131,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Every project below is Gully Labs’ own: the Peddle family (PeddleSwap, Peddles) for trading and DeFi, and Gully Chain. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner."
+      "Every project below is Gully Labs’ own: the Peddle family (PeddleSwap, Peddles) for trading and DeFi. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner."
      ],
      "list": [],
      "links": [
@@ -3376,7 +3315,7 @@
      "h": "What it does",
      "level": 2,
      "p": [
-      "One sign-in for every Gully app over standard OpenID Connect. Passkeys first (Face ID, a fingerprint or a security key), so there is no password to steal. Each app only gets what you approve. Your Oriden Wallet is a smart account on Gully Chain controlled by your passkey; Gully Labs never holds a key that can move your funds."
+      "One sign-in for every Gully app over standard OpenID Connect. Passkeys first (Face ID, a fingerprint or a security key), so there is no password to steal. Each app only gets what you approve. Your Oriden Wallet is a smart account controlled by your passkey; Gully Labs never holds a key that can move your funds."
      ],
      "list": [],
      "links": [],
@@ -3827,7 +3766,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs Gully Chain, Gully Pay, Gully RPC and Gully Security in production."
+      "Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs Gully Core, Gully Pay, Railhaus and Gully Security in production."
      ],
      "list": [],
      "links": [],
@@ -3850,20 +3789,20 @@
      "h": "L2/L3 chain launch",
      "level": 3,
      "p": [
-      "Your own Arbitrum Orbit rollup, run by us: the stack behind Gully Chain.",
+      "Your own Arbitrum Orbit rollup, run by us from setup to monitoring.",
       "Typical timeline: Testnet in 2–4 weeks · mainnet 6–10 weeks."
      ],
      "list": [
       "Orbit L2/L3 deployment",
       "Explorer, faucet, indexer",
       "Canonical + Hyperlane bridge",
-      "RPC through Gully RPC",
+      "RPC through Railhaus",
       "Monitoring and status"
      ],
      "links": [
       [
-       "https://gullychain.xyz",
-       "Our own product that proves it: Gully Chain · Testnet"
+       "https://morionhq.xyz",
+       "Our own product that proves it: Morion · Coming soon"
       ]
      ],
      "qa": []
@@ -3883,7 +3822,7 @@
      ],
      "links": [
       [
-       "https://testnet.kre8.fun/quests",
+       "https://kre8.fun",
        "Our own product that proves it: Gully Quests · Testnet"
       ]
      ],
@@ -3925,7 +3864,7 @@
      ],
      "links": [
       [
-       "https://testnet.kre8.fun",
+       "https://kre8.fun",
        "Our own product that proves it: kre8.fun · Testnet"
       ]
      ],
@@ -3956,7 +3895,7 @@
      "h": "RPC and infrastructure",
      "level": 3,
      "p": [
-      "Nodes, gateways and observability with Gully RPC.",
+      "Nodes, gateways and observability with Railhaus.",
       "Typical timeline: 1–4 weeks."
      ],
      "list": [
@@ -3968,7 +3907,7 @@
      "links": [
       [
        "/products/rpc",
-       "Our own product that proves it: Gully RPC"
+       "Our own product that proves it: Railhaus"
       ]
      ],
      "qa": []
@@ -3998,7 +3937,7 @@
      "h": "AI integration",
      "level": 3,
      "p": [
-      "Assistants that cite their sources and read live on-chain data, like Gully AI.",
+      "Assistants that cite their sources and read live on-chain data, like Zayden.",
       "Typical timeline: 2–6 weeks."
      ],
      "list": [
@@ -4010,7 +3949,7 @@
      "links": [
       [
        "/products/ai",
-       "Our own product that proves it: Gully AI"
+       "Our own product that proves it: Zayden"
       ]
      ],
      "qa": []
@@ -4038,7 +3977,7 @@
      "h": "These terms",
      "level": 2,
      "p": [
-      "These terms cover every service Gully Labs runs on gullylabs.xyz and its hosts. Some services have their own terms too, and those win where they are more specific: the Gully Pay merchant terms for businesses that run a store, the security scan terms for AI Security Scans, and the HolderMaps terms at holdermaps.xyz/terms for HolderMaps. How we handle personal data is in the Privacy Policy. Other Gully products (Gully Chain, kre8.fun, Gully Pay, Gully ID, Gully RPC, Gully AI and Gully Security) have their own terms, all listed on gullylabs.xyz/legal.",
+      "These terms cover every service Gully Labs runs on gullylabs.xyz and its hosts. Some services have their own terms too, and those win where they are more specific: the Tendra merchant terms for businesses that run a store, the security scan terms for AI Security Scans, and the HolderMaps terms at holdermaps.xyz/terms for HolderMaps. How we handle personal data is in the Privacy Policy. Other Gully products (kre8.fun, Tendra, Oriden, Railhaus, Zayden and Gully Security) have their own terms, all listed on gullylabs.xyz/legal.",
       "If you use the services for a company, you agree to these terms for it and confirm you may do so; “you” then means the company too."
      ],
      "list": [],
@@ -4059,7 +3998,7 @@
      "level": 2,
      "p": [
       "“Services” means everything Gully Labs runs here, today:",
-      "the sites gullylabs.xyz, docs.gullylabs.xyz and blog.gullylabs.xyz, the stock token tracker and its stock pages, Gully AI, the Holder Map and Gully Score;",
+      "the sites gullylabs.xyz, docs.gullylabs.xyz and blog.gullylabs.xyz, the stock token tracker and its stock pages, Zayden, the Holder Map and Gully Score;",
       "the Gully Labs App at app.gullylabs.xyz: wallet sign-in, workspaces and teams, API keys, plans, alerts, Gully Analytics (analytics.gullylabs.xyz), Gully Security scans and monitors, and the testnet chain launch;",
       "the public API at api.gullylabs.xyz, and the widgets, embeds and badges at embed.gullylabs.xyz;",
       "Gully Labs checkouts, pay links, invoices and receipts at pay.gullylabs.xyz;",
@@ -4190,10 +4129,10 @@
      "h": "Information, not advice",
      "level": 2,
      "p": [
-      "The tracker, the stock pages, the venue figures, the Holder Map, Deep checks, Gully Score, security scans, Gully AI’s answers and every other figure or signal we show are information only. They are not investment, financial, legal or tax advice, and not a recommendation to buy, sell, hold or launch anything.",
+      "The tracker, the stock pages, the venue figures, the Holder Map, Deep checks, Gully Score, security scans, Zayden’s answers and every other figure or signal we show are information only. They are not investment, financial, legal or tax advice, and not a recommendation to buy, sell, hold or launch anything.",
       "Data comes from blockchains, public nodes, explorers, price feeds, venue APIs and other third parties. It can be late, incomplete or wrong, and a source can stop answering.",
       "Signals such as linked wallets, wallet labels, snipers, concentration or a low score are measured facts or estimates, not a judgement of anyone’s intent, and they can be wrong.",
-      "Gully AI is an AI system and can be wrong. Check anything important against the sources it cites.",
+      "Zayden is an AI system and can be wrong. Check anything important against the sources it cites.",
       "Crypto assets and tokenised stocks are risky and can lose all their value. Decide for yourself, and get professional advice where you need it."
      ],
      "list": [],
@@ -4211,10 +4150,10 @@
      "qa": []
     },
     {
-     "h": "Gully Pay",
+     "h": "Tendra",
      "level": 2,
      "p": [
-      "Gully Pay is non-custodial: a payer’s wallet pays the merchant’s own wallet directly. If you run a store from the Gully Labs App, the merchant terms apply. If you pay a store, your purchase is with that store, not with Gully Labs: questions about the order, delivery or a refund go to the store, whose support contact is on its checkout. We cannot reverse, refund or hold a payment for either side. Gully Pay’s own product at gullypay.xyz has its own terms there."
+      "Tendra is non-custodial: a payer’s wallet pays the merchant’s own wallet directly. If you run a store from the Gully Labs App, the merchant terms apply. If you pay a store, your purchase is with that store, not with Gully Labs: questions about the order, delivery or a refund go to the store, whose support contact is on its checkout. We cannot reverse, refund or hold a payment for either side. Tendra’s own product at tendrahq.xyz has its own terms there."
      ],
      "list": [],
      "links": [],
@@ -4235,7 +4174,7 @@
      "qa": []
     },
     {
-     "h": "Gully Chains testnet",
+     "h": "Testnet chain launch",
      "level": 2,
      "p": [
       "The chain launch flow in the app deploys only to a testnet (its parent chain is Arbitrum Sepolia), signed by your own wallet; we record the chain’s addresses and configuration, never a key. Testnet chains, tokens and balances have no monetary value, can be reset, paused or removed at any time, and must not be sold or promised as having value. A mainnet chain or any hosted service needs a separate written agreement and price. The software these chains run (such as Arbitrum Nitro) comes under its own licences."
@@ -4262,7 +4201,7 @@
       "use the services for anything illegal, for fraud, market manipulation, phishing or scams, or to launder money or hide where funds come from;",
       "break, probe, overload or get around the security, rate limits, quotas, payments or access controls of the services, or access accounts or data that are not yours (responsible disclosure to team@gullylabs.xyz is welcome);",
       "run automated traffic that degrades the services for others, or resell or offer the services to others as your own, except as the API and embed terms allow;",
-      "upload malware or code you have no right to share, or try to make Gully AI or a scan reveal secrets or act against its instructions;",
+      "upload malware or code you have no right to share, or try to make Zayden or a scan reveal secrets or act against its instructions;",
       "harass, threaten or impersonate anyone, including Gully Labs or its team;",
       "use our names, logos or badges in a way that suggests we endorse you when we don’t."
      ],
@@ -4318,7 +4257,7 @@
      "h": "Who we are",
      "level": 2,
      "p": [
-      "Gully Labs LLC, based in Oregon, USA (“Gully Labs”, “we”, “us”), builds and runs these sites and services. We decide what personal data they collect and why, so we are responsible for it. If you run a Gully Pay store or use Gully Analytics on your own site, you are responsible for your own customers’ and visitors’ data, and we process it for you to provide the service.",
+      "Gully Labs LLC, based in Oregon, USA (“Gully Labs”, “we”, “us”), builds and runs these sites and services. We decide what personal data they collect and why, so we are responsible for it. If you run a Tendra store or use Gully Analytics on your own site, you are responsible for your own customers’ and visitors’ data, and we process it for you to provide the service.",
       "Questions or requests about your data: team@gullylabs.xyz."
      ],
      "list": [],
@@ -4359,11 +4298,11 @@
      "qa": []
     },
     {
-     "h": "Gully AI",
+     "h": "Zayden",
      "level": 2,
      "p": [
-      "When you ask Gully AI a question (on the site, in the app or with /ask in Telegram), we log the question, how long the answer was (not the answer itself), which sources and live tools it used, whether you were signed in, and a salted hash of your IP address, or of your Telegram chat id. If you rate an answer with a thumbs up or down, we keep the rating with the question and the same hash, so we know which docs to write. If you rate an answer down we also keep the text of that answer and the pages it cited, so we can fix the docs. We keep questions and ratings for 90 days, then delete them. To have a question deleted earlier, send the contact form at gullylabs.xyz/services with the question text and roughly when you asked it. When the answer service is busy, down or over its daily limit, Gully AI shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows.",
-      "Gully AI is not a model that we train or host: it is software we wrote around third-party providers. To write the answer, the question, your last few messages in that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool’s result are sent to Anthropic (Claude). When semantic search is switched on, the question is also sent to Voyage AI to compare it with our docs. No wallet address or email is sent unless the tool result you asked for contains it. When you are signed in to the app (or ask in a private Telegram chat linked to your wallet), Gully AI can read your own workspace’s store, API usage and alerts to answer, read-only; it never sees another workspace. The app also remembers your recent questions in your own browser."
+      "When you ask Zayden a question (on the site, in the app or with /ask in Telegram), we log the question, how long the answer was (not the answer itself), which sources and live tools it used, whether you were signed in, and a salted hash of your IP address, or of your Telegram chat id. If you rate an answer with a thumbs up or down, we keep the rating with the question and the same hash, so we know which docs to write. If you rate an answer down we also keep the text of that answer and the pages it cited, so we can fix the docs. We keep questions and ratings for 90 days, then delete them. To have a question deleted earlier, send the contact form at gullylabs.xyz/services with the question text and roughly when you asked it. When the answer service is busy, down or over its daily limit, Zayden shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows.",
+      "Zayden is not a model that we train or host: it is software we wrote around third-party providers. To write the answer, the question, your last few messages in that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool’s result are sent to Anthropic (Claude). When semantic search is switched on, the question is also sent to Voyage AI to compare it with our docs. No wallet address or email is sent unless the tool result you asked for contains it. When you are signed in to the app (or ask in a private Telegram chat linked to your wallet), Zayden can read your own workspace’s store, API usage and alerts to answer, read-only; it never sees another workspace. The app also remembers your recent questions in your own browser."
      ],
      "list": [],
      "links": [],
@@ -4403,7 +4342,7 @@
      "level": 2,
      "p": [
       "Holder Map. Looking up a map needs no account. To show the maps opened most today we count one view per visitor per token per day, using a hash of the IP address made with a random key that is held in memory only and replaced every day; the counts are reset each UTC day. New maps are limited per IP address for a minute, in memory only. To build a map we send the token’s address (never anything about you) to public blockchain nodes (including dRPC and Gully Chain’s own nodes), Blockscout, Moralis, Solana nodes and the launchpad APIs we read launches from. Holder alerts are kept like other alerts, until you delete them.",
-      "Deep checks. For a Deep check we keep the chain and token, its price, its status, the Gully Pay invoice that paid for it and the report, under an id that is hard to guess; anyone with the report’s link can read it. To count free checks, re-run credits and duplicates, a check is tied to your workspace when you are signed in, and otherwise to a shortened SHA-256 hash of your IP address. That hash is not salted, so it is pseudonymous: anyone who knows the address can compute it. Your browser remembers the ids of the last 20 checks you started.",
+      "Deep checks. For a Deep check we keep the chain and token, its price, its status, the Tendra invoice that paid for it and the report, under an id that is hard to guess; anyone with the report’s link can read it. To count free checks, re-run credits and duplicates, a check is tied to your workspace when you are signed in, and otherwise to a shortened SHA-256 hash of your IP address. That hash is not salted, so it is pseudonymous: anyone who knows the address can compute it. Your browser remembers the ids of the last 20 checks you started.",
       "Partner launches and webhooks. When a launchpad sends us its new launches with its API key, we keep each launch’s chain, token and transaction, the map’s result, the workspace’s webhook address, its signing secret and its threshold, and a log of deliveries. Badges and the map frame on embed.gullylabs.xyz are drawn from maps we already hold, set no cookies and record nothing about who views them.",
       "Gully Score. Looking up a score needs no account and we don’t record who looked. We keep each contract’s latest score and its history. The contract address is sent to Sourcify, Etherscan and public blockchain nodes to read its evidence. Lookups are limited per IP address in memory only."
      ],
@@ -4412,11 +4351,11 @@
      "qa": []
     },
     {
-     "h": "Billing: Gully Pay and public chains",
+     "h": "Billing: Tendra and public chains",
      "level": 2,
      "p": [
       "Payments happen on public blockchains. A transaction, the addresses in it and the amount are public and permanent, and nobody (us included) can change or delete them. We never hold your funds.",
-      "When you pay us or a Gully Pay store, we record the transaction hash, chain, asset, amount, its US dollar value at the time, the paying address and the block, to confirm and receipt the payment. A store’s owner sees its own payments, and its webhook sends the payment, including the paying address, to the address the store sets. A store can put a customer name and email on an invoice; the store decides that, and is responsible for it. We count how often an invoice page is opened, without storing who opened it.",
+      "When you pay us or a Tendra store, we record the transaction hash, chain, asset, amount, its US dollar value at the time, the paying address and the block, to confirm and receipt the payment. A store’s owner sees its own payments, and its webhook sends the payment, including the paying address, to the address the store sets. A store can put a customer name and email on an invoice; the store decides that, and is responsible for it. We count how often an invoice page is opened, without storing who opened it.",
       "For a store we keep its name, logo (copied once from the address given, never hot-linked), accent colour, support email, website, receiving wallets, which version of the merchant terms it accepted and with which wallet, its invoices, links, fees and statements."
      ],
      "list": [],
@@ -4429,7 +4368,7 @@
      "p": [
       "One cookie of ours: the app’s sign-in cookie (__Host-gl_dev), only after you sign in. It is HttpOnly, sent only to the app over HTTPS, and lasts 30 days or until you sign out. The checkout pages, the API and embed.gullylabs.xyz set no cookies.",
       "No advertising or cross-site tracking cookies, and Gully Analytics uses none.",
-      "Browser storage remembers choices on your device only: the app’s sidebar, invites you declined, that you accepted the swap risk notice, recent Gully AI questions in the app, requests you already sent (Chain Kit, devnet waitlist), that you closed the announcement bar or the install card, the Deep checks you started, and chart and tab choices.",
+      "Browser storage remembers choices on your device only: the app’s sidebar, invites you declined, that you accepted the swap risk notice, recent Zayden questions in the app, requests you already sent (Chain Kit, devnet waitlist), that you closed the announcement bar or the install card, the Deep checks you started, and chart and tab choices.",
       "Installing the site or app as a web app adds a service worker that keeps copies of our own page files on your device, so pages open faster and offline. It never stores API answers, payment pages, embeds or anything about your account. Removing the app or clearing the site’s data deletes them.",
       "The blog (Ghost) runs on our server and handles its own visitors; its member sign-up is switched off."
      ],
@@ -4444,7 +4383,7 @@
       "We don’t sell personal data or share it for advertising. These services see some of it because they carry, host or power what you use:",
       "Cloudflare (DNS, network, TLS and firewall) carries all traffic to our sites, so it sees your IP address and requests, and tells our server your country.",
       "OVHcloud hosts the servers our sites, data and backups live on.",
-      "Anthropic and, when switched on, Voyage AI: Gully AI questions, as above. Anthropic also reviews the code of Gully Security scans.",
+      "Anthropic and, when switched on, Voyage AI: Zayden questions, as above. Anthropic also reviews the code of Gully Security scans.",
       "Etherscan, Blockscout, Sourcify, GitHub and the npm registry: the contract, repository or dependency list a Gully Security scan or a Gully Score reads, as above.",
       "Blockscout, Moralis, dRPC and other public node providers, and launchpad APIs: token addresses for the Holder Map, as above. We read transactions, balances and ENS names through public RPC endpoints, which can include your address. Your wallet talks to its own nodes.",
       "Telegram: everything you send to or receive from the bot.",
@@ -4461,7 +4400,7 @@
      "h": "How long we keep it",
      "level": 2,
      "p": [
-      "Sessions last 30 days. Gully AI questions and ratings are kept 90 days. The activity log keeps 180 days, and so does a security scan’s code. Backups are kept 7 days. Accounts, payments and stores are not deleted automatically today."
+      "Sessions last 30 days. Zayden questions and ratings are kept 90 days. The activity log keeps 180 days, and so does a security scan’s code. Backups are kept 7 days. Accounts, payments and stores are not deleted automatically today."
      ],
      "list": [],
      "links": [],
@@ -4471,7 +4410,7 @@
      "h": "How we secure your data",
      "level": 2,
      "p": [
-      "We store hashes instead of secrets wherever we can (session ids, API keys, invite and link codes, IP addresses in the Gully AI log and the Holder Map counts), use HTTPS everywhere, keep our servers behind Cloudflare, and back the data up every night to the same server, keeping 7 days. No system is perfectly secure; if a breach affects your data, we will tell you as the law requires."
+      "We store hashes instead of secrets wherever we can (session ids, API keys, invite and link codes, IP addresses in the Zayden log and the Holder Map counts), use HTTPS everywhere, keep our servers behind Cloudflare, and back the data up every night to the same server, keeping 7 days. No system is perfectly secure; if a breach affects your data, we will tell you as the law requires."
      ],
      "list": [],
      "links": [],
@@ -4526,7 +4465,7 @@
      "h": "The service",
      "level": 2,
      "p": [
-      "1.1 Access and use. While these terms are in force, you may use Gully Pay (the hosted checkout, pay links, invoices, the payments dashboard, webhooks and the related APIs and documentation, together the “Service”) to take payments for your own business.",
+      "1.1 Access and use. While these terms are in force, you may use Tendra (the hosted checkout, pay links, invoices, the payments dashboard, webhooks and the related APIs and documentation, together the “Service”) to take payments for your own business.",
       "1.2 Non-custodial. Payments go directly to your wallet. Gully Labs never holds your funds: each payment is a transfer from your customer’s wallet to the receiving wallet you set, in your customer’s own transaction. We never have your keys and cannot move, freeze, hold, reverse or refund a payment. The Service shows a checkout, gives a quote and reads the payment back from a public node of the chain.",
       "1.3 Ownership. We keep all rights in the Service. You keep all rights in your store’s name, logo and content, and let us show them on your checkouts."
      ],
@@ -4696,7 +4635,7 @@
      "level": 2,
      "p": [
       "The checkout shows the price before you confirm. If it changed meanwhile (your free scans ran out in another tab), the scan is not started and you are asked to confirm again. Nothing is charged silently.",
-      "A paid scan is paid with a Gully Pay invoice in crypto (USDC, USDT or the chain’s coin), straight to the Gully Labs treasury. The scan starts when the payment confirms. An unpaid invoice expires after 7 days.",
+      "A paid scan is paid with a Tendra invoice in crypto (USDC, USDT or the chain’s coin), straight to the Gully Labs treasury. The scan starts when the payment confirms. An unpaid invoice expires after 7 days.",
       "Prices exclude any taxes you owe where you are."
      ],
      "list": [],
@@ -4818,7 +4757,7 @@
      "h": "The Deep check",
      "level": 2,
      "p": [
-      "You pay through a Gully Pay invoice, in crypto, from your own wallet. Blockchain payments are final and cannot be charged back.",
+      "You pay through a Tendra invoice, in crypto, from your own wallet. Blockchain payments are final and cannot be charged back.",
       "A check works within fixed limits. It says what it could not read and can finish partial. A paid check that fails gives you a credit for one free re-run instead of an on-chain refund. If you think something went wrong, write to team@gullylabs.xyz.",
       "Paying buys the work, never a better result: nobody can pay to change what a map or a check finds.",
       "Anyone with a report’s link can read it. You decide who you share it with."
@@ -4831,7 +4770,7 @@
      "h": "Where the data comes from",
      "level": 2,
      "p": [
-      "Every map is built from public blockchain data that we read from third parties: public RPC nodes (including dRPC), Blockscout, Moralis, Solana RPC nodes, the public log APIs of the launchpads we cover, and Gully Chain’s own nodes and indexer. They can be late, incomplete or wrong, and a source can stop answering; when a source fails, the map says so instead of guessing. We don’t control these services."
+      "Every map is built from public blockchain data that we read from third parties: public RPC nodes (including dRPC), Blockscout, Moralis, Solana RPC nodes, and the public log APIs of the launchpads we cover. They can be late, incomplete or wrong, and a source can stop answering; when a source fails, the map says so instead of guessing. We don’t control these services."
      ],
      "list": [],
      "links": [],
@@ -4852,16 +4791,6 @@
      "level": 2,
      "p": [
       "HolderMaps shows information only. It is not investment, financial, legal or tax advice, and not a recommendation to buy, sell or hold any token. Crypto assets are risky and can lose all their value. Do your own research and decide for yourself."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Gully Chain tokens",
-     "level": 2,
-     "p": [
-      "HolderMaps supports tokens on Gully Chain, Gully Labs’ own chain. Gully Chain is a testnet today: its tokens and balances have no monetary value, and the chain can be reset. A map of a Gully Chain token is as informational as any other."
      ],
      "list": [],
      "links": [],
@@ -4907,7 +4836,7 @@
      "level": 2,
      "p": [
       "Lookups. The tokens you map are public chain data. To show the maps opened most today we count one view per visitor per token per day, using a hash of your IP address made with a random key that is held in memory only and replaced every day; the counts are reset each UTC day. New maps are limited per IP address for a minute, in memory only. We don’t store your IP address.",
-      "Deep checks. For a check we keep the chain and token, its price, its status, the Gully Pay invoice that paid for it and the report, under an id that is hard to guess. To count free checks, re-run credits and duplicates, a check is tied to your Gully Labs workspace when you are signed in, and otherwise to a shortened SHA-256 hash of your IP address. That hash is not salted, so it is pseudonymous: anyone who knows the address can compute it.",
+      "Deep checks. For a check we keep the chain and token, its price, its status, the Tendra invoice that paid for it and the report, under an id that is hard to guess. To count free checks, re-run credits and duplicates, a check is tied to your Gully Labs workspace when you are signed in, and otherwise to a shortened SHA-256 hash of your IP address. That hash is not salted, so it is pseudonymous: anyone who knows the address can compute it.",
       "Payments. A Deep check is paid on a public blockchain: the transaction, the paying address and the amount are public and permanent. We record them to confirm the payment.",
       "Your browser remembers the ids of the last 20 checks you started, on your device only. HolderMaps sets no cookies."
      ],
@@ -4931,8 +4860,8 @@
      "p": [
       "Cloudflare carries all traffic to holdermaps.xyz, so it sees your IP address and requests.",
       "OVHcloud hosts the server HolderMaps and its data run on.",
-      "Blockchain data providers: to build a map we send the token’s address, never anything about you, to public RPC nodes (including dRPC), Blockscout, Moralis, Solana RPC nodes, launchpad log APIs and Gully Chain’s own nodes.",
-      "Gully Pay: a paid Deep check is a Gully Pay invoice on pay.gullylabs.xyz, which records the payment as above.",
+      "Blockchain data providers: to build a map we send the token’s address, never anything about you, to public RPC nodes (including dRPC), Blockscout, Moralis, Solana RPC nodes and launchpad log APIs.",
+      "Tendra: a paid Deep check is a Tendra invoice on pay.gullylabs.xyz, which records the payment as above.",
       "We don’t sell personal data or share it for advertising."
      ],
      "list": [],
@@ -4982,7 +4911,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "The Gully Labs app is where you order your own chain, pin files to IPFS, track your sites and hire the team that runs Gully Chain in production."
+      "The Gully Labs app is where you order your own chain, pin files to IPFS, track your sites and hire the team that builds and runs these products."
      ],
      "list": [],
      "links": [],
@@ -5003,7 +4932,7 @@
      "level": 3,
      "p": [
       "Launch your own chain without running a server",
-      "Order an Arbitrum Orbit L2 or L3 on the stack Gully Chain runs: explorer, bridge, faucet and RPC included. A person at Gully Labs sets it up, and you follow every order in the app."
+      "Order an Arbitrum Orbit L2 or L3 with everything around it: explorer, bridge, faucet and RPC included. A person at Gully Labs sets it up, and you follow every order in the app."
      ],
      "list": [
       "Tell us what you need",
@@ -5194,7 +5123,7 @@
      "h": "Ask Zayden",
      "level": 2,
      "p": [
-      "Zayden is the Gully AI assistant. Ask about any Gully product, plan or doc. Zayden answers from the Gully docs and shows its sources. It is on every page of the app too."
+      "Zayden is the Gully Labs assistant. Ask about any Gully product, plan or doc. Zayden answers from the Gully docs and shows its sources. It is on every page of the app too."
      ],
      "list": [],
      "links": [
@@ -5321,19 +5250,19 @@
       ],
       [
        "/products/rpc",
-       "Gully RPC: One key for every network: the node control plane and RPC gateway behind every Gully chain."
+       "Railhaus: One key for every network: the node control plane and RPC gateway behind every Gully chain."
       ],
       [
        "/products/holders",
-       "HolderMaps: Who really holds a token: bubble maps, wallet clusters and deep checks, Gully Chain tokens included."
+       "HolderMaps: Who really holds a token: bubble maps, wallet clusters and deep checks."
       ],
       [
        "/products/security",
-       "Gully Security: AI security scans, contract monitors and the Gully Score for any contract, Gully Chain contracts included."
+       "Gully Security: AI security scans, contract monitors and the Gully Score for any contract."
       ],
       [
        "/products/ai",
-       "Gully AI: Answers about Gully with sources and live figures; the Gully AI API opens when its GPU box is up."
+       "Zayden: Answers about Gully with sources and live figures; the Zayden API opens when its GPU box is up."
       ],
       [
        "/products/studio",
@@ -5353,35 +5282,35 @@
      "list": [],
      "links": [
       [
-       "https://gullychain.xyz",
-       "Gully Chain · Testnet"
+       "https://morionhq.xyz",
+       "Morion · Coming soon"
       ],
       [
-       "https://testnet.kre8.fun",
+       "https://kre8.fun",
        "kre8.fun · Testnet"
       ],
       [
-       "https://testnet-bridge.gullychain.xyz",
-       "Gully Bridge · Testnet"
+       "https://morionhq.xyz",
+       "Gully Bridge · Coming soon"
       ],
       [
-       "https://sentry.gullychain.xyz/",
-       "Gully Sentry · Testnet"
+       "https://morionhq.xyz",
+       "Gully Sentry · Coming soon"
       ],
       [
-       "https://testnet.kre8.fun/quests",
+       "https://kre8.fun",
        "Gully Quests · Testnet"
       ],
       [
-       "https://offers.kre8.fun/",
+       "https://swoopads.xyz",
        "Gully Offerwall · Testnet"
       ],
       [
-       "https://testnet.kre8.fun",
+       "https://kre8.fun",
        "Gully Social · Testnet"
       ],
       [
-       "https://testnet.kre8.fun/copy",
+       "https://kre8.fun",
        "Copy Trading · Testnet"
       ]
      ],
@@ -5395,7 +5324,7 @@
      "links": [
       [
        "/projects/peddleswap",
-       "PeddleSwap (Official DEX): The official DEX of Gully Chain: swap, earn fees from liquidity, lock tokens or LP."
+       "PeddleSwap (DEX): Swap, earn fees from liquidity, lock tokens or LP."
       ],
       [
        "/projects/peddles",
@@ -5493,7 +5422,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Coming soon. Paste a transaction hash: the receipt, logs, method and token moves are read from the chain and priced in USD; Zayden, the Gully AI assistant, writes them up, and every figure must come from the transaction. When Zayden is not answering, a fixed template writes the explanation from the same facts and the page says so."
+      "Coming soon. Paste a transaction hash: the receipt, logs, method and token moves are read from the chain and priced in USD; Zayden, the Gully Labs assistant, writes them up, and every figure must come from the transaction. When Zayden is not answering, a fixed template writes the explanation from the same facts and the page says so."
      ],
      "list": [],
      "links": [],
@@ -5567,16 +5496,16 @@
      "h": null,
      "level": 2,
      "p": [
-      "Supports Gully Chain."
+      "Built and run by Gully Labs."
      ],
      "list": [],
      "links": [
       [
-       "https://gullyid.xyz",
+       "https://oriden.xyz",
        "Open gullyid.xyz"
       ],
       [
-       "https://gullyid.xyz/developers",
+       "https://oriden.xyz/developers",
        "Oriden docs"
       ]
      ],
@@ -5637,8 +5566,8 @@
        "Coming: the provider keys are pending."
       ],
       [
-       "Does Oriden support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+       "Does Oriden work on Morion?",
+       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
       ]
      ]
     },
@@ -5691,7 +5620,7 @@
        "Open gullymultisig.xyz"
       ],
       [
-       "https://docs.gullychain.xyz/multisig/",
+       "https://gullymultisig.xyz",
        "Gully Multisig docs"
       ]
      ],
@@ -5745,11 +5674,11 @@
       ],
       [
        "Which contracts does it use?",
-       "Safe 1.4.1, verified on verify.gullychain.xyz for every chain it serves. Gully Labs runs the app and the services; Safe does not."
+       "Safe 1.4.1, with verified source on every chain it serves. Gully Labs runs the app and the services; Safe does not."
       ],
       [
-       "Does Gully Multisig support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+       "Does Gully Multisig work on Morion?",
+       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
       ]
      ]
     },
@@ -5797,16 +5726,16 @@
      "h": null,
      "level": 2,
      "p": [
-      "Supports Gully Chain."
+      "Built and run by Gully Labs."
      ],
      "list": [],
      "links": [
       [
-       "https://gullypay.xyz",
+       "https://tendrahq.xyz",
        "Open gullypay.xyz"
       ],
       [
-       "https://gullypay.xyz/docs",
+       "https://tendrahq.xyz/docs",
        "Gully Pay docs"
       ]
      ],
@@ -5817,7 +5746,7 @@
      "level": 2,
      "p": [],
      "list": [
-      "x402 facilitator: Pay-per-request for APIs and agents, Gully Chain among its networks.",
+      "x402 facilitator: Pay-per-request for APIs and agents on several networks.",
       "Hosted checkout: Pay links and invoices; payments go straight to the merchant wallet.",
       "Merchant OS: Stores, webhooks per step (paid, confirmed, settled) and receipts.",
       "Gateway for every Gully product: Every Gully product bills through Gully Pay.",
@@ -5864,8 +5793,8 @@
        "No. Funds settle to the merchant wallet."
       ],
       [
-       "Does Gully Pay support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+       "Does Gully Pay work on Morion?",
+       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
       ]
      ]
     },
@@ -5893,7 +5822,7 @@
       ],
       [
        "/products/rpc",
-       "Gully RPC"
+       "Railhaus"
       ]
      ],
      "qa": []
@@ -5901,7 +5830,7 @@
    ]
   },
   "/products/rpc": {
-   "h1": "Gully RPC",
+   "h1": "Railhaus",
    "crumbs": [
     [
      "/projects",
@@ -5913,17 +5842,17 @@
      "h": null,
      "level": 2,
      "p": [
-      "Supports Gully Chain."
+      "Built and run by Gully Labs."
      ],
      "list": [],
      "links": [
       [
-       "https://gullyrpc.xyz",
+       "https://railhaus.xyz",
        "Open gullyrpc.xyz"
       ],
       [
-       "https://gullyrpc.xyz/docs/",
-       "Gully RPC docs"
+       "https://railhaus.xyz/docs/",
+       "Railhaus docs"
       ]
      ],
      "qa": []
@@ -5934,7 +5863,7 @@
      "p": [],
      "list": [
       "One URL shape: rpc.gullyrpc.xyz/<project>/evm/<chainId> for every network we serve.",
-      "Every Gully chain: Every chain Gully runs is served through Gully RPC, with the same key.",
+      "Every Gully chain: Every chain Gully runs is served through Railhaus, with the same key.",
       "Usage per project: Requests, errors and latency per key, in the portal.",
       "Billed through Gully Pay: Plans paid on chain; no cards on file."
      ],
@@ -5946,7 +5875,7 @@
      "level": 2,
      "p": [],
      "list": [
-      "Get a key: Create a project in the Gully RPC app.",
+      "Get a key: Create a project in the Railhaus app.",
       "Swap the URL: Use your project URL in viem, ethers or wagmi.",
       "Watch usage: Requests, errors and latency per project."
      ],
@@ -5975,8 +5904,8 @@
        "The live list is on this page, read from the gateway itself."
       ],
       [
-       "Does Gully RPC support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+       "Does Railhaus work on Morion?",
+       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
       ]
      ]
     },
@@ -6024,7 +5953,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Supports Gully Chain."
+      "Built and run by Gully Labs."
      ],
      "list": [],
      "links": [
@@ -6057,7 +5986,7 @@
      "level": 2,
      "p": [],
      "list": [
-      "Paste a token: Any contract on a supported chain, Gully Chain included.",
+      "Paste a token: Any contract on a supported chain.",
       "Read the map: Clusters, insiders and the launch checks.",
       "Go deeper: Run a Deep check or set cluster alerts."
      ],
@@ -6073,11 +6002,11 @@
      "qa": [
       [
        "Which chains?",
-       "Gully Chain, Robinhood Chain, BNB Chain, Base, HyperEVM and Solana."
+       "Robinhood Chain, BNB Chain, Base, HyperEVM and Solana."
       ],
       [
-       "Does HolderMaps support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+       "Does HolderMaps work on Morion?",
+       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
       ]
      ]
     },
@@ -6097,7 +6026,7 @@
       ],
       [
        "/products/rpc",
-       "Gully RPC"
+       "Railhaus"
       ],
       [
        "/products",
@@ -6125,7 +6054,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Supports Gully Chain."
+      "Built and run by Gully Labs."
      ],
      "list": [],
      "links": [
@@ -6177,8 +6106,8 @@
        "No. An automated scan is not an audit; Security Reviews are done by people and quoted per project."
       ],
       [
-       "Does Gully Security support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+       "Does Gully Security work on Morion?",
+       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
       ]
      ]
     },
@@ -6206,7 +6135,7 @@
       ],
       [
        "/products/ai",
-       "Gully AI"
+       "Zayden"
       ]
      ],
      "qa": []
@@ -6214,7 +6143,7 @@
    ]
   },
   "/products/ai": {
-   "h1": "Gully AI",
+   "h1": "Zayden",
    "crumbs": [
     [
      "/projects",
@@ -6226,17 +6155,17 @@
      "h": null,
      "level": 2,
      "p": [
-      "Supports Gully Chain."
+      "Built and run by Gully Labs."
      ],
      "list": [],
      "links": [
       [
-       "https://gullyai.xyz",
+       "https://askzayden.xyz",
        "Open gullyai.xyz"
       ],
       [
-       "https://gullyai.xyz/docs/",
-       "Gully AI docs"
+       "https://askzayden.xyz/docs/",
+       "Zayden docs"
       ]
      ],
      "qa": []
@@ -6287,8 +6216,8 @@
        "Yes. AI integration is one of our services."
       ],
       [
-       "Does Gully AI support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+       "Does Zayden work on Morion?",
+       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
       ]
      ]
     },
@@ -6336,7 +6265,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Supports Gully Chain."
+      "Built and run by Gully Labs."
      ],
      "list": [],
      "links": [
@@ -6393,8 +6322,8 @@
        "It is in development. There is no release date yet."
       ],
       [
-       "Does ICEKUT support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+       "Does ICEKUT work on Morion?",
+       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
       ]
      ]
     },
@@ -6410,7 +6339,7 @@
       ],
       [
        "/products/ai",
-       "Gully AI"
+       "Zayden"
       ],
       [
        "/products",
@@ -6438,7 +6367,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Supports Gully Chain."
+      "Built and run by Gully Labs."
      ],
      "list": [],
      "links": [
@@ -6499,8 +6428,8 @@
        "Not as a public service: the gateway serves Gully content only."
       ],
       [
-       "Does Gully IPFS support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+       "Does Gully IPFS work on Morion?",
+       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
       ]
      ]
     },
@@ -6557,7 +6486,7 @@
        "Open gullycore.xyz"
       ],
       [
-       "https://testnet.kre8.fun/launch",
+       "https://kre8.fun/launch",
        "Launch on kre8.fun · Testnet"
       ],
       [
@@ -6619,8 +6548,8 @@
        "On Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets. The home is gullycore.xyz and the app is app.gullycore.xyz. The list comes from the Gully Core manifest, gullycore.xyz/manifest.json."
       ],
       [
-       "Does Gully Core support Gully Chain?",
-       "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
+       "Does Gully Core work on Morion?",
+       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
       ]
      ]
     },

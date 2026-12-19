@@ -166,7 +166,7 @@ export function ServicesTab({ account }: { account: Account }) {
   }
   return (
     <div className="flex flex-col gap-2" data-testid="services-page">
-      <ServiceHeader icon={Wrench} title="Development services" eyebrow="Web3 & DeFi Development" desc="Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs Gully Chain, Gully Pay, Gully RPC and Gully Security in production." status={{ tone: 'live', text: 'taking projects' }} page={{ href: SITE_SERVICES, label: 'Services page' }} />
+      <ServiceHeader icon={Wrench} title="Development services" eyebrow="Web3 & DeFi Development" desc="Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs Gully Core, Gully Pay, Railhaus and Gully Security in production." status={{ tone: 'live', text: 'taking projects' }} page={{ href: SITE_SERVICES, label: 'Services page' }} />
       <Projects />
       <div ref={formRef} className="scroll-mt-20">
         <RequestForm account={account} type={type} setType={setType} />

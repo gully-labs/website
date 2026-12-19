@@ -1,6 +1,5 @@
 // The projects Gully Labs has shipped. Every figure shown beside them is read live from the
 // project's own API (server/stats.mjs, keyed by `key`); nothing numeric is written here.
-import { PRODUCT_BRANDS } from '../data/productBrands.ts'
 
 export interface Project {
   slug: string
@@ -44,7 +43,7 @@ export const projects: Project[] = [
     tag: 'DEX',
     status: 'Live',
     tagline: 'Swap. Lock. Launch.',
-    description: 'The official DEX of Gully Chain: swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks.',
+    description: 'Swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks.',
     logo: '/assets/peddleswap-wordmark.png',
     bg: '#0a0d14',
     accent: '#c4f44a',
@@ -76,25 +75,6 @@ export const projects: Project[] = [
     telegram: 'https://t.me/peddlesnews',
     chains: ['Base', 'Robinhood', 'BNB Chain', 'Arc'],
     built: ['Stock-paired launch contracts and holder rewards', 'Terminal, perps and trade bot', 'Arcade: a game for every coin'],
-  },
-  {
-    slug: 'gullychain',
-    key: 'gullychain',
-    page: '/products/chain',
-    name: 'Gully Chain',
-    tag: 'L3 chain',
-    status: 'Beta',
-    tagline: 'Our own chain, with a launchpad built in',
-    description: 'Gully Labs’ L3 testnet: the Gully Launchpad (bonding curve, graduation into a locked Gully Swap pool), .gully names and USDC.e. Figures are in test ETH and read from our own indexer.',
-    logo: PRODUCT_BRANDS.chain.icon.src,
-    bg: '#0f0f10',
-    accent: '#d9b563',
-    fit: 'contain',
-    pad: '40px 96px',
-    padSm: '20px 40px',
-    url: 'https://gullychain.xyz/',
-    chains: ['Gully Chain Testnet'],
-    built: ['Gully Launchpad: bonding curve, graduation into a Gully Swap pool with the LP locked in GullyLPLocker', 'Gully Swap (Uniswap v3) and the GullySwapRouter', '.gully names and bridged USDC (USDC.e), served through Gully RPC and indexed by our own indexer'],
   },
 ]
 

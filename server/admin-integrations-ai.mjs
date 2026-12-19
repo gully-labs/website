@@ -1,9 +1,9 @@
-// "Gully AI: model provider" group of admin.gullylabs.xyz Integrations (owner rule: keys are entered on this page, never
+// "Zayden: model provider" group of admin.gullylabs.xyz Integrations (owner rule: keys are entered on this page, never
 // in chat or by hand in a server file). Same write-only pattern as the other groups in admin-integrations.mjs (files in
 // the integrations folder, passkey step-up, audit of names only); this file holds the field list, the on-page guide,
 // the status line and the "Check" read.
 //
-// Gully AI reads these through ai-settings.mjs: the saved file first, then the server's environment value. A save is
+// Zayden reads these through ai-settings.mjs: the saved file first, then the server's environment value. A save is
 // in use on the next request, with no restart (admin-integrations.mjs calls aiSettingsChanged; ask.mjs then clears the
 // stored 'unavailable' state and probes the new key once).
 //
@@ -23,16 +23,16 @@ export const AI_GROUPS = [
   {
     id: 'ai_provider',
     section: 'ai',
-    title: 'Gully AI: model provider',
-    body: 'The model provider key Gully AI answers with, the optional search key, and the daily cap and cost settings. A key saved here is used at once: no restart and no deploy.',
-    usedIn: 'Gully AI on the site, the docs, the app and the Telegram bot, and the Gully Security review. Without a working key Gully AI answers from the docs only.',
+    title: 'Zayden: model provider',
+    body: 'The model provider key Zayden answers with, the optional search key, and the daily cap and cost settings. A key saved here is used at once: no restart and no deploy.',
+    usedIn: 'Zayden on the site, the docs, the app and the Telegram bot, and the Gully Security review. Without a working key Zayden answers from the docs only.',
     guide: {
       steps: [
-        'Open the Anthropic Console and sign in with the account that pays for Gully AI.',
+        'Open the Anthropic Console and sign in with the account that pays for Zayden.',
         'Set a spend limit first: Settings > Limits. Pick a monthly amount you are comfortable with.',
         'Open API keys and choose Create key. Name it (for example gully-ai) and copy it: the Console shows it once.',
         'Paste it below as the Anthropic API key and save. Then press Check: it should say accepted.',
-        'Optional: a Voyage key turns on semantic search. Without it Gully AI searches by keywords.',
+        'Optional: a Voyage key turns on semantic search. Without it Zayden searches by keywords.',
         'If the old key may have leaked, delete it in the Console after the new one is accepted.',
       ],
       links: [
@@ -116,12 +116,12 @@ export function aiProviderStatus(health) {
   const source = aiSettingSource('ANTHROPIC_API_KEY')
   const last = lastAiCheck()
   let state = 'not_configured'
-  let label = 'Not configured. Gully AI answers from the docs only.'
+  let label = 'Not configured. Zayden answers from the docs only.'
   if (source) {
     const from = source === 'saved' ? 'saved on this page' : 'from the server settings (a key saved here replaces it)'
     if (!health?.ok && KEY_ERROR.test(health?.lastError ?? '')) {
       state = 'rejected'
-      label = `Rejected by the provider. The key in use is ${from}. Gully AI answers from the docs only until a working key is saved.`
+      label = `Rejected by the provider. The key in use is ${from}. Zayden answers from the docs only until a working key is saved.`
     } else if (!health?.ok) {
       state = 'account_problem'
       label = `Configured, key ${from}, but the provider account reports a problem (billing or plan). Check the Console.`

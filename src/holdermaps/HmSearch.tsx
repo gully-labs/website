@@ -72,7 +72,7 @@ export function HmSearch({ compact = false, autoFocus = false }: { compact?: boo
                   <Link to={holderHref(m.path)}>
                     <ChainLogo chain={m.chain} size={16} decorative />
                     <b>{m.symbol ?? `${m.token.slice(0, 6)}…${m.token.slice(-4)}`}</b>
-                    <span className="c">{m.chain === 'gully' ? 'Gully Chain' : m.chainName}</span>
+                    <span className="c">{m.chain === 'gully' ? 'Retired testnet' : m.chainName}</span>
                     <span className="k">
                       {m.kind === 'deepcore-launch' ? 'Launch' : m.kind === 'launch' ? 'Launchpad token' : m.kind === 'token' ? 'Token' : 'Stock token'}
                       {m.available === false ? ' · coming soon' : ''}

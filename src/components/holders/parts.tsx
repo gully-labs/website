@@ -7,7 +7,7 @@ import { K } from './theme'
 import { useCountUp } from './count'
 
 /* The Holder Map's side cards: the explainable health score, the deployer's record, wallets seen in other
-   tokens, the live pill and "Explain this map" (Gully AI). Every figure is the server's. */
+   tokens, the live pill and "Explain this map" (Zayden). Every figure is the server's. */
 
 const LEVEL = {
   good: { text: 'Looks healthy', colour: K.gold },
@@ -219,7 +219,7 @@ export function LivePill({ on, paused, lastAt, gated, now, beat = 0 }: { on: boo
   )
 }
 
-/** "Explain this map": Gully AI reads this map (server side) and answers in plain English. */
+/** "Explain this map": Zayden reads this map (server side) and answers in plain English. */
 export function AskExplain({ m }: { m: HolderMapOk }) {
   const [s, setS] = useState<
     | { k: 'idle' }
@@ -251,12 +251,12 @@ export function AskExplain({ m }: { m: HolderMapOk }) {
         k: 'error',
         text: 'The server could not be reached. Try again.',
       })
-    if (r.status === 503) return setS({ k: 'error', text: 'Gully AI isn’t available right now.' })
+    if (r.status === 503) return setS({ k: 'error', text: 'Zayden isn’t available right now.' })
     const d = await r.json().catch(() => null)
     if (!r.ok || !d?.answer)
       return setS({
         k: 'error',
-        text: d?.error ?? 'Gully AI could not answer just now.',
+        text: d?.error ?? 'Zayden could not answer just now.',
       })
     setS({
       k: 'ok',
@@ -266,7 +266,7 @@ export function AskExplain({ m }: { m: HolderMapOk }) {
     })
   }
   return (
-    <section aria-label="Gully AI" className="flex flex-col gap-2" data-ask>
+    <section aria-label="Zayden" className="flex flex-col gap-2" data-ask>
       <button type="button" onClick={ask} disabled={s.k === 'busy'} className="inline-flex min-h-11 items-center gap-2 self-start rounded-btn border border-gold px-4 font-mono text-[12px] text-gold-hover disabled:opacity-60">
         {s.k === 'busy' ? <Loader2 size={14} aria-hidden className="animate-spin motion-reduce:animate-none" /> : <Bot size={14} aria-hidden />} Explain this map
       </button>
@@ -290,7 +290,7 @@ export function AskExplain({ m }: { m: HolderMapOk }) {
               ))}
             </ul>
           )}
-          <span className="font-mono text-[11px] text-dim">Gully AI · information only, not advice.</span>
+          <span className="font-mono text-[11px] text-dim">Zayden · information only, not advice.</span>
         </div>
       )}
     </section>

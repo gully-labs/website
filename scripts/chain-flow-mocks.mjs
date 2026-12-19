@@ -1,5 +1,5 @@
 // Fakes for the Create a chain tests (test-chain-orders.mjs, e2e-chain-flow.mjs). No real money and no outside call:
-// a fake Gully ID profile endpoint, a fake Gully Pay API that opens checkout sessions, and a signed webhook sender.
+// a fake Oriden profile endpoint, a fake Gully Pay API that opens checkout sessions, and a signed webhook sender.
 
 import crypto from 'node:crypto'
 import http from 'node:http'
@@ -8,7 +8,7 @@ export const GP = { merchantId: '11111111-1111-4111-8111-111111111111', storeId:
 
 const listen = (server) => new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)))
 
-/** Gully ID: GET /v1/profile answers by token. tokens: { [token]: { sub, address } }. */
+/** Oriden: GET /v1/profile answers by token. tokens: { [token]: { sub, address } }. */
 export async function fakeGullyId(tokens) {
   const server = http.createServer((req, res) => {
     const t = String(req.headers.authorization ?? '').replace(/^Bearer /, '')

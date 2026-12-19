@@ -1403,7 +1403,7 @@ export async function handleHolders(req, res, url, access = null) {
     const q = url.searchParams
     return json(res, 200, embedConfig({ key: q.get('key') ?? '', theme: q.get('theme') ?? '', accent: q.get('accent') ?? '' }), { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' }), true
   }
-  const sub = p.match(/^\/api\/holders\/([a-z0-9]{2,12})\/([A-Za-z0-9]{1,64})\/(live|wallet\/([A-Za-z0-9]{32,44}))$/)
+  const sub = p.match(/^\/api\/holders\/([a-z0-9]{2,12})\/([A-Za-z0-9]{1,64}|[A-Za-z]{1,6}\.[A-Za-z])\/(live|wallet\/([A-Za-z0-9]{32,44}))$/)
   if (sub) {
     if (req.method !== 'GET') return json(res, 405, { error: 'GET only' }), true
     const ck = chainKeyOf(sub[1])
@@ -1416,7 +1416,7 @@ export async function handleHolders(req, res, url, access = null) {
     const out = await readWalletDetail(ck, sub[2], sub[4])
     return json(res, out.state === 'error' ? 502 : 200, out, { 'Cache-Control': 'public, max-age=60' }), true
   }
-  const m = url.pathname.match(/^\/api\/holders\/([a-z0-9]{2,12})\/([A-Za-z0-9]{1,64}?)(\.csv|\/card\.png|\/card\.jpg)?$/)
+  const m = url.pathname.match(/^\/api\/holders\/([a-z0-9]{2,12})\/([A-Za-z]{1,6}\.[A-Za-z](?![a-z])|[A-Za-z0-9]{1,64}?)(\.csv|\/card\.png|\/card\.jpg)?$/)
   if (!m) return false
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'GET only' }), true
   const chainKey = chainKeyOf(m[1])

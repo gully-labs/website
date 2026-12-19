@@ -4,7 +4,7 @@
  *
  *  - looksLikeWalletSecret: wallet private keys, signer keys and seed phrases are refused on every field, whatever the
  *    key name (any 32-byte hex run, a 12-24 word phrase, a Solana secret key, a PEM signer / OpenSSH key).
- *  - stepUpFresh: a write needs a Gully ID passkey sign-in (OIDC prompt=login, amr contains "passkey") whose auth_time
+ *  - stepUpFresh: a write needs an Oriden passkey sign-in (OIDC prompt=login, amr contains "passkey") whose auth_time
  *    is at most STEP_UP_MAX_AGE_S old.
  *  - RateLimit: a small sliding window per admin and action.
  */

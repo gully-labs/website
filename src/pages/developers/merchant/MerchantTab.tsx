@@ -42,7 +42,7 @@ export function MerchantTab() {
     setTick((t) => t + 1)
   }, [reread])
   const [sub, setSub] = useSubTab<Sub>('merchant', TABS, 'payments')
-  // Gully AI's "Create a pay link for $25" (?paylink= with #merchant) opens the Links tab with the form.
+  // Zayden's "Create a pay link for $25" (?paylink= with #merchant) opens the Links tab with the form.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has('paylink')) setSub('links')
   }, [setSub])

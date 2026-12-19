@@ -1,4 +1,4 @@
-// Gully AI model gateway: one call shape for every text-model provider, routing by task, per-route fallbacks,
+// Zayden model gateway: one call shape for every text-model provider, routing by task, per-route fallbacks,
 // per-provider metrics and a kill switch. Flag-off by default: nothing in ask.mjs imports this yet (ASK_GATEWAY=1
 // wiring is a separate, coordinated change); today it is used by the evals and the other server/ai modules.
 //
@@ -129,7 +129,7 @@ export function makeGateway({ providers = [anthropicProvider, openaiCompatProvid
       const b = breaker.get(name)
       if (b && b.openUntil > now()) continue // circuit open: skip without waiting
       const p = byName.get(name)
-      // The model per task/provider comes from env; Claude defaults to the model Gully AI answers with today.
+      // The model per task/provider comes from env; Claude defaults to the model Zayden answers with today.
       const model = modelFor(task, name) ?? (name === 'anthropic' ? 'claude-haiku-5-5' : 'default')
       const s = stat(name)
       const t0 = now()

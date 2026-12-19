@@ -1,4 +1,4 @@
-/* Gully AI client: GET /api/ask/status and POST /api/ask (server-sent events when the browser can read a
+/* Zayden client: GET /api/ask/status and POST /api/ask (server-sent events when the browser can read a
    stream, plain JSON otherwise). Same origin on every host, so the CSP's connect-src 'self' is enough. */
 
 export interface AskStatus {
@@ -101,7 +101,7 @@ export function askStatusSettled(ms = 2500): Promise<unknown> {
 
 export class AskFailure extends Error {
   status: number
-  /** 'provider-unavailable' when Gully AI as a whole is down (not this question): no retry helps. */
+  /** 'provider-unavailable' when Zayden as a whole is down (not this question): no retry helps. */
   code: string | null
   constructor(message: string, status: number, code: string | null = null) {
     super(message)

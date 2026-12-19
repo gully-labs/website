@@ -31,7 +31,7 @@ export function SubTabs<T extends string>({ items, value, onChange, label, idBas
     ;(e.currentTarget.querySelector(`[data-sub="${items[next].id}"]`) as HTMLElement | null)?.focus()
   }
   return (
-    <div className="sticky top-14 z-20 -mx-6 border-b border-line bg-[rgba(6,5,13,.92)] px-6 backdrop-blur-md max-[480px]:-mx-4 max-[480px]:px-4 print:static" data-testid="sub-tabs">
+    <div className="gl-head sticky top-14 z-20 -mx-6 border-b border-line bg-[rgba(6,5,13,.92)] px-6 backdrop-blur-md max-[480px]:-mx-4 max-[480px]:px-4 print:static" data-testid="sub-tabs">
       <div role="tablist" aria-label={label} onKeyDown={onKey} className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
         {items.map((t) => {
           const on = t.id === value

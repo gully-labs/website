@@ -1,11 +1,11 @@
 // The landing's cross-origin sources, read server-side (landing "Constellation", owner pick 2026-10-27).
-// The browser cannot read these from gullylabs.xyz: Gully Pay and Gully RPC send no CORS header for this origin, and
+// The browser cannot read these from gullylabs.xyz: Gully Pay and Railhaus send no CORS header for this origin, and
 // one cached read here serves every visitor instead of each browser polling five hosts.
 //
 //   GET /api/hub/live   public, cached 45 s:
-//     id     Gully ID aggregate sign-in stats (gullyid.xyz/v1/stats/public: counts only, no personal data)
+//     id     Oriden aggregate sign-in stats (gullyid.xyz/v1/stats/public: counts only, no personal data)
 //     pay    Gully Pay service states (gullypay.xyz/api/status)
-//     rpc    Gully RPC live / beta / coming-soon per feature and chain (gullyrpc.xyz/status.json)
+//     rpc    Railhaus live / beta / coming-soon per feature and chain (gullyrpc.xyz/status.json)
 //     head   Gully Chain latest block (indexer /head)
 //     feed   Gully Chain newest on-chain events (indexer /feed, 12 items)
 //     sentryNet     Gully Sentry network (Gully Sentry's network stats; retired with the Gully Chain testnet 2026-12-15): active keys, operators and

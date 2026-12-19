@@ -34,8 +34,7 @@ const fromRegistry = (key: keyof typeof PRODUCT_BRANDS, display: number, file: '
 }
 
 export const PRODUCT_LOGOS: Record<KitLogoKey, LogoFile> = {
-  // Gully Chain kit v4 ships no wordmark: its dark badge carries the name (brand-kit-v4/badge-dark.png, byte-exact).
-  chain: fromRegistry('chain', 40),
+  chain: fromRegistry('chain', 34),
   pay: fromRegistry('pay', 34),
   rpc: fromRegistry('rpc', 39),
   // The HolderMaps kit (2026-10-26) transparent lockup, PNG (the kit SVG's globe image has no source), 1x and 2x.

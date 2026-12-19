@@ -8,7 +8,7 @@ import { Link } from 'react-router'
    re-pointed to the HolderMaps kit under the .hm root (src/holdermaps/hm.css), so the same classes wear each product's
    own kit. A ~70ch measure, 17 px body, a table of contents (sticky beside the text from 1024 px, a collapsible list
    above it on phones), "Last updated", 44 px tap targets, and the licence footer each adapted text needs.
-   Section ids are s1…sN: Gully AI's index (scripts/build-ask-index.mjs) reads every <S n title> and the <Intro>. */
+   Section ids are s1…sN: Zayden's index (scripts/build-ask-index.mjs) reads every <S n title> and the <Intro>. */
 
 /** Facts every legal page states the same way (owner, 2026-11-03). */
 export const LEGAL = {
@@ -16,8 +16,8 @@ export const LEGAL = {
   place: 'Oregon, USA',
   law: 'the State of Oregon, USA',
   email: 'team@gullylabs.xyz',
-  updated: 'November 25, 2026',
-  updatedIso: '2026-11-25',
+  updated: 'December 19, 2026',
+  updatedIso: '2026-12-19',
 } as const
 
 /** The canonical addresses of Gully Labs' own policies (gullylabs.xyz). */
@@ -34,7 +34,7 @@ export const COMMON_PAPER_URL = 'https://commonpaper.com/standards/cloud-service
 export const link = 'text-gold underline decoration-gold-line underline-offset-2 hover:text-gold-hover'
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 
-/** One numbered section; its id (s<n>) is what the table of contents and Gully AI's sources link to. */
+/** One numbered section; its id (s<n>) is what the table of contents and Zayden's sources link to. */
 export function S({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <section id={`s${n}`} aria-labelledby={`s${n}-h`} className="flex scroll-mt-24 flex-col gap-4">
@@ -48,7 +48,7 @@ export function S({ n, title, children }: { n: number; title: string; children: 
 }
 export const P = ({ children }: { children: ReactNode }) => <p className="m-0 text-[17px] leading-[1.7] text-ink-2 max-[600px]:text-[16px]">{children}</p>
 export const L = ({ children }: { children: ReactNode }) => <ul className="m-0 flex list-disc flex-col gap-2 pl-5 text-[17px] leading-[1.65] text-ink-2 marker:text-gold max-[600px]:text-[16px]">{children}</ul>
-/** The page's opening prose (Gully AI indexes it as the page's introduction). */
+/** The page's opening prose (Zayden indexes it as the page's introduction). */
 export const Intro = ({ children }: { children: ReactNode }) => <div className="flex flex-col gap-4">{children}</div>
 export const Mail = () => (
   <a href={`mailto:${LEGAL.email}`} className={link}>

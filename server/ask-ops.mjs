@@ -1,4 +1,4 @@
-// Gully AI: capacity, cost and alert helpers (importable on their own; ask.mjs wires them in).
+// Zayden: capacity, cost and alert helpers (importable on their own; ask.mjs wires them in).
 //
 //   opsView(entries, { cap, usedToday, prices, days })  answers/day, tokens, estimated cost (only when the owner has set
 //                                  a price per token), p50/p95 latency, error and degraded rates, cap usage %
@@ -90,7 +90,7 @@ export class CapAlerter {
     this.fired.add(key)
     if (level === 'full') this.fired.add(`${today}:warn`)
     for (const k of this.fired) if (!k.startsWith(today)) this.fired.delete(k)
-    const text = level === 'full' ? `Gully AI hit its daily cap (${used} of ${cap} answers). It now answers with docs passages only until the day turns over.` : `Gully AI has used ${used} of its ${cap} daily answers (80 %).`
+    const text = level === 'full' ? `Zayden hit its daily cap (${used} of ${cap} answers). It now answers with docs passages only until the day turns over.` : `Zayden has used ${used} of its ${cap} daily answers (80 %).`
     Promise.resolve(this.send(text)).catch(() => {})
     return { level, text }
   }

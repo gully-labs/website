@@ -12,12 +12,13 @@ import { mono, pillGold, pillLine } from './styles'
 import { AppFooter } from './AppFooter'
 import { GullyIdButton, gullyIdAccessToken, gullyIdRedirectToken, isGullyIdReturn } from './gullyId'
 import { PublicOverview } from './PublicOverview'
+import { ThemeToggle } from '../../components/ThemeToggle'
 
 /* The Gully Labs App, the app dashboard (app.gullylabs.xyz; /app and /developers on localhost). Signed out: the public
    Overview (PublicOverview.tsx: live status and charts of the services Gully Labs runs, no account data; owner
-   2026-11-09, public by default) beside one sign-in card with "Sign in with Gully ID" and "Connect wallet". Wallet sign-in is Sign-In with Ethereum: the
-   wallet signs a message (no transaction, no gas) and the server sets an HttpOnly session cookie. Gully ID signs in
-   on gullyid.xyz in a popup and the account is the Gully ID's wallet (gullyId.ts, server/gully-id.mjs). The wallet libraries
+   2026-11-09, public by default) beside one sign-in card with "Sign in with Oriden" and "Connect wallet". Wallet sign-in is Sign-In with Ethereum: the
+   wallet signs a message (no transaction, no gas) and the server sets an HttpOnly session cookie. Oriden signs in
+   on gullyid.xyz in a popup and the account is the Oriden's wallet (gullyId.ts, server/gully-id.mjs). The wallet libraries
    load only when that button is pressed; the signed-in dashboard itself never needs them. */
 
 const loadWallet = () => import('./WalletSignIn')
@@ -29,7 +30,7 @@ type Session = { state: 'loading' } | { state: 'out'; gullyId?: boolean } | { st
 async function readSession(): Promise<Session> {
   // Signed out: stop here, so /account and /me never answer 401 into the console.
   const probe = await api<{ signedIn: boolean; gullyId?: { enabled: boolean } }>('/api/developer/session')
-  // GULLY_ID_SIGNIN=off on the server hides the Gully ID option (the flag is in the session probe).
+  // GULLY_ID_SIGNIN=off on the server hides the Oriden option (the flag is in the session probe).
   if (probe.ok && !probe.data.signedIn) return { state: 'out', gullyId: probe.data.gullyId?.enabled !== false }
   return Promise.all([api<Account>('/api/developer/account'), api<Me>('/api/developer/me')]).then(([r, m]) => {
     if (r.ok) return { state: 'in', account: r.data, me: m.ok ? m.data : null }
@@ -39,7 +40,7 @@ async function readSession(): Promise<Session> {
   })
 }
 
-/** The sign-in card: Gully ID first, a wallet under it. It sits beside the public Overview (SignedOutHome). */
+/** The sign-in card: Oriden first, a wallet under it. It sits beside the public Overview (SignedOutHome). */
 function SignedOut({ connect, busy, gully, gullyBusy, gullyOn = true }: { connect: () => void; busy: boolean; gully: () => void; gullyBusy: boolean; gullyOn?: boolean }) {
   const link = 'inline-flex min-h-11 items-center text-muted underline underline-offset-2 hover:text-gold'
   return (
@@ -78,7 +79,7 @@ export function DevelopersPage() {
   const [session, setSession] = useState<Session>({ state: 'loading' })
   const [wallet, setWallet] = useState({ mounted: false, trigger: 0, signedOut: 0 })
   const [busy, setBusy] = useState(false)
-  // Busy from the first render when this load is Gully ID's redirect back (finished in the effect below).
+  // Busy from the first render when this load is Oriden's redirect back (finished in the effect below).
   const [gullyBusy, setGullyBusy] = useState(() => isGullyIdReturn(window.location.search))
   const [error, setError] = useState<string | null>(null)
 
@@ -114,7 +115,7 @@ export function DevelopersPage() {
     readSession().then(setSession)
   }, [])
 
-  // Sign in with Gully ID: the token from gullyid.xyz is exchanged once for our own session cookie.
+  // Sign in with Oriden: the token from gullyid.xyz is exchanged once for our own session cookie.
   const gullyExchange = useCallback(
     async (token: string) => {
       const r = await api<{ address: string }>('/api/developer/gully', { method: 'POST', body: { accessToken: token } })
@@ -136,7 +137,7 @@ export function DevelopersPage() {
       setGullyBusy(false)
     }
   }
-  // A blocked popup makes the SDK fall back to a full-page redirect: finish it when Gully ID sends the browser back.
+  // A blocked popup makes the SDK fall back to a full-page redirect: finish it when Oriden sends the browser back.
   useEffect(() => {
     if (!isGullyIdReturn(window.location.search)) return
     gullyIdRedirectToken()
@@ -244,6 +245,9 @@ export function DevelopersPage() {
         ) : (
           <section className="mx-auto grid w-full max-w-[1200px] flex-1 gap-6 px-4 py-6 max-[480px]:px-3 lg:grid-cols-[minmax(0,1fr)_360px]" data-testid="signed-out-home" aria-label="Gully Labs App, signed out">
             <div className="order-first lg:order-last lg:sticky lg:top-6 lg:self-start">
+              <div className="mb-3 flex justify-end">
+                <ThemeToggle />
+              </div>
               <SignedOut connect={connect} busy={busy} gully={gully} gullyBusy={gullyBusy} gullyOn={session.gullyId !== false} />
             </div>
             <PublicOverview />

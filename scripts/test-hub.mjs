@@ -73,7 +73,7 @@ test('GET /api/hub with a stub fetch: down surfaces are down, never zero', async
   const json = (b) => new Response(JSON.stringify(b), { status: 200, headers: { 'content-type': 'application/json' } })
   _resetHub(async (url, init = {}) => {
     const u = String(url)
-    if (u.includes('devportal') || u.includes('dev.gullychain')) throw new TypeError('fetch failed')
+    if (u.startsWith('https://docs.morionhq.xyz')) throw new TypeError('fetch failed')
     if (init.method === 'POST') return json({ jsonrpc: '2.0', id: 1, result: '0x1c0' })
     if (u.endsWith('/quests/stats')) return json(STATS)
     if (u.includes('/quests?')) return json(LIST)
@@ -90,7 +90,7 @@ test('GET /api/hub with a stub fetch: down surfaces are down, never zero', async
   assert.equal(out.code, 200)
   const b = JSON.parse(out.body)
   assert.equal(b.services.length, SURFACES.length)
-  const down = b.services.find((s) => s.key === 'devportal')
+  const down = b.services.find((s) => s.key === 'docs')
   assert.equal(down.up, false)
   assert.equal(down.ms, null)
   // the retired Gully Chain testnet surfaces (faucet, bridge, public RPC, indexer, Sentry) are no longer probed (2026-12-15)
@@ -166,9 +166,10 @@ test('the last reading is served while a new round runs: no caller waits on the 
   }
 })
 
-test('every surface links to https and Gully Chain pieces are all listed', () => {
+test('every surface links to https and the Morion and kre8 pieces are all listed, no retired chain host', () => {
   for (const s of SURFACES) assert.match(s.url, /^https:\/\//)
-  for (const k of ['street', 'explorer', 'docs', 'devportal']) assert.ok(SURFACES.some((s) => s.key === k && s.group === 'chain'), k)
+  for (const k of ['chain-site', 'street', 'docs']) assert.ok(SURFACES.some((s) => s.key === k && s.group === 'chain'), k)
+  for (const s of SURFACES) assert.ok(!/gullychain|gullyscan/.test(`${s.url} ${s.probe ?? ''}`), s.key)
 })
 
 // Owner, 2026-11-10: no admin or internal data on live public sites. /api/hub is public (gullylabs.xyz, holdermaps.xyz,

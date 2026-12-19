@@ -86,7 +86,7 @@ const CARDS = [
   },
   {
     file: 'og-ask.png',
-    html: page({ eyebrow: 'Gully AI', title: 'Ask <em>Gully AI</em>', body: 'Answers about the tracker, its API, plans and products, from the docs and the site, with sources.', url: 'gullylabs.xyz/ask', right: codeCard('<span style="color:#6c7888"># you</span><br>How do gap alerts work?<br><br><span style="color:#6c7888"># Gully AI</span><br>An alert fires when a stock\'s<br>gap crosses your threshold <span style="color:#d9b563">[1]</span><br><br><span style="color:#6c7888">[1] docs · Plans &amp; alerts</span>') }),
+    html: page({ eyebrow: 'Zayden', title: 'Ask <em>Zayden</em>', body: 'Answers about the tracker, its API, plans and products, from the docs and the site, with sources.', url: 'gullylabs.xyz/ask', right: codeCard('<span style="color:#6c7888"># you</span><br>How do gap alerts work?<br><br><span style="color:#6c7888"># Zayden</span><br>An alert fires when a stock\'s<br>gap crosses your threshold <span style="color:#d9b563">[1]</span><br><br><span style="color:#6c7888">[1] docs · Plans &amp; alerts</span>') }),
   },
   {
     file: 'og-developers.png',
@@ -118,9 +118,9 @@ const CARDS = [
   },
   {
     file: 'og-status.png',
-    html: page({ eyebrow: 'Status', title: 'Gully Labs <em>status</em>', body: 'The API, the tracker on every chain, the bot, payments, Gully AI and security, checked every minute.', url: 'gullylabs.xyz/status', right: codeCard('<span style="color:#d9b563">GET</span> /api/status<br><br>{ <span style="color:#d9b563">"overall"</span>: "<span style="color:#26ab94">operational</span>",<br>&nbsp;&nbsp;<span style="color:#d9b563">"components"</span>: [ … ],<br>&nbsp;&nbsp;<span style="color:#d9b563">"incidents"</span>: [ … ] }'), titleSize: 96 }),
+    html: page({ eyebrow: 'Status', title: 'Gully Labs <em>status</em>', body: 'The API, the tracker on every chain, the bot, payments, Zayden and security, checked every minute.', url: 'gullylabs.xyz/status', right: codeCard('<span style="color:#d9b563">GET</span> /api/status<br><br>{ <span style="color:#d9b563">"overall"</span>: "<span style="color:#26ab94">operational</span>",<br>&nbsp;&nbsp;<span style="color:#d9b563">"components"</span>: [ … ],<br>&nbsp;&nbsp;<span style="color:#d9b563">"incidents"</span>: [ … ] }'), titleSize: 96 }),
   },
-  { file: 'og-links.png', html: page({ eyebrow: 'Links', titleSize: 92, title: 'Every Gully Labs <em>link</em>', body: 'The site, the app, the tracker, Gully AI, docs, the Telegram bot and the news channel.', url: 'gullylabs.xyz/links', right: mascot }) },
+  { file: 'og-links.png', html: page({ eyebrow: 'Links', titleSize: 92, title: 'Every Gully Labs <em>link</em>', body: 'The site, the app, the tracker, Zayden, docs, the Telegram bot and the news channel.', url: 'gullylabs.xyz/links', right: mascot }) },
   ...PROJECTS.map((p) => ({
     file: `og-project-${p.slug}.png`,
     html: page({

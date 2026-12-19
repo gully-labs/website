@@ -1,6 +1,6 @@
 // /api/admin/* — the private admin dashboard's API.
 //
-// Auth (admin-auth.mjs): Sign in with Gully ID + allowlist (a session cookie, its CSRF token as the bearer) or, while
+// Auth (admin-auth.mjs): Sign in with Oriden + allowlist (a session cookie, its CSRF token as the bearer) or, while
 // ADMIN_PASSWORD_LOGIN=on (break-glass), `Authorization: Bearer <ADMIN_TOKEN>`, compared in constant time. ADMIN_TOKEN lives only in
 // the box's .env (never the repo). With no way in (no allowlist, token unset or password login off), every admin route answers 503, so a missing secret
 // fails closed. Ten failed attempts per IP per 15 minutes lock that address out.
@@ -47,7 +47,7 @@
 //   /api/admin/broadcasts*                    DMs to everyone who started the bot, by segment (telegram-broadcast.mjs)
 //   GET  /api/admin/health                    live health of every background part (Holder Map data sources per chain,
 //                                             security monitors, the bot webhook, the scan engine,
-//                                             Gully AI retrieval), with a per-minute history for sparklines
+//                                             Zayden retrieval), with a per-minute history for sparklines
 //   GET  /api/admin/alerts                    every alert and monitor across accounts, and the alert webhook log
 //   GET  /api/admin/workspaces                workspaces with members or open invites
 //   GET/POST /api/admin/ecosystem/submissions  launchpad submissions: list; { id, action: approve|reject } (ecosystem.mjs)
@@ -115,7 +115,7 @@ function authorised(req, res) {
     json(res, 429, { error: 'Too many failed attempts. Try again in 15 minutes.' })
     return false
   }
-  // Gully ID session (cookie + its CSRF token as the bearer) or, while ADMIN_PASSWORD_LOGIN=on, ADMIN_TOKEN (admin-auth.mjs).
+  // Oriden session (cookie + its CSRF token as the bearer) or, while ADMIN_PASSWORD_LOGIN=on, ADMIN_TOKEN (admin-auth.mjs).
   const r = checkAdmin(req)
   if (r.ok) return true
   if (r.counts) failures.set(ip, [...recent, Date.now()])
@@ -373,7 +373,7 @@ function chainKitAdmin() {
 export async function handleAdmin(req, res, url) {
   const p = url.pathname
   if (!p.startsWith('/api/admin/')) return false
-  // Sign-in options, the Gully ID session's CSRF token and sign-out answer before the auth check (admin-auth.mjs).
+  // Sign-in options, the Oriden session's CSRF token and sign-out answer before the auth check (admin-auth.mjs).
   if (handleAdminAuth(req, res, url)) return true
   if (!authorised(req, res)) return true
   // Gully Ask content studio and ask log (ask.mjs): POST /api/admin/ask/draft, GET /api/admin/ask/log.

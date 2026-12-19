@@ -134,7 +134,7 @@ test('the landing draws every product node, tile and heading with its own regist
     assert.ok(tile, `${k}: a tile`)
     assert.equal(tile[1], icon(k), `${k} tile`)
   }
-  for (const k of TOOLS) assert.equal(html.match(new RegExp(`data-p="${k}"[^>]*><img[^>]* src="([^"]+)"`))[1], icon('chain'), `${k} is a Gully Chain tool`)
+  for (const k of TOOLS) assert.ok(!html.includes(`data-p="${k}"`), `${k} was retired with Gully Chain`)
   // "Build on Gully Core" and the chains orbiting it.
   const heads = [...html.matchAll(/<img src="([^"]+)"[^>]*data-brand="core"><h2 class="t">Build on Gully Core<\/h2>/g)]
   assert.equal(heads.length, 1)
@@ -195,11 +195,12 @@ test('no retired mark is served: the yellow kre8 icon and wordmark, the PeddleQu
   assert.equal(PRODUCT_BRANDS.kre8.icon.sha256, '784a6b94d8b1805290ab356b47b44720962ca2b0ed30c5c125a8479004b68342', 'kre8 icon = kit K2 (gully-street public/brand/kre8-icon-192.png)')
 })
 
-test('/projects: Gully Quests and the other Gully Chain tools wear the Gully Chain mark, never kre8\'s; no PeddleQuest', async () => {
+test('/projects: no tile of a retired Gully Chain tool; Morion wears its own mark; no PeddleQuest', async () => {
   const { headTags, pageMeta } = await import('../server/seo.mjs')
   const L = await import('../server/landing.mjs')
   const html = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), data)
-  for (const k of ['quests', 'chainapp', 'bridge', 'faucet', 'explorer']) assert.equal(html.match(new RegExp(`data-p="${k}"[^>]*><img[^>]* src="([^"]+)"`))?.[1], icon('chain'), `${k} tile`)
+  for (const k of ['quests', 'chainapp', 'bridge', 'faucet', 'explorer']) assert.ok(!html.includes(`data-p="${k}"`), `${k} is retired with Gully Chain`)
+  assert.equal(html.match(/data-p="chain"[^>]*><img[^>]* src="([^"]+)"/)?.[1], icon('chain'), 'Morion tile')
   assert.equal(html.match(/data-p="multisig"[^>]*><img[^>]* src="([^"]+)"/)[1], PRODUCT_BRANDS.labs.icon.src, 'Gully Multisig wears the Gully Labs kit mark, as its own site does')
   assert.notEqual(icon('multisig'), icon('chain'))
   for (const k of ['swoop', 'cairn']) assert.equal(html.match(new RegExp(`data-p="${k}"[^>]*><img[^>]* src="([^"]+)"`))?.[1], icon(k), `${k} tile`)

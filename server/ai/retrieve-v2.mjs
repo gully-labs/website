@@ -1,4 +1,4 @@
-// Retrieval fusion v2 for Gully AI. The DEFAULT in ask.mjs retrieve() whenever vectors took part (ASK_RETRIEVE=v1 is
+// Retrieval fusion v2 for Zayden. The DEFAULT in ask.mjs retrieve() whenever vectors took part (ASK_RETRIEVE=v1 is
 // the rollback switch; with no vectors the v1 BM25 path runs unchanged).
 // A pure function over candidate lists, so the same code runs in the eval/tuner (scripts/ai-eval/tune-retrieve.mjs)
 // and, once the hardening lane has merged, inside ask.mjs. v1 weakness measured on the 103-question set:

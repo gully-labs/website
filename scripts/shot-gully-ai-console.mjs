@@ -1,4 +1,4 @@
-// Real-browser check of the Gully AI knowledge console (admin) and the public "What Gully AI knows" docs section, at
+// Real-browser check of the Zayden knowledge console (admin) and the public "What Zayden knows" docs section, at
 // 390 and 1440 px: runs the vite dev server (which mounts the real /api handlers), a fake Anthropic provider, seeds some
 // questions, ratings and one degraded answer, then drives Chrome and fails on console errors, sideways scroll, or a
 // missing part. Screenshots go to SHOTS_DIR (default a temp folder).

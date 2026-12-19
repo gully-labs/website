@@ -58,7 +58,7 @@ const NAV_ICON = {
   Tracker: ChartCandlestick,
   'Gully Score': Gauge,
   Pricing: Tag,
-  'Gully AI': Sparkles,
+  'Zayden': Sparkles,
   Status: Activity,
   App: Zap,
   'Oriden sign-in': KeyRound,
@@ -162,7 +162,7 @@ export function ConsoleHeader() {
         <div className="navr">
           <LivePill />
           <ThemeToggle className="gid-chip" />
-          {/* The shared Gully ID entry. Sign-in runs in the app (the only host with the SDK and the session), so this is a link. */}
+          {/* The shared Oriden entry. Sign-in runs in the app (the only host with the SDK and the session), so this is a link. */}
           <a className="gid-chip" href={APP_URL} target="_blank" rel="noopener noreferrer" aria-label="Oriden: sign in" title="Oriden: sign in" data-testid="gully-id-chip" onClick={() => track('gully-id-chip', { from: 'header' })}>
             <img src="/brand/oriden/oriden-mark-small-on-dark.svg" width={20} height={20} alt="" />
             <span className="gid-t">Oriden</span>

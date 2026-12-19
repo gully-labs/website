@@ -59,11 +59,11 @@ export const productsNav: NavGroup = {
     { label: 'Swap', desc: 'Swap any stock token from its page', to: '/tracker/robinhood/NVDA#swap', icon: ArrowLeftRight },
     { label: 'Alerts', desc: 'Gap alerts by Telegram or webhook', to: '/#alerts', icon: BellRing },
     { label: 'Gully Analytics', desc: 'Web analytics that see the wallet', to: '/analytics', icon: ChartNoAxesCombined, match: ['/analytics'] },
-    { label: 'Gully Chain', desc: 'The L3, Gully Core and Chain Kit', href: 'https://gullychain.xyz/', newTab: true, icon: Boxes },
+    { label: 'Morion', desc: 'Our own chain. Coming soon', href: 'https://morionhq.xyz/', newTab: true, icon: Boxes },
     { label: 'Gully Security', desc: 'AI Security Scan and code reviews', href: 'https://gullysecurity.xyz/', newTab: true, icon: ShieldCheck },
     scoreNavEntry,
-    { label: 'Gully RPC', desc: 'One RPC key for every Gully chain', href: 'https://gullyrpc.xyz/', newTab: true, icon: Network },
-    { label: 'Gully Pay', desc: 'x402, checkout and merchants', href: 'https://gullypay.xyz/', newTab: true, icon: CircleDollarSign },
+    { label: 'Railhaus', desc: 'One RPC key for every Gully chain', href: 'https://railhaus.xyz/', newTab: true, icon: Network },
+    { label: 'Gully Pay', desc: 'x402, checkout and merchants', href: 'https://tendrahq.xyz/', newTab: true, icon: CircleDollarSign },
     { label: 'All projects', desc: 'Every Gully project, each on its own domain', to: '/projects', icon: LayoutGrid, match: ['/projects'] },
   ],
 }
@@ -73,7 +73,7 @@ export const developersNav: NavGroup = {
   label: 'App & API',
   icon: Code2,
   items: [
-    // Gully AI is the plain header link beside this menu (navLinks), so it is not listed twice in the header.
+    // Zayden is the plain header link beside this menu (navLinks), so it is not listed twice in the header.
     devPortal,
     { label: 'Docs', desc: 'Guides for every product', href: DOCS_URL, icon: BookOpen, newTab: true },
     { label: 'API docs', desc: 'Free REST API reference', href: `${DOCS_URL}/api`, icon: FileJson, newTab: true },
@@ -104,8 +104,8 @@ export const navGroups: NavGroup[] = [productsNav, developersNav, companyNav]
 export const navLinks: NavEntry[] = [
   { label: 'Projects', desc: 'Everything else we build and run', to: '/projects', icon: FlaskConical, match: ['/projects'] },
   { label: 'Pricing', desc: 'API, alerts and analytics plans', to: '/pricing', icon: Tag, match: ['/pricing'] },
-  { label: 'Gully AI', desc: 'Ask anything about Gully Labs, with sources (⌘K)', to: '/ask', icon: Sparkles, match: ['/ask'] },
-  { label: 'Holder Map', desc: 'Who really holds any token, on six chains with Gully Chain', to: '/holders', icon: ScanSearch, match: ['/holders'], newDot: true },
+  { label: 'Zayden', desc: 'Ask anything about Gully Labs, with sources (⌘K)', to: '/ask', icon: Sparkles, match: ['/ask'] },
+  { label: 'Holder Map', desc: 'Who really holds any token, on five chains', to: '/holders', icon: ScanSearch, match: ['/holders'], newDot: true },
 ]
 
 /** The "Launch app" split button: the main part opens the tracker, its menu lists the apps. */
@@ -114,7 +114,7 @@ export const launchApp = {
   items: [
     { label: 'Stock tracker', desc: 'Live stock token gaps', to: '/tracker', icon: Activity },
     { label: 'Holder Map', desc: 'Who holds a launch or a stock token', to: '/holders', icon: ScanSearch },
-    { label: 'Gully AI', desc: 'Ask about any product', to: '/ask', icon: Sparkles },
+    { label: 'Zayden', desc: 'Ask about any product', to: '/ask', icon: Sparkles },
     devPortal,
     analyticsApp,
   ] satisfies NavEntry[],

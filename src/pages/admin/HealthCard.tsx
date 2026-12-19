@@ -316,7 +316,7 @@ export function HealthCard({ token }: { token: string }) {
 
         <Item
           icon={BrainCircuit}
-          title="Gully AI retrieval"
+          title="Zayden retrieval"
           tone={embTone}
           status={em.retrieval ?? 'unreadable'}
           rows={[

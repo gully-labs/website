@@ -3,7 +3,7 @@ import { PRODUCT_BRANDS } from './products'
 
 const AI = PRODUCT_BRANDS.gullyai
 
-/** The Gully AI kit logo (downscaled, edges feathered into its own backdrop colour, #000406), in a box of the file's own
+/** The Zayden kit logo (downscaled, edges feathered into its own backdrop colour, #000406), in a box of the file's own
     ratio at `height`. The box may shrink with its container (max-width 100%); the image is letterboxed inside it
     (object-fit: contain, left-aligned), so the logo is never squashed. 1x and 2x files. */
 export function GullyAiLogo({ height = 40, className = '' }: { height?: number; className?: string }) {
@@ -15,7 +15,7 @@ export function GullyAiLogo({ height = 40, className = '' }: { height?: number; 
         srcSet={`${AI.logo.src} 1x, ${AI.logo.src2x} 2x`}
         width={AI.logo.w / 2}
         height={AI.logo.h / 2}
-        alt="Gully AI"
+        alt="Zayden"
         decoding="async"
         draggable={false}
         className="absolute inset-0 h-full w-full object-contain object-left"
@@ -24,7 +24,7 @@ export function GullyAiLogo({ height = 40, className = '' }: { height?: number; 
   )
 }
 
-/** A Gully AI surface: its kit palette for everything inside ([data-product-brand='gullyai'] in src/index.css). */
+/** A Zayden surface: its kit palette for everything inside ([data-product-brand='gullyai'] in src/index.css). */
 export function GullyAiScope({ children, className = '', as: Tag = 'div', ...rest }: { children: ReactNode; className?: string; as?: 'div' | 'section'; 'aria-label'?: string; 'data-testid'?: string }) {
   return (
     <Tag data-product-brand="gullyai" className={className} {...rest}>
@@ -33,7 +33,7 @@ export function GullyAiScope({ children, className = '', as: Tag = 'div', ...res
   )
 }
 
-/** The logo and one kit mascot on the logo's backdrop: the head of a Gully AI page (the docs). A fixed-height band:
+/** The logo and one kit mascot on the logo's backdrop: the head of a Zayden page (the docs). A fixed-height band:
     the logo sits in its own-ratio box, the mascot in a square box, both letterboxed (object-fit: contain). */
 export function GullyAiBanner({ children }: { children?: ReactNode }) {
   return (

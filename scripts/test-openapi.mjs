@@ -1,4 +1,4 @@
-// The public OpenAPI document of the Gully AI API stays in step with the code and stays fit to publish.
+// The public OpenAPI document of the Zayden API stays in step with the code and stays fit to publish.
 // Run: node --test scripts/test-openapi.mjs   (no dependencies; regenerate with node scripts/gen-openapi.mjs)
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -91,7 +91,7 @@ test('Explain this transaction is marked as not switched on while the code keeps
 test('every operation is complete and the wording follows the public rules', () => {
   const spec = committed()
   assert.equal(spec.openapi, '3.1.0')
-  assert.equal(spec.info.title, 'Gully AI')
+  assert.equal(spec.info.title, 'Zayden')
   assert.equal(spec.info['x-generated-by'], 'scripts/gen-openapi.mjs')
   const refs = [...text(FILE).matchAll(/"#\/components\/schemas\/(\w+)"/g)].map((m) => m[1])
   for (const r of refs) assert.ok(spec.components.schemas[r], `schema ${r}`)

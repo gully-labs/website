@@ -25,12 +25,12 @@ const CHAINS: Record<string, Mark> = {
   avalanche: { src: '/chains/avalanche.svg', name: 'Avalanche', disc: null, inset: 0 },
   // Gully Chain and the testnets below come from the canonical Gully chain-logo pack (gully-ops design/chains, sources
   // in its SOURCES.md), so every Gully product shows the same files. gully-chain.svg is the Gully Chain kit v3 icon.
-  gully: { src: '/chains/gully-chain.svg', name: 'Gully Chain Testnet', disc: null, inset: 0 },
+  gully: { src: '/chains/gully-chain.svg', name: 'Retired testnet', disc: null, inset: 0 },
   // testnets: the mainnet mark with the pack's small amber corner badge
   'arbitrum-sepolia': { src: '/chains/arbitrum-sepolia.svg', name: 'Arbitrum Sepolia', disc: null, inset: 0 },
   'base-sepolia': { src: '/chains/base-sepolia.svg', name: 'Base Sepolia', disc: null, inset: 0 },
   sepolia: { src: '/chains/sepolia.svg', name: 'Ethereum Sepolia', disc: null, inset: 0 },
-  // chains Gully RPC plans to serve (gully-rpc branding/status.json)
+  // chains Railhaus plans to serve (gully-rpc branding/status.json)
   ink: { src: '/chains/ink.svg', name: 'Ink', disc: null, inset: 0 },
   unichain: { src: '/chains/unichain.svg', name: 'Unichain', disc: null, inset: 0 },
   xlayer: { src: '/chains/xlayer.svg', name: 'X Layer', disc: null, inset: 0 },

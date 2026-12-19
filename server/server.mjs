@@ -188,7 +188,7 @@ function securityHeaders(host, pathname = '/') {
   const embed = !strict && !host.startsWith('docs.') && pathname.startsWith('/embed/')
   // pay. and embed. load nothing from third parties: no analytics beacon, no Cloudflare insights.
   const bare = pay || isEmbedHost(host)
-  // Sign in with Gully ID loads the Gully ID SDK (https://gullyid.xyz/sdk/v1.js) on the app host only (connect-src and
+  // Sign in with Oriden loads the Oriden SDK (https://gullyid.xyz/sdk/v1.js) on the app host only (connect-src and
   // img-src already allow https:); the sign-in itself
   // runs in a popup on that origin (COOP below keeps same-origin-allow-popups, so the popup can answer).
   const gullyId = (isAppHost(host) || local) && gullyIdConfig().enabled ? ` ${new URL(gullyIdConfig().url).origin}` : ''
@@ -332,11 +332,11 @@ async function handleRequest(req, res) {
   // retired /developers path answer 301 to https://app.gullylabs.xyz/; on that host any other page belongs
   // to the main site.
   const isApp = isAppHost(host)
-  const isPage = url.pathname !== '/healthz' && !url.pathname.startsWith('/api/') && !url.pathname.startsWith('/assets/') && !/\.[a-z0-9]+$/i.test(url.pathname)
+  const isPage = url.pathname !== '/healthz' && !url.pathname.startsWith('/api/') && !url.pathname.startsWith('/assets/') && !(/\.[a-z0-9]+$/i.test(url.pathname) && !/^\/(?:tracker|holders)\/[a-z0-9-]+\/[A-Z]+\.[A-Z]$/.test(url.pathname))
   if (!isApp && !isLocal && /^\/(app|developers)(\/|$)/.test(url.pathname)) {
     return send(res, 301, '', { Location: `${APP_URL}/`, 'Cache-Control': 'public, max-age=3600' })
   }
-  // Create a chain signs in with Gully ID, so it lives on the app host (the only host whose CSP loads the Gully ID SDK).
+  // Create a chain signs in with Oriden, so it lives on the app host (the only host whose CSP loads the Oriden SDK).
   const createChain = /^\/create-chain(\/|$)/.test(url.pathname)
   if (createChain && !isApp && !isLocal) return send(res, 301, '', { Location: APP_URL + url.pathname + url.search, 'Cache-Control': 'public, max-age=3600' })
   if (isApp && isPage && url.pathname !== '/' && !createChain) {
@@ -416,7 +416,7 @@ async function handleRequest(req, res) {
   // The web app manifest, one per host (pwa.mjs): the site's, the app's, none for admin and docs.
   if (handleManifest(req, res, url, host)) return
   if (isAdmin) res.setHeader('X-Robots-Tag', 'noindex, nofollow')
-  // Sign in with Gully ID for the admin dashboard (admin-auth.mjs): a full-page redirect flow, admin host only.
+  // Sign in with Oriden for the admin dashboard (admin-auth.mjs): a full-page redirect flow, admin host only.
   if (isAdmin && url.pathname.startsWith('/auth/gully/') && (await handleGullyAdminRoute(req, res, url))) return
 
   if (url.pathname.startsWith('/api/admin/')) {
@@ -428,7 +428,7 @@ async function handleRequest(req, res) {
     if (await handleDeveloper(req, res, url)) return
     return send(res, 404, JSON.stringify({ error: 'not found' }), { 'Content-Type': 'application/json' })
   }
-  // Gully AI on other surfaces (Discord, Farcaster, Telegram Mini App, embed, account links): surfaces/index.mjs, each off until its flag is 1.
+  // Zayden on other surfaces (Discord, Farcaster, Telegram Mini App, embed, account links): surfaces/index.mjs, each off until its flag is 1.
   if (/^\/(api\/(discord|farcaster|surfaces|ask\/embed|tg\/ask)|embed\/ask|\.well-known\/farcaster\.json)/.test(url.pathname) && (await handleSurfaces(req, res, url))) return
   // The Telegram Mini App's API (telegram-miniapp.mjs): initData-authenticated, 404 without a bot token.
   if (url.pathname.startsWith('/api/tg/')) return void (await handleMiniApp(req, res, url))
@@ -437,13 +437,13 @@ async function handleRequest(req, res) {
   // Tracked links in bot broadcasts (telegram-broadcast.mjs): count one open, redirect to the broadcast's own button URL.
   if (url.pathname.startsWith('/r/')) return void handleBroadcastRedirect(req, res, url)
   // Which alert delivery channels this server offers (the pricing page and the docs read it). Public.
-  // The products on their own domains: Gully Pay's and Gully RPC's own public status, for the hub's cards (product-status.mjs).
+  // The products on their own domains: Gully Pay's and Railhaus's own public status, for the hub's cards (product-status.mjs).
   if (url.pathname === '/api/products/status') return void (await handleProductStatus(req, res, url, send))
   // What is live across Gully (hub.mjs): every public surface probed, Gully Quests, x402 networks, the RPC gateway, the status page.
   if (url.pathname === '/api/hub') return void (await handleHub(req, res, url, send))
   // Per-product chart data (hub-products.mjs): Gully Chain by hour, indexer activity, Gully Bridge, HolderMaps, Gully Security.
   if (url.pathname === '/api/hub/products') return void (await handleHubProducts(req, res, url, send))
-  // The landing's cross-origin sources (hub-live.mjs): Gully ID stats, Gully Pay status, Gully RPC status.json, the indexer.
+  // The landing's cross-origin sources (hub-live.mjs): Oriden stats, Gully Pay status, Railhaus status.json, the indexer.
   if (url.pathname === '/api/hub/live') return void (await handleHubLive(req, res, url, send))
   if (url.pathname === '/api/labs/stats') return void (await handleLabsStats(req, res, url, send))
   // Gully IPFS (ipfs.mjs): repo size, pinned CIDs and gateway health, read from the node over the docker network. Public.
@@ -481,7 +481,7 @@ async function handleRequest(req, res) {
   // Its status is public and read-only: the docs host reads it cross-origin.
   if (url.pathname === '/api/ask/status' || url.pathname === '/api/ask/knowledge') res.setHeader('Access-Control-Allow-Origin', '*')
   if (url.pathname === '/api/ask' || url.pathname === '/api/ask/status' || url.pathname === '/api/ask/knowledge' || url.pathname === '/api/ask/feedback') return void (await handleAsk(req, res, url))
-  // Gully AI Explain this transaction (ai/explain-tx.mjs): 404 unless AI_EXPLAIN_TX=1.
+  // Zayden Explain this transaction (ai/explain-tx.mjs): 404 unless AI_EXPLAIN_TX=1.
   if (url.pathname === '/api/ai/explain-tx') return void (await handleExplainTx(req, res, url))
 
   // Gully Pay gas costs per chain, cached (gas.mjs): the app's Merchant tab reads it. Public.

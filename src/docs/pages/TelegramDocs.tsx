@@ -23,7 +23,7 @@ export function TelegramDocs() {
       description="The @GullyLabsBot Telegram bot and its Mini App: commands, menus, gap and launch alerts with Mute, connecting a chat from the app, the @GullyLabsNews channel requirement, groups and announcements."
       lead={
         <>
-          <Ext href="https://t.me/GullyLabsBot">@GullyLabsBot</Ext> puts the tracker, launchpad launches, your alerts and Gully AI in Telegram, with a Mini App for the full screens.
+          <Ext href="https://t.me/GullyLabsBot">@GullyLabsBot</Ext> puts the tracker, launchpad launches, your alerts and Zayden in Telegram, with a Mini App for the full screens.
         </>
       }
       sections={sections}
@@ -34,7 +34,7 @@ export function TelegramDocs() {
           <li>Lists the widest gaps now and the biggest gap moves over 24 hours and one hour.</li>
           <li>Shows the newest launchpad launches, per chain, and can alert you to new ones.</li>
           <li>Delivers your gap, launch and Holder Map alerts, and lets you pause, mute, test or delete them.</li>
-          <li>Answers questions through <DocLink to="gully-ai">Gully AI</DocLink>.</li>
+          <li>Answers questions through <DocLink to="gully-ai">Zayden</DocLink>.</li>
         </List>
         <P>A figure the bot could not read is called unreadable, never shown as zero.</P>
       </Section>
@@ -50,7 +50,7 @@ export function TelegramDocs() {
 
       <Section id="channel" title="The News channel">
         <P>
-          Using the bot’s menus, commands, Gully AI and the Mini App requires following <Ext href="https://t.me/GullyLabsNews">@GullyLabsNews</Ext>, our news channel. Without it the bot shows a “Join @GullyLabsNews” button and an
+          Using the bot’s menus, commands, Zayden and the Mini App requires following <Ext href="https://t.me/GullyLabsNews">@GullyLabsNews</Ext>, our news channel. Without it the bot shows a “Join @GullyLabsNews” button and an
           “I’ve joined” button that checks again.
         </P>
         <Callout label="ALERTS ARE NEVER GATED">
@@ -71,7 +71,7 @@ export function TelegramDocs() {
             ['/movers', 'private', 'Biggest gap moves in 24 hours'],
             ['/launches', 'private, groups', 'Newest tokens launched on the launchpad'],
             ['/alerts', 'private', 'Your alerts: pause, mute, test or delete'],
-            ['/ask', 'private', 'Ask Zayden (Gully AI) a question'],
+            ['/ask', 'private', 'Ask Zayden (Zayden) a question'],
             ['/help', 'private, groups', 'What the bot does'],
             ['/stop', 'private', 'Stop announcements, or unlink this chat'],
           ]}
@@ -97,7 +97,7 @@ export function TelegramDocs() {
             <strong className="text-ink">My alerts</strong>: pause, resume, mute for 24 hours, send a test, or delete.
           </li>
           <li>
-            <strong className="text-ink">Gully AI</strong>: type a question, or tap an example. Answers arrive as new messages so the next screen never overwrites them.
+            <strong className="text-ink">Zayden</strong>: type a question, or tap an example. Answers arrive as new messages so the next screen never overwrites them.
           </li>
           <li>
             <strong className="text-ink">Settings</strong>: mute every alert for 24 hours, usage notices on or off, announcements on or off, unlink this chat.
@@ -157,7 +157,7 @@ export function TelegramDocs() {
       <Section id="groups" title="Groups">
         <P>
           Add the bot to a group to use <C>/gap</C>, <C>/top</C>, <C>/launches</C> and <C>/help</C> there. Telegram does not allow the Mini App button in groups. A group can receive alerts: link it with a code from the app the same way. Only the
-          person who linked a group can unlink it, or create, pause, mute, test or delete alerts there. Gully AI never reads a workspace from a group.
+          person who linked a group can unlink it, or create, pause, mute, test or delete alerts there. Zayden never reads a workspace from a group.
         </P>
       </Section>
 

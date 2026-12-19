@@ -17,8 +17,8 @@ export function productFigures(l: Live): Record<ProductKey, ProductFigure> {
     chain: { value: chainHead(l), label: l.chain || !l.hub?.chain ? 'latest block · testnet' : 'latest block · testnet indexer', spark: gaps, color: C.s[0] },
     // Gully Pay's own status (gullypay.xyz/api/status): services operational, one point a minute.
     pay: { value: pay?.up ?? null, fmt: pay ? (v) => `${v}/${pay.total}` : undefined, label: pay ? `services operational · Gully Pay${pay.status ? ` · ${pay.status}` : ''}` : 'Gully Pay status · reading', spark: (pay?.history ?? []).map((h) => h.v), color: C.s[1] },
-    // Gully RPC's own status.json: networks served (live or beta) out of those listed.
-    rpc: { value: rpc?.served ?? null, fmt: rpc ? (v) => `${v}/${rpc.total}` : undefined, label: rpc ? `networks served · Gully RPC${rpc.gullyChain ? ', Gully Chain included' : ''}` : 'Gully RPC status · reading', spark: (rpc?.history ?? []).map((h) => h.v), color: C.s[1] },
+    // Railhaus's own status.json: networks served (live or beta) out of those listed.
+    rpc: { value: rpc?.served ?? null, fmt: rpc ? (v) => `${v}/${rpc.total}` : undefined, label: rpc ? `networks served · Railhaus${rpc.gullyChain ? ', Gully Chain included' : ''}` : 'Railhaus status · reading', spark: (rpc?.history ?? []).map((h) => h.v), color: C.s[1] },
     // Gully IPFS: pinned CIDs from the node; when only the gateway answers, its response time.
     ipfs: ipfs?.pinned != null ? { value: ipfs.pinned, label: 'CIDs pinned · Gully IPFS', spark: ipfs.history.map((h) => h.pinned), color: C.s[0] } : { value: ipfs?.gatewayMs ?? null, fmt: (v) => `${Math.round(v)} ms`, label: ipfs?.gatewayUp ? 'gateway response · Gully IPFS' : 'Gully IPFS gateway · not reachable yet', spark: (ipfs?.history ?? []).map((h) => h.ms), color: C.s[0] },
     // HolderMaps' own holder sources (GET /api/status, group holders): the weakest one's 24 h uptime.

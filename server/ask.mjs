@@ -1,4 +1,4 @@
-// Gully AI (Gully Ask): retrieval-augmented answers about Gully Labs, from the docs, the site, the changelog,
+// Zayden (Gully Ask): retrieval-augmented answers about Gully Labs, from the docs, the site, the changelog,
 // the legal pages, the roadmap, the Gully Pay contract notes, the Telegram bot and Mini App, the public READMEs
 // and the blog, with live facts read through in-process tools first (a stock's gap,
 // holders, plans, payment chains, the ledger, the Gully Security offer, a contract's Gully Score, published scan
@@ -26,7 +26,7 @@
 //
 // Env
 //   ANTHROPIC_API_KEY   required; without it every surface says Ask is not available (503 / configured: false)
-//                       The owner saves it on admin Integrations ("Gully AI: model provider"): that saved value wins
+//                       The owner saves it on admin Integrations ("Zayden: model provider"): that saved value wins
 //                       over this variable and is used at once, no restart (ai-settings.mjs). Same for VOYAGE_API_KEY,
 //                       ASK_DAILY_CAP, ASK_PRICE_INPUT/OUTPUT_PER_MTOK and ASK_FALLBACK_MODEL.
 //   ANTHROPIC_API_URL   optional, tests: the API base (default https://api.anthropic.com)
@@ -328,7 +328,7 @@ export const TOOLS = [
   },
   {
     name: 'get_status',
-    description: 'The live status of every part of Gully Labs right now, from the public status checks (run every minute): the overall state, and each part (API, tracker per chain, Telegram bot and its News gate, Gully Pay RPCs and fee proxies, Gully AI, the security engine, monitors, Holder Map sources) with its state, a short detail and its 24-hour uptime, plus open incidents. Use it for "is X down", "is the tracker up to date" or any outage question.',
+    description: 'The live status of every part of Gully Labs right now, from the public status checks (run every minute): the overall state, and each part (API, tracker per chain, Telegram bot and its News gate, Gully Pay RPCs and fee proxies, Zayden, the security engine, monitors, Holder Map sources) with its state, a short detail and its 24-hour uptime, plus open incidents. Use it for "is X down", "is the tracker up to date" or any outage question.',
     input_schema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
@@ -360,7 +360,7 @@ export const TOOLS = [
 
 /** The tools that read the signed-in user's own workspace. They take no workspace argument. */
 export const MY_TOOLS = new Set(['get_my_store', 'get_my_usage', 'get_my_alerts'])
-const SIGNED_OUT = { error: 'signed-out', message: 'This needs you signed in to the Gully Labs app with your wallet. Gully AI only reads your own workspace, and only while you are signed in.', signIn: APP_URL }
+const SIGNED_OUT = { error: 'signed-out', message: 'This needs you signed in to the Gully Labs app with your wallet. Zayden only reads your own workspace, and only while you are signed in.', signIn: APP_URL }
 
 const host = (u) => {
   try {
@@ -634,9 +634,9 @@ export async function runTool(name, input = {}, ctx = null) {
 
 /* ----------------------------------------------------------------- prompt --- */
 
-const RULES = `You are Zayden, Gully AI's assistant on gullylabs.xyz, docs.gullylabs.xyz, the Gully Labs app and the Telegram bot. You answer questions about Gully Labs: its projects, the stock token tracker and its API, the widget, API keys, plans and alerts, Gully Analytics, Gully Pay and merchant stores, the Holder Map, Gully Security (scans, the Gully Score, monitors and reviews), Chain Kit, the Gully L3 roadmap, its open-source repositories, Gully Core, Gully Chain, kre8, Oriden, Gully RPC, Gully IPFS, Gully Multisig, Swoop Ads, the bot, privacy, and its services. For every product, only what the numbered sources say about it counts: say what is live, in beta, on testnet or planned exactly as they say.
+const RULES = `You are Zayden, Zayden's assistant on gullylabs.xyz, docs.gullylabs.xyz, the Gully Labs app and the Telegram bot. You answer questions about Gully Labs: its projects, the stock token tracker and its API, the widget, API keys, plans and alerts, Gully Analytics, Gully Pay and merchant stores, the Holder Map, Gully Security (scans, the Gully Score, monitors and reviews), Chain Kit, the Gully L3 roadmap, its open-source repositories, Gully Core, Gully Chain, kre8, Oriden, Railhaus, Gully IPFS, Gully Multisig, Swoop Ads, the bot, privacy, and its services. For every product, only what the numbered sources say about it counts: say what is live, in beta, on testnet or planned exactly as they say.
 
-Identity: your name is Zayden, an AI assistant made by Gully Labs (the product is Gully AI). Say so if asked. Never claim to be a human.
+Identity: your name is Zayden, an AI assistant made by Gully Labs (the product is Zayden). Say so if asked. Never claim to be a human.
 
 Voice: short, direct, plain English, like the site's copy. Say what is true now and where it comes from. Never hype, never sell, never advise.
 
@@ -725,7 +725,7 @@ class AskError extends Error {
 /* The model provider's account (not one question) is failing: no credit, billing, a disabled or invalid key.
    Every question fails the same way until the owner fixes it, so users get one calm line, not a retry loop.
    The provider's own message goes to the server log only (cut to 200 characters, the key scrubbed). */
-export const PROVIDER_UNAVAILABLE = "Gully AI is unavailable right now. We're on it — try again later."
+export const PROVIDER_UNAVAILABLE = "Zayden is unavailable right now. We're on it — try again later."
 const providerHealth = { ok: true, lastError: null, since: null }
 /* Calls that failed after every retry, in a row (a 5xx or rate-limit outage, not an account problem). Three in a row =
    the status page says the answer service is failing; one success clears it. */
@@ -1151,8 +1151,8 @@ export function actionsFrom(question, runs, { signedIn = false, usedTools = [] }
 const DONT_KNOW = /\b(i don[’']?t know|i do not know|not covered|don[’']?t have (that|this|any)|no information)\b/i
 
 const CHANNEL_RULES = {
-  web: 'Surface: the Gully AI panel on the website.',
-  app: 'Surface: the Gully AI panel inside the Gully Labs app.',
+  web: 'Surface: the Zayden panel on the website.',
+  app: 'Surface: the Zayden panel inside the Gully Labs app.',
   telegram: 'Surface: a Telegram chat with @GullyLabsBot. The answer is shown as plain text: use plain words a newcomer understands, one to four short sentences, no Markdown, no tables, no lists unless asked. Keep the [n] and [Ln] labels; the bot turns them into links.',
 }
 function extraSystemFor(channel, ctx) {
@@ -1362,9 +1362,9 @@ export function recordFeedback({ id, rating, key }) {
 /* -------------------------------------------------------- degraded mode --- */
 
 const DEGRADED_INTRO = {
-  provider: "Zayden is answering from the docs only right now: Gully AI's writing service is not answering, so this is not a written answer. These are the closest passages from our docs (no generated text):",
-  busy: "Zayden is answering from the docs only right now: Gully AI is very busy, so this is not a written answer. These are the closest passages from our docs (no generated text):",
-  cap: "Zayden is answering from the docs only right now: Gully AI has answered as many questions as it can today, so this is not a written answer. These are the closest passages from our docs (no generated text):",
+  provider: "Zayden is answering from the docs only right now: Zayden's writing service is not answering, so this is not a written answer. These are the closest passages from our docs (no generated text):",
+  busy: "Zayden is answering from the docs only right now: Zayden is very busy, so this is not a written answer. These are the closest passages from our docs (no generated text):",
+  cap: "Zayden is answering from the docs only right now: Zayden has answered as many questions as it can today, so this is not a written answer. These are the closest passages from our docs (no generated text):",
 }
 const excerpt = (t, n = 260) => {
   const x = String(t).replace(/\s+/g, ' ').trim()
@@ -1413,7 +1413,7 @@ export async function ask({ question, history, who, onStage, ctx = null, holders
   if (qRaw.length > MAX_QUESTION) return { ok: false, status: 400, error: `A question can be at most ${MAX_QUESTION} characters.` }
   // Emails, phone numbers and keys are masked before the question is logged or sent to a model provider.
   const scrubbed = scrubForModel(qRaw)
-  if (scrubbed.blocked) return { ok: false, status: 400, error: 'That looks like a private key or recovery phrase. Never share one with anyone, including Gully AI. Remove it and ask again.' }
+  if (scrubbed.blocked) return { ok: false, status: 400, error: 'That looks like a private key or recovery phrase. Never share one with anyone, including Zayden. Remove it and ask again.' }
   const q = scrubbed.text
   const gate = takeAllowance(`${who.channel}:${who.key}`, who)
   const t0 = Date.now()
@@ -1638,7 +1638,7 @@ async function draft(body) {
 }
 
 /**
- * The admin card "Unanswered / low-rated questions": questions from the last `days` that Gully AI could not
+ * The admin card "Unanswered / low-rated questions": questions from the last `days` that Zayden could not
  * answer or that someone rated down, grouped by wording, worst first, at most 20. A rating changed later
  * counts once, as its last value. This is the list of docs to write.
  */
@@ -1727,7 +1727,7 @@ const EVAL_FILE = () => path.join(dataDir(), 'ask-eval.jsonl')
 export function dataFlow() {
   return {
     owned: false,
-    note: 'Gully AI is not a model we train or host. It is software we wrote around third-party model providers: they receive the text listed below, and nothing else.',
+    note: 'Zayden is not a model we train or host. It is software we wrote around third-party model providers: they receive the text listed below, and nothing else.',
     providers: [
       { name: 'Anthropic (Claude)', purpose: 'writes the answer (and, for the team, content drafts)', model: askModel(), active: askConfigured(), sends: 'your question, the last few messages of that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool\'s result. Only for a signed-in user, and only when they ask about their own store, usage or alerts, that read-only data of their own workspace. No wallet address or email is sent unless that tool result contains it.' },
       { name: 'Voyage AI', purpose: 'semantic search: turns text into vectors to find the nearest passages', model: null, active: embedConfigured(), sends: 'the question text, and our public docs passages when the index is built. No account data.' },
@@ -1743,7 +1743,7 @@ export function knowledgeConsole() {
   return { ...knowledgeView({ chunks: index.chunks, remote }), updatedAt: indexUpdatedAt(), retrieval: askStatus().retrieval, embeddings: embedStatus() }
 }
 
-/** The public "What Gully AI knows" document. */
+/** The public "What Zayden knows" document. */
 export function knowledgePublic() {
   const view = knowledgeView({ chunks: index.chunks, remote })
   return { ...publicView(view, { updatedAt: indexUpdatedAt(), retrieval: askStatus().retrieval }), ...dataFlow() }
@@ -1784,11 +1784,11 @@ export function queuesView(days = 30) {
 export function backlogMarkdown(days = 30) {
   const q = queuesView(days)
   const k = knowledgeView({ chunks: index.chunks, remote })
-  const out = [`# Gully AI docs backlog (last ${days} days, ${new Date().toISOString().slice(0, 10)})`, '']
+  const out = [`# Zayden docs backlog (last ${days} days, ${new Date().toISOString().slice(0, 10)})`, '']
   const weak = k.products.filter((p) => p.status !== 'Covered')
   out.push('## Products with thin or missing coverage', '')
   out.push(...(weak.length ? weak.map((p) => `- ${p.name}: ${p.status} (${p.passages} passages). Public page: ${p.page}`) : ['- none']), '')
-  out.push('## Questions Gully AI could not answer', '')
+  out.push('## Questions Zayden could not answer', '')
   out.push(...(q.unanswered.length ? q.unanswered.map((g) => `- "${g.question}" asked ${g.asked}x, last ${g.lastAt.slice(0, 10)}${g.nearest.length ? `; nearest pages: ${g.nearest.join(', ')}` : ''}`) : ['- none']), '')
   out.push('## Answers rated down', '')
   if (!q.thumbsDown.length) out.push('- none')

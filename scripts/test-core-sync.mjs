@@ -39,14 +39,14 @@ test('the generated client view is what the committed copy generates', () => {
 test('the reading is sane: live mainnets first, every chain has a mark this site serves, Multisig chains flagged', () => {
   assert.ok(reading.chains.length >= 6)
   assert.equal(reading.chains[0].status, 'live')
-  assert.ok(reading.liveMainnets.length >= 1 && reading.testnets.length >= 1)
+  assert.ok(reading.liveMainnets.length >= 1)
   for (const c of reading.chains) assert.ok(c.logo && (c.logo.startsWith('http') || fs.existsSync(path.join(ROOT, 'public', c.logo))), `${c.key}: ${c.logo}`)
   assert.ok(reading.multisigChains.length >= 2)
   assert.match(reading.multisigUrl, /^https:\/\/gullymultisig\.xyz$/)
   assert.equal(reading.builderFeePct, 0.3)
-  // Owner 2026-11-10 ("Elysium RPC use drpc"): browsers read Elysium through Gully RPC's keyless endpoint first, Kinetiq
+  // Owner 2026-11-10 ("Elysium RPC use drpc"): browsers read Elysium through Railhaus's keyless endpoint first, Kinetiq
   // second; elysp.com and boxa.club never appear.
-  assert.ok(copy.chains.some((c) => c.chainId === 99901 && ['https://rpc.gullyrpc.xyz/gullychain/evm/99901', 'https://rpc.elysium.kinetiq.xyz'].includes(c.rpc)), 'Elysium reads through Gully RPC or Kinetiq (owner, 2026-11-10)')
+  assert.ok(copy.chains.some((c) => c.chainId === 99901 && ['https://rpc.gullyrpc.xyz/gullychain/evm/99901', 'https://rpc.elysium.kinetiq.xyz'].includes(c.rpc)), 'Elysium reads through Railhaus or Kinetiq (owner, 2026-11-10)')
   assert.ok(!/elysp\.com|boxa\.club/.test(JSON.stringify(copy.chains.map((c) => c.rpc))), 'no elysp/boxa RPC')
 })
 

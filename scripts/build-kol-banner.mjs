@@ -82,7 +82,7 @@ const TILES = [
   { icon: lucide(ArrowLeftRight), label: 'Swap', sub: 'From every stock page' },
   { icon: lucide(Rocket), label: 'Holder Map', sub: 'Who holds any token' },
   { icon: lucide(BellRing), label: 'Alerts', sub: 'Telegram or webhook' },
-  { icon: lucide(Sparkles), label: 'Gully AI', sub: 'Answers, with sources' },
+  { icon: lucide(Sparkles), label: 'Zayden', sub: 'Answers, with sources' },
   { icon: lucide(ChartNoAxesCombined), label: 'Gully Analytics', sub: 'Wallet-aware analytics' },
   { icon: lucide(CircleDollarSign), label: 'Gully Pay', sub: 'Crypto checkout, pay links' },
   { icon: lucide(Boxes), label: 'Chain Kit', sub: 'Branded block explorers' },

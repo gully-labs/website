@@ -86,10 +86,10 @@ test('every menu icon exists and every nav entry has one', () => {
   }
 })
 
-test('the Products menu is the Products and Gully Chain columns of the footer catalog: same names, links and order', () => {
+test('the Products menu is the Products column of the footer catalog: same names, links and order', () => {
   const abs = (h) => (h.startsWith('/') ? 'https://gullylabs.xyz' + h : h)
   const want = FOOTER.columns.filter((c) => c.id === 'products' || c.tag).flatMap((c) => [...(c.href ? [[c.title, c.href]] : []), ...c.links.map((l) => [l.label, abs(l.href)])])
-  assert.ok(want.length >= 20, `catalog parsed: ${want.length}`)
+  assert.ok(want.length >= 16, `catalog parsed: ${want.length}`)
   const menu = [...read('partials/links/products.hbs').matchAll(/href="([^"]+)" icon="([^"]+)" label="([^"]+)"/g)].map((m) => [m[3], m[1], m[2]])
   assert.deepEqual(menu.map(([n, u]) => [n, u]), want)
   for (const [n, , icon] of menu) assert.ok(fs.existsSync(path.join(THEME, `partials/icons/${icon}.hbs`)), `${n}: icon ${icon}`)

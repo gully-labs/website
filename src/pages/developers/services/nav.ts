@@ -15,7 +15,7 @@ import type { ProductKey } from '../../../console/ui'
    HANDOFF_TABS  the products on their own domains. Their hashes (#chain, #pay, #rpc, #holders, #security, #studio)
                  keep working the same way. The old hashes of the Gully Chain features that moved (#chains/launch,
                  #chain-kit, #deepcore) go to Gully Chain's app too; #ipfs is this app's own page now.
-   AI_TAB        #ai (the old Gully AI page): the app opens Gully AI as the floating assistant drawer instead.
+   AI_TAB        #ai (the old Zayden page): the app opens Zayden as the floating assistant drawer instead.
 
    server/hosts.mjs APP_TABS lists every id here plus Dashboard.tsx TABS (scripts/test-hosts.mjs checks they agree);
    scripts/test-hub-nav.mjs checks the sidebar list and the redirects. */
@@ -44,8 +44,8 @@ export const TAB_BAR_IDS: SidebarTab[] = ['overview', 'activity', 'analytics', '
 /** Every other Gully project, on the web (gullylabs.xyz/projects since 2026-11-20). The one link to them this app keeps (the sidebar footer). */
 export const PRODUCTS_URL = 'https://gullylabs.xyz/projects'
 
-/** The old Gully AI page id: the floating assistant opens instead (Dashboard.tsx). */
-export const AI_TAB = { id: 'ai', label: 'Gully AI', icon: Bot } as const
+/** The old Zayden page id: the floating assistant opens instead (Dashboard.tsx). */
+export const AI_TAB = { id: 'ai', label: 'Zayden', icon: Bot } as const
 
 /** The pages that left this app, and where each hash goes now. `of` names the product the feature belongs to;
     `where` says what the destination is, for the report and the tests:
@@ -67,9 +67,9 @@ export const isRemovedTab = (id: string): id is RemovedTab => REMOVED_TABS.some(
 /** The products on their own domains, each with the app the hub opens for it. */
 export type HandoffTab = 'chain' | 'pay' | 'rpc' | 'holders' | 'security' | 'studio'
 export const HANDOFF_TABS: { id: HandoffTab; label: string; icon: LucideIcon; product: ProductKey; href: string }[] = [
-  { id: 'chain', label: 'Gully Chain', icon: Network, product: 'chain', href: 'https://kre8.fun' },
-  { id: 'pay', label: 'Gully Pay', icon: CircleDollarSign, product: 'pay', href: 'https://gullypay.xyz' },
-  { id: 'rpc', label: 'Gully RPC', icon: Server, product: 'rpc', href: 'https://app.gullyrpc.xyz' },
+  { id: 'chain', label: 'Morion', icon: Network, product: 'chain', href: 'https://morionhq.xyz' },
+  { id: 'pay', label: 'Gully Pay', icon: CircleDollarSign, product: 'pay', href: 'https://tendrahq.xyz' },
+  { id: 'rpc', label: 'Railhaus', icon: Server, product: 'rpc', href: 'https://app.railhaus.xyz' },
   { id: 'holders', label: 'HolderMaps', icon: ScanSearch, product: 'holders', href: 'https://holdermaps.xyz' },
   { id: 'security', label: 'Gully Security', icon: ShieldCheck, product: 'security', href: 'https://gullysecurity.xyz' },
   { id: 'studio', label: 'ICEKUT', icon: Gamepad2, product: 'studio', href: 'https://icekut.xyz' },
@@ -89,7 +89,7 @@ export function leavingFor(id: string): { label: string; href: string; icon: Luc
 }
 
 /** Where a hash sends the app: the product's own app or the page on the web, or null when the hash is a page of
-    this app. The Gully ID session is the product's own (one sign-in at gullyid.xyz), so the plain address is enough. */
+    this app. The Oriden session is the product's own (one sign-in at gullyid.xyz), so the plain address is enough. */
 export function redirectFor(hash: string): string | null {
   const bare = hash.replace(/^#/, '')
   const id = bare.split('/')[0]

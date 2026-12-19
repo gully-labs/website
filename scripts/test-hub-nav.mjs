@@ -76,16 +76,16 @@ test('removed pages: Products and the five HolderMaps / Gully Security tools lea
     assert.ok(nav.isRemovedTab(t.id))
     assert.equal(nav.leavingFor(t.id)?.href, t.href)
   }
-  // Gully AI is not a page any more: the floating assistant opens instead.
+  // Zayden is not a page any more: the floating assistant opens instead.
   assert.equal(nav.AI_TAB.id, 'ai')
   assert.equal(nav.redirectFor('ai'), null)
 })
 
 test('products: every product hash leaves for the product\'s own app; the app\'s pages stay', () => {
   const want = {
-    chain: 'https://kre8.fun',
-    pay: 'https://gullypay.xyz',
-    rpc: 'https://app.gullyrpc.xyz',
+    chain: 'https://morionhq.xyz',
+    pay: 'https://tendrahq.xyz',
+    rpc: 'https://app.railhaus.xyz',
     holders: 'https://holdermaps.xyz',
     security: 'https://gullysecurity.xyz',
     studio: 'https://icekut.xyz',
@@ -99,13 +99,13 @@ test('products: every product hash leaves for the product\'s own app; the app\'s
     assert.equal(nav.leavingFor(id)?.href, url)
   }
   // The old Gully Chain hashes go to Gully Chain's app; #chains alone is this app's Chains page.
-  for (const h of ['chains/launch', 'chain-kit', 'deepcore']) assert.equal(nav.redirectFor(h), 'https://kre8.fun', h)
-  // The app's own pages and the Gully AI drawer never leave. (#ipfs is a page of this app now.)
+  for (const h of ['chains/launch', 'chain-kit', 'deepcore']) assert.equal(nav.redirectFor(h), 'https://morionhq.xyz', h)
+  // The app's own pages and the Zayden drawer never leave. (#ipfs is a page of this app now.)
   for (const id of [...SIDEBAR_IDS, 'ai', 'merchant', 'scans', '', 'receipt=1:0xabc', 'chains', 'ipfs/anything']) assert.equal(nav.redirectFor(id), null, id)
   assert.equal(nav.leavingFor('overview'), null)
 })
 
-test('server: hosts.mjs APP_TABS is exactly the app\'s page ids (sidebar, the two leftover pages, the removed pages, Gully AI, the products)', () => {
+test('server: hosts.mjs APP_TABS is exactly the app\'s page ids (sidebar, the two leftover pages, the removed pages, Zayden, the products)', () => {
   const ids = [...nav.SIDEBAR.map((s) => s.id), 'merchant', 'scans', ...nav.REMOVED_TABS.map((t) => t.id), nav.AI_TAB.id, ...nav.HANDOFF_TABS.map((h) => h.id)]
   assert.deepEqual([...APP_TABS].sort(), [...new Set(ids)].sort())
 })
@@ -132,18 +132,16 @@ test('footer: ONE catalog (src/content/nav.ts = server/data/footer.json = the bl
   assert.ok(!fs.existsSync(path.join(ROOT, 'server/data/footer-app.json')), 'no second footer catalog')
 
   const cols = site.FOOTER_COLUMNS
-  assert.deepEqual(cols.map((c) => c.title), ['Products', 'Gully Chain', 'Company', 'Follow'])
+  assert.deepEqual(cols.map((c) => c.title), ['Products', 'Tools', 'Company', 'Follow'])
   const all = [...cols.flatMap((c) => c.links), ...site.FOOTER_LEGAL, ...cols.filter((c) => c.href).map((c) => ({ label: c.title, href: c.href }))]
   const where = (l) => (l.to ?? l.href).replace(/\/$/, '')
   assert.equal(new Set(all.map((l) => l.label)).size, all.length, `a footer label repeats: ${all.map((l) => l.label).filter((x, i, a) => a.indexOf(x) !== i)}`)
   assert.equal(new Set(all.map(where)).size, all.length, `a footer address repeats: ${all.map(where).filter((x, i, a) => a.indexOf(x) !== i)}`)
   const products = cols[0].links
   for (const [label, href] of [['Swoop Ads', 'https://swoopads.xyz'], ['Cairn', 'https://cairnfeeds.xyz'], ['PeddleSwap', 'https://peddleswap.xyz/'], ['Peddles', 'https://peddles.xyz/']]) assert.ok(products.some((l) => l.label === label && l.href === href), `${label} is under Products`)
-  // A tagged column (Testnet): the heading links the product's own site, every link is another host.
-  const chain = cols[1]
-  assert.deepEqual([chain.tag, chain.href], ['Testnet', 'https://gullychain.xyz'])
-  assert.ok(chain.links.some((l) => l.label === 'Gully Chain app' && l.href === 'https://app.gullychain.xyz'))
-  for (const l of chain.links) assert.ok(/^https:\/\//.test(l.href ?? '') && !l.to, `${l.label}: its own host`)
+  // Gully Chain is retired (2026-12-17): no column, no link to it; Morion is one link to its own site.
+  assert.ok(products.some((l) => l.label === 'Morion' && l.href === 'https://morionhq.xyz'))
+  assert.ok(!all.some((l) => /gully\s?chain/i.test(`${l.label} ${l.to ?? l.href}`)), 'a link to the retired Gully Chain')
   for (const c of cols.filter((x) => !x.tag)) for (const l of c.links) assert.ok(!/test\s?net|faucet/i.test(`${l.label} ${l.to ?? l.href}`), `${l.label}: test-network links belong to the tagged column`)
   for (const l of all) assert.ok(!/testnet/i.test(l.label), `${l.label}: no Testnet tail on a single link`)
 })
@@ -159,8 +157,7 @@ test('footer, rendered: brand line with the kit badge, the four columns, one leg
   assert.equal(new Set(drawn.map((l) => l.href.replace(/\/$/, ''))).size, drawn.length, 'an address is drawn twice')
   for (const l of drawn) if (/^https?:/.test(l.href)) assert.ok(/target="_blank"/.test(l.attrs) && /rel="noopener noreferrer"/.test(l.attrs), `${l.text}: new tab`)
   assert.equal((html.match(/<nav\b/g) ?? []).length, 5, 'four columns and the legal line')
-  assert.ok(html.includes('>Gully Chain<span class="ftag">Testnet</span>'), 'the Gully Chain heading carries the one Testnet chip, inside its link')
-  assert.equal((html.match(/Testnet/g) ?? []).length, 1, 'Testnet is said once')
+  assert.ok(!/Testnet|Gully Chain/.test(html), 'no test network and no retired chain in the footer')
   assert.ok(html.includes('/brand/kit/powered-by-clear-white.svg') && html.includes('/brand/kit/powered-by-clear-navy.svg'), 'the kit badge, dark and light')
   assert.ok(!RETIRED.test(html) && !/Gully Sentry/.test(html))
   // Every catalog icon is a known Lucide icon here (a missing one would fall back to the grid).
@@ -181,7 +178,7 @@ test('header: every link has a name and a tooltip for when its label is hidden; 
   const s = linksOf(sheet)
   assert.equal(new Set(s.map((l) => l.href.replace(/\/$/, ''))).size, s.length, `the Menu sheet repeats an address: ${s.map((l) => l.href).filter((x, i, a) => a.indexOf(x) !== i)}`)
   assert.ok(!RETIRED.test(sheet) && !/· Testnet/.test(sheet), 'retired names or Testnet tails in the Menu sheet')
-  assert.equal((sheet.match(/Testnet/g) ?? []).length, 1, 'the sheet says Testnet once, on the Gully Chain heading link')
+  assert.ok(!/Testnet|Gully Chain/.test(sheet), 'no test network and no retired chain in the sheet')
 })
 
 test('DeepCore ban: no file under src/ names the old partner', () => {

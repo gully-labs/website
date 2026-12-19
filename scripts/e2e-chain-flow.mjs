@@ -1,6 +1,6 @@
 // Create a chain in a real browser: the built site served by the real server IN THIS PROCESS, driven with Playwright. One
 // journey through the five steps at 390 and at 1440 px, then failed payment, webhook replay, double order and the admin moving
-// a status, each watched from the buyer's order page. Gully ID and Gully Pay are fakes (chain-flow-mocks.mjs): no real money.
+// a status, each watched from the buyer's order page. Oriden and Gully Pay are fakes (chain-flow-mocks.mjs): no real money.
 //
 //   npm run build && npm run test:chain-flow     (TEST_PORT overrides the port, default 8797)
 //   CHAIN_SHOTS=<folder> also saves a screenshot of every screen at both widths.
@@ -119,7 +119,7 @@ async function toPay(page, chainId, { width, first = false, due = '$1.00', tag =
 }
 
 
-/** The redesigned wizard: the site header with the Gully ID chip, a numbered stepper, helper copy, the chain diagram, saved progress, no monospace. */
+/** The redesigned wizard: the site header with the Oriden chip, a numbered stepper, helper copy, the chain diagram, saved progress, no monospace. */
 async function layoutChecks(width) {
   const ctx = await context(width)
   const page = await ctx.newPage()
@@ -299,7 +299,7 @@ for (const width of [390, 1440]) {
   await ctx.close()
 }
 
-/* Mainnet stays shut through the API too, and a signed-out order page asks for Gully ID. */
+/* Mainnet stays shut through the API too, and a signed-out order page asks for Oriden. */
 const ctx = await context(1440)
 const page = await ctx.newPage()
 await page.goto(`${BASE}/create-chain/orders/co_nothinghere00`)

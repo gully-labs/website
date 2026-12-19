@@ -86,7 +86,7 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
   const a = hp?.activity?.hourly ?? []
   switch (p.slug) {
     case 'gully-id': {
-      // Gully ID's own aggregate stats (gullyid.xyz/v1/stats/public via /api/hub/live): counts only, no personal data.
+      // Oriden's own aggregate stats (gullyid.xyz/v1/stats/public via /api/hub/live): counts only, no personal data.
       const id = hl?.id ?? null
       const idSt = id ? 'ok' : hlState === 'loading' ? 'loading' : 'offline'
       const hours = id?.hourly ?? []
@@ -333,7 +333,7 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
           { label: 'Portal response', value: hub?.services.find((s) => s.key === 'rpc-app')?.ms ?? null, fmt: (v) => fmtMs(v), spark: (hub?.services.find((s) => s.key === 'rpc-app')?.history ?? []).map((h) => h.ms), sub: 'app.gullyrpc.xyz' },
           { label: 'Gateway response', value: hub?.services.find((s) => s.key === 'rpc-gateway')?.ms ?? null, fmt: (v) => fmtMs(v), spark: (hub?.services.find((s) => s.key === 'rpc-gateway')?.history ?? []).map((h) => h.ms), sub: 'checked every minute' },
         ],
-        main: <TChart label="Gully RPC · response time" tabs={[latencyTab(live, ['rpc-gateway', 'rpc-site', 'rpc-app'])]} />,
+        main: <TChart label="Railhaus · response time" tabs={[latencyTab(live, ['rpc-gateway', 'rpc-site', 'rpc-app'])]} />,
         side: (
           <Panel label="Gateway networks · live state">
             {g ? (
@@ -560,7 +560,7 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
               </tbody>
             </table>
             <p className="gt-note">
-              Sign-in with Oriden (<A href="https://gullyid.xyz">gullyid.xyz</A>). Advertiser billing through Gully Pay checkout is rolling out. Embed the wall on any site with an iframe or <A href="https://offers.kre8.fun/integrate">offerwall.js</A>.
+              Sign-in with Oriden (<A href="https://oriden.xyz">oriden.xyz</A>). Advertiser billing through Gully Pay checkout is rolling out. Embed the wall on any site with an iframe or <A href="https://offers.kre8.fun/integrate">offerwall.js</A>.
             </p>
           </Panel>
         ),
@@ -666,7 +666,7 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
       }
     }
     default:
-      // Gully Multisig and Gully AI: their surfaces' uptime and response time, from /api/hub.
+      // Gully Multisig and Zayden: their surfaces' uptime and response time, from /api/hub.
       return { kpis: surfaceKpis(live, p.hub), main: lat, side: <Panel label="Surfaces · last hour">{<UptimeGrid hub={hub} keys={p.hub} compact />}</Panel> }
   }
 }

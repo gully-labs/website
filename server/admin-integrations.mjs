@@ -7,7 +7,7 @@
 //   PUT    /api/admin/integrations/:NAME    { value }  write it (passkey step-up within 5 minutes)
 //   DELETE /api/admin/integrations/:NAME              remove it (passkey step-up within 5 minutes)
 //
-// A write needs a Gully ID admin session (the break-glass ADMIN_TOKEN is refused: it has no passkey) whose passkey
+// A write needs an Oriden admin session (the break-glass ADMIN_TOKEN is refused: it has no passkey) whose passkey
 // step-up (admin-auth.mjs GET /auth/gully/stepup) is at most 5 minutes old, the session's CSRF bearer (admin.mjs), and
 // stays under 20 writes per 10 minutes. Only the names below are accepted. Wallet private keys, signer keys and seed
 // phrases are refused on every field (integrations-guard.mjs, the copy shared with the other Gully admin consoles), with
@@ -126,7 +126,7 @@ function removeFile(p) {
   fs.rmSync(p, { force: true })
 }
 
-/* ownerOnly (the Gully AI fields): this process is the only reader, so the file stays its own, mode 0400, whatever
+/* ownerOnly (the Zayden fields): this process is the only reader, so the file stays its own, mode 0400, whatever
    group the Chain Kit files are shared with. */
 function writeValue(name, value, ownerOnly = false) {
   const dir = integrationsDir()

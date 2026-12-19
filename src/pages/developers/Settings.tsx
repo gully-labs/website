@@ -15,7 +15,7 @@ import { StackedDays } from './vcharts'
 import { input, mono, panel, panelTitle, pillGold, pillSm, rise } from './styles'
 import { ExtLink } from './ExtLink'
 import { ServiceHeader } from './services/ServiceHeader'
-import { GULLY_ID_URL } from './gullyId'
+import { ORIDEN_URL } from './gullyId'
 
 /* The Settings tab (portal v2):
    - Profile (this wallet, every role): display name, contact email, the ENS / Basename found by the
@@ -71,7 +71,7 @@ export function SettingsTab({ section }: { section: string | null }) {
 
 const site = (path: string) => (isLocalHost() ? path : `${SITE_URL}${path}`)
 
-/** The account's Gully ID: passkeys, recovery and the apps signed in with it are managed at gullyid.xyz (the sessions of
+/** The account's Oriden: passkeys, recovery and the apps signed in with it are managed at gullyid.xyz (the sessions of
     this app are under Sessions). */
 function GullyIdCard() {
   return (
@@ -86,7 +86,7 @@ function GullyIdCard() {
         </div>
       </div>
       <p className="m-0 text-[14px] leading-[1.6] text-ink-2">Passkeys, account recovery and the apps connected to your Oriden account are managed at gullyid.xyz. Signing in there with a passkey signs you in here too; the devices signed into this app are listed under Sessions.</p>
-      <ExtLink href={GULLY_ID_URL} className={`${pillSm} self-start`}>
+      <ExtLink href={ORIDEN_URL} className={`${pillSm} self-start`}>
         Manage Oriden <ExternalLink size={12} aria-hidden />
       </ExtLink>
     </section>
@@ -107,7 +107,7 @@ function PrivacyCard() {
         </div>
       </div>
       <p className="m-0 text-[14px] leading-[1.6] text-ink-2">
-        The privacy policy lists what the app, Gully AI, Gully Analytics, the Telegram bot and Gully Pay collect, who else sees it and how long it is kept. To see, export or delete your data, email team@gullylabs.xyz.
+        The privacy policy lists what the app, Zayden, Gully Analytics, the Telegram bot and Gully Pay collect, who else sees it and how long it is kept. To see, export or delete your data, email team@gullylabs.xyz.
       </p>
       <ExtLink href={site('/privacy')} className={`${pillSm} self-start`}>
         Privacy policy <ExternalLink size={12} aria-hidden />

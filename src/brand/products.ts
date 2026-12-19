@@ -1,10 +1,10 @@
-/* Product brands that are not Gully Labs: HolderMaps (holdermaps.xyz) and Gully AI (/ask, the ⌘K panel, the docs
+/* Product brands that are not Gully Labs: HolderMaps (holdermaps.xyz) and Zayden (/ask, the ⌘K panel, the docs
    page, the app's AI view). The server half is server/product-brand.mjs. Keep the two in step.
 
    HolderMaps: its brand kit (Desktop/GULLY LABS GRAPHICS/HolderMaps/brand-kit), files copied byte-exact to
    public/brand/holdermaps. Tokens (kit CLAUDE_INTEGRATION_PROMPT.md section 6): ink #0A0A0A, carbon #161616,
    yellow #FFD52E, gradient #FFE03A -> #FDB813, white. Its page palette is src/holdermaps/hm.css (.hm on the layout).
-   Gully AI (GullyAI Neon Robot Logo.png, 2172 x 724), composed by scripts/product-brand-assets.py from the kit files
+   Zayden (GullyAI Neon Robot Logo.png, 2172 x 724), composed by scripts/product-brand-assets.py from the kit files
    only, palette sampled from the logo (CSS side: src/index.css [data-product-brand='gullyai']):
      background #000406   the logo's backdrop
      accent     #00F5F3   "AI", median of its cyan letter pixels
@@ -42,7 +42,7 @@ export const PRODUCT_BRANDS: Record<ProductBrandKey, ProductBrand> = {
     mascot: { src: '/brand/holdermaps/mascot-map.png', w: 340, h: 470 },
   },
   gullyai: {
-    name: 'Gully AI',
+    name: 'Zayden',
     background: '#000406',
     accent: '#00F5F3',
     logo: { src: '/brand/gullyai/logo-360w.png', src2x: '/brand/gullyai/logo-720w.png', w: 720, h: 240 },

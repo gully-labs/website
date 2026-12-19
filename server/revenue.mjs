@@ -9,7 +9,7 @@
 //   chain     eth_getLogs on Gully Chain testnet for what the indexer does not follow (.gully registrars, GullyTipJar,
 //             CreatorMemberships v2, CreatorEditions) and block headers for gas (gasUsed x base fee).
 //   local     this server's own ledgers: billing.mjs payments (site plans, invoices) and merchants.mjs fees.
-//   Gully ID  /v1/admin/revenue, only with GULLY_ID_ADMIN_TOKEN set (server-side). GULLY_ID_REVENUE_NETWORK says which side
+//   Oriden  /v1/admin/revenue, only with GULLY_ID_ADMIN_TOKEN set (server-side). GULLY_ID_REVENUE_NETWORK says which side
 //             its checkouts count on: testnet until the owner confirms they are real money ("mainnet").
 //
 // Rules
@@ -116,7 +116,7 @@ export const LINES = [
   { id: 'hyperlane', name: 'Hyperlane fees', group: 'bridge', rate: '0.0001 ETH a message, delivery margin 10%' },
   { id: 'integrator', name: 'Integrator fee', group: 'bridge', rate: '0.25% on Relay and LI.FI quotes' },
   { id: 'gully_id', name: 'Oriden plans', group: 'products', rate: 'Build, Scale, Verified, Secure+' },
-  { id: 'gully_rpc', name: 'Gully RPC', group: 'products', rate: 'plans and overage' },
+  { id: 'gully_rpc', name: 'Railhaus', group: 'products', rate: 'plans and overage' },
   { id: 'gully_pay', name: 'Gully Pay fees', group: 'products', rate: 'merchant and platform fees' },
   { id: 'site_plans', name: 'gullylabs.xyz plans', group: 'products', rate: 'site plans and invoices' },
   { id: 'multisig', name: 'Gully Multisig', group: 'products', rate: 'not priced' },

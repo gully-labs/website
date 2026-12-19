@@ -22,24 +22,24 @@ export const fullTitle = (path: string, title: string) => (path === '/' ? `Gully
 
 export const SEO_PAGES: Record<string, SeoEntry> = {
   '/': {
-    title: 'Chains, IPFS, analytics and builds in one app',
+    title: 'products for onchain builders and creators',
     description: 'The Gully Labs app: order your own chain, pin files to IPFS, track your sites, create API keys and request a build. Free live stock token tracker.',
   },
   '/projects': {
     title: 'Projects: everything else we build',
-    description: 'Every Gully Labs project, read live: Gully Core, Gully Chain, kre8, Swoop Ads, Cairn, Gully Pay, Oriden, Gully RPC, HolderMaps, Gully Security and more.',
+    description: 'Every Gully Labs project, read live: Gully Core, kre8, Swoop Ads, Cairn, Gully Pay, Oriden, Railhaus, HolderMaps, Gully Security and more.',
   },
   '/downloads': {
     title: 'Downloads: every Gully app, plugin and package',
-    description: 'Packages, plugins and apps for Gully Core, Gully Chain, Oriden, Gully Pay, Swoop Ads, kre8 and Gully AI, with versions, checksums and what is coming soon.',
+    description: 'Packages, plugins and apps for Gully Core, Oriden, Gully Pay, Swoop Ads, kre8 and Zayden, with versions, checksums and what is coming soon.',
   },
   '/explain': {
     title: 'Explain a transaction in plain words',
-    description: 'Coming soon: paste a transaction and Zayden, the Gully AI assistant, explains what it did, who paid and what moved, with every figure read from the chain.',
+    description: 'Coming soon: paste a transaction and Zayden, the Gully Labs assistant, explains what it did, who paid and what moved, with every figure read from the chain.',
   },
   '/ai-tools': {
     title: 'Use Gully with AI tools',
-    description: 'Zayden the Gully AI assistant, the read-only Gully MCP server for Claude and Cursor, the Gully CLI and the editor extension: what works today and what is next.',
+    description: 'Zayden the Gully Labs assistant, the read-only Gully MCP server for Claude and Cursor, the Gully CLI and the editor add-on: what works today and what is next.',
   },
   '/tracker': {
     title: 'Stock token tracker: price vs fair price',
@@ -51,7 +51,7 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
   },
   '/status': {
     title: 'Status',
-    description: 'Live status of Gully Labs: the API, tracker freshness per chain, the Telegram bot, Gully Pay, Gully AI and the scan engine, with 24 h uptime and incidents.',
+    description: 'Live status of Gully Labs: the API, tracker freshness per chain, the Telegram bot, Gully Pay, Zayden and the scan engine, with 24 h uptime and incidents.',
   },
   '/widget': {
     title: 'Tracker widget',
@@ -66,8 +66,8 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
     description: 'Privacy-friendly analytics for dapps: page views plus wallet connects, chains and transactions, in one visit to wallet to transaction funnel.',
   },
   '/ask': {
-    title: 'Gully AI: ask about Gully Labs',
-    description: 'Ask Gully AI about Gully Labs: its products, the tracker and API, plans and docs. Every answer cites its sources and quotes live figures where they matter.',
+    title: 'Zayden: ask about Gully Labs',
+    description: 'Ask Zayden about Gully Labs: its products, the tracker and API, plans and docs. Every answer cites its sources and quotes live figures where they matter.',
   },
   '/legal/merchant-terms': {
     title: 'Gully Pay merchant terms',
@@ -79,19 +79,19 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
   },
   '/terms': {
     title: 'Terms of Service',
-    description: 'The terms for using Gully Labs: the site, the app, the API and widgets, Gully AI, Gully Score and the Telegram bot. Self-custody, information not advice.',
+    description: 'The terms for using Gully Labs: the site, the app, the API and widgets, Zayden, Gully Score and the Telegram bot. Self-custody, information not advice.',
   },
   '/privacy': {
     title: 'Privacy Policy',
-    description: 'What Gully Labs collects across the site, the app, Gully Analytics, Gully AI and the Telegram bot, why, who else sees it and how long it is kept.',
+    description: 'What Gully Labs collects across the site, the app, Gully Analytics, Zayden and the Telegram bot, why, who else sees it and how long it is kept.',
   },
   '/legal': {
     title: 'Legal: Terms and Privacy',
-    description: 'The Terms of Service and Privacy Policy of every Gully Labs product in one place: Gully Labs, HolderMaps, Gully Chain, kre8.fun, Gully Pay and more.',
+    description: 'The Terms of Service and Privacy Policy of every Gully Labs product in one place: Gully Labs, HolderMaps, kre8.fun, Gully Pay and more.',
   },
   '/links': {
     title: 'Links',
-    description: 'Every Gully Labs link in one place: the site, the app, the stock tracker, Gully AI, Gully Analytics, Gully Pay, the docs, the Telegram bot and news.',
+    description: 'Every Gully Labs link in one place: the site, the app, the stock tracker, Zayden, Gully Analytics, Gully Pay, the docs, the Telegram bot and news.',
   },
   '/score': {
     title: 'Gully Score: transparent contract scores',
@@ -107,7 +107,7 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
   },
   '/gully-id': {
     title: 'Oriden: the Gully Labs sign-in service',
-    description: 'Oriden (gullyid.xyz) is the sign-in and wallet service built and run by Gully Labs: one passkey for every Gully app, never a seed phrase or a key.',
+    description: 'Oriden (oriden.xyz) is the sign-in and wallet service built and run by Gully Labs: one passkey for every Gully app, never a seed phrase or a key.',
   },
   '/about': {
     title: 'About',

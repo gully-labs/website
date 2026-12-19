@@ -14,16 +14,16 @@
 // Sources (all public, no key; read server-side because most send no CORS header for gullylabs.xyz):
 //   RouterHouse  app.routerhouse.xyz/api/listing/v1/{volume,stats,stats/fills,stats/fees,status}: fills of the
 //                RouterHouse routers read from chain events by routerhouse-listing; a sample of fills is checked
-//                against the chain itself (eth_getTransactionReceipt through Gully RPC, keyless `gullychain` project).
+//                against the chain itself (eth_getTransactionReceipt through Railhaus, keyless `gullychain` project).
 //   Gully Core   api.gullycore.xyz/v1/overview: per chain indexer (pools, volume, value locked, fees paid, feed).
 //   Gully Pay    gullypay.xyz/api/public/stats (30 d payments, merchants, chain mix).
 //   Cairn        cairnfeeds.xyz/api/feeds (feeds on Kinetiq Elysium 99901, read from chain by the Cairn site).
 //   Zayden       api.gullyai.xyz/v1/stats (requests per hour, 24 h).
-//   Gully RPC    app.gullyrpc.xyz/api/public/stats (requests 24 h, success %, requests/s).
+//   Railhaus    app.gullyrpc.xyz/api/public/stats (requests 24 h, success %, requests/s).
 //   Swoop        offers.kre8.fun/v1/stats (offer completions and USDC paid, 24 h).
 //   Oriden       (ex Gully ID) gullyid.xyz/v1/stats/public (accounts, sign-ins). A product with `probe` (Oriden, Tendra,
 //                Morion Safe) is linked at its new host only once that answers 200; until then at `fallback` or not at all.
-//   Token names  a fill the listing names no symbol for is named from chain: ERC-20 symbol() through Gully RPC, cached;
+//   Token names  a fill the listing names no symbol for is named from chain: ERC-20 symbol() through Railhaus, cached;
 //                never "a token" (owner 2026-12-18).
 //   PeddleSwap, Peddles: this server's own venue ledger (server/stats.mjs readStats: their APIs, on chain, DefiLlama).
 //   Products with no public figures yet are listed with their status, never with zeros.
@@ -100,7 +100,7 @@ async function probeHost(url) {
   return r.status === 200
 }
 
-/** ERC-20 symbol() from chain (string or bytes32 return), through Gully RPC. */
+/** ERC-20 symbol() from chain (string or bytes32 return), through Railhaus. */
 const SYMBOLS = new Map() // `${chainId}:${token}` -> symbol (a token's symbol does not change; misses are retried next read)
 async function symbolOnChain(chainId, token) {
   const r = await fetch(RPC(chainId), {
@@ -208,7 +208,7 @@ function routerhouse(raw, now) {
   const user30 = !bad(m30) && num(m30.totals?.usd) !== null ? +(m30.totals.usd - (num(m30.test?.usd) ?? 0)).toFixed(2) : null
   const c30 = { ok: !bad(m30) && near(sum((m30.series ?? []).map((d) => d.usd)), num(m30.totals?.usd), 0.05), detail: '30 d total = sum of daily series; test swaps taken out' }
   const chain = raw.rhChain ?? []
-  const cChain = { ok: chain.length > 0 && chain.every((x) => x.found && x.ok), detail: `newest ${chain.length} fills found on chain, status success (Gully RPC receipts)` }
+  const cChain = { ok: chain.length > 0 && chain.every((x) => x.found && x.ok), detail: `newest ${chain.length} fills found on chain, status success (Railhaus receipts)` }
   const fees = raw.rhFees
   const feesFig = bad(fees) || !fees.totals
     ? { key: 'fees30d', label: 'Fees', value: null, unit: 'usd', window: '30 d', source: SOURCES.rhFees(), state: 'soon', check: `fee read not published yet (${why(fees) || 'no totals'})` }
@@ -344,9 +344,9 @@ function zayden(raw, now) {
 }
 
 function rpc(raw, now) {
-  const base = { id: 'gullyrpc', name: 'Gully RPC', href: 'https://gullyrpc.xyz/', app: 'https://app.gullyrpc.xyz/', line: 'Nodes for every chain', mark: 'gullyrpc' }
+  const base = { id: 'gullyrpc', name: 'Railhaus', href: 'https://gullyrpc.xyz/', app: 'https://app.gullyrpc.xyz/', line: 'Nodes for every chain', mark: 'gullyrpc' }
   return hourlyProduct(base, raw.rpc, now, STALE_SEC.rpc, (d) => {
-    const ok = { ok: d.available === true && num(d.now?.requests24h) !== null, detail: 'Gully RPC metrics service answers available' }
+    const ok = { ok: d.available === true && num(d.now?.requests24h) !== null, detail: 'Railhaus metrics service answers available' }
     return {
       figures: [
         fig('requests24h', 'Requests', num(d.now?.requests24h), 'count', '24 h', SOURCES.rpc(), ok),
@@ -559,7 +559,7 @@ export function withRanges(doc, raw, store, now = Date.parse(doc.generatedAt)) {
       set('oriden', RR({ h24: h, d7: daily, d30: daily }, { unit: 'count', source: SOURCES.gid(), h24: { label: 'Sign-ins per hour', step: 'hour' }, d7: { label: 'Sign-ins per day', step: 'day' }, d30: { label: 'Sign-ins per day', step: 'day' } }), ['24h', '7d', '30d'], firstOf(nu, ['30d']) ? [{ key: 'newUsers', label: 'New accounts', ranges: nu }] : [])
     }
   }
-  // Railhaus (Gully RPC metrics): requests per second, 5 min averages recorded from the feed's 30 min window.
+  // Railhaus (Railhaus metrics): requests per second, 5 min averages recorded from the feed's 30 min window.
   {
     const p = P('gullyrpc')
     if (p && p.state !== 'error') {

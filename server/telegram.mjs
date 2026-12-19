@@ -1,5 +1,5 @@
 // The Gully Labs Telegram bot: a menu-driven bot (buttons, one message edited in place per screen) for
-// the gap tracker, gap alerts to a linked chat and Gully AI. Views and keyboards live
+// the gap tracker, gap alerts to a linked chat and Zayden. Views and keyboards live
 // in telegram-ui.mjs; this file talks to the Bot API, reads the data and routes updates.
 // No dependency: the Bot API over fetch. Everything is off unless TELEGRAM_BOT_TOKEN is set.
 //
@@ -41,7 +41,7 @@
 // gully-protocol design/bot-banners-2026-11-28/tools/build.py from the kit files only) with the
 // main menu. Telegram's file_id for it is kept in DATA_DIR/telegram.json after the first upload, keyed on
 // the file's hash, and reused until the file changes. Screens: Stocks (chain → ticker grid → card
-// with a 24h sparkline → alert stepper), Top gaps, Movers (24h/1h), My alerts (pause, resume, mute, test, delete), Gully AI (force_reply)
+// with a 24h sparkline → alert stepper), Top gaps, Movers (24h/1h), My alerts (pause, resume, mute, test, delete), Zayden (force_reply)
 // and Settings (mute all, usage notices, unlink). The routes and their callback encoding are listed at
 // the top of telegram-ui.mjs. Typed commands (/gap /top /movers /alerts /ask /stop /help /menu)
 // answer with the matching screen; /launches and the old launch buttons answer a short retired note (2026-11-08).
@@ -346,7 +346,7 @@ const COMMANDS = {
   alerts: '🔔 Your alerts: pause, mute, test or delete',
   security: '🛡 Contract scans, Gully Score and monitors',
   score: '🏅 A contract’s Gully Score, e.g. /score 0x…',
-  ask: '🤖 Ask Zayden (Gully AI) a question',
+  ask: '🤖 Ask Zayden (Zayden) a question',
   contact: '💬 Write to the Gully Labs team',
   help: '❓ What this bot does',
   stop: '🔕 Stop announcements, or unlink this chat',
@@ -520,7 +520,7 @@ let readRows = async () => {
 }
 let readMoversFn = (window) => tracker.readMovers(window)
 let readHistoryFn = (chain, ticker) => tracker.readHistory(chain, ticker)
-/** Gully AI's "my" tools in Telegram: only a private chat linked to a wallet, and only that link's workspace. */
+/** Zayden's "my" tools in Telegram: only a private chat linked to a wallet, and only that link's workspace. */
 const askCtxOf = (chatId) => {
   const l = linkOfChat(chatId)
   return l && l.chatType === 'private' ? { user: l.address, workspace: l.address, role: 'linked chat' } : null
@@ -602,13 +602,13 @@ function bannerFile() {
 export const BOT_DESCRIPTION = [
   'Gully Labs builds Web3 and DeFi tools.',
   '',
-  'In this bot: see whether stock tokens on Robinhood Chain, BNB Chain and Solana trade above or below the real share price, get alerts, check who holds a token with Holder Map, scan contracts with Gully Security and ask Zayden, Gully AI.',
+  'In this bot: see whether stock tokens on Robinhood Chain, BNB Chain and Solana trade above or below the real share price, get alerts, check who holds a token with Holder Map, scan contracts with Gully Security and ask Zayden, Zayden.',
   '',
   'More: RouterHouse, Cairn, Gully Pay and every Gully product.',
   '',
   'Information only, not investment advice. Crypto assets are risky. gullylabs.xyz',
 ].join('\n')
-export const BOT_SHORT_DESCRIPTION = 'Gully Labs: stock token tracker, alerts, Holder Map, Security and Gully AI. Information only.'
+export const BOT_SHORT_DESCRIPTION = 'Gully Labs: stock token tracker, alerts, Holder Map, Security and Zayden. Information only.'
 
 /** The kit's Telegram avatar (Gully Labs kit social/telegram-pfp.png, byte-identical). */
 function avatarFile() {
@@ -819,18 +819,18 @@ async function settingsScreen(link, fromId, chatId) {
   return ui.settingsView({ link, workspace, notify, alertsCount: count, isLinker: String(fromId) === link.linkedBy, announce })
 }
 
-/** Gully AI: the answer screen for one question (Ask's own per-chat and daily limits apply). */
+/** Zayden: the answer screen for one question (Ask's own per-chat and daily limits apply). */
 async function aiAnswer(chatId, question) {
-  if (!askReady()) return { text: '<b>🤖 Zayden · Gully AI</b>\nGully AI is not available yet. The docs: <a href="https://docs.gullylabs.xyz">docs.gullylabs.xyz</a>', keyboard: [[ubtn('📄 Docs ↗', 'https://docs.gullylabs.xyz'), btn('🏠 Menu', 'm!')]] }
+  if (!askReady()) return { text: '<b>🤖 Zayden · Zayden</b>\nGully AI is not available yet. The docs: <a href="https://docs.gullylabs.xyz">docs.gullylabs.xyz</a>', keyboard: [[ubtn('📄 Docs ↗', 'https://docs.gullylabs.xyz'), btn('🏠 Menu', 'm!')]] }
   const q = String(question).replace(/\s+/g, ' ').trim()
-  if (!q) return { text: '<b>🤖 Zayden · Gully AI</b>\nType a question after the command: <code>/ask how do gap alerts work?</code>', keyboard: [[btn('💬 Ask', 'ai!'), btn('🏠 Menu', 'm!')]] }
-  if (q.length > MAX_QUESTION) return { text: `<b>🤖 Zayden · Gully AI</b>\nA question can be at most ${MAX_QUESTION} characters.`, keyboard: [[btn('💬 Ask another', 'ai!'), btn('🏠 Menu', 'm!')]] }
+  if (!q) return { text: '<b>🤖 Zayden · Zayden</b>\nType a question after the command: <code>/ask how do gap alerts work?</code>', keyboard: [[btn('💬 Ask', 'ai!'), btn('🏠 Menu', 'm!')]] }
+  if (q.length > MAX_QUESTION) return { text: `<b>🤖 Zayden · Zayden</b>\nA question can be at most ${MAX_QUESTION} characters.`, keyboard: [[btn('💬 Ask another', 'ai!'), btn('🏠 Menu', 'm!')]] }
   tg('sendChatAction', { chat_id: String(chatId), action: 'typing' }).catch(() => undefined)
   let r
   try {
     r = await askFn(chatId, q)
   } catch {
-    r = { ok: false, error: 'Gully AI could not answer just now. Try again in a minute.' }
+    r = { ok: false, error: 'Zayden could not answer just now. Try again in a minute.' }
   }
   return ui.aiAnswerView(r)
 }
@@ -900,7 +900,7 @@ async function showNew(chatId, view) {
 }
 
 /**
- * Gully AI in groups (flag AI_TG_MODES=1, off by default): answers /ask@bot, "@bot question" and replies to the bot with the
+ * Zayden in groups (flag AI_TG_MODES=1, off by default): answers /ask@bot, "@bot question" and replies to the bot with the
  * group's own cooldown and caps; never a session (askFn gets the group chat, so ctx is null); /aisettings for group admins
  * (tighten-only). Privacy mode stays ON (Telegram default), so the bot only ever sees what is addressed to it. Returns true
  * when it handled the message.
@@ -918,7 +918,7 @@ async function groupModes(msg) {
     const p = parseSettingsArgs(cmd[1])
     if (p.help || !isAdmin) {
       const s = groupSettings(chatId)
-      await sendText(chatId, isAdmin ? esc(`Gully AI settings: language ${s.lang}, ${s.perMin}/min and ${s.perDay}/day, cooldown ${s.cooldownS}s, quiet ${s.quiet ? 'on' : 'off'}. Change with /aisettings lang es | limit 3 40 | cooldown 30 | quiet on`) : esc('Only a group admin can change Gully AI settings.'))
+      await sendText(chatId, isAdmin ? esc(`Zayden settings: language ${s.lang}, ${s.perMin}/min and ${s.perDay}/day, cooldown ${s.cooldownS}s, quiet ${s.quiet ? 'on' : 'off'}. Change with /aisettings lang es | limit 3 40 | cooldown 30 | quiet on`) : esc('Only a group admin can change Zayden settings.'))
       return true
     }
     const r = updateGroupSettings(chatId, p.patch, { isAdmin })
@@ -931,7 +931,7 @@ async function groupModes(msg) {
   const d = decideGroupMessage({ chatId, chatType: msg.chat.type, fromId: msg.from?.id, text, replyToBot }, name)
   if (d.act === 'ignore') return false
   if (d.act === 'cooldown' || d.act === 'limited') {
-    if (!d.settings?.quiet) await sendText(chatId, esc(d.act === 'cooldown' ? `Please wait ${d.retryAfter}s before asking again.` : 'This group has used its Gully AI questions for now. Try again later.'))
+    if (!d.settings?.quiet) await sendText(chatId, esc(d.act === 'cooldown' ? `Please wait ${d.retryAfter}s before asking again.` : 'This group has used its Zayden questions for now. Try again later.'))
     return true
   }
   if (d.settings.scope === 'project') {
@@ -1304,7 +1304,7 @@ async function pressed(cq, answer) {
 
 /* ------------------------------------------------------- channel gate --- */
 
-/* Using the bot (menus, commands, Gully AI) requires following the Gully Labs News channel. Set with
+/* Using the bot (menus, commands, Zayden) requires following the Gully Labs News channel. Set with
    TELEGRAM_REQUIRED_CHANNEL (default @GullyLabsNews; "off" disables it). Telegram only answers
    getChatMember for a channel when the bot is an administrator there, so if the check itself fails the
    bot lets people through rather than locking everyone out. Alert deliveries and their Mute buttons
@@ -1376,7 +1376,7 @@ async function gate(u) {
   }
   // The exits are never gated (owner rule: muting is never gated): someone who left the channel can still see
   // their alerts and mute, pause or delete them, mute all, unlink, switch announcements or usage notices off,
-  // stop, and link or unlink an account. Only feature use (stocks, gaps, new alerts, Gully AI...) waits.
+  // stop, and link or unlink an account. Only feature use (stocks, gaps, new alerts, Zayden...) waits.
   if (cq && EXIT_ROUTES.test(String(cq.data ?? ''))) return true
   if (msg && EXIT_COMMANDS.test(String(msg.text ?? ''))) return true
   const chatId = String((cq?.message?.chat ?? msg?.chat)?.id ?? from.id)

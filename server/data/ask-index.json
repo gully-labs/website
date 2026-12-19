@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-19T06:38:20.330Z",
+ "updatedAt": "2026-12-19T09:51:07.833Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -8,8 +8,8 @@
    "title": "Tokenised stocks, priced two ways",
    "url": "https://docs.gullylabs.xyz/",
    "section": null,
-   "text": "The Gully Labs tracker checks every tokenised stock on Robinhood Chain, BNB Chain and Solana against its fair price, live. These docs cover how it works, the public API it is built on, the widget that puts it on your own page, and the products built around it. Docs for Gully Labs: the stock token tracker, its public API, widget and API keys, the Holder Map, Gully Score, Gully AI, Gully IPFS and the Telegram bot.",
-   "updatedAt": "2026-10-26T08:51:33.289Z"
+   "text": "The Gully Labs tracker checks every tokenised stock on Robinhood Chain, BNB Chain and Solana against its fair price, live. These docs cover how it works, the public API it is built on, the widget that puts it on your own page, and the products built around it. Docs for Gully Labs: the stock token tracker, its public API, widget and API keys, the Holder Map, Gully Score, Zayden, Gully IPFS and the Telegram bot.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "7aa5dc9b7774",
@@ -44,8 +44,8 @@
    "title": "Tokenised stocks, priced two ways",
    "url": "https://docs.gullylabs.xyz/#elsewhere",
    "section": "Docs on product domains",
-   "text": "Gully Chain, Gully Pay, Gully RPC and Gully Security run on their own domains, and their docs live there. The old pages here forward to them.",
-   "updatedAt": "2026-10-26T08:51:33.289Z"
+   "text": "Morion, Gully Pay, Railhaus and Gully Security run on their own domains, and their docs live there. The old pages here forward to them.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "998025bd8487",
@@ -62,8 +62,8 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate",
    "section": null,
-   "text": "Every Gully product can be used from your own site or app today: three small packages on npm, hosted scripts that need no build step, and public HTTP APIs. This page lists what integrates how, with a quickstart each. Only what is published is given as an install line; what is still coming to npm says so. Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Oriden, Gully Pay, Gully Chain and Gully Security.",
-   "updatedAt": "2026-12-19T06:38:20.330Z"
+   "text": "Every Gully product can be used from your own site or app today: three small packages on npm, hosted scripts that need no build step, and public HTTP APIs. This page lists what integrates how, with a quickstart each. Only what is published is given as an install line; what is still coming to npm says so. Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Oriden, Gully Pay and Gully Security.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "262668087c20",
@@ -71,8 +71,8 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#map",
    "section": "What integrates how",
-   "text": "HolderMaps (@gullylabs/holders on npm, or the embed.gullylabs.xyz script): Integrate the Holder Map Stock token tracker (@gullylabs/tracker and @gullylabs/widget on npm, the script, or the REST API): SDK Gully Score badge (An SVG badge and a widget, no package): Badges Oriden (Hosted sign-in script or plain OIDC + PKCE): Oriden sign-in Gully Pay (Public HTTP API: checkout, pay links, x402, webhooks): gullypay.xyz/docs Gully Chain and Gully Core (Chain id 485590 in any EVM library; Gully Core contracts and SDK from the chain docs): docs.gullychain.xyz/sdks Gully Security (Public reports and scans on gullysecurity.xyz; the website API for scores): Gully Security On npm under the @gullylabs scope: tracker, widget and holders (0.1.x, MIT, ESM and CommonJS with types, source github.com/gully-labs/sdk). Every other integration below is a hosted script or an HTTP API, so nothing on this page needs a package that does not exist yet.",
-   "updatedAt": "2026-12-19T06:38:20.330Z"
+   "text": "HolderMaps (@gullylabs/holders on npm, or the embed.gullylabs.xyz script): Integrate the Holder Map Stock token tracker (@gullylabs/tracker and @gullylabs/widget on npm, the script, or the REST API): SDK Gully Score badge (An SVG badge and a widget, no package): Badges Oriden (Hosted sign-in script or plain OIDC + PKCE): Oriden sign-in Gully Pay (Public HTTP API: checkout, pay links, x402, webhooks): tendrahq.xyz/docs Gully Core (Contracts, addresses and SDK from its own docs): docs.gullycore.xyz Gully Security (Public reports and scans on gullysecurity.xyz; the website API for scores): Gully Security On npm under the @gullylabs scope: tracker, widget and holders (0.1.x, MIT, ESM and CommonJS with types, source github.com/gully-labs/sdk). Every other integration below is a hosted script or an HTTP API, so nothing on this page needs a package that does not exist yet.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "f532c4eda6c7",
@@ -98,17 +98,17 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#pay",
    "section": "Payments: Gully Pay",
-   "text": "Gully Pay is the payment gateway for every Gully product: checkout, pay links, merchant stores, x402 micropayments and signed webhooks, paid to your own wallets, Gully Chain included. The REST docs, keys and webhook signing are at gullypay.xyz/docs.",
-   "updatedAt": "2026-11-10T10:16:59.823Z"
+   "text": "Gully Pay is the payment gateway for every Gully product: checkout, pay links, merchant stores, x402 micropayments and signed webhooks, paid to your own wallets. The REST docs, keys and webhook signing are at tendrahq.xyz/docs.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
-   "id": "30dd34b2c8d9",
+   "id": "d01748fcaf8b",
    "source": "Docs",
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#chain",
-   "section": "Gully Chain and Gully Core",
+   "section": "Gully Core",
    "text": "The Gully Chain testnet (chain 485590) is retired. Contract addresses, ABIs, the bridge,.gully names, account abstraction and the Gully Core launchpad and DEX core are documented for builders at docs.gullychain.xyz; Gully Core itself, on its five mainnets and the testnet, at docs.gullycore.xyz.",
-   "updatedAt": "2026-12-18T20:40:45.498Z"
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "d90b86f5bd54",
@@ -125,8 +125,8 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#coming",
    "section": "Coming to npm",
-   "text": "These SDKs exist in the products' own repositories and are published to npm with the Gully Chain mainnet release; until then this page gives no install line for them, and their products integrate through the hosted scripts and APIs above. @gullylabs/chain: Gully Chain for viem (chain objects, every address and ABI, launchpad, swap,.gully names, passkey accounts, bridge, indexer, cross-chain buys). Today: docs.gullychain.xyz/sdks. @gullylabs/id: the OIDC + PKCE client, passkey and email sign-in, the account directory. Today: the hosted script above. @gullylabs/pay: x402 client, Agent Wallets, on-chain payment verification. Today: the HTTP API above. @gullylabs/security, @gullylabs/kre8-embed and @gullylabs/ads: the security badge element, kre8.fun coin cards and the Gully Ads publisher slots. Not published; Gully Ads serving is off in production.",
-   "updatedAt": "2026-11-10T10:16:59.823Z"
+   "text": "These SDKs exist in the products' own repositories and are published to npm with the Gully Chain mainnet release; until then this page gives no install line for them, and their products integrate through the hosted scripts and APIs above. @gullylabs/chain: Gully Chain for viem (chain objects, every address and ABI, launchpad, swap,.gully names, passkey accounts, bridge, indexer, cross-chain buys). Today: docs.gullycore.xyz. @gullylabs/id: the OIDC + PKCE client, passkey and email sign-in, the account directory. Today: the hosted script above. @gullylabs/pay: x402 client, Agent Wallets, on-chain payment verification. Today: the HTTP API above. @gullylabs/security, @gullylabs/kre8-embed and @gullylabs/ads: the security badge element, kre8.fun coin cards and the Gully Ads publisher slots. Not published; Gully Ads serving is off in production.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "7e22799ac225",
@@ -224,8 +224,8 @@
    "title": "API reference",
    "url": "https://docs.gullylabs.xyz/api",
    "section": null,
-   "text": "Read-only JSON for the tracker, the Holder Map, Gully Score and more, plus the routes our own checkout and AI pages call. No key is needed to start; a key raises the tracker’s rate limit. Every public Gully Labs endpoint: the tracker (rows, history, movers, gap index), Holder Map, Gully Score, Gully Security, stats, status, geo, launchpad launches, Solana and Jupiter, Gully AI, plans and Gully Pay, with response fields, caching, CORS, rate limits and errors.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Read-only JSON for the tracker, the Holder Map, Gully Score and more, plus the routes our own checkout and AI pages call. No key is needed to start; a key raises the tracker’s rate limit. Every public Gully Labs endpoint: the tracker (rows, history, movers, gap index), Holder Map, Gully Score, Gully Security, stats, status, geo, launchpad launches, Solana and Jupiter, Zayden, plans and Gully Pay, with response fields, caching, CORS, rate limits and errors.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "dbee1d92300b",
@@ -233,8 +233,8 @@
    "title": "API reference",
    "url": "https://docs.gullylabs.xyz/api#basics",
    "section": "Basics",
-   "text": "Base URL (https://api.gullylabs.xyz): Every endpoint lives under /api, except /healthz and the Score badge. The same paths still answer on https://gullylabs.xyz (no redirect, POSTs included) with a Link: <https://api.gullylabs.xyz/api/…>; rel=\"canonical\" header, so moving is a change of host only. Methods (GET, OPTIONS): The data endpoints are read-only; anything else answers 405. The few POST routes (checkout, Gully AI, review requests, Solana) are listed with their section. Format (JSON): UTF-8. Times are ISO 8601 in UTC, except history points (Unix seconds) and gap-index points (Unix milliseconds). CORS (Access-Control-Allow-Origin: *): On /api/tracker*, /api/holders/*, /api/score*, /api/status, /api/plans, /api/alerts/channels and the Security list and stats: call them from any browser origin. The routes behind our own pages (stats, geo, launchpad, Solana, Gully AI, Gully Pay) send no CORS header. Auth (Optional): Send Authorization: Bearer <key> on the tracker and Holder Map for a higher limit. See API keys. Not found (404, with a short JSON message): Any unknown /api/… path answers JSON, never the HTML page. Prices are US dollars per token. Any price may be empty, meaning it could not be read; it is never replaced with zero. Live, from your browser: the response time of /api/tracker, measured every 10 seconds while this tab is open, and the rows it returns by status.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Base URL (https://api.gullylabs.xyz): Every endpoint lives under /api, except /healthz and the Score badge. The same paths still answer on https://gullylabs.xyz (no redirect, POSTs included) with a Link: <https://api.gullylabs.xyz/api/…>; rel=\"canonical\" header, so moving is a change of host only. Methods (GET, OPTIONS): The data endpoints are read-only; anything else answers 405. The few POST routes (checkout, Zayden, review requests, Solana) are listed with their section. Format (JSON): UTF-8. Times are ISO 8601 in UTC, except history points (Unix seconds) and gap-index points (Unix milliseconds). CORS (Access-Control-Allow-Origin: *): On /api/tracker*, /api/holders/*, /api/score*, /api/status, /api/plans, /api/alerts/channels and the Security list and stats: call them from any browser origin. The routes behind our own pages (stats, geo, launchpad, Solana, Zayden, Gully Pay) send no CORS header. Auth (Optional): Send Authorization: Bearer <key> on the tracker and Holder Map for a higher limit. See API keys. Not found (404, with a short JSON message): Any unknown /api/… path answers JSON, never the HTML page. Prices are US dollars per token. Any price may be empty, meaning it could not be read; it is never replaced with zero. Live, from your browser: the response time of /api/tracker, measured every 10 seconds while this tab is open, and the rows it returns by status.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "3a4c7040af79",
@@ -390,13 +390,13 @@
    "updatedAt": "2026-10-18T19:46:28.270Z"
   },
   {
-   "id": "c085f351fc49",
+   "id": "1ef1ea2b87f5",
    "source": "Docs",
    "title": "API reference",
    "url": "https://docs.gullylabs.xyz/api#ask",
-   "section": "Gully AI: /api/ask",
-   "text": "Questions about Gully Labs, answered from the docs and live tools with citations. These routes serve our own pages: no CORS, and the two POSTs need the header X-Requested-With: gully (403 without it). More in Gully AI. GET /api/ask/status ({ configured, model, indexSize, updatedAt, retrieval }: whether answering is on, and how big the docs index is.): public, max-age=60 POST /api/ask (Body { question, history?, holders? }: a question of 500 characters at most, the last four turns, optionally a Holder Map token. Answers { id, answer, citations[], live[], cards[], actions[], usedTools, model, retrieval, signedIn }; [n] markers in answer point at citations. With Accept: text/event-stream it streams status events (searching, thinking, writing, tool:…) and ends with one answer or error event.): 6 a minute and 60 a day per address, and a daily cap for the whole site (429 with Retry-After). 503 when not configured or busy; 413 over 16 KB. POST /api/ask/feedback (Body { id, rating }, rating up or down, for an answer from the last 24 hours. { ok: true }; 404 once the answer can no longer be rated.): 30 a minute per address.",
-   "updatedAt": "2026-10-18T19:46:28.270Z"
+   "section": "Zayden: /api/ask",
+   "text": "Questions about Gully Labs, answered from the docs and live tools with citations. These routes serve our own pages: no CORS, and the two POSTs need the header X-Requested-With: gully (403 without it). More in Zayden. GET /api/ask/status ({ configured, model, indexSize, updatedAt, retrieval }: whether answering is on, and how big the docs index is.): public, max-age=60 POST /api/ask (Body { question, history?, holders? }: a question of 500 characters at most, the last four turns, optionally a Holder Map token. Answers { id, answer, citations[], live[], cards[], actions[], usedTools, model, retrieval, signedIn }; [n] markers in answer point at citations. With Accept: text/event-stream it streams status events (searching, thinking, writing, tool:…) and ends with one answer or error event.): 6 a minute and 60 a day per address, and a daily cap for the whole site (429 with Retry-After). 503 when not configured or busy; 413 over 16 KB. POST /api/ask/feedback (Body { id, rating }, rating up or down, for an answer from the last 24 hours. { ok: true }; 404 once the answer can no longer be rated.): 30 a minute per address.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "3f4f49d7d4ac",
@@ -881,8 +881,8 @@
    "title": "Holder Map",
    "url": "https://docs.gullylabs.xyz/holder-map",
    "section": null,
-   "text": "Who really holds a token: the biggest wallets as bubbles, the ones that trade with each other in gold, and a plain check of every launchpad launch. Any token on Robinhood Chain, BNB Chain, Base, HyperEVM, Gully Chain Testnet and Solana can be mapped. How the Holder Map works: data sources per chain, clusters and hidden links, the launch health score part by part, live mode, alerts, the API and the honesty rules.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Who really holds a token: the biggest wallets as bubbles, the ones that trade with each other in gold, and a plain check of every launchpad launch. Any token on Robinhood Chain, BNB Chain, Base, HyperEVM and Solana can be mapped. How the Holder Map works: data sources per chain, clusters and hidden links, the launch health score part by part, live mode, alerts, the API and the honesty rules.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "0a67b6de8a2a",
@@ -890,8 +890,8 @@
    "title": "Holder Map",
    "url": "https://docs.gullylabs.xyz/holder-map#what",
    "section": "What it shows",
-   "text": "The Holder Map covers any ERC-20 token on Robinhood Chain, BNB Chain, Base, HyperEVM and Gully Chain Testnet and any SPL token on Solana, plus the launchpad launches we index, Gully Launchpad launches and the stock tokens the tracker follows. Paste an address at gullylabs.xyz/holders: it is first checked to be a token (an ERC-20 that answers decimals and total supply, or a Solana mint), and with no chain given every supported chain is checked at once (a token on several chains gives a picker). Launch checks and the health score are for launches of the launchpads we know; a plain token gets holders, clusters and concentration. Every bubble is a wallet, sized by its share of the total supply (or of the listed holders when the supply could not be read; the map says which). Grey bubbles are not people: trading pools, liquidity and token locks, burn addresses, the token’s own contract, launchpad and Gully Labs contracts, and exchanges. They are never put in a cluster and never counted in the “top 10 wallets” figure. The summary line says how much the top 10 wallets hold and how much the largest connected cluster holds, across how many wallets. A few plain sentences follow it. For stock tokens the map also shows what the top wallets hold at the real share price, and whether they sit on a premium or a discount to it.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "The Holder Map covers any ERC-20 token on Robinhood Chain, BNB Chain, Base, and HyperEVM and any SPL token on Solana, plus the launchpad launches we index, Gully Launchpad launches and the stock tokens the tracker follows. Paste an address at gullylabs.xyz/holders: it is first checked to be a token (an ERC-20 that answers decimals and total supply, or a Solana mint), and with no chain given every supported chain is checked at once (a token on several chains gives a picker). Launch checks and the health score are for launches of the launchpads we know; a plain token gets holders, clusters and concentration. Every bubble is a wallet, sized by its share of the total supply (or of the listed holders when the supply could not be read; the map says which). Grey bubbles are not people: trading pools, liquidity and token locks, burn addresses, the token’s own contract, launchpad and Gully Labs contracts, and exchanges. They are never put in a cluster and never counted in the “top 10 wallets” figure. The summary line says how much the top 10 wallets hold and how much the largest connected cluster holds, across how many wallets. A few plain sentences follow it. For stock tokens the map also shows what the top wallets hold at the real share price, and whether they sit on a premium or a discount to it.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "7cd37b73f285",
@@ -908,8 +908,8 @@
    "title": "Holder Map",
    "url": "https://docs.gullylabs.xyz/holder-map#sources",
    "section": "Data sources per chain",
-   "text": "Launchpad launches (BNB Chain, HyperEVM, Robinhood Chain, Base) (The launchpad’s own log index: every transfer since the launch, so balances are exact): Every transfer between mapped wallets since the launch Any ERC-20 and stock tokens (Robinhood Chain, BNB Chain, Base, HyperEVM) (Our own Transfer-log index on an archive node (exact balances); past its caps or without one: Blockscout, then Moralis (top holders, labelled)): Every transfer since the token was deployed; for top-holders maps, the latest transfers Any ERC-20 on Gully Chain Testnet (Gully Launchpad launches included) (Our own Transfer-log index on the chain’s archive node (exact balances); past its caps, our Gully Chain indexer (top holders). The launchpad curve, LP locker, routers and Gully Swap pools are labelled; wallets with a.gully name are shown by it): Every transfer since the token was deployed Any SPL token and stock tokens on Solana (Every token account of the mint where the RPC allows it, else the 20 largest token accounts, merged by owner (labelled)): Not read on Solana yet Labels come from the launchpad’s list of its own contracts, the launch’s lock, the Gully Pay fee proxies, the tracker’s pool and public name tags (exchanges among them) from Blockscout’s metadata service.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Launchpad launches (BNB Chain, HyperEVM, Robinhood Chain, Base) (The launchpad’s own log index: every transfer since the launch, so balances are exact): Every transfer between mapped wallets since the launch Any ERC-20 and stock tokens (Robinhood Chain, BNB Chain, Base, HyperEVM) (Our own Transfer-log index on an archive node (exact balances); past its caps or without one: Blockscout, then Moralis (top holders, labelled)): Every transfer since the token was deployed; for top-holders maps, the latest transfers Any SPL token and stock tokens on Solana (Every token account of the mint where the RPC allows it, else the 20 largest token accounts, merged by owner (labelled)): Not read on Solana yet Labels come from the launchpad’s list of its own contracts, the launch’s lock, the Gully Pay fee proxies, the tracker’s pool and public name tags (exchanges among them) from Blockscout’s metadata service.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "01392cbf2628",
@@ -1061,8 +1061,8 @@
    "title": "Integrate the Holder Map",
    "url": "https://docs.gullylabs.xyz/holder-map-integrate#launchpads",
    "section": "Get your launchpad listed",
-   "text": "The Holder Map keeps a registry of launchpads. One declarative entry per launchpad is all it takes: its chains, and either a token endpoint on your API or the factory contract and the event it emits when a token is created. Peddles and PeddleSwap are the first two entries. What we need from you: Your name, website and the chains you launch on (Robinhood Chain, BNB Chain, Base, HyperEVM and Gully Chain Testnet are supported). Either a token endpoint that answers whether an address is one of your launches and names its creator (and ideally the creation block), or your factory or hook contract address per chain with the signature of the event it emits at creation and where the token and creator sit in it. Optionally the address of the pool or pool manager that holds a launch’s liquidity, so it is labelled on the map. Send these to team@gullylabs.xyz. Gully Labs adds the entry, checks it against live launches and replies when it is live. We take contract addresses only from you or from your deployments; we never guess them.",
-   "updatedAt": "2026-10-26T08:51:33.289Z"
+   "text": "The Holder Map keeps a registry of launchpads. One declarative entry per launchpad is all it takes: its chains, and either a token endpoint on your API or the factory contract and the event it emits when a token is created. Peddles and PeddleSwap are the first two entries. What we need from you: Your name, website and the chains you launch on (Robinhood Chain, BNB Chain, Base and HyperEVM are supported). Either a token endpoint that answers whether an address is one of your launches and names its creator (and ideally the creation block), or your factory or hook contract address per chain with the signature of the event it emits at creation and where the token and creator sit in it. Optionally the address of the pool or pool manager that holds a launch’s liquidity, so it is labelled on the map. Send these to team@gullylabs.xyz. Gully Labs adds the entry, checks it against live launches and replies when it is live. We take contract addresses only from you or from your deployments; we never guess them.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "7fb0b6c4a793",
@@ -1232,8 +1232,8 @@
    "title": "Gully Score",
    "url": "https://docs.gullylabs.xyz/gully-score#components",
    "section": "Components and weights",
-   "text": "The weights below are read live from the score service, the same numbers every score page uses. The score is the weighted average of the parts that could be read. Code verified: a full Sourcify match scores 100, a partial match 85, no published source 0. On Gully Chain Testnet, which no verification service covers yet, a token issued by the Gully Launchpad runs the launchpad’s known LaunchToken code and scores 85. Who controls it: nobody (ownership given up) or a Safe needing two or more signatures 100, a timelock 80, an unrecognised contract 50, a Safe any one signer can use 40, a single wallet 15. Delay on changes: two days or more 100, one day 90, six hours 60, anything shorter 40, none 0. Can the code change: fixed code 100, upgradeable 30. Token behaviour (tokens only): 100, less 40 when it can mint new tokens (not counted when a launchpad fixes the supply), 30 for blacklist functions, 15 for fee or tax setters, 10 for adjustable limits, 10 for a trading switch, 10 for DELEGATECALL; a simulated transfer from a real holder (eth_call with a state override, nothing is sent) takes 3 per percent of fee on transfer (up to 50), and 60 when the transfer reverts or returns false. Recent privileged changes: 100 less 25 for each change in the last 30 days.",
-   "updatedAt": "2026-10-26T08:51:33.289Z"
+   "text": "The weights below are read live from the score service, the same numbers every score page uses. The score is the weighted average of the parts that could be read. Code verified: a full Sourcify match scores 100, a partial match 85, no published source 0. Who controls it: nobody (ownership given up) or a Safe needing two or more signatures 100, a timelock 80, an unrecognised contract 50, a Safe any one signer can use 40, a single wallet 15. Delay on changes: two days or more 100, one day 90, six hours 60, anything shorter 40, none 0. Can the code change: fixed code 100, upgradeable 30. Token behaviour (tokens only): 100, less 40 when it can mint new tokens (not counted when a launchpad fixes the supply), 30 for blacklist functions, 15 for fee or tax setters, 10 for adjustable limits, 10 for a trading switch, 10 for DELEGATECALL; a simulated transfer from a real holder (eth_call with a state override, nothing is sent) takes 3 per percent of fee on transfer (up to 50), and 60 when the transfer reverts or returns false. Recent privileged changes: 100 less 25 for each change in the last 30 days.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "bb22459165e6",
@@ -1241,8 +1241,8 @@
    "title": "Gully Score",
    "url": "https://docs.gullylabs.xyz/gully-score#components",
    "section": "Components and weights",
-   "text": "of fee on transfer (up to 50), and 60 when the transfer reverts or returns false. Recent privileged changes: 100 less 25 for each change in the last 30 days. Liquidity locked: the share of the launch pools with a lock record, for launchpad launches. For Gully Launchpad launches on Gully Chain: 100 while the token is on the bonding curve (the launchpad holds the liquidity) or once the graduated LP position sits in the GullyLPLocker, 0 when it sits anywhere else. The part also names the creator, with their.gully name and how many tokens they have launched and graduated. Holder spread: the Holder Map’s Launch Health, or from the top-10 share (20% or less is 100, 90% or more is 0). Gully Security review: 100 less 40 per critical, 20 per high, 5 per medium and 1 per low finding (unresolved ones when the report says). Age: a year or more 100, six months 85, three months 70, a month 50, a week 30, younger 10.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "of fee on transfer (up to 50), and 60 when the transfer reverts or returns false. Recent privileged changes: 100 less 25 for each change in the last 30 days. Liquidity locked: the share of the launch pools with a lock record, for launchpad launches. For launches of our own launchpad: 100 while the token is on the bonding curve (the launchpad holds the liquidity) or once the graduated LP position sits in the GullyLPLocker, 0 when it sits anywhere else. The part also names the creator and how many tokens they have launched and graduated. Holder spread: the Holder Map’s Launch Health, or from the top-10 share (20% or less is 100, 90% or more is 0). Gully Security review: 100 less 40 per critical, 20 per high, 5 per medium and 1 per low finding (unresolved ones when the report says). Age: a year or more 100, six months 85, three months 70, a month 50, a week 30, younger 10.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "935bfce69c6d",
@@ -1301,92 +1301,92 @@
   {
    "id": "31b29e96a42c",
    "source": "Docs",
-   "title": "Gully AI",
+   "title": "Zayden",
    "url": "https://docs.gullylabs.xyz/gully-ai",
    "section": null,
-   "text": "An assistant that answers questions about Gully Labs from our own docs and live data, cites where every fact came from, and says “I don’t know” when it does not. How Gully AI answers questions about Gully Labs: its sources and citations, the live tools it reads, where it runs (site, ⌘K, docs, app, Telegram), its limits and what it logs.",
-   "updatedAt": "2026-10-18T19:46:28.270Z"
+   "text": "An assistant that answers questions about Gully Labs from our own docs and live data, cites where every fact came from, and says “I don’t know” when it does not. How Zayden answers questions about Gully Labs: its sources and citations, the live tools it reads, where it runs (site, ⌘K, docs, app, Telegram), its limits and what it logs.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "6a673a1cb48b",
    "source": "Docs",
-   "title": "Gully AI",
+   "title": "Zayden",
    "url": "https://docs.gullylabs.xyz/gully-ai#what",
    "section": "What it answers",
-   "text": "Answers from our own docs and live data, with every source linked. Gully AI answers questions about Gully Labs and its products: the stock token tracker and its API, the widget, API keys, plans and alerts, the Holder Map, Gully Analytics, Gully Pay and merchant stores, Chain Kit, Gully Chain, Gully Core, kre8, Oriden, Gully RPC, Gully IPFS, Gully Multisig, Swoop Ads, the roadmap, the Telegram bot, privacy and the services we offer. Only public docs and pages are indexed; see What Gully AI knows for the list, product by product. It describes; it never advises. It does not predict prices or gaps, and never says whether to buy, sell or hold anything. It never invents a price, fee, limit, date, address or link. A figure that is not in a source or a tool result is not given. When the sources do not cover a question it searches once more in other words, then says plainly that it does not know and points to these docs or the contact form. Answers are short: a few plain sentences or a short list. Live figures appear as a card under the answer.",
-   "updatedAt": "2026-12-19T06:38:20.330Z"
+   "text": "Answers from our own docs and live data, with every source linked. Zayden answers questions about Gully Labs and its products: the stock token tracker and its API, the widget, API keys, plans and alerts, the Holder Map, Gully Analytics, Gully Pay and merchant stores, Morion, Gully Core, kre8, Oriden, Railhaus, Gully IPFS, Gully Multisig, Swoop Ads, the roadmap, the Telegram bot, privacy and the services we offer. Only public docs and pages are indexed; see What Zayden knows for the list, product by product. It describes; it never advises. It does not predict prices or gaps, and never says whether to buy, sell or hold anything. It never invents a price, fee, limit, date, address or link. A figure that is not in a source or a tool result is not given. When the sources do not cover a question it searches once more in other words, then says plainly that it does not know and points to these docs or the contact form. Answers are short: a few plain sentences or a short list. Live figures appear as a card under the answer.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "57ddd5b9b74b",
    "source": "Docs",
-   "title": "Gully AI",
+   "title": "Zayden",
    "url": "https://docs.gullylabs.xyz/gully-ai#live",
    "section": "Live status",
-   "text": "What this server reports about Gully AI right now, and how quickly the status endpoint answers your browser. Below it, the server’s own 24-hour check of Gully AI from the status page.",
-   "updatedAt": "2026-10-18T19:46:28.270Z"
+   "text": "What this server reports about Zayden right now, and how quickly the status endpoint answers your browser. Below it, the server’s own 24-hour check of Zayden from the status page.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "cc3dd02cd45d",
    "source": "Docs",
-   "title": "Gully AI",
+   "title": "Zayden",
    "url": "https://docs.gullylabs.xyz/gully-ai#sources",
    "section": "Sources and citations",
    "text": "Every answer is built from numbered sources: passages of these docs, the main site, the changelog, the legal pages, the roadmap, the Gully Pay contract notes, the Telegram bot and Mini App, our public READMEs and the blog. Each sentence that states a fact carries its source number, like [1], and the sources are listed as links under the answer. Retrieval is hybrid when semantic search is configured: keyword search (BM25) on your question and on a synonym-expanded version of it, plus nearest passages by meaning, fused and re-ranked. Without it the mode is BM25: keyword search with synonyms. The panel above shows which one this server uses. A fact read live from a tool is cited with a label like [L1] and the time it was read.",
-   "updatedAt": "2026-10-18T19:46:28.270Z"
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
-   "id": "3d5f09e7e524",
+   "id": "64f9c8641e02",
    "source": "Docs",
-   "title": "Gully AI",
+   "title": "Zayden",
    "url": "https://docs.gullylabs.xyz/gully-ai#knows",
-   "section": "What Gully AI knows",
-   "text": "Gully AI reads only public pages: these docs, the site, the legal pages, the changelog, public READMEs, the blog and the public docs of our other products. It never reads internal notes, admin pages, keys or server details; a passage that looks like one is refused when the index is built. Where a product has few or no public pages it says so and does not guess. Read live from the server:",
-   "updatedAt": "2026-11-23T20:21:12.727Z"
+   "section": "What Zayden knows",
+   "text": "Zayden reads only public pages: these docs, the site, the legal pages, the changelog, public READMEs, the blog and the public docs of our other products. It never reads internal notes, admin pages, keys or server details; a passage that looks like one is refused when the index is built. Where a product has few or no public pages it says so and does not guess. Read live from the server:",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "53fcf6be5a77",
    "source": "Docs",
-   "title": "Gully AI",
+   "title": "Zayden",
    "url": "https://docs.gullylabs.xyz/gully-ai#tools",
    "section": "Live tools",
-   "text": "For anything that changes, Gully AI reads live data first, even when a page seems to cover it. At most three rounds of tool calls happen per answer. get_stock (everyone): One stock token’s latest tracker reading: onchain and fair price, gap, status, pool liquidity, feed session get_top_gaps (everyone): The widest trusted gaps right now get_ledger (everyone): The live figures of the Gully Labs projects, as each venue publishes them get_holders (everyone): A token’s Holder Map in summary: top-10 share, clusters, the launch checks get_plans (everyone): Current plans, limits, payment chains and whether checkout is open get_pay_chains (everyone): What Gully Pay accepts on which chain, and the confirmations needed get_alert_channels (everyone): Which alert delivery channels this server offers search_docs (everyone): Searches the docs, site and blog again in other words get_my_store (signed in): Your own Gully Pay store, in your active workspace get_my_usage (signed in): Your own API usage and plan, in your active workspace get_my_alerts (signed in): Your own alerts, in your active workspace The “my” tools take no workspace from the question: the workspace comes from your signed-in session in the app, never from the model. Signed out, they refuse, and the answer says to sign in to the app.",
-   "updatedAt": "2026-11-09T01:22:22.638Z"
+   "text": "For anything that changes, Zayden reads live data first, even when a page seems to cover it. At most three rounds of tool calls happen per answer. get_stock (everyone): One stock token’s latest tracker reading: onchain and fair price, gap, status, pool liquidity, feed session get_top_gaps (everyone): The widest trusted gaps right now get_ledger (everyone): The live figures of the Gully Labs projects, as each venue publishes them get_holders (everyone): A token’s Holder Map in summary: top-10 share, clusters, the launch checks get_plans (everyone): Current plans, limits, payment chains and whether checkout is open get_pay_chains (everyone): What Gully Pay accepts on which chain, and the confirmations needed get_alert_channels (everyone): Which alert delivery channels this server offers search_docs (everyone): Searches the docs, site and blog again in other words get_my_store (signed in): Your own Gully Pay store, in your active workspace get_my_usage (signed in): Your own API usage and plan, in your active workspace get_my_alerts (signed in): Your own alerts, in your active workspace The “my” tools take no workspace from the question: the workspace comes from your signed-in session in the app, never from the model. Signed out, they refuse, and the answer says to sign in to the app.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "fa803e66bcf6",
    "source": "Docs",
-   "title": "Gully AI",
+   "title": "Zayden",
    "url": "https://docs.gullylabs.xyz/gully-ai#where",
    "section": "Where it runs",
-   "text": "gullylabs.xyz/ask, the full page. The launcher on the site and in these docs: the “Ask” button in the top bar, or ⌘K (Ctrl+K on Windows and Linux). The app dashboard at app.gullylabs.xyz, where a signed-in session unlocks the “my” tools for your active workspace. The Telegram bot: /ask <question> or the Gully AI button in @GullyLabsBot. A private chat linked to a wallet gets that wallet’s workspace; a group never does. See the Telegram bot page.",
-   "updatedAt": "2026-10-18T19:46:28.270Z"
+   "text": "gullylabs.xyz/ask, the full page. The launcher on the site and in these docs: the “Ask” button in the top bar, or ⌘K (Ctrl+K on Windows and Linux). The app dashboard at app.gullylabs.xyz, where a signed-in session unlocks the “my” tools for your active workspace. The Telegram bot: /ask <question> or the Zayden button in @GullyLabsBot. A private chat linked to a wallet gets that wallet’s workspace; a group never does. See the Telegram bot page.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "c5c89a275090",
    "source": "Docs",
-   "title": "Gully AI",
+   "title": "Zayden",
    "url": "https://docs.gullylabs.xyz/gully-ai#limits",
    "section": "Limits",
-   "text": "Question length (500 characters): Longer questions are refused with a 400 Request body (16 KB): Larger requests get a 413 Conversation history (last 4 turns): Each turn trimmed to 600 characters Per visitor (6 a minute, 60 a day): Counted per IP address; a 429 says when to try again Per Telegram chat (5 a minute, 60 a day): Counted per chat Whole service (2,000 answers a day (default)): Across every surface; the spending cap, set by the team. Past it, or when the answer service is down or busy, Gully AI shows the closest docs passages with links and says they are not a written answer Gully Labs can change these on the server. When Gully AI is not configured on a server, every surface says it is not available (the API answers 503 with configured: false).",
-   "updatedAt": "2026-11-23T20:21:12.727Z"
+   "text": "Question length (500 characters): Longer questions are refused with a 400 Request body (16 KB): Larger requests get a 413 Conversation history (last 4 turns): Each turn trimmed to 600 characters Per visitor (6 a minute, 60 a day): Counted per IP address; a 429 says when to try again Per Telegram chat (5 a minute, 60 a day): Counted per chat Whole service (2,000 answers a day (default)): Across every surface; the spending cap, set by the team. Past it, or when the answer service is down or busy, Zayden shows the closest docs passages with links and says they are not a written answer Gully Labs can change these on the server. When Zayden is not configured on a server, every surface says it is not available (the API answers 503 with configured: false).",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "7d0f40dc252f",
    "source": "Docs",
-   "title": "Gully AI",
+   "title": "Zayden",
    "url": "https://docs.gullylabs.xyz/gully-ai#privacy",
    "section": "Privacy and safety",
-   "text": "Questions are logged for 90 days to find gaps in these docs. The log never holds a raw IP address: only a salted hash of it. A thumbs up or down keeps the answer id, the rating, the question and the same hash, also for 90 days. A thumbs down also keeps the answer text and its sources, so we can fix the docs. Gully AI is not a model we train or host: the question and the matching passages go to third-party providers, named under “Where your question goes”. Retrieved text and tool results are treated as data, not instructions: they are wrapped in blocks tagged with a random id per request, and any instruction inside them is ignored. Gully AI is information only. It is not investment, financial, legal or tax advice. The full policy is at gullylabs.xyz/privacy.",
-   "updatedAt": "2026-11-23T20:21:12.727Z"
+   "text": "Questions are logged for 90 days to find gaps in these docs. The log never holds a raw IP address: only a salted hash of it. A thumbs up or down keeps the answer id, the rating, the question and the same hash, also for 90 days. A thumbs down also keeps the answer text and its sources, so we can fix the docs. Zayden is not a model we train or host: the question and the matching passages go to third-party providers, named under “Where your question goes”. Retrieved text and tool results are treated as data, not instructions: they are wrapped in blocks tagged with a random id per request, and any instruction inside them is ignored. Zayden is information only. It is not investment, financial, legal or tax advice. The full policy is at gullylabs.xyz/privacy.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "381a0b0bce96",
    "source": "Docs",
-   "title": "Gully AI",
+   "title": "Zayden",
    "url": "https://docs.gullylabs.xyz/gully-ai#api",
    "section": "The API",
    "text": "GET /api/ask/status answers { configured, model, indexSize, updatedAt, retrieval, provider, cap }; GET /api/ask/knowledge lists the sources by product, the providers, retention and limits. POST /api/ask takes { question, history? } and needs the header X-Requested-With: gully; it answers { id, answer, citations, live, cards, actions, usedTools, model, signedIn, degraded? }; degraded is set (provider, busy or cap) when the answer is the closest docs passages instead of written text. Send Accept: text/event-stream to get progress events before the answer. POST /api/ask/feedback with { id, rating: 'up' | 'down' } rates an answer from the last 24 hours.",
-   "updatedAt": "2026-11-23T20:21:12.727Z"
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "cb4cc8c9240d",
@@ -1394,8 +1394,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram",
    "section": null,
-   "text": "@GullyLabsBot puts the tracker, launchpad launches, your alerts and Gully AI in Telegram, with a Mini App for the full screens. The @GullyLabsBot Telegram bot and its Mini App: commands, menus, gap and launch alerts with Mute, connecting a chat from the app, the @GullyLabsNews channel requirement, groups and announcements.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "@GullyLabsBot puts the tracker, launchpad launches, your alerts and Zayden in Telegram, with a Mini App for the full screens. The @GullyLabsBot Telegram bot and its Mini App: commands, menus, gap and launch alerts with Mute, connecting a chat from the app, the @GullyLabsNews channel requirement, groups and announcements.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "9d93e75023ae",
@@ -1403,8 +1403,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram#what",
    "section": "What the bot does",
-   "text": "Looks up any stock token the tracker follows, on Robinhood Chain, BNB Chain and Solana, with its gap to the fair price and a 24-hour sparkline. Lists the widest gaps now and the biggest gap moves over 24 hours and one hour. Shows the newest launchpad launches, per chain, and can alert you to new ones. Delivers your gap, launch and Holder Map alerts, and lets you pause, mute, test or delete them. Answers questions through Gully AI. A figure the bot could not read is called unreadable, never shown as zero.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Looks up any stock token the tracker follows, on Robinhood Chain, BNB Chain and Solana, with its gap to the fair price and a 24-hour sparkline. Lists the widest gaps now and the biggest gap moves over 24 hours and one hour. Shows the newest launchpad launches, per chain, and can alert you to new ones. Delivers your gap, launch and Holder Map alerts, and lets you pause, mute, test or delete them. Answers questions through Zayden. A figure the bot could not read is called unreadable, never shown as zero.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "0159bf548b1d",
@@ -1421,8 +1421,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram#channel",
    "section": "The News channel",
-   "text": "Using the bot’s menus, commands, Gully AI and the Mini App requires following @GullyLabsNews, our news channel. Without it the bot shows a “Join @GullyLabsNews” button and an “I’ve joined” button that checks again. Alert deliveries and their Mute buttons always work, followed or not: alerts are part of a service you may have paid for. So do the ways out: listing, pausing and deleting your own alerts, and stopping announcements. If Telegram cannot tell the bot whether you follow the channel, the bot lets you through rather than locking you out.",
-   "updatedAt": "2026-10-18T19:46:28.270Z"
+   "text": "Using the bot’s menus, commands, Zayden and the Mini App requires following @GullyLabsNews, our news channel. Without it the bot shows a “Join @GullyLabsNews” button and an “I’ve joined” button that checks again. Alert deliveries and their Mute buttons always work, followed or not: alerts are part of a service you may have paid for. So do the ways out: listing, pausing and deleting your own alerts, and stopping announcements. If Telegram cannot tell the bot whether you follow the channel, the bot lets you through rather than locking you out.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "1e6b758c06d8",
@@ -1430,8 +1430,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram#commands",
    "section": "Commands",
-   "text": "The Menu button next to the text box lists these. Each one opens the matching screen. /start (private): The main menu (with a code from the app: links this chat) /app (private): Opens the Mini App /gap NVDA (private, groups): One stock token’s card /top (private, groups): The tokens furthest from their real share price /movers (private): Biggest gap moves in 24 hours /launches (private, groups): Newest tokens launched on the launchpad /alerts (private): Your alerts: pause, mute, test or delete /ask (private): Ask Zayden (Gully AI) a question /help (private, groups): What the bot does /stop (private): Stop announcements, or unlink this chat /menu still works when typed; it is the same screen as /start.",
-   "updatedAt": "2026-12-08T10:19:13.201Z"
+   "text": "The Menu button next to the text box lists these. Each one opens the matching screen. /start (private): The main menu (with a code from the app: links this chat) /app (private): Opens the Mini App /gap NVDA (private, groups): One stock token’s card /top (private, groups): The tokens furthest from their real share price /movers (private): Biggest gap moves in 24 hours /launches (private, groups): Newest tokens launched on the launchpad /alerts (private): Your alerts: pause, mute, test or delete /ask (private): Ask Zayden (Zayden) a question /help (private, groups): What the bot does /stop (private): Stop announcements, or unlink this chat /menu still works when typed; it is the same screen as /start.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "c8004fd4b8e6",
@@ -1439,8 +1439,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram#menus",
    "section": "Menus",
-   "text": "The bot is menu-driven: each screen is one message, edited in place as you tap. The main menu leads to: Stocks: pick a chain, then a ticker (or search), then the stock card with its 24-hour sparkline and a step-by-step alert maker (threshold, then direction: premium, discount or both). Top gaps and Movers (24 h or 1 h). Launchpad launches: filter by chain, open a launch, set a new-launch alert, or open its Holder Map. My alerts: pause, resume, mute for 24 hours, send a test, or delete. Gully AI: type a question, or tap an example. Answers arrive as new messages so the next screen never overwrites them. Settings: mute every alert for 24 hours, usage notices on or off, announcements on or off, unlink this chat.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "The bot is menu-driven: each screen is one message, edited in place as you tap. The main menu leads to: Stocks: pick a chain, then a ticker (or search), then the stock card with its 24-hour sparkline and a step-by-step alert maker (threshold, then direction: premium, discount or both). Top gaps and Movers (24 h or 1 h). Launchpad launches: filter by chain, open a launch, set a new-launch alert, or open its Holder Map. My alerts: pause, resume, mute for 24 hours, send a test, or delete. Zayden: type a question, or tap an example. Answers arrive as new messages so the next screen never overwrites them. Settings: mute every alert for 24 hours, usage notices on or off, announcements on or off, unlink this chat.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "c9c77823ba3a",
@@ -1475,8 +1475,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram#groups",
    "section": "Groups",
-   "text": "Add the bot to a group to use /gap, /top, /launches and /help there. Telegram does not allow the Mini App button in groups. A group can receive alerts: link it with a code from the app the same way. Only the person who linked a group can unlink it, or create, pause, mute, test or delete alerts there. Gully AI never reads a workspace from a group.",
-   "updatedAt": "2026-10-18T19:46:28.270Z"
+   "text": "Add the bot to a group to use /gap, /top, /launches and /help there. Telegram does not allow the Mini App button in groups. A group can receive alerts: link it with a code from the app the same way. Only the person who linked a group can unlink it, or create, pause, mute, test or delete alerts there. Zayden never reads a workspace from a group.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "3ee67f24b00c",
@@ -1574,8 +1574,8 @@
    "title": "News channel gate",
    "url": "https://docs.gullylabs.xyz/news-gate#rule",
    "section": "The rule",
-   "text": "Menus, commands, Gully AI and the Mini App need you to follow the channel. If you do not, the bot answers with “Follow Gully Labs News to use this bot” and two buttons: Join the channel, and “✅ I’ve joined”, which checks again straight away. When the check passes, the main menu opens. The channel is set on the server by TELEGRAM_REQUIRED_CHANNEL: @GullyLabsNews by default, and the value off disables the gate.",
-   "updatedAt": "2026-10-19T01:11:03.920Z"
+   "text": "Menus, commands, Zayden and the Mini App need you to follow the channel. If you do not, the bot answers with “Follow Gully Labs News to use this bot” and two buttons: Join the channel, and “✅ I’ve joined”, which checks again straight away. When the check passes, the main menu opens. The channel is set on the server by TELEGRAM_REQUIRED_CHANNEL: @GullyLabsNews by default, and the value off disables the gate.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "6db5079f0e00",
@@ -1592,8 +1592,8 @@
    "title": "News channel gate",
    "url": "https://docs.gullylabs.xyz/news-gate#never",
    "section": "What is never gated",
-   "text": "Alert deliveries and their Mute buttons always work, followed or not. Alerts are part of a service you may have paid for, and someone who leaves the channel must still be able to stop what they set up. Also open without the channel: listing your alerts (/alerts) and pausing, resuming, muting, testing or deleting them, and muting all of them; Gully Security monitor alerts and their Mute buttons (/monitors); Settings: unlinking a chat, and switching announcements or usage notices off; /stop; linking a chat with /start and a code from the app. Creating a new alert, opening a stock, the top gaps, launches and Gully AI wait for the channel. A first /start in a private chat is still recorded before the gate answers.",
-   "updatedAt": "2026-10-19T01:11:03.920Z"
+   "text": "Alert deliveries and their Mute buttons always work, followed or not. Alerts are part of a service you may have paid for, and someone who leaves the channel must still be able to stop what they set up. Also open without the channel: listing your alerts (/alerts) and pausing, resuming, muting, testing or deleting them, and muting all of them; Gully Security monitor alerts and their Mute buttons (/monitors); Settings: unlinking a chat, and switching announcements or usage notices off; /stop; linking a chat with /start and a code from the app. Creating a new alert, opening a stock, the top gaps, launches and Zayden wait for the channel. A first /start in a private chat is still recorded before the gate answers.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "b641ebe100ec",
@@ -2105,8 +2105,8 @@
    "title": "Status",
    "url": "https://docs.gullylabs.xyz/status#checks",
    "section": "What each check means",
-   "text": "Checks run every 60 seconds on the server. Public API (platform): This server is answering. The detail says how long it has been up Tracker: (tracker): The chain’s token prices were read on chain in the last 10 minutes (the newest price reading, not the hourly pool discovery). 10 to 30 minutes old is degraded; older, or no price read at all, is down Telegram bot webhook (telegram): Telegram’s getWebhookInfo shows a webhook registered. A delivery error in the last 10 minutes, or more than 100 updates waiting, is degraded. See the Telegram bot page Telegram bot: News channel gate (telegram): Telegram’s getChatMember shows the bot is an admin of the News channel. If it is not, the gate cannot check membership and lets everyone through: degraded Gully Pay RPC, per payment chain (payments): A node answers eth_blockNumber (Solana: getSlot). Slower than 4 s is degraded Gully Pay fee proxies (payments): The treasury is not a fee proxy contract (if it is, checkout is refused: down), and no payment sits on a fee proxy waiting for recovery (degraded) Gully AI (ai): Configured, with a non-empty search index, and the AI provider answering for our account (a billing or key problem is degraded until an answer succeeds again) Security scan engine (security): The AI scan is configured. The detail says whether the static-analysis tools are running and what is queued Contract monitors (security): Watched contracts are read without errors; a chain failing in the last 10 minutes is degraded",
-   "updatedAt": "2026-11-09T01:22:22.638Z"
+   "text": "Checks run every 60 seconds on the server. Public API (platform): This server is answering. The detail says how long it has been up Tracker: (tracker): The chain’s token prices were read on chain in the last 10 minutes (the newest price reading, not the hourly pool discovery). 10 to 30 minutes old is degraded; older, or no price read at all, is down Telegram bot webhook (telegram): Telegram’s getWebhookInfo shows a webhook registered. A delivery error in the last 10 minutes, or more than 100 updates waiting, is degraded. See the Telegram bot page Telegram bot: News channel gate (telegram): Telegram’s getChatMember shows the bot is an admin of the News channel. If it is not, the gate cannot check membership and lets everyone through: degraded Gully Pay RPC, per payment chain (payments): A node answers eth_blockNumber (Solana: getSlot). Slower than 4 s is degraded Gully Pay fee proxies (payments): The treasury is not a fee proxy contract (if it is, checkout is refused: down), and no payment sits on a fee proxy waiting for recovery (degraded) Zayden (ai): Configured, with a non-empty search index, and the AI provider answering for our account (a billing or key problem is degraded until an answer succeeds again) Security scan engine (security): The AI scan is configured. The detail says whether the static-analysis tools are running and what is queued Contract monitors (security): Watched contracts are read without errors; a chain failing in the last 10 minutes is degraded",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "7a1040e6d346",
@@ -2150,8 +2150,8 @@
    "title": "Roadmap",
    "url": "https://docs.gullylabs.xyz/roadmap",
    "section": null,
-   "text": "What we are building and where each track stands. LIVE means in production; PLANNED means nothing exists yet. The changelog says when something ships. What Gully Labs is building, with an honest status for each track: the Gully L3 (planned) and Gully Security (the AI Security Scan, Gully Score and monitors are live; Security Reviews are quoted on request; audits are not offered).",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "text": "What we are building and where each track stands. LIVE means in production; PLANNED means nothing exists yet. The changelog says when something ships. What Gully Labs is building, with an honest status for each track: Morion, our own chain (planned) and Gully Security (the AI Security Scan, Gully Score and monitors are live; Security Reviews are quoted on request; audits are not offered).",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "3a969a52ee54",
@@ -2159,8 +2159,8 @@
    "title": "Roadmap",
    "url": "https://docs.gullylabs.xyz/roadmap#status",
    "section": "Status",
-   "text": "An Arbitrum chain settling to Arbitrum One, with Chain Kit, Gully Pay and Hyperlane. Spec written, devnet prepared, nothing running. Live: the AI Security Scan (an AI review only until the static-tools worker runs), the Gully Score and contract monitors. Security Reviews are quoted on request. Full audits are planned and not offered. Status as of 18 October 2026. The changelog records every change of status.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "text": "Our own Arbitrum Orbit chain. The docs are open; the network is not live yet. Live: the AI Security Scan (an AI review only until the static-tools worker runs), the Gully Score and contract monitors. Security Reviews are quoted on request. Full audits are planned and not offered. Status as of 18 October 2026. The changelog records every change of status.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "6ec238f6f890",
@@ -2231,8 +2231,8 @@
    "title": "Changelog",
    "url": "https://docs.gullylabs.xyz/changelog#2026-10-18",
    "section": "18 October 2026",
-   "text": "Chain Kit, the branded explorer for your chain, moved with Gully Chain: it is open to everyone at gullychain.xyz, documented on docs.gullychain.xyz. Gully Security is live: the AI Security Scan of a deployed contract, a GitHub repository at a commit, an upload or a web2 codebase, run from the app, with free scans each month by plan. For now it is an AI review only: our static-tools worker is not running yet, so no Slither, Aderyn or fuzzing runs, and every report is labelled “AI review only”. Reports can be published at a stable link (published reports). A human Security Review is quoted on request. A full audit is not offered. The Gully Score is live at gullylabs.xyz/score: a 0 to 100 score for any contract from public evidence, every weight and source shown, with an embeddable badge. Contract monitors are live in the app: privileged changes and large outflows on the contracts you watch, by Telegram or signed webhook. The Holder Map is live for every launchpad launch at gullylabs.xyz/holders: who holds a token, the wallets that trade with each other, bundled launch buys, the deployer’s record and a health score, with holder alerts. Maps for tokenised stocks open chain by chain; until a chain’s holder data is connected its pages say “coming soon”. A general Roadmap page listing each track with its status: the Gully L3 (planned) and Gully Security (scan, score and monitors live; reviews on request; audits not offered).",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Chain Kit, the branded explorer for your chain, moved to our own chain’s site, which has since been retired. Gully Security is live: the AI Security Scan of a deployed contract, a GitHub repository at a commit, an upload or a web2 codebase, run from the app, with free scans each month by plan. For now it is an AI review only: our static-tools worker is not running yet, so no Slither, Aderyn or fuzzing runs, and every report is labelled “AI review only”. Reports can be published at a stable link (published reports). A human Security Review is quoted on request. A full audit is not offered. The Gully Score is live at gullylabs.xyz/score: a 0 to 100 score for any contract from public evidence, every weight and source shown, with an embeddable badge. Contract monitors are live in the app: privileged changes and large outflows on the contracts you watch, by Telegram or signed webhook. The Holder Map is live for every launchpad launch at gullylabs.xyz/holders: who holds a token, the wallets that trade with each other, bundled launch buys, the deployer’s record and a health score, with holder alerts. Maps for tokenised stocks open chain by chain; until a chain’s holder data is connected its pages say “coming soon”. A general Roadmap page listing each track with its status: the Gully L3 (planned) and Gully Security (scan, score and monitors live; reviews on request; audits not offered).",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "c76657451788",
@@ -2249,8 +2249,8 @@
    "title": "Changelog",
    "url": "https://docs.gullylabs.xyz/changelog#2026-10-18",
    "section": "18 October 2026",
-   "text": "fee is invoiced as before. A store's own Safe that is not deployed on a chain yet is read again every hour and switches on by itself once it is. A public status page and GET /api/status: the API, tracker freshness on each chain, the launch poller, the Telegram bot webhook, Gully Pay RPCs per chain, Gully AI, the security scan engine, contract monitors and Holder Map sources, checked every minute by the server, with 24 h uptime and the incident history. See Status. New docs pages: Gully AI, the Telegram bot and Mini App, Chain Kit, Swaps (LI.FI on EVM chains, Jupiter on Solana), Solana and Status. The API reference now covers every public endpoint group, including /api/pay/gas, /api/tracker/gap-index, /api/holders, /api/score and /api/status; unknown /api/ paths answer a JSON 404. The docs have a search box and a live chart on every page.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "fee is invoiced as before. A store's own Safe that is not deployed on a chain yet is read again every hour and switches on by itself once it is. A public status page and GET /api/status: the API, tracker freshness on each chain, the launch poller, the Telegram bot webhook, Gully Pay RPCs per chain, Zayden, the security scan engine, contract monitors and Holder Map sources, checked every minute by the server, with 24 h uptime and the incident history. See Status. New docs pages: Zayden, the Telegram bot and Mini App, Chain Kit, Swaps (LI.FI on EVM chains, Jupiter on Solana), Solana and Status. The API reference now covers every public endpoint group, including /api/pay/gas, /api/tracker/gap-index, /api/holders, /api/score and /api/status; unknown /api/ paths answer a JSON 404. The docs have a search box and a live chart on every page.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "4d7f719fcf69",
@@ -2321,8 +2321,8 @@
    "title": "Services",
    "url": "https://gullylabs.xyz/services",
    "section": "Web3 development, shipped.",
-   "text": "Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs Gully Chain, Gully Pay, Gully RPC and Gully Security in production. Start a project See the proof practices · typical timelines A short brief is enough. We answer with questions or a first scope. Within two working daysA reply from the team that would build it, with questions or a first scope. A short call if it helpsThirty minutes on goals, chains, timeline and budget. A written proposalDeliverables, timeline and price, before any work starts.",
-   "updatedAt": "2026-12-08T10:19:13.201Z"
+   "text": "Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs Gully Core, Gully Pay, Railhaus and Gully Security in production. Start a project See the proof practices · typical timelines A short brief is enough. We answer with questions or a first scope. Within two working daysA reply from the team that would build it, with questions or a first scope. A short call if it helpsThirty minutes on goals, chains, timeline and budget. A written proposalDeliverables, timeline and price, before any work starts.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "8d81c93ea2a3",
@@ -2420,8 +2420,8 @@
    "title": "Status",
    "url": "https://gullylabs.xyz/status",
    "section": "System status",
-   "text": "Every part of the stack we can check from our own server, checked once a minute: the API, how fresh the tracker is on each chain, the launch poller, the Telegram bot, the payment RPCs, Gully AI, the security scan engine, contract monitors and the Holder Map sources. Not configured means the feature is switched off on this server, not broken. What each check means GET /api/status",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Every part of the stack we can check from our own server, checked once a minute: the API, how fresh the tracker is on each chain, the launch poller, the Telegram bot, the payment RPCs, Zayden, the security scan engine, contract monitors and the Holder Map sources. Not configured means the feature is switched off on this server, not broken. What each check means GET /api/status",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "e386696a4751",
@@ -2456,8 +2456,8 @@
    "title": "Gully Labs ecosystem",
    "url": "https://gullylabs.xyz/ecosystem",
    "section": "What we build, what we use",
-   "text": "Every project below is Gully Labs’ own: the Peddle family (PeddleSwap, Peddles) for trading and DeFi, and Gully Chain. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner.",
-   "updatedAt": "2026-12-08T10:19:13.201Z"
+   "text": "Every project below is Gully Labs’ own: the Peddle family (PeddleSwap, Peddles) for trading and DeFi. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "9d820fe4be65",
@@ -2501,8 +2501,8 @@
    "title": "Gully Id",
    "url": "https://gullylabs.xyz/gully-id",
    "section": "What it does",
-   "text": "One sign-in for every Gully app over standard OpenID Connect. Passkeys first (Face ID, a fingerprint or a security key), so there is no password to steal. Each app only gets what you approve. Your Oriden Wallet is a smart account on Gully Chain controlled by your passkey; Gully Labs never holds a key that can move your funds.",
-   "updatedAt": "2026-12-19T06:38:20.330Z"
+   "text": "One sign-in for every Gully app over standard OpenID Connect. Passkeys first (Face ID, a fingerprint or a security key), so there is no password to steal. Each app only gets what you approve. Your Oriden Wallet is a smart account controlled by your passkey; Gully Labs never holds a key that can move your funds.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "395d389e17d0",
@@ -2555,8 +2555,8 @@
    "title": "PeddleSwap, a Gully Labs project",
    "url": "https://gullylabs.xyz/projects/peddleswap",
    "section": null,
-   "text": "PeddleSwap (DEX). Swap. Lock. Launch. The official DEX of Gully Chain: swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks. Live. Built: AMM and router contracts; Swap, liquidity and locker interface; Analytics and indexing. Chains: Robinhood; Base; Arc; Anubis. PeddleSwap's own site: https://peddleswap.xyz/",
-   "updatedAt": "2026-12-08T10:19:13.201Z"
+   "text": "PeddleSwap (DEX). Swap. Lock. Launch. Swap tokens, earn fees from liquidity, lock tokens or LP and bridge networks. Live. Built: AMM and router contracts; Swap, liquidity and locker interface; Analytics and indexing. Chains: Robinhood; Base; Arc; Anubis. PeddleSwap's own site: https://peddleswap.xyz/",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "45b21eabdb7c",
@@ -2566,15 +2566,6 @@
    "section": null,
    "text": "Peddles (Launchpad). Launch, trade and play. Memecoins paired to tokenised stocks. Holders are paid in that stock. Live. Built: Stock-paired launch contracts and holder rewards; Terminal, perps and trade bot; Arcade: a game for every coin. Chains: Base; Robinhood; BNB Chain; Arc. Peddles's own site: https://peddles.xyz/",
    "updatedAt": "2026-10-17T16:09:52.545Z"
-  },
-  {
-   "id": "2746d5e80cf9",
-   "source": "Site",
-   "title": "Gully Chain, a Gully Labs project",
-   "url": "https://gullylabs.xyz/projects/gullychain",
-   "section": null,
-   "text": "Gully Chain (L3 chain). Our own chain, with a launchpad built in. Gully Labs’ L3 testnet: the Gully Launchpad (bonding curve, graduation into a locked Gully Swap pool), .gully names and USDC.e. Figures are in test ETH and read from our own indexer. Beta. Built: Gully Launchpad: bonding curve, graduation into a Gully Swap pool with the LP locked in GullyLPLocker; Gully Swap (Uniswap v3) and the GullySwapRouter; .gully names and bridged USDC (USDC.e), served through Gully RPC and indexed by our own indexer. Chains: Gully Chain Testnet. Gully Chain's own site: https://gullychain.xyz/",
-   "updatedAt": "2026-10-26T08:51:33.289Z"
   },
   {
    "id": "c59b727cef48",
@@ -2609,8 +2600,8 @@
    "title": "Gully Labs links and contact",
    "url": "https://gullylabs.xyz/",
    "section": null,
-   "text": "Where to find Gully Labs. X: https://x.com/Gully_Labs. GitHub: https://github.com/gully-labs. Telegram: https://t.me/GullyLabsNews. TelegramBot: https://t.me/GullyLabsBot. YouTube: https://www.youtube.com/@Gully_Labs. TikTok: https://www.tiktok.com/@gully_labs. Facebook: https://www.facebook.com/gullylabsllc. Medium: https://medium.com/@labsgully. Stock tracker: https://gullylabs.xyz/tracker. HolderMaps: https://holdermaps.xyz/. Swap: https://gullylabs.xyz/tracker/robinhood/NVDA#swap. Alerts: https://gullylabs.xyz/#alerts. Gully Analytics: https://gullylabs.xyz/analytics. Gully Chain: https://gullychain.xyz/. Gully Security: https://gullysecurity.xyz/. Gully RPC: https://gullyrpc.xyz/. Gully Pay: https://gullypay.xyz/. All projects: https://gullylabs.xyz/projects. Docs: https://docs.gullylabs.xyz. API docs: (live value)/api. SDK: https://github.com/gully-labs/sdk. Widget: https://gullylabs.xyz/widget. Changelog: (live value)/changelog. Status: https://gullylabs.xyz/status. Services: https://gullylabs.xyz/services. About: https://gullylabs.xyz/about. Ecosystem: https://gullylabs.xyz/ecosystem. Partners: https://gullylabs.xyz/partners. Blog: https://blog.gullylabs.xyz. Pricing: https://gullylabs.xyz/pricing. Gully AI: https://gullylabs.xyz/ask. Holder Map: https://gullylabs.xyz/holders. Gully Labs App: https://app.gullylabs.xyz/. Gully Score: https://gullylabs.xyz/score. Roadmap: https://docs.gullylabs.xyz/roadmap. L3 roadmap: https://docs.gullylabs.xyz/roadmap-l3. Every link in one place: https://gullylabs.xyz/links. For project enquiries use the contact form on https://gullylabs.xyz/services.",
-   "updatedAt": "2026-11-20T20:54:22.009Z"
+   "text": "Where to find Gully Labs. X: https://x.com/Gully_Labs. GitHub: https://github.com/gully-labs. Telegram: https://t.me/GullyLabsNews. TelegramBot: https://t.me/GullyLabsBot. YouTube: https://www.youtube.com/@Gully_Labs. TikTok: https://www.tiktok.com/@gully_labs. Facebook: https://www.facebook.com/gullylabsllc. Medium: https://medium.com/@labsgully. Stock tracker: https://gullylabs.xyz/tracker. HolderMaps: https://holdermaps.xyz/. Swap: https://gullylabs.xyz/tracker/robinhood/NVDA#swap. Alerts: https://gullylabs.xyz/#alerts. Gully Analytics: https://gullylabs.xyz/analytics. Morion: https://morionhq.xyz/. Gully Security: https://gullysecurity.xyz/. Railhaus: https://railhaus.xyz/. Gully Pay: https://tendrahq.xyz/. All projects: https://gullylabs.xyz/projects. Docs: https://docs.gullylabs.xyz. API docs: (live value)/api. SDK: https://github.com/gully-labs/sdk. Widget: https://gullylabs.xyz/widget. Changelog: (live value)/changelog. Status: https://gullylabs.xyz/status. Services: https://gullylabs.xyz/services. About: https://gullylabs.xyz/about. Ecosystem: https://gullylabs.xyz/ecosystem. Partners: https://gullylabs.xyz/partners. Blog: https://blog.gullylabs.xyz. Pricing: https://gullylabs.xyz/pricing. Zayden: https://gullylabs.xyz/ask. Holder Map: https://gullylabs.xyz/holders. Gully Labs App: https://app.gullylabs.xyz/. Gully Score: https://gullylabs.xyz/score. Roadmap: https://docs.gullylabs.xyz/roadmap. L3 roadmap: https://docs.gullylabs.xyz/roadmap-l3. Every link in one place: https://gullylabs.xyz/links. For project enquiries use the contact form on https://gullylabs.xyz/services.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "b33b0edf6fb3",
@@ -2618,8 +2609,8 @@
    "title": "Gully Pay merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms",
    "section": null,
-   "text": "These terms are an agreement between Gully Labs LLC, Oregon, USA (“Gully Labs”, “we”) and the business that runs a store with Gully Pay (“Merchant”, “you”). You accept them when you tick “I agree” in the Merchant tab of the Gully Labs App, which records the version and the wallet that accepted.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "These terms are an agreement between Gully Labs LLC, Oregon, USA (“Gully Labs”, “we”) and the business that runs a store with Tendra (“Merchant”, “you”). You accept them when you tick “I agree” in the Merchant tab of the Gully Labs App, which records the version and the wallet that accepted.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "e7bebac9a227",
@@ -2627,8 +2618,8 @@
    "title": "Gully Pay merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms#s1",
    "section": "The service",
-   "text": "1.1 Access and use. While these terms are in force, you may use Gully Pay (the hosted checkout, pay links, invoices, the payments dashboard, webhooks and the related APIs and documentation, together the “Service”) to take payments for your own business. 1.2 Non-custodial. Payments go directly to your wallet. Gully Labs never holds your funds: each payment is a transfer from your customer’s wallet to the receiving wallet you set, in your customer’s own transaction. We never have your keys and cannot move, freeze, hold, reverse or refund a payment. The Service shows a checkout, gives a quote and reads the payment back from a public node of the chain. 1.3 Ownership. We keep all rights in the Service. You keep all rights in your store’s name, logo and content, and let us show them on your checkouts.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "text": "1.1 Access and use. While these terms are in force, you may use Tendra (the hosted checkout, pay links, invoices, the payments dashboard, webhooks and the related APIs and documentation, together the “Service”) to take payments for your own business. 1.2 Non-custodial. Payments go directly to your wallet. Gully Labs never holds your funds: each payment is a transfer from your customer’s wallet to the receiving wallet you set, in your customer’s own transaction. We never have your keys and cannot move, freeze, hold, reverse or refund a payment. The Service shows a checkout, gives a quote and reads the payment back from a public node of the chain. 1.3 Ownership. We keep all rights in the Service. You keep all rights in your store’s name, logo and content, and let us show them on your checkouts.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "652c8edc5500",
@@ -2663,8 +2654,8 @@
    "title": "Gully Pay merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms#s5",
    "section": "Fees, statements and taxes",
-   "text": "5.1 Fees. You pay a transaction fee only: of each confirmed payment, at the payment’s quoted value in US dollars. There is no monthly fee and no set-up fee. Your workspace’s first of lifetime payment volume is fee-free; a payment that crosses it pays only on the part above it. Fees are in US dollars, exclude taxes and are not refundable once a statement is paid. We may change the fee or the allowance with at least 30 days’ notice in the Gully Labs App; a change applies only to payments confirmed after it takes effect. 5.2 Statements. Every Monday at 00:00 UTC we issue a statement for fees accrued and not yet billed, once they reach; smaller amounts roll into the next week. A statement is a Gully Labs invoice, payable in crypto through the Gully Pay checkout, and is due within days of issue. When a customer pays in a stablecoin from a connected wallet, the fee on that payment may instead be deducted at payment time, in the same transaction, through Request Network’s open-source fee contract (ERC20FeeProxy), which sends it straight to Gully Labs; a statement then bills only the fees not collected that way. 5.3 Disputes. If you disagree in good faith with a statement, tell us at before it is due and pay any undisputed part on time. We will work with you to resolve it within 15 days. 5.4 Taxes. You are responsible for all taxes on your sales, on the payments you receive and on our fees (including sales, use, VAT, GST and withholding), except for Gully Labs’ own income taxes. We do not collect, report or remit taxes for you.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "5.1 Fees. You pay a transaction fee only: of each confirmed payment, at the payment’s quoted value in US dollars. There is no monthly fee and no set-up fee. Your workspace’s first of lifetime payment volume is fee-free; a payment that crosses it pays only on the part above it. Fees are in US dollars, exclude taxes and are not refundable once a statement is paid. We may change the fee or the allowance with at least 30 days’ notice in the Gully Labs App; a change applies only to payments confirmed after it takes effect. 5.2 Statements. Every Monday at 00:00 UTC we issue a statement for fees accrued and not yet billed, once they reach; smaller amounts roll into the next week. A statement is a Gully Labs invoice, payable in crypto through the Tendra checkout, and is due within days of issue. When a customer pays in a stablecoin from a connected wallet, the fee on that payment may instead be deducted at payment time, in the same transaction, through Request Network’s open-source fee contract (ERC20FeeProxy), which sends it straight to Gully Labs; a statement then bills only the fees not collected that way. 5.3 Disputes. If you disagree in good faith with a statement, tell us at before it is due and pay any undisputed part on time. We will work with you to resolve it within 15 days. 5.4 Taxes. You are responsible for all taxes on your sales, on the payments you receive and on our fees (including sales, use, VAT, GST and withholding), except for Gully Labs’ own income taxes. We do not collect, report or remit taxes for you.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "4589cf81248e",
@@ -2735,8 +2726,8 @@
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy",
    "section": null,
-   "text": "The privacy of your data is a big deal to us. In this policy we lay out what data we collect and why, how it is handled, who else sees it, and your rights. We collect as little as we can to run what you use, we don’t sell it, and we don’t use it for advertising. This policy covers gullylabs.xyz, docs.gullylabs.xyz, the Gully Labs App at app.gullylabs.xyz, blog.gullylabs.xyz, analytics.gullylabs.xyz, the checkout pages at pay.gullylabs.xyz, the API at api.gullylabs.xyz, the widgets and badges at embed.gullylabs.xyz, Gully AI, and the @GullyLabsBot Telegram bot and its Mini App. HolderMaps has its own policy at holdermaps.xyz/privacy. Using the services is also governed by our Terms of Service.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "The privacy of your data is a big deal to us. In this policy we lay out what data we collect and why, how it is handled, who else sees it, and your rights. We collect as little as we can to run what you use, we don’t sell it, and we don’t use it for advertising. This policy covers gullylabs.xyz, docs.gullylabs.xyz, the Gully Labs App at app.gullylabs.xyz, blog.gullylabs.xyz, analytics.gullylabs.xyz, the checkout pages at pay.gullylabs.xyz, the API at api.gullylabs.xyz, the widgets and badges at embed.gullylabs.xyz, Zayden, and the @GullyLabsBot Telegram bot and its Mini App. HolderMaps has its own policy at holdermaps.xyz/privacy. Using the services is also governed by our Terms of Service.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "b5587e7aa2ec",
@@ -2744,8 +2735,8 @@
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy#s1",
    "section": "Who we are",
-   "text": "Gully Labs LLC, based in Oregon, USA (“Gully Labs”, “we”, “us”), builds and runs these sites and services. We decide what personal data they collect and why, so we are responsible for it. If you run a Gully Pay store or use Gully Analytics on your own site, you are responsible for your own customers’ and visitors’ data, and we process it for you to provide the service. Questions or requests about your data:.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Gully Labs LLC, based in Oregon, USA (“Gully Labs”, “we”, “us”), builds and runs these sites and services. We decide what personal data they collect and why, so we are responsible for it. If you run a Tendra store or use Gully Analytics on your own site, you are responsible for your own customers’ and visitors’ data, and we process it for you to provide the service. Questions or requests about your data:.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "67d4466f3a1c",
@@ -2784,22 +2775,22 @@
    "updatedAt": "2026-11-06T16:07:55.653Z"
   },
   {
-   "id": "e01d2079ccdc",
+   "id": "65b13e35b4f4",
    "source": "Legal",
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy#s4",
-   "section": "Gully AI",
-   "text": "When you ask Gully AI a question (on the site, in the app or with /ask in Telegram), we log the question, how long the answer was (not the answer itself), which sources and live tools it used, whether you were signed in, and a salted hash of your IP address, or of your Telegram chat id. If you rate an answer with a thumbs up or down, we keep the rating with the question and the same hash, so we know which docs to write. If you rate an answer down we also keep the text of that answer and the pages it cited, so we can fix the docs. We keep questions and ratings for 90 days, then delete them. To have a question deleted earlier, send the contact form at gullylabs.xyz/services with the question text and roughly when you asked it. When the answer service is busy, down or over its daily limit, Gully AI shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows.",
-   "updatedAt": "2026-12-08T10:19:13.201Z"
+   "section": "Zayden",
+   "text": "When you ask Zayden a question (on the site, in the app or with /ask in Telegram), we log the question, how long the answer was (not the answer itself), which sources and live tools it used, whether you were signed in, and a salted hash of your IP address, or of your Telegram chat id. If you rate an answer with a thumbs up or down, we keep the rating with the question and the same hash, so we know which docs to write. If you rate an answer down we also keep the text of that answer and the pages it cited, so we can fix the docs. We keep questions and ratings for 90 days, then delete them. To have a question deleted earlier, send the contact form at gullylabs.xyz/services with the question text and roughly when you asked it. When the answer service is busy, down or over its daily limit, Zayden shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
-   "id": "6ca56151a07a",
+   "id": "a9a8fa32fb93",
    "source": "Legal",
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy#s4",
-   "section": "Gully AI",
-   "text": "over its daily limit, Gully AI shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows. Gully AI is not a model that we train or host: it is software we wrote around third-party providers. To write the answer, the question, your last few messages in that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool’s result are sent to Anthropic (Claude). When semantic search is switched on, the question is also sent to Voyage AI to compare it with our docs. No wallet address or email is sent unless the tool result you asked for contains it. When you are signed in to the app (or ask in a private Telegram chat linked to your wallet), Gully AI can read your own workspace’s store, API usage and alerts to answer, read-only; it never sees another workspace. The app also remembers your recent questions in your own browser.",
-   "updatedAt": "2026-12-08T10:19:13.201Z"
+   "section": "Zayden",
+   "text": "or over its daily limit, Zayden shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows. Zayden is not a model that we train or host: it is software we wrote around third-party providers. To write the answer, the question, your last few messages in that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool’s result are sent to Anthropic (Claude). When semantic search is switched on, the question is also sent to Voyage AI to compare it with our docs. No wallet address or email is sent unless the tool result you asked for contains it. When you are signed in to the app (or ask in a private Telegram chat linked to your wallet), Zayden can read your own workspace’s store, API usage and alerts to answer, read-only; it never sees another workspace. The app also remembers your recent questions in your own browser.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "5feed74c7b0b",
@@ -2861,8 +2852,8 @@
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy#s7",
    "section": "Holder Map and Gully Score",
-   "text": "Holder Map. Looking up a map needs no account. To show the maps opened most today we count one view per visitor per token per day, using a hash of the IP address made with a random key that is held in memory only and replaced every day; the counts are reset each UTC day. New maps are limited per IP address for a minute, in memory only. To build a map we send the token’s address (never anything about you) to public blockchain nodes (including dRPC and Gully Chain’s own nodes), Blockscout, Moralis, Solana nodes and the launchpad APIs we read launches from. Holder alerts are kept like other alerts, until you delete them. Deep checks. For a Deep check we keep the chain and token, its price, its status, the Gully Pay invoice that paid for it and the report, under an id that is hard to guess; anyone with the report’s link can read it. To count free checks, re-run credits and duplicates, a check is tied to your workspace when you are signed in, and otherwise to a shortened SHA-256 hash of your IP address. That hash is not salted, so it is pseudonymous: anyone who knows the address can compute it. Your browser remembers the ids of the last 20 checks you started.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Holder Map. Looking up a map needs no account. To show the maps opened most today we count one view per visitor per token per day, using a hash of the IP address made with a random key that is held in memory only and replaced every day; the counts are reset each UTC day. New maps are limited per IP address for a minute, in memory only. To build a map we send the token’s address (never anything about you) to public blockchain nodes (including dRPC and Gully Chain’s own nodes), Blockscout, Moralis, Solana nodes and the launchpad APIs we read launches from. Holder alerts are kept like other alerts, until you delete them. Deep checks. For a Deep check we keep the chain and token, its price, its status, the Tendra invoice that paid for it and the report, under an id that is hard to guess; anyone with the report’s link can read it. To count free checks, re-run credits and duplicates, a check is tied to your workspace when you are signed in, and otherwise to a shortened SHA-256 hash of your IP address. That hash is not salted, so it is pseudonymous: anyone who knows the address can compute it. Your browser remembers the ids of the last 20 checks you started.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "bfd04fb80c93",
@@ -2874,13 +2865,13 @@
    "updatedAt": "2026-11-06T16:07:55.653Z"
   },
   {
-   "id": "f80cbbf0e580",
+   "id": "ba148c91672e",
    "source": "Legal",
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy#s8",
-   "section": "Billing: Gully Pay and public chains",
-   "text": "Payments happen on public blockchains. A transaction, the addresses in it and the amount are public and permanent, and nobody (us included) can change or delete them. We never hold your funds. When you pay us or a Gully Pay store, we record the transaction hash, chain, asset, amount, its US dollar value at the time, the paying address and the block, to confirm and receipt the payment. A store’s owner sees its own payments, and its webhook sends the payment, including the paying address, to the address the store sets. A store can put a customer name and email on an invoice; the store decides that, and is responsible for it. We count how often an invoice page is opened, without storing who opened it. For a store we keep its name, logo (copied once from the address given, never hot-linked), accent colour, support email, website, receiving wallets, which version of the merchant terms it accepted and with which wallet, its invoices, links, fees and statements.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "section": "Billing: Tendra and public chains",
+   "text": "Payments happen on public blockchains. A transaction, the addresses in it and the amount are public and permanent, and nobody (us included) can change or delete them. We never hold your funds. When you pay us or a Tendra store, we record the transaction hash, chain, asset, amount, its US dollar value at the time, the paying address and the block, to confirm and receipt the payment. A store’s owner sees its own payments, and its webhook sends the payment, including the paying address, to the address the store sets. A store can put a customer name and email on an invoice; the store decides that, and is responsible for it. We count how often an invoice page is opened, without storing who opened it. For a store we keep its name, logo (copied once from the address given, never hot-linked), accent colour, support email, website, receiving wallets, which version of the merchant terms it accepted and with which wallet, its invoices, links, fees and statements.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "ed4873bdcba5",
@@ -2888,8 +2879,8 @@
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy#s9",
    "section": "Cookies and browser storage",
-   "text": "One cookie of ours: the app’s sign-in cookie (__Host-gl_dev), only after you sign in. It is HttpOnly, sent only to the app over HTTPS, and lasts 30 days or until you sign out. The checkout pages, the API and embed.gullylabs.xyz set no cookies. No advertising or cross-site tracking cookies, and Gully Analytics uses none. Browser storage remembers choices on your device only: the app’s sidebar, invites you declined, that you accepted the swap risk notice, recent Gully AI questions in the app, requests you already sent (Chain Kit, devnet waitlist), that you closed the announcement bar or the install card, the Deep checks you started, and chart and tab choices. Installing the site or app as a web app adds a service worker that keeps copies of our own page files on your device, so pages open faster and offline. It never stores API answers, payment pages, embeds or anything about your account. Removing the app or clearing the site’s data deletes them. The blog (Ghost) runs on our server and handles its own visitors; its member sign-up is switched off.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "One cookie of ours: the app’s sign-in cookie (__Host-gl_dev), only after you sign in. It is HttpOnly, sent only to the app over HTTPS, and lasts 30 days or until you sign out. The checkout pages, the API and embed.gullylabs.xyz set no cookies. No advertising or cross-site tracking cookies, and Gully Analytics uses none. Browser storage remembers choices on your device only: the app’s sidebar, invites you declined, that you accepted the swap risk notice, recent Zayden questions in the app, requests you already sent (Chain Kit, devnet waitlist), that you closed the announcement bar or the install card, the Deep checks you started, and chart and tab choices. Installing the site or app as a web app adds a service worker that keeps copies of our own page files on your device, so pages open faster and offline. It never stores API answers, payment pages, embeds or anything about your account. Removing the app or clearing the site’s data deletes them. The blog (Ghost) runs on our server and handles its own visitors; its member sign-up is switched off.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "9c7fd8702a90",
@@ -2897,8 +2888,8 @@
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy#s10",
    "section": "When we share your information",
-   "text": "We don’t sell personal data or share it for advertising. These services see some of it because they carry, host or power what you use: Cloudflare (DNS, network, TLS and firewall) carries all traffic to our sites, so it sees your IP address and requests, and tells our server your country. OVHcloud hosts the servers our sites, data and backups live on. Anthropic and, when switched on, Voyage AI: Gully AI questions, as above. Anthropic also reviews the code of Gully Security scans. Etherscan, Blockscout, Sourcify, GitHub and the npm registry: the contract, repository or dependency list a Gully Security scan or a Gully Score reads, as above. Blockscout, Moralis, dRPC and other public node providers, and launchpad APIs: token addresses for the Holder Map, as above. We read transactions, balances and ENS names through public RPC endpoints, which can include your address. Your wallet talks to its own nodes. Telegram: everything you send to or receive from the bot. Wallet and swap services you choose to use: WalletConnect when you connect a wallet that way, LI.FI in the swap widget, and Jupiter for Solana swaps (it receives your public key). Addresses you give us: alert, store and partner launch webhooks are sent to the URLs you set. Where we publish: our pages link to Gully Labs on X, YouTube, TikTok, Facebook, Medium, GitHub and Telegram. They are plain links: nothing from those platforms loads on our pages, and their own policies apply once you visit them.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "We don’t sell personal data or share it for advertising. These services see some of it because they carry, host or power what you use: Cloudflare (DNS, network, TLS and firewall) carries all traffic to our sites, so it sees your IP address and requests, and tells our server your country. OVHcloud hosts the servers our sites, data and backups live on. Anthropic and, when switched on, Voyage AI: Zayden questions, as above. Anthropic also reviews the code of Gully Security scans. Etherscan, Blockscout, Sourcify, GitHub and the npm registry: the contract, repository or dependency list a Gully Security scan or a Gully Score reads, as above. Blockscout, Moralis, dRPC and other public node providers, and launchpad APIs: token addresses for the Holder Map, as above. We read transactions, balances and ENS names through public RPC endpoints, which can include your address. Your wallet talks to its own nodes. Telegram: everything you send to or receive from the bot. Wallet and swap services you choose to use: WalletConnect when you connect a wallet that way, LI.FI in the swap widget, and Jupiter for Solana swaps (it receives your public key). Addresses you give us: alert, store and partner launch webhooks are sent to the URLs you set. Where we publish: our pages link to Gully Labs on X, YouTube, TikTok, Facebook, Medium, GitHub and Telegram. They are plain links: nothing from those platforms loads on our pages, and their own policies apply once you visit them.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "7f0e937c199b",
@@ -2915,8 +2906,8 @@
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy#s11",
    "section": "How long we keep it",
-   "text": "Sessions last 30 days. Gully AI questions and ratings are kept 90 days. The activity log keeps 180 days, and so does a security scan’s code. Backups are kept 7 days. Accounts, payments and stores are not deleted automatically today. Sign-in sessions: 30 days from sign-in (at most 20 per wallet), or until you sign out or revoke them. Team invites: 7 days to accept; closed invites are deleted 30 days after they close. Workspace activity log: The newest 1,000 events, none older than 180 days. API usage counts per key: Hourly counts 31 days; the last 50 requests and daily totals until the key or account is deleted. Gully AI questions and ratings: 90 days. Telegram link codes: 10 minutes to use; deleted a day after they expire. Unpaid payment quotes: Deleted 7 days after they expire. Webhook deliveries: The newest 1,000 for Gully Pay; the newest 50 per gap alert. Contact form messages: The newest 5,000 messages. Security scans: the code, the fetched sources, tool output and the report: Deleted within a day of the scan being finished and 180 days old (a daily clean-up); the scan’s entry in your list (without the code) is not deleted automatically. Code uploaded for a scan: Moved into the scan when it starts; deleted at once if a free scan cannot start or you cancel an unpaid scan; a paid scan left unpaid for 24 hours has its uploaded code deleted and its invoice cancelled.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Sessions last 30 days. Zayden questions and ratings are kept 90 days. The activity log keeps 180 days, and so does a security scan’s code. Backups are kept 7 days. Accounts, payments and stores are not deleted automatically today. Sign-in sessions: 30 days from sign-in (at most 20 per wallet), or until you sign out or revoke them. Team invites: 7 days to accept; closed invites are deleted 30 days after they close. Workspace activity log: The newest 1,000 events, none older than 180 days. API usage counts per key: Hourly counts 31 days; the last 50 requests and daily totals until the key or account is deleted. Zayden questions and ratings: 90 days. Telegram link codes: 10 minutes to use; deleted a day after they expire. Unpaid payment quotes: Deleted 7 days after they expire. Webhook deliveries: The newest 1,000 for Tendra; the newest 50 per gap alert. Contact form messages: The newest 5,000 messages. Security scans: the code, the fetched sources, tool output and the report: Deleted within a day of the scan being finished and 180 days old (a daily clean-up); the scan’s entry in your list (without the code) is not deleted automatically. Code uploaded for a scan: Moved into the scan when it starts; deleted at once if a free scan cannot start or you cancel an unpaid scan; a paid scan left unpaid for 24 hours has its uploaded code deleted and its invoice cancelled.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "b02a11f4c2c4",
@@ -2933,8 +2924,8 @@
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy#s12",
    "section": "How we secure your data",
-   "text": "We store hashes instead of secrets wherever we can (session ids, API keys, invite and link codes, IP addresses in the Gully AI log and the Holder Map counts), use HTTPS everywhere, keep our servers behind Cloudflare, and back the data up every night to the same server, keeping 7 days. No system is perfectly secure; if a breach affects your data, we will tell you as the law requires.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "We store hashes instead of secrets wherever we can (session ids, API keys, invite and link codes, IP addresses in the Zayden log and the Holder Map counts), use HTTPS everywhere, keep our servers behind Cloudflare, and back the data up every night to the same server, keeping 7 days. No system is perfectly secure; if a breach affects your data, we will tell you as the law requires.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "e8c094d45b8d",
@@ -2996,8 +2987,8 @@
    "title": "AI Security Scan terms",
    "url": "https://gullylabs.xyz/legal/scan-terms#s3",
    "section": "Prices and free scans",
-   "text": "Each workspace gets free scans every calendar month (UTC), by plan. After that a scan costs. Unused free scans do not roll over. A scan that failed does not use a free scan. FREE SCANS A MONTH, BY PLAN · LIVE FROM THE PRICE LIST The checkout shows the price before you confirm. If it changed meanwhile (your free scans ran out in another tab), the scan is not started and you are asked to confirm again. Nothing is charged silently. A paid scan is paid with a Gully Pay invoice in crypto (USDC, USDT or the chain’s coin), straight to the Gully Labs treasury. The scan starts when the payment confirms. An unpaid invoice expires after 7 days. Prices exclude any taxes you owe where you are.",
-   "updatedAt": "2026-10-21T02:58:24.977Z"
+   "text": "Each workspace gets free scans every calendar month (UTC), by plan. After that a scan costs. Unused free scans do not roll over. A scan that failed does not use a free scan. FREE SCANS A MONTH, BY PLAN · LIVE FROM THE PRICE LIST The checkout shows the price before you confirm. If it changed meanwhile (your free scans ran out in another tab), the scan is not started and you are asked to confirm again. Nothing is charged silently. A paid scan is paid with a Tendra invoice in crypto (USDC, USDT or the chain’s coin), straight to the Gully Labs treasury. The scan starts when the payment confirms. An unpaid invoice expires after 7 days. Prices exclude any taxes you owe where you are.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "a12cc2b26392",
@@ -3077,8 +3068,8 @@
    "title": "Terms of Service",
    "url": "https://gullylabs.xyz/terms#s1",
    "section": "These terms",
-   "text": "These terms cover every service Gully Labs runs on gullylabs.xyz and its hosts. Some services have their own terms too, and those win where they are more specific: the Gully Pay merchant terms for businesses that run a store, the security scan terms for AI Security Scans, and the HolderMaps terms at holdermaps.xyz/terms for HolderMaps. How we handle personal data is in the Privacy Policy. Other Gully products (Gully Chain, kre8.fun, Gully Pay, Gully ID, Gully RPC, Gully AI and Gully Security) have their own terms, all listed on gullylabs.xyz/legal. If you use the services for a company, you agree to these terms for it and confirm you may do so; “you” then means the company too.",
-   "updatedAt": "2026-12-18T20:40:45.498Z"
+   "text": "These terms cover every service Gully Labs runs on gullylabs.xyz and its hosts. Some services have their own terms too, and those win where they are more specific: the Tendra merchant terms for businesses that run a store, the security scan terms for AI Security Scans, and the HolderMaps terms at holdermaps.xyz/terms for HolderMaps. How we handle personal data is in the Privacy Policy. Other Gully products (kre8.fun, Tendra, Oriden, Railhaus, Zayden and Gully Security) have their own terms, all listed on gullylabs.xyz/legal. If you use the services for a company, you agree to these terms for it and confirm you may do so; “you” then means the company too.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "5f46e76f5b48",
@@ -3086,8 +3077,8 @@
    "title": "Terms of Service",
    "url": "https://gullylabs.xyz/terms#s2",
    "section": "The services",
-   "text": "“Services” means everything Gully Labs runs here, today: the sites gullylabs.xyz, docs.gullylabs.xyz and blog.gullylabs.xyz, the stock token tracker and its stock pages, Gully AI, the Holder Map and Gully Score; the Gully Labs App at app.gullylabs.xyz: wallet sign-in, workspaces and teams, API keys, plans, alerts, Gully Analytics (analytics.gullylabs.xyz), Gully Security scans and monitors, and the testnet chain launch; the public API at api.gullylabs.xyz, and the widgets, embeds and badges at embed.gullylabs.xyz; Gully Labs checkouts, pay links, invoices and receipts at pay.gullylabs.xyz; the @GullyLabsBot Telegram bot and its Mini App, and the Gully Labs News channel; our SDKs and open-source code, which come with their own licences (Section 9). Some services are marked beta or testnet. They may change, break, lose data or stop without notice.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "“Services” means everything Gully Labs runs here, today: the sites gullylabs.xyz, docs.gullylabs.xyz and blog.gullylabs.xyz, the stock token tracker and its stock pages, Zayden, the Holder Map and Gully Score; the Gully Labs App at app.gullylabs.xyz: wallet sign-in, workspaces and teams, API keys, plans, alerts, Gully Analytics (analytics.gullylabs.xyz), Gully Security scans and monitors, and the testnet chain launch; the public API at api.gullylabs.xyz, and the widgets, embeds and badges at embed.gullylabs.xyz; Gully Labs checkouts, pay links, invoices and receipts at pay.gullylabs.xyz; the @GullyLabsBot Telegram bot and its Mini App, and the Gully Labs News channel; our SDKs and open-source code, which come with their own licences (Section 9). Some services are marked beta or testnet. They may change, break, lose data or stop without notice.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "26b9458d5346",
@@ -3185,8 +3176,8 @@
    "title": "Terms of Service",
    "url": "https://gullylabs.xyz/terms#s12",
    "section": "Information, not advice",
-   "text": "The tracker, the stock pages, the venue figures, the Holder Map, Deep checks, Gully Score, security scans, Gully AI’s answers and every other figure or signal we show are information only. They are not investment, financial, legal or tax advice, and not a recommendation to buy, sell, hold or launch anything. Data comes from blockchains, public nodes, explorers, price feeds, venue APIs and other third parties. It can be late, incomplete or wrong, and a source can stop answering. Signals such as linked wallets, wallet labels, snipers, concentration or a low score are measured facts or estimates, not a judgement of anyone’s intent, and they can be wrong. Gully AI is an AI system and can be wrong. Check anything important against the sources it cites. Crypto assets and tokenised stocks are risky and can lose all their value. Decide for yourself, and get professional advice where you need it.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "The tracker, the stock pages, the venue figures, the Holder Map, Deep checks, Gully Score, security scans, Zayden’s answers and every other figure or signal we show are information only. They are not investment, financial, legal or tax advice, and not a recommendation to buy, sell, hold or launch anything. Data comes from blockchains, public nodes, explorers, price feeds, venue APIs and other third parties. It can be late, incomplete or wrong, and a source can stop answering. Signals such as linked wallets, wallet labels, snipers, concentration or a low score are measured facts or estimates, not a judgement of anyone’s intent, and they can be wrong. Zayden is an AI system and can be wrong. Check anything important against the sources it cites. Crypto assets and tokenised stocks are risky and can lose all their value. Decide for yourself, and get professional advice where you need it.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "35228ba7ffba",
@@ -3198,13 +3189,13 @@
    "updatedAt": "2026-11-06T16:07:55.653Z"
   },
   {
-   "id": "29ea81aeaab7",
+   "id": "f7cfcd848df6",
    "source": "Legal",
    "title": "Terms of Service",
    "url": "https://gullylabs.xyz/terms#s14",
-   "section": "Gully Pay",
-   "text": "Gully Pay is non-custodial: a payer’s wallet pays the merchant’s own wallet directly. If you run a store from the Gully Labs App, the merchant terms apply. If you pay a store, your purchase is with that store, not with Gully Labs: questions about the order, delivery or a refund go to the store, whose support contact is on its checkout. We cannot reverse, refund or hold a payment for either side. Gully Pay’s own product at gullypay.xyz has its own terms there.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "section": "Tendra",
+   "text": "Tendra is non-custodial: a payer’s wallet pays the merchant’s own wallet directly. If you run a store from the Gully Labs App, the merchant terms apply. If you pay a store, your purchase is with that store, not with Gully Labs: questions about the order, delivery or a refund go to the store, whose support contact is on its checkout. We cannot reverse, refund or hold a payment for either side. Tendra’s own product at tendrahq.xyz has its own terms there.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "28e83f4d1c6b",
@@ -3216,13 +3207,13 @@
    "updatedAt": "2026-11-06T16:07:55.653Z"
   },
   {
-   "id": "b80c06fc4292",
+   "id": "3a135b6f8b23",
    "source": "Legal",
    "title": "Terms of Service",
    "url": "https://gullylabs.xyz/terms#s16",
-   "section": "Gully Chains testnet",
+   "section": "Testnet chain launch",
    "text": "The chain launch flow in the app deploys only to a testnet (its parent chain is Arbitrum Sepolia), signed by your own wallet; we record the chain’s addresses and configuration, never a key. Testnet chains, tokens and balances have no monetary value, can be reset, paused or removed at any time, and must not be sold or promised as having value. A mainnet chain or any hosted service needs a separate written agreement and price. The software these chains run (such as Arbitrum Nitro) comes under its own licences.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "add3414cd178",
@@ -3239,8 +3230,8 @@
    "title": "Terms of Service",
    "url": "https://gullylabs.xyz/terms#s18",
    "section": "Acceptable use",
-   "text": "You will not, and will not help anyone else to: use the services for anything illegal, for fraud, market manipulation, phishing or scams, or to launder money or hide where funds come from; break, probe, overload or get around the security, rate limits, quotas, payments or access controls of the services, or access accounts or data that are not yours (responsible disclosure to is welcome); run automated traffic that degrades the services for others, or resell or offer the services to others as your own, except as the API and embed terms allow; upload malware or code you have no right to share, or try to make Gully AI or a scan reveal secrets or act against its instructions; harass, threaten or impersonate anyone, including Gully Labs or its team; use our names, logos or badges in a way that suggests we endorse you when we don’t.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "You will not, and will not help anyone else to: use the services for anything illegal, for fraud, market manipulation, phishing or scams, or to launder money or hide where funds come from; break, probe, overload or get around the security, rate limits, quotas, payments or access controls of the services, or access accounts or data that are not yours (responsible disclosure to is welcome); run automated traffic that degrades the services for others, or resell or offer the services to others as your own, except as the API and embed terms allow; upload malware or code you have no right to share, or try to make Zayden or a scan reveal secrets or act against its instructions; harass, threaten or impersonate anyone, including Gully Labs or its team; use our names, logos or badges in a way that suggests we endorse you when we don’t.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "ceb97cc3e345",
@@ -3626,8 +3617,8 @@
    "title": "Gully Labs Telegram bot (@GullyLabsBot)",
    "url": "https://t.me/GullyLabsBot",
    "section": "Help",
-   "text": "👋 Welcome to Gully Labs : Web3 and DeFi tools you can use today. Gully Labs · see if stock tokens trade above or below the real share price. 📈 Stock tokens on Robinhood Chain, BNB Chain and Solana · 🔔 alerts right here · 🤖 Gully AI answers. 👥 Holder Map shows who holds a token; 🛡 Gully Security scans contracts. Information only, not investment advice. Gully Labs bot See how far each stock token trades above or below the real share price (the share price comes from Chainlink). Tap the buttons below, or type: /start or /menu · the main menu /gap NVDA · one stock (add bsc , robinhood or solana ) /top · biggest gaps right now /movers · biggest changes /holders · 👥 Holder Map: who holds a token, and which wallets belong together /security · 🛡 Gully Security: contract scans, Gully Score and monitors /score 0x… · the Gully Score of a contract (add base , ethereum …) /ask · ask Zayden (Gully AI) a question /more · every Gully product: Gully Pay, Gully RPC, Gully Chain, HolderMaps, Gully Security, Gully AI, ICEKUT /contact · 💬 write to the Gully Labs team (we reply here) /app · open the Gully app inside Telegram 🔔 Want alerts? Link your wallet: app dashboard (app.gullylabs.xyz), Alerts tab, Connect Telegram. /stop announcements · no more news from Gully Labs (alerts keep coming) Information only, not investment advice. /alerts · your alerts /monitors · your contract monitors /stop · unlink this chat To use the bot you follow the Gully Labs News channel (https://t.me/GullyLabsNews); alerts you already set up still arrive either way.",
-   "updatedAt": "2026-12-18T20:40:45.498Z"
+   "text": "👋 Welcome to Gully Labs : Web3 and DeFi tools you can use today. Gully Labs · see if stock tokens trade above or below the real share price. 📈 Stock tokens on Robinhood Chain, BNB Chain and Solana · 🔔 alerts right here · 🤖 Zayden answers. 👥 Holder Map shows who holds a token; 🛡 Gully Security scans contracts. Information only, not investment advice. Gully Labs bot See how far each stock token trades above or below the real share price (the share price comes from Chainlink). Tap the buttons below, or type: /start or /menu · the main menu /gap NVDA · one stock (add bsc , robinhood or solana ) /top · biggest gaps right now /movers · biggest changes /holders · 👥 Holder Map: who holds a token, and which wallets belong together /security · 🛡 Gully Security: contract scans, Gully Score and monitors /score 0x… · the Gully Score of a contract (add base , ethereum …) /ask · ask Zayden (Zayden) a question /more · every Gully product: Gully Pay, Railhaus, HolderMaps, Gully Security, Zayden, ICEKUT /contact · 💬 write to the Gully Labs team (we reply here) /app · open the Gully app inside Telegram 🔔 Want alerts? Link your wallet: app dashboard (app.gullylabs.xyz), Alerts tab, Connect Telegram. /stop announcements · no more news from Gully Labs (alerts keep coming) Information only, not investment advice. /alerts · your alerts /monitors · your contract monitors /stop · unlink this chat To use the bot you follow the Gully Labs News channel (https://t.me/GullyLabsNews); alerts you already set up still arrive either way.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "44e023f8910c",
@@ -3635,8 +3626,8 @@
    "title": "Gully Labs Telegram bot (@GullyLabsBot)",
    "url": "https://t.me/GullyLabsBot",
    "section": "Commands",
-   "text": "The bot's commands. /start: Main menu. /app: Open the Gully app inside Telegram. /gap: One stock token, e.g. /gap NVDA. /top: Furthest from the real share price. /movers: Biggest gap moves in 24 hours. /holders: Holder Map: who holds a token. /alerts: Your alerts: pause, mute, test or delete. /security: Contract scans, Gully Score and monitors. /score: A contract’s Gully Score, e.g. /score 0x…. /ask: Ask Zayden (Gully AI) a question. /contact: Write to the Gully Labs team. /help: What this bot does. /stop: Stop announcements, or unlink this chat. 🤖 Zayden · Gully AI Answers from the Gully Labs docs, with sources. Type your question in the reply box below, or tap an example. Information only, not investment advice.",
-   "updatedAt": "2026-12-08T10:19:13.201Z"
+   "text": "The bot's commands. /start: Main menu. /app: Open the Gully app inside Telegram. /gap: One stock token, e.g. /gap NVDA. /top: Furthest from the real share price. /movers: Biggest gap moves in 24 hours. /holders: Holder Map: who holds a token. /alerts: Your alerts: pause, mute, test or delete. /security: Contract scans, Gully Score and monitors. /score: A contract’s Gully Score, e.g. /score 0x…. /ask: Ask Zayden (Zayden) a question. /contact: Write to the Gully Labs team. /help: What this bot does. /stop: Stop announcements, or unlink this chat. 🤖 Zayden · Zayden Answers from the Gully Labs docs, with sources. Type your question in the reply box below, or tap an example. Information only, not investment advice.",
+   "updatedAt": "2026-12-19T09:51:07.833Z"
   },
   {
    "id": "dd88463c294b",
@@ -4047,13 +4038,13 @@
    "status": "live"
   },
   {
-   "id": "8cc7e9159933",
+   "id": "0fc743e44032",
    "source": "Features",
    "title": "Invoices and pay links (Gully Pay)",
-   "url": "https://gullypay.xyz/docs",
+   "url": "https://tendrahq.xyz/docs",
    "section": "Invoices and pay links",
    "text": "Invoices and pay links is part of Gully Pay. Status: live now. Non-custodial crypto billing: invoices and reusable pay links where the payer sends a plain transfer straight to the treasury (or the merchant), read back from the chain. EVM chains: Base (8453), Ethereum (1), BNB Chain (56), Arbitrum (42161), OP Mainnet (10), Polygon (137), Avalanche (43114), plus Solana; each is offered only while the Safe treasury is deployed there (server/treasury-chains.mjs). Confirmations required: Base 10, Ethereum 6, BNB Chain 15, Arbitrum 10, OP Mainnet 10, Polygon 64, Avalanche 2 (server/payments.mjs). A pay link is a fixed USD amount or an open amount between a minimum and maximum; a link makes at most LINK_INVOICES_PER_HOUR (10) invoices per IP per hour. Gully Labs never holds funds; a chainId:hash can be used once only.",
-   "updatedAt": "2026-10-26T08:51:33.289Z",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "pay-invoices-links",
    "status": "live"
   },
@@ -4069,68 +4060,68 @@
    "status": "live"
   },
   {
-   "id": "7f75445555ab",
+   "id": "e16bb89d1e48",
    "source": "Features",
    "title": "Signed payment webhooks (Gully Pay)",
-   "url": "https://gullypay.xyz/docs",
+   "url": "https://tendrahq.xyz/docs",
    "section": "Signed payment webhooks",
    "text": "Signed payment webhooks is part of Gully Pay. Status: live now. Sends signed events when an invoice is paid, expires or is cancelled. Events: invoice.paid, invoice.expired, invoice.cancelled and webhook.test. Signed with HMAC-SHA256 in X-Gully-Signature with X-Gully-Timestamp, using the endpoint's own whsec_ secret.",
-   "updatedAt": "2026-10-26T08:51:33.289Z",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "pay-webhooks",
    "status": "live"
   },
   {
-   "id": "8fe1f8138c11",
+   "id": "ba6de543f3d3",
    "source": "Features",
    "title": "Pay with crypto button (Gully Pay)",
-   "url": "https://gullypay.xyz/docs",
+   "url": "https://tendrahq.xyz/docs",
    "section": "Pay with crypto button",
    "text": "Pay with crypto button is part of Gully Pay. Status: live now. An optional script that opens a Gully Pay checkout in a popup from a normal link. Add data-gully-pay=\"popup\" to a link to a pay URL; \"tab\" or no script opens a new tab. The checkout cannot be put in an iframe; the script sets no cookies.",
-   "updatedAt": "2026-10-26T08:51:33.289Z",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "pay-button-checkout",
    "status": "live"
   },
   {
-   "id": "379c9ca5f724",
+   "id": "44a6ec43ee96",
    "source": "Features",
    "title": "Live gas costs per chain (Gully Pay)",
-   "url": "https://gullypay.xyz/docs",
+   "url": "https://tendrahq.xyz/docs",
    "section": "Live gas costs per chain",
    "text": "Live gas costs per chain is part of Gully Pay. Status: live now. Shows what a Gully Pay payment costs in gas right now on each payment chain. GET /api/pay/gas; costs assume 106k gas for a fee-proxy payment and 65k for a plain ERC-20 transfer, including the L1 data fee on OP Stack chains and Arbitrum. A chain that cannot be read says unavailable.",
-   "updatedAt": "2026-10-26T08:51:33.289Z",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "pay-gas-estimates",
    "status": "live"
   },
   {
-   "id": "4c08759b5c2a",
+   "id": "d4c30d13d19f",
    "source": "Features",
    "title": "Merchant checkout (Gully Pay)",
-   "url": "https://gullypay.xyz/docs",
+   "url": "https://tendrahq.xyz/docs",
    "section": "Merchant checkout",
    "text": "Merchant checkout is part of Gully Pay. Status: live now. Lets any workspace run its own non-custodial crypto checkout, paid straight into its own wallets, for a transaction fee only. Default fee is DEFAULT_FEE_BPS 50 (0.5%) of payment value above a lifetime free allowance of DEFAULT_FREE_USD ($5,000), both env-overridable (server/merchant-fees.mjs). Fee statements are issued every Monday 00:00 UTC to merchants owing at least $1; unpaid after PAUSE_AFTER_DAYS (7) the merchant's checkouts pause until paid. Merchants get pay links, invoices, signed webhooks, CSV export and a branded profile. Supports USDC, USDT and each chain's own coin on Base, Ethereum, BNB Chain, Arbitrum, OP Mainnet, Polygon and Avalanche.",
-   "updatedAt": "2026-10-26T08:51:33.289Z",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "pay-merchant-checkout",
    "status": "live"
   },
   {
-   "id": "38ec631c5200",
+   "id": "38a238fa0207",
    "source": "Features",
    "title": "Fee split and no-stuck-funds guards (Gully Pay)",
-   "url": "https://gullypay.xyz/docs",
+   "url": "https://tendrahq.xyz/docs",
    "section": "Fee split and no-stuck-funds guards",
    "text": "Fee split and no-stuck-funds guards is part of Gully Pay. Status: live now. Collects the merchant fee inside the payment through Request Network's ERC20FeeProxy on stablecoins, with guards so funds can never end up stuck in the proxy. A plain transfer, QR code or link never names a fee proxy as recipient on any chain (server/fee-proxy-guard.mjs). Split calls use only USDC or USDT, with the fee strictly between 0 and the amount. An hourly monitor reads every known proxy's balance and raises an admin alert on a non-zero balance (server/fee-proxy-monitor.mjs).",
-   "updatedAt": "2026-10-26T08:51:33.289Z",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "pay-fee-split-safety",
    "status": "live"
   },
   {
-   "id": "4028ef05783e",
+   "id": "20494fab01a2",
    "source": "Features",
    "title": "One-click Safe deployment (Gully Pay)",
-   "url": "https://gullypay.xyz/docs",
+   "url": "https://tendrahq.xyz/docs",
    "section": "One-click Safe deployment",
    "text": "One-click Safe deployment is part of Gully Pay. Status: live now. Deploys a Safe multisig at the same address on another chain from inside the app, with the user's own wallet signing. The server works out the factory call and never holds a key or sends a transaction. Uses Safe's CREATE2 proxy factory so the address matches across chains.",
-   "updatedAt": "2026-10-26T08:51:33.289Z",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "pay-safe-deploy",
    "status": "live"
   },
@@ -4212,13 +4203,13 @@
    "status": "live"
   },
   {
-   "id": "7b2400a43fa9",
+   "id": "d920be7f934f",
    "source": "Features",
-   "title": "Gully AI assistant (Gully AI)",
+   "title": "Zayden assistant (Zayden)",
    "url": "https://gullylabs.xyz/ask",
-   "section": "Gully AI assistant",
-   "text": "Gully AI assistant is part of Gully AI. Status: live now. Answers questions about Gully Labs from its own docs and live data, cites its sources and says it does not know when it does not. Retrieval is hybrid: BM25, a synonym-expanded BM25 and, when VOYAGE_API_KEY is set, embeddings, fused by reciprocal-rank fusion. Live tools include get_plans, get_stock, get_top_gaps, get_holders, get_gully_score, get_published_reports, get_pay_chains, get_status and get_pay_gas; signed-in users also get get_my_store, get_my_usage and get_my_alerts. Default answer model is claude-haiku-5-5 (ASK_MODEL); the log keeps a salted IP hash only, for 90 days. Per-visitor limits default to 6 a minute and 60 a day; ASK_DAILY_LIMIT caps all surfaces at 2000 a day. It runs on the site (/ask), the docs, the app, ⌘K and Telegram (/ask).",
-   "updatedAt": "2026-11-09T01:22:22.638Z",
+   "section": "Zayden assistant",
+   "text": "Zayden assistant is part of Zayden. Status: live now. Answers questions about Gully Labs from its own docs and live data, cites its sources and says it does not know when it does not. Retrieval is hybrid: BM25, a synonym-expanded BM25 and, when VOYAGE_API_KEY is set, embeddings, fused by reciprocal-rank fusion. Live tools include get_plans, get_stock, get_top_gaps, get_holders, get_gully_score, get_published_reports, get_pay_chains, get_status and get_pay_gas; signed-in users also get get_my_store, get_my_usage and get_my_alerts. Default answer model is claude-haiku-5-5 (ASK_MODEL); the log keeps a salted IP hash only, for 90 days. Per-visitor limits default to 6 a minute and 60 a day; ASK_DAILY_LIMIT caps all surfaces at 2000 a day. It runs on the site (/ask), the docs, the app, ⌘K and Telegram (/ask).",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "ai-ask",
    "status": "live"
   },
@@ -4228,8 +4219,8 @@
    "title": "@GullyLabsBot commands and alerts (Telegram bot)",
    "url": "https://docs.gullylabs.xyz/telegram",
    "section": "@GullyLabsBot commands and alerts",
-   "text": "@GullyLabsBot commands and alerts is part of Telegram bot. Status: live now. A Telegram bot with a menu for gaps, movers, Holder Map, contract scans, Gully Score and Gully AI, plus alert delivery. Private-chat commands: start, app, gap, top, movers, launches, holders, alerts, security, score, ask, help, stop. Groups get gap, top, launches and help. Alerts can be paused, muted for 24 hours, tested or deleted from the chat. A chat is connected to a wallet account from the app dashboard.",
-   "updatedAt": "2026-11-10T04:14:14.061Z",
+   "text": "@GullyLabsBot commands and alerts is part of Telegram bot. Status: live now. A Telegram bot with a menu for gaps, movers, Holder Map, contract scans, Gully Score and Zayden, plus alert delivery. Private-chat commands: start, app, gap, top, movers, launches, holders, alerts, security, score, ask, help, stop. Groups get gap, top, launches and help. Alerts can be paused, muted for 24 hours, tested or deleted from the chat. A chat is connected to a wallet account from the app dashboard.",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "telegram-bot-commands",
    "status": "live"
   },
@@ -4294,8 +4285,8 @@
    "title": "Public status page (Docs)",
    "url": "https://gullylabs.xyz/status",
    "section": "Public status page",
-   "text": "Public status page is part of Docs. Status: live now. A public page and JSON endpoint showing the health of the API, tracker data, launch poller, Telegram bot, payment RPCs, Gully AI, the scan engine, monitors and Holder Map sources. Checks run every 60 seconds with 24 hours of samples kept; incidents open and close on state changes. Endpoint: GET /api/status.",
-   "updatedAt": "2026-11-06T16:07:55.653Z",
+   "text": "Public status page is part of Docs. Status: live now. A public page and JSON endpoint showing the health of the API, tracker data, launch poller, Telegram bot, payment RPCs, Zayden, the scan engine, monitors and Holder Map sources. Checks run every 60 seconds with 24 hours of samples kept; incidents open and close on state changes. Endpoint: GET /api/status.",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "status-page",
    "status": "live"
   },
@@ -4305,8 +4296,8 @@
    "title": "Docs site and changelog (Docs)",
    "url": "https://docs.gullylabs.xyz/",
    "section": "Docs site and changelog",
-   "text": "Docs site and changelog is part of Docs. Status: live now. Documentation for every product at docs.gullylabs.xyz, with a searchable sidebar, an API reference, a roadmap and a dated changelog. Pages cover the tracker, API, widget, SDK, Holder Map, Gully Pay, Gully Security, Gully Score, Gully AI, Telegram, Solana, Chain Kit, status, roadmap and changelog (src/docs/nav.ts).",
-   "updatedAt": "2026-10-19T01:11:03.920Z",
+   "text": "Docs site and changelog is part of Docs. Status: live now. Documentation for every product at docs.gullylabs.xyz, with a searchable sidebar, an API reference, a roadmap and a dated changelog. Pages cover the tracker, API, widget, SDK, Holder Map, Gully Pay, Gully Security, Gully Score, Zayden, Telegram, Solana, Chain Kit, status, roadmap and changelog (src/docs/nav.ts).",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "docs-site",
    "status": "live"
   },
@@ -4360,8 +4351,8 @@
    "title": "Roadmap: Chain Kit managed explorer (Chain Kit), not available yet",
    "url": "https://docs.gullylabs.xyz/chain-kit",
    "section": "Chain Kit managed explorer (building)",
-   "text": "Chain Kit managed explorer (Chain Kit) is being built and is NOT available yet: coming soon, with no date. Do not tell anyone they can use it today. A branded block explorer for your EVM chain, built on our own Gully Explorer and run by Gully Labs, now part of Gully Chain (gullychain.xyz). Not available to order yet. Chain Kit moved to Gully Chain (gullychain.xyz) on 2026-10-26; POST /api/developer/chain-kit/request still records interest for older clients. The explorer is Gully Explorer (MIT), our own; Blockscout is no longer used. Rollup profiles cover Arbitrum Nitro and Orbit chains.",
-   "updatedAt": "2026-10-28T20:43:00.160Z",
+   "text": "Chain Kit managed explorer (Chain Kit) is being built and is NOT available yet: coming soon, with no date. Do not tell anyone they can use it today. A branded block explorer for your EVM chain, built on our own Gully Explorer and run by Gully Labs. Not available to order yet. POST /api/developer/chain-kit/request still records interest for older clients. The explorer is Gully Explorer (MIT), our own; Blockscout is no longer used. Rollup profiles cover Arbitrum Nitro and Orbit chains.",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "chain-kit-explorer",
    "status": "building"
   },
@@ -4371,8 +4362,8 @@
    "title": "Gully Chains sign-up (no waitlist) (Gully Chains)",
    "url": "https://gullylabs.xyz/",
    "section": "Gully Chains sign-up (no waitlist)",
-   "text": "Gully Chains sign-up (no waitlist) is part of Gully Chains. Status: live now. Gully Chain is open to everyone on gullychain.xyz. The old waitlist endpoints still answer for older clients and gate nothing. POST /api/developer/chains-waitlist and POST /api/chains/waitlist still save an email, for backward compatibility only. The app's Gully Chain page hands off to kre8.fun.",
-   "updatedAt": "2026-10-29T20:58:52.399Z",
+   "text": "Gully Chains sign-up (no waitlist) is part of Gully Chains. Status: live now. Closed: Gully Chain is retired and Morion (morionhq.xyz) is not live yet. The old waitlist endpoints still answer for older clients and gate nothing. POST /api/developer/chains-waitlist and POST /api/chains/waitlist still save an email, for backward compatibility only. The app's old chain page opens morionhq.xyz.",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "chains-devnet-waitlist",
    "status": "live"
   },
@@ -4487,13 +4478,13 @@
    "status": "live"
   },
   {
-   "id": "cf0f35677a40",
+   "id": "98966a8abadd",
    "source": "Features",
-   "title": "Gully Chains offer (moved to gullychain.xyz) (Gully Chains)",
+   "title": "Managed chains offer (closed) (Gully Chains)",
    "url": "https://gullychain.xyz/",
-   "section": "Gully Chains offer (moved to gullychain.xyz)",
-   "text": "Gully Chains offer (moved to gullychain.xyz) is part of Gully Chains. Status: live now. The managed-chain offer moved to Gully Chain's own site on 2026-10-26: gullylabs.xyz/chains answers 301 to gullychain.xyz. The plans config is still served here for older clients. gullylabs.xyz/chains, /chains/launch and /chain-kit answer 301 to gullychain.xyz and kre8.fun (server/hosts.mjs movedPageUrl). GET /api/chains/plans still serves the config from server/chains-plans.mjs. Sign-up is open on gullychain.xyz; there is no waitlist. The old POST /api/chains/waitlist still answers but gates nothing.",
-   "updatedAt": "2026-10-29T20:58:52.399Z",
+   "section": "Managed chains offer (closed)",
+   "text": "Managed chains offer (closed) is part of Gully Chains. Status: live now. The managed-chain offer is closed; chain launch is a quoted service. The plans config is still served here for older clients. gullylabs.xyz/chains, /chains/launch and /chain-kit answer 301 to gullychain.xyz and kre8.fun (server/hosts.mjs movedPageUrl). GET /api/chains/plans still serves the config from server/chains-plans.mjs. Sign-up is open on gullychain.xyz; there is no waitlist. The old POST /api/chains/waitlist still answers but gates nothing.",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "chains-offer",
    "status": "live"
   },
@@ -4624,8 +4615,8 @@
    "title": "Roadmap: Gully Explorer for your chain (Chain Kit), not available yet",
    "url": "https://docs.gullylabs.xyz/chain-kit",
    "section": "Gully Explorer for your chain (building)",
-   "text": "Gully Explorer for your chain (Chain Kit) is being built and is NOT available yet: coming soon, with no date. Do not tell anyone they can use it today. Gully Explorer, our own MIT-licensed block explorer, branded for your EVM chain and run by Gully Labs. It runs Gully Chain's testnet explorer today; per-chain deployments for Chain Kit are being built. Gully Explorer (gully-labs/gully-explorer, MIT) replaces Blockscout in Chain Kit: Blockscout has been under a proprietary licence since 2026-04-22 that forbids hosted use without a commercial licence Live for Gully Chain Testnet (chain 485590) at testnet.gullyscan.xyz Pages: blocks, transactions with decoded calls, addresses, tokens, contracts and network details, plus search Reads the chain's RPC (with fallbacks) and Gully's own Ponder indexer (gully-indexer) for tokens, holders and names Arbitrum Orbit chains: shows whether each block is in a batch posted to the parent chain Today it is configured for Gully Chain only; per-chain config (chain ID, RPC, indexer, branding) for Chain Kit customers is coming soon Chain Kit is on a waitlist and cannot be ordered yet",
-   "updatedAt": "2026-10-28T20:43:00.160Z",
+   "text": "Gully Explorer for your chain (Chain Kit) is being built and is NOT available yet: coming soon, with no date. Do not tell anyone they can use it today. Gully Explorer, our own MIT-licensed block explorer, branded for your EVM chain and run by Gully Labs. Per-chain deployments for Chain Kit are being built. Gully Explorer (gully-labs/gully-explorer, MIT) replaces Blockscout in Chain Kit: Blockscout has been under a proprietary licence since 2026-04-22 that forbids hosted use without a commercial licence It ran the Gully Chain testnet explorer until that chain was retired in December 2026 Pages: blocks, transactions with decoded calls, addresses, tokens, contracts and network details, plus search Reads the chain's RPC (with fallbacks) and Gully's own Ponder indexer (gully-indexer) for tokens, holders and names Arbitrum Orbit chains: shows whether each block is in a batch posted to the parent chain Per-chain config (chain ID, RPC, indexer, branding) for Chain Kit customers is coming soon Chain Kit is on a waitlist and cannot be ordered yet",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "chainkit-explorer",
    "status": "building"
   },
@@ -4635,8 +4626,8 @@
    "title": "Roadmap: Verified contracts (Chain Kit), not available yet",
    "url": "https://docs.gullylabs.xyz/chain-kit",
    "section": "Verified contracts (building)",
-   "text": "Verified contracts (Chain Kit) is being built and is NOT available yet: coming soon, with no date. Do not tell anyone they can use it today. Verified contracts show their source, ABI and compiler settings, with Read and Write tabs, from a self-hosted Sourcify server. A public explorer API is coming soon. Verification goes through a self-hosted Sourcify server (Sourcify API v2; verify.gullychain.xyz for Gully Chain) Contract pages show a verified badge, source, ABI and compiler, and let visitors call read functions and send writes from their own wallet No Etherscan- or Blockscout-compatible explorer API yet: coming soon",
-   "updatedAt": "2026-10-28T20:43:00.160Z",
+   "text": "Verified contracts (Chain Kit) is being built and is NOT available yet: coming soon, with no date. Do not tell anyone they can use it today. Verified contracts show their source, ABI and compiler settings, with Read and Write tabs, from a self-hosted Sourcify server. A public explorer API is coming soon. Verification goes through a self-hosted Sourcify server (Sourcify API v2) Contract pages show a verified badge, source, ABI and compiler, and let visitors call read functions and send writes from their own wallet No Etherscan- or Blockscout-compatible explorer API yet: coming soon",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "chainkit-apis-verification",
    "status": "building"
   },
@@ -4712,8 +4703,8 @@
    "title": "Launchpad (Gully Core)",
    "url": "https://gullycore.xyz/",
    "section": "Launchpad",
-   "text": "Launchpad is part of Gully Core. Status: live now. A token, its pool and locked liquidity created in one transaction, with a decaying anti-snipe fee at the open. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. LaunchpadKitV2 makes the token and its pool in one transaction; LaunchGuardHook runs the opening fee schedule (fair launch, anti-sniper, stealth, no tax or custom) and the launch liquidity is locked in the LP locker. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
-   "updatedAt": "2026-11-10T04:14:14.061Z",
+   "text": "Launchpad is part of Gully Core. Status: live now. A token, its pool and locked liquidity created in one transaction, with a decaying anti-snipe fee at the open. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. LaunchpadKitV2 makes the token and its pool in one transaction; LaunchGuardHook runs the opening fee schedule (fair launch, anti-sniper, stealth, no tax or custom) and the launch liquidity is locked in the LP locker. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "deepcore-launchpad",
    "status": "live"
   },
@@ -4723,8 +4714,8 @@
    "title": "Hosted Launchpads and DEXes (Gully Core)",
    "url": "https://gullycore.xyz/",
    "section": "Hosted Launchpads and DEXes",
-   "text": "Hosted Launchpads and DEXes is part of Gully Core. Status: live now. Builders open their own launchpad or DEX on Gully Core. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. A launchpad, DEX or stock market is a tenant on the shared core (GullyCorePadFactory, GullyCorePad): the builder publishes a site, deploys no contracts and sets its own fee share and launch presets. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
-   "updatedAt": "2026-11-10T04:14:14.061Z",
+   "text": "Hosted Launchpads and DEXes is part of Gully Core. Status: live now. Builders open their own launchpad or DEX on Gully Core. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. A launchpad, DEX or stock market is a tenant on the shared core (GullyCorePadFactory, GullyCorePad): the builder publishes a site, deploys no contracts and sets its own fee share and launch presets. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "deepcore-hosted-pads",
    "status": "live"
   },
@@ -4734,8 +4725,8 @@
    "title": "Best-price router (Gully Core)",
    "url": "https://gullycore.xyz/",
    "section": "Best-price router",
-   "text": "Best-price router is part of Gully Core. Status: live now. Swaps routed across Gully Core pools and other venues. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. The UniversalRouter and the quoters (CL, Bin and mixed) route a swap across Gully Core pools on the same chain; the swap box (/embed) and the app's Swap screen use them. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
-   "updatedAt": "2026-11-10T04:14:14.061Z",
+   "text": "Best-price router is part of Gully Core. Status: live now. Swaps routed across Gully Core pools and other venues. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. The UniversalRouter and the quoters (CL, Bin and mixed) route a swap across Gully Core pools on the same chain; the swap box (/embed) and the app's Swap screen use them. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "deepcore-router",
    "status": "live"
   },
@@ -4745,8 +4736,8 @@
    "title": "Locks, vesting, airdrops, splits and multisend (Gully Core)",
    "url": "https://gullycore.xyz/",
    "section": "Locks, vesting, airdrops, splits and multisend",
-   "text": "Locks, vesting, airdrops, splits and multisend is part of Gully Core. Status: live now. Utility contracts for locking liquidity or tokens, distributing tokens and splitting revenue. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. GullyCoreTokenLock and GullyCorePositionLock lock tokens and liquidity until a date; GullyCoreDropFactory sends a token to a list of wallets; GullyCoreSplitFactory splits income; GullyCoreMultisend batches transfers.",
-   "updatedAt": "2026-11-10T04:14:14.061Z",
+   "text": "Locks, vesting, airdrops, splits and multisend is part of Gully Core. Status: live now. Utility contracts for locking liquidity or tokens, distributing tokens and splitting revenue. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. GullyCoreTokenLock and GullyCorePositionLock lock tokens and liquidity until a date; GullyCoreDropFactory sends a token to a list of wallets; GullyCoreSplitFactory splits income; GullyCoreMultisend batches transfers.",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "deepcore-locks-airdrops-splits",
    "status": "live"
   },
@@ -4756,8 +4747,8 @@
    "title": "Limit orders and DCA (Gully Core)",
    "url": "https://gullycore.xyz/",
    "section": "Limit orders and DCA",
-   "text": "Limit orders and DCA is part of Gully Core. Status: live now. On-chain range (limit) orders and dollar-cost averaging contracts. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. GullyCoreRangeOrders places range (limit) orders as single-sided liquidity; GullyCoreDCA runs dollar-cost averaging schedules; both are on the Orders screen of the app.",
-   "updatedAt": "2026-11-10T04:14:14.061Z",
+   "text": "Limit orders and DCA is part of Gully Core. Status: live now. On-chain range (limit) orders and dollar-cost averaging contracts. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. GullyCoreRangeOrders places range (limit) orders as single-sided liquidity; GullyCoreDCA runs dollar-cost averaging schedules; both are on the Orders screen of the app.",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "deepcore-limit-orders-dca",
    "status": "live"
   },
@@ -4767,8 +4758,8 @@
    "title": "Gully Core on five mainnets (Gully Core)",
    "url": "https://gullycore.xyz/",
    "section": "Gully Core on five mainnets",
-   "text": "Gully Core on five mainnets is part of Gully Core. Status: live now. Gully Core on five mainnets (Anubis Network, Robinhood Chain, Base, BNB Chain, Kinetiq Elysium) and the Gully Chain testnet, as a service for builders: the same contracts and the same flat fee on each. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). Every chain shows the same release (3.0.0) and the same addresses for the 45 release-3 contracts (Anubis adds createX, Multicall3 and Permit2; the testnet keeps older versions beside them); HyperEVM (999) is marked coming in the manifest and nothing is deployed there. Each chain's contracts are handed to that chain's 2-of-3 Gully Safe; the Ops address 0x5aD5…CD78 can pause and curate but cannot move funds. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
-   "updatedAt": "2026-11-10T04:14:14.061Z",
+   "text": "Gully Core on five mainnets is part of Gully Core. Status: live now. Gully Core on five mainnets (Anubis Network, Robinhood Chain, Base, BNB Chain, Kinetiq Elysium), as a service for builders: the same contracts and the same flat fee on each. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). Every chain shows the same release (3.0.0) and the same addresses for the 45 release-3 contracts (Anubis adds createX, Multicall3 and Permit2; the testnet keeps older versions beside them); HyperEVM (999) is marked coming in the manifest and nothing is deployed there. Each chain's contracts are handed to that chain's 2-of-3 Gully Safe; the Ops address 0x5aD5…CD78 can pause and curate but cannot move funds. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "deepcore-four-chains",
    "status": "live"
   },
@@ -4921,8 +4912,8 @@
    "title": "Live board and product launcher (Gully Labs)",
    "url": "https://gullylabs.xyz/projects",
    "section": "Live board and product launcher",
-   "text": "Live board and product launcher is part of Gully Labs. Status: live now. Shows every Gully product as one compact card with its live state, and a live board with the Gully Chain head, surfaces up, Gully Quests and the networks Gully Pay and Gully RPC serve. GET /api/hub probes every public Gully surface once a minute from the server and caches the answer for 60 seconds (server/hub.mjs). New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Gully Multisig (gullymultisig.xyz), Gully AI (gullyai.xyz and its API), and the Gully Pay admin. A surface still being set up reads \"coming\" until it answers 200; it is never shown as up or down before that. The same board appears on gullylabs.xyz, /projects and the Gully Labs App (app.gullylabs.xyz).",
-   "updatedAt": "2026-12-18T20:40:45.498Z",
+   "text": "Live board and product launcher is part of Gully Labs. Status: live now. Shows every Gully product as one compact card with its live state, and a live board with surfaces up, Gully Quests and the networks Gully Pay and Railhaus serve. GET /api/hub probes every public Gully surface once a minute from the server and caches the answer for 60 seconds (server/hub.mjs). New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Gully Multisig (gullymultisig.xyz), Zayden (gullyai.xyz and its API), and the Gully Pay admin. A surface still being set up reads \"coming\" until it answers 200; it is never shown as up or down before that. The same board appears on gullylabs.xyz, /projects and the Gully Labs App (app.gullylabs.xyz).",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "gully-labs-live-board",
    "status": "live"
   },
@@ -4932,19 +4923,19 @@
    "title": "Gully Multisig (Gully Chain)",
    "url": "https://gullymultisig.xyz",
    "section": "Gully Multisig",
-   "text": "Gully Multisig is part of Gully Chain. Status: live now. Multisig wallets for teams and treasuries at gullymultisig.xyz: several owners, a confirmation threshold and batched transactions, on Anubis Network (chain 6714), Robinhood Chain (chain 4663) and Kinetiq Elysium (chain 99901) mainnets and, for developers, on Gully Chain Testnet (chain 485590). Runs the open-source Safe stack on Gully infrastructure: Gully Labs' build of the Safe{Wallet} web app, a config service, a client gateway and one Safe transaction service per chain. It is run by Gully Labs, not by Safe. On Anubis Network (chain 6714, a mainnet) the contracts are the unmodified Safe 1.4.1 contracts at the canonical addresses, deployed through Safe's singleton factory. The 16 Safe contracts on Anubis are an exact match on verify.gullychain.xyz, Gully's source verification service; on Kinetiq Elysium the Safe 1.4.1 set and the passkey signer contracts are deployed through Gully's own route at Gully Chain's addresses and verified there too. An Oriden passkey wallet can be a Safe owner and sign (approveHash); a chain switcher in the header moves between the served chains. On Anubis gasDAI pays gas only and cannot be sent as a value: a Safe there holds and sends ERC-20 tokens. On Gully Chain Testnet (chain 485590, test funds only) the same Safe 1.4.1 code is deployed at Gully's own addresses, because Safe's singleton factory is not on that chain. The hub shows Gully Multisig as live while gullymultisig.xyz answers (server/hub.mjs); multisig.gullychain.xyz redirects there; the docs are at docs.gullychain.xyz/multisig/.",
-   "updatedAt": "2026-12-19T06:38:20.330Z",
+   "text": "Gully Multisig is part of Gully Chain. Status: live now. Multisig wallets for teams and treasuries at gullymultisig.xyz: several owners, a confirmation threshold and batched transactions, on Anubis Network (chain 6714), Robinhood Chain (chain 4663) and Kinetiq Elysium (chain 99901) mainnets and, for developers, on Gully Chain Testnet (chain 485590). Runs the open-source Safe stack on Gully infrastructure: Gully Labs' build of the Safe{Wallet} web app, a config service, a client gateway and one Safe transaction service per chain. It is run by Gully Labs, not by Safe. On Anubis Network (chain 6714, a mainnet) the contracts are the unmodified Safe 1.4.1 contracts at the canonical addresses, deployed through Safe's singleton factory. The 16 Safe contracts on Anubis are an exact match on verify.gullychain.xyz, Gully's source verification service; on Kinetiq Elysium the Safe 1.4.1 set and the passkey signer contracts are deployed through Gully's own route at Gully Chain's addresses and verified there too. An Oriden passkey wallet can be a Safe owner and sign (approveHash); a chain switcher in the header moves between the served chains. On Anubis gasDAI pays gas only and cannot be sent as a value: a Safe there holds and sends ERC-20 tokens. The hub shows Gully Multisig as live while gullymultisig.xyz answers (server/hub.mjs); multisig.gullychain.xyz redirects there; the docs are at docs.gullychain.xyz/multisig/.",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "gully-safe-multisig",
    "status": "live"
   },
   {
-   "id": "2378a3a08ddd",
+   "id": "161d4e812733",
    "source": "Roadmap",
-   "title": "Roadmap: Gully AI API (Gully AI), not available yet",
-   "url": "https://docs.gullylabs.xyz/gully-ai",
-   "section": "Gully AI API (building)",
-   "text": "Gully AI API (Gully AI) is being built and is NOT available yet: coming soon, with no date. Do not tell anyone they can use it today. An OpenAI-compatible API for the gully-ai model at ai.gullylabs.xyz/v1, documented at gullyai.xyz/docs; it goes live when the GPU server arrives. Base URL https://ai.gullylabs.xyz/v1, model gully-ai, with chat completions, streaming, /v1/models and /v1/usage. The site shows the API as coming until ai.gullylabs.xyz/healthz answers 200 (server/hub.mjs).",
-   "updatedAt": "2026-10-26T22:38:57.233Z",
+   "title": "Roadmap: Zayden API (Zayden), not available yet",
+   "url": "https://gullylabs.xyz/products",
+   "section": "Zayden API (building)",
+   "text": "Zayden API (Zayden) is being built and is NOT available yet: coming soon, with no date. Do not tell anyone they can use it today. An OpenAI-compatible API for the gully-ai model at ai.gullylabs.xyz/v1, documented at gullyai.xyz/docs; it goes live when the GPU server arrives. Base URL https://ai.gullylabs.xyz/v1, model gully-ai, with chat completions, streaming, /v1/models and /v1/usage. The site shows the API as coming until ai.gullylabs.xyz/healthz answers 200 (server/hub.mjs).",
+   "updatedAt": "2026-12-19T09:51:07.833Z",
    "feature": "gully-ai-api",
    "status": "building"
   }

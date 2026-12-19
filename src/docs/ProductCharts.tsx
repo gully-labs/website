@@ -1,4 +1,4 @@
-// Live, animated charts for the product docs pages (Gully AI, Telegram, Chain Kit, Swaps, Solana).
+// Live, animated charts for the product docs pages (Zayden, Telegram, Chain Kit, Swaps, Solana).
 // Same rules as LiveCharts.tsx: everything is read from our own public API in the browser, nothing is typed
 // in, a probe that failed shows as unreachable and an unread value as "not tracked yet", never as 0. Empty
 // states still animate. ECharts loads on demand inside EChart.
@@ -149,7 +149,7 @@ function LatencyLine({ path, probes }: { path: string; probes: Probe[] }) {
   )
 }
 
-/* ------------------------------------------------------------ Gully AI --- */
+/* ------------------------------------------------------------ Zayden --- */
 
 interface AskStatus {
   configured: boolean
@@ -159,13 +159,13 @@ interface AskStatus {
   retrieval: 'hybrid' | 'bm25'
 }
 
-/** GET /api/ask/status: whether Gully AI answers here, its model, index size and retrieval, plus latency. */
+/** GET /api/ask/status: whether Zayden answers here, its model, index size and retrieval, plus latency. */
 export function AskStatusPanel() {
   const { data, probes, failed } = useJson<AskStatus>('/api/ask/status', { everyMs: 15_000, sameHost: true })
   const chip = data ? (data.configured ? ['up', 'answering on this server'] : ['off', 'not configured on this server']) : failed ? ['off', 'could not be read just now'] : ['off', 'checking…']
   return (
     <Panel
-      title="GULLY AI NOW · LIVE FROM /api/ask/status"
+      title="ZAYDEN NOW · LIVE FROM /api/ask/status"
       aside={
         <>
           <Dot tone={chip[0] as 'up' | 'off' | 'down'} /> {chip[1]}

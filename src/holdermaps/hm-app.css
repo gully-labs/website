@@ -3,7 +3,7 @@
    TChart, HBars, Dot) come from src/terminal with the HolderMaps tokens hm.css sets on .hm. Motion is transform and
    opacity; under reduced motion the site's gentle policy holds (fades and number changes stay, loops rest). Pages fit
    375-1920 px with no horizontal scroll and keep to about 1.5 screens at 1440 px (the rest sits in tabs). */
-.hmt { padding: 0 0 72px; min-width: 0; color: #fff }
+.hmt { padding: 0 0 72px; min-width: 0; color: var(--gt-text) }
 .hmt .gt-k { font-family: var(--hm-label); font-weight: 700; font-size: 13px; letter-spacing: .1em; color: var(--gt-muted) }
 .hmt .gt-k b { color: var(--hm-yellow); font-weight: 700 }
 .hmt .gt-panel > header .gt-k, .hmt-lbl { color: var(--hm-yellow) }
@@ -15,7 +15,7 @@
 .hmt .gt-tab[aria-pressed='true'] { color: var(--hm-yellow) }
 .hmt .gt-scan { background: linear-gradient(90deg, transparent, rgba(255, 213, 46, .05), transparent); background-size: 40% 100%; background-repeat: no-repeat }
 .hm .ln-glow { stroke: var(--hm-yellow) }
-.hmt h1, .hmt h2, .hmt h3 { font-family: var(--hm-font); color: #fff; margin: 0; letter-spacing: -.01em }
+.hmt h1, .hmt h2, .hmt h3 { font-family: var(--hm-font); color: var(--gt-text); margin: 0; letter-spacing: -.01em }
 .hm-ic.sm { width: 14px; height: 14px }
 .hm-ic.lg { width: 20px; height: 20px }
 .hm-dot { position: relative; display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--hm-yellow); animation: hm-pulse 2s ease-out infinite }
@@ -23,11 +23,11 @@
 .hm-eyebrow, .hmt-lbl { display: inline-flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; font: 700 13px/1.2 var(--hm-label); letter-spacing: .1em; text-transform: uppercase; color: var(--hm-yellow) }
 .hm-note { margin: 0; font-size: 13px; line-height: 1.55; color: var(--hm-muted) }
 .hm-note.err { color: #ff8a7a }
-.hm-code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: .9em; padding: 1px 6px; border-radius: 2px; background: #000; border: 1px solid var(--hm-line); color: #fff; overflow-wrap: anywhere }
+.hm-code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: .9em; padding: 1px 6px; border-radius: 2px; background: var(--gt-bg); border: 1px solid var(--hm-line); color: var(--gt-text); overflow-wrap: anywhere }
 .hm-spin { animation: spin 1s linear infinite }
 
 /* live ticker strip: today's most scanned maps, moving (still and scrollable under reduced motion) */
-.hmt-tape { display: flex; align-items: stretch; height: 36px; border-bottom: 1px solid var(--hm-line); background: #000; overflow: hidden; font: 400 12.5px/1 'IBM Plex Mono', ui-monospace, monospace }
+.hmt-tape { display: flex; align-items: stretch; height: 36px; border-bottom: 1px solid var(--hm-line); background: var(--gt-bg); overflow: hidden; font: 400 12.5px/1 'IBM Plex Mono', ui-monospace, monospace }
 .hmt-tape-lb { display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 0 14px; border-right: 1px solid var(--hm-line); font: 700 13px/1 var(--hm-label); letter-spacing: .1em; text-transform: uppercase; color: var(--hm-yellow) }
 .hmt-tape-v { position: relative; display: flex; flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent) }
 .hmt-tape-v.few { overflow-x: auto; -webkit-mask-image: none; mask-image: none }
@@ -35,9 +35,9 @@
 .hmt-tape-v.few .hmt-tape-row { animation: none }
 .hmt-tape-v:hover .hmt-tape-row, .hmt-tape-v:focus-within .hmt-tape-row { animation-play-state: paused }
 .hmt-tape-row a { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-right: 1px solid var(--hm-line); color: var(--hm-muted); text-decoration: none; white-space: nowrap }
-.hmt-tape-row a b { color: #fff; font-weight: 500 }
+.hmt-tape-row a b { color: var(--gt-text); font-weight: 500 }
 .hmt-tape-row a em { font-style: normal; color: var(--hm-yellow) }
-.hmt-tape-row a:hover { background: var(--hm-night); color: #fff }
+.hmt-tape-row a:hover { background: var(--hm-night); color: var(--gt-text) }
 .hmt-tape-msg { display: flex; align-items: center; gap: 8px; padding: 0 16px; color: var(--hm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 @keyframes hm-marquee { to { transform: translateX(-100%) } }
 
@@ -67,11 +67,11 @@
 .hmt-sh > div { display: flex; flex-direction: column; gap: 6px; min-width: 0 }
 .hmt-sh h2 { font-weight: 600; font-size: clamp(22px, 2.4vw, 28px); line-height: 1.15 }
 .hmt-sh p { margin: 0; color: var(--hm-muted); font-size: 14px }
-.hmt-tabs { display: flex; gap: 0; overflow-x: auto; border: 1px solid var(--hm-line); border-bottom: 0; border-radius: 4px 4px 0 0; background: #000; scrollbar-width: none }
+.hmt-tabs { display: flex; gap: 0; overflow-x: auto; border: 1px solid var(--hm-line); border-bottom: 0; border-radius: 4px 4px 0 0; background: var(--gt-bg); scrollbar-width: none }
 .hmt-tabs::-webkit-scrollbar { display: none }
 .hmt-tab { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 44px; padding: 0 16px; border-right: 1px solid var(--hm-line); color: var(--hm-muted); font: 700 14px/1 var(--hm-label); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: color .15s, background .15s }
 .hmt-tab .hm-ic { width: 15px; height: 15px }
-.hmt-tab:hover { color: #fff }
+.hmt-tab:hover { color: var(--gt-text) }
 .hmt-tab[aria-selected='true'] { color: #0a0a0a; background: var(--hm-yellow) }
 .hmt-tab:focus-visible { outline: 2px solid var(--hm-yellow); outline-offset: -2px }
 .hmt-tabpanel { border: 1px solid var(--hm-line); border-radius: 0 0 4px 4px; background: var(--hm-night); padding: 16px; min-width: 0; animation: hm-in .3s ease both }
@@ -83,8 +83,8 @@
 @media (min-width: 760px) { .hmt-spot { grid-template-columns: repeat(2, minmax(0, 1fr)) } .hmt-spot > .gt-panel:first-child { grid-column: 1 / -1 } .hmt-spot-side { display: contents } }
 @media (min-width: 1100px) { .hmt-spot { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); align-items: start } .hmt-spot > .gt-panel:first-child { grid-column: auto } }
 .hmt-spot-side { display: grid; gap: 12px; min-width: 0 }
-.hmt .gt-panel { background: #000 }
-.hmt .hmt-tabpanel .gt-panel { background: #000 }
+.hmt .gt-panel { background: var(--gt-bg) }
+.hmt .hmt-tabpanel .gt-panel { background: var(--gt-bg) }
 .hmt-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 14px 16px 16px }
 .hmt-card > p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--hm-muted) }
 .hmt-skel { border-radius: 2px; background: var(--hm-night); animation: gl-skeleton 1.4s ease-in-out infinite }
@@ -93,7 +93,7 @@
 .hmt-empty > div { display: flex; flex-direction: column; gap: 8px; flex: 1 1 240px; align-items: flex-start }
 .hmt-empty h3 { font-size: 18px; font-weight: 600 }
 .hmt-empty p { margin: 0; color: var(--hm-muted); font-size: 14px; line-height: 1.6; max-width: 560px }
-.hm-bar-link { display: inline-flex; align-items: center; gap: 6px; color: #fff; text-decoration: none; font-weight: 500 }
+.hm-bar-link { display: inline-flex; align-items: center; gap: 6px; color: var(--gt-text); text-decoration: none; font-weight: 500 }
 .hm-bar-link:hover { color: var(--hm-yellow) }
 
 /* sources */
@@ -105,7 +105,7 @@
 .hm-src li.off .v, .hm-src li.off .n { color: var(--hm-muted) }
 .hm-src .sp { min-width: 0; overflow: hidden }
 
-/* coverage table: every chain, Gully Chain (485590) first */
+/* coverage table: every chain */
 .hmt-table { width: 100%; border-collapse: collapse; font-size: 13.5px }
 .hmt-table th { padding: 10px 14px; text-align: left; font: 700 12.5px/1 var(--hm-label); letter-spacing: .1em; text-transform: uppercase; color: var(--hm-muted); border-bottom: 1px solid var(--hm-line); white-space: nowrap }
 .hmt-table td { padding: 10px 14px; border-bottom: 1px solid var(--hm-line); vertical-align: middle }
@@ -116,7 +116,7 @@
 .hmt-table .c { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap }
 .hmt-table .id { font: 400 11.5px/1 'IBM Plex Mono', monospace; color: var(--gt-dim); margin-left: 4px }
 .hmt-yes, .hmt-no { font: 500 12px/1 'IBM Plex Mono', monospace; white-space: nowrap }
-.hmt-yes { color: #fff }
+.hmt-yes { color: var(--gt-text) }
 .hmt-yes::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 1px; background: var(--hm-yellow); vertical-align: 1px }
 .hmt-no { color: var(--gt-dim) }
 .hmt-no::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 1px; border: 1px solid var(--gt-rule-2); vertical-align: 1px }
@@ -124,12 +124,12 @@
 .hmt-scroll { overflow-x: auto }
 
 /* steppers (search, Deep check, integrations) */
-.hmt-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); border: 1px solid var(--hm-line); border-radius: 4px; overflow: hidden; background: #000 }
+.hmt-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); border: 1px solid var(--hm-line); border-radius: 4px; overflow: hidden; background: var(--gt-bg) }
 .hmt-steps li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; min-width: 0; padding: 10px 12px; border-right: 1px solid var(--hm-line); color: var(--hm-muted) }
 .hmt-steps li:last-child { border-right: 0 }
 .hmt-steps .n { grid-row: 1 / 3; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 2px; border: 1px solid var(--gt-rule-2); font: 500 11.5px/1 'IBM Plex Mono', monospace; color: var(--hm-muted); transition: background .25s, color .25s, border-color .25s }
 .hmt-steps .n .hm-ic { width: 13px; height: 13px }
-.hmt-steps .t { font: 700 13.5px/1.2 var(--hm-label); letter-spacing: .08em; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.hmt-steps .t { font: 700 13.5px/1.2 var(--hm-label); letter-spacing: .08em; text-transform: uppercase; color: var(--gt-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .hmt-steps .d { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .hmt-steps .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: transparent; overflow: hidden }
 .hmt-steps .bar i { display: block; height: 100%; width: 100%; background: var(--hm-yellow); transform: scaleX(0); transform-origin: left; transition: transform .45s ease }
@@ -145,15 +145,15 @@
 
 /* search: chain picker + box, then its stepper */
 .hm-search { display: flex; flex-direction: column; gap: 10px; max-width: 680px; width: 100% }
-.hm-search-box { display: flex; align-items: stretch; gap: 0; border: 1px solid var(--gt-rule-2); border-radius: 4px; background: #000; transition: border-color .2s, box-shadow .2s; min-width: 0 }
+.hm-search-box { display: flex; align-items: stretch; gap: 0; border: 1px solid var(--gt-rule-2); border-radius: 4px; background: var(--gt-bg); transition: border-color .2s, box-shadow .2s; min-width: 0 }
 .hm-search-box:focus-within { border-color: var(--hm-yellow); box-shadow: 0 0 0 3px rgba(255, 213, 46, .14) }
 .hm-search-box > .hm-ic { align-self: center; margin-left: 14px; color: var(--hm-muted) }
-.hm-search-box input { flex: 1; min-width: 0; min-height: 50px; padding: 0 12px; border: 0; outline: 0; background: transparent; color: #fff; font: 500 15px/1.2 'IBM Plex Mono', ui-monospace, monospace }
-.hm-search-box input::placeholder { color: #7a8ca4 }
+.hm-search-box input { flex: 1; min-width: 0; min-height: 50px; padding: 0 12px; border: 0; outline: 0; background: transparent; color: var(--gt-text); font: 500 15px/1.2 'IBM Plex Mono', ui-monospace, monospace }
+.hm-search-box input::placeholder { color: var(--gt-dim) }
 .hm-search-box .hm-btn { min-height: auto; margin: 5px; padding: 0 18px; border-radius: 2px }
 .hm-matches { list-style: none; margin: 0; padding: 0; display: grid; border: 1px solid var(--hm-line); border-radius: 4px; overflow: hidden }
 .hm-matches li + li { border-top: 1px solid var(--hm-line) }
-.hm-matches a { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; background: #000; color: #fff; text-decoration: none; font-size: 14px; animation: hm-in .35s ease both }
+.hm-matches a { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; background: var(--gt-bg); color: var(--gt-text); text-decoration: none; font-size: 14px; animation: hm-in .35s ease both }
 .hm-matches a:hover { background: var(--hm-night) }
 .hm-matches a:hover b { color: var(--hm-yellow) }
 .hm-matches .c { font-size: 12px; color: var(--hm-muted) }
@@ -161,11 +161,11 @@
 .hm-matches-note { margin: 0 0 6px; font-size: 13px; color: var(--hm-muted) }
 .hm-nomatch { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border: 1px solid var(--hm-line); border-radius: 4px; background: var(--hm-night); text-align: left; animation: hm-in .35s ease both }
 .hm-nomatch .hm-masc { flex: none; width: 80px }
-.hm-nomatch p { margin: 0 0 6px; font-size: 14px; line-height: 1.55; color: #e9eef5 }
+.hm-nomatch p { margin: 0 0 6px; font-size: 14px; line-height: 1.55; color: var(--color-ink-2) }
 .hm-nomatch ul { margin: 0 0 6px; padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--hm-muted) }
 @media (max-width: 479px) { .hm-nomatch .hm-masc { width: 60px } }
 .hm-chainchips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; max-width: 680px }
-.hm-chainchips li { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 10px; border: 1px solid var(--hm-line); border-radius: 2px; background: #000; font-size: 12.5px; font-weight: 500; color: #fff; animation: hm-in .4s ease both }
+.hm-chainchips li { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 10px; border: 1px solid var(--hm-line); border-radius: 2px; background: var(--gt-bg); font-size: 12.5px; font-weight: 500; color: var(--gt-text); animation: hm-in .4s ease both }
 .hm-chainchips li em { font: 400 11.5px/1 'IBM Plex Mono', monospace; font-style: normal; color: var(--hm-muted) }
 .hm-chainchips li.own { border-color: rgba(255, 213, 46, .5) }
 .hm-chainchips li.off { color: var(--hm-muted) }
@@ -178,7 +178,7 @@
 .hmt-seg button .hm-ic { width: 15px; height: 15px }
 .hmt-seg button[aria-pressed='true'] { background: var(--hm-yellow); color: #0a0a0a }
 .hmt-seg button:focus-visible { outline: 2px solid var(--hm-yellow); outline-offset: -2px }
-.hmt-snip { position: relative; margin: 0; padding: 12px 14px; border: 1px solid var(--hm-line); border-radius: 4px; background: #000; color: #e6edf6; font: 400 12.5px/1.6 'IBM Plex Mono', ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; max-height: 180px; overflow: auto }
+.hmt-snip { position: relative; margin: 0; padding: 12px 14px; border: 1px solid var(--hm-line); border-radius: 4px; background: var(--gt-bg); color: var(--color-ink-2); font: 400 12.5px/1.6 'IBM Plex Mono', ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; max-height: 180px; overflow: auto }
 .hmt-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 14px; border: 1px dashed var(--gt-rule-2); border-radius: 4px }
 .hmt-preview img { display: block; height: 24px; width: auto }
 
@@ -189,19 +189,19 @@
 .hmt-price b { font: 500 34px/1 'IBM Plex Mono', monospace; color: var(--hm-yellow); letter-spacing: -.02em }
 .hmt-price span { font: 400 11.5px/1.3 'IBM Plex Mono', monospace; color: var(--gt-dim); text-align: right }
 .hmt-parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1px; background: var(--hm-line); border: 1px solid var(--hm-line); border-radius: 4px; overflow: hidden }
-.hmt-parts li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: #000; animation: hm-in .3s ease both; animation-delay: var(--d, 0ms) }
+.hmt-parts li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: var(--gt-bg); animation: hm-in .3s ease both; animation-delay: var(--d, 0ms) }
 .hmt-parts li > span:first-child { display: flex; align-items: center; justify-content: space-between; gap: 8px }
 .hmt-parts b { font-size: 13.5px; font-weight: 600 }
 .hmt-parts li > span { font-size: 12.5px; line-height: 1.45; color: var(--hm-muted) }
 .hmt-pill { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border: 1px solid var(--gt-rule-2); border-radius: 2px; font: 500 10.5px/1 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--hm-muted); white-space: nowrap }
 .hmt-pill.ok { color: #3ddc97; border-color: rgba(61, 220, 151, .45) }
 .hmt-pill.warn { color: #f5b83d; border-color: rgba(245, 184, 61, .45) }
-.hmt-quote { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid rgba(255, 213, 46, .5); border-radius: 4px; background: #000; animation: hm-in .25s ease both }
+.hmt-quote { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid rgba(255, 213, 46, .5); border-radius: 4px; background: var(--gt-bg); animation: hm-in .25s ease both }
 .hmt-quote .q { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px }
 .hmt-quote .q b { font: 500 28px/1 'IBM Plex Mono', monospace; color: var(--hm-yellow) }
 .hmt-quote .q span { font: 400 12px/1.4 'IBM Plex Mono', monospace; color: var(--hm-muted) }
 .hmt-err { margin: 0; padding: 10px 14px; border: 1px solid rgba(255, 107, 129, .45); border-radius: 4px; color: #ff8a9a; font-size: 13px }
-.hmt-input { min-height: 44px; padding: 0 12px; border: 1px solid var(--gt-rule-2); border-radius: 4px; background: #000; color: #fff; font: 400 13px/1 'IBM Plex Mono', monospace }
+.hmt-input { min-height: 44px; padding: 0 12px; border: 1px solid var(--gt-rule-2); border-radius: 4px; background: var(--gt-bg); color: var(--gt-text); font: 400 13px/1 'IBM Plex Mono', monospace }
 .hmt-input:focus { border-color: var(--hm-yellow); outline: 0 }
 .hmt-link { color: var(--hm-yellow); text-decoration: none; border-bottom: 1px solid rgba(255, 213, 46, .4) }
 .hmt-link:hover { border-bottom-color: var(--hm-yellow) }
@@ -209,8 +209,8 @@
 /* token page header */
 .hmt-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 44px; border-bottom: 1px solid var(--hm-line); font: 400 12.5px/1 'IBM Plex Mono', monospace; color: var(--hm-muted) }
 .hmt-crumbs a { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--hm-muted); text-decoration: none }
-.hmt-crumbs a:hover { color: #fff }
-.hmt-crumbs .tok { color: #fff }
+.hmt-crumbs a:hover { color: var(--gt-text) }
+.hmt-crumbs .tok { color: var(--gt-text) }
 .hmt-crumbs .chain { display: inline-flex; align-items: center; gap: 6px }
 .hmt-crumbs .ext { margin-left: auto }
 .hmt-mapwrap { margin-top: 12px; min-width: 0 }
@@ -222,12 +222,12 @@
 .hm-state-art .hm-masc img { width: 200px }
 .hm-state-body { display: flex; flex-direction: column; gap: 12px; align-items: center; max-width: 640px; width: 100%; min-width: 0 }
 @media (min-width: 760px) { .hm-state-body { align-items: flex-start } }
-.hm .hm-state-h { margin: 0; font-weight: 700; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -.02em; color: #fff }
+.hm .hm-state-h { margin: 0; font-weight: 700; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -.02em; color: var(--gt-text) }
 .hm-state-p { font-size: 15.5px; line-height: 1.65; color: var(--hm-muted) }
 .hm-state-act { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; justify-content: center }
 @media (min-width: 760px) { .hm-state-act { justify-content: flex-start } }
 .hm-state-act .hm-search { max-width: 560px }
-.hm-progress { width: min(420px, 100%); height: 6px; border-radius: 2px; background: #16213a; overflow: hidden }
+.hm-progress { width: min(420px, 100%); height: 6px; border-radius: 2px; background: var(--hm-line); overflow: hidden }
 .hm-progress i { display: block; height: 100%; border-radius: 2px; background: var(--hm-grad); transition: width .6s ease }
 .hm-progress.indet i { width: 40%; animation: hm-indet 1.4s ease-in-out infinite }
 @keyframes hm-indet { 0% { transform: translateX(-100%) } 100% { transform: translateX(260%) } }
@@ -247,51 +247,51 @@
 .hm-table td:last-child { border-radius: 0 }
 .hm-table .r { text-align: right }
 .hm-table tbody tr { animation: hm-in .4s ease both; animation-delay: var(--d, 0ms) }
-.hm-table tbody tr:hover td { background: #0a0f1a }
-.hm-addr { color: #fff; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12.5px; text-decoration: none; border-bottom: 1px dashed #34487a }
+.hm-table tbody tr:hover td { background: var(--gt-surface) }
+.hm-addr { color: var(--gt-text); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12.5px; text-decoration: none; border-bottom: 1px dashed var(--gt-rule-2) }
 .hm-addr:hover { color: var(--hm-yellow); border-color: var(--hm-yellow) }
-.hm-what { color: #e6e6e6 }
+.hm-what { color: var(--color-ink-2) }
 .hm-share { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 76px }
-.hm-share .bar { width: 76px; height: 4px; border-radius: 4px; background: #16213a; overflow: hidden }
+.hm-share .bar { width: 76px; height: 4px; border-radius: 4px; background: var(--hm-line); overflow: hidden }
 .hm-share .bar i { display: block; height: 100%; border-radius: 4px; background: var(--hm-grad); transform-origin: left; animation: hm-grow .9s cubic-bezier(.2, .8, .2, 1) both }
 @media (max-width: 559px) { .hm-hide-s { display: none } .hm-table td { padding: 8px 6px } }
 
 /* charts */
 .num { font-variant-numeric: tabular-nums }
-.hm-nr { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px; border: 1px dashed #24345a; border-radius: 4px; font-size: 13px; line-height: 1.5; color: var(--hm-muted); text-align: center }
+.hm-nr { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px; border: 1px dashed var(--gt-rule-2); border-radius: 4px; font-size: 13px; line-height: 1.5; color: var(--hm-muted); text-align: center }
 .hm-cap { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--hm-muted); text-align: center }
 .hm-gauge { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px }
 .hm-gauge svg { width: 100%; max-width: 280px; overflow: visible }
-.hm-gauge-track { fill: none; stroke: #16213a; stroke-width: 16; stroke-linecap: round }
+.hm-gauge-track { fill: none; stroke: var(--hm-line); stroke-width: 16; stroke-linecap: round }
 .hm-gauge-val { fill: none; stroke-width: 16; stroke-linecap: round }
-.hm-gauge-tick { stroke: #444; stroke-width: 2 }
-.hm-gauge-knob { fill: #fff; stroke: var(--hm-ink); stroke-width: 3 }
+.hm-gauge-tick { stroke: var(--gt-rule-2); stroke-width: 2 }
+.hm-gauge-knob { fill: var(--gt-text); stroke: var(--hm-ink); stroke-width: 3 }
 .hm-gauge-c { margin-top: -58px; display: flex; flex-direction: column; align-items: center; min-height: 58px }
 .hm-gauge-c b { font-family: "IBM Plex Mono", monospace; font-size: 28px; font-weight: 500; letter-spacing: -.02em; line-height: 1.1 }
 .hm-gauge-c span { font-size: 12px; color: var(--hm-muted) }
 .hm-donut { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; position: relative; justify-items: center }
 .hm-donut svg { width: 100%; max-width: 200px; display: block }
-.hm-donut-track { fill: none; stroke: #16213a; stroke-width: 22 }
+.hm-donut-track { fill: none; stroke: var(--hm-line); stroke-width: 22 }
 .hm-donut-seg { fill: none; stroke-width: 22; transition: opacity .2s; cursor: pointer }
 .hm-donut-c { position: absolute; top: 0; left: 50%; width: min(200px, 100%); aspect-ratio: 1; translate: -50% 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 44px; text-align: center; pointer-events: none }
 .hm-donut-c b { font-family: "IBM Plex Mono", monospace; font-size: 20px; font-weight: 500 }
 .hm-donut-c span { font-size: 11px; line-height: 1.3; color: var(--hm-muted) }
 .hm-legend { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 2px }
 .hm-legend button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 34px; padding: 0 8px; border-radius: 2px; cursor: default; font-size: 13px }
-.hm-legend button:hover, .hm-legend button:focus-visible { background: #101827 }
+.hm-legend button:hover, .hm-legend button:focus-visible { background: var(--gt-raise) }
 .hm-legend button:focus-visible { outline: 2px solid var(--hm-yellow) }
 .hm-legend i { width: 12px; height: 12px; border-radius: 4px }
-.hm-legend .l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e6e6e6 }
+.hm-legend .l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink-2) }
 .hm-legend .v { font: 500 12.5px/1 "IBM Plex Mono", monospace }
 .hm-lorenz { display: flex; flex-direction: column; gap: 10px }
 .hm-lorenz svg { width: 100%; max-height: 240px; touch-action: pan-y }
-.hm-gl line { stroke: #16213a; stroke-width: 1 }
-.hm-eq { stroke: #555; stroke-width: 1.25; stroke-dasharray: 4 4 }
+.hm-gl line { stroke: var(--hm-line); stroke-width: 1 }
+.hm-eq { stroke: var(--gt-dim); stroke-width: 1.25; stroke-dasharray: 4 4 }
 .hm-lorenz-area { fill: rgba(255, 213, 46, .14); opacity: 0; transition: opacity .8s ease .5s }
 .hm-lorenz-area.in { opacity: 1 }
 .hm-lorenz-line { fill: none; stroke: var(--hm-yellow); stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1 }
 .hm-lorenz-line.in { animation: hm-draw 1.4s cubic-bezier(.4, 0, .2, 1) forwards }
-.hm-ax { fill: #8c8c8c; font-size: 10px; font-family: var(--hm-font) }
+.hm-ax { fill: var(--gt-dim); font-size: 10px; font-family: var(--hm-font) }
 .hm-cross line { stroke: rgba(255, 255, 255, .35); stroke-dasharray: 3 3 }
 .hm-cross circle { fill: var(--hm-yellow); stroke: var(--hm-ink); stroke-width: 2 }
 .hm-lorenz-r { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; gap: 4px 10px }
@@ -301,9 +301,9 @@
 @media (max-width: 479px) { .hm-lorenz-r { grid-template-columns: auto auto } .hm-lorenz-r .s { grid-column: 1 / -1 } }
 .hm-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px }
 .hm-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; border-radius: 2px; outline-offset: 3px }
-.hm-bars .l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: #e9e9e9 }
+.hm-bars .l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: var(--color-ink-2) }
 .hm-bars .v { font: 500 12.5px/1 "IBM Plex Mono", monospace }
-.hm-bars .t { grid-column: 1 / -1; height: 8px; border-radius: 2px; background: #101827; overflow: hidden }
+.hm-bars .t { grid-column: 1 / -1; height: 8px; border-radius: 2px; background: var(--gt-raise); overflow: hidden }
 .hm-bars .t i { display: block; height: 100%; border-radius: 2px; background: var(--hm-yellow); transform: scaleX(0); transform-origin: left; transition: width .7s cubic-bezier(.2, .8, .2, 1) }
 .hm-bars.in .t i { animation: hm-grow 1s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: var(--d, 0ms) }
 .hm-bars .s { grid-column: 1 / -1; font-size: 11.5px; color: var(--hm-muted); margin-top: -2px }
@@ -316,7 +316,7 @@
 .hm-trend-area.in { opacity: 1 }
 .hm-trend-ping { transform-box: fill-box; transform-origin: center; animation: hm-ping 2.2s ease-out infinite }
 .hm-trend-r { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; color: var(--hm-muted) }
-.hm-trend-r b { font-family: "IBM Plex Mono", monospace; font-size: 18px; font-weight: 500; color: #fff }
+.hm-trend-r b { font-family: "IBM Plex Mono", monospace; font-size: 18px; font-weight: 500; color: var(--gt-text) }
 .hm-field { position: relative; width: 100%; min-width: 0 }
 .hm-field-in { position: absolute; inset: 0; line-height: 0 }
 .hm-field svg { display: block; overflow: visible }
@@ -326,9 +326,9 @@
 .hm-bub { transform-box: fill-box; transform-origin: center }
 .hm-bub circle { transform-box: fill-box; transform-origin: center; transition: cx .9s ease, cy .9s ease, r .9s ease, stroke-width .2s; cursor: pointer }
 .hm-field-in.in .hm-bub circle { animation: hm-breathe2 5s ease-in-out infinite; animation-delay: var(--b, 0s) }
-.hm-bub text { fill: #fff; font: 700 10.5px var(--hm-font); pointer-events: none }
+.hm-bub text { fill: var(--gt-text); font: 700 10.5px var(--hm-font); pointer-events: none }
 .hm-bub text.on-y { fill: var(--hm-ink) }
-.hm-field-tip { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 6px 10px; border-radius: 4px; background: rgba(0, 0, 0, .92); border: 1px solid #24345a; font-size: 12.5px; line-height: 1.4; color: #fff; pointer-events: none; animation: hm-in .2s ease both; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.hm-field-tip { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 6px 10px; border-radius: 4px; background: var(--gt-surface); border: 1px solid var(--gt-rule-2); font-size: 12.5px; line-height: 1.4; color: var(--gt-text); pointer-events: none; animation: hm-in .2s ease both; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 @media (max-width: 639px) { .hm-field-in.in .hm-bub circle, .hm-links line, .hm-trend-ping { animation: none } }
 
 @keyframes hm-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
@@ -377,7 +377,7 @@
 .hmh .hm-search-box input { min-height: 52px; font-size: 14px }
 .hmh-try { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 13px; color: var(--hm-muted) }
 .hmh-try > span { margin-right: 4px }
-.hmh-try a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--hm-line); border-radius: 4px; background: #000; color: #fff; font: 500 12.5px/1 'IBM Plex Mono', monospace; text-decoration: none; transition: border-color .15s, color .15s }
+.hmh-try a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--hm-line); border-radius: 4px; background: var(--gt-bg); color: var(--gt-text); font: 500 12.5px/1 'IBM Plex Mono', monospace; text-decoration: none; transition: border-color .15s, color .15s }
 .hmh-try a:hover { border-color: var(--hm-yellow); color: var(--hm-yellow) }
 .hmh-try a:active { transform: translateY(1px) }
 .hmh-try a:focus-visible { outline: 2px solid var(--hm-yellow); outline-offset: 2px }
@@ -402,9 +402,9 @@
 @media (max-width: 599px) { .hmh-head { padding: 8px 12px } .hmh-open { margin-left: 0; width: 100%; min-height: 44px; order: 3 } .hmh-canvas { height: 340px } }
 .hmh-load { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 320px; height: 100%; color: var(--hm-muted); font-size: 13px }
 .hmh-clusters { list-style: none; margin: 0; padding: 8px 12px 0; display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--hm-line) }
-.hmh-clusters button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px; border: 1px solid var(--hm-line); border-radius: 4px; background: #000; font: 500 12px/1.2 'IBM Plex Mono', monospace; color: var(--hm-muted); transition: border-color .15s, color .15s }
-.hmh-clusters button:hover { color: #fff; border-color: var(--gt-rule-2) }
-.hmh-clusters button[aria-pressed='true'] { color: #fff; border-color: var(--hm-yellow) }
+.hmh-clusters button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px; border: 1px solid var(--hm-line); border-radius: 4px; background: var(--gt-bg); font: 500 12px/1.2 'IBM Plex Mono', monospace; color: var(--hm-muted); transition: border-color .15s, color .15s }
+.hmh-clusters button:hover { color: var(--gt-text); border-color: var(--gt-rule-2) }
+.hmh-clusters button[aria-pressed='true'] { color: var(--gt-text); border-color: var(--hm-yellow) }
 .hmh-clusters button:focus-visible { outline: 2px solid var(--hm-yellow); outline-offset: 2px }
 .hmh-clusters i { width: 10px; height: 10px; border-radius: 50%; flex: none }
 @media (max-width: 767px) { .hmh-clusters button { min-height: 44px } }
@@ -413,11 +413,11 @@
 .hmh-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; align-self: start }
 .hmh-facts div { display: flex; flex-direction: column; gap: 4px; min-width: 0 }
 .hmh-facts dt { font: 700 12px/1.2 var(--hm-label); letter-spacing: .08em; text-transform: uppercase; color: var(--hm-muted) }
-.hmh-facts dd { margin: 0; font: 500 20px/1.1 'IBM Plex Mono', monospace; color: #fff; font-variant-numeric: tabular-nums }
+.hmh-facts dd { margin: 0; font: 500 20px/1.1 'IBM Plex Mono', monospace; color: var(--gt-text); font-variant-numeric: tabular-nums }
 .hmh-facts .sp { display: block; margin-top: 4px; min-width: 0 }
 .hmh-plain h2 { margin: 0 0 6px; font: 700 12px/1.2 var(--hm-label); letter-spacing: .08em; text-transform: uppercase; color: var(--hm-yellow) }
 .hmh-plain ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px }
-.hmh-plain li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; font-size: 13px; line-height: 1.45; color: #dfe7f1 }
+.hmh-plain li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; font-size: 13px; line-height: 1.45; color: var(--color-ink-2) }
 .hmh-plain .hm-ic { width: 14px; height: 14px; margin-top: 2px; color: var(--hm-yellow) }
 /* Today: the chart beside the tiles */
 .hmt-sec { padding-top: 24px }
@@ -432,7 +432,7 @@
 .hmt-fmts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
 .hmt-fmts li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; font-size: 13px; line-height: 1.5; color: var(--hm-muted) }
 .hmt-fmts .hm-ic { width: 16px; height: 16px; margin-top: 2px; color: var(--hm-yellow) }
-.hmt-fmts b { color: #fff; font-weight: 600 }
+.hmt-fmts b { color: var(--gt-text); font-weight: 600 }
 .hmt-empty .hm-btn { min-height: 44px }
 .hmt-tabs .hmt-tab { min-height: 44px }
 /* The token page: the map first */

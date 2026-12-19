@@ -1,4 +1,4 @@
-// The feature catalog: the single source of truth for every Gully Labs feature, used to build Gully AI's index
+// The feature catalog: the single source of truth for every Gully Labs feature, used to build Zayden's index
 // and the marketing-draft rules. Each entry is checked by scripts/test-features.mjs (npm run test:features).
 //
 // Status rules: 'live' only if it is on main and served by the site, app or bot; 'testnet' if it only runs on
@@ -324,7 +324,7 @@ export const features: Feature[] = [
       "A pay link is a fixed USD amount or an open amount between a minimum and maximum; a link makes at most LINK_INVOICES_PER_HOUR (10) invoices per IP per hour.",
       "Gully Labs never holds funds; a chainId:hash can be used once only."
     ],
-    url: "https://gullypay.xyz/docs",
+    url: "https://tendrahq.xyz/docs",
     source: [
       "website:server/payments.mjs",
       "website:server/paylinks.mjs",
@@ -359,7 +359,7 @@ export const features: Feature[] = [
       "Events: invoice.paid, invoice.expired, invoice.cancelled and webhook.test.",
       "Signed with HMAC-SHA256 in X-Gully-Signature with X-Gully-Timestamp, using the endpoint's own whsec_ secret."
     ],
-    url: "https://gullypay.xyz/docs",
+    url: "https://tendrahq.xyz/docs",
     source: [
       "website:server/pay-webhooks.mjs"
     ]
@@ -374,7 +374,7 @@ export const features: Feature[] = [
       "Add data-gully-pay=\"popup\" to a link to a pay URL; \"tab\" or no script opens a new tab.",
       "The checkout cannot be put in an iframe; the script sets no cookies."
     ],
-    url: "https://gullypay.xyz/docs",
+    url: "https://tendrahq.xyz/docs",
     source: [
       "website:public/pay-button.js",
       "website:src/pages/pay/PayPage.tsx"
@@ -390,7 +390,7 @@ export const features: Feature[] = [
       "GET /api/pay/gas; costs assume 106k gas for a fee-proxy payment and 65k for a plain ERC-20 transfer, including the L1 data fee on OP Stack chains and Arbitrum.",
       "A chain that cannot be read says unavailable."
     ],
-    url: "https://gullypay.xyz/docs",
+    url: "https://tendrahq.xyz/docs",
     source: [
       "website:server/gas.mjs"
     ]
@@ -407,7 +407,7 @@ export const features: Feature[] = [
       "Merchants get pay links, invoices, signed webhooks, CSV export and a branded profile.",
       "Supports USDC, USDT and each chain's own coin on Base, Ethereum, BNB Chain, Arbitrum, OP Mainnet, Polygon and Avalanche."
     ],
-    url: "https://gullypay.xyz/docs",
+    url: "https://tendrahq.xyz/docs",
     source: [
       "website:server/merchants.mjs",
       "website:server/merchant-fees.mjs",
@@ -426,7 +426,7 @@ export const features: Feature[] = [
       "Split calls use only USDC or USDT, with the fee strictly between 0 and the amount.",
       "An hourly monitor reads every known proxy's balance and raises an admin alert on a non-zero balance (server/fee-proxy-monitor.mjs)."
     ],
-    url: "https://gullypay.xyz/docs",
+    url: "https://tendrahq.xyz/docs",
     source: [
       "website:server/fee-proxy-guard.mjs",
       "website:server/fee-proxy-monitor.mjs",
@@ -443,7 +443,7 @@ export const features: Feature[] = [
       "The server works out the factory call and never holds a key or sends a transaction.",
       "Uses Safe's CREATE2 proxy factory so the address matches across chains."
     ],
-    url: "https://gullypay.xyz/docs",
+    url: "https://tendrahq.xyz/docs",
     source: [
       "website:server/safe-deploy.mjs"
     ]
@@ -573,8 +573,8 @@ export const features: Feature[] = [
   },
   {
     id: "ai-ask",
-    product: "Gully AI",
-    name: "Gully AI assistant",
+    product: "Zayden",
+    name: "Zayden assistant",
     status: "live",
     summary: "Answers questions about Gully Labs from its own docs and live data, cites its sources and says it does not know when it does not.",
     facts: [
@@ -597,7 +597,7 @@ export const features: Feature[] = [
     product: "Telegram bot",
     name: "@GullyLabsBot commands and alerts",
     status: "live",
-    summary: "A Telegram bot with a menu for gaps, movers, Holder Map, contract scans, Gully Score and Gully AI, plus alert delivery.",
+    summary: "A Telegram bot with a menu for gaps, movers, Holder Map, contract scans, Gully Score and Zayden, plus alert delivery.",
     facts: [
       "Private-chat commands: start, app, gap, top, movers, launches, holders, alerts, security, score, ask, help, stop. Groups get gap, top, launches and help.",
       "Alerts can be paused, muted for 24 hours, tested or deleted from the chat.",
@@ -705,7 +705,7 @@ export const features: Feature[] = [
     product: "Docs",
     name: "Public status page",
     status: "live",
-    summary: "A public page and JSON endpoint showing the health of the API, tracker data, launch poller, Telegram bot, payment RPCs, Gully AI, the scan engine, monitors and Holder Map sources.",
+    summary: "A public page and JSON endpoint showing the health of the API, tracker data, launch poller, Telegram bot, payment RPCs, Zayden, the scan engine, monitors and Holder Map sources.",
     facts: [
       "Checks run every 60 seconds with 24 hours of samples kept; incidents open and close on state changes.",
       "Endpoint: GET /api/status."
@@ -724,7 +724,7 @@ export const features: Feature[] = [
     status: "live",
     summary: "Documentation for every product at docs.gullylabs.xyz, with a searchable sidebar, an API reference, a roadmap and a dated changelog.",
     facts: [
-      "Pages cover the tracker, API, widget, SDK, Holder Map, Gully Pay, Gully Security, Gully Score, Gully AI, Telegram, Solana, Chain Kit, status, roadmap and changelog (src/docs/nav.ts)."
+      "Pages cover the tracker, API, widget, SDK, Holder Map, Gully Pay, Gully Security, Gully Score, Zayden, Telegram, Solana, Chain Kit, status, roadmap and changelog (src/docs/nav.ts)."
     ],
     url: "https://docs.gullylabs.xyz/",
     source: [
@@ -802,9 +802,9 @@ export const features: Feature[] = [
     product: "Chain Kit",
     name: "Chain Kit managed explorer",
     status: "building",
-    summary: "A branded block explorer for your EVM chain, built on our own Gully Explorer and run by Gully Labs, now part of Gully Chain (gullychain.xyz). Not available to order yet.",
+    summary: "A branded block explorer for your EVM chain, built on our own Gully Explorer and run by Gully Labs. Not available to order yet.",
     facts: [
-      "Chain Kit moved to Gully Chain (gullychain.xyz) on 2026-10-26; POST /api/developer/chain-kit/request still records interest for older clients.",
+      "POST /api/developer/chain-kit/request still records interest for older clients.",
       "The explorer is Gully Explorer (MIT), our own; Blockscout is no longer used.",
       "Rollup profiles cover Arbitrum Nitro and Orbit chains."
     ],
@@ -819,10 +819,10 @@ export const features: Feature[] = [
     product: "Gully Chains",
     name: "Gully Chains sign-up (no waitlist)",
     status: "live",
-    summary: "Gully Chain is open to everyone on gullychain.xyz. The old waitlist endpoints still answer for older clients and gate nothing.",
+    summary: "Closed: Gully Chain is retired and Morion (morionhq.xyz) is not live yet. The old waitlist endpoints still answer for older clients and gate nothing.",
     facts: [
       "POST /api/developer/chains-waitlist and POST /api/chains/waitlist still save an email, for backward compatibility only.",
-      "The app's Gully Chain page hands off to kre8.fun."
+      "The app's old chain page opens morionhq.xyz."
     ],
     url: "https://gullylabs.xyz/",
     source: [
@@ -1011,9 +1011,9 @@ export const features: Feature[] = [
   {
     id: "chains-offer",
     product: "Gully Chains",
-    name: "Gully Chains offer (moved to gullychain.xyz)",
+    name: "Managed chains offer (closed)",
     status: "live",
-    summary: "The managed-chain offer moved to Gully Chain's own site on 2026-10-26: gullylabs.xyz/chains answers 301 to gullychain.xyz. The plans config is still served here for older clients.",
+    summary: "The managed-chain offer is closed; chain launch is a quoted service. The plans config is still served here for older clients.",
     facts: [
       "gullylabs.xyz/chains, /chains/launch and /chain-kit answer 301 to gullychain.xyz and kre8.fun (server/hosts.mjs movedPageUrl).",
       "GET /api/chains/plans still serves the config from server/chains-plans.mjs.",
@@ -1239,14 +1239,14 @@ export const features: Feature[] = [
     product: "Chain Kit",
     name: "Gully Explorer for your chain",
     status: "building",
-    summary: "Gully Explorer, our own MIT-licensed block explorer, branded for your EVM chain and run by Gully Labs. It runs Gully Chain's testnet explorer today; per-chain deployments for Chain Kit are being built.",
+    summary: "Gully Explorer, our own MIT-licensed block explorer, branded for your EVM chain and run by Gully Labs. Per-chain deployments for Chain Kit are being built.",
     facts: [
       "Gully Explorer (gully-labs/gully-explorer, MIT) replaces Blockscout in Chain Kit: Blockscout has been under a proprietary licence since 2026-04-22 that forbids hosted use without a commercial licence",
-      "Live for Gully Chain Testnet (chain 485590) at testnet.gullyscan.xyz",
+      "It ran the Gully Chain testnet explorer until that chain was retired in December 2026",
       "Pages: blocks, transactions with decoded calls, addresses, tokens, contracts and network details, plus search",
       "Reads the chain's RPC (with fallbacks) and Gully's own Ponder indexer (gully-indexer) for tokens, holders and names",
       "Arbitrum Orbit chains: shows whether each block is in a batch posted to the parent chain",
-      "Today it is configured for Gully Chain only; per-chain config (chain ID, RPC, indexer, branding) for Chain Kit customers is coming soon",
+      "Per-chain config (chain ID, RPC, indexer, branding) for Chain Kit customers is coming soon",
       "Chain Kit is on a waitlist and cannot be ordered yet"
     ],
     url: "https://testnet.gullyscan.xyz/",
@@ -1266,7 +1266,7 @@ export const features: Feature[] = [
     status: "building",
     summary: "Verified contracts show their source, ABI and compiler settings, with Read and Write tabs, from a self-hosted Sourcify server. A public explorer API is coming soon.",
     facts: [
-      "Verification goes through a self-hosted Sourcify server (Sourcify API v2; verify.gullychain.xyz for Gully Chain)",
+      "Verification goes through a self-hosted Sourcify server (Sourcify API v2)",
       "Contract pages show a verified badge, source, ABI and compiler, and let visitors call read functions and send writes from their own wallet",
       "No Etherscan- or Blockscout-compatible explorer API yet: coming soon"
     ],
@@ -1398,7 +1398,7 @@ export const features: Feature[] = [
     status: "live",
     summary: "A token, its pool and locked liquidity created in one transaction, with a decaying anti-snipe fee at the open.",
     facts: [
-      "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
+      "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
       "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe.",
       "LaunchpadKitV2 makes the token and its pool in one transaction; LaunchGuardHook runs the opening fee schedule (fair launch, anti-sniper, stealth, no tax or custom) and the launch liquidity is locked in the LP locker.",
       "Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%)."
@@ -1417,7 +1417,7 @@ export const features: Feature[] = [
     status: "live",
     summary: "Builders open their own launchpad or DEX on Gully Core.",
     facts: [
-      "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
+      "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
       "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe.",
       "A launchpad, DEX or stock market is a tenant on the shared core (GullyCorePadFactory, GullyCorePad): the builder publishes a site, deploys no contracts and sets its own fee share and launch presets.",
       "Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%)."
@@ -1436,7 +1436,7 @@ export const features: Feature[] = [
     status: "live",
     summary: "Swaps routed across Gully Core pools and other venues.",
     facts: [
-      "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
+      "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
       "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe.",
       "The UniversalRouter and the quoters (CL, Bin and mixed) route a swap across Gully Core pools on the same chain; the swap box (/embed) and the app's Swap screen use them.",
       "Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%)."
@@ -1455,7 +1455,7 @@ export const features: Feature[] = [
     status: "live",
     summary: "Utility contracts for locking liquidity or tokens, distributing tokens and splitting revenue.",
     facts: [
-      "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
+      "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
       "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe.",
       "GullyCoreTokenLock and GullyCorePositionLock lock tokens and liquidity until a date; GullyCoreDropFactory sends a token to a list of wallets; GullyCoreSplitFactory splits income; GullyCoreMultisend batches transfers."
     ],
@@ -1474,7 +1474,7 @@ export const features: Feature[] = [
     status: "live",
     summary: "On-chain range (limit) orders and dollar-cost averaging contracts.",
     facts: [
-      "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
+      "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
       "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe.",
       "GullyCoreRangeOrders places range (limit) orders as single-sided liquidity; GullyCoreDCA runs dollar-cost averaging schedules; both are on the Orders screen of the app."
     ],
@@ -1490,9 +1490,9 @@ export const features: Feature[] = [
     product: "Gully Core",
     name: "Gully Core on five mainnets",
     status: "live",
-    summary: "Gully Core on five mainnets (Anubis Network, Robinhood Chain, Base, BNB Chain, Kinetiq Elysium) and the Gully Chain testnet, as a service for builders: the same contracts and the same flat fee on each.",
+    summary: "Gully Core on five mainnets (Anubis Network, Robinhood Chain, Base, BNB Chain, Kinetiq Elysium), as a service for builders: the same contracts and the same flat fee on each.",
     facts: [
-      "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
+      "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
       "Every chain shows the same release (3.0.0) and the same addresses for the 45 release-3 contracts (Anubis adds createX, Multicall3 and Permit2; the testnet keeps older versions beside them); HyperEVM (999) is marked coming in the manifest and nothing is deployed there.",
       "Each chain's contracts are handed to that chain's 2-of-3 Gully Safe; the Ops address 0x5aD50DdE058b2c41298D9C5A33527a7E2150CD78 can pause and curate but cannot move funds.",
       "Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%)."
@@ -1770,10 +1770,10 @@ export const features: Feature[] = [
     product: "Gully Labs",
     name: "Live board and product launcher",
     status: "live",
-    summary: "Shows every Gully product as one compact card with its live state, and a live board with the Gully Chain head, surfaces up, Gully Quests and the networks Gully Pay and Gully RPC serve.",
+    summary: "Shows every Gully product as one compact card with its live state, and a live board with surfaces up, Gully Quests and the networks Gully Pay and Railhaus serve.",
     facts: [
       "GET /api/hub probes every public Gully surface once a minute from the server and caches the answer for 60 seconds (server/hub.mjs).",
-      "New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Gully Multisig (gullymultisig.xyz), Gully AI (gullyai.xyz and its API), and the Gully Pay admin.",
+      "New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Gully Multisig (gullymultisig.xyz), Zayden (gullyai.xyz and its API), and the Gully Pay admin.",
       "A surface still being set up reads \"coming\" until it answers 200; it is never shown as up or down before that.",
       "The same board appears on gullylabs.xyz, /projects and the Gully Labs App (app.gullylabs.xyz)."
     ],
@@ -1795,7 +1795,6 @@ export const features: Feature[] = [
       "The 16 Safe contracts on Anubis are an exact match on verify.gullychain.xyz, Gully's source verification service; on Kinetiq Elysium the Safe 1.4.1 set and the passkey signer contracts are deployed through Gully's own route at Gully Chain's addresses and verified there too.",
       "An Oriden passkey wallet can be a Safe owner and sign (approveHash); a chain switcher in the header moves between the served chains.",
       "On Anubis gasDAI pays gas only and cannot be sent as a value: a Safe there holds and sends ERC-20 tokens.",
-      "On Gully Chain Testnet (chain 485590, test funds only) the same Safe 1.4.1 code is deployed at Gully's own addresses, because Safe's singleton factory is not on that chain.",
       "The hub shows Gully Multisig as live while gullymultisig.xyz answers (server/hub.mjs); multisig.gullychain.xyz redirects there; the docs are at docs.gullychain.xyz/multisig/."
     ],
     url: "https://gullymultisig.xyz",
@@ -1806,15 +1805,15 @@ export const features: Feature[] = [
   },
   {
     id: "gully-ai-api",
-    product: "Gully AI",
-    name: "Gully AI API",
+    product: "Zayden",
+    name: "Zayden API",
     status: "building",
     summary: "An OpenAI-compatible API for the gully-ai model at ai.gullylabs.xyz/v1, documented at gullyai.xyz/docs; it goes live when the GPU server arrives.",
     facts: [
       "Base URL https://ai.gullylabs.xyz/v1, model gully-ai, with chat completions, streaming, /v1/models and /v1/usage.",
       "The site shows the API as coming until ai.gullylabs.xyz/healthz answers 200 (server/hub.mjs)."
     ],
-    url: "https://gullyai.xyz",
+    url: "https://askzayden.xyz",
     source: [
       "gully-ops:sites/gullyai.xyz/index.html",
       "website:server/hub.mjs"

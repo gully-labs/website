@@ -5,7 +5,7 @@
 // The real server runs IN THIS PROCESS on port 8801 (TEST_PORT overrides) with a fresh temporary DATA_DIR
 // and the tracker loop off. Nothing real is ever called: TELEGRAM_API points at a local Bot API stub that
 // records every call and can be told to fail one; GHOST_URL at a Ghost Content API stub; ANTHROPIC_API_URL at a
-// Messages API stub for the Gully AI draft. The token is a made-up one; the channel is a made-up one too.
+// Messages API stub for the Zayden draft. The token is a made-up one; the channel is a made-up one too.
 
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -319,11 +319,11 @@ try {
   await ch.checkSources()
   await ch.tickChannel()
   check('blog: on, existing posts are not announced (no backlog)', (await autoPosts('blog')).length === 0 && ghostHits > hits0)
-  ghostPosts.push({ id: 'g3', title: 'Gully <AI> & you', url: 'https://blog.gullylabs.xyz/gully-ai/', excerpt: 'What Gully AI does.', published_at: '2026-10-17T00:00:00Z' })
+  ghostPosts.push({ id: 'g3', title: 'Gully <AI> & you', url: 'https://blog.gullylabs.xyz/gully-ai/', excerpt: 'What Zayden does.', published_at: '2026-10-17T00:00:00Z' })
   await ch.checkSources()
   await ch.tickChannel()
   const bp = await autoPosts('blog')
-  check('blog: the new post is announced with title (escaped), excerpt and link', bp.length === 1 && bp[0].text.includes('Gully &lt;AI&gt; &amp; you') && bp[0].text.includes('What Gully AI does.') && bp[0].buttons[0].url === 'https://blog.gullylabs.xyz/gully-ai/', bp[0]?.text)
+  check('blog: the new post is announced with title (escaped), excerpt and link', bp.length === 1 && bp[0].text.includes('Gully &lt;AI&gt; &amp; you') && bp[0].text.includes('What Zayden does.') && bp[0].buttons[0].url === 'https://blog.gullylabs.xyz/gully-ai/', bp[0]?.text)
   await ch.checkSources()
   await ch.tickChannel()
   check('blog: no duplicate on the next poll', (await autoPosts('blog')).length === 1)

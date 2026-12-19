@@ -94,7 +94,7 @@ export function hostPolicy(host, pathname) {
    www.holdermaps.xyz        301 to holdermaps.xyz, path and query kept.
    The main site keeps /holders/* working. HOLDERMAPS_PRIMARY=1 (set it once holdermaps.xyz resolves to this
    server) makes holdermaps.xyz the Holder Map's home everywhere: gullylabs.xyz/holders* answers 301 there and the
-   links the server writes (alerts, Telegram, Gully AI, partners, share cards) name holdermaps.xyz. The API
+   links the server writes (alerts, Telegram, Zayden, partners, share cards) name holdermaps.xyz. The API
    (/api/holders/*), the embed (/embed/holders/*), widget.js and the badges stay where they are: the SDK and
    integrators' snippets call those, and they never move. */
 export const HOLDERMAPS_HOST = 'holdermaps.xyz'
@@ -106,7 +106,7 @@ export const isHolderMapsHost = (host) => /^(www\.)?holdermaps\.xyz$/.test(Strin
 /** HOLDERMAPS_PRIMARY: holdermaps.xyz is the Holder Map's canonical home (read per call, so tests can flip it). */
 export const holderMapsPrimary = () => /^(1|true|on|yes)$/i.test(String(process.env.HOLDERMAPS_PRIMARY ?? ''))
 
-const HOLDER_TOKEN = '[A-Za-z0-9]{1,64}'
+const HOLDER_TOKEN = '(?:[A-Za-z0-9]{1,64}|[A-Za-z]{1,6}\\.[A-Za-z])'
 const HOLDER_CHAINS_RE = HOLDER_CHAIN_KEYS.join('|')
 const INTERNAL_HOLDER = new RegExp(`^/holders(?:/deep/(hd_[A-Za-z0-9_-]{1,64})|/(${HOLDER_CHAINS_RE})/(${HOLDER_TOKEN}))?/?$`)
 const SHORT_HOLDER = new RegExp(`^(?:/|/deep/(hd_[A-Za-z0-9_-]{1,64})|/(${HOLDER_CHAINS_RE})/(${HOLDER_TOKEN}))/?$`)
@@ -187,7 +187,7 @@ export function holderMapsRoute(host, pathname, search = '') {
    SECURITY_PRIMARY=1 (set it once that app's container is live on gullysecurity.xyz) hands over: this server answers the
    gullysecurity.xyz host with 421, /api/score* is proxied there (GET/HEAD; other methods 308) until clients migrate,
    gullylabs.xyz/security* (GET/HEAD) answers 301 there with the path kept (the app answers /security/*), and the
-   links the server writes (Telegram, Gully AI, Gully Score, badges, the reports API) name gullysecurity.xyz. The API
+   links the server writes (Telegram, Zayden, Gully Score, badges, the reports API) name gullysecurity.xyz. The API
    (/api/security/*, /api/developer/security/*, the review form's POST), the report badges, Gully Pay invoices for paid
    scans (/pay/<id> on pay.gullylabs.xyz) and the scan engine never move: the app, the SDK and other sites call them. */
 export const SECURITY_HOST = 'gullysecurity.xyz'
@@ -247,7 +247,7 @@ export function securityRoute(host, pathname, search = '') {
   return { kind: 'redirect', location: `${MAIN_URL}${pathname}${search}` }
 }
 /** An absolute gullylabs.xyz address as the server should write it now: a Security page moves to gullysecurity.xyz once
-    it is primary (Gully AI's indexed sources name gullylabs.xyz/security...); anything else is returned unchanged. */
+    it is primary (Zayden's indexed sources name gullylabs.xyz/security...); anything else is returned unchanged. */
 export function currentPageUrl(url) {
   const s = String(url ?? '')
   if (!securityPrimary() || !s.startsWith(`${MAIN_URL}/security`)) return s
@@ -262,17 +262,17 @@ export function currentPageUrl(url) {
      Gully Chain     gullychain.xyz (site), docs.gullychain.xyz; the app (launch flow, launchpad) is kre8.fun since
                      2026-10-29 (it was app.gullychain.xyz, which now 301s there)
      Gully Pay       gullypay.xyz (x402, checkout, merchants, USDC; developer docs at /docs)
-     Gully RPC       gullyrpc.xyz, app.gullyrpc.xyz (keys, portal)
+     Railhaus       gullyrpc.xyz, app.gullyrpc.xyz (keys, portal)
      ICEKUT          icekut.xyz (replaced Gully Labs' old game studio 2026-12-18; its domains 301 there)
    Gully Security (gullysecurity.xyz) and HolderMaps (holdermaps.xyz) keep their own switches above (SECURITY_PRIMARY,
    HOLDERMAPS_PRIMARY). What never moves: pay.gullylabs.xyz (Gully Labs' own checkout: plans, paid scans, live
    invoices), /terms, /privacy, /legal and /legal/*, every /api/* path, /embed/*, widget.js and the badges: other sites and the SDK call them. */
-export const CHAIN_URL = 'https://gullychain.xyz'
+export const CHAIN_URL = 'https://morionhq.xyz'
 /** The Gully Chain app (kre8.fun since 2026-10-29, was app.gullychain.xyz). GULLY_APP_URL overrides it. */
 export const CHAIN_APP_URL = String(process.env.GULLY_APP_URL || 'https://kre8.fun').replace(/\/+$/, '')
-export const CHAIN_DOCS_URL = 'https://docs.gullychain.xyz'
-export const GULLYPAY_URL = 'https://gullypay.xyz'
-export const RPC_URL = 'https://gullyrpc.xyz'
+export const CHAIN_DOCS_URL = 'https://docs.morionhq.xyz'
+export const GULLYPAY_URL = 'https://tendrahq.xyz'
+export const RPC_URL = 'https://railhaus.xyz'
 export const STUDIO_URL = 'https://icekut.xyz'
 
 // Pages gullypay.xyz and gullyrpc.xyz serve under the same name (checked 2026-10-26).
@@ -284,14 +284,14 @@ const RPC_PAGES = new Set(['docs', 'status'])
    where its state is labelled. The list is src/terminal/catalog.ts (pricing 'free-testnet');
    scripts/build-page-content.mjs refuses to build when the two differ. */
 export const TESTNET_PRODUCT_URLS = {
-  chain: 'https://gullychain.xyz',
-  street: 'https://testnet.kre8.fun',
-  bridge: 'https://testnet-bridge.gullychain.xyz',
-  'gully-sentry': 'https://sentry.gullychain.xyz/',
-  quests: 'https://testnet.kre8.fun/quests',
-  offerwall: 'https://offers.kre8.fun/',
-  'gully-social': 'https://testnet.kre8.fun',
-  'copy-trading': 'https://testnet.kre8.fun/copy',
+  chain: 'https://morionhq.xyz',
+  street: 'https://kre8.fun',
+  bridge: 'https://morionhq.xyz',
+  'gully-sentry': 'https://morionhq.xyz',
+  quests: 'https://kre8.fun',
+  offerwall: 'https://swoopads.xyz',
+  'gully-social': 'https://kre8.fun',
+  'copy-trading': 'https://kre8.fun',
 }
 
 /** The new home of a moved main-site page (gullylabs.xyz), or null when the path still belongs to Gully Labs. */
@@ -319,7 +319,7 @@ export function movedPageUrl(pathname) {
   const pay = /^\/(?:gully-pay|gullypay)(?:\/([a-z0-9-]+))?(\/|$)/.exec(p)
   if (pay) return `${GULLYPAY_URL}/${pay[1] && GULLYPAY_PAGES.has(pay[1]) ? pay[1] : ''}`
   if (p === '/x402') return `${GULLYPAY_URL}${p}`
-  // Gully RPC.
+  // Railhaus.
   const rpc = /^\/(?:rpc|gully-rpc)(?:\/([a-z0-9-]+))?(\/|$)/.exec(p)
   if (rpc) return `${RPC_URL}/${rpc[1] && RPC_PAGES.has(rpc[1]) ? `${rpc[1]}/` : ''}`
   // The old game studio pages: ICEKUT replaced it.
@@ -335,7 +335,7 @@ export function movedDocsUrl(pathname) {
     '/gully-pay': `${GULLYPAY_URL}/docs`,
     '/gully-pay-merchants': `${GULLYPAY_URL}/docs`,
     '/chain-kit': `${CHAIN_DOCS_URL}/`,
-    '/roadmap-l3': `${CHAIN_DOCS_URL}/network/`,
+    '/roadmap-l3': `${CHAIN_DOCS_URL}/`,
   }
   if (map[p]) return map[p]
   if (p === '/gully-security' && securityPrimary()) return `${SECURITY_URL}/`

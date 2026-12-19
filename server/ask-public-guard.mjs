@@ -1,4 +1,4 @@
-// Gully AI: the public-text guard for what goes into the index. Gully AI may learn only from PUBLIC pages and docs,
+// Zayden: the public-text guard for what goes into the index. Zayden may learn only from PUBLIC pages and docs,
 // so every chunk of every source (local build, remote docs, READMEs) passes through here, and a chunk that looks like
 // internal data is dropped and counted, never indexed. The same patterns run in the tests over the committed index.
 // This mirrors the rule "no admin or internal data on live public sites": admin consoles, box addresses, server
@@ -18,11 +18,11 @@ const PATTERNS = [
   ['internal host name', /\b(?:gully-l3|status-caddy|agent-slot|gully-deploy\.lock|DEPLOYED_SHA)\b/],
   ['ssh command', /\bssh\s+(?:-\w+\s+)*(?:deploy|ubuntu|root)@/],
   // the Orbit tool forks (arbitrum-orbit-deployment-ui, orbit-setup-script, orbit-monitoring-tools, arbitrum-token-lists) are
-  // private; their old README copies were still listed as Gully AI sources (nightly public-text check, 2026-11-26 to 12-01)
+  // private; their old README copies were still listed as Zayden sources (nightly public-text check, 2026-11-26 to 12-01)
   ['private repo', /github\.com\/gully-labs\/(?:gully-ops|gully-street|gully-offerwall|gully-id|gull-pay|gully-rpc|gully-core-app|gully-bots|gully-solver|arbitrum-orbit-deployment-ui|orbit-setup-script|orbit-monitoring-tools|arbitrum-token-lists)\b/i],
   ['internal note', /\b(?:internal only|not for public|owner decision pending|TODO:\s*owner)\b/i],
   ['stack trace', /\bat\s+[\w.$<>]+\s+\((?:file:|\/|[A-Z]:[\\/])[^)]*:\d+:\d+\)/],
-  // the retired first testnet stable (its vault share matches too): withdrawn from every public surface, so Gully AI
+  // the retired first testnet stable (its vault share matches too): withdrawn from every public surface, so Zayden
   // never learns it, also not from a dated changelog line on a docs site
   ['retired asset', new RegExp(['gl', 'usd'].join(''), 'i')],
 ]

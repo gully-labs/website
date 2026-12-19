@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { tgApi } from './sdk'
 
-/* Gully AI inside the Telegram Mini App (server/surfaces/tg-ask.mjs, flag AI_SURFACE_TGAPP). The same account as the bot's
+/* Zayden inside the Telegram Mini App (server/surfaces/tg-ask.mjs, flag AI_SURFACE_TGAPP). The same account as the bot's
    private chat; the credits chip shows what the credits service reports and says "soon" until it exists. Telegram rules
    for paying digital goods inside Mini Apps (Stars only) are in the SPEC; nothing here takes money. */
 type Turn = { role: 'user' | 'assistant'; content: string }
@@ -22,11 +22,11 @@ export function AskTab({ initData, chip }: { initData: string; chip: AskChip | n
     setTurns((t) => [...t, { role: 'user', content: question }])
     const r = await tgApi<{ chunks: string[] }>(initData, '/api/tg/ask', { method: 'POST', body: { question, history } })
     setBusy(false)
-    if (!r.ok) return setErr(r.error || 'Gully AI could not answer just now.')
+    if (!r.ok) return setErr(r.error || 'Zayden could not answer just now.')
     setTurns((t) => [...t, { role: 'assistant', content: r.data.chunks.join('\n\n') }])
   }
   return (
-    <section aria-label="Gully AI" className="flex flex-col gap-3">
+    <section aria-label="Zayden" className="flex flex-col gap-3">
       <p className="text-[12px] text-muted">
         Credits: {chip?.state === 'credits' && chip.balance !== null ? chip.balance : chip?.state === 'free' ? 'free tier' : 'coming soon'}
       </p>

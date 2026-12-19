@@ -100,18 +100,6 @@ export const GULLY_CORE: GullyCoreView = {
       "logo": "/chains/elysium.svg"
     },
     {
-      "chainId": 485590,
-      "key": "gully-chain-testnet",
-      "name": "Gully Chain",
-      "kind": "testnet",
-      "status": "testnet",
-      "state": "Testnet live",
-      "multisig": true,
-      "app": "https://testnet.gullycore.xyz/",
-      "explorer": "https://testnet.gullyscan.xyz",
-      "logo": "/chains/gully-chain.svg"
-    },
-    {
       "chainId": 999,
       "key": "hyperevm",
       "name": "HyperEVM",
@@ -143,19 +131,16 @@ export const GULLY_CORE: GullyCoreView = {
     "BNB Chain",
     "Kinetiq Elysium"
   ],
-  "testnets": [
-    "Gully Chain"
-  ],
+  "testnets": [],
   "coming": [
     "HyperEVM",
     "Solana"
   ],
-  "whereLive": "On Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Gully Chain testnet.",
+  "whereLive": "On Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets.",
   "multisigChains": [
     "Anubis Network",
     "Robinhood Chain",
-    "Kinetiq Elysium",
-    "Gully Chain testnet"
+    "Kinetiq Elysium"
   ],
   "multisigUrl": "https://gullymultisig.xyz",
   "links": {

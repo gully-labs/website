@@ -170,7 +170,7 @@ export function cards({ hub, products, live, stats }) {
     id: { state: stateOf(hub, KEYS.id), value: fmtInt(live?.id?.totals?.users), unit: 'accounts', graph: diagrams.id(), how },
     pay: { state: stateOf(hub, KEYS.pay), value: live?.pay ? `${Object.values(live.pay.services).filter((s) => s === 'operational').length}/${Object.keys(live.pay.services).length}` : '–', unit: 'services operational', graph: diagrams.pay(), how },
     chain: { state: stateOf(hub, KEYS.chain), value: '', unit: '', graph: '', how: '' },
-    rpc: { state: stateOf(hub, KEYS.rpc), value: gw ? `${gw.ok}/${gw.total}` : '–', unit: 'networks answering', graph: spokes((gw?.networks ?? []).map((n) => ({ ok: n.state === 'OK' })), 'One API key, one spoke per network on the Gully RPC gateway') },
+    rpc: { state: stateOf(hub, KEYS.rpc), value: gw ? `${gw.ok}/${gw.total}` : '–', unit: 'networks answering', graph: spokes((gw?.networks ?? []).map((n) => ({ ok: n.state === 'OK' })), 'One API key, one spoke per network on the Railhaus gateway') },
     holdermaps: { state: stateOf(hub, KEYS.holdermaps), value: fmtInt(maps), unit: 'maps opened', graph: diagrams.holders(), how },
     security: { state: stateOf(hub, KEYS.security), value: products?.security?.total ? fmtInt(products.security.total) : '', unit: products?.security?.total ? 'scans run' : '', graph: diagrams.security(), how },
     studio: { state: 'coming', value: '', unit: '', graph: diagrams.studio(), how },

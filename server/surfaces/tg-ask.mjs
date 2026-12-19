@@ -1,4 +1,4 @@
-// Gully AI inside the Telegram Mini App: POST /api/tg/ask and GET /api/tg/ask/chip (flag AI_SURFACE_TGAPP=1).
+// Zayden inside the Telegram Mini App: POST /api/tg/ask and GET /api/tg/ask/chip (flag AI_SURFACE_TGAPP=1).
 // Auth is the Mini App's initData (telegram-miniapp.mjs validateInitData, per https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app).
 // The Mini App is a private place: the account linked to this Telegram user (the bot's own link, or an AI_LINKING link)
 // gives the "my" tools their workspace, exactly as the bot's private chat does. Nothing is stored here.

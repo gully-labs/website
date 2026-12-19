@@ -1,5 +1,5 @@
 #!/bin/sh
-# One combined box job for the Gully AI hardening PR: install, typecheck, lint, the ask/telegram/status/legal tests, a
+# One combined box job for the Zayden hardening PR: install, typecheck, lint, the ask/telegram/status/legal tests, a
 # production build and the real-browser shots, all inside the Playwright image (3 GB, 2 CPUs). Run through agent-slot:
 #   /srv/tmp/agent-slot.sh sh scripts/box-gully-ai-check.sh <dir-with-the-source>
 set -u

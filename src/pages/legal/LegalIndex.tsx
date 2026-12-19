@@ -35,12 +35,11 @@ export const LEGAL_INDEX: Entry[] = [
     ],
   },
   { key: 'holdermaps', name: 'HolderMaps', logo: logoOf('holders'), line: 'Holder bubble maps for any token, with linked wallets, launch health and the paid Deep check.', terms: 'https://holdermaps.xyz/terms', privacy: 'https://holdermaps.xyz/privacy' },
-  { key: 'chain', name: 'Gully Chain', logo: logoOf('chain'), line: 'Our own chain and its builder surfaces: gullychain.xyz, the docs, explorer, bridge, faucet and Safe.', terms: 'https://gullychain.xyz/terms', privacy: 'https://gullychain.xyz/privacy' },
   {
     key: 'kre8',
     name: 'kre8.fun',
     logo: logoOf('street'),
-    line: 'The creator app on Gully Chain: launch a coin, post, go live and get paid by your fans.',
+    line: 'The creator app: launch a coin, post, go live and get paid by your fans.',
     terms: 'https://kre8.fun/terms',
     privacy: 'https://kre8.fun/privacy',
     extra: [
@@ -48,10 +47,10 @@ export const LEGAL_INDEX: Entry[] = [
       ['Copyright', 'https://kre8.fun/copyright'],
     ],
   },
-  { key: 'pay', name: 'Gully Pay', logo: logoOf('pay'), line: 'The payment gateway for every Gully product: x402, checkout and merchant tools. Its merchant terms are part of its Terms.', terms: 'https://gullypay.xyz/terms', privacy: 'https://gullypay.xyz/privacy' },
-  { key: 'id', name: 'Gully ID', logo: logoOf('gully-id'), line: 'One sign-in for every Gully product, with a passkey, a wallet or email.', terms: 'https://gullyid.xyz/terms', privacy: 'https://gullyid.xyz/privacy' },
-  { key: 'rpc', name: 'Gully RPC', logo: logoOf('rpc'), line: 'The RPC gateway and node platform that serves Gully Chain and other networks. Acceptable use is part of its Terms.', terms: 'https://gullyrpc.xyz/terms', privacy: 'https://gullyrpc.xyz/privacy' },
-  { key: 'ai', name: 'Gully AI', logo: logoOf('ai'), line: 'The Gully assistant: answers from our docs and live data, with its sources.', terms: 'https://gullyai.xyz/terms', privacy: 'https://gullyai.xyz/privacy' },
+  { key: 'pay', name: 'Tendra', logo: logoOf('pay'), line: 'The payment gateway for every Gully product: x402, checkout and merchant tools. Its merchant terms are part of its Terms.', terms: 'https://tendrahq.xyz/terms', privacy: 'https://tendrahq.xyz/privacy' },
+  { key: 'id', name: 'Oriden', logo: logoOf('gully-id'), line: 'One sign-in for every Gully product, with a passkey, a wallet or email.', terms: 'https://oriden.xyz/terms', privacy: 'https://oriden.xyz/privacy' },
+  { key: 'rpc', name: 'Railhaus', logo: logoOf('rpc'), line: 'The RPC gateway and node platform for many networks. Acceptable use is part of its Terms.', terms: 'https://railhaus.xyz/terms', privacy: 'https://railhaus.xyz/privacy' },
+  { key: 'ai', name: 'Zayden', logo: logoOf('ai'), line: 'The Gully assistant: answers from our docs and live data, with its sources.', terms: 'https://askzayden.xyz/terms', privacy: 'https://askzayden.xyz/privacy' },
   { key: 'security', name: 'Gully Security', logo: logoOf('security'), line: 'Automated security scans and contract monitoring. Its scan terms are part of its Terms.', terms: 'https://gullysecurity.xyz/terms', privacy: 'https://gullysecurity.xyz/privacy' },
 ]
 

@@ -7,7 +7,7 @@ import { ArrowUpRight, BookOpen } from 'lucide-react'
 import './console.css'
 import { productFigures } from './figures'
 import { LiveProvider, useLive } from './live'
-import { LabsBoard, ProductLive, QuestsPanel } from './Suite'
+import { LabsBoard, ProductLive } from './Suite'
 import { Btn, Count, ProductLogo, productByKey, Spark, type ProductKey } from './ui'
 
 export interface HandoffCopy {
@@ -71,14 +71,13 @@ export function ProductHandoff({ k, copy }: { k: ProductKey; copy: HandoffCopy }
   )
 }
 
-/** Every Gully surface live and Gully Quests (the app's Products tab; the launcher grid itself sits on Overview). */
+/** Every Gully surface live (the app's Products tab; the launcher grid itself sits on Overview). */
 export function ProductHub() {
   return (
     <LiveProvider>
       <div className="lc">
         <div className="livegrid" data-testid="product-hub">
           <LabsBoard />
-          <QuestsPanel />
         </div>
       </div>
     </LiveProvider>

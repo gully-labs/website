@@ -1,4 +1,4 @@
-// Validates src/content/features.ts, the feature catalog Gully AI and the marketing rules are built from.
+// Validates src/content/features.ts, the feature catalog Zayden and the marketing rules are built from.
 //   - schema: every field present, right type, status from the allowed set, ids kebab-case and unique
 //   - every `source` exists: 'website:<path>' in this checkout, 'website:<branch>:<path>' via git show,
 //     '<sibling-repo>:<path>' under the PROJECTS folder next to this checkout (skipped, with a note, if the repo is absent)

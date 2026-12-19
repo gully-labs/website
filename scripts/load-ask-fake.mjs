@@ -1,4 +1,4 @@
-// A local load test of the Gully AI answer path against a FAKE provider (never the live one), with ramped concurrency.
+// A local load test of the Zayden answer path against a FAKE provider (never the live one), with ramped concurrency.
 // It measures the service's own behaviour (the concurrency gate, the queue, retries, the degraded fallback), not the
 // model's: the fake provider answers after FAKE_MS (default 400 ms, scaled down from the real 2-4 s so a run is short).
 //

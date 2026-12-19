@@ -12,7 +12,7 @@ const sections = [
   { id: 'widgets', title: 'Holders, prices, badges' },
   { id: 'id', title: 'Sign in with Oriden' },
   { id: 'pay', title: 'Payments: Gully Pay' },
-  { id: 'chain', title: 'Gully Chain and Gully Core' },
+  { id: 'chain', title: 'Gully Core' },
   { id: 'security', title: 'Security reports' },
   { id: 'coming', title: 'Coming to npm' },
   { id: 'versions', title: 'Versions and support' },
@@ -50,9 +50,9 @@ const ID = `<!-- Sign in with Oriden: the hosted SDK, no package -->
      wallet and .gully name; verify it on your backend with the issuer's JWKS (/.well-known/openid-configuration). -->`
 
 const PAY = `# Gully Pay is a public HTTP API: checkout, pay links, x402 micropayments, signed webhooks.
-curl https://gullypay.xyz/api/x402/status        # networks (Gully Chain included), assets, schemes
+curl https://gullypay.xyz/api/x402/status        # networks, assets, schemes
 # Create a checkout from your server with your merchant key, send the buyer to the returned URL,
-# and read the signed webhook when it is paid: https://gullypay.xyz/docs`
+# and read the signed webhook when it is paid: https://tendrahq.xyz/docs`
 
 const CHAIN = `// Gully Chain Testnet (chain id 485590) was retired on 2026-12-15: its RPC no longer answers.
 // A new chain opens soon; its chain object will be published here and in @gullylabs/chain.`
@@ -63,7 +63,7 @@ export function IntegrateDocs() {
       slug="integrate"
       eyebrow="START · INTEGRATE"
       title="Integrate in 5 minutes"
-      description="Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Oriden, Gully Pay, Gully Chain and Gully Security."
+      description="Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Oriden, Gully Pay and Gully Security."
       lead="Every Gully product can be used from your own site or app today: three small packages on npm, hosted scripts that need no build step, and public HTTP APIs. This page lists what integrates how, with a quickstart each. Only what is published is given as an install line; what is still coming to npm says so."
       sections={sections}
     >
@@ -75,9 +75,9 @@ export function IntegrateDocs() {
             ['HolderMaps', <><C>@gullylabs/holders</C> on npm, or the <C>embed.gullylabs.xyz</C> script</>, <DocLink to="holder-map-integrate">Integrate the Holder Map</DocLink>],
             ['Stock token tracker', <><C>@gullylabs/tracker</C> and <C>@gullylabs/widget</C> on npm, the script, or the REST API</>, <DocLink to="sdk">SDK</DocLink>],
             ['Gully Score badge', 'An SVG badge and a widget, no package', <DocLink to="badges">Badges</DocLink>],
-            ['Oriden', 'Hosted sign-in script or plain OIDC + PKCE', <Ext href="https://docs.gullychain.xyz/gully-id/">Oriden sign-in</Ext>],
-            ['Gully Pay', 'Public HTTP API: checkout, pay links, x402, webhooks', <Ext href="https://gullypay.xyz/docs">gullypay.xyz/docs</Ext>],
-            ['Gully Chain and Gully Core', 'Chain id 485590 in any EVM library; Gully Core contracts and SDK from the chain docs', <Ext href="https://docs.gullychain.xyz/sdks/">docs.gullychain.xyz/sdks</Ext>],
+            ['Oriden', 'Hosted sign-in script or plain OIDC + PKCE', <Ext href="https://oriden.xyz/developers">Oriden sign-in</Ext>],
+            ['Gully Pay', 'Public HTTP API: checkout, pay links, x402, webhooks', <Ext href="https://tendrahq.xyz/docs">tendrahq.xyz/docs</Ext>],
+            ['Gully Core', 'Contracts, addresses and SDK from its own docs', <Ext href="https://docs.gullycore.xyz/">docs.gullycore.xyz</Ext>],
             ['Gully Security', 'Public reports and scans on gullysecurity.xyz; the website API for scores', <DocLink to="gully-security">Gully Security</DocLink>],
           ]}
         />
@@ -103,20 +103,20 @@ export function IntegrateDocs() {
       <Section id="id" title="Sign in with Oriden">
         <CodeBlock lang="html" code={ID} />
         <P>
-          Create the client in the <Ext href="https://gullyid.xyz/developers/console">Oriden console</Ext>. The hosted script at <C>https://gullyid.xyz/sdk/v1.js</C> draws the official button and runs the flow; the id_token carries the user's wallet and{' '}
-          <C>.gully</C> name. Guide: <Ext href="https://docs.gullychain.xyz/gully-id/">Oriden sign-in</Ext>.
+          Create the client in the <Ext href="https://oriden.xyz/developers/console">Oriden console</Ext>. The hosted script at <C>https://gullyid.xyz/sdk/v1.js</C> draws the official button and runs the flow; the id_token carries the user's wallet and{' '}
+          <C>.gully</C> name. Guide: <Ext href="https://oriden.xyz/developers">Oriden sign-in</Ext>.
         </P>
       </Section>
 
       <Section id="pay" title="Payments: Gully Pay">
         <CodeBlock lang="bash" code={PAY} />
         <P>
-          Gully Pay is the payment gateway for every Gully product: checkout, pay links, merchant stores, x402 micropayments and signed webhooks, paid to your own wallets, Gully Chain included. The REST docs, keys and webhook signing are at{' '}
-          <Ext href="https://gullypay.xyz/docs">gullypay.xyz/docs</Ext>.
+          Gully Pay is the payment gateway for every Gully product: checkout, pay links, merchant stores, x402 micropayments and signed webhooks, paid to your own wallets. The REST docs, keys and webhook signing are at{' '}
+          <Ext href="https://tendrahq.xyz/docs">tendrahq.xyz/docs</Ext>.
         </P>
       </Section>
 
-      <Section id="chain" title="Gully Chain and Gully Core">
+      <Section id="chain" title="Gully Core">
         <CodeBlock lang="js" code={CHAIN} />
         <P>
           The Gully Chain testnet (chain <C>485590</C>) is retired. Contract addresses, ABIs, the bridge, <C>.gully</C> names, account abstraction and the Gully Core launchpad and DEX core are documented for builders at{' '}
@@ -137,7 +137,7 @@ export function IntegrateDocs() {
         </P>
         <List>
           <li>
-            <C>@gullylabs/chain</C>: Gully Chain for viem (chain objects, every address and ABI, launchpad, swap, <C>.gully</C> names, passkey accounts, bridge, indexer, cross-chain buys). Today: <Ext href="https://docs.gullychain.xyz/sdks/">docs.gullychain.xyz/sdks</Ext>.
+            <C>@gullylabs/chain</C>: Gully Chain for viem (chain objects, every address and ABI, launchpad, swap, <C>.gully</C> names, passkey accounts, bridge, indexer, cross-chain buys). Today: <Ext href="https://docs.gullycore.xyz/">docs.gullycore.xyz</Ext>.
           </li>
           <li>
             <C>@gullylabs/id</C>: the OIDC + PKCE client, passkey and email sign-in, the account directory. Today: the hosted script above.

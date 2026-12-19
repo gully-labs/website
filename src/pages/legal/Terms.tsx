@@ -11,7 +11,7 @@ import { Glance, Intro, L, LEGAL, LegalPage, link, Mail, P, S } from './kit'
    the scan's own terms at /legal/scan-terms), the swap's blocked countries (geo.mjs SWAP_BLOCKED, named in Section 4 and
    checked by scripts/test-legal.mjs), the testnet-only chain launch (chains-launch.mjs), the Telegram relay
    (telegram-relay.mjs) and the service hosts (hosts.mjs). Prices are never typed here: they live in plans.mjs and are
-   shown on /pricing and at checkout. Section ids are s1…s21: Gully AI's index (scripts/build-ask-index.mjs) cites them. */
+   shown on /pricing and at checkout. Section ids are s1…s21: Zayden's index (scripts/build-ask-index.mjs) cites them. */
 
 export const TERMS_VERSION = LEGAL.updatedIso
 export const GOVERNING_LAW = LEGAL.law
@@ -31,9 +31,9 @@ export const SECTIONS = [
   'API, widgets and badges',
   'Information, not advice',
   'Swaps and third-party protocols',
-  'Gully Pay',
+  'Tendra',
   'Security scans and Deep checks',
-  'Gully Chains testnet',
+  'Testnet chain launch',
   'Telegram',
   'Acceptable use',
   'Liability',
@@ -61,7 +61,7 @@ export function TermsPage() {
         testId="terms-page"
         related={[
           { href: '/privacy', label: 'Privacy Policy' },
-          { href: MERCHANT_TERMS, label: 'Gully Pay merchant terms' },
+          { href: MERCHANT_TERMS, label: 'Tendra merchant terms' },
           { href: SCAN_TERMS, label: 'Security scan terms' },
           { href: '/legal', label: 'All Gully legal pages' },
         ]}
@@ -81,7 +81,7 @@ export function TermsPage() {
           <P>
             These terms cover every service Gully Labs runs on gullylabs.xyz and its hosts. Some services have their own terms too, and those win where they are more specific: the{' '}
             <Link to={MERCHANT_TERMS} className={link}>
-              Gully Pay merchant terms
+              Tendra merchant terms
             </Link>{' '}
             for businesses that run a store, the{' '}
             <Link to={SCAN_TERMS} className={link}>
@@ -91,7 +91,7 @@ export function TermsPage() {
             <Link to="/privacy" className={link}>
               Privacy Policy
             </Link>
-            . Other Gully products (Gully Chain, kre8.fun, Gully Pay, Gully ID, Gully RPC, Gully AI and Gully Security) have their own terms, all listed on{' '}
+            . Other Gully products (kre8.fun, Tendra, Oriden, Railhaus, Zayden and Gully Security) have their own terms, all listed on{' '}
             <Link to="/legal" className={link}>
               gullylabs.xyz/legal
             </Link>
@@ -103,7 +103,7 @@ export function TermsPage() {
         <S n={2} title="The services">
           <P>“<b>Services</b>” means everything Gully Labs runs here, today:</P>
           <L>
-            <li>the sites gullylabs.xyz, docs.gullylabs.xyz and blog.gullylabs.xyz, the stock token tracker and its stock pages, Gully AI, the Holder Map and Gully Score;</li>
+            <li>the sites gullylabs.xyz, docs.gullylabs.xyz and blog.gullylabs.xyz, the stock token tracker and its stock pages, Zayden, the Holder Map and Gully Score;</li>
             <li>the Gully Labs App at app.gullylabs.xyz: wallet sign-in, workspaces and teams, API keys, plans, alerts, Gully Analytics (analytics.gullylabs.xyz), Gully Security scans and monitors, and the testnet chain launch;</li>
             <li>the public API at api.gullylabs.xyz, and the widgets, embeds and badges at embed.gullylabs.xyz;</li>
             <li>Gully Labs checkouts, pay links, invoices and receipts at pay.gullylabs.xyz;</li>
@@ -231,12 +231,12 @@ export function TermsPage() {
 
         <S n={12} title="Information, not advice">
           <P>
-            The tracker, the stock pages, the venue figures, the Holder Map, Deep checks, Gully Score, security scans, Gully AI’s answers and every other figure or signal we show are <b>information only</b>. They are not investment, financial, legal or tax advice, and not a recommendation to buy, sell, hold or launch anything.
+            The tracker, the stock pages, the venue figures, the Holder Map, Deep checks, Gully Score, security scans, Zayden’s answers and every other figure or signal we show are <b>information only</b>. They are not investment, financial, legal or tax advice, and not a recommendation to buy, sell, hold or launch anything.
           </P>
           <L>
             <li>Data comes from blockchains, public nodes, explorers, price feeds, venue APIs and other third parties. It can be late, incomplete or wrong, and a source can stop answering.</li>
             <li>Signals such as linked wallets, wallet labels, snipers, concentration or a low score are measured facts or estimates, not a judgement of anyone’s intent, and they can be wrong.</li>
-            <li>Gully AI is an AI system and can be wrong. Check anything important against the sources it cites.</li>
+            <li>Zayden is an AI system and can be wrong. Check anything important against the sources it cites.</li>
             <li>Crypto assets and tokenised stocks are risky and can lose all their value. Decide for yourself, and get professional advice where you need it.</li>
           </L>
         </S>
@@ -247,13 +247,13 @@ export function TermsPage() {
           </P>
         </S>
 
-        <S n={14} title="Gully Pay">
+        <S n={14} title="Tendra">
           <P>
-            Gully Pay is non-custodial: a payer’s wallet pays the merchant’s own wallet directly. If you run a store from the Gully Labs App, the{' '}
+            Tendra is non-custodial: a payer’s wallet pays the merchant’s own wallet directly. If you run a store from the Gully Labs App, the{' '}
             <Link to={MERCHANT_TERMS} className={link}>
               merchant terms
             </Link>{' '}
-            apply. If you pay a store, your purchase is with that store, not with Gully Labs: questions about the order, delivery or a refund go to the store, whose support contact is on its checkout. We cannot reverse, refund or hold a payment for either side. Gully Pay’s own product at gullypay.xyz has its own terms there.
+            apply. If you pay a store, your purchase is with that store, not with Gully Labs: questions about the order, delivery or a refund go to the store, whose support contact is on its checkout. We cannot reverse, refund or hold a payment for either side. Tendra’s own product at tendrahq.xyz has its own terms there.
           </P>
         </S>
 
@@ -281,7 +281,7 @@ export function TermsPage() {
           </L>
         </S>
 
-        <S n={16} title="Gully Chains testnet">
+        <S n={16} title="Testnet chain launch">
           <P>
             The chain launch flow in the app deploys only to a testnet (its parent chain is Arbitrum Sepolia), signed by your own wallet; we record the chain’s addresses and configuration, never a key. Testnet chains, tokens and balances have <b>no monetary value</b>, can be reset, paused or removed at any time, and must not be sold or promised as having value. A mainnet chain or any hosted service needs a separate written agreement and price. The software these chains run (such as Arbitrum Nitro) comes under its own licences.
           </P>
@@ -299,7 +299,7 @@ export function TermsPage() {
             <li>use the services for anything illegal, for fraud, market manipulation, phishing or scams, or to launder money or hide where funds come from;</li>
             <li>break, probe, overload or get around the security, rate limits, quotas, payments or access controls of the services, or access accounts or data that are not yours (responsible disclosure to <Mail /> is welcome);</li>
             <li>run automated traffic that degrades the services for others, or resell or offer the services to others as your own, except as the API and embed terms allow;</li>
-            <li>upload malware or code you have no right to share, or try to make Gully AI or a scan reveal secrets or act against its instructions;</li>
+            <li>upload malware or code you have no right to share, or try to make Zayden or a scan reveal secrets or act against its instructions;</li>
             <li>harass, threaten or impersonate anyone, including Gully Labs or its team;</li>
             <li>use our names, logos or badges in a way that suggests we endorse you when we don’t.</li>
           </L>

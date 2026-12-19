@@ -260,11 +260,11 @@ try {
     // The main site's head keeps the Gully Labs brand.
     const mainHome = await get(MAIN, '/products/pay')
     check('main /products: still Gully Labs theme-color, icons and site name', mainHome.text.includes('<meta name="theme-color" content="#0E1C38" />') && mainHome.text.includes('href="/brand/icon/favicon-16.png"') && mainHome.text.includes('<meta property="og:site_name" content="Gully Labs" />'))
-    // Gully AI: its own share image and theme colour on /ask; the site's tab icon and site name are kept.
+    // Zayden: its own share image and theme colour on /ask; the site's tab icon and site name are kept.
     const ask = await get(MAIN, '/ask')
-    check('main /ask: Gully AI share image and theme colour, Gully Labs icons and site name', ask.text.includes('<meta property="og:image" content="https://gullylabs.xyz/brand/gullyai/og-1200x630.png" />') && ask.text.includes('<meta name="theme-color" content="#000406" />') && ask.text.includes('href="/brand/icon/favicon-16.png"') && ask.text.includes('<meta property="og:site_name" content="Gully Labs" />') && /og:image:alt" content="Gully AI/.test(ask.text))
+    check('main /ask: Zayden share image and theme colour, Gully Labs icons and site name', ask.text.includes('<meta property="og:image" content="https://gullylabs.xyz/brand/gullyai/og-1200x630.png" />') && ask.text.includes('<meta name="theme-color" content="#000406" />') && ask.text.includes('href="/brand/icon/favicon-16.png"') && ask.text.includes('<meta property="og:site_name" content="Gully Labs" />') && /og:image:alt" content="Zayden/.test(ask.text))
     const docsAi = await get('docs.gullylabs.xyz', '/gully-ai')
-    check('docs /gully-ai: Gully AI share image', docsAi.text.includes('<meta property="og:image" content="https://gullylabs.xyz/brand/gullyai/og-1200x630.png" />'))
+    check('docs /gully-ai: Zayden share image', docsAi.text.includes('<meta property="og:image" content="https://gullylabs.xyz/brand/gullyai/og-1200x630.png" />'))
     // The main site keeps its Holder Map while holdermaps.xyz is not primary.
     const mainMap = await get(MAIN, `/holders/base/${TOKEN}`)
     check('main /holders/<chain>/<token>: still served (200), canonical on gullylabs.xyz while not primary', mainMap.status === 200 && mainMap.text.includes(`<link rel="canonical" href="https://${MAIN}/holders/base/${TOKEN}" />`))
@@ -419,18 +419,18 @@ try {
   {
     const { movedPageUrl, movedDocsUrl } = await import('../server/hosts.mjs')
     const moves = [
-      ['/chains', 'https://gullychain.xyz/'],
-      ['/chains/', 'https://gullychain.xyz/'],
+      ['/chains', 'https://morionhq.xyz/'],
+      ['/chains/', 'https://morionhq.xyz/'],
       ['/chains/launch', 'https://kre8.fun/'],
-      ['/chain-kit', 'https://gullychain.xyz/'],
-      ['/gully-pay', 'https://gullypay.xyz/'],
-      ['/gully-pay/docs', 'https://gullypay.xyz/docs'],
-      ['/gully-pay/x402', 'https://gullypay.xyz/x402'],
-      ['/gully-pay/nope', 'https://gullypay.xyz/'],
-      ['/x402', 'https://gullypay.xyz/x402'],
-      ['/rpc', 'https://gullyrpc.xyz/'],
-      ['/rpc/docs', 'https://gullyrpc.xyz/docs/'],
-      ['/rpc/status', 'https://gullyrpc.xyz/status/'],
+      ['/chain-kit', 'https://morionhq.xyz/'],
+      ['/gully-pay', 'https://tendrahq.xyz/'],
+      ['/gully-pay/docs', 'https://tendrahq.xyz/docs'],
+      ['/gully-pay/x402', 'https://tendrahq.xyz/x402'],
+      ['/gully-pay/nope', 'https://tendrahq.xyz/'],
+      ['/x402', 'https://tendrahq.xyz/x402'],
+      ['/rpc', 'https://railhaus.xyz/'],
+      ['/rpc/docs', 'https://railhaus.xyz/docs/'],
+      ['/rpc/status', 'https://railhaus.xyz/status/'],
       ['/studio', 'https://icekut.xyz/'],
       ['/games', 'https://icekut.xyz/'],
       ['/gully-studio', 'https://icekut.xyz/'],
@@ -438,20 +438,20 @@ try {
     check('moved: every old product path maps to its own domain', moves.every(([p, u]) => movedPageUrl(p) === u), JSON.stringify(moves.filter(([p, u]) => movedPageUrl(p) !== u).map(([p]) => [p, movedPageUrl(p)])))
     // No testnet on gullylabs.xyz (owner, 2026-12-01): a testnet-only product's page is its own site.
     const { TESTNET_PRODUCT_URLS } = await import('../server/hosts.mjs')
-    check('moved: a testnet-only product page (and its preview) opens the product\'s own site', Object.entries(TESTNET_PRODUCT_URLS).length === 8 && Object.entries(TESTNET_PRODUCT_URLS).every(([slug, u]) => movedPageUrl(`/products/${slug}`) === u && movedPageUrl(`/preview/products/${slug}/`) === u) && movedPageUrl('/projects/gullychain') === 'https://gullychain.xyz/')
+    check('moved: a testnet-only product page (and its preview) opens the product\'s own site', Object.entries(TESTNET_PRODUCT_URLS).length === 8 && Object.entries(TESTNET_PRODUCT_URLS).every(([slug, u]) => movedPageUrl(`/products/${slug}`) === u && movedPageUrl(`/preview/products/${slug}/`) === u) && movedPageUrl('/projects/gullychain') === 'https://morionhq.xyz/')
     const stay = ['/', '/projects', '/products/gully-core', '/products/ipfs', '/pricing', '/tracker', '/score', '/ask', '/status', '/holders', '/security', '/pay/inv_x', '/gully-pay/merchant-terms', '/legal/merchant-terms', '/api/holders/base/0x1', '/api/security/reports/sec_x/badge.svg', '/embed/holders/base/0x1', '/widget.js', '/rpcfoo', '/chainsaw']
     check('moved: what stays with Gully Labs is not redirected (APIs, embeds, badges, checkout, legal, hub pages)', stay.every((p) => movedPageUrl(p) === null), JSON.stringify(stay.filter((p) => movedPageUrl(p) !== null)))
-    check('moved docs: Gully Pay, Chain Kit and the L3 roadmap go to the products\' docs; the rest stays', movedDocsUrl('/gully-pay') === 'https://gullypay.xyz/docs' && movedDocsUrl('/gully-pay-merchants') === 'https://gullypay.xyz/docs' && movedDocsUrl('/chain-kit') === 'https://docs.gullychain.xyz/' && movedDocsUrl('/roadmap-l3') === 'https://docs.gullychain.xyz/network/' && movedDocsUrl('/gully-security') === null && movedDocsUrl('/holder-map') === null && movedDocsUrl('/badges') === null && movedDocsUrl('/ipfs') === null)
-    for (const [p, u] of [['/chains?ref=x', 'https://gullychain.xyz/'], ['/gully-pay/x402', 'https://gullypay.xyz/x402'], ['/rpc', 'https://gullyrpc.xyz/']]) {
+    check('moved docs: Gully Pay, Chain Kit and the L3 roadmap go to the products\' docs; the rest stays', movedDocsUrl('/gully-pay') === 'https://tendrahq.xyz/docs' && movedDocsUrl('/gully-pay-merchants') === 'https://tendrahq.xyz/docs' && movedDocsUrl('/chain-kit') === 'https://docs.morionhq.xyz/' && movedDocsUrl('/roadmap-l3') === 'https://docs.morionhq.xyz/' && movedDocsUrl('/gully-security') === null && movedDocsUrl('/holder-map') === null && movedDocsUrl('/badges') === null && movedDocsUrl('/ipfs') === null)
+    for (const [p, u] of [['/chains?ref=x', 'https://morionhq.xyz/'], ['/gully-pay/x402', 'https://tendrahq.xyz/x402'], ['/rpc', 'https://railhaus.xyz/']]) {
       const r = await get(MAIN, p)
       check(`main ${p}: 301 to ${u}`, r.status === 301 && r.headers.location === u, `${r.status} ${r.headers.location}`)
     }
     const app = await get('app.gullylabs.xyz', '/chain-kit')
-    check('app. /chain-kit: 301 straight to gullychain.xyz', app.status === 301 && app.headers.location === 'https://gullychain.xyz/', `${app.status} ${app.headers.location}`)
+    check('app. /chain-kit: 301 straight to morionhq.xyz', app.status === 301 && app.headers.location === 'https://morionhq.xyz/', `${app.status} ${app.headers.location}`)
     const post = await get(MAIN, '/chains', { method: 'POST' })
     check('main POST /chains: not redirected', post.status !== 301, String(post.status))
     const docs = await get('docs.gullylabs.xyz', '/gully-pay-merchants')
-    check('docs /gully-pay-merchants: 301 to gullypay.xyz/docs', docs.status === 301 && docs.headers.location === 'https://gullypay.xyz/docs', `${docs.status} ${docs.headers.location}`)
+    check('docs /gully-pay-merchants: 301 to tendrahq.xyz/docs', docs.status === 301 && docs.headers.location === 'https://tendrahq.xyz/docs', `${docs.status} ${docs.headers.location}`)
     const docsStay = await get('docs.gullylabs.xyz', '/holder-map')
     check('docs /holder-map: still served', docsStay.status === 200, String(docsStay.status))
     const badge = await get(MAIN, `/api/security/reports/${SEC_PUB}/badge.svg`)
@@ -510,11 +510,11 @@ try {
     }
     for (const host of [MAIN, PAY, EMBED, API, HM, APP]) {
       const f = await follow(host, '/pay')
-      check(`${host}/pay: one hop to gullypay.xyz, no loop`, !f.loop && !!f.left && f.end === 'https://gullypay.xyz/' && f.seen.length === 1, JSON.stringify(f))
+      check(`${host}/pay: one hop to tendrahq.xyz, no loop`, !f.loop && !!f.left && f.end === 'https://tendrahq.xyz/' && f.seen.length === 1, JSON.stringify(f))
     }
-    check('/pay/ (trailing slash) and HEAD /pay: gullypay.xyz too', (await get(MAIN, '/pay/')).headers.location === 'https://gullypay.xyz/' && (await get(MAIN, '/pay', { method: 'HEAD' })).headers.location === 'https://gullypay.xyz/')
+    check('/pay/ (trailing slash) and HEAD /pay: tendrahq.xyz too', (await get(MAIN, '/pay/')).headers.location === 'https://tendrahq.xyz/' && (await get(MAIN, '/pay', { method: 'HEAD' })).headers.location === 'https://tendrahq.xyz/')
     check('checkout links keep working: /pay/<id> still goes to pay. and is served there', (await get(MAIN, INV)).headers.location === `${PAY_URL}${INV}` && (await get(PAY, INV)).status === 200)
-    check('movedPageUrl: /pay is Gully Pay\'s product page on gullypay.xyz; checkouts never move', movedPageUrl('/pay') === 'https://gullypay.xyz/' && movedPageUrl('/pay/') === 'https://gullypay.xyz/' && movedPageUrl(INV) === null && movedPageUrl('/pay/l/x') === null)
+    check('movedPageUrl: /pay is Gully Pay\'s product page on tendrahq.xyz; checkouts never move', movedPageUrl('/pay') === 'https://tendrahq.xyz/' && movedPageUrl('/pay/') === 'https://tendrahq.xyz/' && movedPageUrl(INV) === null && movedPageUrl('/pay/l/x') === null)
     for (const [p, to] of [['/keys', '/#keys'], ['/alerts', '/#alerts'], ['/billing', '/#billing'], ['/settings', '/#settings'], ['/settings/profile', '/#settings/profile'], ['/billing/plans/', '/#billing/plans'], ['/dashboard', '/'], ['/overview', '/'], ['/team', '/#team'], ['/activity', '/#activity'], ['/tracker/alerts', '/#tracker/alerts']]) {
       const r = await get(APP, p)
       check(`app ${p}: 301 to the app's own ${to}, not a gullylabs.xyz 404`, r.status === 301 && r.headers.location === `https://${APP}${to}`, `${r.status} ${r.headers.location}`)
@@ -522,7 +522,7 @@ try {
     const appHome = await get(APP, '/')
     check('app /: still the dashboard (200)', appHome.status === 200 && !appHome.headers.location)
     check('app /pricing, /tracker, /score (site pages): still the same path on gullylabs.xyz', ['/pricing', '/tracker', '/score', '/analytics'].every((p) => appTabUrl(p) === null) && (await get(APP, '/pricing')).headers.location === `https://${MAIN}/pricing` && (await get(APP, '/tracker')).headers.location === `https://${MAIN}/tracker`)
-    check('app /pay: Gully Pay moved, one hop to gullypay.xyz (like /chain-kit to gullychain.xyz)', (await get(APP, '/pay')).headers.location === 'https://gullypay.xyz/')
+    check('app /pay: Gully Pay moved, one hop to tendrahq.xyz (like /chain-kit to morionhq.xyz)', (await get(APP, '/pay')).headers.location === 'https://tendrahq.xyz/')
     check('app checkout links (/pay/<id>): still pay.', (await get(APP, INV)).headers.location === `${PAY_URL}${INV}`)
     const tabIds = (f) => [...read(f).matchAll(/\{ id: '([a-z-]+)', label:/g)].map((m) => m[1])
     const clientTabs = [...new Set([...tabIds('src/pages/developers/Dashboard.tsx'), ...tabIds('src/pages/developers/services/nav.ts')])]
@@ -536,7 +536,9 @@ try {
 
     // 3. No sitemap lists an address built from a missing path ("https://holdermaps.xyznull").
     check('validSitemapUrl: refuses null/undefined addresses, keeps real ones', !validSitemapUrl('https://holdermaps.xyznull') && !validSitemapUrl('https://gullylabs.xyzundefined') && !validSitemapUrl(null) && !validSitemapUrl('https://holdermaps.xyz/null') && validSitemapUrl('https://holdermaps.xyz/') && validSitemapUrl('https://holdermaps.xyz/solana/NVDA'))
-    check('a ticker the short form cannot carry (BRK.B) has no holdermaps.xyz path (so it is left out, not "null")', holderShortPath('/holders/solana/BRK.B') === null)
+    check('BRK.B (a ticker with a dot) has its holdermaps.xyz path', holderShortPath('/holders/solana/BRK.B') === '/solana/BRK.B')
+    check('/tracker/solana/BRK.B is a page, not a missing file (owner audit 2026-12-18)', (await get(MAIN, '/tracker/solana/BRK.B')).status === 200 && (await get(HM, '/solana/BRK.B')).status === 200)
+    check('a missing file under /tracker is still a 404', (await get(MAIN, '/tracker/nope.js')).status === 404)
     for (const host of [HM, MAIN, 'docs.gullylabs.xyz', APP, 'gullysecurity.xyz']) {
       const sm = await get(host, '/sitemap.xml')
       const locs = [...sm.text.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1])
@@ -550,11 +552,11 @@ try {
     }
     check('holdermaps token page: an h1 while the map loads or cannot be drawn (HoldersPage.tsx)', /m\?\.state !== 'ok' && \(\s*<h1/.test(read('src/pages/HoldersPage.tsx')))
 
-    // 4. No waitlist copy on the docs; /chains (the old waitlist page) is a 301 to gullychain.xyz.
+    // 4. No waitlist copy on the docs; /chains (the old waitlist page) is a 301 to morionhq.xyz.
     const docsDir = path.join(ROOT, 'src', 'docs', 'pages')
     const docsSrc = fs.readdirSync(docsDir).map((f) => fs.readFileSync(path.join(docsDir, f), 'utf8')).join('\n') + read('src/docs/nav.ts')
     check('docs: no waitlist copy anywhere', !/waitlist|wait list/i.test(docsSrc), (docsSrc.match(/.{0,60}waitlist.{0,40}/i) ?? [''])[0])
-    check('/chains (the old waitlist): 301 to gullychain.xyz', (await get(MAIN, '/chains')).headers.location === 'https://gullychain.xyz/')
+    check('/chains (the old waitlist): 301 to morionhq.xyz', (await get(MAIN, '/chains')).headers.location === 'https://morionhq.xyz/')
 
     // 6. The "Powered by Gully Labs" badge: kit PNGs at ~30 px in the app's and the docs' footers and the blog's bottom
     //    row; not on gullylabs.xyz's own pages (it IS Gully Labs).

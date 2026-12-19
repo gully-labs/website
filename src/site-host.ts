@@ -54,7 +54,7 @@ export const holderMapsPrimary = () => isHolderMapsHost() || (typeof document !=
 export const HOLDER_CHAIN_KEYS = ['robinhood', 'bsc', 'base', 'hyperevm', 'solana', 'gully'] as const
 const HOLDER_CHAIN_RE = `(${HOLDER_CHAIN_KEYS.join('|')})`
 const INTERNAL_HOLDER = new RegExp(`^/holders(?:/deep/(hd_[A-Za-z0-9_-]{1,64})|/${HOLDER_CHAIN_RE}/([A-Za-z0-9]{1,64}))?/?$`)
-const SHORT_HOLDER = new RegExp(`^(?:/|/deep/(hd_[A-Za-z0-9_-]{1,64})|/${HOLDER_CHAIN_RE}/([A-Za-z0-9]{1,64}))/?$`)
+const SHORT_HOLDER = new RegExp(`^(?:/|/deep/(hd_[A-Za-z0-9_-]{1,64})|/${HOLDER_CHAIN_RE}/([A-Za-z0-9]{1,64}|[A-Za-z]{1,6}\\.[A-Za-z]))/?$`)
 
 /** The holdermaps.xyz path for a main-site Holder Map path, or null when it is not one. */
 export function holderShortPath(path: string): string | null {

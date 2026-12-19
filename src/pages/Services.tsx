@@ -22,7 +22,7 @@ export function Services() {
             <h1 id="s-h">
               Web3 development, <span className="gt-acc">shipped.</span>
             </h1>
-            <p className="gt-lede">Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs Gully Chain, Gully Pay, Gully RPC and Gully Security in production.</p>
+            <p className="gt-lede">Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs Gully Core, Gully Pay, Railhaus and Gully Security in production.</p>
             <div className="gt-ctas">
               <a className="gt-btn pri" href="#contact">
                 Start a project

@@ -15,6 +15,7 @@ import { declinedInvites, restoreFocus, usePortal } from './portal'
 import { ExtLink } from './ExtLink'
 import { StatusPill as KitPill, type PillTone } from '../../components/ui/StatusPill'
 import { AppFooter } from './AppFooter'
+import { ThemeToggle } from '../../components/ThemeToggle'
 import { HUB_NAV_IDS, PRODUCTS_URL, TAB_BAR_IDS } from './services/nav'
 
 /* The Gully Labs App's frame (app.gullylabs.xyz): a left sidebar and a slim header around the page.
@@ -26,7 +27,7 @@ import { HUB_NAV_IDS, PRODUCTS_URL, TAB_BAR_IDS } from './services/nav'
    1280px it is open (212px); from 860px to 1279px it starts as an icon rail (64px, each row with a tooltip); the
    chevron toggles it at any width and the choice is remembered. Under 860px there is no sidebar: a bottom tab bar
    holds Overview, Activity, Analytics and Billing, and "More" (or the header's Menu button) opens every page as a
-   bottom sheet (a modal dialog: focus moves in, Tab stays in, Escape closes). Gully AI is the floating assistant
+   bottom sheet (a modal dialog: focus moves in, Tab stays in, Escape closes). Zayden is the floating assistant
    button at the bottom right of every page (AskLauncher: the drawer, ⌘K / Ctrl+K).
 
    Header: a Menu button and the Gully mark linking home (narrow screens, so home is one tap away at every
@@ -513,7 +514,7 @@ function TabBar<T extends string>({ items, current, go, more, sheetOpen }: { ite
   const cell = (on: boolean) => `relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-[3px] text-[11px] font-medium transition-colors ${on ? 'text-gold' : 'text-dim hover:text-ink'}`
   const bar = <span className="absolute top-0 left-1/2 h-[2px] w-8 -translate-x-1/2 rounded-full bg-gold" style={{ animation: 'gl-fade .25s ease both' }} aria-hidden />
   return (
-    <nav aria-label="App sections" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-[rgba(6,5,13,.94)] pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden" data-testid="tab-bar">
+    <nav aria-label="App sections" className="gl-head fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-[rgba(6,5,13,.94)] pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden" data-testid="tab-bar">
       {tabs.map((t) => {
         const on = current === t.id
         return (
@@ -636,7 +637,7 @@ export function AppShell<T extends string>({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-line bg-[rgba(6,5,13,.86)] backdrop-blur-md print:hidden">
+        <header className="gl-head sticky top-0 z-30 border-b border-line bg-[rgba(6,5,13,.86)] backdrop-blur-md print:hidden">
           <div className="flex min-h-14 items-center gap-3 px-6 max-[480px]:gap-2 max-[480px]:px-4">
             {narrow && (
               <>
@@ -660,6 +661,7 @@ export function AppShell<T extends string>({
               </ol>
             </nav>
             {!narrow && <HeaderLinks health={health} onStatus={status} />}
+            <ThemeToggle />
             <PlanPill account={account} />
             {narrow && <WalletMenu onSignOut={onSignOut} go={wallet} />}
           </div>
@@ -674,7 +676,7 @@ export function AppShell<T extends string>({
 
       {narrow && <TabBar items={items} current={current} go={pick} more={() => setSheet(true)} sheetOpen={sheet} />}
 
-      {/* Gully AI everywhere in the app: the floating assistant button (bottom right, opens the drawer) and ⌘K / Ctrl+K. */}
+      {/* Zayden everywhere in the app: the floating assistant button (bottom right, opens the drawer) and ⌘K / Ctrl+K. */}
       <div className={`pointer-events-none fixed right-5 z-40 max-[600px]:right-4 print:hidden ${narrow ? 'bottom-[calc(76px+env(safe-area-inset-bottom))]' : 'bottom-5'}`} data-testid="corner-dock">
         <AskLauncher variant="floating" />
       </div>

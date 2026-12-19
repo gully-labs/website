@@ -30,7 +30,7 @@ export interface Live {
   chain: ChainRead | null
   chainState: 'loading' | 'ok' | 'error'
   rpcMs: number[]
-  /** Gully Pay's and Gully RPC's own public status, read by our server (GET /api/products/status). */
+  /** Gully Pay's and Railhaus's own public status, read by our server (GET /api/products/status). */
   products: ProductsStatus | null
   /** Gully IPFS: pinned CIDs and gateway health (GET /api/ipfs/stats). */
   ipfs: IpfsStats | null
@@ -276,7 +276,7 @@ function seed(): TapeItem[] {
     { icon: 'blocks', k: 'Gully Chain', text: `testnet · chain ${GULLY_CHAIN_ID} · reading the newest blocks` },
     { icon: 'coins', k: 'Venues', text: 'PeddleSwap, Peddles, Gully Chain · reading value locked' },
     { icon: 'activity', k: 'Gully Quests', text: 'reading quests on chain 485590' },
-    { icon: 'server', k: 'Gully RPC', text: 'measuring testnet latency' },
+    { icon: 'server', k: 'Railhaus', text: 'measuring testnet latency' },
     { icon: 'wallet', k: 'Gully Pay', text: 'reading payment chains' },
   ]
 }
@@ -299,7 +299,7 @@ export function tapeItems(l: Live): TapeItem[] {
   for (const b of (l.chain?.blocks ?? []).slice(-6).reverse()) items.push({ icon: 'blocks', k: 'Gully Chain', text: `block ${b.number.toLocaleString('en-US')}`, v: `${b.txs} tx` })
   if (!l.chain && l.hub?.chain) items.push({ icon: 'blocks', k: 'Gully Chain', text: 'latest block · indexer', v: l.hub.chain.head.toLocaleString('en-US') })
   if (l.stats?.totals?.feesAllUsd != null) items.push({ icon: 'wallet', k: 'Fees', text: 'all-time across venues', v: fmtUsd(l.stats.totals.feesAllUsd) })
-  if (l.rpcMs.length) items.push({ icon: 'server', k: 'Gully RPC', text: 'testnet latency', v: `${l.rpcMs[l.rpcMs.length - 1]} ms` })
+  if (l.rpcMs.length) items.push({ icon: 'server', k: 'Railhaus', text: 'testnet latency', v: `${l.rpcMs[l.rpcMs.length - 1]} ms` })
   if (!items.length) return seed()
   try {
     localStorage.setItem(TAPE_KEY, JSON.stringify(items.slice(0, 12)))

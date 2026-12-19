@@ -7,7 +7,7 @@ import { field44, goldCtl, ctl, pillCls } from './ui'
 /* Admin: Integrations (server/admin-integrations.mjs). Write-only settings the Chain Kit runner reads. The cards, names
    and hints all come from the admin API, so none of them are in this bundle. A value is typed, saved and never shown
    again: the page only says set or unset, and who changed it when. Saving or clearing needs a passkey confirmation
-   through Gully ID in the last 5 minutes. Loaded on demand (AdminPage lazy-loads this file). */
+   through Oriden in the last 5 minutes. Loaded on demand (AdminPage lazy-loads this file). */
 
 interface Field {
   name: string

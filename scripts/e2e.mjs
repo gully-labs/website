@@ -45,31 +45,31 @@ const listOr = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} or ${xs[x
 const browser = await chromium.launch({ headless: !process.env.E2E_HEADED })
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) })
 
-// E2E_SHOTS=<dir> saves screenshots of the app pages and the Gully AI launcher there.
+// E2E_SHOTS=<dir> saves screenshots of the app pages and the Zayden launcher there.
 const SHOTS = process.env.E2E_SHOTS || null
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true })
 const shot = async (page, name) => SHOTS && page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: false })
 
-/** Gully AI's launcher: the floating button opens the panel, Escape closes it, Ctrl+K toggles it. */
+/** Zayden's launcher: the floating button opens the panel, Escape closes it, Ctrl+K toggles it. */
 async function launcherWorks(page, label) {
   const fab = page.getByTestId('ask-fab')
   await fab.waitFor({ timeout: 10_000 })
   await fab.click()
-  const dlg = page.getByRole('dialog', { name: 'Gully AI' })
+  const dlg = page.getByRole('dialog', { name: 'Zayden' })
   await dlg.waitFor()
-  check(`${label}: the Gully AI button opens the panel`, await dlg.isVisible())
+  check(`${label}: the Zayden button opens the panel`, await dlg.isVisible())
   await dlg.getByPlaceholder('How do gap alerts work?').waitFor({ timeout: 10_000 })
   await page.keyboard.press('Escape')
   await dlg.waitFor({ state: 'hidden' })
   await page.keyboard.press('Control+k')
   await dlg.waitFor({ timeout: 5_000 })
-  check(`${label}: Ctrl+K opens Gully AI`, await dlg.isVisible())
+  check(`${label}: Ctrl+K opens Zayden`, await dlg.isVisible())
   await page.keyboard.press('Control+k')
   await dlg.waitFor({ state: 'hidden', timeout: 5_000 })
   check(`${label}: Ctrl+K again closes it`, true)
   await page.keyboard.press('Meta+k')
   await dlg.waitFor({ timeout: 5_000 })
-  check(`${label}: ⌘K opens Gully AI`, await dlg.isVisible())
+  check(`${label}: ⌘K opens Zayden`, await dlg.isVisible())
   await page.keyboard.press('Escape')
   await dlg.waitFor({ state: 'hidden', timeout: 5_000 })
 }
@@ -286,7 +286,7 @@ await step('tracker', async () => {
   await ctx2.close()
 })
 
-/* ------------------------------------------------------------- widget builder and Gully AI --- */
+/* ------------------------------------------------------------- widget builder and Zayden --- */
 
 await step('widget builder', async () => {
   const ctx = await newContext()
@@ -306,31 +306,31 @@ await step('widget builder', async () => {
   await ctx.close()
 })
 
-await step('Gully AI', async () => {
+await step('Zayden', async () => {
   const ctx = await newContext()
   const page = await ctx.newPage()
-  const w = watch(page, 'Gully AI')
+  const w = watch(page, 'Zayden')
   await page.goto(BASE + '/ask')
   await page.getByPlaceholder('How do gap alerts work?').fill('How do gap alerts work?')
   await page.getByRole('button', { name: 'Ask', exact: true }).click()
   const log = page.getByRole('log', { name: 'Answers' })
   await log.getByText(/Gap alerts fire when/).waitFor({ timeout: 20_000 })
-  check('Gully AI: the (stubbed) answer renders', true)
+  check('Zayden: the (stubbed) answer renders', true)
   // Thumbs: the rating reaches the server and lands on the admin's "Unanswered / low-rated questions" card.
   const down = page.getByTestId('ask-rate-down')
   await down.click()
   await page.waitForFunction(() => document.querySelector('[data-testid="ask-rate-down"]')?.getAttribute('aria-pressed') === 'true')
   await page.getByText('Thanks: this helps us decide which docs to write.').waitFor()
   const gaps = await (await fetch(BASE + '/api/admin/ask/gaps?days=30', { headers: { authorization: `Bearer ${admin}` } })).json()
-  check('Gully AI: thumbs down is stored and shows on the admin gaps card', gaps.items?.some((x) => x.question === 'How do gap alerts work?' && x.down === 1), JSON.stringify(gaps).slice(0, 200))
-  check('Gully AI: the thumbs are real toggle buttons with 44px targets', (await down.boundingBox())?.height >= 44 && (await page.getByTestId('ask-rate-up').getAttribute('aria-pressed')) === 'false')
-  // The server's head (crawlers, link previews) says Gully AI; the client-side <Seo> title is in quality-1's AskPage.tsx.
-  check('Gully AI: the server-rendered title says Gully AI', (await (await fetch(BASE + '/ask')).text()).includes('<title>Gully AI: ask about Gully Labs · Gully Labs</title>'))
+  check('Zayden: thumbs down is stored and shows on the admin gaps card', gaps.items?.some((x) => x.question === 'How do gap alerts work?' && x.down === 1), JSON.stringify(gaps).slice(0, 200))
+  check('Zayden: the thumbs are real toggle buttons with 44px targets', (await down.boundingBox())?.height >= 44 && (await page.getByTestId('ask-rate-up').getAttribute('aria-pressed')) === 'false')
+  // The server's head (crawlers, link previews) says Zayden; the client-side <Seo> title is in quality-1's AskPage.tsx.
+  check('Zayden: the server-rendered title says Zayden', (await (await fetch(BASE + '/ask')).text()).includes('<title>Zayden: ask about Gully Labs · Gully Labs</title>'))
   await w.verify()
   await ctx.close()
 })
 
-await step('Gully AI and Gully Score layout (DA3 D26, D27, D32)', async () => {
+await step('Zayden and Gully Score layout (DA3 D26, D27, D32)', async () => {
   for (const width of [1440, 320]) {
     const ctx = await newContext(width === 320 ? { width: 320, height: 800, mobile: true } : {})
     const page = await ctx.newPage()
@@ -358,7 +358,7 @@ await step('privacy page', async () => {
   const ids = await page.evaluate(() => [...document.querySelectorAll('article section[id^="s"]')].map((x) => x.id))
   check('privacy: fifteen numbered sections, s1 to s15, each linked from the contents', ids.join() === Array.from({ length: 15 }, (_, i) => `s${i + 1}`).join() && (await page.getByTestId('legal-toc').getByRole('link').count()) === 15, ids.join())
   check('privacy: no draft marker anywhere in the page', !/review by counsel|pending legal review|Draft:/i.test(await page.content()))
-  check('privacy: the retention table and the CC BY attribution are there', (await page.getByRole('table').getByRole('rowheader', { name: 'Gully AI questions and ratings' }).isVisible()) && (await page.getByTestId('legal-attribution').getByRole('link', { name: /github\.com\/basecamp\/policies/ }).isVisible()))
+  check('privacy: the retention table and the CC BY attribution are there', (await page.getByRole('table').getByRole('rowheader', { name: 'Zayden questions and ratings' }).isVisible()) && (await page.getByTestId('legal-attribution').getByRole('link', { name: /github\.com\/basecamp\/policies/ }).isVisible()))
   const head = await (await fetch(BASE + '/privacy')).text()
   check('privacy: the server-rendered title and canonical', head.includes('<title>Privacy Policy · Gully Labs</title>') && head.includes('https://gullylabs.xyz/privacy'))
   check('privacy: listed in the sitemap', (await (await fetch(BASE + '/sitemap.xml')).text()).includes('<loc>https://gullylabs.xyz/privacy</loc>'))
@@ -619,7 +619,7 @@ await step('app pages', async () => {
   check('sidebar: the ten Labs-services pages, in order, nothing else', JSON.stringify(navIds) === JSON.stringify(APP_PAGES), JSON.stringify(navIds))
   const iconless = await appNav.locator('a').evaluateAll((as) => as.filter((a) => !a.querySelector('svg')).map((a) => a.textContent))
   check('sidebar: every item has an icon', iconless.length === 0, iconless.join(', '))
-  check('sidebar: no other product and no HolderMaps / Security tool is listed', (await appNav.getByRole('link', { name: /Products|Merchant|Tracker|Gully AI|Gully Score|Widgets|Telegram|Alerts|Gully Chain|Gully Pay|Gully RPC|HolderMaps|Gully Security|ICEKUT/ }).count()) === 0)
+  check('sidebar: no other product and no HolderMaps / Security tool is listed', (await appNav.getByRole('link', { name: /Products|Merchant|Tracker|Zayden|Gully Score|Widgets|Telegram|Alerts|Gully Chain|Gully Pay|Railhaus|HolderMaps|Gully Security|ICEKUT/ }).count()) === 0)
   const prod = page.getByTestId('app-sidebar').getByTestId('products-link')
   check('sidebar footer: one "All Gully projects" link to the web, in a new tab', (await prod.count()) === 1 && (await prod.getAttribute('href')) === 'https://gullylabs.xyz/projects' && (await prod.getAttribute('target')) === '_blank' && /noopener/.test((await prod.getAttribute('rel')) ?? ''))
   check('sidebar: a flat list, no group headings (no Trade / Build / Manage)', (await appNav.locator('[data-nav-group]').count()) === 0)
@@ -691,13 +691,13 @@ await step('app pages', async () => {
     await page.waitForURL((u) => u.href.startsWith(href), { timeout: 15_000 }).catch(() => {})
     check(`app #${id}: leaves for ${href}`, page.url().startsWith(href) || stubbed.some((u) => u.startsWith(href)), `${page.url()} ${stubbed.slice(0, 2).join(' ')}`)
   }
-  // Gully AI in the app: floating button and Ctrl+K; #ai opens the drawer over the Overview.
+  // Zayden in the app: floating button and Ctrl+K; #ai opens the drawer over the Overview.
   await page.goto(BASE + '/app')
   await appNav.waitFor()
   await launcherWorks(page, 'app')
   await page.goto(BASE + '/app#ai')
   await page.getByTestId('ask-dialog').waitFor({ timeout: 10_000 })
-  check('app: #ai opens the Gully AI drawer over the Overview', (await page.locator('main[data-page]').getAttribute('data-page')) === 'overview')
+  check('app: #ai opens the Zayden drawer over the Overview', (await page.locator('main[data-page]').getAttribute('data-page')) === 'overview')
   await page.keyboard.press('Escape')
   await w.verify([/ERR_BLOCKED_BY_CLIENT/i])
   await ctx.close()
@@ -1083,7 +1083,7 @@ await step('pay checkout v3', async () => {
         const last = [...document.querySelectorAll('footer a, footer nav a')].reduce((m, a) => Math.max(m, a.getBoundingClientRect().bottom), 0)
         return window.innerHeight - last
       })
-      check(`v3 at ${width}: the last footer line clears the Gully AI and Pay buttons by 72 px (${Math.round(gap)} px)`, gap >= 72)
+      check(`v3 at ${width}: the last footer line clears the Zayden and Pay buttons by 72 px (${Math.round(gap)} px)`, gap >= 72)
     }
     // The coin: its price chart (left column at 1440, in Status on a phone), then the confirmations filling from the verify answer.
     await picker.getByRole('radio', { name: 'Ethereum network' }).click()
@@ -1799,10 +1799,10 @@ await step('docs', async () => {
       await w.verify([])
     }
     if (mobile) {
-      // The header's Gully AI button must not sit on the DOCS pill.
+      // The header's Zayden button must not sit on the DOCS pill.
       const boxes = await page.evaluate(() => {
         const r = (el) => el?.getBoundingClientRect()
-        const ask = [...document.querySelectorAll('header button')].find((b) => /Ask|Gully AI/i.test(b.textContent + (b.getAttribute('aria-label') ?? '')))
+        const ask = [...document.querySelectorAll('header button')].find((b) => /Ask|Zayden/i.test(b.textContent + (b.getAttribute('aria-label') ?? '')))
         const pill = [...document.querySelectorAll('header *')].find((e) => e.children.length === 0 && /^docs$/i.test(e.textContent.trim()))
         const a = r(ask)
         const p = pill && getComputedStyle(pill).display !== 'none' ? r(pill) : null
@@ -1830,7 +1830,7 @@ await step('docs design audit 3 g1', async () => {
       const under = logo.filter((e) => { const r = e.getBoundingClientRect(); return a && r.right > a.left && r.left < a.right })
       return { hit: under.length > 0, noScroll: document.documentElement.scrollWidth <= innerWidth, marks: logo.length, ask: a && [Math.round(a.left), Math.round(a.right)], under: under.map((e) => `${e.tagName} ${e.closest('a')?.getAttribute('aria-label') ?? e.closest('a')?.getAttribute('href')} ${Math.round(e.getBoundingClientRect().left)}-${Math.round(e.getBoundingClientRect().right)}`) }
     })
-    check(`docs header at ${width}: the logo does not sit under the Gully AI button`, !hdr.hit && hdr.noScroll && hdr.marks > 0, JSON.stringify(hdr))
+    check(`docs header at ${width}: the logo does not sit under the Zayden button`, !hdr.hit && hdr.noScroll && hdr.marks > 0, JSON.stringify(hdr))
     const tbl = await page.evaluate(() => [...document.querySelectorAll('[data-testid="badge-table"] span')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.slice(0, 30)))
     check(`docs badges at ${width}: no clipped Says or Address cell`, tbl.length === 0, tbl.join(' | '))
     await page.goto(`${BASE}/docs/api`)
@@ -2073,10 +2073,10 @@ await step('holder map', async () => {
     await map.getByRole('button', { name: 'Find', exact: true }).click()
     await map.locator('[data-wallet-facts]').waitFor()
     check(`holder map ${width}: the wallet panel shows first buy and P&L vs entry`, (await map.locator('[data-wallet-facts]').getByText('+42.0% in WETH terms').count()) === 1)
-    // Explain this map (Gully AI, stubbed).
+    // Explain this map (Zayden, stubbed).
     await map.getByRole('button', { name: 'Explain this map' }).click()
     await map.locator('[data-ask]').getByText(/Three of them bought together/).waitFor()
-    check(`holder map ${width}: Gully AI explains the map`, true)
+    check(`holder map ${width}: Zayden explains the map`, true)
     check(`holder map ${width}: Alert me opens the app's alert dialog for this token`, ((await map.locator('[data-alert-me]').getAttribute('href')) ?? '').includes(`alert=holders%3Arobinhood%3A${E2E_LAUNCH_TOKEN}`))
     const bimg = page.locator('[data-badge-block] [data-badge-img]')
     await bimg.scrollIntoViewIfNeeded()
@@ -2126,7 +2126,7 @@ await step('holder map', async () => {
     await noHorizontalScroll(page, `/holders ${width} (phone clip pass)`)
     await ctx.close()
   }
-  // The timeline readout owns a full-width row under the buttons, and the Gully AI button never covers the Map/List toggle (390 and 320).
+  // The timeline readout owns a full-width row under the buttons, and the Zayden button never covers the Map/List toggle (390 and 320).
   for (const width of [390, 320]) {
     const ctx = await newContext({ width, mobile: true })
     await ctx.route(`${BASE}/api/ask`, (route) => json(route, holdersExtraFixtures().ask))
@@ -2149,7 +2149,7 @@ await step('holder map', async () => {
     const tb = await toggle.boundingBox()
     const fb = await fab.boundingBox()
     const hit = !!tb && !!fb && tb.x < fb.x + fb.width && tb.x + tb.width > fb.x && tb.y < fb.y + fb.height && tb.y + tb.height > fb.y
-    check(`holder map ${width}: the Gully AI button does not cover the Map/List toggle`, !!tb && !!fb && !hit, JSON.stringify({ tb, fb }))
+    check(`holder map ${width}: the Zayden button does not cover the Map/List toggle`, !!tb && !!fb && !hit, JSON.stringify({ tb, fb }))
     await ctx.close()
   }
   // The /holders landing on a phone: two-line launch summaries, whole tickers, a short search placeholder, a one-line coming-soon chip, token logos in the feed.
@@ -2594,12 +2594,12 @@ await step('status page and API', async () => {
 // The new docs pages (P1-5): each loads under /docs with its title, sidebar icon and a live chart; the sitemap lists them.
 await step('docs pages', async () => {
   const { sitemapFor } = await import(new URL('../server/seo.mjs', import.meta.url).href)
-  // A few hours of real check history for the components the docs pages chart (Gully AI, the Telegram webhook and
+  // A few hours of real check history for the components the docs pages chart (Zayden, the Telegram webhook and
   // the API): one status round per half hour, recorded through status.mjs as the loop would, so the 24-hour charts
   // draw real buckets instead of the honest "not enough data" ghost.
   {
     const st = await import(new URL('../server/status.mjs', import.meta.url).href)
-    const parts = [['ai', 'ai', 'Gully AI'], ['telegram', 'telegram', 'Telegram bot webhook'], ['api', 'platform', 'Public API']]
+    const parts = [['ai', 'ai', 'Zayden'], ['telegram', 'telegram', 'Telegram bot webhook'], ['api', 'platform', 'Public API']]
     for (let k = 6; k >= 1; k--) st.recordResults(parts.map(([id, group, name]) => ({ id, group, name, state: 'up', detail: 'seeded by the e2e', latencyMs: 40 + k })), Date.now() - k * 30 * 60_000)
   }
   const docsMap = sitemapFor('docs.gullylabs.xyz')
@@ -2682,7 +2682,7 @@ await step('analytics events', async () => {
   await w.verify([/ERR_BLOCKED_BY_CLIENT/i])
   await ctx.close()
 
-  // The product events (follow-up branch): Gully AI, the /security review form, a Gully Score page, a Holder Map
+  // The product events (follow-up branch): Zayden, the /security review form, a Gully Score page, a Holder Map
   // and a Jupiter swap quote, each on stubbed answers. Only labels go out: no question, wallet, address or hash.
   {
     const ctx = await newContext({ width: 1440, height: 900 })

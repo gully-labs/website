@@ -2,7 +2,7 @@
 //
 //   npm run test:admin-revenue        (no build needed)
 //
-// The real server runs in this process with a temporary DATA_DIR. gullyid.xyz, the indexers, the Gully ID revenue API and
+// The real server runs in this process with a temporary DATA_DIR. gullyid.xyz, the indexers, the Oriden revenue API and
 // the Gully Chain RPC are mock HTTP servers here. Covers: who is refused (no sign-in, a wrong token, an account not on
 // the allowlist, the cookie without its CSRF token), read-only, testnet never in the money total, every line present
 // with an honest status, a missing source says what it needs, a failed source is an error and not 0, a mainnet indexer
@@ -304,7 +304,7 @@ try {
     delete process.env.REVENUE_MAINNET_INDEXER
   }
 
-  // ---- Gully ID with a server-side key
+  // ---- Oriden with a server-side key
   {
     process.env.GULLY_ID_ADMIN_TOKEN = ID_TOKEN
     fresh()

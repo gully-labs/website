@@ -10,11 +10,11 @@
 //                                                    sent until a mail provider is wired. X-Requested-With: gully.
 //   GET  /api/chain-orders/check?chainId=N           { chainId, free, reason? }
 //   GET  /api/chain-orders/quote?tier=&addons=a,b    { quote }
-//   GET  /api/chain-orders/session                   { gullyId } this browser holds a Sign in with Gully ID session
+//   GET  /api/chain-orders/session                   { gullyId } this browser holds a Sign in with Oriden session
 //   POST /api/chain-orders/webhook                   Gully Pay, signed (below)
-//   POST /api/chain-orders/:id/provisioning          the Chain Kit pipeline, signed (PROVISIONING below); no Gully ID
+//   POST /api/chain-orders/:id/provisioning          the Chain Kit pipeline, signed (PROVISIONING below); no Oriden
 //   POST /api/chain-orders/:id/export                the Chain Kit pipeline's export upload, signed (EXPORT below)
-// SIGNED IN WITH GULLY ID (a wallet session is refused: 401 gully-id-required). A POST needs X-Requested-With: gully.
+// SIGNED IN WITH ORIDEN (a wallet session is refused: 401 gully-id-required). A POST needs X-Requested-With: gully.
 //   GET  /api/chain-orders                           { orders } mine, newest first
 //   POST /api/chain-orders                           { tier, name, chainId, gasToken, gasSymbol?, parentChainId, addons[], logo?, email?, expect: { dueCents } }
 //     201 { order } · 200 { order, duplicate: true } the same buyer already has this chain id open
@@ -77,7 +77,7 @@
 // EXPORT. POST /api/chain-orders/:id/export: the Chain Kit pipeline uploads the chain's export (a JSON document), signed
 // like PROVISIONING (X-Chainkit-Signature, CHAINKIT_REPORT_SECRET). 503 chainkit-off · 413 over 1 MB · 401 bad or stale
 // · 400 not JSON · 404 no such order · 200 { ok, bytes }. Kept at DATA_DIR/chain-exports/<id>.json (mode 600), the
-// order keeps o.export { bytes, sha256, updatedAt }. GET /api/chain-orders/:id/export: the buyer (Gully ID session,
+// order keeps o.export { bytes, sha256, updatedAt }. GET /api/chain-orders/:id/export: the buyer (Oriden session,
 // their own order) downloads it as an attachment; anyone else 404. The admin sees that it exists, not its content.
 //
 // MAIL. No provider is wired in this site yet. With CHAIN_MAIL_API_KEY and CHAIN_MAIL_FROM set, status mails go through
@@ -777,7 +777,7 @@ export async function handleChainOrders(req, res, url) {
   if (p === '/api/chain-orders/webhook') return await handleWebhook(req, res), true
   const prov = /^\/api\/chain-orders\/(co_[A-Za-z0-9_-]{8,40})\/provisioning$/.exec(p)
   if (prov) return await handleProvisioning(req, res, prov[1]), true
-  // The pipeline uploads an export (signed, no Gully ID); the buyer downloads it with GET below.
+  // The pipeline uploads an export (signed, no Oriden); the buyer downloads it with GET below.
   const exp = /^\/api\/chain-orders\/(co_[A-Za-z0-9_-]{8,40})\/export$/.exec(p)
   if (exp && req.method === 'POST') return await handleExportUpload(req, res, exp[1]), true
   if (exp && req.method !== 'GET') return json(res, 405, { error: 'GET or POST' }, { Allow: 'GET, POST' }), true

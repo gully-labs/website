@@ -253,7 +253,7 @@ function TopScans({ s }: { s: Poll<TopScanned> }) {
         rows={items.slice(0, 10).map((x) => ({
           label: (
             <span className="hm-bar-link">
-              <ChainLogo chain={x.chain} size={14} decorative /> {x.symbol ?? `${x.token.slice(0, 6)}…`} · {x.chain === 'gully' ? 'Gully Chain' : (CHAIN_NAMES[x.chain] ?? x.chain)}
+              <ChainLogo chain={x.chain} size={14} decorative /> {x.symbol ?? `${x.token.slice(0, 6)}…`} · {x.chain === 'gully' ? 'Retired testnet' : (CHAIN_NAMES[x.chain] ?? x.chain)}
             </span>
           ),
           value: x.scans,

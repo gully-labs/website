@@ -1,4 +1,4 @@
-// Unit tests for the Gully AI hardening modules: public-text guard, product knowledge (coverage, versions), docs sites,
+// Unit tests for the Zayden hardening modules: public-text guard, product knowledge (coverage, versions), docs sites,
 // capacity helpers (gate, cap alerts, ops view, cost), the eval runner. No server, no network.
 //
 //   node --test scripts/test-ask-knowledge.mjs

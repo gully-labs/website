@@ -1,5 +1,5 @@
 // The signed-in Gully Labs App (app.gullylabs.xyz) at the design standard's five widths: an overflow check and
-// screenshots of every page, the phone menu sheet and the Gully AI drawer.
+// screenshots of every page, the phone menu sheet and the Zayden drawer.
 //
 //   npm run build && node scripts/hub-shots.mjs <out dir>       (TEST_PORT overrides the port, default 8794)
 //
@@ -106,7 +106,7 @@ for (const w of WIDTHS) {
     await page.goto(`${BASE}/app#${id}`, { waitUntil: 'domcontentloaded' })
     await shoot(`hub-${id}`, `main[data-page="${id}"]`)
   }
-  // The phone menu sheet (under 860 px) and the Gully AI drawer (every width; it needs Ask to be configured here).
+  // The phone menu sheet (under 860 px) and the Zayden drawer (every width; it needs Ask to be configured here).
   await page.goto(`${BASE}/app`, { waitUntil: 'domcontentloaded' })
   await page.locator('main[data-page="overview"]').waitFor({ timeout: 20_000 }).catch(() => {})
   if (w < 860) {
@@ -122,7 +122,7 @@ for (const w of WIDTHS) {
     await fab.click()
     await shoot('hub-ai-drawer', '[data-testid="ask-dialog"]')
     await page.keyboard.press('Escape')
-  } else console.log(`note ${w}: Gully AI is not configured on this server, drawer not shot`)
+  } else console.log(`note ${w}: Zayden is not configured on this server, drawer not shot`)
   await ctx.close()
 }
 await browser.close()

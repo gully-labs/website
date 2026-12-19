@@ -1,4 +1,4 @@
-// Retrieval coverage eval for Gully AI: for each product, questions whose top-k retrieval must hit a chunk of that
+// Retrieval coverage eval for Zayden: for each product, questions whose top-k retrieval must hit a chunk of that
 // product. Retrieval only: the same retrieve() ask.mjs uses (BM25 + synonym expansion, no embeddings: VOYAGE_API_KEY
 // is cleared), no LLM calls, no network, no server.
 //
@@ -46,7 +46,7 @@ const CASES = [
   ['Gully Score', 'How is the Gully Score of a contract worked out?', /gully-score|\/score/],
   ['Tracker', 'What is the gap between a stock token\'s onchain price and its fair price?', /methodology|tracker|\/api/],
   ['Tracker', 'What does a stock token page show?', /stock-pages|tracker/],
-  ['Gully AI', 'What sources does Gully AI answer from?', /gully-ai|\/ask/],
+  ['Zayden', 'What sources does Zayden answer from?', /gully-ai|\/ask/],
   ['Telegram bot', 'What commands does the Telegram bot have?', /docs\.gullylabs\.xyz\/telegram#|t\.me\/GullyLabsBot/],
   ['Mini App', 'How do I open the Mini App inside Telegram?', /telegram-mini-app|gullylabs\.xyz\/tg/],
   ['News gate', 'Do I have to follow the news channel to use the bot?', /news-gate|\/telegram/],

@@ -1,16 +1,16 @@
 /* The compact launcher (compact refresh, 2026-10-26), shared by the landing, /products and the Gully Labs App:
    - LaunchGrid: one small card per Gully product (icon, one line, live status dot, opens the product in a new tab);
    - HubBoard:   the live board in one card (Gully Chain head, surfaces up, Gully Quests, status page, the networks
-                 Gully Pay settles on and Gully RPC serves), every figure from GET /api/hub or the chain RPC;
+                 Gully Pay settles on and Railhaus serves), every figure from GET /api/hub or the chain RPC;
    - WhatsNew:   what shipped since the hub update, each row with its live state where the hub checks it.
    A state is read from /api/hub (server/hub.mjs). "coming" is a surface still being set up that has not answered
    200 yet; nothing is shown as up that was not checked, and no figure is typed in. */
 import { TZ } from '../lib/time'
 import type { ComponentType, ReactNode } from 'react'
-import { Activity, ArrowLeftRight, ArrowUpRight, Bot, CircleDollarSign, Gamepad2, HardDrive, Network, Rocket, ScanSearch, Server, ShieldCheck, Vault, type LucideProps } from 'lucide-react'
+import { Activity, ArrowUpRight, Bot, CircleDollarSign, Gamepad2, HardDrive, Rocket, ScanSearch, Server, ShieldCheck, Vault, type LucideProps } from 'lucide-react'
 import './console.css'
 import { C, fmtInt } from './charts'
-import { chainHead, hubState, LiveProvider, useLive, type HubBody, type Live } from './live'
+import { hubState, LiveProvider, useLive, type HubBody } from './live'
 import { Count, ic, Spark } from './ui'
 
 type Icon = ComponentType<LucideProps>
@@ -26,17 +26,15 @@ export interface LaunchItem {
   hub: string[]
 }
 
-/** Every Gully product, one card each, in the order a newcomer meets them. Each supports Gully Chain. */
+/** Every Gully product, one card each, in the order a newcomer meets them. */
 export const LAUNCH: LaunchItem[] = [
-  { key: 'chain', name: 'Gully Chain', url: 'https://gullychain.xyz', icon: Network, line: 'L3 testnet 485590 with a live network board.', hub: ['chain-site', 'rpc-public'] },
-  { key: 'street', name: 'kre8.fun', url: 'https://kre8.fun', icon: Rocket, line: 'Social feed, 5 wallets per passkey, copy trading, Quests.', hub: ['street'] },
-  { key: 'bridge', name: 'Gully Bridge', url: 'https://testnet-bridge.gullychain.xyz', icon: ArrowLeftRight, line: 'Hyperlane fast lane (gETH) plus the canonical bridge.', hub: ['bridge'] },
-  { key: 'safe', name: 'Gully Multisig', url: 'https://gullymultisig.xyz', icon: Vault, line: 'Multisig wallets on Anubis, Kinetiq Elysium and Gully Chain.', hub: ['safe'] },
-  { key: 'pay', name: 'Gully Pay', url: 'https://gullypay.xyz', icon: CircleDollarSign, line: 'Open sign-up, hosted checkout, x402 on five chains.', hub: ['pay', 'x402'] },
-  { key: 'rpc', name: 'Gully RPC', url: 'https://gullyrpc.xyz', icon: Server, line: 'One key for every network, Gully Chain included.', hub: ['rpc-site', 'rpc-gateway'] },
+  { key: 'street', name: 'kre8.fun', url: 'https://kre8.fun', icon: Rocket, line: 'The creator app. Coming soon.', hub: ['street'] },
+  { key: 'safe', name: 'Gully Multisig', url: 'https://gullymultisig.xyz', icon: Vault, line: 'Multisig wallets on Anubis and Kinetiq Elysium.', hub: ['safe'] },
+  { key: 'pay', name: 'Gully Pay', url: 'https://tendrahq.xyz', icon: CircleDollarSign, line: 'Open sign-up, hosted checkout, x402 on five chains.', hub: ['pay', 'x402'] },
+  { key: 'rpc', name: 'Railhaus', url: 'https://railhaus.xyz', icon: Server, line: 'One key for every network.', hub: ['rpc-site', 'rpc-gateway'] },
   { key: 'holders', name: 'HolderMaps', url: 'https://holdermaps.xyz', icon: ScanSearch, line: 'Who holds a token: bubble maps and deep checks.', hub: ['holders'] },
   { key: 'security', name: 'Gully Security', url: 'https://gullysecurity.xyz', icon: ShieldCheck, line: 'AI contract scans, monitors and reports.', hub: ['security'] },
-  { key: 'ai', name: 'Gully AI', url: 'https://gullyai.xyz', icon: Bot, line: 'Site and docs live; the API opens with the GPU box.', hub: ['gullyai'] },
+  { key: 'ai', name: 'Zayden', url: 'https://askzayden.xyz', icon: Bot, line: 'Answers from public docs, with sources.', hub: ['gullyai'] },
   { key: 'studio', name: 'ICEKUT', url: 'https://icekut.xyz', icon: Gamepad2, line: 'Film, music and games from one studio. Coming soon.', hub: ['studio'] },
   { key: 'ipfs', name: 'Gully IPFS', url: 'https://docs.gullylabs.xyz/ipfs', icon: HardDrive, line: 'Token art, metadata and .gully sites, pinned for good.', hub: ['ipfs'] },
   { key: 'status', name: 'Status', url: 'https://status.gullylabs.xyz', icon: Activity, line: 'Every Gully service, checked each minute.', hub: ['status'] },
@@ -88,7 +86,6 @@ export function LaunchGrid({ items = LAUNCH, cols = 4 }: { items?: LaunchItem[];
   )
 }
 
-const ethFmt = (v: number) => `${v < 0.01 ? v.toFixed(4) : v.toFixed(3)} ETH`
 const NET: Record<string, string> = { 'gully-testnet': 'Gully Chain', 'gully-chain-testnet': 'Gully Chain', 'gully-chain': 'Gully Chain', ethereum: 'Ethereum', base: 'Base', 'base-sepolia': 'Base Sepolia', bsc: 'BNB Chain', solana: 'Solana', arbitrum: 'Arbitrum', robinhood: 'Robinhood' }
 
 /** The mean response time of every answering surface, per minute of the last hour (one point a minute). */
@@ -119,11 +116,6 @@ function Cell({ label, value, fmt, sub, spark, color }: { label: string; value: 
   )
 }
 
-function chainGaps(l: Live) {
-  const b = l.chain?.blocks ?? []
-  return b.slice(1).map((x, i) => x.time - b[i].time)
-}
-
 /** The live board: Gully Chain, every surface, Gully Quests and the status page in one row, then the networks. */
 export function HubBoard() {
   const live = useLive()
@@ -132,7 +124,6 @@ export function HubBoard() {
   const counted = svc.filter((s) => hubState(s) !== 'coming')
   const up = hub ? counted.filter((s) => s.up).length : null
   const coming = svc.filter((s) => hubState(s) === 'coming').length
-  const q = hub?.quests ?? null
   const sp = hub?.statusPage ?? null
   const x = hub?.x402 ?? null
   const g = hub?.gateway ?? null
@@ -144,9 +135,7 @@ export function HubBoard() {
         <span className="r">{hub ? `checked ${new Date(hub.generatedAt).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' })} · each minute` : 'checking…'}</span>
       </div>
       <div className="hbg">
-        <Cell label="Gully Chain block" value={chainHead(live)} sub={live.chain ? 'testnet 485590 · RPC' : hub?.chain ? 'testnet 485590 · indexer' : 'testnet 485590'} spark={chainGaps(live)} color={C.s[0]} />
         <Cell label="Surfaces up" value={up} fmt={(v) => `${fmtInt(v)}/${counted.length}`} sub={hub ? `${coming ? `${coming} coming · ` : ''}mean response, last hour` : 'checking every surface'} spark={meanMs(hub)} color={C.s[1]} />
-        <Cell label="Live quests" value={q ? (q.active ?? q.total) : null} sub={q ? `${fmtInt(q.completions ?? 0)} done${q.poolEth != null ? ` · ${ethFmt(q.poolEth)} in pools` : ''}` : hub ? 'quests unreadable' : 'reading quests'} spark={q?.hourly ?? []} color={C.s[2]} />
         <Cell label="Status page" value={sp ? sp.up : null} fmt={(v) => `${v}/${sp?.total ?? 0}`} sub={sp ? (sp.overall === 'ok' || !sp.overall ? 'all operational' : sp.overall === 'warn' ? 'degraded' : 'outage') : hub ? 'status page unreadable' : 'reading'} spark={live.rpcMs} color={C.s[3]} />
       </div>
       <div className="hbn">
@@ -154,7 +143,7 @@ export function HubBoard() {
         <ul className="chips">{x ? x.networks.map((n) => <li key={n.id} className={`chip${/gully/.test(n.id) ? ' gc' : ''}`}>{NET[n.id] ?? n.name}</li>) : <li className="chip dim">{hub ? 'unreadable' : 'reading…'}</li>}</ul>
       </div>
       <div className="hbn">
-        <span className="lab">Gully RPC</span>
+        <span className="lab">Railhaus</span>
         <ul className="chips">{g ? gNets.map((n) => <li key={n.alias} className={`chip${n.chainId === 485590 ? ' gc' : ''}${n.state === 'OK' ? '' : ' bad'}`}>{NET[n.alias] ?? n.alias}</li>) : <li className="chip dim">{hub ? 'unreadable' : 'reading…'}</li>}</ul>
       </div>
     </div>
@@ -171,21 +160,13 @@ interface NewItem {
 }
 
 /** What shipped since the hub update (2026-10-26). Rows the hub checks show their live state. */
-export function whatsNew(hub: HubBody | null): NewItem[] {
-  const q = hub?.quests
+export function whatsNew(): NewItem[] {
   return [
-    { product: 'Gully Chain', text: 'New landing with a live network board', url: 'https://gullychain.xyz', hub: ['chain-site'] },
-    { product: 'kre8.fun', text: 'Social feed, profiles, invites and a verified badge', url: 'https://kre8.fun', hub: ['street'] },
-    { product: 'kre8.fun', text: 'Multi-wallet: up to 5 wallets per passkey', url: 'https://kre8.fun', hub: ['street'] },
-    { product: 'kre8.fun', text: 'Copy trading on the copy.kre8.fun engine', url: 'https://kre8.fun/copy', hub: ['copy'] },
-    { product: 'Gully Quests', text: q?.active != null ? `${q.active} live quests, rewards paid on chain` : 'Quests on chain, rewards paid on chain', url: 'https://kre8.fun/quests', hub: ['street'] },
-    { product: 'Gully Bridge', text: 'Hyperlane fast lane (gETH, Gully Bridged ETH) and the canonical bridge', url: 'https://testnet-bridge.gullychain.xyz', hub: ['bridge'] },
-    { product: 'Gully Bridge', text: 'Bridge SDK: integrators earn a fee on every bridge', url: 'https://docs.gullychain.xyz', tag: 'in progress' },
-    { product: 'Gully Multisig', text: 'Multisig wallets on Anubis, Kinetiq Elysium and Gully Chain', url: 'https://gullymultisig.xyz', hub: ['safe'] },
-    { product: 'Gully Pay', text: 'Open sign-up and hosted checkout; x402 on Base, Ethereum, BNB Chain, Solana and Gully Chain', url: 'https://gullypay.xyz', hub: ['pay', 'x402'] },
-    { product: 'Gully Pay', text: 'Mobile apps', url: 'https://gullypay.xyz', tag: 'in progress' },
+    { product: 'Gully Multisig', text: 'Multisig wallets on Anubis and Kinetiq Elysium', url: 'https://gullymultisig.xyz', hub: ['safe'] },
+    { product: 'Gully Pay', text: 'Open sign-up and hosted checkout; x402 on Base, Ethereum, BNB Chain and Solana', url: 'https://tendrahq.xyz', hub: ['pay', 'x402'] },
+    { product: 'Gully Pay', text: 'Mobile apps', url: 'https://tendrahq.xyz', tag: 'in progress' },
     { product: 'HolderMaps', text: 'Standalone app with the new design', url: 'https://holdermaps.xyz', hub: ['holders'] },
-    { product: 'Gully AI', text: 'gullyai.xyz with docs; the API at ai.gullylabs.xyz/v1 opens with the GPU box', url: 'https://gullyai.xyz', hub: ['gullyai'] },
+    { product: 'Zayden', text: 'Answers from public docs, with sources, on askzayden.xyz', url: 'https://askzayden.xyz', hub: ['gullyai'] },
     { product: 'ICEKUT', text: 'Film, music and games from one studio: first title in development', url: 'https://icekut.xyz', tag: 'coming' },
   ]
 }
@@ -198,7 +179,7 @@ export function WhatsNew() {
         <span className="lab cy">New since the last update</span>
       </div>
       <ul>
-        {whatsNew(hub).map((n) => (
+        {whatsNew().map((n) => (
           <li key={n.text}>
             <a href={n.url} target="_blank" rel="noopener noreferrer">
               <b>{n.product}</b>

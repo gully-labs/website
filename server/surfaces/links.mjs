@@ -99,7 +99,7 @@ export async function handleLinks(req, res, url, deps) {
   }
   if (p === '/api/surfaces/link/discord/callback') {
     const user = readState(url.searchParams.get('state'), deps.now)
-    if (!user || user !== ctx.user) return json(res, 400, { error: 'This link expired. Start again from Gully AI settings.' }), true
+    if (!user || user !== ctx.user) return json(res, 400, { error: 'This link expired. Start again from Zayden settings.' }), true
     const code = url.searchParams.get('code') ?? ''
     const f = deps.fetch ?? fetch
     const tok = await f('https://discord.com/api/v10/oauth2/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: env('DISCORD_APP_ID'), client_secret: env('DISCORD_CLIENT_SECRET'), grant_type: 'authorization_code', code, redirect_uri: redirect }) })

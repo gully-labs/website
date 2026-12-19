@@ -146,7 +146,7 @@
 
 /* Product brands (src/brand/products.ts, server/product-brand.mjs). holdermaps.xyz sets [data-product-brand] on <html>
    so the page behind the layout (overscroll, the body) is the HolderMaps kit ink; its palette proper is
-   src/holdermaps/hm.css (.hm on the layout). Gully AI sets it on its own surfaces (the /ask page, the ⌘K panel, the
+   src/holdermaps/hm.css (.hm on the layout). Zayden sets it on its own surfaces (the /ask page, the ⌘K panel, the
    docs page, the app's AI view): inside that scope the page tokens above and the console tokens (src/console/console.css
    --gl-*) take its kit colours, sampled from its logo; the rest are tints between those samples. Contrast: dim and
    faint are >= 4.5:1 on every surface of their scope. */
@@ -615,7 +615,7 @@ html.gl-main[data-theme=light] {
   --gt-muted: #46557A; --gt-dim: #4F5E80; --gt-accent: #3754A0; --gt-accent-dim: rgba(55, 84, 160, .1); --gt-violet: #3754A0; --gt-coming: #3754A0;
   --gl-head-bg: rgba(241, 243, 248, .9);
 }
-html.gl-main .gl-head { background: var(--gl-head-bg); }
+html.gl-main .gl-head { background: var(--gl-head-bg) !important; }
 html.gl-main body { background: var(--color-bg); color: var(--color-ink); }
 /* Kit logos: reversed on dark, colour on light (both byte-identical kit files; Wordmark theme="auto" and the console
    chrome render one img each). !important: the console sheet sets display on its own images. */

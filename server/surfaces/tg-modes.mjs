@@ -1,16 +1,16 @@
-// Gully AI in the single Gully Labs Telegram bot: the pure rules for the four modes (flag AI_TG_MODES=1; NOT yet wired into
+// Zayden in the single Gully Labs Telegram bot: the pure rules for the four modes (flag AI_TG_MODES=1; NOT yet wired into
 // telegram.mjs, which owns the webhook; wiring is the follow-up listed in SPEC.md section 4). Facts from
 // https://core.telegram.org/bots/features (read 2026-11-23): privacy mode is ON by default, so a bot in a group sees only
 // commands addressed to it (/ask@bot), replies to its own messages and inline messages sent via it, unless it is a group
 // admin; bots receive all private-chat messages and all posts of channels they are a member of; command lists can differ per
 // BotCommandScope; updates do not say which scope a command came from, so the backend always validates and authorises.
 //
-//   PERSONAL (private chat): a linked Gully ID gives "my" tools; opt-in memory is per user and OFF by default.
+//   PERSONAL (private chat): a linked Oriden gives "my" tools; opt-in memory is per user and OFF by default.
 //   GROUPS: answers when asked (/ask@bot q, @bot q, or a reply to the bot); NEVER wallet data (ctx null); settings changed
 //           only by a group admin; per-user cooldown + the per-chat caps (5/min, 60/day, as telegram.mjs ASK_CHAT_*).
 //   CHANNELS: post-only (digests and alerts a channel owner opts into). Bots DO receive channel posts they are a member of,
 //           but a channel has no conversation to answer: questions belong in the linked discussion group or the DM.
-//   INLINE: "@bot <query>": one short answer + an "Open in Gully AI" button (never wallet data, never a long answer).
+//   INLINE: "@bot <query>": one short answer + an "Open in Zayden" button (never wallet data, never a long answer).
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -33,7 +33,7 @@ export const groupSettings = (chatId) => ({ ...DEFAULT_GROUP, ...(load()[String(
 
 /** Validates and stores a settings patch. `isAdmin` must come from getChatMember (creator/administrator); never from the message text. */
 export function updateGroupSettings(chatId, patch, { isAdmin }) {
-  if (!isAdmin) return { ok: false, error: 'Only a group admin can change Gully AI settings.' }
+  if (!isAdmin) return { ok: false, error: 'Only a group admin can change Zayden settings.' }
   const cur = groupSettings(chatId)
   const next = { ...cur }
   if ('lang' in patch) next.lang = /^(auto|[a-z]{2}(-[A-Z]{2})?)$/.test(patch.lang) ? patch.lang : cur.lang
@@ -97,19 +97,19 @@ export function decideGroupMessage(msg, bot, now = Date.now()) {
 
 /** setMyCommands payloads per scope (all, private chats, group chats, group admins). Telegram does not tell us the scope of a typed command: authorise server-side anyway. */
 export function commandScopes() {
-  const base = [{ command: 'ask', description: 'Ask Zayden (Gully AI)' }, { command: 'help', description: 'What Zayden can do' }]
+  const base = [{ command: 'ask', description: 'Ask Zayden (Zayden)' }, { command: 'help', description: 'What Zayden can do' }]
   return [
     { scope: { type: 'default' }, commands: base },
-    { scope: { type: 'all_private_chats' }, commands: [...base, { command: 'link', description: 'Link your Oriden account' }, { command: 'credits', description: 'Your Gully AI credits' }, { command: 'memory', description: 'Turn chat memory on or off' }, { command: 'menu', description: 'Main menu' }] },
+    { scope: { type: 'all_private_chats' }, commands: [...base, { command: 'link', description: 'Link your Oriden account' }, { command: 'credits', description: 'Your Zayden credits' }, { command: 'memory', description: 'Turn chat memory on or off' }, { command: 'menu', description: 'Main menu' }] },
     { scope: { type: 'all_group_chats' }, commands: base },
-    { scope: { type: 'all_chat_administrators' }, commands: [...base, { command: 'aisettings', description: 'Gully AI settings for this group' }] },
+    { scope: { type: 'all_chat_administrators' }, commands: [...base, { command: 'aisettings', description: 'Zayden settings for this group' }] },
   ]
 }
 
-/** One inline result: a short answer (<= 500 chars, no wallet data) with an "Open in Gully AI" button. */
+/** One inline result: a short answer (<= 500 chars, no wallet data) with an "Open in Zayden" button. */
 export function inlineResult(id, question, shortAnswer, openUrl) {
   const text = String(shortAnswer ?? '').slice(0, 500)
-  return { type: 'article', id: String(id).slice(0, 64), title: String(question).slice(0, 60), description: text.slice(0, 100), input_message_content: { message_text: `${text}\n\nAI answer from Zayden, Gully AI.` }, reply_markup: { inline_keyboard: [[{ text: 'Open Zayden in Gully AI', url: openUrl }]] } }
+  return { type: 'article', id: String(id).slice(0, 64), title: String(question).slice(0, 60), description: text.slice(0, 100), input_message_content: { message_text: `${text}\n\nAI answer from Zayden, Zayden.` }, reply_markup: { inline_keyboard: [[{ text: 'Open Zayden in Zayden', url: openUrl }]] } }
 }
 
 /** A scheduled channel digest is post-only: it carries facts the caller already read, a footer and no question UI. */

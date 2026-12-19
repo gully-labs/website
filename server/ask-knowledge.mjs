@@ -1,4 +1,4 @@
-// Gully AI: the knowledge console's data. Pure functions over the indexed chunks (local build + remote docs):
+// Zayden: the knowledge console's data. Pure functions over the indexed chunks (local build + remote docs):
 //
 //   knowledgeView({ chunks, remote })  every source grouped by product, a coverage matrix (Covered / Thin / Missing),
 //                                      totals and the remote sources' state. `publicView()` is the same without
@@ -21,18 +21,18 @@ export const COVERED_MIN = 8
 export const PRODUCTS = [
   { id: 'swoop', name: 'Swoop Ads', re: /swoopads|swoop ads|\bswoop\b/i, page: 'https://docs.swoopads.xyz' },
   { id: 'kre8', name: 'kre8', re: /kre8/i, page: 'https://kre8.fun' },
-  { id: 'gully-id', name: 'Oriden', re: /gullyid|gully id|passkey sign-in/i, page: 'https://gullyid.xyz' },
-  { id: 'gully-rpc', name: 'Gully RPC', re: /gullyrpc|gully rpc/i, page: 'https://gullyrpc.xyz' },
+  { id: 'gully-id', name: 'Oriden', re: /oriden|gullyid|gully id|passkey sign-in/i, page: 'https://oriden.xyz' },
+  { id: 'gully-rpc', name: 'Railhaus', re: /railhaus|gullyrpc|gully rpc/i, page: 'https://railhaus.xyz' },
   { id: 'multisig', name: 'Gully Multisig', re: /gullymultisig|multisig/i, page: 'https://gullymultisig.xyz' },
   { id: 'gully-core', name: 'Gully Core', re: /gullycore|gully core|core-sdk|\/gully-core/i, page: 'https://gullycore.xyz' },
-  { id: 'gully-chain', name: 'Gully Chain', re: /gullychain|gully chain|\bl3\b|\/chains?\b|\/chain-kit|chain kit|orbit/i, page: 'https://gullychain.xyz' },
+  { id: 'gully-chain', name: 'Morion', re: /morion|gullychain|gully chain|\bl3\b|\/chains?\b|\/chain-kit|chain kit|orbit/i, page: 'https://morionhq.xyz' },
   { id: 'ipfs', name: 'Gully IPFS', re: /ipfs/i, page: 'https://docs.gullylabs.xyz/ipfs' },
   { id: 'security', name: 'Gully Security', re: /gully-security|gully security|\/security|\/score|gully score|scan terms/i, page: 'https://docs.gullylabs.xyz/gully-security' },
   { id: 'holder-map', name: 'Holder Map', re: /holder/i, page: 'https://docs.gullylabs.xyz/holder-map' },
-  { id: 'pay', name: 'Gully Pay', re: /gully pay|gullypay|gully-pay|merchant|solana pay|payments?\b/i, page: 'https://gullypay.xyz' },
+  { id: 'pay', name: 'Gully Pay', re: /tendra|gully pay|gullypay|gully-pay|merchant|solana pay|payments?\b/i, page: 'https://tendrahq.xyz' },
   { id: 'analytics', name: 'Gully Analytics', re: /analytics|umami/i, page: 'https://docs.gullylabs.xyz/analytics' },
   { id: 'studio', name: 'ICEKUT', re: /icekut/i, page: 'https://icekut.xyz' },
-  { id: 'ai', name: 'Gully AI', re: /gully-ai|gully ai|\/ask\b/i, page: 'https://docs.gullylabs.xyz/gully-ai' },
+  { id: 'ai', name: 'Zayden', re: /zayden|gully-ai|gully ai|\/ask\b/i, page: 'https://docs.gullylabs.xyz/gully-ai' },
   { id: 'telegram', name: 'Telegram bot', re: /telegram|\/tg\b/i, page: 'https://docs.gullylabs.xyz/telegram' },
   { id: 'tracker', name: 'Tracker', re: /tracker|tokenised stock|tokenized stock|\bwidget\b|\/api\b|api-keys|plans-alerts/i, page: 'https://gullylabs.xyz/tracker' },
   { id: 'legal', name: 'Legal and privacy', re: /\/legal|\/terms|\/privacy|\/copyright|terms of service|privacy policy/i, page: 'https://gullylabs.xyz/privacy' },
@@ -87,7 +87,7 @@ export function knowledgeView({ chunks = [], remote = {} } = {}) {
   }
 }
 
-/** The public "What Gully AI knows" view: per product the pages (title, link, last updated), no operator state. */
+/** The public "What Zayden knows" view: per product the pages (title, link, last updated), no operator state. */
 export function publicView(view, extra = {}) {
   return {
     products: view.products.map((p) => ({ id: p.id, name: p.name, status: p.status, passages: p.passages, lastIndexedAt: p.lastIndexedAt, pages: p.pages.slice(0, 40).map((g) => ({ title: g.title, url: g.url, updatedAt: g.updatedAt })), moreSources: Math.max(0, p.pages.length - 40) })),

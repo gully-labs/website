@@ -2,7 +2,7 @@
    - ChainSuite: every Gully Chain surface (kre8.fun and its features, explorer, faucet, bridge, docs, developer
      portal, public RPC, indexer), each with its state, response time and a live sparkline;
    - QuestsPanel: Gully Quests on chain 485590 (quests, completions, the ETH left in the pools, hourly completions);
-   - NetworkChips: Gully Pay's x402 networks or Gully RPC's gateway networks, Gully Chain included;
+   - NetworkChips: Gully Pay's x402 networks or Railhaus's gateway networks, Gully Chain included;
    - LabsBoard: every other Gully Labs surface and the status page's own reading.
    A source that cannot be read says so ("not reachable", "reading"); nothing is drawn as zero that was not read. */
 import { TZ } from '../lib/time'
@@ -36,7 +36,7 @@ const SURF_LINE: Record<string, string> = {
   bridge: 'Move ETH between Arbitrum Sepolia and Gully Chain.',
   docs: 'Network details, contracts, guides and Quests.',
   devportal: 'SDKs, contract addresses and examples for builders.',
-  'rpc-public': 'The free, rate-limited RPC. Keys at Gully RPC.',
+  'rpc-public': 'The free, rate-limited RPC. Keys at Railhaus.',
   indexer: 'Tokens, trades, names and quests as JSON.',
   copy: 'The engine behind copy trading in kre8.fun.',
   safe: 'Multisig wallets on Anubis, Kinetiq Elysium and Gully Chain.',
@@ -217,7 +217,7 @@ export function QuestsPanel() {
   )
 }
 
-/** Gully Pay's x402 networks or Gully RPC's gateway networks, as chips; Gully Chain is marked. */
+/** Gully Pay's x402 networks or Railhaus's gateway networks, as chips; Gully Chain is marked. */
 export function NetworkChips({ kind }: { kind: 'x402' | 'gateway' }) {
   const { hub } = useLive()
   if (kind === 'x402') {
@@ -246,7 +246,7 @@ export function NetworkChips({ kind }: { kind: 'x402' | 'gateway' }) {
   const order = g ? [...g.networks].sort((a, b) => Number(b.chainId === 485590) - Number(a.chainId === 485590)) : []
   return (
     <div className="netchips" data-testid="gateway-networks">
-      <span className="lab cy">{ic(Server)}Gully RPC gateway · rpc.gullyrpc.xyz</span>
+      <span className="lab cy">{ic(Server)}Railhaus gateway · rpc.gullyrpc.xyz</span>
       <ul className="chips">
         {g ? (
           order.map((n) => (
@@ -265,15 +265,15 @@ export function NetworkChips({ kind }: { kind: 'x402' | 'gateway' }) {
 }
 
 const LABS: { k: string; name: string; url: string }[] = [
-  { k: 'pay', name: 'Gully Pay', url: 'https://gullypay.xyz' },
+  { k: 'pay', name: 'Gully Pay', url: 'https://tendrahq.xyz' },
   { k: 'x402', name: 'x402 facilitator', url: 'https://gullypay.xyz/api/x402/status' },
-  { k: 'rpc-site', name: 'Gully RPC', url: 'https://gullyrpc.xyz' },
-  { k: 'rpc-app', name: 'Gully RPC app', url: 'https://app.gullyrpc.xyz' },
+  { k: 'rpc-site', name: 'Railhaus', url: 'https://railhaus.xyz' },
+  { k: 'rpc-app', name: 'Railhaus app', url: 'https://app.railhaus.xyz' },
   { k: 'rpc-gateway', name: 'RPC gateway', url: 'https://rpc.gullyrpc.xyz' },
   { k: 'holders', name: 'HolderMaps', url: 'https://holdermaps.xyz' },
   { k: 'security', name: 'Gully Security', url: 'https://gullysecurity.xyz' },
-  { k: 'gullyai', name: 'Gully AI', url: 'https://gullyai.xyz' },
-  { k: 'ai-api', name: 'Gully AI API', url: 'https://gullyai.xyz/docs/' },
+  { k: 'gullyai', name: 'Zayden', url: 'https://askzayden.xyz' },
+  { k: 'ai-api', name: 'Zayden API', url: 'https://askzayden.xyz/docs/' },
   { k: 'studio', name: 'ICEKUT (coming soon)', url: 'https://icekut.xyz' },
   { k: 'ipfs', name: 'Gully IPFS gateway', url: 'https://docs.gullylabs.xyz/ipfs' },
   { k: 'status', name: 'Status page', url: 'https://status.gullylabs.xyz' },
@@ -325,7 +325,7 @@ export function LabsBoard() {
 }
 
 /** The live block a product shows under its figures (product pages and the app's hand-offs): Gully Chain gets its
-    surfaces and Gully Quests, Gully Pay its x402 networks, Gully RPC its gateway networks. Null for the others. */
+    surfaces and Gully Quests, Gully Pay its x402 networks, Railhaus its gateway networks. Null for the others. */
 export function ProductLive({ k }: { k: string }) {
   if (k === 'chain')
     return (
