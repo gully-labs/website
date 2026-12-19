@@ -123,8 +123,8 @@ export function GullySecurityDocs() {
       slug="gully-security"
       eyebrow="PRODUCTS · GULLY SECURITY"
       title="Gully Security"
-      description="Gully Security: the AI Security Scan (live; an AI review only for now), reading and publishing a report, the Gully Score and monitors, and requesting a human Security Review (quoted on request). Full audits are not offered."
-      lead="Scan contracts and code from the app, read the findings with their locations and draft proofs of concept, and ask people for a Security Review when a scan is not enough. Live today: the AI Security Scan, the Gully Score and contract monitors."
+      description="Gully Security: the Security Scan (live), reading and publishing a report, the Gully Score and monitors, and requesting a human Security Review (quoted on request). Full audits are not offered."
+      lead="Scan contracts and code from the app, read the findings with their locations and draft proofs of concept, and ask people for a Security Review when a scan is not enough. Live today: the Security Scan, the Gully Score and contract monitors."
       sections={sections}
     >
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-3">
@@ -137,7 +137,7 @@ export function GullySecurityDocs() {
       <Section id="tiers" title="Tiers">
         <List>
           <li>
-            <b>AI Security Scan</b> (live): automated and self-serve, in the app. For now it is an AI review only: our static-tools worker is not running yet, so Slither, Aderyn and fuzzing do not run, and every report says so in its label and lists those tools as not run. The AI reads the code for known vulnerability classes and ranks what it finds.
+            <b>Security Scan</b> (live): automated and self-serve. What it can run right now is on <Ext href="https://gullysecurity.xyz/engine">the engine page</Ext>; each report lists the checks that ran and those that did not.
           </li>
           <li>
             <b>Security Review</b> (on request): people read your code, check the findings by hand and write up what they find. Quoted per project after a request.

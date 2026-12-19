@@ -34,6 +34,7 @@ import { subTag } from './admin-gully-id.mjs'
 import { DATA_DIR, json, readJson } from './http.mjs'
 import { AI_FIELD_NAMES, AI_GROUPS, aiProviderStatus, forgetAiCheck, runAiCheck } from './admin-integrations-ai.mjs'
 import { DEVTOOLS_GROUPS, pemShape, progressOf, runDevtoolsTest } from './admin-integrations-devtools.mjs'
+import { runSecurityCheck, SECURITY_FIELD, SECURITY_GROUPS } from './admin-integrations-security.mjs'
 import { aiSettingsChanged, integrationsDir } from './ai-settings.mjs'
 import { BOT_FIELD_NAMES, BOT_GROUPS, runBotAction, runBotCheck } from './admin-integrations-bots.mjs'
 import { botSetting, botSettingSource, botSettingsChanged } from './bot-settings.mjs'
@@ -63,10 +64,12 @@ export const INTEGRATION_GROUPS = [
     fields: [{ name: 'GULLYPAY_CHAINKIT_WEBHOOK_SECRET', label: 'Webhook signing key', hint: 'shown once by Gully Pay', format: /^[A-Za-z0-9_-]{16,128}$/, hexKeyOk: true }],
   },
 ]
-INTEGRATION_GROUPS.push(...DEVTOOLS_GROUPS, ...AI_GROUPS, ...BOT_GROUPS)
+INTEGRATION_GROUPS.push(...DEVTOOLS_GROUPS, ...AI_GROUPS, ...SECURITY_GROUPS, ...BOT_GROUPS)
 const FIELDS = new Map(INTEGRATION_GROUPS.flatMap((g) => g.fields.map((f) => [f.name, f])))
 
 export { integrationsDir }
+/** The file of a setting: its name, or the path a field names itself (a folder another container mounts). */
+const fileOf = (name) => path.join(integrationsDir(), ...(FIELDS.get(name)?.file ?? name).split('/'))
 const auditFile = () => path.join(process.env.DATA_DIR ?? DATA_DIR, 'admin-integrations-audit.json')
 const writes = new RateLimit(20, 10 * 60_000)
 const checks = new RateLimit(10, 10 * 60_000)
@@ -129,16 +132,16 @@ function removeFile(p) {
 /* ownerOnly (the Zayden fields): this process is the only reader, so the file stays its own, mode 0400, whatever
    group the Chain Kit files are shared with. */
 function writeValue(name, value, ownerOnly = false) {
-  const dir = integrationsDir()
-  fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
-  const tmp = path.join(dir, `.${name}.${crypto.randomBytes(6).toString('hex')}.tmp`)
+  const file = fileOf(name)
+  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 })
+  const tmp = path.join(path.dirname(file), `.${name}.${crypto.randomBytes(6).toString('hex')}.tmp`)
   const o = ownerOnly ? { uid: -1, gid: -1, mode: 0o400 } : fileOwner()
   try {
     fs.writeFileSync(tmp, value, { mode: 0o600, flag: 'wx' })
     if (o.uid !== -1 || o.gid !== -1) fs.chownSync(tmp, o.uid, o.gid)
     fs.chmodSync(tmp, o.mode)
-    if (process.platform === 'win32') removeFile(path.join(dir, name))
-    fs.renameSync(tmp, path.join(dir, name))
+    if (process.platform === 'win32') removeFile(file)
+    fs.renameSync(tmp, file)
   } catch (e) {
     removeFile(tmp)
     throw e
@@ -148,7 +151,7 @@ function writeValue(name, value, ownerOnly = false) {
 /** The stored value, or null. Used for plain fields in the list and by the Check button; never sent for a secret. */
 export function readStored(name) {
   try {
-    const v = fs.readFileSync(path.join(integrationsDir(), name), 'utf8').trim()
+    const v = fs.readFileSync(fileOf(name), 'utf8').trim()
     return v || null
   } catch {
     return null
@@ -163,7 +166,7 @@ function groupView(g, rows) {
   if (g.optionalGroup) out.optionalGroup = true
   if (g.guideOnly) out.guideOnly = true
   if (g.notes) out.notes = g.notes
-  if (g.section === 'ai') out.status = aiProviderStatus(askProviderHealth())
+  if (g.id === 'ai_provider') out.status = aiProviderStatus(askProviderHealth())
   if (g.info) out.info = g.info((n) => botSetting(n) || null).map(({ label, value, empty, url }) => ({ label, value: value ?? null, empty: empty ?? null, url: !!url }))
   if (g.actions) out.actions = g.actions
   if (g.test) out.canCheck = true
@@ -175,7 +178,7 @@ function fieldView(f, rows) {
   let set = false
   let mtime = null
   try {
-    const st = fs.statSync(path.join(integrationsDir(), f.name))
+    const st = fs.statSync(fileOf(f.name))
     set = st.isFile() && st.size > 0
     mtime = set ? st.mtime.toISOString() : null
   } catch {
@@ -226,13 +229,14 @@ export async function handleIntegrationsAdmin(req, res, url) {
     audit(s.sub, act, 'action', r.result)
     return json(res, r.status, { ok: r.ok, result: r.result, detail: r.detail }), true
   }
-  const chk = /^\/api\/admin\/integrations\/check\/((?:dt|ai|bot)_[a-z0-9_]{2,40})$/.exec(p)?.[1]
+  const chk = /^\/api\/admin\/integrations\/check\/((?:dt|ai|sec|bot)_[a-z0-9_]{2,40})$/.exec(p)?.[1]
   if (chk) {
     if (req.method !== 'POST') return json(res, 405, { error: 'POST only' }, { Allow: 'POST' }), true
     if (!checks.take(s?.sub ?? 'token')) return json(res, 429, { code: 'rate_limited', error: 'Too many checks. Wait a few minutes.' }), true
     const ai = AI_GROUPS.some((g) => g.id === chk)
     const bot = BOT_GROUPS.some((g) => g.id === chk)
-    const r = ai ? await runAiCheck(() => checkProvider({ fetchImpl: checkFetch() })) : bot ? await runBotCheck(chk, (n) => botSetting(n), checkFetch()) : await runDevtoolsTest(chk, readStored, checkFetch())
+    const sec = SECURITY_GROUPS.some((g) => g.id === chk)
+    const r = sec ? await runSecurityCheck(readStored(SECURITY_FIELD), checkFetch()) : ai ? await runAiCheck(() => checkProvider({ fetchImpl: checkFetch() })) : bot ? await runBotCheck(chk, (n) => botSetting(n), checkFetch()) : await runDevtoolsTest(chk, readStored, checkFetch())
     audit(s?.sub, chk, 'check', r.result)
     return json(res, r.status, { ok: r.ok, result: r.result, detail: r.detail }), true
   }
@@ -250,7 +254,7 @@ export async function handleIntegrationsAdmin(req, res, url) {
   if (!writes.take(s.sub)) return json(res, 429, { code: 'rate_limited', error: 'Too many changes. Wait a few minutes.' }), true
   try {
     if (action === 'clear') {
-      removeFile(path.join(integrationsDir(), name))
+      removeFile(fileOf(name))
     } else {
       const body = await readJson(req, 16 * 1024)
       const bad = refuseValue(f, body?.value)
@@ -278,6 +282,11 @@ export async function handleIntegrationsAdmin(req, res, url) {
         /* the bot starts on the next restart */
       }
     }
+  }
+  if (name === SECURITY_FIELD && action === 'set') {
+    const r = await runSecurityCheck(readStored(name), checkFetch())
+    audit(s.sub, 'sec_ai', 'check', r.result)
+    check = { ok: r.ok, result: r.result, detail: r.detail }
   }
   if (AI_FIELD_NAMES.has(name)) {
     // In use from the next request: no restart. A new provider key is probed once, now (free: no text, no tokens).

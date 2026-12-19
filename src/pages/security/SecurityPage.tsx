@@ -24,12 +24,12 @@ type TierId = 'scan' | 'review' | 'audit'
 const TIERS: { id: TierId; title: string; icon: LucideIcon; who: string; body: string; gets: string[]; limits: string[] }[] = [
   {
     id: 'scan',
-    title: 'AI Security Scan',
+    title: 'Security Scan',
     icon: Bot,
     who: 'Automated, self-serve',
-    body: 'Live today as an AI review only: our static-analysis tools are not running yet, so no Slither, Aderyn or fuzzing runs, and every report’s label says so. Point it at a verified contract on a chain, a GitHub repository at a commit, an upload, or a web2 codebase; the AI reads the code for known vulnerability classes and ranks what it finds.',
+    body: 'Live. Point it at a verified contract on a chain, a GitHub repository at a commit, an upload, or a web2 codebase. It checks the code for known vulnerability classes, and the report lists every check that ran.',
     gets: ['Findings by severity with file and line', 'A draft proof of concept where one can be written, marked executed or not', 'Every tool that ran, and every tool that did not with the reason', 'A report you can export to PDF and, if you choose, publish'],
-    limits: ['An AI review only for now: static analysers and fuzzing are not run, and the report lists them as not run', 'It can miss issues: business logic, economic and cross-contract attacks, off-chain and key-management risks', 'It can report false positives', 'It is not an audit and is no guarantee of safety'],
+    limits: ['It can miss issues: business logic, economic and cross-contract attacks, off-chain and key-management risks', 'It can report false positives', 'It is not an audit and is no guarantee of safety'],
   },
   {
     id: 'review',
@@ -203,7 +203,7 @@ export function SecurityPage() {
   const offer = plans.k === 'ok' ? (plans.offer.security ?? null) : null
   return (
     <>
-      <Seo title="Gully Security" description="Live: the AI Security Scan (an AI review of a contract or codebase), the Gully Score and contract monitors. A human Security Review is quoted on request; a full audit is not offered yet." />
+      <Seo title="Gully Security" description="Live: the automated Security Scan of a contract or codebase, the Gully Score and contract monitors. A human Security Review is quoted on request; a full audit is not offered yet." />
       <section className="relative overflow-hidden px-page pt-[64px] pb-12 max-[600px]:pt-10">
         <div aria-hidden className="pointer-events-none absolute -top-40 right-[-10%] size-[620px] animate-glow rounded-full bg-[radial-gradient(circle,rgba(217,181,99,.14),transparent_62%)]" />
         <div className="relative grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-center gap-10 max-[960px]:grid-cols-1">
@@ -216,7 +216,7 @@ export function SecurityPage() {
               Find the bugs <span className="text-gold">before they ship</span>
             </h1>
             <p className="m-0 max-w-[640px] text-[18px] leading-[1.6] text-muted" style={rise(2)}>
-              Run the AI Security Scan on a contract or a codebase from the app: an AI review only for now, labelled as such on every report. Check any contract’s Gully Score and watch your own with monitors. When you need people to read the code, ask us to quote a Security Review. A scan is not an audit, and we do not offer audits yet.
+              Run a Security Scan on a contract or a codebase from the app. Each report lists the checks that ran and those that did not. Check any contract’s Gully Score and watch your own with monitors. When you need people to read the code, ask us to quote a Security Review. A scan is not an audit, and we do not offer audits yet.
             </p>
             <div className="flex flex-wrap gap-3" style={rise(3)}>
               <a href={SCAN_APP_URL} target="_blank" rel="noopener noreferrer" className={`${btnGold} inline-flex items-center gap-2 px-[26px] py-4 text-[16px]`}>

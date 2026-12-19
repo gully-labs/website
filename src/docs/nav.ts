@@ -74,7 +74,7 @@ export const PRODUCT_DOCS: { name: string; href: string; note: string }[] = [
   { name: 'Morion', href: 'https://docs.morionhq.xyz/', note: 'Our own chain. Coming soon; the docs are open to read.' },
   { name: 'Gully Pay', href: 'https://tendrahq.xyz/docs', note: 'x402, checkout, merchant stores, webhooks and USDC.' },
   { name: 'Railhaus', href: 'https://railhaus.xyz/docs/', note: 'Endpoints, API keys, served networks and limits.' },
-  { name: 'Gully Security', href: 'https://gullysecurity.xyz/', note: 'AI security scans, monitors and published reports.' },
+  { name: 'Gully Security', href: 'https://gullysecurity.xyz/', note: 'Security scans, monitors and published reports.' },
 ]
 export type MovedDocSlug = 'gully-pay' | 'gully-pay-merchants' | 'chain-kit' | 'roadmap-l3'
 export const MOVED_DOCS: Record<MovedDocSlug, string> = {

@@ -25,7 +25,7 @@ export const AI_GROUPS = [
     section: 'ai',
     title: 'Zayden: model provider',
     body: 'The model provider key Zayden answers with, the optional search key, and the daily cap and cost settings. A key saved here is used at once: no restart and no deploy.',
-    usedIn: 'Zayden on the site, the docs, the app and the Telegram bot, and the Gully Security review. Without a working key Zayden answers from the docs only.',
+    usedIn: 'Zayden on the site, the docs, the app and the Telegram bot. GullySecurity has its own key below. Without a working key Zayden answers from the docs only.',
     guide: {
       steps: [
         'Open the Anthropic Console and sign in with the account that pays for Zayden.',

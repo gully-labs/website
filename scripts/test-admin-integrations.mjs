@@ -362,6 +362,26 @@ try {
     check('ai: the list never carries a key or a part of one', !['Qz7_', 'Vy9x'].some((v) => JSON.stringify(g3).includes(v)) && !(await api('/api/admin/integrations', owner)).text.includes('Qz7_'))
     check('ai audit: set, clear, refused and check rows are there', rows.some((r) => r.name === 'ANTHROPIC_API_KEY' && r.action === 'set' && r.result === 'ok' && r.sub === OWNER) && rows.some((r) => r.name === 'ANTHROPIC_API_KEY' && r.action === 'clear') && rows.some((r) => r.name === 'ANTHROPIC_API_KEY' && r.result === 'refused') && rows.some((r) => r.name === 'ai_provider' && r.action === 'check' && r.result === 'rejected') && rows.some((r) => r.name === 'ai_provider' && r.result === 'accepted'))
     check('ai: no model call is ever made by this page (GET /v1/models only)', seen.every((x) => x.method === 'GET' && x.url.endsWith('/v1/models?limit=1')))
+
+    // GullySecurity's own key: its own folder (the only one its container mounts), tested once on saving, never the Zayden key
+    ints.resetLimits()
+    const SN = 'GULLYSECURITY_ANTHROPIC_API_KEY'
+    const SKEY = `sk-ant-api03-${tail('secuSecA')}`
+    const sfile = path.join(DIR, 'gully-security', 'ANTHROPIC_API_KEY')
+    const before = seen.length
+    const bad1 = await wv(SN, SKEY)
+    check('security key: a refused key is saved and the page says rejected, after exactly one read', bad1.status === 200 && bad1.data.check?.result === 'rejected' && seen.length === before + 1 && seen.at(-1).key === SKEY)
+    accept = new Set([SKEY])
+    const ok1 = await wv(SN, SKEY)
+    check('security key: an accepted key says so; the file is in its own folder', ok1.data.check?.ok === true && fs.readFileSync(sfile, 'utf8') === SKEY && !fs.existsSync(fileOf(SN)) && !fs.existsSync(fileOf('ANTHROPIC_API_KEY')))
+    if (posix) check('security key: only this process can read it', (fs.statSync(sfile).mode & 0o777) === 0o400 && (fs.statSync(path.dirname(sfile)).mode & 0o077) === 0)
+    const sl = await api('/api/admin/integrations', owner)
+    const sg = sl.data.groups.find((g) => g.id === 'sec_ai')
+    check('security key: shown as set, never its value; no Zayden status on its card', sg.fields[0].set === true && sg.fields[0].value === undefined && !sg.status && !sl.text.includes(SKEY))
+    check('security key: Check reads again', (await api('/api/admin/integrations/check/sec_ai', { ...owner, method: 'POST', body: {} })).data.result === 'accepted')
+    check('security key: a wrong shape and the admin token are refused', (await wv(SN, 'hello')).status === 400 && (await put({ bearer: ADMIN }, SN, SKEY)).status === 403)
+    check('security key: it can be removed', (await del(owner, SN)).status === 200 && !fs.existsSync(sfile))
+    check('security key: not in the log', !logs.join('\n').includes(SKEY))
     ints.setCheckFetch(null)
     ask.resetAskProviderForTest()
     ints.resetLimits()

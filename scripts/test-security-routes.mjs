@@ -129,6 +129,18 @@ try {
 
   /* ---------------------------------------------------------- engine state --- */
   {
+    // Found live 2026-12-19: the provider refused the key, the engine still said "the AI review runs now" and took scans.
+    const ask = await import('../server/ask.mjs')
+    ask.setProviderProbeFetch(async () => ({ status: 401 }))
+    await ask.checkProvider()
+    engineAdapter.resetStatusCacheForTest()
+    const pe = await pub('/api/security/engine')
+    check('a refused AI key: the public engine says offline, not "runs now"', pe.data.engines.find((e) => e.id === 'ai').status === 'offline' && pe.data.state === 'offline', JSON.stringify(pe.data.engines))
+    const rk = await create(D, { kind: 'github', repo: stubs.REPO })
+    check('a refused AI key: a code scan is 503 and nothing is stored or charged', rk.status === 503 && rk.data.code === 'engine-unavailable')
+    ask.setProviderProbeFetch(null)
+    ask.resetAskProviderForTest()
+    engineAdapter.resetStatusCacheForTest()
     const g = await O.call('/api/developer/security')
     check('overview: engine state (AI on, static-tools worker off), quota, chains with logo keys', g.status === 200 && g.data.engine.ai === true && g.data.engine.worker === false && g.data.quota.freePerMonth === SECURITY.scan.freePerMonth.free && g.data.chains.some((c) => c.key === 'bnb' && c.logo === 'bsc'), JSON.stringify(g.data?.engine))
     stubs.setAi(false)

@@ -94,7 +94,7 @@ export function Roadmap() {
       slug="roadmap"
       eyebrow="MORE · ROADMAP"
       title="Roadmap"
-      description="What Gully Labs is building, with an honest status for each track: Morion, our own chain (planned) and Gully Security (the AI Security Scan, Gully Score and monitors are live; Security Reviews are quoted on request; audits are not offered)."
+      description="What Gully Labs is building, with an honest status for each track: Morion, our own chain (planned) and Gully Security (the Security Scan, Gully Score and monitors are live; Security Reviews are quoted on request; audits are not offered)."
       lead="What we are building and where each track stands. LIVE means in production; PLANNED means nothing exists yet. The changelog says when something ships."
       sections={sections}
     >
@@ -104,7 +104,7 @@ export function Roadmap() {
             Our own Arbitrum Orbit chain. The docs are open; the network is not live yet.
           </Track>
           <Track icon={ShieldCheck} title="Gully Security" status="live" to="roadmap" hash="security">
-            Live: the AI Security Scan (an AI review only until the static-tools worker runs), the Gully Score and contract monitors. Security Reviews are quoted on request. Full audits are planned and not offered.
+            Live: the Security Scan, the Gully Score and contract monitors. Security Reviews are quoted on request. Full audits are planned and not offered.
           </Track>
         </div>
         <P>
@@ -122,7 +122,7 @@ export function Roadmap() {
       <Section id="security" title="Gully Security">
         <Callout label="SCAN, SCORE AND MONITORS LIVE · AUDITS NOT OFFERED">
           <strong className="text-ink">Gully Labs does not audit anything today and has published no audit reports.</strong> Live now: the{' '}
-          <Ext href="https://gullylabs.xyz/security">AI Security Scan</Ext> (an AI review only until our static-tools worker runs, and labelled so on every report), the{' '}
+          <Ext href="https://gullylabs.xyz/security">Security Scan</Ext> (automated; each report lists the checks that ran and those that did not), the{' '}
           <Ext href="https://gullylabs.xyz/score">Gully Score</Ext> and contract monitors. A human Security Review is quoted on request. Audits open only when the people, the process
           and the public record behind them exist, and the changelog will say when they do.
         </Callout>
@@ -139,13 +139,12 @@ export function Roadmap() {
       <Section id="stages" title="The stages">
         <H3>
           <Stage n="01" status="live">
-            AI Security Scan
+            Security Scan
           </Stage>
         </H3>
         <P>
-          A self-serve scan of a deployed contract, a Solidity repository, an upload or a web2 codebase. Today it is an AI review only: the static-tools worker (Slither and Aderyn)
-          is not running on our server yet, so no static analysis or fuzzing runs, and every report is labelled “AI review only — static tools unavailable” with those tools listed as
-          not run. Once the worker runs, its tools feed the AI pass and the label changes. Free scans each month by plan, then paid with Gully Pay. The result is labelled an automated
+          A self-serve scan of a deployed contract, a Solidity repository, an upload or a web2 codebase. What it can run right now is on <Ext href="https://gullysecurity.xyz/engine">gullysecurity.xyz/engine</Ext>, and each report
+          lists the checks that ran and those that did not. Free scans each month by plan, then paid with Gully Pay. The result is labelled an automated
           scan, never a review or an audit. Start one on <Ext href="https://gullylabs.xyz/security">gullylabs.xyz/security</Ext>.
         </P>
         <H3>
@@ -216,7 +215,7 @@ export function Roadmap() {
 
       <Section id="today" title="What you can buy today">
         <P>
-          <strong className="text-ink">Gully Security</strong>: the AI Security Scan (self-serve in the app, free scans each month by plan, then a fixed price; an AI review only for now),
+          <strong className="text-ink">Gully Security</strong>: the Security Scan (automated and self-serve),
           the Gully Score (free to look up) and contract monitors (by plan). A human Security Review is quoted on request through the form on{' '}
           <Ext href="https://gullylabs.xyz/security#request">gullylabs.xyz/security</Ext>. A full audit is not offered yet.
         </P>
