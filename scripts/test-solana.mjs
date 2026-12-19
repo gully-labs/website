@@ -9,6 +9,7 @@
 // (two URLs: the first always fails, to prove failover), the EVM chains whose Chainlink feeds price the xStocks
 // (BNB Chain, Robinhood Chain, Ethereum, and Arbitrum for SOL / USD), DexScreener, the xStocks API and Jupiter.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -19,7 +20,7 @@ import { makeChecker, makeClient } from './test-helpers.mjs'
 
 const PORT = Number(process.env.TEST_PORT) || 8797
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-solana-'))
+const tmp = tempDir('gully-solana-')
 const ADMIN = crypto.randomBytes(24).toString('hex')
 const t = makeChecker()
 const { check } = t

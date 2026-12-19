@@ -7,6 +7,7 @@
 // records every call and can be told to fail one; GHOST_URL at a Ghost Content API stub; ANTHROPIC_API_URL at a
 // Messages API stub for the Zayden draft. The token is a made-up one; the channel is a made-up one too.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -18,7 +19,7 @@ import { guardTestRun, makeChecker, makeClient } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8801
 await guardTestRun(PORT, { watchdogMs: 6 * 60_000 })
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-tg-channel-'))
+const tmp = tempDir('gully-tg-channel-')
 const BOT_ID = 7000000002
 const TOKEN = `${BOT_ID}:${crypto.randomBytes(24).toString('base64url')}`
 const CHANNEL = '@GullyTestNews'

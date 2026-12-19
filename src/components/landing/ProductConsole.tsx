@@ -58,7 +58,7 @@ function tabsFor(plans: PlansState, ask: boolean | null): Tab[] {
     { id: 'analytics', name: 'Gully Analytics', icon: ChartNoAxesCombined, status: 'FREE TRIAL', live: true, pitch: `Page views next to wallet connects, chains and transactions. Cookie-free, built on Umami, sign up with your wallet${trial ? `, ${trial} days free` : ''}.`, cta: { label: 'Start free trial', href: ANALYTICS_SIGNUP }, height: 600, Demo: AnalyticsDemo },
     { id: 'chainkit', name: 'Chain Kit', icon: Boxes, status: 'WAITLIST', live: false, pitch: 'Gully Explorer, our own block explorer, with your domain, colours and token list, run by us. Join the waitlist: per-chain explorers are being built. Change the brand below and watch it update.', cta: { label: 'Join the Chain Kit waitlist', to: '/chain-kit' }, height: 620, Demo: ChainKitDemo },
     { id: 'chains', name: 'Managed chains', icon: Layers, status: 'SOON', live: false, pitch: 'Arbitrum Orbit L3 chains, launched and operated by Gully Labs. In development: none of it is live yet.', cta: { label: 'Ask about a chain', contact: true }, height: 360 },
-    { id: 'security', name: 'Gully Security', icon: ShieldCheck, status: 'LIVE', live: true, pitch: 'The AI Security Scan, the Gully Score and contract monitors are live. Scans are an AI review only for now, and each report says so. A human Security Review is quoted on request; a full audit is not offered yet.', cta: { label: 'Open Gully Security', to: '/security' }, height: 360 },
+    { id: 'security', name: 'Gully Security', icon: ShieldCheck, status: 'LIVE', live: true, pitch: 'Security scans, the Gully Score and contract monitors are live. Each report lists the checks that ran and those that did not. A human Security Review is quoted on request; a full audit is not offered yet.', cta: { label: 'Open Gully Security', to: '/security' }, height: 360 },
     { id: 'api', name: 'API + SDK', icon: Code2, status: 'LIVE', live: true, pitch: `Every tracker row as JSON: ${anon ? `${anon} calls a minute` : 'free calls'} with no key, a free key${free ? ` (${free.perMin.toLocaleString('en-US')} a minute)` : ''} with wallet sign-in, and a typed SDK (MIT).`, cta: { label: 'Get a key', href: PORTAL }, height: 560, Demo: ApiDemo },
     { id: 'widget', name: 'Widget', icon: Puzzle, status: 'LIVE', live: true, pitch: 'One script tag puts a live ticker, a one-stock badge or a table of the widest gaps on any site.', cta: { label: 'Build a widget', to: '/widget' }, height: 520, Demo: WidgetDemo },
     { id: 'pay', name: 'Gully Pay', icon: CircleDollarSign, status: 'LIVE', live: true, pitch: `Plans paid from your wallet straight to ours in ETH, BNB, USDC or USDT${payOn ? ` on ${payOn}` : ''}, checked on chain. No custody.`, cta: { label: 'See plans', to: '/#pricing' }, height: 540, Demo: PayDemo },
@@ -176,10 +176,10 @@ function ChainsPane() {
 }
 
 /* Gully Security as it stands (the docs Roadmap's Audits & Security track): what is live, what is quoted on
-   request and what is not offered. Scans are an AI review only until the static-tools worker runs, so no
-   Slither, Aderyn or fuzzing is claimed. Nothing here claims an audit. */
+   request and what is not offered. What a scan runs right now is on gullysecurity.xyz/engine, so no tool is
+   promised here. Nothing here claims an audit. */
 const SECURITY_STEPS: { name: string; icon: LucideIcon; when: 'LIVE' | 'ON REQUEST' | 'NOT OFFERED YET'; d: string; to?: string }[] = [
-  { name: 'AI Security Scan', icon: Bot, when: 'LIVE', d: 'Self-serve in the app. An AI review only for now: static tools and fuzzing are not run yet, and every report says so.', to: '/security' },
+  { name: 'Security Scan', icon: Bot, when: 'LIVE', d: 'Automated and self-serve. Each report lists the checks that ran and those that did not.', to: '/security' },
   { name: 'Gully Score', icon: Gauge, when: 'LIVE', d: 'A public 0 to 100 score from public evidence, with every weight and source shown. No pay-to-rank.', to: '/score' },
   { name: 'Monitors', icon: Radar, when: 'LIVE', d: 'Privileged changes and large outflows on the contracts you watch, by Telegram or webhook.', to: '/security#monitoring' },
   { name: 'Security Review', icon: Users, when: 'ON REQUEST', d: 'People read your code and write up what they find. Quoted per project.', to: '/security#request' },

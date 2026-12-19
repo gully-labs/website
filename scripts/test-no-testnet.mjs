@@ -12,6 +12,7 @@
 // Every page is rendered the way the server serves it: the server-drawn pages with full fixtures (so every live figure
 // and chart is drawn), and every other URL of the sitemaps through server/seo.mjs (title, description, pre-rendered
 // body) over index.html.
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -20,7 +21,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'no-testnet-'))
+process.env.DATA_DIR = tempDir('no-testnet-')
 process.env.GULLY_CORE_STATIC = '1'
 process.env.HOLDERMAPS_PRIMARY = '1'
 process.env.SECURITY_PRIMARY = '1'

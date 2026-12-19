@@ -4,6 +4,7 @@
 //   on:  Tendra name, Tendra kit files, the official Pay with Tendra button; links (gullypay.xyz) unchanged;
 //   kit: every copied file is byte-identical to the frozen kit (its MANIFEST.sha256, copied beside them).
 // No build, no network. npm run test:tendra-brand
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -14,7 +15,7 @@ import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'tendra-'))
+process.env.DATA_DIR = tempDir('tendra-')
 process.env.GULLY_CORE_STATIC = '1'
 delete process.env.TENDRA_BRAND
 const sha = (f) => createHash('sha256').update(fs.readFileSync(f)).digest('hex')

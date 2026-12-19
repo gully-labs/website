@@ -371,6 +371,8 @@ async function createJob(req, res, ctx) {
   const priceUsd = free || viaCredit ? 0 : SECURITY.scan.priceUsd
   // The price the person confirmed must still be the price: a quota used up meanwhile is not a silent charge.
   if (body.expect && Number(body.expect.priceUsd) !== priceUsd) return json(res, 409, { error: priceUsd ? `Your free scans for this month are used up meanwhile: this scan costs $${priceUsd}. Confirm again.` : 'This scan is free after all. Confirm again.', code: 'price-changed', quota: q }), true
+  // Never sell a scan that cannot run: with both engines off a contract address still reads its bytecode, but only free.
+  if (priceUsd > 0 && !es.ai && !es.worker?.reachable) return json(res, 503, { error: 'Paid scans are paused: neither the AI review nor the static tools can run right now. Nothing was charged.', code: 'engine-unavailable' }), true
   if (!free && !viaCredit && !treasury()) return json(res, 402, { error: 'Scans beyond the free quota cannot be bought yet: no treasury wallet is configured. Nothing was charged.', code: 'checkout-off' }), true
 
   const now = new Date().toISOString()

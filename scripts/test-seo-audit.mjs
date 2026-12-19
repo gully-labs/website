@@ -15,6 +15,7 @@
 //     question of its catalog entry;
 //   - the sitemap gives every URL a lastmod, and robots.txt names the sitemap.
 // The last line is the audit's summary: "gullylabs.xyz  N pages (N indexable), 0 with gaps".
+import { tempDir } from './_temp-dir.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -23,7 +24,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // Production's switches: HolderMaps and Gully Security live on their own domains, so their pages are not this site's.
 process.env.HOLDERMAPS_PRIMARY = '1'
 process.env.SECURITY_PRIMARY = '1'
-process.env.DATA_DIR ??= fs.mkdtempSync(path.join((await import('node:os')).tmpdir(), 'seo-audit-'))
+process.env.DATA_DIR ??= tempDir('seo-audit-')
 
 const { build } = await import('./build-page-content.mjs')
 const { pageMeta, renderHead, robotsFor, sitemapFor } = await import('../server/seo.mjs')

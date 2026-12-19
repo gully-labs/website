@@ -15,7 +15,7 @@ function canonicalFor(path: string) {
 }
 
 /** The browser title on gullysecurity.xyz (server/seo.mjs SECURITY_HOME_TITLE for the home). */
-const securityTitle = (title: string) => (title === 'Gully Security' ? 'AI Security Scan and Security Review · Gully Security' : `${title} · Gully Security`)
+const securityTitle = (title: string) => (title === 'Gully Security' ? 'Security Scan and Security Review · Gully Security' : `${title} · Gully Security`)
 
 function setMeta(attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)

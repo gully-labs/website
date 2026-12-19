@@ -60,7 +60,7 @@ export const productsNav: NavGroup = {
     { label: 'Alerts', desc: 'Gap alerts by Telegram or webhook', to: '/#alerts', icon: BellRing },
     { label: 'Gully Analytics', desc: 'Web analytics that see the wallet', to: '/analytics', icon: ChartNoAxesCombined, match: ['/analytics'] },
     { label: 'Morion', desc: 'Our own chain. Coming soon', href: 'https://morionhq.xyz/', newTab: true, icon: Boxes },
-    { label: 'Gully Security', desc: 'AI Security Scan and code reviews', href: 'https://gullysecurity.xyz/', newTab: true, icon: ShieldCheck },
+    { label: 'Gully Security', desc: 'Security scans and code reviews', href: 'https://gullysecurity.xyz/', newTab: true, icon: ShieldCheck },
     scoreNavEntry,
     { label: 'Railhaus', desc: 'One RPC key for every Gully chain', href: 'https://railhaus.xyz/', newTab: true, icon: Network },
     { label: 'Gully Pay', desc: 'x402, checkout and merchants', href: 'https://tendrahq.xyz/', newTab: true, icon: CircleDollarSign },

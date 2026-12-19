@@ -1,5 +1,6 @@
 // Token logo service (server/token-logos.mjs). Every upstream is stubbed: DNS answers from a table and a
 // stub transport answers each URL, so nothing leaves the machine. Run: npm run test:token-logos
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -66,7 +67,7 @@ const img = (b, type = 'image/png') => ({ status: 200, headers: { 'content-type'
 const jsonr = (o) => ({ status: 200, headers: { 'content-type': 'application/json' }, body: Buffer.from(JSON.stringify(o)) })
 const dsPair = (addr, imageUrl, { chainId = 'base', liq = 1000, base = true } = {}) => ({ chainId, baseToken: base ? { address: addr, symbol: 'TKN' } : { address: '0x9999999999999999999999999999999999999999', symbol: 'OTHER' }, quoteToken: base ? { address: '0x9999999999999999999999999999999999999999' } : { address: addr }, liquidity: { usd: liq }, info: { imageUrl } })
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'gully-logos-'))
+const tmp = () => tempDir('gully-logos-')
 function service(w, extra = {}) {
   let t = Date.parse('2026-10-18T12:00:00Z')
   const clock = { now: () => t, advance: (ms) => (t += ms) }

@@ -12,6 +12,7 @@
 // Uses a fresh random private key each run (viem, a devDependency), so it never touches a real wallet.
 // Also checks the server's vendored secp256k1/keccak against viem on random signatures.
 
+import { tempDir } from './_temp-dir.mjs'
 import { createSiweMessage } from 'viem/siwe'
 import { concat, encodeAbiParameters, encodeDeployData, encodeFunctionData, erc6492SignatureValidatorByteCode, hashMessage, parseAbi, toHex } from 'viem'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
@@ -28,7 +29,7 @@ if (!BASE) {
   const path = await import('node:path')
   const PORT = Number(process.env.TEST_PORT) || 8800
   await guardTestRun(PORT)
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-siwe-'))
+  const tmp = tempDir('gully-siwe-')
   ADMIN = crypto.randomBytes(24).toString('hex')
   Object.assign(process.env, { PORT: String(PORT), DATA_DIR: tmp, TRACKER_DATA: path.join(tmp, 'tracker-history.json'), DIST_DIR: path.join(tmp, 'no-dist'), ADMIN_TOKEN: ADMIN, TRACKER_LOOP: 'off', DEEPCORE_LOOP: 'off', TRACKER_SKIP_APIS: '1', ASK_REMOTE: 'off' })
   for (const k of ['TELEGRAM_BOT_TOKEN', 'ANTHROPIC_API_KEY', 'GULLY_TREASURY_ADDRESS']) delete process.env[k]

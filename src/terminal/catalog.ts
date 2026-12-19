@@ -363,7 +363,7 @@ export const PRODUCTS: ProductDef[] = [
     og: '/brand/web/og/gully-security.jpg',
     category: 'SecurityApplication',
     features: [
-      { t: 'AI Security Scan', d: 'A deployed contract or a repository, scanned with findings by severity, file and line.' },
+      { t: 'Security Scan', d: 'A deployed contract or a repository, scanned with findings by severity, file and line.' },
       { t: 'Security Review', d: 'People read your code; quoted per project.' },
       { t: 'Monitors', d: 'Alerts on risky changes by Telegram or webhook.' },
       { t: 'Gully Score', d: 'A public 0–100 score from evidence only. Nobody can pay to change it.' },
@@ -656,7 +656,7 @@ export interface ServiceDef {
 export const SERVICES: ServiceDef[] = [
   { key: 'chain', title: 'L2/L3 chain launch', desc: 'Your own Arbitrum Orbit rollup, run by us from setup to monitoring.', deliverables: ['Orbit L2/L3 deployment', 'Explorer, faucet, indexer', 'Canonical + Hyperlane bridge', 'RPC through Railhaus', 'Monitoring and status'], timeline: 'Testnet in 2–4 weeks · mainnet 6–10 weeks', proof: 'chain' },
   { key: 'contracts', title: 'Smart contract development', desc: 'Tokens, launchpads, DEX pools, vaults and registries, written and tested for production.', deliverables: ['Solidity + Foundry test suites', 'Gas report', 'Deployment scripts and verification', 'Internal security review'], timeline: '2–8 weeks', proof: 'quests' },
-  { key: 'security', title: 'Security reviews and monitoring', desc: 'AI scans, human reviews and live monitors from Gully Security.', deliverables: ['AI Security Scan report', 'Manual Security Review', 'Monitors with Telegram/webhook alerts', 'Gully Score page'], timeline: 'Scan same day · review 1–3 weeks', proof: 'security' },
+  { key: 'security', title: 'Security reviews and monitoring', desc: 'Automated scans, human reviews and live monitors from Gully Security.', deliverables: ['Security Scan report', 'Manual Security Review', 'Monitors with Telegram/webhook alerts', 'Gully Score page'], timeline: 'Scan same day · review 1–3 weeks', proof: 'security' },
   { key: 'apps', title: 'dApp, web and mobile development', desc: 'Front ends, wallets and apps like kre8.fun: passkeys, feeds, trading.', deliverables: ['React / Next.js web app', 'iOS and Android apps', 'Passkey and wallet sign-in', 'Indexer and API'], timeline: '4–12 weeks', proof: 'street' },
   { key: 'payments', title: 'Payments integration', desc: 'Crypto checkout and x402 pay-per-request with Gully Pay.', deliverables: ['Hosted checkout or pay links', 'x402 for APIs and agents', 'Signed webhooks', 'Settlement to your wallets'], timeline: '1–3 weeks', proof: 'pay' },
   { key: 'infra', title: 'RPC and infrastructure', desc: 'Nodes, gateways and observability with Railhaus.', deliverables: ['Dedicated or shared nodes', 'RPC gateway with keys', 'Usage metering', 'Status page and alerts'], timeline: '1–4 weeks', proof: 'rpc' },

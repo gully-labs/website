@@ -8,6 +8,7 @@
 // read. Several throwaway wallets sign in with SIWE the way test-siwe.mjs does. The Telegram sender for
 // usage notices is a stub (activity.mjs's test hook).
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -18,7 +19,7 @@ import { makeChecker, makeClient, guardTestRun } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8794
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-workspaces-'))
+const tmp = tempDir('gully-workspaces-')
 
 Object.assign(process.env, {
   PORT: String(PORT),

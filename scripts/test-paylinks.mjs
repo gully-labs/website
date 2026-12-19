@@ -10,6 +10,7 @@
 // The last part restarts the webhook queue in a CHILD process on the same DATA_DIR to prove a pending
 // delivery survives a restart.
 
+import { tempDir } from './_temp-dir.mjs'
 import { spawn } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -25,7 +26,7 @@ const PORT = Number(process.env.TEST_PORT) || 8793
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-paylinks-'))
+const tmp = tempDir('gully-paylinks-')
 const ADMIN = crypto.randomBytes(24).toString('hex')
 const TREASURY = privateKeyToAccount(generatePrivateKey()).address.toLowerCase()
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'

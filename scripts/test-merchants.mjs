@@ -8,6 +8,7 @@
 // Throwaway wallets sign in with SIWE like test-siwe.mjs. The merchant's webhook endpoint and logo host are
 // local HTTP servers (loopback allowed for tests only). Timers are off; the test drives the queue and ticks.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -19,7 +20,7 @@ import { makeChecker, makeClient } from './test-helpers.mjs'
 
 const PORT = Number(process.env.TEST_PORT) || 8796
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-merchants-'))
+const tmp = tempDir('gully-merchants-')
 const ADMIN = crypto.randomBytes(24).toString('hex')
 const TREASURY = privateKeyToAccount(generatePrivateKey()).address.toLowerCase()
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'

@@ -12,8 +12,9 @@ export const ORIDEN_URL = 'https://oriden.xyz'
 export const GULLY_ID_CLIENT_ID = 'gully-labs'
 /** SDK channel (gully-id spec: /sdk/v1.js), then the legacy URL. */
 export const GULLY_ID_SDK_PATHS = ['/sdk/v1.js', '/sdk.js']
-/** The official button, byte-identical to the Oriden kit (buttons/sign-in-with-oriden-dark-m.svg). */
-export const GULLY_ID_BUTTON_SRC = '/brand/oriden/sign-in-with-oriden-dark-m.svg'
+/** The official buttons, byte-identical to the Oriden kit: white on the dark theme, purple on the light one. `?v=` = the
+    file's hash, so a new kit is seen at once. */
+export const GULLY_ID_BUTTON_SRC = { dark: '/brand/oriden/sign-in-with-oriden-light-m.svg?v=5f133615fff4', light: '/brand/oriden/sign-in-with-oriden-dark-m.svg?v=78ad706d206f' }
 
 type GullyClient = {
   signIn(o?: { mode?: 'popup' | 'redirect' | 'passkey' }): Promise<{ accessToken: string }>
@@ -78,6 +79,6 @@ export function GullyIdButton({ onClick, busy = false, disabled = false }: { onC
       className: 'inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00F7FC] disabled:cursor-default',
       style: busy ? { opacity: 0.6 } : undefined,
     },
-    createElement('img', { src: GULLY_ID_BUTTON_SRC, width: 216, height: 56, alt: 'Sign in with Oriden', draggable: false, className: 'block h-14 w-auto' }),
+    ...(['dark', 'light'] as const).map((t) => createElement('img', { key: t, src: GULLY_ID_BUTTON_SRC[t], width: 216, height: 56, alt: 'Sign in with Oriden', draggable: false, className: `gl-on-${t} block h-14 w-auto` })),
   )
 }

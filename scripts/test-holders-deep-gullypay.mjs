@@ -5,6 +5,7 @@
 //
 //   npm run test:holders-deep-gullypay        (no build needed)
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -16,7 +17,7 @@ import { guardTestRun, makeChecker, makeClient } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 9052
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-holders-deep-gp-'))
+const tmp = tempDir('gully-holders-deep-gp-')
 const SIGNING_KEY = crypto.randomBytes(32).toString('hex')
 const API_KEY = 'rk_test_' + crypto.randomBytes(12).toString('hex')
 const STORE = crypto.randomUUID()

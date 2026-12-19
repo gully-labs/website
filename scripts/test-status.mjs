@@ -2,6 +2,7 @@
 // A chain is fresh by when its prices were last read on chain, not by the hourly pool discovery.
 //   npm run test:status
 
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import os from 'node:os'
 import path from 'node:path'
@@ -9,7 +10,7 @@ import fs from 'node:fs'
 import { test } from 'node:test'
 
 // Keep the status store out of the real data directory and the loops off.
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-status-'))
+const tmp = tempDir('gully-status-')
 process.env.DATA_DIR = tmp
 process.env.STATUS_LOOP = 'off'
 

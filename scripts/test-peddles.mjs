@@ -6,6 +6,7 @@
 //
 //   node --test scripts/test-peddles.mjs
 
+import { tempDir } from './_temp-dir.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -13,7 +14,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 process.env.PEDDLES_LOOP = 'off'
-process.env.PEDDLES_STATE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'peddles-test-'))
+process.env.PEDDLES_STATE_DIR = tempDir('peddles-test-')
 
 const P = await import('../server/peddles.mjs')
 const { peddlesFrom } = await import('../server/stats.mjs')

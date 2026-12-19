@@ -111,3 +111,27 @@ test('handler: GET only, public cache headers, JSON', async () => {
   await handleHubLive({ method: 'POST' }, {}, new URL('http://x/api/hub/live'), send)
   assert.equal(sent[1].status, 405)
 })
+
+// kre8's stores start empty (2026-12-19): an empty list is an answer ("not live yet"), it replaces the old numbers and is not unread.
+test('empty kre8 lists: count 0, not unread, the old reading is gone; the page then says kre8 is not live yet', async () => {
+  const { hubLive, shape, _resetHubLive } = await import('../server/hub-live.mjs')
+  const { notLiveYet } = await import('../src/lib/kre8Live.ts')
+  assert.deepEqual(shape('social', { items: [], next: null }), { count: 0, more: false, times: [] })
+  let items = [{ createdAt: 5, joinedAt: 5 }]
+  const real = Date.now
+  try {
+    _resetHubLive(async (u) => (String(u).includes('social.kre8.fun') ? Response.json({ items, next: null }) : new Response('', { status: 503 })))
+    assert.equal((await hubLive()).social.count, 1)
+    items = []
+    Date.now = () => real() + 60_000
+    const b = await hubLive()
+    assert.deepEqual([b.social.count, b.people.count], [0, 0])
+    assert.ok(!b.unread.includes('social') && !b.unread.includes('people'))
+    assert.equal(notLiveYet(b.social, b.people), true)
+  } finally {
+    Date.now = real
+    _resetHubLive()
+  }
+  assert.equal(notLiveYet(null, { count: 0 }), false)
+  assert.equal(notLiveYet({ count: 0 }, { count: 3 }), false)
+})

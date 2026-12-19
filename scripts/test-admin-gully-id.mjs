@@ -6,6 +6,7 @@
 // HTTP server here (authorize is simulated, /oauth2/token checks PKCE, /v1/profile answers per token). Covers: an
 // allowlisted sub gets in, a non-listed sub gets 403, a token for another client is refused, state binding, cookie
 // flags, CSRF (the cookie alone is never enough), idle and absolute expiry, sign-out, ADMIN_PASSWORD_LOGIN on/off.
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -16,7 +17,7 @@ import { guardTestRun, hostRequest, makeChecker } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8798
 const BASE = `http://localhost:${PORT}`
 await guardTestRun(PORT)
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-admin-gid-'))
+const tmp = tempDir('gully-admin-gid-')
 const dist = path.join(tmp, 'dist')
 fs.mkdirSync(path.join(dist, 'assets'), { recursive: true })
 fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html><html><head><title>Gully Labs</title></head><body><div id="root"></div></body></html>')
@@ -126,16 +127,23 @@ try {
     check('CSRF bearer without the cookie is refused: 401', (await call('/api/admin/overview', { bearer: csrf })).status === 401)
     check('cookie + CSRF bearer: the dashboard API answers', (await call('/api/admin/overview', { cookie, bearer: csrf })).status === 200)
     check('a state change with the session works (fee-proxy check POST)', [200, 502, 500].includes((await call('/api/admin/fee-proxy/check', { cookie, bearer: csrf, method: 'POST' })).status) && (await call('/api/admin/fee-proxy/check', { cookie, method: 'POST' })).status === 403)
-    clock += 59 * 60_000
-    check('inside the idle window (59 min): still signed in', (await call('/api/admin/auth/session', { cookie })).status === 200)
-    clock += 61 * 60_000
-    check('idle 61 min: session gone (401)', (await call('/api/admin/auth/session', { cookie })).status === 401 && (await call('/api/admin/overview', { cookie, bearer: csrf })).status === 401)
+    // A restart or a deploy signs nobody out (owner 2026-12-19): the session is read back from DATA_DIR.
+    auth.configureAdminAuth({ now: () => clock })
+    const again = await call('/api/admin/auth/session', { cookie })
+    check('after a restart: still signed in, same CSRF token, the dashboard answers', again.status === 200 && again.data.csrf === csrf && (await call('/api/admin/overview', { cookie, bearer: csrf })).status === 200)
+    const saved = fs.readFileSync(path.join(tmp, 'admin-sessions.json'), 'utf8')
+    check('the saved sessions hold neither the cookie token nor the CSRF token', !saved.includes(cookie.split('=')[1]) && !saved.includes(csrf) && (process.platform === 'win32' || (fs.statSync(path.join(tmp, 'admin-sessions.json')).mode & 0o077) === 0))
+    clock += 119 * 60_000
+    check('inside the idle window (119 min): still signed in', (await call('/api/admin/auth/session', { cookie })).status === 200)
+    clock += 121 * 60_000
+    check('idle 121 min: session gone (401)', (await call('/api/admin/auth/session', { cookie })).status === 401 && (await call('/api/admin/overview', { cookie, bearer: csrf })).status === 401)
   }
   {
     const cookie = sessionCookie((await signIn()).r).split(';')[0]
     let alive = true
     for (let i = 0; i < 9; i++) {
       clock += 50 * 60_000
+      if (i === 4) auth.configureAdminAuth({ now: () => clock }) // a restart does not reset the 8 h
       alive &&= (await call('/api/admin/auth/session', { cookie })).status === 200
     }
     clock += 40 * 60_000

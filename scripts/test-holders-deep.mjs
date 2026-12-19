@@ -5,6 +5,7 @@
 //
 //   npm run test:holders-deep        (no build needed)
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -15,7 +16,7 @@ import { guardTestRun, makeChecker, makeClient } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 9051
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-holders-deep-'))
+const tmp = tempDir('gully-holders-deep-')
 const ADMIN = crypto.randomBytes(24).toString('hex')
 const TREASURY = '0x' + crypto.randomBytes(20).toString('hex')
 

@@ -170,8 +170,8 @@
           "state": "soon",
           "name": "kre8 for iPhone",
           "willDo": "The kre8 app on your phone: watch, listen, tip and collect.",
-          "today": "kre8 works in your phone browser and installs from the web.",
-          "docs": "https://testnet.kre8.fun/downloads"
+          "today": "kre8 is not live yet.",
+          "docs": "https://kre8.fun"
         },
         {
           "id": "kre8-android",
@@ -179,8 +179,8 @@
           "state": "soon",
           "name": "kre8 for Android",
           "willDo": "The kre8 app on your phone: watch, listen, tip and collect.",
-          "today": "kre8 works in your phone browser and installs from the web.",
-          "docs": "https://testnet.kre8.fun/downloads"
+          "today": "kre8 is not live yet.",
+          "docs": "https://kre8.fun"
         },
         {
           "id": "kre8-radio-ios",
@@ -188,8 +188,8 @@
           "state": "soon",
           "name": "kre8 Radio for iPhone",
           "willDo": "Creator radio stations and live shows, with background play and CarPlay.",
-          "today": "kre8 radio plays in the kre8 web app.",
-          "docs": "https://testnet.kre8.fun/radio"
+          "today": "Radio opens with kre8.",
+          "docs": "https://kre8.fun"
         },
         {
           "id": "kre8-radio-android",
@@ -197,8 +197,8 @@
           "state": "soon",
           "name": "kre8 Radio for Android",
           "willDo": "Creator radio stations and live shows, with background play and Android Auto.",
-          "today": "kre8 radio plays in the kre8 web app.",
-          "docs": "https://testnet.kre8.fun/radio"
+          "today": "Radio opens with kre8.",
+          "docs": "https://kre8.fun"
         },
         {
           "id": "kre8-films-ios",
@@ -206,8 +206,8 @@
           "state": "soon",
           "name": "kre8 Films for iPhone",
           "willDo": "Creator premieres, members-only films and watch parties, with downloads to watch offline.",
-          "today": "Films play in the kre8 web app.",
-          "docs": "https://testnet.kre8.fun/watch"
+          "today": "Films open with kre8.",
+          "docs": "https://kre8.fun"
         },
         {
           "id": "kre8-films-android",
@@ -215,8 +215,8 @@
           "state": "soon",
           "name": "kre8 Films for Android and Android TV",
           "willDo": "Creator premieres, members-only films and watch parties, on phones and TVs.",
-          "today": "Films play in the kre8 web app.",
-          "docs": "https://testnet.kre8.fun/watch"
+          "today": "Films open with kre8.",
+          "docs": "https://kre8.fun"
         }
       ]
     },

@@ -7,6 +7,7 @@
 // Covers: the step-up (passkey, fresh, same account), the break-glass token cannot write, the allow-list, write-only
 // answers, the files (content, mode 0400, removal), refusals of wallet keys and seed phrases, the one hex-key exception,
 // rate limit, the audit log, and that no OVH text reaches the public app source.
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -18,7 +19,7 @@ import { guardTestRun, hostRequest, makeChecker } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8799
 const BASE = `http://localhost:${PORT}`
 await guardTestRun(PORT)
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-admin-int-'))
+const tmp = tempDir('gully-admin-int-')
 const dist = path.join(tmp, 'dist')
 const DIR = path.join(tmp, 'integrations')
 fs.mkdirSync(path.join(dist, 'assets'), { recursive: true })
@@ -149,7 +150,16 @@ try {
     const ok = await round('/auth/gully/stepup', { cookie: owner.cookie })
     check('step-up: a fresh passkey sign-in as the same admin opens writes, back on the Integrations section', ok.r.status === 302 && ok.r.headers.location === '/?stepup=ok#integrations')
     const l = await api('/api/admin/integrations', owner)
-    check('list: shows until when the step-up holds (5 minutes)', l.data.stepUp.via === 'gully_id' && Math.abs(l.data.stepUp.until - (clock + 300_000)) < 2000)
+    check('list: shows until when the step-up holds (60 minutes)', l.data.stepUp.via === 'gully_id' && Math.abs(l.data.stepUp.until - (clock + 3_600_000)) < 2000)
+    const pop = await round('/auth/gully/stepup?popup=1', { cookie: owner.cookie })
+    const popHtml = pop.r.text
+    check('step-up in the small window: the page says confirmed and closes itself', pop.r.status === 200 && /Confirmed/.test(popHtml) && popHtml.includes('<script src="/auth/gully/confirmed.js"></script>'))
+    const js = await get('/auth/gully/confirmed.js')
+    check('the closing script is served as JavaScript', js.status === 200 && /javascript/.test(js.headers['content-type'] ?? '') && /window\.close\(\)/.test(js.text))
+    const bad = await round('/auth/gully/stepup?popup=1', { cookie: owner.cookie, amr: ['pwd'] })
+    check('a refused step-up in the small window says why and stays open', bad.r.status === 200 && /passkey/i.test(bad.r.text))
+    auth.configureAdminAuth({ now: () => clock })
+    check('after a restart the passkey confirmation still holds', !!(await api('/api/admin/integrations', owner)).data.stepUp.until)
   }
 
   {
@@ -361,6 +371,26 @@ try {
     check('ai: the list never carries a key or a part of one', !['Qz7_', 'Vy9x'].some((v) => JSON.stringify(g3).includes(v)) && !(await api('/api/admin/integrations', owner)).text.includes('Qz7_'))
     check('ai audit: set, clear, refused and check rows are there', rows.some((r) => r.name === 'ANTHROPIC_API_KEY' && r.action === 'set' && r.result === 'ok' && r.sub === OWNER) && rows.some((r) => r.name === 'ANTHROPIC_API_KEY' && r.action === 'clear') && rows.some((r) => r.name === 'ANTHROPIC_API_KEY' && r.result === 'refused') && rows.some((r) => r.name === 'ai_provider' && r.action === 'check' && r.result === 'rejected') && rows.some((r) => r.name === 'ai_provider' && r.result === 'accepted'))
     check('ai: no model call is ever made by this page (GET /v1/models only)', seen.every((x) => x.method === 'GET' && x.url.endsWith('/v1/models?limit=1')))
+
+    // GullySecurity's own key: its own folder (the only one its container mounts), tested once on saving, never the Zayden key
+    ints.resetLimits()
+    const SN = 'GULLYSECURITY_ANTHROPIC_API_KEY'
+    const SKEY = `sk-ant-api03-${tail('secuSecA')}`
+    const sfile = path.join(DIR, 'gully-security', 'ANTHROPIC_API_KEY')
+    const before = seen.length
+    const bad1 = await wv(SN, SKEY)
+    check('security key: a refused key is saved and the page says rejected, after exactly one read', bad1.status === 200 && bad1.data.check?.result === 'rejected' && seen.length === before + 1 && seen.at(-1).key === SKEY)
+    accept = new Set([SKEY])
+    const ok1 = await wv(SN, SKEY)
+    check('security key: an accepted key says so; the file is in its own folder', ok1.data.check?.ok === true && fs.readFileSync(sfile, 'utf8') === SKEY && !fs.existsSync(fileOf(SN)) && !fs.existsSync(fileOf('ANTHROPIC_API_KEY')))
+    if (posix) check('security key: only this process can read it', (fs.statSync(sfile).mode & 0o777) === 0o400 && (fs.statSync(path.dirname(sfile)).mode & 0o077) === 0)
+    const sl = await api('/api/admin/integrations', owner)
+    const sg = sl.data.groups.find((g) => g.id === 'sec_ai')
+    check('security key: shown as set, never its value; no Zayden status on its card', sg.fields[0].set === true && sg.fields[0].value === undefined && !sg.status && !sl.text.includes(SKEY))
+    check('security key: Check reads again', (await api('/api/admin/integrations/check/sec_ai', { ...owner, method: 'POST', body: {} })).data.result === 'accepted')
+    check('security key: a wrong shape and the admin token are refused', (await wv(SN, 'hello')).status === 400 && (await put({ bearer: ADMIN }, SN, SKEY)).status === 403)
+    check('security key: it can be removed', (await del(owner, SN)).status === 200 && !fs.existsSync(sfile))
+    check('security key: not in the log', !logs.join('\n').includes(SKEY))
     ints.setCheckFetch(null)
     ask.resetAskProviderForTest()
     ints.resetLimits()
@@ -375,8 +405,10 @@ try {
   }
 
   {
+    clock += 55 * 60_000
+    check('step-up still holds after 55 minutes', (await put(owner, 'OVH_REGION', 'GRA11')).status === 200)
     clock += 6 * 60_000
-    check('step-up expires after 5 minutes', (await put(owner, 'OVH_REGION', 'GRA11')).status === 401)
+    check('step-up expires after 60 minutes', (await put(owner, 'OVH_REGION', 'GRA11')).status === 401)
     const second = await signIn(OTHER)
     check('another admin session has its own step-up (none yet)', (await put(second, 'OVH_REGION', 'GRA11')).status === 401)
     await round('/auth/gully/stepup', { cookie: owner.cookie })

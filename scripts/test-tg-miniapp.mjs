@@ -9,6 +9,7 @@
 // The bot token is a made-up one; a Telegram chat is linked to a throwaway wallet address in the seeded
 // telegram.json, as the bot's /start <code> would leave it.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -19,7 +20,7 @@ import { makeChecker, guardTestRun } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8796
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-tg-miniapp-'))
+const tmp = tempDir('gully-tg-miniapp-')
 const BOT_ID = 7000000002
 const TOKEN = `${BOT_ID}:${crypto.randomBytes(24).toString('base64url')}`
 const LINKED_USER = 5001 // private chat linked to WALLET

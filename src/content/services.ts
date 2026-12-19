@@ -47,7 +47,7 @@ export const services: Service[] = [
     name: 'Gully Security',
     time: 'Quoted',
     description: 'Scan, review and watch your contracts before and after launch. A scan is not an audit; full audits are not offered yet.',
-    items: ['AI Security Scan (live, AI review only)', 'Security Review by people, quoted on request', 'Gully Score and contract monitors (live)'],
+    items: ['Security Scan (live, automated)', 'Security Review by people, quoted on request', 'Gully Score and contract monitors (live)'],
     type: 'Security',
   },
 ]

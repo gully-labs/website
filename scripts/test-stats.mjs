@@ -8,6 +8,7 @@
 //   npm run test:stats      (no build, no network, no real Telegram)
 
 import './_retired-env.mjs'
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -15,7 +16,7 @@ import path from 'node:path'
 import { registerHooks } from 'node:module'
 import { test } from 'node:test'
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-stats-'))
+const tmp = tempDir('gully-stats-')
 process.env.DATA_DIR = tmp
 
 const DAY = 86400

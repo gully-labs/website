@@ -1,6 +1,7 @@
 // Zayden settings reader (server/ai-settings.mjs) and its users: the saved file wins over the environment, a save is
 // in use on the next request with no restart, and no value reaches a log. The provider is a local stub: no network.
 //   node --test scripts/test-ai-settings.mjs
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -8,7 +9,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test, { after } from 'node:test'
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-ai-settings-'))
+const tmp = tempDir('gully-ai-settings-')
 const DIR = path.join(tmp, 'integrations')
 fs.mkdirSync(DIR)
 const tail = (s) => 'Kp4-'.repeat(23) + s

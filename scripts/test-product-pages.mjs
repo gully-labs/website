@@ -1,12 +1,13 @@
 // One page per product and per Gully Core build, drawn by the server on one template (server/product-pages.mjs).
 // No build, no network. npm run test:product-pages
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import test from 'node:test'
 import zlib from 'node:zlib'
 
-process.env.DATA_DIR = fs.mkdtempSync(`${os.tmpdir()}/product-pages-`)
+process.env.DATA_DIR = tempDir('product-pages-')
 const P = await import('../server/product-pages.mjs')
 const G = await import('../server/landing-graphs.mjs')
 const L = await import('../server/landing.mjs')

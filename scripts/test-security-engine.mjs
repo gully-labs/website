@@ -8,6 +8,7 @@
 // setClaudeForTest (plus one round trip over HTTP to a local Messages API stub), npm audit through
 // setNpmAuditForTest. A fresh temporary DATA_DIR. TEST_PORT is not needed (ephemeral ports only).
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -18,7 +19,7 @@ import { fileURLToPath } from 'node:url'
 import { makeChecker } from './test-helpers.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-security-'))
+const tmp = tempDir('gully-security-')
 process.env.DATA_DIR = tmp
 delete process.env.ANTHROPIC_API_KEY
 delete process.env.SCANNER_URL

@@ -224,7 +224,7 @@ export const PRODUCTS: ProductDef[] = [
   // A Gully Labs service (no own domain or kit): grouped with Railhaus as infrastructure.
   { key: 'ipfs', name: 'Gully IPFS', url: 'https://docs.gullylabs.xyz/ipfs', icon: HardDrive, blurb: 'Our IPFS node and read-only gateway for Gully content: token art, metadata and .gully sites.' },
   { key: 'holders', name: 'HolderMaps', url: 'https://holdermaps.xyz', icon: ScanSearch, blurb: 'Who really holds a token: bubble maps, clusters and deep checks.' },
-  { key: 'security', name: 'Gully Security', url: 'https://gullysecurity.xyz', icon: ShieldCheck, blurb: 'AI security scans, monitors and reports for any contract.' },
+  { key: 'security', name: 'Gully Security', url: 'https://gullysecurity.xyz', icon: ShieldCheck, blurb: 'Security scans, monitors and reports for any contract.' },
   { key: 'studio', name: 'ICEKUT', url: 'https://icekut.xyz', icon: Gamepad2, blurb: 'Film, music and games from one studio. Coming soon: the first title is in development.' },
 ]
 export const productByKey = (k: ProductKey) => PRODUCTS.find((p) => p.key === k) as ProductDef

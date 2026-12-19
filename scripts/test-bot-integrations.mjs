@@ -2,6 +2,7 @@
 // the environment, Discord's PING verification works from a saved public key alone, the field rules, the safe Checks and
 // the one Discord action. No network: every platform is a fake fetch.
 //   node --test scripts/test-bot-integrations.mjs
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -10,7 +11,7 @@ import path from 'node:path'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-bot-int-'))
+const tmp = tempDir('gully-bot-int-')
 const DIR = path.join(tmp, 'integrations')
 fs.mkdirSync(DIR)
 Object.assign(process.env, { DATA_DIR: tmp, CHAINKIT_INTEGRATIONS_DIR: DIR, ASK_REMOTE: 'off', ASK_STARTUP_PROBE: '0', ASK_EMBED: 'off' })

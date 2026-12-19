@@ -3,13 +3,14 @@
 // Covers balance reconstruction from Transfer logs, clustering, labels, the summary maths, the launch
 // forensics, the replay, tiers, the cache, degrading without a key, CSV/card routes and holder alerts.
 // Run: npm run test:holders
+import { tempDir } from './_temp-dir.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-holders-'))
+const tmp = tempDir('gully-holders-')
 Object.assign(process.env, { DATA_DIR: tmp, TRACKER_DATA: path.join(tmp, 'tracker.json'), TRACKER_LOOP: 'off', HOLDER_ALERTS_LOOP: 'off', BLOCKSCOUT_API: 'https://bs.test', BLOCKSCOUT_METADATA_API: 'https://meta.test', MORALIS_API: 'https://moralis.test', GULLY_RPC_4663: 'https://rpc4663.test', GULLY_RPC_56: 'https://rpc56.test', GULLY_RPC_SOLANA: 'https://sol.test', SOLANA_RPC_ONLY_ENV: '1' })
 for (const k of ['BLOCKSCOUT_API_KEY', 'MORALIS_API_KEY', 'HOLDER_MAP_GATED', 'JUPITER_FEE_ACCOUNT']) delete process.env[k]
 

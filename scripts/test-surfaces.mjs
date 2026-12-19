@@ -1,5 +1,6 @@
 // Tests for the Zayden surfaces (server/surfaces/*) with fake platform fixtures: no network, no real keys.
 //   node --test scripts/test-surfaces.mjs
+import { tempDir } from './_temp-dir.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
@@ -8,7 +9,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { Readable } from 'node:stream'
 
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-surfaces-'))
+process.env.DATA_DIR = tempDir('gully-surfaces-')
 process.env.ASK_REMOTE = 'off'
 const S = await import('../server/surfaces/surface.mjs')
 const D = await import('../server/surfaces/discord.mjs')

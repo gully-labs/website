@@ -4,7 +4,9 @@
 //      GET /auth/gully/start (admin host) runs a server-side OIDC code flow with PKCE on client gully-labs; the callback
 //      GET /auth/gully/callback (registered automatically: admin.gullylabs.xyz is an origin of gully-labs) checks the
 //      token at gullyid.xyz /v1/profile, requires client === gully-labs and the sub in ADMIN_GULLY_SUBS, and sets an
-//      HttpOnly, Secure, SameSite=Strict session cookie (__Host-gl_admin; 8 h, 1 h idle, in memory). Every admin call
+//      HttpOnly, Secure, SameSite=Strict session cookie (__Host-gl_admin; 8 h, 2 h idle). Sessions are saved in
+//      DATA_DIR/admin-sessions.json as a hash of the token only, so a restart or a deploy signs nobody out (owner
+//      2026-12-19); the CSRF token follows from the cookie token and is never stored. Every admin call
 //      then sends the session's CSRF token as `Authorization: Bearer <csrf>`, so the dashboard code is unchanged: a
 //      cross-site page can neither read that token nor add the header, and the cookie alone is never enough.
 //   2. Break-glass: the old `Authorization: Bearer <ADMIN_TOKEN>` while ADMIN_PASSWORD_LOGIN=on (default on for this
@@ -15,17 +17,85 @@
 //      Oriden session only, runs the same code flow again with prompt=login and max_age=300 and comes back to the same
 //      callback. The id_token must name the same sub, carry amr "passkey" (or webauthn / hwk) and an auth_time at most
 //      5 minutes old (integrations-guard.mjs, shared with the other Gully admin consoles). The session then holds `su`
-//      (that auth_time) and writes are open for 5 minutes. The break-glass token can never step up.
+//      (that auth_time) and writes are open for 60 minutes (owner 2026-12-19). With ?popup=1 the step-up runs in a small
+//      window that closes itself, so the page and anything typed stay. The break-glass token can never step up.
 //
 // The dashboard is off (503) unless one way in exists. Logs: one JSON line per sign-in, the sub as a 12-hex tag only.
 import { AdminSessions, GullyIdAdminLogin, TX_COOKIE, adminAuthConfig, clearTxCookie, logAuth, parseCookies, publicAuthConfig, same, txCookie } from './admin-gully-id.mjs'
 import { STEP_UP_MAX_AGE_S, stepUpClaimsOk, stepUpFresh } from './integrations-guard.mjs'
-import { bearer, json } from './http.mjs'
+import { DATA_DIR, bearer, json } from './http.mjs'
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
 
 export const ADMIN_COOKIE = '__Host-gl_admin'
 const TX_PATH = '/auth/gully'
 
 let st = null
+/** Writes stay open this long after one passkey confirmation (owner 2026-12-19: once an hour). */
+export const WRITE_WINDOW_S = 3600
+const SEEN_EVERY_MS = 30_000 // activity is written to disk at most this often
+
+const hashOf = (token) => createHash('sha256').update(token).digest('hex')
+const csrfOf = (token) => createHash('sha256').update('csrf:' + token).digest('base64url')
+
+/**
+ * The shared session store (admin-gully-id.mjs, kept byte-identical), saved to a file so a restart keeps everyone
+ * signed in. Only the sha256 of the cookie token is saved, with via, sub, times and the passkey time `su`. The CSRF
+ * token is derived from the cookie token, so it is never stored either.
+ */
+class SavedSessions extends AdminSessions {
+  constructor(opts, file) {
+    super(opts)
+    this.file = file
+    this.saved = 0
+    try {
+      const rows = JSON.parse(fs.readFileSync(file, 'utf8'))
+      for (const [id, r] of Object.entries(rows ?? {})) if (/^[0-9a-f]{64}$/.test(id) && r && typeof r.via === 'string') this.map.set(id, { via: r.via, sub: r.sub ?? null, created: Number(r.created), seen: Number(r.seen), ...(r.su ? { su: Number(r.su) } : {}) })
+    } catch {
+      /* no file yet, or unreadable: start empty */
+    }
+    this.sweep()
+  }
+
+  persist() {
+    this.saved = this.now()
+    const rows = {}
+    for (const [id, s] of this.map) rows[id] = { via: s.via, sub: s.sub, created: s.created, seen: s.seen, ...(s.su ? { su: s.su } : {}) }
+    try {
+      fs.mkdirSync(path.dirname(this.file), { recursive: true })
+      fs.writeFileSync(this.file + '.tmp', JSON.stringify(rows), { mode: 0o600 })
+      fs.renameSync(this.file + '.tmp', this.file)
+    } catch (e) {
+      console.error(JSON.stringify({ evt: 'admin_sessions_save', result: 'fail', error: String(e?.code ?? e) }))
+    }
+  }
+
+  create(via, sub = null) {
+    const { token } = super.create(via, sub)
+    const s = this.map.get(hashOf(token))
+    s.csrf = csrfOf(token)
+    this.persist()
+    return { token, csrf: s.csrf }
+  }
+
+  get(token) {
+    const n = this.map.size
+    const s = super.get(token)
+    if (!s) {
+      if (this.map.size !== n) this.persist()
+      return null
+    }
+    s.csrf ??= csrfOf(token)
+    if (this.now() - this.saved >= SEEN_EVERY_MS) this.persist()
+    return s
+  }
+
+  destroy(token) {
+    super.destroy(token)
+    this.persist()
+  }
+}
 
 const claimsOf = (jwt) => {
   try {
@@ -71,14 +141,15 @@ function state() {
 
 /** (Re)reads the settings. Tests pass a fetch for a mock Oriden and a clock. */
 export function configureAdminAuth({ fetchImpl, now = Date.now } = {}) {
-  const c = adminAuthConfig(process.env, { clientId: 'gully-labs' })
+  const c = adminAuthConfig(process.env, { clientId: 'gully-labs', sessionHours: 8, idleMinutes: 120 })
   st = {
     c,
     origin: String(process.env.ADMIN_ORIGIN || 'https://admin.gullylabs.xyz').replace(/\/+$/, ''),
     login: new GullyIdAdminLogin(c, { ...(fetchImpl ? { fetchImpl } : {}), now }),
     stepUp: new StepUpLogin(c, { ...(fetchImpl ? { fetchImpl } : {}), now }),
     now,
-    sessions: new AdminSessions({ ttlMs: c.sessionMs, idleMs: c.idleMs, now }),
+    sessions: new SavedSessions({ ttlMs: c.sessionMs, idleMs: c.idleMs, now }, path.join(process.env.DATA_DIR ?? DATA_DIR, 'admin-sessions.json')),
+    popups: new Set(),
   }
   return st
 }
@@ -127,7 +198,7 @@ export function adminSessionOf(req) {
 /** Until when (ms) this session's passkey step-up allows writes, or null. */
 export function stepUpUntil(s) {
   const { now } = state()
-  return s && stepUpFresh(s, now()) ? (Number(s.su) + STEP_UP_MAX_AGE_S) * 1000 : null
+  return s && stepUpFresh(s, now(), WRITE_WINDOW_S) ? (Number(s.su) + WRITE_WINDOW_S) * 1000 : null
 }
 
 /** /api/admin/auth/*: the sign-in card's options, the cookie session's CSRF token, sign-out. Before checkAdmin. */
@@ -165,8 +236,13 @@ function page(res, status, title, body, headers = {}) {
 /** GET /auth/gully/start and /auth/gully/callback on the admin host. Returns true when handled. */
 export async function handleGullyAdminRoute(req, res, url) {
   const p = url.pathname
+  if (p === '/auth/gully/confirmed.js') {
+    // The small confirm window has done its job: it closes itself (script-src 'self', so a file, not inline).
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
+    return res.end('window.close();\n'), true
+  }
   if (p !== '/auth/gully/start' && p !== '/auth/gully/callback' && p !== '/auth/gully/stepup') return false
-  const { c, login, stepUp, sessions, origin, now } = state()
+  const { c, login, stepUp, sessions, origin, now, popups } = state()
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'GET only' }), true
   if (!login.enabled) return json(res, 404, { error: 'Sign in with Oriden is turned off on this dashboard.' }), true
   if (p === '/auth/gully/start') {
@@ -178,6 +254,10 @@ export async function handleGullyAdminRoute(req, res, url) {
     const s = sessions.get(cookieOf(req))
     if (!s || s.via !== 'gully_id' || !s.sub) return page(res, 401, 'Sign in with Oriden first', '<p>Confirming with a passkey needs an Oriden admin session. The admin token cannot do it.</p>'), true
     const { location, state: tx } = stepUp.start(`${origin}/auth/gully/callback`)
+    if (url.searchParams.get('popup') === '1') {
+      popups.add(tx)
+      while (popups.size > 200) popups.delete(popups.values().next().value)
+    }
     res.writeHead(302, { Location: location, 'Set-Cookie': txCookie(tx, TX_PATH), 'Cache-Control': 'no-store' })
     return res.end(), true
   }
@@ -187,7 +267,15 @@ export async function handleGullyAdminRoute(req, res, url) {
     const s = sessions.get(cookieOf(req))
     const chk = !r.ok ? { ok: false, why: r.code } : s && s.via === 'gully_id' && s.sub === r.sub ? stepUpClaimsOk(r.claims, s.sub, now()) : { ok: false, why: 'other_account' }
     logAuth(console, 'step_up', { result: chk.ok ? 'ok' : 'fail', via: 'gully_id', code: chk.ok ? undefined : chk.why, sub: s?.sub ?? r.sub })
-    if (chk.ok) s.su = chk.at
+    if (chk.ok) {
+      s.su = chk.at
+      sessions.persist()
+    }
+    const st8 = url.searchParams.get('state') ?? ''
+    if (popups.delete(st8)) {
+      const why = { not_passkey: 'Use a passkey, not another sign-in method.', stale: 'That sign-in was too old. Try again.', other_account: 'Confirm with the same Oriden account you are signed in with.' }[chk.why] ?? 'Close this window and press Confirm again.'
+      return page(res, 200, chk.ok ? 'Confirmed' : 'Not confirmed', chk.ok ? '<p>Confirmed. This window closes by itself; you can go back to the dashboard.</p><script src="/auth/gully/confirmed.js"></script>' : `<p>Your passkey was not confirmed. ${esc(why)}</p>`, { 'Set-Cookie': clearTxCookie(TX_PATH) }), true
+    }
     res.writeHead(302, { Location: `/?stepup=${encodeURIComponent(chk.ok ? 'ok' : (chk.why ?? 'denied'))}#integrations`, 'Cache-Control': 'no-store', 'Set-Cookie': clearTxCookie(TX_PATH) })
     return res.end(), true
   }

@@ -3,6 +3,7 @@
 // no price; with the flag and a priced tier, checkout opens through Gully Pay, only a verified completed session of the exact
 // amount unlocks the tier, and the monthly transfer and gateway meters are enforced.
 //   node --test scripts/test-ipfs-abuse-billing.mjs
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -11,7 +12,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
 
-const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ipfs-ab-'))
+const DIR = tempDir('ipfs-ab-')
 process.env.DATA_DIR = DIR
 process.env.IPFS_FREE_STORAGE_GB = String(8 / 1024) // 8 MB
 process.env.IPFS_FREE_MAX_FILE_MB = '1'

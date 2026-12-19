@@ -451,14 +451,14 @@ export const features: Feature[] = [
   {
     id: "security-ai-scan",
     product: "Gully Security",
-    name: "AI Security Scan",
+    name: "Security Scan",
     status: "live",
-    summary: "A self-serve automated scan of a deployed contract, a Solidity repository, an upload or a web2 codebase. It is an AI review only until the static-tools worker runs, and is never called an audit.",
+    summary: "A self-serve automated scan of a deployed contract, a Solidity repository, an upload or a web2 codebase. What it can run right now is shown live at https://gullysecurity.xyz/engine. It is never called an audit.",
     facts: [
       "Inputs: deployed address, GitHub repo and commit, uploaded file, or web2 repo (checklist mode).",
       "Chains: Ethereum, Base, Arbitrum, OP Mainnet, BNB Chain, Polygon, Avalanche, Sepolia and Base Sepolia (server/security/chains.mjs).",
       "Price $85 per scan beyond the monthly allowance (SECURITY.scan.priceUsd); free scans a month: Free 1, Pro 3, Business 10; up to 2 active scans; uploads up to 2,000,000 bytes (server/plans.mjs).",
-      "Every report is labelled \"AI review only — static tools unavailable\" and every finding has verifiedByHuman false.",
+      "Every report names the checks that ran and those that did not, and every finding has verifiedByHuman false.",
       "No refunds: a paid scan that fails gives the workspace a re-run credit, spent after the free quota and before the price; terms at https://gullylabs.xyz/legal/scan-terms.",
       "Live scanner status (AI review, static tools, queue) at GET /api/security/engine, shown at checkout and on /security; a sample report on a fictional contract at https://gullylabs.xyz/security/sample."
     ],

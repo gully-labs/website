@@ -9,6 +9,7 @@
 // invoice payments are tested in test-pay.mjs. Webhooks go to a local receiver, which is allowed only
 // because GULLY_ALLOW_LOOPBACK_WEBHOOKS=1 is set here. A random wallet signs in; no real wallet is used.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -20,7 +21,7 @@ import { makeChecker, makeClient, guardTestRun } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8791
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-paid-'))
+const tmp = tempDir('gully-paid-')
 const ADMIN = crypto.randomBytes(24).toString('hex')
 const TREASURY = privateKeyToAccount(generatePrivateKey()).address.toLowerCase()
 const USDC = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'

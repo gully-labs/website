@@ -9,6 +9,7 @@
 // so the eval is the same before and after that merge). Also checks the catalog rules: only live, beta and testnet
 // features are "Features" chunks; building and planned ones are "Roadmap" chunks that say they are not available.
 
+import { tempDir } from './_temp-dir.mjs'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -17,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 import { makeChecker } from './test-helpers.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-ask-cov-'))
+const tmp = tempDir('gully-ask-cov-')
 const INDEX = path.join(tmp, 'ask-index.json')
 execFileSync(process.execPath, [path.join(here, 'build-ask-index.mjs'), '--out', INDEX, '--features', path.join(here, 'fixtures', 'features.sample.ts')], { stdio: 'pipe' })
 

@@ -1,5 +1,6 @@
 // Tests for server/ai/* (gateway, rewrite, memory, rerank client, embed provider) with fake providers and local
 // stub servers. No network, no keys.   node scripts/test-ai-gateway.mjs
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -94,7 +95,7 @@ const env = (o) => Object.assign(process.env, o)
 }
 // memory: opt-in, hashed, retention, forget
 {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-mem-'))
+  const dir = tempDir('ai-mem-')
   env({ DATA_DIR: dir, ASK_MEMORY: '1', ASK_MEMORY_DAYS: '14' })
   const k = memory.memKey('ws1', '0xABCDEF0000000000000000000000000000000001')
   assert.equal(memory.addNote(k, 'uses Base'), false, 'no note before opt-in')

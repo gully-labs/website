@@ -1,6 +1,7 @@
 // Gully Chain mainnet (48559) is config, testnet (485590) stays the default (server/gully-mainnet.mjs, payments.mjs,
 // holders.mjs). Offline: each case imports the modules in a child process with its own env, nothing is fetched.
 // Run: npm run test:gully-mainnet
+import { tempDir } from './_temp-dir.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -11,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { gullyMainnetConfig, GULLY_MAINNET_ID } from '../server/gully-mainnet.mjs'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-mainnet-'))
+const tmp = tempDir('gully-mainnet-')
 const USDC = '0x' + 'a1'.repeat(20)
 const FEED = '0x' + 'b2'.repeat(20)
 const BASE_ENV = { PATH: process.env.PATH, HOME: tmp, DATA_DIR: tmp, TRACKER_DATA: path.join(tmp, 'tracker.json'), TRACKER_LOOP: 'off', DEEPCORE_LOOP: 'off', HOLDER_ALERTS_LOOP: 'off', GULLY_TREASURY_CHECK_MS: '0' }

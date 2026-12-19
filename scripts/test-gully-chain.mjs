@@ -5,13 +5,14 @@
 //   npm run test:gully-chain      (no build, no network)
 
 import './_retired-env.mjs'
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-chain-'))
+process.env.DATA_DIR = tempDir('gully-chain-')
 process.env.GULLY_RPC_485590 = 'http://127.0.0.1:9'
 
 const G = await import('../server/gully-chain.mjs')

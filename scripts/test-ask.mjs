@@ -8,6 +8,7 @@
 // request and answers from a per-test script. The API key is a made-up one. Nothing upstream is read (the former
 // partner launchpad's tools were retired on 2026-11-08).
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -20,7 +21,7 @@ import { makeChecker, guardTestRun } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8796
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-ask-'))
+const tmp = tempDir('gully-ask-')
 const KEY = `sk-ant-test-${crypto.randomBytes(16).toString('hex')}`
 const ADMIN = crypto.randomBytes(24).toString('hex')
 

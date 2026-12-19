@@ -12,6 +12,7 @@
 //   10     OP Mainnet (a payment chain since feat/pay-chains) with Safe 1.4.1; 137 and 43114 without it
 // Then the real server runs IN THIS PROCESS on TEST_PORT (default 8798) for the admin and merchant routes.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -26,7 +27,7 @@ const F = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/fixtures/safe-v141
 const PORT = Number(process.env.TEST_PORT) || 8798
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-safe-'))
+const tmp = tempDir('gully-safe-')
 const ADMIN = crypto.randomBytes(24).toString('hex')
 const t = makeChecker()
 const { check } = t

@@ -1,5 +1,6 @@
 // Unit tests for server/ask-health.mjs (stored provider health + the free startup probe). No server, no network.
 //   node --test scripts/test-ask-health.mjs
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -8,7 +9,7 @@ import test from 'node:test'
 import { KEY_ERROR, probeProvider, readHealth, writeHealth } from '../server/ask-health.mjs'
 
 test('store: round trip, missing and broken files, long errors cut', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ask-health-'))
+  const dir = tempDir('ask-health-')
   const f = path.join(dir, 'sub', 'ask-health.json')
   assert.equal(readHealth(f), null)
   assert.equal(writeHealth(f, { ok: false, lastError: 'x'.repeat(500), since: '2026-11-23T22:24:43.621Z', failingN: 3, failingSince: '2026-11-23T22:00:00.000Z' }, '2026-11-23T22:25:00.000Z'), true)

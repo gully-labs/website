@@ -8,6 +8,7 @@
 // the app serves the dashboard with the strict headers and its own head tags; robots and sitemaps per host;
 // the main site's /developers and /app answer 301 to https://app.gullylabs.xyz/; SIWE and the __Host- cookie.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -18,7 +19,7 @@ import { guardTestRun, hostRequest, hostSignIn, makeChecker } from './test-helpe
 const PORT = Number(process.env.TEST_PORT) || 8798
 const BASE = `http://localhost:${PORT}`
 await guardTestRun(PORT)
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-app-host-'))
+const tmp = tempDir('gully-app-host-')
 const dist = path.join(tmp, 'dist')
 fs.mkdirSync(path.join(dist, 'assets'), { recursive: true })
 fs.writeFileSync(

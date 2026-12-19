@@ -10,6 +10,7 @@
 // plan on the reader, listing on or off), history and change log, the index and sitemap listing rule, page head tags,
 // and the badge SVG (well-formed, kit mark, score and date).
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -21,7 +22,7 @@ import { guardTestRun, hostRequest, makeChecker, makeClient } from './test-helpe
 const PORT = Number(process.env.TEST_PORT) || 8798
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-score-'))
+const tmp = tempDir('gully-score-')
 const dist = path.join(tmp, 'dist')
 fs.mkdirSync(dist)
 fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html><html><head><title>Gully Labs</title><meta name="description" content="x" /><meta name="robots" content="index" /><link rel="canonical" href="https://gullylabs.xyz/" /></head><body><div id="root"></div></body></html>')

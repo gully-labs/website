@@ -7,6 +7,7 @@
 // the allowlist, the cookie without its CSRF token), read-only, testnet never in the money total, every line present
 // with an honest status, a missing source says what it needs, a failed source is an error and not 0, a mainnet indexer
 // that is really testnet is refused, the cache, and that no key reaches the browser.
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -17,7 +18,7 @@ import { guardTestRun, hostRequest, makeChecker } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 8799
 const BASE = `http://localhost:${PORT}`
 await guardTestRun(PORT)
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-admin-revenue-'))
+const tmp = tempDir('gully-admin-revenue-')
 const dist = path.join(tmp, 'dist')
 fs.mkdirSync(path.join(dist, 'assets'), { recursive: true })
 fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html><html><head><title>Gully Labs</title></head><body><div id="root"></div></body></html>')

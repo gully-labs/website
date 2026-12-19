@@ -3,6 +3,7 @@
 //
 //   node --test scripts/test-ask-knowledge.mjs
 
+import { tempDir } from './_temp-dir.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -121,7 +122,7 @@ test('knowledge: products by what the page says, coverage Covered / Thin / Missi
 })
 
 test('versions: a baseline, then what a rebuild added, removed and changed', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ask-ver-'))
+  const dir = tempDir('ask-ver-')
   const store = new VersionStore(path.join(dir, 'v.json'))
   const a = chunk({ id: 'a', text: 'alpha text' }), b = chunk({ id: 'b', text: 'beta text' }), c = chunk({ id: 'c', text: 'gamma text' })
   assert.equal(store.record([a, b], '2026-11-01T00:00:00Z').reason, 'baseline')
@@ -210,7 +211,7 @@ test('eval: numbers not in the sources are caught; the runner checks retrieval a
   const r2 = await runEval({ cases, retrieveFn, answerFn, hasPages: () => true })
   assert.deepEqual(r2.results.map((r) => r.status), ['pass', 'fail', 'fail'])
   assert.equal(r2.layer, 'answer')
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ask-eval-'))
+  const dir = tempDir('ask-eval-')
   const h = new EvalHistory(path.join(dir, 'h.jsonl'))
   for (let i = 0; i < 55; i++) h.add({ at: String(i), n: i })
   assert.equal(h.list().length, 50)

@@ -6,6 +6,7 @@
 //
 // The real server runs in this process on TEST_PORT (default 9081) with a fresh temporary DATA_DIR.
 
+import { tempDir } from './_temp-dir.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -15,7 +16,7 @@ import { makeChecker, guardTestRun } from './test-helpers.mjs'
 const PORT = Number(process.env.TEST_PORT) || 9081
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gully-ecosystem-'))
+const tmp = tempDir('gully-ecosystem-')
 const ADMIN = crypto.randomBytes(24).toString('hex')
 const t = makeChecker()
 const { check } = t

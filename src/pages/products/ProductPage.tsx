@@ -3,6 +3,7 @@
    product; features, how it works, pricing (read live from /api/plans where we publish prices), FAQ and links.
    Every figure is read live: GET /api/hub, /api/hub/products, /api/stats, /api/products/status, /api/ipfs/stats and the
    Gully Chain RPC. A source that cannot be read says so; nothing is invented. */
+import { notLiveYet } from '../../lib/kre8Live'
 import { timePT } from '../../lib/time'
 import { useMemo, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
@@ -583,6 +584,14 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
         if (t == null) return '—'
         const sec = Math.max(0, Date.now() / 1000 - t)
         return sec < 3600 ? `${Math.max(1, Math.round(sec / 60))} min ago` : sec < 86400 ? `${Math.round(sec / 3600)} h ago` : `${Math.round(sec / 86400)} d ago`
+      }
+      // kre8's stores start empty: both lists answered and both are empty = not live yet, one line instead of zero charts
+      if (notLiveYet(so, pe)) {
+        return {
+          kpis: [{ label: 'Service', text: <Dot s={stateOf(hub, ['social-api'])} />, sub: 'social.kre8.fun, checked each minute' }],
+          main: <p className="gt-note">kre8 is not live yet.</p>,
+          side: lat,
+        }
       }
       const tabs: ChartTab[] = [
         { id: 'posts', label: 'Posts', title: 'Posts per day, 14 days (UTC) · from the newest 30 posts', series: [{ name: 'Posts', color: ACCENT, values: perDay(so?.times) }], labels, fmt: (v) => fmtInt(v), integer: true, state: so ? 'ok' : st, empty: 'Gully Social unreadable right now · retrying', head: count(so), sub: 'newest posts read · social.kre8.fun/v1/posts' },
