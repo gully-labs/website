@@ -79,6 +79,29 @@
     const st = f.state === 'soon' ? 'soon' : 'held'
     return `<div class="fig ${cls}" data-tip="${tipOf(f)}"><div class="l">${lbl}</div><div class="v dash" aria-label="${st === 'soon' ? 'not published yet' : 'held until it reconciles'}">—<span class="w">${chip(st, st === 'soon' ? 'Soon' : 'Held')}</span></div></div>`
   }
+  /** Zayden's API price, straight from the board document (server/labs-stats.mjs zaydenApiPrice: the pricing feed's
+      api.tokens). No number is written here: a read that failed, or one older than 30 min, says "Not read". */
+  const PRICE_KEYS = new Set(['apiPriceIn', 'apiPriceOut'])
+  const figsOf = (p) => (p.figures ?? []).filter((f) => !PRICE_KEYS.has(f.key))
+  const priceFresh = (a) => a.state !== 'notread' && !!a.text && !!a.readAt && Date.now() - Date.parse(a.readAt) <= 30 * 60_000
+  const priceTip = (a) => `${a.onSale ? '' : `${a.stateLabel}${a.opensWhen ? `: opens when ${a.opensWhen}` : ''}. `}${a.text}. Read ${pt(a.readAt)} from Zayden's price list.`
+  /** The same price as one figure of a tile's figure strip (the fixed 16:9 stage has no room for the full row). */
+  function priceFig(p) {
+    const a = p.apiPrice
+    if (!a) return ''
+    if (!priceFresh(a)) return `<div class="fig sm pfig" data-tip="The price feed did not answer. Shown again when it does, never an old number."><div class="l">API price</div><div class="v dash" aria-label="not read">—<span class="w">${chip('held', 'Not read')}</span></div></div>`
+    const [nums, per] = a.text.split(' per ')
+    return `<div class="fig sm pfig" data-tip="${esc(priceTip(a))}"><div class="l">API price, ${esc(per)}${a.onSale ? '' : `<span class="w"><span class="chip soon"><i></i>Soon<span class="sr">, not on sale</span></span></span>`}</div><div class="v">${esc(nums)}</div></div>`
+  }
+  function priceRow(p) {
+    const a = p.apiPrice
+    if (!a) return ''
+    const fresh = priceFresh(a)
+    const head = `<span class="l">${I('tag', 's16')}API price</span>`
+    if (!fresh) return `<div class="price" data-tip="The price feed did not answer. Shown again when it does, never an old number."><span class="row">${head}<span class="v dash" aria-label="not read">—</span></span>${chip('held', 'Not read')}</div>`
+    const [nums, per] = a.text.split(' per ')
+    return `<div class="price" data-tip="${esc(priceTip(a))}"><span class="row">${head}<span class="v">${esc(nums)}</span><span class="u">per ${esc(per)}</span></span>${chip(a.onSale ? 'live' : 'soon', a.stateLabel)}</div>`
+  }
   const leadFigs = (p, n) => (LEAD[p.id] ?? p.figures.map((f) => f.key)).map((k) => p.figures.find((f) => f.key === k)).filter(Boolean).slice(0, n)
 
   /* ---------------------------------------------------------------- the chart: canvas, crosshair, tooltip in PT, keyboard */
@@ -188,9 +211,11 @@
   function body(p, nFigs, xpBtn) {
     const st = statusOf(p)
     if (p.state === 'error') return `<div class="empty"><span class="art"><i></i><i></i>${mark(p, 32)}</span><span>Not answering right now.<small>Shown again when it does, never as zero.</small></span></div><div class="ft">${xpBtn}</div>`
-    if (!p.ranges && !p.figures?.length) return `<div class="empty"><span class="art"><i></i><i></i>${mark(p, 32)}</span><p>${EMPTY[p.id]?.() ?? `${esc(statusText(p))}.<small>No public figures yet.</small>`}</p></div><div class="ft"><span class="cap">${p.link ? `<a href="${p.href}" target="_blank" rel="noopener">Open ${esc(host(p.href))}</a>` : `${esc(host(p.href))} opens soon`}</span>${xpBtn}</div>`
+    if (!p.ranges && !figsOf(p).length && !p.apiPrice) return `<div class="empty"><span class="art"><i></i><i></i>${mark(p, 32)}</span><p>${EMPTY[p.id]?.() ?? `${esc(statusText(p))}.<small>No public figures yet.</small>`}</p></div><div class="ft"><span class="cap">${p.link ? `<a href="${p.href}" target="_blank" rel="noopener">Open ${esc(host(p.href))}</a>` : `${esc(host(p.href))} opens soon`}</span>${xpBtn}</div>`
     const r = pick(p), rg = r ? p.ranges[r] : null
-    return `<div class="figs">${leadFigs(p, nFigs).map((f, i) => fig(p, f, i ? 'sm' : '')).join('')}</div>
+    const lead = leadFigs(p, nFigs)
+    // with a price: the fixed stage shows it in place of the last lead figure, the stacked layout shows both and the full row
+    return `<div class="figs${p.apiPrice ? ' hasp' : ''}">${lead.map((f, i) => fig(p, f, (i ? 'sm' : '') + (p.apiPrice && i && i === lead.length - 1 ? ' flow-only' : ''))).join('')}${priceFig(p)}</div>${priceRow(p)}
       ${p.feeds && !rg ? feedGrid(p) : rg ? chartEl(rg, { label: p.name }) : `<div class="empty"><span>${I('clock', 's16')}</span><span>The chart fills in as real points are read.<small>Never drawn from made-up history.</small></span></div>`}
       <div class="ft"><span class="cap" data-tip="${esc(rg?.source ? `Source: ${rg.source}` : '')}">${esc(st === 'stale' ? statusText(p) + ' · ' : '')}${esc(caption(rg))}</span>${seg(p)}${xpBtn}</div>`
   }
@@ -248,8 +273,8 @@
     const r = pick(p), rg = r ? p.ranges[r] : null
     const go = p.link ? `<a class="go" href="${p.href}" target="_blank" rel="noopener">Open ${esc(host(p.href))}${I('arrow-up-right', 's16')}</a>` : `<span class="go">${esc(host(p.href))} opens soon</span>`
     const main = p.state === 'error' ? `<div class="empty">Not answering right now. Shown again when it does, never as zero.</div>`
-      : !p.figures?.length && !p.ranges ? `<div class="empty"><span class="art"><i></i><i></i>${mark(p, 32)}</span><p>${EMPTY[p.id]?.() ?? 'No public figures yet.'}</p></div>`
-      : `<div class="figs">${p.figures.map((f) => fig(p, f)).join('')}</div>${rg ? chartEl(rg, { label: p.name }) : ''}<div class="ft"><span class="cap">${esc(caption(rg))}${p.readAt ? ` · read ${esc(pt(p.readAt))}` : ''}</span>${seg(p)}</div>${subs(p)}`
+      : !figsOf(p).length && !p.ranges && !p.apiPrice ? `<div class="empty"><span class="art"><i></i><i></i>${mark(p, 32)}</span><p>${EMPTY[p.id]?.() ?? 'No public figures yet.'}</p></div>`
+      : `<div class="figs">${figsOf(p).map((f) => fig(p, f)).join('')}</div>${priceRow(p)}${rg ? chartEl(rg, { label: p.name }) : ''}<div class="ft"><span class="cap">${esc(caption(rg))}${p.readAt ? ` · read ${esc(pt(p.readAt))}` : ''}</span>${seg(p)}</div>${subs(p)}`
     return `<article class="card" style="--i:${i}" data-p="${p.id}"><div class="t">${mark(p, 36)}<div><b>${esc(p.name)}</b><small>${esc(p.line)}</small></div>${chip(st, statusText(p))}</div>${main}${go}</article>`
   }
   let opener = null

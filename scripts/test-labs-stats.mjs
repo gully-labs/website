@@ -4,7 +4,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { collect, shapeDoc, labsWatchdogTick, SOURCES, decodeSymbol, withRanges, rhHourly, derivedEvents } from '../server/labs-stats.mjs'
+import { collect, shapeDoc, labsWatchdogTick, SOURCES, decodeSymbol, withRanges, rhHourly, derivedEvents, zaydenApiPrice, usdPrice } from '../server/labs-stats.mjs'
 import { historyStore, range } from '../server/labs-history.mjs'
 
 const dir = new URL('./fixtures/labs-stats/', import.meta.url)
@@ -15,6 +15,7 @@ function raw(over = {}) {
   return {
     rhVolume: fx('rh-volume'), rhAll: fx('rh-stats-365d'), rh30: fx('rh-stats-30d'), rhFills: fx('rh-fills'), rhFees: { __status: 404, __body: fx('rh-fees') },
     rhStatus: fx('rh-status'), core: fx('core-overview'), pay: fx('pay'), cairn: fx('cairn'), zayden: fx('zayden'), rpc: fx('rpc'), swoop: fx('swoop'), gid: fx('gid'),
+    zaydenPricing: fx('zayden-pricing'), readAt: { zaydenPricing: NOW - 20_000 },
     venues: fx('labs-stats'), oridenUp: false, rhChain: okChain, ...over,
   }
 }
@@ -310,4 +311,119 @@ test('live events: a rise in Oriden accounts or Swoop completed offers between t
   assert.deepEqual(derivedEvents(doc(5, 2), doc(5, 2)), [])
   const ev = derivedEvents(doc(5, 2), doc(6, 3))
   assert.deepEqual(ev.map((e) => [e.product, e.kind, e.count]), [['oriden', 'account', 1], ['swoop', 'offer', 1]])
+})
+
+/* ------------------------------------------------------------------ Zayden API price (api.askzayden.xyz/v1/pricing) --- */
+// Fixture: the feed's real answer read 2026-12-19 (scripts/fixtures/labs-stats/zayden-pricing.json). Every expected
+// number below is computed from the fixture, so this file holds no price of its own.
+
+test('Zayden API price: read from the pricing feed (api.tokens), with source, read time and "Soon, not on sale"', () => {
+  const t = fx('zayden-pricing').api.tokens
+  const d = shapeDoc(raw(), NOW)
+  const a = P(d, 'zayden').apiPrice
+  assert.equal(a.state, 'soon')
+  assert.equal(a.stateLabel, 'Soon, not on sale')
+  assert.equal(a.onSale, false)
+  assert.equal(a.inputPer1MUsd, t.inputPer1MUsd)
+  assert.equal(a.outputPer1MUsd, t.outputPer1MUsd)
+  assert.equal(a.text, `${usdPrice(t.inputPer1MUsd)} in / ${usdPrice(t.outputPer1MUsd)} out per 1M tokens`)
+  assert.match(a.text, /^\$\d+\.\d{2,4} in \/ \$\d+\.\d{2,4} out per 1M tokens$/)
+  assert.equal(a.source, SOURCES.zaydenPricing())
+  assert.match(a.source, /\/v1\/pricing$/)
+  assert.equal(a.readAt, new Date(NOW - 20_000).toISOString())
+  assert.equal(a.opensWhen, t.opensWhen)
+  assert.equal(a.later, t.later)
+  assert.equal(a.riseNoticeDays, t.riseNoticeDays)
+  const fin = F(d, 'zayden', 'apiPriceIn'), fout = F(d, 'zayden', 'apiPriceOut')
+  for (const [f, v] of [[fin, t.inputPer1MUsd], [fout, t.outputPer1MUsd]]) {
+    assert.equal(f.value, v)
+    assert.equal(f.unit, 'usd')
+    assert.equal(f.window, 'per 1M tokens')
+    assert.equal(f.state, 'soon')
+    assert.equal(f.stateLabel, 'Soon, not on sale')
+    assert.equal(f.onSale, false)
+    assert.equal(f.source, SOURCES.zaydenPricing())
+    assert.equal(f.readAt, a.readAt)
+  }
+  assert.ok(!d.issues.some((i) => i.product === 'zayden' && i.kind === 'notread'))
+  // the usage figures are still there, and no price enters a money total
+  assert.equal(F(d, 'zayden', 'answers24h').state, 'ok')
+  assert.ok(d.totals.every((x) => !x.covers.includes('zayden') && !x.notCounted.includes('zayden')))
+})
+
+test('Zayden API price: the numbers follow the feed (a changed feed changes the figures and the text)', () => {
+  const bent = fx('zayden-pricing')
+  bent.api.tokens.inputPer1MUsd = 0.125
+  bent.api.tokens.outputPer1MUsd = 7.5
+  const a = P(shapeDoc(raw({ zaydenPricing: bent }), NOW), 'zayden').apiPrice
+  assert.equal(a.text, '$0.125 in / $7.50 out per 1M tokens')
+  assert.equal(a.inputPer1MUsd, 0.125)
+})
+
+test('Zayden API price: on sale only when the feed says so', () => {
+  const open = fx('zayden-pricing')
+  Object.assign(open.api.tokens, { state: 'open', onSale: true })
+  const a = zaydenApiPrice(open, NOW, NOW)
+  assert.equal(a.state, 'ok')
+  assert.equal(a.stateLabel, 'On sale')
+  assert.equal(a.onSale, true)
+  const mixed = fx('zayden-pricing')
+  Object.assign(mixed.api.tokens, { state: 'soon', onSale: true }) // contradicts itself: not on sale
+  assert.equal(zaydenApiPrice(mixed, NOW, NOW).state, 'soon')
+})
+
+test('Zayden API price: a failed, odd or stale read is "Not read" with no number at all, and alerts', () => {
+  const noTokens = fx('zayden-pricing'); delete noTokens.api.tokens
+  const eur = { ...fx('zayden-pricing'), currency: 'EUR' }
+  const zero = fx('zayden-pricing'); zero.api.tokens.inputPer1MUsd = 0
+  const noFlag = fx('zayden-pricing'); delete noFlag.api.tokens.onSale
+  const cases = [
+    [{ zaydenPricing: { __error: 'timeout' } }, 'timeout'],
+    [{ zaydenPricing: { __status: 502 } }, 'HTTP 502'],
+    [{ zaydenPricing: undefined }, 'no answer'],
+    [{ zaydenPricing: noTokens }, 'no api.tokens'],
+    [{ zaydenPricing: eur }, 'not in USD'],
+    [{ zaydenPricing: zero }, 'no api.tokens'],
+    [{ zaydenPricing: noFlag }, 'on sale'],
+    [{ readAt: { zaydenPricing: NOW - 31 * 60_000 } }, 'min old'],
+    [{ readAt: {} }, 'no read time'],
+  ]
+  for (const [over, reason] of cases) {
+    const d = shapeDoc(raw(over), NOW)
+    const a = P(d, 'zayden').apiPrice
+    assert.equal(a.state, 'notread', reason)
+    assert.equal(a.stateLabel, 'Not read')
+    assert.ok(a.reason.includes(reason), `${a.reason} / ${reason}`)
+    assert.equal(a.inputPer1MUsd, null)
+    assert.equal(a.outputPer1MUsd, null)
+    assert.equal(a.text, null)
+    for (const k of ['apiPriceIn', 'apiPriceOut']) {
+      assert.equal(F(d, 'zayden', k).value, null)
+      assert.equal(F(d, 'zayden', k).state, 'notread')
+    }
+    assert.ok(!/\$\d/.test(JSON.stringify(a)), 'no dollar figure in a not-read price')
+    assert.ok(d.issues.some((i) => i.product === 'zayden' && i.kind === 'notread'))
+  }
+})
+
+test('Zayden API price: still read when the usage feed is down (and the other way round)', () => {
+  const d = shapeDoc(raw({ zayden: { __error: 'timeout' } }), NOW)
+  assert.equal(P(d, 'zayden').state, 'error')
+  assert.equal(P(d, 'zayden').apiPrice.state, 'soon')
+  const e = shapeDoc(raw({ zaydenPricing: { __error: 'timeout' } }), NOW)
+  assert.equal(P(e, 'zayden').state, 'ok')
+  assert.equal(F(e, 'zayden', 'answers24h').state, 'ok')
+})
+
+test('collect: reads the pricing feed and records when', async () => {
+  const before = Date.now()
+  const seen = []
+  const get = async (u) => (seen.push(u), u === SOURCES.zaydenPricing() ? fx('zayden-pricing') : {})
+  const r = await collect({ get, getReceipt: async () => null, samples: 0, readVenues: async () => fx('labs-stats'), probe: async () => false })
+  assert.ok(seen.includes(SOURCES.zaydenPricing()))
+  assert.deepEqual(r.zaydenPricing, fx('zayden-pricing'))
+  assert.ok(r.readAt.zaydenPricing >= before && r.readAt.zaydenPricing <= Date.now())
+  const failing = await collect({ get: async (u) => { if (u === SOURCES.zaydenPricing()) throw new Error('down'); return {} }, getReceipt: async () => null, samples: 0, readVenues: async () => fx('labs-stats'), probe: async () => false })
+  assert.equal(failing.zaydenPricing.__error, 'down')
+  assert.equal(failing.readAt.zaydenPricing, undefined)
 })
