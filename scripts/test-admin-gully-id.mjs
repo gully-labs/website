@@ -93,7 +93,7 @@ const call = (p, { cookie, bearer, method = 'GET' } = {}) => get(p, { method, bo
 try {
   {
     const c = await get('/api/admin/auth/config')
-    check('config: public, Gully ID on with the issuer and client gully-labs, break-glass on, list size only', c.status === 200 && c.data.gullyId.enabled === true && c.data.gullyId.clientId === 'gully-labs' && c.data.gullyId.issuer === ISSUER && c.data.gullyId.allowlisted === 2 && c.data.passwordLogin === true && !c.text.includes(OWNER), c.text)
+    check('config: public, Oriden on with the issuer and client gully-labs, break-glass on, list size only', c.status === 200 && c.data.gullyId.enabled === true && c.data.gullyId.clientId === 'gully-labs' && c.data.gullyId.issuer === ISSUER && c.data.gullyId.allowlisted === 2 && c.data.passwordLogin === true && !c.text.includes(OWNER), c.text)
   }
   {
     const { start, loc, q, tx } = await signIn({ sub: 'nobody' })
@@ -150,7 +150,7 @@ try {
   }
   check('break-glass on: ADMIN_TOKEN still opens the API', (await call('/api/admin/overview', { bearer: ADMIN })).status === 200)
   check('break-glass on: a wrong token is 401', (await call('/api/admin/overview', { bearer: 'y'.repeat(48) })).status === 401)
-  check('Gully ID routes exist only on the admin host', (await hostRequest(BASE, 'gullylabs.xyz', '/auth/gully/start')).status !== 302)
+  check('Oriden routes exist only on the admin host', (await hostRequest(BASE, 'gullylabs.xyz', '/auth/gully/start')).status !== 302)
 
   // ---- ADMIN_PASSWORD_LOGIN=off: the token stops working, Gully ID still does
   process.env.ADMIN_PASSWORD_LOGIN = 'off'
@@ -161,7 +161,7 @@ try {
     check('off: ADMIN_TOKEN is refused (401)', (await call('/api/admin/overview', { bearer: ADMIN })).status === 401)
     const cookie = sessionCookie((await signIn()).r)?.split(';')[0]
     const csrf = cookie && (await call('/api/admin/auth/session', { cookie })).data.csrf
-    check('off: an allowlisted Gully ID still gets in', !!cookie && (await call('/api/admin/overview', { cookie, bearer: csrf })).status === 200)
+    check('off: an allowlisted Oriden still gets in', !!cookie && (await call('/api/admin/overview', { cookie, bearer: csrf })).status === 200)
   }
   // ---- no way in: password off and an empty list -> 503 everywhere
   process.env.ADMIN_GULLY_SUBS = ''

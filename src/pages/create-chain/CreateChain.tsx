@@ -19,7 +19,7 @@ const STEPS = [
   { label: 'Chain', note: 'Name and id' },
   { label: 'Plan', note: 'Testnet and add-ons' },
   { label: 'Review', note: 'Check the request' },
-  { label: 'Sign in', note: 'With Gully ID' },
+  { label: 'Sign in', note: 'With Oriden' },
   { label: 'Confirm', note: 'Send the request' },
 ]
 const DRAFT = 'gl-chain-draft'
@@ -526,7 +526,7 @@ export function CreateChainPage() {
     if (!r.ok) return toastError('Could not sign in', { detail: r.error })
     setSignedIn(true)
     window.dispatchEvent(new CustomEvent(SESSION_EVENT, { detail: true }))
-    toastSuccess('Signed in with Gully ID')
+    toastSuccess('Signed in with Oriden')
   }, [])
   useEffect(() => {
     if (!isGullyIdReturn(window.location.search)) return
@@ -607,7 +607,7 @@ export function CreateChainPage() {
           {d.step === 1 && <PlanStep offer={offer} d={d} set={set} tab={tab} setTab={setTab} />}
           {d.step === 2 && <ReviewStep offer={offer} d={d} free={free} />}
           {d.step === 3 && (
-            <Card n={4} id="step-signin" title="Sign in with Gully ID" intro="Your request and its status stay with your Gully ID. Sign in with a passkey, a wallet or email.">
+            <Card n={4} id="step-signin" title="Sign in with Oriden" intro="Your request and its status stay with your Oriden account. Sign in with a passkey, a wallet or email.">
               {signedIn ? (
                 <p className="m-0 flex items-center gap-2 text-[14px] text-ink" data-testid="signed-in">
                   <CircleCheck size={18} className="text-green" aria-hidden />

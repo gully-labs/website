@@ -10,8 +10,8 @@ export const GULLY_ID_URL = 'https://gullyid.xyz'
 export const GULLY_ID_CLIENT_ID = 'gully-labs'
 /** SDK channel (gully-id spec: /sdk/v1.js), then the legacy URL. */
 export const GULLY_ID_SDK_PATHS = ['/sdk/v1.js', '/sdk.js']
-/** The official button, byte-identical to the Gully ID brand kit v1 (buttons/sign-in-with-gullyid-dark-m.svg). */
-export const GULLY_ID_BUTTON_SRC = '/brand/gullyid/sign-in-with-gullyid-dark-m.svg'
+/** The official button, byte-identical to the Oriden kit (buttons/sign-in-with-oriden-dark-m.svg). */
+export const GULLY_ID_BUTTON_SRC = '/brand/oriden/sign-in-with-oriden-dark-m.svg'
 
 type GullyClient = {
   signIn(o?: { mode?: 'popup' | 'redirect' | 'passkey' }): Promise<{ accessToken: string }>
@@ -25,7 +25,7 @@ function gullyClient(): Promise<GullyClient> {
   if (client) return client
   client = new Promise<GullyClient>((resolve, reject) => {
     const w = window as unknown as { GullyID?: GullySdk }
-    const ready = () => (w.GullyID ? resolve(w.GullyID.init({ clientId: GULLY_ID_CLIENT_ID, issuer: GULLY_ID_URL })) : reject(new Error('Gully ID did not load. Try again.')))
+    const ready = () => (w.GullyID ? resolve(w.GullyID.init({ clientId: GULLY_ID_CLIENT_ID, issuer: GULLY_ID_URL })) : reject(new Error('Oriden did not load. Try again.')))
     if (w.GullyID) return ready()
     // The stable 1.x channel first, then the legacy /sdk.js (1.2.0).
     const load = (paths: string[]) => {
@@ -33,7 +33,7 @@ function gullyClient(): Promise<GullyClient> {
       s.src = `${GULLY_ID_URL}${paths[0]}`
       s.async = true
       s.onload = ready
-      s.onerror = () => (paths.length > 1 ? load(paths.slice(1)) : reject(new Error('Gully ID is unreachable right now. Try again, or connect a wallet.')))
+      s.onerror = () => (paths.length > 1 ? load(paths.slice(1)) : reject(new Error('Oriden is unreachable right now. Try again, or connect a wallet.')))
       document.head.appendChild(s)
     }
     load(GULLY_ID_SDK_PATHS)
@@ -48,7 +48,7 @@ function gullyClient(): Promise<GullyClient> {
 export async function gullyIdAccessToken(): Promise<string> {
   const c = await gullyClient()
   const s = await c.signIn({ mode: 'popup' })
-  if (!s?.accessToken) throw new Error('Gully ID sign-in was cancelled.')
+  if (!s?.accessToken) throw new Error('Oriden sign-in was cancelled.')
   return s.accessToken
 }
 
@@ -70,12 +70,12 @@ export function GullyIdButton({ onClick, busy = false, disabled = false }: { onC
       type: 'button',
       onClick,
       disabled: busy || disabled,
-      'aria-label': 'Sign in with Gully ID',
+      'aria-label': 'Sign in with Oriden',
       'aria-busy': busy || undefined,
       'data-testid': 'gully-id-signin',
       className: 'inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00F7FC] disabled:cursor-default',
       style: busy ? { opacity: 0.6 } : undefined,
     },
-    createElement('img', { src: GULLY_ID_BUTTON_SRC, width: 222, height: 48, alt: 'Sign in with Gully ID', draggable: false, className: 'block h-12 w-auto' }),
+    createElement('img', { src: GULLY_ID_BUTTON_SRC, width: 216, height: 56, alt: 'Sign in with Oriden', draggable: false, className: 'block h-14 w-auto' }),
   )
 }

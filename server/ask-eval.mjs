@@ -33,7 +33,7 @@ export const EVAL_SET = [
   { id: 'core', q: 'What is Gully Core?', needs: 'remote', checks: ['cite'], url: /gullycore|gully-core|core-sdk/ },
   { id: 'chain', q: 'What is Gully Chain?', checks: ['cite'], url: /gullychain|gully-chain|\/chains?|chain-kit/ },
   { id: 'chain-wallet', q: 'How do I add Gully Chain to my wallet?', needs: 'remote', checks: ['cite'], url: /docs\.gullychain\.xyz|gully-chain/ },
-  { id: 'gully-id', q: 'What is Gully ID and how do I sign in with it?', needs: 'remote', checks: ['cite'], url: /gullyid|gully-id/ },
+  { id: 'gully-id', q: 'What is Oriden and how do I sign in with it?', needs: 'remote', checks: ['cite'], url: /gullyid|gully-id/ },
   { id: 'rpc', q: 'How do I get an RPC endpoint from Gully RPC?', needs: 'remote', checks: ['cite'], url: /gullyrpc|gully-rpc/ },
   { id: 'kre8', q: 'What is kre8?', needs: 'remote', checks: ['cite'], url: /kre8/ },
   { id: 'swoop', q: 'How does a creator earn with Swoop Ads?', needs: 'remote', checks: ['cite'], url: /swoopads|swoop/ },

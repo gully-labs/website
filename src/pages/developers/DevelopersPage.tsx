@@ -51,7 +51,7 @@ function SignedOut({ connect, busy, gully, gullyBusy, gullyOn = true }: { connec
         {gullyOn && <GullyIdButton onClick={gully} busy={gullyBusy} disabled={busy} />}
         {gullyOn && gullyBusy && (
           <p className="m-0 text-center font-mono text-[12px] text-faint" role="status">
-            Waiting for Gully ID…
+            Waiting for Oriden…
           </p>
         )}
         <button type="button" onClick={connect} disabled={busy} data-focus-fallback data-testid="connect-wallet" className={`${gullyOn ? pillLine : pillGold} min-h-11 w-full text-[15px] disabled:opacity-70`}>
@@ -131,7 +131,7 @@ export function DevelopersPage() {
     try {
       await gullyExchange(await gullyIdAccessToken())
     } catch (e) {
-      setError(e instanceof Error && e.message ? e.message : 'Gully ID sign-in failed. Try again.')
+      setError(e instanceof Error && e.message ? e.message : 'Oriden sign-in failed. Try again.')
     } finally {
       setGullyBusy(false)
     }
@@ -141,7 +141,7 @@ export function DevelopersPage() {
     if (!isGullyIdReturn(window.location.search)) return
     gullyIdRedirectToken()
       .then((t) => (t ? gullyExchange(t) : undefined))
-      .catch((e) => setError(e instanceof Error && e.message ? e.message : 'Gully ID sign-in failed. Try again.'))
+      .catch((e) => setError(e instanceof Error && e.message ? e.message : 'Oriden sign-in failed. Try again.'))
       .finally(() => setGullyBusy(false))
   }, [gullyExchange])
 

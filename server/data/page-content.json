@@ -105,23 +105,23 @@
    "note": "No Gully Multisig kit exists. Its own site (gullymultisig.xyz, redesigned 2026-11-22) uses the Gully Labs kit mark, so this site draws the same file, not the Gully Chain G."
   },
   "id": {
-   "name": "Gully ID",
-   "kit": "Gully ID brand kit v1 (2026-10-28), cyan lynx",
+   "name": "Oriden",
+   "kit": "Oriden kit (ex Gully ID, frozen 2026-12-18): ivory #F6F2EC, violet #D8A4F0 on dark, #7A2C8E on light",
    "ownKit": true,
    "icon": {
-    "src": "/brand/hub/icons/gully-id.svg",
-    "source": "Desktop/GULLY LABS GRAPHICS/Gully ID/brand-kit/icon/gullyid-app-icon.svg",
-    "sha256": "620228e8ee1ca88103ec731334144ef955ebf453e03c2c23bf0c5454d8e86f34",
-    "w": 1024,
-    "h": 1024,
-    "ground": false
+    "src": "/brand/oriden/oriden-icon-square-light.svg",
+    "source": "gully-protocol design/oriden-rename-2026-12-18/kit/icon/oriden-icon-square-light.svg",
+    "sha256": "ee804b1ded9190808711030da8e3f732b4e6f4c7231550256039cbfd8d38df70",
+    "w": 64,
+    "h": 64,
+    "ground": true
    },
    "logo": {
-    "src": "/brand/gullyid/gullyid-lockup-on-dark.svg",
-    "source": "Desktop/GULLY LABS GRAPHICS/Gully ID/brand-kit/logo/gullyid-lockup-on-dark.svg",
-    "sha256": "f21e59f3690c25c3a10a4fc78d39c97e57a13c21a4d7b034d4ad9a32f3212c63",
-    "w": 1661.47,
-    "h": 491.14
+    "src": "/brand/oriden/oriden-lockup-horizontal-on-dark.svg",
+    "source": "gully-protocol design/oriden-rename-2026-12-18/kit/logo/oriden-lockup-horizontal-on-dark.svg",
+    "sha256": "98ec4ba14e68ea3c4872956d603a70d40058997c1c248c208ccd69d0a0706861",
+    "w": 375.75,
+    "h": 72.75
    }
   },
   "pay": {
@@ -445,7 +445,7 @@
    ],
    [
     "/gully-id",
-    "Gully ID sign-in"
+    "Oriden sign-in"
    ],
    [
     "/services#contact",
@@ -490,7 +490,7 @@
      ],
      [
       "/products/gully-id",
-      "Gully ID"
+      "Oriden"
      ],
      [
       "/products/pay",
@@ -598,11 +598,11 @@
   ],
   "/projects": [
    "Projects: everything else we build · Gully Labs",
-   "Every Gully Labs project, read live: Gully Core, Gully Chain, kre8, Swoop Ads, Cairn, Gully Pay, Gully ID, Gully RPC, HolderMaps, Gully Security and more."
+   "Every Gully Labs project, read live: Gully Core, Gully Chain, kre8, Swoop Ads, Cairn, Gully Pay, Oriden, Gully RPC, HolderMaps, Gully Security and more."
   ],
   "/downloads": [
    "Downloads: every Gully app, plugin and package · Gully Labs",
-   "Packages, plugins and apps for Gully Core, Gully Chain, Gully ID, Gully Pay, Swoop Ads, kre8 and Gully AI, with versions, checksums and what is coming soon."
+   "Packages, plugins and apps for Gully Core, Gully Chain, Oriden, Gully Pay, Swoop Ads, kre8 and Gully AI, with versions, checksums and what is coming soon."
   ],
   "/explain": [
    "Explain a transaction in plain words · Gully Labs",
@@ -677,15 +677,15 @@
    "What launchpads, wallets, explorers and chains get from Gully Labs: the embeddable Holder Map, the Gully Score badge, the SDK and launch webhooks."
   ],
   "/gully-id": [
-   "Gully ID: the Gully Labs sign-in service · Gully Labs",
-   "Gully ID (gullyid.xyz) is the sign-in and wallet service built and run by Gully Labs: one passkey for every Gully app, never a seed phrase or a key."
+   "Oriden: the Gully Labs sign-in service · Gully Labs",
+   "Oriden (gullyid.xyz) is the sign-in and wallet service built and run by Gully Labs: one passkey for every Gully app, never a seed phrase or a key."
   ],
   "/about": [
    "About · Gully Labs",
    "Gully Labs is a blockchain development company that designs, builds and releases Web3 products under its own name, and builds for other teams too."
   ],
   "/products/gully-id": [
-   "Gully ID · Gully Labs",
+   "Oriden · Gully Labs",
    "Passwordless sign-in for any app: passkeys, wallets and email over OpenID Connect, with per-app consent. Live charts on this page."
   ],
   "/products/safe": [
@@ -1737,7 +1737,7 @@
  },
  "product": {
   "gully-id": {
-   "name": "Gully ID",
+   "name": "Oriden",
    "line": "Passwordless sign-in for any app: passkeys, wallets and email over OpenID Connect, with per-app consent.",
    "url": "https://gullyid.xyz",
    "urlLabel": "gullyid.xyz",
@@ -1757,7 +1757,7 @@
     },
     {
      "t": "Standard OpenID Connect",
-     "d": "Any app or website adds it like any OIDC provider, or with the Sign in with Gully SDK."
+     "d": "Any app or website adds it like any OIDC provider, or with the Sign in with Oriden SDK."
     },
     {
      "t": "Per-app consent",
@@ -1797,7 +1797,7 @@
      "Coming: the provider keys are pending."
     ],
     [
-     "Does Gully ID support Gully Chain?",
+     "Does Oriden support Gully Chain?",
      "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
     ]
    ]
@@ -1830,8 +1830,8 @@
      "d": "Anubis Network, Robinhood Chain and Kinetiq Elysium: Gully runs its own Safe transaction service for each, with a chain switcher in the app."
     },
     {
-     "t": "Gully ID as a signer",
-     "d": "A Gully ID passkey wallet can sign as one of the owners."
+     "t": "Oriden as a signer",
+     "d": "An Oriden passkey wallet can sign as one of the owners."
     }
    ],
    "how": [
@@ -2355,7 +2355,7 @@
  },
  "hub": [
   [
-   "Gully ID",
+   "Oriden",
    "https://gullyid.xyz"
   ],
   [
@@ -2448,7 +2448,7 @@
    {
     "key": "pay-with-gully",
     "name": "Pay with Gully",
-    "line": "One-tap checkout from a Gully ID wallet, open on Base, BNB Chain and Robinhood Chain. The buyer pays a small network fee.",
+    "line": "One-tap checkout from an Oriden wallet, open on Base, BNB Chain and Robinhood Chain. The buyer pays a small network fee.",
     "state": "Live",
     "href": "https://gullypay.xyz/docs/checkout/pay-with-gully",
     "icon": "/brand/hub/icons/pay.png"
@@ -2463,11 +2463,11 @@
    },
    {
     "key": "gid",
-    "name": "Gully ID sign-in and wallet",
+    "name": "Oriden sign-in and wallet",
     "line": "Email, wallet, Solana or passkey sign-in. One wallet address on Ethereum, Base, BNB Chain, Robinhood Chain and Kinetiq Elysium, with Solana balances from a linked wallet.",
     "state": "Live",
     "href": "https://gullyid.xyz",
-    "icon": "/brand/hub/icons/gully-id.svg"
+    "icon": "/brand/oriden/oriden-icon-square-light.svg"
    },
    {
     "key": "cairn",
@@ -2504,7 +2504,7 @@
    {
     "key": "chain-app",
     "name": "Gully Chain app",
-    "line": "Open now: wallet, swap, apps, quests and your .gully name with one Gully ID.",
+    "line": "Open now: wallet, swap, apps, quests and your .gully name with one Oriden account.",
     "state": "Live",
     "href": "https://app.gullychain.xyz",
     "icon": "/brand/web/logos/gc-icon.svg"
@@ -2760,7 +2760,7 @@
    },
    {
     "q": "Do I need an account?",
-    "a": "Not for the free tools: the stock token tracker, Holder Map and the contract score open without signing in. The app needs a sign-in with a wallet or Gully ID. There is no form and no password."
+    "a": "Not for the free tools: the stock token tracker, Holder Map and the contract score open without signing in. The app needs a sign-in with a wallet or Oriden. There is no form and no password."
    },
    {
     "q": "How do I pay?",
@@ -2782,9 +2782,9 @@
   "products": [
    {
     "key": "id",
-    "name": "Gully ID",
+    "name": "Oriden",
     "line": "Passwordless sign-in for any app.",
-    "icon": "/brand/hub/icons/gully-id.svg",
+    "icon": "/brand/oriden/oriden-icon-square-light.svg",
     "label": "Live",
     "fact": "Passkeys, wallets, email",
     "href": "/products/gully-id"
@@ -3038,7 +3038,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "The tracker, its API and widget, plans and alerts, Gully Analytics, Gully Pay, Chain Kit, Gully Chain, Gully Core, kre8, Gully ID, Gully RPC, Gully IPFS, Swoop Ads and our other projects. Answers come from our public docs and site, with the sources linked, and live figures where they matter.",
+      "The tracker, its API and widget, plans and alerts, Gully Analytics, Gully Pay, Chain Kit, Gully Chain, Gully Core, kre8, Oriden, Gully RPC, Gully IPFS, Swoop Ads and our other projects. Answers come from our public docs and site, with the sources linked, and live figures where they matter.",
       "Gully AI reads these live when you ask about a stock. Press a bar to open its page."
      ],
      "list": [],
@@ -3359,13 +3359,13 @@
    ]
   },
   "/gully-id": {
-   "h1": "Gully ID is our sign-in service",
+   "h1": "Oriden is our sign-in service",
    "sections": [
     {
      "h": null,
      "level": 2,
      "p": [
-      "Gully ID runs at gullyid.xyz. It is built and operated by Gully Labs, the company behind this site. Every Gully product sends you there to sign in with an email code, a wallet, Sign in with Solana or a passkey, then brings you back. It is the only official Gully ID address.",
+      "Oriden runs at gullyid.xyz. It is built and operated by Gully Labs, the company behind this site. Every Gully product sends you there to sign in with an email code, a wallet, Sign in with Solana or a passkey, then brings you back. It is the only official Oriden address.",
       "Money actions always ask for your passkey or wallet. No phone-number sign-in."
      ],
      "list": [],
@@ -3376,7 +3376,7 @@
      "h": "What it does",
      "level": 2,
      "p": [
-      "One sign-in for every Gully app over standard OpenID Connect. Passkeys first (Face ID, a fingerprint or a security key), so there is no password to steal. Each app only gets what you approve. Your Gully Wallet is a smart account on Gully Chain controlled by your passkey; Gully Labs never holds a key that can move your funds."
+      "One sign-in for every Gully app over standard OpenID Connect. Passkeys first (Face ID, a fingerprint or a security key), so there is no password to steal. Each app only gets what you approve. Your Oriden Wallet is a smart account on Gully Chain controlled by your passkey; Gully Labs never holds a key that can move your funds."
      ],
      "list": [],
      "links": [],
@@ -3386,7 +3386,7 @@
      "h": "How to recognise it",
      "level": 2,
      "p": [
-      "Gully ID never asks for your seed phrase, recovery phrase or private key. Anyone who does is not Gully ID. Sign in only when the address bar shows gullyid.xyz. Report a fake site or a vulnerability to team@gullylabs.xyz."
+      "Oriden never asks for your seed phrase, recovery phrase or private key. Anyone who does is not Oriden. Sign in only when the address bar shows gullyid.xyz. Report a fake site or a vulnerability to team@gullylabs.xyz."
      ],
      "list": [],
      "links": [],
@@ -4992,7 +4992,7 @@
      "h": "Everything in the app",
      "level": 2,
      "p": [
-      "Sign in once with a wallet or Gully ID, then pick what you need."
+      "Sign in once with a wallet or Oriden, then pick what you need."
      ],
      "list": [],
      "links": [],
@@ -5219,7 +5219,7 @@
      "h": "Do I need an account?",
      "level": 3,
      "p": [
-      "Not for the free tools: the stock token tracker, Holder Map and the contract score open without signing in. The app needs a sign-in with a wallet or Gully ID. There is no form and no password."
+      "Not for the free tools: the stock token tracker, Holder Map and the contract score open without signing in. The app needs a sign-in with a wallet or Oriden. There is no form and no password."
      ],
      "list": [],
      "links": [],
@@ -5309,7 +5309,7 @@
      "links": [
       [
        "/products/gully-id",
-       "Gully ID: Passwordless sign-in for any app: passkeys, wallets and email over OpenID Connect, with per-app consent."
+       "Oriden: Passwordless sign-in for any app: passkeys, wallets and email over OpenID Connect, with per-app consent."
       ],
       [
        "/products/safe",
@@ -5432,11 +5432,11 @@
      "qa": []
     },
     {
-     "h": "Gully ID and Gully Pay",
+     "h": "Oriden and Gully Pay",
      "level": 2,
      "p": [],
      "list": [
-      "@gullylabs/id: Sign in with Gully ID. Version 0.1.0.",
+      "@gullylabs/id: Sign in with Oriden. Version 0.1.0.",
       "@gullylabs/pay: Accept payments through Gully Pay. Version 0.1.1.",
       "Gully Lens for Chrome: coming soon. Explain a transaction, contract or signature in plain words before you sign. Read-only."
      ],
@@ -5555,7 +5555,7 @@
    ]
   },
   "/products/gully-id": {
-   "h1": "Gully ID",
+   "h1": "Oriden",
    "crumbs": [
     [
      "/projects",
@@ -5577,7 +5577,7 @@
       ],
       [
        "https://gullyid.xyz/developers",
-       "Gully ID docs"
+       "Oriden docs"
       ]
      ],
      "qa": []
@@ -5588,7 +5588,7 @@
      "p": [],
      "list": [
       "Passkeys, wallets and email: Sign in with a passkey, a wallet (SIWE) or an email code. No passwords.",
-      "Standard OpenID Connect: Any app or website adds it like any OIDC provider, or with the Sign in with Gully SDK.",
+      "Standard OpenID Connect: Any app or website adds it like any OIDC provider, or with the Sign in with Oriden SDK.",
       "Per-app consent: People choose what each app receives; recovery is slow and visible.",
       "Developer console: Register apps, set redirect URIs and see sign-ins at gullyid.xyz/developers/console."
      ],
@@ -5637,7 +5637,7 @@
        "Coming: the provider keys are pending."
       ],
       [
-       "Does Gully ID support Gully Chain?",
+       "Does Oriden support Gully Chain?",
        "Yes. Every Gully product supports Gully Chain. Where the chain stands today is on gullychain.xyz."
       ]
      ]
@@ -5705,7 +5705,7 @@
       "M-of-N signing: Any number of owners and a threshold you choose.",
       "Team treasuries: Hold launch proceeds and protocol fees under shared control.",
       "Where it runs: Anubis Network, Robinhood Chain and Kinetiq Elysium: Gully runs its own Safe transaction service for each, with a chain switcher in the app.",
-      "Gully ID as a signer: A Gully ID passkey wallet can sign as one of the owners."
+      "Oriden as a signer: An Oriden passkey wallet can sign as one of the owners."
      ],
      "links": [],
      "qa": []
@@ -5769,7 +5769,7 @@
       ],
       [
        "/products/gully-id",
-       "Gully ID"
+       "Oriden"
       ],
       [
        "/products",
@@ -6648,7 +6648,7 @@
       ],
       [
        "/products/gully-id",
-       "Gully ID"
+       "Oriden"
       ]
      ],
      "qa": []

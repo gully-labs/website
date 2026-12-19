@@ -21,7 +21,7 @@ export const COVERED_MIN = 8
 export const PRODUCTS = [
   { id: 'swoop', name: 'Swoop Ads', re: /swoopads|swoop ads|\bswoop\b/i, page: 'https://docs.swoopads.xyz' },
   { id: 'kre8', name: 'kre8', re: /kre8/i, page: 'https://kre8.fun' },
-  { id: 'gully-id', name: 'Gully ID', re: /gullyid|gully id|passkey sign-in/i, page: 'https://gullyid.xyz' },
+  { id: 'gully-id', name: 'Oriden', re: /gullyid|gully id|passkey sign-in/i, page: 'https://gullyid.xyz' },
   { id: 'gully-rpc', name: 'Gully RPC', re: /gullyrpc|gully rpc/i, page: 'https://gullyrpc.xyz' },
   { id: 'multisig', name: 'Gully Multisig', re: /gullymultisig|multisig/i, page: 'https://gullymultisig.xyz' },
   { id: 'gully-core', name: 'Gully Core', re: /gullycore|gully core|core-sdk|\/gully-core/i, page: 'https://gullycore.xyz' },

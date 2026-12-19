@@ -219,7 +219,7 @@ export async function handleIntegrationsAdmin(req, res, url) {
   if (act) {
     if (req.method !== 'POST') return json(res, 405, { error: 'POST only' }, { Allow: 'POST' }), true
     if (!BOT_GROUPS.some((g) => g.actions?.some((a) => a.id === act))) return json(res, 404, { error: 'not found' }), true
-    if (!s) return json(res, 403, { code: 'gully_id_required', error: 'Sign in with Gully ID first. The admin token cannot.' }), true
+    if (!s) return json(res, 403, { code: 'gully_id_required', error: 'Sign in with Oriden first. The admin token cannot.' }), true
     if (!stepUpUntil(s)) return json(res, 401, { code: 'step_up_required', error: 'Confirm with your passkey first (valid 5 minutes).', stepup: '/auth/gully/stepup' }), true
     if (!writes.take(s.sub)) return json(res, 429, { code: 'rate_limited', error: 'Too many changes. Wait a few minutes.' }), true
     const r = await runBotAction(act, (n) => botSetting(n), checkFetch())
@@ -245,7 +245,7 @@ export async function handleIntegrationsAdmin(req, res, url) {
     audit(s?.sub, name.slice(0, 64), action, 'refused', 'not_allowed')
     return json(res, 404, { code: 'unknown_name', error: 'That setting is not one of the integrations.' }), true
   }
-  if (!s) return json(res, 403, { code: 'gully_id_required', error: 'Sign in with Gully ID to change integrations. The admin token cannot.' }), true
+  if (!s) return json(res, 403, { code: 'gully_id_required', error: 'Sign in with Oriden to change integrations. The admin token cannot.' }), true
   if (!stepUpUntil(s)) return json(res, 401, { code: 'step_up_required', error: 'Confirm with your passkey first (valid 5 minutes).', stepup: '/auth/gully/stepup' }), true
   if (!writes.take(s.sub)) return json(res, 429, { code: 'rate_limited', error: 'Too many changes. Wait a few minutes.' }), true
   try {

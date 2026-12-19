@@ -100,7 +100,7 @@ export function commandScopes() {
   const base = [{ command: 'ask', description: 'Ask Zayden (Gully AI)' }, { command: 'help', description: 'What Zayden can do' }]
   return [
     { scope: { type: 'default' }, commands: base },
-    { scope: { type: 'all_private_chats' }, commands: [...base, { command: 'link', description: 'Link your Gully ID' }, { command: 'credits', description: 'Your Gully AI credits' }, { command: 'memory', description: 'Turn chat memory on or off' }, { command: 'menu', description: 'Main menu' }] },
+    { scope: { type: 'all_private_chats' }, commands: [...base, { command: 'link', description: 'Link your Oriden account' }, { command: 'credits', description: 'Your Gully AI credits' }, { command: 'memory', description: 'Turn chat memory on or off' }, { command: 'menu', description: 'Main menu' }] },
     { scope: { type: 'all_group_chats' }, commands: base },
     { scope: { type: 'all_chat_administrators' }, commands: [...base, { command: 'aisettings', description: 'Gully AI settings for this group' }] },
   ]

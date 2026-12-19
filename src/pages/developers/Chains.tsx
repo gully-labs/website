@@ -73,9 +73,9 @@ function OfferLine({ offer }: { offer: Offer | null }) {
 function NeedsGullyId() {
   return (
     <section className={`${panel} items-start gap-3`} style={rise(1)} data-testid="chains-needs-gully-id">
-      <h2 className={panelTitle}>Your chain orders are tied to your Gully ID</h2>
+      <h2 className={panelTitle}>Your chain orders are tied to your Oriden account</h2>
       <p className="m-0 max-w-[560px] text-[14px] leading-[1.55] text-muted">
-        This workspace is signed in with a wallet. Chain orders live under the Gully ID that placed them, so they do not show here. Sign out and sign in with Gully ID to see them, or start a new chain: the order flow signs in with Gully ID itself.
+        This workspace is signed in with a wallet. Chain orders live under the Oriden account that placed them, so they do not show here. Sign out and sign in with Oriden to see them, or start a new chain: the order flow signs in with Oriden itself.
       </p>
       <div className="flex flex-wrap gap-2">
         <a href="/create-chain" className={`${pillGold} min-h-11`}>
@@ -132,7 +132,7 @@ export function ChainsTab() {
   const list = orders.data?.orders ?? null
   const live = list?.filter((o) => o.status === 'live').length ?? 0
   const open = list?.filter((o) => o.status === 'paid' || o.status === 'setting_up' || o.status === 'awaiting_payment').length ?? 0
-  const status: Status = gid === null ? { tone: 'checking', text: 'checking…' } : gid === false ? { tone: 'idle', text: 'Gully ID needed' } : !list ? (orders.error || orders.timedOut ? { tone: 'down', text: 'unreadable' } : { tone: 'checking', text: 'reading' }) : live ? { tone: 'live', text: `${live} live${open ? ` · ${open} in progress` : ''}` } : open ? { tone: 'idle', text: `${open} in progress` } : { tone: 'idle', text: 'no chains yet' }
+  const status: Status = gid === null ? { tone: 'checking', text: 'checking…' } : gid === false ? { tone: 'idle', text: 'Oriden needed' } : !list ? (orders.error || orders.timedOut ? { tone: 'down', text: 'unreadable' } : { tone: 'checking', text: 'reading' }) : live ? { tone: 'live', text: `${live} live${open ? ` · ${open} in progress` : ''}` } : open ? { tone: 'idle', text: `${open} in progress` } : { tone: 'idle', text: 'no chains yet' }
   const err = list ? null : (orders.error ?? (orders.timedOut ? 'no answer in time' : null))
 
   return (

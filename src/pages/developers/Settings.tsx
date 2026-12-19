@@ -41,7 +41,7 @@ export function SettingsTab({ section }: { section: string | null }) {
   }, [section, setSub])
   return (
     <div className="flex flex-col gap-4">
-      <ServiceHeader icon={SettingsIcon} title="Settings" desc="Your profile and Gully ID, this workspace's company details, signed-in devices and privacy." />
+      <ServiceHeader icon={SettingsIcon} title="Settings" desc="Your profile and Oriden, this workspace's company details, signed-in devices and privacy." />
       <SubTabs
         label="Settings sections"
         idBase="settings"
@@ -80,14 +80,14 @@ function GullyIdCard() {
         <Fingerprint size={18} className="text-gold" aria-hidden />
         <div className="flex flex-col gap-[2px]">
           <h2 id="gid-title" className={panelTitle}>
-            Gully ID
+            Oriden
           </h2>
           <span className={mono}>one sign-in for every Gully app</span>
         </div>
       </div>
-      <p className="m-0 text-[14px] leading-[1.6] text-ink-2">Passkeys, account recovery and the apps connected to your Gully ID are managed at gullyid.xyz. Signing in there with a passkey signs you in here too; the devices signed into this app are listed under Sessions.</p>
+      <p className="m-0 text-[14px] leading-[1.6] text-ink-2">Passkeys, account recovery and the apps connected to your Oriden account are managed at gullyid.xyz. Signing in there with a passkey signs you in here too; the devices signed into this app are listed under Sessions.</p>
       <ExtLink href={GULLY_ID_URL} className={`${pillSm} self-start`}>
-        Manage Gully ID <ExternalLink size={12} aria-hidden />
+        Manage Oriden <ExternalLink size={12} aria-hidden />
       </ExtLink>
     </section>
   )

@@ -144,13 +144,13 @@ export class GullyIdAdminLogin {
     const state = query.get('state') ?? '';
     const entry = state ? this.tx.get(state) : null;
     if (entry) this.tx.delete(state); // one use, whatever happens next
-    if (query.get('error')) return fail(401, 'idp_error', 'Gully ID did not complete the sign-in.');
+    if (query.get('error')) return fail(401, 'idp_error', 'Oriden did not complete the sign-in.');
     if (!entry || typeof txState !== 'string' || txState.length !== state.length || !timingSafeEqual(Buffer.from(txState), Buffer.from(state))) {
       return fail(400, 'bad_state', 'This sign-in link is stale or was not started here. Start again.');
     }
     if (this.now() - entry.t > TX_TTL_MS) return fail(400, 'bad_state', 'This sign-in took too long. Start again.');
     const code = query.get('code');
-    if (!code || code.length > 2048) return fail(400, 'no_code', 'Gully ID sent no code. Start again.');
+    if (!code || code.length > 2048) return fail(400, 'no_code', 'Oriden sent no code. Start again.');
 
     let tok;
     try {
@@ -161,32 +161,32 @@ export class GullyIdAdminLogin {
         redirect: 'error',
         signal: AbortSignal.timeout(8000),
       });
-      if (!r.ok) return fail(401, 'token_exchange', 'Gully ID refused the sign-in code. Start again.');
+      if (!r.ok) return fail(401, 'token_exchange', 'Oriden refused the sign-in code. Start again.');
       tok = await r.json();
     } catch {
-      return fail(503, 'gully_id_unavailable', 'Gully ID is unreachable right now. Try again.');
+      return fail(503, 'gully_id_unavailable', 'Oriden is unreachable right now. Try again.');
     }
-    if (!tok || typeof tok.access_token !== 'string' || !tok.access_token) return fail(401, 'token_exchange', 'Gully ID sent no access token.');
+    if (!tok || typeof tok.access_token !== 'string' || !tok.access_token) return fail(401, 'token_exchange', 'Oriden sent no access token.');
 
     const idt = decodeJwtPayload(tok.id_token);
     const aud = idt ? (Array.isArray(idt.aud) ? idt.aud : [idt.aud]) : [];
     if (!idt || idt.iss !== `${this.c.issuer}/` || !aud.includes(this.c.clientId) || idt.nonce !== entry.nonce || !(Number(idt.exp) * 1000 > this.now())) {
-      return fail(401, 'bad_id_token', 'The Gully ID token did not match this sign-in.');
+      return fail(401, 'bad_id_token', 'The Oriden token did not match this sign-in.');
     }
 
     let prof;
     try {
       const r = await this.fetch(`${this.c.issuer}/v1/profile`, { headers: { authorization: `Bearer ${tok.access_token}`, accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(8000) });
       if (r.status === 401 || r.status === 403) return fail(401, 'token_invalid', 'Gully sign-in failed or expired.');
-      if (!r.ok) return fail(503, 'gully_id_unavailable', 'Gully ID is unavailable right now. Try again.');
+      if (!r.ok) return fail(503, 'gully_id_unavailable', 'Oriden is unavailable right now. Try again.');
       prof = await r.json();
     } catch {
-      return fail(503, 'gully_id_unavailable', 'Gully ID is unreachable right now. Try again.');
+      return fail(503, 'gully_id_unavailable', 'Oriden is unreachable right now. Try again.');
     }
     if (!prof || typeof prof.sub !== 'string' || !prof.sub || prof.sub.length > 128) return fail(401, 'token_invalid', 'Gully sign-in failed or expired.');
-    if (prof.client !== this.c.clientId) return { ...fail(401, 'wrong_client', 'This Gully ID sign-in was not made for this console.'), sub: prof.sub };
-    if (idt.sub !== prof.sub) return { ...fail(401, 'bad_id_token', 'The Gully ID token did not match this sign-in.'), sub: prof.sub };
-    if (!this.c.subs.has(prof.sub)) return { ...fail(403, 'not_allowlisted', 'This Gully ID account is not on the admin allowlist.'), sub: prof.sub };
+    if (prof.client !== this.c.clientId) return { ...fail(401, 'wrong_client', 'This Oriden sign-in was not made for this console.'), sub: prof.sub };
+    if (idt.sub !== prof.sub) return { ...fail(401, 'bad_id_token', 'The Oriden token did not match this sign-in.'), sub: prof.sub };
+    if (!this.c.subs.has(prof.sub)) return { ...fail(403, 'not_allowlisted', 'This Oriden account is not on the admin allowlist.'), sub: prof.sub };
     return { ok: true, sub: prof.sub, name: typeof (prof.gullyName || prof.name) === 'string' ? String(prof.gullyName || prof.name).slice(0, 64) : null };
   }
 }

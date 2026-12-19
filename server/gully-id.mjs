@@ -36,22 +36,22 @@ const fail = (status, code, error) => ({ ok: false, status, code, error })
  * `address` is the main wallet, lower-cased.
  */
 export async function gullyIdWallet(accessToken, { config = gullyIdConfig(), fetchImpl = fetch } = {}) {
-  if (typeof accessToken !== 'string' || !accessToken.trim() || accessToken.length > 4096) return fail(401, 'gully-token-invalid', 'Gully ID sign-in failed or expired. Try again.')
+  if (typeof accessToken !== 'string' || !accessToken.trim() || accessToken.length > 4096) return fail(401, 'gully-token-invalid', 'Oriden sign-in failed or expired. Try again.')
   let r
   try {
     r = await fetchImpl(`${config.url}/v1/profile`, { headers: { authorization: `Bearer ${accessToken.trim()}`, accept: 'application/json' }, signal: AbortSignal.timeout(6000) })
   } catch {
-    return fail(503, 'gully-id-unavailable', 'Gully ID is unreachable right now. Try again, or connect a wallet.')
+    return fail(503, 'gully-id-unavailable', 'Oriden is unreachable right now. Try again, or connect a wallet.')
   }
-  if (r.status === 401 || r.status === 403) return fail(401, 'gully-token-invalid', 'Gully ID sign-in failed or expired. Try again.')
-  if (!r.ok) return fail(503, 'gully-id-unavailable', 'Gully ID is unavailable right now. Try again, or connect a wallet.')
+  if (r.status === 401 || r.status === 403) return fail(401, 'gully-token-invalid', 'Oriden sign-in failed or expired. Try again.')
+  if (!r.ok) return fail(503, 'gully-id-unavailable', 'Oriden is unavailable right now. Try again, or connect a wallet.')
   const p = await r.json().catch(() => null)
-  if (!p || typeof p.sub !== 'string' || !p.sub || p.sub.length > 64) return fail(401, 'gully-token-invalid', 'Gully ID sign-in failed or expired. Try again.')
+  if (!p || typeof p.sub !== 'string' || !p.sub || p.sub.length > 64) return fail(401, 'gully-token-invalid', 'Oriden sign-in failed or expired. Try again.')
   // A token issued to another Gully app must not open this one (Gully ID returns the client it was issued to).
-  if (p.client !== config.clientId) return fail(401, 'gully-wrong-client', 'This Gully ID sign-in was made for another app. Sign in again.')
+  if (p.client !== config.clientId) return fail(401, 'gully-wrong-client', 'This Oriden sign-in was made for another app. Sign in again.')
   const address = typeof p.wallet?.address === 'string' ? p.wallet.address.toLowerCase() : ''
   if (!/^0x[0-9a-f]{40}$/.test(address)) {
-    return fail(409, 'gully-no-wallet', 'Your Gully ID has no wallet yet. Open gullyid.xyz, add a passkey wallet, then sign in again.')
+    return fail(409, 'gully-no-wallet', 'Your Oriden account has no wallet yet. Open gullyid.xyz, add a passkey wallet, then sign in again.')
   }
   return { ok: true, sub: p.sub, address, name: typeof p.gullyName === 'string' ? p.gullyName : null }
 }

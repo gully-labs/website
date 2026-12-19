@@ -80,7 +80,7 @@ const CORE_MAINNETS = GULLY_CORE.liveMainnets.length
 export const PRODUCTS: ProductDef[] = [
   {
     slug: 'gully-id',
-    name: 'Gully ID',
+    name: 'Oriden',
     group: 'labs',
     line: 'Passwordless sign-in for any app: passkeys, wallets and email over OpenID Connect, with per-app consent.',
     short: 'Passwordless sign-in for any app.',
@@ -93,7 +93,7 @@ export const PRODUCTS: ProductDef[] = [
     category: 'SecurityApplication',
     features: [
       { t: 'Passkeys, wallets and email', d: 'Sign in with a passkey, a wallet (SIWE) or an email code. No passwords.' },
-      { t: 'Standard OpenID Connect', d: 'Any app or website adds it like any OIDC provider, or with the Sign in with Gully SDK.' },
+      { t: 'Standard OpenID Connect', d: 'Any app or website adds it like any OIDC provider, or with the Sign in with Oriden SDK.' },
       { t: 'Per-app consent', d: 'People choose what each app receives; recovery is slow and visible.' },
       { t: 'Developer console', d: 'Register apps, set redirect URIs and see sign-ins at gullyid.xyz/developers/console.' },
     ],
@@ -222,7 +222,7 @@ export const PRODUCTS: ProductDef[] = [
       { t: 'M-of-N signing', d: 'Any number of owners and a threshold you choose.' },
       { t: 'Team treasuries', d: 'Hold launch proceeds and protocol fees under shared control.' },
       { t: 'Where it runs', d: `${MSIG_CHAINS}: Gully runs its own Safe transaction service for each, with a chain switcher in the app.` },
-      { t: 'Gully ID as a signer', d: 'A Gully ID passkey wallet can sign as one of the owners.' },
+      { t: 'Oriden as a signer', d: 'An Oriden passkey wallet can sign as one of the owners.' },
     ],
     how: [
       ['Create a multisig', 'Pick the chain, add owners and set the threshold.'],
@@ -503,14 +503,14 @@ export const PRODUCTS: ProductDef[] = [
       { t: 'Built on Gully Quests', d: 'OfferwallManager on Gully Chain testnet 485590 creates each offer as a quest in the Gully Quests QuestRegistry, verified on chain.' },
       { t: 'USDC or points', d: 'Players complete offers on Gully Chain and earn USDC or points from the advertiser’s budget.' },
       { t: 'Publishers earn a share', d: 'Any site or game embeds the wall with an iframe or offerwall.js and earns a share of every completion.' },
-      { t: 'Sign in with Gully ID', d: 'Players and advertisers sign in with Gully ID (gullyid.xyz): passkey, wallet or email.' },
+      { t: 'Sign in with Oriden', d: 'Players and advertisers sign in with Oriden (gullyid.xyz): passkey, wallet or email.' },
       { t: 'Funded through Gully Pay', d: 'Advertisers pay for campaigns through Gully Pay checkout (rolling out).' },
       { t: 'Open stats', d: 'Completions, payouts and players as public JSON at offers.kre8.fun/v1/stats; the figures on this page come from it.' },
     ],
     how: [
       ['Advertisers fund a campaign', 'Create offers in the dashboard and fund the budget through Gully Pay.'],
       ['Publishers embed the wall', 'Add a placement, then the iframe or offerwall.js on any page.'],
-      ['Players complete and earn', 'Sign in with Gully ID, do the task on Gully Chain, receive USDC or points.'],
+      ['Players complete and earn', 'Sign in with Oriden, do the task on Gully Chain, receive USDC or points.'],
     ],
     faq: [
       ['Which contracts run it?', 'OfferwallManager 0xD6a8c4151a7ED9865a540D20BDD42073DC9c74Bf on Gully Chain testnet 485590, built on the Gully Quests QuestRegistry 0xE3E57e15A9973281A8de2B3bedd512BE8C3813Bb.'],

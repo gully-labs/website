@@ -10,7 +10,7 @@ import { C, Callout, DocLink, DocPage, Ext, Fields, List, P, Section } from '../
 const sections = [
   { id: 'map', title: 'What integrates how' },
   { id: 'widgets', title: 'Holders, prices, badges' },
-  { id: 'id', title: 'Sign in with Gully ID' },
+  { id: 'id', title: 'Sign in with Oriden' },
   { id: 'pay', title: 'Payments: Gully Pay' },
   { id: 'chain', title: 'Gully Chain and Gully Core' },
   { id: 'security', title: 'Security reports' },
@@ -38,7 +38,7 @@ const SCRIPT = `<!-- no build step: one script tag, served from embed.gullylabs.
 <div data-gully-widget="ticker" data-chain="bsc"></div>
 <script src="https://embed.gullylabs.xyz/widget.js" async></script>`
 
-const ID = `<!-- Sign in with Gully ID: the hosted SDK, no package -->
+const ID = `<!-- Sign in with Oriden: the hosted SDK, no package -->
 <div id="gully-signin"></div>
 <script src="https://gullyid.xyz/sdk/v1.js" onload="
   const gid = GullyID.init({ clientId: 'your-client-id', redirectUri: location.origin + '/' })
@@ -63,7 +63,7 @@ export function IntegrateDocs() {
       slug="integrate"
       eyebrow="START · INTEGRATE"
       title="Integrate in 5 minutes"
-      description="Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Gully ID, Gully Pay, Gully Chain and Gully Security."
+      description="Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Oriden, Gully Pay, Gully Chain and Gully Security."
       lead="Every Gully product can be used from your own site or app today: three small packages on npm, hosted scripts that need no build step, and public HTTP APIs. This page lists what integrates how, with a quickstart each. Only what is published is given as an install line; what is still coming to npm says so."
       sections={sections}
     >
@@ -75,7 +75,7 @@ export function IntegrateDocs() {
             ['HolderMaps', <><C>@gullylabs/holders</C> on npm, or the <C>embed.gullylabs.xyz</C> script</>, <DocLink to="holder-map-integrate">Integrate the Holder Map</DocLink>],
             ['Stock token tracker', <><C>@gullylabs/tracker</C> and <C>@gullylabs/widget</C> on npm, the script, or the REST API</>, <DocLink to="sdk">SDK</DocLink>],
             ['Gully Score badge', 'An SVG badge and a widget, no package', <DocLink to="badges">Badges</DocLink>],
-            ['Gully ID', 'Hosted sign-in script or plain OIDC + PKCE', <Ext href="https://docs.gullychain.xyz/gully-id/">Gully ID sign-in</Ext>],
+            ['Oriden', 'Hosted sign-in script or plain OIDC + PKCE', <Ext href="https://docs.gullychain.xyz/gully-id/">Oriden sign-in</Ext>],
             ['Gully Pay', 'Public HTTP API: checkout, pay links, x402, webhooks', <Ext href="https://gullypay.xyz/docs">gullypay.xyz/docs</Ext>],
             ['Gully Chain and Gully Core', 'Chain id 485590 in any EVM library; Gully Core contracts and SDK from the chain docs', <Ext href="https://docs.gullychain.xyz/sdks/">docs.gullychain.xyz/sdks</Ext>],
             ['Gully Security', 'Public reports and scans on gullysecurity.xyz; the website API for scores', <DocLink to="gully-security">Gully Security</DocLink>],
@@ -100,11 +100,11 @@ export function IntegrateDocs() {
         </P>
       </Section>
 
-      <Section id="id" title="Sign in with Gully ID">
+      <Section id="id" title="Sign in with Oriden">
         <CodeBlock lang="html" code={ID} />
         <P>
-          Create the client in the <Ext href="https://gullyid.xyz/developers/console">Gully ID console</Ext>. The hosted script at <C>https://gullyid.xyz/sdk/v1.js</C> draws the official button and runs the flow; the id_token carries the user's wallet and{' '}
-          <C>.gully</C> name. Guide: <Ext href="https://docs.gullychain.xyz/gully-id/">Gully ID sign-in</Ext>.
+          Create the client in the <Ext href="https://gullyid.xyz/developers/console">Oriden console</Ext>. The hosted script at <C>https://gullyid.xyz/sdk/v1.js</C> draws the official button and runs the flow; the id_token carries the user's wallet and{' '}
+          <C>.gully</C> name. Guide: <Ext href="https://docs.gullychain.xyz/gully-id/">Oriden sign-in</Ext>.
         </P>
       </Section>
 

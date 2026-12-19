@@ -100,7 +100,7 @@ export function checkAdmin(req) {
   const { c, sessions } = state()
   const password = c.passwordLogin && tokenOk()
   const gully = c.gullyId && !!c.clientId && c.subs.size > 0
-  if (!password && !gully) return { ok: false, status: 503, error: 'The admin dashboard is disabled: set ADMIN_GULLY_SUBS (Sign in with Gully ID), or ADMIN_TOKEN with ADMIN_PASSWORD_LOGIN=on.', counts: false }
+  if (!password && !gully) return { ok: false, status: 503, error: 'The admin dashboard is disabled: set ADMIN_GULLY_SUBS (Sign in with Oriden), or ADMIN_TOKEN with ADMIN_PASSWORD_LOGIN=on.', counts: false }
   const b = bearer(req) ?? ''
   const s = sessions.get(cookieOf(req))
   if (s && same(b, s.csrf)) return { ok: true, via: s.via }
@@ -168,7 +168,7 @@ export async function handleGullyAdminRoute(req, res, url) {
   if (p !== '/auth/gully/start' && p !== '/auth/gully/callback' && p !== '/auth/gully/stepup') return false
   const { c, login, stepUp, sessions, origin, now } = state()
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'GET only' }), true
-  if (!login.enabled) return json(res, 404, { error: 'Sign in with Gully ID is turned off on this dashboard.' }), true
+  if (!login.enabled) return json(res, 404, { error: 'Sign in with Oriden is turned off on this dashboard.' }), true
   if (p === '/auth/gully/start') {
     const { location, state: s } = login.start(`${origin}/auth/gully/callback`)
     res.writeHead(302, { Location: location, 'Set-Cookie': txCookie(s, TX_PATH), 'Cache-Control': 'no-store' })
@@ -176,7 +176,7 @@ export async function handleGullyAdminRoute(req, res, url) {
   }
   if (p === '/auth/gully/stepup') {
     const s = sessions.get(cookieOf(req))
-    if (!s || s.via !== 'gully_id' || !s.sub) return page(res, 401, 'Sign in with Gully ID first', '<p>Confirming with a passkey needs a Gully ID admin session. The admin token cannot do it.</p>'), true
+    if (!s || s.via !== 'gully_id' || !s.sub) return page(res, 401, 'Sign in with Oriden first', '<p>Confirming with a passkey needs an Oriden admin session. The admin token cannot do it.</p>'), true
     const { location, state: tx } = stepUp.start(`${origin}/auth/gully/callback`)
     res.writeHead(302, { Location: location, 'Set-Cookie': txCookie(tx, TX_PATH), 'Cache-Control': 'no-store' })
     return res.end(), true
@@ -195,7 +195,7 @@ export async function handleGullyAdminRoute(req, res, url) {
   if (!r.ok) {
     logAuth(console, 'login', { result: 'fail', via: 'gully_id', code: r.code, sub: r.sub })
     // A refused account sees its own sub, so the owner can copy theirs into ADMIN_GULLY_SUBS (ops/DEPLOY.md).
-    const own = r.code === 'not_allowlisted' && r.sub ? `<p>Your Gully ID account id (sub):</p><code>${esc(r.sub)}</code><p>If this is the owner's account, add it to ADMIN_GULLY_SUBS in the server's .env and restart it.</p>` : ''
+    const own = r.code === 'not_allowlisted' && r.sub ? `<p>Your Oriden account id (sub):</p><code>${esc(r.sub)}</code><p>If this is the owner's account, add it to ADMIN_GULLY_SUBS in the server's .env and restart it.</p>` : ''
     return page(res, r.status, r.code === 'not_allowlisted' ? 'Not on the admin list' : 'Sign-in failed', `<p>${esc(r.message)}</p>${own}`, { 'Set-Cookie': clearTxCookie(TX_PATH) }), true
   }
   const s = sessions.create('gully_id', r.sub)

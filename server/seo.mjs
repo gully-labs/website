@@ -179,7 +179,7 @@ export function pricingChains() {
 
 const DOCS_PAGES = {
   '/': ['Gully Labs docs', 'Docs for Gully Labs: the stock token tracker on Robinhood Chain, BNB Chain and Solana, its public API, the widget and API keys, plus the Holder Map, Gully Score, Gully AI, the Telegram bot, swaps and status. Gully Chain, Gully Pay, Gully RPC and Gully Security have their own docs on their own domains.'],
-  '/integrate': ['Integrate in 5 minutes · Gully Labs docs', 'Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Gully ID, Gully Pay, Gully Chain and Gully Security.'],
+  '/integrate': ['Integrate in 5 minutes · Gully Labs docs', 'Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Oriden, Gully Pay, Gully Chain and Gully Security.'],
   '/methodology': ['Methodology · Gully Labs docs', 'How fair prices, onchain prices, gaps and staleness are read and computed for every tokenised stock.'],
   '/api': ['API reference · Gully Labs docs', 'The public tracker API: endpoints, fields, rate limits and errors. Free to call with no key.'],
   '/widget': ['Widget guide · Gully Labs docs', 'Embed the live tracker with one script tag: ticker, badge and table, with every option.'],
@@ -268,7 +268,7 @@ export const LEGAL_INDEX_LINKS = [
   ['/privacy', 'Gully Labs Privacy Policy'],
   ['/legal/merchant-terms', 'Gully Labs merchant terms'],
   ['/legal/scan-terms', 'Gully Labs security scan terms'],
-  ...[['HolderMaps', 'holdermaps.xyz'], ['Gully Chain', 'gullychain.xyz'], ['kre8.fun', 'kre8.fun'], ['Gully Pay', 'gullypay.xyz'], ['Gully ID', 'gullyid.xyz'], ['Gully RPC', 'gullyrpc.xyz'], ['Gully AI', 'gullyai.xyz'], ['Gully Security', 'gullysecurity.xyz']].flatMap(([n, d]) => [
+  ...[['HolderMaps', 'holdermaps.xyz'], ['Gully Chain', 'gullychain.xyz'], ['kre8.fun', 'kre8.fun'], ['Gully Pay', 'gullypay.xyz'], ['Oriden', 'gullyid.xyz'], ['Gully RPC', 'gullyrpc.xyz'], ['Gully AI', 'gullyai.xyz'], ['Gully Security', 'gullysecurity.xyz']].flatMap(([n, d]) => [
     [`https://${d}/terms`, `${n} Terms of Service`],
     [`https://${d}/privacy`, `${n} Privacy Policy`],
   ]),

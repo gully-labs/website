@@ -39,9 +39,9 @@ const { GullyIdButton, GULLY_ID_BUTTON_SRC, GULLY_ID_URL, GULLY_ID_CLIENT_ID, GU
 
 const html = renderToStaticMarkup(GullyIdButton({ onClick: () => {} }))
 // React 19 may hoist a <link rel="preload"> for the image ahead of the button.
-check('the Gully ID option renders as a button', /<button[^>]*type="button"[^>]*>\s*<img /.test(html), html.slice(0, 120))
-check('the button is labelled "Sign in with Gully ID"', html.includes('aria-label="Sign in with Gully ID"') && html.includes('alt="Sign in with Gully ID"'))
-check('the button shows the kit SVG', html.includes(`src="${GULLY_ID_BUTTON_SRC}"`) && GULLY_ID_BUTTON_SRC === '/brand/gullyid/sign-in-with-gullyid-dark-m.svg')
+check('the Oriden account option renders as a button', /<button[^>]*type="button"[^>]*>\s*<img /.test(html), html.slice(0, 120))
+check('the button is labelled "Sign in with Oriden"', html.includes('aria-label="Sign in with Oriden"') && html.includes('alt="Sign in with Oriden"'))
+check('the button shows the kit SVG', html.includes(`src="${GULLY_ID_BUTTON_SRC}"`) && GULLY_ID_BUTTON_SRC === '/brand/oriden/sign-in-with-oriden-dark-m.svg')
 const busy = renderToStaticMarkup(GullyIdButton({ onClick: () => {}, busy: true }))
 check('busy: disabled + aria-busy', busy.includes('disabled=""') && busy.includes('aria-busy="true"'))
 check('issuer is gullyid.xyz, client gully-labs', GULLY_ID_URL === 'https://gullyid.xyz' && GULLY_ID_CLIENT_ID === 'gully-labs')
@@ -49,12 +49,12 @@ check('SDK from /sdk/v1.js, then the legacy /sdk.js', GULLY_ID_SDK_PATHS.join(' 
 check('redirect return detected only with code + state', isGullyIdReturn('?code=a&state=b') && !isGullyIdReturn('?code=a') && !isGullyIdReturn(''))
 
 const page = fs.readFileSync(path.join(root, 'src/pages/developers/DevelopersPage.tsx'), 'utf8')
-check('the signed-out app page renders the Gully ID option first, Connect wallet under it', /<GullyIdButton onClick=\{gully\}/.test(page) && page.includes('gullyOn={session.gullyId !== false}') && page.indexOf('<GullyIdButton') < page.indexOf("'Connect wallet'"))
+check('the signed-out app page renders the Oriden account option first, Connect wallet under it', /<GullyIdButton onClick=\{gully\}/.test(page) && page.includes('gullyOn={session.gullyId !== false}') && page.indexOf('<GullyIdButton') < page.indexOf("'Connect wallet'"))
 
-// Brand kit v1 (gully-id docs/brand-kit.md): never redraw or re-export, copy byte-identically.
-const KIT_SHA = 'cba6285cfcc08f3b782f4199fec8a02665a179b85ee5b6f1d02a299047540046'
+// Oriden kit, buttons/sign-in-with-oriden-dark-m.svg: never redraw or re-export, copy byte-identically.
+const KIT_SHA = 'a2a0cbed271587831231191b95fe87af6bb9bce5c7ea8d6bdc3c4b54d75a28ac'
 const svg = fs.readFileSync(path.join(root, 'public', GULLY_ID_BUTTON_SRC))
-check('the button SVG is byte-identical to the Gully ID brand kit', crypto.createHash('sha256').update(svg).digest('hex') === KIT_SHA)
+check('the button SVG is byte-identical to the Oriden kit', crypto.createHash('sha256').update(svg).digest('hex') === KIT_SHA)
 
 /* ------------------------------------------------- the server --- */
 
@@ -87,10 +87,10 @@ const app = await hostRequest(BASE, 'app.gullylabs.xyz', '/')
 const appCsp = String(app.headers['content-security-policy'] ?? '')
 const scriptSrc = (csp) => (csp.split(';').find((d) => d.trim().startsWith('script-src')) ?? '')
 // GULLY_ID_URL points at the mock here, so the app host names the mock's origin; production names https://gullyid.xyz.
-check('app host CSP: script-src allows the Gully ID origin', scriptSrc(appCsp).includes(MOCK), scriptSrc(appCsp))
+check('app host CSP: script-src allows the Oriden account origin', scriptSrc(appCsp).includes(MOCK), scriptSrc(appCsp))
 check('app host keeps COOP same-origin-allow-popups (the popup can answer)', app.headers['cross-origin-opener-policy'] === 'same-origin-allow-popups')
 const main = await hostRequest(BASE, 'gullylabs.xyz', '/')
-check('main site CSP does not load Gully ID scripts', !scriptSrc(String(main.headers['content-security-policy'] ?? '')).includes(MOCK))
+check('main site CSP does not load Oriden scripts', !scriptSrc(String(main.headers['content-security-policy'] ?? '')).includes(MOCK))
 const { gullyIdConfig } = await import('../server/gully-id.mjs')
 check('default issuer https://gullyid.xyz, client gully-labs, on', JSON.stringify(gullyIdConfig({})) === JSON.stringify({ enabled: true, url: 'https://gullyid.xyz', clientId: 'gully-labs' }))
 check('a non-https issuer falls back to https://gullyid.xyz', gullyIdConfig({ GULLY_ID_URL: 'http://evil.example' }).url === 'https://gullyid.xyz')
@@ -106,7 +106,7 @@ check('a bad token is refused (401)', bad.status === 401 && bad.data?.code === '
 const other = await signIn('other')
 check('a token made for another Gully app is refused (401)', other.status === 401 && other.data?.code === 'gully-wrong-client', `${other.status}`)
 const none = await signIn('nowallet')
-check('a Gully ID without a wallet gets a clear 409', none.status === 409 && /wallet/.test(none.data?.error ?? ''), `${none.status}`)
+check('an Oriden account without a wallet gets a clear 409', none.status === 409 && /wallet/.test(none.data?.error ?? ''), `${none.status}`)
 const xsite = await c.call('/api/developer/gully', { method: 'POST', body: { accessToken: 'good' } })
 check('without X-Requested-With (cross-site) it is refused (403)', xsite.status === 403, `${xsite.status}`)
 const foreign = await signIn('good', { headers: { origin: 'https://evil.example' } })
@@ -115,13 +115,13 @@ check('a foreign Origin is refused (403)', foreign.status === 403, `${foreign.st
 const ok = await signIn('good')
 const cookie = (ok.headers.get('set-cookie') ?? '').split(';')[0]
 check('a good token signs in (200, session cookie, HttpOnly)', ok.status === 200 && !!cookie && /HttpOnly/i.test(ok.headers.get('set-cookie') ?? ''), `${ok.status}`)
-check('the account is the Gully ID wallet, lower-cased', ok.data?.address === WALLET && ok.data?.via === 'gully-id')
+check('the account is the Oriden wallet, lower-cased', ok.data?.address === WALLET && ok.data?.via === 'gully-id')
 c.cookie = cookie
 const s = await c.call('/api/developer/session')
 check('the session is signed in', s.data?.signedIn === true)
-check('the session probe shows the Gully ID flag (on)', s.data?.gullyId?.enabled === true && s.data?.gullyId?.clientId === 'gully-labs')
+check('the session probe shows the Oriden account flag (on)', s.data?.gullyId?.enabled === true && s.data?.gullyId?.clientId === 'gully-labs')
 const acct = await c.call('/api/developer/account')
-check('/account answers for the Gully ID wallet', acct.status === 200 && String(acct.data?.address ?? '').toLowerCase() === WALLET, `${acct.status}`)
+check('/account answers for the Oriden wallet', acct.status === 200 && String(acct.data?.address ?? '').toLowerCase() === WALLET, `${acct.status}`)
 
 process.env.GULLY_ID_SIGNIN = 'off'
 const off = await signIn('good')

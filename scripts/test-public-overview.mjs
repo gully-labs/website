@@ -12,7 +12,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 const pub = read('src/pages/developers/PublicOverview.tsx')
 const dev = read('src/pages/developers/DevelopersPage.tsx')
 
-test('signed out, the app renders the public Overview beside the sign-in card (Gully ID first, wallet under it)', () => {
+test('signed out, the app renders the public Overview beside the sign-in card (Oriden first, wallet under it)', () => {
   assert.ok(dev.includes("import { PublicOverview } from './PublicOverview'"))
   const out = dev.slice(dev.indexOf("session.state === 'out' &&"), dev.indexOf("session.state === 'error'"))
   assert.ok(out.includes('<PublicOverview />') && out.includes('<SignedOut '), 'both on the signed-out page')

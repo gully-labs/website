@@ -310,8 +310,8 @@ try {
     fresh()
     const r = await api()
     const v = r.data
-    check('with a key, Gully ID reads on the side it is set to (testnet by default)', near(line(v, 'gully_id').testnet.usd, 58) && line(v, 'gully_id').mainnet.usd === null && v.totals.mainnet.usd === 0, JSON.stringify(line(v, 'gully_id').testnet.usd))
-    check('Gully ID names are not counted twice', line(v, 'gully_id').testnet.usd < 900)
+    check('with a key, Oriden reads on the side it is set to (testnet by default)', near(line(v, 'gully_id').testnet.usd, 58) && line(v, 'gully_id').mainnet.usd === null && v.totals.mainnet.usd === 0, JSON.stringify(line(v, 'gully_id').testnet.usd))
+    check('Oriden names are not counted twice', line(v, 'gully_id').testnet.usd < 900)
     check('the key never reaches the browser', !r.text.includes(ID_TOKEN))
     process.env.GULLY_ID_REVENUE_NETWORK = 'mainnet'
     fresh()

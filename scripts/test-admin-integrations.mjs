@@ -134,10 +134,10 @@ try {
   const owner = await signIn()
   {
     const w = await put(owner, 'OVH_APPLICATION_KEY', KEY)
-    check('a Gully ID session without a step-up is 401 step_up_required', w.status === 401 && w.data.code === 'step_up_required' && w.data.stepup === '/auth/gully/stepup' && !fs.existsSync(fileOf('OVH_APPLICATION_KEY')))
+    check('an Oriden session without a step-up is 401 step_up_required', w.status === 401 && w.data.code === 'step_up_required' && w.data.stepup === '/auth/gully/stepup' && !fs.existsSync(fileOf('OVH_APPLICATION_KEY')))
     check('the cookie alone (no CSRF bearer) is refused', (await api('/api/admin/integrations/OVH_APPLICATION_KEY', { cookie: owner.cookie, method: 'PUT', body: { value: KEY } })).status === 403)
     const tokenStep = await get('/auth/gully/stepup', { headers: {} })
-    check('step-up needs a Gully ID session (401 page, no redirect)', tokenStep.status === 401 && !tokenStep.headers.location)
+    check('step-up needs an Oriden session (401 page, no redirect)', tokenStep.status === 401 && !tokenStep.headers.location)
 
     const pwd = await round('/auth/gully/stepup', { cookie: owner.cookie, amr: ['pwd'] })
     check('step-up: starts with prompt=login and max_age=300 on the same callback', pwd.start.status === 302 && pwd.q.get('prompt') === 'login' && pwd.q.get('max_age') === '300' && pwd.q.get('redirect_uri') === 'https://admin.gullylabs.xyz/auth/gully/callback')

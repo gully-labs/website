@@ -55,13 +55,13 @@ export function GullyIdChip() {
   const cls = 'inline-flex h-9 items-center gap-2 rounded-full border border-line-strong px-3 text-[13px] font-semibold text-ink-2'
   return createPortal(
     state ? (
-      <span className={cls} data-testid="gully-id-chip" aria-label="Signed in with Gully ID">
+      <span className={cls} data-testid="gully-id-chip" aria-label="Signed in with Oriden">
         <span className="size-2 rounded-full bg-green" aria-hidden />
         <KeyRound size={15} aria-hidden />
-        <span className="max-[639px]:sr-only">Gully ID</span>
+        <span className="max-[639px]:sr-only">Oriden</span>
       </span>
     ) : (
-      <button type="button" className={`${cls} cursor-pointer transition-colors hover:border-gold hover:text-ink disabled:opacity-60`} disabled={busy} onClick={() => void signIn()} data-testid="gully-id-chip" aria-label="Sign in with Gully ID">
+      <button type="button" className={`${cls} cursor-pointer transition-colors hover:border-gold hover:text-ink disabled:opacity-60`} disabled={busy} onClick={() => void signIn()} data-testid="gully-id-chip" aria-label="Sign in with Oriden">
         <KeyRound size={15} aria-hidden />
         <span className="max-[639px]:sr-only">Sign in</span>
       </button>

@@ -93,13 +93,13 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
       const signTab: ChartTab = {
         id: 'signins',
         label: 'Sign-ins',
-        title: 'Gully ID sign-ins per hour, last 25 h (UTC)',
+        title: 'Oriden sign-ins per hour, last 25 h (UTC)',
         series: [{ name: 'Sign-ins', color: ACCENT, values: hours.map((h) => h.n) }],
         labels: hours.map((h) => `${new Date(h.hour).toISOString().slice(11, 13)}:00`),
         fmt: (v) => fmtInt(v),
         integer: true,
         state: idSt,
-        empty: 'Gully ID stats unreadable right now · retrying',
+        empty: 'Oriden stats unreadable right now · retrying',
         head: id?.signins24h != null ? fmtInt(id.signins24h) : '—',
         sub: 'sign-ins in the last 24 h · gullyid.xyz/v1/stats/public',
       }
@@ -108,11 +108,11 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
       return {
         kpis: [
           { label: 'Sign-ins · 24 h', value: id?.signins24h ?? null, spark: hours.map((h) => h.n), sub: 'all apps' },
-          { label: 'Accounts', value: id?.totals.users ?? null, sub: 'Gully ID accounts' },
+          { label: 'Accounts', value: id?.totals.users ?? null, sub: 'Oriden accounts' },
           { label: 'Passkeys', value: id?.totals.passkeys ?? null, sub: 'registered' },
           { label: 'Apps · 30 d', value: id?.appsActive30d ?? null, sub: 'apps signed into' },
         ],
-        main: <TChart label="Gully ID · sign-ins" tabs={[signTab]} height={150} />,
+        main: <TChart label="Oriden · sign-ins" tabs={[signTab]} height={150} />,
         side: (
           <Panel label="Sign-in methods · 30 days">
             {m ? <HBars rows={Object.entries(m).map(([k, v]) => ({ label: ML[k] ?? k, value: v }))} fmt={(v) => fmtInt(v)} /> : <Empty state={idSt === 'loading' ? 'loading' : 'offline'} />}
@@ -560,7 +560,7 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
               </tbody>
             </table>
             <p className="gt-note">
-              Sign-in with Gully ID (<A href="https://gullyid.xyz">gullyid.xyz</A>). Advertiser billing through Gully Pay checkout is rolling out. Embed the wall on any site with an iframe or <A href="https://offers.kre8.fun/integrate">offerwall.js</A>.
+              Sign-in with Oriden (<A href="https://gullyid.xyz">gullyid.xyz</A>). Advertiser billing through Gully Pay checkout is rolling out. Embed the wall on any site with an iframe or <A href="https://offers.kre8.fun/integrate">offerwall.js</A>.
             </p>
           </Panel>
         ),

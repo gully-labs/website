@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-18T20:40:45.498Z",
+ "updatedAt": "2026-12-19T06:38:20.330Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -62,8 +62,8 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate",
    "section": null,
-   "text": "Every Gully product can be used from your own site or app today: three small packages on npm, hosted scripts that need no build step, and public HTTP APIs. This page lists what integrates how, with a quickstart each. Only what is published is given as an install line; what is still coming to npm says so. Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Gully ID, Gully Pay, Gully Chain and Gully Security.",
-   "updatedAt": "2026-11-10T10:16:59.823Z"
+   "text": "Every Gully product can be used from your own site or app today: three small packages on npm, hosted scripts that need no build step, and public HTTP APIs. This page lists what integrates how, with a quickstart each. Only what is published is given as an install line; what is still coming to npm says so. Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Oriden, Gully Pay, Gully Chain and Gully Security.",
+   "updatedAt": "2026-12-19T06:38:20.330Z"
   },
   {
    "id": "262668087c20",
@@ -71,8 +71,8 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#map",
    "section": "What integrates how",
-   "text": "HolderMaps (@gullylabs/holders on npm, or the embed.gullylabs.xyz script): Integrate the Holder Map Stock token tracker (@gullylabs/tracker and @gullylabs/widget on npm, the script, or the REST API): SDK Gully Score badge (An SVG badge and a widget, no package): Badges Gully ID (Hosted sign-in script or plain OIDC + PKCE): Gully ID sign-in Gully Pay (Public HTTP API: checkout, pay links, x402, webhooks): gullypay.xyz/docs Gully Chain and Gully Core (Chain id 485590 in any EVM library; Gully Core contracts and SDK from the chain docs): docs.gullychain.xyz/sdks Gully Security (Public reports and scans on gullysecurity.xyz; the website API for scores): Gully Security On npm under the @gullylabs scope: tracker, widget and holders (0.1.x, MIT, ESM and CommonJS with types, source github.com/gully-labs/sdk). Every other integration below is a hosted script or an HTTP API, so nothing on this page needs a package that does not exist yet.",
-   "updatedAt": "2026-11-10T10:16:59.823Z"
+   "text": "HolderMaps (@gullylabs/holders on npm, or the embed.gullylabs.xyz script): Integrate the Holder Map Stock token tracker (@gullylabs/tracker and @gullylabs/widget on npm, the script, or the REST API): SDK Gully Score badge (An SVG badge and a widget, no package): Badges Oriden (Hosted sign-in script or plain OIDC + PKCE): Oriden sign-in Gully Pay (Public HTTP API: checkout, pay links, x402, webhooks): gullypay.xyz/docs Gully Chain and Gully Core (Chain id 485590 in any EVM library; Gully Core contracts and SDK from the chain docs): docs.gullychain.xyz/sdks Gully Security (Public reports and scans on gullysecurity.xyz; the website API for scores): Gully Security On npm under the @gullylabs scope: tracker, widget and holders (0.1.x, MIT, ESM and CommonJS with types, source github.com/gully-labs/sdk). Every other integration below is a hosted script or an HTTP API, so nothing on this page needs a package that does not exist yet.",
+   "updatedAt": "2026-12-19T06:38:20.330Z"
   },
   {
    "id": "f532c4eda6c7",
@@ -84,13 +84,13 @@
    "updatedAt": "2026-11-10T10:16:59.823Z"
   },
   {
-   "id": "9c8074e12eae",
+   "id": "c06ef6813918",
    "source": "Docs",
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#id",
-   "section": "Sign in with Gully ID",
-   "text": "Create the client in the Gully ID console. The hosted script at https://gullyid.xyz/sdk/v1.js draws the official button and runs the flow; the id_token carries the user's wallet and.gully name. Guide: Gully ID sign-in.",
-   "updatedAt": "2026-11-10T10:16:59.823Z"
+   "section": "Sign in with Oriden",
+   "text": "Create the client in the Oriden console. The hosted script at https://gullyid.xyz/sdk/v1.js draws the official button and runs the flow; the id_token carries the user's wallet and.gully name. Guide: Oriden sign-in.",
+   "updatedAt": "2026-12-19T06:38:20.330Z"
   },
   {
    "id": "8e057c680a7e",
@@ -629,8 +629,8 @@
    "title": "API keys",
    "url": "https://docs.gullylabs.xyz/api-keys#get",
    "section": "Getting a key",
-   "text": "Keys are free and issued instantly at app.gullylabs.xyz. There is no form and no approval: Press Connect wallet and pick any browser wallet or Coinbase Wallet, or press Sign in with Gully ID (passkey, wallet, email or social sign-in on gullyid.xyz). Your wallet address is your account (with Gully ID, your Gully ID wallet); there is no email or password. Sign the message your wallet shows. It is Sign-In with Ethereum (EIP-4361): a signature, not a transaction, so it costs nothing and moves nothing. It names app.gullylabs.xyz, expires after ten minutes and can be used once. Open API keys, press Create key and name it. The key works at once. Copy it then: it is shown in full only once, because we store only a hash of it. Smart-contract wallets (EIP-1271, including ones not deployed yet, ERC-6492) are accepted on Ethereum, Base, BNB Chain and Robinhood Chain. A sign-in lasts 30 days on that browser.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Keys are free and issued instantly at app.gullylabs.xyz. There is no form and no approval: Press Connect wallet and pick any browser wallet or Coinbase Wallet, or press Sign in with Oriden (passkey, wallet, email or social sign-in on gullyid.xyz). Your wallet address is your account (with Oriden, your Oriden wallet); there is no email or password. Sign the message your wallet shows. It is Sign-In with Ethereum (EIP-4361): a signature, not a transaction, so it costs nothing and moves nothing. It names app.gullylabs.xyz, expires after ten minutes and can be used once. Open API keys, press Create key and name it. The key works at once. Copy it then: it is shown in full only once, because we store only a hash of it. Smart-contract wallets (EIP-1271, including ones not deployed yet, ERC-6492) are accepted on Ethereum, Base, BNB Chain and Robinhood Chain. A sign-in lasts 30 days on that browser.",
+   "updatedAt": "2026-12-19T06:38:20.330Z"
   },
   {
    "id": "a0300b79df15",
@@ -1313,8 +1313,8 @@
    "title": "Gully AI",
    "url": "https://docs.gullylabs.xyz/gully-ai#what",
    "section": "What it answers",
-   "text": "Answers from our own docs and live data, with every source linked. Gully AI answers questions about Gully Labs and its products: the stock token tracker and its API, the widget, API keys, plans and alerts, the Holder Map, Gully Analytics, Gully Pay and merchant stores, Chain Kit, Gully Chain, Gully Core, kre8, Gully ID, Gully RPC, Gully IPFS, Gully Multisig, Swoop Ads, the roadmap, the Telegram bot, privacy and the services we offer. Only public docs and pages are indexed; see What Gully AI knows for the list, product by product. It describes; it never advises. It does not predict prices or gaps, and never says whether to buy, sell or hold anything. It never invents a price, fee, limit, date, address or link. A figure that is not in a source or a tool result is not given. When the sources do not cover a question it searches once more in other words, then says plainly that it does not know and points to these docs or the contact form. Answers are short: a few plain sentences or a short list. Live figures appear as a card under the answer.",
-   "updatedAt": "2026-11-23T20:21:12.727Z"
+   "text": "Answers from our own docs and live data, with every source linked. Gully AI answers questions about Gully Labs and its products: the stock token tracker and its API, the widget, API keys, plans and alerts, the Holder Map, Gully Analytics, Gully Pay and merchant stores, Chain Kit, Gully Chain, Gully Core, kre8, Oriden, Gully RPC, Gully IPFS, Gully Multisig, Swoop Ads, the roadmap, the Telegram bot, privacy and the services we offer. Only public docs and pages are indexed; see What Gully AI knows for the list, product by product. It describes; it never advises. It does not predict prices or gaps, and never says whether to buy, sell or hold anything. It never invents a price, fee, limit, date, address or link. A figure that is not in a source or a tool result is not given. When the sources do not cover a question it searches once more in other words, then says plainly that it does not know and points to these docs or the contact form. Answers are short: a few plain sentences or a short list. Live figures appear as a card under the answer.",
+   "updatedAt": "2026-12-19T06:38:20.330Z"
   },
   {
    "id": "57ddd5b9b74b",
@@ -2487,13 +2487,13 @@
    "updatedAt": "2026-10-19T01:11:03.920Z"
   },
   {
-   "id": "ff858e3095b1",
+   "id": "2d9c3440999e",
    "source": "Site",
    "title": "Gully Id",
    "url": "https://gullylabs.xyz/gully-id",
-   "section": "Gully ID is our sign-in service",
-   "text": "Gully ID runs at gullyid.xyz. It is built and operated by Gully Labs, the company behind this site. Every Gully product sends you there to sign in with an email code, a wallet, Sign in with Solana or a passkey, then brings you back. It is the only official Gully ID address. Money actions always ask for your passkey or wallet. No phone-number sign-in.",
-   "updatedAt": "2026-12-08T10:19:13.201Z"
+   "section": "Oriden is our sign-in service",
+   "text": "Oriden runs at gullyid.xyz. It is built and operated by Gully Labs, the company behind this site. Every Gully product sends you there to sign in with an email code, a wallet, Sign in with Solana or a passkey, then brings you back. It is the only official Oriden address. Money actions always ask for your passkey or wallet. No phone-number sign-in.",
+   "updatedAt": "2026-12-19T06:38:20.330Z"
   },
   {
    "id": "83cad5d0b4e0",
@@ -2501,8 +2501,8 @@
    "title": "Gully Id",
    "url": "https://gullylabs.xyz/gully-id",
    "section": "What it does",
-   "text": "One sign-in for every Gully app over standard OpenID Connect. Passkeys first (Face ID, a fingerprint or a security key), so there is no password to steal. Each app only gets what you approve. Your Gully Wallet is a smart account on Gully Chain controlled by your passkey; Gully Labs never holds a key that can move your funds.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "One sign-in for every Gully app over standard OpenID Connect. Passkeys first (Face ID, a fingerprint or a security key), so there is no password to steal. Each app only gets what you approve. Your Oriden Wallet is a smart account on Gully Chain controlled by your passkey; Gully Labs never holds a key that can move your funds.",
+   "updatedAt": "2026-12-19T06:38:20.330Z"
   },
   {
    "id": "395d389e17d0",
@@ -2510,8 +2510,8 @@
    "title": "Gully Id",
    "url": "https://gullylabs.xyz/gully-id",
    "section": "How to recognise it",
-   "text": "Gully ID never asks for your seed phrase, recovery phrase or private key. Anyone who does is not Gully ID. Sign in only when the address bar shows gullyid.xyz. Report a fake site or a vulnerability to team@gullylabs.xyz .",
-   "updatedAt": "2026-12-08T10:19:13.201Z"
+   "text": "Oriden never asks for your seed phrase, recovery phrase or private key. Anyone who does is not Oriden. Sign in only when the address bar shows gullyid.xyz. Report a fake site or a vulnerability to team@gullylabs.xyz .",
+   "updatedAt": "2026-12-19T06:38:20.330Z"
   },
   {
    "id": "72f3fe4c08ae",
@@ -4932,8 +4932,8 @@
    "title": "Gully Multisig (Gully Chain)",
    "url": "https://gullymultisig.xyz",
    "section": "Gully Multisig",
-   "text": "Gully Multisig is part of Gully Chain. Status: live now. Multisig wallets for teams and treasuries at gullymultisig.xyz: several owners, a confirmation threshold and batched transactions, on Anubis Network (chain 6714), Robinhood Chain (chain 4663) and Kinetiq Elysium (chain 99901) mainnets and, for developers, on Gully Chain Testnet (chain 485590). Runs the open-source Safe stack on Gully infrastructure: Gully Labs' build of the Safe{Wallet} web app, a config service, a client gateway and one Safe transaction service per chain. It is run by Gully Labs, not by Safe. On Anubis Network (chain 6714, a mainnet) the contracts are the unmodified Safe 1.4.1 contracts at the canonical addresses, deployed through Safe's singleton factory. The 16 Safe contracts on Anubis are an exact match on verify.gullychain.xyz, Gully's source verification service; on Kinetiq Elysium the Safe 1.4.1 set and the passkey signer contracts are deployed through Gully's own route at Gully Chain's addresses and verified there too. A Gully ID passkey wallet can be a Safe owner and sign (approveHash); a chain switcher in the header moves between the served chains. On Anubis gasDAI pays gas only and cannot be sent as a value: a Safe there holds and sends ERC-20 tokens. On Gully Chain Testnet (chain 485590, test funds only) the same Safe 1.4.1 code is deployed at Gully's own addresses, because Safe's singleton factory is not on that chain. The hub shows Gully Multisig as live while gullymultisig.xyz answers (server/hub.mjs); multisig.gullychain.xyz redirects there; the docs are at docs.gullychain.xyz/multisig/.",
-   "updatedAt": "2026-11-11T04:59:26.648Z",
+   "text": "Gully Multisig is part of Gully Chain. Status: live now. Multisig wallets for teams and treasuries at gullymultisig.xyz: several owners, a confirmation threshold and batched transactions, on Anubis Network (chain 6714), Robinhood Chain (chain 4663) and Kinetiq Elysium (chain 99901) mainnets and, for developers, on Gully Chain Testnet (chain 485590). Runs the open-source Safe stack on Gully infrastructure: Gully Labs' build of the Safe{Wallet} web app, a config service, a client gateway and one Safe transaction service per chain. It is run by Gully Labs, not by Safe. On Anubis Network (chain 6714, a mainnet) the contracts are the unmodified Safe 1.4.1 contracts at the canonical addresses, deployed through Safe's singleton factory. The 16 Safe contracts on Anubis are an exact match on verify.gullychain.xyz, Gully's source verification service; on Kinetiq Elysium the Safe 1.4.1 set and the passkey signer contracts are deployed through Gully's own route at Gully Chain's addresses and verified there too. An Oriden passkey wallet can be a Safe owner and sign (approveHash); a chain switcher in the header moves between the served chains. On Anubis gasDAI pays gas only and cannot be sent as a value: a Safe there holds and sends ERC-20 tokens. On Gully Chain Testnet (chain 485590, test funds only) the same Safe 1.4.1 code is deployed at Gully's own addresses, because Safe's singleton factory is not on that chain. The hub shows Gully Multisig as live while gullymultisig.xyz answers (server/hub.mjs); multisig.gullychain.xyz redirects there; the docs are at docs.gullychain.xyz/multisig/.",
+   "updatedAt": "2026-12-19T06:38:20.330Z",
    "feature": "gully-safe-multisig",
    "status": "live"
   },

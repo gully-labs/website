@@ -208,7 +208,7 @@ interface AuthOptions {
 }
 
 /** Sign-in: Sign in with Gully ID (allowlisted accounts, server/admin-auth.mjs) and, while ADMIN_PASSWORD_LOGIN=on, the
-    break-glass admin token. The Gully ID button is the kit file, byte-identical (public/brand/gullyid). */
+    break-glass admin token. The Gully ID button is the kit file, byte-identical (public/brand/oriden). */
 function Login({ onToken, error }: { onToken: (t: string) => void; error: string | null }) {
   const [t, setT] = useState('')
   const [opts, setOpts] = useState<AuthOptions | null>(null)
@@ -236,11 +236,11 @@ function Login({ onToken, error }: { onToken: (t: string) => void; error: string
         <Wordmark height={28} />
         <div className="flex flex-col gap-1">
           <h1 className="m-0 font-display text-[30px] font-extrabold uppercase">Admin</h1>
-          <span className="text-[14px] text-muted">{gid ? 'Sign in with an approved Gully ID account.' : 'Enter the admin token. It stays in this tab only.'}</span>
+          <span className="text-[14px] text-muted">{gid ? 'Sign in with an approved Oriden account.' : 'Enter the admin token. It stays in this tab only.'}</span>
         </div>
         {gid && (
           <a href="/auth/gully/start" className="flex justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold" data-testid="admin-gully-id">
-            <img src="/brand/gullyid/sign-in-with-gullyid-dark-m.svg" width={222} height={48} alt="Sign in with Gully ID" />
+            <img src="/brand/oriden/sign-in-with-oriden-dark-m.svg" width={216} height={56} alt="Sign in with Oriden" />
           </a>
         )}
         {gid && pw && (
