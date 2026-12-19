@@ -18,7 +18,8 @@
 //   Gully Core   api.gullycore.xyz/v1/overview: per chain indexer (pools, volume, value locked, fees paid, feed).
 //   Gully Pay    gullypay.xyz/api/public/stats (30 d payments, merchants, chain mix).
 //   Cairn        cairnfeeds.xyz/api/feeds (feeds on Kinetiq Elysium 99901, read from chain by the Cairn site).
-//   Zayden       api.gullyai.xyz/v1/stats (requests per hour, 24 h).
+//   Zayden       api.gullyai.xyz/v1/stats (requests per hour, 24 h); api.askzayden.xyz/v1/pricing (the API price per
+//                1M tokens and whether it is on sale: field api.tokens; the one source, never a typed copy).
 //   Railhaus    app.gullyrpc.xyz/api/public/stats (requests 24 h, success %, requests/s).
 //   Swoop        offers.kre8.fun/v1/stats (offer completions and USDC paid, 24 h).
 //   Oriden       (ex Gully ID) gullyid.xyz/v1/stats/public (accounts, sign-ins). A product with `probe` (Oriden, Tendra,
@@ -51,6 +52,7 @@ export const SOURCES = {
   pay: () => `${env('GULLYPAY_URL', 'https://gullypay.xyz')}/api/public/stats`,
   cairn: () => `${env('CAIRN_URL', 'https://cairnfeeds.xyz')}/api/feeds`,
   zayden: () => `${env('GULLY_AI_API', 'https://api.gullyai.xyz')}/v1/stats`,
+  zaydenPricing: () => `${env('ZAYDEN_PRICING_API', 'https://api.askzayden.xyz')}/v1/pricing`,
   rpc: () => `${env('GULLYRPC_APP_URL', 'https://app.gullyrpc.xyz')}/api/public/stats`,
   swoop: () => `${env('GULLY_OFFERWALL_URL', 'https://offers.kre8.fun')}/v1/stats`,
   gid: () => `${env('GULLY_ID_URL', 'https://gullyid.xyz')}/v1/stats/public`,
@@ -62,7 +64,7 @@ export const MAINNETS = new Set([1, 56, 4663, 6714, 8453, 42161, 99901])
 const CHAIN_NAMES = { 56: 'BNB Chain', 4663: 'Robinhood Chain', 6714: 'Anubis', 8453: 'Base', 99901: 'Kinetiq Elysium', 485590: 'Gully Chain testnet' }
 
 // How old a source's own timestamp may be before its figures are called stale.
-export const STALE_SEC = { routerhouse: 15 * 60, gullycore: 30 * 60, pay: 30 * 60, cairnRead: 30 * 60, zayden: 30 * 60, rpc: 15 * 60, gid: 30 * 60 }
+export const STALE_SEC = { routerhouse: 15 * 60, gullycore: 30 * 60, pay: 30 * 60, cairnRead: 30 * 60, zayden: 30 * 60, zaydenPricing: 30 * 60, rpc: 15 * 60, gid: 30 * 60 }
 const TIMEOUT = 8_000
 const TTL = 45_000
 const UA = 'GullyLabs-Stats/1 (+https://gullylabs.xyz/)'
@@ -134,6 +136,7 @@ export async function collect({ get = getJson, getReceipt = receipt, samples = 3
     out.venues = { __error: String(e?.message ?? e).slice(0, 160) }
   }
   out.up = {}
+  out.readAt = {} // source key -> when this server read it (ms); for feeds that carry no timestamp of their own
   await Promise.all(
     PRODUCTS.filter((p) => p.probe).map(async (p) => {
       try {
@@ -147,6 +150,7 @@ export async function collect({ get = getJson, getReceipt = receipt, samples = 3
     keys.map(async (k) => {
       try {
         out[k] = await get(SOURCES[k]())
+        out.readAt[k] = Date.now()
       } catch (e) {
         out[k] = { __error: String(e?.message ?? e).slice(0, 160) }
       }
@@ -329,6 +333,11 @@ function hourlyProduct(base, d, now, staleSec, mk) {
 
 function zayden(raw, now) {
   const base = { id: 'zayden', name: 'Zayden', href: 'https://askzayden.xyz/', app: 'https://askzayden.xyz/', line: 'Your AI assistant', mark: 'zayden' }
+  const apiPrice = zaydenApiPrice(raw.zaydenPricing, raw.readAt?.zaydenPricing ?? null, now)
+  const p = zaydenUsage(base, raw, now)
+  return { ...p, apiPrice, figures: [...p.figures, ...apiPriceFigures(apiPrice)] }
+}
+function zaydenUsage(base, raw, now) {
   return hourlyProduct(base, raw.zayden, now, STALE_SEC.zayden, (d) => {
     const hours = d.hours ?? []
     const c = { ok: sum(hours.map((h) => h.requests)) === d.totals24h?.requests, detail: '24 h total = sum of hourly' }
@@ -341,6 +350,46 @@ function zayden(raw, now) {
       seriesLabel: 'Questions per hour, 24 h',
     }
   })
+}
+
+/** Plain USD for a per-token price: two decimals, up to four when the feed carries them ($0.40, $4.00, $0.125). */
+export const usdPrice = (v) => `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`
+
+/** Pure: the Zayden API price from the pricing feed's `api.tokens` (d = the feed's answer, readAtMs = when this server
+    read it). Every number comes from the feed. A feed that did not answer, answers in another shape or currency, or a
+    read older than STALE_SEC.zaydenPricing is 'notread' with no numbers at all: never an old or typed price.
+    state: 'ok' = on sale, 'soon' = priced but not on sale yet, 'notread'. */
+export function zaydenApiPrice(d, readAtMs, now = Date.now()) {
+  const source = SOURCES.zaydenPricing()
+  const none = (reason) => ({ state: 'notread', stateLabel: 'Not read', reason, source, readAt: iso(readAtMs), onSale: null, inputPer1MUsd: null, outputPer1MUsd: null, per: '1M tokens', text: null })
+  if (bad(d)) return none(why(d))
+  const t = d.api?.tokens
+  const inp = num(t?.inputPer1MUsd), outp = num(t?.outputPer1MUsd)
+  if (d.currency !== 'USD') return none('the pricing feed is not in USD')
+  if (!t || inp === null || outp === null || inp <= 0 || outp <= 0) return none('the pricing feed has no api.tokens price')
+  if (typeof t.onSale !== 'boolean') return none('the pricing feed does not say whether the API is on sale')
+  const age = ageSec(readAtMs, now)
+  if (age === null || age > STALE_SEC.zaydenPricing) return none(age === null ? 'no read time' : `last read is ${Math.round(age / 60)} min old`)
+  const onSale = t.onSale === true && t.state !== 'soon'
+  return {
+    state: onSale ? 'ok' : 'soon',
+    stateLabel: onSale ? 'On sale' : 'Soon, not on sale',
+    source,
+    readAt: iso(readAtMs),
+    onSale,
+    inputPer1MUsd: inp,
+    outputPer1MUsd: outp,
+    per: '1M tokens',
+    text: `${usdPrice(inp)} in / ${usdPrice(outp)} out per 1M tokens`,
+    later: typeof t.later === 'string' ? t.later : null,
+    riseNoticeDays: num(t.riseNoticeDays),
+    opensWhen: typeof t.opensWhen === 'string' ? t.opensWhen : null,
+  }
+}
+/** The same price as two figures (input, output) for consumers that list figures. */
+function apiPriceFigures(a) {
+  const one = (key, label, value) => ({ key, label, value, unit: 'usd', window: 'per 1M tokens', source: a.source, readAt: a.readAt, state: a.state, stateLabel: a.stateLabel, onSale: a.onSale, check: a.state === 'notread' ? `not read: ${a.reason}` : 'read from the Zayden pricing feed (api.tokens, USD)' })
+  return [one('apiPriceIn', 'API price in', a.inputPer1MUsd), one('apiPriceOut', 'API price out', a.outputPer1MUsd)]
 }
 
 function rpc(raw, now) {
@@ -450,6 +499,7 @@ export function shapeDoc(raw, now = Date.now()) {
   for (const p of products) {
     if (p.state === 'error' || p.state === 'stale') issues.push({ product: p.id, kind: p.state, detail: p.state === 'error' ? p.error : `data is ${Math.round((p.ageSec ?? 0) / 60)} min old` })
     for (const f of p.figures) if (f.state === 'held') issues.push({ product: p.id, kind: 'check', detail: `${f.label} (${f.window}) held back: ${f.check}` })
+    if (p.apiPrice?.state === 'notread') issues.push({ product: p.id, kind: 'notread', detail: `API price not read (${p.apiPrice.reason}); the page says Not read, never a number` })
     if (p.id === 'cairn' && p.paused) issues.push({ product: 'cairn', kind: 'paused', detail: `no feed updated since ${p.lastUpdate}` })
   }
   return { generatedAt: new Date(now).toISOString(), products, totals, events, chainChecks: raw.rhChain ?? [], issues }

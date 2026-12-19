@@ -197,6 +197,22 @@ html.flow .shelf .tile{grid-area:auto;min-height:260px}
 .fig .v.dash{color:var(--muted)}
 .fig .w{display:inline-flex;margin-left:6px;vertical-align:middle}
 .fig.sm .v{font-size:16px;line-height:28px;color:var(--soft)}
+/* Zayden's API price row: every number is from the board document (labs-stats zaydenApiPrice), none is written here */
+.price{display:flex;align-items:center;gap:4px 8px;flex:none;min-height:24px;min-width:0;font-size:12px;line-height:16px;color:var(--muted)}
+.price .row{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.price .l{display:inline-flex;align-items:center;gap:6px;flex:none}
+.price .l .ico{color:var(--sky)}
+.price .v{font:500 13px/16px var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
+.price .v.dash{color:var(--muted)}
+.price .u{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.price .chip{margin-left:auto;flex:none}
+html.flow .price,.card .price{flex-wrap:wrap}
+html.flow .price .chip,.card .price .chip{margin-left:0}
+html.flow .price .row,.card .price .row{display:contents}
+html.fit .tile .price,html.fit .tile .fig.flow-only,html.flow .tile .pfig{display:none}
+html.fit .tile .figs.hasp{gap:12px}
+.pfig .v{font-size:13px}
+.pfig .l .chip{height:16px;padding:0 6px;font-size:11px}
 .chart{position:relative;flex:1 1 auto;min-height:48px;border-radius:10px;outline-offset:2px;cursor:crosshair;touch-action:pan-y}
 .chart canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .chart .ctip{position:absolute;z-index:3;top:0;pointer-events:none;background:var(--bg2);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font:500 12px/16px var(--f);box-shadow:var(--shadow);white-space:nowrap;opacity:0;transition:opacity .12s}
