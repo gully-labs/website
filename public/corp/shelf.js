@@ -70,12 +70,14 @@
       requestAnimationFrame(step)
     })
   }
+  /** What a figure's check means, in plain words (the raw check text names endpoints and series: it stays in the stats file). */
+  const tipOf = (f) => (f.state === 'soon' ? 'Not published yet.' : f.state !== 'ok' ? 'Being checked: two counts do not match yet. It shows again when they agree.' : /\b(chain|block|indexer)\b/.test(f.check ?? '') ? 'Read from the chain and checked.' : 'Read from the live service and checked.')
   function fig(p, f, cls = '') {
     if (!f) return ''
     const lbl = `${esc(f.label)}${f.label.includes(f.window) || f.window === 'now' ? '' : `, ${esc(f.window)}`}`
-    if (f.state === 'ok' && f.value !== null) return `<div class="fig ${cls}" data-tip="${esc(f.check)}"><div class="l">${lbl}</div><div class="v" data-count="${f.value}" data-unit="${f.unit}" data-key="${p.id}:${f.key}">${val(f.value, f.unit)}</div></div>`
+    if (f.state === 'ok' && f.value !== null) return `<div class="fig ${cls}" data-tip="${tipOf(f)}"><div class="l">${lbl}</div><div class="v" data-count="${f.value}" data-unit="${f.unit}" data-key="${p.id}:${f.key}">${val(f.value, f.unit)}</div></div>`
     const st = f.state === 'soon' ? 'soon' : 'held'
-    return `<div class="fig ${cls}" data-tip="${esc(f.check)}"><div class="l">${lbl}</div><div class="v dash" aria-label="${st === 'soon' ? 'not published yet' : 'held until it reconciles'}">—<span class="w">${chip(st, st === 'soon' ? 'Soon' : 'Held')}</span></div></div>`
+    return `<div class="fig ${cls}" data-tip="${tipOf(f)}"><div class="l">${lbl}</div><div class="v dash" aria-label="${st === 'soon' ? 'not published yet' : 'held until it reconciles'}">—<span class="w">${chip(st, st === 'soon' ? 'Soon' : 'Held')}</span></div></div>`
   }
   const leadFigs = (p, n) => (LEAD[p.id] ?? p.figures.map((f) => f.key)).map((k) => p.figures.find((f) => f.key === k)).filter(Boolean).slice(0, n)
 
@@ -424,7 +426,7 @@
 
   /* ---------------------------------------------------------------- events, tips, refresh */
   function tips() {
-    const tip = document.createElement('div'); tip.className = 'tip'; tip.setAttribute('role', 'tooltip'); document.body.append(tip)
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.setAttribute('aria-hidden', 'true'); document.body.append(tip)
     document.addEventListener('pointermove', (e) => {
       const r = e.target.closest?.('[data-tip]')
       if (!r || !r.dataset.tip || e.target.closest('[data-chart]')) { tip.style.opacity = 0; return }

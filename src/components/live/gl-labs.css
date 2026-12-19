@@ -13,6 +13,11 @@
   --gl-up: #1E9E5A; --gl-down: #D23B2B; --gl-warn: #B98900;
   --gl-radius: 12px; --gl-pill: 999px;
 }
+/* Light theme: the same set on white cards (the numbers were near-white on white). Text 4.5:1 or better. */
+html.gl-main[data-theme=light] .gl-live { --gl-ink: #0E1C38; --gl-ink-2: #26365A; --gl-muted: #46557A; --gl-surface-2: #EEF1F8; --gl-line: #DDE3EF; --gl-up: #0A7A57; --gl-down: #B8321F; --gl-warn: #935800; }
+@media (prefers-color-scheme: light) {
+  html.gl-main[data-theme=system] .gl-live { --gl-ink: #0E1C38; --gl-ink-2: #26365A; --gl-muted: #46557A; --gl-surface-2: #EEF1F8; --gl-line: #DDE3EF; --gl-up: #0A7A57; --gl-down: #B8321F; --gl-warn: #935800; }
+}
 /* A stat inside one of our own tiles: the tile keeps its chrome, label and note; gl-stat draws the number + sparkline. */
 gl-stat.gl-bare { border: 0; padding: 0; background: transparent; border-radius: 0; min-width: 0; }
 gl-stat.gl-bare::part(label) { display: none; }

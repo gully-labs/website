@@ -368,7 +368,7 @@ async function handleRequest(req, res) {
   if (legal && legal !== url.pathname && (req.method === 'GET' || req.method === 'HEAD')) return send(res, 301, '', { Location: legal + url.search, 'Cache-Control': 'public, max-age=86400' })
   if (handleDiscovery(req, res, url)) return
   // The landing scripts.
-  if (url.pathname === '/landing/live.js' || url.pathname === '/landing/graphs.mjs' || url.pathname === '/landing/fx.js' || url.pathname === '/landing/product.js') return send(res, 200, landingAsset(url.pathname), { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=300' })
+  if (url.pathname === '/landing/live.js' || url.pathname === '/landing/graphs.mjs' || url.pathname === '/landing/fx.js' || url.pathname === '/landing/product.js') return send(res, 200, landingAsset(url.pathname), { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' })
   // The new landing is the home page of gullylabs.xyz (owner, 2026-11-08), with the home page's head tags. The old unlinked
   // preview path redirects to it. Other hosts keep their own home pages.
   if (url.pathname === '/preview/landing' && host === 'gullylabs.xyz' && (req.method === 'GET' || req.method === 'HEAD')) return send(res, 301, '', { Location: '/', 'Cache-Control': 'public, max-age=300' })
