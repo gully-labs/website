@@ -47,3 +47,22 @@ export function tendraBoardProducts(products, on = tendraOn()) {
   if (!on) return products
   return products.map((p) => (p.id === 'gullypay' ? { ...p, name: 'Tendra', mark: { ...TENDRA_BOARD_MARK } } : p))
 }
+
+/** The payment product's name as the switch wants it, for names the server itself writes (status checks, the hub, the bot). */
+export const payName = (on = tendraOn()) => (on ? 'Tendra' : 'Gully Pay')
+
+/** Legal texts keep the name they were agreed under until counsel renames them (design/tendra-rename RENAME.md). */
+export const isLegalPath = (p) => /^\/(legal|terms|privacy)(\/|$)/.test(p)
+
+/** A finished page or text file (head tags, JSON-LD, sentences) as the switch wants it. Legal pages are never touched. Not
+    for the home page: its Tendra tile says "was Gully Pay" on purpose. */
+export const tendraPage = (text, pathname, on = tendraOn()) => (on && !isLegalPath(pathname) ? tendraText(text) : text)
+
+/** Source files whose copy the React build leaves alone: legal texts, and the brand registry, which holds both names. */
+const KEEP_SOURCE = /\/src\/(pages\/legal\/|holdermaps\/HmLegal\.tsx|data\/productBrands\.ts)/
+/** vite.config.ts: with VITE_TENDRA_BRAND on, every other src file's copy says Tendra. Null = leave the file as it is. */
+export function tendraSource(code, id, on = tendraFlag(process.env.VITE_TENDRA_BRAND)) {
+  const file = id.replaceAll('\\', '/').split('?')[0]
+  if (!on || !/\/src\/.+\.tsx?$/.test(file) || KEEP_SOURCE.test(file) || !/Gully Pay/i.test(code)) return null
+  return tendraText(code)
+}
