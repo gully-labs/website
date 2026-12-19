@@ -95,7 +95,7 @@ function NoOrders() {
       <img src="/brand/kit/owl/owl-presenting-400.webp" srcSet="/brand/kit/owl/owl-presenting-400.webp 1x, /brand/kit/owl/owl-presenting-800.webp 2x" alt="" width={65} height={120} decoding="async" className="block h-[120px] w-auto shrink-0" />
       <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2">
         <h2 className={panelTitle}>No chains yet</h2>
-        <p className="m-0 text-[14px] leading-[1.55] text-muted">Order your own Arbitrum Orbit chain: explorer, bridge, faucet, RPC through Railhaus, Gully Core and Gully Multisig included, set up by a person at Gully Labs. The order shows here the moment it is placed.</p>
+        <p className="m-0 text-[14px] leading-[1.55] text-muted">Order your own Arbitrum Orbit chain: explorer, bridge, faucet, RPC through Railhaus, Gully Core and Morion Safe included, set up by a person at Gully Labs. The order shows here the moment it is placed.</p>
         <div className="flex flex-wrap gap-2">
           <a href="/create-chain" className={`${pillGold} min-h-11`} data-testid="create-chain">
             <Rocket size={16} aria-hidden /> Create a chain

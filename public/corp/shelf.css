@@ -306,6 +306,8 @@ html.fit .intro{padding-top:32px}
 .feed .list{min-height:184px}
 html.flow .main>*,html.flow .shelf>*{min-width:0}
 @media (max-width:420px){html.flow .top .wrap{gap:8px}html.flow .acts{gap:6px}html.flow .acts .btn.solid{padding:0 12px}html.flow .acts .btn.solid .lg{display:none}}
+/* 360 px phones: the bar was 6 px wider than the screen */
+@media (max-width:379.98px){html.flow .top .wrap{gap:4px}html.flow .acts{gap:4px}html.flow .acts .btn.solid{padding:0 9px}}
 .foot nav[aria-label=Legal]{display:flex;gap:4px 20px;flex-wrap:wrap;margin-left:auto}
 .btn.solid .lg{margin-left:-4px}
 /* no shift when the live line arrives; the Stats menu rows in the phone drawer are 48 px like the others */

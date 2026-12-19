@@ -260,7 +260,7 @@ try {
     const empty = all.lines.filter((l) => ['not_tracked', 'not_live', 'not_billed', 'error'].includes(l.mainnet.status))
     check('a line with no number is null, never 0', empty.every((l) => l.mainnet.usd === null && l.mainnet.series === null))
     for (const id of ['ads', 'integrator', 'gully_rpc', 'gully_id']) check(`${id} says not tracked yet, and what it needs`, line(all, id).mainnet.status === 'not_tracked' && line(all, id).mainnet.missing.length > 20 && all.open.some((o) => o.id === id))
-    check('Gully Multisig says not billed', line(all, 'multisig').mainnet.status === 'not_billed')
+    check('Morion Safe says not billed', line(all, 'multisig').mainnet.status === 'not_billed')
     check('Gully Pay is partial: the gullypay.xyz ledger is named as missing', line(all, 'gully_pay').mainnet.status === 'partial' && /gullypay\.xyz/.test(line(all, 'gully_pay').mainnet.missing))
     check('the fee receivers show on testnet, in no total', all.treasuries.testnet.some((h) => h.label === 'Chain network fee account' && h.native === 1) && all.treasuries.testnet.some((h) => h.label === 'Message fee beneficiary'))
     check('secrets are not in the answer', !JSON.stringify(all).includes(ADMIN) && !JSON.stringify(all).includes('127.0.0.1'))

@@ -126,9 +126,9 @@ try {
 
   /* ---- SEO ---- */
   const { pageMeta, sitemapFor } = await import('../server/seo.mjs')
-  // Gully Chain moved to gullychain.xyz (2026-10-26): /chains is a 301 there and leaves the sitemap; the hub page stays.
+  // Gully Chain is retired (2026-12-17): /products/chain is a 301 to morionhq.xyz and has no page of its own.
   const m = pageMeta('gullylabs.xyz', '/products/chain')
-  check('/products/chain (the Gully Chain hand-off) has SEO meta and a canonical URL', m.found && /Gully Chain/.test(m.title) && m.canonical === 'https://gullylabs.xyz/products/chain')
+  check('/products/chain has no page of its own any more (301 to morionhq.xyz)', !m.found && !sitemapFor('gullylabs.xyz').includes('/products/chain<'))
   check('/chains is not in the sitemap (it moved to gullychain.xyz)', !sitemapFor('gullylabs.xyz').includes('<loc>https://gullylabs.xyz/chains</loc>'))
   check('the choices list is in the answer', Object.keys(WAITLIST_CHOICES).every((k) => plans.data?.choices?.[k]?.length === WAITLIST_CHOICES[k].length))
 } catch (e) {

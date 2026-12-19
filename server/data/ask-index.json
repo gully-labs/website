@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-19T09:51:07.833Z",
+ "updatedAt": "2026-12-19T12:03:57.042Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -1313,8 +1313,8 @@
    "title": "Zayden",
    "url": "https://docs.gullylabs.xyz/gully-ai#what",
    "section": "What it answers",
-   "text": "Answers from our own docs and live data, with every source linked. Zayden answers questions about Gully Labs and its products: the stock token tracker and its API, the widget, API keys, plans and alerts, the Holder Map, Gully Analytics, Gully Pay and merchant stores, Morion, Gully Core, kre8, Oriden, Railhaus, Gully IPFS, Gully Multisig, Swoop Ads, the roadmap, the Telegram bot, privacy and the services we offer. Only public docs and pages are indexed; see What Zayden knows for the list, product by product. It describes; it never advises. It does not predict prices or gaps, and never says whether to buy, sell or hold anything. It never invents a price, fee, limit, date, address or link. A figure that is not in a source or a tool result is not given. When the sources do not cover a question it searches once more in other words, then says plainly that it does not know and points to these docs or the contact form. Answers are short: a few plain sentences or a short list. Live figures appear as a card under the answer.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "text": "Answers from our own docs and live data, with every source linked. Zayden answers questions about Gully Labs and its products: the stock token tracker and its API, the widget, API keys, plans and alerts, the Holder Map, Gully Analytics, Gully Pay and merchant stores, Morion, Gully Core, kre8, Oriden, Railhaus, Gully IPFS, Morion Safe, Swoop Ads, the roadmap, the Telegram bot, privacy and the services we offer. Only public docs and pages are indexed; see What Zayden knows for the list, product by product. It describes; it never advises. It does not predict prices or gaps, and never says whether to buy, sell or hold anything. It never invents a price, fee, limit, date, address or link. A figure that is not in a source or a tool result is not given. When the sources do not cover a question it searches once more in other words, then says plainly that it does not know and points to these docs or the contact form. Answers are short: a few plain sentences or a short list. Live figures appear as a card under the answer.",
+   "updatedAt": "2026-12-19T12:03:57.042Z"
   },
   {
    "id": "57ddd5b9b74b",
@@ -3626,8 +3626,8 @@
    "title": "Gully Labs Telegram bot (@GullyLabsBot)",
    "url": "https://t.me/GullyLabsBot",
    "section": "Commands",
-   "text": "The bot's commands. /start: Main menu. /app: Open the Gully app inside Telegram. /gap: One stock token, e.g. /gap NVDA. /top: Furthest from the real share price. /movers: Biggest gap moves in 24 hours. /holders: Holder Map: who holds a token. /alerts: Your alerts: pause, mute, test or delete. /security: Contract scans, Gully Score and monitors. /score: A contract’s Gully Score, e.g. /score 0x…. /ask: Ask Zayden (Zayden) a question. /contact: Write to the Gully Labs team. /help: What this bot does. /stop: Stop announcements, or unlink this chat. 🤖 Zayden · Zayden Answers from the Gully Labs docs, with sources. Type your question in the reply box below, or tap an example. Information only, not investment advice.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "text": "The bot's commands. /start: Main menu. /app: Open the Gully app inside Telegram. /gap: One stock token, e.g. /gap NVDA. /top: Furthest from the real share price. /movers: Biggest gap moves in 24 hours. /holders: Holder Map: who holds a token. /alerts: Your alerts: pause, mute, test or delete. /security: Contract scans, Gully Score and monitors. /score: A contract’s Gully Score, e.g. /score 0x…. /ask: Ask Zayden (Zayden) a question. /contact: Write to the Gully Labs team. /help: What this bot does. /stop: Stop announcements, or unlink this chat. 🤖 Zayden Answers from the Gully Labs docs, with sources. Type your question in the reply box below, or tap an example. Information only, not investment advice.",
+   "updatedAt": "2026-12-19T12:03:57.042Z"
   },
   {
    "id": "dd88463c294b",
@@ -4912,19 +4912,19 @@
    "title": "Live board and product launcher (Gully Labs)",
    "url": "https://gullylabs.xyz/projects",
    "section": "Live board and product launcher",
-   "text": "Live board and product launcher is part of Gully Labs. Status: live now. Shows every Gully product as one compact card with its live state, and a live board with surfaces up, Gully Quests and the networks Gully Pay and Railhaus serve. GET /api/hub probes every public Gully surface once a minute from the server and caches the answer for 60 seconds (server/hub.mjs). New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Gully Multisig (gullymultisig.xyz), Zayden (gullyai.xyz and its API), and the Gully Pay admin. A surface still being set up reads \"coming\" until it answers 200; it is never shown as up or down before that. The same board appears on gullylabs.xyz, /projects and the Gully Labs App (app.gullylabs.xyz).",
-   "updatedAt": "2026-12-19T09:51:07.833Z",
+   "text": "Live board and product launcher is part of Gully Labs. Status: live now. Shows every Gully product as one compact card with its live state, and a live board with surfaces up, Gully Quests and the networks Gully Pay and Railhaus serve. GET /api/hub probes every public Gully surface once a minute from the server and caches the answer for 60 seconds (server/hub.mjs). New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Morion Safe (safe.morionhq.xyz), Zayden (gullyai.xyz and its API), and the Gully Pay admin. A surface still being set up reads \"coming\" until it answers 200; it is never shown as up or down before that. The same board appears on gullylabs.xyz, /projects and the Gully Labs App (app.gullylabs.xyz).",
+   "updatedAt": "2026-12-19T12:03:57.042Z",
    "feature": "gully-labs-live-board",
    "status": "live"
   },
   {
-   "id": "b7455c0b7674",
+   "id": "80f6fd487a05",
    "source": "Features",
-   "title": "Gully Multisig (Gully Chain)",
-   "url": "https://gullymultisig.xyz",
-   "section": "Gully Multisig",
-   "text": "Gully Multisig is part of Gully Chain. Status: live now. Multisig wallets for teams and treasuries at gullymultisig.xyz: several owners, a confirmation threshold and batched transactions, on Anubis Network (chain 6714), Robinhood Chain (chain 4663) and Kinetiq Elysium (chain 99901) mainnets and, for developers, on Gully Chain Testnet (chain 485590). Runs the open-source Safe stack on Gully infrastructure: Gully Labs' build of the Safe{Wallet} web app, a config service, a client gateway and one Safe transaction service per chain. It is run by Gully Labs, not by Safe. On Anubis Network (chain 6714, a mainnet) the contracts are the unmodified Safe 1.4.1 contracts at the canonical addresses, deployed through Safe's singleton factory. The 16 Safe contracts on Anubis are an exact match on verify.gullychain.xyz, Gully's source verification service; on Kinetiq Elysium the Safe 1.4.1 set and the passkey signer contracts are deployed through Gully's own route at Gully Chain's addresses and verified there too. An Oriden passkey wallet can be a Safe owner and sign (approveHash); a chain switcher in the header moves between the served chains. On Anubis gasDAI pays gas only and cannot be sent as a value: a Safe there holds and sends ERC-20 tokens. The hub shows Gully Multisig as live while gullymultisig.xyz answers (server/hub.mjs); multisig.gullychain.xyz redirects there; the docs are at docs.gullychain.xyz/multisig/.",
-   "updatedAt": "2026-12-19T09:51:07.833Z",
+   "title": "Morion Safe (Gully Chain)",
+   "url": "https://safe.morionhq.xyz",
+   "section": "Morion Safe",
+   "text": "Morion Safe is part of Gully Chain. Status: live now. Multisig wallets for teams and treasuries at safe.morionhq.xyz: several owners, a confirmation threshold and batched transactions, on Anubis Network (chain 6714), Robinhood Chain (chain 4663) and Kinetiq Elysium (chain 99901). Runs the open-source Safe stack on Gully infrastructure: Gully Labs' build of the Safe{Wallet} web app, a config service, a client gateway and one Safe transaction service per chain. It is run by Gully Labs, not by Safe. On Anubis Network (chain 6714, a mainnet) the contracts are the unmodified Safe 1.4.1 contracts at the canonical addresses, deployed through Safe's singleton factory. The 16 Safe contracts on Anubis are an exact match on verify.gullychain.xyz, Gully's source verification service; on Kinetiq Elysium the Safe 1.4.1 set and the passkey signer contracts are deployed through Gully's own route at Gully Chain's addresses and verified there too. An Oriden passkey wallet can be a Safe owner and sign (approveHash); a chain switcher in the header moves between the served chains. On Anubis gasDAI pays gas only and cannot be sent as a value: a Safe there holds and sends ERC-20 tokens. The hub shows Morion Safe as live while safe.morionhq.xyz answers (server/hub.mjs).",
+   "updatedAt": "2026-12-19T12:03:57.042Z",
    "feature": "gully-safe-multisig",
    "status": "live"
   },

@@ -64,7 +64,7 @@ export function derive(m) {
     const live = feats.filter(([f]) => ['live', 'testnet'].includes(st(f))).map(([, l]) => l)
     const planned = feats.filter(([f]) => ['coming', 'planned', 'not-deployed'].includes(st(f))).map(([, l]) => l).slice(0, 4)
     const multisig = !!c.surfaces?.multisig
-    if (multisig) live.push('Gully Multisig')
+    if (multisig) live.push('Morion Safe')
     const open = c.status === 'live' || c.status === 'testnet' || c.status === 'partial'
     const app = c.app || (c.kind === 'testnet' ? links.testnetApp : links.app)
     const name = c.kind === 'testnet' ? stripTestnet(c.name) : c.name
@@ -117,7 +117,8 @@ export function derive(m) {
     coming,
     whereLive,
     multisigChains,
-    multisigUrl: links.multisig,
+    // Morion Safe's address since 2026-12-18; the Core manifest may still name the old host.
+    multisigUrl: links.multisig === 'https://gullymultisig.xyz' ? 'https://safe.morionhq.xyz' : links.multisig,
     links: { site: links.site, docs: links.docs, app: links.app, testnetApp: links.testnetApp, multisig: links.multisig, explorer: links.explorer, testnetExplorer: links.testnetExplorer, manifest: links.manifest ?? MANIFEST_URL },
     builderFeePct: fees.outsideBuilders?.builderFeePct ?? null,
     builderFeeCapPct: fees.outsideBuilders?.capPct ?? null,

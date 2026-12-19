@@ -97,7 +97,7 @@ export const BUNDLE = {
     { id: 'rpc', name: 'Railhaus endpoint', icon: 'server', body: 'Public and keyed RPC endpoints on Railhaus.', delivery: 'team', status: 'available' },
     { id: 'verify', name: 'Contract verification', icon: 'badge-check', body: 'Verify contract source on your explorer.', delivery: 'team', status: 'available' },
     { id: 'monitoring', name: 'Status monitoring', icon: 'activity', body: 'Uptime, sequencer and batch checks on a status page.', delivery: 'team', status: 'available' },
-    { id: 'multisig', name: 'Gully Multisig for the chain owner role', icon: 'shield', body: 'The chain owner role held by a multisig you control.', delivery: 'team', status: 'available' },
+    { id: 'multisig', name: 'Morion Safe for the chain owner role', icon: 'shield', body: 'The chain owner role held by a multisig you control.', delivery: 'team', status: 'available' },
     { id: 'aa', name: 'Account abstraction (ERC-4337 bundler)', icon: 'wallet', body: 'A bundler and EntryPoint for smart accounts.', delivery: 'team', status: 'available' },
   ],
   addons: [

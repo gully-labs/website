@@ -87,7 +87,7 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Terminal and Telegram trade bot](https://peddles.xyz) (live): A multi-chain token terminal at peddles.xyz/terminal and a Telegram trade bot that uses the same API.
 - [Arcade](https://peddles.xyz/arcade) (beta): A launchpad for browser games, with server-validated XP and leaderboards. Holders of a coin get ranked play on its game.
 - [Live board and product launcher](https://gullylabs.xyz/projects) (live): Shows every Gully product as one compact card with its live state, and a live board with surfaces up, Gully Quests and the networks Gully Pay and Railhaus serve.
-- [Gully Multisig](https://gullymultisig.xyz) (live): Multisig wallets for teams and treasuries at gullymultisig.xyz: several owners, a confirmation threshold and batched transactions, on Anubis Network (chain 6714), Robinhood Chain (chain 4663) and Kinetiq Elysium (chain 99901) mainnets and, for developers, on Gully Chain Testnet (chain 485590).
+- [Morion Safe](https://safe.morionhq.xyz) (live): Multisig wallets for teams and treasuries at safe.morionhq.xyz: several owners, a confirmation threshold and batched transactions, on Anubis Network (chain 6714), Robinhood Chain (chain 4663) and Kinetiq Elysium (chain 99901).
 
 ## Projects
 

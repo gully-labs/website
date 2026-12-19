@@ -109,7 +109,7 @@ export function commandScopes() {
 /** One inline result: a short answer (<= 500 chars, no wallet data) with an "Open in Zayden" button. */
 export function inlineResult(id, question, shortAnswer, openUrl) {
   const text = String(shortAnswer ?? '').slice(0, 500)
-  return { type: 'article', id: String(id).slice(0, 64), title: String(question).slice(0, 60), description: text.slice(0, 100), input_message_content: { message_text: `${text}\n\nAI answer from Zayden, Zayden.` }, reply_markup: { inline_keyboard: [[{ text: 'Open Zayden in Zayden', url: openUrl }]] } }
+  return { type: 'article', id: String(id).slice(0, 64), title: String(question).slice(0, 60), description: text.slice(0, 100), input_message_content: { message_text: `${text}\n\nAI answer from Zayden.` }, reply_markup: { inline_keyboard: [[{ text: 'Open Zayden', url: openUrl }]] } }
 }
 
 /** A scheduled channel digest is post-only: it carries facts the caller already read, a footer and no question UI. */

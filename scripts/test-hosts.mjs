@@ -262,9 +262,9 @@ try {
     check('main /products: still Gully Labs theme-color, icons and site name', mainHome.text.includes('<meta name="theme-color" content="#0E1C38" />') && mainHome.text.includes('href="/brand/icon/favicon-16.png"') && mainHome.text.includes('<meta property="og:site_name" content="Gully Labs" />'))
     // Zayden: its own share image and theme colour on /ask; the site's tab icon and site name are kept.
     const ask = await get(MAIN, '/ask')
-    check('main /ask: Zayden share image and theme colour, Gully Labs icons and site name', ask.text.includes('<meta property="og:image" content="https://gullylabs.xyz/brand/gullyai/og-1200x630.png" />') && ask.text.includes('<meta name="theme-color" content="#000406" />') && ask.text.includes('href="/brand/icon/favicon-16.png"') && ask.text.includes('<meta property="og:site_name" content="Gully Labs" />') && /og:image:alt" content="Zayden/.test(ask.text))
+    check('main /ask: Zayden share image and theme colour, Gully Labs icons and site name', ask.text.includes('<meta property="og:image" content="https://gullylabs.xyz/brand/zayden/og-default-1200x630.png" />') && ask.text.includes('<meta name="theme-color" content="#000406" />') && ask.text.includes('href="/brand/icon/favicon-16.png"') && ask.text.includes('<meta property="og:site_name" content="Gully Labs" />') && /og:image:alt" content="Zayden/.test(ask.text))
     const docsAi = await get('docs.gullylabs.xyz', '/gully-ai')
-    check('docs /gully-ai: Zayden share image', docsAi.text.includes('<meta property="og:image" content="https://gullylabs.xyz/brand/gullyai/og-1200x630.png" />'))
+    check('docs /gully-ai: Zayden share image', docsAi.text.includes('<meta property="og:image" content="https://gullylabs.xyz/brand/zayden/og-default-1200x630.png" />'))
     // The main site keeps its Holder Map while holdermaps.xyz is not primary.
     const mainMap = await get(MAIN, `/holders/base/${TOKEN}`)
     check('main /holders/<chain>/<token>: still served (200), canonical on gullylabs.xyz while not primary', mainMap.status === 200 && mainMap.text.includes(`<link rel="canonical" href="https://${MAIN}/holders/base/${TOKEN}" />`))

@@ -340,7 +340,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
       <div className={`flex min-h-0 flex-col gap-6 ${page ? '' : 'flex-1 overflow-y-auto pr-1'}`} aria-busy={busy}>
         {!log.length && (
           <div className="flex flex-col gap-3">
-            <p className="m-0 text-[15px] leading-[1.5] text-ink-2">Hi, I'm Zayden, Zayden's assistant. I answer from the Gully Labs docs and live data, with sources. I'm an AI, so check anything important.</p>
+            <p className="m-0 text-[15px] leading-[1.5] text-ink-2">Hi, I'm Zayden. I answer from the Gully Labs docs and live data, with sources. I'm an AI, so check anything important.</p>
             <span id={`${ids}-starters`} className="font-mono text-[11px] tracking-[1px] text-faint">
               TRY ONE OF THESE
             </span>

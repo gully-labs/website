@@ -42,7 +42,7 @@ test('the reading is sane: live mainnets first, every chain has a mark this site
   assert.ok(reading.liveMainnets.length >= 1)
   for (const c of reading.chains) assert.ok(c.logo && (c.logo.startsWith('http') || fs.existsSync(path.join(ROOT, 'public', c.logo))), `${c.key}: ${c.logo}`)
   assert.ok(reading.multisigChains.length >= 2)
-  assert.match(reading.multisigUrl, /^https:\/\/gullymultisig\.xyz$/)
+  assert.match(reading.multisigUrl, /^https:\/\/safe\.morionhq\.xyz$/)
   assert.equal(reading.builderFeePct, 0.3)
   // Owner 2026-11-10 ("Elysium RPC use drpc"): browsers read Elysium through Railhaus's keyless endpoint first, Kinetiq
   // second; elysp.com and boxa.club never appear.
@@ -50,7 +50,7 @@ test('the reading is sane: live mainnets first, every chain has a mark this site
   assert.ok(!/elysp\.com|boxa\.club/.test(JSON.stringify(copy.chains.map((c) => c.rpc))), 'no elysp/boxa RPC')
 })
 
-test('the product catalog says where Gully Core and Gully Multisig run, from the reading', async () => {
+test('the product catalog says where Gully Core and Morion Safe run, from the reading', async () => {
   const C = await loadTs('src/terminal/catalog.ts')
   const core = C.productBySlug('gully-core')
   const faq = C.productFaq(core).find(([q]) => q === 'Where is it live?')[1]
@@ -95,7 +95,7 @@ test('the feature catalog agrees with the manifest on Gully Core (status per ent
   for (const f of features.filter((x) => x.product === 'Gully Core')) assert.ok(!f.facts.some((t) => /nothing is on any mainnet/i.test(t)), `${f.id}: stale "nothing on any mainnet"`)
 })
 
-test('the hub monitors Gully Multisig at the manifest address, and the landing news names the live mainnets', async () => {
+test('the hub monitors Morion Safe at the manifest address, and the landing news names the live mainnets', async () => {
   const { SURFACES } = await import('../server/hub.mjs')
   assert.equal(SURFACES.find((s) => s.key === 'safe').url, reading.multisigUrl)
   const H = await loadTs('src/pages/hub/hubData.ts')

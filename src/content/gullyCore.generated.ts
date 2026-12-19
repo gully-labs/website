@@ -142,7 +142,7 @@ export const GULLY_CORE: GullyCoreView = {
     "Robinhood Chain",
     "Kinetiq Elysium"
   ],
-  "multisigUrl": "https://gullymultisig.xyz",
+  "multisigUrl": "https://safe.morionhq.xyz",
   "links": {
     "site": "https://gullycore.xyz",
     "docs": "https://docs.gullycore.xyz",

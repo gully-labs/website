@@ -79,11 +79,11 @@ export const GULLY_PRODUCT_BRANDS: Record<BrandKey, ProductBrand> = {
     note: 'The files are the ones testnet.kre8.fun serves (gully-street public/brand, kit K2). The yellow 2026-10-30 icon and wordmark are retired: scripts/test-product-brands.mjs fails if either is served again.',
   },
   multisig: {
-    name: 'Gully Multisig',
-    kit: 'none of its own: gullymultisig.xyz wears the Gully Labs kit (2026-11-06), so its mark is the Gully Labs mark',
+    name: 'Morion Safe',
+    kit: 'Morion Shard kit: Morion Safe is part of Morion (ex Gully Multisig, 2026-12-18)',
     ownKit: false,
-    icon: { src: '/brand/kit/mark-reversed.svg', source: 'Desktop/GRAPHICS/Gully Labs branding kit (1)/kit/logo/mark-reversed.svg', sha256: 'fb8954c41543fc9eeb6e365e693ebe16a5baf57cd216ee692baac32fe0392ff3', w: 100, h: 96, ground: false },
-    note: 'No Gully Multisig kit exists. Its own site (gullymultisig.xyz, redesigned 2026-11-22) uses the Gully Labs kit mark, so this site draws the same file, not the Gully Chain G.',
+    icon: { src: '/brand/products/morion-mark-on-dark.svg', source: 'gully-protocol design/morion-brand-2026-12-16', sha256: 'fa1c3fd1b5c8a86e6030cadd9a7c0f6c0bd3d9ed64053f524d099f6b706a7e38', w: 64, h: 64, ground: false },
+    note: 'Morion Safe is a part of Morion and wears the Morion mark, as safe.morionhq.xyz does.',
   },
   id: {
     name: 'Oriden',
@@ -135,12 +135,12 @@ export const GULLY_PRODUCT_BRANDS: Record<BrandKey, ProductBrand> = {
     extra: { iconOnLight: { src: '/brand/products/icekut-cold-seal-emblem-small-light.svg', source: `Desktop/ICEKUT/01 Brand Kit/Logo/SVG/icekut-cold-seal-emblem-small-light.svg`, sha256: '2f4d658775742e6165fa463a669489a1e5dd7822fd087f794bb4f4c161e93023', w: 224, h: 224 } },
   },
   ai: {
-    name: 'Gully AI',
-    kit: 'GullyAI kit (Neon Robot)',
+    name: 'Zayden',
+    kit: 'Zayden kit (ex Gully AI, 2026-12-17)',
     ownKit: true,
-    icon: { src: '/brand/hub/icons/ai.png', source: `${GLG}/GullyAI/kit/favicon/android-chrome-192.png`, sha256: 'f0fa62d127b3a6aa245c73537aaedcb8b9f45af8391301d54360c6c052c1dbd0', w: 192, h: 192, ground: true },
-    logo: { src: '/brand/web/logos/gullyai-logo.png', source: null, sha256: 'b88113644ce3833607d2dd474a561e4bdec8d811e09834494c9b02dc9346c377', w: 267, h: 96 },
-    note: 'The Gully AI kit has no web-size lockup (gullyai-logo-transparent.png is 1778 x 640, 0.8 MB): the product page draws a resize of it until the owner supplies one.',
+    icon: { src: '/brand/zayden/icon-192.png', source: 'gully-protocol design/zayden-a-2026-12-17/kit/favicon/icon-192.png', sha256: '014583cb84f02c4c8a76ce3dede2fbdc536b70a257c314a36ce20b7508a91560', w: 192, h: 192, ground: true },
+    logo: { src: '/brand/zayden/zayden-lockup-horizontal-on-dark@2x.png', source: 'gully-protocol design/zayden-a-2026-12-17/kit/logo/png/zayden-lockup-horizontal-on-dark@2x.png', sha256: '8e12a5bdb3168e523eee99145b767f76517e284f80eb62902339b97ad8e17242', w: 468, h: 128 },
+    extra: { logo1x: { src: '/brand/zayden/zayden-lockup-horizontal-on-dark.png', source: 'gully-protocol design/zayden-a-2026-12-17/kit/logo/png/zayden-lockup-horizontal-on-dark.png', sha256: 'c4406cdf49ca7ef61498aa8f1ab7745a9169f96e1ebcdcefbebaeb6fcfc97913', w: 234, h: 64 } },
   },
   swoop: {
     name: 'Swoop Ads',

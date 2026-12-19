@@ -1,7 +1,7 @@
 // Gully Ask: the remote part of the corpus, refreshed at runtime every 6 hours into DATA_DIR/ask-remote.json.
 //
 //   - README of each public gully-labs repo (raw.githubusercontent.com), HTML and badges stripped;
-//   - the PUBLIC docs sites of our other products (Swoop Ads, Gully Core, Gully Chain, kre8, Oriden, Railhaus, Gully Multisig:
+//   - the PUBLIC docs sites of our other products (Swoop Ads, Gully Core, Gully Chain, kre8, Oriden, Railhaus, Morion Safe:
 //     ask-docs-sites.mjs), same-host https pages from a fixed allow-list;
 //   - every chunk of every source passes ask-public-guard.mjs: a chunk that looks like internal data (admin consoles, box
 //     addresses, server paths, keys, private repos, internal notes) is dropped and counted in the source's `rejected`;

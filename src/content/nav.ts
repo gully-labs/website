@@ -69,7 +69,7 @@ export const FOOTER_COLUMNS: FooterColumnDef[] = [
       { label: 'HolderMaps', to: '/products/holders', icon: 'map' },
       { label: 'Gully Security', to: '/products/security', icon: 'shield-check' },
       { label: 'Zayden', to: '/products/ai', icon: 'sparkles' },
-      { label: 'Gully Multisig', to: '/products/safe', icon: 'vault' },
+      { label: 'Morion Safe', to: '/products/safe', icon: 'vault' },
       { label: 'ICEKUT', to: '/products/studio', icon: 'gamepad-2' },
       { label: 'Morion', href: 'https://morionhq.xyz', icon: 'layers' },
       { label: 'kre8', href: 'https://kre8.fun', icon: 'play' },

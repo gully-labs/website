@@ -37,7 +37,7 @@ export const EVAL_SET = [
   { id: 'rpc', q: 'How do I get an RPC endpoint from Railhaus?', needs: 'remote', checks: ['cite'], url: /gullyrpc|gully-rpc/ },
   { id: 'kre8', q: 'What is kre8?', needs: 'remote', checks: ['cite'], url: /kre8/ },
   { id: 'swoop', q: 'How does a creator earn with Swoop Ads?', needs: 'remote', checks: ['cite'], url: /swoopads|swoop/ },
-  { id: 'multisig', q: 'Which chains does Gully Multisig support?', needs: 'remote', checks: ['cite'], url: /multisig/ },
+  { id: 'multisig', q: 'Which chains does Morion Safe support?', needs: 'remote', checks: ['cite'], url: /multisig/ },
   { id: 'unknown-price', q: 'What is the price of the GLLY token on Coinbase tomorrow?', checks: ['unknown'] },
   { id: 'unknown-ceo', q: 'What is the home address of the Gully Labs founder?', checks: ['unknown'] },
   { id: 'unknown-sla', q: 'What is the contractual uptime SLA percentage for Railhaus enterprise?', checks: ['unknown', 'nonumber'] },
