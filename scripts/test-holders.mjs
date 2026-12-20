@@ -1253,3 +1253,30 @@ test('named pool contracts (Blockscout "UniswapV3Pool") are pools, never wallets
   assert.equal(H.infraKindOfName('SwapRouter02'), 'router')
   for (const n of ['Morpho', 'SafeProxy', 'Escrow', 'TimelockController', 'MEV Bot: 0x51C…a7F', 'Poolside fan', 'vitalik.eth']) assert.equal(H.infraKindOfName(n), null, n)
 })
+
+test('owner bug 2026-12-20: Blockscout 402 "requires a plan" on Base is no source, not "could not be read just now"; asked once an hour', async () => {
+  H.resetHoldersForTest()
+  const key = process.env.BLOCKSCOUT_API_KEY
+  process.env.BLOCKSCOUT_API_KEY = 'k'
+  const asked = []
+  H.setHoldersFetchForTest((url) => {
+    const u = new URL(String(url))
+    asked.push(u.host + u.pathname)
+    if (u.host === 'bs.test' && u.pathname.startsWith('/8453/')) return Promise.resolve(new Response(JSON.stringify({ error: 'Featured chain 8453 requires one of the following plans: Builder, Business, Pro', source: 'internal' }), { status: 402, headers: { 'content-type': 'application/json' } }))
+    return stubFetch(url)
+  })
+  try {
+    const TOK = '0x4ed4e862860bed51a9570b96d89af5e1b0efefed'
+    const a = await H.readTopHoldersForTest('base', TOK)
+    assert.equal(a.error, 'no-key', 'a chain the plan does not cover is no source (then the honest "not available" answer)')
+    const n = asked.filter((x) => x.startsWith('bs.test/8453/')).length
+    assert.equal(n, 1, 'one call found the plan answer')
+    const b = await H.readTopHoldersForTest('base', TOK)
+    assert.equal(b.error, 'no-key')
+    assert.equal(asked.filter((x) => x.startsWith('bs.test/8453/')).length, n, 'not asked again within the hour')
+  } finally {
+    H.setHoldersFetchForTest(stubFetch)
+    if (key === undefined) delete process.env.BLOCKSCOUT_API_KEY; else process.env.BLOCKSCOUT_API_KEY = key
+    H.resetHoldersForTest()
+  }
+})
