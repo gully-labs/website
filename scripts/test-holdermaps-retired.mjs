@@ -36,6 +36,9 @@ fs.writeFileSync(path.join(dist, 'favicon.ico'), 'GULLY-ICO')
 fs.mkdirSync(path.join(dist, 'brand', 'holdermaps'), { recursive: true })
 fs.writeFileSync(path.join(dist, 'brand', 'holdermaps', 'favicon.ico'), 'HOLDERMAPS-ICO')
 fs.writeFileSync(path.join(dist, 'brand', 'holdermaps', 'icon-180.png'), 'HOLDERMAPS-180')
+fs.writeFileSync(path.join(dist, 'brand', 'holdermaps', 'icon-transparent.svg'), 'HOLDERMAPS-SVG')
+fs.writeFileSync(path.join(dist, 'brand', 'holdermaps', 'icon-192.png'), 'HOLDERMAPS-192')
+fs.writeFileSync(path.join(dist, 'brand', 'holdermaps', 'icon-512.png'), 'HOLDERMAPS-512')
 // Two published scan reports for gullysecurity.xyz: one its owner let search engines index, one private (noindex).
 const SEC_PUB = 'sec_' + 'p'.repeat(16)
 const SEC_PRIV = 'sec_' + 'q'.repeat(16)
@@ -68,7 +71,7 @@ delete process.env.SECURITY_PRIMARY
 process.env.HOLDERMAPS_RETIRED = '1'
 
 await import('../server/server.mjs')
-const { zaydenHolderUrl, zaydenMovedUrl, holderPageUrl, holderHomeUrl, holderApiNotice } = await import('../server/hosts.mjs')
+const { zaydenHolderUrl, zaydenMovedUrl, holderPageUrl, holderHomeUrl, holderApiNotice, holderMapsRetiredIcon } = await import('../server/hosts.mjs')
 await new Promise((r) => setTimeout(r, 300))
 const t = makeChecker()
 const { check } = t
@@ -98,6 +101,32 @@ try {
     const r = await hostRequest(BASE, host, p)
     check(`${host}${p} -> 301 ${want}`, r.status === 301 && r.headers.location === want, `${r.status} ${r.headers.location}`)
   }
+  // Icons and manifest: the old host keeps answering 200 with HolderMaps' own files (the branding gate reads them),
+  // while every page above is a 301. Regression for the 2026-12-20 rollback (favicon/manifest 404 behind the 301).
+  const icons = [
+    ['/favicon.svg', 'HOLDERMAPS-SVG'],
+    ['/favicon.ico', 'HOLDERMAPS-ICO'],
+    ['/apple-touch-icon-180.png', 'HOLDERMAPS-180'],
+    ['/apple-touch-icon.png', 'HOLDERMAPS-180'],
+    ['/brand/holdermaps/icon-transparent.svg', 'HOLDERMAPS-SVG'],
+    ['/brand/holdermaps/icon-192.png', 'HOLDERMAPS-192'],
+  ]
+  for (const [p, body] of icons) {
+    const r = await hostRequest(BASE, 'holdermaps.xyz', p)
+    check(`holdermaps.xyz${p} -> 200 HolderMaps file`, r.status === 200 && r.text === body, `${r.status} ${r.headers.location ?? ''} ${r.text.slice(0, 20)}`)
+  }
+  for (const p of ['/site.webmanifest', '/manifest.json', '/manifest.webmanifest']) {
+    const r = await hostRequest(BASE, 'holdermaps.xyz', p)
+    check(`holdermaps.xyz${p} -> 200 HolderMaps manifest with icons`, r.status === 200 && r.data?.name === 'HolderMaps' && Array.isArray(r.data?.icons) && r.data.icons.length > 0, `${r.status} ${r.headers.location ?? ''}`)
+  }
+  const mi = await hostRequest(BASE, 'holdermaps.xyz', '/site.webmanifest')
+  for (const ic of mi.data?.icons ?? []) {
+    const r = await hostRequest(BASE, 'holdermaps.xyz', ic.src)
+    check(`manifest icon ${ic.src} -> 200`, r.status === 200, String(r.status))
+  }
+  check('icon matcher: only HolderMaps icon files', holderMapsRetiredIcon('/brand/holdermaps/../x.png') === null && holderMapsRetiredIcon('/brand/icon/favicon-16.png') === null && holderMapsRetiredIcon('/index.html') === null)
+  const mainIcon = await hostRequest(BASE, 'gullylabs.xyz', '/favicon.ico')
+  check('gullylabs.xyz/favicon.ico stays the site icon', mainIcon.status === 200 && mainIcon.text === 'GULLY-ICO', mainIcon.text)
   // Pages that are not HolderMaps stay where they are.
   const home = await hostRequest(BASE, 'gullylabs.xyz', '/')
   check('gullylabs.xyz/ is not redirected', home.status === 200, String(home.status))

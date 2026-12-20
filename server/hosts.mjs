@@ -159,6 +159,24 @@ export function zaydenMovedUrl(pathname, onHolderMapsHost) {
   const m = INTERNAL_HOLDER.exec(internal)
   return m && m[2] ? zaydenHolderUrl(m[2], m[3]) : ZAYDEN_HOLDERS_HOME
 }
+/** Once retired, holdermaps.xyz keeps answering 200 for its own icons and manifest (the same HolderMaps files as
+   before, byte-identical) while every page 301s to Zayden: browsers, crawlers and the branding gate still find the
+   old host's icons at the usual root names. Path -> file under the built site, or 'manifest' for the web manifest. */
+export const HOLDERMAPS_RETIRED_ICONS = {
+  '/favicon.svg': 'brand/holdermaps/icon-transparent.svg',
+  '/favicon.ico': 'brand/holdermaps/favicon.ico',
+  '/apple-touch-icon.png': 'brand/holdermaps/icon-180.png',
+  '/apple-touch-icon-180.png': 'brand/holdermaps/icon-180.png',
+  '/apple-touch-icon-precomposed.png': 'brand/holdermaps/icon-180.png',
+  '/site.webmanifest': 'manifest',
+  '/manifest.json': 'manifest',
+  '/manifest.webmanifest': 'manifest',
+}
+export function holderMapsRetiredIcon(pathname) {
+  const p = String(pathname ?? '')
+  if (Object.hasOwn(HOLDERMAPS_RETIRED_ICONS, p)) return HOLDERMAPS_RETIRED_ICONS[p]
+  return /^\/brand\/holdermaps\/[A-Za-z0-9._-]+\.(svg|png|ico)$/.test(p) ? p.slice(1) : null
+}
 /** Headers on the old HolderMaps data API once retired: deprecated, its successor, and the date it may stop. */
 export function holderApiNotice(pathname) {
   const m = /^\/api\/holders\/([a-z]+)\/([A-Za-z0-9.]{1,64})\/?$/.exec(String(pathname ?? ''))
