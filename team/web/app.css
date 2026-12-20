@@ -421,3 +421,8 @@ fieldset .hint { margin-top: 8px; }
 @media (max-width: 560px) { .pt { grid-template-columns: 28px minmax(0, 1fr) auto; } .pt .spk, .pt .flat-s { display: none; } }
 /* cards sit at the top of their row: a short card is never stretched into empty space */
 .g2, .g3 { align-items: start; }
+.pv-nums { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+.sw-head { flex-wrap: wrap; }
+.sw-head .grow { min-width: 150px; }
+.checks .item .t { white-space: normal; }
+main > .card + .card { margin-top: 12px; }
