@@ -38,8 +38,16 @@ for (const [who, list] of Object.entries(SCREENS)) {
       await page.setViewportSize({ width: w, height: w === 390 ? 844 : w === 768 ? 1024 : 900 })
       for (const [name, path] of list) {
         cur = `${name} ${w} ${theme}`
-        await page.goto(BASE + path, { waitUntil: 'networkidle' })
-        await page.waitForSelector('main h1', { timeout: 10_000 }).catch(() => fails.push(`${cur}: no page title`))
+        const t0 = Date.now()
+        try {
+          await page.goto(BASE + path, { waitUntil: 'load', timeout: 45_000 })
+          await page.waitForSelector('main h1', { timeout: 20_000 })
+          await page.waitForFunction(() => !document.querySelector('.skel'), null, { timeout: 20_000 })
+        } catch (e) {
+          fails.push(`${cur}: did not load (${e.message.split('\n')[0]})`)
+          continue
+        }
+        if (Date.now() - t0 > 8000) console.log(`  slow: ${cur} ${Date.now() - t0} ms`)
         await page.waitForTimeout(400)
         const r = await page.evaluate(() => {
           const out = []
