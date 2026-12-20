@@ -12,7 +12,7 @@
 # image -> candidate on an empty data folder (health, sign-in, noindex, signed-out API refused, no test sign-in, no
 # internal data on the public sign-in page, every page sends a signed-out visitor to sign-in) -> sign-in icon gate (the
 # kit's own gate, from gully-ops sites/_shared/signin-icons, in /srv/gullylabs-team/signin-kit) -> UI gate on a seeded
-# candidate (ui-gate.mjs: 3 widths x 2 themes) -> swap -> live checks in the container and through the edge Caddy
+# candidate (ui-gate.mjs: 6 widths x 2 themes, layout rules) -> swap -> live checks in the container and through the edge Caddy
 # (--resolve, once the site block exists) -> on any red, the previous image returns.
 # Touches only gullylabs-team* containers, images, volumes and files under /srv/gullylabs-team.
 set -euo pipefail
