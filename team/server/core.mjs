@@ -12,17 +12,17 @@ export class Fail extends Error {
     Object.assign(this, { status, code })
   }
 }
-const fail = (status, code, message) => {
+export const fail = (status, code, message) => {
   throw new Fail(status, code, message)
 }
 
-const DAY = 86_400_000
+export const DAY = 86_400_000
 export const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex')
 const HASH_SALT = process.env.TEAM_HASH_SALT || 'gully-team'
 /** A salted hash of an IP, device or account id: enough to compare two, never the value itself. */
 export const tag = (v) => (v ? sha(`${HASH_SALT}:${String(v).trim().toLowerCase()}`).slice(0, 32) : null)
 const laDay = (ts) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date(ts))
-const laMonth = (ts) => laDay(ts).slice(0, 7)
+export const laMonth = (ts) => laDay(ts).slice(0, 7)
 const str = (v, max, name, { required = true } = {}) => {
   const s = String(v ?? '').trim()
   if (!s && required) fail(400, 'missing', `${name} is needed.`)
@@ -83,12 +83,12 @@ export const canOpen = (m, area) => !!AREAS[area]?.includes(m.role)
 export function need(m, area) {
   if (!canOpen(m, area)) fail(403, 'forbidden', 'Your role does not open this page.')
 }
-const needOwner = (m) => isOwner(m) || fail(403, 'forbidden', 'Only the owner can do this.')
+export const needOwner = (m) => isOwner(m) || fail(403, 'forbidden', 'Only the owner can do this.')
 const needManager = (m) => isManager(m) || fail(403, 'forbidden', 'Only a lead or the owner can do this.')
 
 /* ----------------------------------------------------------------- people --- */
 
-const publicMember = (m) => m && { id: m.id, email: m.email, name: m.name, role: m.role, status: m.status, wallet: m.wallet, walletVerified: !!m.wallet_verified_at, refCode: m.ref_code, invitedAt: m.invited_at, joinedAt: m.joined_at, removedAt: m.removed_at }
+const publicMember = (m) => m && { id: m.id, email: m.email, name: m.name, role: m.role, status: m.status, wallet: m.wallet, walletVerified: !!m.wallet_verified_at, payoutWallet: m.payout_wallet ?? null, payoutWalletAt: m.payout_wallet_at ?? null, payCentsMonth: Number(m.pay_cents_month || 0), refCode: m.ref_code, invitedAt: m.invited_at, joinedAt: m.joined_at, removedAt: m.removed_at }
 const newRef = () => crypto.randomBytes(5).toString('base64url').replace(/[-_]/g, 'x').toLowerCase()
 
 /** The owner account always exists. OWNER_SUB is the Oriden sub of the owner admin (never an email match). */
@@ -602,37 +602,21 @@ export function myPoints(db, now, actor) {
   return {
     balance: balance(db, now, actor.id),
     ledger: all(db, 'select id, ts, kind, points, note from points where member_id = ? order by ts desc, id desc limit 200', actor.id),
-    payouts: all(db, 'select id, points, cents, status, requested_at, paid_at, tx_hash, reason from payouts where member_id = ? order by id desc limit 100', actor.id).map(payoutView),
+    payouts: myPayouts(db, actor.id),
     wallet: actor.wallet,
     walletVerified: !!actor.wallet_verified_at,
     payoutsOpen: getSettings(db).payouts_open === 1,
   }
 }
 
-/**
- * The payout switch. Closing is always allowed. Opening needs all three: the marketing Safe address set, counsel's
- * sign-off on the ambassador terms recorded, and `safeIsContract` (the caller read Base and found contract code at
- * that address: a predicted Safe that was never created has none). No money moves here.
- */
-export function setPayoutsOpen(db, now, actor, open, { safeIsContract = false } = {}) {
-  needOwner(actor)
-  const s = getSettings(db)
-  if (open) {
-    if (!ADDR.test(String(s.marketing_safe ?? ''))) fail(409, 'no_safe', 'Set the Gully Labs marketing Safe first.')
-    if (s.terms_counsel_ok !== 1) fail(409, 'no_counsel', 'Counsel has not signed the ambassador terms yet.')
-    if (!safeIsContract) fail(409, 'safe_not_live', 'Base shows no Safe at that address yet. Create the Safe first.')
-  }
-  run(db, "insert into settings (key, value) values ('payouts_open', ?) on conflict(key) do update set value = excluded.value", open ? '1' : '0')
-  audit(db, now, actor.id, open ? 'payouts.open' : 'payouts.close', null, { safe: s.marketing_safe || null })
-  return getSettings(db)
-}
 
 /* ---------------------------------------------------------------- payouts --- */
+// Runs, wallets and the ledger live in pay.mjs. This file keeps the views the other pages share.
 
-const payoutView = (p) => ({ id: p.id, memberId: p.member_id, member: p.member_name, points: p.points, cents: p.cents, wallet: p.wallet, status: p.status, requestedAt: p.requested_at, paidAt: p.paid_at, txHash: p.tx_hash, reason: p.reason, batchId: p.batch_id })
-const ADDR = /^0x[0-9a-fA-F]{40}$/
+export const payoutView = (p) => ({ id: p.id, memberId: p.member_id, member: p.member_name, kind: p.kind, points: p.points, cents: p.cents, wallet: p.wallet, status: p.status, createdAt: p.created_at, paidAt: p.paid_at, txHash: p.tx_hash, runId: p.batch_id })
+export const ADDR = /^0x[0-9a-fA-F]{40}$/
 
-/** The wallet comes from the member's Oriden account at sign-in (never typed into the portal). */
+/** The Oriden account wallet, read at sign-in (shown only; payouts go to the signed payout wallet in pay.mjs). */
 export function setVerifiedWallet(db, now, memberId, wallet) {
   if (!ADDR.test(String(wallet ?? ''))) return false
   const m = one(db, 'select wallet from members where id = ?', memberId)
@@ -641,139 +625,8 @@ export function setVerifiedWallet(db, now, memberId, wallet) {
   audit(db, now, memberId, 'wallet.verified', memberId, { wallet })
   return true
 }
-
-export function requestPayout(db, now, actor) {
-  if (actor.role !== 'ambassador') fail(403, 'forbidden', 'Payouts are for ambassadors.')
-  const s = getSettings(db)
-  if (s.payouts_open !== 1) fail(409, 'payouts_soon', 'Payouts open soon. Your points keep counting.')
-  if (!(s.rate_usd_per_point > 0)) fail(409, 'no_rate', 'The owner has not set a points rate yet, so points cannot be paid out.')
-  if (!actor.wallet || !actor.wallet_verified_at) fail(409, 'no_wallet', 'Add a wallet to your Oriden account, then sign in again.')
-  return tx(db, () => {
-    if (one(db, "select 1 from payouts where member_id = ? and status in ('requested','approved','sent')", actor.id)) fail(409, 'open_request', 'You already have a payout waiting.')
-    const b = balance(db, now, actor.id)
-    let cents = b.availableCents
-    if (cents < b.minPayoutCents) fail(409, 'below_minimum', `You need $${(b.minPayoutCents / 100).toFixed(2)} of points past the ${b.holdDays}-day hold to ask for a payout.`)
-    // Monthly cap per person: what is over the cap stays as points for next month.
-    const paidThisMonth = all(db, "select cents, requested_at from payouts where member_id = ? and status in ('approved','sent','paid')", actor.id).filter((p) => laMonth(p.requested_at) === laMonth(now)).reduce((a, p) => a + p.cents, 0)
-    const room = Math.round(s.cap_payout_month_usd * 100) - paidThisMonth
-    if (room < b.minPayoutCents) fail(409, 'month_cap', 'You reached this month\'s payout limit. Your points stay and can be paid next month.')
-    cents = Math.min(cents, room)
-    const pts = Math.ceil(cents / 100 / s.rate_usd_per_point - 1e-9)
-    const id = Number(run(db, 'insert into payouts (member_id, points, cents, rate, wallet, requested_at) values (?,?,?,?,?,?)', actor.id, pts, cents, s.rate_usd_per_point, actor.wallet, now).lastInsertRowid)
-    // The points leave the balance now, so they cannot be asked for twice; a rejection puts them back.
-    run(db, "insert into points (ts, member_id, kind, ref, points, note) values (?,?,'payout',?,?,?)", now, actor.id, `payout:${id}`, -pts, null)
-    audit(db, now, actor.id, 'payout.request', id, { cents })
-    return payoutView(one(db, 'select * from payouts where id = ?', id))
-  })
-}
-
-export function listPayouts(db, actor) {
-  needOwner(actor)
-  return {
-    payouts: all(db, 'select p.*, coalesce(nullif(m.name, \'\'), m.email) as member_name from payouts p join members m on m.id = p.member_id order by p.id desc limit 500').map(payoutView),
-    batches: all(db, 'select * from batches order by id desc limit 100').map((b) => ({ id: b.id, createdAt: b.created_at, status: b.status, totalCents: b.total_cents, safe: b.safe, tendraRef: b.tendra_ref, note: b.note })),
-  }
-}
-
-function returnPoints(db, now, p, why) {
-  run(db, "insert or ignore into points (ts, member_id, kind, ref, points, note) values (?,?,'payout_return',?,?,?)", now, p.member_id, `payout:${p.id}`, p.points, why)
-}
-
-export function rejectPayout(db, now, actor, id, reason) {
-  needOwner(actor)
-  const p = one(db, 'select * from payouts where id = ?', Number(id)) ?? fail(404, 'not_found', 'No such payout.')
-  if (p.status !== 'requested') fail(400, 'not_open', 'Only a waiting request can be turned down.')
-  const why = str(reason, 500, 'A reason')
-  tx(db, () => {
-    run(db, "update payouts set status = 'rejected', decided_at = ?, reason = ? where id = ?", now, why, p.id)
-    returnPoints(db, now, p, 'payout turned down')
-    audit(db, now, actor.id, 'payout.reject', p.id, { reason: why.slice(0, 200) })
-  })
-}
-
-/**
- * The owner's weekly batch: the chosen waiting requests become one batch paid from the Gully Labs marketing Safe.
- * Refused when no marketing Safe is set, when the Safe is another product's (funds never tangle), when a member has
- * been removed or changed wallet since asking, or when the batch is over the batch cap. Nothing is sent here: the batch
- * goes to Tendra payouts (tendra.mjs) and the owner signs in the Safe.
- */
-export function approveBatch(db, now, actor, ids, { otherSafes = [] } = {}) {
-  needOwner(actor)
-  const s = getSettings(db)
-  if (s.payouts_open !== 1) fail(409, 'payouts_soon', 'Payouts are switched off until the marketing Safe exists and counsel signs the ambassador terms.')
-  const safe = String(s.marketing_safe ?? '')
-  if (!ADDR.test(safe)) fail(409, 'no_safe', 'The Gully Labs marketing Safe is not set yet (Settings). No payout can be approved before it is.')
-  if (otherSafes.some((a) => String(a).toLowerCase() === safe.toLowerCase())) fail(409, 'wrong_safe', "That Safe belongs to another product. Payouts come only from the Gully Labs marketing Safe.")
-  const list = [...new Set((Array.isArray(ids) ? ids : []).map(Number))].filter((n) => n > 0)
-  if (!list.length) fail(400, 'empty', 'Pick at least one request.')
-  return tx(db, () => {
-    const rows = list.map((id) => one(db, 'select p.*, m.status as m_status, m.wallet as m_wallet from payouts p join members m on m.id = p.member_id where p.id = ?', id) ?? fail(404, 'not_found', `Payout ${id} does not exist.`))
-    for (const p of rows) {
-      if (p.status !== 'requested') fail(400, 'not_open', `Payout ${p.id} is not waiting.`)
-      if (p.m_status !== 'active') fail(409, 'removed', `Payout ${p.id}: this person is no longer on the team. Turn it down instead.`)
-      if (String(p.m_wallet ?? '').toLowerCase() !== p.wallet.toLowerCase()) fail(409, 'wallet_changed', `Payout ${p.id}: the wallet changed after the request. Turn it down and ask the member to request again.`)
-    }
-    const total = rows.reduce((a, p) => a + p.cents, 0)
-    if (total > Math.round(s.cap_batch_usd * 100)) fail(409, 'batch_cap', `This batch is $${(total / 100).toFixed(2)}, over the $${s.cap_batch_usd} batch limit. Pick fewer requests or raise the limit in Settings.`)
-    const bid = Number(run(db, 'insert into batches (created_at, created_by, total_cents, safe) values (?,?,?,?)', now, actor.id, total, safe).lastInsertRowid)
-    for (const p of rows) run(db, "update payouts set status = 'approved', batch_id = ?, decided_at = ? where id = ?", bid, now, p.id)
-    audit(db, now, actor.id, 'batch.approve', bid, { payouts: list, cents: total })
-    return batchDetail(db, bid)
-  })
-}
-export function batchDetail(db, id) {
-  const b = one(db, 'select * from batches where id = ?', Number(id))
-  if (!b) return null
-  return {
-    id: b.id,
-    createdAt: b.created_at,
-    status: b.status,
-    totalCents: b.total_cents,
-    safe: b.safe,
-    tendraRef: b.tendra_ref,
-    note: b.note,
-    items: all(db, 'select p.*, coalesce(nullif(m.name, \'\'), m.email) as member_name, m.email as member_email from payouts p join members m on m.id = p.member_id where p.batch_id = ? order by p.id', b.id).map((p) => ({ ...payoutView(p), email: p.member_email })),
-  }
-}
-export function markBatchSent(db, now, actor, id, { tendraRef, note }) {
-  needOwner(actor)
-  const b = one(db, 'select * from batches where id = ?', Number(id)) ?? fail(404, 'not_found', 'No such batch.')
-  if (b.status !== 'approved') fail(400, 'bad_state', 'This batch was already handed over.')
-  tx(db, () => {
-    run(db, "update batches set status = 'sent', tendra_ref = ?, note = ? where id = ?", tendraRef ? String(tendraRef).slice(0, 200) : null, note ? String(note).slice(0, 500) : null, b.id)
-    run(db, "update payouts set status = 'sent' where batch_id = ? and status = 'approved'", b.id)
-    audit(db, now, actor.id, 'batch.sent', b.id, { tendraRef: tendraRef ?? null })
-  })
-}
-/**
- * One payout is marked paid only with the transaction that paid it, after chain.mjs has read that transaction on Base
- * and found the USDC transfer from the marketing Safe to the member's wallet for the exact amount (`verified`).
- */
-export function markPaid(db, now, actor, id, { txHash, verified }) {
-  needOwner(actor)
-  const p = one(db, 'select * from payouts where id = ?', Number(id)) ?? fail(404, 'not_found', 'No such payout.')
-  if (p.status !== 'sent' && p.status !== 'approved') fail(400, 'bad_state', 'This payout is not waiting for payment.')
-  if (!/^0x[0-9a-fA-F]{64}$/.test(String(txHash ?? ''))) fail(400, 'bad_tx', 'Paste the transaction hash (0x… 64 characters).')
-  if (verified !== true) fail(409, 'not_on_chain', 'That transaction does not show this USDC payment from the marketing Safe on Base.')
-  if (one(db, 'select 1 from payouts where tx_hash = ? and member_id != ?', txHash.toLowerCase(), p.member_id)) fail(409, 'tx_reused', 'That transaction is already recorded for another person.')
-  tx(db, () => {
-    run(db, "update payouts set status = 'paid', tx_hash = ?, paid_at = ? where id = ?", txHash.toLowerCase(), now, p.id)
-    if (p.batch_id && !one(db, "select 1 from payouts where batch_id = ? and status != 'paid'", p.batch_id)) run(db, "update batches set status = 'paid' where id = ?", p.batch_id)
-    audit(db, now, actor.id, 'payout.paid', p.id, { tx: txHash.toLowerCase() })
-  })
-  return payoutView(one(db, 'select p.*, m.email as member_name from payouts p join members m on m.id = p.member_id where p.id = ?', p.id))
-}
-export function markFailed(db, now, actor, id, reason) {
-  needOwner(actor)
-  const p = one(db, 'select * from payouts where id = ?', Number(id)) ?? fail(404, 'not_found', 'No such payout.')
-  if (p.status !== 'sent' && p.status !== 'approved') fail(400, 'bad_state', 'This payout is not waiting for payment.')
-  tx(db, () => {
-    run(db, "update payouts set status = 'failed', reason = ?, decided_at = ? where id = ?", str(reason, 500, 'A reason'), now, p.id)
-    returnPoints(db, now, p, 'payout failed, points returned')
-    audit(db, now, actor.id, 'payout.failed', p.id)
-  })
-}
-export const markReceipt = (db, now, id) => run(db, 'update payouts set receipt_at = ? where id = ?', now, Number(id))
+/** A member's own payout history (every role that is paid). */
+export const myPayouts = (db, memberId) => all(db, "select p.*, b.month as run_month from payouts p join batches b on b.id = p.batch_id where p.member_id = ? and p.status != 'cancelled' order by p.id desc limit 120", memberId).map((p) => ({ ...payoutView(p), month: p.run_month }))
 
 /* --------------------------------------------------------------- settings --- */
 
@@ -783,7 +636,7 @@ export function saveSettings(db, now, actor, body, { otherSafes = [] } = {}) {
   const changed = {}
   for (const [k, v] of Object.entries(body ?? {})) {
     // payouts_open only moves through setPayoutsOpen (it needs the on-chain Safe check)
-    if (!(k in DEFAULT_SETTINGS) || k === 'payout_chain_id' || k === 'payouts_open') continue
+    if (!(k in DEFAULT_SETTINGS) || k === 'payout_chain_id' || k === 'payouts_open' || k.startsWith('ledger_')) continue
     let val
     if (k === 'marketing_safe') {
       val = String(v ?? '').trim()
@@ -932,12 +785,12 @@ export function myHome(db, now, actor) {
   }
   if (actor.role === 'ambassador') out.balance = balance(db, now, actor.id)
   if (isManager(actor)) out.toReview = Number(one(db, "select count(*) n from tasks where status = 'submitted'").n)
-  if (isOwner(actor)) out.payoutsWaiting = Number(one(db, "select count(*) n from payouts where status = 'requested'").n)
+  if (isOwner(actor)) out.payoutsWaiting = Number(one(db, "select count(*) n from batches where status in ('ready','partial')").n)
   return out
 }
 /** Recent events for the live feed and toasts. A member gets their own; a lead and the owner get the team's task events. */
 function recentEvents(db, actor, onlyMemberId) {
-  const names = { 'task.approve': 'Task approved', 'task.reject': 'Task sent back', 'task.submit': 'Proof sent in', 'task.assign': 'Task assigned', 'payout.paid': 'Payout paid', 'payout.request': 'Payout asked for', 'member.join': 'Joined the team' }
+  const names = { 'task.approve': 'Task approved', 'task.reject': 'Task sent back', 'task.submit': 'Proof sent in', 'task.assign': 'Task assigned', 'payout.paid': 'Payout paid', 'member.join': 'Joined the team' }
   const rows = all(db, `select a.id, a.ts, a.action, a.target, a.actor_id from audit a where a.action in (${Object.keys(names).map(() => '?').join(',')}) order by a.id desc limit 200`, ...Object.keys(names))
   const out = []
   for (const r of rows) {
@@ -999,7 +852,7 @@ export function personDashboard(db, now, actor, id) {
     points30: series(all(db, 'select ts, points from points where member_id = ? and points > 0 and ts > ?', m.id, since), now, 30, (r) => r.points),
     tasks: all(db, `select ${TASK_COLS} from tasks t left join members m on m.id = t.assignee_id where t.assignee_id = ? order by t.id desc limit 50`, m.id).map((t) => taskView(t, now)),
     signups: all(db, 'select id, ts, product, status, reason, email_domain from signups where member_id = ? order by id desc limit 50', m.id),
-    payouts: all(db, 'select * from payouts where member_id = ? order by id desc limit 50', m.id).map(payoutView),
+    payouts: myPayouts(db, m.id),
     sessions: Number(one(db, 'select count(*) n from sessions where member_id = ?', m.id).n),
   }
 }

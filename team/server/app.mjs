@@ -3,6 +3,7 @@
 // Public without a session: /healthz, /robots.txt, /signin + its static files, /auth/*, /r/<code>/<product> (a member's
 // tracked link) and POST /api/events/signup (a product's server, with that product's key). Everything else needs a
 // session; every write needs the session's CSRF token.
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
@@ -10,12 +11,12 @@ import { fileURLToPath } from 'node:url'
 import * as core from './core.mjs'
 import { Fail } from './core.mjs'
 import { all, getSettings, one, openDb } from './db.mjs'
-import { baseHasCode, verifyUsdcPayout } from './chain.mjs'
+import { baseBlockNumber, readSafe, safeUsdcTransfers, usdcBalance } from './chain.mjs'
+import * as pay from './pay.mjs'
 import { inviteMail, mailConfigured, receiptMail, saveMailKey, sendMail, setMailDataDir } from './mail.mjs'
 import { OridenLogin, oidcConfig, TX_COOKIE } from './oidc.mjs'
 import { publicProducts } from './products.mjs'
 import { MAX_PROOF_BYTES, PROOF_TYPES, proofPath, scanProof, storeProof } from './proof.mjs'
-import { safeBatchFile } from './safe-batch.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
@@ -123,6 +124,22 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       return json(res, 200, core.reportSignup(db, t, productId, body))
     }
 
+    /* Command Center: read-only payout runs and accounting, with its own token (TEAM_CC_TOKEN). No money logic there. */
+    if (p.startsWith('/api/cc/')) {
+      if (req.method !== 'GET') return json(res, 405, { code: 'method', message: 'Read only.' })
+      if (!ccAllowed(req)) return json(res, 401, { code: 'bad_token', message: 'Unknown token.' })
+      const q = Object.fromEntries(url.searchParams)
+      const rf = /^\/api\/cc\/runs\/(\d+)\/safe\.json$/.exec(p)
+      if (rf) return sendRunFile(res, rf[1])
+      const rd = /^\/api\/cc\/runs\/(\d+)$/.exec(p)
+      if (rd) return json(res, 200, await runWithSummary(rd[1]))
+      if (p === '/api/cc/runs') return json(res, 200, { runs: pay.listRuns(db).map(ccRun), settings: payoutState() })
+      if (p === '/api/cc/accounting') return json(res, 200, { ...pay.ledger(db, { year: q.year, month: q.month }), reconcile: pay.reconcile(db) })
+      if (p === '/api/cc/accounting.csv') return sendCsv(res, q)
+      if (p === '/api/cc/register') return json(res, 200, pay.register(db, now()).map(({ email, ...r }) => r))
+      return json(res, 404, { code: 'not_found', message: 'Not found.' })
+    }
+
     /* sign-in */
     if (p === '/auth/start') {
       if (!cfg.enabled) return send(res, 302, '', { Location: '/signin?e=off' })
@@ -192,13 +209,12 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         return fs.createReadStream(full).pipe(res)
       }
       const q = Object.fromEntries(url.searchParams)
-      const bf = /^\/api\/batches\/(\d+)\/safe\.json$/.exec(p)
-      if (bf) {
-        if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
-        const b = core.batchDetail(db, bf[1])
-        if (!b) throw new Fail(404, 'not_found', 'No such batch.')
-        return send(res, 200, JSON.stringify(safeBatchFile(b), null, 2), { 'Content-Type': 'application/json', 'Content-Disposition': `attachment; filename="gully-labs-payout-batch-${b.id}.json"` })
-      }
+      const owner = () => me.role === 'owner' || (() => { throw new Fail(403, 'forbidden', 'Only the owner can do this.') })()
+      const rf = /^\/api\/runs\/(\d+)\/safe\.json$/.exec(p)
+      if (rf && owner()) return sendRunFile(res, rf[1])
+      const rd = /^\/api\/runs\/(\d+)$/.exec(p)
+      if (rd && owner()) return json(res, 200, await runWithSummary(rd[1]))
+      if (p === '/api/accounting.csv' && owner()) return sendCsv(res, q)
       const person = /^\/api\/people\/(\d+)$/.exec(p)
       const task = /^\/api\/tasks\/(\d+)$/.exec(p)
       const get = {
@@ -210,7 +226,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/texts': () => core.listTexts(db, me, q),
         '/api/share': () => ({ links: core.myLinks(db, me, BASE), assets: core.listAssets(db, me, q), clicks30: core.myHome(db, t, me).clicks30 }),
         '/api/points': () => core.myPoints(db, t, me),
-        '/api/payouts': () => core.listPayouts(db, me),
+        '/api/runs': () => (owner(), { runs: pay.listRuns(db), settings: payoutState() }),
+        '/api/runs/preview': () => (owner(), pay.previewRun(db, t, me, q.month)),
+        '/api/accounting': () => (owner(), { ...pay.ledger(db, { year: q.year, month: q.month }), reconcile: pay.reconcile(db) }),
+        '/api/register': () => (owner(), pay.register(db, t)),
+        '/api/me/pay': () => ({ ...pay.walletView(one(db, 'select * from members where id = ?', me.id), t), history: pay.walletHistory(db, me.id), payouts: core.myPayouts(db, me.id), payoutsOpen: getSettings(db).payouts_open === 1 }),
         '/api/people': () => core.peopleDashboard(db, t, me),
         '/api/settings': () => {
           if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
@@ -257,16 +277,38 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     if (p === '/api/payouts/open') {
       if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
       const open = body.open === true
-      let safeIsContract = false
+      let safe = null
       if (open) {
-        const safe = getSettings(db).marketing_safe
-        if (/^0x[0-9a-fA-F]{40}$/.test(String(safe ?? ''))) {
-          const r = await baseHasCode({ address: safe, rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
+        const addr = getSettings(db).marketing_safe
+        if (pay.ADDR.test(String(addr ?? ''))) {
+          const r = await readSafe({ address: addr, rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
           if (!r.ok) throw new Fail(409, 'base_unreadable', r.why)
-          safeIsContract = r.contract
+          safe = r
         }
       }
-      return json(res, 200, core.setPayoutsOpen(db, t, me, open, { safeIsContract }))
+      const out = pay.setPayoutsOpen(db, t, me, open, { safe })
+      // The ledger reads Base from the block where payouts opened (earlier transfers are not team payouts).
+      if (open && !getSettings(db).ledger_from_block) {
+        try {
+          const b = await baseBlockNumber({ rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
+          db.prepare("insert into settings (key, value) values ('ledger_from_block', ?) on conflict(key) do update set value = excluded.value").run(String(b))
+        } catch {
+          /* set on the next open */
+        }
+      }
+      return json(res, 200, out)
+    }
+    if (p === '/api/wallet/challenge') return json(res, 200, pay.walletChallenge(db, t, me, String(body.address ?? '')))
+    if (p === '/api/wallet') {
+      const w = pay.setPayoutWallet(db, t, me, body)
+      const m = one(db, 'select * from members where id = ?', me.id)
+      const mailed = w.setAt === t ? await sendMail(...pay.walletChangeMail(m, w.wallet, BASE)) : false
+      return json(res, 200, { ...w, mailed })
+    }
+    if (p === '/api/runs') return json(res, 200, pay.buildRun(db, t, me, String(body.month ?? ''), { otherSafes }))
+    if (p === '/api/ledger/sync') {
+      if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
+      return json(res, 200, await syncLedger())
     }
     if (p === '/api/settings/mail-key') {
       if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
@@ -280,25 +322,10 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       core.audit(db, t, me.id, body.clear === true ? 'settings.mail_key_clear' : 'settings.mail_key_set', null, null)
       return json(res, 200, { set })
     }
-    if (/^\/api\/payouts\/\d+\/paid$/.test(p)) {
-      if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
-      const row = one(db, 'select p.*, b.safe from payouts p left join batches b on b.id = p.batch_id where p.id = ?', id)
-      if (!row) throw new Fail(404, 'not_found', 'No such payout.')
-      if (!/^0x[0-9a-fA-F]{64}$/.test(String(body.txHash ?? ''))) throw new Fail(400, 'bad_tx', 'Paste the transaction hash (0x… 64 characters).')
-      const v = await verifyUsdcPayout({ txHash: body.txHash, safe: row.safe, wallet: row.wallet, cents: row.cents, rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
-      if (!v.ok) throw new Fail(409, 'not_on_chain', v.why)
-      const paid = core.markPaid(db, t, me, id, { txHash: body.txHash, verified: true })
-      const member = one(db, 'select email from members where id = ?', row.member_id)
-      const receipt = await sendMail(...receiptMail({ ...paid, email: member.email, paidAt: t }, BASE))
-      if (receipt) core.markReceipt(db, t, id)
-      return json(res, 200, { ...paid, receipt })
-    }
     const post = {
       '/api/tasks': () => core.createTask(db, t, me, body),
       '/api/listings': () => core.addListings(db, t, me, body.rows),
       '/api/texts/start': () => core.startPost(db, t, me, body),
-      '/api/payouts/request': () => core.requestPayout(db, t, me),
-      '/api/payouts/batch': () => core.approveBatch(db, t, me, body.ids, { otherSafes }),
       '/api/settings': () => core.saveSettings(db, t, me, body, { otherSafes }),
       '/api/eventkeys': () => core.setEventKey(db, t, me, body.product),
       '/api/seo/keywords': () => ({ id: core.saveKeyword(db, t, me, body) }),
@@ -315,9 +342,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       'listings/claim': () => core.claimListing(db, t, me, id),
       'people/role': () => (core.setRole(db, t, me, id, body.role), { ok: true }),
       'people/remove': () => core.removeMember(db, t, me, id),
-      'payouts/reject': () => (core.rejectPayout(db, t, me, id, body.reason), { ok: true }),
-      'payouts/failed': () => (core.markFailed(db, t, me, id, body.reason), { ok: true }),
-      'batches/sent': () => (core.markBatchSent(db, t, me, id, body), { ok: true }),
+      'people/pay': () => pay.setMonthlyPay(db, t, me, id, body.monthlyUsd),
+      'runs/cancel': () => (pay.cancelRun(db, t, me, id), { ok: true }),
     }
     if (sub && byId[`${sub[1]}/${sub[2]}`]) return json(res, 200, byId[`${sub[1]}/${sub[2]}`]())
     const fix = /^\/api\/seo\/fixes\/(\d+)$/.exec(p)
@@ -325,6 +351,52 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     return json(res, 404, { code: 'not_found', message: 'Not found.' })
   }
   const devCookie = 'team_dev'
+
+  function ccAllowed(req) {
+    const want = String(env.TEAM_CC_TOKEN ?? '')
+    const got = /^Bearer (.+)$/.exec(String(req.headers.authorization ?? ''))?.[1] ?? ''
+    if (want.length < 32 || !got) return false
+    const a = crypto.createHash('sha256').update(want).digest()
+    const b = crypto.createHash('sha256').update(got).digest()
+    return crypto.timingSafeEqual(a, b)
+  }
+  const payoutState = () => {
+    const s = getSettings(db)
+    return { open: s.payouts_open === 1, safe: s.marketing_safe || null, counselSigned: s.terms_counsel_ok === 1, rateUsdPerPoint: s.rate_usd_per_point, capPersonMonthUsd: s.cap_payout_month_usd, capRunUsd: s.cap_batch_usd }
+  }
+  const ccRun = (r) => ({ id: r.id, month: r.month, status: r.status, createdAt: r.createdAt, totalCents: r.totalCents, paidCents: r.paidCents, safe: r.safe, safeTxHash: r.safeTxHash, lines: r.lines.length })
+  async function runWithSummary(id) {
+    const r = pay.runDetail(db, id)
+    if (!r) throw new Fail(404, 'not_found', 'No such run.')
+    const units = r.status === 'cancelled' || r.status === 'paid' ? null : await usdcBalance({ address: r.safe, rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
+    return { ...r, summary: r.status === 'cancelled' || r.status === 'paid' ? null : pay.runSummary(r, units) }
+  }
+  function sendRunFile(res, id) {
+    const f = pay.runFile(db, id)
+    if (!f) throw new Fail(404, 'not_found', 'No such run.')
+    return send(res, 200, JSON.stringify(f, null, 2), { 'Content-Type': 'application/json', 'Content-Disposition': `attachment; filename="gully-labs-team-payouts-run-${Number(id)}.json"` })
+  }
+  function sendCsv(res, q) {
+    const month = /^\d{4}-\d{2}$/.test(q.month ?? '') ? q.month : undefined
+    const year = /^\d{4}$/.test(q.year ?? '') ? q.year : undefined
+    if (!month && !year) throw new Fail(400, 'bad_period', 'Pick a month (YYYY-MM) or a year (YYYY).')
+    return send(res, 200, pay.ledgerCsv(db, { month, year }), { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="gully-labs-team-payouts-${month ?? year}.csv"` })
+  }
+  /** Reads Base for USDC transfers out of the marketing Safe and matches them to run lines; emails a receipt per paid line. */
+  async function syncLedger() {
+    const s = getSettings(db)
+    if (!pay.ADDR.test(String(s.marketing_safe ?? '')) || !s.ledger_from_block) return { ok: false, why: 'Payouts have not been opened yet, so there is nothing on Base to read.' }
+    const from = Math.max(Number(s.ledger_from_block), Number(s.ledger_cursor || 0) - 50)
+    const r = await safeUsdcTransfers({ safe: s.marketing_safe, fromBlock: from, rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
+    if (!r.ok) return r
+    const out = pay.recordTransfers(db, now(), s.marketing_safe, r.transfers)
+    db.prepare("insert into settings (key, value) values ('ledger_cursor', ?) on conflict(key) do update set value = excluded.value").run(String(r.toBlock))
+    for (const id of out.paidIds) {
+      const row = one(db, 'select p.*, m.email from payouts p join members m on m.id = p.member_id where p.id = ?', id)
+      await sendMail(...receiptMail({ id: row.id, email: row.email, cents: row.cents, points: row.points, wallet: row.wallet, txHash: row.tx_hash, paidAt: row.paid_at }, BASE))
+    }
+    return { ok: true, read: r.transfers.length, matched: out.matched, toBlock: r.toBlock, reconcile: pay.reconcile(db) }
+  }
 
   const server = http.createServer((req, res) => {
     handle(req, res).catch((e) => {
@@ -334,11 +406,13 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       else res.destroy()
     })
   })
-  return { server, db, connections }
+  return { server, db, connections, syncLedger }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { server, db } = createApp()
+  const { server, db, syncLedger } = createApp()
+  // The ledger follows Base every 10 minutes once payouts are open (a read; nothing is sent).
+  setInterval(() => syncLedger().catch((e) => console.error('[team] ledger sync', e.message)), 600_000).unref()
   // A consistent copy of the database once a day (SQLite's own VACUUM INTO), for ops/backup.sh to pick up with the volume.
   const snapshot = () => {
     try {

@@ -17,12 +17,14 @@ export const DEFAULT_SETTINGS = Object.freeze({
   points_listing: 8,
   cap_points_day: 200,
   cap_points_month: 2000,
-  cap_payout_month_usd: 500,
+  cap_payout_month_usd: 0,
   cap_batch_usd: 2000,
   marketing_safe: '',
   // Payout switch (owner 2026-12-20): off until the marketing Safe exists on Base and counsel signs the ambassador terms.
   payouts_open: 0,
   terms_counsel_ok: 0,
+  ledger_from_block: 0,
+  ledger_cursor: 0,
   payout_chain_id: 8453,
 })
 
@@ -42,7 +44,10 @@ create table if not exists members (
   joined_at integer,
   removed_at integer,
   last_ip_hash text,
-  last_device_hash text
+  last_device_hash text,
+  pay_cents_month integer not null default 0,
+  payout_wallet text,
+  payout_wallet_at integer
 );
 create table if not exists sessions (
   id text primary key,
@@ -165,29 +170,56 @@ create table if not exists points (
 create index if not exists points_member on points(member_id, ts);
 create table if not exists batches (
   id integer primary key,
+  month text not null,
   created_at integer not null,
   created_by integer not null,
-  status text not null default 'approved' check (status in ('approved','sent','paid','failed')),
+  status text not null default 'ready' check (status in ('ready','partial','paid','cancelled')),
   total_cents integer not null,
   safe text not null,
-  tendra_ref text,
-  note text
+  file_json text not null,
+  safe_tx_hash text
+);
+create index if not exists batches_month on batches(month, status);
+create table if not exists wallet_challenges (
+  nonce text primary key,
+  member_id integer not null,
+  address text not null,
+  message text not null,
+  created_at integer not null
+);
+create table if not exists wallet_proofs (
+  id integer primary key,
+  member_id integer not null references members(id),
+  address text not null,
+  message text not null,
+  signature text not null,
+  created_at integer not null,
+  replaced text
+);
+create table if not exists chain_transfers (
+  tx_hash text not null,
+  log_index integer not null,
+  block integer not null,
+  ts integer not null,
+  from_addr text not null,
+  to_addr text not null,
+  units text not null,
+  payout_id integer,
+  primary key (tx_hash, log_index)
 );
 create table if not exists payouts (
   id integer primary key,
   member_id integer not null references members(id),
-  points integer not null,
+  batch_id integer not null references batches(id),
+  kind text not null check (kind in ('fixed','points')),
+  points integer not null default 0,
   cents integer not null,
-  rate real not null,
+  rate real not null default 0,
   wallet text not null,
-  status text not null default 'requested' check (status in ('requested','approved','sent','paid','rejected','failed')),
-  requested_at integer not null,
-  batch_id integer,
-  decided_at integer,
-  reason text,
+  status text not null default 'ready' check (status in ('ready','paid','cancelled')),
+  created_at integer not null,
   tx_hash text,
-  paid_at integer,
-  receipt_at integer
+  paid_at integer
 );
 create index if not exists payouts_member on payouts(member_id, status);
 create table if not exists seo_keywords (

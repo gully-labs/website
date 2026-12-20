@@ -9,12 +9,10 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import * as c from '../server/core.mjs'
 import { createApp } from '../server/app.mjs'
-import { BASE_USDC, usdcUnits, verifyUsdcPayout } from '../server/chain.mjs'
 import { all, one, openDb } from '../server/db.mjs'
 import { isDisposable } from '../server/disposable.mjs'
 import { bannedHits } from '../server/phrases.mjs'
 import { scanProof } from '../server/proof.mjs'
-import { safeBatchFile } from '../server/safe-batch.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const D = 86_400_000
@@ -39,7 +37,6 @@ function world() {
   w.amb2 = get(w.amb2.id)
   return w
 }
-const openPayouts = (w) => w.db.prepare("insert into settings (key, value) values ('payouts_open', '1') on conflict(key) do update set value = '1'").run()
 /** n verified sign-ups for a member at time t, each from its own device and IP. */
 function signups(w, m, n, t, tagName = 'a') {
   for (let i = 0; i < n; i++) {
@@ -83,10 +80,8 @@ test('role isolation: each role opens only its own areas', () => {
   for (const m of [w.lead, w.staff, w.seo, w.amb]) {
     cant(m, (x) => c.listMembers(w.db, x))
     cant(m, (x) => c.peopleDashboard(w.db, T0, x))
-    cant(m, (x) => c.listPayouts(w.db, x))
     cant(m, (x) => c.saveSettings(w.db, T0, x, { rate_usd_per_point: 5 }))
     cant(m, (x) => c.auditLog(w.db, x))
-    cant(m, (x) => c.approveBatch(w.db, T0, x, [1]))
     cant(m, (x) => c.setEventKey(w.db, T0, x, 'routerhouse'))
     cant(m, (x) => c.addTexts(w.db, T0, x, []))
   }
@@ -99,7 +94,6 @@ test('role isolation: each role opens only its own areas', () => {
   cant(w.staff, (x) => c.seoData(w.db, x))
   cant(w.staff, (x) => c.myPoints(w.db, T0, x))
   cant(w.seo, (x) => c.listTexts(w.db, x))
-  cant(w.staff, (x) => c.requestPayout(w.db, T0, x))
   assert.ok(c.seoData(w.db, w.seo))
   assert.ok(c.listListings(w.db, w.staff))
 })
@@ -225,96 +219,6 @@ test('fraud checks: self-referral, same device or IP, disposable email', () => {
   assert.ok(isDisposable('guerrillamail.com') && !isDisposable('gmail.com'))
 })
 
-test('payouts: rate, wallet, 14-day hold, minimum, monthly cap, no double ask', () => {
-  const w = world()
-  signups(w, w.amb, 12, T0) // 120 points at T0
-  const amb = () => w.get(w.amb.id)
-  throwsCode(() => c.requestPayout(w.db, T0 + 20 * D, amb()), 'payouts_soon') // off until the Safe and counsel
-  openPayouts(w)
-  throwsCode(() => c.requestPayout(w.db, T0 + 20 * D, amb()), 'no_rate') // the rate starts at 0
-  c.saveSettings(w.db, T0, w.owner, { rate_usd_per_point: 0.5, min_payout_usd: 25, cap_payout_month_usd: 40 })
-  assert.equal(c.balance(w.db, T0 + 13 * D, w.amb.id).available, 0, 'inside the hold nothing is ready')
-  throwsCode(() => c.requestPayout(w.db, T0 + 13 * D, amb()), 'below_minimum')
-  throwsCode(() => c.saveSettings(w.db, T0, w.owner, { hold_days: 7 }), 'bad_value') // the hold cannot go under 14 days
-  const b = c.balance(w.db, T0 + 15 * D, w.amb.id)
-  assert.deepEqual([b.available, b.availableCents], [120, 6000])
-  w.db.prepare('update members set wallet_verified_at = null where id = ?').run(w.amb.id)
-  throwsCode(() => c.requestPayout(w.db, T0 + 15 * D, amb()), 'no_wallet')
-  w.db.prepare('update members set wallet_verified_at = 1 where id = ?').run(w.amb.id)
-  const p = c.requestPayout(w.db, T0 + 15 * D, amb())
-  assert.deepEqual([p.cents, p.points], [4000, 80], 'the monthly cap limits the request; the rest stays as points')
-  assert.equal(c.balance(w.db, T0 + 15 * D, w.amb.id).total, 40)
-  throwsCode(() => c.requestPayout(w.db, T0 + 15 * D, amb()), 'open_request')
-  // turned down: the points come back, once
-  c.rejectPayout(w.db, T0 + 16 * D, w.owner, p.id, 'test')
-  assert.equal(c.balance(w.db, T0 + 16 * D, w.amb.id).available, 120)
-  throwsCode(() => c.rejectPayout(w.db, T0 + 16 * D, w.owner, p.id, 'again'), 'not_open')
-  // below the minimum
-  signups(w, w.amb2, 4, T0)
-  throwsCode(() => c.requestPayout(w.db, T0 + 15 * D, w.get(w.amb2.id)), 'below_minimum')
-})
-
-test('batch: needs the marketing Safe, never another product Safe, capped; paid only with the on-chain transfer', () => {
-  const w = world()
-  const others = ['0x779E12e4140FC07888Dc5A460f6a59b09AE2eed9']
-  c.saveSettings(w.db, T0, w.owner, { rate_usd_per_point: 1, min_payout_usd: 10, cap_batch_usd: 150 })
-  signups(w, w.amb, 12, T0)
-  signups(w, w.amb2, 12, T0, 'b')
-  openPayouts(w)
-  const p1 = c.requestPayout(w.db, T0 + 15 * D, w.amb)
-  const p2 = c.requestPayout(w.db, T0 + 15 * D, w.amb2)
-  throwsCode(() => c.approveBatch(w.db, T0 + 16 * D, w.owner, [p1.id]), 'no_safe')
-  throwsCode(() => c.saveSettings(w.db, T0, w.owner, { marketing_safe: others[0].toLowerCase() }, { otherSafes: others }), 'wrong_safe')
-  throwsCode(() => c.saveSettings(w.db, T0, w.owner, { marketing_safe: '0x123' }), 'bad_safe')
-  c.saveSettings(w.db, T0, w.owner, { marketing_safe: SAFE }, { otherSafes: others })
-  throwsCode(() => c.approveBatch(w.db, T0 + 16 * D, w.owner, [p1.id], { otherSafes: [SAFE] }), 'wrong_safe')
-  throwsCode(() => c.approveBatch(w.db, T0 + 16 * D, w.owner, [p1.id, p2.id]), 'batch_cap') // 240 > 150
-  throwsCode(() => c.approveBatch(w.db, T0 + 16 * D, w.owner, []), 'empty')
-  // a wallet changed after the request, or a removed member, stops the approval
-  c.setVerifiedWallet(w.db, T0 + 16 * D, w.amb2.id, '0x00000000000000000000000000000000000000Aa')
-  throwsCode(() => c.approveBatch(w.db, T0 + 16 * D, w.owner, [p2.id]), 'wallet_changed')
-  const b = c.approveBatch(w.db, T0 + 16 * D, w.owner, [p1.id])
-  assert.equal(b.totalCents, 12000)
-  throwsCode(() => c.approveBatch(w.db, T0 + 16 * D, w.owner, [p1.id]), 'not_open')
-  const f = safeBatchFile(b)
-  assert.equal(f.chainId, '8453')
-  assert.deepEqual(f.transactions.map((x) => [x.to, x.contractInputsValues.to, x.contractInputsValues.amount]), [[BASE_USDC, W1, '120000000']])
-  assert.equal(f.meta.createdFromSafeAddress, SAFE)
-  const tx = '0x' + 'ab'.repeat(32)
-  throwsCode(() => c.markPaid(w.db, T0 + 17 * D, w.owner, p1.id, { txHash: tx, verified: false }), 'not_on_chain')
-  throwsCode(() => c.markPaid(w.db, T0 + 17 * D, w.owner, p1.id, { txHash: '0x12', verified: true }), 'bad_tx')
-  c.markPaid(w.db, T0 + 17 * D, w.owner, p1.id, { txHash: tx, verified: true })
-  assert.equal(one(w.db, 'select status from batches where id = ?', b.id).status, 'paid')
-  throwsCode(() => c.markPaid(w.db, T0 + 17 * D, w.owner, p1.id, { txHash: tx, verified: true }), 'bad_state')
-  // a failed payment returns the points
-  c.rejectPayout(w.db, T0 + 17 * D, w.owner, p2.id, 'wallet changed')
-  assert.equal(c.balance(w.db, T0 + 17 * D, w.amb2.id).available, 120)
-})
-
-test('payout switch: off by default; opens only with the Safe set, counsel signed and the Safe created on Base', async () => {
-  const w = world()
-  assert.equal(c.myPoints(w.db, T0, w.amb).payoutsOpen, false)
-  throwsCode(() => c.approveBatch(w.db, T0, w.owner, [1]), 'payouts_soon')
-  throwsCode(() => c.setPayoutsOpen(w.db, T0, w.lead, true, { safeIsContract: true }), 'forbidden')
-  throwsCode(() => c.setPayoutsOpen(w.db, T0, w.owner, true, { safeIsContract: true }), 'no_safe')
-  c.saveSettings(w.db, T0, w.owner, { marketing_safe: SAFE, payouts_open: 1 })
-  assert.equal(c.myPoints(w.db, T0, w.amb).payoutsOpen, false, 'the settings form cannot open payouts')
-  throwsCode(() => c.setPayoutsOpen(w.db, T0, w.owner, true, { safeIsContract: true }), 'no_counsel')
-  c.saveSettings(w.db, T0, w.owner, { terms_counsel_ok: 1 })
-  throwsCode(() => c.setPayoutsOpen(w.db, T0, w.owner, true, { safeIsContract: false }), 'safe_not_live')
-  c.setPayoutsOpen(w.db, T0, w.owner, true, { safeIsContract: true })
-  assert.equal(c.myPoints(w.db, T0, w.amb).payoutsOpen, true)
-  c.setPayoutsOpen(w.db, T0, w.owner, false)
-  assert.equal(c.myPoints(w.db, T0, w.amb).payoutsOpen, false, 'closing needs nothing')
-  // the on-chain read: a predicted Safe that was never created has no code
-  const { baseHasCode } = await import('../server/chain.mjs')
-  const rpc = (code, chain = '0x2105') => async (_u, o) => ({ ok: true, json: async () => ({ result: JSON.parse(o.body).method === 'eth_chainId' ? chain : code }) })
-  assert.deepEqual(await baseHasCode({ address: SAFE, rpcUrl: 'http://rpc', fetchImpl: rpc('0x') }), { ok: true, contract: false })
-  assert.deepEqual(await baseHasCode({ address: SAFE, rpcUrl: 'http://rpc', fetchImpl: rpc('0x6080') }), { ok: true, contract: true })
-  assert.equal((await baseHasCode({ address: SAFE, rpcUrl: 'http://rpc', fetchImpl: rpc('0x6080', '0x1') })).ok, false, 'not Base')
-  assert.equal((await baseHasCode({ address: SAFE, rpcUrl: '' })).ok, false, 'no connection is never "created"')
-})
-
 test('Oriden sign-in accepts both issuers (gullyid.xyz and oriden.xyz) and nothing else', async () => {
   const { OridenLogin, oidcConfig } = await import('../server/oidc.mjs')
   const cfg = oidcConfig({})
@@ -339,24 +243,6 @@ test('Oriden sign-in accepts both issuers (gullyid.xyz and oriden.xyz) and nothi
   assert.equal((await run('https://oriden.xyz/')).ok, true)
   assert.equal((await run('https://oriden.xyz')).ok, true)
   assert.equal((await run('https://evil.example/')).code, 'bad_id_token')
-})
-
-test('chain check: paid means Base shows the exact USDC transfer from the Safe to the wallet', async () => {
-  const pad = (a) => '0x' + '0'.repeat(24) + a.slice(2).toLowerCase()
-  const log = (from, to, units, address = BASE_USDC) => ({ address, topics: ['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', pad(from), pad(to)], data: '0x' + units.toString(16).padStart(64, '0') })
-  const rpc = (receipt, chain = '0x2105') => async (_u, o) => ({ ok: true, json: async () => ({ result: JSON.parse(o.body).method === 'eth_chainId' ? chain : receipt }) })
-  const args = { txHash: '0x' + 'ab'.repeat(32), safe: SAFE, wallet: W1, cents: 1250, rpcUrl: 'http://rpc' }
-  const ok = { status: '0x1', logs: [log(SAFE, W1, usdcUnits(1250))] }
-  assert.equal(usdcUnits(1250), 12_500_000n)
-  assert.equal((await verifyUsdcPayout({ ...args, fetchImpl: rpc(ok) })).ok, true)
-  assert.equal((await verifyUsdcPayout({ ...args, fetchImpl: rpc({ status: '0x1', logs: [log(SAFE, W1, usdcUnits(1249))] }) })).ok, false, 'wrong amount')
-  assert.equal((await verifyUsdcPayout({ ...args, fetchImpl: rpc({ status: '0x1', logs: [log(W2, W1, usdcUnits(1250))] }) })).ok, false, 'not from the Safe')
-  assert.equal((await verifyUsdcPayout({ ...args, fetchImpl: rpc({ status: '0x1', logs: [log(SAFE, W2, usdcUnits(1250))] }) })).ok, false, 'wrong wallet')
-  assert.equal((await verifyUsdcPayout({ ...args, fetchImpl: rpc({ status: '0x1', logs: [log(SAFE, W1, usdcUnits(1250), W2)] }) })).ok, false, 'not USDC')
-  assert.equal((await verifyUsdcPayout({ ...args, fetchImpl: rpc({ ...ok, status: '0x0' }) })).ok, false, 'reverted')
-  assert.equal((await verifyUsdcPayout({ ...args, fetchImpl: rpc(ok, '0x1') })).ok, false, 'not Base')
-  assert.equal((await verifyUsdcPayout({ ...args, fetchImpl: rpc(null) })).ok, false)
-  assert.equal((await verifyUsdcPayout({ ...args, rpcUrl: '' })).ok, false, 'no connection is never "paid"')
 })
 
 test('proof screenshots are size-limited and scanned', () => {
@@ -423,7 +309,7 @@ async function httpWorld() {
 test('HTTP: signed out sees nothing; internal surface is noindex; writes need the CSRF token', async () => {
   const h = await httpWorld()
   try {
-    for (const p of ['/api/me', '/api/tasks', '/api/people', '/api/payouts', '/api/audit', '/api/proof/1', '/api/batches/1/safe.json']) assert.equal((await fetch(h.base + p)).status, 401, p)
+    for (const p of ['/api/me', '/api/tasks', '/api/people', '/api/runs', '/api/accounting', '/api/register', '/api/me/pay', '/api/audit', '/api/proof/1', '/api/runs/1/safe.json']) assert.equal((await fetch(h.base + p)).status, 401, p)
     const page = await fetch(h.base + '/people', { redirect: 'manual' })
     assert.deepEqual([page.status, page.headers.get('location')], [302, '/signin'])
     assert.match(page.headers.get('x-robots-tag'), /noindex/)
@@ -432,7 +318,7 @@ test('HTTP: signed out sees nothing; internal surface is noindex; writes need th
     const a = await h.as('a@x.org')
     assert.equal((await a.call('/api/tasks', { template: 'data_entry', title: 'x', product: 'zayden' }, { 'x-csrf': 'wrong' })).status, 403)
     assert.equal((await a.call('/api/tasks', { template: 'data_entry', title: 'x', product: 'zayden' })).status, 403, 'staff cannot make tasks')
-    for (const p of ['/api/people', '/api/payouts', '/api/settings', '/api/audit', '/api/seo', '/api/points', '/api/people/1', '/api/batches/1/safe.json']) assert.equal((await a.call(p)).status, 403, p)
+    for (const p of ['/api/people', '/api/runs', '/api/runs/preview?month=2026-12', '/api/accounting', '/api/accounting.csv?year=2026', '/api/register', '/api/settings', '/api/audit', '/api/seo', '/api/points', '/api/people/1', '/api/runs/1', '/api/runs/1/safe.json']) assert.equal((await a.call(p)).status, 403, p)
     assert.equal((await fetch(h.base + '/r/zzzzzz/routerhouse', { redirect: 'manual' })).headers.get('location'), 'https://gullylabs.xyz/')
     assert.equal((await fetch(h.base + '/api/events/signup', { method: 'POST', headers: { 'x-team-event-key': 'gte_wrongwrongwrongwrongwrong' }, body: '{}' })).status, 401)
   } finally {
