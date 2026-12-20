@@ -234,6 +234,7 @@ test('the Command Center endpoints stay off without a long token', async () => {
   await new Promise((r) => app.server.listen(0, '127.0.0.1', r))
   try {
     assert.equal((await fetch(`http://127.0.0.1:${app.server.address().port}/api/cc/runs`, { headers: { authorization: 'Bearer short' } })).status, 401)
+    assert.equal((await fetch(`http://127.0.0.1:${app.server.address().port}/auth/dev?as=o`, { redirect: 'manual' })).status, 404, 'no test sign-in when it is off')
   } finally {
     await new Promise((r) => app.server.close(r))
   }
