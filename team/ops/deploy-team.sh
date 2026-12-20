@@ -76,6 +76,7 @@ USED=$(df --output=pcent / | tail -1 | tr -dc 0-9)
 for w in /srv/tmp/*-wants-lock; do [ -e "$w" ] && { say "PREFLIGHT FAIL: $w is set, another release goes first"; finish 75; }; done
 for k in TEAM_OWNER_SUB TEAM_HASH_SALT TEAM_BASE_URL; do grep -q "^$k=." .env || { say "PREFLIGHT FAIL: $k missing in $HOME_DIR/.env"; finish 1; }; done
 grep -q '^TEAM_DEV_LOGIN=' .env && { say "PREFLIGHT FAIL: TEAM_DEV_LOGIN must not be in .env"; finish 1; }
+grep -Eq '^TEAM_BASE_RPC=.*(gullyrpc|gullychain)\.xyz' .env && { say "PREFLIGHT FAIL: TEAM_BASE_RPC uses a retired domain (use rpc.railhaus.xyz)"; finish 1; }
 docker network inspect edge >/dev/null 2>&1 || { say "PREFLIGHT FAIL: no edge network"; finish 1; }
 GATEKIT=$HOME_DIR/signin-kit
 [ -f "$GATEKIT/tools/box-signin-gate.sh" ] || { say "PREFLIGHT FAIL: sign-in gate kit missing in $GATEKIT"; finish 1; }

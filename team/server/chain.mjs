@@ -18,8 +18,19 @@ async function rpc(rpcUrl, fetchImpl, method, params) {
   if (j.error) throw new Error('rpc error')
   return j.result
 }
+// Retired domains are never used (owner 2026-12-20, "retire all old domains"): Railhaus is rpc.railhaus.xyz.
+export const RETIRED_RPC_HOSTS = /(^|\.)(gullyrpc\.xyz|gullychain\.xyz)$/i
+export const BASE_RPC_DEFAULT = 'https://rpc.railhaus.xyz/gully-internal/evm/8453'
+const retired = (u) => {
+  try {
+    return RETIRED_RPC_HOSTS.test(new URL(u).hostname)
+  } catch {
+    return true
+  }
+}
 async function onBase(rpcUrl, fetchImpl) {
   if (!rpcUrl) throw Object.assign(new Error('no rpc'), { why: 'The Base connection is not set up on the server.' })
+  if (retired(rpcUrl)) throw Object.assign(new Error('retired rpc host'), { why: 'The Base connection points at a retired domain. Use rpc.railhaus.xyz.' })
   if (Number(await rpc(rpcUrl, fetchImpl, 'eth_chainId', [])) !== BASE_CHAIN_ID) throw Object.assign(new Error('chain'), { why: 'The server is not reading Base.' })
 }
 const word = (a) => String(a).toLowerCase().replace(/^0x/, '').padStart(64, '0')
