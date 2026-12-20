@@ -1,7 +1,7 @@
 {
  "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, status, site and docs hosts, renames, old names, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
  "source": "gully-ops origin/main:stack/registry/products.json",
- "sha256": "77ed10516df054f8e68490a85186d9e75d71cff08da4914d3e6ecd94360a3515",
+ "sha256": "f6b2c355899e28abb80272b6b4756cdc43a3273d6ad809473ee42812c915d0b3",
  "oldNames": {
   "Gully ID": "Oriden",
   "Gully Pay": "Tendra",
@@ -153,13 +153,10 @@
   {
    "id": "holdermaps",
    "name": "HolderMaps",
-   "status": "live",
-   "statusNote": "Holder maps on holdermaps.xyz",
+   "status": "retired",
+   "statusNote": "Retired 2026-12-20: now part of Zayden (Holder Map on askzayden.xyz/x/holders)",
    "site": "https://holdermaps.xyz",
-   "chains": [
-    "live",
-    "soon"
-   ]
+   "chains": []
   },
   {
    "id": "gully-studio",

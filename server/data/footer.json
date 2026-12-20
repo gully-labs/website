@@ -12,7 +12,7 @@
         { "label": "Oriden", "href": "/products/gully-id", "icon": "fingerprint-pattern" },
         { "label": "Gully Pay", "href": "/products/pay", "icon": "credit-card" },
         { "label": "Railhaus", "href": "/products/rpc", "icon": "server" },
-        { "label": "HolderMaps", "href": "/products/holders", "icon": "map" },
+        { "label": "Holder Map", "href": "https://askzayden.xyz/x/holders", "icon": "map" },
         { "label": "Gully Security", "href": "/products/security", "icon": "shield-check" },
         { "label": "Zayden", "href": "/products/ai", "icon": "sparkles" },
         { "label": "Morion Safe", "href": "/products/safe", "icon": "vault" },

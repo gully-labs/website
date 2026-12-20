@@ -7,7 +7,8 @@
   "gully-portal": "retired with Gully Chain",
   "gully-devtools": "developer tools, listed in docs, not a product",
   "gully-bots": "internal bots",
-  "gully-studio": "retired 2026-12-18, replaced by ICEKUT (registry: retired.replacedBy icekut)"
+  "gully-studio": "retired 2026-12-18, replaced by ICEKUT (registry: retired.replacedBy icekut)",
+  "holdermaps": "retired 2026-12-20: now the Holder Map in Zayden (askzayden.xyz/x/holders); registry retired.replacedBy gully-ai"
  },
  "extra": {},
  "products": [
@@ -171,20 +172,6 @@
    "mark": {
     "dark": "cairn-app-icon.svg",
     "light": "cairn-app-icon.svg"
-   },
-   "home": true
-  },
-  {
-   "id": "holdermaps",
-   "registry": "holdermaps",
-   "name": "HolderMaps",
-   "line": "Who holds a token",
-   "href": "https://holdermaps.xyz/",
-   "status": "live",
-   "group": "data",
-   "mark": {
-    "dark": "holdermaps-icon-48.png",
-    "light": "holdermaps-icon-48.png"
    },
    "home": true
   },
