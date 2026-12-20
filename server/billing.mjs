@@ -28,9 +28,9 @@
 // written before multi-chain payments (USDC on Base only, "intents") are migrated on load.
 
 import crypto from 'node:crypto'
-import fs from 'node:fs'
 import path from 'node:path'
 import { DATA_DIR } from './http.mjs'
+import { readJsonFile, writeJsonFile } from './json-file.mjs'
 import { assetById, ASSET_IDS, blockTime, CHAINS, confirmationsFor, DEFAULT_ASSET, fmtUnits, fmtUsd, MAX_TAG, paymentUri, quoteAmount, readFeed, readPayment, txUrl } from './payments.mjs'
 import { chainOffered, quoteSplit } from './payments.mjs'
 import { guardQuoteView, guardRecipient, refuse } from './pay-guard.mjs'
@@ -51,12 +51,8 @@ const QUOTE_RETAIN_MS = 7 * 86_400_000
 /** Mined up to this long before the quote was made still counts (clock skew between us and the chain). */
 const CLOCK_SKEW_MS = 120_000
 
-let db
-try {
-  db = JSON.parse(fs.readFileSync(FILE, 'utf8'))
-} catch {
-  db = {}
-}
+// A ledger that cannot be read stops the server (json-file.mjs): it is never replaced by an empty one.
+const db = readJsonFile(FILE) ?? {}
 db.payments ??= []
 db.quotes ??= []
 db.invoices ??= []
@@ -82,9 +78,7 @@ if (Array.isArray(db.intents)) {
 }
 
 export function save() {
-  fs.mkdirSync(path.dirname(FILE), { recursive: true })
-  fs.writeFileSync(FILE + '.tmp', JSON.stringify(db))
-  fs.renameSync(FILE + '.tmp', FILE)
+  writeJsonFile(FILE, db)
 }
 
 /** The ledger itself, for invoices.mjs. */
