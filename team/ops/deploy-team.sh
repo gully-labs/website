@@ -113,7 +113,7 @@ if [ "$c_ok" = 1 ]; then
   # the kit's own gate (tools/signin-gate.mjs), run like tools/box-signin-gate.sh (same image and caps) on $GNET
   mkdir -p "$RUN/signin-gate"; chmod 777 "$RUN/signin-gate"
   timeout -k 30 1200 docker run --rm --init --memory 3g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
-    -v "$GATEKIT":/kit:ro -v "$RUN/signin-gate":/out -w /kit "$IMG" node /kit/tools/signin-gate.mjs --out /out --url "http://$CAND:8080/signin" --expect gullyid > "$RUN/signin-gate.log" 2>&1 \
+    -v "$GATEKIT":/kit:ro -v "$RUN/signin-gate":/out -w /kit "$IMG" node /kit/tools/signin-gate.mjs --out /out --url "http://$CAND:8080/signin" --expect gullyid --theme storage:team-theme > "$RUN/signin-gate.log" 2>&1 \
     || { tail -20 "$RUN/signin-gate.log"; say "sign-in gate red"; c_ok=0; }
 fi
 [ "$c_ok" = 1 ] || docker logs --tail 30 "$CAND" 2>&1 | sed 's/^/  cand| /'
