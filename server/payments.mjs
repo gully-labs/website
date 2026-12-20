@@ -140,24 +140,15 @@ const TESTNETS = {
       { id: 'base-sepolia-eth', chainId: 84532, symbol: 'ETH', name: 'Ether (testnet)', kind: 'native', address: null, decimals: 18 },
     ],
   },
-  // Gully Chain Testnet (our own L3; gully-ops/l3/generated): bridged USDC.e (Circle FiatToken, 6 decimals; the dollar on
-  // Gully Chain) and test ETH priced by the chain's RedStone ETH / USD adapter (AggregatorV3 shape, 8 decimals). Offered only
-  // while GULLY_TESTNET_CHAINS names 485590 (never in production); otherwise the chain stays read-only (READ_CHAINS).
-  485590: {
-    chain: { id: 485590, key: 'gully', name: 'Gully Chain Testnet', testnet: true, explorer: 'https://testnet.gullyscan.xyz', explorerName: 'Gully Chain Explorer', confirmations: 1, rpcs: [], feed: { address: '0x732b8a31e19827b6c81db7a433fd120e302862c8', decimals: 8, description: 'ETH / USD', maxAgeSec: FEED_MAX_AGE_SEC } },
-    assets: [
-      { id: 'gully-usdc', chainId: 485590, symbol: 'USDC.e', name: 'Bridged USDC (testnet)', kind: 'token', address: '0x65ba03c6fa90ed549f465d4c8f2e784d6eeb7e76', decimals: 6 },
-      { id: 'gully-eth', chainId: 485590, symbol: 'ETH', name: 'Ether (testnet)', kind: 'native', address: null, decimals: 18 },
-    ],
-  },
+  // Gully Chain Testnet 485590 is retired (data deleted 2026-12-17): no payment entry for it (2026-12-20); READ_CHAINS keeps a read-only lookup until the Score/Holder Map read paths retire.
+
 }
 const TESTNET_IDS = process.env.NODE_ENV === 'production' ? [] : [...new Set(String(process.env.GULLY_TESTNET_CHAINS ?? '').split(',').map((s) => Number(s.trim())))].filter((id) => TESTNETS[id])
 for (const id of TESTNET_IDS) CHAINS[id] = TESTNETS[id].chain
 
 // Gully Chain mainnet (48559): off until GULLY_RPC_48559 is set (gully-mainnet.mjs). With the RPC alone it is a
 // read-only chain (READ_CHAINS); with GULLY_MAINNET_USDC and GULLY_MAINNET_ETH_USD_FEED as well it becomes a payment
-// chain (USDC + ETH), still offered only where the treasury Safe is deployed (treasury-chains.mjs). Testnet 485590 is
-// unchanged either way.
+// chain (USDC + ETH), still offered only where the treasury Safe is deployed (treasury-chains.mjs).
 const GULLY_MAINNET = gullyMainnetConfig()
 const GULLY_MAINNET_PAY = GULLY_MAINNET?.payments ? GULLY_MAINNET : null
 if (GULLY_MAINNET_PAY) {
@@ -177,6 +168,7 @@ const GULLY_MAINNET_ASSETS = GULLY_MAINNET_PAY
  * invoices or plans can see them; rpc() and rpcsFor() serve them for reads. GULLY_RPC_<chainId> overrides the RPCs.
  */
 export const READ_CHAINS = {
+  // retired Gully Chain testnet: read-only lookups only (Gully Score, Holder Map) until those read paths retire; never a payment chain
   485590: { id: 485590, key: 'gully', name: 'Gully Chain Testnet', testnet: true, readOnly: true, explorer: 'https://testnet.gullyscan.xyz', explorerName: 'Gully Chain Explorer', confirmations: 1, rpcs: [] }, // testnet RPC retired 2026-12-15
 }
 if (GULLY_MAINNET && !GULLY_MAINNET_PAY) {

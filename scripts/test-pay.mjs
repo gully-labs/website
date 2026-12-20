@@ -143,7 +143,7 @@ try {
     const code = "const m = await import(process.argv[1]); console.log(JSON.stringify(m.ASSETS.filter((a) => a.chainId === 485590).map((a) => a.id + ':' + a.address + ':' + a.decimals)))"
     const url = new URL('../server/payments.mjs', import.meta.url).href
     const ids = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code, url], { env: { ...process.env, NODE_ENV: 'test', GULLY_TESTNET_CHAINS: '485590' }, encoding: 'utf8' }).trim().split(/\r?\n/).pop())
-    check('Gully Chain testnet pays in USDC.e (6 decimals) and ETH only', JSON.stringify(ids) === JSON.stringify(['gully-usdc:0x65ba03c6fa90ed549f465d4c8f2e784d6eeb7e76:6', 'gully-eth:null:18']), JSON.stringify(ids))
+    check('Gully Chain testnet 485590 is retired: never a payment chain, even when GULLY_TESTNET_CHAINS names it', JSON.stringify(ids) === '[]', JSON.stringify(ids))
   }
   check('the BNB Chain stablecoins have 18 decimals', plans.assets.filter((a) => a.chainId === 56 && a.kind === 'token').every((a) => a.decimals === 18))
   check('no RPC URL is published', !JSON.stringify(plans).includes('127.0.0.1') && !JSON.stringify(plans).includes('publicnode'))

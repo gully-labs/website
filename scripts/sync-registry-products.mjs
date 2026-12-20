@@ -14,6 +14,8 @@ const out = {
   products: d.products.map((p) => ({
     id: p.id,
     name: p.name,
+    // the registry status (live | launching | soon | retired): the home page's status chip must say the same
+    status: p.status,
     ...(p.rename ? { rename: p.rename.name, renameDomain: p.rename.domain } : {}),
     // chain states as the registry has them (live | beta | testnet | devnet | soon | off): the page's status chip is
     // checked against them (a product is not called Live when no chain of it is live).

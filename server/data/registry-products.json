@@ -1,16 +1,18 @@
 {
  "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, renames, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
  "source": "gully-ops origin/main:stack/registry/products.json",
- "sha256": "f9c4721c8953bc7445d061b5cb67b3a4cf3cce18a27c95fb4e48a78b6064870b",
+ "sha256": "7ffce5d1206f21e222a60558f6e6cbbac45509c107112678ee46d98beee44c82",
  "products": [
   {
    "id": "gully-labs",
    "name": "Gully Labs",
+   "status": "live",
    "chains": []
   },
   {
    "id": "gully-core",
    "name": "Gully Core",
+   "status": "live",
    "chains": [
     "derived"
    ]
@@ -18,6 +20,7 @@
   {
    "id": "gully-core-solana",
    "name": "Gully Core on Solana",
+   "status": "soon",
    "chains": [
     "devnet",
     "soon"
@@ -26,6 +29,7 @@
   {
    "id": "gully-chain",
    "name": "Gully Chain",
+   "status": "retired",
    "chains": [
     "soon",
     "testnet"
@@ -34,13 +38,15 @@
   {
    "id": "kre8",
    "name": "kre8",
+   "status": "launching",
    "chains": [
     "soon"
    ]
   },
   {
    "id": "gully-id",
-   "name": "Gully ID",
+   "name": "Oriden",
+   "status": "live",
    "rename": "Oriden",
    "renameDomain": "oriden.xyz",
    "chains": [
@@ -51,7 +57,8 @@
   },
   {
    "id": "gully-pay",
-   "name": "Gully Pay",
+   "name": "Tendra",
+   "status": "live",
    "rename": "Tendra",
    "renameDomain": "tendrahq.xyz",
    "chains": [
@@ -60,7 +67,10 @@
   },
   {
    "id": "gully-rpc",
-   "name": "Gully RPC",
+   "name": "Railhaus",
+   "status": "live",
+   "rename": "Railhaus",
+   "renameDomain": "railhaus.xyz",
    "chains": [
     "beta",
     "soon"
@@ -69,13 +79,15 @@
   {
    "id": "swoop",
    "name": "Swoop Ads",
+   "status": "live",
    "chains": [
     "soon"
    ]
   },
   {
    "id": "multisig",
-   "name": "Gully Multisig",
+   "name": "Morion Safe",
+   "status": "live",
    "rename": "Morion Safe",
    "renameDomain": "safe.morionhq.xyz",
    "chains": [
@@ -86,11 +98,13 @@
   {
    "id": "gully-ai",
    "name": "Zayden",
+   "status": "live",
    "chains": []
   },
   {
    "id": "gully-security",
    "name": "Gully Security",
+   "status": "live",
    "chains": [
     "live",
     "soon"
@@ -99,6 +113,7 @@
   {
    "id": "holdermaps",
    "name": "HolderMaps",
+   "status": "live",
    "chains": [
     "live",
     "soon"
@@ -107,21 +122,25 @@
   {
    "id": "gully-studio",
    "name": "Gully Studio",
+   "status": "retired",
    "chains": []
   },
   {
    "id": "icekut",
    "name": "ICEKUT",
+   "status": "soon",
    "chains": []
   },
   {
    "id": "gully-devtools",
    "name": "Gully developer tools (MCP server, CLI, extension)",
+   "status": "soon",
    "chains": []
   },
   {
    "id": "gully-bots",
    "name": "Gully bots",
+   "status": "live",
    "chains": [
     "soon"
    ]
@@ -129,6 +148,7 @@
   {
    "id": "peddleswap",
    "name": "PeddleSwap",
+   "status": "live",
    "chains": [
     "live",
     "soon"
@@ -137,6 +157,7 @@
   {
    "id": "peddles",
    "name": "Peddles",
+   "status": "live",
    "chains": [
     "live"
    ]
@@ -144,6 +165,7 @@
   {
    "id": "cairn",
    "name": "Cairn",
+   "status": "live",
    "chains": [
     "live",
     "soon"
@@ -152,6 +174,7 @@
   {
    "id": "routerhouse",
    "name": "RouterHouse",
+   "status": "live",
    "chains": [
     "live"
    ]
@@ -159,6 +182,7 @@
   {
    "id": "gully-portal",
    "name": "Gully Chain Portal",
+   "status": "retired",
    "chains": [
     "soon"
    ]
@@ -166,8 +190,9 @@
   {
    "id": "morion",
    "name": "Morion",
+   "status": "launching",
    "chains": [
-    "soon"
+    "testnet"
    ]
   }
  ]

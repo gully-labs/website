@@ -135,6 +135,11 @@
    "product": "ICEKUT",
    "root": "DESKTOP",
    "path": "ICEKUT/01 Brand Kit/Logo/SVG/icekut-cold-seal-emblem-small-light.svg"
+  },
+  "railhaus-app-icon.svg": {
+   "product": "Railhaus",
+   "root": "repo:gully-rpc",
+   "path": "branding/railhaus/icon/app-icon.svg"
   }
  }
 }
