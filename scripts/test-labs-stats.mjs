@@ -13,7 +13,7 @@ const NOW = Date.parse('2026-12-18T04:01:00Z')
 const okChain = [{ chainId: 4663, tx: '0x1', found: true, ok: true, logs: 4 }]
 function raw(over = {}) {
   return {
-    rhVolume: fx('rh-volume'), rhAll: fx('rh-stats-365d'), rh30: fx('rh-stats-30d'), rhFills: fx('rh-fills'), rhFees: { __status: 404, __body: fx('rh-fees') },
+    rhVolume: fx('rh-volume'), rhAll: fx('rh-stats-all'), rh7: fx('rh-stats-7d'), rh30: fx('rh-stats-30d'), rhFills: fx('rh-fills'), rhFees: { __status: 404, __body: {} },
     rhStatus: fx('rh-status'), core: fx('core-overview'), pay: fx('pay'), cairn: fx('cairn'), zayden: fx('zayden'), rpc: fx('rpc'), swoop: fx('swoop'), gid: fx('gid'),
     zaydenPricing: fx('zayden-pricing'), readAt: { zaydenPricing: NOW - 20_000 },
     venues: fx('labs-stats'), oridenUp: false, rhChain: okChain, ...over,
@@ -25,7 +25,7 @@ const F = (doc, id, key) => P(doc, id).figures.find((f) => f.key === key)
 test('RouterHouse: 24 h volume reconciles with chains and the chain check', () => {
   const d = shapeDoc(raw(), NOW)
   assert.equal(F(d, 'routerhouse', 'volume24h').state, 'ok')
-  assert.equal(F(d, 'routerhouse', 'volume24h').value, 45.91)
+  assert.equal(F(d, 'routerhouse', 'volume24h').value, fx('rh-volume').routed.usd24h)
 })
 
 test('RouterHouse: a fill the chain does not know holds the volume back', () => {
@@ -35,18 +35,26 @@ test('RouterHouse: a fill the chain does not know holds the volume back', () => 
   assert.ok(d.issues.some((i) => i.product === 'routerhouse' && i.kind === 'check'))
 })
 
-test('RouterHouse: all-time volume leaves our own test swaps out and names its start date', () => {
+test('RouterHouse: all-time volume = the listing total when it reconciles, and names its start date', () => {
   const d = shapeDoc(raw(), NOW)
   const f = F(d, 'routerhouse', 'volumeAll')
-  const a = fx('rh-stats-365d')
-  assert.equal(f.value, +(a.totals.usd - a.test.usd).toFixed(2))
+  assert.equal(f.state, 'ok')
+  assert.equal(f.value, fx('rh-stats-all').totals.usd)
   assert.match(f.window, /^since \d{4}-\d{2}-\d{2}$/)
+  const off = structuredClone(fx('rh-stats-all')); off.reconciled.ok = false
+  assert.equal(F(shapeDoc(raw({ rhAll: off }), NOW), 'routerhouse', 'volumeAll').state, 'held', 'not reconciled = not shown')
 })
 
-test('RouterHouse fees: unpublished = Soon, never 0', () => {
+test('RouterHouse fees: unpublished = Soon, never 0; a read still catching up is not shown', () => {
   const f = F(shapeDoc(raw(), NOW), 'routerhouse', 'fees30d')
   assert.equal(f.state, 'soon')
   assert.equal(f.value, null)
+  const live = fx('rh-fees')
+  assert.equal(live.complete, false)
+  assert.equal(F(shapeDoc(raw({ rhFees: live }), NOW), 'routerhouse', 'fees30d').state, 'held')
+  const done = { ...live, complete: true, catchingUp: [], totalUsd: 1.25 }
+  const g = F(shapeDoc(raw({ rhFees: done }), NOW), 'routerhouse', 'fees30d')
+  assert.equal(g.state, 'ok'); assert.equal(g.value, 1.25)
 })
 
 test('Gully Core: testnet 485590 never enters value locked or volume', () => {
@@ -298,11 +306,11 @@ test('ranges: the history store keeps real reads across restarts and fills the l
 test('RouterHouse hourly: only when the fill list is complete and adds up to the 24 h figure', () => {
   const now = Date.parse('2026-12-18T12:00:00Z')
   const fill = (h, usd) => ({ chainId: 56, ts: Math.floor((now - h * 3600_000) / 1000), usd })
-  const r = { rhVolume: { routed: { users24h: { usd: 3, fills: 2 } } }, rhFills: { fills: [fill(1, 1), fill(5, 2), fill(30, 9)] } }
+  const r = { rhVolume: { routed: { usd24h: 3, fills24h: 2 } }, rhFills: { fills: [fill(1, 1), fill(5, 2), fill(30, 9)] } }
   const h = rhHourly(r, now)
   assert.equal(h.length, 24)
   assert.equal(+h.reduce((a, b) => a + b.v, 0).toFixed(2), 3)
-  assert.equal(rhHourly({ ...r, rhVolume: { routed: { users24h: { usd: 4, fills: 2 } } } }, now), null, 'does not add up: no hourly chart')
+  assert.equal(rhHourly({ ...r, rhVolume: { routed: { usd24h: 4, fills24h: 2 } } }, now), null, 'does not add up: no hourly chart')
 })
 
 test('live events: a rise in Oriden accounts or Swoop completed offers between two reads is an event; no rise, no event', () => {
@@ -429,21 +437,30 @@ test('collect: reads the pricing feed and records when', async () => {
 })
 
 // Hub (owner 2026-12-20, hybrid A+B): Volume 24 h / 7 d / 30 d on the home page; the 7 d total covers only what is read.
-test('RouterHouse 7 d volume = the last 7 UTC days of the checked daily series, test swaps out; held when the series does not reach today', () => {
-  const a = fx('rh-stats-365d')
-  const day = a.series.at(-1).day
-  const at = Date.parse(`${day}T12:00:00Z`)
-  const f = F(shapeDoc(raw(), at), 'routerhouse', 'volume7d')
-  const want = +a.series.slice(-7).reduce((s, d) => s + (Number(d.usd ?? 0) - Number(d.testUsd ?? 0)), 0).toFixed(2)
+test('RouterHouse 7 d volume = /v1/stats?period=7d total, shown only when it reconciles; the 7 d total covers it', () => {
+  const m7 = fx('rh-stats-7d')
+  const f = F(shapeDoc(raw(), NOW), 'routerhouse', 'volume7d')
   assert.equal(f.state, 'ok')
-  assert.equal(f.value, want)
+  assert.equal(f.value, m7.totals.usd)
   assert.equal(f.window, '7 d')
-  const later = F(shapeDoc(raw(), at + 3 * 86_400_000), 'routerhouse', 'volume7d')
-  assert.equal(later.state, 'held', 'a series that stops before today is not called the last 7 days')
-  assert.equal(later.value, null)
-  const t = shapeDoc(raw(), at).totals.find((x) => x.label === 'Volume' && x.window === '7 d')
+  const off = structuredClone(m7); off.reconciled.ok = false
+  const held = F(shapeDoc(raw({ rh7: off }), NOW), 'routerhouse', 'volume7d')
+  assert.equal(held.state, 'held'); assert.equal(held.value, null)
+  const t = shapeDoc(raw(), NOW).totals.find((x) => x.label === 'Volume' && x.window === '7 d')
   assert.deepEqual(t.covers, ['routerhouse'])
-  assert.equal(t.usd, want)
+  assert.equal(t.usd, m7.totals.usd)
+})
+
+// Contract (owner 2026-12-20: "a rename must break the build, not show Held"): every field the hub reads exists in each
+// feed's recorded real answer; a renamed field is caught.
+test('feed contract: the recorded real answers carry every field the hub reads; a rename is caught', async () => {
+  const { feedContract } = await import('../server/labs-contract.mjs')
+  assert.deepEqual(feedContract(raw({ rhFees: fx('rh-fees') }), NOW), [])
+  const v = structuredClone(fx('rh-volume')); v.routed.volume24h = v.routed.usd24h; delete v.routed.usd24h
+  const miss = feedContract(raw({ rhVolume: v }), NOW).map((x) => x.path)
+  assert.ok(miss.includes('rhVolume.routed.usd24h'), JSON.stringify(miss))
+  const down = feedContract(raw({ swoop: { __error: 'fetch failed' } }), NOW)
+  assert.ok(down.some((x) => x.feed === 'swoop'), 'a feed that does not answer fails the contract')
 })
 
 test('Zayden stats are read from api.askzayden.xyz (gullyai.xyz is the old host)', () => {
