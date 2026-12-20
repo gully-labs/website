@@ -54,7 +54,7 @@ export function renderExplain(head) {
 }
 
 const TOOLS = [
-  { state: 'live', name: 'Zayden on gullyai.xyz', body: 'Ask Zayden, the Gully Labs assistant, about any Gully product. Answers come from the public docs of every product, with the sources linked.', href: 'https://gullyai.xyz', cta: 'Ask Zayden' },
+  { state: 'live', name: 'Zayden on askzayden.xyz', body: 'Ask Zayden, the Gully Labs assistant, about any Gully product. Answers come from the public docs of every product, with the sources linked.', href: 'https://askzayden.xyz', cta: 'Ask Zayden' },
   { state: 'live', name: 'Zayden in the docs and Telegram', body: 'The Ask box on every Gully docs site and the Gully Labs Telegram bot answer the same way, from the same docs.', href: 'https://docs.gullylabs.xyz', cta: 'Open the docs' },
   { state: 'soon', name: 'Gully MCP server', body: 'An open-source, read-only Model Context Protocol server for Claude, Cursor and other AI assistants: chain info, balances, transactions, logs, Gully Core addresses, token holders, swap quotes and docs search. It never signs or sends anything.', code: '{\n  "mcpServers": {\n    "gully": { "command": "npx", "args": ["-y", "gully-mcp"] }\n  }\n}', note: 'Not on npm yet: this is how it will be added once it is published.' },
   { state: 'soon', name: 'Gully CLI', body: 'One command line for Zayden (ask, explain), Gully Core, chain reads and docs. Telemetry is off.', code: 'npx @gullylabs/cli ai ask "How do I launch a token on Gully Core?"', note: 'Not on npm yet. For Gully Core today: npx @gullylabs/core-cli' },
@@ -65,7 +65,7 @@ const TOOLS = [
 /** /ai-tools: what exists today and what is coming, never a promise dressed as a feature. */
 export function renderAiTools(head) {
   const cards = TOOLS.map((t) => `<div class="box"><h3>${esc(t.name)} <span class="chip" data-s="${t.state}">${t.state === 'live' ? 'Live' : 'Coming soon'}</span></h3><p>${esc(t.body)}</p>${t.code ? `<pre class="code"><code>${esc(t.code)}</code></pre>` : ''}${t.note ? `<p class="xnote">${icon('book-open')}<span>${esc(t.note)}</span></p>` : ''}${t.href ? cap(t.href, t.cta, 'solid') : ''}</div>`).join('')
-  return page(head, `${hero('Zayden', 'Use Gully with AI tools.', 'Zayden answers from the docs today. The MCP server, the CLI and the editor extension are built and open as they are published. Every tool here only reads: none of them can sign or send a transaction.', `${cap('https://gullyai.xyz', 'Ask Zayden', 'solid')}${cap('/downloads', 'All downloads')}`)}
+  return page(head, `${hero('Zayden', 'Use Gully with AI tools.', 'Zayden answers from the docs today. The MCP server, the CLI and the editor extension are built and open as they are published. Every tool here only reads: none of them can sign or send a transaction.', `${cap('https://askzayden.xyz', 'Ask Zayden', 'solid')}${cap('/downloads', 'All downloads')}`)}
 <section class="s"><div class="w"><div class="tools">${cards}</div>
 <p class="sub" style="margin-top:14px">What leaves your machine: only the question you send. Addresses, keys and recovery phrases are removed before anything reaches a model, and a private key is refused outright.</p></div></section>`)
 }
