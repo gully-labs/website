@@ -1,7 +1,7 @@
 {
  "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, status, site and docs hosts, renames, old names, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
  "source": "gully-ops origin/main:stack/registry/products.json",
- "sha256": "f6b2c355899e28abb80272b6b4756cdc43a3273d6ad809473ee42812c915d0b3",
+ "sha256": "20509e178205e7df39891537238f643ae894f4811cb25f2d43edcca6d94189a3",
  "oldNames": {
   "Gully ID": "Oriden",
   "Gully Pay": "Tendra",
@@ -10,6 +10,55 @@
   "Gully Multisig": "Morion Safe",
   "Gully AI": "Zayden",
   "Gully Studio": "ICEKUT"
+ },
+ "labs": {
+  "hosts": [
+   {
+    "url": "https://app.gullylabs.xyz/"
+   },
+   {
+    "url": "https://blog.gullylabs.xyz/"
+   },
+   {
+    "url": "https://analytics.gullylabs.xyz/"
+   },
+   {
+    "url": "https://admin.gullylabs.xyz/"
+   },
+   {
+    "url": "https://team.gullylabs.xyz/",
+    "planned": true
+   },
+   {
+    "url": "https://verify.gullylabs.xyz/",
+    "planned": true
+   },
+   {
+    "url": "https://gullylabs.xyz/"
+   },
+   {
+    "url": "https://api.gullylabs.xyz/api/ask/knowledge"
+   },
+   {
+    "url": "https://status.gullylabs.xyz/"
+   },
+   {
+    "url": "https://ipfs.gullylabs.xyz/"
+   },
+   {
+    "url": "https://docs.gullylabs.xyz/"
+   },
+   {
+    "url": "https://go.gullylabs.xyz/",
+    "planned": true
+   }
+  ],
+  "bots": [
+   {
+    "username": "GullyLabsBot",
+    "name": "Gully Labs"
+   }
+  ]
  },
  "products": [
   {

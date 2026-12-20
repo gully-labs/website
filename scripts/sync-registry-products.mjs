@@ -13,6 +13,12 @@ const out = {
   sha256: crypto.createHash('sha256').update(raw).digest('hex'),
   // old product names -> current names (registry domainRules.oldNames): no Gully Labs surface may show the old one
   oldNames: d.domainRules?.oldNames ?? {},
+  // Gully Labs' own hosts and bots (server/home-menu.mjs): a host marked planned shows as "Soon", never as a link
+  // (owner 2026-12-20: Teams on team.gullylabs.xyz, contract verification on verify.gullylabs.xyz).
+  labs: (({ hosts = [], bots = [] } = {}) => ({
+    hosts: hosts.map((h) => ({ url: h.url, ...(h.planned ? { planned: true } : {}) })),
+    bots: bots.filter((b) => !b.retired).map((b) => ({ username: b.username, name: b.name })),
+  }))(d.products.find((p) => p.id === 'gully-labs')),
   products: d.products.map((p) => ({
     id: p.id,
     name: p.name,

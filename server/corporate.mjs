@@ -8,6 +8,7 @@
 // Assets: public/corp (official marks byte-identical, SHA256SUMS; fonts; icons = Lucide, ISC).
 
 import { labsStats, PRODUCTS } from './labs-stats.mjs'
+import { HOME_MENU } from './home-menu.mjs'
 
 export const ANALYTICS = '<script defer src="https://analytics.gullylabs.xyz/script.js" data-website-id="78f29233-9f70-4c45-a440-35d1457d2207" data-domains="gullylabs.xyz,docs.gullylabs.xyz,app.gullylabs.xyz,blog.gullylabs.xyz,holdermaps.xyz,gullysecurity.xyz" data-web3="true"></script>'
 
@@ -53,6 +54,7 @@ export async function renderCorporate(head, { doc, analytics = true } = {}) {
 <footer class="foot" data-foot><div class="wrap"><span>© 2026 Gully Labs</span><a href="mailto:team@gullylabs.xyz">team@gullylabs.xyz</a><a href="/projects">All projects</a><nav aria-label="Legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/legal">Legal</a></nav></div></footer>
 </div>
 ${d ? `<script type="application/json" id="labs-boot">${json(d)}</script>` : ''}
+<script type="application/json" id="labs-menu">${json(HOME_MENU)}</script>
 <script src="/corp/icons.js"></script>
 <script type="module" src="/corp/vendor/gully-live-ui/gl-stat.js"></script>
 <script src="/corp/shelf.js"></script>

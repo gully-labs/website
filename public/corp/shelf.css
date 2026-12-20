@@ -66,6 +66,8 @@ html.fit .top{border-bottom-color:transparent}
 html.flow .nav{display:none}
 @media (min-width:1024px){html.flow .nav{display:flex}}
 .nav>li{position:relative}
+/* the Company menu (four groups, wide) opens from the start of the nav like Products, so it never leaves the window */
+.nav{position:relative}.nav>li.co{position:static}
 .nav>li>button{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:0;background:none;color:var(--soft);border-radius:10px;cursor:pointer;transition:background .2s,color .2s}
 .nav>li>button:hover,.nav>li>button[aria-expanded=true]{background:var(--hover);color:var(--fg)}
 .nav .chev{transition:transform .2s var(--ease)}
@@ -397,3 +399,8 @@ html.fit .stats gl-stat{height:92px;padding:10px 14px}
 .stack h2{display:flex;align-items:center;gap:6px}
 .stack h2 .ico{color:var(--sky)}
 .empty.held{justify-content:center;font:500 22px/28px var(--mono);color:var(--muted);border-style:solid}
+/* a "Soon" row in the Company menu: not a link (its host is not open yet), same size as a row (owner 2026-12-20) */
+.menu span.mi.soon,.drawer span.mi.soon{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 10px;border-radius:10px;cursor:default;color:var(--soft)}
+.menu.wide span.mi.soon{padding:4px 10px}
+.drawer span.mi.soon{min-height:48px;padding:6px 8px}
+.menu span.mi.soon small,.drawer span.mi.soon small{display:block;color:var(--muted);font-size:12px;line-height:16px}
