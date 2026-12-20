@@ -74,13 +74,15 @@
     })
   }
   /** What a figure's check means, in plain words (the raw check text names endpoints and series: it stays in the stats file). */
-  const tipOf = (f) => (f.state === 'soon' ? 'Not published yet.' : f.state !== 'ok' ? 'Not shown until the numbers match.' : /\b(chain|block|indexer)\b/.test(f.check ?? '') ? 'Read from the chain and checked.' : 'Read from the live service and checked.')
+  // Source line (owner 2026-12-20): where the figure comes from and when it was read; never an internal name.
+  const srcOf = (f) => { try { const u = new URL(f.source); return `${u.host}${u.pathname}` } catch { return '' } }
+  const tipOf = (f) => (f.state === 'soon' ? 'Not published yet.' : f.state !== 'ok' ? 'Not shown until the numbers match.' : [f.tip, `Source: ${srcOf(f)}`, DOC?.generatedAt ? `Read ${pt(DOC.generatedAt)}` : ''].filter(Boolean).join(' · '))
   function fig(p, f, cls = '') {
     if (!f) return ''
     const lbl = `${esc(f.label)}${f.label.includes(f.window) || f.window === 'now' ? '' : `, ${esc(f.window)}`}`
-    if (f.state === 'ok' && f.value !== null) return `<div class="fig ${cls}" data-tip="${tipOf(f)}"><div class="l">${lbl}</div><div class="v" data-count="${f.value}" data-unit="${f.unit}" data-key="${p.id}:${f.key}">${val(f.value, f.unit)}</div></div>`
+    if (f.state === 'ok' && f.value !== null) return `<div class="fig ${cls}" data-tip="${esc(tipOf(f))}"><div class="l">${lbl}</div><div class="v" data-count="${f.value}" data-unit="${f.unit}" data-key="${p.id}:${f.key}">${val(f.value, f.unit)}</div></div>`
     const st = f.state === 'soon' ? 'soon' : 'held'
-    return `<div class="fig ${cls}" data-tip="${tipOf(f)}"><div class="l">${lbl}</div><div class="v dash" aria-label="${st === 'soon' ? 'not published yet' : 'not shown yet'}">—${st === 'soon' ? `<span class="w">${chip(st, 'Soon')}</span>` : ''}</div></div>`
+    return `<div class="fig ${cls}" data-tip="${esc(tipOf(f))}"><div class="l">${lbl}</div><div class="v dash" aria-label="${st === 'soon' ? 'not published yet' : 'not shown yet'}">—${st === 'soon' ? `<span class="w">${chip(st, 'Soon')}</span>` : ''}</div></div>`
   }
   /** Zayden's API price, straight from the board document (server/labs-stats.mjs zaydenApiPrice: the pricing feed's
       api.tokens). No number is written here: a read that failed, or one older than 30 min, says "Not read". */
@@ -423,6 +425,7 @@
   let seen = null // newest event time already shown
   let vwin = '24h' // the volume window the first total shows (24 h / 7 d / 30 d)
   const VWIN = { '24h': '24 h', '7d': '7 d', '30d': '30 d' }
+  const sum0 = (a) => a.reduce((x, y) => x + (Number(y) || 0), 0)
   const named = (ids) => ids.map((x) => P(x)?.name).filter(Boolean).join(', ')
   function totals(first) {
     const d = DOC
@@ -432,7 +435,8 @@
       if (!el) return
       if (label) el.setAttribute('label', label)
       if (t?.usd != null) { el.removeAttribute('unavailable'); if (first && !RM()) el.value = 0; requestAnimationFrame(() => { el.value = t.usd; el.spark = spk?.length > 2 ? spk : [] }) } else { el.value = null; el.setAttribute('unavailable', '') }
-      el.dataset.tip = t ? (t.covers.length ? `Sum of ${named(t.covers)}${t.notCounted.length ? `; not counted until it reconciles: ${named(t.notCounted)}` : ''}` : 'Not read: no product answered with a checked figure') : ''
+      const unpriced = sum0((t?.parts ?? []).map((x) => x.unpriced))
+      el.dataset.tip = t?.parts?.length ? `${t.parts.map((x) => `${P(x.id)?.name} ${usd(x.usd)}`).join(' + ')} = ${usd(t.usd)}${unpriced ? ` · +${unpriced} unpriced token${unpriced === 1 ? '' : 's'} not valued` : ''}` : 'Not read yet'
     }
     const rh = P('routerhouse')
     const vt = T('Volume', VWIN[vwin])

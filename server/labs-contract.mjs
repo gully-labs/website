@@ -46,3 +46,9 @@ export function feedContract(raw, now = Date.now()) {
   const list = [...missing].filter((p) => ![...OPTIONAL].some((o) => p === o || p.endsWith(`.${o}`))).sort()
   return [...errors, ...list.map((p) => ({ feed: p.split(/[.[]/)[0], path: p, url: SOURCES[p.split(/[.[]/)[0]]?.() }))]
 }
+
+/** Hub figures shown as "—" because their check failed (state held/stale/error): each one fails the release
+    (owner 2026-12-20). "Soon" (not published yet) is not a failure. */
+export function heldFigures(doc) {
+  return doc.products.flatMap((p) => (p.figures ?? []).filter((f) => f.state !== 'ok' && f.state !== 'soon').map((f) => ({ product: p.id, key: f.key, check: f.check })))
+}

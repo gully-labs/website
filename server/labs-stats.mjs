@@ -218,7 +218,9 @@ function routerhouse(raw, now) {
   // /v1/stats/fees (2026-12-20 shape): totalUsd, shown only once the listing says the read is complete (no chain catching up)
   const feesFig = bad(fees)
     ? { key: 'fees30d', label: 'Fees', value: null, unit: 'usd', window: '30 d', source: SOURCES.rhFees(), state: 'soon', check: `fee read not published yet (${why(fees)})` }
-    : fig('fees30d', 'Router fees', num(fees.totalUsd), 'usd', '30 d', SOURCES.rhFees(), { ok: fees.connected === true && fees.complete === true, detail: 'read from chain by the listing service; complete, no chain catching up' })
+    : fees.connected === true && fees.complete !== true
+      ? { key: 'fees30d', label: 'Router fees', value: null, unit: 'usd', window: '30 d', source: SOURCES.rhFees(), state: 'soon', check: `fee read catching up (${(fees.catchingUp ?? []).join(', ')})` }
+      : fig('fees30d', 'Router fees', num(fees.totalUsd), 'usd', '30 d', SOURCES.rhFees(), { ok: fees.connected === true && fees.complete === true, detail: 'read from chain by the listing service; complete, no chain catching up' })
   const figures = [
     fig('volume24h', '24 h volume', num(r.usd24h), 'usd', '24 h', SOURCES.rhVolume(), { ok: c24.ok && cChain.ok, detail: `${c24.detail}; ${cChain.detail}` }),
     fig('volume30d', '30 d volume', bad(m30) ? null : num(m30.totals?.usd), 'usd', '30 d', SOURCES.rh30(), c30),
@@ -276,7 +278,7 @@ function gullycore(raw, now) {
   }
   const cVol = { ok: indexed.ok && items.every(volOk), detail: `${indexed.detail}; per chain, hourly buckets never exceed the 24 h figure and the feed's trades add up to it` }
   const figures = [
-    fig('tvl', 'Value locked', tvl.some((x) => x !== null) ? +sum(tvl).toFixed(2) : 0, 'usd', 'now', SOURCES.core(), { ok: indexed.ok, detail: `${indexed.detail}; ${unpricedTvl} unpriced tokens not valued` }),
+    { ...fig('tvl', 'Value locked', tvl.some((x) => x !== null) ? +sum(tvl).toFixed(2) : 0, 'usd', 'now', SOURCES.core(), { ok: indexed.ok, detail: `${indexed.detail}; ${unpricedTvl} unpriced tokens not valued` }), unpriced: unpricedTvl },
     fig('volume24h', '24 h volume', +sum(vol).toFixed(2), 'usd', '24 h', SOURCES.core(), cVol),
     fig('swaps24h', 'Swaps', swaps, 'count', '24 h', SOURCES.core(), cVol),
     fig('pools', 'Pools', sum(items.map((i) => i.pools?.total)), 'count', 'now', SOURCES.core(), indexed),
@@ -295,12 +297,16 @@ function pay(raw, now) {
   if (bad(d) || !d.totals) return { ...p, state: 'error', error: why(d), figures: [], series: [] }
   const at = Date.parse(d.generatedAt)
   const age = ageSec(at, now)
+  // 2026-12-20: Tendra's totals still count a payment on the retired testnet 485590, so the hub reads the daily series
+  // (mainnet only) and shows it only when it equals the sum of the payment rails (card, stablecoin, x402) to the cent.
   const dailySum = sum((d.daily ?? []).map((x) => x.volumeCents))
-  const testnetPayments = sum((d.chainMix ?? []).filter((c) => /test|sepolia/i.test(c.network)).map((c) => c.payments))
-  const cVol = { ok: dailySum === d.totals.volumeCents && testnetPayments === 0, detail: `30 d total (${d.totals.volumeCents} c) = sum of daily (${dailySum} c); no testnet payments in it (${testnetPayments} found)` }
+  const dailyPay = sum((d.daily ?? []).map((x) => x.payments))
+  const rails = d.railMix ?? []
+  const railSum = sum(rails.map((r) => r.volumeCents)), railPay = sum(rails.map((r) => r.payments))
+  const cVol = { ok: Array.isArray(d.daily) && d.daily.length > 0 && dailySum === railSum && dailyPay === railPay, detail: `30 d = sum of daily (${dailySum} c, ${dailyPay} payments) = sum of payment rails (${railSum} c, ${railPay})` }
   const figures = [
-    fig('volume30d', '30 d volume', +(d.totals.volumeCents / 100).toFixed(2), 'usd', '30 d', SOURCES.pay(), cVol),
-    fig('payments30d', 'Payments', d.totals.payments, 'count', '30 d', SOURCES.pay(), cVol),
+    fig('volume30d', '30 d volume', +(dailySum / 100).toFixed(2), 'usd', '30 d', SOURCES.pay(), cVol),
+    fig('payments30d', 'Payments', dailyPay, 'count', '30 d', SOURCES.pay(), cVol),
     fig('merchants', 'Merchants', d.totals.merchants, 'count', 'all time', SOURCES.pay(), { ok: true, detail: 'count from the Tendra API' }),
     { key: 'fees30d', label: 'Fees', value: null, unit: 'usd', window: '30 d', source: SOURCES.pay(), state: 'soon', check: 'not published by Tendra yet' },
   ]
@@ -321,7 +327,7 @@ function cairn(raw, now) {
   const lastUpdate = Math.max(0, ...feeds.map((f) => f.updatedAt ?? 0))
   const figures = [
     fig('feeds', 'Feeds', feeds.length, 'count', 'now', SOURCES.cairn(), { ok: !!d.block, detail: `read from chain ${d.chainId} at block ${d.block}` }),
-    fig('fresh', 'Up to date', fresh.length, 'count', 'now', SOURCES.cairn(), cStale),
+    { ...fig('fresh', `Fresh, of ${feeds.length}`, fresh.length, 'count', 'now', SOURCES.cairn(), cStale), tip: fresh.length < feeds.length ? `Not updated within its window: ${feeds.filter((f) => !fresh.includes(f)).map((f) => f.pair).join(', ')}` : 'Every feed updated within its window' },
     fig('rounds', 'Updates', sum(feeds.map((f) => f.rounds)), 'count', 'all time', SOURCES.cairn(), { ok: !!d.block, detail: 'sum of each feed\'s latest round id on chain' }),
   ]
   return { ...p, state: age > STALE_SEC.cairnRead ? 'stale' : 'ok', readAt: iso(at), ageSec: age, figures, feeds, lastUpdate: lastUpdate ? iso(lastUpdate * 1000) : null, paused: fresh.length === 0 }
@@ -484,7 +490,7 @@ export function shapeDoc(raw, now = Date.now()) {
   const total = (label, window, parts) => {
     const shown = parts.map(([id, key]) => [id, get(id, key)]).filter(([, f]) => f && f.state === 'ok' && f.value !== null)
     const held = parts.filter(([id, key]) => !shown.some(([s]) => s === id) && get(id, key))
-    return { label, window, usd: shown.length ? +sum(shown.map(([, f]) => f.value)).toFixed(2) : null, covers: shown.map(([id]) => id), notCounted: held.map(([id]) => id) }
+    return { label, window, usd: shown.length ? +sum(shown.map(([, f]) => f.value)).toFixed(2) : null, covers: shown.map(([id]) => id), notCounted: held.map(([id]) => id), parts: shown.map(([id, f]) => ({ id, usd: +f.value.toFixed(2), unpriced: f.unpriced ?? 0 })) }
   }
   const totals = [
     total('Volume', '24 h', [['routerhouse', 'volume24h'], ['gullycore', 'volume24h']]),
