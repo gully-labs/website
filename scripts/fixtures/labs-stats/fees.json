@@ -1,0 +1,176 @@
+{
+ "product": "all",
+ "period": "30d",
+ "from": "2026-11-20T16:56:52.000Z",
+ "to": "2026-12-20T16:56:52.000Z",
+ "connected": true,
+ "totalUsd": 0.001795,
+ "feeCount": 4,
+ "unpricedCount": 0,
+ "unpriced": [],
+ "complete": true,
+ "catchingUp": [],
+ "lastBlock": {
+  "1": 26672910,
+  "56": 140484646,
+  "4663": 142731010,
+  "6714": 22158946,
+  "8453": 72976957,
+  "42161": 535119851,
+  "99901": 28450735,
+  "solana": 483875769
+ },
+ "byChain": [
+  {
+   "chainId": "solana",
+   "name": "Solana",
+   "usd": 0.001795,
+   "count": 4,
+   "unpricedCount": 0,
+   "lastBlock": 483875769,
+   "caughtUp": true
+  },
+  {
+   "chainId": 56,
+   "name": "BNB Chain",
+   "usd": 0,
+   "count": 0,
+   "unpricedCount": 0,
+   "lastBlock": 140484646,
+   "caughtUp": true
+  },
+  {
+   "chainId": 4663,
+   "name": "Robinhood Chain",
+   "usd": 0,
+   "count": 0,
+   "unpricedCount": 0,
+   "lastBlock": 142731010,
+   "caughtUp": true
+  },
+  {
+   "chainId": 6714,
+   "name": "Anubis",
+   "usd": 0,
+   "count": 0,
+   "unpricedCount": 0,
+   "lastBlock": 22158946,
+   "caughtUp": true
+  },
+  {
+   "chainId": 8453,
+   "name": "Base",
+   "usd": 0,
+   "count": 0,
+   "unpricedCount": 0,
+   "lastBlock": 72976957,
+   "caughtUp": true
+  },
+  {
+   "chainId": 99901,
+   "name": "Kinetiq Elysium",
+   "usd": 0,
+   "count": 0,
+   "unpricedCount": 0,
+   "lastBlock": 28450735,
+   "caughtUp": true
+  },
+  {
+   "chainId": 1,
+   "name": "Ethereum",
+   "usd": 0,
+   "count": 0,
+   "unpricedCount": 0,
+   "lastBlock": 26672910,
+   "caughtUp": true
+  },
+  {
+   "chainId": 42161,
+   "name": "Arbitrum One",
+   "usd": 0,
+   "count": 0,
+   "unpricedCount": 0,
+   "lastBlock": 535119851,
+   "caughtUp": true
+  }
+ ],
+ "byToken": [
+  {
+   "chainId": "solana",
+   "token": "native",
+   "symbol": "SOL",
+   "amount": 0.000015,
+   "usd": 0.000899,
+   "count": 2,
+   "unpricedCount": 0
+  },
+  {
+   "chainId": "solana",
+   "token": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "symbol": "USDC",
+   "amount": 0.000896,
+   "usd": 0.000896,
+   "count": 2,
+   "unpricedCount": 0
+  }
+ ],
+ "tangled": {
+  "count": 0,
+  "usd": 0,
+  "note": "fees paid into another product's Safe: counted as nobody's revenue until moved"
+ },
+ "otherInflows": {
+  "count": 7,
+  "note": "top-ups, transfers between Safes, airdrops: not revenue"
+ },
+ "products": [
+  {
+   "product": "gully-core",
+   "usd": 0,
+   "count": 0
+  },
+  {
+   "product": "routerhouse",
+   "usd": 0.001795,
+   "count": 4
+  }
+ ],
+ "noSafe": {
+  "gully-labs": "no Gully Labs fee Safe recorded",
+  "tendra": "Tendra takes its 0.85 % in the API; no on-chain fee wallet recorded",
+  "swoop": "Swoop payouts use PAYOUT_SAFE; no on-chain fee Safe recorded",
+  "cairn": "Cairn has no Safe of its own yet (owner to create)",
+  "kre8": "kre8 has no Safe of its own yet (owner to create)",
+  "zayden": "Zayden has no Safe of its own yet (owner to create)"
+ },
+ "reconcile": {
+  "routerhouse": {
+   "ok": true,
+   "status": "ok",
+   "feedComplete": true,
+   "feedReadAt": "2026-12-20T15:36:24.709Z",
+   "alerts": [],
+   "chains": [
+    {
+     "chainId": "56",
+     "feedPaidUsd": 0.209699,
+     "inSafeUsd": 0,
+     "heldInRouterUsd": 0.209699,
+     "status": "ok"
+    },
+    {
+     "chainId": "1",
+     "feedPaidUsd": 0,
+     "inSafeUsd": 0,
+     "heldInRouterUsd": 0,
+     "status": "ok"
+    }
+   ],
+   "basis": "all-time Safe inflows vs the feed's 365-day paid fees",
+   "feed": "https://app.routerhouse.xyz/api/listing/v1/stats/fees?period=365d",
+   "checkedAt": "2026-12-20T16:56:11.804Z"
+  }
+ },
+ "readAt": "2026-12-20T16:56:11.000Z",
+ "source": "Read from chain through Railhaus: every ERC-20 Transfer and Safe SafeReceived (native) into the product's fee Safes, Solana vault token accounts by signatures. A fee = sent by the product's own router, settlement or fee contract (from its manifests). USD at the inflow's time: Cairn round, else a RouterHouse quote read within 1 h, else unpriced."
+}

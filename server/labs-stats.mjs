@@ -49,6 +49,8 @@ export const SOURCES = {
   rhFills: () => `${RH()}/v1/stats/fills?limit=50`,
   rhFees: () => `${RH()}/v1/stats/fees?period=30d`,
   rhStatus: () => `${RH()}/v1/status`,
+  // Fees that ARRIVED in each product's own fee Safe, read from chain (gully-ops l3/fee-inflows)
+  fees: () => `${env('FEE_INFLOWS_URL', 'https://api.gullylabs.xyz/fees')}/v1/fees?period=30d`,
   core: () => `${env('GULLY_CORE_API', 'https://api.gullycore.xyz')}/v1/overview`,
   pay: () => `${env('GULLYPAY_URL', 'https://gullypay.xyz')}/api/public/stats`,
   cairn: () => `${env('CAIRN_URL', 'https://cairnfeeds.xyz')}/api/feeds`,
@@ -196,6 +198,34 @@ function fig(key, label, value, unit, window, source, check) {
 
 /* ---------------------------------------------------------------------------------------------- per product --- */
 
+/** What RouterHouse's own feed says swaps paid the routers in 30 d (null = not published or still catching up). */
+function routerEarned(fees) {
+  return !bad(fees) && fees.connected === true && fees.complete === true ? num(fees.totalUsd) : null
+}
+
+/** Pure: "Fees received" of one product = fees that arrived in its own fee Safe in 30 d, from the fee-inflow indexer
+    (chain is the source). Not read = held (never 0); still catching up = Soon. Reconciled: the indexer's own check
+    against the product's fee feed must be green, and the Safe can never have received more than the product earned.
+    `earned` = the product's own fee feed for the same window (null when it has none or it is not complete). */
+export function feesReceived(raw, product, earned = null) {
+  const d = raw.fees, source = SOURCES.fees()
+  const base = { key: 'fees30d', label: 'Fees received', unit: 'usd', window: '30 d', source }
+  if (bad(d) || d.connected !== true) return { ...base, value: null, state: 'held', check: `fees received not read from chain (${bad(d) ? why(d) : 'not connected'})` }
+  if (d.complete !== true) return { ...base, value: null, state: 'soon', check: `fee read catching up (${(d.catchingUp ?? []).join(', ') || 'a read failed'})` }
+  const row = (d.products ?? []).find((x) => x.product === product)
+  const rc = d.reconcile?.[product] ?? null
+  const usd = row ? num(row.usd) : null
+  const within = earned === null || usd === null || usd <= earned * 1.1 + 0.5
+  const ok = !!row && (rc === null || rc.ok === true) && within
+  const detail = !row ? 'no fee Safe is watched for this product'
+    : rc && rc.ok !== true ? `does not reconcile with the product's own fee feed (${rc.status})`
+    : !within ? 'more arrived in the Safe than the product says it earned'
+    : `read from chain: fees that arrived in the product's own Safe${rc ? '; reconciled with its own fee feed' : ''}`
+  const f = fig('fees30d', 'Fees received', usd, 'usd', '30 d', source, { ok, detail })
+  const held = earned !== null && usd !== null ? +Math.max(0, earned - usd).toFixed(2) : null
+  return { ...f, readAt: d.readAt ?? null, ...(earned !== null ? { earnedUsd: earned, notCollectedUsd: held, tip: held > 0 ? `$${held.toFixed(2)} earned by the routers is not collected into the Safe yet` : 'Every fee the routers earned is in the Safe' } : {}) }
+}
+
 function routerhouse(raw, now) {
   const p = { id: 'routerhouse', name: 'RouterHouse', href: 'https://routerhouse.xyz/', app: 'https://app.routerhouse.xyz/', line: 'Swaps across venues', mark: 'routerhouse' }
   // RouterHouse answers (2026-12-14 on): no test/real split; each /v1/stats period carries reconciled.ok (series = total,
@@ -214,13 +244,7 @@ function routerhouse(raw, now) {
   const firstDay = (all.series ?? []).find((d) => (d.usd ?? 0) > 0)?.day ?? null
   const chain = raw.rhChain ?? []
   const cChain = { ok: chain.length > 0 && chain.every((x) => x.found && x.ok), detail: `newest ${chain.length} fills found on chain, status success (Railhaus receipts)` }
-  const fees = raw.rhFees
-  // /v1/stats/fees (2026-12-20 shape): totalUsd, shown only once the listing says the read is complete (no chain catching up)
-  const feesFig = bad(fees)
-    ? { key: 'fees30d', label: 'Fees', value: null, unit: 'usd', window: '30 d', source: SOURCES.rhFees(), state: 'soon', check: `fee read not published yet (${why(fees)})` }
-    : fees.connected === true && fees.complete !== true
-      ? { key: 'fees30d', label: 'Router fees', value: null, unit: 'usd', window: '30 d', source: SOURCES.rhFees(), state: 'soon', check: `fee read catching up (${(fees.catchingUp ?? []).join(', ')})` }
-      : fig('fees30d', 'Router fees', num(fees.totalUsd), 'usd', '30 d', SOURCES.rhFees(), { ok: fees.connected === true && fees.complete === true, detail: 'read from chain by the listing service; complete, no chain catching up' })
+  const feesFig = feesReceived(raw, 'routerhouse', routerEarned(raw.rhFees))
   const figures = [
     fig('volume24h', '24 h volume', num(r.usd24h), 'usd', '24 h', SOURCES.rhVolume(), { ok: c24.ok && cChain.ok, detail: `${c24.detail}; ${cChain.detail}` }),
     fig('volume30d', '30 d volume', bad(m30) ? null : num(m30.totals?.usd), 'usd', '30 d', SOURCES.rh30(), c30),
@@ -283,6 +307,7 @@ function gullycore(raw, now) {
     fig('swaps24h', 'Swaps', swaps, 'count', '24 h', SOURCES.core(), cVol),
     fig('pools', 'Pools', sum(items.map((i) => i.pools?.total)), 'count', 'now', SOURCES.core(), indexed),
     fig('feesPaid', 'Fees paid', +sum(feesPaid).toFixed(2), 'usd', 'all time', SOURCES.core(), indexed),
+    feesReceived(raw, 'gully-core'),
   ]
   const byChain = items.map((i) => ({ chainId: i.chainId, name: CHAIN_NAMES[i.chainId] ?? String(i.chainId), usd: num(i.valueLocked?.usd), pools: i.pools?.total ?? 0 }))
   const hours = new Map()
@@ -497,7 +522,7 @@ export function shapeDoc(raw, now = Date.now()) {
     total('Volume', '7 d', [['routerhouse', 'volume7d']]),
     total('Volume', '30 d', [['routerhouse', 'volume30d'], ['peddleswap', 'volume30d'], ['peddles', 'volume30d'], ['gullypay', 'volume30d']]),
     total('Value locked', 'now', [['gullycore', 'tvl'], ['peddleswap', 'tvl'], ['peddles', 'tvl']]),
-    total('Fees', '30 d', [['peddles', 'fees30d'], ['routerhouse', 'fees30d'], ['gullypay', 'fees30d']]),
+    total('Fees', '30 d', [['peddles', 'fees30d'], ['routerhouse', 'fees30d'], ['gullycore', 'fees30d'], ['gullypay', 'fees30d']]),
   ]
   // Live events for toasts: real, on-chain, newest first. Token names: the listing's, else the chain's, else a short address.
   const sym = (c, side) => side?.symbol || raw.symbols?.[`${c}:${String(side?.token ?? '').toLowerCase()}`] || shortAddr(side?.token)

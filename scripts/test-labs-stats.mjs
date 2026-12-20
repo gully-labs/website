@@ -13,7 +13,7 @@ const NOW = Date.parse('2026-12-18T04:01:00Z')
 const okChain = [{ chainId: 4663, tx: '0x1', found: true, ok: true, logs: 4 }]
 function raw(over = {}) {
   return {
-    rhVolume: fx('rh-volume'), rhAll: fx('rh-stats-all'), rh7: fx('rh-stats-7d'), rh30: fx('rh-stats-30d'), rhFills: fx('rh-fills'), rhFees: { __status: 404, __body: {} },
+    rhVolume: fx('rh-volume'), rhAll: fx('rh-stats-all'), rh7: fx('rh-stats-7d'), rh30: fx('rh-stats-30d'), rhFills: fx('rh-fills'), rhFees: { __status: 404, __body: {} }, fees: fx('fees'),
     rhStatus: fx('rh-status'), core: fx('core-overview'), pay: fx('pay'), cairn: fx('cairn'), zayden: fx('zayden'), rpc: fx('rpc'), swoop: fx('swoop'), gid: fx('gid'),
     zaydenPricing: fx('zayden-pricing'), readAt: { zaydenPricing: NOW - 20_000 },
     venues: fx('labs-stats'), oridenUp: false, rhChain: okChain, ...over,
@@ -45,16 +45,39 @@ test('RouterHouse: all-time volume = the listing total when it reconciles, and n
   assert.equal(F(shapeDoc(raw({ rhAll: off }), NOW), 'routerhouse', 'volumeAll').state, 'held', 'not reconciled = not shown')
 })
 
-test('RouterHouse fees: unpublished = Soon, never 0; a read still catching up is not shown', () => {
+// Owner 2026-12-20: "Fees" on the hub = what ARRIVED in each product's own Safe, read from chain by the fee-inflow
+// indexer (api.gullylabs.xyz/fees), reconciled with the product's own fee feed. Never 0 for a failed read.
+test('Fees received: from the chain read; not read = held, catching up = Soon, never 0', () => {
+  const live = fx('fees')
+  assert.equal(live.connected, true); assert.equal(live.complete, true)
   const f = F(shapeDoc(raw(), NOW), 'routerhouse', 'fees30d')
-  assert.equal(f.state, 'soon')
-  assert.equal(f.value, null)
-  const live = fx('rh-fees')
-  assert.equal(live.complete, false)
-  assert.equal(F(shapeDoc(raw({ rhFees: live }), NOW), 'routerhouse', 'fees30d').state, 'soon')
-  const done = { ...live, complete: true, catchingUp: [], totalUsd: 1.25 }
-  const g = F(shapeDoc(raw({ rhFees: done }), NOW), 'routerhouse', 'fees30d')
-  assert.equal(g.state, 'ok'); assert.equal(g.value, 1.25)
+  assert.equal(f.label, 'Fees received'); assert.equal(f.state, 'ok')
+  assert.equal(f.value, live.products.find((x) => x.product === 'routerhouse').usd)
+  assert.match(f.source, /^https:\/\/api\.gullylabs\.xyz\/fees\/v1\/fees\?period=30d$/)
+  const g = F(shapeDoc(raw(), NOW), 'gullycore', 'fees30d')
+  assert.equal(g.state, 'ok'); assert.equal(g.value, live.products.find((x) => x.product === 'gully-core').usd)
+  for (const down of [{ __error: 'fetch failed' }, { __status: 502, __body: {} }, { ...live, connected: false }]) {
+    const h = F(shapeDoc(raw({ fees: down }), NOW), 'routerhouse', 'fees30d')
+    assert.equal(h.state, 'held'); assert.equal(h.value, null)
+  }
+  const behind = F(shapeDoc(raw({ fees: { ...live, complete: false, catchingUp: ['Base'] } }), NOW), 'routerhouse', 'fees30d')
+  assert.equal(behind.state, 'soon'); assert.equal(behind.value, null); assert.match(behind.check, /Base/)
+})
+
+test('Fees received reconcile: the indexer mismatch, or more in the Safe than the router earned, is not shown', () => {
+  const live = fx('fees')
+  const mis = structuredClone(live); mis.reconcile.routerhouse = { ...mis.reconcile.routerhouse, ok: false, status: 'mismatch' }
+  assert.equal(F(shapeDoc(raw({ fees: mis }), NOW), 'routerhouse', 'fees30d').state, 'held')
+  const earned = { ...fx('rh-fees'), complete: true, catchingUp: [], totalUsd: 1.25 }
+  const ok = F(shapeDoc(raw({ rhFees: earned }), NOW), 'routerhouse', 'fees30d')
+  assert.equal(ok.state, 'ok'); assert.equal(ok.earnedUsd, 1.25)
+  assert.equal(ok.notCollectedUsd, +(1.25 - ok.value).toFixed(2)); assert.match(ok.tip, /not collected into the Safe yet/)
+  const over = structuredClone(live); over.products.find((x) => x.product === 'routerhouse').usd = 9
+  const bad = F(shapeDoc(raw({ fees: over, rhFees: earned }), NOW), 'routerhouse', 'fees30d')
+  assert.equal(bad.state, 'held'); assert.match(bad.check, /more arrived in the Safe/)
+  // the hub total counts only figures that are shown
+  const t = shapeDoc(raw({ fees: { __error: 'x' } }), NOW).totals.find((x) => x.label === 'Fees')
+  assert.ok(!t.covers.includes('routerhouse') && !t.covers.includes('gullycore'))
 })
 
 test('Gully Core: testnet 485590 never enters value locked or volume', () => {
@@ -112,7 +135,7 @@ test('totals: only reconciled figures are added, and the rest are named', () => 
   const tvl = d.totals.find((t) => t.label === 'Value locked')
   assert.deepEqual(tvl.covers, ['gullycore', 'peddleswap', 'peddles'])
   const fees = d.totals.find((t) => t.label === 'Fees')
-  assert.deepEqual(fees.covers, ['peddles'])
+  assert.deepEqual(fees.covers, ['peddles', 'routerhouse', 'gullycore'])
 })
 
 // Owner-reported 2026-12-20: every hub total = the sum of the product cards it names, each part = that card's figure.
@@ -133,7 +156,7 @@ test('release gate: a figure that does not reconcile fails the hub release', asy
   const { heldFigures } = await import('../server/labs-contract.mjs')
   assert.deepEqual(heldFigures(shapeDoc(raw({ cairn: { ...fx('cairn'), block: null } }), NOW)).map((x) => `${x.product}.${x.key}`).includes('cairn.feeds'), true)
   const live = fx('rh-fees')
-  assert.equal(F(shapeDoc(raw({ rhFees: live }), NOW), 'routerhouse', 'fees30d').state, 'soon', 'a fee read still catching up is not published yet')
+  assert.equal(F(shapeDoc(raw({ fees: { ...fx('fees'), complete: false, catchingUp: ['Base'] } }), NOW), 'routerhouse', 'fees30d').state, 'soon', 'a fee read still catching up is not published yet')
 })
 
 test('soon products carry no figures', () => {
@@ -487,6 +510,9 @@ test('feed contract: the recorded real answers carry every field the hub reads; 
   const v = structuredClone(fx('rh-volume')); v.routed.volume24h = v.routed.usd24h; delete v.routed.usd24h
   const miss = feedContract(raw({ rhVolume: v }), NOW).map((x) => x.path)
   assert.ok(miss.includes('rhVolume.routed.usd24h'), JSON.stringify(miss))
+  const fe = structuredClone(fx('fees')); fe.items = fe.products; delete fe.products
+  assert.ok(feedContract(raw({ fees: fe }), NOW).some((x) => x.path === 'fees.products'), 'a renamed field of the fee-inflow answer is caught')
+  assert.ok(feedContract(raw({ fees: { __error: 'fetch failed' } }), NOW).some((x) => x.feed === 'fees'), 'the fee-inflow feed not answering fails the contract')
   const down = feedContract(raw({ swoop: { __error: 'fetch failed' } }), NOW)
   assert.ok(down.some((x) => x.feed === 'swoop'), 'a feed that does not answer fails the contract')
 })

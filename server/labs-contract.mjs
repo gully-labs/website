@@ -10,6 +10,7 @@ export const OPTIONAL = new Set([
   'rhStatus.chains[].error', // only present on a failing chain
   'core.data.items[].feed[].usd', // an unpriced trade carries no usd (the reader counts it as 0 and says so)
   'swoop.generatedAt', // Swoop's stats carry no timestamp; the reader uses its own read time
+  'fees.reconcile.gully-core', // Gully Core has no fee feed of its own to reconcile against (RouterHouse has)
 ])
 /** Feeds the hub already shows as "Soon" when they do not answer (not published yet). */
 export const OPTIONAL_FEEDS = new Set(['rhFees'])
