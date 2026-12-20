@@ -50,9 +50,9 @@ import { handleLabsStats, startLabsStatsWatchdog } from './labs-stats.mjs'
 import { renderCorporate } from './corporate.mjs'
 import { renderDocsHome } from './docs-home.mjs'
 import { handleProductStatus } from './product-status.mjs'
-import { API_URL, APP_URL, appTabUrl, holderApiNotice, holderMapsRetired, ZAYDEN_HOLDERS_HOME, ZAYDEN_URL, zaydenMovedUrl, holderMapsPrimary, holderMapsRoute, holderShortPath, HOLDERMAPS_URL, hostPolicy, isApiHost, isAppHost, isEmbedHost, isHolderMapsHost, isPayHost, isSecurityHost, legalCanonicalPath, MAIN_URL, movedDocsUrl, movedPageUrl, PAY_URL, securityPrimary, securityRoute, SECURITY_URL } from './hosts.mjs'
+import { API_URL, APP_URL, appTabUrl, holderApiNotice, holderMapsRetired, holderMapsRetiredIcon, ZAYDEN_HOLDERS_HOME, ZAYDEN_URL, zaydenMovedUrl, holderMapsPrimary, holderMapsRoute, holderShortPath, HOLDERMAPS_URL, hostPolicy, isApiHost, isAppHost, isEmbedHost, isHolderMapsHost, isPayHost, isSecurityHost, legalCanonicalPath, MAIN_URL, movedDocsUrl, movedPageUrl, PAY_URL, securityPrimary, securityRoute, SECURITY_URL } from './hosts.mjs'
 import { gullyIdConfig } from './gully-id.mjs'
-import { handleManifest } from './pwa.mjs'
+import { handleManifest, HOLDERMAPS_MANIFEST } from './pwa.mjs'
 import { brandRootIcon } from './product-brand.mjs'
 import { handlePay } from './invoices.mjs'
 import { handleGas } from './gas.mjs'
@@ -272,6 +272,13 @@ async function handleRequest(req, res) {
   // data API, embed, widget and badges keep answering with a deprecation notice (hosts.mjs holderApiNotice).
   if (holderMapsRetired() && (req.method === 'GET' || req.method === 'HEAD')) {
     const onHm = isHolderMapsHost(host)
+    // The old host's own icons and manifest keep answering 200 (hosts.mjs HOLDERMAPS_RETIRED_ICONS).
+    const icon = onHm ? holderMapsRetiredIcon(url.pathname) : null
+    if (icon === 'manifest') return send(res, 200, req.method === 'HEAD' ? '' : JSON.stringify(HOLDERMAPS_MANIFEST), { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' })
+    if (icon) {
+      const file = path.join(ROOT, icon)
+      if (file.startsWith(ROOT + path.sep) && fs.existsSync(file)) return serveFile(res, file, req.method)
+    }
     if (onHm || (!isLocal && !isAdmin && !host.startsWith('docs.'))) {
       const to = zaydenMovedUrl(url.pathname, onHm) ?? (onHm && url.pathname === '/sitemap.xml' ? `${ZAYDEN_URL}/sitemap.xml` : null) ?? (onHm && !url.pathname.startsWith('/api/') && !url.pathname.startsWith('/embed/') && !url.pathname.startsWith('/assets/') && !/\.[a-z0-9]+$/i.test(url.pathname) ? ZAYDEN_HOLDERS_HOME : null)
       if (to) return send(res, 301, '', { Location: to, 'Cache-Control': 'public, max-age=3600' })
