@@ -680,10 +680,10 @@ document.addEventListener('click', async (e) => {
 const laMonthNow = () => laDay(Date.now()).slice(0, 7)
 const RUN = { ready: ['Ready to sign', 'acc', 'pencil'], partial: ['Part paid', 'warn', 'clock'], paid: ['Paid', 'good', 'check'], cancelled: ['Cancelled', '', 'x'] }
 const runChip = (s) => `<span class="chip ${RUN[s]?.[1] ?? ''}">${ic(RUN[s]?.[2] ?? 'info')}${RUN[s]?.[0] ?? esc(s)}</span>`
-const checkRow = (ok, label, sub) => `<div class="item"><span class="ic ${ok ? 'ok' : ''}">${ic(ok ? 'check' : 'clock')}</span><span><span class="t">${label}</span>${sub ? `<span class="s">${sub}</span>` : ''}</span>${ok ? chip('done', 'Done') : chip('invited', 'Waiting')}</div>`
+const checkRow = (ok, label, sub) => `<div class="item"><span class="ic ${ok ? 'ok' : ''}">${ic(ok ? 'check' : 'clock')}</span><span><span class="t">${label}</span>${sub ? `<span class="s">${sub}</span>` : ''}</span>${ok ? chip('done', 'Done') : chip('requested', 'Waiting')}</div>`
 function switchCard(st) {
   const safeLive = st.base?.code && st.base?.owners > 0
-  return `<div class="card stack"><div class="row"><h2>${ic('lock')}Payout switch</h2><span class="sp">${st.open ? chip('active', 'Payouts open') : chip('invited', 'Payouts open soon')}</span></div>
+  return `<div class="card stack"><div class="row"><h2>${ic('lock')}Payout switch</h2><span class="sp">${st.open ? chip('active', 'Payouts open') : chip('requested', 'Payouts open soon')}</span></div>
   <div class="list">${checkRow(!!st.safe, 'Marketing Safe set', st.safe ? `<code class="mono">${short(st.safe)}</code>` : 'Settings, Safe address on Base')}${checkRow(safeLive, 'Safe created on Base', st.base == null ? 'Base: not read' : st.base.ok === false ? 'Base: not read right now' : safeLive ? `${st.base.owners} owners` : 'No Safe at that address yet')}${checkRow(st.counselSigned, 'Counsel signed the ambassador terms', 'Recorded in Settings')}${checkRow(st.rateUsdPerPoint > 0 && st.capPersonMonthUsd > 0, 'Points rate and monthly cap set', st.rateUsdPerPoint > 0 ? `$${st.rateUsdPerPoint} a point, $${st.capPersonMonthUsd} a person a month` : 'Settings')}</div>
   <p class="hint">The Safe does not need funds to open payouts. Each run says how much USDC to add before you sign.</p>
   <button class="btn ${st.open ? 'danger' : 'pri'}" data-popen="${st.open ? 0 : 1}">${ic(st.open ? 'x' : 'check')}${st.open ? 'Close payouts' : 'Open payouts'}</button></div>`
