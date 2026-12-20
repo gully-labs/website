@@ -1,0 +1,29 @@
+# team.gullylabs.xyz on the gully box: compose project gullylabs-team in /srv/gullylabs-team (this file is copied there
+# by team/ops/deploy-team.sh). No host port: the edge Caddy reaches it as gullylabs-team:8080 on the `edge` network.
+name: gullylabs-team
+services:
+  gullylabs-team:
+    image: gullylabs-team:${TEAM_TAG:?TEAM_TAG}
+    container_name: gullylabs-team
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs: [/tmp]
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /data
+    volumes:
+      - gullylabs-team-data:/data
+    networks: [edge]
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }
+volumes:
+  gullylabs-team-data:
+    name: gullylabs-team-data
+networks:
+  edge:
+    external: true

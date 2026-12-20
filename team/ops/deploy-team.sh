@@ -1,106 +1,145 @@
 #!/usr/bin/env bash
-# Deploy of the team portal (container gully-team), run ON the box from the uploaded website checkout (the folder that
-# holds compose.yaml and .env), from a clean `git archive` of origin/main.
+# Deploy of team.gullylabs.xyz on the gully box: compose project gullylabs-team in /srv/gullylabs-team, container
+# gullylabs-team on the `edge` network (no host port), volume gullylabs-team-data. Runs ON the box.
 #
-#   team/ops/deploy-team.sh --sha <sha>            start a detached run; prints the run folder
-#   team/ops/deploy-team.sh --attach <run folder>  follow a run (safe to drop and re-attach)
-#   team/ops/deploy-team.sh --rollback             put the previous image back
-#   team/ops/deploy-team.sh --dry-run --sha <sha>  preflight and candidate checks only
+#   deploy-team.sh --src <git archive dir> --sha <sha>   start a detached run; prints the run folder
+#   deploy-team.sh --attach <run folder>                 follow a run (safe to drop and re-attach)
+#   deploy-team.sh --rollback                            put the previous image back
+#   deploy-team.sh --dry-run --src <dir> --sha <sha>     everything up to the swap
 #
-# The run is detached (setsid + nohup, log and exit code in the run folder), so a dropped SSH session never kills it.
-# Order: preflight (disk under 89 %, no other release waiting) -> build with CPU and memory limits -> tests inside the
-# image -> candidate container on an empty data folder (health, sign-in page, noindex, signed-out API refused) ->
-# swap -> live checks through gully-web -> on any red, the previous image goes back.
-# Only gully-* containers, images and volumes are touched.
+# Detached (setsid + nohup; log and rc in the run folder): a dropped SSH session never kills it.
+# Order: preflight (disk <= 89 %, no release waiting, .env complete) -> build (CPU and memory capped) -> tests in the
+# image -> candidate on an empty data folder (health, sign-in, noindex, signed-out API refused, no test sign-in, no
+# internal data on the public sign-in page, every page sends a signed-out visitor to sign-in) -> sign-in icon gate (the
+# kit's own gate, from gully-ops sites/_shared/signin-icons, in /srv/gullylabs-team/signin-kit) -> UI gate on a seeded
+# candidate (ui-gate.mjs: 3 widths x 2 themes) -> swap -> live checks in the container and through the edge Caddy
+# (--resolve, once the site block exists) -> on any red, the previous image returns.
+# Touches only gullylabs-team* containers, images, volumes and files under /srv/gullylabs-team.
 set -euo pipefail
-ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-cd "$ROOT"
-NAME=gully-team; REPO=gully-team; CAND=gully-team-candidate; NETWORK=gully_default
-WEB_LOCAL=${GULLY_WEB_PORT:-8099}; HOSTNAME_PUBLIC=team.gullylabs.xyz
-SHA=""; MODE=run; DRY=0; RUN=""; RB=0
+HOME_DIR=/srv/gullylabs-team
+NAME=gullylabs-team; REPO=gullylabs-team; CAND=gullylabs-team-candidate; UICAND=gullylabs-team-uicand
+HOST=team.gullylabs.xyz
+SRC=""; SHA=""; MODE=run; DRY=0; RUN=""; RB=0
 while [ $# -gt 0 ]; do case "$1" in
-  --sha) SHA=$2; shift ;; --dry-run) DRY=1 ;; --rollback) RB=1 ;; --attach) MODE=attach; RUN=$2; shift ;;
+  --src) SRC=$2; shift ;; --sha) SHA=$2; shift ;; --dry-run) DRY=1 ;; --rollback) RB=1 ;; --attach) MODE=attach; RUN=$2; shift ;;
   --driver) MODE=driver; RUN=$2; shift ;; *) echo "unknown option $1" >&2; exit 2 ;; esac; shift; done
 say() { printf '%s %s\n' "$(date -u +%H:%M:%SZ)" "$*"; }
-guard() { for n in "$@"; do case "$n" in gully-?*|gully_?*) ;; *) echo "refusing to touch '$n'" >&2; exit 2 ;; esac; done; }
+guard() { for n in "$@"; do case "$n" in gullylabs-team|gullylabs-team-?*) ;; *) echo "refusing to touch '$n'" >&2; exit 2 ;; esac; done; }
 
 if [ "$MODE" = attach ]; then
-  while [ ! -s "$RUN/rc" ]; do tail -n 5 "$RUN/driver.log" 2>/dev/null || true; sleep 10; done
+  while [ ! -s "$RUN/rc" ]; do tail -n 3 "$RUN/driver.log" 2>/dev/null || true; sleep 15; done
   tail -n 40 "$RUN/driver.log"; exit "$(cat "$RUN/rc")"
 fi
 if [ "$MODE" = run ]; then
-  RUN=${TEAM_RUN_DIR:-/srv/tmp}/team-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$RUN"
-  setsid nohup bash "$0" --driver "$RUN" $([ "$RB" = 1 ] && echo --rollback) $([ -n "$SHA" ] && echo --sha "$SHA") $([ "$DRY" = 1 ] && echo --dry-run) > "$RUN/driver.log" 2>&1 < /dev/null &
+  mkdir -p "$HOME_DIR/runs"; RUN=$HOME_DIR/runs/$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$RUN"
+  cp "$0" "$RUN/deploy-team.sh"
+  setsid nohup bash "$RUN/deploy-team.sh" --driver "$RUN" $([ "$RB" = 1 ] && echo --rollback) ${SRC:+--src "$SRC"} ${SHA:+--sha "$SHA"} $([ "$DRY" = 1 ] && echo --dry-run) > "$RUN/driver.log" 2>&1 < /dev/null &
   echo "$RUN"; exit 0
 fi
 
 # ---- the detached driver ----
-finish() { echo "$1" > "$RUN/rc.tmp" && mv -f "$RUN/rc.tmp" "$RUN/rc"; say "EXIT $1"; exit "$1"; }
+finish() { docker rm -f "$CAND" "$UICAND" >/dev/null 2>&1 || true; echo "$1" > "$RUN/rc.tmp" && mv -f "$RUN/rc.tmp" "$RUN/rc"; say "EXIT $1"; exit "$1"; }
 trap 'finish 1' ERR
-LOCK=$ROOT/.team-deploy.lock
-exec 9>"$LOCK"; flock -n 9 || { say "another team deploy is running"; finish 75; }
-guard "$NAME" "$CAND" "$NETWORK" "$REPO"
+cd "$HOME_DIR"
+exec 9>"$HOME_DIR/.deploy.lock"; flock -n 9 || { say "another team deploy is running"; finish 75; }
+guard "$NAME" "$CAND" "$UICAND" "$REPO"
 prev_tag() { docker container inspect -f '{{.Config.Image}}' "$NAME" 2>/dev/null | sed 's/.*://' || true; }
-up() { GULLY_TEAM_TAG=$1 docker compose up -d --no-deps --no-build team; }
+up() { TEAM_TAG=$1 docker compose -f "$HOME_DIR/compose.yaml" up -d --no-build; }
 healthy() { for _ in $(seq 1 30); do docker exec "$1" wget -qO- -T 3 http://127.0.0.1:8080/healthz >/dev/null 2>&1 && return 0; sleep 2; done; return 1; }
+status_of() { docker exec "$1" node -e 'fetch("http://127.0.0.1:8080"+process.argv[1],{redirect:"manual"}).then(r=>console.log(r.status),()=>console.log(0))' "$2" 2>/dev/null; }
+edge_block() { docker exec caddy grep -q "^team.gullylabs.xyz" /etc/caddy/Caddyfile 2>/dev/null; }
 live_checks() {
-  local h=(-H "Host: $HOSTNAME_PUBLIC") u="http://127.0.0.1:$WEB_LOCAL"
-  curl -fsS -m 5 "${h[@]}" "$u/healthz" >/dev/null || { say "live: /healthz through gully-web failed"; return 1; }
-  curl -fsS -m 5 "${h[@]}" "$u/signin" | grep -q 'Sign in with Oriden' || { say "live: sign-in page"; return 1; }
-  curl -sS -m 5 -D - -o /dev/null "${h[@]}" "$u/signin" | grep -qi '^x-robots-tag:.*noindex' || { say "live: noindex header missing"; return 1; }
-  [ "$(curl -sS -m 5 -o /dev/null -w '%{http_code}' "${h[@]}" "$u/api/people")" = 401 ] || { say "live: signed-out API is not refused"; return 1; }
-  [ "$(curl -sS -m 5 -o /dev/null -w '%{http_code}' "${h[@]}" "$u/auth/dev?as=owner@gullylabs.xyz")" = 404 ] || { say "live: the test sign-in answers in production"; return 1; }
+  docker exec "$NAME" wget -qO- -T 5 http://127.0.0.1:8080/signin | grep -q 'Sign in with Oriden' || { say "live: sign-in page"; return 1; }
+  [ "$(status_of "$NAME" /api/people)" = 401 ] || { say "live: signed-out API is not refused"; return 1; }
+  [ "$(status_of "$NAME" '/auth/dev?as=owner@gullylabs.xyz')" = 404 ] || { say "live: the test sign-in answers in production"; return 1; }
+  if edge_block; then
+    local r=(--resolve "$HOST:443:127.0.0.1" -k -sS -m 10)
+    curl "${r[@]}" "https://$HOST/signin" | grep -q 'Sign in with Oriden' || { say "live: sign-in through the edge"; return 1; }
+    curl "${r[@]}" -D - -o /dev/null "https://$HOST/signin" | grep -qi '^x-robots-tag:.*noindex' || { say "live: noindex through the edge"; return 1; }
+    [ "$(curl "${r[@]}" -o /dev/null -w '%{http_code}' "https://$HOST/api/me")" = 401 ] || { say "live: signed-out API through the edge"; return 1; }
+    say "live: edge checks green"
+  else say "live: no edge block for $HOST yet (container checks only)"; fi
 }
 
 PREV=$(prev_tag)
 if [ "$RB" = 1 ]; then
-  OLD=$(cat "$ROOT/.team-prev-tag" 2>/dev/null || true)
+  OLD=$(cat "$HOME_DIR/.prev-tag" 2>/dev/null || true)
   [ -n "$OLD" ] || { say "no previous image recorded"; finish 1; }
   say "rollback to $REPO:$OLD"; up "$OLD"
   if healthy "$NAME" && live_checks; then finish 0; fi
   finish 1
 fi
 
-[ -n "$SHA" ] || { say "--sha is required"; finish 2; }
+[ -n "$SHA" ] && [ -d "$SRC/team" ] || { say "--src (git archive with team/) and --sha are required"; finish 2; }
 USED=$(df --output=pcent / | tail -1 | tr -dc 0-9)
 [ "$USED" -le 89 ] || { say "PREFLIGHT FAIL: disk ${USED}% used (guard 89%)"; finish 1; }
 for w in /srv/tmp/*-wants-lock; do [ -e "$w" ] && { say "PREFLIGHT FAIL: $w is set, another release goes first"; finish 75; }; done
-grep -q '^TEAM_OWNER_SUB=' .env && grep -q '^TEAM_HASH_SALT=' .env || { say "PREFLIGHT FAIL: TEAM_OWNER_SUB and TEAM_HASH_SALT must be in .env"; finish 1; }
+for k in TEAM_OWNER_SUB TEAM_HASH_SALT TEAM_BASE_URL; do grep -q "^$k=." .env || { say "PREFLIGHT FAIL: $k missing in $HOME_DIR/.env"; finish 1; }; done
 grep -q '^TEAM_DEV_LOGIN=' .env && { say "PREFLIGHT FAIL: TEAM_DEV_LOGIN must not be in .env"; finish 1; }
+docker network inspect edge >/dev/null 2>&1 || { say "PREFLIGHT FAIL: no edge network"; finish 1; }
+GATEKIT=$HOME_DIR/signin-kit
+[ -f "$GATEKIT/tools/box-signin-gate.sh" ] || { say "PREFLIGHT FAIL: sign-in gate kit missing in $GATEKIT"; finish 1; }
 
 say "build $REPO:$SHA"
 SLOT=""; [ -x /srv/tmp/agent-slot.sh ] && SLOT="env SLOT_PRIORITY=deploy /srv/tmp/agent-slot.sh"
-$SLOT timeout -k 30 900 docker build --cpu-quota 100000 --memory 1g -f team/Dockerfile -t "$REPO:$SHA" . > "$RUN/build.log" 2>&1 || { tail -20 "$RUN/build.log"; finish 1; }
+$SLOT timeout -k 30 900 docker build --cpu-quota 100000 --memory 1g -f "$SRC/team/Dockerfile" -t "$REPO:$SHA" "$SRC" > "$RUN/build.log" 2>&1 || { tail -20 "$RUN/build.log"; finish 1; }
 
 say "tests inside the image"
-docker run --rm --init --memory 512m --cpus 1 --network none -e NODE_ENV=test -v "$ROOT/team/scripts:/app/team/scripts:ro" "$REPO:$SHA" node --test team/scripts/test-team.mjs > "$RUN/test.log" 2>&1 || { tail -40 "$RUN/test.log"; finish 1; }
+docker run --rm --init --memory 512m --cpus 1 --network none -e NODE_ENV=test -v "$SRC/team/scripts:/app/team/scripts:ro" "$REPO:$SHA" \
+  node --test --test-force-exit --test-reporter=tap team/scripts/test-team.mjs team/scripts/test-pay.mjs > "$RUN/test.log" 2>&1 || { grep -E '^not ok|^# ' "$RUN/test.log" | tail -20; finish 1; }
+say "$(grep -E '^# (pass|fail)' "$RUN/test.log" | tr '\n' ' ')"
 
-say "candidate checks"
+# a free port on the docker bridge for the gate containers (never 0.0.0.0, never a port in use)
+free_port() { for p in $(seq 18940 18990); do ss -tln | awk '{print $4}' | grep -q ":$p\$" || { echo "$p"; return; }; done; return 1; }
+P1=$(free_port)
+say "candidate checks (172.17.0.1:$P1)"
 docker rm -f "$CAND" >/dev/null 2>&1 || true
-docker run -d --name "$CAND" --init --memory 256m --cpus 0.5 --network "$NETWORK" --read-only --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 \
-  -e TEAM_OWNER_SUB=candidate -e TEAM_HASH_SALT=candidate -e TEAM_BASE_URL=https://$HOSTNAME_PUBLIC "$REPO:$SHA" >/dev/null
-c_ok=1
-healthy "$CAND" || c_ok=0
+docker run -d --name "$CAND" --init --memory 256m --cpus 0.5 --read-only --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 -p "172.17.0.1:$P1:8080" \
+  -e TEAM_OWNER_SUB=candidate -e TEAM_HASH_SALT=candidate -e TEAM_BASE_URL=https://$HOST "$REPO:$SHA" >/dev/null
+c_ok=1; healthy "$CAND" || c_ok=0
 if [ "$c_ok" = 1 ]; then
-  docker exec "$CAND" wget -qO- http://127.0.0.1:8080/signin | grep -q 'Sign in with Oriden' || c_ok=0
-  docker exec "$CAND" wget -qO- http://127.0.0.1:8080/robots.txt | grep -q 'Disallow: /' || c_ok=0
-  docker exec "$CAND" wget -qO- http://127.0.0.1:8080/api/people >/dev/null 2>&1 && c_ok=0
-  docker exec "$CAND" wget -qO- 'http://127.0.0.1:8080/auth/dev?as=x' >/dev/null 2>&1 && c_ok=0
+  docker exec "$CAND" wget -qO- -T 5 http://127.0.0.1:8080/signin > "$RUN/signin.html" || c_ok=0
+  grep -q 'Sign in with Oriden' "$RUN/signin.html" || { say "cand: sign-in page"; c_ok=0; }
+  docker exec "$CAND" wget -qO- -T 5 http://127.0.0.1:8080/robots.txt | grep -q 'Disallow: /' || { say "cand: robots"; c_ok=0; }
+  [ "$(status_of "$CAND" /api/people)" = 401 ] || { say "cand: signed-out API answers"; c_ok=0; }
+  [ "$(status_of "$CAND" '/auth/dev?as=x')" = 404 ] || { say "cand: test sign-in answers"; c_ok=0; }
+  # no internal data on the only public page: no wallet addresses, no emails but the public contact
+  if grep -oE '0x[0-9a-fA-F]{40}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' "$RUN/signin.html" | grep -vx 'team@gullylabs.xyz' | grep -q .; then say "cand: internal data on the sign-in page"; c_ok=0; fi
+  for pth in / /tasks /people /payouts /accounting /me /settings; do [ "$(status_of "$CAND" "$pth")" = 302 ] || { say "cand: $pth signed out is not sent to sign-in"; c_ok=0; }; done
+fi
+if [ "$c_ok" = 1 ]; then
+  say "sign-in icon gate"
+  SIGNIN_GATE_NO_SLOT=1 bash "$GATEKIT/tools/box-signin-gate.sh" "$GATEKIT" "$RUN/signin-gate" -- --url "http://172.17.0.1:$P1/signin" --expect gullyid > "$RUN/signin-gate.log" 2>&1 || { tail -20 "$RUN/signin-gate.log"; say "sign-in gate red"; c_ok=0; }
 fi
 [ "$c_ok" = 1 ] || docker logs --tail 30 "$CAND" 2>&1 | sed 's/^/  cand| /'
 docker rm -f "$CAND" >/dev/null 2>&1 || true
 [ "$c_ok" = 1 ] || { say "candidate checks failed"; finish 1; }
+
+P2=$(free_port)
+say "UI gate on a seeded candidate (172.17.0.1:$P2)"
+docker rm -f "$UICAND" >/dev/null 2>&1 || true
+docker run -d --name "$UICAND" --init --memory 384m --cpus 1 --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 -p "172.17.0.1:$P2:8080" \
+  -v "$SRC/team/scripts:/app/team/scripts:ro" -e TEAM_DEV_LOGIN=1 -e TEAM_OWNER_SUB=design-owner -e TEAM_HASH_SALT=ui -e TEAM_BASE_URL=http://172.17.0.1:$P2 \
+  "$REPO:$SHA" sh -c 'node team/scripts/seed-design.mjs /data && exec node team/server/app.mjs' >/dev/null
+healthy "$UICAND" || { docker logs --tail 30 "$UICAND"; say "UI candidate did not start"; finish 1; }
+mkdir -p "$RUN/ui"; chmod 777 "$RUN/ui"
+IMG=gully/ci-pw163:latest; docker image inspect "$IMG" >/dev/null 2>&1 || IMG=mcr.microsoft.com/playwright:v1.63.0-noble
+timeout -k 30 1500 docker run --rm --init --memory 3g --cpus 2 --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
+  -v "$SRC/team/ops:/gate:ro" -v "$RUN/ui:/out" "$IMG" node /gate/ui-gate.mjs --base "http://172.17.0.1:$P2" --out /out > "$RUN/ui-gate.log" 2>&1 \
+  || { tail -40 "$RUN/ui-gate.log"; say "UI gate red"; finish 1; }
+say "$(tail -1 "$RUN/ui-gate.log")"
+docker rm -f "$UICAND" >/dev/null 2>&1 || true
 [ "$DRY" = 1 ] && { say "dry run: stopping before the swap"; finish 0; }
 
 say "swap (previous image: ${PREV:-none})"
-[ -n "$PREV" ] && echo "$PREV" > "$ROOT/.team-prev-tag"
+[ -n "$PREV" ] && echo "$PREV" > "$HOME_DIR/.prev-tag"
+cp "$SRC/team/ops/compose.yaml" "$HOME_DIR/compose.yaml"
 up "$SHA"
 if healthy "$NAME" && live_checks; then
-  echo "$SHA" > "$ROOT/TEAM_DEPLOYED_SHA"
-  # keep the live image and the two before it
-  docker image ls "$REPO" --format '{{.Tag}} {{.CreatedAt}}' | sort -k2 -r | awk 'NR>3 {print $1}' | while read -r t; do [ "$t" = "$SHA" ] || [ "$t" = "$PREV" ] || docker image rm "$REPO:$t" >/dev/null 2>&1 || true; done
+  echo "$SHA" > "$HOME_DIR/DEPLOYED_SHA"
+  docker image ls "$REPO" --format '{{.Tag}}' | grep -vx -e "$SHA" -e "${PREV:-none}" | tail -n +2 | while read -r t; do docker image rm "$REPO:$t" >/dev/null 2>&1 || true; done
   say "live: $REPO:$SHA"; finish 0
 fi
 say "live checks failed: rolling back"
-if [ -n "$PREV" ]; then up "$PREV"; healthy "$NAME" && say "rolled back to $REPO:$PREV" || say "ROLLBACK FAILED: check gully-team by hand"; else docker compose stop team; say "first deploy: portal stopped"; fi
+if [ -n "$PREV" ]; then up "$PREV"; healthy "$NAME" && say "rolled back to $REPO:$PREV" || say "ROLLBACK FAILED: check $NAME by hand"; else docker compose -f "$HOME_DIR/compose.yaml" stop; say "first deploy: portal stopped"; fi
 finish 1
