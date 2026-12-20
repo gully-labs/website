@@ -36,6 +36,7 @@ import { renderAiTools, renderDownloads, renderExplain } from './extra-pages.mjs
 import { productMeta, renderProduct } from './product-pages.mjs'
 import { brandsJson } from './brand-registry.mjs'
 import { handleBlog } from './blog.mjs'
+import { handleTeam, isTeamHost } from './team.mjs'
 import { handleOg } from './og.mjs'
 import { handleAnalytics } from './analytics.mjs'
 import { flushAnalyticsUsage } from './analytics-accounts.mjs'
@@ -251,6 +252,8 @@ async function handleRequest(req, res) {
     return send(res, 301, '', { Location: `https://${host.slice(4)}${url.pathname}${url.search}`, 'Cache-Control': 'public, max-age=3600' })
   }
   if (host.startsWith('blog.')) return handleBlog(req, res, url)
+  // The team portal (internal, sign-in only) is its own container too: team/ in this repo.
+  if (isTeamHost(host)) return handleTeam(req, res)
   // Gully Analytics (Umami fork) in its own container; every path on its host goes there.
   if (host.startsWith('analytics.')) return handleAnalytics(req, res)
   // Security headers for everything this server answers itself (the blog and analytics set their own).

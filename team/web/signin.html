@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#081329">
+<title>Sign in | Gully Labs team</title>
+<link rel="icon" href="/brand/marks/labs-mark-color.svg" type="image/svg+xml">
+<script src="/boot.js"></script>
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/signin.js"></script>
+</head>
+<body>
+<main class="signin">
+  <div class="box">
+    <img class="logo on-dark" src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" height="40">
+    <img class="logo on-light" src="/brand/marks/labs-logotype-color.svg" alt="Gully Labs" height="40">
+    <div>
+      <h1>Team portal</h1>
+      <p class="muted" style="margin-top:6px">For Gully Labs staff and ambassadors. Use the email you were invited with.</p>
+    </div>
+    <p class="err" id="err" hidden role="alert"></p>
+    <a class="ob" href="/auth/start" aria-label="Sign in with Oriden">
+      <img class="on-dark" src="/brand/oriden/sign-in-with-oriden-dark-m.svg" alt="Sign in with Oriden" height="44">
+      <img class="on-light" src="/brand/oriden/sign-in-with-oriden-light-m.svg" alt="Sign in with Oriden" height="44">
+    </a>
+    <p class="hint">Not invited yet? Ask the owner: <a href="mailto:team@gullylabs.xyz">team@gullylabs.xyz</a></p>
+    <div class="seg" role="group" aria-label="Theme" style="max-width:280px">
+      <button type="button" data-t="dark">Dark</button><button type="button" data-t="light">Light</button><button type="button" data-t="system">System</button>
+    </div>
+  </div>
+</main>
+</body>
+</html>

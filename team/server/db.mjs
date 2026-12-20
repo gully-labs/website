@@ -1,0 +1,278 @@
+// Team portal database: one SQLite file in DATA_DIR (the gully-team-data volume), opened with Node's built-in
+// node:sqlite. No dependencies. Every table is created here; a new column is added by a numbered step in MIGRATIONS.
+import { DatabaseSync } from 'node:sqlite'
+import fs from 'node:fs'
+import path from 'node:path'
+
+export const ROLES = ['owner', 'lead', 'staff', 'seo', 'ambassador']
+export const TEMPLATES = ['submission', 'listing', 'forum_post', 'sign_up', 'data_entry', 'social_share', 'seo_fix']
+
+// Settings the owner can change in the portal. The rate starts at 0: no points turn into money until the owner sets it.
+export const DEFAULT_SETTINGS = Object.freeze({
+  rate_usd_per_point: 0,
+  min_payout_usd: 25,
+  hold_days: 14,
+  points_signup: 10,
+  points_post: 5,
+  points_listing: 8,
+  cap_points_day: 200,
+  cap_points_month: 2000,
+  cap_payout_month_usd: 500,
+  cap_batch_usd: 2000,
+  marketing_safe: '',
+  payout_chain_id: 8453,
+})
+
+const SCHEMA = `
+create table if not exists members (
+  id integer primary key,
+  email text not null unique,
+  name text not null default '',
+  role text not null check (role in ('owner','lead','staff','seo','ambassador')),
+  status text not null default 'invited' check (status in ('invited','active','removed')),
+  sub text unique,
+  wallet text,
+  wallet_verified_at integer,
+  ref_code text not null unique,
+  invited_by integer,
+  invited_at integer not null,
+  joined_at integer,
+  removed_at integer,
+  last_ip_hash text,
+  last_device_hash text
+);
+create table if not exists sessions (
+  id text primary key,
+  member_id integer not null references members(id),
+  csrf text not null,
+  created integer not null,
+  seen integer not null
+);
+create index if not exists sessions_member on sessions(member_id);
+create table if not exists audit (
+  id integer primary key,
+  ts integer not null,
+  actor_id integer,
+  action text not null,
+  target text,
+  detail text
+);
+create table if not exists tasks (
+  id integer primary key,
+  template text not null,
+  title text not null,
+  product text not null,
+  site text,
+  details text not null default '',
+  assignee_id integer references members(id),
+  created_by integer not null,
+  created_at integer not null,
+  due_at integer,
+  status text not null default 'open' check (status in ('open','submitted','approved','rejected')),
+  proof_url text,
+  proof_file text,
+  proof_note text,
+  submitted_at integer,
+  decided_by integer,
+  decided_at integer,
+  reject_reason text,
+  text_id integer,
+  listing_id integer
+);
+create index if not exists tasks_assignee on tasks(assignee_id, status);
+create table if not exists listings (
+  id integer primary key,
+  product text not null,
+  site text not null,
+  site_name text not null default '',
+  submit_url text,
+  kind text not null default 'directory',
+  status text not null default 'todo' check (status in ('todo','assigned','submitted','live','rejected')),
+  task_id integer,
+  live_url text,
+  source text,
+  created_at integer not null,
+  unique (product, site)
+);
+create table if not exists texts (
+  id integer primary key,
+  product text not null,
+  kind text not null default 'forum',
+  title text not null,
+  body text not null,
+  body_hash text not null,
+  source text,
+  created_at integer not null,
+  unique (product, body_hash)
+);
+create table if not exists text_uses (
+  id integer primary key,
+  text_id integer not null references texts(id),
+  site text not null,
+  url text not null,
+  member_id integer not null,
+  task_id integer,
+  ts integer not null,
+  unique (text_id, site)
+);
+create table if not exists assets (
+  id integer primary key,
+  product text not null,
+  kind text not null check (kind in ('post','banner','video')),
+  title text not null,
+  body text,
+  file text,
+  source text,
+  created_at integer not null
+);
+create table if not exists clicks (
+  id integer primary key,
+  ts integer not null,
+  member_id integer not null,
+  product text not null,
+  ip_hash text,
+  device_hash text
+);
+create index if not exists clicks_member on clicks(member_id, ts);
+create table if not exists signups (
+  id integer primary key,
+  ts integer not null,
+  member_id integer not null,
+  product text not null,
+  account_hash text not null,
+  ip_hash text,
+  device_hash text,
+  email_domain text,
+  first_action_at integer,
+  status text not null default 'pending' check (status in ('pending','verified','rejected')),
+  reason text,
+  unique (product, account_hash)
+);
+create index if not exists signups_member on signups(member_id, ts);
+create table if not exists points (
+  id integer primary key,
+  ts integer not null,
+  member_id integer not null,
+  kind text not null check (kind in ('signup','post','listing','adjust','payout','payout_return')),
+  ref text not null,
+  points integer not null,
+  note text,
+  unique (kind, ref)
+);
+create index if not exists points_member on points(member_id, ts);
+create table if not exists batches (
+  id integer primary key,
+  created_at integer not null,
+  created_by integer not null,
+  status text not null default 'approved' check (status in ('approved','sent','paid','failed')),
+  total_cents integer not null,
+  safe text not null,
+  tendra_ref text,
+  note text
+);
+create table if not exists payouts (
+  id integer primary key,
+  member_id integer not null references members(id),
+  points integer not null,
+  cents integer not null,
+  rate real not null,
+  wallet text not null,
+  status text not null default 'requested' check (status in ('requested','approved','sent','paid','rejected','failed')),
+  requested_at integer not null,
+  batch_id integer,
+  decided_at integer,
+  reason text,
+  tx_hash text,
+  paid_at integer,
+  receipt_at integer
+);
+create index if not exists payouts_member on payouts(member_id, status);
+create table if not exists seo_keywords (
+  id integer primary key,
+  product text not null,
+  keyword text not null,
+  target_url text,
+  position integer,
+  volume integer,
+  note text,
+  updated_at integer not null,
+  unique (product, keyword)
+);
+create table if not exists seo_positions (
+  keyword_id integer not null,
+  day text not null,
+  position integer,
+  primary key (keyword_id, day)
+);
+create table if not exists seo_fixes (
+  id integer primary key,
+  product text not null,
+  url text not null,
+  item text not null,
+  status text not null default 'open' check (status in ('open','done')),
+  done_by integer,
+  done_at integer,
+  created_at integer not null,
+  unique (product, url, item)
+);
+create table if not exists backlinks (
+  id integer primary key,
+  product text not null,
+  source_url text not null,
+  target_url text not null,
+  anchor text,
+  status text not null default 'found' check (status in ('found','live','lost')),
+  added_by integer,
+  first_seen integer not null,
+  last_checked integer,
+  unique (product, source_url)
+);
+create table if not exists briefs (
+  id integer primary key,
+  product text not null,
+  title text not null,
+  keyword text,
+  outline text not null default '',
+  status text not null default 'draft' check (status in ('draft','ready','writing','published')),
+  owner_id integer,
+  due_at integer,
+  url text,
+  created_at integer not null
+);
+create table if not exists settings (key text primary key, value text not null);
+create table if not exists event_keys (product text primary key, key_hash text not null, created_at integer not null);
+`
+
+export function openDb(file = ':memory:') {
+  if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true })
+  const db = new DatabaseSync(file)
+  db.exec('pragma journal_mode = wal; pragma foreign_keys = on; pragma busy_timeout = 4000;')
+  db.exec(SCHEMA)
+  return db
+}
+
+export const one = (db, sql, ...a) => db.prepare(sql).get(...a)
+export const all = (db, sql, ...a) => db.prepare(sql).all(...a)
+export const run = (db, sql, ...a) => db.prepare(sql).run(...a)
+
+/** Runs fn inside one transaction; any throw rolls every write back. */
+export function tx(db, fn) {
+  db.exec('begin immediate')
+  try {
+    const out = fn()
+    db.exec('commit')
+    return out
+  } catch (e) {
+    db.exec('rollback')
+    throw e
+  }
+}
+
+export function getSettings(db) {
+  const out = { ...DEFAULT_SETTINGS }
+  for (const r of all(db, 'select key, value from settings')) {
+    if (!(r.key in DEFAULT_SETTINGS)) continue
+    out[r.key] = typeof DEFAULT_SETTINGS[r.key] === 'number' ? Number(r.value) : r.value
+  }
+  return out
+}
