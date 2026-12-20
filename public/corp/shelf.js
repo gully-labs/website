@@ -14,14 +14,14 @@
   const P = (id) => DOC.products.find((p) => p.id === id)
   const host = (u) => String(u || '').replace(/^https:\/\/|\/$/g, '')
 
-  // The shelf (owner 2026-12-18): the twelve focus products plus Cairn (added the same day), each once.
+  // The shelf (owner 2026-12-20, hub hybrid A+B): every product the registry lists as active, each once.
   const GROUPS = [
     { id: 'trade', name: 'Trade', icon: 'arrow-left-right', line: 'Swap, launch and earn' },
     { id: 'pay', name: 'Pay', icon: 'credit-card', line: 'Payments for every app' },
     { id: 'identity', name: 'Identity', icon: 'fingerprint-pattern', line: 'Sign in with one wallet' },
     { id: 'ai', name: 'AI', icon: 'sparkles', line: 'Plain words before you sign' },
-    { id: 'chain', name: 'Chain', icon: 'layers', line: 'Our chain and its nodes' },
-    { id: 'data', name: 'Data', icon: 'radar', line: 'Price feeds on chain' },
+    { id: 'chain', name: 'Chain', icon: 'layers', line: 'Our chain, shared wallets and nodes' },
+    { id: 'data', name: 'Data', icon: 'radar', line: 'Prices, holders and safety checks' },
     { id: 'creators', name: 'Creators', icon: 'users', line: 'Creators get paid' },
   ]
   const of = (g) => DOC.products.filter((p) => p.group === g.id && p.home)
@@ -29,7 +29,10 @@
   const LEAD = { routerhouse: ['volume24h', 'volume30d', 'swaps24h'], gullycore: ['tvl', 'volume24h', 'swaps24h'], peddleswap: ['tvl', 'volume30d'], peddles: ['tvl', 'volume30d', 'fees30d'], gullypay: ['merchants', 'volume30d'], oriden: ['users', 'signins24h', 'mau'], zayden: ['answers24h', 'docs24h'], gullyrpc: ['requests24h', 'rps', 'success'], cairn: ['feeds', 'fresh', 'rounds'], swoop: ['paid24h', 'completions24h', 'liveOffers'] }
   // Honest words for products with nothing to chart (owner: "Soon" or "Not read", never a fake figure).
   const EMPTY = {
-    morion: () => `Testnet soon. <a href="https://docs.morionhq.xyz/" target="_blank" rel="noopener">The docs are live</a>.<small>Morion Safe (shared wallets) moves into Morion; it runs at <a href="https://gullymultisig.xyz/" target="_blank" rel="noopener">gullymultisig.xyz</a> today.</small>`,
+    morion: () => `Launching. Mainnet is not live yet. <a href="https://docs.morionhq.xyz/" target="_blank" rel="noopener">The docs are live</a>.<small>Figures once mainnet is live.</small>`,
+    morionsafe: () => 'Shared wallets, live.<small>No public figures yet: not read here.</small>',
+    holdermaps: () => 'Holder maps for any token, live.<small>No public figures yet: not read here.</small>',
+    gullysecurity: () => 'Token safety checks, live.<small>No public figures yet: not read here.</small>',
     kre8: () => 'Launching on Kinetiq Elysium.<small>Figures once it is live.</small>',
     icekut: () => 'Film, music and games.<small>Coming soon.</small>',
   }
@@ -305,7 +308,7 @@
   const X_URL = 'https://x.com/Gully_Labs', APP_URL = 'https://app.gullylabs.xyz/'
   const xBtn = () => `<img class="on-dark" src="${M}x-black.png" alt="" width="16" height="16"><img class="on-light" src="${M}x-white.png" alt="" width="16" height="16">`
   const coLinks = [['https://gullylabs.xyz/about', 'briefcase', 'About Gully Labs', 'Who we are'], ['mailto:team@gullylabs.xyz', 'mail', 'Contact', 'team@gullylabs.xyz'], ['https://status.gullylabs.xyz/', 'activity', 'Status', 'Every service, live'], ['https://docs.gullylabs.xyz/', 'book-open', 'Docs', 'Build with our APIs']]
-  const statLinks = [['volume', 'chart-line', 'Volume', 'Swaps and payments, 30 d'], ['locked', 'lock', 'Value locked', 'Pools on mainnets'], ['fees', 'scale', 'Fees', 'What the products earn, 30 d'], ['feed', 'activity', 'Live on chain', 'Swaps and new accounts as they land']]
+  const statLinks = [['volume', 'chart-line', 'Volume', 'Swaps and payments, 24 h, 7 d or 30 d'], ['locked', 'lock', 'Value locked', 'Pools on mainnets'], ['fees', 'scale', 'Fees', 'What the products earn, 30 d'], ['stack', 'activity', 'How it fits, live', 'The stack and the newest swap on chain']]
   const sub = (rows) => rows.map(([h, ic, t, s]) => `<a href="${h}"${/^http/.test(h) ? ' target="_blank" rel="noopener"' : ''}><span class="ib">${I(ic, 's16')}</span><span>${t}<small>${s}</small></span></a>`).join('')
   const stSub = () => statLinks.map(([k, ic, t, s]) => `<button class="mi" type="button" data-goto="${k}"><span class="ib">${I(ic, 's16')}</span><span>${t}<small>${s}</small></span></button>`).join('')
   // One row per product: its mark, name, one line, and a short status chip unless it is live. A product whose site
@@ -415,37 +418,94 @@
     document.querySelector('[data-theme-toggle]').addEventListener('click', () => { const n = order[(order.indexOf(root.dataset.theme) + 1) % 3]; try { localStorage.setItem('gl-theme', n) } catch {} apply(n) })
   }
 
-  /* ---------------------------------------------------------------- intro: totals, live feed */
+  /* ---------------------------------------------------------------- intro: totals, the connection map, live events */
   const FRESH_MS = 10 * 60_000
   let seen = null // newest event time already shown
-  function intro(first) {
+  let vwin = '24h' // the volume window the first total shows (24 h / 7 d / 30 d)
+  const VWIN = { '24h': '24 h', '7d': '7 d', '30d': '30 d' }
+  const named = (ids) => ids.map((x) => P(x)?.name).filter(Boolean).join(', ')
+  function totals(first) {
     const d = DOC
     const T = (label, win) => d.totals.find((t) => t.label === label && t.window === win)
-    const set = (id, t, spk) => {
+    const set = (id, t, spk, label) => {
       const el = document.getElementById(id)
       if (!el) return
-      if (t?.usd != null) { if (first && !RM()) el.value = 0; requestAnimationFrame(() => { el.value = t.usd; if (spk?.length > 2) el.spark = spk }) } else el.setAttribute('unavailable', '')
-      const cov = document.querySelector(`[data-cov="${id}"]`)
-      if (cov && t) cov.innerHTML = t.covers.length ? `From ${t.covers.map((p) => mark(p, 16, P(p)?.name)).join('')}${t.notCounted.length ? ` · not yet: ${t.notCounted.map((x) => esc(P(x)?.name)).join(', ')}` : ''}` : ''
-      el.dataset.tip = t ? `From ${t.covers.map((x) => P(x)?.name).join(', ')}${t.notCounted.length ? `; not counted until it reconciles: ${t.notCounted.map((x) => P(x)?.name).join(', ')}` : ''}` : ''
+      if (label) el.setAttribute('label', label)
+      if (t?.usd != null) { el.removeAttribute('unavailable'); if (first && !RM()) el.value = 0; requestAnimationFrame(() => { el.value = t.usd; el.spark = spk?.length > 2 ? spk : [] }) } else { el.value = null; el.setAttribute('unavailable', '') }
+      el.dataset.tip = t ? (t.covers.length ? `Sum of ${named(t.covers)}${t.notCounted.length ? `; not counted until it reconciles: ${named(t.notCounted)}` : ''}` : 'Not read: no product answered with a checked figure') : ''
     }
     const rh = P('routerhouse')
-    set('volume', T('Volume', '30 d'), (rh?.series ?? []).map((x) => x.v))
+    const vt = T('Volume', VWIN[vwin])
+    set('volume', vt, vwin === '24h' ? (rh?.ranges?.['24h']?.points ?? []).map((x) => x.v) : vwin === '7d' ? (rh?.ranges?.['7d']?.points ?? []).map((x) => x.v) : (rh?.series ?? []).map((x) => x.v), 'Volume')
     set('locked', T('Value locked', 'now'))
     set('fees', T('Fees', '30 d'))
-    set('vol24', T('Volume', '24 h'), (rh?.ranges?.['24h']?.points ?? []).map((x) => x.v))
+    // what the volume total covers, in words and marks: only figures actually read and checked are added up
+    const cov = document.querySelector('[data-cov="volume"]')
+    if (cov) cov.innerHTML = vt?.covers.length ? `<span>Volume ${esc(VWIN[vwin])} adds up</span>${vt.covers.map((x) => mark(x, 16, P(x)?.name)).join('')}<span>${esc(named(vt.covers))}${vt.notCounted.length ? `; not counted yet: ${esc(named(vt.notCounted))}` : ''}</span>` : `<span>Volume ${esc(VWIN[vwin])}: not read</span>`
+    document.querySelectorAll('[data-vwin]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vwin === vwin)))
+    // products live: the registry status of every product on the page (never a feed guess)
+    const live = document.getElementById('live'), home = d.products.filter((p) => p.home)
+    if (live) { const n = home.filter((p) => p.status === 'live').length; live.setAttribute('label', `Products live, of ${home.length}`); live.value = n; live.dataset.tip = `Live: ${named(home.filter((p) => p.status === 'live').map((p) => p.id))}. Not yet: ${named(home.filter((p) => p.status !== 'live').map((p) => p.id))}` }
+  }
+
+  /* The connection map (owner 2026-12-20, hybrid A+B: A's map on B's shelf). Three layers, as the stack runs: the products on
+     top; the shared services every product uses (Oriden sign-in, Tendra payments, RouterHouse swaps, Cairn prices); Railhaus
+     RPC under everything, on the mainnets it serves. Each service is a button that opens its group; status dots are the
+     registry status (or the feed's, when the feed fails). Lines flow while motion is allowed; a fresh swap runs down the map. */
+  const APPS = ['gullycore', 'peddleswap', 'peddles', 'kre8', 'swoop', 'zayden', 'holdermaps', 'gullysecurity', 'icekut']
+  const SERVICES = [['oriden', 'Sign-in'], ['gullypay', 'Payments'], ['routerhouse', 'Swaps'], ['cairn', 'Prices']]
+  const MAP_CHAINS = [8453, 56, 4663, 99901]
+  const MY = { app: 18, bus1: 44, svc: 66, bus2: 104, rail: 124 } // centre lines in px; the map is 144 px high
+  const dotCls = (p) => { const s = statusOf(p); return s === 'error' || s === 'stale' ? 'held' : s }
+  function stackMap() {
+    const box = document.querySelector('[data-map]')
+    if (!box) return
+    const apps = APPS.map(P).filter((p) => p && p.home)
+    const svcs = SERVICES.map(([id, role]) => [P(id), role]).filter(([p]) => p)
+    const ax = (i) => ((i + 0.5) / apps.length) * 100, sx = (i) => ((i + 0.5) / svcs.length) * 100
+    const ln = (x1, y1, x2, y2, c = '') => `<line class="${c}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" vector-effect="non-scaling-stroke"/>`
+    const lines = [
+      ...apps.map((_, i) => ln(ax(i), MY.app + 14, ax(i), MY.bus1, 'stub')),
+      ln(ax(0), MY.bus1, ax(apps.length - 1), MY.bus1, 'bus flow'),
+      ...svcs.map((_, i) => ln(sx(i), MY.bus1, sx(i), MY.svc - 16, 'flow')),
+      ...svcs.map((_, i) => ln(sx(i), MY.svc + 30, sx(i), MY.rail - 12, 'flow down')),
+    ].join('')
+    const rh = P('gullyrpc'), mo = P('morion')
+    box.innerHTML = `<svg class="wires" viewBox="0 0 100 144" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
+      <div class="arow" role="img" aria-label="Products on top: ${esc(apps.map((p) => `${p.name} (${statusText(p)})`).join(', '))}">${apps.map((p, i) => `<span class="an" style="left:${ax(i)}%;--i:${i}" data-tip="${esc(p.name)} · ${esc(statusText(p))}">${mark(p, 20)}<i class="dot ${dotCls(p)}"></i></span>`).join('')}</div>
+      ${svcs.map(([p, role], i) => `<button class="sn" type="button" data-pick="${p.id}" style="left:${sx(i)}%;--i:${i}" data-node="${p.id}" aria-label="${esc(p.name)}: ${esc(role)}, ${esc(statusText(p))}" data-tip="${esc(p.name)} · ${esc(role)} for every product · ${esc(statusText(p))}"><span class="m">${mark(p, 24)}<i class="dot ${dotCls(p)}"></i></span><span class="r">${esc(role)}</span></button>`).join('')}
+      ${rh ? `<button class="rail" type="button" data-pick="${rh.id}" data-node="${rh.id}" aria-label="${esc(rh.name)}: RPC under every product, ${esc(statusText(rh))}" data-tip="${esc(rh.name)} · RPC under every product · ${esc(statusText(rh))}"><span class="m">${mark(rh, 20)}<i class="dot ${dotCls(rh)}"></i></span><b>${esc(rh.name)}</b><span class="r">RPC under every product</span><span class="chs">${MAP_CHAINS.map((id) => chainImg(id, 16)).join('')}${mo ? `<span class="soon" data-tip="${esc(mo.name)} · ${esc(statusText(mo))}, mainnet not live">${mark(mo, 16, mo.name)}</span>` : ''}</span></button>` : ''}`
+  }
+  /** A fresh event runs down the map: from its product, along the bus, through its service, into Railhaus. */
+  function pulse(e) {
+    const box = document.querySelector('[data-map]')
+    if (!box || RM()) return
+    const node = box.querySelector(`[data-node="${e.product}"]`) || box.querySelector('[data-node="routerhouse"]')
+    const rail = box.querySelector('.rail')
+    if (!node || !rail) return
+    const b = box.getBoundingClientRect(), s = window.GL_STAGE?.s || 1
+    const c = (el) => { const r = el.getBoundingClientRect(); return [(r.left + r.width / 2 - b.left) / s, (r.top + r.height / 2 - b.top) / s] }
+    const [nx, ny] = c(node), [, ry] = c(rail)
+    const dot = document.createElement('i'); dot.className = 'pk'; box.append(dot)
+    dot.animate([{ transform: `translate(${nx}px,${MY.bus1}px)`, opacity: 0 }, { transform: `translate(${nx}px,${ny}px)`, opacity: 1, offset: 0.4 }, { transform: `translate(${nx}px,${ry}px)`, opacity: 1, offset: 0.85 }, { transform: `translate(${nx}px,${ry}px)`, opacity: 0 }], { duration: 1600, easing: 'cubic-bezier(.2,.7,.2,1)' }).onfinish = () => dot.remove()
+    node.classList.remove('hit'); void node.offsetWidth; node.classList.add('hit')
+  }
+
+  function intro(first) {
+    const d = DOC
+    totals(first)
     const held = d.issues.filter((i) => i.kind === 'check').length
     document.querySelector('[data-eyebrow]').innerHTML = `${chip('live')}<span>Read ${esc(pt(d.generatedAt))} · checked against chain${held ? ` · ${held} figure${held === 1 ? '' : 's'} held` : ''}</span>`
-    const ev = (d.events ?? []).slice(0, 3)
+    stackMap()
+    const ev = d.events ?? []
     const newest = ev[0] ? Date.parse(ev[0].at) : 0
     const fresh = (e) => seen !== null && Date.parse(e.at) > seen && Date.now() - Date.parse(e.at) <= FRESH_MS
-    const row = (e) => {
-      const p = P(e.product)
-      const head = e.kind === 'swap' ? `Swap ${e.usd !== null ? usd(e.usd) : 'unpriced'}` : e.kind === 'trade' ? `Trade on ${esc(p?.name)} ${e.usd !== null ? usd(e.usd) : 'unpriced'}` : e.kind === 'account' ? 'New account' : e.kind === 'offer' ? `Offer completed${e.usd ? ` ${usd(e.usd)}` : ''}` : esc(e.kind)
-      return `<div class="ev ${fresh(e) ? 'new' : Date.now() - Date.parse(e.at) > 6 * 3600_000 ? 'old' : ''}">${p ? mark(p, 28) : ''}<div><b>${head}</b><small>${esc(e.text)} · ${ago(e.at)}</small></div>${chainImg(e.chainId)}</div>`
-    }
-    document.querySelector('[data-feed]').innerHTML = ev.length ? ev.map(row).join('') : `<div class="ev"><span class="ib">${I('activity', 's16')}</span><div><b>Nothing on chain in the last read</b><small>Each swap and new account shows here as it lands</small></div></div>`
-    for (const e of ev.filter(fresh)) { const t = shelf().querySelector(`.tile[data-g="${P(e.product)?.group}"]`); if (t) { t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit') } }
+    const head = (e) => { const p = P(e.product); return e.kind === 'swap' ? `Swap ${e.usd !== null ? usd(e.usd) : 'unpriced'}` : e.kind === 'trade' ? `Trade on ${esc(p?.name)} ${e.usd !== null ? usd(e.usd) : 'unpriced'}` : e.kind === 'account' ? 'New account' : e.kind === 'offer' ? `Offer completed${e.usd ? ` ${usd(e.usd)}` : ''}` : esc(e.kind) }
+    // the toast lives inside the map card (never a floating stack over the content): the newest real event, sliding in when it is new
+    const t = document.querySelector('[data-toast]'), e0 = ev[0]
+    if (t) t.innerHTML = e0 ? `<div class="ev ${fresh(e0) ? 'new' : Date.now() - Date.parse(e0.at) > 6 * 3600_000 ? 'old' : ''}">${P(e0.product) ? mark(e0.product, 24) : ''}<div><b>${head(e0)}</b><small>${esc(e0.text)} · ${ago(e0.at)}</small></div>${chainImg(e0.chainId)}</div>`
+      : `<div class="ev"><span class="ib">${I('activity', 's16')}</span><div><b>Nothing on chain in the last read</b><small>Each swap shows here as it lands</small></div></div>`
+    for (const e of ev.filter(fresh)) { pulse(e); const tl = shelf().querySelector(`.tile[data-g="${P(e.product)?.group}"]`); if (tl) { tl.classList.remove('hit'); void tl.offsetWidth; tl.classList.add('hit') } }
     seen = Math.max(seen ?? 0, newest)
   }
 
@@ -461,6 +521,8 @@
     })
   }
   document.addEventListener('click', (e) => {
+    const vw = e.target.closest('[data-vwin]')
+    if (vw) { vwin = vw.dataset.vwin; totals(false); return }
     const tb = e.target.closest('.tab[data-pick]')
     if (tb) { sel[tb.dataset.g] = tb.dataset.pick; retile(tb.dataset.g).querySelector(`#t-${tb.dataset.pick}`)?.focus(); return }
     const pk = e.target.closest('[data-pick]:not(.tab)')

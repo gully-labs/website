@@ -1,5 +1,5 @@
 {
- "$comment": "The products gullylabs.xyz shows (Shelf tiles, Products menu, stats board): ONE list, read by server/labs-stats.mjs and the page (public/corp/shelf.js through /api/labs/stats). It must match the Gully registry (gully-ops stack/registry/products.json, vendored by scripts/sync-registry-products.mjs into registry-products.json): scripts/test-corporate.mjs fails on any difference not explained in `excluded`, on a name that is not the registry's (a registry rename: name = the new name, was = the registry name while status is renaming), and on a mark whose sha256 differs from public/corp/SHA256SUMS (sources in public/corp/SOURCES.md) or is retired (server/data/retired-marks.json). status: live | launching | renaming | soon (paused comes from the live feed). probe: the server checks href and links it only once it answers 200; until then it links `fallback` (the old live host) or nothing. group: trade | pay | identity | ai | chain | data | creators | more. home: true = a tile product on the home shelf (owner 2026-12-18, Shelf: the twelve focus products plus Cairn, added the same day, in this order); home: false = Products menu only. part: shown inside another product (Morion Safe inside Morion). A name the owner gave before the registry has it is in `pending` (registry id -> new name, plan, date); it shows with status renaming (was = the registry name) or, for a product that replaces another, under its own name.",
+ "$comment": "The products gullylabs.xyz shows (Shelf tiles, Products menu, stats board): ONE list, read by server/labs-stats.mjs and the page (public/corp/shelf.js through /api/labs/stats). It must match the Gully registry (gully-ops stack/registry/products.json, vendored by scripts/sync-registry-products.mjs into registry-products.json): scripts/test-corporate.mjs fails on any difference not explained in `excluded`, on a name that is not the registry's (a registry rename: name = the new name, was = the registry name while status is renaming), and on a mark whose sha256 differs from public/corp/SHA256SUMS (sources in public/corp/SOURCES.md) or is retired (server/data/retired-marks.json). status: live | launching | renaming | soon (paused comes from the live feed). probe: the server checks href and links it only once it answers 200; until then it links `fallback` (the old live host) or nothing. group: trade | pay | identity | ai | chain | data | creators | more. home: true = a card on the home shelf (owner 2026-12-20, hub hybrid A+B: every product the registry lists as active, in this order); home: false = Products menu only. status = the registry status (scripts/test-corporate.mjs). part: shown inside another product (Morion Safe inside Morion). A name the owner gave before the registry has it is in `pending` (registry id -> new name, plan, date); it shows with status renaming (was = the registry name) or, for a product that replaces another, under its own name.",
  "excluded": {
   "gully-labs": "this site itself",
   "gully-core-solana": "part of Gully Core",
@@ -71,12 +71,11 @@
    "id": "gullypay",
    "registry": "gully-pay",
    "name": "Tendra",
-   "was": "Gully Pay",
    "line": "Payments for every app",
    "href": "https://tendrahq.xyz/",
    "fallback": "https://gullypay.xyz/",
    "probe": true,
-   "status": "renaming",
+   "status": "live",
    "group": "pay",
    "mark": {
     "dark": "tendra/logo/mark-metal.svg",
@@ -92,7 +91,7 @@
    "href": "https://oriden.xyz/",
    "fallback": "https://gullyid.xyz/",
    "probe": true,
-   "status": "launching",
+   "status": "live",
    "group": "identity",
    "mark": {
     "dark": "oriden-icon-square-small-dark.svg",
@@ -120,7 +119,7 @@
    "name": "Morion",
    "line": "New chain",
    "href": "https://morionhq.xyz/",
-   "status": "soon",
+   "status": "launching",
    "group": "chain",
    "mark": {
     "dark": "morion-mark-on-dark.svg",
@@ -129,18 +128,34 @@
    "home": true
   },
   {
+   "id": "morionsafe",
+   "registry": "multisig",
+   "name": "Morion Safe",
+   "line": "Shared wallets",
+   "href": "https://safe.morionhq.xyz/",
+   "fallback": "https://gullymultisig.xyz/",
+   "probe": true,
+   "status": "live",
+   "group": "chain",
+   "mark": {
+    "dark": "morion-mark-on-dark.svg",
+    "light": "morion-mark-on-light.svg"
+   },
+   "part": "morion",
+   "home": true
+  },
+  {
    "id": "gullyrpc",
    "registry": "gully-rpc",
    "name": "Railhaus",
    "line": "Nodes for every chain",
    "href": "https://railhaus.xyz/",
-   "status": "renaming",
+   "status": "live",
    "group": "chain",
    "mark": {
-    "dark": "gullyrpc-icon-64.png",
-    "light": "gullyrpc-icon-64.png"
+    "dark": "railhaus-app-icon.svg",
+    "light": "railhaus-app-icon.svg"
    },
-   "was": "Gully RPC",
    "fallback": "https://gullyrpc.xyz/",
    "probe": true,
    "home": true
@@ -156,6 +171,34 @@
    "mark": {
     "dark": "cairn-app-icon.svg",
     "light": "cairn-app-icon.svg"
+   },
+   "home": true
+  },
+  {
+   "id": "holdermaps",
+   "registry": "holdermaps",
+   "name": "HolderMaps",
+   "line": "Who holds a token",
+   "href": "https://holdermaps.xyz/",
+   "status": "live",
+   "group": "data",
+   "mark": {
+    "dark": "holdermaps-icon-48.png",
+    "light": "holdermaps-icon-48.png"
+   },
+   "home": true
+  },
+  {
+   "id": "gullysecurity",
+   "registry": "gully-security",
+   "name": "Gully Security",
+   "line": "Token safety checks",
+   "href": "https://gullysecurity.xyz/",
+   "status": "live",
+   "group": "data",
+   "mark": {
+    "dark": "gullysecurity-icon.png",
+    "light": "gullysecurity-icon.png"
    },
    "home": true
   },
@@ -200,61 +243,6 @@
     "light": "icekut-cold-seal-emblem-small-light.svg"
    },
    "home": true
-  },
-  {
-   "id": "morionsafe",
-   "registry": "multisig",
-   "name": "Morion Safe",
-   "was": "Gully Multisig",
-   "line": "Shared wallets, moving to Morion",
-   "href": "https://safe.morionhq.xyz/",
-   "fallback": "https://gullymultisig.xyz/",
-   "probe": true,
-   "status": "renaming",
-   "group": "chain",
-   "mark": {
-    "dark": "morion-mark-on-dark.svg",
-    "light": "morion-mark-on-light.svg"
-   },
-   "part": "morion",
-   "home": false
-  },
-  {
-   "id": "holdermaps",
-   "registry": "holdermaps",
-   "name": "HolderMaps",
-   "line": "Who holds a token",
-   "href": "https://holdermaps.xyz/",
-   "status": "live",
-   "group": "more",
-   "mark": {
-    "dark": "holdermaps-icon-48.png",
-    "light": "holdermaps-icon-48.png"
-   },
-   "home": false
-  },
-  {
-   "id": "gullysecurity",
-   "registry": "gully-security",
-   "name": "Gully Security",
-   "line": "Token safety checks",
-   "href": "https://gullysecurity.xyz/",
-   "status": "live",
-   "group": "more",
-   "mark": {
-    "dark": "gullysecurity-icon.png",
-    "light": "gullysecurity-icon.png"
-   },
-   "home": false
   }
- ],
- "pending": {
-  "gully-rpc": {
-   "name": "Railhaus",
-   "kind": "rename",
-   "owner": "2026-12-18",
-   "plan": "gully-protocol design/railhaus-brand-2026-12-18/RENAME.md",
-   "note": "Renaming from Gully RPC; the Gully RPC mark stays until the owner picks a Railhaus direction"
-  }
- }
+ ]
 }

@@ -103,7 +103,7 @@ test('totals: only reconciled figures are added, and the rest are named', () => 
 
 test('soon products carry no figures', () => {
   const d = shapeDoc(raw(), NOW)
-  assert.equal(P(d, 'morion').state, 'soon')
+  assert.equal(P(d, 'morion').state, 'launching') // registry 2026-12-20: launching (mainnet not live), no figures
   assert.equal(P(d, 'kre8').state, 'launching')
   assert.equal(P(d, 'icekut').state, 'soon')
   for (const id of ['morionsafe', 'holdermaps', 'gullysecurity']) assert.equal(P(d, id).state, 'nofigures')
@@ -160,7 +160,7 @@ test('Oriden (ex Gully ID): never named Gully ID; links its live host (gullyid.x
   assert.equal(P(d, 'oriden').name, 'Oriden')
   assert.equal(P(d, 'oriden').link, true)
   assert.equal(P(d, 'oriden').href, 'https://gullyid.xyz/')
-  assert.equal(P(d, 'oriden').status, 'launching')
+  assert.equal(P(d, 'oriden').status, 'live') // registry 2026-12-20: live as Oriden
   assert.equal(F(d, 'oriden', 'users').state, 'ok')
   assert.equal(F(d, 'oriden', 'signins24h').state, 'ok')
   assert.ok(P(d, 'oriden').series.length >= 7)
@@ -248,11 +248,11 @@ test('decodeSymbol: string and bytes32 returns, junk refused', () => {
   assert.equal(decodeSymbol(null), null)
 })
 
-test('renames: Tendra and Morion Safe link the old live host until the new one answers 200', () => {
+test('renames (live in the registry since 2026-12-20): Tendra and Morion Safe link the old live host until the new one answers 200', () => {
   const d = shapeDoc(raw(), NOW)
   const pay = P(d, 'gullypay'), safe = P(d, 'morionsafe')
-  assert.deepEqual([pay.name, pay.was, pay.status, pay.href, pay.link], ['Tendra', 'Gully Pay', 'renaming', 'https://gullypay.xyz/', true])
-  assert.deepEqual([safe.name, safe.was, safe.status, safe.href, safe.link], ['Morion Safe', 'Gully Multisig', 'renaming', 'https://gullymultisig.xyz/', true])
+  assert.deepEqual([pay.name, pay.was, pay.status, pay.href, pay.link], ['Tendra', undefined, 'live', 'https://gullypay.xyz/', true])
+  assert.deepEqual([safe.name, safe.was, safe.status, safe.href, safe.link], ['Morion Safe', undefined, 'live', 'https://gullymultisig.xyz/', true])
   const up = shapeDoc(raw({ up: { gullypay: true, morionsafe: true } }), NOW)
   assert.equal(P(up, 'gullypay').href, 'https://tendrahq.xyz/')
   assert.equal(P(up, 'morionsafe').href, 'https://safe.morionhq.xyz/')
@@ -426,4 +426,26 @@ test('collect: reads the pricing feed and records when', async () => {
   const failing = await collect({ get: async (u) => { if (u === SOURCES.zaydenPricing()) throw new Error('down'); return {} }, getReceipt: async () => null, samples: 0, readVenues: async () => fx('labs-stats'), probe: async () => false })
   assert.equal(failing.zaydenPricing.__error, 'down')
   assert.equal(failing.readAt.zaydenPricing, undefined)
+})
+
+// Hub (owner 2026-12-20, hybrid A+B): Volume 24 h / 7 d / 30 d on the home page; the 7 d total covers only what is read.
+test('RouterHouse 7 d volume = the last 7 UTC days of the checked daily series, test swaps out; held when the series does not reach today', () => {
+  const a = fx('rh-stats-365d')
+  const day = a.series.at(-1).day
+  const at = Date.parse(`${day}T12:00:00Z`)
+  const f = F(shapeDoc(raw(), at), 'routerhouse', 'volume7d')
+  const want = +a.series.slice(-7).reduce((s, d) => s + (Number(d.usd ?? 0) - Number(d.testUsd ?? 0)), 0).toFixed(2)
+  assert.equal(f.state, 'ok')
+  assert.equal(f.value, want)
+  assert.equal(f.window, '7 d')
+  const later = F(shapeDoc(raw(), at + 3 * 86_400_000), 'routerhouse', 'volume7d')
+  assert.equal(later.state, 'held', 'a series that stops before today is not called the last 7 days')
+  assert.equal(later.value, null)
+  const t = shapeDoc(raw(), at).totals.find((x) => x.label === 'Volume' && x.window === '7 d')
+  assert.deepEqual(t.covers, ['routerhouse'])
+  assert.equal(t.usd, want)
+})
+
+test('Zayden stats are read from api.askzayden.xyz (gullyai.xyz is the old host)', () => {
+  assert.match(SOURCES.zayden(), /^https:\/\/api\.askzayden\.xyz\/v1\/stats$/)
 })

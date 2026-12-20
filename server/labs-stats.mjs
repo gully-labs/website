@@ -18,7 +18,7 @@
 //   Gully Core   api.gullycore.xyz/v1/overview: per chain indexer (pools, volume, value locked, fees paid, feed).
 //   Gully Pay    gullypay.xyz/api/public/stats (30 d payments, merchants, chain mix).
 //   Cairn        cairnfeeds.xyz/api/feeds (feeds on Kinetiq Elysium 99901, read from chain by the Cairn site).
-//   Zayden       api.gullyai.xyz/v1/stats (requests per hour, 24 h); api.askzayden.xyz/v1/pricing (the API price per
+//   Zayden       api.askzayden.xyz/v1/stats (requests per hour, 24 h; moved from api.gullyai.xyz 2026-12-20); api.askzayden.xyz/v1/pricing (the API price per
 //                1M tokens and whether it is on sale: field api.tokens; the one source, never a typed copy).
 //   Railhaus    app.gullyrpc.xyz/api/public/stats (requests 24 h, success %, requests/s).
 //   Swoop        offers.kre8.fun/v1/stats (offer completions and USDC paid, 24 h).
@@ -51,7 +51,7 @@ export const SOURCES = {
   core: () => `${env('GULLY_CORE_API', 'https://api.gullycore.xyz')}/v1/overview`,
   pay: () => `${env('GULLYPAY_URL', 'https://gullypay.xyz')}/api/public/stats`,
   cairn: () => `${env('CAIRN_URL', 'https://cairnfeeds.xyz')}/api/feeds`,
-  zayden: () => `${env('GULLY_AI_API', 'https://api.gullyai.xyz')}/v1/stats`,
+  zayden: () => `${env('ZAYDEN_API', env('GULLY_AI_API', 'https://api.askzayden.xyz'))}/v1/stats`,
   zaydenPricing: () => `${env('ZAYDEN_PRICING_API', 'https://api.askzayden.xyz')}/v1/pricing`,
   rpc: () => `${env('GULLYRPC_APP_URL', 'https://app.gullyrpc.xyz')}/api/public/stats`,
   swoop: () => `${env('GULLY_OFFERWALL_URL', 'https://offers.kre8.fun')}/v1/stats`,
@@ -209,6 +209,9 @@ function routerhouse(raw, now) {
   const userAll = num(all.totals?.usd) !== null && num(all.test?.usd) !== null ? +(all.totals.usd - all.test.usd).toFixed(2) : null
   const cAll = { ok: near(sum((all.series ?? []).map((d) => d.usd)), num(all.totals?.usd), 0.05) && near(sum((all.series ?? []).map((d) => d.testUsd)), num(all.test?.usd), 0.05), detail: 'all-time total = sum of daily series; test swaps taken out' }
   const firstDay = (all.series ?? []).find((d) => (d.usd ?? 0) > 0)?.day ?? null
+  // 7 d: the last seven UTC days of the all-time daily series (the same series cAll checks), test swaps out
+  const last7 = (all.series ?? []).slice(-7)
+  const user7 = last7.length ? +sum(last7.map((d) => (num(d.usd) ?? 0) - (num(d.testUsd) ?? 0))).toFixed(2) : null
   const user30 = !bad(m30) && num(m30.totals?.usd) !== null ? +(m30.totals.usd - (num(m30.test?.usd) ?? 0)).toFixed(2) : null
   const c30 = { ok: !bad(m30) && near(sum((m30.series ?? []).map((d) => d.usd)), num(m30.totals?.usd), 0.05), detail: '30 d total = sum of daily series; test swaps taken out' }
   const chain = raw.rhChain ?? []
@@ -220,6 +223,7 @@ function routerhouse(raw, now) {
   const figures = [
     fig('volume24h', '24 h volume', num(r.users24h?.usd), 'usd', '24 h', SOURCES.rhVolume(), { ok: c24.ok && cChain.ok, detail: `${c24.detail}; ${cChain.detail}` }),
     fig('volume30d', '30 d volume', user30, 'usd', '30 d', SOURCES.rh30(), c30),
+    fig('volume7d', '7 d volume', user7, 'usd', '7 d', SOURCES.rhAll(), { ok: cAll.ok && last7.length === 7 && last7.at(-1)?.day === new Date(now).toISOString().slice(0, 10), detail: `7 d = the last 7 UTC days of the checked daily series (today so far included); ${cAll.detail}` }),
     fig('volumeAll', 'All-time volume', userAll, 'usd', firstDay ? `since ${firstDay}` : 'all time', SOURCES.rhAll(), cAll),
     fig('swaps24h', 'Swaps', num(r.users24h?.fills), 'count', '24 h', SOURCES.rhVolume(), c24),
     fig('chains', 'Chains', byChain.filter((x) => (x.fills ?? 0) > 0).length, 'count', '24 h', SOURCES.rhVolume(), c24),
@@ -485,6 +489,7 @@ export function shapeDoc(raw, now = Date.now()) {
   }
   const totals = [
     total('Volume', '24 h', [['routerhouse', 'volume24h'], ['gullycore', 'volume24h']]),
+    total('Volume', '7 d', [['routerhouse', 'volume7d']]),
     total('Volume', '30 d', [['routerhouse', 'volume30d'], ['peddleswap', 'volume30d'], ['peddles', 'volume30d'], ['gullypay', 'volume30d']]),
     total('Value locked', 'now', [['gullycore', 'tvl'], ['peddleswap', 'tvl'], ['peddles', 'tvl']]),
     total('Fees', '30 d', [['peddles', 'fees30d'], ['routerhouse', 'fees30d'], ['gullypay', 'fees30d']]),
