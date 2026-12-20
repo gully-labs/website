@@ -158,10 +158,10 @@ h1, h2, h3, h4, h5, h6, p, figure, blockquote, ul, ol, dl { margin: 0; }
 }
 .gk-btn:hover::after { animation: gl-shine .7s ease-out; }
 @keyframes gl-shine { 0% { left: -60%; opacity: 1; } 100% { left: 130%; opacity: 0; } }
-.gk-btn--primary { background: var(--gl-accent); color: var(--gl-bg); }
-.gk-btn--primary:hover { background: var(--gl-accent-hover); }
-.gk-btn--primary .gl-ext { color: rgba(14, 28, 56, .7); }
-.gk-btn--secondary { background: var(--gl-blue); color: var(--gl-ink); }
+.gk-btn--primary { background: var(--gl-solid); color: var(--gl-on-solid); }
+.gk-btn--primary:hover { background: var(--gl-solid-hover); }
+.gk-btn--primary .gl-ext { color: inherit; opacity: .7; }
+.gk-btn--secondary { background: var(--gl-blue); color: var(--gl-on-blue); }
 .gk-btn--secondary:hover { background: var(--gl-blue-hover); }
 .gk-btn--secondary::after { background: linear-gradient(100deg, transparent 0%, rgba(111, 141, 223, .45) 50%, transparent 100%); }
 .gk-btn--ghost { border: 1px solid var(--gl-line-strong); color: var(--gl-ink); }
@@ -212,7 +212,7 @@ h1, h2, h3, h4, h5, h6, p, figure, blockquote, ul, ol, dl { margin: 0; }
 /* 5. Header + menus ----------------------------------------------------------------------------- */
 .gl-header {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(14, 28, 56, .88); border-bottom: 1px solid var(--gl-line);
+    background: color-mix(in srgb, var(--gl-bg) 88%, transparent); border-bottom: 1px solid var(--gl-line);
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .gl-bar { display: flex; align-items: center; gap: 24px; min-height: var(--gl-header-h); padding-block: 8px; flex-wrap: nowrap; }
@@ -705,7 +705,7 @@ h1, h2, h3, h4, h5, h6, p, figure, blockquote, ul, ol, dl { margin: 0; }
 }
 @media (min-width: 1280px) { .gl-footer-cols { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 /* One footer catalog (2026-12-08): the long columns are set in two sub-columns where there is room. */
-.gl-footer-head { display: flex; align-items: center; min-height: 44px; margin: 0; } /* every column heading on one line: the linked one (Gully Chain) is 44 px tall, so all are */
+.gl-footer-head { display: flex; align-items: center; min-height: 44px; margin: 0; } /* every column heading on one line: the linked one (a tagged product) is 44 px tall, so all are */
 .gl-footer-head a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: inherit; }
 .gl-footer-head a:hover { color: var(--gl-accent); }
 @media (min-width: 700px) { .gl-footer-col--wide { grid-column: span 2; } .gl-footer-col--wide .gl-footer-list { columns: 2; column-gap: 24px; } .gl-footer-col--wide .gl-entry { break-inside: avoid; } }
@@ -854,3 +854,56 @@ h1, h2, h3, h4, h5, h6, p, figure, blockquote, ul, ol, dl { margin: 0; }
     .gl-toast-bar { animation: none !important; transform: scaleX(1); }
     .gk-btn::after { display: none; }
 }
+
+/* 19. A · Board (stale audit 2026-12-20): the look gullylabs.xyz has live (gully-protocol design/gullylabs-corporate-2026-12-18,
+   tokens = the website's server/gl-tokens.mjs). Dark by default; the header toggle goes Dark -> Light -> System and is
+   remembered (assets/js/theme.js runs in <head> before the first paint, so there is no flash). Buttons are the board's
+   12 px rounded rectangles; the solid button is white on dark and navy on light. --------------------------------- */
+:root, :root[data-theme=dark] {
+    --gl-bg: #081329;
+    --gl-solid: #ffffff; --gl-on-solid: #0e1c38; --gl-solid-hover: #d6dce8; --gl-on-blue: #f1f3f8;
+    --gl-radius-btn: 12px; --gl-radius-card: 14px;
+}
+:root[data-theme=light] {
+    color-scheme: light;
+    --gl-bg: #f1f3f8; --gl-bg-alt: #ffffff; --gl-bg-footer: #e4e9f4;
+    --gl-surface: #ffffff; --gl-surface-deep: #e4e9f4; --gl-surface-hover: color-mix(in srgb, #ffffff 92%, #3754a0);
+    --gl-line: rgba(14, 28, 56, .12); --gl-line-strong: rgba(14, 28, 56, .22); --gl-line-hover: rgba(14, 28, 56, .38);
+    --gl-ink: #0e1c38; --gl-ink-2: #33415f; --gl-muted: #46557a; --gl-dim: #46557a;
+    --gl-accent: #3754a0; --gl-accent-hover: #0e1c38; --gl-accent-line: rgba(55, 84, 160, .35);
+    --gl-blue: #3754a0; --gl-blue-hover: #0e1c38; --gl-gradient: linear-gradient(90deg, #3754a0 0%, #6f8ddf 100%); --gl-error: #0e1c38;
+    --gl-solid: #0e1c38; --gl-on-solid: #ffffff; --gl-solid-hover: #3754a0; --gl-on-blue: #ffffff;
+    --ghost-accent-color: #3754a0;
+}
+@media (prefers-color-scheme: light) {
+    :root[data-theme=system] {
+        color-scheme: light;
+        --gl-bg: #f1f3f8; --gl-bg-alt: #ffffff; --gl-bg-footer: #e4e9f4;
+        --gl-surface: #ffffff; --gl-surface-deep: #e4e9f4; --gl-surface-hover: color-mix(in srgb, #ffffff 92%, #3754a0);
+        --gl-line: rgba(14, 28, 56, .12); --gl-line-strong: rgba(14, 28, 56, .22); --gl-line-hover: rgba(14, 28, 56, .38);
+        --gl-ink: #0e1c38; --gl-ink-2: #33415f; --gl-muted: #46557a; --gl-dim: #46557a;
+        --gl-accent: #3754a0; --gl-accent-hover: #0e1c38; --gl-accent-line: rgba(55, 84, 160, .35);
+        --gl-blue: #3754a0; --gl-blue-hover: #0e1c38; --gl-gradient: linear-gradient(90deg, #3754a0 0%, #6f8ddf 100%); --gl-error: #0e1c38;
+        --gl-solid: #0e1c38; --gl-on-solid: #ffffff; --gl-solid-hover: #3754a0; --gl-on-blue: #ffffff;
+        --ghost-accent-color: #3754a0;
+    }
+}
+body { background: var(--gl-bg) radial-gradient(1200px 640px at 72% 0%, color-mix(in srgb, #3754a0 22%, transparent), transparent 70%) no-repeat; }
+:root[data-theme=light] body { background: var(--gl-bg); }
+.gl-on-light { display: none !important; }
+:root[data-theme=light] .gl-on-light { display: inline-block !important; }
+:root[data-theme=light] .gl-on-dark { display: none !important; }
+@media (prefers-color-scheme: light) {
+    :root[data-theme=system] .gl-on-light { display: inline-block !important; }
+    :root[data-theme=system] .gl-on-dark { display: none !important; }
+    :root[data-theme=system] body { background: var(--gl-bg); }
+}
+.gk-btn::after { display: none; }
+.gl-theme-toggle { width: 44px; padding: 0; }
+.gl-theme-toggle .gl-icon { width: 18px; height: 18px; }
+.gl-theme-toggle [data-gl-theme-show] { display: none; }
+:root[data-theme=dark] .gl-theme-toggle [data-gl-theme-show=dark], :root:not([data-theme]) .gl-theme-toggle [data-gl-theme-show=dark],
+:root[data-theme=light] .gl-theme-toggle [data-gl-theme-show=light], :root[data-theme=system] .gl-theme-toggle [data-gl-theme-show=system] { display: inline-flex; }
+.gl-empty-products { border: 1px solid var(--gl-line); border-radius: var(--gl-radius-card); background: color-mix(in srgb, var(--gl-surface) 60%, transparent); padding: 8px; }
+.gl-empty-products .gl-menu-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px; }
+@media (min-width: 1024px) { .gl-empty { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }

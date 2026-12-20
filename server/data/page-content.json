@@ -432,6 +432,22 @@
     "Pricing"
    ],
    [
+    "/ecosystem",
+    "Ecosystem"
+   ],
+   [
+    "/partners",
+    "Partners"
+   ],
+   [
+    "/downloads",
+    "Downloads"
+   ],
+   [
+    "/widget",
+    "Widget"
+   ],
+   [
     "https://app.gullylabs.xyz",
     "Gully Labs app"
    ],
@@ -2036,7 +2052,7 @@
    "category": "SecurityApplication",
    "features": [
     {
-     "t": "AI Security Scan",
+     "t": "Security Scan",
      "d": "A deployed contract or a repository, scanned with findings by severity, file and line."
     },
     {
@@ -2377,7 +2393,7 @@
   ],
   [
    "Security reviews and monitoring",
-   "AI scans, human reviews and live monitors from Gully Security."
+   "Automated scans, human reviews and live monitors from Gully Security."
   ],
   [
    "dApp, web and mobile development",
@@ -3058,7 +3074,7 @@
       ],
       [
        "https://gullysecurity.xyz/",
-       "Gully Security: AI Security Scan of a contract or codebase; reviews quoted on request"
+       "Gully Security: Security scan of a contract or codebase; reviews quoted on request"
       ],
       [
        "https://gullylabs.xyz/score",
@@ -3211,12 +3227,8 @@
        "Moralis (Data): Top holders and latest transfers for tokens on BNB Chain."
       ],
       [
-       "https://li.fi/",
-       "LI.FI (Swaps & payments): Swaps and bridging on the stock pages (Robinhood Chain and BNB Chain)."
-      ],
-      [
-       "https://jup.ag/",
-       "Jupiter (Swaps & payments): Swaps on Solana stock pages, through our own proxy."
+       "https://routerhouse.xyz/",
+       "RouterHouse (Swaps & payments): Routes every swap on the stock pages (Robinhood Chain, BNB Chain, Solana), with its fair-price check. A Gully Labs product."
       ],
       [
        "https://request.network/",
@@ -3228,7 +3240,7 @@
       ],
       [
        "https://sourcify.dev/",
-       "Sourcify (Security): Verified source for the contract an AI Security Scan reads."
+       "Sourcify (Security): Verified source for the contract a security scan reads."
       ],
       [
        "https://etherscan.io/",
@@ -3236,15 +3248,15 @@
       ],
       [
        "https://github.com/crytic/slither",
-       "Slither (Security): Static analysis in the AI Security Scan (by Trail of Bits)."
+       "Slither (Security): Static analysis in the security scan (by Trail of Bits)."
       ],
       [
        "https://github.com/Cyfrin/aderyn",
-       "Aderyn (Security): Static analysis in the AI Security Scan (by Cyfrin)."
+       "Aderyn (Security): Static analysis in the security scan (by Cyfrin)."
       ],
       [
        "https://semgrep.dev/",
-       "Semgrep (Security): Rule-based code checks in the AI Security Scan."
+       "Semgrep (Security): Rule-based code checks in the security scan."
       ],
       [
        "https://drpc.org/",
@@ -3840,11 +3852,11 @@
      "h": "Security reviews and monitoring",
      "level": 3,
      "p": [
-      "AI scans, human reviews and live monitors from Gully Security.",
+      "Automated scans, human reviews and live monitors from Gully Security.",
       "Typical timeline: Scan same day · review 1–3 weeks."
      ],
      "list": [
-      "AI Security Scan report",
+      "Security Scan report",
       "Manual Security Review",
       "Monitors with Telegram/webhook alerts",
       "Gully Score page"
@@ -4151,7 +4163,7 @@
      "h": "Swaps and third-party protocols",
      "level": 2,
      "p": [
-      "Where we show a swap, it is a window onto third-party protocols (LI.FI routes and, for Solana, Jupiter). Your wallet signs and sends the transaction to those protocols; Gully Labs does not execute, route, hold or settle it, and is not your broker or exchange. Quotes, prices, slippage, fees and outcomes are theirs, and the token issuer’s own terms apply to the token. Read the risk notice before you swap."
+      "Where we show a swap or a bridge, it is routed by RouterHouse, the Gully Labs routing service, across third-party protocols and venues (for example Uniswap, PancakeSwap or Relay). Your wallet signs and sends the transaction itself; Gully Labs never holds your tokens and is not your broker or exchange. On EVM chains Gully Labs charges a fee of 0.3 % of the swap, shown in the quote before you sign and paid to the Gully Labs treasury. Solana swaps carry no Gully Labs fee. Prices, slippage, the venues’ own fees and outcomes come from those protocols, and the token issuer’s own terms apply to the token. Read the risk notice before you swap."
      ],
      "list": [],
      "links": [],
@@ -4395,7 +4407,7 @@
       "Etherscan, Blockscout, Sourcify, GitHub and the npm registry: the contract, repository or dependency list a Gully Security scan or a Gully Score reads, as above.",
       "Blockscout, Moralis, dRPC and other public node providers, and launchpad APIs: token addresses for the Holder Map, as above. We read transactions, balances and ENS names through public RPC endpoints, which can include your address. Your wallet talks to its own nodes.",
       "Telegram: everything you send to or receive from the bot.",
-      "Wallet and swap services you choose to use: WalletConnect when you connect a wallet that way, LI.FI in the swap widget, and Jupiter for Solana swaps (it receives your public key).",
+      "Wallet and swap services you choose to use: WalletConnect when you connect a wallet that way, and RouterHouse, the Gully Labs routing service, for swaps and bridges on every chain including Solana. RouterHouse receives your wallet address or public key, the tokens, amounts and chains of the swap you ask for, so it can quote and build the transaction. Where RouterHouse routes a swap or bridge through Relay, Relay receives the transaction details it needs to carry it out.",
       "Addresses you give us: alert, store and partner launch webhooks are sent to the URLs you set.",
       "Where we publish: our pages link to Gully Labs on X, YouTube, TikTok, Facebook, Medium, GitHub and Telegram. They are plain links: nothing from those platforms loads on our pages, and their own policies apply once you visit them.",
       "We access or disclose data only to provide what you asked for, to help with a support case you raise, to investigate or stop abuse of the services, when the law requires it (we tell you before we answer a request about you unless the law forbids it), or to a buyer if Gully Labs is sold, under this policy. We may use aggregated, de-identified figures (such as visit counts) for any purpose."
@@ -6082,7 +6094,7 @@
      "level": 2,
      "p": [],
      "list": [
-      "AI Security Scan: A deployed contract or a repository, scanned with findings by severity, file and line.",
+      "Security Scan: A deployed contract or a repository, scanned with findings by severity, file and line.",
       "Security Review: People read your code; quoted per project.",
       "Monitors: Alerts on risky changes by Telegram or webhook.",
       "Gully Score: A public 0–100 score from evidence only. Nobody can pay to change it."

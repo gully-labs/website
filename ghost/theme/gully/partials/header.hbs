@@ -1,7 +1,7 @@
 {{!--
     The header, one line at every width from 1024 to 1920: the brand kit's compact lockup (icon + horizontal wordmark,
-    to gullylabs.xyz, new tab) and "Blog" (this blog), the Products and App & API menus, Services and Pricing, and the
-    signature "Launch app" button, plus (wider screens) the live pill and a ghost "Docs" pill, as on gullylabs.xyz. Below it, a hairline bar with the blog's own sections ({{navigation}} from Ghost
+    to gullylabs.xyz, new tab) and "Blog" (this blog), the Products and App & API menus, Services and Pricing, the theme
+    toggle and "Open app", plus (wider screens) the live pill, as on gullylabs.xyz (A · Board, stale audit 2026-12-20). Below it, a hairline bar with the blog's own sections ({{navigation}} from Ghost
     admin, each with a Lucide icon) and search. No sign-in, subscribe or account buttons: the blog has no email opt-in.
 
     Menus are disclosure buttons (aria-expanded + aria-controls, not role="menu"): click, Enter or
@@ -55,11 +55,12 @@
             <a class="gl-livepill" href="https://gullylabs.xyz" target="_blank" rel="noopener noreferrer" data-gl-livepill>
                 <span class="gl-livepill-dot" aria-hidden="true"></span><span>Live</span><span class="gl-livepill-time" data-gl-live-time></span><span class="gl-sr"> stats on gullylabs.xyz (opens in a new tab)</span>
             </a>
-            <a class="gk-btn gk-btn--ghost gl-docs" href="https://docs.gullylabs.xyz" target="_blank" rel="noopener noreferrer">
-                {{> "icons/book-open"}}<span>Docs</span><span class="gl-sr"> (opens in a new tab)</span>
-            </a>
+            {{!-- Theme toggle, as on gullylabs.xyz: Dark -> Light -> System, remembered (assets/js/theme.js). --}}
+            <button type="button" class="gk-btn gk-btn--ghost gl-theme-toggle" data-gl-theme-toggle aria-label="Theme: Dark. Switch to Light">
+                <span data-gl-theme-show="dark">{{> "icons/moon"}}</span><span data-gl-theme-show="light">{{> "icons/sun"}}</span><span data-gl-theme-show="system">{{> "icons/gauge"}}</span>
+            </button>
             <a class="gk-btn gk-btn--primary gl-launch" href="https://app.gullylabs.xyz" target="_blank" rel="noopener noreferrer">
-                {{> "icons/rocket"}}<span>Launch app</span>{{> "btn-arrow" ext=true}}
+                {{> "icons/arrow-up-right"}}<span>Open app</span><span class="gl-sr"> (opens in a new tab)</span>
             </a>
             <button type="button" class="gk-btn gk-btn--ghost gl-menu-button" aria-expanded="false" aria-haspopup="dialog" aria-controls="gl-sheet" data-gl-sheet-open>
                 {{> "icons/menu"}}<span>Menu</span>

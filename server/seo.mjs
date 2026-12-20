@@ -178,7 +178,7 @@ export function pricingChains() {
 }
 
 const DOCS_PAGES = {
-  '/': ['Gully Labs docs', 'Docs for Gully Labs: the stock token tracker on Robinhood Chain, BNB Chain and Solana, its public API, the widget and API keys, plus the Holder Map, Gully Score, Zayden, the Telegram bot, swaps and status. Morion, Gully Pay, Railhaus and Gully Security have their own docs on their own domains.'],
+  '/': ['Gully Labs docs', 'Docs for every Gully Labs product, each on its own site, with the status of each.'],
   '/integrate': ['Integrate in 5 minutes · Gully Labs docs', 'Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Oriden, Gully Pay and Gully Security.'],
   '/methodology': ['Methodology · Gully Labs docs', 'How fair prices, onchain prices, gaps and staleness are read and computed for every tokenised stock.'],
   '/api': ['API reference · Gully Labs docs', 'The public tracker API: endpoints, fields, rate limits and errors. Free to call with no key.'],
