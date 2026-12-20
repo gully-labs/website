@@ -122,14 +122,14 @@ docker rm -f "$CAND" >/dev/null 2>&1 || true
 
 say "UI gate on a seeded candidate"
 docker rm -f "$UICAND" >/dev/null 2>&1 || true
-docker run -d --name "$UICAND" --init --memory 384m --cpus 1 --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 --network "$GNET" \
+docker run -d --name "$UICAND" --init --memory 768m --cpus 1 --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 --network "$GNET" \
   -v "$SRC/team/scripts:/app/team/scripts:ro" -e NODE_ENV=test -e TEAM_DEV_LOGIN=1 -e TEAM_OWNER_SUB=design-owner -e TEAM_HASH_SALT=ui -e TEAM_BASE_URL=http://$UICAND:8080 \
   "$REPO:$SHA" sh -c 'node team/scripts/seed-design.mjs /data && exec node team/server/app.mjs' >/dev/null
 healthy "$UICAND" || { docker logs --tail 30 "$UICAND"; say "UI candidate did not start"; finish 1; }
 mkdir -p "$RUN/ui"; chmod 777 "$RUN/ui"
 timeout -k 30 1500 docker run --rm --init --memory 3g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
   -v "$SRC/team/ops:/gate:ro" -v "$RUN/ui:/out" "$IMG" node /gate/ui-gate.mjs --base "http://$UICAND:8080" --out /out > "$RUN/ui-gate.log" 2>&1 \
-  || { tail -40 "$RUN/ui-gate.log"; say "UI gate red"; finish 1; }
+  || { tail -40 "$RUN/ui-gate.log"; say "UI candidate: $(docker inspect -f 'running={{.State.Running}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}}' "$UICAND" 2>&1)"; docker logs --tail 40 "$UICAND" > "$RUN/uicand.log" 2>&1; tail -15 "$RUN/uicand.log"; say "UI gate red"; finish 1; }
 say "$(tail -1 "$RUN/ui-gate.log")"
 docker rm -f "$UICAND" >/dev/null 2>&1 || true
 [ "$DRY" = 1 ] && { say "dry run: stopping before the swap"; finish 0; }
