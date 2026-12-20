@@ -123,7 +123,7 @@ docker rm -f "$CAND" >/dev/null 2>&1 || true
 say "UI gate on a seeded candidate"
 docker rm -f "$UICAND" >/dev/null 2>&1 || true
 docker run -d --name "$UICAND" --init --memory 384m --cpus 1 --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 --network "$GNET" \
-  -v "$SRC/team/scripts:/app/team/scripts:ro" -e TEAM_DEV_LOGIN=1 -e TEAM_OWNER_SUB=design-owner -e TEAM_HASH_SALT=ui -e TEAM_BASE_URL=http://$UICAND:8080 \
+  -v "$SRC/team/scripts:/app/team/scripts:ro" -e NODE_ENV=test -e TEAM_DEV_LOGIN=1 -e TEAM_OWNER_SUB=design-owner -e TEAM_HASH_SALT=ui -e TEAM_BASE_URL=http://$UICAND:8080 \
   "$REPO:$SHA" sh -c 'node team/scripts/seed-design.mjs /data && exec node team/server/app.mjs' >/dev/null
 healthy "$UICAND" || { docker logs --tail 30 "$UICAND"; say "UI candidate did not start"; finish 1; }
 mkdir -p "$RUN/ui"; chmod 777 "$RUN/ui"
