@@ -36,3 +36,7 @@ home and holders, all 16 files. Changed: home drops the HolderMaps card and prom
 askzayden.xyz/x/holders (Zayden's Holder Map, which opens dark on both themes). Deploy run 20261220T143422Z measured
 home 2.3-7.9 % and holders 4.7-75.4 % (report-only for these two only; every other screen blocking and under 8 %).
 Made on the gully box from the live site with the same gate (--update-ref), run glref-20261220T150219Z.
+
+Reference update 2026-12-20 (later the same day): the 8 holders files removed. /holders is a 301 to Zayden's page, so the
+gate no longer draws it (Zayden's page belongs to Zayden's own gate); gl-gate.mjs checks the redirect itself (`moved`),
+blocking: anything but a 301 to https://askzayden.xyz/x/holders fails the holders screen.
