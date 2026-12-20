@@ -1,11 +1,12 @@
 // Builds the blog theme's footer from the shared footer data (server/data/footer.json on feat/footer-data, then main).
-//   node scripts/build-blog-footer.mjs                       render ghost/theme/gully/partials/footer.hbs from the pinned copy
+//   node scripts/build-blog-footer.mjs                       render (Products column from the registry, build-blog-nav.mjs) ghost/theme/gully/partials/footer.hbs from the pinned copy
 //   node scripts/build-blog-footer.mjs --pin <dir> <sha>     pin a new copy: <dir> holds footer.json and landing-icons.mjs
 // The pinned copy is ghost/footer-data.json, its commit is in ghost/footer-data.pin. Missing Lucide icons are written as
 // theme partials from landing-icons.mjs (the same Lucide set the website draws).
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { blogProducts } from './build-blog-nav.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const THEME = path.join(ROOT, 'ghost/theme/gully')
@@ -14,7 +15,10 @@ const SITE = 'https://gullylabs.xyz'
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 const abs = (h) => (h.startsWith('/') ? SITE + h : h)
 
-export function renderFooter(data) {
+export function renderFooter(raw, products = blogProducts()) {
+  // The Products column is the registry's list (scripts/build-blog-nav.mjs, the same as the header menu): no retired or old
+  // name can reach the blog footer from a stale copy of the catalog.
+  const data = { ...raw, columns: raw.columns.map((c) => (c.id === 'products' ? { ...c, links: products.map((x) => ({ label: x.label, href: x.href, icon: x.icon })) } : c)) }
   const entry = (l, style) => {
     const href = abs(l.href)
     const own = new URL(href).host === 'blog.gullylabs.xyz'

@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="{{@site.locale}}">
+<html lang="{{@site.locale}}" data-theme="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{meta_title}}</title>
     <meta name="theme-color" content="#0E1C38">
+    {{!-- Dark by default, Dark -> Light -> System, no flash: before the stylesheet and the first paint. --}}
+    <script src="{{asset "js/theme.js"}}"></script>
 
     {{!-- Brand fonts, self-hosted in the theme. Declared here (not in the stylesheet) so the preload
           URLs and the @font-face URLs are the same cache-busted {{asset}} URLs: one download each. --}}

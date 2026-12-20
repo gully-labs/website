@@ -48,6 +48,7 @@ import { handleHubProducts } from './hub-products.mjs'
 import { handleHubLive } from './hub-live.mjs'
 import { handleLabsStats, startLabsStatsWatchdog } from './labs-stats.mjs'
 import { renderCorporate } from './corporate.mjs'
+import { renderDocsHome } from './docs-home.mjs'
 import { handleProductStatus } from './product-status.mjs'
 import { API_URL, APP_URL, appTabUrl, holderMapsPrimary, holderMapsRoute, holderShortPath, HOLDERMAPS_URL, hostPolicy, isApiHost, isAppHost, isEmbedHost, isHolderMapsHost, isPayHost, isSecurityHost, legalCanonicalPath, MAIN_URL, movedDocsUrl, movedPageUrl, PAY_URL, securityPrimary, securityRoute, SECURITY_URL } from './hosts.mjs'
 import { gullyIdConfig } from './gully-id.mjs'
@@ -376,6 +377,16 @@ async function handleRequest(req, res) {
   if (url.pathname === '/preview/landing') {
     const meta = pageMeta(host, url.pathname)
     if (meta.found) return send(res, 200, await renderLanding(headTags(meta), null, { preview: true }), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' })
+  }
+  // docs.gullylabs.xyz home (stale audit 2026-12-20): the A · Board docs map, every product's docs host and status from the
+  // Gully registry (server/docs-home.mjs). /preview/docs-home serves it on any other host (local runs, the suite).
+  if (url.pathname === '/' && host.startsWith('docs.') && (req.method === 'GET' || req.method === 'HEAD')) {
+    const meta = pageMeta(host, '/')
+    if (meta.found) return send(res, 200, renderDocsHome(headTags(meta)), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
+  }
+  if (url.pathname === '/preview/docs-home' && (req.method === 'GET' || req.method === 'HEAD')) {
+    const meta = pageMeta('docs.gullylabs.xyz', '/')
+    if (meta.found) return send(res, 200, renderDocsHome(headTags(meta), { analytics: false }), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' })
   }
   // Home page since 2026-12-18: the corporate Board (owner pick "A · Board"): company line, Follow on X, Open app and the
   // live stats of every product (server/corporate.mjs). /preview/corporate serves it on any other host (local runs, the suite).

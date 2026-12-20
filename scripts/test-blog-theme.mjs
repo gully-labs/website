@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { renderFooter } from './build-blog-footer.mjs'
+import { blogProducts, renderProducts } from './build-blog-nav.mjs'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -23,7 +24,7 @@ const text = walk(THEME).filter((f) => /\.(hbs|css|js|json|webmanifest)$/.test(f
 test('every theme SVG is a kit file, byte for byte', () => {
   const hashes = new Set(lock.values())
   const svgs = walk(BRAND).filter((f) => f.endsWith('.svg'))
-  assert.equal(svgs.length, 3)
+  assert.equal(svgs.length, 4) // logotype reversed (dark) and colour (light), mark reversed, the Powered by badge
   for (const f of svgs) assert.ok(hashes.has(sha(f)), f)
 })
 
@@ -65,7 +66,8 @@ test('every {{asset}} path exists', () => {
 })
 
 test('only kit colours: no gold, no cyan, no hex outside the kit set', () => {
-  const kit = new Set(['#0e1c38', '#3754a0', '#6f8ddf', '#f1f3f8', '#c9d2e8', '#d6dce8'])
+  // The kit colours plus the A · Board ground and light-theme steps of the website's server/gl-tokens.mjs (stale audit 2026-12-20).
+  const kit = new Set(['#0e1c38', '#3754a0', '#6f8ddf', '#f1f3f8', '#c9d2e8', '#d6dce8', '#081329', '#ffffff', '#33415f', '#46557a', '#e4e9f4'])
   for (const f of text.filter((x) => !x.includes('reframe'))) {
     const src = fs.readFileSync(f, 'utf8')
     for (const h of src.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || []) assert.ok(kit.has(h.toLowerCase()), `${path.relative(THEME, f)}: ${h}`)
@@ -86,26 +88,27 @@ test('every menu icon exists and every nav entry has one', () => {
   }
 })
 
-test('the Products menu is the Products column of the footer catalog: same names, links and order', () => {
-  const abs = (h) => (h.startsWith('/') ? 'https://gullylabs.xyz' + h : h)
-  const want = FOOTER.columns.filter((c) => c.id === 'products' || c.tag).flatMap((c) => [...(c.href ? [[c.title, c.href]] : []), ...c.links.map((l) => [l.label, abs(l.href)])])
-  assert.ok(want.length >= 16, `catalog parsed: ${want.length}`)
+test('the Products menu is the registry list: generated, current names only, every active product once', () => {
+  assert.equal(read('partials/links/products.hbs'), renderProducts(), 'run node scripts/build-blog-nav.mjs')
+  const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/data/registry-products.json'), 'utf8'))
   const menu = [...read('partials/links/products.hbs').matchAll(/href="([^"]+)" icon="([^"]+)" label="([^"]+)"/g)].map((m) => [m[3], m[1], m[2]])
-  assert.deepEqual(menu.map(([n, u]) => [n, u]), want)
+  assert.deepEqual(menu.map(([n, u]) => [n, u]), blogProducts().map((p) => [p.label, p.href]))
+  for (const [n] of menu) assert.ok(reg.products.some((p) => p.name === n && p.status !== 'retired'), `${n}: not an active registry name`)
   for (const [n, , icon] of menu) assert.ok(fs.existsSync(path.join(THEME, `partials/icons/${icon}.hbs`)), `${n}: icon ${icon}`)
   assert.ok(!/PeddleQuest|Gully Offerwall|Gully Social|Copy Trading|Gully Sentry/.test(read('partials/links/products.hbs')), 'retired names are not in the menu')
 })
 
 test('the blog footer is the shared footer data: generated from the pinned copy, the pinned copy equals the website file', () => {
   assert.equal(read('partials/footer.hbs'), renderFooter(FOOTER), 'run node scripts/build-blog-footer.mjs')
+  const SHOWN = { ...FOOTER, columns: FOOTER.columns.map((c) => (c.id === 'products' ? { ...c, links: blogProducts().map((x) => ({ label: x.label, href: x.href, icon: x.icon })) } : c)) }
   assert.match(fs.readFileSync(path.join(ROOT, 'ghost/footer-data.pin'), 'utf8'), /^[0-9a-f]{7,40}\s*$/)
   const site = path.join(ROOT, 'server/data/footer.json')
   if (fs.existsSync(site)) assert.deepEqual(FOOTER, JSON.parse(fs.readFileSync(site, 'utf8')), 'ghost/footer-data.json is behind server/data/footer.json: re-pin')
   // One compact footer (owner, 2026-12-08): four columns at most, the long ones set in two sub-columns of eight rows.
   assert.ok(FOOTER.columns.length <= 4, `${FOOTER.columns.length} columns`)
-  for (const c of FOOTER.columns) assert.ok(c.links.length <= (c.wide ? 16 : 8), `${c.title} has ${c.links.length} rows`)
+  for (const c of SHOWN.columns) assert.ok(c.links.length <= (c.wide ? 16 : 8), `${c.title} has ${c.links.length} rows`)
   const html = read('partials/footer.hbs')
-  const all = [...FOOTER.columns.flatMap((c) => c.links), ...FOOTER.legal]
+  const all = [...SHOWN.columns.flatMap((c) => c.links), ...SHOWN.legal]
   for (const l of all) assert.ok(html.includes(`label="${l.label}"`) || html.includes(`>${l.label}</a>`), l.label)
   // No link twice, no retired name, and a tagged column (Testnet) links only to other hosts, its heading being the link.
   const heads = FOOTER.columns.filter((c) => c.href).map((c) => ({ label: c.title, href: c.href }))

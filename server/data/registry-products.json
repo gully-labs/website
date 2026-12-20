@@ -1,18 +1,33 @@
 {
- "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, renames, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
+ "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, status, site and docs hosts, renames, old names, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
  "source": "gully-ops origin/main:stack/registry/products.json",
- "sha256": "7ffce5d1206f21e222a60558f6e6cbbac45509c107112678ee46d98beee44c82",
+ "sha256": "77ed10516df054f8e68490a85186d9e75d71cff08da4914d3e6ecd94360a3515",
+ "oldNames": {
+  "Gully ID": "Oriden",
+  "Gully Pay": "Tendra",
+  "Gully RPC": "Railhaus",
+  "Gully Chain": "Morion, or leave it out",
+  "Gully Multisig": "Morion Safe",
+  "Gully AI": "Zayden",
+  "Gully Studio": "ICEKUT"
+ },
  "products": [
   {
    "id": "gully-labs",
    "name": "Gully Labs",
    "status": "live",
+   "statusNote": "The parent company site and hub, gullylabs.xyz",
+   "site": "https://gullylabs.xyz",
+   "docs": "https://docs.gullylabs.xyz",
    "chains": []
   },
   {
    "id": "gully-core",
    "name": "Gully Core",
    "status": "live",
+   "statusNote": "DEX core and launchpad on its mainnets",
+   "site": "https://gullycore.xyz",
+   "docs": "https://docs.gullycore.xyz",
    "chains": [
     "derived"
    ]
@@ -21,6 +36,7 @@
    "id": "gully-core-solana",
    "name": "Gully Core on Solana",
    "status": "soon",
+   "statusNote": "The Solana programs are not live yet",
    "chains": [
     "devnet",
     "soon"
@@ -30,6 +46,7 @@
    "id": "gully-chain",
    "name": "Gully Chain",
    "status": "retired",
+   "statusNote": "Testnet 485590 retired 2026-12-17; Morion replaces it",
    "chains": [
     "soon",
     "testnet"
@@ -39,6 +56,9 @@
    "id": "kre8",
    "name": "kre8",
    "status": "launching",
+   "statusNote": "Day one: token launches and profiles; everything else Coming soon",
+   "site": "https://kre8.fun",
+   "docs": "https://docs.kre8.fun",
    "chains": [
     "soon"
    ]
@@ -47,6 +67,9 @@
    "id": "gully-id",
    "name": "Oriden",
    "status": "live",
+   "statusNote": "Live as Oriden on oriden.xyz since 2026-12-19; sign-in stays on gullyid.xyz",
+   "site": "https://oriden.xyz",
+   "docs": "https://docs.oriden.xyz",
    "rename": "Oriden",
    "renameDomain": "oriden.xyz",
    "chains": [
@@ -59,6 +82,9 @@
    "id": "gully-pay",
    "name": "Tendra",
    "status": "live",
+   "statusNote": "Live as Tendra on tendrahq.xyz; API, checkout and payment links stay on gullypay.xyz",
+   "site": "https://tendrahq.xyz",
+   "docs": "https://docs.tendrahq.xyz",
    "rename": "Tendra",
    "renameDomain": "tendrahq.xyz",
    "chains": [
@@ -69,6 +95,9 @@
    "id": "gully-rpc",
    "name": "Railhaus",
    "status": "live",
+   "statusNote": "Live as Railhaus on railhaus.xyz; rpc.gullyrpc.xyz keeps answering",
+   "site": "https://railhaus.xyz",
+   "docs": "https://docs.railhaus.xyz",
    "rename": "Railhaus",
    "renameDomain": "railhaus.xyz",
    "chains": [
@@ -80,6 +109,9 @@
    "id": "swoop",
    "name": "Swoop Ads",
    "status": "live",
+   "statusNote": "Real money on Base USDC",
+   "site": "https://swoopads.xyz",
+   "docs": "https://docs.swoopads.xyz",
    "chains": [
     "soon"
    ]
@@ -88,6 +120,9 @@
    "id": "multisig",
    "name": "Morion Safe",
    "status": "live",
+   "statusNote": "Live as Morion Safe on safe.morionhq.xyz; gullymultisig.xyz keeps working",
+   "site": "https://safe.morionhq.xyz",
+   "docs": "https://docs.morionhq.xyz",
    "rename": "Morion Safe",
    "renameDomain": "safe.morionhq.xyz",
    "chains": [
@@ -99,12 +134,17 @@
    "id": "gully-ai",
    "name": "Zayden",
    "status": "live",
+   "statusNote": "Zayden answers on askzayden.xyz and @zaydenaibot; the paid API is not open yet",
+   "site": "https://askzayden.xyz",
+   "docs": "https://docs.askzayden.xyz",
    "chains": []
   },
   {
    "id": "gully-security",
    "name": "Gully Security",
    "status": "live",
+   "statusNote": "Scanner pages on gullysecurity.xyz",
+   "site": "https://gullysecurity.xyz",
    "chains": [
     "live",
     "soon"
@@ -114,6 +154,8 @@
    "id": "holdermaps",
    "name": "HolderMaps",
    "status": "live",
+   "statusNote": "Holder maps on holdermaps.xyz",
+   "site": "https://holdermaps.xyz",
    "chains": [
     "live",
     "soon"
@@ -123,24 +165,28 @@
    "id": "gully-studio",
    "name": "Gully Studio",
    "status": "retired",
+   "statusNote": "Retired 2026-12-18; ICEKUT replaces it",
    "chains": []
   },
   {
    "id": "icekut",
    "name": "ICEKUT",
    "status": "soon",
+   "statusNote": "Coming soon page on icekut.xyz",
    "chains": []
   },
   {
    "id": "gully-devtools",
    "name": "Gully developer tools (MCP server, CLI, extension)",
    "status": "soon",
+   "statusNote": "No public status feed: MCP server, CLI and extension are not read here",
    "chains": []
   },
   {
    "id": "gully-bots",
    "name": "Gully bots",
    "status": "live",
+   "statusNote": "Telegram bots running",
    "chains": [
     "soon"
    ]
@@ -149,6 +195,7 @@
    "id": "peddleswap",
    "name": "PeddleSwap",
    "status": "live",
+   "statusNote": "PeddleSwap DEX",
    "chains": [
     "live",
     "soon"
@@ -158,6 +205,7 @@
    "id": "peddles",
    "name": "Peddles",
    "status": "live",
+   "statusNote": "Peddles",
    "chains": [
     "live"
    ]
@@ -166,6 +214,9 @@
    "id": "cairn",
    "name": "Cairn",
    "status": "live",
+   "statusNote": "Price feeds on Kinetiq Elysium",
+   "site": "https://cairnfeeds.xyz",
+   "docs": "https://docs.cairnfeeds.xyz",
    "chains": [
     "live",
     "soon"
@@ -175,6 +226,9 @@
    "id": "routerhouse",
    "name": "RouterHouse",
    "status": "live",
+   "statusNote": "Router v2 on BNB, Robinhood, Base and Elysium; cross-chain 0 of 12 routes open",
+   "site": "https://routerhouse.xyz",
+   "docs": "https://docs.routerhouse.xyz",
    "chains": [
     "live"
    ]
@@ -183,6 +237,7 @@
    "id": "gully-portal",
    "name": "Gully Chain Portal",
    "status": "retired",
+   "statusNote": "Gully Chain Portal, retired with Gully Chain 2026-12-17",
    "chains": [
     "soon"
    ]
@@ -191,6 +246,9 @@
    "id": "morion",
    "name": "Morion",
    "status": "launching",
+   "statusNote": "Testnet 7878787 live since 2026-12-19; mainnet not live",
+   "site": "https://morionhq.xyz",
+   "docs": "https://docs.morionhq.xyz",
    "chains": [
     "testnet"
    ]
