@@ -30,3 +30,9 @@ page is "Coming soon" (owner, 2026-12-02): two buttons in the hero and a Coming 
 gully box from the candidate of the PR head with the same gate (--update-ref); repeat against them: 0 blocking findings.
 Measured against the old files on that candidate: explain 4.7-12.2 %, home 0 %, projects 0-0.04 %, ai-tools 0.07-0.7 %,
 downloads 0.14-0.36 % (those four keep their files).
+
+Reference update 2026-12-20 (HolderMaps folded into Zayden, deliberate, PRs #232 + #235, standing pixel OK 2026-12-08):
+home and holders, all 16 files. Changed: home drops the HolderMaps card and promo; /holders now 301s to
+askzayden.xyz/x/holders (Zayden's Holder Map, which opens dark on both themes). Deploy run 20261220T143422Z measured
+home 2.3-7.9 % and holders 4.7-75.4 % (report-only for these two only; every other screen blocking and under 8 %).
+Made on the gully box from the live site with the same gate (--update-ref), run glref-20261220T150219Z.
