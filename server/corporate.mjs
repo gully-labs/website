@@ -1,6 +1,6 @@
 // gullylabs.xyz home page: option B "Shelf" (owner pick 2026-12-18, design gully-protocol design/gullylabs-onepage-2026-12-18).
 // One fixed 16:9 screen (public/corp/stage.js scales it to fit every browser; phones and portrait get the stacked layout):
-// company line, four totals (volume 24 h / 7 d / 30 d with what each covers), the connection map (owner 2026-12-20, hybrid
+// company line, four totals (volume 24 h / 7 d / 30 d), the connection map (owner 2026-12-20, hybrid
 // A+B: how the stack fits, Railhaus under everything, with the newest on-chain event as an in-card toast), and a shelf of
 // seven groups holding every home product of server/data/labs-products.json (home: true), each tile live from GET /api/labs/stats (server/labs-stats.mjs) with a
 // 24 h / 7 d / 30 d chart; a tile opens in place with every figure, chart and split. The server inlines the current board document as JSON (not a
@@ -46,7 +46,6 @@ export async function renderCorporate(head, { doc, analytics = true } = {}) {
     <h1 id="h">We build and run onchain products.</h1>
     <p>${WORDS[home.length] ?? home.length} products in ${(WORDS[groups] ?? String(groups)).toLowerCase()} groups. Every figure comes from the product's own feed and is checked against the chain.</p>
     <div class="stats"><div class="sv">${stat('volume', 'Volume')}<div class="vseg" role="group" aria-label="Volume window">${['24h', '7d', '30d'].map((k, i) => `<button type="button" data-vwin="${k}" data-no-icon="a time window toggle: the window is its label" aria-pressed="${i === 0}">${k.replace(/(\d+)/, '$1 ')}</button>`).join('')}</div></div>${stat('locked', 'Value locked')}${stat('fees', 'Fees, 30 d')}<gl-stat id="live" label="Products live" unit="plain" full tabindex="-1"></gl-stat></div>
-    <p class="covers" data-cov="volume" aria-live="polite"></p>
     <section class="stack" id="stack" tabindex="-1" aria-labelledby="stack-h"><h2 id="stack-h"><svg class="ico s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg>How it fits together</h2><div class="smap" data-map></div><div class="mtoast" data-toast data-toast-region role="status" aria-live="polite" data-toast-events="swap,trade"></div></section>
   </section>
   <section class="shelf" aria-label="Our products" data-shelf><ul class="plain">${plain}</ul></section>
