@@ -57,7 +57,9 @@
     "username": "GullyLabsBot",
     "name": "Gully Labs"
    }
-  ]
+  ],
+  "safes": {},
+  "masterSafe": {}
  },
  "products": [
   {

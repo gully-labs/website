@@ -84,44 +84,68 @@ document.addEventListener('click', (e) => {
 })
 
 /* --------------------------------------------------------------------- nav */
+// Grouped menu: Work, Pay, Admin (owner and leads only, by role), Help. Me, theme and sign-out sit in the rail footer.
 const NAV = [
-  ['home', '/', 'Today', 'house'],
-  ['tasks', '/tasks', 'Tasks', 'circle-check'],
-  ['listings', '/listings', 'Listings', 'globe'],
-  ['posts', '/posts', 'Forum posts', 'message-circle'],
-  ['share', '/share', 'Share kit', 'share-2'],
-  ['points', '/points', 'Points and pay', 'coins'],
-  ['seo', '/seo', 'SEO', 'search'],
-  ['me', '/me', 'Me', 'user'],
-  null,
-  ['people', '/people', 'People', 'users'],
-  ['payouts', '/payouts', 'Pay runs', 'wallet'],
-  ['accounting', '/accounting', 'Accounting', 'receipt'],
-  ['settings', '/settings', 'Settings', 'settings'],
-  ['audit', '/audit', 'Audit log', 'shield-check'],
+  ['Work', [['home', '/', 'Today', 'house'], ['tasks', '/tasks', 'Tasks', 'circle-check'], ['listings', '/listings', 'Listings', 'globe'], ['posts', '/posts', 'Forum posts', 'message-circle'], ['share', '/share', 'Share kit', 'share-2'], ['seo', '/seo', 'SEO', 'search']]],
+  ['Pay', [['points', '/points', 'Points and pay', 'coins']]],
+  ['Admin', [['people', '/people', 'People', 'users'], ['payouts', '/payouts', 'Pay runs', 'wallet'], ['accounting', '/accounting', 'Accounting', 'receipt'], ['settings', '/settings', 'Settings', 'settings'], ['audit', '/audit', 'Audit log', 'shield-check']]],
+  ['Help', [['terms', '/terms', 'Ambassador terms', 'book-open'], ['help', 'mailto:team@gullylabs.xyz', 'Help', 'mail']]],
 ]
-// Phone tabs: Today, Tasks, Points (pay for employees), Share, Me. Everything else is one tap away in Me and in More.
-const TABS = () => [['/', 'Today', 'house'], ['/tasks', 'Tasks', 'circle-check'], state.areas.points ? ['/points', 'Points', 'coins'] : ['/me#wallet', 'Pay', 'wallet'], ['/share', 'Share', 'share-2'], ['/me', 'Me', 'user']]
+// Phone tabs: Today, Tasks, Points (pay for employees), Share, More. Everything else is in the More sheet.
+const TABS = () => [['/', 'Today', 'house'], ['/tasks', 'Tasks', 'circle-check'], state.areas.points ? ['/points', 'Points', 'coins'] : ['/me#wallet', 'Pay', 'wallet'], ['/share', 'Share', 'share-2']]
 const ROLE = { owner: 'Owner', lead: 'Admin', staff: 'Employee', seo: 'SEO', ambassador: 'Ambassador' }
-const allowed = () => NAV.filter((n) => n === null || state.areas[n[0]])
+const canSee = (n) => n[0] === 'help' || n[0] === 'terms' || state.areas[n[0]]
+const groups = () => NAV.map(([g, items]) => [g, items.filter(canSee)]).filter(([, items]) => items.length)
+const allowed = () => groups().flatMap(([, items]) => items)
 const isCurrent = (href) => (href === '/' ? location.pathname === '/' : location.pathname === href || location.pathname.startsWith(href + '/'))
-const navLink = ([, href, label, icon], badge) => `<a href="${href}" data-link ${isCurrent(href) ? 'aria-current="page"' : ''}>${ic(icon)}<span>${label}</span>${badge ? `<span class="n">${badge}</span>` : ''}</a>`
+const navLink = ([, href, label, icon], badge) => `<a href="${href}" ${href.startsWith('mailto:') ? '' : 'data-link'} ${isCurrent(href) ? 'aria-current="page"' : ''} title="${label}">${ic(icon)}<span class="l">${label}</span>${badge ? `<span class="n">${badge}</span>` : ''}</a>`
+// Who is signed in: the Oriden display name, else the email, else a short id; never the role twice.
+const whoName = () => {
+  const m = state.me
+  const n = String(m.name ?? '').trim()
+  return n && n !== ROLE[m.role] ? n : m.email && m.email !== 'owner@gullylabs.xyz' ? m.email : `Member ${String(m.id ?? '').padStart(3, '0')}`
+}
+const THEME_NEXT = { dark: 'light', light: 'system', system: 'dark' }
+const themeNow = () => localStorage.getItem('team-theme') || 'dark'
+const themeBtn = () => {
+  const t = themeNow()
+  const [, label, icon] = THEMES.find((x) => x[0] === t)
+  return `<button type="button" class="icon-btn" data-themecycle aria-label="Theme: ${label}. Switch to ${THEMES.find((x) => x[0] === THEME_NEXT[t])[1]}" title="Theme: ${label}">${ic(icon)}</button>`
+}
+const navGroups = (badges) => groups().map(([g, items]) => `<div class="ng ${g === 'Help' ? 'ng-help' : ''}" role="group" aria-label="${g}"><span class="gh" aria-hidden="true">${g}</span>${items.map((n) => navLink(n, badges[n[0]])).join('')}</div>`).join('')
 function frame(inner) {
-  const items = allowed()
   const badges = { tasks: state.badges.toReview, payouts: state.badges.payoutsWaiting }
-  const links = items.map((n) => (n ? navLink(n, badges[n[0]]) : '<hr>')).join('').replace(/(<hr>)+$/, '')
-  const extra = `<hr>${navLink(['terms', '/terms', 'Ambassador terms', 'book-open'])}<a href="mailto:team@gullylabs.xyz">${ic('mail')}<span>Help</span></a>`
+  const who = `<a class="who" href="/me" data-link ${isCurrent('/me') ? 'aria-current="page"' : ''} title="Me">${avatar(whoName(), true)}<span class="wn"><b>${esc(whoName())}</b><small>${ROLE[state.me.role]}</small></span></a>`
   return `<div class="app">
-  <aside class="rail"><a class="brand" href="/" data-link><img src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" class="logo on-dark"><img src="/brand/marks/labs-logotype-color.svg" alt="" class="logo on-light"><span>Team</span></a>
-    <nav class="nav" aria-label="Main">${links}${extra}</nav>
-    <div class="rail-foot">${themeSeg()}<div class="who">${ic('user')}<div><b>${esc(state.me.name || state.me.email)}</b><small>${ROLE[state.me.role]}</small></div><button class="icon-btn" data-signout aria-label="Sign out" title="Sign out">${ic('log-out')}</button></div></div>
+  <aside class="rail"><a class="brand" href="/" data-link aria-label="Gully Labs team, Today"><img src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" class="logo on-dark"><img src="/brand/marks/labs-logotype-color.svg" alt="" class="logo on-light"><img src="/brand/marks/labs-mark-reversed.svg" alt="" class="mark on-dark"><img src="/brand/marks/labs-mark-color.svg" alt="" class="mark on-light"><span>Team</span></a>
+    <nav class="nav" aria-label="Main">${navGroups(badges)}</nav>
+    <div class="rail-foot">${who}<div class="foot-row">${themeBtn()}<a class="icon-btn help-ic" href="/terms" data-link aria-label="Ambassador terms" title="Ambassador terms">${ic('book-open')}</a><a class="icon-btn help-ic" href="mailto:team@gullylabs.xyz" aria-label="Help" title="Help">${ic('mail')}</a><button type="button" class="icon-btn" data-railmini aria-label="${document.documentElement.dataset.rail === 'mini' ? 'Show the full menu' : 'Show icons only'}" title="${document.documentElement.dataset.rail === 'mini' ? 'Show the full menu' : 'Show icons only'}">${ic(document.documentElement.dataset.rail === 'mini' ? 'chevron-right' : 'chevron-left')}</button><button class="icon-btn" data-signout aria-label="Sign out" title="Sign out">${ic('log-out')}</button></div></div>
   </aside>
-  <div><header class="top"><a href="/" data-link><img src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" class="logo on-dark"><img src="/brand/marks/labs-logotype-color.svg" alt="" class="logo on-light"></a><span class="row" style="gap:4px"><span class="chip">${ic('user')}${ROLE[state.me.role]}</span><button type="button" class="icon-btn" data-more aria-label="All pages">${ic('layers')}</button></span></header>
+  <div class="page"><header class="top"><a href="/" data-link aria-label="Gully Labs team, Today"><img src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" class="logo on-dark"><img src="/brand/marks/labs-logotype-color.svg" alt="" class="logo on-light"></a><a class="top-who" href="/me" data-link aria-label="Me: ${esc(whoName())}, ${ROLE[state.me.role]}">${avatar(whoName(), true)}</a></header>
   <main id="main">${inner}</main></div>
-  <nav class="tabbar" aria-label="Main">${TABS().map(([href, label, icon]) => `<a href="${href}" data-link ${isCurrent(href.split('#')[0]) && !(href === '/me' && false) ? 'aria-current="page"' : ''}>${ic(icon)}<span>${label}</span></a>`).join('')}</nav>
-  <div class="sheet" id="more"><div class="veil" data-close></div><div class="panel"><nav class="nav" aria-label="All pages">${links}${extra}</nav><div class="rail-foot">${themeSeg()}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div></div></div>
+  <nav class="tabbar" aria-label="Main">${TABS().map(([href, label, icon]) => `<a href="${href}" data-link ${isCurrent(href.split('#')[0]) ? 'aria-current="page"' : ''}>${ic(icon)}<span>${label}</span></a>`).join('')}<button type="button" data-more aria-haspopup="dialog">${ic('menu')}<span>More</span></button></nav>
+  <div class="sheet" id="more" role="dialog" aria-modal="true" aria-label="All pages"><div class="veil" data-close></div><div class="panel">${who}<nav class="nav" aria-label="All pages">${navGroups(badges)}</nav><div class="sheet-foot">${themeSeg()}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div></div></div>
 </div>`
 }
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-themecycle]')) {
+    applyTheme(THEME_NEXT[themeNow()])
+    const b = $('[data-themecycle]')
+    if (b) b.outerHTML = themeBtn()
+    return
+  }
+  const m = e.target.closest('[data-railmini]')
+  if (m) {
+    const mini = document.documentElement.dataset.rail !== 'mini'
+    document.documentElement.dataset.rail = mini ? 'mini' : ''
+    localStorage.setItem('team-rail', mini ? 'mini' : '')
+    m.setAttribute('aria-label', mini ? 'Show the full menu' : 'Show icons only')
+    m.title = m.getAttribute('aria-label')
+    m.innerHTML = ic(mini ? 'chevron-right' : 'chevron-left')
+    requestAnimationFrame(redrawCharts)
+  }
+})
+document.documentElement.dataset.rail = localStorage.getItem('team-rail') === 'mini' ? 'mini' : ''
 document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-more]')) return $('#more')?.classList.add('on')
   if (e.target.closest('[data-close]')) return $('#more')?.classList.remove('on')
@@ -177,7 +201,9 @@ const chip = (s, label) => {
 }
 const TEMPLATE = { submission: ['Submission', 'upload'], listing: ['Listing', 'globe'], forum_post: ['Forum post', 'message-circle'], sign_up: ['Sign-up', 'log-in'], data_entry: ['Data entry', 'table'], social_share: ['Social share', 'share-2'], seo_fix: ['SEO fix', 'search'] }
 // Empty states: one line and a small moving drawing (a dotted path with a marker riding it), never a blank box.
-const empty = (line, action = '') => `<div class="empty"><svg class="art" viewBox="0 0 120 72" fill="none" aria-hidden="true"><path class="d" d="M6 54c18-34 34 8 52-14s28-26 56-22" stroke="var(--line-2)" stroke-width="2" stroke-linecap="round"/><g class="b"><circle cx="58" cy="40" r="7" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="2"/><path d="m55 40 2.2 2.2L61.5 38" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>${line}</span>${action}</div>`
+// One line, never a tall empty box: a small moving drawing (a dotted path with a marker riding it), the sentence, the action.
+const art = () => `<svg class="art" viewBox="0 0 56 28" fill="none" aria-hidden="true"><path class="d" d="M2 22c8-14 14 4 22-6s12-12 30-10" stroke="var(--line-2)" stroke-width="2" stroke-linecap="round"/><g class="b"><circle cx="26" cy="15" r="6" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="2"/><path d="m23.4 15 1.8 1.8 3.4-3.6" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`
+const empty = (line, action = '') => `<div class="empty">${art()}<span class="el">${line}</span>${action}</div>`
 // Tables show 12 rows, then "Show more".
 const body12 = (rows, n = 12) => `<tbody>${rows.slice(0, n).join('')}</tbody>${rows.length > n ? `<tbody hidden data-rest>${rows.slice(n).join('')}</tbody>` : ''}`
 const moreBtn = (count, n = 12) => (count > n ? `<div class="row" style="justify-content:center;padding-top:8px"><button class="btn sm" data-showmore>${ic('chevron-down')}Show ${count - n} more</button></div>` : '')
@@ -195,13 +221,18 @@ const cssVar = (v) => getComputedStyle(document.documentElement).getPropertyValu
 const withAlpha = (c, a) => (/^#[0-9a-f]{6}$/i.test(c) ? c + Math.round(a * 255).toString(16).padStart(2, '0') : c)
 const fmtUnit = (v, unit) => (unit === 'usd' ? usd(Math.round(v * 100)) : Number(v).toLocaleString('en-US'))
 const xOf = (k) => Date.parse(k.length === 7 ? `${k}-15T12:00:00Z` : `${k}T12:00:00Z`) / 1000
-function chart(id, title, series, { kind = 'bars', unit = '', height = 160, x = 'day' } = {}) {
+function chart(id, title, series, { kind = 'bars', unit = '', height = 160, x = 'day', emptyLine = 'Nothing counted yet. It fills in as work is approved.' } = {}) {
   const sum = series.reduce((a, [, v]) => a + v, 0)
   const args = { series, kind, unit, height, x }
   queueMicrotask(() => requestAnimationFrame(() => drawChart(id, args)))
   const fx = (k) => (x === 'month' ? new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(xOf(k) * 1000) : fmtDay(xOf(k) * 1000))
+  // An all-zero range draws no axes: one flat line and one sentence, so a chart is never an empty 0 to 1 grid.
+  if (!sum) {
+    charts.delete(id)
+    return `<figure class="uc uc-none"><figcaption><span class="t">${esc(title)}</span><span class="n mono">${fmtUnit(0, unit)}</span></figcaption><svg class="flat" viewBox="0 0 200 8" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="4" x2="200" y2="4"/></svg><p class="uc-empty">${ic('chart-bar')}${esc(emptyLine)}</p></figure>`
+  }
   return `<figure class="uc"><figcaption><span class="t">${esc(title)}</span><span class="n mono">${fmtUnit(sum, unit)}</span></figcaption>
-  <div class="uc-plot" id="${id}" style="height:${height}px" aria-hidden="true"><div class="sk" style="height:100%"></div></div>${sum ? '' : `<p class="uc-empty">${ic('chart-bar')}Nothing counted yet. It fills in as work is approved.</p>`}
+  <div class="uc-plot" id="${id}" style="height:${height}px" aria-hidden="true"><div class="sk" style="height:100%"></div></div>
   <table class="sr-only"><caption>${esc(title)}</caption><tbody>${series.map(([k, v]) => `<tr><th>${fx(k)}</th><td>${fmtUnit(v, unit)}</td></tr>`).join('')}</tbody></table></figure>`
 }
 function drawChart(id, args) {
@@ -222,11 +253,17 @@ function drawChart(id, args) {
       width: Math.max(120, el.clientWidth),
       height,
       legend: { show: false },
-      padding: [8, 4, 0, 0],
+      padding: [8, 12, 0, 0],
       cursor: { y: false, drag: { x: false, y: false }, points: { size: 8, fill: acc, stroke: acc } },
       scales: { x: { time: true }, y: { range: (_u, _min, max) => [0, Math.max(1, Math.ceil(max * 1.15))] } },
       axes: [
-        { stroke: muted, font, grid: { show: false }, ticks: { show: false }, space: 56, values: (_u, vals) => vals.map(fx) },
+        // a label that would run past either edge of the plot is left out (the gate checks none is cut)
+        { stroke: muted, font, grid: { show: false }, ticks: { show: false }, space: 64, values: (uu, vals) => vals.map((v) => {
+          const lab = fx(v)
+          const px = uu.valToPos(v, 'x')
+          const half = (lab.length * 6.6) / 2
+          return px - half < -40 || px + half > uu.bbox.width / devicePixelRatio ? '' : lab
+        }) },
         { stroke: muted, font, size: 48, space: 32, grid: { stroke: line, width: 1 }, ticks: { show: false }, values: (_u, vals) => vals.map((v) => (Number.isInteger(v) ? fmtUnit(v, unit) : '')) },
       ],
       series: [
@@ -340,13 +377,22 @@ const byDue = (a, b) => (b.overdue - a.overdue) || (a.dueAt ?? Infinity) - (b.du
 const initials = (n) => String(n || '?').split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
 const avatar = (n, me) => `<span class="av ${me ? 'me' : ''}" aria-hidden="true">${esc(initials(n))}</span>`
 function nextUp(next, home) {
+  // Nothing due: one slim strip with the way to find work, never a tall empty card.
   if (!next)
-    return `<section class="card next" aria-labelledby="nx-h"><span class="eyebrow">${ic('circle-check')}Next up</span><h2 id="nx-h">Nothing waiting on you</h2>${empty('Pick up an open task to keep your streak going.', `<a class="btn pri" href="/tasks/open" data-link>${ic('search')}Find open tasks</a>`)}</section>`
+    return `<section class="card next slim" aria-labelledby="nx-h">${art()}<div class="grow"><h2 id="nx-h">Nothing waiting on you</h2><p class="hint">Pick up an open task to keep your streak going.</p></div><a class="btn pri" href="/tasks/open" data-link>${ic('search')}Find open tasks</a></section>`
   const [tl, ti] = TEMPLATE[next.template] ?? [next.template, 'circle-check']
   const label = next.status === 'rejected' ? 'Fix and send again' : 'Send proof'
   return `<section class="card next" aria-labelledby="nx-h"><div class="row"><span class="eyebrow">${ic('circle-check')}Next up</span>${next.dueAt ? `<span class="chip ${next.overdue ? 'bad' : 'acc'} sp">${ic('clock')}${next.overdue ? 'Overdue, ' : 'Due '}${fmtTime(next.dueAt)}</span>` : ''}</div>
   <h2 id="nx-h">${esc(next.title)}</h2><div class="s row">${pmark(next.product)}<span>${esc(product(next.product).name)}</span><span class="chip">${ic(ti)}${tl}</span></div>${stepper(next)}
   <div class="row"><button class="btn pri grow" data-task="${next.id}">${ic('upload')}${label}</button>${home.tasks.open + home.tasks.rejected > 1 ? `<a class="btn" href="/tasks" data-link>${ic('arrow-right')}${home.tasks.open + home.tasks.rejected - 1} more</a>` : ''}</div></section>`
+}
+// A small stat tile: label, number, one line under it, and a 7-day sparkline when the week has data.
+const tile = (icon, label, value, sub, series, cls = '') => `<div class="card tile ${cls}"><span class="k">${ic(icon)}${label}</span><b class="big">${value}</b>${series && total(series) ? sparkSvg(series.map(([, v]) => v), label) : ''}<small>${sub}</small></div>`
+function sparkSvg(vals, label) {
+  const hi = Math.max(...vals, 1)
+  const w = 96
+  const pts = vals.map((v, i) => `${((i / Math.max(1, vals.length - 1)) * (w - 4) + 2).toFixed(1)},${(22 - (v / hi) * 18).toFixed(1)}`).join(' ')
+  return `<svg class="spk" viewBox="0 0 ${w} 24" width="${w}" height="24" role="img" aria-label="${esc(label)}, last ${vals.length} days: ${vals.join(', ')}"><polyline points="${pts}" fill="none" stroke="var(--gl-series-1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pts.split(' ').pop().split(',')[0]}" cy="${pts.split(' ').pop().split(',')[1]}" r="2.5" fill="var(--gl-series-1)"/></svg>`
 }
 async function pageHome() {
   const [home, tasks] = await Promise.all([api('/api/home'), api('/api/tasks')])
@@ -356,24 +402,28 @@ async function pageHome() {
   const rest = tasks.filter((t) => t.status !== 'approved' && t.id !== todo[0]?.id).sort(byDue)
   const amb = state.me.role === 'ambassador'
   const weekTotal = total(home.week)
+  const today = laDay(Date.now())
+  const dueToday = tasks.filter((t) => t.dueAt && t.status !== 'approved' && (t.overdue || laDay(t.dueAt) === today)).length
   const board = home.board.length
     ? `<ol class="board">${home.board.map((r, i) => `<li class="${r.me ? 'me' : ''}"><span class="rank mono">${i + 1}</span>${avatar(r.name, r.me)}<span class="nm">${esc(r.name)}${r.me ? ' <span class="muted">(you)</span>' : ''}<small>${ROLE[r.role]}</small></span><b class="mono">${r.n}</b></li>`).join('')}</ol>`
-    : empty('No approved tasks this week yet. The board fills in as work is approved.')
+    : empty('No approved work this week yet.')
   return `${head('Today', `${home.tasks.overdue ? `${home.tasks.overdue} overdue. ` : ''}Times are Pacific.`, state.areas.manage ? `<button class="btn" data-newtask>${ic('plus')}New task</button>` : '')}
+  ${nextUp(todo[0], home)}
+  <div class="grid g4 tiles">
+    ${tile('clock', 'Due today', dueToday, dueToday ? `${home.tasks.overdue} overdue` : 'Nothing due today')}
+    ${tile('eye', 'In review', home.tasks.submitted, home.tasks.submitted ? 'Waiting for a reviewer' : 'Nothing sent for review')}
+    ${tile('flame', 'Streak', home.streak, `${home.streak === 1 ? 'day' : 'days'} in a row with approved work`, null, 'streak')}
+    ${tile(amb ? 'coins' : 'circle-check', amb ? 'Points this week' : 'Approved this week', weekTotal, amb ? `${home.balance?.total ?? 0} points in total` : weekTotal ? 'Last 7 days' : 'None in the last 7 days', home.week)}
+  </div>
   <div class="grid split today">
     <div class="stack">
-      ${nextUp(todo[0], home)}
-      <div class="card"><h2>${ic('clock')}Your day</h2>${dayline(tasks)}</div>
-      <div class="card"><h2>${ic('circle-check')}Also on your list <a class="sp btn sm" href="/tasks" data-link>${ic('arrow-right')}All tasks</a></h2><div class="list">${rest.length ? rest.slice(0, 6).map(taskRow).join('') : empty('Nothing else waiting.')}</div></div>
+      ${dueToday ? `<div class="card"><h2>${ic('clock')}Your day</h2>${dayline(tasks)}</div>` : ''}
+      ${rest.length ? `<div class="card"><h2>${ic('circle-check')}Also on your list <a class="sp btn sm" href="/tasks" data-link>${ic('arrow-right')}All tasks</a></h2><div class="list">${rest.slice(0, 6).map(taskRow).join('')}</div></div>` : ''}
+      <div class="card feed"><h2>${ic('activity')}Latest</h2><div class="list" id="feed">${feedRows(home.events, true)}</div></div>
     </div>
     <div class="stack">
-      <div class="card">${chart('c-week', amb ? 'Your points this week' : 'Your tasks approved this week', home.week)}</div>
-      <div class="grid g2 mini">
-        <div class="card streak"><span class="k">${ic('flame')}Streak</span><b class="big">${home.streak}</b><small>${home.streak === 1 ? 'day' : 'days'} in a row with approved work</small></div>
-        <div class="card"><span class="k">${ic('eye')}In review</span><b class="big">${home.tasks.submitted}</b><small>${amb ? `${home.balance?.total ?? 0} points in total` : `${weekTotal} approved this week`}</small></div>
-      </div>
+      ${weekTotal ? `<div class="card">${chart('c-week', amb ? 'Your points this week' : 'Your tasks approved this week', home.week, { height: 132 })}</div>` : ''}
       <div class="card"><h2>${ic('users')}Team this week</h2>${board}</div>
-      <div class="card feed"><h2>${ic('activity')}Latest</h2><div class="list" id="feed">${feedRows(home.events, true)}</div></div>
     </div>
   </div>`
 }
@@ -623,7 +673,7 @@ async function pageMe() {
   const m = state.me
   const emp = ['staff', 'seo', 'lead'].includes(m.role)
   const hist = w.history.map((h) => `<tr><td>${fmtTime(h.at)}</td><td><div class="copy"><code>${esc(h.address)}</code></div></td><td>${h.replaced ? `<span class="muted">replaced ${short(h.replaced)}</span>` : ''}</td><td>${chip('verified', 'Signed')}</td></tr>`)
-  const links = allowed().filter((n) => n && n[0] !== 'me').map((n) => `<a class="item" href="${n[1]}" data-link><span class="ic">${ic(n[3])}</span><span class="t">${n[2]}</span>${ic('arrow-right')}</a>`).join('')
+  const links = allowed().filter((n) => n[0] !== 'me' && n[0] !== 'help' && n[0] !== 'terms').map((n) => `<a class="item" href="${n[1]}" data-link><span class="ic">${ic(n[3])}</span><span class="t">${n[2]}</span>${ic('arrow-right')}</a>`).join('')
   return `${head(esc(m.name || m.email), `${ROLE[m.role]}. ${esc(m.email)}`)}
   <div class="grid split"><div class="stack">
     <div class="card stack" id="wallet"><h2>${ic('wallet')}Payout wallet</h2>
@@ -681,12 +731,32 @@ const laMonthNow = () => laDay(Date.now()).slice(0, 7)
 const RUN = { ready: ['Ready to sign', 'acc', 'pencil'], partial: ['Part paid', 'warn', 'clock'], paid: ['Paid', 'good', 'check'], cancelled: ['Cancelled', '', 'x'] }
 const runChip = (s) => `<span class="chip ${RUN[s]?.[1] ?? ''}">${ic(RUN[s]?.[2] ?? 'info')}${RUN[s]?.[0] ?? esc(s)}</span>`
 const checkRow = (ok, label, sub) => `<div class="item"><span class="ic ${ok ? 'ok' : ''}">${ic(ok ? 'check' : 'clock')}</span><span><span class="t">${label}</span>${sub ? `<span class="s">${sub}</span>` : ''}</span>${ok ? chip('done', 'Done') : chip('requested', 'Waiting')}</div>`
-function switchCard(st) {
-  const safeLive = st.base?.code && st.base?.owners > 0
-  return `<div class="card stack"><div class="row"><h2>${ic('lock')}Payout switch</h2><span class="sp">${st.open ? chip('active', 'Payouts open') : chip('requested', 'Payouts open soon')}</span></div>
-  <div class="list">${checkRow(!!st.safe, 'Marketing Safe set', st.safe ? `<code class="mono">${short(st.safe)}</code>` : 'Settings, Safe address on Base')}${checkRow(safeLive, 'Safe created on Base', st.base == null ? 'Base: not read' : st.base.ok === false ? 'Base: not read right now' : safeLive ? `${st.base.owners} owners` : 'No Safe at that address yet')}${checkRow(st.counselSigned, 'Counsel signed the ambassador terms', 'Recorded in Settings')}${checkRow(st.rateUsdPerPoint > 0 && st.capPersonMonthUsd > 0, 'Points rate and monthly cap set', st.rateUsdPerPoint > 0 ? `$${st.rateUsdPerPoint} a point, $${st.capPersonMonthUsd} a person a month` : 'Settings')}</div>
-  <p class="hint">The Safe does not need funds to open payouts. Each run says how much USDC to add before you sign.</p>
-  <button class="btn ${st.open ? 'danger' : 'pri'}" data-popen="${st.open ? 0 : 1}">${ic(st.open ? 'x' : 'check')}${st.open ? 'Close payouts' : 'Open payouts'}</button></div>`
+// The switch's four conditions, as a ring that fills as each one is met (animated from empty on first draw).
+const switchItems = (st) => {
+  const b = st.base
+  const safeOk = !!(b?.verified ?? (b?.code && b?.owners > 0))
+  const safeSub = !b ? 'Waits for the Marketing Safe' : b.ok === false ? `Base did not answer, checked ${ago(b.at ?? Date.now())}. It retries every minute.` : safeOk ? `${b.owners} owner${b.owners === 1 ? '' : 's'}, ${b.threshold} to sign${b.ownedByMaster ? ', owned by the Master Safe' : ''}` : b.code ? 'Not owned by the Master Safe' : 'No Safe at that address on Base yet'
+  return [
+    [!!st.safe, 'Marketing Safe confirmed', st.safe ? `<code class="mono">${short(st.safe)}</code>` : st.registrySafe ? 'One click on the Marketing Safe card' : 'Waits for the registry entry'],
+    [safeOk, 'Safe found on Base', safeSub],
+    [!!st.counselSigned, 'Counsel signed the ambassador terms', st.counselSigned ? 'Recorded' : 'Not yet'],
+    [st.rateUsdPerPoint > 0 && st.capPersonMonthUsd > 0, 'Points rate and monthly cap set', st.rateUsdPerPoint > 0 ? `$${st.rateUsdPerPoint} a point, $${st.capPersonMonthUsd} a person a month` : 'Set them under Points and limits'],
+  ]
+}
+const ring = (done, of) => {
+  const c = 2 * Math.PI * 22
+  return `<svg class="ring" viewBox="0 0 56 56" width="56" height="56" role="img" aria-label="${done} of ${of} done"><circle cx="28" cy="28" r="22" class="rt"/><circle cx="28" cy="28" r="22" class="rv" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${c.toFixed(2)}" data-off="${(c * (1 - done / of)).toFixed(2)}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle">${done}/${of}</text></svg>`
+}
+// draw rings from empty to their value once they are on the page
+const fillRings = () => requestAnimationFrame(() => requestAnimationFrame(() => $$('.ring .rv[data-off]').forEach((c) => c.setAttribute('stroke-dashoffset', c.dataset.off))))
+new MutationObserver(() => $('.ring .rv[data-off]') && fillRings()).observe(document.documentElement, { childList: true, subtree: true })
+function switchCard(st, { counsel = false } = {}) {
+  const items = switchItems(st)
+  const done = items.filter(([ok]) => ok).length
+  return `<div class="card stack sw" id="switch"><div class="sw-head">${ring(done, items.length)}<div class="grow"><h2>${ic('lock')}Payout switch</h2><p class="hint">${st.open ? 'Payouts are open.' : done === items.length ? 'Everything is in place. You can open payouts.' : `${items.length - done} left before payouts can open.`}</p></div>${st.open ? chip('active', 'Open') : chip('requested', 'Closed')}</div>
+  <div class="list checks">${items.map(([ok, label, sub]) => checkRow(ok, label, sub)).join('')}</div>
+  ${counsel ? `<label class="f inline">Counsel sign-off<select data-counsel><option value="0" ${st.counselSigned ? '' : 'selected'}>Not yet</option><option value="1" ${st.counselSigned ? 'selected' : ''}>Signed</option></select></label>` : ''}
+  <div class="row"><button class="btn ${st.open ? 'danger' : 'pri'}" data-popen="${st.open ? 0 : 1}" ${!st.open && done < items.length ? 'disabled' : ''}>${ic(st.open ? 'x' : 'check')}${st.open ? 'Close payouts' : 'Open payouts'}</button><span class="hint">The Safe needs no funds to open. Each run says how much USDC to add.</span></div></div>`
 }
 async function pagePayouts(sub) {
   if (sub) return pageRun(Number(sub))
@@ -908,28 +978,131 @@ document.addEventListener('change', (e) => {
 })
 
 /* ---------------------------------------------------------------- settings */
-async function pageSettings() {
-  const [{ settings: s, connections: c, eventKeys }, st] = await Promise.all([api('/api/settings'), api('/api/payouts/state')])
-  const num = (k, label, hint, step = '1') => `<label class="f">${label}<input name="${k}" type="number" step="${step}" min="0" value="${s[k]}">${hint ? `<span class="hint">${hint}</span>` : ''}</label>`
-  const conn = (ok, label, off, icon) => `<div class="item"><span class="ic">${ic(icon)}</span><span><span class="t">${label}</span>${ok ? '' : `<span class="s">${off}</span>`}</span>${ok ? chip('active', 'Connected') : chip('failed', 'Not connected')}</div>`
-  const keys = state.products.filter((p) => p.url).map((p) => `<tr><td>${pchip(p.id)}</td><td>${eventKeys.includes(p.id) ? chip('active', 'Reports sign-ups') : chip('invited', 'Not connected')}</td><td style="text-align:right"><button class="btn sm" data-ekey="${p.id}">${ic('key')}${eventKeys.includes(p.id) ? 'New key' : 'Make key'}</button></td></tr>`)
-  return `${head('Settings', 'Points, limits and the Safe that pays.')}
-  <div class="grid g2"><div class="card"><h2>${ic('coins')}Points and payouts</h2><div class="form" id="set">
-    ${num('rate_usd_per_point', 'One point in USD', '0 means points cannot be paid out yet.', '0.001')}
-    <div class="grid g2">${num('min_payout_usd', 'Minimum payout, USD', '', '0.01')}${num('hold_days', 'Hold, days', '14 at least.')}</div>
-    <div class="grid g3">${num('points_signup', 'Points, verified sign-up')}${num('points_post', 'Points, approved post')}${num('points_listing', 'Points, approved listing')}</div>
-    <div class="grid g2">${num('cap_points_day', 'Most points a person a day')}${num('cap_points_month', 'Most points a person a month')}</div>
-    <div class="grid g2">${num('cap_payout_month_usd', 'Most USD a person a month', '', '0.01')}${num('cap_batch_usd', 'Most USD in one run', '', '0.01')}</div>
-    <label class="f">Gully Labs marketing Safe, on Base<input name="marketing_safe" value="${esc(s.marketing_safe)}" placeholder="0x…" class="mono"><span class="hint">Payouts come only from this Safe. Another product's Safe is refused.</span></label>
-    <label class="f">Counsel signed the ambassador terms<select name="terms_counsel_ok"><option value="0" ${s.terms_counsel_ok === 1 ? '' : 'selected'}>Not yet</option><option value="1" ${s.terms_counsel_ok === 1 ? 'selected' : ''}>Yes, signed</option></select></label>
-    <button class="btn pri" data-savesettings>${ic('check')}Save settings</button></div></div>
-  <div class="stack">${switchCard(st)}
-  <div class="card stack"><h2>${ic('mail')}Email key (Resend)</h2><p class="hint">Paste the Resend key for the gullylabs.xyz sender. It is stored on the server and never shown again.</p><div class="row">${c.resend ? chip('active', 'Key set') : chip('invited', 'No key')}</div><div class="form" id="mk"><label class="f">New key<input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="re_…" class="mono"></label></div><div class="row"><button class="btn pri" data-mailkey>${ic('key')}Save key</button>${c.resend ? `<button class="btn danger" data-mailkeyclear>${ic('x')}Remove key</button>` : ''}</div></div>
-  <div class="card"><h2>${ic('activity')}Connections</h2><div class="list">${conn(c.oriden, 'Oriden sign-in', 'Sign-in is not set up', 'fingerprint')}${conn(c.base, 'Base, to read payments', 'Paid lines are not marked and the ledger stays empty', 'link')}${conn(c.resend, 'Email, invites and receipts', 'No emails are sent', 'mail')}</div></div>
-  <div class="card"><h2>${ic('log-in')}Sign-up reports</h2><p class="hint" style="margin-bottom:8px">Each product sends its sign-ups with its own key.</p><div class="scroll"><table>${body12(keys, 12)}</table></div>${moreBtn(keys.length)}</div></div></div>`
+// Numeric fields: one height, one top line, the unit inside the box, right-aligned figures. Help text sits under the
+// group, never inside a row.
+const numf = (s, k, label, unit, step = '1') => `<label class="f nf"><span class="fl">${label}</span><span class="inp"><input name="${k}" type="number" inputmode="decimal" step="${step}" min="0" value="${s[k]}" data-pv><span class="u">${unit}</span></span></label>`
+const MARK_DARK = (p) => p.mark || '/brand/marks/labs-mark-reversed.svg'
+// What a run would pay at the settings on screen, from the real balances the server sent (no sample figures).
+function previewCalc(f, ins) {
+  const rate = Number(f.rate_usd_per_point) || 0
+  const hold = Number(f.hold_days) || 0
+  const minC = Math.round((Number(f.min_payout_usd) || 0) * 100)
+  const capM = Math.round((Number(f.cap_payout_month_usd) || 0) * 100)
+  const capRun = Math.round((Number(f.cap_batch_usd) || 0) * 100)
+  let amb = 0
+  let paidN = 0
+  let heldN = 0
+  for (const a of ins.ambassadors) {
+    const young = a.recent.filter(([age]) => age < hold).reduce((x, [, v]) => x + v, 0)
+    const c = Math.min(Math.floor(Math.max(0, a.net - young) * rate * 100 + 1e-6), Math.max(0, capM - a.paidMonthCents))
+    if (c <= 0) continue
+    if (c < minC) heldN++
+    else (amb += c), paidN++
+  }
+  const all = amb + ins.employeeMonthCents
+  return { amb, all, run: capRun ? Math.min(all, capRun) : all, over: capRun > 0 && all > capRun, paidN, heldN }
 }
+const onePerson = (f, n) => {
+  const c = Math.floor(n * (Number(f.rate_usd_per_point) || 0) * 100 + 1e-6)
+  const cap = Math.round((Number(f.cap_payout_month_usd) || 0) * 100)
+  const out = cap ? Math.min(c, cap) : c
+  return { cents: out, capped: cap > 0 && c > cap, under: out < Math.round((Number(f.min_payout_usd) || 0) * 100) }
+}
+function previewHtml(f, ins) {
+  const n = Number($('[data-pvn]')?.value ?? 1000) || 0
+  const one = onePerson(f, n)
+  const r = previewCalc(f, ins)
+  return `<p class="pv-line">An ambassador with <b class="mono">${n.toLocaleString('en-US')}</b> points gets <b class="mono">${usd(one.cents)}</b>${one.capped ? ' (the monthly cap)' : ''}${one.under ? ', under the minimum, so it waits' : ''}.</p>
+  <div class="pv-nums"><div><span class="k">This month's run</span><b class="mono big">${usd(r.run)}</b><small>${r.over ? 'Cut to the per-run limit' : 'Before the per-run limit'}</small></div><div><span class="k">Ambassadors</span><b class="mono big">${usd(r.amb)}</b><small>${r.paidN} paid, ${r.heldN} under the minimum</small></div><div><span class="k">Monthly pay</span><b class="mono big">${usd(ins.employeeMonthCents)}</b><small>${ins.employees} ${ins.employees === 1 ? 'person' : 'people'}</small></div></div>`
+}
+let liveTimer = 0
+async function pageSettings() {
+  const [{ settings: s, connections: c, eventKeys, registry, insights: ins }, st] = await Promise.all([api('/api/settings'), api('/api/payouts/state')])
+  state.settingsIns = ins
+  state.liveOk = null
+  clearInterval(liveTimer)
+  liveTimer = setInterval(pollLive, 60_000)
+  queueMicrotask(() => setTimeout(pollLive, 50))
+  const b = st.base
+  const reg = registry.marketing
+  const safeRows = reg
+    ? `<div class="list checks">${checkRow(!!b?.code, 'Contract on Base', b?.ok === false ? 'Base did not answer. It retries every minute.' : b?.code ? 'Safe code found' : 'Nothing deployed at this address')}${checkRow(!!b?.ownedByMaster, 'Owned by the Master Safe', registry.master ? `<code class="mono">${short(registry.master)}</code>` : 'The registry does not list the Master Safe')}${checkRow(b?.threshold >= 1, 'Signatures needed', b?.threshold ? `${b.threshold} of ${b.owners}` : 'Not read')}</div>`
+    : ''
+  const safeCard = `<div class="card stack" id="safe"><div class="row"><h2>${ic('wallet')}Marketing Safe</h2><span class="sp">${st.safe && reg && st.safe.toLowerCase() === reg.toLowerCase() ? chip('active', 'Confirmed') : b?.verified ? chip('verified', 'Found on Base') : chip('requested', 'Waiting')}</span></div>
+    ${reg ? `<div class="copy addr">${pmarkBase()}<code>${esc(reg)}</code>${copyBtn(reg)}</div>${safeRows}<p class="hint" data-checked="${b?.at ?? ''}">From the Gully registry. Read on Base ${b?.at ? ago(b.at) : 'just now'}.</p>
+    <div class="row">${st.safe && st.safe.toLowerCase() === reg.toLowerCase() ? '' : `<button class="btn pri" data-confirmsafe ${b?.verified ? '' : 'disabled'}>${ic('check')}Use this Safe for payouts</button>`}<a class="btn" href="https://app.safe.global/home?safe=base:${esc(reg)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}Open in Safe</a></div>
+    ${st.safe && st.safe.toLowerCase() !== reg.toLowerCase() ? `<div class="note warn">${ic('circle-alert')}<div>The saved Safe <code class="mono">${short(st.safe)}</code> is not the one in the registry. Use the registry Safe.</div></div>` : ''}`
+    : `<div class="note warn">${ic('circle-alert')}<div>The Gully registry does not list the Marketing Safe yet, so there is nothing to confirm. It shows here, read from Base, once the registry entry ships.</div></div>${st.safe ? `<div class="copy addr"><code>${esc(st.safe)}</code></div>` : ''}`}</div>`
+  const groupsHtml = `<fieldset><legend>Points per action</legend><div class="fgrid">${numf(s, 'points_signup', 'Verified sign-up', 'pts')}${numf(s, 'points_post', 'Approved post', 'pts')}${numf(s, 'points_listing', 'Approved listing', 'pts')}</div></fieldset>
+    <fieldset><legend>Points limits</legend><div class="fgrid">${numf(s, 'cap_points_day', 'Per person a day', 'pts')}${numf(s, 'cap_points_month', 'Per person a month', 'pts')}</div></fieldset>
+    <fieldset><legend>Money</legend><div class="fgrid">${numf(s, 'rate_usd_per_point', 'One point', 'USD', '0.001')}${numf(s, 'min_payout_usd', 'Minimum payout', 'USD', '0.01')}${numf(s, 'hold_days', 'Hold', 'days')}${numf(s, 'cap_payout_month_usd', 'Per person a month', 'USD', '0.01')}${numf(s, 'cap_batch_usd', 'Per run', 'USD', '0.01')}</div><p class="hint">Hold is 14 days at least. At $0 a point, points cannot be paid out.</p></fieldset>`
+  const prods = state.products.filter((p) => p.url).sort((x, y) => eventKeys.includes(y.id) - eventKeys.includes(x.id) || x.name.localeCompare(y.name))
+  const prodTiles = prods.map((p) => {
+    const on = eventKeys.includes(p.id)
+    const ser = ins.signups[p.id] ?? [0, 0, 0, 0, 0, 0, 0]
+    const n = ser.reduce((a, v) => a + v, 0)
+    return `<div class="pt ${on ? 'on' : ''}"><span class="pm">${pmarkLg(p)}</span><span class="pn"><b>${esc(p.name)}</b><small>${on ? `${n} in 7 days` : 'Not connected'}</small></span>${on ? (n ? sparkSvg(ser, `${p.name} sign-ups`) : '<span class="flat-s" aria-hidden="true"></span>') : ''}<button class="btn sm" data-ekey="${p.id}" aria-label="${on ? 'New' : 'Make a'} sign-up key for ${esc(p.name)}">${ic('key')}${on ? 'New key' : 'Make key'}</button></div>`
+  })
+  const conn = (k, label, icon) => `<div class="cx" data-cx="${k}"><span class="dot"></span>${ic(icon)}<span class="cl"><b>${label}</b><small data-cxnote>Checking</small></span><small class="ago" data-cxat></small></div>`
+  return `${head('Settings', 'Points, limits and the Safe that pays.')}
+  <div class="grid g2 eq">${switchCard(st, { counsel: true })}${safeCard}</div>
+  <div class="grid g2 eq">
+    <div class="card stack"><div class="row"><h2>${ic('coins')}Points and limits</h2></div><div class="form" id="set">${groupsHtml}</div><div class="row"><button class="btn pri" data-savesettings>${ic('check')}Save settings</button><span class="hint" data-dirty></span></div></div>
+    <div class="card stack" id="pv"><div class="row"><h2>${ic('activity')}What this pays</h2><label class="f inline nf sp"><span class="fl">Example</span><span class="inp"><input type="number" min="0" step="100" value="1000" data-pvn aria-label="Example points"><span class="u">pts</span></span></label></div><div id="pv-out">${previewHtml(s, ins)}</div>${chart('c-pts', 'Points issued, last 14 days', ins.pointsDaily, { height: 112, emptyLine: 'No points issued in the last 14 days.' })}</div>
+  </div>
+  <div class="card stack"><div class="row"><h2>${ic('activity')}Connections</h2><button class="btn sm sp" data-cxnow>${ic('refresh-cw')}Check now</button></div>
+    <div class="cxs">${conn('oriden', 'Oriden sign-in', 'fingerprint')}${conn('base', 'Base, reads payments', 'link')}${conn('resend', 'Email, invites and receipts', 'mail')}</div>
+    <div class="row mk" id="mk"><label class="f grow">Resend key for the gullylabs.xyz sender<input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.resend ? 'Key set. Paste a new one to replace it' : 're_'}" class="mono"></label><button class="btn" data-mailkey>${ic('key')}Save key</button>${c.resend ? `<button class="btn danger" data-mailkeyclear>${ic('x')}Remove</button>` : ''}</div>
+    <p class="hint">The key is kept on the server and never shown again.</p></div>
+  <div class="card"><div class="row" style="margin-bottom:12px"><h2>${ic('log-in')}Sign-up reports</h2><span class="hint sp">${eventKeys.length} of ${prods.length} products send sign-ups with their own key</span></div><div class="pts">${prodTiles.join('')}</div></div>`
+}
+// both themes of a product mark at 28 px (the official files, from the hub's list)
+const pmarkLg = (p) => {
+  const d = esc(MARK_DARK(p))
+  const l = esc(p.markLight || p.mark || '/brand/marks/labs-mark-color.svg')
+  return d === l ? `<img src="${d}" alt="" width="28" height="28">` : `<img class="on-dark" src="${d}" alt="" width="28" height="28"><img class="on-light" src="${l}" alt="" width="28" height="28">`
+}
+const pmarkBase = () => `<img src="/brand/marks/chain-base.svg" alt="Base" title="Base" width="20" height="20" class="pmark">`
+async function pollLive(force) {
+  if (location.pathname !== '/settings' || document.hidden) return clearInterval(liveTimer)
+  let r
+  try {
+    r = await api(`/api/settings/live${force ? '?force=1' : ''}`)
+  } catch {
+    return
+  }
+  const NAMES = { oriden: 'Oriden sign-in', base: 'Base', resend: 'Email' }
+  for (const [k, v] of Object.entries(r.checks)) {
+    const el = $(`[data-cx="${k}"]`)
+    if (!el) continue
+    el.classList.toggle('ok', v.ok)
+    el.classList.toggle('bad', !v.ok)
+    $('[data-cxnote]', el).textContent = v.ok ? (v.note ?? 'Connected') : v.why
+    $('[data-cxat]', el).dataset.at = v.at
+    const was = state.liveOk?.[k]
+    if (was != null && was !== v.ok) toast(v.ok ? `${NAMES[k]} is connected again` : `${NAMES[k]} stopped answering: ${v.why}`, { kind: v.ok ? 'good' : 'warning' })
+  }
+  state.liveOk = Object.fromEntries(Object.entries(r.checks).map(([k, v]) => [k, v.ok]))
+  tickAgo()
+  if (force) toast('Connections checked', { kind: 'info', ms: 1800 })
+}
+const tickAgo = () => $$('[data-at]').forEach((e) => e.dataset.at && (e.textContent = `checked ${ago(Number(e.dataset.at))}`))
+setInterval(tickAgo, 10_000)
+document.addEventListener('input', (e) => {
+  if (!e.target.closest('[data-pv], [data-pvn]') || !state.settingsIns) return
+  const f = formData($('#set'))
+  $('#pv-out').innerHTML = previewHtml(f, state.settingsIns)
+  const d = $('[data-dirty]')
+  if (d) d.textContent = 'Not saved yet'
+})
+document.addEventListener('change', (e) => {
+  const c = e.target.closest('[data-counsel]')
+  if (c) act(() => api('/api/settings', { terms_counsel_ok: Number(c.value) }), c.value === '1' ? 'Counsel sign-off saved' : 'Counsel sign-off cleared', render)
+})
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-savesettings]')) return act(() => api('/api/settings', formData($('#set'))), 'Settings saved', render)
+  if (e.target.closest('[data-cxnow]')) return pollLive(true)
+  if (e.target.closest('[data-confirmsafe]')) return act(() => api('/api/settings/confirm-safe', {}), 'Marketing Safe confirmed for payouts', render)
   if (e.target.closest('[data-mailkey]')) {
     const inp = $('#mk input[name=key]')
     const v = inp.value.trim()

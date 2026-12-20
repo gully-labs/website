@@ -174,8 +174,12 @@ test('chain reads: Safe code and owners, USDC check, transfer logs (no network)'
     return { ok: true, json: async () => ({ result: h(method, params) }) }
   }
   const owners2 = '0x' + '20'.padStart(64, '0') + '2'.padStart(64, '0') + 'a'.repeat(128)
-  assert.deepEqual(await readSafe({ address: SAFE, rpcUrl: 'https://rpc.test/base', fetchImpl: fake((m) => ({ eth_chainId: '0x2105', eth_getCode: '0x6080', eth_call: owners2 })[m]) }), { ok: true, code: true, owners: 2 })
-  assert.deepEqual(await readSafe({ address: SAFE, rpcUrl: 'https://rpc.test/base', fetchImpl: fake((m) => ({ eth_chainId: '0x2105', eth_getCode: '0x' })[m]) }), { ok: true, code: false, owners: 0 }, 'a predicted Safe that was never created')
+  const MASTER = '0xeeCCcDeCf535d68C85C9db20277060799B432697'
+  const ownersOf = (...a) => '0x' + '20'.padStart(64, '0') + a.length.toString(16).padStart(64, '0') + a.map((x) => x.slice(2).toLowerCase().padStart(64, '0')).join('')
+  const safeRpc = (list, th) => fake((m, ps) => (m === 'eth_call' ? (ps[0].data === '0xe75235b8' ? '0x' + th.toString(16).padStart(64, '0') : ownersOf(...list)) : { eth_chainId: '0x2105', eth_getCode: '0x6080' }[m]))
+  assert.deepEqual(await readSafe({ address: SAFE, rpcUrl: 'https://rpc.test/base', fetchImpl: safeRpc([MASTER], 1) }), { ok: true, code: true, owners: 1, ownerList: [MASTER.toLowerCase()], threshold: 1 }, 'the Marketing Safe: one owner, the Master Safe, threshold 1')
+  assert.equal((await readSafe({ address: SAFE, rpcUrl: 'https://rpc.test/base', fetchImpl: safeRpc([MASTER, '0x' + '1'.repeat(40)], 2) })).threshold, 2)
+  assert.deepEqual(await readSafe({ address: SAFE, rpcUrl: 'https://rpc.test/base', fetchImpl: fake((m) => ({ eth_chainId: '0x2105', eth_getCode: '0x' })[m]) }), { ok: true, code: false, owners: 0, ownerList: [], threshold: 0 }, 'a predicted Safe that was never created')
   assert.equal((await readSafe({ address: SAFE, rpcUrl: 'https://rpc.test/base', fetchImpl: fake((m) => ({ eth_chainId: '0x1' })[m]) })).ok, false, 'not Base')
   assert.equal((await readSafe({ address: SAFE, rpcUrl: '' })).ok, false)
   // retired domains are refused before any request: Railhaus is rpc.railhaus.xyz, never rpc.gullyrpc.xyz
@@ -243,4 +247,63 @@ test('the Command Center endpoints stay off without a long token', async () => {
   } finally {
     await new Promise((r) => app.server.close(r))
   }
+})
+
+test('Settings: the Marketing Safe comes from the registry, is read on Base and confirmed in one click; live checks; insights', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'team-reg-'))
+  const MKT = '0xCf59D67205ccCb93ac15F9B15074b15E64a2952B'
+  const MASTER = '0xeeCCcDeCf535d68C85C9db20277060799B432697'
+  const regFile = path.join(dir, 'registry.json')
+  fs.writeFileSync(regFile, JSON.stringify({ source: 'test', sha256: 'ab'.repeat(32), labs: { safes: { 8453: MKT }, masterSafe: { 8453: MASTER } } }))
+  let owners = [MASTER]
+  let up = true
+  const word = (a) => a.slice(2).toLowerCase().padStart(64, '0')
+  const fetchImpl = async (u, o) => {
+    if (String(u).endsWith('/.well-known/openid-configuration')) return { ok: true, status: 200, json: async () => ({}) }
+    if (!up) throw new Error('down')
+    const { method, params } = JSON.parse(o.body)
+    const result = method === 'eth_chainId' ? '0x2105' : method === 'eth_blockNumber' ? '0x10' : method === 'eth_getCode' ? '0x6080' : params[0].data === '0xe75235b8' ? '0x' + '1'.padStart(64, '0') : '0x' + '20'.padStart(64, '0') + owners.length.toString(16).padStart(64, '0') + owners.map(word).join('')
+    return { ok: true, json: async () => ({ result }) }
+  }
+  const app = createApp({ DATA_DIR: dir, TEAM_DEV_LOGIN: '1', TEAM_OWNER_SUB: 'owner-sub', TEAM_BASE_URL: 'https://team.gullylabs.xyz', TEAM_BASE_RPC: 'https://rpc.test/base', TEAM_REGISTRY_FILE: regFile }, { fetchImpl })
+  await new Promise((r) => app.server.listen(0, '127.0.0.1', r))
+  const base = `http://127.0.0.1:${app.server.address().port}`
+  try {
+    const r0 = await fetch(`${base}/auth/dev?as=owner@gullylabs.xyz`, { redirect: 'manual' })
+    const cookie = r0.headers.get('set-cookie').split(';')[0]
+    const me = await (await fetch(`${base}/api/me`, { headers: { cookie } })).json()
+    const o = (p, body) => fetch(base + p, body === undefined ? { headers: { cookie } } : { method: 'POST', headers: { cookie, 'content-type': 'application/json', 'x-csrf': me.csrf }, body: JSON.stringify(body) })
+    const st = await (await o('/api/payouts/state')).json()
+    assert.equal(st.safe, null, 'nothing saved yet')
+    assert.equal(st.registrySafe, MKT)
+    assert.deepEqual([st.base.verified, st.base.ownedByMaster, st.base.threshold], [true, true, 1], 'read on Base before it is confirmed: never "not read" while the Safe exists')
+    const set = await (await o('/api/settings')).json()
+    assert.deepEqual([set.registry.marketing, set.registry.master], [MKT, MASTER])
+    assert.ok(Array.isArray(set.insights.pointsDaily) && set.insights.pointsDaily.length === 14)
+    const live = await (await o('/api/settings/live?force=1')).json()
+    assert.deepEqual([live.checks.oriden.ok, live.checks.base.ok, live.checks.resend.ok], [true, true, false])
+    assert.ok(live.checks.base.at > 0 && /Block 16/.test(live.checks.base.note))
+    // a Safe the Master Safe does not own is refused
+    owners = ['0x' + '1'.repeat(40)]
+    assert.equal((await o('/api/settings/confirm-safe', {})).status, 409)
+    owners = [MASTER]
+    const ok = await (await o('/api/settings/confirm-safe', {})).json()
+    assert.equal(ok.safe, MKT)
+    assert.equal((await (await o('/api/payouts/state')).json()).safe, MKT, 'confirmed with one click, nothing pasted')
+    up = false
+    assert.equal((await o('/api/settings/live?force=1').then((r) => r.json())).checks.base.ok, false, 'a Base outage shows as not answering')
+  } finally {
+    await new Promise((r) => app.server.close(r))
+  }
+})
+
+test('the owner row takes the Oriden name and verified email at sign-in (no "Owner / Owner" footer)', () => {
+  const db = openDb()
+  const id = c.ensureOwner(db, T0, { sub: 'owner-sub' })
+  assert.equal(one(db, 'select name from members where id = ?', id).name, '')
+  c.memberForSignIn(db, T0, { sub: 'owner-sub', email: 'boss@gullylabs.xyz', emailVerified: true, name: 'Sam Rivera' })
+  const m = one(db, 'select name, email from members where id = ?', id)
+  assert.deepEqual([m.name, m.email], ['Sam Rivera', 'boss@gullylabs.xyz'])
+  c.memberForSignIn(db, T0, { sub: 'owner-sub', email: 'x@y.z', emailVerified: true, name: 'Other' })
+  assert.equal(one(db, 'select name from members where id = ?', id).name, 'Sam Rivera', 'a real name is never overwritten')
 })
