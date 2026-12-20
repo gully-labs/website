@@ -124,11 +124,12 @@ test('the page: dark by default, Follow on X first, Open app to app.gullylabs.xy
 
 test('owner 2026-12-20 (hub, hybrid A+B): every product the registry lists as active has a card on the shelf, each once', async () => {
   const home = list.products.filter((p) => p.home).map((p) => p.name)
-  assert.deepEqual(home, ['RouterHouse', 'Gully Core', 'PeddleSwap', 'Peddles', 'Tendra', 'Oriden', 'Zayden', 'Morion', 'Morion Safe', 'Railhaus', 'Cairn', 'HolderMaps', 'Gully Security', 'kre8', 'Swoop Ads', 'ICEKUT'])
+  assert.deepEqual(home, ['RouterHouse', 'Gully Core', 'PeddleSwap', 'Peddles', 'Tendra', 'Oriden', 'Zayden', 'Morion', 'Morion Safe', 'Railhaus', 'Cairn', 'Gully Security', 'kre8', 'Swoop Ads', 'ICEKUT'])
   const active = registry.products.filter((r) => ['live', 'launching', 'soon'].includes(r.status) && !list.excluded[r.id]).map((r) => r.id)
   for (const id of active) assert.ok(list.products.some((p) => p.registry === id && p.home), `${id}: active in the registry but no card`)
   const g = Object.fromEntries(list.products.filter((p) => p.home).map((p) => [p.id, p.group]))
-  assert.deepEqual([g.routerhouse, g.gullycore, g.peddleswap, g.peddles, g.gullypay, g.oriden, g.zayden, g.morion, g.morionsafe, g.gullyrpc, g.cairn, g.holdermaps, g.gullysecurity, g.kre8, g.swoop, g.icekut], ['trade', 'trade', 'trade', 'trade', 'pay', 'identity', 'ai', 'chain', 'chain', 'chain', 'data', 'data', 'data', 'creators', 'creators', 'creators'])
+  assert.deepEqual([g.routerhouse, g.gullycore, g.peddleswap, g.peddles, g.gullypay, g.oriden, g.zayden, g.morion, g.morionsafe, g.gullyrpc, g.cairn, g.gullysecurity, g.kre8, g.swoop, g.icekut], ['trade', 'trade', 'trade', 'trade', 'pay', 'identity', 'ai', 'chain', 'chain', 'chain', 'data', 'data', 'creators', 'creators', 'creators'])
+  assert.ok(!list.products.some((p) => p.name === 'HolderMaps'), 'HolderMaps is retired: the Holder Map lives in Zayden (owner 2026-12-20)')
   assert.equal(list.products.find((p) => p.id === 'morionsafe').part, 'morion', 'Morion Safe sits under Morion in the Products menu')
   assert.ok(!list.products.some((p) => p.name === 'Gully Studio'), 'Gully Studio is replaced by ICEKUT')
   // Tendra is drawn with the Tendra kit (the old Gully Pay cube is gone); Railhaus with its frozen kit's app icon (live since 2026-12-18)
@@ -136,9 +137,9 @@ test('owner 2026-12-20 (hub, hybrid A+B): every product the registry lists as ac
   assert.equal(list.products.find((p) => p.id === 'gullyrpc').mark.dark, 'railhaus-app-icon.svg')
   assert.ok(!fs.existsSync(new URL('../public/corp/marks/gullypay-mark.svg', import.meta.url)))
   const html = await renderCorporate('<title>t</title>', { doc: { generatedAt: '2026-12-18T04:01:00Z', products: [], totals: [], events: [], issues: [] }, analytics: false })
-  assert.match(html, /Sixteen products in seven groups\./)
+  assert.match(html, /Fifteen products in seven groups\./)
   const plain = html.slice(html.indexOf('<ul class="plain">'), html.indexOf('</ul>', html.indexOf('<ul class="plain">')))
-  assert.equal((plain.match(/<li>/g) || []).length, 16)
+  assert.equal((plain.match(/<li>/g) || []).length, 15)
 })
 
 test('owner pick 2026-12-18 (Shelf): fixed 16:9 stage scaled to fit, phones stacked; honest charts and live events', () => {

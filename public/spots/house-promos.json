@@ -10,7 +10,6 @@
     { "id": "multisig", "title": "Gully Multisig", "line": "Shared wallets for teams on Gully Chain and more.", "href": "https://gullymultisig.xyz", "logo": "gully-multisig" },
     { "id": "swoop", "title": "Swoop Ads", "line": "Sponsor or earn with ads that respect readers.", "href": "https://swoopads.xyz", "logo": "swoop" },
     { "id": "chain", "title": "Gully Chain", "line": "An L3 built for apps that need low fees.", "href": "https://gullychain.xyz", "logo": "gully-chain" },
-    { "id": "holder-maps", "title": "Holder Maps", "line": "See who holds a token, as a bubble map.", "href": "https://holdermaps.xyz", "logo": "holder-maps" },
     { "id": "tracker", "title": "Stock tracker", "line": "Compare tokenized stocks with their market price.", "href": "https://gullylabs.xyz/tracker", "logo": "gully-labs" }
   ]
 }

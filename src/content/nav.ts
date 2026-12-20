@@ -66,7 +66,7 @@ export const FOOTER_COLUMNS: FooterColumnDef[] = [
       { label: 'Oriden', to: '/products/gully-id', icon: 'fingerprint-pattern' },
       { label: PAY_NAME, to: '/products/pay', icon: 'credit-card' },
       { label: 'Railhaus', to: '/products/rpc', icon: 'server' },
-      { label: 'HolderMaps', to: '/products/holders', icon: 'map' },
+      { label: 'Holder Map', href: 'https://askzayden.xyz/x/holders', icon: 'map' },
       { label: 'Gully Security', to: '/products/security', icon: 'shield-check' },
       { label: 'Zayden', to: '/products/ai', icon: 'sparkles' },
       { label: 'Morion Safe', to: '/products/safe', icon: 'vault' },
