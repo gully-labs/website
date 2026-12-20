@@ -57,12 +57,3 @@ test('main button order', () => {
   assert.equal(swapCta({ ...ok, side: 'sell' }).label, 'Review sell')
 })
 
-test('quote proxy: the requested slippage is 1 to 500 bps, else the 50 bps default', async () => {
-  const { slippageFrom, SLIPPAGE_BPS } = await import('../server/jupiter.mjs')
-  assert.equal(slippageFrom('30'), 30)
-  assert.equal(slippageFrom('500'), 500)
-  assert.equal(slippageFrom('501'), SLIPPAGE_BPS)
-  assert.equal(slippageFrom('0'), SLIPPAGE_BPS)
-  assert.equal(slippageFrom('2.5'), SLIPPAGE_BPS)
-  assert.equal(slippageFrom(null), SLIPPAGE_BPS)
-})

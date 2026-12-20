@@ -23,8 +23,8 @@ const CARDS: { slug: DocSlug; title: string; note: string }[] = [
 ]
 
 const PRODUCTS: { slug: DocSlug; title: string; note: string }[] = [
-  { slug: 'solana', title: 'Solana', note: 'xStocks in the tracker, Holder Map, Solana Pay and Jupiter swaps.' },
-  { slug: 'swaps', title: 'Swaps', note: 'LI.FI on EVM chains, Jupiter on Solana, the region check and fees.' },
+  { slug: 'solana', title: 'Solana', note: 'xStocks in the tracker, Holder Map, Solana Pay and RouterHouse swaps.' },
+  { slug: 'swaps', title: 'Swaps', note: 'Routed by RouterHouse on every chain, the region check and fees.' },
   { slug: 'holder-map', title: 'Holder Map', note: 'Who really holds a token, clusters and the launch health score.' },
   { slug: 'gully-ai', title: 'Zayden', note: 'Answers from our docs and live data, with a source on every fact.' },
   { slug: 'telegram', title: 'Telegram bot', note: '@GullyLabsBot: gaps, launches, alerts with Mute, and the Mini App.' },

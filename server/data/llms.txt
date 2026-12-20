@@ -10,8 +10,8 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Gap movers and gap index](https://docs.gullylabs.xyz/api) (live): Lists the stock tokens whose gap has moved most over the last hour or day, and a single gap index across the tracker.
 - [Stock pages](https://gullylabs.xyz/tracker) (live): Gives every tracked stock token its own page with price against fair price, the gap chart, pool depth, contracts, swap, alerts and its Holder Map.
 - [Public tracker API](https://docs.gullylabs.xyz/api) (live): A read-only JSON API for the tracker, open without a key; a key raises the rate limit.
-- [In-page stock token swaps](https://docs.gullylabs.xyz/swaps) (live): Lets a visitor swap into or out of a stock token from its page, routed by LI.FI on Robinhood Chain and BNB Chain and by Jupiter on Solana. The visitor's own wallet signs everything.
-- [Solana xStocks coverage](https://docs.gullylabs.xyz/solana) (live): Extends the tracker to Solana xStocks, with the Holder Map, Solana Pay payments and Jupiter swaps on the same chain.
+- [In-page stock token swaps](https://docs.gullylabs.xyz/swaps) (live): Lets a visitor swap into or out of a stock token from its page, routed by RouterHouse on Robinhood Chain, BNB Chain and Solana, with its fair-price check on stock tokens. The visitor's own wallet signs everything.
+- [Solana xStocks coverage](https://docs.gullylabs.xyz/solana) (live): Extends the tracker to Solana xStocks, with the Holder Map, Solana Pay payments and RouterHouse swaps on the same chain.
 - [Gap alerts](https://docs.gullylabs.xyz/plans-alerts) (live): Tells a signed-in user, by signed webhook or Telegram, when a stock token's gap crosses a line they set.
 - [API plans (Free, Pro, Business)](https://gullylabs.xyz/pricing) (live): Paid tiers of the tracker API that raise the per-key rate limit, add alerts and monitors, and lengthen history. Paid by crypto, with no custody.
 - [Embeddable tracker widget](https://gullylabs.xyz/widget) (live): Puts live tracker data on any web page from one script tag: a ticker, a one-stock badge, a table of the widest gaps, or a Holder Map frame.
@@ -29,7 +29,7 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Merchant checkout](https://tendrahq.xyz/docs) (live): Lets any workspace run its own non-custodial crypto checkout, paid straight into its own wallets, for a transaction fee only.
 - [Fee split and no-stuck-funds guards](https://tendrahq.xyz/docs) (live): Collects the merchant fee inside the payment through Request Network's ERC20FeeProxy on stablecoins, with guards so funds can never end up stuck in the proxy.
 - [One-click Safe deployment](https://tendrahq.xyz/docs) (live): Deploys a Safe multisig at the same address on another chain from inside the app, with the user's own wallet signing.
-- [AI Security Scan](https://gullylabs.xyz/security) (live): A self-serve automated scan of a deployed contract, a Solidity repository, an upload or a web2 codebase. It is an AI review only until the static-tools worker runs, and is never called an audit.
+- [Security Scan](https://gullylabs.xyz/security) (live): A self-serve automated scan of a deployed contract, a Solidity repository, an upload or a web2 codebase. What it can run right now is shown live at https://gullysecurity.xyz/engine. It is never called an audit.
 - [Published scan reports](https://gullylabs.xyz/security/reports) (live): Scan reports can be published and read as web pages, with findings, locations and draft proofs of concept.
 - [Contract monitors](https://docs.gullylabs.xyz/gully-security) (live): Watches a contract and tells you by Telegram or signed webhook when a privileged change happens.
 - [Security Review](https://gullylabs.xyz/security) (live): People on the team read the code in scope and write up what they find. Quoted per project after a request.

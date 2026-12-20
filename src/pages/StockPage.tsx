@@ -25,7 +25,7 @@ import { BestPriceNow } from '../components/tracker/BestPriceNow'
 import { HolderMap } from '../components/holders/HolderMap'
 import { HoldersChip } from '../components/holders/HoldersChip'
 import { TokenLogo } from '../components/logos/TokenLogo'
-import { feeText, jupiterFeeText } from '../components/swap/swapConfig'
+import { feeText, solanaFeeText } from '../components/swap/swapConfig'
 import { GullySpot } from '../components/GullySpot'
 import { stockSeo } from '../content/seoPages'
 import { fillCopy, STOCK_COPY } from '../content/stockCopy'
@@ -257,9 +257,9 @@ function Body({ data, row }: { data: Tracker; row: TrackerRow }) {
         <h2 id="how-swaps-work" className="m-0 mb-4 font-display text-h4 font-bold uppercase">{STOCK_COPY.headings.swaps}</h2>
         <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-5">
           {[
-            { q: 'Who runs the swap?', a: row.chain === 'solana' ? `The swap card asks Jupiter, Solana's swap aggregator, for the best route among the Solana exchanges that trade ${row.symbol ?? row.ticker} and has it build the transaction; your wallet signs it and those exchanges carry it out.` : `The swap card is LI.FI's widget. LI.FI looks for the best route among the exchanges on ${CHAIN_NAME[row.chain] ?? row.chain} that trade ${row.ticker} and builds the transaction; those exchanges carry it out.` },
+            { q: 'Who runs the swap?', a: `RouterHouse, a Gully Labs product, compares the exchanges on ${CHAIN_NAME[row.chain] ?? row.chain} that trade ${row.symbol ?? row.ticker}, checks the price against the stock’s reference, and builds and simulates the transaction. Your wallet signs it and those exchanges carry it out. Gully Labs never holds your funds.` },
             STOCK_COPY.faq[0],
-            { q: 'What does it cost?', a: `The quote shows the network fee, the exchange fees and the expected slippage before you confirm. ${row.chain === 'solana' ? jupiterFeeText() : feeText()}` },
+            { q: 'What does it cost?', a: `The quote shows the network fee, the exchange fees and the expected slippage before you confirm. ${row.chain === 'solana' ? solanaFeeText() : feeText()}` },
             { q: STOCK_COPY.faq[1].q, a: fillCopy(STOCK_COPY.faq[1].a, { ticker: row.ticker }) },
           ].map((f) => (
             <div key={f.q} className="flex flex-col gap-2 rounded-card border border-line bg-surface p-5">

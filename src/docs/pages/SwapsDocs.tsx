@@ -1,5 +1,5 @@
 import { LivePulse } from '../../components/tracker/LivePulse'
-import { feeText, jupiterFeeText } from '../../components/swap/swapConfig'
+import { feeText, solanaFeeText } from '../../components/swap/swapConfig'
 import type { ReactNode } from 'react'
 import { ChainLogo } from '../../components/logos/ChainLogo'
 import { IntegrationLogo } from '../../components/logos/IntegrationLogo'
@@ -11,8 +11,7 @@ const sections = [
   { id: 'what', title: 'Swaps on stock pages' },
   { id: 'depth', title: 'Pool depth now' },
   { id: 'gates', title: 'Before a swap is shown' },
-  { id: 'evm', title: 'EVM chains: LI.FI' },
-  { id: 'solana', title: 'Solana: Jupiter' },
+  { id: 'routing', title: 'Routed by RouterHouse' },
   { id: 'fees', title: 'Fees' },
   { id: 'custody', title: 'What we never do' },
 ]
@@ -23,11 +22,8 @@ const Chip = ({ logo, children }: { logo: ReactNode; children: ReactNode }) => (
     {children}
   </span>
 )
-const LIFI = (
-  <Chip logo={<IntegrationLogo id="lifi" name="LI.FI" size={14} decorative />}>LI.FI</Chip>
-)
-const JUPITER = (
-  <Chip logo={<IntegrationLogo id="jupiter" name="Jupiter" size={14} decorative />}>Jupiter</Chip>
+const RH = (
+  <Chip logo={<IntegrationLogo id="routerhouse" name="RouterHouse" size={14} decorative />}>RouterHouse</Chip>
 )
 const DEXSCREENER = (
   <Chip logo={<IntegrationLogo id="dexscreener" name="DexScreener" size={14} decorative />}>DexScreener</Chip>
@@ -42,10 +38,10 @@ const SOLANA = CHAIN('solana', 'Solana')
 const GEO = `curl https://api.gullylabs.xyz/api/geo
 # { "country": "DE", "allowed": true, "reason": "ok" }`
 
-const JUP = `curl "https://api.gullylabs.xyz/api/solana/jupiter/quote?ticker=AAPL&side=buy&with=USDC&amount=25"
-# { "quote": { "id", "side", "inSymbol", "outSymbol", "inAmount", "outAmount", "minOut",
-#   "priceImpactPct", "route": [{ "label", "percent" }], "platformFee", "feeNote",
-#   "slippageBps", "expiresAt" } }`
+const ORDER = `curl "https://api.routerhouse.xyz/v1/quote?chainId=4663&inputToken=0x0000000000000000000000000000000000000000&outputToken=<stock token>&amount=10000000000000000"
+# { "inAmount", "outAmount", "minOutAmount", "priceImpactBps", "route", "venues",
+#   "routerFee", "platformFee", "fairPrice": { "verdict", "text" }, "expiresAt" }
+# /v1/order with &taker=<your wallet> adds exact-amount "approvals" and a simulated "transaction".`
 
 export function SwapsDocs() {
   return (
@@ -53,14 +49,14 @@ export function SwapsDocs() {
       slug="swaps"
       eyebrow="PRODUCTS · SWAPS"
       title="Swaps"
-      description="How swaps work on Gully Labs stock pages: LI.FI on Robinhood Chain and BNB Chain, Jupiter on Solana, the region check (GET /api/geo), the Jupiter proxy, fees, and why your wallet signs everything."
-      lead="Each stock page can swap into or out of its token, right beside the gap. The routing is LI.FI on EVM chains and Jupiter on Solana; your own wallet signs every transaction."
+      description="How swaps work on Gully Labs stock pages: every swap is routed by RouterHouse on Robinhood Chain, BNB Chain and Solana, with its fair-price check, the region check (GET /api/geo), fees, and why your wallet signs everything."
+      lead="Each stock page can swap into or out of its token, right beside the gap. RouterHouse routes every swap and checks the price against the stock’s reference first; your own wallet signs every transaction."
       sections={sections}
     >
       <Section id="what" title="Swaps on stock pages">
         <P>
-          Open a token from the <Ext href="https://gullylabs.xyz/tracker">tracker</Ext> and its page has a swap card. On {ROBINHOOD} and {BNB} it pays with the chain’s native coin (ETH or BNB) through {LIFI}; on {SOLANA} it buys or sells the
-          xStock with SOL or USDC through {JUPITER}. The card sits next to the live gap so you can see the fair price before you trade.
+          Open a token from the <Ext href="https://gullylabs.xyz/tracker">tracker</Ext> and its page has a swap card. On {ROBINHOOD} and {BNB} it pays with the chain’s native coin (ETH or BNB); on {SOLANA} it buys or sells the xStock with SOL or
+          USDC. {RH} routes all of them. The card sits next to the live gap so you can see the fair price before you trade.
         </P>
         <P>Swaps are executed by third-party exchanges. The token is issued by a third party that can pause, block or change it; it tracks the stock but is not the share itself.</P>
       </Section>
@@ -77,7 +73,7 @@ export function SwapsDocs() {
       <Section id="gates" title="Before a swap is shown">
         <P>Three checks run before any swap code is even loaded:</P>
         <List>
-          <li>The token is on a chain we can route: {ROBINHOOD} or {BNB} ({LIFI}), or {SOLANA} ({JUPITER}).</li>
+          <li>The token is on a chain {RH} routes: {ROBINHOOD}, {BNB} or {SOLANA}.</li>
           <li>
             Your region may see it. The page asks <C>GET /api/geo</C>, which reads the country Cloudflare attaches to the request; no third-party geo service is called. The United States and comprehensively sanctioned countries (Cuba, Iran, North
             Korea, Syria) are not offered swaps. If the country cannot be told (no header, unknown, Tor), the swap is not shown; if the check itself fails, the page fails closed too.
@@ -88,46 +84,35 @@ export function SwapsDocs() {
         <P>A blocked or unknown region still sees the gap, a gap alert button and the pool on {DEXSCREENER}: never a dead end. The country is a guess from the IP address, not identity.</P>
       </Section>
 
-      <Section id="evm" title="EVM chains: LI.FI">
+      <Section id="routing" title="Routed by RouterHouse">
         <P>
-          On {ROBINHOOD} and {BNB} the card is the {LIFI} widget, locked to the token’s chain and connected to the site’s own wallet connection. Nothing is executed from here.
+          The card asks {RH} (<C>api.routerhouse.xyz</C>) for a quote, comparing the exchanges on the token’s chain. Before your wallet is asked, RouterHouse builds the order with your wallet as the taker and simulates it. The card then checks it
+          calls only the RouterHouse router and approves only the exact amount you sell. Nothing stays approved after the swap.
         </P>
-      </Section>
-
-      <Section id="solana" title="Solana: Jupiter">
         <P>
-          On {SOLANA} the card asks this site for a {JUPITER} quote and an unsigned transaction, so the browser talks only to gullylabs.xyz. Your wallet signs and sends it. The proxy applies the same region check (it answers <C>451</C> where swaps are
-          not offered), caches quotes and limits the rate:
+          Stock tokens get a fair-price check: RouterHouse compares the price with the stock’s reference (the official price while the US market is open; a perp-implied price from Cairn while it is closed) and refuses to build an order
+          outside its band. The quote shows the verdict in plain words.
         </P>
-        <Fields
-          head={['Route', 'Limit', 'What it does']}
-          rows={[
-            ['GET /api/solana/jupiter/quote', '20 a minute per IP', 'A quote to buy the xStock with SOL or USDC, or sell it back; cached 10 s per pair and amount'],
-            ['POST /api/solana/jupiter/swap', '6 a minute per IP', 'Turns a quote (valid 60 s) into an unsigned transaction for your wallet: { quoteId, userPublicKey }'],
-            ['Slippage', '0.5%', 'Every quote states its minimum out and its price impact'],
-          ]}
-        />
-        <CodeBlock lang="bash" code={JUP} />
+        <CodeBlock lang="bash" code={ORDER} />
         <P>
           More on Solana coverage: <DocLink to="solana">Solana</DocLink>.
         </P>
       </Section>
 
       <Section id="fees" title="Fees">
-        <P>Any fee Gully Labs adds is set by Gully Labs on the server and stated in the quote before you confirm. Exchanges and networks charge their own fees and slippage on top. What this build of the site says:</P>
+        <P>RouterHouse takes its router fee (0.15 % at outside exchanges). Any Gully Labs fee is set at build time, paid in the same transaction to the Gully Labs treasury Safe, and shown in the quote before you confirm. Exchanges and networks charge their own fees and slippage on top. What this build of the site says:</P>
         <Fields
           head={['Route', 'Router', 'Gully Labs fee on this build']}
           rows={[
-            [<>{ROBINHOOD}, {BNB}</>, LIFI, feeText()],
-            [SOLANA, JUPITER, jupiterFeeText()],
+            [<>{ROBINHOOD}, {BNB}</>, RH, feeText()],
+            [SOLANA, RH, solanaFeeText()],
           ]}
         />
-        <P>On Solana the fee and its recipient come from the same server-side record for the quote and the swap, so a page cannot ask for a different fee or recipient. A swap with no usable fee account carries no fee, and the quote says so.</P>
       </Section>
 
       <Section id="custody" title="What we never do">
         <Callout label="NON-CUSTODIAL">
-          Gully Labs never holds your funds or your keys. Quotes and unsigned transactions come from {LIFI} or {JUPITER} through our pages and proxy; your wallet signs and sends every transaction. Swaps are information and tooling, not investment advice.
+          Gully Labs never holds your funds or your keys. Quotes and unsigned, simulated transactions come from {RH}; your wallet signs and sends every transaction. Swaps are information and tooling, not investment advice.
         </Callout>
       </Section>
     </DocPage>

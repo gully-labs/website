@@ -370,14 +370,11 @@ console.log('\n# Sourcify first: full, partial, none')
   check('report target with a Sourcify match validates; a bad match value does not', schema.validateReport({ ...fullReport, target: t }).ok && !schema.validateReport({ ...fullReport, target: { ...t, sourceMatch: 'exact' } }).ok, schema.validateReport({ ...fullReport, target: t }).errors.join('; '))
 }
 
-console.log('\n# Gully Chain Testnet: bytecode-only (no verification service)')
+console.log('\n# Gully Chain Testnet is retired (2026-12-17): not offered')
 {
   const { resolveChain, CHAINS: SC } = await import('../server/security/chains.mjs')
-  const { SCAN_CHAINS, normaliseInput } = await import('../server/security-contract.mjs')
-  check('gully and 485590 resolve to Gully Chain Testnet; offered in the scan form', resolveChain('gully') === 485590 && resolveChain(485590) === 485590 && SC[485590].explorer === 'https://testnet.gullyscan.xyz' && SCAN_CHAINS.some((c) => c.key === 'gully') && normaliseInput({ kind: 'address', chain: 'gully', address: ADDR_UNVERIFIED }).ok)
-  const n = hits.etherscan
-  const g = await fetchAddress(485590, ADDR_UNVERIFIED)
-  check('a Gully Chain contract: Etherscan skipped (it does not cover the chain), bytecode read over the RPC, not verified', !g.verified && g.bytecode === BYTECODE && hits.etherscan === n && g.attempts.find((a) => a.provider === 'etherscan')?.outcome === 'skipped: Etherscan does not cover this chain', JSON.stringify(g.attempts))
+  const { SCAN_CHAINS } = await import('../server/security-contract.mjs')
+  check('485590 and "gully" no longer resolve and are not in the scan form', resolveChain('gully') == null && resolveChain(485590) == null && !SC[485590] && !SCAN_CHAINS.some((c) => c.key === 'gully'))
 }
 
 console.log('\n# report schema validation (negative)')

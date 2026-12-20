@@ -12,7 +12,7 @@ import { ProductMark } from '../../brand/ProductMark'
 import { TokenLogo } from '../logos/TokenLogo'
 import { copyWithToast } from '../ui/toast'
 import { newTab } from '../LayoutNav'
-import { feeText, jupiterFeeText } from '../swap/swapConfig'
+import { feeText, solanaFeeText } from '../swap/swapConfig'
 import { xPost } from '../../lib/share'
 import { ageText } from '../../lib/tracker'
 import { getJson, holdersCardUrl, holdersCsvUrl, holdersPagePath, holdersPath, INFRA_KINDS, useHolderMap, type HealthPartId, type HolderFrame, type HolderLabelKind, type HolderMapOk, type HolderNode, type WalletDetail } from '../../lib/holders'
@@ -1472,7 +1472,7 @@ function Trade({ m, embed, tradeHref, onTrade, pageUrl }: { m: HolderMapOk; embe
   // Legacy maps of the retired partner launchpad (kind 'deepcore-launch') open the explorer like any token.
   const href = embed ? pageUrl : (tradeHref ?? (generic || launch ? m.token.url : `/tracker/${m.chain.key}/${sym}#swap`))
   const external = embed || /^https?:/.test(href)
-  const note = generic || launch ? 'Opens the block explorer; Gully Labs has no swap for this token.' : m.chain.key === 'solana' ? jupiterFeeText() : feeText()
+  const note = generic || launch ? 'Opens the block explorer; Gully Labs has no swap for this token.' : m.chain.key === 'solana' ? solanaFeeText() : feeText()
   return (
     <div className="flex flex-col gap-2 rounded-[12px] border border-line-strong p-4" style={{ background: K.night }} data-holder-trade>
       <p className="m-0 text-[14px] leading-[1.5] text-ink">

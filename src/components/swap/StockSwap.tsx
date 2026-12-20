@@ -3,16 +3,15 @@ import { BellRing, CircleHelp, Globe, ChartLine, Loader2 } from 'lucide-react'
 import { NewTabMark } from '../LayoutLinks'
 import { newTab } from '../LayoutNav'
 import type { TrackerRow } from '../../lib/tracker'
-import { feeText, jupiterFeeText, NATIVE_SYMBOL, SWAP_CHAIN_ID } from './swapConfig'
+import { feeText, solanaFeeText, NATIVE_SYMBOL, SWAP_CHAIN_ID } from './swapConfig'
 
-/* The swap card on a stock page. Three gates before the LI.FI widget's chunk is even fetched:
-   1. the chain is one LI.FI serves (Robinhood Chain, BNB Chain);
+/* The swap card on a stock page, routed by RouterHouse (owner 2026-12-20). Three gates before the swap chunk is fetched:
+   1. the chain is one RouterHouse serves here (Robinhood Chain, BNB Chain, Solana);
    2. GET /api/geo says this region may see it (server/geo.mjs; fails closed when it cannot be read);
    3. the visitor ticks "I understand" under the notice (remembered in this browser only). */
 
-const SwapWidget = lazy(() => import('./SwapWidget'))
-// Solana stock pages swap through Jupiter instead of LI.FI, behind the same three gates.
-const JupiterSwap = lazy(() => import('./JupiterSwap'))
+const EvmSwap = lazy(() => import('./EvmSwap'))
+const SolanaSwap = lazy(() => import('./SolanaSwap'))
 
 const ACK_KEY = 'gully-swap-ack-v1'
 const readAck = () => {
@@ -111,9 +110,9 @@ export function StockSwap({ row, alerts }: { row: TrackerRow; alerts?: string })
   return (
     <div className="flex flex-col gap-4">
       <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[13px] leading-[1.55] text-muted">
-        <li>Swaps are routed by {solana ? 'Jupiter' : 'LI.FI'} and executed by third-party exchanges. Your wallet signs every transaction; Gully Labs never holds your funds.</li>
+        <li>Swaps are routed by RouterHouse, a Gully Labs product, which checks the price against the stock’s reference first; third-party exchanges execute them. Your wallet signs every transaction; Gully Labs never holds your funds.</li>
         <li>{row.ticker} is a token issued by a third party that can pause, block or change it. It tracks {row.name} stock but is not the share itself, and it is not available to US persons.</li>
-        <li>Information only, not investment advice. Prices move, and swaps carry fees and slippage. {solana ? jupiterFeeText() : feeText()}</li>
+        <li>Information only, not investment advice. Prices move, and swaps carry fees and slippage. {solana ? solanaFeeText() : feeText()}</li>
       </ul>
       <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-input border border-line-strong px-4 text-[14px] text-ink hover:border-gold">
         <span className="-my-2 -ml-3 grid size-11 shrink-0 place-items-center">
@@ -137,17 +136,10 @@ export function StockSwap({ row, alerts }: { row: TrackerRow; alerts?: string })
             </p>
           }
         >
-          {/* Full card width: the widget's own 24px padding lines up with the card's. */}
-          {solana ? (
-            <JupiterSwap row={row} />
-          ) : (
-            <div className="-mx-6 -mb-6 overflow-hidden rounded-b-card border-t border-line">
-              <SwapWidget chainId={chainId} token={row.token} chain={row.chain} ticker={row.ticker} />
-            </div>
-          )}
+          {solana ? <SolanaSwap row={row} /> : <EvmSwap chainId={chainId} token={row.token} chain={row.chain} ticker={row.ticker} symbol={row.symbol ?? row.ticker} nativeSymbol={NATIVE_SYMBOL[row.chain]} />}
         </Suspense>
       )}
-      {!ack && <p className="m-0 text-[12px] text-faint">Tick the box to load the swap. {solana ? `Pay with USDC or SOL through Jupiter, or sell ${row.ticker} back.` : `Pay with ${NATIVE_SYMBOL[row.chain]} or any token LI.FI routes on this chain, or sell ${row.ticker} back.`}</p>}
+      {!ack && <p className="m-0 text-[12px] text-faint">Tick the box to load the swap. {solana ? `Pay with USDC or SOL, or sell ${row.ticker} back. Routed by RouterHouse.` : `Pay with ${NATIVE_SYMBOL[row.chain]}, or sell ${row.ticker} back. Routed by RouterHouse.`}</p>}
     </div>
   )
 }

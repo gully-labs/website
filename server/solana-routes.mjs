@@ -8,14 +8,13 @@
 //   GET  /api/solana/pay/find?quote=<id>       Solana Pay: signatures that touched the quote's reference
 //                                              key (newest first); the page then posts one to the usual
 //                                              verify endpoint. Rate limited per IP.
-//   GET  /api/solana/jupiter/quote?…           Jupiter quote proxy (jupiter.mjs), geo-gated.
-//   POST /api/solana/jupiter/swap {quoteId, userPublicKey}   Jupiter swap transaction, geo-gated.
+//   (The Jupiter quote/swap proxy is gone, owner 2026-12-20: Solana stock swaps are routed by RouterHouse,
+//   which the page asks directly; /api/solana/jupiter/* now answers 404.)
 
 import { clientIp, json, readJson } from './http.mjs'
 import { findQuote } from './billing.mjs'
 import { findByReference } from './solana-pay.mjs'
 import { isSolanaAddress, solanaRpc } from './solana.mjs'
-import { handleJupiterQuote, handleJupiterSwap } from './jupiter.mjs'
 
 const READ_METHODS = new Set(['getLatestBlockhash', 'getSignatureStatuses', 'getBalance', 'getTokenAccountsByOwner', 'getAccountInfo'])
 const SEND_METHODS = new Set(['sendTransaction'])
@@ -110,7 +109,5 @@ export async function handleSolana(req, res, url, geo) {
   const p = url.pathname
   if (p === '/api/solana/rpc') return handleRpc(req, res)
   if (p === '/api/solana/pay/find') return handleFind(req, res, url)
-  if (p === '/api/solana/jupiter/quote') return handleJupiterQuote(req, res, url, geo)
-  if (p === '/api/solana/jupiter/swap') return handleJupiterSwap(req, res, geo)
   return false
 }
