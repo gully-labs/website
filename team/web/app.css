@@ -304,7 +304,7 @@ a.item:hover { background: var(--surface-2); }
 .foot-row .icon-btn::before { content: ''; position: absolute; inset: -2px; }
 .foot-row .help-ic { display: none; }
 /* shorter screens: group names become hairlines and Help moves into the footer icons */
-@media (max-height: 899px) and (min-width: 861px) {
+@media (max-height: 939px) and (min-width: 861px) {
   .ng .gh { font-size: 0; line-height: 0; padding: 0; margin: 2px 12px 4px; border-top: 1px solid var(--line); }
   .ng:first-child .gh { display: none; }
   .ng-help { display: none; }
