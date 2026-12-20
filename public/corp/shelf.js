@@ -309,9 +309,17 @@
   /* ---------------------------------------------------------------- header, drawer, footer */
   const X_URL = 'https://x.com/Gully_Labs', APP_URL = 'https://app.gullylabs.xyz/'
   const xBtn = () => `<img class="on-dark" src="${M}x-black.png" alt="" width="16" height="16"><img class="on-light" src="${M}x-white.png" alt="" width="16" height="16">`
-  const coLinks = [['https://gullylabs.xyz/about', 'briefcase', 'About Gully Labs', 'Who we are'], ['mailto:team@gullylabs.xyz', 'mail', 'Contact', 'team@gullylabs.xyz'], ['https://status.gullylabs.xyz/', 'activity', 'Status', 'Every service, live'], ['https://docs.gullylabs.xyz/', 'book-open', 'Docs', 'Build with our APIs']]
+  // The Company menu (owner 2026-12-20, "nothing buried"): server/data/home-menu.json, resolved on the server against the
+  // registry and the footer catalog (server/home-menu.mjs) and inlined as #labs-menu. A row whose host the registry still
+  // calls planned (Teams, Verify) is a "Soon" row with no link, never a link that fails; it turns into a link by itself.
+  let MENU = []
+  try { MENU = JSON.parse(document.getElementById('labs-menu')?.textContent || '[]') } catch {}
+  const coRow = (r) => {
+    const inner = `<span class="ib">${I(r.icon, 's16')}</span><span class="tx">${esc(r.label)}<small>${esc(r.line)}</small></span>${r.status === 'soon' ? chip('soon', 'Soon') : ''}`
+    return r.href ? `<a href="${esc(r.href)}"${r.ext ? ' target="_blank" rel="noopener"' : ''} data-reach="${esc(r.id)}">${inner}</a>` : `<span class="mi soon" role="note" aria-label="${esc(`${r.label}: soon. ${r.line}`)}" data-reach="${esc(r.id)}" data-tip="${esc(`${r.label} opens soon`)}">${inner}</span>`
+  }
+  const coMenu = (h = 'h4') => MENU.map((g) => `<div class="grp"><${h}>${I(g.icon, 's16')}${esc(g.title)}</${h}>${g.rows.map(coRow).join('')}</div>`).join('')
   const statLinks = [['volume', 'chart-line', 'Volume', 'Swaps and payments, 24 h, 7 d or 30 d'], ['locked', 'lock', 'Value locked', 'Pools on mainnets'], ['fees', 'scale', 'Fees', 'What the products earn, 30 d'], ['stack', 'activity', 'How it fits, live', 'The stack and the newest swap on chain']]
-  const sub = (rows) => rows.map(([h, ic, t, s]) => `<a href="${h}"${/^http/.test(h) ? ' target="_blank" rel="noopener"' : ''}><span class="ib">${I(ic, 's16')}</span><span>${t}<small>${s}</small></span></a>`).join('')
   const stSub = () => statLinks.map(([k, ic, t, s]) => `<button class="mi" type="button" data-goto="${k}"><span class="ib">${I(ic, 's16')}</span><span>${t}<small>${s}</small></span></button>`).join('')
   // One row per product: its mark, name, one line, and a short status chip unless it is live. A product whose site
   // answers is a link (new tab); one that has no site yet is a button that opens its card here. Never href="#".
@@ -341,7 +349,7 @@
       <ul class="nav">
         <li><button type="button" aria-expanded="false" aria-controls="m1" data-menu="m1">${I('layout-grid', 's16')}Products${I('chevron-down', 's16 chev')}</button><div class="menu wide" id="m1" role="group" aria-label="Products"><div class="cols">${prodMenu()}</div></div></li>
         <li><button type="button" aria-expanded="false" aria-controls="m2" data-menu="m2">${I('chart-line', 's16')}Stats${I('chevron-down', 's16 chev')}</button><div class="menu" id="m2" role="group" aria-label="Stats">${stSub()}</div></li>
-        <li><button type="button" aria-expanded="false" aria-controls="m3" data-menu="m3">${I('briefcase', 's16')}Company${I('chevron-down', 's16 chev')}</button><div class="menu" id="m3" role="group" aria-label="Company">${sub(coLinks)}</div></li>
+        <li class="co"><button type="button" aria-expanded="false" aria-controls="m3" data-menu="m3">${I('briefcase', 's16')}Company${I('chevron-down', 's16 chev')}</button><div class="menu wide" id="m3" role="group" aria-label="Company"><div class="cols">${coMenu()}</div></div></li>
       </ul>
       <div class="acts">
         <button class="btn icon" type="button" data-theme-toggle aria-label="Theme">${I('moon')}</button>
@@ -350,7 +358,7 @@
         <button class="btn icon burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Menu" data-burger>${I('menu')}</button>
       </div></div>`
     const dr = document.querySelector('[data-drawer]')
-    dr.innerHTML = `${prodMenu('h3')}<div class="grp"><h3>${I('chart-line', 's16')}Stats</h3>${stSub()}</div><div class="grp"><h3>${I('briefcase', 's16')}Company</h3>${sub(coLinks)}</div>
+    dr.innerHTML = `${prodMenu('h3')}<div class="grp"><h3>${I('chart-line', 's16')}Stats</h3>${stSub()}</div>${coMenu('h3')}
       <div class="cta"><a class="btn solid" href="${X_URL}" target="_blank" rel="noopener">${xBtn()}Follow @Gully_Labs on X</a><a class="btn" href="${APP_URL}" target="_blank" rel="noopener">${I('arrow-up-right', 's16')}Open app</a></div>`
     document.querySelector('[data-foot]').innerHTML = `<div class="wrap"><img class="on-dark" src="${M}labs-mark-reversed.svg" alt="" width="20" height="20"><img class="on-light" src="${M}labs-mark-color.svg" alt="" width="20" height="20"><span>© 2026 Gully Labs</span>
       <a href="mailto:team@gullylabs.xyz">${I('mail', 's16')}team@gullylabs.xyz</a><a href="https://status.gullylabs.xyz/" target="_blank" rel="noopener">${I('activity', 's16')}Status</a><a href="https://docs.gullylabs.xyz/" target="_blank" rel="noopener">${I('book-open', 's16')}Docs</a>
