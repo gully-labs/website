@@ -11,7 +11,7 @@ const sections = [
   { id: 'map', title: 'What integrates how' },
   { id: 'widgets', title: 'Holders, prices, badges' },
   { id: 'id', title: 'Sign in with Oriden' },
-  { id: 'pay', title: 'Payments: Gully Pay' },
+  { id: 'pay', title: 'Payments: Tendra' },
   { id: 'chain', title: 'Gully Core' },
   { id: 'security', title: 'Security reports' },
   { id: 'coming', title: 'Coming to npm' },
@@ -40,22 +40,22 @@ const SCRIPT = `<!-- no build step: one script tag, served from embed.gullylabs.
 
 const ID = `<!-- Sign in with Oriden: the hosted SDK, no package -->
 <div id="gully-signin"></div>
-<script src="https://gullyid.xyz/sdk/v1.js" onload="
-  const gid = GullyID.init({ clientId: 'your-client-id', redirectUri: location.origin + '/' })
+<script src="https://oriden.xyz/sdk/v1.js" onload="
+  const gid = Oriden.init({ clientId: 'your-client-id', redirectUri: location.origin + '/' })
   gid.renderButton(document.getElementById('gully-signin'), { onSignIn: (session) => console.log(session) })
   // or gid.signIn({ mode: 'popup' | 'redirect' | 'passkey' })
 "></script>
 
-<!-- Or the plain OIDC code flow with PKCE against the issuer https://gullyid.xyz: the id_token carries the user's
-     wallet and .gully name; verify it on your backend with the issuer's JWKS (/.well-known/openid-configuration). -->`
+<!-- Or the plain OIDC code flow with PKCE against the issuer https://gullyid.xyz (the issuer and passkey domain keep
+     that name so existing sign-ins keep working): the id_token carries the user's wallet; verify it on your backend with the issuer's JWKS (/.well-known/openid-configuration). -->`
 
-const PAY = `# Gully Pay is a public HTTP API: checkout, pay links, x402 micropayments, signed webhooks.
+const PAY = `# Tendra is a public HTTP API (served on gullypay.xyz): checkout, pay links, x402 micropayments, signed webhooks.
 curl https://gullypay.xyz/api/x402/status        # networks, assets, schemes
 # Create a checkout from your server with your merchant key, send the buyer to the returned URL,
 # and read the signed webhook when it is paid: https://tendrahq.xyz/docs`
 
-const CHAIN = `// Gully Chain Testnet (chain id 485590) was retired on 2026-12-15: its RPC no longer answers.
-// A new chain opens soon; its chain object will be published here and in @gullylabs/chain.`
+const CHAIN = `// Morion testnet: chain id 7878787 (an Arbitrum Orbit L3 on Arbitrum Sepolia). Testnet only.
+// RPC, explorer, faucet and the chain object for viem: https://docs.morionhq.xyz`
 
 export function IntegrateDocs() {
   return (
@@ -76,7 +76,7 @@ export function IntegrateDocs() {
             ['Stock token tracker', <><C>@gullylabs/tracker</C> and <C>@gullylabs/widget</C> on npm, the script, or the REST API</>, <DocLink to="sdk">SDK</DocLink>],
             ['Gully Score badge', 'An SVG badge and a widget, no package', <DocLink to="badges">Badges</DocLink>],
             ['Oriden', 'Hosted sign-in script or plain OIDC + PKCE', <Ext href="https://oriden.xyz/developers">Oriden sign-in</Ext>],
-            ['Gully Pay', 'Public HTTP API: checkout, pay links, x402, webhooks', <Ext href="https://tendrahq.xyz/docs">tendrahq.xyz/docs</Ext>],
+            ['Tendra', 'Public HTTP API: checkout, pay links, x402, webhooks', <Ext href="https://tendrahq.xyz/docs">tendrahq.xyz/docs</Ext>],
             ['Gully Core', 'Contracts, addresses and SDK from its own docs', <Ext href="https://docs.gullycore.xyz/">docs.gullycore.xyz</Ext>],
             ['Gully Security', 'Public reports and scans on gullysecurity.xyz; the website API for scores', <DocLink to="gully-security">Gully Security</DocLink>],
           ]}
@@ -103,15 +103,15 @@ export function IntegrateDocs() {
       <Section id="id" title="Sign in with Oriden">
         <CodeBlock lang="html" code={ID} />
         <P>
-          Create the client in the <Ext href="https://oriden.xyz/developers/console">Oriden console</Ext>. The hosted script at <C>https://gullyid.xyz/sdk/v1.js</C> draws the official button and runs the flow; the id_token carries the user's wallet and{' '}
+          Create the client in the <Ext href="https://oriden.xyz/developers/console">Oriden console</Ext>. The hosted script at <C>https://oriden.xyz/sdk/v1.js</C> draws the official button and runs the flow; the id_token carries the user's wallet and{' '}
           <C>.gully</C> name. Guide: <Ext href="https://oriden.xyz/developers">Oriden sign-in</Ext>.
         </P>
       </Section>
 
-      <Section id="pay" title="Payments: Gully Pay">
+      <Section id="pay" title="Payments: Tendra">
         <CodeBlock lang="bash" code={PAY} />
         <P>
-          Gully Pay is the payment gateway for every Gully product: checkout, pay links, merchant stores, x402 micropayments and signed webhooks, paid to your own wallets. The REST docs, keys and webhook signing are at{' '}
+          Tendra is the payment gateway for every Gully product: checkout, pay links, merchant stores, x402 micropayments and signed webhooks, paid to your own wallets. The REST docs, keys and webhook signing are at{' '}
           <Ext href="https://tendrahq.xyz/docs">tendrahq.xyz/docs</Ext>.
         </P>
       </Section>
@@ -119,8 +119,8 @@ export function IntegrateDocs() {
       <Section id="chain" title="Gully Core">
         <CodeBlock lang="js" code={CHAIN} />
         <P>
-          The Gully Chain testnet (chain <C>485590</C>) is retired. Contract addresses, ABIs, the bridge, <C>.gully</C> names, account abstraction and the Gully Core launchpad and DEX core are documented for builders at{' '}
-          <Ext href="https://docs.gullychain.xyz/">docs.gullychain.xyz</Ext>; Gully Core itself, on its five mainnets and the testnet, at <Ext href="https://docs.gullycore.xyz/">docs.gullycore.xyz</Ext>.
+          Gully Core, the DEX core and launchpad on its five mainnets, is documented for builders at <Ext href="https://docs.gullycore.xyz/">docs.gullycore.xyz</Ext>. The Morion testnet (chain <C>7878787</C>, testnet only) is documented at{' '}
+          <Ext href="https://docs.morionhq.xyz/">docs.morionhq.xyz</Ext>.
         </P>
       </Section>
 
@@ -133,17 +133,17 @@ export function IntegrateDocs() {
 
       <Section id="coming" title="Coming to npm">
         <P>
-          These SDKs exist in the products' own repositories and are published to npm with the Gully Chain mainnet release; until then this page gives no install line for them, and their products integrate through the hosted scripts and APIs above.
+          These SDKs exist in the products' own repositories and are published to npm when each product's npm organisation is set up; until then this page gives no install line for them, and their products integrate through the hosted scripts and APIs above.
         </P>
         <List>
           <li>
-            <C>@gullylabs/chain</C>: Gully Chain for viem (chain objects, every address and ABI, launchpad, swap, <C>.gully</C> names, passkey accounts, bridge, indexer, cross-chain buys). Today: <Ext href="https://docs.gullycore.xyz/">docs.gullycore.xyz</Ext>.
+            Gully Core for viem (chain objects, every address and ABI, launchpad, swap). Today: <Ext href="https://docs.gullycore.xyz/">docs.gullycore.xyz</Ext>.
           </li>
           <li>
-            <C>@gullylabs/id</C>: the OIDC + PKCE client, passkey and email sign-in, the account directory. Today: the hosted script above.
+            The Oriden SDK: the OIDC + PKCE client, passkey and email sign-in, the account directory. Today: the hosted script above.
           </li>
           <li>
-            <C>@gullylabs/pay</C>: x402 client, Agent Wallets, on-chain payment verification. Today: the HTTP API above.
+            The Tendra SDK: x402 client, Agent Wallets, on-chain payment verification. Today: the HTTP API above.
           </li>
           <li>
             <C>@gullylabs/security</C>, <C>@gullylabs/kre8-embed</C> and <C>@gullylabs/ads</C>: the security badge element, kre8.fun coin cards and the Gully Ads publisher slots. Not published; Gully Ads serving is off in production.
@@ -154,7 +154,7 @@ export function IntegrateDocs() {
       <Section id="versions" title="Versions and support">
         <List>
           <li>The published packages are <C>0.x</C>: minor versions may change APIs, patch versions never do. The repository has a CHANGELOG.</li>
-          <li>Hosted scripts (<C>embed.gullylabs.xyz/widget.js</C>, <C>gullyid.xyz/sdk/v1.js</C>) are versioned in their URL or stable by contract; the API changelog is in the <DocLink to="changelog">changelog</DocLink>.</li>
+          <li>Hosted scripts (<C>embed.gullylabs.xyz/widget.js</C>, <C>oriden.xyz/sdk/v1.js</C>) are versioned in their URL or stable by contract; the API changelog is in the <DocLink to="changelog">changelog</DocLink>.</li>
           <li>
             Questions: <Ext href="https://discord.com/invite/tY2ErsNNBp">Discord</Ext>, <Ext href="https://x.com/Gully_Labs">@Gully_Labs</Ext>, or <Ext href="https://github.com/gully-labs">GitHub</Ext>.
           </li>

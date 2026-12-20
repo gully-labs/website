@@ -71,7 +71,7 @@ export const SURFACES = [
   { key: 'security', group: 'labs', name: 'Gully Security', url: 'https://gullysecurity.xyz' },
   { key: 'gullyai', group: 'labs', name: 'Zayden', url: 'https://askzayden.xyz' },
   // The model goes live when the GPU box arrives: until the gateway answers 200 it is "coming", not down.
-  { key: 'ai-api', group: 'labs', name: 'Zayden API', url: 'https://askzayden.xyz/docs/', probe: 'https://ai.gullylabs.xyz/healthz', soon: true },
+  { key: 'ai-api', group: 'labs', name: 'Zayden API', url: 'https://docs.askzayden.xyz/', probe: 'https://api.askzayden.xyz/healthz', soon: true },
   { key: 'swoop', group: 'labs', name: 'Swoop Ads', url: 'https://swoopads.xyz' },
   { key: 'cairn', group: 'labs', name: 'Cairn', url: 'https://cairnfeeds.xyz' },
   // ICEKUT (film, music and games) replaced Gully Studio on 2026-12-18; gullystudio.xyz and its portals 301 to icekut.xyz.

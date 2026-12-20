@@ -54,16 +54,17 @@ URL: https://docs.gullylabs.xyz/api
 
 ### In-page stock token swaps (Tracker, live)
 
-Lets a visitor swap into or out of a stock token from its page, routed by LI.FI on Robinhood Chain and BNB Chain and by Jupiter on Solana. The visitor's own wallet signs everything.
+Lets a visitor swap into or out of a stock token from its page, routed by RouterHouse on Robinhood Chain, BNB Chain and Solana, with its fair-price check on stock tokens. The visitor's own wallet signs everything.
 
-- Solana quotes and swap transactions go through GET /api/solana/jupiter/quote and POST /api/solana/jupiter/swap; the server returns an unsigned transaction and holds no key.
+- Quotes and orders come from api.routerhouse.xyz (/v1/quote, /v1/order); the card checks each order calls only the RouterHouse router with exact-amount approvals before the wallet is asked.
+- Gully Labs fee on Robinhood Chain and BNB Chain: VITE_ROUTERHOUSE_FEE_BPS to the Gully Labs treasury Safe; none on Solana.
 - A region check (GET /api/geo, from Cloudflare's CF-IPCountry header) can close the swap card; the list is in server/geo.mjs.
 
 URL: https://docs.gullylabs.xyz/swaps
 
 ### Solana xStocks coverage (Tracker, live)
 
-Extends the tracker to Solana xStocks, with the Holder Map, Solana Pay payments and Jupiter swaps on the same chain.
+Extends the tracker to Solana xStocks, with the Holder Map, Solana Pay payments and RouterHouse swaps on the same chain.
 
 - 49 xStocks are followed (those with a DEX pool of at least $1,000 per DexScreener, server/data/solana-stocks.json).
 - Gully Pay accepts SOL, USDC and USDT on Solana.
@@ -243,14 +244,14 @@ Deploys a Safe multisig at the same address on another chain from inside the app
 
 URL: https://tendrahq.xyz/docs
 
-### AI Security Scan (Gully Security, live)
+### Security Scan (Gully Security, live)
 
-A self-serve automated scan of a deployed contract, a Solidity repository, an upload or a web2 codebase. It is an AI review only until the static-tools worker runs, and is never called an audit.
+A self-serve automated scan of a deployed contract, a Solidity repository, an upload or a web2 codebase. What it can run right now is shown live at https://gullysecurity.xyz/engine. It is never called an audit.
 
 - Inputs: deployed address, GitHub repo and commit, uploaded file, or web2 repo (checklist mode).
 - Chains: Ethereum, Base, Arbitrum, OP Mainnet, BNB Chain, Polygon, Avalanche, Sepolia and Base Sepolia (server/security/chains.mjs).
 - Price $85 per scan beyond the monthly allowance (SECURITY.scan.priceUsd); free scans a month: Free 1, Pro 3, Business 10; up to 2 active scans; uploads up to 2,000,000 bytes (server/plans.mjs).
-- Every report is labelled "AI review only — static tools unavailable" and every finding has verifiedByHuman false.
+- Every report names the checks that ran and those that did not, and every finding has verifiedByHuman false.
 - No refunds: a paid scan that fails gives the workspace a re-run credit, spent after the free quota and before the price; terms at https://gullylabs.xyz/legal/scan-terms.
 - Live scanner status (AI review, static tools, queue) at GET /api/security/engine, shown at checkout and on /security; a sample report on a fictional contract at https://gullylabs.xyz/security/sample.
 
@@ -843,7 +844,7 @@ URL: https://peddles.xyz/arcade
 Shows every Gully product as one compact card with its live state, and a live board with surfaces up, Gully Quests and the networks Gully Pay and Railhaus serve.
 
 - GET /api/hub probes every public Gully surface once a minute from the server and caches the answer for 60 seconds (server/hub.mjs).
-- New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Morion Safe (safe.morionhq.xyz), Zayden (gullyai.xyz and its API), and the Gully Pay admin.
+- New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Morion Safe (safe.morionhq.xyz), Zayden (askzayden.xyz and its API), and the Tendra admin.
 - A surface still being set up reads "coming" until it answers 200; it is never shown as up or down before that.
 - The same board appears on gullylabs.xyz, /projects and the Gully Labs App (app.gullylabs.xyz).
 
@@ -878,7 +879,7 @@ URL: https://safe.morionhq.xyz
 - Verified contracts (building): Verified contracts show their source, ABI and compiler settings, with Read and Write tabs, from a self-hosted Sourcify server. A public explorer API is coming soon.
 - Chain launch interface (building): A rebranded Arbitrum Orbit deployment UI. It is not deployed and currently targets Arbitrum Sepolia only.
 - Gully Bridge (building): A fork of the Arbitrum token bridge for moving assets between a Gully chain and its parent chain. Only the README header is changed so far.
-- Zayden API (building): An OpenAI-compatible API for the gully-ai model at ai.gullylabs.xyz/v1, documented at gullyai.xyz/docs; it goes live when the GPU server arrives.
+- Zayden API (building): An OpenAI-compatible API for Zayden at api.askzayden.xyz, documented at docs.askzayden.xyz; paid API sales open once Zayden has its own Safe.
 
 ## Projects
 

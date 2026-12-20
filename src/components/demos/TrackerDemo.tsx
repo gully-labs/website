@@ -10,7 +10,7 @@ import { track } from '../../lib/track'
    Chainlink fair price over the last hour, day or week (the tracker's own five-minute recordings,
    GET /api/tracker/history), and the stock page's own swap card beside it. Everything is real; a
    price that could not be read is shown as such. The swap is the same component as on the stock
-   page: geo check, notice, and the LI.FI chunk only after "I understand". */
+   page: geo check, notice, and the RouterHouse swap chunk only after "I understand". */
 
 type Range = '1H' | '24H' | '7D'
 const SPAN: Record<Range, number> = { '1H': 3600, '24H': 86400, '7D': 7 * 86400 }
@@ -268,7 +268,7 @@ export default function TrackerDemo(): JSX.Element {
       <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 border-line p-6 min-[720px]:border-l max-[719px]:border-t">
         <div className="flex items-center justify-between">
           <b className="font-display text-[20px] font-bold uppercase">Swap {row.ticker}</b>
-          <span className="font-mono text-[11px] text-faint">LI.FI</span>
+          <span className="font-mono text-[11px] text-faint">RouterHouse</span>
         </div>
         <StockSwap key={keyOf(row)} row={row} />
         <Link to={stockPath(row)} onClick={() => track('cta-click', { cta: 'open-stock-page', page: location.pathname })} className="mt-auto inline-flex min-h-11 items-center text-[13px] text-gold hover:text-gold-hover">

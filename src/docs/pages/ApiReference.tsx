@@ -61,7 +61,7 @@ export function ApiReference() {
       slug="api"
       eyebrow="BUILD · API"
       title="API reference"
-      description="Every public Gully Labs endpoint: the tracker (rows, history, movers, gap index), Holder Map, Gully Score, Gully Security, stats, status, geo, launchpad launches, Solana and Jupiter, Zayden, plans and Gully Pay, with response fields, caching, CORS, rate limits and errors."
+      description="Every public Gully Labs endpoint: the tracker (rows, history, movers, gap index), Holder Map, Gully Score, Gully Security, stats, status, geo, launchpad launches, Solana, Zayden, plans and Gully Pay, with response fields, caching, CORS, rate limits and errors."
       lead="Read-only JSON for the tracker, the Holder Map, Gully Score and more, plus the routes our own checkout and AI pages call. No key is needed to start; a key raises the tracker’s rate limit."
       sections={sections}
     >
@@ -412,7 +412,7 @@ export function ApiReference() {
 
       <Section id="solana" title="Solana: /api/solana">
         <P>
-          The Solana side of the site: a narrow RPC proxy, the Solana Pay lookup and the Jupiter swap proxy for xStocks. No CORS on any of them: they serve our own pages. Unknown paths answer <C>404</C>. More in the <DocLink to="solana">Solana</DocLink> and <DocLink to="swaps">swaps</DocLink> guides.
+          The Solana side of the site: a narrow RPC proxy, and the Solana Pay lookup (stock swaps are routed by RouterHouse, which pages ask directly). No CORS on any of them: they serve our own pages. Unknown paths answer <C>404</C>. More in the <DocLink to="solana">Solana</DocLink> and <DocLink to="swaps">swaps</DocLink> guides.
         </P>
         <Fields
           head={['Path', 'Answers', 'Limits']}
@@ -420,8 +420,6 @@ export function ApiReference() {
           rows={[
             ['POST /api/solana/rpc', <>JSON-RPC 2.0 for six methods only: <C>getLatestBlockhash</C>, <C>getSignatureStatuses</C>, <C>getBalance</C>, <C>getAccountInfo</C>, <C>getTokenAccountsByOwner</C>, <C>sendTransaction</C> (base64, 1,700 characters at most). Params are rebuilt and checked; anything else is <C>-32601</C>. Body 4,000 bytes at most.</>, <>120 reads and 10 sends a minute per address (<C>429</C> as a JSON-RPC error with <C>Retry-After</C>). <C>502</C> when Solana cannot be reached.</>],
             ['GET /api/solana/pay/find?quote=', <>Whether a Solana Pay quote has been paid: <C>{'{ reference, paid, signatures[] }'}</C> (signature, slot, confirmationStatus, blockTime), failed transactions left out. <C>404</C> for an unknown quote.</>, '40 a minute per address.'],
-            ['GET /api/solana/jupiter/quote?ticker=&side=&with=&amount=', <>A Jupiter quote for an xStock: <C>side</C> buy or sell, <C>with</C> SOL or USDC. <C>{'{ quote }'}</C> with <C>id</C>, <C>inAmount</C>, <C>outAmount</C>, <C>minOut</C>, <C>priceImpactPct</C>, <C>route</C>, <C>platformFee</C>, <C>slippageBps</C>, <C>expiresAt</C> (60 s).</>, <>20 a minute per address; cached 10 s. Region-gated (<C>451</C>).</>],
-            ['POST /api/solana/jupiter/swap', <>Body <C>{'{ quoteId, userPublicKey }'}</C>. Answers <C>{'{ swapTransaction, lastValidBlockHeight, feeAccount }'}</C>: an unsigned transaction for the user’s wallet to sign. A quote older than 60 s is <C>410 EXPIRED</C>.</>, <>6 a minute per address. Region-gated (<C>451</C>).</>],
           ]}
         />
         <P>

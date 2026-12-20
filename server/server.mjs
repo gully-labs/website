@@ -464,7 +464,7 @@ async function handleRequest(req, res) {
   if (url.pathname === '/api/deepcore/quote') return void (await handleDeepcoreQuote(req, res, url, geoFor(req, isLocal)))
   if (url.pathname === '/api/deepcore/launches') return void (await handleDeepcoreLaunches(req, res, url))
   if (url.pathname.startsWith('/api/logo/') || url.pathname === '/api/logo') return void (await (await import('./token-logos.mjs')).handleLogo(req, res, url)) // token logos (token-logos.mjs), public, cached
-  // Solana (solana-routes.mjs): the RPC proxy, Solana Pay reference lookup and the geo-gated Jupiter quote/swap proxy.
+  // Solana (solana-routes.mjs): the RPC proxy and the Solana Pay reference lookup.
   if (url.pathname.startsWith('/api/solana/')) {
     if (await handleSolana(req, res, url, geoFor(req, isLocal))) return
     return send(res, 404, JSON.stringify({ error: 'not found' }), { 'Content-Type': 'application/json' })

@@ -110,7 +110,7 @@ Neither is set up here. They are the next steps, and each needs its own disk che
   - Chain Kit is our own Gully Explorer (`gully-labs/gully-explorer`, MIT) on a `gully-indexer` (Ponder) for the
     chain. Blockscout is no longer used (proprietary licence since 2026-04-22; see `ops/l3/SPEC.md` section 6).
   - For the devnet it would read `http://gully-devnet:8547` (chain 412346) and an indexer on the `gully-devnet`
-    network. Gully Explorer is hard-wired to chain 485590 today; per-chain config is tracked in its repo.
+    network. Gully Explorer was hard-wired to the retired chain 485590; per-chain config is tracked in its repo.
   - It would be served through gully-web on a host such as `explorer.devnet.gullylabs.xyz`, the same way the
     blog and analytics are forwarded (`server/blog.mjs`, `server/analytics.mjs`), never on a public host port.
 - **Faucet.**

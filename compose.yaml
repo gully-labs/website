@@ -12,13 +12,13 @@ services:
     profiles: ["legacy"]
     build:
       context: .
-      # Public values baked into the bundle at build time (LI.FI swap, WalletConnect).
+      # Public values baked into the bundle at build time (stock swaps through RouterHouse, WalletConnect).
+      # The Gully Labs swap fee (owner-set 0.3 %, coordinator OK 2026-12-20) is paid in the swap transaction to the Gully
+      # Labs treasury Safe 0xCaf7…2fd6 (a Safe on Robinhood Chain and BNB Chain, read on chain 2026-12-20). Solana: none.
       args:
-        VITE_LIFI_INTEGRATOR: ${VITE_LIFI_INTEGRATOR:-}
-        VITE_LIFI_FEE: ${VITE_LIFI_FEE:-}
+        VITE_ROUTERHOUSE_FEE_BPS: ${VITE_ROUTERHOUSE_FEE_BPS:-30}
+        VITE_ROUTERHOUSE_FEE_RECIPIENT: ${VITE_ROUTERHOUSE_FEE_RECIPIENT:-0xCaf7C1ce6F234bED687264cBE6210a4ab5c12fd6}
         VITE_WALLETCONNECT_PROJECT_ID: ${VITE_WALLETCONNECT_PROJECT_ID:-}
-        VITE_JUPITER_FEE_BPS: ${VITE_JUPITER_FEE_BPS:-}
-        VITE_JUPITER_FEE_ACCOUNT: ${VITE_JUPITER_FEE_ACCOUNT:-}
         # Tendra brand switch (default off); set with TENDRA_BRAND=on (server, from .env) in the same .env.
         VITE_TENDRA_BRAND: ${VITE_TENDRA_BRAND:-}
     image: gully-web:${GULLY_WEB_TAG:-latest}

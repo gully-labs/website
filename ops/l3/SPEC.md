@@ -152,7 +152,7 @@ deployment time, not a switch.
 ## 6. Explorer: Chain Kit
 
 - Chain Kit is Gully Explorer (a static Vite/React app) reading the chain's RPC and a per-chain `gully-indexer`
-  (Ponder). It is hard-wired to Gully Chain (485590) today; per-chain config is tracked in gully-labs/gully-explorer.
+  (Ponder). It was hard-wired to the retired Gully Chain testnet (485590); per-chain config is tracked in gully-labs/gully-explorer.
   Blockscout (and its Postgres/backend/frontend/Redis stack) is no longer planned (2026-10-28).
 - Served through gully-web on `explorer.devnet.gullylabs.xyz` (S1) and `explorer.gullylabs.xyz` (S2) the way the
   blog is forwarded (`server/blog.mjs`), never on a public host port.

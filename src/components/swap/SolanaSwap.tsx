@@ -9,21 +9,21 @@ import { b58encode, fromBase64, toBase64 } from '../solana/tx'
 import { signAndSend } from '../solana/walletStandard'
 import { servable } from '../tracker/servable'
 import { TokenLogo } from '../logos/TokenLogo'
-import { jupiterFeeText } from './swapConfig'
+import { feeText, impactPct, routeText, rhOrder, rhQuote, SOL_MINT, USDC_SOLANA, type FairPrice, type RhParams } from './routerhouse'
 import { track } from '../../lib/track'
 import { AUTO_SLIPPAGE_BPS, impactLevel, parseSlippage, PCTS, pctAmount, SLIPPAGE_PRESETS, slippageWarning, SOL_RESERVE, swapCta, toInput, toRaw, type ImpactLevel } from './swapMath'
 
-/* The swap card on a Solana stock page: Jupiter (the Solana swap aggregator). Buy the xStock with SOL or USDC, or
+/* The swap card on a Solana stock page, routed by RouterHouse (owner 2026-12-20: RouterHouse only). Buy the xStock with SOL or USDC, or
    sell it back, in the same Uniswap-style layout as the Gully swap kits: Buy / Sell tabs, You pay / You receive
    panels with a flip button, 25 / 50 / 75 % / Max of the wallet's balance (Max keeps 0.01 SOL for fees), the rate
    line, price impact (amber from 1 %, red from 5 %, blocked from 15 % unless expert mode), minimum received, route,
    fee, a settings popover (slippage Auto / 0.1 / 0.5 / 1 % / custom up to 5 %, expert mode) and a review step.
-   The quote and the unsigned transaction come from this site's proxy (/api/solana/jupiter/*, server/jupiter.mjs:
-   geo gate, caching, rate limits, the platform fee); the visitor's own wallet signs and sends it. Its own lazy
-   chunk, loaded after the "I understand" tick. */
+   The quote (GET /v1/quote) and the unsigned transaction (GET /v1/order with the wallet as taker) come straight from
+   api.routerhouse.xyz (routerhouse.ts), which refuses a stock order outside the fair-price band; the visitor's own
+   wallet signs and sends it. Its own lazy chunk, loaded after the region check and the "I understand" tick. */
 
 type Quote = {
-  id: string
+  params: RhParams
   side: 'buy' | 'sell'
   inSymbol: string
   outSymbol: string
@@ -31,17 +31,16 @@ type Quote = {
   outAmount: string
   minOut: string
   priceImpactPct: number
-  route: { label: string; percent: number }[]
-  platformFee: { bps: number; amount: string; symbol: string } | null
-  feeNote: string | null
+  route: string
+  routerFee: string | null
+  fair: FairPrice | null
   slippageBps: number
-  expiresAt: string
 }
 type QState = { k: 'idle' } | { k: 'loading' } | { k: 'ok'; q: Quote } | { k: 'error'; message: string }
 type Tx = { k: 'idle' } | { k: 'busy'; message: string } | { k: 'sent'; sig: string; status: string } | { k: 'done'; sig: string } | { k: 'error'; message: string; sig?: string }
 type Coin = 'SOL' | 'USDC'
 
-const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
+const USDC_MINT = USDC_SOLANA
 const COIN_DEC: Record<Coin, number> = { SOL: 9, USDC: 6 }
 const SET_KEY = 'gully-swap-settings-v1'
 
@@ -103,7 +102,7 @@ function CoinToggle({ coin, onChange, disabled, label }: { coin: Coin; onChange:
   )
 }
 
-export default function JupiterSwap({ row }: { row: TrackerRow }) {
+export default function SolanaSwap({ row }: { row: TrackerRow }) {
   const id = useId()
   const sym = row.symbol ?? row.ticker
   const [side, setSide] = useState<'buy' | 'sell'>('buy')
@@ -151,23 +150,43 @@ export default function JupiterSwap({ row }: { row: TrackerRow }) {
     const me = ++reqId.current
     if (!/^\d+(\.\d+)?$/.test(amt) || Number(amt) <= 0) return
     const t = setTimeout(async () => {
+      const inD = side === 'buy' ? COIN_DEC[coin] : bal.dec
+      const outD = side === 'buy' ? bal.dec : COIN_DEC[coin]
+      const raw = inD !== null ? toRaw(amt, inD) : null
+      if (raw === null || outD === null) return setQs({ k: 'error', message: inD === null || outD === null ? 'Reading the token from Solana…' : `At most ${inD} decimals.` })
       setQs({ k: 'loading' })
+      const coinMint = coin === 'SOL' ? SOL_MINT : USDC_MINT
+      const params: RhParams = { chainId: 'solana', inputToken: side === 'buy' ? coinMint : row.token, outputToken: side === 'buy' ? row.token : coinMint, amount: raw.toString(), slippageBps: set.auto ? null : slip }
       try {
-        const r = await fetch(`/api/solana/jupiter/quote?ticker=${encodeURIComponent(row.ticker)}&side=${side}&with=${coin}&amount=${encodeURIComponent(amt)}&slippageBps=${slip}`, { cache: 'no-store' })
-        const j = (await r.json().catch(() => null)) as { quote?: Quote; error?: string } | null
+        const o = await rhQuote(params)
         if (me !== reqId.current) return
-        setQs(r.ok && j?.quote ? { k: 'ok', q: j.quote } : { k: 'error', message: j?.error ?? `The quote could not be read (${r.status}).` })
-        // The first quote this card shows (not each re-quote as the amount is typed).
-        if (r.ok && j?.quote && !quoted.current) {
-          quoted.current = true
-          track('swap-quoted', { venue: 'jupiter', chain: row.chain, ticker: row.ticker })
+        const rf = o.gullyFee?.amount ?? o.routerFee?.amount
+        const quote: Quote = {
+          params,
+          side,
+          inSymbol: side === 'buy' ? coin : sym,
+          outSymbol: side === 'buy' ? sym : coin,
+          inAmount: toInput(BigInt(o.inAmount), inD!) || '0',
+          outAmount: toInput(BigInt(o.outAmount), outD) || '0',
+          minOut: toInput(BigInt(o.minOutAmount ?? o.otherAmountThreshold ?? o.outAmount), outD) || '0',
+          priceImpactPct: impactPct(o) ?? 0,
+          route: routeText(o),
+          routerFee: rf && /^\d+$/.test(rf) ? `${toInput(BigInt(rf), inD!) || '0'} ${side === 'buy' ? coin : sym}` : null,
+          fair: o.fairPrice ?? null,
+          slippageBps: Number(o.slippageBps ?? slip),
         }
-      } catch {
-        if (me === reqId.current) setQs({ k: 'error', message: 'The quote could not be read just now.' })
+        setQs({ k: 'ok', q: quote })
+        // The first quote this card shows (not each re-quote as the amount is typed).
+        if (!quoted.current) {
+          quoted.current = true
+          track('swap-quoted', { venue: 'routerhouse', chain: row.chain, ticker: row.ticker })
+        }
+      } catch (e) {
+        if (me === reqId.current) setQs({ k: 'error', message: String((e as Error)?.message ?? 'The quote could not be read just now.') })
       }
     }, 500)
     return () => clearTimeout(t)
-  }, [row.ticker, row.chain, side, coin, amount, slip])
+  }, [row.ticker, row.chain, row.token, side, coin, amount, slip, set.auto, bal.dec, sym])
 
   const amountOk = /^\d+(\.\d+)?$/.test(amount.trim()) && Number(amount) > 0
   const q = amountOk && qs.k === 'ok' ? qs.q : null
@@ -188,13 +207,14 @@ export default function JupiterSwap({ row }: { row: TrackerRow }) {
     if (!q || !w.conn) return
     setTx({ k: 'busy', message: 'Building the swap…' })
     try {
-      const r = await fetch('/api/solana/jupiter/swap', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ quoteId: q.id, userPublicKey: w.conn.account.address }) })
-      const j = (await r.json().catch(() => null)) as { swapTransaction?: string; error?: string } | null
-      if (!r.ok || !j?.swapTransaction) throw new Error(j?.error ?? `The swap could not be built (${r.status}).`)
+      const o = await rhOrder({ ...q.params, taker: w.conn.account.address })
+      const issue = o.issues && Object.values(o.issues).find((x) => x?.text)?.text
+      if (typeof o.transaction !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(o.transaction)) throw new Error(issue ?? 'RouterHouse could not build the swap just now.')
+      const j = { swapTransaction: o.transaction }
       setTx({ k: 'busy', message: 'Confirm in your wallet…' })
       const out = await signAndSend(w.conn.wallet, w.conn.account, fromBase64(j.swapTransaction), (signed) => sendRaw(toBase64(signed)))
       const sig = typeof out === 'string' ? out : b58encode(out)
-      track('swap-submitted', { venue: 'jupiter', chain: row.chain, ticker: row.ticker })
+      track('swap-submitted', { venue: 'routerhouse', chain: row.chain, ticker: row.ticker })
       setTx({ k: 'sent', sig, status: 'sent' })
       for (let i = 0; i < 40; i++) {
         await new Promise((ok) => setTimeout(ok, 2_000))
@@ -233,8 +253,10 @@ export default function JupiterSwap({ row }: { row: TrackerRow }) {
         { k: 'Price impact', v: `${q.priceImpactPct < 0.01 ? '<0.01' : q.priceImpactPct.toFixed(2)}%`, tone: toneText[lvl] },
         { k: 'Minimum received', v: `${fmtAmt(q.minOut)} ${q.outSymbol}` },
         { k: 'Max slippage', v: `${set.auto ? 'Auto · ' : ''}${(q.slippageBps / 100).toFixed(2)}%` },
-        { k: 'Gully Labs fee', v: q.platformFee ? `${(q.platformFee.bps / 100).toFixed(2)}% · ${fmtAmt(q.platformFee.amount)} ${q.platformFee.symbol}` : 'none' },
-        { k: 'Route', v: q.route.map((r) => r.label).join(' → ') || 'direct' },
+        { k: 'Fair price', v: q.fair?.text ?? 'not checked', tone: q.fair?.verdict && q.fair.verdict !== 'ok' ? 'text-[#f5b942]' : undefined },
+        { k: 'RouterHouse fee', v: q.routerFee ?? 'none' },
+        { k: 'Gully Labs fee', v: 'none' },
+        { k: 'Route', v: q.route },
         { k: 'Network fee', v: 'paid in SOL, shown by your wallet' },
       ]
     : []
@@ -292,7 +314,7 @@ export default function JupiterSwap({ row }: { row: TrackerRow }) {
           className="absolute top-12 right-0 z-20 flex w-[min(320px,100%)] flex-col gap-3 rounded-[16px] border border-line-strong bg-surface p-4 shadow-2xl"
         >
           <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-            <legend className="mb-2 text-[13px] font-semibold text-muted">Max slippage{set.auto ? ' (Auto: 0.5%)' : ''}</legend>
+            <legend className="mb-2 text-[13px] font-semibold text-muted">Max slippage{set.auto ? ' (Auto: set by RouterHouse per quote)' : ''}</legend>
             <div className="flex gap-1 rounded-[12px] bg-surface-deep p-[3px]">
               {[{ l: 'Auto', auto: true, b: AUTO_SLIPPAGE_BPS }, ...SLIPPAGE_PRESETS.map((b) => ({ l: `${b / 100}%`, auto: false, b }))].map((o) => {
                 const on = o.auto ? set.auto : !set.auto && set.bps === o.b && !custom
@@ -420,7 +442,7 @@ export default function JupiterSwap({ row }: { row: TrackerRow }) {
           {side === 'buy' ? stockChip : <CoinToggle coin={coin} onChange={setCoin} disabled={busy} label="Receive" />}
         </div>
         <div className="flex min-h-6 items-center justify-between gap-2 font-mono text-[12px] text-muted">
-          <span>{qs.k === 'loading' ? 'Asking Jupiter for the best route…' : ''}</span>
+          <span>{qs.k === 'loading' ? 'Asking RouterHouse for the best route…' : ''}</span>
           {balOut !== null && outDec !== null && (
             <span>
               Balance: <span className="text-ink">{fmtAmt(toInput(balOut, outDec) || '0')}</span>
@@ -528,7 +550,7 @@ export default function JupiterSwap({ row }: { row: TrackerRow }) {
         </p>
       )}
       <p className="m-0 mt-2 text-[12px] leading-[1.5] text-faint">
-        Routed by Jupiter across Solana exchanges. {jupiterFeeText()} Quotes are valid for a minute; your wallet shows the final transaction before you sign.
+        Routed by RouterHouse across Solana exchanges. {feeText(true)} Quotes are valid for a minute; your wallet shows the final transaction before you sign.
       </p>
     </div>
   )

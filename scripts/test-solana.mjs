@@ -211,26 +211,6 @@ const backedStub = await listen((req, res) => {
   sendJson(res, 200, { quote: SHARE[sym] ?? 42, currency: 'USD', timestamp: new Date(Date.now() - 60_000).toISOString() })
 })
 
-/* ------------------------------------------------------------ Jupiter stub --- */
-
-const jupSeen = { quotes: [], swaps: [] }
-const jupStub = await listen(async (req, res) => {
-  const u = new URL(req.url, 'http://x')
-  if (u.pathname === '/swap/v1/quote') {
-    const q = Object.fromEntries(u.searchParams)
-    jupSeen.quotes.push(q)
-    const out = String(BigInt(q.amount) * 3n)
-    const fee = q.platformFeeBps ? String((BigInt(q.amount) * BigInt(q.platformFeeBps)) / 10_000n) : null
-    return sendJson(res, 200, { inputMint: q.inputMint, inAmount: q.amount, outputMint: q.outputMint, outAmount: out, otherAmountThreshold: String((BigInt(out) * 995n) / 1000n), swapMode: 'ExactIn', slippageBps: Number(q.slippageBps), platformFee: fee ? { amount: fee, feeBps: Number(q.platformFeeBps) } : null, priceImpactPct: '0.0012', routePlan: [{ swapInfo: { label: 'Orca', ammKey: POOL0 }, percent: 100 }], contextSlot: 1 })
-  }
-  if (u.pathname === '/swap/v1/swap' && req.method === 'POST') {
-    const body = JSON.parse(await readBody(req))
-    jupSeen.swaps.push(body)
-    return sendJson(res, 200, { swapTransaction: Buffer.from('unsigned-tx-bytes').toString('base64'), lastValidBlockHeight: 123 })
-  }
-  sendJson(res, 404, { error: 'not found' })
-})
-
 /* ------------------------------------------------------------ start server --- */
 
 const url = (srv) => `http://127.0.0.1:${srv.address().port}`
@@ -249,23 +229,17 @@ Object.assign(process.env, {
   SOLANA_DEXSCREENER: `${url(dexStub)}/tokens/v1/solana`,
   SOLANA_DEXSCREENER_PAIRS: `${url(dexStub)}/token-pairs/v1/solana`,
   XSTOCKS_API: url(backedStub),
-  JUPITER_API: url(jupStub),
   // The EVM chains are not under test here: no price API for them (their Chainlink reads may still try public nodes).
   TRACKER_SKIP_APIS: '1',
 })
 for (const id of [56, 4663, 1, 42161]) process.env[`GULLY_RPC_${id}`] = url(evm[id])
 for (const id of [8453, 10, 137, 43114]) process.env[`GULLY_RPC_${id}`] ??= 'http://127.0.0.1:9' // never reached: a closed port
-delete process.env.JUPITER_FEE_BPS
-delete process.env.JUPITER_FEE_ACCOUNT
-delete process.env.VITE_JUPITER_FEE_BPS
-delete process.env.VITE_JUPITER_FEE_ACCOUNT
 
 await import('../server/server.mjs')
 const { resetSolanaRpcForTest, solanaRpc, solanaRpcCooling } = S
 const { recordSnapshotForTest } = await import('../server/tracker.mjs')
 const { poolPrice, multiplierOf, bestSolanaPool } = await import('../server/solana-tracker.mjs')
 const { solanaPayUrl, unitsToDecimal, SOLANA_CHAIN_ID } = await import('../server/solana-pay.mjs')
-const { resetJupiterForTest } = await import('../server/jupiter.mjs')
 await new Promise((r) => setTimeout(r, 300))
 
 const anon = makeClient(BASE)
@@ -379,32 +353,10 @@ try {
   const meta = pageMeta('gullylabs.xyz', `/tracker/solana/${s0.ticker}`)
   check('the stock page /tracker/solana/<TICKER> is a known page (served 200, not 404)', meta.found === true && /Solana/.test(meta.title ?? JSON.stringify(meta)), JSON.stringify(meta).slice(0, 200))
 
-  /* ------------------------------------------------------------ Jupiter --- */
-  resetJupiterForTest()
-  let q = await get(`/api/solana/jupiter/quote?ticker=${s0.ticker}&side=buy&with=USDC&amount=25`, { 'cf-ipcountry': 'US' })
-  check('geo: a US visitor gets 451 for a quote', q.status === 451 && q.data?.code === 'REGION')
-  let sw = await post('/api/solana/jupiter/swap', { quoteId: 'x', userPublicKey: rand32() }, { 'cf-ipcountry': 'US' })
-  check('geo: a US visitor gets 451 for a swap', sw.status === 451)
-  q = await get(`/api/solana/jupiter/quote?ticker=${s0.ticker}&side=buy&with=USDC&amount=25`, { 'cf-ipcountry': 'DE' })
-  check('a quote with no fee set carries no platformFeeBps', q.status === 200 && !('platformFeeBps' in jupSeen.quotes.at(-1)) && q.data.quote.platformFee === null && q.data.quote.inAmount === '25', JSON.stringify(q.data))
-  check('the quote shows the route and price impact', q.data.quote.route[0]?.label === 'Orca' && Math.abs(q.data.quote.priceImpactPct - 0.12) < 1e-9)
-  const user = rand32()
-  sw = await post('/api/solana/jupiter/swap', { quoteId: q.data.quote.id, userPublicKey: user }, { 'cf-ipcountry': 'DE' })
-  check('the swap transaction comes back unsigned, with no fee account', sw.status === 200 && sw.data.swapTransaction && !('feeAccount' in jupSeen.swaps.at(-1)) && jupSeen.swaps.at(-1).userPublicKey === user)
-
-  process.env.JUPITER_FEE_BPS = '50'
-  process.env.JUPITER_FEE_ACCOUNT = FEE_WALLET
-  q = await get(`/api/solana/jupiter/quote?ticker=${s0.ticker}&side=buy&with=USDC&amount=30`, { 'cf-ipcountry': 'DE' })
-  check('fee on: platformFeeBps=50 (instructionVersion V2) is sent and the fee is shown in USDC', q.status === 200 && jupSeen.quotes.at(-1).platformFeeBps === '50' && jupSeen.quotes.at(-1).instructionVersion === 'V2' && q.data.quote.platformFee?.bps === 50 && q.data.quote.platformFee.amount === '0.15' && q.data.quote.platformFee.symbol === 'USDC', JSON.stringify(q.data?.quote?.platformFee))
-  sw = await post('/api/solana/jupiter/swap', { quoteId: q.data.quote.id, userPublicKey: user }, { 'cf-ipcountry': 'DE' })
-  check('fee on: the swap pays the fee wallet’s USDC account', sw.status === 200 && jupSeen.swaps.at(-1).feeAccount === associatedTokenAddress(FEE_WALLET, USDC))
-  q = await get(`/api/solana/jupiter/quote?ticker=${s0.ticker}&side=buy&with=SOL&amount=0.5`, { 'cf-ipcountry': 'DE' })
-  check('fee on, but no wSOL account for the fee wallet: that swap carries no fee, and says why', q.status === 200 && !('platformFeeBps' in jupSeen.quotes.at(-1)) && q.data.quote.platformFee === null && /no token account/.test(q.data.quote.feeNote ?? ''), JSON.stringify(q.data?.quote))
-  delete process.env.JUPITER_FEE_BPS
-  delete process.env.JUPITER_FEE_ACCOUNT
-  check('an unknown ticker is refused (400)', (await get('/api/solana/jupiter/quote?ticker=ZZZZ&side=buy&with=USDC&amount=1', { 'cf-ipcountry': 'DE' })).status === 400)
-  check('too many decimals is refused (400)', (await get(`/api/solana/jupiter/quote?ticker=${s0.ticker}&side=buy&with=USDC&amount=1.0000001`, { 'cf-ipcountry': 'DE' })).status === 400)
-  check('an unknown quote id cannot be swapped (410)', (await post('/api/solana/jupiter/swap', { quoteId: 'jq_nope', userPublicKey: user }, { 'cf-ipcountry': 'DE' })).status === 410)
+  /* --------------------------------------------- no Jupiter (RouterHouse only) --- */
+  // Owner 2026-12-20: every swap goes through RouterHouse; the Jupiter proxy (and its fee to a non-Gully-Labs wallet) is gone.
+  check('the old Jupiter quote route is gone (404)', (await get(`/api/solana/jupiter/quote?ticker=${s0.ticker}&side=buy&with=USDC&amount=25`, { 'cf-ipcountry': 'DE' })).status === 404)
+  check('the old Jupiter swap route is gone (404)', (await post('/api/solana/jupiter/swap', { quoteId: 'x', userPublicKey: rand32() }, { 'cf-ipcountry': 'DE' })).status === 404)
 
   /* ---------------------------------------------------------- RPC proxy --- */
   let rp = await post('/api/solana/rpc', { jsonrpc: '2.0', id: 1, method: 'getLatestBlockhash', params: [] })

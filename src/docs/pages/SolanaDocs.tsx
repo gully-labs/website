@@ -9,7 +9,7 @@ const sections = [
   { id: 'onchain', title: 'Onchain price' },
   { id: 'holders', title: 'Holder Map on Solana' },
   { id: 'pay', title: 'Solana Pay in Gully Pay' },
-  { id: 'swaps', title: 'Jupiter swaps' },
+  { id: 'swaps', title: 'Swaps' },
   { id: 'rpc', title: 'The RPC proxy' },
 ]
 
@@ -21,7 +21,7 @@ export function SolanaDocs() {
       slug="solana"
       eyebrow="PRODUCTS · SOLANA"
       title="Solana"
-      description="Gully Labs on Solana: xStocks in the tracker, fair prices from Chainlink or the issuer's quote, the Holder Map on Solana, Solana Pay in Gully Pay, and Jupiter swaps on stock pages."
+      description="Gully Labs on Solana: xStocks in the tracker, fair prices from Chainlink or the issuer's quote, the Holder Map on Solana, Solana Pay in Gully Pay, and RouterHouse swaps on stock pages."
       lead="Solana is the tracker’s third chain, beside Robinhood Chain and BNB Chain: xStocks are priced two ways like every other token, and Gully Pay accepts SOL, USDC and USDT."
       sections={sections}
     >
@@ -38,7 +38,7 @@ export function SolanaDocs() {
             <strong className="text-ink">Gully Pay</strong>: SOL, USDC and USDT through Solana Pay.
           </li>
           <li>
-            <strong className="text-ink">Swaps</strong>: buy or sell an xStock with SOL or USDC through Jupiter, on its stock page.
+            <strong className="text-ink">Swaps</strong>: buy or sell an xStock with SOL or USDC on its stock page, routed by RouterHouse.
           </li>
         </List>
       </Section>
@@ -103,9 +103,9 @@ export function SolanaDocs() {
         </P>
       </Section>
 
-      <Section id="swaps" title="Jupiter swaps">
+      <Section id="swaps" title="Swaps">
         <P>
-          On a Solana stock page the swap card uses Jupiter: buy the xStock with SOL or USDC, or sell it back. Quotes and the unsigned transaction come through our proxy, behind the same region check as every swap; your wallet signs it. See{' '}
+          On a Solana stock page the swap card is routed by RouterHouse: buy the xStock with SOL or USDC, or sell it back. RouterHouse checks the price against the stock’s reference and builds the unsigned transaction, behind the same region check as every swap; your wallet signs it. See{' '}
           <DocLink to="swaps">Swaps</DocLink>.
         </P>
       </Section>

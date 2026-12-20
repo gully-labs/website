@@ -192,7 +192,7 @@ test('the public hub lists no admin console', async () => {
 test('surfaces still being set up read "coming" until they answer 200, never "down"', async () => {
   _resetHub(async (url, init = {}) => {
     const u = String(url)
-    if (u.includes('ai.gullylabs.xyz')) return new Response('', { status: 404 })
+    if (u.includes('api.askzayden.xyz')) return new Response('', { status: 404 })
     if (u.includes('copy.kre8.fun')) return new Response('', { status: 502 })
     if (init.method === 'POST') return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: '0x1' }), { status: 200 })
     return new Response('ok', { status: 200 })

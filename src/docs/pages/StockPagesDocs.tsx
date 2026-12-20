@@ -69,7 +69,7 @@ export function StockPagesDocs() {
         <Details summary="Swap, contracts and follow: the details">
           <List>
             <li>
-              <strong className="text-ink">Swap</strong>: a swap card for the token, through LI.FI on Robinhood Chain and BNB Chain and Jupiter on Solana. It stays closed where the region check says so. Your wallet signs everything; see <DocLink to="swaps">Swaps</DocLink>.
+              <strong className="text-ink">Swap</strong>: a swap card for the token, routed by RouterHouse on Robinhood Chain, BNB Chain and Solana. It stays closed where the region check says so. Your wallet signs everything; see <DocLink to="swaps">Swaps</DocLink>.
             </li>
             <li>
               <strong className="text-ink">Contracts</strong>: the token, its fair-price feed (or the fair-price source) and its pool, each with a copy button and an explorer link (Blockscout, BscScan, Etherscan or Solscan, by chain).

@@ -111,7 +111,8 @@ const INTEGRATIONS: Record<string, Mark> = {
   coingecko: { src: '/integrations/coingecko.png', name: 'CoinGecko', disc: null, inset: 0 },
   blockscout: { src: '/integrations/blockscout.jpg', name: 'Blockscout', disc: null, inset: 0 },
   moralis: { src: '/integrations/moralis.png', name: 'Moralis', disc: null, inset: 0 },
-  lifi: { src: '/integrations/lifi.png', name: 'LI.FI', disc: null, inset: 0 },
+  // RouterHouse is a Gully Labs product: its own kit mark (public/corp/marks, from the RouterHouse kit, unchanged).
+  routerhouse: { src: '/corp/marks/routerhouse-mark-on-light.svg', name: 'RouterHouse', disc: '#ffffff', inset: 0.12 },
   jupiter: { src: '/integrations/jupiter.jpg', name: 'Jupiter', disc: null, inset: 0 },
   'request-network': { src: '/integrations/request-network.png', name: 'Request Network', disc: null, inset: 0 },
   safe: { src: '/integrations/safe.jpg', name: 'Safe', disc: null, inset: 0 },

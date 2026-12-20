@@ -115,14 +115,15 @@ export const features: Feature[] = [
     product: "Tracker",
     name: "In-page stock token swaps",
     status: "live",
-    summary: "Lets a visitor swap into or out of a stock token from its page, routed by LI.FI on Robinhood Chain and BNB Chain and by Jupiter on Solana. The visitor's own wallet signs everything.",
+    summary: "Lets a visitor swap into or out of a stock token from its page, routed by RouterHouse on Robinhood Chain, BNB Chain and Solana, with its fair-price check on stock tokens. The visitor's own wallet signs everything.",
     facts: [
-      "Solana quotes and swap transactions go through GET /api/solana/jupiter/quote and POST /api/solana/jupiter/swap; the server returns an unsigned transaction and holds no key.",
+      "Quotes and orders come from api.routerhouse.xyz (/v1/quote, /v1/order); the card checks each order calls only the RouterHouse router with exact-amount approvals before the wallet is asked.",
+      "Gully Labs fee on Robinhood Chain and BNB Chain: VITE_ROUTERHOUSE_FEE_BPS to the Gully Labs treasury Safe; none on Solana.",
       "A region check (GET /api/geo, from Cloudflare's CF-IPCountry header) can close the swap card; the list is in server/geo.mjs."
     ],
     url: "https://docs.gullylabs.xyz/swaps",
     source: [
-      "website:server/jupiter.mjs",
+      "website:src/components/swap/routerhouse.ts",
       "website:server/geo.mjs",
       "website:src/docs/pages/SwapsDocs.tsx"
     ]
@@ -132,7 +133,7 @@ export const features: Feature[] = [
     product: "Tracker",
     name: "Solana xStocks coverage",
     status: "live",
-    summary: "Extends the tracker to Solana xStocks, with the Holder Map, Solana Pay payments and Jupiter swaps on the same chain.",
+    summary: "Extends the tracker to Solana xStocks, with the Holder Map, Solana Pay payments and RouterHouse swaps on the same chain.",
     facts: [
       "49 xStocks are followed (those with a DEX pool of at least $1,000 per DexScreener, server/data/solana-stocks.json).",
       "Gully Pay accepts SOL, USDC and USDT on Solana."
@@ -1141,7 +1142,7 @@ export const features: Feature[] = [
       "website:fix/design-site:src/components/tracker/StockLogo.tsx",
       "website:fix/design-site:src/pages/StockPage.tsx",
       "website:fix/design-site:public/widget.js",
-      "website:fix/design-site:src/components/swap/JupiterSwap.tsx",
+      "website:fix/design-site:src/components/swap/SolanaSwap.tsx",
       "website:fix/design-site:src/pages/score/ScorePage.tsx"
     ]
   },
@@ -1773,7 +1774,7 @@ export const features: Feature[] = [
     summary: "Shows every Gully product as one compact card with its live state, and a live board with surfaces up, Gully Quests and the networks Gully Pay and Railhaus serve.",
     facts: [
       "GET /api/hub probes every public Gully surface once a minute from the server and caches the answer for 60 seconds (server/hub.mjs).",
-      "New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Morion Safe (safe.morionhq.xyz), Zayden (gullyai.xyz and its API), and the Gully Pay admin.",
+      "New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Morion Safe (safe.morionhq.xyz), Zayden (askzayden.xyz and its API), and the Tendra admin.",
       "A surface still being set up reads \"coming\" until it answers 200; it is never shown as up or down before that.",
       "The same board appears on gullylabs.xyz, /projects and the Gully Labs App (app.gullylabs.xyz)."
     ],
@@ -1808,14 +1809,14 @@ export const features: Feature[] = [
     product: "Zayden",
     name: "Zayden API",
     status: "building",
-    summary: "An OpenAI-compatible API for the gully-ai model at ai.gullylabs.xyz/v1, documented at gullyai.xyz/docs; it goes live when the GPU server arrives.",
+    summary: "An OpenAI-compatible API for Zayden at api.askzayden.xyz, documented at docs.askzayden.xyz; paid API sales open once Zayden has its own Safe.",
     facts: [
-      "Base URL https://ai.gullylabs.xyz/v1, model gully-ai, with chat completions, streaming, /v1/models and /v1/usage.",
-      "The site shows the API as coming until ai.gullylabs.xyz/healthz answers 200 (server/hub.mjs)."
+      "Base URL https://api.askzayden.xyz/v1, with an API key; chat completions, streaming, /v1/models and /v1/usage.",
+      "The site shows the API as coming until api.askzayden.xyz/healthz answers 200 (server/hub.mjs); paid keys are sold only once Zayden has its own Safe."
     ],
-    url: "https://askzayden.xyz",
+    url: "https://docs.askzayden.xyz",
     source: [
-      "gully-ops:sites/gullyai.xyz/index.html",
+      "gully-ai:README.md",
       "website:server/hub.mjs"
     ]
   }
