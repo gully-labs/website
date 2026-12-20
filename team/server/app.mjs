@@ -1,0 +1,445 @@
+// Gully Labs team portal (team.gullylabs.xyz): the HTTP side. No dependencies.
+// Internal surface: every answer carries X-Robots-Tag noindex and robots.txt disallows everything.
+// Public without a session: /healthz, /robots.txt, /signin + its static files, /auth/*, /r/<code>/<product> (a member's
+// tracked link) and POST /api/events/signup (a product's server, with that product's key). Everything else needs a
+// session; every write needs the session's CSRF token.
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import http from 'node:http'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import * as core from './core.mjs'
+import { Fail } from './core.mjs'
+import { all, getSettings, one, openDb } from './db.mjs'
+import { baseBlockNumber, readSafe, safeUsdcTransfers, usdcBalance } from './chain.mjs'
+import * as pay from './pay.mjs'
+import { inviteMail, mailConfigured, receiptMail, saveMailKey, sendMail, setMailDataDir } from './mail.mjs'
+import { OridenLogin, oidcConfig, TX_COOKIE } from './oidc.mjs'
+import { publicProducts } from './products.mjs'
+import { MAX_PROOF_BYTES, PROOF_TYPES, proofPath, scanProof, storeProof } from './proof.mjs'
+
+const here = path.dirname(fileURLToPath(import.meta.url))
+const pick = (...c) => c.find((p) => p && fs.existsSync(p))
+const SESSION_COOKIE = '__Host-team'
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', txt: 'text/plain; charset=utf-8', mp4: 'video/mp4', gif: 'image/gif', ico: 'image/x-icon' }
+const PAGE = /^\/(tasks|listings|posts|share|points|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
+
+export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (...a) => fetch(...a) } = {}) {
+  const prod = env.NODE_ENV === 'production'
+  const devLogin = env.TEAM_DEV_LOGIN === '1'
+  if (prod && devLogin) throw new Error('TEAM_DEV_LOGIN must never be set in production')
+  const DATA = env.DATA_DIR || '.data'
+  db ??= openDb(path.join(DATA, 'team.sqlite'))
+  const BASE = String(env.TEAM_BASE_URL || 'https://team.gullylabs.xyz').replace(/\/+$/, '')
+  const WEB = pick(env.TEAM_WEB_DIR, path.join(here, 'web'), path.join(here, '../web'))
+  const MARKS = pick(env.TEAM_MARKS_DIR, path.join(WEB, 'brand/marks'), path.join(here, '../../public/corp/marks'))
+  const FONTS = pick(env.TEAM_FONTS_DIR, path.join(WEB, 'fonts'), path.join(here, '../../public/corp/fonts'))
+  const SIGNIN = pick(env.TEAM_SIGNIN_DIR, path.join(WEB, 'brand/oriden'), path.join(here, '../../public/brand/oriden'))
+  const PROOFS = path.join(DATA, 'proofs')
+  setMailDataDir(DATA)
+  const KIT = path.join(DATA, 'kit')
+  const otherSafes = JSON.parse(fs.readFileSync(pick(path.join(here, 'data/other-safes.json'), path.join(here, '../data/other-safes.json')), 'utf8')).safes.map((s) => s.address)
+  const cfg = oidcConfig(env)
+  const login = new OridenLogin(cfg, { fetchImpl, now })
+  core.ensureOwner(db, now(), { sub: env.TEAM_OWNER_SUB, email: env.TEAM_OWNER_EMAIL || 'owner@gullylabs.xyz' })
+  const connections = () => ({ oriden: cfg.enabled && !!cfg.clientId, tendra: false, base: !!env.TEAM_BASE_RPC, resend: mailConfigured() })
+  const hits = new Map() // ip -> [timestamps], for the public endpoints
+
+  const send = (res, status, body, headers = {}) => {
+    res.writeHead(status, { 'Cache-Control': 'no-store', ...headers })
+    res.end(body)
+  }
+  const json = (res, status, body) => send(res, status, JSON.stringify(body), { 'Content-Type': 'application/json' })
+  const cookies = (req) => Object.fromEntries(String(req.headers.cookie ?? '').split(';').map((c) => c.trim().split('=')).filter((p) => p[0]).map(([k, ...v]) => [k, v.join('=')]))
+  const ipOf = (req) => String(req.headers['cf-connecting-ip'] ?? req.headers['x-forwarded-for']?.split(',')[0] ?? req.socket?.remoteAddress ?? '').trim()
+  const deviceOf = (req) => `${req.headers['user-agent'] ?? ''}|${req.headers['accept-language'] ?? ''}`
+  const limited = (req, max, windowMs = 60_000) => {
+    const k = ipOf(req)
+    const t = now()
+    const l = (hits.get(k) ?? []).filter((x) => x > t - windowMs)
+    l.push(t)
+    hits.set(k, l)
+    if (hits.size > 20_000) hits.clear()
+    return l.length > max
+  }
+  const readBody = (req, max) =>
+    new Promise((resolve) => {
+      const chunks = []
+      let n = 0
+      req.on('data', (c) => {
+        n += c.length
+        if (n > max) {
+          resolve(undefined)
+          req.destroy()
+        } else chunks.push(c)
+      })
+      req.on('end', () => {
+        try {
+          resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || 'null'))
+        } catch {
+          resolve(null)
+        }
+      })
+      req.on('error', () => resolve(null))
+    })
+  function file(res, dir, rel, cache = 'public, max-age=300') {
+    const full = path.normalize(path.join(dir, rel))
+    if (!dir || !full.startsWith(path.normalize(dir) + path.sep) || !fs.existsSync(full) || !fs.statSync(full).isFile()) return send(res, 404, 'Not found', { 'Content-Type': TYPES.txt })
+    const type = TYPES[path.extname(full).slice(1).toLowerCase()] ?? 'application/octet-stream'
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': cache })
+    fs.createReadStream(full).pipe(res)
+  }
+  const sessionCookie = (token, maxAge) => `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`
+  const areasFor = (m) => ({ ...Object.fromEntries(Object.keys(core.AREAS).map((a) => [a, core.canOpen(m, a)])), manage: m.role === 'owner' || m.role === 'lead' })
+
+  async function handle(req, res) {
+    const url = new URL(req.url, 'http://x')
+    const p = url.pathname
+    const t = now()
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive')
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('X-Frame-Options', 'DENY')
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://gullyid.xyz https://oriden.xyz")
+
+    if (p === '/healthz') return json(res, 200, { ok: true })
+    if (p === '/robots.txt') return send(res, 200, 'User-agent: *\nDisallow: /\n', { 'Content-Type': TYPES.txt })
+
+    /* a member's tracked link: count the click, forward to the product */
+    const r = /^\/r\/([a-z0-9]{4,16})\/([a-z0-9-]{2,40})\/?$/.exec(p)
+    if (r && (req.method === 'GET' || req.method === 'HEAD')) {
+      if (limited(req, 60)) return send(res, 429, 'Too many requests', { 'Content-Type': TYPES.txt })
+      const to = core.recordClick(db, t, { code: r[1], productId: r[2], ip: ipOf(req), device: deviceOf(req) })
+      return send(res, 302, '', { Location: to ?? 'https://gullylabs.xyz/' })
+    }
+
+    /* a product's server reports a sign-up that came in with ?ref=<code> */
+    if (p === '/api/events/signup' && req.method === 'POST') {
+      if (limited(req, 600)) return json(res, 429, { code: 'slow_down', message: 'Too many requests.' })
+      const productId = core.productForEventKey(db, String(req.headers['x-team-event-key'] ?? ''))
+      if (!productId) return json(res, 401, { code: 'bad_key', message: 'Unknown event key.' })
+      const body = await readBody(req, 10_000)
+      if (!body) return json(res, 400, { code: 'bad_body', message: 'Send JSON: { ref, account, email?, ip?, device?, firstAction? }.' })
+      return json(res, 200, core.reportSignup(db, t, productId, body))
+    }
+
+    /* Command Center: read-only payout runs and accounting, with its own token (TEAM_CC_TOKEN). No money logic there. */
+    if (p.startsWith('/api/cc/')) {
+      if (req.method !== 'GET') return json(res, 405, { code: 'method', message: 'Read only.' })
+      if (!ccAllowed(req)) return json(res, 401, { code: 'bad_token', message: 'Unknown token.' })
+      const q = Object.fromEntries(url.searchParams)
+      const rf = /^\/api\/cc\/runs\/(\d+)\/safe\.json$/.exec(p)
+      if (rf) return sendRunFile(res, rf[1])
+      const rd = /^\/api\/cc\/runs\/(\d+)$/.exec(p)
+      if (rd) return json(res, 200, await runWithSummary(rd[1]))
+      if (p === '/api/cc/runs') return json(res, 200, { runs: pay.listRuns(db).map(ccRun), settings: payoutState() })
+      if (p === '/api/cc/accounting') return json(res, 200, { ...pay.ledger(db, { year: q.year, month: q.month }), reconcile: pay.reconcile(db) })
+      if (p === '/api/cc/accounting.csv') return sendCsv(res, q)
+      if (p === '/api/cc/register') return json(res, 200, pay.register(db, now()).map(({ email, ...r }) => r))
+      return json(res, 404, { code: 'not_found', message: 'Not found.' })
+    }
+
+    /* sign-in */
+    if (p === '/auth/start') {
+      if (!cfg.enabled) return send(res, 302, '', { Location: '/signin?e=off' })
+      const s = login.start(`${BASE}/auth/gully/callback`)
+      return send(res, 302, '', { Location: s.location, 'Set-Cookie': `${TX_COOKIE}=${s.state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600` })
+    }
+    if (p === '/auth/gully/callback') {
+      const out = await login.finish(url.searchParams, cookies(req)[TX_COOKIE])
+      const clear = `${TX_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`
+      if (!out.ok) return send(res, 302, '', { Location: `/signin?e=${out.code}`, 'Set-Cookie': clear })
+      // The owner is the fixed Oriden account; everyone else needs an invite for their verified email.
+      const m = core.memberForSignIn(db, t, { sub: out.sub, email: out.email, emailVerified: !!out.email, name: out.name })
+      if (!m) {
+        core.audit(db, t, null, 'signin.refused', null, { sub: core.tag(out.sub).slice(0, 12) })
+        return send(res, 302, '', { Location: '/signin?e=not_invited', 'Set-Cookie': clear })
+      }
+      if (out.wallet) core.setVerifiedWallet(db, t, m.id, out.wallet)
+      db.prepare('update members set last_ip_hash = ?, last_device_hash = ? where id = ?').run(core.tag(ipOf(req)), core.tag(deviceOf(req)), m.id)
+      const s = core.createSession(db, t, m.id)
+      return send(res, 302, '', { Location: '/', 'Set-Cookie': [clear, sessionCookie(s.token, 12 * 3600)] })
+    }
+    if (p === '/auth/dev' && devLogin) {
+      // Local design shots and browser tests only. createApp refuses to start with this switch in production.
+      const m = one(db, "select * from members where email = ? and status != 'removed'", String(url.searchParams.get('as') ?? '').toLowerCase())
+      if (!m) return send(res, 404, 'No such member', { 'Content-Type': TYPES.txt })
+      if (m.status === 'invited') db.prepare("update members set status = 'active', sub = ?, joined_at = ? where id = ?").run(`dev-${m.id}`, t, m.id)
+      const s = core.createSession(db, t, m.id)
+      return send(res, 302, '', { Location: url.searchParams.get('to') || '/', 'Set-Cookie': sessionCookie(s.token, 12 * 3600).replace('__Host-team', devCookie).replace(' Secure;', '') })
+    }
+
+    // Any other /auth/ path (the test sign-in when it is off, typos) is a plain 404, never the sign-in redirect.
+    if (p.startsWith('/auth/') && p !== '/auth/signout') return send(res, 404, 'Not found', { 'Content-Type': TYPES.txt })
+    const token = cookies(req)[SESSION_COOKIE] ?? (devLogin ? cookies(req)[devCookie] : undefined)
+    const sess = core.sessionMember(db, t, token)
+
+    if (p === '/auth/signout' && req.method === 'POST') {
+      if (sess && req.headers['x-csrf'] === sess.csrf) core.endSession(db, token)
+      return send(res, 204, '', { 'Set-Cookie': sessionCookie('', 0) })
+    }
+
+    /* static files that the sign-in page needs too */
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      if (p === '/signin') return sess ? send(res, 302, '', { Location: '/' }) : file(res, WEB, 'signin.html', 'no-store')
+      if (p.startsWith('/brand/marks/')) return file(res, MARKS, p.slice('/brand/marks/'.length), 'public, max-age=86400')
+      if (p.startsWith('/brand/oriden/')) return file(res, SIGNIN, p.slice('/brand/oriden/'.length), 'public, max-age=86400')
+      if (p.startsWith('/fonts/')) return file(res, FONTS, p.slice('/fonts/'.length), 'public, max-age=31536000, immutable')
+      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
+    }
+
+    if (!sess) {
+      if (p.startsWith('/api/')) return json(res, 401, { code: 'signed_out', message: 'Sign in first.' })
+      return send(res, 302, '', { Location: '/signin' })
+    }
+    const me = sess.member
+
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      if (PAGE.test(p)) return file(res, WEB, 'index.html', 'no-store')
+      if (p.startsWith('/kit/')) {
+        core.need(me, 'share')
+        return file(res, KIT, p.slice(5), 'private, max-age=3600')
+      }
+      const pf = /^\/api\/proof\/(\d+)$/.exec(p)
+      if (pf) {
+        core.getTask(db, t, me, pf[1]) // 404 unless this member may see the task
+        const name = one(db, 'select proof_file from tasks where id = ?', Number(pf[1]))?.proof_file
+        const full = name && proofPath(PROOFS, name)
+        if (!full || !fs.existsSync(full)) return json(res, 404, { code: 'not_found', message: 'No screenshot on this task.' })
+        res.writeHead(200, { 'Content-Type': PROOF_TYPES[name.split('.').pop()], 'Cache-Control': 'private, no-store', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Content-Disposition': 'inline' })
+        return fs.createReadStream(full).pipe(res)
+      }
+      const q = Object.fromEntries(url.searchParams)
+      const owner = () => me.role === 'owner' || (() => { throw new Fail(403, 'forbidden', 'Only the owner can do this.') })()
+      const rf = /^\/api\/runs\/(\d+)\/safe\.json$/.exec(p)
+      if (rf && owner()) return sendRunFile(res, rf[1])
+      const rd = /^\/api\/runs\/(\d+)$/.exec(p)
+      if (rd && owner()) return json(res, 200, await runWithSummary(rd[1]))
+      if (p === '/api/accounting.csv' && owner()) return sendCsv(res, q)
+      if (p === '/api/payouts/state' && owner()) {
+        const st = payoutState()
+        let base = null
+        let usdcUnits = null
+        if (st.safe && env.TEAM_BASE_RPC) {
+          base = await readSafe({ address: st.safe, rpcUrl: env.TEAM_BASE_RPC, fetchImpl }).catch(() => ({ ok: false }))
+          usdcUnits = await usdcBalance({ address: st.safe, rpcUrl: env.TEAM_BASE_RPC, fetchImpl }).catch(() => null)
+        }
+        return json(res, 200, { ...st, base, usdcUnits: usdcUnits == null ? null : String(usdcUnits) })
+      }
+      const person = /^\/api\/people\/(\d+)$/.exec(p)
+      const task = /^\/api\/tasks\/(\d+)$/.exec(p)
+      const get = {
+        '/api/me': () => ({ member: core.me(me), csrf: sess.csrf, areas: areasFor(me), products: publicProducts() }),
+        '/api/home': () => core.myHome(db, t, me),
+        '/api/tasks': () => core.listTasks(db, t, me, { scope: q.scope }),
+        '/api/assignable': () => core.assignable(db, me),
+        '/api/listings': () => core.listListings(db, me, q),
+        '/api/texts': () => core.listTexts(db, me, q),
+        '/api/share': () => ({ links: core.myLinks(db, me, BASE), assets: core.listAssets(db, me, q), clicks30: core.myHome(db, t, me).clicks30 }),
+        '/api/points': () => core.myPoints(db, t, me),
+        '/api/runs': () => (owner(), { runs: pay.listRuns(db), settings: payoutState() }),
+        '/api/runs/preview': () => (owner(), pay.previewRun(db, t, me, q.month)),
+        '/api/accounting': () => (owner(), { ...pay.ledger(db, { year: q.year, month: q.month }), reconcile: pay.reconcile(db) }),
+        '/api/register': () => (owner(), pay.register(db, t)),
+        '/api/me/pay': () => ({ ...pay.walletView(one(db, 'select * from members where id = ?', me.id), t), history: pay.walletHistory(db, me.id), payouts: core.myPayouts(db, me.id), payoutsOpen: getSettings(db).payouts_open === 1 }),
+        '/api/people': () => core.peopleDashboard(db, t, me),
+        '/api/settings': () => {
+          if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
+          return { settings: getSettings(db), connections: connections(), eventKeys: all(db, 'select product from event_keys').map((r) => r.product) }
+        },
+        '/api/seo': () => core.seoData(db, me, q),
+        '/api/seo/report': () => core.seoReport(db, t, me, q.month),
+        '/api/audit': () => core.auditLog(db, me, q),
+      }
+      if (get[p]) return json(res, 200, get[p]())
+      if (person) return json(res, 200, core.personDashboard(db, t, me, person[1]))
+      if (task) return json(res, 200, core.getTask(db, t, me, task[1]))
+      return p.startsWith('/api/') ? json(res, 404, { code: 'not_found', message: 'Not found.' }) : file(res, WEB, 'index.html', 'no-store')
+    }
+
+    if (req.method !== 'POST') return json(res, 405, { code: 'method', message: 'Not allowed.' })
+    if (req.headers['x-csrf'] !== sess.csrf) return json(res, 403, { code: 'csrf', message: 'This page is out of date. Reload it and try again.' })
+    const isProof = /^\/api\/tasks\/\d+\/proof$/.test(p)
+    const body = await readBody(req, isProof ? Math.ceil(MAX_PROOF_BYTES * 1.4) + 8_000 : p === '/api/import' ? 8_000_000 : 400_000)
+    if (body === undefined) return json(res, 413, { code: 'too_large', message: isProof ? 'The screenshot is over 2 MB. Crop it or save it smaller.' : 'That is too much to send at once.' })
+    if (body === null || typeof body !== 'object') return json(res, 400, { code: 'bad_body', message: 'That did not come through. Try again.' })
+    const id = Number(/\/(\d+)(?:\/|$)/.exec(p)?.[1])
+
+    if (isProof) {
+      let name = null
+      if (body.file) {
+        const buf = Buffer.from(String(body.file), 'base64')
+        const scan = scanProof(buf)
+        if (!scan.ok) return json(res, 400, { code: 'bad_file', message: scan.why })
+        core.getTask(db, t, me, id)
+        name = storeProof(PROOFS, buf, scan)
+      }
+      try {
+        return json(res, 200, core.submitProof(db, t, me, id, { url: body.url, note: body.note, file: name }))
+      } catch (e) {
+        if (name) fs.rmSync(proofPath(PROOFS, name), { force: true })
+        throw e
+      }
+    }
+    if (p === '/api/people') {
+      const m = core.invite(db, t, me, body)
+      return json(res, 200, { ...m, emailed: await sendMail(...inviteMail(m, BASE)) })
+    }
+    if (p === '/api/payouts/open') {
+      if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
+      const open = body.open === true
+      let safe = null
+      if (open) {
+        const addr = getSettings(db).marketing_safe
+        if (pay.ADDR.test(String(addr ?? ''))) {
+          const r = await readSafe({ address: addr, rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
+          if (!r.ok) throw new Fail(409, 'base_unreadable', r.why)
+          safe = r
+        }
+      }
+      const out = pay.setPayoutsOpen(db, t, me, open, { safe })
+      // The ledger reads Base from the block where payouts opened (earlier transfers are not team payouts).
+      if (open && !getSettings(db).ledger_from_block) {
+        try {
+          const b = await baseBlockNumber({ rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
+          db.prepare("insert into settings (key, value) values ('ledger_from_block', ?) on conflict(key) do update set value = excluded.value").run(String(b))
+        } catch {
+          /* set on the next open */
+        }
+      }
+      return json(res, 200, out)
+    }
+    if (p === '/api/wallet/challenge') return json(res, 200, pay.walletChallenge(db, t, me, String(body.address ?? '')))
+    if (p === '/api/wallet') {
+      const w = pay.setPayoutWallet(db, t, me, body)
+      const m = one(db, 'select * from members where id = ?', me.id)
+      const mailed = w.setAt === t ? await sendMail(...pay.walletChangeMail(m, w.wallet, BASE)) : false
+      return json(res, 200, { ...w, mailed })
+    }
+    if (p === '/api/runs') return json(res, 200, pay.buildRun(db, t, me, String(body.month ?? ''), { otherSafes }))
+    if (p === '/api/ledger/sync') {
+      if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
+      return json(res, 200, await syncLedger())
+    }
+    if (p === '/api/settings/mail-key') {
+      if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
+      const key = String(body.key ?? '').trim()
+      let set
+      try {
+        set = saveMailKey(body.clear === true ? '' : key)
+      } catch {
+        throw new Fail(400, 'bad_key', 'That does not look like a Resend key (it starts with re_).')
+      }
+      core.audit(db, t, me.id, body.clear === true ? 'settings.mail_key_clear' : 'settings.mail_key_set', null, null)
+      return json(res, 200, { set })
+    }
+    const post = {
+      '/api/tasks': () => core.createTask(db, t, me, body),
+      '/api/listings': () => core.addListings(db, t, me, body.rows),
+      '/api/texts/start': () => core.startPost(db, t, me, body),
+      '/api/settings': () => core.saveSettings(db, t, me, body, { otherSafes }),
+      '/api/eventkeys': () => core.setEventKey(db, t, me, body.product),
+      '/api/seo/keywords': () => ({ id: core.saveKeyword(db, t, me, body) }),
+      '/api/seo/fixes': () => (core.addFixPage(db, t, me, body), { ok: true }),
+      '/api/seo/backlinks': () => ({ id: core.addBacklink(db, t, me, body) }),
+      '/api/seo/briefs': () => ({ id: core.saveBrief(db, t, me, body) }),
+      '/api/import': () => ({ listings: core.addListings(db, t, me, body.listings ?? []), texts: core.addTexts(db, t, me, body.texts ?? []), assets: core.addAssets(db, t, me, body.assets ?? []) }),
+    }
+    if (post[p]) return json(res, 200, post[p]())
+    const sub = /^\/api\/([a-z]+(?:\/[a-z]+)?)\/\d+\/([a-z]+)$/.exec(p)
+    const byId = {
+      'tasks/assign': () => core.assignTask(db, t, me, id, body.assigneeId),
+      'tasks/decide': () => core.decideTask(db, t, me, id, body),
+      'listings/claim': () => core.claimListing(db, t, me, id),
+      'people/role': () => (core.setRole(db, t, me, id, body.role), { ok: true }),
+      'people/remove': () => core.removeMember(db, t, me, id),
+      'people/pay': () => pay.setMonthlyPay(db, t, me, id, body.monthlyUsd),
+      'runs/cancel': () => (pay.cancelRun(db, t, me, id), { ok: true }),
+    }
+    if (sub && byId[`${sub[1]}/${sub[2]}`]) return json(res, 200, byId[`${sub[1]}/${sub[2]}`]())
+    const fix = /^\/api\/seo\/fixes\/(\d+)$/.exec(p)
+    if (fix) return json(res, 200, (core.setFix(db, t, me, fix[1], !!body.done), { ok: true }))
+    return json(res, 404, { code: 'not_found', message: 'Not found.' })
+  }
+  const devCookie = 'team_dev'
+
+  function ccAllowed(req) {
+    const want = String(env.TEAM_CC_TOKEN ?? '')
+    const got = /^Bearer (.+)$/.exec(String(req.headers.authorization ?? ''))?.[1] ?? ''
+    if (want.length < 32 || !got) return false
+    const a = crypto.createHash('sha256').update(want).digest()
+    const b = crypto.createHash('sha256').update(got).digest()
+    return crypto.timingSafeEqual(a, b)
+  }
+  const payoutState = () => {
+    const s = getSettings(db)
+    return { open: s.payouts_open === 1, safe: s.marketing_safe || null, counselSigned: s.terms_counsel_ok === 1, rateUsdPerPoint: s.rate_usd_per_point, capPersonMonthUsd: s.cap_payout_month_usd, capRunUsd: s.cap_batch_usd }
+  }
+  const ccRun = (r) => ({ id: r.id, month: r.month, status: r.status, createdAt: r.createdAt, totalCents: r.totalCents, paidCents: r.paidCents, safe: r.safe, safeTxHash: r.safeTxHash, lines: r.lines.length })
+  async function runWithSummary(id) {
+    const r = pay.runDetail(db, id)
+    if (!r) throw new Fail(404, 'not_found', 'No such run.')
+    const units = r.status === 'cancelled' || r.status === 'paid' ? null : await usdcBalance({ address: r.safe, rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
+    return { ...r, summary: r.status === 'cancelled' || r.status === 'paid' ? null : pay.runSummary(r, units) }
+  }
+  function sendRunFile(res, id) {
+    const f = pay.runFile(db, id)
+    if (!f) throw new Fail(404, 'not_found', 'No such run.')
+    return send(res, 200, JSON.stringify(f, null, 2), { 'Content-Type': 'application/json', 'Content-Disposition': `attachment; filename="gully-labs-team-payouts-run-${Number(id)}.json"` })
+  }
+  function sendCsv(res, q) {
+    const month = /^\d{4}-\d{2}$/.test(q.month ?? '') ? q.month : undefined
+    const year = /^\d{4}$/.test(q.year ?? '') ? q.year : undefined
+    if (!month && !year) throw new Fail(400, 'bad_period', 'Pick a month (YYYY-MM) or a year (YYYY).')
+    return send(res, 200, pay.ledgerCsv(db, { month, year }), { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="gully-labs-team-payouts-${month ?? year}.csv"` })
+  }
+  /** Reads Base for USDC transfers out of the marketing Safe and matches them to run lines; emails a receipt per paid line. */
+  async function syncLedger() {
+    const s = getSettings(db)
+    if (!pay.ADDR.test(String(s.marketing_safe ?? '')) || !s.ledger_from_block) return { ok: false, why: 'Payouts have not been opened yet, so there is nothing on Base to read.' }
+    const from = Math.max(Number(s.ledger_from_block), Number(s.ledger_cursor || 0) - 50)
+    const r = await safeUsdcTransfers({ safe: s.marketing_safe, fromBlock: from, rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
+    if (!r.ok) return r
+    const out = pay.recordTransfers(db, now(), s.marketing_safe, r.transfers)
+    db.prepare("insert into settings (key, value) values ('ledger_cursor', ?) on conflict(key) do update set value = excluded.value").run(String(r.toBlock))
+    for (const id of out.paidIds) {
+      const row = one(db, 'select p.*, m.email from payouts p join members m on m.id = p.member_id where p.id = ?', id)
+      await sendMail(...receiptMail({ id: row.id, email: row.email, cents: row.cents, points: row.points, wallet: row.wallet, txHash: row.tx_hash, paidAt: row.paid_at }, BASE))
+    }
+    return { ok: true, read: r.transfers.length, matched: out.matched, toBlock: r.toBlock, reconcile: pay.reconcile(db) }
+  }
+
+  const server = http.createServer((req, res) => {
+    handle(req, res).catch((e) => {
+      if (e instanceof Fail) return json(res, e.status, { code: e.code, message: e.message })
+      console.error('[team]', e)
+      if (!res.headersSent) json(res, 500, { code: 'server', message: 'Something broke on our side. Try again.' })
+      else res.destroy()
+    })
+  })
+  return { server, db, connections, syncLedger }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { server, db, syncLedger } = createApp()
+  // The ledger follows Base every 10 minutes once payouts are open (a read; nothing is sent).
+  setInterval(() => syncLedger().catch((e) => console.error('[team] ledger sync', e.message)), 600_000).unref()
+  // A consistent copy of the database once a day (SQLite's own VACUUM INTO), for ops/backup.sh to pick up with the volume.
+  const snapshot = () => {
+    try {
+      const dir = path.join(process.env.DATA_DIR || '.', 'backup')
+      fs.mkdirSync(dir, { recursive: true })
+      const tmp = path.join(dir, 'team.sqlite.new')
+      fs.rmSync(tmp, { force: true })
+      db.exec(`vacuum into '${tmp.replaceAll("'", "''")}'`)
+      fs.renameSync(tmp, path.join(dir, 'team.sqlite'))
+    } catch (e) {
+      console.error('[team] snapshot failed', e.message)
+    }
+  }
+  setTimeout(snapshot, 60_000).unref()
+  setInterval(snapshot, 86_400_000).unref()
+  const port = Number(process.env.PORT) || 8080
+  server.listen(port, process.env.HOST || '0.0.0.0', () => console.log(`team portal on :${port}`))
+}

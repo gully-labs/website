@@ -1,0 +1,139 @@
+// Sample data for the DESIGN PACK and the browser tests only (never production: it needs TEAM_DEV_LOGIN, which
+// createApp refuses in production). Every person, site and number below is made up; the pack says so on each shot set.
+// Run: node team/scripts/seed-design.mjs <data dir>
+import path from 'node:path'
+import fs from 'node:fs'
+import * as c from '../server/core.mjs'
+import { openDb, run, one } from '../server/db.mjs'
+
+export async function seed(dir, now = Date.now()) {
+  fs.rmSync(path.join(dir, 'team.sqlite'), { force: true })
+  const db = openDb(path.join(dir, 'team.sqlite'))
+  const D = 86_400_000
+  const ownerId = c.ensureOwner(db, now - 40 * D, { sub: 'design-owner', email: 'owner@gullylabs.xyz', name: 'Owner' })
+  const owner = one(db, 'select * from members where id = ?', ownerId)
+  const mk = (email, name, role, daysAgo) => {
+    const m = c.invite(db, now - daysAgo * D, owner, { email, name, role })
+    c.memberForSignIn(db, now - daysAgo * D + 3_600_000, { sub: `design-${m.id}`, email, emailVerified: true, name })
+    return one(db, 'select * from members where id = ?', m.id)
+  }
+  const lead = mk('maya@example.com', 'Maya Okafor', 'lead', 38)
+  const staff = mk('jonas@example.com', 'Jonas Weber', 'staff', 35)
+  const staff2 = mk('priya@example.com', 'Priya Nair', 'staff', 30)
+  const seo = mk('tomas@example.com', 'Tomas Lind', 'seo', 28)
+  const amb = mk('lena@example.com', 'Lena Park', 'ambassador', 33)
+  const amb2 = mk('diego@example.com', 'Diego Ramos', 'ambassador', 20)
+  c.invite(db, now - D, owner, { email: 'sam@example.com', name: 'Sam Cole', role: 'ambassador' })
+  c.setVerifiedWallet(db, now - 30 * D, amb.id, '0x52908400098527886E0F7030069857D2E4169EE7')
+  c.setVerifiedWallet(db, now - 18 * D, amb2.id, '0x8617E340B3D01FA5F11F306F4090FD50E238070D')
+  c.saveSettings(db, now - 36 * D, owner, { rate_usd_per_point: 0.25, min_payout_usd: 10, marketing_safe: '0xde709f2102306220921060314715629080e2fb77' })
+
+  c.addListings(db, now - 34 * D, owner, [
+    ['routerhouse', 'alternativeto.net', 'AlternativeTo'], ['routerhouse', 'producthunt.com', 'Product Hunt'], ['routerhouse', 'dappradar.com', 'DappRadar'], ['routerhouse', 'defillama.com', 'DefiLlama'], ['routerhouse', 'coingecko.com', 'CoinGecko'], ['routerhouse', 'saashub.com', 'SaaSHub'],
+    ['gullycore', 'dappradar.com', 'DappRadar'], ['gullycore', 'defillama.com', 'DefiLlama'], ['gullycore', 'alchemy.com', 'Alchemy Dapp Store'], ['gullycore', 'producthunt.com', 'Product Hunt'],
+    ['zayden', 'theresanaiforthat.com', "There's An AI For That"], ['zayden', 'futurepedia.io', 'Futurepedia'], ['zayden', 'producthunt.com', 'Product Hunt'],
+    ['gullyrpc', 'chainlist.org', 'Chainlist'], ['gullyrpc', 'rpc.info', 'RPC Info'], ['oriden', 'passkeys.directory', 'Passkeys Directory'], ['cairn', 'defillama.com', 'DefiLlama oracles'],
+  ].map(([product, site, siteName]) => ({ product, site, siteName, submitUrl: `https://${site}/submit`, source: 'design sample' })))
+  c.addTexts(db, now - 34 * D, owner, [
+    { product: 'routerhouse', title: 'Swap routing question', body: 'I have been testing RouterHouse for swaps on Base and BNB. It checks several venues and shows the route before I sign. Has anyone compared the quotes with what they get elsewhere? I can share my numbers from last week.' },
+    { product: 'routerhouse', title: 'Integration note for builders', body: 'For anyone building a wallet or a bot: RouterHouse has a quote and swap API that is free to integrate. The docs list the chains and the fee. I wired it into a small Telegram bot in an afternoon and can answer questions here.' },
+    { product: 'zayden', title: 'Reading a transaction before signing', body: 'Zayden explains what a transaction will do in plain words before you sign it. I pasted a few approvals from my own wallet and it flagged an unlimited allowance I had forgotten. It is in early access, so expect gaps.' },
+    { product: 'gullycore', title: 'Launch fee and pool fee', body: 'Gully Core charges a $2 launch fee per chain and 0.30% on pools made by outside builders. The fee schedule is the same on every chain and is in the docs. Sharing because I could not find it in one place before.' },
+    { product: 'oriden', title: 'Passkey sign-in', body: 'Oriden lets an app offer passkey sign-in plus Google, X and wallets from one integration. I moved a side project to it last month. Happy to share what the setup looked like and what I would do differently.' },
+  ].map((t) => ({ ...t, source: 'design sample' })))
+  c.addAssets(db, now - 34 * D, owner, [
+    { product: 'routerhouse', kind: 'post', title: 'Quote comparison', body: 'Checked the same 500 USDC to ETH swap on Base across four venues this morning. RouterHouse showed me each quote before I signed. Screenshot below.' },
+    { product: 'routerhouse', kind: 'banner', title: 'Route view, 1200 x 675', file: 'routerhouse/route-view-1200x675.png' },
+    { product: 'routerhouse', kind: 'video', title: 'A swap in 20 seconds', file: 'routerhouse/swap-20s.mp4' },
+    { product: 'zayden', kind: 'post', title: 'Before you sign', body: 'Pasted an approval into Zayden before signing. It told me in one line what the contract could move. Early access is open.' },
+    { product: 'zayden', kind: 'banner', title: 'Answer card, 1200 x 675', file: 'zayden/answer-card-1200x675.png' },
+    { product: 'gullycore', kind: 'post', title: 'Fee schedule', body: 'Gully Core: $2 to launch on a chain, 0.30% pool fee for outside builders. One schedule on every chain.' },
+    { product: 'gullycore', kind: 'video', title: 'Launch walk-through', file: 'gullycore/launch-45s.mp4' },
+  ].map((a) => ({ ...a, source: 'design sample' })))
+
+  // Tasks over the last month, some decided, some waiting, two due today, one overdue.
+  const due = (h) => { const d = new Date(now); d.setUTCHours(h + 8, 0, 0, 0); return d.getTime() }
+  let n = 0
+  const doTask = (who, body, daysAgo, outcome) => {
+    const at = now - daysAgo * D + (n++ % 7) * 3_600_000
+    const t = c.createTask(db, at, lead, { ...body, assigneeId: who?.id })
+    if (!who || outcome === 'open') return t
+    c.submitProof(db, at + 4 * 3_600_000, who, t.id, { url: `https://${body.site ?? 'example.com'}/item/${1000 + t.id}`, note: '' })
+    if (outcome === 'approved') c.decideTask(db, Math.min(now - 60_000, at + 9 * 3_600_000), lead, t.id, { approve: true })
+    if (outcome === 'rejected') c.decideTask(db, at + 9 * 3_600_000, lead, t.id, { approve: false, reason: 'The link opens the draft, not the public page. Send the public link.' })
+    return t
+  }
+  const T = (template, title, product, site, extra = {}) => ({ template, title, product, site, ...extra })
+  for (let d = 29; d >= 1; d--) {
+    if (d % 2) doTask(staff, T('data_entry', `Enter venue list, week ${Math.ceil((30 - d) / 7)}, part ${d}`, 'routerhouse'), d, 'approved')
+    if (d % 3 === 0) doTask(staff2, T('social_share', `Share the route view post (${d})`, 'routerhouse', 'x.com'), d, 'approved')
+    if (d % 4 === 0) doTask(amb, T('social_share', `Share the Zayden answer card (${d})`, 'zayden', 'x.com'), d, 'approved')
+    if (d % 5 === 0) doTask(amb2, T('social_share', `Share the fee schedule post (${d})`, 'gullycore', 'x.com'), d, 'approved')
+    if (d % 6 === 0) doTask(seo, T('seo_fix', `Fix titles on docs pages, batch ${d}`, 'gullyrpc'), d, 'approved')
+  }
+  doTask(staff, T('listing', 'List RouterHouse on AlternativeTo', 'routerhouse', 'alternativeto.net'), 9, 'approved')
+  doTask(staff2, T('listing', 'List RouterHouse on DappRadar', 'routerhouse', 'dappradar.com'), 7, 'approved')
+  doTask(staff, T('listing', 'List Gully Core on DefiLlama', 'gullycore', 'defillama.com'), 6, 'approved')
+  doTask(seo, T('listing', 'List Railhaus on Chainlist', 'gullyrpc', 'chainlist.org'), 5, 'approved')
+  doTask(staff, T('listing', 'List RouterHouse on Product Hunt', 'routerhouse', 'producthunt.com', { dueAt: due(15) }), 2, 'submitted')
+  doTask(staff, T('submission', 'Submit Zayden to Futurepedia', 'zayden', 'futurepedia.io', { dueAt: due(11) }), 1, 'open')
+  doTask(staff, T('data_entry', 'Check 40 venue logos against the official files', 'routerhouse', null, { dueAt: now - 2 * D, details: 'Use the sheet in the marketing folder. Mark each logo as official or wrong.' }), 4, 'open')
+  doTask(staff, T('sign_up', 'Make the RouterHouse account on SaaSHub', 'routerhouse', 'saashub.com', { dueAt: due(17) }), 1, 'rejected')
+  doTask(staff2, T('data_entry', 'Enter the December listing replies', 'gullycore', null, { dueAt: due(13) }), 1, 'submitted')
+  doTask(null, T('social_share', 'Share the launch walk-through video', 'gullycore', 'x.com', { dueAt: now + 2 * D }), 1)
+  doTask(null, T('data_entry', 'Tag 60 forum threads by topic', 'zayden', null, { dueAt: now + 3 * D }), 1)
+  const post = c.startPost(db, now - 3 * D, amb, { textId: 1, site: 'reddit.com' })
+  c.submitProof(db, now - 3 * D + 3_600_000, amb, post.id, { url: 'https://reddit.com/r/defi/comments/sample1' })
+  c.decideTask(db, now - 2 * D, lead, post.id, { approve: true })
+  const post2 = c.startPost(db, now - D, amb, { textId: 3, site: 'bitcointalk.org' })
+  c.submitProof(db, now - 20 * 3_600_000, amb, post2.id, { url: 'https://bitcointalk.org/index.php?topic=sample2' })
+
+  // Clicks and sign-ups on personal links.
+  const key = Object.fromEntries(['routerhouse', 'zayden', 'gullycore'].map((p) => [p, c.setEventKey(db, now - 33 * D, owner, p).key]))
+  let k = 0
+  for (const [m, base] of [[amb, 9], [amb2, 5], [staff2, 2]]) {
+    for (let d = 29; d >= 0; d--) {
+      const clicks = Math.max(0, Math.round(base + 4 * Math.sin(d / 3 + base) + (d % 5)))
+      for (let i = 0; i < clicks; i++) run(db, 'insert into clicks (ts, member_id, product, ip_hash, device_hash) values (?,?,?,?,?)', now - d * D - i * 600_000, m.id, ['routerhouse', 'zayden', 'gullycore'][i % 3], `ip${k}`, `dev${k++}`)
+      if (m.role === 'ambassador' && d % (m === amb ? 2 : 3) === 0) {
+        const at = now - d * D - 7_200_000
+        const prod = ['routerhouse', 'zayden', 'gullycore'][d % 3]
+        const bad = d === 12 ? { email: `x${d}@mailinator.com` } : d === 18 ? { ip: 'same-ip' } : {}
+        const ev = { ref: m.ref_code, account: `acct-${m.id}-${d}`, email: `user${d}@example.org`, ip: `10.0.${m.id}.${d}`, device: `d-${m.id}-${d}`, ...bad }
+        if (d === 18) c.reportSignup(db, at - 1000, prod, { ...ev, account: `acct-${m.id}-${d}-b` })
+        c.reportSignup(db, at, prod, ev)
+        if (d !== 4) c.reportSignup(db, at + 3_600_000, prod, { ...ev, firstAction: true })
+      }
+    }
+  }
+  void key
+  // Payouts stay switched off in production until the marketing Safe exists and counsel signs, so the sample shows
+  // that state ("Payouts open soon"). Wallets are signed with public test keys (anvil 1 and 2), never funded.
+  const { addressOfKeyForTest, signPersonalForTest } = await import('../server/vendor/evm-sig.mjs')
+  const pay = await import('../server/pay.mjs')
+  for (const [m, k] of [[amb, '0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d'], [amb2, '0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a']]) {
+    const mm = one(db, 'select * from members where id = ?', m.id)
+    const ch = pay.walletChallenge(db, now - 5 * D, mm, addressOfKeyForTest(k))
+    pay.setPayoutWallet(db, now - 5 * D, mm, { nonce: ch.nonce, signature: signPersonalForTest(ch.message, k) })
+  }
+
+  // SEO
+  const kws = [['routerhouse', 'dex aggregator base', 14, 1900], ['routerhouse', 'swap api', 22, 2400], ['routerhouse', 'best route swap bnb', 8, 720], ['zayden', 'explain crypto transaction', 6, 1300], ['zayden', 'what does this approval do', 11, 880], ['gullycore', 'launch token base', 31, 3600], ['gullyrpc', 'base rpc endpoint', 19, 5400], ['oriden', 'passkey login for dapps', 9, 590], ['cairn', 'hyperevm price oracle', 4, 320]]
+  for (const [product, keyword, pos, volume] of kws) for (let w = 3; w >= 0; w--) c.saveKeyword(db, now - w * 7 * D, seo, { product, keyword, position: pos + w * (keyword.length % 4) - (w ? 0 : 0), volume, targetUrl: `https://${one(db, 'select 1') && ''}${{ routerhouse: 'routerhouse.xyz', zayden: 'askzayden.xyz', gullycore: 'gullycore.xyz', gullyrpc: 'railhaus.xyz', oriden: 'oriden.xyz', cairn: 'cairnfeeds.xyz' }[product]}/` })
+  for (const [product, url] of [['routerhouse', 'https://routerhouse.xyz/'], ['routerhouse', 'https://docs.routerhouse.xyz/api'], ['zayden', 'https://askzayden.xyz/'], ['gullyrpc', 'https://railhaus.xyz/pricing']]) c.addFixPage(db, now - 20 * D, seo, { product, url })
+  let f = 0
+  for (const row of db.prepare('select id from seo_fixes order by id').all()) if (f++ % 3 !== 2) c.setFix(db, now - (f % 14) * D, seo, row.id, true)
+  for (let i = 0; i < 14; i++) {
+    const id = c.addBacklink(db, now - (i * 2 + 1) * D, seo, { product: ['routerhouse', 'zayden', 'gullycore', 'gullyrpc'][i % 4], sourceUrl: `https://${['alternativeto.net', 'dappradar.com', 'dev.to', 'medium.com', 'defillama.com', 'chainlist.org', 'reddit.com'][i % 7]}/sample-page-${i}`, targetUrl: 'https://routerhouse.xyz/', anchor: ['RouterHouse', 'swap router', 'Zayden', 'Gully Core', 'Railhaus RPC'][i % 5] })
+    c.setBacklinkStatus(db, now - 3_600_000 * (i + 1), id, i === 5 ? 'lost' : 'live')
+  }
+  c.saveBrief(db, now - 6 * D, seo, { product: 'routerhouse', title: 'How a swap router picks a route', keyword: 'dex aggregator base', outline: 'What a route is. Why one venue is not enough. How quotes are compared. What the user sees before signing. Fees.', status: 'writing', dueAt: now + 4 * D })
+  c.saveBrief(db, now - 12 * D, seo, { product: 'zayden', title: 'What an unlimited approval means', keyword: 'what does this approval do', outline: 'Approvals in plain words. Exact amount against unlimited. How to check yours. How to remove one.', status: 'published', url: 'https://blog.gullylabs.xyz/sample-approval-post' })
+  c.saveBrief(db, now - 2 * D, seo, { product: 'gullyrpc', title: 'Picking an RPC endpoint for Base', keyword: 'base rpc endpoint', outline: 'Public against private endpoints. Limits. Latency. What to measure.', status: 'draft', dueAt: now + 9 * D })
+  return db
+}
+
+if (process.argv[2]) {
+  await seed(process.argv[2])
+  console.log('seeded', process.argv[2])
+}

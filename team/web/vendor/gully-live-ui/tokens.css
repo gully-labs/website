@@ -1,0 +1,39 @@
+/* Gully Live UI tokens. Every component reads these; a product sets them once on :root (or a wrapper) from its own
+   kit. Defaults are the Gully Core kit (orange / ink / cream). One override block per Gully kit below.
+
+   --gl-accent is the BRAND colour (buttons, badges). Charts never use it directly: they use --gl-series-1..3, chart
+   slots derived from each kit and run through the dataviz validator (lightness band, chroma floor, CVD and
+   normal-vision separation, 3:1 contrast on the chart surface) in the mode they are used in. All rows: ALL CHECKS PASS
+   (2026-11-09). Assign series in this fixed order, never cycled. */
+:root {
+  --gl-font: 500 14px/1.4 system-ui, sans-serif;
+  --gl-font-num: 600 1.6rem/1.1 ui-monospace, monospace;
+  --gl-ink: #0F0E0B;          /* primary text */
+  --gl-ink-2: #3A362E;        /* secondary text */
+  --gl-muted: #6B655A;        /* muted text, axis labels */
+  --gl-surface: #FFFFFF;      /* card / chart surface */
+  --gl-surface-2: #FEF4E3;    /* skeleton base, hover */
+  --gl-line: #E3D9C7;         /* hairlines, borders */
+  --gl-accent: #FD7716;       /* brand */
+  --gl-series-1: #D45F00; --gl-series-2: #5B4BC4; --gl-series-3: #0A9A7C;   /* Core, light: validated on #FFF and #FEF4E3 */
+  --gl-up: #1E9E5A;           /* status: good (always with an icon or label) */
+  --gl-down: #D23B2B;         /* status: critical */
+  --gl-warn: #B98900;         /* status: warning */
+  --gl-radius: 14px;
+  --gl-pill: 999px;
+  --gl-shadow: 0 12px 32px rgba(15, 14, 11, .12);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --gl-ink: #FEF4E3; --gl-ink-2: #D8CDB8; --gl-muted: #A39D90; --gl-surface: #1A1917; --gl-surface-2: #242321; --gl-line: #3A3732; --gl-series-1: #E06A12; --gl-series-2: #8475F0; --gl-series-3: #16A88A; }
+}
+:root[data-theme="dark"] { --gl-ink: #FEF4E3; --gl-ink-2: #D8CDB8; --gl-muted: #A39D90; --gl-surface: #1A1917; --gl-surface-2: #242321; --gl-line: #3A3732; --gl-series-1: #E06A12; --gl-series-2: #8475F0; --gl-series-3: #16A88A; }
+
+/* Product kits: put ONE of these classes on <html> (or copy its values into your own :root). */
+.gl-kit-labs  { --gl-accent: #3754A0; --gl-ink: #0E1C38; --gl-surface-2: #F1F3F8; --gl-line: #D9DFEC; --gl-series-1: #3754A0; --gl-series-2: #6F8DDF; --gl-series-3: #C2410C; }
+.gl-kit-labs.gl-dark  { --gl-ink: #F1F3F8; --gl-muted: #A9B4CF; --gl-surface: #0E1C38; --gl-surface-2: #17284D; --gl-line: #2A3B63; --gl-series-1: #4C6BD6; --gl-series-2: #D0702A; --gl-series-3: #1E9C74; }
+.gl-kit-chain { --gl-accent: #10B981; --gl-ink: #0B0F14; --gl-surface-2: #EEF6F2; --gl-line: #D5E3DC; --gl-font: 500 14px/1.4 Inter, system-ui, sans-serif; --gl-series-1: #0E9F6E; --gl-series-2: #4C5BD4; --gl-series-3: #C2410C; }
+.gl-kit-chain.gl-dark { --gl-ink: #E8F2EE; --gl-muted: #8FA39B; --gl-surface: #0B0F14; --gl-surface-2: #121A21; --gl-line: #1F2A33; --gl-series-1: #1AA676; --gl-series-2: #7584EE; --gl-series-3: #D57230; }
+/* kre8 is yellow-on-ink: its charts sit on ink. Brand yellow #FFD60A stays the accent; the chart slot is a validated step. */
+.gl-kit-kre8  { --gl-accent: #FFD60A; --gl-ink: #FFFFFF; --gl-ink-2: #D9D9D9; --gl-muted: #A3A3A3; --gl-surface: #111111; --gl-surface-2: #1C1C1C; --gl-line: #2E2E2E; --gl-series-1: #B08C00; --gl-series-2: #8C7BF5; --gl-series-3: #1FA98E; }
+.gl-kit-id    { --gl-accent: #00F7FC; --gl-font: 500 14px/1.4 Inter, system-ui, sans-serif; --gl-series-1: #00979A; --gl-series-2: #B7791F; --gl-series-3: #5B4BC4; }
+.gl-kit-id.gl-dark    { --gl-ink: #EAF7F7; --gl-muted: #9FB3B3; --gl-surface: #1A1917; --gl-surface-2: #242321; --gl-line: #3A3732; --gl-series-1: #11A3A6; --gl-series-2: #B97E16; --gl-series-3: #8C7BF5; }

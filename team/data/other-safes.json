@@ -1,0 +1,10 @@
+{
+  "_": "Safes and fee wallets that belong to other products or to the treasury. The team portal refuses each of them as the marketing Safe (owner rule 2026-12-14: funds and fees never tangle). Add a product's Safe here when it is created. Source: gully-protocol CLAUDE.md product facts.",
+  "safes": [
+    { "product": "RouterHouse", "address": "0x779E12e4140FC07888Dc5A460f6a59b09AE2eed9" },
+    { "product": "RouterHouse (Elysium)", "address": "0x6d12777f61567F9B828F114A88556A19Eb312a4A" },
+    { "product": "RouterHouse deployer", "address": "0xaa8d13774647880197cb8475af1dcc102d71e465" },
+    { "product": "Gully Labs treasury (product fees and Tendra settlement land here)", "address": "0xCaf7C1ce6F234bED687264cBE6210a4ab5c12fd6" },
+    { "product": "Cairn relayer", "address": "0x21E2d928D0c011E131b8fc5E17331a471832e37d" }
+  ]
+}

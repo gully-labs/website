@@ -1,0 +1,1 @@
+{ "file": "words.mjs", "source": "gully-marketing origin/main engine/lib/words.mjs", "rev": "c6571ff", "sha256": "93712afdc24327428916794940d42704ce9662bb28a9a3352e92dcb2a52b4ee3", "note": "Byte-identical copy. Never edit here: change it in gully-marketing, then copy and update this sha. team/scripts/test-team.mjs fails on drift." }

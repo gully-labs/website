@@ -1,0 +1,328 @@
+// Team pay and on-chain accounting (owner plan 2026-12-20). The portal never holds a key and never sends money.
+//
+//   wallet   a member proves a payout wallet by signing a plain message (EIP-191, no gas). Every change is kept with its
+//            signed proof, starts a 48-hour cooling-off before it can be paid, emails the member and writes an audit line.
+//   amounts  employees (Employee, SEO, Admin) get the fixed monthly amount the owner sets per person; ambassadors' approved
+//            points past the hold convert at the owner's rate, capped per person per month. Nothing pays by default.
+//   run      once a month the owner builds the run: lines (person, wallet, amount), one Safe Transaction Builder file for
+//            the Gully Labs marketing Safe on Base (USDC transfers, batched by the Safe app), a plain-words summary.
+//   ledger   every USDC transfer out of the marketing Safe is read from Base and matched to a run line; a transfer that
+//            matches nothing is flagged, never hidden. A month reconciles when the ledger equals the chain.
+//   switch   payouts stay off until the Safe exists on Base (code and owners), counsel's sign-off is recorded and the owner
+//            has set the rate and the cap. The Safe's balance is never a condition: the owner funds it before signing.
+import crypto from 'node:crypto'
+import { audit, balance, DAY, fail, laMonth, needOwner, payoutView } from './core.mjs'
+import { all, getSettings, one, run, tx } from './db.mjs'
+import { BASE_CHAIN_ID, BASE_USDC, usdcUnits } from './chain.mjs'
+import { recoverPersonalSign } from './vendor/evm-sig.mjs'
+
+export const ADDR = /^0x[0-9a-fA-F]{40}$/
+export const COOLING_MS = 48 * 3_600_000
+const CHALLENGE_TTL = 10 * 60_000
+const EMPLOYEE_ROLES = ['staff', 'seo', 'lead']
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
+const money = (cents) => `$${(cents / 100).toFixed(2)}`
+const lc = (a) => String(a ?? '').toLowerCase()
+
+/* ---------------------------------------------------------------- wallets --- */
+
+/** Step 1: the text the member signs. Bound to the member, the address, a one-time nonce and the time. */
+export function walletChallenge(db, now, actor, address) {
+  if (actor.role === 'owner') fail(400, 'owner', 'The owner is not paid through the portal.')
+  if (!ADDR.test(String(address ?? ''))) fail(400, 'bad_address', 'That is not a wallet address (0x and 40 characters).')
+  run(db, 'delete from wallet_challenges where created_at < ?', now - CHALLENGE_TTL)
+  const nonce = crypto.randomBytes(12).toString('hex')
+  const message = `Gully Labs team portal\nI want team payouts sent to this wallet.\nWallet: ${address}\nMember: ${actor.id}\nNonce: ${nonce}\nIssued: ${new Date(now).toISOString()}`
+  run(db, 'insert into wallet_challenges (nonce, member_id, address, message, created_at) values (?,?,?,?,?)', nonce, actor.id, address, message, now)
+  return { nonce, message }
+}
+
+/** Step 2: the signature. The recovered signer must be the address. Returns the new wallet and when it can be paid. */
+export function setPayoutWallet(db, now, actor, { nonce, signature }) {
+  const c = one(db, 'select * from wallet_challenges where nonce = ? and member_id = ?', String(nonce ?? ''), actor.id)
+  if (!c || now - c.created_at > CHALLENGE_TTL) fail(400, 'stale', 'This signing request is old. Start again.')
+  const signer = recoverPersonalSign(c.message, signature)
+  run(db, 'delete from wallet_challenges where nonce = ?', c.nonce)
+  if (!signer || lc(signer) !== lc(c.address)) fail(400, 'bad_signature', 'The signature does not come from that wallet. Sign with the wallet you entered.')
+  const m = one(db, 'select * from members where id = ?', actor.id)
+  if (lc(m.payout_wallet) === lc(signer)) return walletView(m, now)
+  return tx(db, () => {
+    run(db, 'insert into wallet_proofs (member_id, address, message, signature, created_at, replaced) values (?,?,?,?,?,?)', actor.id, signer, c.message, String(signature).toLowerCase(), now, m.payout_wallet ?? null)
+    run(db, 'update members set payout_wallet = ?, payout_wallet_at = ? where id = ?', signer, now, actor.id)
+    audit(db, now, actor.id, 'wallet.change', actor.id, { from: m.payout_wallet ?? null, to: signer })
+    return walletView(one(db, 'select * from members where id = ?', actor.id), now)
+  })
+}
+export const walletView = (m, now) => ({
+  wallet: m.payout_wallet ?? null,
+  setAt: m.payout_wallet_at ?? null,
+  payableFrom: m.payout_wallet_at ? m.payout_wallet_at + COOLING_MS : null,
+  coolingOff: !!m.payout_wallet_at && now < m.payout_wallet_at + COOLING_MS,
+})
+export const walletChangeMail = (m, wallet, base) => [
+  m.email,
+  'Your payout wallet was changed',
+  `Hi${m.name ? ` ${m.name}` : ''},\n\nThe wallet for your Gully Labs team payouts was changed to:\n${wallet}\n\nIt can be paid 48 hours from now. If you did not make this change, write to team@gullylabs.xyz at once so it can be stopped.\n\nYour wallet history: ${base}/me\n\nGully Labs`,
+]
+export function walletHistory(db, memberId) {
+  return all(db, 'select id, address, message, signature, created_at, replaced from wallet_proofs where member_id = ? order by id desc', Number(memberId)).map((w) => ({ id: w.id, address: w.address, message: w.message, signature: w.signature, at: w.created_at, replaced: w.replaced }))
+}
+
+/* --------------------------------------------------------------- amounts --- */
+
+export function setMonthlyPay(db, now, actor, memberId, usd) {
+  needOwner(actor)
+  const m = one(db, 'select * from members where id = ?', Number(memberId)) ?? fail(404, 'not_found', 'No such person.')
+  if (!EMPLOYEE_ROLES.includes(m.role)) fail(400, 'not_employee', 'Fixed monthly pay is for employees. Ambassadors are paid from points.')
+  const v = Number(usd)
+  if (!Number.isFinite(v) || v < 0 || v > 100_000) fail(400, 'bad_value', 'Monthly pay must be between $0 and $100,000.')
+  const cents = Math.round(v * 100)
+  run(db, 'update members set pay_cents_month = ? where id = ?', cents, m.id)
+  audit(db, now, actor.id, 'pay.set', m.id, { cents })
+  return { id: m.id, payCentsMonth: cents }
+}
+
+/* ---------------------------------------------------------------- switch --- */
+
+/**
+ * Closing is always allowed. Opening needs: the marketing Safe set; `safe` = what the caller read on Base for that
+ * address ({ code: true, owners: n }); counsel's sign-off recorded; a points rate and a monthly cap above 0.
+ * Its USDC balance is never checked here.
+ */
+export function setPayoutsOpen(db, now, actor, open, { safe = null } = {}) {
+  needOwner(actor)
+  const s = getSettings(db)
+  if (open) {
+    if (!ADDR.test(String(s.marketing_safe ?? ''))) fail(409, 'no_safe', 'Set the Gully Labs marketing Safe first.')
+    if (!safe?.code || !(safe.owners > 0)) fail(409, 'safe_not_live', 'Base shows no Safe at that address yet. Create the Safe first.')
+    if (s.terms_counsel_ok !== 1) fail(409, 'no_counsel', 'Counsel has not signed the ambassador terms yet.')
+    if (!(s.rate_usd_per_point > 0) || !(s.cap_payout_month_usd > 0)) fail(409, 'no_amounts', 'Set the points rate and the monthly cap per person first.')
+  }
+  run(db, "insert into settings (key, value) values ('payouts_open', ?) on conflict(key) do update set value = excluded.value", open ? '1' : '0')
+  audit(db, now, actor.id, open ? 'payouts.open' : 'payouts.close', null, { safe: s.marketing_safe || null })
+  return getSettings(db)
+}
+
+/* ------------------------------------------------------------------- run --- */
+
+/** What a run for `month` would pay, without writing anything. Held people are listed with the reason. */
+export function previewRun(db, now, actor, month) {
+  needOwner(actor)
+  const s = getSettings(db)
+  if (!MONTH.test(String(month ?? ''))) fail(400, 'bad_month', 'Pick a month (YYYY-MM).')
+  const lines = []
+  const held = []
+  const members = all(db, "select * from members where status = 'active' and role != 'owner' order by role, name, email")
+  for (const m of members) {
+    const who = { memberId: m.id, member: m.name || m.email, role: m.role }
+    let cents = 0
+    let points = 0
+    let kind
+    if (m.role === 'ambassador') {
+      kind = 'points'
+      if (!(s.rate_usd_per_point > 0)) continue
+      const b = balance(db, now, m.id)
+      const paidMonth = Number(one(db, "select coalesce(sum(p.cents), 0) n from payouts p join batches b on b.id = p.batch_id where p.member_id = ? and b.month = ? and p.status != 'cancelled'", m.id, month).n)
+      const room = Math.max(0, Math.round(s.cap_payout_month_usd * 100) - paidMonth)
+      cents = Math.min(b.availableCents, room)
+      if (cents <= 0) continue
+      if (cents < b.minPayoutCents) {
+        held.push({ ...who, cents, reason: `Under the ${money(b.minPayoutCents)} minimum. The points stay.` })
+        continue
+      }
+      points = Math.ceil(cents / 100 / s.rate_usd_per_point - 1e-9)
+    } else if (EMPLOYEE_ROLES.includes(m.role)) {
+      kind = 'fixed'
+      cents = Number(m.pay_cents_month || 0)
+      if (cents <= 0) continue
+      if (one(db, "select 1 from payouts p join batches b on b.id = p.batch_id where p.member_id = ? and b.month = ? and p.kind = 'fixed' and p.status != 'cancelled'", m.id, month)) continue
+    } else continue
+    if (!m.payout_wallet) {
+      held.push({ ...who, cents, reason: 'No payout wallet yet.' })
+      continue
+    }
+    if (now < m.payout_wallet_at + COOLING_MS) {
+      held.push({ ...who, cents, reason: `Wallet changed less than 48 hours ago. Payable from ${new Date(m.payout_wallet_at + COOLING_MS).toISOString().slice(0, 16).replace('T', ' ')} UTC.` })
+      continue
+    }
+    lines.push({ ...who, kind, cents, points, rate: kind === 'points' ? s.rate_usd_per_point : 0, wallet: m.payout_wallet })
+  }
+  return { month, lines, held, totalCents: lines.reduce((a, l) => a + l.cents, 0), safe: s.marketing_safe || null }
+}
+
+/** Builds the month's run: lines, points taken off, the Safe file stored with the run. Refused while a month is red. */
+export function buildRun(db, now, actor, month, { otherSafes = [] } = {}) {
+  needOwner(actor)
+  const s = getSettings(db)
+  if (s.payouts_open !== 1) fail(409, 'payouts_soon', 'Payouts are switched off until the marketing Safe exists, counsel signs the ambassador terms and the amounts are set.')
+  const safe = String(s.marketing_safe ?? '')
+  if (!ADDR.test(safe)) fail(409, 'no_safe', 'The Gully Labs marketing Safe is not set yet.')
+  if (otherSafes.some((a) => lc(a) === lc(safe))) fail(409, 'wrong_safe', 'That Safe belongs to another product. Payouts come only from the Gully Labs marketing Safe.')
+  const red = reconcile(db).months.filter((x) => !x.ok)
+  if (red.length) fail(409, 'not_reconciled', `The ledger does not match Base for ${red.map((x) => x.month).join(', ')}. Sort that out before a new run.`)
+  return tx(db, () => {
+    if (one(db, "select 1 from batches where month = ? and status = 'ready'", month)) fail(409, 'run_open', `The ${month} run is waiting to be signed. Cancel it first to build it again.`)
+    const p = previewRun(db, now, actor, month)
+    if (!p.lines.length) fail(409, 'empty', 'Nobody is due a payout for that month.')
+    if (p.totalCents > Math.round(s.cap_batch_usd * 100)) fail(409, 'batch_cap', `This run is ${money(p.totalCents)}, over the $${s.cap_batch_usd} limit for one run. Raise the limit in Settings or pay part next month.`)
+    const bid = Number(run(db, "insert into batches (month, created_at, created_by, status, total_cents, safe, file_json) values (?,?,?,'ready',?,?,'')", month, now, actor.id, p.totalCents, safe).lastInsertRowid)
+    for (const l of p.lines) {
+      const id = Number(run(db, "insert into payouts (member_id, batch_id, kind, points, cents, rate, wallet, status, created_at) values (?,?,?,?,?,?,?,'ready',?)", l.memberId, bid, l.kind, l.points, l.cents, l.rate, l.wallet, now).lastInsertRowid)
+      // The points leave the balance with the run, so they cannot be paid twice; a cancelled run puts them back.
+      if (l.kind === 'points') run(db, "insert into points (ts, member_id, kind, ref, points, note) values (?,?,'payout',?,?,?)", now, l.memberId, `payout:${id}`, -l.points, `${month} run`)
+    }
+    const detail = runDetail(db, bid)
+    run(db, 'update batches set file_json = ? where id = ?', JSON.stringify(safeRunFile(detail)), bid)
+    audit(db, now, actor.id, 'run.build', bid, { month, cents: p.totalCents, lines: p.lines.length })
+    return runDetail(db, bid)
+  })
+}
+
+export function cancelRun(db, now, actor, id) {
+  needOwner(actor)
+  const b = one(db, 'select * from batches where id = ?', Number(id)) ?? fail(404, 'not_found', 'No such run.')
+  if (b.status !== 'ready') fail(400, 'bad_state', 'Only a run waiting to be signed can be cancelled.')
+  if (one(db, "select 1 from payouts where batch_id = ? and status = 'paid'", b.id)) fail(409, 'part_paid', 'Part of this run is already paid on Base. It cannot be cancelled.')
+  tx(db, () => {
+    for (const p of all(db, "select * from payouts where batch_id = ? and kind = 'points'", b.id)) run(db, "insert or ignore into points (ts, member_id, kind, ref, points, note) values (?,?,'payout_return',?,?,?)", now, p.member_id, `payout:${p.id}`, p.points, 'run cancelled')
+    run(db, "update payouts set status = 'cancelled' where batch_id = ?", b.id)
+    run(db, "update batches set status = 'cancelled' where id = ?", b.id)
+    audit(db, now, actor.id, 'run.cancel', b.id)
+  })
+}
+
+export function runDetail(db, id) {
+  const b = one(db, 'select * from batches where id = ?', Number(id))
+  if (!b) return null
+  const lines = all(db, "select p.*, coalesce(nullif(m.name, ''), m.email) as member_name, m.role as member_role from payouts p join members m on m.id = p.member_id where p.batch_id = ? order by p.id", b.id).map((p) => ({ ...payoutView(p), role: p.member_role, kind: p.kind }))
+  return { id: b.id, month: b.month, createdAt: b.created_at, status: b.status, totalCents: b.total_cents, safe: b.safe, safeTxHash: b.safe_tx_hash ?? null, paidCents: lines.filter((l) => l.status === 'paid').reduce((a, l) => a + l.cents, 0), lines }
+}
+export const listRuns = (db) => all(db, 'select id from batches order by id desc limit 120').map((r) => runDetail(db, r.id))
+export const runFile = (db, id) => {
+  const b = one(db, 'select file_json from batches where id = ?', Number(id))
+  return b?.file_json ? JSON.parse(b.file_json) : null
+}
+
+/** ERC-20 transfer(to, amount) calldata. */
+export const transferData = (to, units) => '0xa9059cbb' + lc(to).replace(/^0x/, '').padStart(64, '0') + BigInt(units).toString(16).padStart(64, '0')
+
+/**
+ * The Safe Transaction Builder file (the Safe app batches the transfers into one MultiSend transaction when signed).
+ * One USDC transfer on Base per line, to the line's wallet, for the line's exact amount.
+ */
+export function safeRunFile(r) {
+  return {
+    version: '1.0',
+    chainId: String(BASE_CHAIN_ID),
+    createdAt: r.createdAt,
+    meta: { name: `Gully Labs team payouts, ${r.month} (run ${r.id})`, description: `${r.lines.length} USDC transfers on Base, ${money(r.totalCents)} in total, from the Gully Labs marketing Safe only.`, txBuilderVersion: '1.16.5', createdFromSafeAddress: r.safe },
+    transactions: r.lines.map((l) => ({
+      to: BASE_USDC,
+      value: '0',
+      data: transferData(l.wallet, usdcUnits(l.cents)),
+      contractMethod: { inputs: [{ internalType: 'address', name: 'to', type: 'address' }, { internalType: 'uint256', name: 'amount', type: 'uint256' }], name: 'transfer', payable: false },
+      contractInputsValues: { to: l.wallet, amount: usdcUnits(l.cents).toString() },
+    })),
+  }
+}
+/** Plain words for the owner before signing. `safeUnits` = the Safe's USDC balance read from Base, or null. */
+export function runSummary(r, safeUnits = null) {
+  const need = usdcUnits(r.totalCents - r.paidCents)
+  const lines = [`Run ${r.id}, ${r.month}: ${r.lines.length} payments, ${money(r.totalCents)} USDC on Base from the marketing Safe ${r.safe}.`]
+  for (const l of r.lines) lines.push(`- ${l.member} (${l.role}): ${money(l.cents)} to ${l.wallet}${l.kind === 'points' ? `, ${l.points} points` : ', monthly pay'}`)
+  if (safeUnits == null) lines.push('The Safe balance could not be read. Check it holds the total before signing.')
+  else if (BigInt(safeUnits) < need) lines.push(`Fund the Marketing Safe with ${money(Number((need - BigInt(safeUnits) + 9_999n) / 10_000n))} USDC on Base before signing.`)
+  else lines.push('The Safe holds enough USDC for this run.')
+  return { text: lines.join('\n'), fundingShortCents: safeUnits == null ? null : Math.max(0, Number((need - BigInt(safeUnits) + 9_999n) / 10_000n)) }
+}
+
+/* ---------------------------------------------------------------- ledger --- */
+
+/**
+ * Records USDC transfers out of the marketing Safe read from Base ({ txHash, logIndex, block, ts, to, units }) and
+ * matches each to a waiting run line with the same wallet and exact amount (oldest run first). Idempotent.
+ */
+export function recordTransfers(db, now, safe, transfers) {
+  let matched = 0
+  const paidIds = []
+  tx(db, () => {
+    for (const t of transfers) {
+      const key = [lc(t.txHash), Number(t.logIndex)]
+      if (one(db, 'select 1 from chain_transfers where tx_hash = ? and log_index = ?', ...key)) continue
+      const units = BigInt(t.units)
+      const cents = units % 10_000n === 0n ? Number(units / 10_000n) : null
+      const line = cents == null ? null : one(db, "select p.id, p.batch_id from payouts p join batches b on b.id = p.batch_id where p.status = 'ready' and lower(p.wallet) = ? and p.cents = ? and lower(b.safe) = ? order by b.id, p.id limit 1", lc(t.to), cents, lc(safe))
+      run(db, 'insert into chain_transfers (tx_hash, log_index, block, ts, from_addr, to_addr, units, payout_id) values (?,?,?,?,?,?,?,?)', ...key, Number(t.block), Number(t.ts), lc(safe), lc(t.to), units.toString(), line?.id ?? null)
+      if (line) {
+        matched++
+        paidIds.push(line.id)
+        run(db, "update payouts set status = 'paid', tx_hash = ?, paid_at = ? where id = ?", key[0], Number(t.ts), line.id)
+        const left = Number(one(db, "select count(*) n from payouts where batch_id = ? and status = 'ready'", line.batch_id).n)
+        run(db, "update batches set status = ?, safe_tx_hash = coalesce(safe_tx_hash, ?) where id = ?", left ? 'partial' : 'paid', key[0], line.batch_id)
+        audit(db, now, null, 'payout.paid', line.id, { tx: key[0] })
+      } else audit(db, now, null, 'ledger.unmatched', key[0], { to: lc(t.to), units: units.toString() })
+    }
+  })
+  return { matched, paidIds }
+}
+
+const monthOfTs = (ts) => laMonth(ts)
+/** Per month: chain total out of the Safe vs ledger total of paid lines. Any unmatched transfer makes the month red. */
+export function reconcile(db) {
+  const months = new Map()
+  const row = (m) => months.get(m) ?? months.set(m, { month: m, chainUnits: 0n, ledgerUnits: 0n, unmatched: 0 }).get(m)
+  for (const t of all(db, 'select * from chain_transfers')) {
+    const r = row(monthOfTs(t.ts))
+    r.chainUnits += BigInt(t.units)
+    if (t.payout_id == null) r.unmatched++
+  }
+  for (const p of all(db, "select cents, paid_at from payouts where status = 'paid'")) row(monthOfTs(p.paid_at)).ledgerUnits += usdcUnits(p.cents)
+  const out = [...months.values()].sort((a, b) => a.month.localeCompare(b.month)).map((r) => ({ month: r.month, chainCents: Number(r.chainUnits / 10_000n), ledgerCents: Number(r.ledgerUnits / 10_000n), unmatched: r.unmatched, ok: r.chainUnits === r.ledgerUnits && r.unmatched === 0 }))
+  return { ok: out.every((m) => m.ok), months: out }
+}
+
+/** The accountant's view: every paid line and every transfer, per month and per person, with totals by role. */
+export function ledger(db, { year, month } = {}) {
+  const want = (ts) => (month ? monthOfTs(ts) === month : year ? monthOfTs(ts).startsWith(`${year}-`) : true)
+  const rows = all(db, "select p.*, coalesce(nullif(m.name, ''), m.email) as member_name, m.role as member_role, b.month as run_month from payouts p join members m on m.id = p.member_id join batches b on b.id = p.batch_id where p.status = 'paid' order by p.paid_at, p.id").filter((p) => want(p.paid_at))
+  const unmatched = all(db, 'select * from chain_transfers where payout_id is null order by ts').filter((t) => want(t.ts)).map((t) => ({ txHash: t.tx_hash, logIndex: t.log_index, ts: t.ts, to: t.to_addr, units: t.units }))
+  const sum = (key) => rows.reduce((acc, p) => ((acc[key(p)] = (acc[key(p)] ?? 0) + p.cents), acc), {})
+  let running = 0
+  return {
+    lines: rows.map((p) => ((running += p.cents), { id: p.id, paidAt: p.paid_at, month: monthOfTs(p.paid_at), run: p.batch_id, runMonth: p.run_month, member: p.member_name, memberId: p.member_id, role: p.member_role, kind: p.kind, wallet: p.wallet, cents: p.cents, txHash: p.tx_hash, runningCents: running })),
+    byMonth: sum((p) => monthOfTs(p.paid_at)),
+    byPerson: sum((p) => p.member_name),
+    byRole: sum((p) => p.member_role),
+    totalCents: running,
+    unmatched,
+  }
+}
+const csvCell = (v) => {
+  const s = String(v ?? '')
+  return /[",\n]|^[=+\-@]/.test(s) ? `"${s.replace(/^([=+\-@])/, "'$1").replaceAll('"', '""')}"` : s
+}
+export function ledgerCsv(db, filter) {
+  const l = ledger(db, filter)
+  const head = ['paid_utc', 'month', 'run', 'person', 'role', 'kind', 'wallet', 'usdc', 'tx_hash', 'running_total_usdc']
+  const body = l.lines.map((r) => [new Date(r.paidAt).toISOString(), r.month, r.run, r.member, r.role, r.kind, r.wallet, (r.cents / 100).toFixed(2), r.txHash, (r.runningCents / 100).toFixed(2)])
+  for (const u of l.unmatched) body.push([new Date(u.ts).toISOString(), monthOfTs(u.ts), '', 'UNMATCHED', '', '', u.to, (Number(BigInt(u.units)) / 1e6).toFixed(6), u.txHash, ''])
+  return [head, ...body].map((r) => r.map(csvCell).join(',')).join('\n') + '\n'
+}
+
+/** The people register: role, dates, current wallet and every wallet with its signed proof. */
+export function register(db, now) {
+  return all(db, "select * from members where role != 'owner' order by status = 'removed', role, name, email").map((m) => ({
+    id: m.id,
+    name: m.name || m.email,
+    email: m.email,
+    role: m.role,
+    status: m.status,
+    startedAt: m.joined_at ?? null,
+    removedAt: m.removed_at ?? null,
+    payCentsMonth: Number(m.pay_cents_month || 0),
+    ...walletView(m, now),
+    walletHistory: walletHistory(db, m.id),
+    paidCents: Number(one(db, "select coalesce(sum(cents), 0) n from payouts where member_id = ? and status = 'paid'", m.id).n),
+  }))
+}
+export const DAY_MS = DAY
