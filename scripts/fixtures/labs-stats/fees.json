@@ -1,33 +1,33 @@
 {
  "product": "all",
  "period": "30d",
- "from": "2026-11-20T12:40:31.000Z",
- "to": "2026-12-20T12:40:31.000Z",
+ "from": "2026-11-20T16:56:52.000Z",
+ "to": "2026-12-20T16:56:52.000Z",
  "connected": true,
- "totalUsd": 0.000898,
- "feeCount": 2,
+ "totalUsd": 0.001795,
+ "feeCount": 4,
  "unpricedCount": 0,
  "unpriced": [],
  "complete": true,
  "catchingUp": [],
  "lastBlock": {
-  "1": 26671637,
-  "56": 140450531,
-  "4663": 142600721,
-  "6714": 22143585,
-  "8453": 72900121,
-  "42161": 535065603,
-  "99901": 28337032,
-  "solana": 483804758
+  "1": 26672910,
+  "56": 140484646,
+  "4663": 142731010,
+  "6714": 22158946,
+  "8453": 72976957,
+  "42161": 535119851,
+  "99901": 28450735,
+  "solana": 483875769
  },
  "byChain": [
   {
    "chainId": "solana",
    "name": "Solana",
-   "usd": 0.000898,
-   "count": 2,
+   "usd": 0.001795,
+   "count": 4,
    "unpricedCount": 0,
-   "lastBlock": 483804758,
+   "lastBlock": 483875769,
    "caughtUp": true
   },
   {
@@ -36,7 +36,7 @@
    "usd": 0,
    "count": 0,
    "unpricedCount": 0,
-   "lastBlock": 140450531,
+   "lastBlock": 140484646,
    "caughtUp": true
   },
   {
@@ -45,7 +45,7 @@
    "usd": 0,
    "count": 0,
    "unpricedCount": 0,
-   "lastBlock": 142600721,
+   "lastBlock": 142731010,
    "caughtUp": true
   },
   {
@@ -54,7 +54,7 @@
    "usd": 0,
    "count": 0,
    "unpricedCount": 0,
-   "lastBlock": 22143585,
+   "lastBlock": 22158946,
    "caughtUp": true
   },
   {
@@ -63,7 +63,7 @@
    "usd": 0,
    "count": 0,
    "unpricedCount": 0,
-   "lastBlock": 72900121,
+   "lastBlock": 72976957,
    "caughtUp": true
   },
   {
@@ -72,7 +72,7 @@
    "usd": 0,
    "count": 0,
    "unpricedCount": 0,
-   "lastBlock": 28337032,
+   "lastBlock": 28450735,
    "caughtUp": true
   },
   {
@@ -81,7 +81,7 @@
    "usd": 0,
    "count": 0,
    "unpricedCount": 0,
-   "lastBlock": 26671637,
+   "lastBlock": 26672910,
    "caughtUp": true
   },
   {
@@ -90,7 +90,7 @@
    "usd": 0,
    "count": 0,
    "unpricedCount": 0,
-   "lastBlock": 535065603,
+   "lastBlock": 535119851,
    "caughtUp": true
   }
  ],
@@ -99,18 +99,18 @@
    "chainId": "solana",
    "token": "native",
    "symbol": "SOL",
-   "amount": 0.000008,
-   "usd": 0.00045,
-   "count": 1,
+   "amount": 0.000015,
+   "usd": 0.000899,
+   "count": 2,
    "unpricedCount": 0
   },
   {
    "chainId": "solana",
    "token": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
    "symbol": "USDC",
-   "amount": 0.000448,
-   "usd": 0.000448,
-   "count": 1,
+   "amount": 0.000896,
+   "usd": 0.000896,
+   "count": 2,
    "unpricedCount": 0
   }
  ],
@@ -131,8 +131,8 @@
   },
   {
    "product": "routerhouse",
-   "usd": 0.000898,
-   "count": 2
+   "usd": 0.001795,
+   "count": 4
   }
  ],
  "noSafe": {
@@ -147,29 +147,15 @@
   "routerhouse": {
    "ok": true,
    "status": "ok",
-   "feedComplete": false,
-   "feedReadAt": "2026-12-20T11:01:39.031Z",
+   "feedComplete": true,
+   "feedReadAt": "2026-12-20T15:36:24.709Z",
    "alerts": [],
    "chains": [
     {
      "chainId": "56",
-     "feedPaidUsd": 0.209977,
+     "feedPaidUsd": 0.209699,
      "inSafeUsd": 0,
-     "heldInRouterUsd": 0.209977,
-     "status": "ok"
-    },
-    {
-     "chainId": "8453",
-     "feedPaidUsd": 0.152894,
-     "inSafeUsd": 0,
-     "heldInRouterUsd": 0.152894,
-     "status": "ok"
-    },
-    {
-     "chainId": "4663",
-     "feedPaidUsd": 0.00418,
-     "inSafeUsd": 0,
-     "heldInRouterUsd": 0.00418,
+     "heldInRouterUsd": 0.209699,
      "status": "ok"
     },
     {
@@ -178,27 +164,13 @@
      "inSafeUsd": 0,
      "heldInRouterUsd": 0,
      "status": "ok"
-    },
-    {
-     "chainId": "42161",
-     "feedPaidUsd": 0,
-     "inSafeUsd": 0,
-     "heldInRouterUsd": 0,
-     "status": "ok"
-    },
-    {
-     "chainId": "99901",
-     "feedPaidUsd": 0,
-     "inSafeUsd": 0,
-     "heldInRouterUsd": 0,
-     "status": "ok"
     }
    ],
    "basis": "all-time Safe inflows vs the feed's 365-day paid fees",
    "feed": "https://app.routerhouse.xyz/api/listing/v1/stats/fees?period=365d",
-   "checkedAt": "2026-12-20T12:40:31.822Z"
+   "checkedAt": "2026-12-20T16:56:11.804Z"
   }
  },
- "readAt": "2026-12-20T12:40:31.000Z",
+ "readAt": "2026-12-20T16:56:11.000Z",
  "source": "Read from chain through Railhaus: every ERC-20 Transfer and Safe SafeReceived (native) into the product's fee Safes, Solana vault token accounts by signatures. A fee = sent by the product's own router, settlement or fee contract (from its manifests). USD at the inflow's time: Cairn round, else a RouterHouse quote read within 1 h, else unpriced."
 }
