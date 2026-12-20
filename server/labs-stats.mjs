@@ -43,7 +43,8 @@ const env = (k, d) => String(process.env[k] ?? d).replace(/\/+$/, '')
 const RH = () => env('RH_LISTING_URL', 'https://app.routerhouse.xyz/api/listing')
 export const SOURCES = {
   rhVolume: () => `${RH()}/v1/volume`,
-  rhAll: () => `${RH()}/v1/stats?period=365d`,
+  rhAll: () => `${RH()}/v1/stats?period=all`,
+  rh7: () => `${RH()}/v1/stats?period=7d`,
   rh30: () => `${RH()}/v1/stats?period=30d`,
   rhFills: () => `${RH()}/v1/stats/fills?limit=50`,
   rhFees: () => `${RH()}/v1/stats/fees?period=30d`,
@@ -197,40 +198,38 @@ function fig(key, label, value, unit, window, source, check) {
 
 function routerhouse(raw, now) {
   const p = { id: 'routerhouse', name: 'RouterHouse', href: 'https://routerhouse.xyz/', app: 'https://app.routerhouse.xyz/', line: 'Swaps across venues', mark: 'routerhouse' }
-  const v = raw.rhVolume, all = raw.rhAll, m30 = raw.rh30, st = raw.rhStatus
+  // RouterHouse answers (2026-12-14 on): no test/real split; each /v1/stats period carries reconciled.ok (series = total,
+  // checked by the listing against eth_getLogs). Every figure is shown only when its own answer reconciles.
+  const v = raw.rhVolume, all = raw.rhAll, m7 = raw.rh7, m30 = raw.rh30, st = raw.rhStatus
   if (bad(v) || bad(all) || bad(st)) return { ...p, state: 'error', error: [v, all, st].filter(bad).map(why).join('; '), figures: [] }
   const r = v.routed ?? {}
   const heads = (st.chains ?? []).map((c) => Date.parse(c.at))
   const oldest = heads.length ? Math.min(...heads) : null
   const age = ageSec(oldest, now)
   const stale = age === null || age > STALE_SEC.routerhouse || (st.chains ?? []).some((c) => c.error)
-  const byChain = Object.entries(r.byChain ?? {}).map(([id, x]) => ({ chainId: Number(id), name: CHAIN_NAMES[id] ?? id, usd: num(x.usd), fills: num(x.fills) }))
-  const c24 = { ok: near(num(r.users24h?.usd), sum(byChain.map((x) => x.usd))) && near(num(r.usd24h), num(r.users24h?.usd) + (num(r.own24h?.usd) ?? 0)), detail: 'users 24 h = sum of chains; total = users + own test swaps' }
-  const userAll = num(all.totals?.usd) !== null && num(all.test?.usd) !== null ? +(all.totals.usd - all.test.usd).toFixed(2) : null
-  const cAll = { ok: near(sum((all.series ?? []).map((d) => d.usd)), num(all.totals?.usd), 0.05) && near(sum((all.series ?? []).map((d) => d.testUsd)), num(all.test?.usd), 0.05), detail: 'all-time total = sum of daily series; test swaps taken out' }
+  const byChain = Object.entries(r.byChain ?? {}).map(([id, x]) => ({ chainId: /^\d+$/.test(id) ? Number(id) : id, name: CHAIN_NAMES[id] ?? id, usd: num(x.usd), fills: num(x.fills) }))
+  const c24 = { ok: near(num(r.usd24h), sum(byChain.map((x) => x.usd)), 0.05) && num(r.fills24h) === sum(byChain.map((x) => x.fills)), detail: '24 h = sum of chains' }
+  const period = (d, label) => ({ ok: !bad(d) && d?.reconciled?.ok === true && num(d?.totals?.usd) !== null, detail: `${label} total reconciled by the listing (series = total)` })
+  const cAll = period(all, 'all-time'), c7 = period(m7, '7 d'), c30 = period(m30, '30 d')
   const firstDay = (all.series ?? []).find((d) => (d.usd ?? 0) > 0)?.day ?? null
-  // 7 d: the last seven UTC days of the all-time daily series (the same series cAll checks), test swaps out
-  const last7 = (all.series ?? []).slice(-7)
-  const user7 = last7.length ? +sum(last7.map((d) => (num(d.usd) ?? 0) - (num(d.testUsd) ?? 0))).toFixed(2) : null
-  const user30 = !bad(m30) && num(m30.totals?.usd) !== null ? +(m30.totals.usd - (num(m30.test?.usd) ?? 0)).toFixed(2) : null
-  const c30 = { ok: !bad(m30) && near(sum((m30.series ?? []).map((d) => d.usd)), num(m30.totals?.usd), 0.05), detail: '30 d total = sum of daily series; test swaps taken out' }
   const chain = raw.rhChain ?? []
   const cChain = { ok: chain.length > 0 && chain.every((x) => x.found && x.ok), detail: `newest ${chain.length} fills found on chain, status success (Railhaus receipts)` }
   const fees = raw.rhFees
-  const feesFig = bad(fees) || !fees.totals
-    ? { key: 'fees30d', label: 'Fees', value: null, unit: 'usd', window: '30 d', source: SOURCES.rhFees(), state: 'soon', check: `fee read not published yet (${why(fees) || 'no totals'})` }
-    : fig('fees30d', 'Router fees', num(fees.totals?.usd), 'usd', '30 d', SOURCES.rhFees(), { ok: true, detail: 'read from chain by the listing service' })
+  // /v1/stats/fees (2026-12-20 shape): totalUsd, shown only once the listing says the read is complete (no chain catching up)
+  const feesFig = bad(fees)
+    ? { key: 'fees30d', label: 'Fees', value: null, unit: 'usd', window: '30 d', source: SOURCES.rhFees(), state: 'soon', check: `fee read not published yet (${why(fees)})` }
+    : fig('fees30d', 'Router fees', num(fees.totalUsd), 'usd', '30 d', SOURCES.rhFees(), { ok: fees.connected === true && fees.complete === true, detail: 'read from chain by the listing service; complete, no chain catching up' })
   const figures = [
-    fig('volume24h', '24 h volume', num(r.users24h?.usd), 'usd', '24 h', SOURCES.rhVolume(), { ok: c24.ok && cChain.ok, detail: `${c24.detail}; ${cChain.detail}` }),
-    fig('volume30d', '30 d volume', user30, 'usd', '30 d', SOURCES.rh30(), c30),
-    fig('volume7d', '7 d volume', user7, 'usd', '7 d', SOURCES.rhAll(), { ok: cAll.ok && last7.length === 7 && last7.at(-1)?.day === new Date(now).toISOString().slice(0, 10), detail: `7 d = the last 7 UTC days of the checked daily series (today so far included); ${cAll.detail}` }),
-    fig('volumeAll', 'All-time volume', userAll, 'usd', firstDay ? `since ${firstDay}` : 'all time', SOURCES.rhAll(), cAll),
-    fig('swaps24h', 'Swaps', num(r.users24h?.fills), 'count', '24 h', SOURCES.rhVolume(), c24),
+    fig('volume24h', '24 h volume', num(r.usd24h), 'usd', '24 h', SOURCES.rhVolume(), { ok: c24.ok && cChain.ok, detail: `${c24.detail}; ${cChain.detail}` }),
+    fig('volume30d', '30 d volume', bad(m30) ? null : num(m30.totals?.usd), 'usd', '30 d', SOURCES.rh30(), c30),
+    fig('volume7d', '7 d volume', bad(m7) ? null : num(m7.totals?.usd), 'usd', '7 d', SOURCES.rh7(), c7),
+    fig('volumeAll', 'All-time volume', num(all.totals?.usd), 'usd', firstDay ? `since ${firstDay}` : 'all time', SOURCES.rhAll(), cAll),
+    fig('swaps24h', 'Swaps', num(r.fills24h), 'count', '24 h', SOURCES.rhVolume(), c24),
     fig('chains', 'Chains', byChain.filter((x) => (x.fills ?? 0) > 0).length, 'count', '24 h', SOURCES.rhVolume(), c24),
     feesFig,
   ]
-  const series = (all.series ?? []).slice(-30).map((d) => ({ t: d.day, v: +((d.usd ?? 0) - (d.testUsd ?? 0)).toFixed(2) }))
-  // 30 d split by chain and by venue (the listing's own split; it counts our test swaps in, and says so)
+  const series = cAll.ok ? (all.series ?? []).slice(-30).map((d) => ({ t: d.day, v: +(num(d.usd) ?? 0).toFixed(2) })) : []
+  // 30 d split by chain and by venue
   const byChain30 = bad(m30) ? [] : (m30.byChain ?? []).filter((c) => MAINNETS.has(c.chainId)).map((c) => ({ chainId: c.chainId, name: CHAIN_NAMES[c.chainId] ?? c.name, usd: num(c.usd), fills: num(c.fills) }))
   const venues = new Map()
   for (const x of bad(m30) ? [] : m30.byVenue ?? []) {
@@ -242,8 +241,8 @@ function routerhouse(raw, now) {
     venues.set(x.venue, v)
   }
   const byVenue30 = [...venues.values()].sort((a, b) => b.usd - a.usd)
-  const splitNote = !bad(m30) && num(m30.test?.fills) ? `30 d, incl. ${m30.test.fills} RouterHouse test swaps` : '30 d'
-  return { ...p, state: stale ? 'stale' : 'ok', readAt: iso(oldest), ageSec: age, figures, byChain, byChain30, byVenue30, splitNote, series, seriesLabel: 'Volume per day, USD, 30 d (test swaps out)' }
+  const splitNote = '30 d'
+  return { ...p, state: stale ? 'stale' : 'ok', readAt: iso(oldest), ageSec: age, figures, byChain, byChain30, byVenue30, splitNote, series, seriesLabel: 'Volume per day, USD, 30 d' }
 }
 
 function gullycore(raw, now) {
@@ -523,7 +522,7 @@ export function rhHourly(raw, now) {
   const since = now - 24 * HOUR
   const day = fills.filter((f) => f.ts * 1000 >= since)
   const complete = fills.length > day.length || (raw.rhFills.fills ?? []).length < 50 // the list reaches back past 24 h
-  const ok = complete && day.length === num(r.users24h?.fills) && near(sum(day.map((f) => f.usd)), num(r.users24h?.usd), 0.05)
+  const ok = complete && day.length === num(r.fills24h) && near(sum(day.map((f) => f.usd)), num(r.usd24h), 0.05)
   if (!ok) return null
   const m = new Map()
   for (let h = Math.floor(since / HOUR) * HOUR + HOUR; h <= now; h += HOUR) m.set(new Date(h).toISOString(), 0)
@@ -562,7 +561,7 @@ export function withRanges(doc, raw, store, now = Date.parse(doc.generatedAt)) {
     return firstOf(rs, ['24h', '7d', '30d']) ? [{ key: 'tvl', label: 'Value locked', ranges: rs }] : []
   }
 
-  // RouterHouse: hourly from the reconciled fill list (24 h), daily from the listing (7 d, 30 d); test swaps out.
+  // RouterHouse: hourly from the reconciled fill list (24 h), daily from the listing (7 d, 30 d).
   {
     const p = P('routerhouse')
     if (p && p.state !== 'error') {

@@ -22,7 +22,7 @@ if (!base) {
   const { shapeDoc } = await import('../server/labs-stats.mjs')
   const fx = (n) => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/fixtures/labs-stats', `${n}.json`), 'utf8'))
   const doc = shapeDoc({
-    rhVolume: fx('rh-volume'), rhAll: fx('rh-stats-365d'), rh30: fx('rh-stats-30d'), rhFills: fx('rh-fills'), rhFees: { __status: 404, __body: fx('rh-fees') },
+    rhVolume: fx('rh-volume'), rhAll: fx('rh-stats-all'), rh7: fx('rh-stats-7d'), rh30: fx('rh-stats-30d'), rhFills: fx('rh-fills'), rhFees: fx('rh-fees'),
     rhStatus: fx('rh-status'), core: fx('core-overview'), pay: fx('pay'), cairn: fx('cairn'), zayden: fx('zayden'), rpc: fx('rpc'), swoop: fx('swoop'), gid: fx('gid'),
     venues: fx('labs-stats'), oridenUp: false, rhChain: [{ chainId: 4663, tx: '0x1', found: true, ok: true, logs: 4 }],
   }, Date.parse('2026-12-18T04:01:00Z'))
