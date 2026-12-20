@@ -35,15 +35,23 @@ async function onBase(rpcUrl, fetchImpl) {
 }
 const word = (a) => String(a).toLowerCase().replace(/^0x/, '').padStart(64, '0')
 
-/** Is there a Safe at `address`? -> { ok, code, owners } (owners = getOwners() length) | { ok: false, why }. */
+/** Is there a Safe at `address`? -> { ok, code, owners, ownerList, threshold } (owners = getOwners() length) | { ok: false, why }. */
 export async function readSafe({ address, rpcUrl = process.env.TEAM_BASE_RPC, fetchImpl = fetch }) {
   try {
     await onBase(rpcUrl, fetchImpl)
     const code = await rpc(rpcUrl, fetchImpl, 'eth_getCode', [address, 'latest'])
-    if (!(typeof code === 'string' && code.length > 2)) return { ok: true, code: false, owners: 0 }
+    if (!(typeof code === 'string' && code.length > 2)) return { ok: true, code: false, owners: 0, ownerList: [], threshold: 0 }
     const out = await rpc(rpcUrl, fetchImpl, 'eth_call', [{ to: address, data: '0xa0e67e2b' }, 'latest']).catch(() => '0x')
     const owners = out && out.length >= 130 ? Number(BigInt('0x' + out.slice(66, 130))) : 0
-    return { ok: true, code: true, owners }
+    // getOwners() returns (offset, length, address...): each owner is the low 20 bytes of its word
+    const ownerList = []
+    for (let i = 0; i < Math.min(owners, 50); i++) {
+      const w = out.slice(130 + i * 64, 194 + i * 64)
+      if (w.length === 64) ownerList.push('0x' + w.slice(24))
+    }
+    const th = await rpc(rpcUrl, fetchImpl, 'eth_call', [{ to: address, data: '0xe75235b8' }, 'latest']).catch(() => '0x')
+    const threshold = th && th.length > 2 ? Number(BigInt(th)) : 0
+    return { ok: true, code: true, owners, ownerList, threshold }
   } catch (e) {
     return { ok: false, why: e.why ?? 'Base could not be read right now. Try again in a minute.' }
   }

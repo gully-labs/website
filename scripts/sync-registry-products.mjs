@@ -15,9 +15,13 @@ const out = {
   oldNames: d.domainRules?.oldNames ?? {},
   // Gully Labs' own hosts and bots (server/home-menu.mjs): a host marked planned shows as "Soon", never as a link
   // (owner 2026-12-20: Teams on team.gullylabs.xyz, contract verification on verify.gullylabs.xyz).
-  labs: (({ hosts = [], bots = [] } = {}) => ({
+  // safes = the Gully Labs Marketing Safe per chain (ambassador payouts, team.gullylabs.xyz reads it and checks it on
+  // chain); masterSafe = the GullyLabs Master Safe that must own it. Empty until the registry carries them.
+  labs: (({ hosts = [], bots = [], safes = {}, masterSafe = {} } = {}) => ({
     hosts: hosts.map((h) => ({ url: h.url, ...(h.planned ? { planned: true } : {}) })),
     bots: bots.filter((b) => !b.retired).map((b) => ({ username: b.username, name: b.name })),
+    safes,
+    masterSafe,
   }))(d.products.find((p) => p.id === 'gully-labs')),
   products: d.products.map((p) => ({
     id: p.id,

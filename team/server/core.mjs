@@ -94,7 +94,7 @@ const publicMember = (m) => m && { id: m.id, email: m.email, name: m.name, role:
 const newRef = () => crypto.randomBytes(5).toString('base64url').replace(/[-_]/g, 'x').toLowerCase()
 
 /** The owner account always exists. OWNER_SUB is the Oriden sub of the owner admin (never an email match). */
-export function ensureOwner(db, now, { sub, email: mail = 'owner@gullylabs.xyz', name = 'Owner' }) {
+export function ensureOwner(db, now, { sub, email: mail = 'owner@gullylabs.xyz', name = '' }) {
   if (!sub) return null
   const have = one(db, 'select * from members where sub = ?', sub)
   if (have) {
@@ -165,7 +165,13 @@ export function memberForSignIn(db, now, { sub, email: mail, emailVerified, name
     }
   }
   if (!m || m.status !== 'active') return null
-  return m
+  // The owner row starts with placeholders (name "Owner", owner@gullylabs.xyz): the first sign-in fills in the real
+  // Oriden display name and verified email, so the account footer shows who is signed in, not "Owner / Owner".
+  const nm = String(name ?? '').trim().slice(0, 80)
+  if (nm && (m.name === '' || m.name === 'Owner')) run(db, 'update members set name = ? where id = ?', nm, m.id)
+  const em = String(mail ?? '').trim().toLowerCase()
+  if (em && emailVerified && m.email === 'owner@gullylabs.xyz' && !one(db, 'select id from members where email = ?', em)) run(db, 'update members set email = ? where id = ?', em, m.id)
+  return one(db, 'select * from members where id = ?', m.id)
 }
 
 export function listMembers(db, actor) {
@@ -872,4 +878,31 @@ export function auditLog(db, actor, { before } = {}) {
   needOwner(actor)
   const rows = before ? all(db, 'select a.*, m.email as actor from audit a left join members m on m.id = a.actor_id where a.id < ? order by a.id desc limit 200', Number(before)) : all(db, 'select a.*, m.email as actor from audit a left join members m on m.id = a.actor_id order by a.id desc limit 200')
   return rows.map((r) => ({ id: r.id, ts: r.ts, actor: r.actor ?? 'system', action: r.action, target: r.target, detail: r.detail ? JSON.parse(r.detail) : null }))
+}
+
+/* ------------------------------------------------------ settings insights --- */
+
+/**
+ * What the owner's Settings page draws from (real rows only): points issued per Pacific day (14 days), verified and
+ * pending sign-ups per product per day (7 days), and per active ambassador the raw numbers the live payout preview
+ * needs (net points, recent earned points by age in days, USD already paid this month). Employees: monthly pay.
+ */
+export function settingsInsights(db, now, month = laDay(now).slice(0, 7)) {
+  const pts = all(db, "select ts, points from points where points > 0 and kind in ('signup','post','listing','adjust') and ts > ?", now - 14 * DAY)
+  const sign = all(db, 'select ts, product from signups where ts > ?', now - 7 * DAY)
+  const products = [...new Set(sign.map((r) => r.product))]
+  const signups = Object.fromEntries(products.map((p) => [p, series(sign.filter((r) => r.product === p), now, 7).map(([, v]) => v)]))
+  const ambassadors = all(db, "select id from members where status = 'active' and role = 'ambassador'").map((m) => {
+    const rows = all(db, 'select ts, kind, points from points where member_id = ?', m.id)
+    const recent = new Map()
+    for (const r of rows) {
+      if (r.points <= 0 || r.kind === 'payout_return' || r.ts <= now - 90 * DAY) continue
+      const age = Math.floor((now - r.ts) / DAY)
+      recent.set(age, (recent.get(age) ?? 0) + r.points)
+    }
+    const paid = Number(one(db, "select coalesce(sum(p.cents), 0) n from payouts p join batches b on b.id = p.batch_id where p.member_id = ? and b.month = ? and p.status != 'cancelled'", m.id, month).n)
+    return { net: rows.reduce((a, r) => a + r.points, 0), recent: [...recent].sort((a, b) => a[0] - b[0]), paidMonthCents: paid }
+  })
+  const employees = all(db, "select pay_cents_month c from members where status = 'active' and role in ('staff','seo','lead') and pay_cents_month > 0").map((r) => r.c)
+  return { pointsDaily: series(pts, now, 14, (r) => r.points), signups, ambassadors, employeeMonthCents: employees.reduce((a, c) => a + c, 0), employees: employees.length, month }
 }

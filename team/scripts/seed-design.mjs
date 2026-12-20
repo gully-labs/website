@@ -10,7 +10,7 @@ export async function seed(dir, now = Date.now()) {
   fs.rmSync(path.join(dir, 'team.sqlite'), { force: true })
   const db = openDb(path.join(dir, 'team.sqlite'))
   const D = 86_400_000
-  const ownerId = c.ensureOwner(db, now - 40 * D, { sub: 'design-owner', email: 'owner@gullylabs.xyz', name: 'Owner' })
+  const ownerId = c.ensureOwner(db, now - 40 * D, { sub: 'design-owner', email: 'owner@gullylabs.xyz', name: '' })
   const owner = one(db, 'select * from members where id = ?', ownerId)
   const mk = (email, name, role, daysAgo) => {
     const m = c.invite(db, now - daysAgo * D, owner, { email, name, role })

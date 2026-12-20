@@ -16,6 +16,7 @@ import * as pay from './pay.mjs'
 import { inviteMail, mailConfigured, receiptMail, saveMailKey, sendMail, setMailDataDir } from './mail.mjs'
 import { OridenLogin, oidcConfig, TX_COOKIE } from './oidc.mjs'
 import { publicProducts } from './products.mjs'
+import { labsSafes } from './registry.mjs'
 import { MAX_PROOF_BYTES, PROOF_TYPES, proofPath, scanProof, storeProof } from './proof.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -43,6 +44,36 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const login = new OridenLogin(cfg, { fetchImpl, now })
   core.ensureOwner(db, now(), { sub: env.TEAM_OWNER_SUB, email: env.TEAM_OWNER_EMAIL || 'owner@gullylabs.xyz' })
   const connections = () => ({ oriden: cfg.enabled && !!cfg.clientId, tendra: false, base: !!env.TEAM_BASE_RPC, resend: mailConfigured() })
+  const REG = labsSafes(env.TEAM_REGISTRY_FILE)
+  // Live checks for Settings, at most once a minute: Oriden answers its discovery document, Base answers its block
+  // number on the Base chain id, the email key is set. Each carries the time it was read.
+  let liveCache = null
+  async function liveChecks(force = false) {
+    if (!force && liveCache && now() - liveCache.at < 60_000) return liveCache.checks
+    const at = now()
+    const timed = (pr) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 4000))])
+    const oriden = !(cfg.enabled && cfg.clientId)
+      ? { ok: false, at, why: 'Sign-in is not set up' }
+      : await timed(fetchImpl(`${cfg.issuer}/.well-known/openid-configuration`)).then((r) => (r.ok ? { ok: true, at, note: new URL(cfg.issuer).host } : { ok: false, at, why: `Answered ${r.status}` }), () => ({ ok: false, at, why: 'Did not answer' }))
+    const base = !env.TEAM_BASE_RPC
+      ? { ok: false, at, why: 'No Base connection on the server' }
+      : await timed(baseBlockNumber({ rpcUrl: env.TEAM_BASE_RPC, fetchImpl })).then((b) => ({ ok: true, at, note: `Block ${b.toLocaleString('en-US')}` }), (e) => ({ ok: false, at, why: e.why ?? 'Did not answer' }))
+    const resend = mailConfigured() ? { ok: true, at, note: 'Key set' } : { ok: false, at, why: 'No key, so no emails are sent' }
+    liveCache = { at, checks: { oriden, base, resend } }
+    return liveCache.checks
+  }
+  // The Marketing Safe from the registry, read on Base: code, owners (must include the Master Safe) and threshold.
+  let safeCache = null
+  async function safeCheck(address, force = false) {
+    if (!address) return null
+    if (!force && safeCache && safeCache.address === address && now() - safeCache.at < 60_000) return safeCache.out
+    const r = await readSafe({ address, rpcUrl: env.TEAM_BASE_RPC, fetchImpl }).catch(() => ({ ok: false }))
+    const master = REG.master?.toLowerCase()
+    const out = { ...r, address, at: now(), master: REG.master, ownedByMaster: !!(r.ok && master && r.ownerList?.includes(master)) }
+    out.verified = !!(r.ok && r.code && r.threshold >= 1 && (master ? out.ownedByMaster : r.owners > 0))
+    safeCache = { address, at: now(), out }
+    return out
+  }
   const hits = new Map() // ip -> [timestamps], for the public endpoints
 
   const send = (res, status, body, headers = {}) => {
@@ -219,13 +250,16 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (p === '/api/accounting.csv' && owner()) return sendCsv(res, q)
       if (p === '/api/payouts/state' && owner()) {
         const st = payoutState()
-        let base = null
-        let usdcUnits = null
-        if (st.safe && env.TEAM_BASE_RPC) {
-          base = await readSafe({ address: st.safe, rpcUrl: env.TEAM_BASE_RPC, fetchImpl }).catch(() => ({ ok: false }))
-          usdcUnits = await usdcBalance({ address: st.safe, rpcUrl: env.TEAM_BASE_RPC, fetchImpl }).catch(() => null)
-        }
-        return json(res, 200, { ...st, base, usdcUnits: usdcUnits == null ? null : String(usdcUnits) })
+        // The Safe to read: the one saved in Settings, else the registry's (so "Safe created on Base" is read from
+        // chain as soon as the registry carries it, before the owner confirms it).
+        const addr = st.safe || REG.marketing
+        const base = addr ? await safeCheck(addr) : null
+        const usdcUnits = st.safe && base?.ok ? await usdcBalance({ address: st.safe, rpcUrl: env.TEAM_BASE_RPC, fetchImpl }).catch(() => null) : null
+        return json(res, 200, { ...st, registrySafe: REG.marketing, masterSafe: REG.master, base, usdcUnits: usdcUnits == null ? null : String(usdcUnits) })
+      }
+      if (p === '/api/settings/live' && owner()) {
+        const s = getSettings(db)
+        return json(res, 200, { checks: await liveChecks(q.force === '1'), safe: await safeCheck(s.marketing_safe || REG.marketing, q.force === '1') })
       }
       const person = /^\/api\/people\/(\d+)$/.exec(p)
       const task = /^\/api\/tasks\/(\d+)$/.exec(p)
@@ -246,7 +280,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/people': () => core.peopleDashboard(db, t, me),
         '/api/settings': () => {
           if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
-          return { settings: getSettings(db), connections: connections(), eventKeys: all(db, 'select product from event_keys').map((r) => r.product) }
+          return { settings: getSettings(db), connections: connections(), eventKeys: all(db, 'select product from event_keys').map((r) => r.product), registry: { marketing: REG.marketing, master: REG.master, sha: REG.sha }, insights: core.settingsInsights(db, t) }
         },
         '/api/seo': () => core.seoData(db, me, q),
         '/api/seo/report': () => core.seoReport(db, t, me, q.month),
@@ -321,6 +355,17 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     if (p === '/api/ledger/sync') {
       if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
       return json(res, 200, await syncLedger())
+    }
+    if (p === '/api/settings/confirm-safe') {
+      // One click: the registry's Marketing Safe becomes the payout Safe, only once Base shows it with the Master Safe
+      // among its owners. Nothing is pasted, so nothing can be mistyped.
+      if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
+      if (!REG.marketing) throw new Fail(409, 'no_registry_safe', 'The registry does not list the Gully Labs Marketing Safe yet.')
+      const c = await safeCheck(REG.marketing, true)
+      if (!c?.ok) throw new Fail(503, 'base_unread', 'Base could not be read right now. Try again in a minute.')
+      if (!c.verified) throw new Fail(409, 'safe_unverified', c.code ? 'The Safe on Base is not owned by the Master Safe. Nothing was saved.' : 'There is no Safe at the registry address on Base yet.')
+      core.saveSettings(db, t, me, { marketing_safe: REG.marketing }, { otherSafes })
+      return json(res, 200, { safe: REG.marketing, check: c })
     }
     if (p === '/api/settings/mail-key') {
       if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
