@@ -8,7 +8,7 @@ import { test } from 'node:test'
 import * as c from '../server/core.mjs'
 import * as pay from '../server/pay.mjs'
 import { createApp } from '../server/app.mjs'
-import { BASE_USDC, checkUsdc, readSafe, safeUsdcTransfers, usdcUnits } from '../server/chain.mjs'
+import { BASE_RPC_DEFAULT, BASE_USDC, checkUsdc, readSafe, safeUsdcTransfers, usdcUnits } from '../server/chain.mjs'
 import { one, openDb } from '../server/db.mjs'
 import { addressOfKeyForTest, recoverPersonalSign, signPersonalForTest } from '../server/vendor/evm-sig.mjs'
 
@@ -174,15 +174,20 @@ test('chain reads: Safe code and owners, USDC check, transfer logs (no network)'
     return { ok: true, json: async () => ({ result: h(method, params) }) }
   }
   const owners2 = '0x' + '20'.padStart(64, '0') + '2'.padStart(64, '0') + 'a'.repeat(128)
-  assert.deepEqual(await readSafe({ address: SAFE, rpcUrl: 'x', fetchImpl: fake((m) => ({ eth_chainId: '0x2105', eth_getCode: '0x6080', eth_call: owners2 })[m]) }), { ok: true, code: true, owners: 2 })
-  assert.deepEqual(await readSafe({ address: SAFE, rpcUrl: 'x', fetchImpl: fake((m) => ({ eth_chainId: '0x2105', eth_getCode: '0x' })[m]) }), { ok: true, code: false, owners: 0 }, 'a predicted Safe that was never created')
-  assert.equal((await readSafe({ address: SAFE, rpcUrl: 'x', fetchImpl: fake((m) => ({ eth_chainId: '0x1' })[m]) })).ok, false, 'not Base')
+  assert.deepEqual(await readSafe({ address: SAFE, rpcUrl: 'https://rpc.test/base', fetchImpl: fake((m) => ({ eth_chainId: '0x2105', eth_getCode: '0x6080', eth_call: owners2 })[m]) }), { ok: true, code: true, owners: 2 })
+  assert.deepEqual(await readSafe({ address: SAFE, rpcUrl: 'https://rpc.test/base', fetchImpl: fake((m) => ({ eth_chainId: '0x2105', eth_getCode: '0x' })[m]) }), { ok: true, code: false, owners: 0 }, 'a predicted Safe that was never created')
+  assert.equal((await readSafe({ address: SAFE, rpcUrl: 'https://rpc.test/base', fetchImpl: fake((m) => ({ eth_chainId: '0x1' })[m]) })).ok, false, 'not Base')
   assert.equal((await readSafe({ address: SAFE, rpcUrl: '' })).ok, false)
+  // retired domains are refused before any request: Railhaus is rpc.railhaus.xyz, never rpc.gullyrpc.xyz
+  const base8453 = fake((m) => ({ eth_chainId: '0x2105', eth_getCode: '0x6080', eth_call: owners2 })[m])
+  assert.equal((await readSafe({ address: SAFE, rpcUrl: 'https://rpc.gullyrpc.xyz/gully-internal/evm/8453', fetchImpl: base8453 })).ok, false, 'retired host refused')
+  assert.equal((await readSafe({ address: SAFE, rpcUrl: BASE_RPC_DEFAULT, fetchImpl: base8453 })).ok, true)
+  assert.equal(new URL(BASE_RPC_DEFAULT).hostname, 'rpc.railhaus.xyz')
   const sym = '0x' + '20'.padStart(64, '0') + '4'.padStart(64, '0') + Buffer.from('USDC').toString('hex').padEnd(64, '0')
-  assert.deepEqual(await checkUsdc({ rpcUrl: 'x', fetchImpl: fake((m, p) => (m === 'eth_chainId' ? '0x2105' : p[0].data === '0x313ce567' ? '0x6' : sym)) }), { ok: true, decimals: 6, symbol: 'USDC' })
+  assert.deepEqual(await checkUsdc({ rpcUrl: 'https://rpc.test/base', fetchImpl: fake((m, p) => (m === 'eth_chainId' ? '0x2105' : p[0].data === '0x313ce567' ? '0x6' : sym)) }), { ok: true, decimals: 6, symbol: 'USDC' })
   const log = { blockNumber: '0x64', logIndex: '0x2', transactionHash: '0x' + 'cd'.repeat(32), topics: ['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', '0x' + SAFE.slice(2).padStart(64, '0'), '0x' + A[0].slice(2).toLowerCase().padStart(64, '0')], data: '0x' + (12_500_000).toString(16).padStart(64, '0') }
   const seen = []
-  const r = await safeUsdcTransfers({ safe: SAFE, fromBlock: 90, chunk: 5, rpcUrl: 'x', fetchImpl: fake((m, p) => { if (m === 'eth_getLogs') { seen.push(p[0]); return p[0].fromBlock === '0x64' ? [log] : [] } return { eth_chainId: '0x2105', eth_blockNumber: '0x65', eth_getBlockByNumber: { timestamp: '0x6770a0c0' } }[m] }) })
+  const r = await safeUsdcTransfers({ safe: SAFE, fromBlock: 90, chunk: 5, rpcUrl: 'https://rpc.test/base', fetchImpl: fake((m, p) => { if (m === 'eth_getLogs') { seen.push(p[0]); return p[0].fromBlock === '0x64' ? [log] : [] } return { eth_chainId: '0x2105', eth_blockNumber: '0x65', eth_getBlockByNumber: { timestamp: '0x6770a0c0' } }[m] }) })
   assert.equal(r.ok, true)
   assert.deepEqual(r.transfers, [{ txHash: log.transactionHash, logIndex: 2, block: 100, ts: 0x6770a0c0 * 1000, to: A[0].toLowerCase(), units: '12500000' }])
   assert.ok(seen.every((q) => q.address === BASE_USDC && q.topics[1] === '0x' + SAFE.slice(2).padStart(64, '0')), 'only USDC out of the Safe')
