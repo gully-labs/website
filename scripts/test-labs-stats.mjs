@@ -51,7 +51,7 @@ test('RouterHouse fees: unpublished = Soon, never 0; a read still catching up is
   assert.equal(f.value, null)
   const live = fx('rh-fees')
   assert.equal(live.complete, false)
-  assert.equal(F(shapeDoc(raw({ rhFees: live }), NOW), 'routerhouse', 'fees30d').state, 'held')
+  assert.equal(F(shapeDoc(raw({ rhFees: live }), NOW), 'routerhouse', 'fees30d').state, 'soon')
   const done = { ...live, complete: true, catchingUp: [], totalUsd: 1.25 }
   const g = F(shapeDoc(raw({ rhFees: done }), NOW), 'routerhouse', 'fees30d')
   assert.equal(g.state, 'ok'); assert.equal(g.value, 1.25)
@@ -66,13 +66,16 @@ test('Gully Core: testnet 485590 never enters value locked or volume', () => {
   assert.ok(!d.events.some((e) => e.chainId === 485590))
 })
 
-test('Gully Pay: a 30 d total that does not equal its daily sum (or holds testnet payments) is held back', () => {
-  const d = shapeDoc(raw(), NOW) // the live answer on 2026-12-18: 5210 c vs daily 5100 c, one Gully Chain testnet payment
-  assert.equal(F(d, 'gullypay', 'volume30d').state, 'held')
-  const fixed = fx('pay')
-  fixed.totals.volumeCents = fixed.daily.reduce((a, x) => a + x.volumeCents, 0)
-  fixed.chainMix = fixed.chainMix.map((c) => ({ ...c, payments: /test/.test(c.network) ? 0 : c.payments }))
-  assert.equal(F(shapeDoc(raw({ pay: fixed }), NOW), 'gullypay', 'volume30d').state, 'ok')
+// Owner-reported 2026-12-20 ("needs correct on-chain data", hub showed Tendra 30 d volume "—" and an empty chart): Tendra's
+// totals count a payment on the retired testnet; the hub reads the mainnet daily series, shown when it equals the rails.
+test('Tendra: 30 d volume = the daily series when it equals the payment rails; the testnet payment in totals is ignored', () => {
+  const d = shapeDoc(raw(), NOW) // the live answer: totals 5210 c (one testnet payment), daily 5100 c = card rail 5100 c
+  const f = F(d, 'gullypay', 'volume30d')
+  assert.equal(f.state, 'ok')
+  assert.equal(f.value, 51)
+  assert.equal(F(d, 'gullypay', 'payments30d').value, 4)
+  const off = fx('pay'); off.railMix[0].volumeCents = 5000
+  assert.equal(F(shapeDoc(raw({ pay: off }), NOW), 'gullypay', 'volume30d').state, 'held', 'daily and rails disagree: not shown')
 })
 
 test('Cairn: every feed past staleAfter counts as not up to date and raises a paused issue', () => {
@@ -80,6 +83,9 @@ test('Cairn: every feed past staleAfter counts as not up to date and raises a pa
   assert.equal(F(d, 'cairn', 'feeds').value, 16)
   assert.equal(F(d, 'cairn', 'fresh').value, 0)
   assert.ok(d.issues.some((i) => i.product === 'cairn' && i.kind === 'paused'))
+  // owner 2026-12-20: "x of 16" with the feeds that are not fresh named
+  assert.equal(F(d, 'cairn', 'fresh').label, 'Fresh, of 16')
+  assert.match(F(d, 'cairn', 'fresh').tip, /^Not updated within its window: \S/)
 })
 
 test('an unreadable source is error, never zeros', () => {
@@ -101,12 +107,33 @@ test('stale: RouterHouse heads older than 15 min mark the product stale and aler
 test('totals: only reconciled figures are added, and the rest are named', () => {
   const d = shapeDoc(raw(), NOW)
   const v30 = d.totals.find((t) => t.label === 'Volume' && t.window === '30 d')
-  assert.deepEqual(v30.covers, ['routerhouse', 'peddleswap', 'peddles'])
-  assert.deepEqual(v30.notCounted, ['gullypay'])
+  assert.deepEqual(v30.covers, ['routerhouse', 'peddleswap', 'peddles', 'gullypay'])
+  assert.deepEqual(v30.covers.includes('gullypay'), true)
   const tvl = d.totals.find((t) => t.label === 'Value locked')
   assert.deepEqual(tvl.covers, ['gullycore', 'peddleswap', 'peddles'])
   const fees = d.totals.find((t) => t.label === 'Fees')
   assert.deepEqual(fees.covers, ['peddles'])
+})
+
+// Owner-reported 2026-12-20: every hub total = the sum of the product cards it names, each part = that card's figure.
+test('totals = the sum of the cards, part by part (unpriced tokens counted separately)', () => {
+  const d = shapeDoc(raw(), NOW)
+  for (const t of d.totals.filter((x) => x.usd !== null)) {
+    assert.ok(Math.abs(t.usd - t.parts.reduce((a, x) => a + x.usd, 0)) <= 0.011, `${t.label} ${t.window}`)
+    for (const part of t.parts) {
+      const card = P(d, part.id).figures.find((f) => f.state === 'ok' && Math.abs(f.value - part.usd) <= 0.005 && f.unit === 'usd')
+      assert.ok(card, `${t.label} ${t.window}: ${part.id} ${part.usd} is a figure on its card`)
+    }
+  }
+  const tvl = d.totals.find((t) => t.label === 'Value locked')
+  assert.equal(typeof tvl.parts.find((x) => x.id === 'gullycore').unpriced, 'number')
+})
+
+test('release gate: a figure that does not reconcile fails the hub release', async () => {
+  const { heldFigures } = await import('../server/labs-contract.mjs')
+  assert.deepEqual(heldFigures(shapeDoc(raw({ cairn: { ...fx('cairn'), block: null } }), NOW)).map((x) => `${x.product}.${x.key}`).includes('cairn.feeds'), true)
+  const live = fx('rh-fees')
+  assert.equal(F(shapeDoc(raw({ rhFees: live }), NOW), 'routerhouse', 'fees30d').state, 'soon', 'a fee read still catching up is not published yet')
 })
 
 test('soon products carry no figures', () => {
@@ -285,8 +312,9 @@ test('ranges: every chart point is a point the feed published; a window with few
 })
 
 test('ranges: a held figure draws no chart (Tendra 30 d payments)', () => {
-  const d = shapeDoc(raw(), NOW)
-  withRanges(d, raw(), historyStore({ file: null, now: () => NOW }), NOW)
+  const off = fx('pay'); off.railMix[0].volumeCents = 5000
+  const d = shapeDoc(raw({ pay: off }), NOW)
+  withRanges(d, raw({ pay: off }), historyStore({ file: null, now: () => NOW }), NOW)
   const r = P(d, 'gullypay').ranges['30d']
   assert.ok(r.held)
   assert.deepEqual(r.points, [])
