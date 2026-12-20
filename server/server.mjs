@@ -50,7 +50,7 @@ import { handleLabsStats, startLabsStatsWatchdog } from './labs-stats.mjs'
 import { renderCorporate } from './corporate.mjs'
 import { renderDocsHome } from './docs-home.mjs'
 import { handleProductStatus } from './product-status.mjs'
-import { API_URL, APP_URL, appTabUrl, holderMapsPrimary, holderMapsRoute, holderShortPath, HOLDERMAPS_URL, hostPolicy, isApiHost, isAppHost, isEmbedHost, isHolderMapsHost, isPayHost, isSecurityHost, legalCanonicalPath, MAIN_URL, movedDocsUrl, movedPageUrl, PAY_URL, securityPrimary, securityRoute, SECURITY_URL } from './hosts.mjs'
+import { API_URL, APP_URL, appTabUrl, holderApiNotice, holderMapsRetired, ZAYDEN_HOLDERS_HOME, ZAYDEN_URL, zaydenMovedUrl, holderMapsPrimary, holderMapsRoute, holderShortPath, HOLDERMAPS_URL, hostPolicy, isApiHost, isAppHost, isEmbedHost, isHolderMapsHost, isPayHost, isSecurityHost, legalCanonicalPath, MAIN_URL, movedDocsUrl, movedPageUrl, PAY_URL, securityPrimary, securityRoute, SECURITY_URL } from './hosts.mjs'
 import { gullyIdConfig } from './gully-id.mjs'
 import { handleManifest } from './pwa.mjs'
 import { brandRootIcon } from './product-brand.mjs'
@@ -268,6 +268,16 @@ async function handleRequest(req, res) {
   }
   // holdermaps.xyz (hosts.mjs): the Holder Map at the root with short paths, its API on the same origin; www. and
   // /holders/... 301 to the short address, any other page 301s to gullylabs.xyz.
+  // HolderMaps is part of Zayden (HOLDERMAPS_RETIRED=1, owner 2026-12-20): pages 301 to the matching Zayden page; the
+  // data API, embed, widget and badges keep answering with a deprecation notice (hosts.mjs holderApiNotice).
+  if (holderMapsRetired() && (req.method === 'GET' || req.method === 'HEAD')) {
+    const onHm = isHolderMapsHost(host)
+    if (onHm || (!isLocal && !isAdmin && !host.startsWith('docs.'))) {
+      const to = zaydenMovedUrl(url.pathname, onHm) ?? (onHm && url.pathname === '/sitemap.xml' ? `${ZAYDEN_URL}/sitemap.xml` : null) ?? (onHm && !url.pathname.startsWith('/api/') && !url.pathname.startsWith('/embed/') && !url.pathname.startsWith('/assets/') && !/\.[a-z0-9]+$/i.test(url.pathname) ? ZAYDEN_HOLDERS_HOME : null)
+      if (to) return send(res, 301, '', { Location: to, 'Cache-Control': 'public, max-age=3600' })
+    }
+    if (url.pathname.startsWith('/api/holders')) for (const [k, v] of Object.entries(holderApiNotice(url.pathname))) res.setHeader(k, v)
+  }
   if (isHolderMapsHost(host)) {
     const hm = holderMapsRoute(host, url.pathname, url.search)
     // A path that is no page on gullylabs.xyz either (a mistyped token address, an unknown chain, a dead link) is

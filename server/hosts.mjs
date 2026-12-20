@@ -126,14 +126,56 @@ export function holderInternalPath(pathname) {
   return m[1] ? `/holders/deep/${m[1]}` : m[2] ? `/holders/${m[2]}/${m[3]}` : '/holders'
 }
 
-/** The public address of a token's Holder Map, for links the server writes (holdermaps.xyz once it is primary). */
+/* HolderMaps folded into Zayden (owner 2026-12-20, "B. Fold HolderMaps into Zayden"): with HOLDERMAPS_RETIRED=1 every
+   HolderMaps page (holdermaps.xyz/*, gullylabs.xyz/holders*) answers 301 to the matching Zayden Holder Map page, and the
+   links this server writes name Zayden. Unset the flag to roll back. The data API (/api/holders/*), the embed, widget.js
+   and the badges keep answering, with a Deprecation notice and a Link to the Zayden API (holderApiNotice). */
+export const ZAYDEN_URL = 'https://askzayden.xyz'
+export const ZAYDEN_HOLDERS_HOME = `${ZAYDEN_URL}/x/holders`
+export const HOLDERMAPS_SUNSET = 'Sat, 20 Mar 2027 00:00:00 GMT'
+export const holderMapsRetired = () => /^(1|true|on|yes)$/i.test(String(process.env.HOLDERMAPS_RETIRED ?? ''))
+/** HolderMaps chain keys -> the Zayden chain key that serves them. Chains Zayden does not read yet go to the start page. */
+const ZAYDEN_CHAIN = { robinhood: 'robinhood', bsc: 'bnb', base: 'base' }
+/** The Zayden Holder Map page for a token (EVM addresses lower case; tickers only on Robinhood Chain). */
+export function zaydenHolderUrl(chain, token) {
+  const z = ZAYDEN_CHAIN[String(chain ?? '').toLowerCase()]
+  const t = String(token ?? '')
+  if (!z) return ZAYDEN_HOLDERS_HOME
+  if (/^0x[0-9a-fA-F]{40}$/.test(t)) return `${ZAYDEN_URL}/x/${z}/${t.toLowerCase()}/holders`
+  if (z === 'robinhood' && /^[A-Za-z][A-Za-z0-9.]{0,9}$/.test(t)) return `${ZAYDEN_URL}/x/robinhood/${t.toLowerCase()}/holders`
+  return ZAYDEN_HOLDERS_HOME
+}
+/**
+ * Where a HolderMaps page moved in Zayden, for a path on holdermaps.xyz (short form) or on the main site (/holders...),
+ * or null when the path is not a HolderMaps page. Deep check reports (no paid check was ever run, 2026-12-20) and the
+ * home go to the Zayden start page; HolderMaps' Terms and Privacy to Zayden's.
+ */
+export function zaydenMovedUrl(pathname, onHolderMapsHost) {
+  const p = String(pathname ?? '').replace(/(.)\/+$/, '$1')
+  if (onHolderMapsHost && (p === '/terms' || p === '/legal/terms')) return `${ZAYDEN_URL}/terms`
+  if (onHolderMapsHost && (p === '/privacy' || p === '/legal/privacy')) return `${ZAYDEN_URL}/privacy`
+  const internal = onHolderMapsHost ? holderInternalPath(p) ?? (INTERNAL_HOLDER.test(p) ? p : null) : INTERNAL_HOLDER.test(p) ? p : null
+  if (!internal) return null
+  const m = INTERNAL_HOLDER.exec(internal)
+  return m && m[2] ? zaydenHolderUrl(m[2], m[3]) : ZAYDEN_HOLDERS_HOME
+}
+/** Headers on the old HolderMaps data API once retired: deprecated, its successor, and the date it may stop. */
+export function holderApiNotice(pathname) {
+  const m = /^\/api\/holders\/([a-z]+)\/([A-Za-z0-9.]{1,64})\/?$/.exec(String(pathname ?? ''))
+  const z = m ? ZAYDEN_CHAIN[m[1]] : null
+  const succ = z ? `https://api.askzayden.xyz/v1/holders/${z}/${m[2]}` : 'https://api.askzayden.xyz/v1/holders/chains'
+  return { Deprecation: '@1797724800', Sunset: HOLDERMAPS_SUNSET, Link: `<${succ}>; rel="successor-version", <https://docs.askzayden.xyz/explain/>; rel="deprecation"` }
+}
+
+/** The public address of a token's Holder Map, for links the server writes (Zayden once HolderMaps is retired). */
 export function holderPageUrl(chain, token) {
+  if (holderMapsRetired()) return zaydenHolderUrl(chain, token)
   const c = encodeURIComponent(chain)
   const t = encodeURIComponent(token)
   return holderMapsPrimary() ? `${HOLDERMAPS_URL}/${c}/${t}` : `${MAIN_URL}/holders/${c}/${t}`
 }
 /** The Holder Map's home page, for links the server writes. */
-export const holderHomeUrl = () => (holderMapsPrimary() ? `${HOLDERMAPS_URL}/` : `${MAIN_URL}/holders`)
+export const holderHomeUrl = () => (holderMapsRetired() ? ZAYDEN_HOLDERS_HOME : holderMapsPrimary() ? `${HOLDERMAPS_URL}/` : `${MAIN_URL}/holders`)
 
 /* The policies' canonical short addresses (2026-11-03). gullylabs.xyz/terms and /privacy are the Gully Labs Terms and
    Privacy Policy, /legal lists every Gully product's; the old /legal/terms and /legal/privacy answer 301 to them (the
