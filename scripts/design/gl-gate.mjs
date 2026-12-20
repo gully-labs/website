@@ -48,7 +48,10 @@ export const SCREENS = [
   { key: 'status', path: '/status' },
   { key: 'gully-id', path: '/gully-id' },
   { key: 'ecosystem', path: '/ecosystem' },
-  { key: 'holders', path: '/holders' },
+  // HolderMaps folded into Zayden (2026-12-20, PRs #232 + #235): /holders 301s to Zayden's own page. A moved screen is
+  // not drawn here (Zayden's page has its own gate in its own repo); the gate checks the redirect itself instead, so a
+  // page that stops redirecting, or redirects elsewhere, fails this screen.
+  { key: 'holders', path: '/holders', moved: 'https://askzayden.xyz/x/holders' },
   { key: 'ask', path: '/ask' },
   { key: 'terms', path: '/terms' },
   { key: 'downloads', path: '/downloads' },
@@ -73,6 +76,17 @@ const MASK = '[data-live],[data-live-area],[data-testid=tracker-kpis] *,tbody td
 fs.mkdirSync(OUT, { recursive: true })
 const findings = []
 const pixels = []
+// Moved screens: one look at the redirect (no browser, no pixel); the answer must be a 301 to exactly `moved`.
+for (const s of screens.filter((x) => x.moved)) {
+  const at = `${s.key} - -`
+  try {
+    const r = await fetch(BASE + s.path, { redirect: 'manual', signal: AbortSignal.timeout(20_000) })
+    const loc = r.headers.get('location') ?? ''
+    if (r.status !== 301 || loc !== s.moved) findings.push({ at, rule: 'moved', note: `expected 301 to ${s.moved}, got ${r.status} ${loc || '(no location)'}` })
+    else console.log(`MOVED ${s.key}: ${s.path} 301 -> ${loc}`)
+  } catch (e) { findings.push({ at, rule: 'moved', note: String(e.message ?? e).slice(0, 200) }) }
+}
+const drawn = screens.filter((x) => !x.moved)
 const browser = await chromium.launch()
 for (const theme of themes) {
   for (const width of widths) {
@@ -83,7 +97,7 @@ for (const theme of themes) {
     // Every layout shift from the first paint on. hadRecentInput entries are counted too: the gate gives no input before
     // it reads the total, and mobile emulation can mark a load-time shift as after input.
     await ctx.addInitScript(() => { window.__glCls = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__glCls.push({ v: e.value, src: (e.sources || []).map((s) => s.node && s.node.nodeType === 1 ? s.node.tagName.toLowerCase() + (s.node.id ? '#' + s.node.id : '') : '?').slice(0, 3).join(',') }) }).observe({ type: 'layout-shift', buffered: true }) } catch {} })
-    for (const s of screens) {
+    for (const s of drawn) {
       const page = await ctx.newPage()
       const errs = []
       page.on('console', (m) => { if (m.type() === 'error' && !(IGNORE_NET && /net::ERR_/.test(m.text()))) errs.push(m.text().slice(0, 200)) })
@@ -137,7 +151,7 @@ for (const theme of themes) {
   }
 }
 // Navigation (nav-check.mjs). A finding must show twice: one more look on a fresh run before it counts.
-if (screens.some((s) => s.key === 'home') && !flag('no-nav')) {
+if (drawn.some((s) => s.key === 'home') && !flag('no-nav')) {
   try {
     const run = () => navCheck(browser, BASE, { home: HOME, pages: HOME === '/' })
     let nav = await run()
