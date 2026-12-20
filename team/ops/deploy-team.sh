@@ -42,7 +42,7 @@ finish() { docker rm -f "$CAND" "$UICAND" >/dev/null 2>&1 || true; echo "$1" > "
 trap 'finish 1' ERR
 cd "$HOME_DIR"
 exec 9>"$HOME_DIR/.deploy.lock"; flock -n 9 || { say "another team deploy is running"; finish 75; }
-guard "$NAME" "$CAND" "$UICAND" "$REPO"
+guard "$NAME" "$CAND" "$UICAND" "$REPO" gullylabs-team-gate
 prev_tag() { docker container inspect -f '{{.Config.Image}}' "$NAME" 2>/dev/null | sed 's/.*://' || true; }
 up() { TEAM_TAG=$1 docker compose -f "$HOME_DIR/compose.yaml" up -d --no-build; }
 healthy() { for _ in $(seq 1 30); do docker exec "$1" wget -qO- -T 3 http://127.0.0.1:8080/healthz >/dev/null 2>&1 && return 0; sleep 2; done; return 1; }
@@ -89,12 +89,13 @@ docker run --rm --init --memory 512m --cpus 1 --network none -e NODE_ENV=test -v
   node --test --test-force-exit --test-reporter=tap team/scripts/test-team.mjs team/scripts/test-pay.mjs > "$RUN/test.log" 2>&1 || { grep -E '^not ok|^# ' "$RUN/test.log" | tail -20; finish 1; }
 say "$(grep -E '^# (pass|fail)' "$RUN/test.log" | tr '\n' ' ')"
 
-# a free port on the docker bridge for the gate containers (never 0.0.0.0, never a port in use)
-free_port() { for p in $(seq 18940 18990); do ss -tln | awk '{print $4}' | grep -q ":$p\$" || { echo "$p"; return; }; done; return 1; }
-P1=$(free_port)
-say "candidate checks (172.17.0.1:$P1)"
+# The gate containers reach the candidates on the project's own bridge network (no host port at all).
+GNET=gullylabs-team-gate
+docker network inspect "$GNET" >/dev/null 2>&1 || docker network create "$GNET" >/dev/null
+IMG=gully/ci-pw163:latest; docker image inspect "$IMG" >/dev/null 2>&1 || IMG=mcr.microsoft.com/playwright:v1.63.0-noble
+say "candidate checks"
 docker rm -f "$CAND" >/dev/null 2>&1 || true
-docker run -d --name "$CAND" --init --memory 256m --cpus 0.5 --read-only --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 -p "172.17.0.1:$P1:8080" \
+docker run -d --name "$CAND" --init --memory 256m --cpus 0.5 --read-only --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 --network "$GNET" \
   -e TEAM_OWNER_SUB=candidate -e TEAM_HASH_SALT=candidate -e TEAM_BASE_URL=https://$HOST "$REPO:$SHA" >/dev/null
 c_ok=1; healthy "$CAND" || c_ok=0
 if [ "$c_ok" = 1 ]; then
@@ -109,23 +110,25 @@ if [ "$c_ok" = 1 ]; then
 fi
 if [ "$c_ok" = 1 ]; then
   say "sign-in icon gate"
-  SIGNIN_GATE_NO_SLOT=1 bash "$GATEKIT/tools/box-signin-gate.sh" "$GATEKIT" "$RUN/signin-gate" -- --url "http://172.17.0.1:$P1/signin" --expect gullyid > "$RUN/signin-gate.log" 2>&1 || { tail -20 "$RUN/signin-gate.log"; say "sign-in gate red"; c_ok=0; }
+  # the kit's own gate (tools/signin-gate.mjs), run like tools/box-signin-gate.sh (same image and caps) on $GNET
+  mkdir -p "$RUN/signin-gate"; chmod 777 "$RUN/signin-gate"
+  timeout -k 30 1200 docker run --rm --init --memory 3g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
+    -v "$GATEKIT":/kit:ro -v "$RUN/signin-gate":/out -w /kit "$IMG" node /kit/tools/signin-gate.mjs --out /out --url "http://$CAND:8080/signin" --expect gullyid > "$RUN/signin-gate.log" 2>&1 \
+    || { tail -20 "$RUN/signin-gate.log"; say "sign-in gate red"; c_ok=0; }
 fi
 [ "$c_ok" = 1 ] || docker logs --tail 30 "$CAND" 2>&1 | sed 's/^/  cand| /'
 docker rm -f "$CAND" >/dev/null 2>&1 || true
 [ "$c_ok" = 1 ] || { say "candidate checks failed"; finish 1; }
 
-P2=$(free_port)
-say "UI gate on a seeded candidate (172.17.0.1:$P2)"
+say "UI gate on a seeded candidate"
 docker rm -f "$UICAND" >/dev/null 2>&1 || true
-docker run -d --name "$UICAND" --init --memory 384m --cpus 1 --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 -p "172.17.0.1:$P2:8080" \
-  -v "$SRC/team/scripts:/app/team/scripts:ro" -e TEAM_DEV_LOGIN=1 -e TEAM_OWNER_SUB=design-owner -e TEAM_HASH_SALT=ui -e TEAM_BASE_URL=http://172.17.0.1:$P2 \
+docker run -d --name "$UICAND" --init --memory 384m --cpus 1 --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 --network "$GNET" \
+  -v "$SRC/team/scripts:/app/team/scripts:ro" -e TEAM_DEV_LOGIN=1 -e TEAM_OWNER_SUB=design-owner -e TEAM_HASH_SALT=ui -e TEAM_BASE_URL=http://$UICAND:8080 \
   "$REPO:$SHA" sh -c 'node team/scripts/seed-design.mjs /data && exec node team/server/app.mjs' >/dev/null
 healthy "$UICAND" || { docker logs --tail 30 "$UICAND"; say "UI candidate did not start"; finish 1; }
 mkdir -p "$RUN/ui"; chmod 777 "$RUN/ui"
-IMG=gully/ci-pw163:latest; docker image inspect "$IMG" >/dev/null 2>&1 || IMG=mcr.microsoft.com/playwright:v1.63.0-noble
-timeout -k 30 1500 docker run --rm --init --memory 3g --cpus 2 --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
-  -v "$SRC/team/ops:/gate:ro" -v "$RUN/ui:/out" "$IMG" node /gate/ui-gate.mjs --base "http://172.17.0.1:$P2" --out /out > "$RUN/ui-gate.log" 2>&1 \
+timeout -k 30 1500 docker run --rm --init --memory 3g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
+  -v "$SRC/team/ops:/gate:ro" -v "$RUN/ui:/out" "$IMG" node /gate/ui-gate.mjs --base "http://$UICAND:8080" --out /out > "$RUN/ui-gate.log" 2>&1 \
   || { tail -40 "$RUN/ui-gate.log"; say "UI gate red"; finish 1; }
 say "$(tail -1 "$RUN/ui-gate.log")"
 docker rm -f "$UICAND" >/dev/null 2>&1 || true
