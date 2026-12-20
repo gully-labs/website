@@ -39,6 +39,7 @@ function world() {
   w.amb2 = get(w.amb2.id)
   return w
 }
+const openPayouts = (w) => w.db.prepare("insert into settings (key, value) values ('payouts_open', '1') on conflict(key) do update set value = '1'").run()
 /** n verified sign-ups for a member at time t, each from its own device and IP. */
 function signups(w, m, n, t, tagName = 'a') {
   for (let i = 0; i < n; i++) {
@@ -228,6 +229,8 @@ test('payouts: rate, wallet, 14-day hold, minimum, monthly cap, no double ask', 
   const w = world()
   signups(w, w.amb, 12, T0) // 120 points at T0
   const amb = () => w.get(w.amb.id)
+  throwsCode(() => c.requestPayout(w.db, T0 + 20 * D, amb()), 'payouts_soon') // off until the Safe and counsel
+  openPayouts(w)
   throwsCode(() => c.requestPayout(w.db, T0 + 20 * D, amb()), 'no_rate') // the rate starts at 0
   c.saveSettings(w.db, T0, w.owner, { rate_usd_per_point: 0.5, min_payout_usd: 25, cap_payout_month_usd: 40 })
   assert.equal(c.balance(w.db, T0 + 13 * D, w.amb.id).available, 0, 'inside the hold nothing is ready')
@@ -257,6 +260,7 @@ test('batch: needs the marketing Safe, never another product Safe, capped; paid 
   c.saveSettings(w.db, T0, w.owner, { rate_usd_per_point: 1, min_payout_usd: 10, cap_batch_usd: 150 })
   signups(w, w.amb, 12, T0)
   signups(w, w.amb2, 12, T0, 'b')
+  openPayouts(w)
   const p1 = c.requestPayout(w.db, T0 + 15 * D, w.amb)
   const p2 = c.requestPayout(w.db, T0 + 15 * D, w.amb2)
   throwsCode(() => c.approveBatch(w.db, T0 + 16 * D, w.owner, [p1.id]), 'no_safe')
@@ -285,6 +289,56 @@ test('batch: needs the marketing Safe, never another product Safe, capped; paid 
   // a failed payment returns the points
   c.rejectPayout(w.db, T0 + 17 * D, w.owner, p2.id, 'wallet changed')
   assert.equal(c.balance(w.db, T0 + 17 * D, w.amb2.id).available, 120)
+})
+
+test('payout switch: off by default; opens only with the Safe set, counsel signed and the Safe created on Base', async () => {
+  const w = world()
+  assert.equal(c.myPoints(w.db, T0, w.amb).payoutsOpen, false)
+  throwsCode(() => c.approveBatch(w.db, T0, w.owner, [1]), 'payouts_soon')
+  throwsCode(() => c.setPayoutsOpen(w.db, T0, w.lead, true, { safeIsContract: true }), 'forbidden')
+  throwsCode(() => c.setPayoutsOpen(w.db, T0, w.owner, true, { safeIsContract: true }), 'no_safe')
+  c.saveSettings(w.db, T0, w.owner, { marketing_safe: SAFE, payouts_open: 1 })
+  assert.equal(c.myPoints(w.db, T0, w.amb).payoutsOpen, false, 'the settings form cannot open payouts')
+  throwsCode(() => c.setPayoutsOpen(w.db, T0, w.owner, true, { safeIsContract: true }), 'no_counsel')
+  c.saveSettings(w.db, T0, w.owner, { terms_counsel_ok: 1 })
+  throwsCode(() => c.setPayoutsOpen(w.db, T0, w.owner, true, { safeIsContract: false }), 'safe_not_live')
+  c.setPayoutsOpen(w.db, T0, w.owner, true, { safeIsContract: true })
+  assert.equal(c.myPoints(w.db, T0, w.amb).payoutsOpen, true)
+  c.setPayoutsOpen(w.db, T0, w.owner, false)
+  assert.equal(c.myPoints(w.db, T0, w.amb).payoutsOpen, false, 'closing needs nothing')
+  // the on-chain read: a predicted Safe that was never created has no code
+  const { baseHasCode } = await import('../server/chain.mjs')
+  const rpc = (code, chain = '0x2105') => async (_u, o) => ({ ok: true, json: async () => ({ result: JSON.parse(o.body).method === 'eth_chainId' ? chain : code }) })
+  assert.deepEqual(await baseHasCode({ address: SAFE, rpcUrl: 'http://rpc', fetchImpl: rpc('0x') }), { ok: true, contract: false })
+  assert.deepEqual(await baseHasCode({ address: SAFE, rpcUrl: 'http://rpc', fetchImpl: rpc('0x6080') }), { ok: true, contract: true })
+  assert.equal((await baseHasCode({ address: SAFE, rpcUrl: 'http://rpc', fetchImpl: rpc('0x6080', '0x1') })).ok, false, 'not Base')
+  assert.equal((await baseHasCode({ address: SAFE, rpcUrl: '' })).ok, false, 'no connection is never "created"')
+})
+
+test('Oriden sign-in accepts both issuers (gullyid.xyz and oriden.xyz) and nothing else', async () => {
+  const { OridenLogin, oidcConfig } = await import('../server/oidc.mjs')
+  const cfg = oidcConfig({})
+  assert.deepEqual(cfg.issuers, ['https://gullyid.xyz', 'https://oriden.xyz'])
+  const run = async (iss) => {
+    const now = Date.now()
+    const fake = async (u) => {
+      if (u.endsWith('/oauth2/token')) {
+        const nonce = new URL(started.location).searchParams.get('nonce')
+        const idt = Buffer.from(JSON.stringify({ iss, aud: ['gully-team'], nonce, exp: Math.floor(now / 1000) + 600, sub: 'sub-1' })).toString('base64url')
+        return { ok: true, json: async () => ({ access_token: 'at', id_token: `h.${idt}.s` }) }
+      }
+      return { ok: true, status: 200, json: async () => ({ sub: 'sub-1', client: 'gully-team', email: 'A@x.org' }) }
+    }
+    let started
+    const login = new OridenLogin(cfg, { fetchImpl: fake, now: () => now })
+    started = login.start('https://team.gullylabs.xyz/auth/gully/callback')
+    const { state } = started
+    return login.finish(new URLSearchParams({ state, code: 'c' }), state)
+  }
+  assert.equal((await run('https://gullyid.xyz/')).ok, true)
+  assert.equal((await run('https://oriden.xyz/')).ok, true)
+  assert.equal((await run('https://oriden.xyz')).ok, true)
+  assert.equal((await run('https://evil.example/')).code, 'bad_id_token')
 })
 
 test('chain check: paid means Base shows the exact USDC transfer from the Safe to the wallet', async () => {
@@ -428,6 +482,28 @@ test('HTTP: a product reports sign-ups with its own key; the marketing Safe cann
     assert.equal((await o.call('/api/settings', { marketing_safe: SAFE })).status, 200)
     const s = await (await o.call('/api/settings')).json()
     assert.deepEqual([s.settings.rate_usd_per_point, s.connections.tendra, s.connections.base], [0, false, false], 'the rate starts at 0; nothing claims to be connected')
+  } finally {
+    await h.close()
+  }
+})
+
+test('HTTP: the email key is write-only and owner-only', async () => {
+  const h = await httpWorld()
+  try {
+    const o = await h.as('owner@gullylabs.xyz')
+    const a = await h.as('amb@x.org')
+    assert.equal((await a.call('/api/settings/mail-key', { key: 're_' + 'A'.repeat(30) })).status, 403)
+    assert.equal((await o.call('/api/settings/mail-key', { key: 'sk_not_resend' })).status, 400)
+    const key = 're_' + 'B'.repeat(30)
+    const r = await o.call('/api/settings/mail-key', { key })
+    assert.equal(r.status, 200)
+    assert.deepEqual(await r.json(), { set: true })
+    const s = await (await o.call('/api/settings')).text()
+    assert.ok(!s.includes(key), 'the key never comes back')
+    assert.equal(JSON.parse(s).connections.resend, true)
+    const audit = await (await o.call('/api/audit')).text()
+    assert.ok(!audit.includes(key), 'the key is not in the audit log')
+    assert.deepEqual(await (await o.call('/api/settings/mail-key', { clear: true })).json(), { set: !!process.env.TEAM_MAIL_API_KEY })
   } finally {
     await h.close()
   }

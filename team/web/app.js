@@ -97,7 +97,7 @@ const NAV = [
   ['settings', '/settings', 'Settings', 'settings'],
   ['audit', '/audit', 'Audit log', 'shield-check'],
 ]
-const ROLE = { owner: 'Owner', lead: 'Lead', staff: 'Staff', seo: 'SEO', ambassador: 'Ambassador' }
+const ROLE = { owner: 'Owner', lead: 'Admin', staff: 'Employee', seo: 'SEO', ambassador: 'Ambassador' }
 const allowed = () => NAV.filter((n) => n === null || state.areas[n[0]])
 const isCurrent = (href) => (href === '/' ? location.pathname === '/' : location.pathname === href || location.pathname.startsWith(href + '/'))
 const navLink = ([, href, label, icon], badge) => `<a href="${href}" data-link ${isCurrent(href) ? 'aria-current="page"' : ''}>${ic(icon)}<span>${label}</span>${badge ? `<span class="n">${badge}</span>` : ''}</a>`
@@ -482,10 +482,11 @@ async function pagePoints() {
   const ledger = p.ledger.map((r) => `<tr><td>${fmtDay(r.ts)}</td><td>${KIND[r.kind]}${r.note ? ` <span class="muted">(${esc(r.note)})</span>` : ''}</td><td class="num" style="color:${r.points < 0 ? 'var(--bad)' : 'inherit'}">${r.points > 0 ? '+' : ''}${r.points}</td></tr>`)
   const pays = p.payouts.map((r) => `<tr><td>${fmtDay(r.requestedAt)}</td><td class="num">${usd(r.cents)}</td><td>${chip(r.status)}${r.reason ? `<div class="muted" style="font-size:12px">${esc(r.reason)}</div>` : ''}</td><td>${r.txHash ? `<a href="https://basescan.org/tx/${r.txHash}" target="_blank" rel="noopener noreferrer" class="mono">${short(r.txHash)}</a>` : ''}</td></tr>`)
   const noRate = !(b.rate > 0)
+  const soon = !p.payoutsOpen
   return `${head('Points and payouts', 'Points come from verified sign-ups and approved posts or listings. Payouts are USDC on Base.')}
   <div class="stack"><div class="grid g3">
     <div class="card stack"><h2>${ic('coins')}Your points</h2><div class="big">${b.total.toLocaleString('en-US')}</div><div class="row"><span class="chip warn">${ic('clock')}${b.onHold} on hold, ${b.holdDays} days</span><span class="chip good">${ic('check')}${b.available} ready</span></div></div>
-    <div class="card stack"><h2>${ic('wallet')}Ready to pay out</h2>${noRate ? `<div class="big muted">Not set</div><p class="hint">The owner has not set a points rate yet. Your points keep counting.</p>` : `<div class="big">${usd(b.availableCents)}</div><div class="meter" role="img" aria-label="${Math.round(pct)}% of the minimum payout"><i style="width:${pct}%"></i></div><p class="hint">Minimum payout ${usd(b.minPayoutCents)}. One point is $${b.rate}.</p>`}<button class="btn pri" data-payout ${noRate || b.availableCents < b.minPayoutCents || !p.walletVerified ? 'disabled' : ''}>${ic('send')}Ask for payout</button></div>
+    <div class="card stack"><h2>${ic('wallet')}Ready to pay out</h2>${soon ? `<span class="chip warn" style="justify-self:start">${ic('clock')}Payouts open soon</span><p class="hint">Your points keep counting. Payouts open once the Gully Labs marketing Safe is live and the ambassador terms are final.</p>` : ''}${noRate ? `<div class="big muted">Not set</div><p class="hint">The owner has not set a points rate yet. Your points keep counting.</p>` : `<div class="big">${usd(b.availableCents)}</div><div class="meter" role="img" aria-label="${Math.round(pct)}% of the minimum payout"><i style="width:${pct}%"></i></div><p class="hint">Minimum payout ${usd(b.minPayoutCents)}. One point is $${b.rate}.</p>`}<button class="btn pri" data-payout ${soon || noRate || b.availableCents < b.minPayoutCents || !p.walletVerified ? 'disabled' : ''}>${ic('send')}${soon ? 'Payouts open soon' : 'Ask for payout'}</button></div>
     <div class="card stack"><h2>${ic('shield-check')}Your wallet</h2>${p.walletVerified ? `<div class="copy"><code>${esc(p.wallet)}</code></div><span class="chip good" style="justify-self:start">${ic('badge-check')}Verified with Oriden</span>` : `<p class="hint">No wallet yet. Add one to your Oriden account, then sign in here again.</p><a class="btn" href="https://oriden.xyz" target="_blank" rel="noopener noreferrer">${ic('external-link')}Open Oriden</a>`}<a href="/terms" data-link class="hint row" style="gap:6px">${ic('book-open')}Ambassador terms</a></div>
   </div>
   <div class="grid g2"><div class="card"><h2>${ic('receipt')}Points history</h2>${ledger.length ? `<div class="scroll"><table><thead><tr><th>Day</th><th>What</th><th class="num">Points</th></tr></thead>${body12(ledger)}</table></div>${moreBtn(ledger.length)}` : empty('No points yet. Share a link or take a post task.', `<a class="btn sm" href="/share" data-link>${ic('share-2')}Open share kit</a>`)}</div>
@@ -626,7 +627,9 @@ async function pagePayouts() {
   const toPay = d.payouts.filter((p) => p.status === 'approved' || p.status === 'sent')
   const done = d.payouts.filter((p) => ['paid', 'rejected', 'failed'].includes(p.status))
   const safe = s.settings.marketing_safe
+  const open = s.settings.payouts_open === 1
   const notes = [
+    !open ? `<div class="note warn">${ic('clock')}<div><b>Payouts open soon.</b> They stay off until the marketing Safe exists on Base and counsel signs the ambassador terms. Switch them on in <a href="/settings" data-link>Settings</a>.</div></div>` : '',
     !safe ? `<div class="note warn">${ic('circle-alert')}<div><b>No marketing Safe yet.</b> Create the Gully Labs marketing Safe on Base, then paste its address in <a href="/settings" data-link>Settings</a>. Nothing can be approved before that.</div></div>` : '',
     !s.connections.tendra ? `<div class="note warn">${ic('circle-alert')}<div><b>Tendra payouts: not connected.</b> An approved batch gives you a Safe file to sign yourself.</div></div>` : '',
     !s.connections.base ? `<div class="note warn">${ic('circle-alert')}<div><b>Base: not connected.</b> A payout cannot be marked paid until the server can read Base.</div></div>` : '',
@@ -640,7 +643,7 @@ async function pagePayouts() {
   return `${head('Payouts', 'Pick the requests, approve them as one batch, sign in the marketing Safe.')}
   <div class="stack">${notes}
   <div class="grid g4">${stat('Waiting', waiting.length, null, 'full')}${stat('Waiting, total', waiting.reduce((a, p) => a + p.cents, 0) / 100, null, 'unit="usd"')}${stat('To sign', toPay.length, null, 'full')}${stat('Paid, all time', done.filter((p) => p.status === 'paid').reduce((a, p) => a + p.cents, 0) / 100, null, 'unit="usd"')}</div>
-  <div class="card"><div class="row" style="margin-bottom:8px"><h2>${ic('clock')}Waiting for you</h2><span class="sp row"><span class="mono" id="picksum">$0.00</span><button class="btn pri" data-batch ${safe ? '' : 'disabled'}>${ic('check')}Approve batch</button></span></div>${wRows.length ? `<div class="scroll"><table><thead><tr><th></th><th>Person</th><th class="num">Points</th><th class="num">Amount</th><th>Wallet</th><th>Asked</th><th></th></tr></thead>${body12(wRows, 50)}</table></div>` : empty('No payout requests waiting.')}</div>
+  <div class="card"><div class="row" style="margin-bottom:8px"><h2>${ic('clock')}Waiting for you</h2><span class="sp row"><span class="mono" id="picksum">$0.00</span><button class="btn pri" data-batch ${safe && open ? '' : 'disabled'}>${ic('check')}Approve batch</button></span></div>${wRows.length ? `<div class="scroll"><table><thead><tr><th></th><th>Person</th><th class="num">Points</th><th class="num">Amount</th><th>Wallet</th><th>Asked</th><th></th></tr></thead>${body12(wRows, 50)}</table></div>` : empty('No payout requests waiting.')}</div>
   ${pRows.length ? `<div class="card"><h2>${ic('send')}Approved, to pay</h2><div class="scroll"><table><thead><tr><th>Person</th><th class="num">USDC</th><th>Wallet</th><th>Status</th><th></th></tr></thead>${body12(pRows, 50)}</table></div></div>` : ''}
   <div class="card">${chart('c-paid', 'Paid out, 30 days', days30(paidSeries), { unit: 'usd' })}</div>
   <div class="grid g2"><div class="card"><h2>${ic('layers')}Batches</h2>${bRows.length ? `<div class="scroll"><table>${body12(bRows, 8)}</table></div>${moreBtn(bRows.length, 8)}` : '<p class="muted">No batches yet.</p>'}</div>
@@ -684,12 +687,24 @@ async function pageSettings() {
     <div class="grid g2">${num('cap_points_day', 'Most points a person a day')}${num('cap_points_month', 'Most points a person a month')}</div>
     <div class="grid g2">${num('cap_payout_month_usd', 'Most USD a person a month', '', '0.01')}${num('cap_batch_usd', 'Most USD in one batch', '', '0.01')}</div>
     <label class="f">Gully Labs marketing Safe, on Base<input name="marketing_safe" value="${esc(s.marketing_safe)}" placeholder="0x…" class="mono"><span class="hint">Payouts come only from this Safe. Another product's Safe is refused.</span></label>
+    <label class="f">Counsel signed the ambassador terms<select name="terms_counsel_ok"><option value="0" ${s.terms_counsel_ok === 1 ? '' : 'selected'}>Not yet</option><option value="1" ${s.terms_counsel_ok === 1 ? 'selected' : ''}>Yes, signed</option></select></label>
     <button class="btn pri" data-savesettings>${ic('check')}Save settings</button></div></div>
-  <div class="stack"><div class="card"><h2>${ic('activity')}Connections</h2><div class="list">${conn(c.oriden, 'Oriden sign-in', 'Sign-in is not set up', 'fingerprint')}${conn(c.tendra, 'Tendra payouts', 'Batches give a Safe file to sign by hand', 'wallet')}${conn(c.base, 'Base, to check payments', 'Payouts cannot be marked paid', 'link')}${conn(c.resend, 'Email, invites and receipts', 'No emails are sent', 'mail')}</div></div>
+  <div class="stack"><div class="card stack"><h2>${ic('lock')}Payout switch</h2><div class="row">${s.payouts_open === 1 ? chip('active', 'Payouts open') : chip('invited', 'Payouts open soon')}</div><p class="hint">Opens only when the marketing Safe is set, Base shows it as created, and counsel has signed. Predicted Safe address (not created yet): <code class="mono">0xCf59D67205ccCb93ac15F9B15074b15E64a2952B</code></p><button class="btn ${s.payouts_open === 1 ? 'danger' : 'pri'}" data-popen="${s.payouts_open === 1 ? 0 : 1}">${ic(s.payouts_open === 1 ? 'x' : 'check')}${s.payouts_open === 1 ? 'Close payouts' : 'Open payouts'}</button></div>
+  <div class="card stack"><h2>${ic('mail')}Email key (Resend)</h2><p class="hint">Paste the Resend key for the gullylabs.xyz sender. It is stored on the server and never shown again.</p><div class="row">${c.resend ? chip('active', 'Key set') : chip('invited', 'No key')}</div><div class="form" id="mk"><label class="f">New key<input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="re_…" class="mono"></label></div><div class="row"><button class="btn pri" data-mailkey>${ic('key')}Save key</button>${c.resend ? `<button class="btn danger" data-mailkeyclear>${ic('x')}Remove key</button>` : ''}</div></div>
+  <div class="card"><h2>${ic('activity')}Connections</h2><div class="list">${conn(c.oriden, 'Oriden sign-in', 'Sign-in is not set up', 'fingerprint')}${conn(c.tendra, 'Tendra payouts', 'Batches give a Safe file to sign by hand', 'wallet')}${conn(c.base, 'Base, to check payments', 'Payouts cannot be marked paid', 'link')}${conn(c.resend, 'Email, invites and receipts', 'No emails are sent', 'mail')}</div></div>
   <div class="card"><h2>${ic('log-in')}Sign-up reports</h2><p class="hint" style="margin-bottom:8px">Each product sends its sign-ups with its own key.</p><div class="scroll"><table>${body12(keys, 12)}</table></div>${moreBtn(keys.length)}</div></div></div>`
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-savesettings]')) return act(() => api('/api/settings', formData($('#set'))), 'Settings saved', render)
+  const po = e.target.closest('[data-popen]')
+  if (po) return act(() => api('/api/payouts/open', { open: po.dataset.popen === '1' }), po.dataset.popen === '1' ? 'Payouts are open' : 'Payouts are closed', render)
+  if (e.target.closest('[data-mailkey]')) {
+    const inp = $('#mk input[name=key]')
+    const v = inp.value.trim()
+    inp.value = ''
+    return act(() => api('/api/settings/mail-key', { key: v }), 'Email key saved', render)
+  }
+  if (e.target.closest('[data-mailkeyclear]')) return act(() => api('/api/settings/mail-key', { clear: true }), 'Email key removed', render)
   const k = e.target.closest('[data-ekey]')
   if (k) act(() => api('/api/eventkeys', { product: k.dataset.ekey }), null, (o) => dialog('Sign-up key', `<p>This key is shown once. Give it to the ${esc(product(o.product).name)} server (header <code>x-team-event-key</code>).</p><div class="copy" style="margin-top:12px"><code>${esc(o.key)}</code></div>`, copyBtn(o.key, 'Copy key')).addEventListener('close', render, { once: true }))
 })

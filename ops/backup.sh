@@ -23,8 +23,6 @@ while true; do
   else
     tar -czf "$dir/web-data.tgz" -C /src/web . || ok=0
     tar -czf "$dir/blog-content.tgz" -C /src/blog . || ok=0
-    # The team portal: its daily database copy (backup/team.sqlite, written by the portal) and the proof screenshots.
-    [ -d /src/team ] && { tar -czf "$dir/team-data.tgz" -C /src/team --exclude=./team.sqlite --exclude=./team.sqlite-journal . || ok=0; }
     PGPASSWORD="$ANALYTICS_DB_PASSWORD" pg_dump -h gully-analytics-db -U gully gully_analytics | gzip > "$dir/analytics.sql.gz" || ok=0
     dumps=analytics.sql.gz
   fi

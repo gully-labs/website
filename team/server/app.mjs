@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url'
 import * as core from './core.mjs'
 import { Fail } from './core.mjs'
 import { all, getSettings, one, openDb } from './db.mjs'
-import { verifyUsdcPayout } from './chain.mjs'
-import { inviteMail, mailConfigured, receiptMail, sendMail } from './mail.mjs'
+import { baseHasCode, verifyUsdcPayout } from './chain.mjs'
+import { inviteMail, mailConfigured, receiptMail, saveMailKey, sendMail, setMailDataDir } from './mail.mjs'
 import { OridenLogin, oidcConfig, TX_COOKIE } from './oidc.mjs'
 import { publicProducts } from './products.mjs'
 import { MAX_PROOF_BYTES, PROOF_TYPES, proofPath, scanProof, storeProof } from './proof.mjs'
@@ -35,6 +35,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const FONTS = pick(env.TEAM_FONTS_DIR, path.join(WEB, 'fonts'), path.join(here, '../../public/corp/fonts'))
   const SIGNIN = pick(env.TEAM_SIGNIN_DIR, path.join(WEB, 'brand/oriden'), path.join(here, '../../public/brand/oriden'))
   const PROOFS = path.join(DATA, 'proofs')
+  setMailDataDir(DATA)
   const KIT = path.join(DATA, 'kit')
   const otherSafes = JSON.parse(fs.readFileSync(pick(path.join(here, 'data/other-safes.json'), path.join(here, '../data/other-safes.json')), 'utf8')).safes.map((s) => s.address)
   const cfg = oidcConfig(env)
@@ -99,7 +100,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     res.setHeader('X-Frame-Options', 'DENY')
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
-    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://gullyid.xyz")
+    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://gullyid.xyz https://oriden.xyz")
 
     if (p === '/healthz') return json(res, 200, { ok: true })
     if (p === '/robots.txt') return send(res, 200, 'User-agent: *\nDisallow: /\n', { 'Content-Type': TYPES.txt })
@@ -252,6 +253,32 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     if (p === '/api/people') {
       const m = core.invite(db, t, me, body)
       return json(res, 200, { ...m, emailed: await sendMail(...inviteMail(m, BASE)) })
+    }
+    if (p === '/api/payouts/open') {
+      if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
+      const open = body.open === true
+      let safeIsContract = false
+      if (open) {
+        const safe = getSettings(db).marketing_safe
+        if (/^0x[0-9a-fA-F]{40}$/.test(String(safe ?? ''))) {
+          const r = await baseHasCode({ address: safe, rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
+          if (!r.ok) throw new Fail(409, 'base_unreadable', r.why)
+          safeIsContract = r.contract
+        }
+      }
+      return json(res, 200, core.setPayoutsOpen(db, t, me, open, { safeIsContract }))
+    }
+    if (p === '/api/settings/mail-key') {
+      if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
+      const key = String(body.key ?? '').trim()
+      let set
+      try {
+        set = saveMailKey(body.clear === true ? '' : key)
+      } catch {
+        throw new Fail(400, 'bad_key', 'That does not look like a Resend key (it starts with re_).')
+      }
+      core.audit(db, t, me.id, body.clear === true ? 'settings.mail_key_clear' : 'settings.mail_key_set', null, null)
+      return json(res, 200, { set })
     }
     if (/^\/api\/payouts\/\d+\/paid$/.test(p)) {
       if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')

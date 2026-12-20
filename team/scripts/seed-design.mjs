@@ -107,13 +107,17 @@ export function seed(dir, now = Date.now()) {
     }
   }
   void key
-  // One paid payout, one waiting, for the history and the owner's batch screen.
-  const p1 = c.requestPayout(db, now - 9 * D, one(db, 'select * from members where id = ?', amb.id))
-  const b = c.approveBatch(db, now - 8 * D, owner, [p1.id])
-  c.markBatchSent(db, now - 8 * D + 3_600_000, owner, b.id, {})
-  c.markPaid(db, now - 7 * D, owner, p1.id, { txHash: '0x' + '5a'.repeat(32), verified: true })
-  try { c.requestPayout(db, now - D, one(db, 'select * from members where id = ?', amb2.id)) } catch (e) { console.log('amb2 payout:', e.message) }
-  try { c.requestPayout(db, now - 3_600_000, one(db, 'select * from members where id = ?', amb.id)) } catch (e) { console.log('amb payout:', e.message) }
+  // Payouts stay switched off in production until the marketing Safe exists and counsel signs, so by default the sample
+  // shows that state ("Payouts open soon"). SEED_PAYOUTS_OPEN=1 draws the later state: one paid payout, one waiting.
+  if (process.env.SEED_PAYOUTS_OPEN === '1') {
+    run(db, "insert into settings (key, value) values ('payouts_open', '1') on conflict(key) do update set value = '1'")
+    const p1 = c.requestPayout(db, now - 9 * D, one(db, 'select * from members where id = ?', amb.id))
+    const b = c.approveBatch(db, now - 8 * D, owner, [p1.id])
+    c.markBatchSent(db, now - 8 * D + 3_600_000, owner, b.id, {})
+    c.markPaid(db, now - 7 * D, owner, p1.id, { txHash: '0x' + '5a'.repeat(32), verified: true })
+    try { c.requestPayout(db, now - D, one(db, 'select * from members where id = ?', amb2.id)) } catch (e) { console.log('amb2 payout:', e.message) }
+    try { c.requestPayout(db, now - 3_600_000, one(db, 'select * from members where id = ?', amb.id)) } catch (e) { console.log('amb payout:', e.message) }
+  }
 
   // SEO
   const kws = [['routerhouse', 'dex aggregator base', 14, 1900], ['routerhouse', 'swap api', 22, 2400], ['routerhouse', 'best route swap bnb', 8, 720], ['zayden', 'explain crypto transaction', 6, 1300], ['zayden', 'what does this approval do', 11, 880], ['gullycore', 'launch token base', 31, 3600], ['gullyrpc', 'base rpc endpoint', 19, 5400], ['oriden', 'passkey login for dapps', 9, 590], ['cairn', 'hyperevm price oracle', 4, 320]]

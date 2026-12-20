@@ -20,6 +20,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   cap_payout_month_usd: 500,
   cap_batch_usd: 2000,
   marketing_safe: '',
+  // Payout switch (owner 2026-12-20): off until the marketing Safe exists on Base and counsel signs the ambassador terms.
+  payouts_open: 0,
+  terms_counsel_ok: 0,
   payout_chain_id: 8453,
 })
 

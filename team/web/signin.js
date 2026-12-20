@@ -1,3 +1,6 @@
+import { signInIcon } from '/vendor/signin-icons/signin-icons.js'
+
+for (const o of document.querySelectorAll('[data-signin-option]')) o.prepend(signInIcon(o.dataset.signinOption, { base: '/vendor/signin-icons/', theme: 'auto' }))
 const WHY = {
   not_invited: 'This Oriden account is not on the team. Sign in with the email you were invited with, or ask the owner to add you.',
   off: 'Sign-in is switched off right now.',

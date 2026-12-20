@@ -50,41 +50,7 @@ services:
     container_name: gully-blog
     restart: unless-stopped
     depends_on:
-      # The team portal, team.gullylabs.xyz (code in team/). No host port: gully-web forwards the host to it over the
-  # project network (server/team.mjs). Its data (SQLite, proof screenshots) is in gully-team-data; ops/backup.sh keeps a copy.
-  # Deployed by team/ops/deploy-team.sh (builds gully-team:<sha>, health check, rollback to the previous image).
-  # Secrets (TEAM_OWNER_SUB, TEAM_HASH_SALT, TEAM_MAIL_API_KEY, TEAM_BASE_RPC) are in .env on the box only.
-  team:
-    build:
-      context: .
-      dockerfile: team/Dockerfile
-    image: gully-team:${GULLY_TEAM_TAG:-latest}
-    container_name: gully-team
-    restart: unless-stopped
-    environment:
-      TEAM_BASE_URL: https://team.gullylabs.xyz
-      DATA_DIR: /data
-      TEAM_OWNER_SUB: ${TEAM_OWNER_SUB:?set TEAM_OWNER_SUB in .env}
-      TEAM_HASH_SALT: ${TEAM_HASH_SALT:?set TEAM_HASH_SALT in .env}
-      TEAM_OWNER_EMAIL: ${TEAM_OWNER_EMAIL:-}
-      TEAM_OIDC: ${TEAM_OIDC:-on}
-      TEAM_MAIL_API_KEY: ${TEAM_MAIL_API_KEY:-}
-      TEAM_MAIL_FROM: ${TEAM_MAIL_FROM:-}
-      TEAM_BASE_RPC: ${TEAM_BASE_RPC:-}
-    volumes:
-      - gully-team-data:/data
-    read_only: true
-    tmpfs: ["/tmp"]
-    cap_drop: ["ALL"]
-    security_opt: ["no-new-privileges:true"]
-    mem_limit: 256m
-    cpus: 0.5
-    pids_limit: 128
-    logging:
-      driver: json-file
-      options: { max-size: "10m", max-file: "3" }
-
-  blog-db:
+      blog-db:
         condition: service_healthy
     environment:
       url: https://blog.gullylabs.xyz
@@ -177,7 +143,6 @@ services:
       - ./ops/backup.sh:/backup.sh:ro
       - gully-web-data:/src/web:ro
       - gully-blog-content:/src/blog:ro
-      - gully-team-data:/src/team:ro
       - gully-backups:/backups
     depends_on:
       analytics-db:
@@ -208,8 +173,6 @@ volumes:
     name: gully-analytics-db
   gully-web-data:
     name: gully-web-data
-  gully-team-data:
-    name: gully-team-data
   gully-blog-content:
     name: gully-blog-content
   gully-blog-mysql:

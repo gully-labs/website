@@ -6,6 +6,25 @@ export const BASE_USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' // Circle'
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 const topicAddr = (a) => '0x' + '0'.repeat(24) + String(a).slice(2).toLowerCase()
 
+/** -> { ok: true, contract: boolean } | { ok: false, why }. Is there contract code (a created Safe) at `address` on Base? */
+export async function baseHasCode({ address, rpcUrl = process.env.TEAM_BASE_RPC, fetchImpl = fetch }) {
+  if (!rpcUrl) return { ok: false, why: 'The Base connection is not set up on the server, so the Safe cannot be checked.' }
+  try {
+    const call = async (method, params) => {
+      const r = await fetchImpl(rpcUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: AbortSignal.timeout(10_000) })
+      if (!r.ok) throw new Error(`rpc ${r.status}`)
+      const j = await r.json()
+      if (j.error) throw new Error('rpc error')
+      return j.result
+    }
+    if (Number(await call('eth_chainId', [])) !== BASE_CHAIN_ID) return { ok: false, why: 'The server is not reading Base.' }
+    const code = await call('eth_getCode', [address, 'latest'])
+    return { ok: true, contract: typeof code === 'string' && code.length > 2 && code !== '0x' }
+  } catch {
+    return { ok: false, why: 'Base could not be read right now. Try again in a minute.' }
+  }
+}
+
 /** cents (USD) -> USDC base units (6 decimals). */
 export const usdcUnits = (cents) => BigInt(cents) * 10_000n
 

@@ -9,6 +9,7 @@
 <link rel="icon" href="/brand/marks/labs-mark-color.svg" type="image/svg+xml">
 <script src="/boot.js"></script>
 <link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/vendor/signin-icons/signin-icons.css">
 <script type="module" src="/signin.js"></script>
 </head>
 <body>
@@ -21,10 +22,10 @@
       <p class="muted" style="margin-top:6px">For Gully Labs staff and ambassadors. Use the email you were invited with.</p>
     </div>
     <p class="err" id="err" hidden role="alert"></p>
-    <a class="ob" href="/auth/start" aria-label="Sign in with Oriden">
-      <img class="on-dark" src="/brand/oriden/sign-in-with-oriden-dark-m.svg" alt="Sign in with Oriden" height="44">
-      <img class="on-light" src="/brand/oriden/sign-in-with-oriden-light-m.svg" alt="Sign in with Oriden" height="44">
-    </a>
+    <div data-signin-options>
+      <!-- the Oriden tile comes from the sign-in icon kit (vendor/signin-icons, byte-identical, gully-ops sites/_shared/signin-icons) -->
+      <a class="sso" href="/auth/start" data-signin-option="gullyid"><span>Sign in with Oriden</span></a>
+    </div>
     <p class="hint">Not invited yet? Ask the owner: <a href="mailto:team@gullylabs.xyz">team@gullylabs.xyz</a></p>
     <div class="seg" role="group" aria-label="Theme" style="max-width:280px">
       <button type="button" data-t="dark">Dark</button><button type="button" data-t="light">Light</button><button type="button" data-t="system">System</button>

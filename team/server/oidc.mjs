@@ -13,7 +13,11 @@ const fail = (status, code, message) => ({ ok: false, status, code, message })
 export function oidcConfig(env = process.env) {
   let issuer = String(env.GULLY_ID_ISSUER || 'https://gullyid.xyz').trim().replace(/\/+$/, '')
   if (/\/\/id\.gullychain\.xyz$/i.test(issuer)) issuer = 'https://gullyid.xyz'
-  return { issuer, clientId: String(env.TEAM_OIDC_CLIENT_ID || 'gully-team').trim(), enabled: !/^(off|0|false|no)$/i.test(String(env.TEAM_OIDC ?? 'on')) }
+  // Oriden answers under gullyid.xyz today and under oriden.xyz after its domain move; a token keeps the issuer it was
+  // made under, so both are accepted (TEAM_OIDC_ISSUERS: comma list of extra issuers, default https://oriden.xyz).
+  const extra = String(env.TEAM_OIDC_ISSUERS ?? 'https://oriden.xyz').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter((s) => /^https:\/\/[a-z0-9.-]+$/i.test(s))
+  const issuers = [...new Set([issuer, ...extra])]
+  return { issuer, issuers, clientId: String(env.TEAM_OIDC_CLIENT_ID || 'gully-team').trim(), enabled: !/^(off|0|false|no)$/i.test(String(env.TEAM_OIDC ?? 'on')) }
 }
 
 export class OridenLogin {
@@ -58,7 +62,8 @@ export class OridenLogin {
       /* checked below */
     }
     const aud = idt ? (Array.isArray(idt.aud) ? idt.aud : [idt.aud]) : []
-    if (!idt || idt.iss !== `${this.c.issuer}/` || !aud.includes(this.c.clientId) || idt.nonce !== entry.nonce || !(Number(idt.exp) * 1000 > this.now())) return fail(401, 'bad_id_token', 'The Oriden token did not match this sign-in.')
+    const okIss = (this.c.issuers ?? [this.c.issuer]).some((i) => idt?.iss === `${i}/` || idt?.iss === i)
+    if (!idt || !okIss || !aud.includes(this.c.clientId) || idt.nonce !== entry.nonce || !(Number(idt.exp) * 1000 > this.now())) return fail(401, 'bad_id_token', 'The Oriden token did not match this sign-in.')
     let prof
     try {
       const r = await this.fetch(`${this.c.issuer}/v1/profile?client_id=${encodeURIComponent(this.c.clientId)}`, { headers: { authorization: `Bearer ${tok.access_token}`, accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(8000) })

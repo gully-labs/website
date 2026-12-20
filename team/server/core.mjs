@@ -106,7 +106,7 @@ export function ensureOwner(db, now, { sub, email: mail = 'owner@gullylabs.xyz',
 export function invite(db, now, actor, body) {
   needOwner(actor)
   const mail = email(body.email)
-  const role = ROLES.includes(body.role) && body.role !== 'owner' ? body.role : fail(400, 'bad_role', 'Pick a role: Staff, SEO, Ambassador or Lead.')
+  const role = ROLES.includes(body.role) && body.role !== 'owner' ? body.role : fail(400, 'bad_role', 'Pick a role: Employee, SEO, Ambassador or Admin.')
   const name = str(body.name, 80, 'Name', { required: false })
   const have = one(db, 'select * from members where email = ?', mail)
   if (have && have.status !== 'removed') fail(409, 'already_added', 'This person is already on the team.')
@@ -126,7 +126,7 @@ export function setRole(db, now, actor, id, role) {
   needOwner(actor)
   const m = one(db, 'select * from members where id = ?', id) ?? fail(404, 'not_found', 'No such person.')
   if (m.role === 'owner') fail(400, 'owner_fixed', "The owner's role cannot be changed.")
-  if (!ROLES.includes(role) || role === 'owner') fail(400, 'bad_role', 'Pick a role: Staff, SEO, Ambassador or Lead.')
+  if (!ROLES.includes(role) || role === 'owner') fail(400, 'bad_role', 'Pick a role: Employee, SEO, Ambassador or Admin.')
   run(db, 'update members set role = ? where id = ?', role, id)
   audit(db, now, actor.id, 'member.role', id, { from: m.role, to: role })
 }
@@ -605,7 +605,26 @@ export function myPoints(db, now, actor) {
     payouts: all(db, 'select id, points, cents, status, requested_at, paid_at, tx_hash, reason from payouts where member_id = ? order by id desc limit 100', actor.id).map(payoutView),
     wallet: actor.wallet,
     walletVerified: !!actor.wallet_verified_at,
+    payoutsOpen: getSettings(db).payouts_open === 1,
   }
+}
+
+/**
+ * The payout switch. Closing is always allowed. Opening needs all three: the marketing Safe address set, counsel's
+ * sign-off on the ambassador terms recorded, and `safeIsContract` (the caller read Base and found contract code at
+ * that address: a predicted Safe that was never created has none). No money moves here.
+ */
+export function setPayoutsOpen(db, now, actor, open, { safeIsContract = false } = {}) {
+  needOwner(actor)
+  const s = getSettings(db)
+  if (open) {
+    if (!ADDR.test(String(s.marketing_safe ?? ''))) fail(409, 'no_safe', 'Set the Gully Labs marketing Safe first.')
+    if (s.terms_counsel_ok !== 1) fail(409, 'no_counsel', 'Counsel has not signed the ambassador terms yet.')
+    if (!safeIsContract) fail(409, 'safe_not_live', 'Base shows no Safe at that address yet. Create the Safe first.')
+  }
+  run(db, "insert into settings (key, value) values ('payouts_open', ?) on conflict(key) do update set value = excluded.value", open ? '1' : '0')
+  audit(db, now, actor.id, open ? 'payouts.open' : 'payouts.close', null, { safe: s.marketing_safe || null })
+  return getSettings(db)
 }
 
 /* ---------------------------------------------------------------- payouts --- */
@@ -626,6 +645,7 @@ export function setVerifiedWallet(db, now, memberId, wallet) {
 export function requestPayout(db, now, actor) {
   if (actor.role !== 'ambassador') fail(403, 'forbidden', 'Payouts are for ambassadors.')
   const s = getSettings(db)
+  if (s.payouts_open !== 1) fail(409, 'payouts_soon', 'Payouts open soon. Your points keep counting.')
   if (!(s.rate_usd_per_point > 0)) fail(409, 'no_rate', 'The owner has not set a points rate yet, so points cannot be paid out.')
   if (!actor.wallet || !actor.wallet_verified_at) fail(409, 'no_wallet', 'Add a wallet to your Oriden account, then sign in again.')
   return tx(db, () => {
@@ -680,6 +700,7 @@ export function rejectPayout(db, now, actor, id, reason) {
 export function approveBatch(db, now, actor, ids, { otherSafes = [] } = {}) {
   needOwner(actor)
   const s = getSettings(db)
+  if (s.payouts_open !== 1) fail(409, 'payouts_soon', 'Payouts are switched off until the marketing Safe exists and counsel signs the ambassador terms.')
   const safe = String(s.marketing_safe ?? '')
   if (!ADDR.test(safe)) fail(409, 'no_safe', 'The Gully Labs marketing Safe is not set yet (Settings). No payout can be approved before it is.')
   if (otherSafes.some((a) => String(a).toLowerCase() === safe.toLowerCase())) fail(409, 'wrong_safe', "That Safe belongs to another product. Payouts come only from the Gully Labs marketing Safe.")
@@ -756,12 +777,13 @@ export const markReceipt = (db, now, id) => run(db, 'update payouts set receipt_
 
 /* --------------------------------------------------------------- settings --- */
 
-const LIMITS = { rate_usd_per_point: [0, 10], min_payout_usd: [1, 10_000], hold_days: [14, 90], points_signup: [0, 1000], points_post: [0, 1000], points_listing: [0, 1000], cap_points_day: [0, 100_000], cap_points_month: [0, 1_000_000], cap_payout_month_usd: [0, 100_000], cap_batch_usd: [0, 1_000_000] }
+const LIMITS = { terms_counsel_ok: [0, 1], rate_usd_per_point: [0, 10], min_payout_usd: [1, 10_000], hold_days: [14, 90], points_signup: [0, 1000], points_post: [0, 1000], points_listing: [0, 1000], cap_points_day: [0, 100_000], cap_points_month: [0, 1_000_000], cap_payout_month_usd: [0, 100_000], cap_batch_usd: [0, 1_000_000] }
 export function saveSettings(db, now, actor, body, { otherSafes = [] } = {}) {
   needOwner(actor)
   const changed = {}
   for (const [k, v] of Object.entries(body ?? {})) {
-    if (!(k in DEFAULT_SETTINGS) || k === 'payout_chain_id') continue
+    // payouts_open only moves through setPayoutsOpen (it needs the on-chain Safe check)
+    if (!(k in DEFAULT_SETTINGS) || k === 'payout_chain_id' || k === 'payouts_open') continue
     let val
     if (k === 'marketing_safe') {
       val = String(v ?? '').trim()
