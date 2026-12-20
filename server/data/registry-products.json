@@ -1,7 +1,7 @@
 {
  "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, status, site and docs hosts, renames, old names, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
  "source": "gully-ops origin/main:stack/registry/products.json",
- "sha256": "6b38fa4d5da99a5e284b1c48fa13b4c8d2dfb192d89a5b1466dcbd523de6f728",
+ "sha256": "6e250a9ce0787e944a35237f2b7065516a0f7d17ff634c640e6e48f60baf3765",
  "oldNames": {
   "Gully ID": "Oriden",
   "Gully Pay": "Tendra",
@@ -58,8 +58,17 @@
     "name": "Gully Labs"
    }
   ],
-  "safes": {},
-  "masterSafe": {}
+  "safes": {
+   "8453": "0xCf59D67205ccCb93ac15F9B15074b15E64a2952B"
+  },
+  "masterSafe": {
+   "1": "0xeeCCcDeCf535d68C85C9db20277060799B432697",
+   "56": "0xeeCCcDeCf535d68C85C9db20277060799B432697",
+   "4663": "0xeeCCcDeCf535d68C85C9db20277060799B432697",
+   "8453": "0xeeCCcDeCf535d68C85C9db20277060799B432697",
+   "42161": "0xeeCCcDeCf535d68C85C9db20277060799B432697",
+   "99901": "0x2b0e12cdE56C1d94aC828A4cf2d02129dC957693"
+  }
  },
  "products": [
   {
