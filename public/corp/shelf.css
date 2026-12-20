@@ -396,3 +396,4 @@ html.fit .stats gl-stat{height:92px;padding:10px 14px}
 .covers{min-height:28px;margin-top:4px}
 .stack h2{display:flex;align-items:center;gap:6px}
 .stack h2 .ico{color:var(--sky)}
+.empty.held{justify-content:center;font:500 22px/28px var(--mono);color:var(--muted);border-style:solid}

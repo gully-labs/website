@@ -45,7 +45,7 @@
   const pt = (iso) => PT(Date.parse(iso), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT'
   const when = (t) => (t.length === 10 ? new Date(t + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }) + ' (UTC day)' : pt(t))
   const ago = (iso) => { const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000); return s < 90 ? 'just now' : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 172800 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago` }
-  const WORD = { live: 'Live', launching: 'Launching', renaming: 'Renaming', paused: 'Paused', soon: 'Soon', stale: 'Stale', error: 'Not answering', held: 'Held · reconciling' }
+  const WORD = { live: 'Live', launching: 'Launching', renaming: 'Renaming', paused: 'Paused', soon: 'Soon', stale: 'Stale', error: 'Not answering', held: 'Not shown yet' }
   /** One honest status per product: a failing feed over paused over the registry status. */
   const statusOf = (p) => (p.state === 'error' ? 'error' : p.state === 'stale' ? 'stale' : p.paused ? 'paused' : p.status)
   const statusText = (p) => { const s = statusOf(p); return s === 'renaming' && p.was ? `Renaming from ${p.was}` : s === 'stale' ? `Stale · ${Math.round((p.ageSec ?? 0) / 60)} min old` : s === 'paused' && p.lastUpdate ? `Paused · last update ${ago(p.lastUpdate)}` : WORD[s] || s }
@@ -74,13 +74,13 @@
     })
   }
   /** What a figure's check means, in plain words (the raw check text names endpoints and series: it stays in the stats file). */
-  const tipOf = (f) => (f.state === 'soon' ? 'Not published yet.' : f.state !== 'ok' ? 'Being checked: two counts do not match yet. It shows again when they agree.' : /\b(chain|block|indexer)\b/.test(f.check ?? '') ? 'Read from the chain and checked.' : 'Read from the live service and checked.')
+  const tipOf = (f) => (f.state === 'soon' ? 'Not published yet.' : f.state !== 'ok' ? 'Not shown until the numbers match.' : /\b(chain|block|indexer)\b/.test(f.check ?? '') ? 'Read from the chain and checked.' : 'Read from the live service and checked.')
   function fig(p, f, cls = '') {
     if (!f) return ''
     const lbl = `${esc(f.label)}${f.label.includes(f.window) || f.window === 'now' ? '' : `, ${esc(f.window)}`}`
     if (f.state === 'ok' && f.value !== null) return `<div class="fig ${cls}" data-tip="${tipOf(f)}"><div class="l">${lbl}</div><div class="v" data-count="${f.value}" data-unit="${f.unit}" data-key="${p.id}:${f.key}">${val(f.value, f.unit)}</div></div>`
     const st = f.state === 'soon' ? 'soon' : 'held'
-    return `<div class="fig ${cls}" data-tip="${tipOf(f)}"><div class="l">${lbl}</div><div class="v dash" aria-label="${st === 'soon' ? 'not published yet' : 'held until it reconciles'}">—<span class="w">${chip(st, st === 'soon' ? 'Soon' : 'Held')}</span></div></div>`
+    return `<div class="fig ${cls}" data-tip="${tipOf(f)}"><div class="l">${lbl}</div><div class="v dash" aria-label="${st === 'soon' ? 'not published yet' : 'not shown yet'}">—${st === 'soon' ? `<span class="w">${chip(st, 'Soon')}</span>` : ''}</div></div>`
   }
   /** Zayden's API price, straight from the board document (server/labs-stats.mjs zaydenApiPrice: the pricing feed's
       api.tokens). No number is written here: a read that failed, or one older than 30 min, says "Not read". */
@@ -92,7 +92,7 @@
   function priceFig(p) {
     const a = p.apiPrice
     if (!a) return ''
-    if (!priceFresh(a)) return `<div class="fig sm pfig" data-tip="The price feed did not answer. Shown again when it does, never an old number."><div class="l">API price</div><div class="v dash" aria-label="not read">—<span class="w">${chip('held', 'Not read')}</span></div></div>`
+    if (!priceFresh(a)) return `<div class="fig sm pfig" data-tip="Not read right now."><div class="l">API price</div><div class="v dash" aria-label="not read">—<span class="w">${chip('held', 'Not read')}</span></div></div>`
     const [nums, per] = a.text.split(' per ')
     return `<div class="fig sm pfig" data-tip="${esc(priceTip(a))}"><div class="l">API price, ${esc(per)}${a.onSale ? '' : `<span class="w"><span class="chip soon"><i></i>Soon<span class="sr">, not on sale</span></span></span>`}</div><div class="v">${esc(nums)}</div></div>`
   }
@@ -101,7 +101,7 @@
     if (!a) return ''
     const fresh = priceFresh(a)
     const head = `<span class="l">${I('tag', 's16')}API price</span>`
-    if (!fresh) return `<div class="price" data-tip="The price feed did not answer. Shown again when it does, never an old number."><span class="row">${head}<span class="v dash" aria-label="not read">—</span></span>${chip('held', 'Not read')}</div>`
+    if (!fresh) return `<div class="price" data-tip="Not read right now."><span class="row">${head}<span class="v dash" aria-label="not read">—</span></span>${chip('held', 'Not read')}</div>`
     const [nums, per] = a.text.split(' per ')
     return `<div class="price" data-tip="${esc(priceTip(a))}"><span class="row">${head}<span class="v">${esc(nums)}</span><span class="u">per ${esc(per)}</span></span>${chip(a.onSale ? 'live' : 'soon', a.stateLabel)}</div>`
   }
@@ -112,7 +112,7 @@
   const CHARTS = new Set()
   function chartEl(rg, { label = '', small = false } = {}) {
     if (!rg) return ''
-    if (rg.held) return `<div class="empty"><span>${I('shield-check', 's16')}</span><span>Being checked: two counts do not match yet.<small>It shows again when they agree.</small></span></div>`
+    if (rg.held) return `<div class="empty held" data-tip="Not shown until the numbers match." aria-label="not shown yet">—</div>`
     const last = rg.points.at(-1)
     const aria = `${label}${label ? ': ' : ''}${rg.label}, ${rg.points.length} points, latest ${val(last.v, rg.unit)} (${when(last.t)}). Arrow keys read each point.`
     return `<div class="chart${small ? ' small' : ''}" tabindex="0" role="img" aria-label="${esc(aria)}" data-chart="${encodeURIComponent(JSON.stringify({ u: rg.unit, s: rg.step, p: rg.points }))}"><canvas aria-hidden="true"></canvas><div class="ctip" aria-hidden="true"></div></div>`
@@ -284,7 +284,7 @@
   function openGroup(gid, from, quiet) {
     const g = GROUPS.find((x) => x.id === gid), pn = document.getElementById('panel'), ps = of(g)
     pn.dataset.g = gid
-    pn.innerHTML = `<div class="ph"><span class="ib">${I(g.icon)}</span><div><h2 id="ph">${g.name}</h2><small>${esc(g.line)} · read ${esc(pt(DOC.generatedAt))} · checked against chain</small></div>
+    pn.innerHTML = `<div class="ph"><span class="ib">${I(g.icon)}</span><div><h2 id="ph">${g.name}</h2><small>${esc(g.line)} · ${esc(pt(DOC.generatedAt))}</small></div>
       <button class="btn icon close" type="button" aria-label="Close ${g.name}" data-close>${I('x')}</button></div>
       <div class="cards" style="--cols:${Math.min(ps.length, ps.length === 4 ? 2 : 3)}">${ps.map(card).join('')}</div>`
     pn.classList.add('open')
@@ -439,9 +439,6 @@
     set('volume', vt, vwin === '24h' ? (rh?.ranges?.['24h']?.points ?? []).map((x) => x.v) : vwin === '7d' ? (rh?.ranges?.['7d']?.points ?? []).map((x) => x.v) : (rh?.series ?? []).map((x) => x.v), 'Volume')
     set('locked', T('Value locked', 'now'))
     set('fees', T('Fees', '30 d'))
-    // what the volume total covers, in words and marks: only figures actually read and checked are added up
-    const cov = document.querySelector('[data-cov="volume"]')
-    if (cov) cov.innerHTML = vt?.covers.length ? `<span>Volume ${esc(VWIN[vwin])} adds up</span>${vt.covers.map((x) => mark(x, 16, P(x)?.name)).join('')}<span>${esc(named(vt.covers))}${vt.notCounted.length ? `; not counted yet: ${esc(named(vt.notCounted))}` : ''}</span>` : `<span>Volume ${esc(VWIN[vwin])}: not read</span>`
     document.querySelectorAll('[data-vwin]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vwin === vwin)))
     // products live: the registry status of every product on the page (never a feed guess)
     const live = document.getElementById('live'), home = d.products.filter((p) => p.home)
@@ -494,8 +491,7 @@
   function intro(first) {
     const d = DOC
     totals(first)
-    const held = d.issues.filter((i) => i.kind === 'check').length
-    document.querySelector('[data-eyebrow]').innerHTML = `${chip('live')}<span>Read ${esc(pt(d.generatedAt))} · checked against chain${held ? ` · ${held} figure${held === 1 ? '' : 's'} held` : ''}</span>`
+    document.querySelector('[data-eyebrow]').innerHTML = `${chip('live')}<span>${esc(pt(d.generatedAt))}</span>`
     stackMap()
     const ev = d.events ?? []
     const newest = ev[0] ? Date.parse(ev[0].at) : 0
