@@ -64,6 +64,15 @@ try {
   await new Promise((r) => setTimeout(r, 300))
 
   /* -------------------------------------------------------- hosts.mjs --- */
+  // Owner 2026-12-20 (approved redline MARKETING/GullyLabs/LEGAL-REDLINE-2026-12-20.txt): swaps run only through RouterHouse;
+  // LI.FI and Jupiter are gone from the product, so the legal pages never name them; Terms 13 states the 0.3 % EVM fee.
+  {
+    const legal = ['src/pages/legal/Terms.tsx', 'src/pages/legal/Privacy.tsx'].map((f) => [f, read(f)])
+    for (const [f, src] of legal) check(`${f}: no LI.FI or Jupiter`, !/LI\.?FI|lifi|Jupiter/i.test(src), (src.match(/.{0,40}(LI\.?FI|lifi|Jupiter).{0,40}/i) || [''])[0])
+    const terms = legal[0][1], privacy = legal[1][1]
+    check('Terms 13: routed by RouterHouse, 0.3 % EVM fee to the treasury, no fee on Solana', terms.includes('routed by RouterHouse') && terms.includes('a fee of 0.3 % of the swap') && terms.includes('Solana swaps carry no Gully Labs fee'))
+    check('Privacy: RouterHouse (and Relay through it) named as the swap service', privacy.includes('RouterHouse, the Gully Labs routing service, for swaps and bridges') && privacy.includes('Relay receives the transaction details'))
+  }
   check('legalCanonicalPath: /legal/terms -> /terms, /legal/privacy -> /privacy, /terms/ -> /terms; others null', hosts.legalCanonicalPath('/legal/terms') === '/terms' && hosts.legalCanonicalPath('/legal/privacy/') === '/privacy' && hosts.legalCanonicalPath('/terms/') === '/terms' && hosts.legalCanonicalPath('/terms') === '/terms' && hosts.legalCanonicalPath('/legal/merchant-terms') === null && hosts.legalCanonicalPath('/legal') === null)
   const r = (p) => hosts.holderMapsRoute(HM, p, '')
   check('holdermaps route: /terms and /privacy are its own pages; /legal/terms and /legal/privacy move to them; /legal goes to gullylabs.xyz', r('/terms').kind === 'allow' && r('/privacy').kind === 'allow' && r('/legal/terms').location === '/terms' && r('/legal/privacy').location === '/privacy' && r('/legal').location === `https://${MAIN}/legal`, JSON.stringify([r('/legal/terms'), r('/legal')]))
@@ -129,7 +138,7 @@ try {
     check(`${f}: no draft marker, no old contact address`, !DRAFT.test(s) && !/hello@gullylabs\.xyz|labsgully@gmail\.com/.test(s))
   }
   const kit = read('src/pages/legal/kit.tsx')
-  check('kit: Gully Labs LLC, Oregon, USA, team@gullylabs.xyz, the State of Oregon, last updated December 19, 2026', kit.includes("entity: 'Gully Labs LLC'") && kit.includes("place: 'Oregon, USA'") && kit.includes("email: 'team@gullylabs.xyz'") && kit.includes("law: 'the State of Oregon, USA'") && kit.includes("updated: 'December 19, 2026'"))
+  check('kit: Gully Labs LLC, Oregon, USA, team@gullylabs.xyz, the State of Oregon, last updated December 20, 2026', kit.includes("entity: 'Gully Labs LLC'") && kit.includes("place: 'Oregon, USA'") && kit.includes("email: 'team@gullylabs.xyz'") && kit.includes("law: 'the State of Oregon, USA'") && kit.includes("updated: 'December 20, 2026'"))
   check('kit: the CC BY note in the exact words, both URLs linked in a new tab', kit.includes('Adapted from the Basecamp open-source policies (') && kit.includes("BASECAMP_URL = 'https://github.com/basecamp/policies'") && kit.includes("CC_BY_URL = 'https://creativecommons.org/licenses/by/4.0/'") && kit.includes('). Changed by {LEGAL.entity} for {product}. This page is also available under CC BY 4.0.') && kit.includes("rel: 'noopener noreferrer'") && kit.includes("target: '_blank'"))
   check('kit: a table of contents (sticky beside the text, collapsible on phones), Last updated, a ~70ch measure', kit.includes('data-testid="legal-toc"') && kit.includes('sticky top-24') && kit.includes('<details') && kit.includes('Last updated') && kit.includes('70ch'))
   for (const f of ['src/pages/legal/Terms.tsx', 'src/pages/legal/Privacy.tsx', 'src/pages/legal/ScanTerms.tsx', 'src/pages/legal/MerchantTerms.tsx']) {
