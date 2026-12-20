@@ -327,7 +327,11 @@ async function handleRequest(req, res) {
   }
   // The public API stays served on every host (POSTs and existing integrations cannot follow a redirect);
   // its canonical home is api.gullylabs.xyz, with the same paths.
-  if (!isLocal && !isApiHost(host) && url.pathname.startsWith('/api/')) res.setHeader('Link', `<${API_URL}${url.pathname}>; rel="canonical"`)
+  if (!isLocal && !isApiHost(host) && url.pathname.startsWith('/api/')) {
+    // Keep a Link the HolderMaps deprecation notice set (its successor on the Zayden API) next to the canonical one.
+    const prev = res.getHeader('Link')
+    res.setHeader('Link', `<${API_URL}${url.pathname}>; rel="canonical"${prev ? `, ${prev}` : ''}`)
+  }
   // No public host names the admin console (owner 2026-11-10: no admin or internal data on live public sites):
   // /admin there is a plain 404, not a redirect to the console's host.
   if (!isAdmin && !isLocal && (url.pathname === '/admin' || url.pathname.startsWith('/admin/'))) {
