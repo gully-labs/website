@@ -243,7 +243,7 @@ export function TermsPage() {
 
         <S n={13} title="Swaps and third-party protocols">
           <P>
-            Where we show a swap, it is a window onto third-party protocols (LI.FI routes and, for Solana, Jupiter). Your wallet signs and sends the transaction to those protocols; Gully Labs does not execute, route, hold or settle it, and is not your broker or exchange. Quotes, prices, slippage, fees and outcomes are theirs, and the token issuer’s own terms apply to the token. Read the risk notice before you swap.
+            Where we show a swap or a bridge, it is routed by RouterHouse, the Gully Labs routing service, across third-party protocols and venues (for example Uniswap, PancakeSwap or Relay). Your wallet signs and sends the transaction itself; Gully Labs never holds your tokens and is not your broker or exchange. On EVM chains Gully Labs charges a fee of 0.3 % of the swap, shown in the quote before you sign and paid to the Gully Labs treasury. Solana swaps carry no Gully Labs fee. Prices, slippage, the venues’ own fees and outcomes come from those protocols, and the token issuer’s own terms apply to the token. Read the risk notice before you swap.
           </P>
         </S>
 

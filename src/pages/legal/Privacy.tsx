@@ -309,7 +309,7 @@ export function PrivacyPage() {
               <b>Telegram</b>: everything you send to or receive from the bot.
             </li>
             <li>
-              <b>Wallet and swap services you choose to use</b>: WalletConnect when you connect a wallet that way, LI.FI in the swap widget, and Jupiter for Solana swaps (it receives your public key).
+              <b>Wallet and swap services you choose to use</b>: WalletConnect when you connect a wallet that way, and RouterHouse, the Gully Labs routing service, for swaps and bridges on every chain including Solana. RouterHouse receives your wallet address or public key, the tokens, amounts and chains of the swap you ask for, so it can quote and build the transaction. Where RouterHouse routes a swap or bridge through Relay, Relay receives the transaction details it needs to carry it out.
             </li>
             <li>
               <b>Addresses you give us</b>: alert, store and partner launch webhooks are sent to the URLs you set.

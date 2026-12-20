@@ -16,8 +16,8 @@ export const LEGAL = {
   place: 'Oregon, USA',
   law: 'the State of Oregon, USA',
   email: 'team@gullylabs.xyz',
-  updated: 'December 19, 2026',
-  updatedIso: '2026-12-19',
+  updated: 'December 20, 2026',
+  updatedIso: '2026-12-20',
 } as const
 
 /** The canonical addresses of Gully Labs' own policies (gullylabs.xyz). */
