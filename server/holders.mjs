@@ -389,11 +389,24 @@ async function readSupply(chainKey, token) {
 }
 
 /** Top holders from Blockscout's PRO API (two pages of 50). { holders: [{address, raw}], count } or an error. */
+/* Blockscout answers 402 "Featured chain <id> requires one of the following plans: ..." for chains our key's plan does not
+   cover (Base 8453 since 2026-12: every busy Base token failed with "could not be read just now", which was not true: it
+   is a plan, not a hiccup). Such a chain is treated like no key for PLAN_COOL_MS, so the next source is asked and the
+   answer is honest; nothing is retried against Blockscout until then. */
+const PLAN_COOL_MS = 60 * 60 * 1000
+const planBlocked = new Map()
 async function readBlockscoutHolders(chainKey, token, want = 50) {
   const key = blockscoutKey()
   if (!key) return { error: 'no-key' }
-  const base = `${BLOCKSCOUT_API()}/${HOLDER_CHAINS[chainKey].id}/api/v2/tokens/${token}`
+  const id = HOLDER_CHAINS[chainKey].id
+  if ((planBlocked.get(id) ?? 0) > Date.now()) return { error: 'plan' }
+  const base = `${BLOCKSCOUT_API()}/${id}/api/v2/tokens/${token}`
   const info = await getJson(`${base}?apikey=${encodeURIComponent(key)}`)
+  if (info.status === 402) {
+    planBlocked.set(id, Date.now() + PLAN_COOL_MS)
+    console.warn(`holders: Blockscout plan does not cover chain ${id}: ${String(info.body?.error ?? '402').slice(0, 120)}`)
+    return { error: 'plan' }
+  }
   const holders = []
   let next = ''
   for (let page = 0; page < Math.ceil(want / 50); page++) {
@@ -1036,10 +1049,13 @@ async function readTopHolders(chainKey, token, want) {
   for (const source of order) {
     const h = source === 'indexer' ? await readGullyIndexerHolders(token, want) : source === 'blockscout' ? await readBlockscoutHolders(chainKey, token, want) : await readMoralisHolders(chainKey, token, want)
     if (!h.error) return { ...h, source }
+    // a source whose plan does not cover the chain counts as no source at all (the answer then says what is true)
+    if (h.error === 'plan') continue
     last = h
   }
   return last
 }
+export const readTopHoldersForTest = (chainKey, token, want = 50) => readTopHolders(chainKey, token, want)
 
 const notFound = (chainKey, token, reason) => ({ state: 'not-found', reason, chain: { key: chainKey, id: HOLDER_CHAINS[chainKey].id, name: HOLDER_CHAINS[chainKey].name }, token: { address: token }, asOf: new Date().toISOString() })
 const busyBody = (reason, status) => ({ state: 'busy', reason, status })
@@ -1361,6 +1377,7 @@ export function resetHoldersForTest() {
   inflight.clear()
   ipHits.clear()
   cooling.clear()
+  planBlocked.clear()
   building = 0
   resetAnyForTest()
 }
