@@ -22,7 +22,7 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
 const SESSION_COOKIE = '__Host-team'
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', txt: 'text/plain; charset=utf-8', mp4: 'video/mp4', gif: 'image/gif', ico: 'image/x-icon' }
-const PAGE = /^\/(tasks|listings|posts|share|points|seo|people|payouts|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
+const PAGE = /^\/(tasks|listings|posts|share|points|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
 
 export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (...a) => fetch(...a) } = {}) {
   const prod = env.NODE_ENV === 'production'
@@ -215,6 +215,16 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const rd = /^\/api\/runs\/(\d+)$/.exec(p)
       if (rd && owner()) return json(res, 200, await runWithSummary(rd[1]))
       if (p === '/api/accounting.csv' && owner()) return sendCsv(res, q)
+      if (p === '/api/payouts/state' && owner()) {
+        const st = payoutState()
+        let base = null
+        let usdcUnits = null
+        if (st.safe && env.TEAM_BASE_RPC) {
+          base = await readSafe({ address: st.safe, rpcUrl: env.TEAM_BASE_RPC, fetchImpl }).catch(() => ({ ok: false }))
+          usdcUnits = await usdcBalance({ address: st.safe, rpcUrl: env.TEAM_BASE_RPC, fetchImpl }).catch(() => null)
+        }
+        return json(res, 200, { ...st, base, usdcUnits: usdcUnits == null ? null : String(usdcUnits) })
+      }
       const person = /^\/api\/people\/(\d+)$/.exec(p)
       const task = /^\/api\/tasks\/(\d+)$/.exec(p)
       const get = {

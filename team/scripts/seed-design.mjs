@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import * as c from '../server/core.mjs'
 import { openDb, run, one } from '../server/db.mjs'
 
-export function seed(dir, now = Date.now()) {
+export async function seed(dir, now = Date.now()) {
   fs.rmSync(path.join(dir, 'team.sqlite'), { force: true })
   const db = openDb(path.join(dir, 'team.sqlite'))
   const D = 86_400_000
@@ -107,16 +107,14 @@ export function seed(dir, now = Date.now()) {
     }
   }
   void key
-  // Payouts stay switched off in production until the marketing Safe exists and counsel signs, so by default the sample
-  // shows that state ("Payouts open soon"). SEED_PAYOUTS_OPEN=1 draws the later state: one paid payout, one waiting.
-  if (process.env.SEED_PAYOUTS_OPEN === '1') {
-    run(db, "insert into settings (key, value) values ('payouts_open', '1') on conflict(key) do update set value = '1'")
-    const p1 = c.requestPayout(db, now - 9 * D, one(db, 'select * from members where id = ?', amb.id))
-    const b = c.approveBatch(db, now - 8 * D, owner, [p1.id])
-    c.markBatchSent(db, now - 8 * D + 3_600_000, owner, b.id, {})
-    c.markPaid(db, now - 7 * D, owner, p1.id, { txHash: '0x' + '5a'.repeat(32), verified: true })
-    try { c.requestPayout(db, now - D, one(db, 'select * from members where id = ?', amb2.id)) } catch (e) { console.log('amb2 payout:', e.message) }
-    try { c.requestPayout(db, now - 3_600_000, one(db, 'select * from members where id = ?', amb.id)) } catch (e) { console.log('amb payout:', e.message) }
+  // Payouts stay switched off in production until the marketing Safe exists and counsel signs, so the sample shows
+  // that state ("Payouts open soon"). Wallets are signed with public test keys (anvil 1 and 2), never funded.
+  const { addressOfKeyForTest, signPersonalForTest } = await import('../server/vendor/evm-sig.mjs')
+  const pay = await import('../server/pay.mjs')
+  for (const [m, k] of [[amb, '0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d'], [amb2, '0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a']]) {
+    const mm = one(db, 'select * from members where id = ?', m.id)
+    const ch = pay.walletChallenge(db, now - 5 * D, mm, addressOfKeyForTest(k))
+    pay.setPayoutWallet(db, now - 5 * D, mm, { nonce: ch.nonce, signature: signPersonalForTest(ch.message, k) })
   }
 
   // SEO
@@ -136,6 +134,6 @@ export function seed(dir, now = Date.now()) {
 }
 
 if (process.argv[2]) {
-  seed(process.argv[2])
+  await seed(process.argv[2])
   console.log('seeded', process.argv[2])
 }

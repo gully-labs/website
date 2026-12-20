@@ -74,8 +74,10 @@ export const AREAS = Object.freeze({
   share: ROLES,
   points: ['owner', 'ambassador'],
   seo: ['owner', 'lead', 'seo'],
+  me: ROLES,
   people: ['owner'],
   payouts: ['owner'],
+  accounting: ['owner'],
   settings: ['owner'],
   audit: ['owner'],
 })
@@ -784,6 +786,16 @@ export function myHome(db, now, actor) {
     if (t.due_at && t.due_at < now && (t.status === 'open' || t.status === 'rejected')) out.tasks.overdue++
   }
   if (actor.role === 'ambassador') out.balance = balance(db, now, actor.id)
+  // This week: points for ambassadors, approved tasks for everyone else (7 Pacific days, real rows only).
+  out.week = actor.role === 'ambassador' ? series(all(db, 'select ts, points from points where member_id = ? and ts > ? and points > 0', actor.id, now - 7 * DAY), now, 7, (r) => r.points) : out.done30.slice(-7)
+  out.weekUnit = actor.role === 'ambassador' ? 'points' : 'tasks'
+  // Streak: Pacific days in a row, up to today, with at least one approved task. Today without one does not break it.
+  const doneDays = new Set(all(db, "select decided_at as ts from tasks where assignee_id = ? and status = 'approved' and decided_at > ?", actor.id, now - 120 * DAY).map((r) => laDay(r.ts)))
+  let streak = 0
+  for (let i = doneDays.has(laDay(now)) ? 0 : 1; i < 120 && doneDays.has(laDay(now - i * DAY)); i++) streak++
+  out.streak = streak
+  // Team board: tasks approved in the last 7 days, active members only, names only (no emails).
+  out.board = all(db, "select m.id, coalesce(nullif(m.name, ''), substr(m.email, 1, instr(m.email, '@') - 1)) as name, m.role, count(t.id) as n from members m join tasks t on t.assignee_id = m.id and t.status = 'approved' and t.decided_at > ? where m.status = 'active' group by m.id order by n desc, m.id limit 5", now - 7 * DAY).map((r) => ({ id: r.id, name: r.name, role: r.role, n: Number(r.n), me: r.id === actor.id }))
   if (isManager(actor)) out.toReview = Number(one(db, "select count(*) n from tasks where status = 'submitted'").n)
   if (isOwner(actor)) out.payoutsWaiting = Number(one(db, "select count(*) n from batches where status in ('ready','partial')").n)
   return out
