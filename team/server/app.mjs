@@ -27,6 +27,7 @@ import { qrSvg } from './qr.mjs'
 import * as claims from './claims.mjs'
 import * as prices from './prices.mjs'
 import * as readback from './readback.mjs'
+import * as tg from './telegram.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
@@ -39,6 +40,8 @@ const chainTaskTypes = () =>
     return { template, label: c.label, product: p?.id ?? c.product, productName: p?.name ?? c.product, proof: c.proof, chains: chainsFor(template), open: chainsFor(template).length > 0 }
   })
 const PAGE = /^\/(tasks|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
+const NEXT_COOKIE = 'team_next'
+const NEXTS = new Set(['/tg'])
 
 export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (...a) => fetch(...a), lookup } = {}) {
   const prod = env.NODE_ENV === 'production'
@@ -75,7 +78,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const library = createLibrary(pick(env.TEAM_LIBRARY_DIR, '/library', path.join(DATA, 'library')))
   const verifyTask = (id) => vf.verifySubmitted(db, now(), id, { award: core.award, audit: core.audit, fetchImpl, lookup, env })
   const dueChecks = () => vf.runDueChecks(db, now(), { award: core.award, audit: core.audit, fetchImpl, lookup, env })
-  const connections = () => ({ oriden: cfg.enabled && !!cfg.clientId, tendra: false, base: !!env.TEAM_BASE_RPC, resend: mailConfigured() })
+  const tgToken = () => tg.botToken(DATA, env)
+  const connections = () => ({ oriden: cfg.enabled && !!cfg.clientId, tendra: false, base: !!env.TEAM_BASE_RPC, resend: mailConfigured(), telegram: !!tgToken() })
   const REG = labsSafes(env.TEAM_REGISTRY_FILE)
   // Listings: the catalog is seeded for every live product it fits (never an empty page); checks run on a timer.
   lst.seedCatalog(db, now())
@@ -94,7 +98,12 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       ? { ok: false, at, why: 'No Base connection on the server' }
       : await timed(baseBlockNumber({ rpcUrl: env.TEAM_BASE_RPC, fetchImpl })).then((b) => ({ ok: true, at, note: `Block ${b.toLocaleString('en-US')}` }), (e) => ({ ok: false, at, why: e.why ?? 'Did not answer' }))
     const resend = mailConfigured() ? { ok: true, at, note: 'Key set' } : { ok: false, at, why: 'No key, so no emails are sent' }
-    liveCache = { at, checks: { oriden, base, resend } }
+    // the bot answers getMe with its own name (a read; nothing is sent)
+    const tok = tgToken()
+    const telegram = !tok
+      ? { ok: false, at, why: 'No bot token, so no alerts are sent' }
+      : await timed(fetchImpl(`https://api.telegram.org/bot${tok}/getMe`).then((r) => r.json())).then((j) => (j.ok ? { ok: true, at, note: `@${j.result.username}` } : { ok: false, at, why: 'Telegram refused the token' }), () => ({ ok: false, at, why: 'Telegram did not answer' }))
+    liveCache = { at, checks: { oriden, base, resend, telegram } }
     return liveCache.checks
   }
   // The Marketing Safe from the registry, read on Base: code, owners (must include the Master Safe) and threshold.
@@ -222,7 +231,9 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     if (p === '/auth/start') {
       if (!cfg.enabled) return send(res, 302, '', { Location: '/signin?e=off' })
       const s = login.start(`${BASE}/auth/gully/callback`)
-      return send(res, 302, '', { Location: s.location, 'Set-Cookie': `${TX_COOKIE}=${s.state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600` })
+      const nx = NEXTS.has(url.searchParams.get('next')) ? url.searchParams.get('next') : null
+      const ck = [`${TX_COOKIE}=${s.state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`, ...(nx ? [`${NEXT_COOKIE}=${encodeURIComponent(nx)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`] : [])]
+      return send(res, 302, '', { Location: s.location, 'Set-Cookie': ck })
     }
     if (p === '/auth/gully/callback') {
       const out = await login.finish(url.searchParams, cookies(req)[TX_COOKIE])
@@ -237,7 +248,9 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (out.wallet) core.setVerifiedWallet(db, t, m.id, out.wallet)
       db.prepare('update members set last_ip_hash = ?, last_device_hash = ? where id = ?').run(core.tag(ipOf(req)), core.tag(deviceOf(req)), m.id)
       const s = core.createSession(db, t, m.id)
-      return send(res, 302, '', { Location: '/', 'Set-Cookie': [clear, sessionCookie(s.token, 12 * 3600)] })
+      // back to the Telegram Mini App when the sign-in started there (only listed pages, never a free URL)
+      const nx = decodeURIComponent(cookies(req)[NEXT_COOKIE] ?? '')
+      return send(res, 302, '', { Location: NEXTS.has(nx) ? nx : '/', 'Set-Cookie': [clear, sessionCookie(s.token, 12 * 3600), `${NEXT_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`] })
     }
     if (p === '/auth/dev' && devLogin) {
       // Local design shots and browser tests only. createApp refuses to start with this switch in production.
@@ -261,10 +274,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     /* static files that the sign-in page needs too */
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (p === '/signin') return sess ? send(res, 302, '', { Location: '/' }) : file(res, WEB, 'signin.html', 'no-store')
+      if (p === '/tg' || p === '/tg/') return file(res, WEB, 'tg.html', 'no-store')
       if (p.startsWith('/brand/marks/')) return file(res, MARKS, p.slice('/brand/marks/'.length), 'public, max-age=86400')
       if (p.startsWith('/brand/oriden/')) return file(res, SIGNIN, p.slice('/brand/oriden/'.length), 'public, max-age=86400')
       if (p.startsWith('/fonts/')) return file(res, FONTS, p.slice('/fonts/'.length), 'public, max-age=31536000, immutable')
-      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
+      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
     }
 
     if (!sess) {
@@ -378,6 +392,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/week': () => core.weekly(db, t, me, { week: q.week }),
         '/api/payplans': () => (owner(), { people: pay.listPlans(db, me), totals: pay.planTotals(db, t), dates: Object.fromEntries(pay.SCHEDULES.map((k) => [k, pay.nextDates(k, t)])), settings: { rate: getSettings(db).rate_usd_per_point, holdDays: getSettings(db).hold_days, capMonthUsd: getSettings(db).cap_payout_month_usd, minUsd: getSettings(db).min_payout_usd } }),
         '/api/points': () => ({ ...core.myPoints(db, t, me), switch: publicSwitch() }),
+        '/api/tg': () => ({ bot: !!tgToken(), botName: 'GullyLabsBot', telegramSignIn: 'soon', ...tg.view(db, me.id) }),
         '/api/claims': () => (core.need(me, 'claims'), claims.myClaims(db, t, me, claimsCfg, claimsReader())),
         '/api/claims/rounds': () => (owner(), claims.listRounds(db, t, claimsCfg, claimsReader())),
         '/api/runs': () => (owner(), { runs: pay.listRuns(db), settings: payoutState() }),
@@ -512,6 +527,26 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (!c.verified) throw new Fail(409, 'safe_unverified', c.code ? 'The Safe on Base is not owned by the Master Safe. Nothing was saved.' : 'There is no Safe at the registry address on Base yet.')
       core.saveSettings(db, t, me, { marketing_safe: REG.marketing }, { otherSafes })
       return json(res, 200, { safe: REG.marketing, check: c })
+    }
+    if (p === '/api/tg/link') {
+      // initData from the Mini App, checked with the bot token on the server before anything is stored
+      const chk = tg.checkInitData(String(body.initData ?? ''), tgToken(), { now: t })
+      if (!chk.ok) throw new Fail(tgToken() ? 400 : 409, tgToken() ? 'bad_init_data' : 'tg_not_connected', chk.why)
+      return json(res, 200, await asFail(() => tg.link(db, t, me, chk.user)))
+    }
+    if (p === '/api/tg/unlink') return json(res, 200, tg.unlink(db, t, me))
+    if (p === '/api/tg/alerts') return json(res, 200, tg.setAlerts(db, me, body.on === true))
+    if (p === '/api/settings/tg-key') {
+      if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
+      let set
+      try {
+        set = tg.saveBotToken(DATA, body.clear === true ? '' : String(body.key ?? '').trim(), env)
+      } catch {
+        throw new Fail(400, 'bad_key', 'That does not look like a bot token from BotFather (digits, a colon, then letters).')
+      }
+      core.audit(db, t, me.id, body.clear === true ? 'settings.tg_key_clear' : 'settings.tg_key_set', null, null)
+      if (set) tg.setMenuButton(tgToken(), BASE, fetchImpl).catch(() => false)
+      return json(res, 200, { set })
     }
     if (p === '/api/settings/mail-key') {
       if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
@@ -650,11 +685,26 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       else res.destroy()
     })
   })
-  return { server, db, connections, syncLedger, checkListings, dueChecks, seed: () => lst.seedCatalog(db, now()) }
+  /** Collects new alerts (and claim rounds that opened on chain) and sends them through @GullyLabsBot. */
+  async function alerts() {
+    const token = tgToken()
+    if (!token) return { connected: false, queued: 0, sent: 0 }
+    let queued = tg.collect(db, now())
+    if (claimsCfg.connected && one(db, 'select 1 from claim_rounds limit 1')) {
+      const rounds = await claims.listRounds(db, now(), claimsCfg, claimsReader()).catch(() => null)
+      if (rounds) queued += tg.collectClaims(db, now(), rounds)
+    }
+    const out = await tg.send(db, now(), token, BASE, fetchImpl)
+    return { connected: true, queued, ...out }
+  }
+  return { server, db, connections, syncLedger, checkListings, dueChecks, alerts, setMenu: () => tg.setMenuButton(tgToken(), BASE, fetchImpl), seed: () => lst.seedCatalog(db, now()) }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { server, db, syncLedger, checkListings, dueChecks, seed } = createApp()
+  const { server, db, syncLedger, checkListings, dueChecks, alerts, setMenu, seed } = createApp()
+  // Telegram alerts every minute (nothing without a bot token); the bot's menu button points at /tg
+  setInterval(() => alerts().catch((e) => console.error('[team] telegram alerts', e.message)), 60_000).unref()
+  setTimeout(() => setMenu().catch(() => {}), 30_000).unref()
   // task checks: X posts read again after 7 days, checks that could not read their source retried (every 30 minutes)
   setInterval(() => dueChecks().catch((e) => console.error('[team] task checks', e.message)), 1_800_000).unref()
   setTimeout(() => dueChecks().catch(() => {}), 90_000).unref()

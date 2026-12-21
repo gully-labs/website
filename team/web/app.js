@@ -1645,9 +1645,10 @@ async function pageSettings() {
     <div class="card stack" id="pv"><div class="row"><h2>${ic('activity')}What this pays</h2><label class="f inline nf sp"><span class="fl">Example</span><span class="inp"><input type="number" min="0" step="100" value="1000" data-pvn aria-label="Example points"><span class="u">pts</span></span></label></div><div id="pv-out">${previewHtml(s, ins)}</div>${chart('c-pts', 'Points issued, last 14 days', ins.pointsDaily, { height: 112, emptyLine: 'No points issued in the last 14 days.' })}</div>
   </div>
   <div class="card stack"><div class="row"><h2>${ic('activity')}Connections</h2><button class="btn sm sp" data-cxnow>${ic('refresh-cw')}Check now</button></div>
-    <div class="cxs">${conn('oriden', 'Oriden sign-in', 'fingerprint')}${conn('base', 'Base, reads payments', 'link')}${conn('resend', 'Email, invites and receipts', 'mail')}</div>
+    <div class="cxs">${conn('oriden', 'Oriden sign-in', 'fingerprint')}${conn('base', 'Base, reads payments', 'link')}${conn('resend', 'Email, invites and receipts', 'mail')}${conn('telegram', '@GullyLabsBot, alerts in Telegram', 'send')}</div>
     <div class="row mk" id="mk"><label class="f grow">Resend key for the gullylabs.xyz sender<input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.resend ? 'Key set. Paste a new one to replace it' : 're_'}" class="mono"></label><button class="btn" data-mailkey>${ic('key')}Save key</button>${c.resend ? `<button class="btn danger" data-mailkeyclear>${ic('x')}Remove</button>` : ''}</div>
-    <p class="hint">The key is kept on the server and never shown again.</p></div>
+    <div class="row mk" id="tk"><label class="f grow">@GullyLabsBot token from BotFather<input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.telegram ? 'Token set. Paste a new one to replace it' : '123456789:AA…'}" class="mono"></label><button class="btn" data-tgkey>${ic('key')}Save token</button>${c.telegram ? `<button class="btn danger" data-tgkeyclear>${ic('x')}Remove</button>` : ''}</div>
+    <p class="hint">Keys are kept on the server and never shown again. With the bot token set, the bot's menu button opens the portal as a Mini App (${esc(location.origin)}/tg) and alerts start.</p></div>
   <div class="card"><div class="row" style="margin-bottom:12px"><h2>${ic('log-in')}Sign-up reports</h2><span class="hint sp">${eventKeys.length} of ${prods.length} products send sign-ups with their own key</span></div><div class="pts">${prodTiles.join('')}</div></div>`
 }
 // both themes of a product mark at 28 px (the official files, from the hub's list)
@@ -1665,7 +1666,7 @@ async function pollLive(force) {
   } catch {
     return
   }
-  const NAMES = { oriden: 'Oriden sign-in', base: 'Base', resend: 'Email' }
+  const NAMES = { oriden: 'Oriden sign-in', base: 'Base', resend: 'Email', telegram: 'Telegram bot' }
   for (const [k, v] of Object.entries(r.checks)) {
     const el = $(`[data-cx="${k}"]`)
     if (!el) continue
@@ -1704,6 +1705,13 @@ document.addEventListener('click', (e) => {
     return act(() => api('/api/settings/mail-key', { key: v }), 'Email key saved', render)
   }
   if (e.target.closest('[data-mailkeyclear]')) return act(() => api('/api/settings/mail-key', { clear: true }), 'Email key removed', render)
+  if (e.target.closest('[data-tgkey]')) {
+    const inp = $('#tk input[name=key]')
+    const v = inp.value.trim()
+    inp.value = ''
+    return act(() => api('/api/settings/tg-key', { key: v }), 'Bot token saved. Alerts start within a minute.', render)
+  }
+  if (e.target.closest('[data-tgkeyclear]')) return act(() => api('/api/settings/tg-key', { clear: true }), 'Bot token removed. No alerts are sent.', render)
   const k = e.target.closest('[data-ekey]')
   if (k) act(() => api('/api/eventkeys', { product: k.dataset.ekey }), null, (o) => dialog('Sign-up key', `<p>This key is shown once. Give it to the ${esc(product(o.product).name)} server (header <code>x-team-event-key</code>).</p><div class="copy" style="margin-top:12px"><code>${esc(o.key)}</code></div>`, copyBtn(o.key, 'Copy key')).addEventListener('close', render, { once: true }))
 })
