@@ -64,6 +64,33 @@
     draw(arr); return { draw };
   }
 
+  /* ---------- mini bars for a stat tile: one bar per point, stacked when there are several series ----------
+     bars(el, { labels, series: [{ name, data }], fmt, aria }): hover or tap a bar for its value (tip); colours follow
+     the series palette, so a stacked bar reads with the tile's split chips. A zero bar keeps a 1 px floor: real zeros
+     stay visible as zeros, never hidden. */
+  function bars(el, o) {
+    const W = 240, H = 44, G = 2;
+    function draw() {
+      const cols = series(); const n = o.labels.length; const tot = o.labels.map((_, i) => o.series.reduce((s, x) => s + (x.data[i] || 0), 0));
+      const mx = Math.max(...tot) || 1; const bw = (W - G * (n - 1)) / n;
+      el.innerHTML = `<svg class="mbars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(o.aria || "")}">${o.labels.map((_, i) => { let y = H; return `<g data-i="${i}"><rect class="hit" x="${(i * (bw + G)).toFixed(2)}" y="0" width="${bw.toFixed(2)}" height="${H}"/>${o.series.map((s, k) => { const h = tot[i] ? Math.max(0, ((s.data[i] || 0) / mx) * (H - 2)) : 0; y -= h; return h ? `<rect x="${(i * (bw + G)).toFixed(2)}" y="${y.toFixed(2)}" width="${bw.toFixed(2)}" height="${h.toFixed(2)}" fill="${cols[k % cols.length]}"/>` : ""; }).join("")}${tot[i] ? "" : `<rect class="zero" x="${(i * (bw + G)).toFixed(2)}" y="${H - 1}" width="${bw.toFixed(2)}" height="1"/>`}</g>`; }).join("")}</svg>`;
+      const t = tip(el); const f = o.fmt || ((v) => String(v));
+      const show = (g) => { const i = +g.dataset.i; const r = g.getBoundingClientRect(), hr = el.getBoundingClientRect(); t.show(`<b>${esc(o.labels[i])}</b>${o.series.map((s) => `<div>${o.series.length > 1 ? esc(s.name) + " " : ""}${f(s.data[i] || 0)}</div>`).join("")}`, r.left - hr.left + r.width / 2, 0); };
+      $$("g[data-i]", el).forEach((g) => { g.addEventListener("pointerenter", () => show(g)); g.addEventListener("click", () => show(g)); });
+      el.onpointerleave = () => t.hide();
+    }
+    draw(); hooks.theme.push(draw); return { draw, o };
+  }
+
+  /* ---------- a number that rolls to its new value (instant with reduced motion) ---------- */
+  function roll(el, to, fmt, from) {
+    const start = from ?? +(el.dataset.n ?? to); el.dataset.n = String(to);
+    if (start === to || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = fmt(to); return; }
+    const t0 = performance.now(), d = 700;
+    const step = (t) => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(start + (to - start) * e); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+
   /* ---------- stat tile ---------- */
   function kpi(el, o) {
     el.classList.add("pane", "kpi");
@@ -214,7 +241,7 @@
   function modal(id) { const m = document.getElementById(id); if (!m) return; m.hidden = false; const f = $("button, a, input", m); f && f.focus(); const close = () => { m.hidden = true; }; $$("[data-close]", m).forEach((b) => (b.onclick = close)); m.onclick = (e) => { if (e.target === m) close(); }; m.onkeydown = (e) => { if (e.key === "Escape") close(); }; }
   function palette(items) {
     let s = $("#gl-palette"); if (!s) { s = document.createElement("div"); s.id = "gl-palette"; s.className = "scrim"; s.hidden = true; document.body.appendChild(s); }
-    const render = (q = "") => { const f = items.filter((x) => x.label.toLowerCase().includes(q.toLowerCase())); let g = ""; const html = f.map((x, i) => { const head = x.group !== g ? `<div class="grp">${esc((g = x.group))}</div>` : ""; return head + `<li role="option" aria-selected="${i === 0}" data-href="${x.href || ""}">${x.mark ? `<span class="mark sm"><img src="${x.mark}" alt=""></span>` : ic(x.icon || "arrow-right")}${esc(x.label)}<small>${esc(x.hint || "")}</small></li>`; }).join(""); $("ul", s).innerHTML = html || `<li aria-disabled="true">No match. Try a product name.</li>`; };
+    const render = (q = "") => { const f = items.filter((x) => x.label.toLowerCase().includes(q.toLowerCase())); let g = ""; const html = f.map((x, i) => { const head = x.group !== g ? `<div class="grp">${esc((g = x.group))}</div>` : ""; return head + `<li role="option" aria-selected="${i === 0}" data-href="${esc(x.href || "")}">${x.mark ? `<span class="mark sm"><img src="${x.mark}" alt=""></span>` : ic(x.icon || "arrow-right")}${esc(x.label)}<small>${esc(x.hint || "")}</small></li>`; }).join(""); $("ul", s).innerHTML = html || `<li aria-disabled="true">No match. Try a product name.</li>`; };
     s.innerHTML = `<div class="palette" role="dialog" aria-label="Command palette"><div class="pi">${ic("search")}<input type="text" placeholder="Search products, pages and actions" aria-label="Search"><kbd>Esc</kbd></div><ul role="listbox"></ul></div>`;
     render();
     const inp = $("input", s); inp.oninput = () => render(inp.value);
@@ -250,6 +277,23 @@
     sh.addEventListener("click", (e) => { if (e.target.closest("a")) sh.hidden = true; });
     sh.addEventListener("keydown", (e) => { if (e.key === "Escape") sh.hidden = true; });
     return { open() { sh.hidden = false; } };
+  }
+
+  /* ---------- app shell (docs, admin, team portal, Command Center) ----------
+     shell(o): sidebar + top bar (crumb, search, theme, optional account) + phone tabs and menu + palette, around the
+     page element o.page (moved into <main class="page">). o: surface, icon, crumb, home (brand link), items (sidebar),
+     tabs (phone), palette (items), sys (sidebar foot HTML), account ({ label, href } or null). No figures: each page
+     fills its own from its own source. */
+  function shell(o) {
+    const page = o.page || $("#page");
+    const app = document.createElement("div"); app.className = "app";
+    app.innerHTML = `<aside class="side" id="side"></aside><div class="main"><header class="top"><a class="phone-only brand-sm" href="${esc(o.home || "/")}" aria-label="${esc(o.surface)} home"><img class="logo-d" src="${BASE}assets/kit/mark-reversed.svg" alt="" width="25" height="24"><img class="logo-l" src="${BASE}assets/kit/mark-color.svg" alt="" width="25" height="24"><b>${esc(o.surface)}</b></a><span class="crumb desk-only">${ic(o.icon || "book-open", "s16")}${esc(o.surface)}${o.crumb ? `${ic("chevron-right", "s16")}<b>${esc(o.crumb)}</b>` : ""}</span><span class="sp"></span>${o.palette ? `<button type="button" class="search" data-palette>${ic("search", "s16")}Search<kbd>Ctrl K</kbd></button><button type="button" class="btn icon ghost phone-only" data-palette aria-label="Search">${ic("search")}</button>` : ""}<div class="desk-only" data-theme-toggle data-compact></div>${o.account ? `<a class="btn ghost desk-only" href="${esc(o.account.href)}">${ic("user", "s16")}${esc(o.account.label)}</a>` : ""}</header><main class="page" id="main"></main></div>`;
+    document.body.insertBefore(app, document.body.firstChild);
+    if (page) $("#main", app).appendChild(page);
+    sidebar($("#side", app), { brand: true, brandHref: o.home || "/", surface: o.surface, items: o.items, sys: o.sys });
+    if (o.tabs) phoneNav({ tabs: o.tabs, menu: { items: o.items } });
+    if (o.palette) palette(o.palette);
+    return app;
   }
 
   /* ---------- Atlas map: products, their Safes, fee flows ---------- */
@@ -305,5 +349,5 @@
     matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (theme.mode() === "system") theme.apply("system", false); });
   }
 
-  window.GL = { version: "2.0.0", BASE, $, $$, ic, esc, usd, int, mark, cmark, css, theme, themeToggle, icons, tip, spark, kpi, stack, split, donut, ring, line, drill, timeline, table, toast, modal, palette, sidebar, phoneNav, atlas, ill, hooks, boot, RM };
+  window.GL = { version: "2.1.0", BASE, $, $$, ic, esc, usd, int, mark, cmark, css, theme, themeToggle, icons, tip, spark, bars, roll, kpi, stack, split, donut, ring, line, drill, timeline, table, toast, modal, palette, sidebar, phoneNav, shell, atlas, ill, hooks, boot, RM };
 })();
