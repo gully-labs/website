@@ -79,7 +79,7 @@ test('GET /api/hub with a stub fetch: down surfaces are down, never zero', async
     if (u.includes('/quests?')) return json(LIST)
     if (u.endsWith('/head')) return json({ chainId: 485590, block: 448, timestamp: 1793024378 })
     if (u.includes('x402/status')) return json(X402)
-    if (u.startsWith('https://rpc.gullyrpc.xyz')) return json(GATEWAY)
+    if (u.startsWith('https://rpc.railhaus.xyz')) return json(GATEWAY)
     if (u.startsWith('https://status.gullylabs.xyz')) return new Response(STATUS_HTML, { status: 200 })
     return new Response('ok', { status: 200 })
   })

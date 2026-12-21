@@ -14,8 +14,8 @@
 //     chain      Gully Chain testnet head from its indexer (the browser reads the RPC itself; this is the fallback).
 //     quests     Gully Quests (on chain, QuestRegistry 0xE3E5…13Bb): the indexer's /quests/stats and /quests, else
 //                questCount() over RPC.
-//     x402       Gully Pay's facilitator networks and assets (gullypay.xyz/x402/status).
-//     gateway    Railhaus's gateway networks and their state (rpc.gullyrpc.xyz).
+//     x402       Gully Pay's facilitator networks and assets (tendrahq.xyz/x402/status).
+//     gateway    Railhaus's gateway networks and their state (rpc.railhaus.xyz).
 //     statusPage status.gullylabs.xyz: the overall banner and each service's pill, parsed from its HTML.
 //
 // Nothing is invented: a source that cannot be read is null (or `up: false` for a probe), never zero.
@@ -39,8 +39,8 @@ const env = (k, d) => String(process.env[k] ?? d).replace(/\/+$/, '')
 // replacement; empty = not read (the source reports unread, never zeros).
 const INDEXER = () => env('GULLY_INDEXER', '')
 const CHAIN_RPC = () => env('GULLY_RPC_485590', '').split(',')[0]
-const X402 = () => env('GULLYPAY_X402_URL', 'https://gullypay.xyz/x402/status')
-const GATEWAY = () => env('GULLYRPC_GATEWAY_URL', 'https://rpc.gullyrpc.xyz')
+const X402 = () => env('GULLYPAY_X402_URL', 'https://tendrahq.xyz/x402/status')
+const GATEWAY = () => env('GULLYRPC_GATEWAY_URL', 'https://rpc.railhaus.xyz')
 const STATUS_PAGE = () => env('GULLY_STATUS_PAGE_URL', 'https://status.gullylabs.xyz')
 
 /** Every surface the hub shows, in display order. `probe` is the URL checked; `url` is where a person goes. `soon`
@@ -61,12 +61,12 @@ export const SURFACES = [
   // Gully Sentry: free testnet Sentry Keys and the watchers that check Gully Chain's assertions (2026-10-28).
   // Gully Offerwall (OfferwallManager on chain 485590, built on Gully Quests): its public stats answer JSON.
   { key: 'offerwall', group: 'chain', name: 'Swoop Ads API', url: 'https://offers.kre8.fun', probe: 'https://offers.kre8.fun/v1/stats' },
-  { key: 'gully-id', group: 'labs', name: 'Oriden', url: 'https://oriden.xyz', probe: 'https://gullyid.xyz/health' },
-  { key: 'pay', group: 'labs', name: payName(), url: 'https://tendrahq.xyz', probe: 'https://gullypay.xyz/api/status' },
-  { key: 'x402', group: 'labs', name: `${payName()} x402`, url: 'https://gullypay.xyz/api/x402/status' },
-  { key: 'rpc-site', group: 'labs', name: 'Railhaus', url: 'https://railhaus.xyz', probe: 'https://gullyrpc.xyz/status.json' },
+  { key: 'gully-id', group: 'labs', name: 'Oriden', url: 'https://oriden.xyz', probe: 'https://oriden.xyz/health' },
+  { key: 'pay', group: 'labs', name: payName(), url: 'https://tendrahq.xyz', probe: 'https://tendrahq.xyz/api/status' },
+  { key: 'x402', group: 'labs', name: `${payName()} x402`, url: 'https://tendrahq.xyz/api/x402/status' },
+  { key: 'rpc-site', group: 'labs', name: 'Railhaus', url: 'https://railhaus.xyz', probe: 'https://railhaus.xyz/status.json' },
   { key: 'rpc-app', group: 'labs', name: 'Railhaus app', url: 'https://app.railhaus.xyz' },
-  { key: 'rpc-gateway', group: 'labs', name: 'Railhaus gateway', url: 'https://rpc.gullyrpc.xyz' },
+  { key: 'rpc-gateway', group: 'labs', name: 'Railhaus gateway', url: 'https://rpc.railhaus.xyz' },
   { key: 'holders', group: 'labs', name: 'HolderMaps', url: 'https://holdermaps.xyz' },
   { key: 'security', group: 'labs', name: 'Gully Security', url: 'https://gullysecurity.xyz' },
   { key: 'gullyai', group: 'labs', name: 'Zayden', url: 'https://askzayden.xyz' },

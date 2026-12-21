@@ -8,9 +8,9 @@ import { _resetHubLive, handleHubLive, hubLive, shape } from '../server/hub-live
 
 const fx = (n) => JSON.parse(fs.readFileSync(new URL(`./fixtures/hub-landing-${n}.json`, import.meta.url), 'utf8'))
 const ANSWERS = {
-  'gullyid.xyz/v1/stats/public': fx('id'),
-  'gullypay.xyz/api/status': { status: 'operational', services: { api: 'operational', checkout: 'operational' }, incidents: [] },
-  'gullyrpc.xyz/status.json': fx('rpc'),
+  'oriden.xyz/v1/stats/public': fx('id'),
+  'tendrahq.xyz/api/status': { status: 'operational', services: { api: 'operational', checkout: 'operational' }, incidents: [] },
+  'railhaus.xyz/status.json': fx('rpc'),
   'indexer.gullychain.xyz/head': { chainId: 485590, block: 1829, timestamp: 1793153063 },
   'indexer.gullychain.xyz/feed': fx('feed'),
   // Gully Sentry, recorded 2026-10-28 (the network series lists only slots that heard a heartbeat)
@@ -67,7 +67,7 @@ test('reads every source and keeps only what the landing shows', async () => {
 })
 
 test('a source that is down is null and named, never a zero; the last good reading is kept', async () => {
-  _resetHubLive(stub(['gullyid.xyz']))
+  _resetHubLive(stub(['oriden.xyz']))
   const b = await hubLive()
   assert.equal(b.id, null)
   assert.deepEqual(b.unread, ['id'])

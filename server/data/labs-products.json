@@ -74,8 +74,6 @@
    "name": "Tendra",
    "line": "Payments for every app",
    "href": "https://tendrahq.xyz/",
-   "fallback": "https://gullypay.xyz/",
-   "probe": true,
    "status": "live",
    "group": "pay",
    "mark": {
@@ -90,8 +88,6 @@
    "name": "Oriden",
    "line": "Sign in, one wallet",
    "href": "https://oriden.xyz/",
-   "fallback": "https://gullyid.xyz/",
-   "probe": true,
    "status": "live",
    "group": "identity",
    "mark": {
@@ -134,8 +130,6 @@
    "name": "Morion Safe",
    "line": "Shared wallets",
    "href": "https://safe.morionhq.xyz/",
-   "fallback": "https://gullymultisig.xyz/",
-   "probe": true,
    "status": "live",
    "group": "chain",
    "mark": {
@@ -157,8 +151,6 @@
     "dark": "railhaus-app-icon.svg",
     "light": "railhaus-app-icon.svg"
    },
-   "fallback": "https://gullyrpc.xyz/",
-   "probe": true,
    "home": true
   },
   {
