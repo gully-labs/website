@@ -15,6 +15,7 @@ import { audit, balance, DAY, fail, laMonth, needOwner, payoutView, weekByKey } 
 import { all, getSettings, one, run, tx } from './db.mjs'
 import { BASE_CHAIN_ID, BASE_USDC, usdcUnits } from './chain.mjs'
 import { recoverPersonalSign } from './vendor/evm-sig.mjs'
+import { ASSETS, assetByKey, assetForPlan, fmtUnits, listedTokens, unitsFor } from './prices.mjs'
 
 export const ADDR = /^0x[0-9a-fA-F]{40}$/
 export const COOLING_MS = 48 * 3_600_000
@@ -213,7 +214,22 @@ const BASIS = { salary: 'Salary', per_task: 'Per task', points: 'Points' }
 const fitsPeriod = (plan, type) => (plan.schedule === 'per_task' ? type === 'daily' : plan.schedule === type)
 
 /** What a run for `period` would pay, without writing anything. Held people are listed with the reason. */
-export function previewRun(db, now, actor, period) {
+/** The assets the plans in force pay in (USDC always): the keys whose prices a run needs. */
+export function assetsNeeded(db) {
+  const keys = new Set(['USDC'])
+  for (const m of all(db, "select * from members where status = 'active' and role != 'owner'")) {
+    const a = assetForPlan(planFor(db, m))
+    if (a) keys.add(a.key)
+  }
+  return [...keys]
+}
+
+/**
+ * What a run for `period` would pay, without writing anything. Held people are listed with the reason. `prices` is a
+ * Map asset key -> readPrice() result (read on Base by the caller just before); a line in an asset without a good
+ * price waits, with the reason. USDC needs none.
+ */
+export function previewRun(db, now, actor, period, { prices = new Map() } = {}) {
   needOwner(actor)
   const s = getSettings(db)
   if (!PERIOD.test(String(period ?? ''))) fail(400, 'bad_month', 'Pick a month (YYYY-MM), a week (YYYY-Www) or a day (YYYY-MM-DD).')
@@ -274,8 +290,19 @@ export function previewRun(db, now, actor, period) {
       }
     }
     if (plan.amountType === 'salary' && plan.capCents && cents > plan.capCents) cents = plan.capCents
-    if (plan.currency !== 'USDC') {
-      held.push({ ...who, cents, reason: `Paid in ${plan.currency === 'token' ? plan.tokenSymbol : 'the native coin'}: the portal has no price source for it yet, so the line waits. Switch the plan to USDC to pay it now.` })
+    const asset = assetForPlan(plan)
+    if (!asset) {
+      held.push({ ...who, cents, reason: `Paid in ${plan.tokenSymbol || 'a token'} at ${plan.tokenAddress}: that token is not on the payout list (${listedTokens().join(', ')}), so it has no price source and the line waits.` })
+      continue
+    }
+    const price = asset.key === 'USDC' ? { ok: true, usdE8: '100000000', source: '1 USDC per $1 owed', feed: null, updatedAt: now, readAt: now } : prices.get(asset.key)
+    if (!price?.ok) {
+      held.push({ ...who, cents, reason: `Paid in ${asset.symbol}: ${price?.why ?? 'its price was not read on Base yet.'} The line waits; it is never guessed.` })
+      continue
+    }
+    const units = unitsFor(cents, asset, price.usdE8)
+    if (units <= 0n) {
+      held.push({ ...who, cents, reason: `Paid in ${asset.symbol}: the amount rounds to zero.` })
       continue
     }
     if (!m.payout_wallet) {
@@ -286,7 +313,11 @@ export function previewRun(db, now, actor, period) {
       held.push({ ...who, cents, reason: `Wallet changed less than 48 hours ago. Payable from ${new Date(m.payout_wallet_at + COOLING_MS).toISOString().slice(0, 16).replace('T', ' ')} UTC.` })
       continue
     }
-    lines.push({ ...who, kind, basis: plan.amountType, basisLabel: BASIS[plan.amountType], cents, points, rate: kind === 'points' ? plan.usdPerPoint ?? s.rate_usd_per_point : 0, wallet: m.payout_wallet, currency: 'USDC', taskIds })
+    lines.push({
+      ...who, kind, basis: plan.amountType, basisLabel: BASIS[plan.amountType], cents, points, rate: kind === 'points' ? plan.usdPerPoint ?? s.rate_usd_per_point : 0, wallet: m.payout_wallet,
+      currency: plan.currency ?? 'USDC', asset: asset.key, symbol: asset.symbol, token: asset.address, decimals: asset.decimals, units: units.toString(), amount: fmtUnits(units, asset.decimals),
+      priceE8: price.usdE8, priceSource: price.source, priceFeed: price.feed ?? null, priceAt: price.updatedAt, priceReadAt: price.readAt, taskIds,
+    })
   }
   return { month: period, period, type, lines, held, totalCents: lines.reduce((a, l) => a + l.cents, 0), safe: s.marketing_safe || null }
 }
@@ -304,7 +335,7 @@ export function planTotals(db, now) {
 }
 
 /** Builds the month's run: lines, points taken off, the Safe file stored with the run. Refused while a month is red. */
-export function buildRun(db, now, actor, month, { otherSafes = [] } = {}) {
+export function buildRun(db, now, actor, month, { otherSafes = [], prices = new Map() } = {}) {
   needOwner(actor)
   const s = getSettings(db)
   if (s.payouts_open !== 1) fail(409, 'payouts_soon', 'Payouts are switched off until the marketing Safe exists, counsel signs the ambassador terms and the amounts are set.')
@@ -316,12 +347,13 @@ export function buildRun(db, now, actor, month, { otherSafes = [] } = {}) {
   return tx(db, () => {
     if (!PERIOD.test(String(month ?? ''))) fail(400, 'bad_month', 'Pick a month (YYYY-MM), a week (YYYY-Www) or a day (YYYY-MM-DD).')
     if (one(db, "select 1 from batches where month = ? and status = 'ready'", month)) fail(409, 'run_open', `The ${month} run is waiting to be signed. Cancel it first to build it again.`)
-    const p = previewRun(db, now, actor, month)
+    const p = previewRun(db, now, actor, month, { prices })
     if (!p.lines.length) fail(409, 'empty', 'Nobody is due a payout for that month.')
     if (p.totalCents > Math.round(s.cap_batch_usd * 100)) fail(409, 'batch_cap', `This run is ${money(p.totalCents)}, over the $${s.cap_batch_usd} limit for one run. Raise the limit in Settings or pay part next month.`)
     const bid = Number(run(db, "insert into batches (month, created_at, created_by, status, total_cents, safe, file_json) values (?,?,?,'ready',?,?,'')", month, now, actor.id, p.totalCents, safe).lastInsertRowid)
     for (const l of p.lines) {
-      const id = Number(run(db, "insert into payouts (member_id, batch_id, kind, points, cents, rate, wallet, status, created_at, basis, currency) values (?,?,?,?,?,?,?,'ready',?,?,?)", l.memberId, bid, l.kind, l.points, l.cents, l.rate, l.wallet, now, l.basis, l.currency).lastInsertRowid)
+      const id = Number(run(db, "insert into payouts (member_id, batch_id, kind, points, cents, rate, wallet, status, created_at, basis, currency, asset, token, units, decimals, price_e8, price_source, price_feed, price_at, price_read_at) values (?,?,?,?,?,?,?,'ready',?,?,?,?,?,?,?,?,?,?,?,?)",
+        l.memberId, bid, l.kind, l.points, l.cents, l.rate, l.wallet, now, l.basis, l.currency, l.asset, l.token, l.units, l.decimals, l.priceE8, l.priceSource, l.priceFeed, l.priceAt, l.priceReadAt).lastInsertRowid)
       for (const tid of l.taskIds ?? []) run(db, 'insert into payout_tasks (payout_id, task_id) values (?,?)', id, tid)
       // The points leave the balance with the run, so they cannot be paid twice; a cancelled run puts them back.
       if (l.kind === 'points') run(db, "insert into points (ts, member_id, kind, ref, points, note) values (?,?,'payout',?,?,?)", now, l.memberId, `payout:${id}`, -l.points, `${month} run`)
@@ -349,8 +381,15 @@ export function cancelRun(db, now, actor, id) {
 export function runDetail(db, id) {
   const b = one(db, 'select * from batches where id = ?', Number(id))
   if (!b) return null
-  const lines = all(db, "select p.*, coalesce(nullif(m.name, ''), m.email) as member_name, m.role as member_role from payouts p join members m on m.id = p.member_id where p.batch_id = ? order by p.id", b.id).map((p) => ({ ...payoutView(p), role: p.member_role, kind: p.kind, basis: p.basis ?? (p.kind === 'points' ? 'points' : 'salary'), currency: p.currency ?? 'USDC' }))
+  const lines = all(db, "select p.*, coalesce(nullif(m.name, ''), m.email) as member_name, m.role as member_role from payouts p join members m on m.id = p.member_id where p.batch_id = ? order by p.id", b.id).map((p) => ({ ...payoutView(p), role: p.member_role, kind: p.kind, basis: p.basis ?? (p.kind === 'points' ? 'points' : 'salary'), currency: p.currency ?? 'USDC', ...lineAsset(p) }))
   return { id: b.id, month: b.month, createdAt: b.created_at, status: b.status, totalCents: b.total_cents, safe: b.safe, safeTxHash: b.safe_tx_hash ?? null, paidCents: lines.filter((l) => l.status === 'paid').reduce((a, l) => a + l.cents, 0), lines }
+}
+/** A payout row's asset, amount and price (rows from before 2026-12-21 are USDC at 1:1). */
+export function lineAsset(p) {
+  const a = assetByKey(p.asset ?? 'USDC') ?? assetByKey('USDC')
+  const units = p.units ?? usdcUnits(p.cents).toString()
+  const decimals = p.decimals ?? a.decimals
+  return { asset: a.key, symbol: a.symbol, token: p.token ?? a.address, units, decimals, amount: fmtUnits(units, decimals), priceE8: p.price_e8 ?? '100000000', priceSource: p.price_source ?? '1 USDC per $1 owed', priceFeed: p.price_feed ?? null, priceAt: p.price_at ?? p.created_at ?? null, priceReadAt: p.price_read_at ?? p.created_at ?? null }
 }
 export const listRuns = (db) => all(db, 'select id from batches order by id desc limit 120').map((r) => runDetail(db, r.id))
 export const runFile = (db, id) => {
@@ -370,25 +409,85 @@ export function safeRunFile(r) {
     version: '1.0',
     chainId: String(BASE_CHAIN_ID),
     createdAt: r.createdAt,
-    meta: { name: `Gully Labs team payouts, ${r.month} (run ${r.id})`, description: `${r.lines.length} USDC transfers on Base, ${money(r.totalCents)} in total, from the Gully Labs marketing Safe only.`, txBuilderVersion: '1.16.5', createdFromSafeAddress: r.safe },
-    transactions: r.lines.map((l) => ({
-      to: BASE_USDC,
-      value: '0',
-      data: transferData(l.wallet, usdcUnits(l.cents)),
-      contractMethod: { inputs: [{ internalType: 'address', name: 'to', type: 'address' }, { internalType: 'uint256', name: 'amount', type: 'uint256' }], name: 'transfer', payable: false },
-      contractInputsValues: { to: l.wallet, amount: usdcUnits(l.cents).toString() },
-    })),
+    meta: { name: `Gully Labs team payouts, ${r.month} (run ${r.id})`, description: runDescription(r), txBuilderVersion: '1.16.5', createdFromSafeAddress: r.safe },
+    transactions: r.lines.map((l) => {
+      const units = l.units ?? usdcUnits(l.cents).toString()
+      // native ETH: a plain value transfer to the wallet (no calldata)
+      if (l.asset === 'ETH') return { to: l.wallet, value: String(units), data: null, contractMethod: null, contractInputsValues: null }
+      return {
+        to: l.token ?? BASE_USDC,
+        value: '0',
+        data: transferData(l.wallet, units),
+        contractMethod: { inputs: [{ internalType: 'address', name: 'to', type: 'address' }, { internalType: 'uint256', name: 'amount', type: 'uint256' }], name: 'transfer', payable: false },
+        contractInputsValues: { to: l.wallet, amount: String(units) },
+      }
+    }),
   }
 }
-/** Plain words for the owner before signing. `safeUnits` = the Safe's USDC balance read from Base, or null. */
-export function runSummary(r, safeUnits = null) {
-  const need = usdcUnits(r.totalCents - r.paidCents)
-  const lines = [`Run ${r.id}, ${r.month}: ${r.lines.length} payments, ${money(r.totalCents)} USDC on Base from the marketing Safe ${r.safe}.`]
-  for (const l of r.lines) lines.push(`- ${l.member} (${l.role}): ${money(l.cents)} to ${l.wallet}${l.kind === 'points' ? `, ${l.points} points` : l.basis === 'per_task' ? ', per task' : ', salary'}`)
-  if (safeUnits == null) lines.push('The Safe balance could not be read. Check it holds the total before signing.')
-  else if (BigInt(safeUnits) < need) lines.push(`Fund the Marketing Safe with ${money(Number((need - BigInt(safeUnits) + 9_999n) / 10_000n))} USDC on Base before signing.`)
-  else lines.push('The Safe holds enough USDC for this run.')
-  return { text: lines.join('\n'), fundingShortCents: safeUnits == null ? null : Math.max(0, Number((need - BigInt(safeUnits) + 9_999n) / 10_000n)) }
+const assetOrder = (k) => ASSETS.findIndex((a) => a.key === k || a.symbol === k)
+const runAssets = (r) => [...new Set(r.lines.map((l) => l.symbol ?? 'USDC'))].sort((a, b) => assetOrder(a) - assetOrder(b))
+function runDescription(r) {
+  const parts = runAssets(r).map((sym) => {
+    const ls = r.lines.filter((l) => (l.symbol ?? 'USDC') === sym)
+    return `${ls.length} in ${sym}`
+  })
+  return `${r.lines.length} transfers on Base (${parts.join(', ')}), worth ${money(r.totalCents)} at the prices recorded with each line, from the Gully Labs Marketing Safe only.`
+}
+/** What the run still has to send, per asset: [{ asset, symbol, decimals, units }] (lines not paid yet). */
+export function runNeeds(r) {
+  const need = new Map()
+  for (const l of r.lines) {
+    if (l.status !== 'ready') continue
+    const k = l.asset ?? 'USDC'
+    const cur = need.get(k) ?? { asset: k, symbol: l.symbol ?? 'USDC', decimals: l.decimals ?? 6, units: 0n }
+    cur.units += BigInt(l.units ?? usdcUnits(l.cents))
+    need.set(k, cur)
+  }
+  return [...need.values()].sort((a, b) => assetOrder(a.asset) - assetOrder(b.asset))
+}
+/**
+ * Plain words for the owner before signing, and FUND FIRST when the Safe is short. `held` = the Safe's balance per asset
+ * read on Base ({ USDC: units|null, ETH: units|null, ... }); a bare value or null is the USDC balance (older callers).
+ */
+export function runSummary(r, held = null) {
+  const bal = held == null || typeof held !== 'object' ? { USDC: held } : held
+  const lines = [`Run ${r.id}, ${r.month}: ${r.lines.length} payments worth ${money(r.totalCents)}, on Base from the Marketing Safe ${r.safe}.`]
+  for (const l of r.lines) lines.push(`- ${l.member} (${l.role}): ${money(l.cents)}${(l.symbol ?? 'USDC') === 'USDC' ? '' : ` = ${l.amount} ${l.symbol} at $${(Number(l.priceE8) / 1e8).toLocaleString('en-US', { maximumFractionDigits: 2 })} (${l.priceSource}, ${new Date(l.priceAt).toISOString().slice(0, 16).replace('T', ' ')} UTC)`} to ${l.wallet}${l.kind === 'points' ? `, ${l.points} points` : l.basis === 'per_task' ? ', per task' : ', salary'}`)
+  const funding = runNeeds(r).map((n) => {
+    const have = bal[n.asset]
+    const short = have == null ? null : n.units > BigInt(have) ? n.units - BigInt(have) : 0n
+    return { asset: n.asset, symbol: n.symbol, decimals: n.decimals, needUnits: n.units.toString(), haveUnits: have == null ? null : String(have), shortUnits: short == null ? null : short.toString(), need: fmtUnits(n.units, n.decimals), short: short == null ? null : fmtUnits(short, n.decimals), read: have != null }
+  })
+  const shortOnes = funding.filter((f) => f.shortUnits && f.shortUnits !== '0')
+  const unread = funding.filter((f) => !f.read)
+  if (shortOnes.length) lines.push(`FUND FIRST: send ${shortOnes.map((f) => `${f.short} ${f.symbol}`).join(' and ')} to the Marketing Safe on Base before signing.`)
+  if (unread.length) lines.push(`The Safe's ${unread.map((f) => f.symbol).join(' and ')} balance could not be read. Check it holds the total before signing.`)
+  if (!shortOnes.length && !unread.length) lines.push(funding.length ? 'The Safe holds enough for this run.' : 'Nothing is left to send in this run.')
+  const usdc = funding.find((f) => f.asset === 'USDC')
+  const fundingShortCents = !usdc ? 0 : usdc.shortUnits == null ? null : Number((BigInt(usdc.shortUnits) + 9_999n) / 10_000n)
+  return { text: lines.join('\n'), fundingShortCents, funding, fundFirst: shortOnes.length > 0, unread: unread.length > 0 }
+}
+
+/**
+ * Marks the run lines an execution paid (readback.mjs readExecution + matchLines). Only lines still waiting, only from
+ * this Safe; `runId` limits it to one run (the owner's "Record the transaction"), null = any waiting run (the sync).
+ * Idempotent: a transaction recorded twice pays nothing twice. -> { matched, paidIds }
+ */
+export function recordExecution(db, now, safe, exec, { runId = null, match }) {
+  const ready = all(db, `select p.* from payouts p join batches b on b.id = p.batch_id where p.status = 'ready' and lower(b.safe) = ? ${runId ? 'and b.id = ?' : ''} order by b.id, p.id`, lc(safe), ...(runId ? [Number(runId)] : []))
+  const lines = ready.map((p) => ({ id: p.id, batchId: p.batch_id, wallet: p.wallet, ...lineAsset(p) }))
+  const paidIds = match(lines, exec)
+  tx(db, () => {
+    for (const id of paidIds) {
+      const p = one(db, 'select * from payouts where id = ?', id)
+      run(db, "update payouts set status = 'paid', tx_hash = ?, paid_at = ? where id = ? and status = 'ready'", exec.txHash, exec.ts, id)
+      const left = Number(one(db, "select count(*) n from payouts where batch_id = ? and status = 'ready'", p.batch_id).n)
+      run(db, 'update batches set status = ?, safe_tx_hash = coalesce(safe_tx_hash, ?) where id = ?', left ? 'partial' : 'paid', exec.txHash, p.batch_id)
+      audit(db, now, null, 'payout.paid', id, { tx: exec.txHash, via: 'readback' })
+    }
+    run(db, 'insert into exec_seen (tx_hash, at, block, matched) values (?,?,?,?) on conflict(tx_hash) do update set matched = exec_seen.matched + excluded.matched', exec.txHash, now, exec.block ?? null, paidIds.length)
+  })
+  return { matched: paidIds.length, paidIds }
 }
 
 /* ---------------------------------------------------------------- ledger --- */
@@ -406,7 +505,13 @@ export function recordTransfers(db, now, safe, transfers) {
       if (one(db, 'select 1 from chain_transfers where tx_hash = ? and log_index = ?', ...key)) continue
       const units = BigInt(t.units)
       const cents = units % 10_000n === 0n ? Number(units / 10_000n) : null
-      const line = cents == null ? null : one(db, "select p.id, p.batch_id from payouts p join batches b on b.id = p.batch_id where p.status = 'ready' and lower(p.wallet) = ? and p.cents = ? and lower(b.safe) = ? order by b.id, p.id limit 1", lc(t.to), cents, lc(safe))
+      const line = cents == null ? null : one(db, "select p.id, p.batch_id from payouts p join batches b on b.id = p.batch_id where p.status = 'ready' and coalesce(p.asset, 'USDC') = 'USDC' and lower(p.wallet) = ? and p.cents = ? and lower(b.safe) = ? order by b.id, p.id limit 1", lc(t.to), cents, lc(safe))
+      // the same transfer already paid its line through the execution readback: link it, never flag it
+      const known = line || cents == null ? null : one(db, "select p.id from payouts p where p.status = 'paid' and coalesce(p.asset, 'USDC') = 'USDC' and lower(p.tx_hash) = ? and lower(p.wallet) = ? and p.cents = ? and not exists (select 1 from chain_transfers c where c.payout_id = p.id) order by p.id limit 1", key[0], lc(t.to), cents)
+      if (known) {
+        run(db, 'insert into chain_transfers (tx_hash, log_index, block, ts, from_addr, to_addr, units, payout_id) values (?,?,?,?,?,?,?,?)', ...key, Number(t.block), Number(t.ts), lc(safe), lc(t.to), units.toString(), known.id)
+        continue
+      }
       run(db, 'insert into chain_transfers (tx_hash, log_index, block, ts, from_addr, to_addr, units, payout_id) values (?,?,?,?,?,?,?,?)', ...key, Number(t.block), Number(t.ts), lc(safe), lc(t.to), units.toString(), line?.id ?? null)
       if (line) {
         matched++
@@ -431,7 +536,8 @@ export function reconcile(db) {
     r.chainUnits += BigInt(t.units)
     if (t.payout_id == null) r.unmatched++
   }
-  for (const p of all(db, "select cents, paid_at from payouts where status = 'paid'")) row(monthOfTs(p.paid_at)).ledgerUnits += usdcUnits(p.cents)
+  // USDC lines against USDC transfers; lines in ETH or another token are proven by their own execution readback
+  for (const p of all(db, "select cents, paid_at from payouts where status = 'paid' and coalesce(asset, 'USDC') = 'USDC'")) row(monthOfTs(p.paid_at)).ledgerUnits += usdcUnits(p.cents)
   const out = [...months.values()].sort((a, b) => a.month.localeCompare(b.month)).map((r) => ({ month: r.month, chainCents: Number(r.chainUnits / 10_000n), ledgerCents: Number(r.ledgerUnits / 10_000n), unmatched: r.unmatched, ok: r.chainUnits === r.ledgerUnits && r.unmatched === 0 }))
   return { ok: out.every((m) => m.ok), months: out }
 }
@@ -444,7 +550,7 @@ export function ledger(db, { year, month } = {}) {
   const sum = (key) => rows.reduce((acc, p) => ((acc[key(p)] = (acc[key(p)] ?? 0) + p.cents), acc), {})
   let running = 0
   return {
-    lines: rows.map((p) => ((running += p.cents), { id: p.id, paidAt: p.paid_at, month: monthOfTs(p.paid_at), run: p.batch_id, runMonth: p.run_month, member: p.member_name, memberId: p.member_id, role: p.member_role, kind: p.kind, wallet: p.wallet, cents: p.cents, txHash: p.tx_hash, runningCents: running })),
+    lines: rows.map((p) => ((running += p.cents), { id: p.id, paidAt: p.paid_at, month: monthOfTs(p.paid_at), run: p.batch_id, runMonth: p.run_month, member: p.member_name, memberId: p.member_id, role: p.member_role, kind: p.kind, wallet: p.wallet, cents: p.cents, txHash: p.tx_hash, runningCents: running, ...lineAsset(p) })),
     byMonth: sum((p) => monthOfTs(p.paid_at)),
     byPerson: sum((p) => p.member_name),
     byRole: sum((p) => p.member_role),
@@ -458,9 +564,10 @@ const csvCell = (v) => {
 }
 export function ledgerCsv(db, filter) {
   const l = ledger(db, filter)
-  const head = ['paid_utc', 'month', 'run', 'person', 'role', 'kind', 'wallet', 'usdc', 'tx_hash', 'running_total_usdc']
-  const body = l.lines.map((r) => [new Date(r.paidAt).toISOString(), r.month, r.run, r.member, r.role, r.kind, r.wallet, (r.cents / 100).toFixed(2), r.txHash, (r.runningCents / 100).toFixed(2)])
-  for (const u of l.unmatched) body.push([new Date(u.ts).toISOString(), monthOfTs(u.ts), '', 'UNMATCHED', '', '', u.to, (Number(BigInt(u.units)) / 1e6).toFixed(6), u.txHash, ''])
+  // usd = the dollars owed and paid; asset/amount = what was sent; price = the on-chain price used, its source and time
+  const head = ['paid_utc', 'month', 'run', 'person', 'role', 'kind', 'wallet', 'usd', 'tx_hash', 'running_total_usd', 'asset', 'amount', 'price_usd', 'price_source', 'price_utc']
+  const body = l.lines.map((r) => [new Date(r.paidAt).toISOString(), r.month, r.run, r.member, r.role, r.kind, r.wallet, (r.cents / 100).toFixed(2), r.txHash, (r.runningCents / 100).toFixed(2), r.symbol, r.amount, (Number(r.priceE8) / 1e8).toFixed(2), r.priceSource, r.priceAt ? new Date(r.priceAt).toISOString() : ''])
+  for (const u of l.unmatched) body.push([new Date(u.ts).toISOString(), monthOfTs(u.ts), '', 'UNMATCHED', '', '', u.to, (Number(BigInt(u.units)) / 1e6).toFixed(6), u.txHash, '', 'USDC', (Number(BigInt(u.units)) / 1e6).toFixed(6), '', '', ''])
   return [head, ...body].map((r) => r.map(csvCell).join(',')).join('\n') + '\n'
 }
 

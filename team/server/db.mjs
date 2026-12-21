@@ -295,6 +295,11 @@ export function openDb(file = ':memory:') {
     ['payouts', 'basis', 'text'], ['payouts', 'currency', "text not null default 'USDC'"], ['listings', 'dead_at', 'integer'],
     // 2026-12-21 on-chain tasks: where the chain check found the transaction and what it said.
     ['tasks', 'chain_id', 'integer'], ['tasks', 'tx_hash', 'text'], ['tasks', 'chain_result', 'text'], ['tasks', 'explorer_url', 'text'], ['tasks', 'token', 'text'],
+    // 2026-12-21 pay in USDC, ETH or a listed token: what each line sends, at which on-chain price, read when.
+    ['payouts', 'asset', "text not null default 'USDC'"], ['payouts', 'token', 'text'], ['payouts', 'units', 'text'], ['payouts', 'decimals', 'integer'],
+    ['payouts', 'price_e8', 'text'], ['payouts', 'price_source', 'text'], ['payouts', 'price_feed', 'text'], ['payouts', 'price_at', 'integer'], ['payouts', 'price_read_at', 'integer'],
+    // Telegram (@GullyLabsBot): the member's Telegram user id once the mini app proved it, and their alert switch.
+    ['members', 'tg_user_id', 'text'], ['members', 'tg_username', 'text'], ['members', 'tg_linked_at', 'integer'], ['members', 'tg_alerts', 'integer not null default 1'],
   ]
   // 2026-12-21: points for on-chain tasks ('onchain'). SQLite cannot change a CHECK in place, so a database made
   // before this release gets its points table rebuilt once, rows and ids kept, in one transaction.
@@ -363,7 +368,24 @@ create table if not exists claim_rounds (
   created_at integer not null,
   created_by integer not null
 );
-create unique index if not exists claim_rounds_id on claim_rounds(chain_id, lower(contract), round_id);`)
+create unique index if not exists claim_rounds_id on claim_rounds(chain_id, lower(contract), round_id);
+create table if not exists exec_seen (tx_hash text primary key, at integer not null, block integer, matched integer not null default 0);
+create unique index if not exists members_tg_user on members(tg_user_id) where tg_user_id is not null;
+create table if not exists tg_outbox (
+  id integer primary key,
+  member_id integer not null references members(id),
+  kind text not null,
+  ref text not null,
+  text text not null,
+  link text,
+  created_at integer not null,
+  sent_at integer,
+  tries integer not null default 0,
+  error text,
+  unique (member_id, kind, ref)
+);
+create index if not exists tg_outbox_unsent on tg_outbox(sent_at, id);
+create table if not exists alert_cursors (key text primary key, value text not null);`)
   return db
 }
 

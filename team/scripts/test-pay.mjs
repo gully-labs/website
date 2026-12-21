@@ -129,7 +129,9 @@ test('run: fixed pay and capped points, wallets in cooling-off held, Safe file e
   }
   assert.equal(BASE_USDC, '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913')
   // the plain-words summary asks for funding when the Safe is short, never blocks on it
-  assert.match(pay.runSummary(r, '0').text, /Fund the Marketing Safe with \$1300\.00 USDC on Base before signing/)
+  assert.match(pay.runSummary(r, '0').text, /FUND FIRST: send 1300 USDC to the Marketing Safe on Base before signing/)
+  assert.equal(pay.runSummary(r, '0').fundFirst, true)
+  assert.equal(pay.runSummary(r, '0').fundingShortCents, 130000)
   assert.match(pay.runSummary(r, (usdcUnits(130000) + 1n).toString()).text, /holds enough/)
   assert.match(pay.runSummary(r, null).text, /could not be read/)
   pay.cancelRun(w.db, T0 + H, w.owner, r.id)
@@ -160,7 +162,7 @@ test('ledger: Base transfers mark lines paid; unmatched transfers are flagged an
   const l = pay.ledger(w.db, { year: '2026' })
   assert.deepEqual([l.totalCents, l.byRole.staff, l.byMonth['2026-12'], l.unmatched.length], [100000, 100000, 100000, 1])
   const csv = pay.ledgerCsv(w.db, { month: '2026-12' }).trim().split('\n')
-  assert.equal(csv[0], 'paid_utc,month,run,person,role,kind,wallet,usdc,tx_hash,running_total_usdc')
+  assert.equal(csv[0], 'paid_utc,month,run,person,role,kind,wallet,usd,tx_hash,running_total_usd,asset,amount,price_usd,price_source,price_utc')
   assert.match(csv[1], /,emp,staff,fixed,.*,1000\.00,0xabab/)
   assert.match(csv[2], /UNMATCHED/)
   assert.deepEqual(pay.ledgerCsv(w.db, { month: '2027-01' }).trim().split('\n').length, 1, 'an empty month is a header only')

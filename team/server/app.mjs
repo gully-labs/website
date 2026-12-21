@@ -25,6 +25,8 @@ import * as vf from './verify.mjs'
 import { createLibrary } from './library.mjs'
 import { qrSvg } from './qr.mjs'
 import * as claims from './claims.mjs'
+import * as prices from './prices.mjs'
+import * as readback from './readback.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
@@ -342,6 +344,13 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const rd = /^\/api\/runs\/(\d+)$/.exec(p)
       if (rd && owner()) return json(res, 200, await runWithSummary(rd[1]))
       if (p === '/api/accounting.csv' && owner()) return sendCsv(res, q)
+      if (p === '/api/runs/preview' && owner()) return json(res, 200, pay.previewRun(db, t, me, q.month, { prices: await runPrices() }))
+      if (p === '/api/pay/assets' && owner()) {
+        // every payout asset with its price read on Base now (source and time), and what the Safe holds of it
+        const keys = prices.ASSETS.map((a) => a.key)
+        const [pr, held] = await Promise.all([prices.readPrices(keys, { rpcUrl: env.TEAM_BASE_RPC, fetchImpl, now: t }), getSettings(db).marketing_safe ? prices.balances(getSettings(db).marketing_safe, keys, { rpcUrl: env.TEAM_BASE_RPC, fetchImpl }) : {}])
+        return json(res, 200, { safe: getSettings(db).marketing_safe || null, assets: prices.ASSETS.map((a) => ({ key: a.key, symbol: a.symbol, name: a.name, address: a.address, decimals: a.decimals, price: pr.get(a.key), held: held[a.key] ?? null })) })
+      }
       if (p === '/api/payouts/state' && owner()) {
         const st = payoutState()
         // The Safe to read: the one saved in Settings, else the registry's (so "Safe created on Base" is read from
@@ -372,7 +381,6 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/claims': () => (core.need(me, 'claims'), claims.myClaims(db, t, me, claimsCfg, claimsReader())),
         '/api/claims/rounds': () => (owner(), claims.listRounds(db, t, claimsCfg, claimsReader())),
         '/api/runs': () => (owner(), { runs: pay.listRuns(db), settings: payoutState() }),
-        '/api/runs/preview': () => (owner(), pay.previewRun(db, t, me, q.month)),
         '/api/accounting': () => (owner(), { ...pay.ledger(db, { year: q.year, month: q.month }), reconcile: pay.reconcile(db) }),
         '/api/register': () => (owner(), pay.register(db, t)),
         '/api/me/pay': () => ({ ...pay.walletView(one(db, 'select * from members where id = ?', me.id), t), history: pay.walletHistory(db, me.id), payouts: core.myPayouts(db, me.id), payoutsOpen: getSettings(db).payouts_open === 1 }),
@@ -474,7 +482,22 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const mailed = w.setAt === t ? await sendMail(...pay.walletChangeMail(m, w.wallet, BASE)) : false
       return json(res, 200, { ...w, mailed })
     }
-    if (p === '/api/runs') return json(res, 200, pay.buildRun(db, t, me, String(body.month ?? ''), { otherSafes }))
+    if (p === '/api/runs') {
+      if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
+      return json(res, 200, pay.buildRun(db, t, me, String(body.month ?? ''), { otherSafes, prices: await runPrices() }))
+    }
+    const ex = /^\/api\/runs\/(\d+)\/executed$/.exec(p)
+    if (ex) {
+      // The owner pastes the Safe execution's transaction hash; it is read on Base and matched to this run's lines.
+      if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
+      const r = pay.runDetail(db, ex[1]) ?? (() => { throw new Fail(404, 'not_found', 'No such run.') })()
+      const exec = await readback.readExecution({ txHash: String(body.txHash ?? '').trim(), safe: r.safe, rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
+      if (!exec.ok) throw new Fail(409, 'not_read', exec.why)
+      const out = pay.recordExecution(db, now(), r.safe, exec, { runId: r.id, match: readback.matchLines })
+      if (!out.matched && !one(db, 'select 1 from payouts where batch_id = ? and lower(tx_hash) = ?', r.id, exec.txHash)) throw new Fail(409, 'no_match', 'Base shows this Safe execution, but it pays none of the lines waiting in this run. Check the hash.')
+      await mailReceipts(out.paidIds)
+      return json(res, 200, { matched: out.matched, txHash: exec.txHash, block: exec.block, run: await runWithSummary(r.id) })
+    }
     if (p === '/api/ledger/sync') {
       if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
       return json(res, 200, await syncLedger())
@@ -565,8 +588,9 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   async function runWithSummary(id) {
     const r = pay.runDetail(db, id)
     if (!r) throw new Fail(404, 'not_found', 'No such run.')
-    const units = r.status === 'cancelled' || r.status === 'paid' ? null : await usdcBalance({ address: r.safe, rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
-    return { ...r, summary: r.status === 'cancelled' || r.status === 'paid' ? null : pay.runSummary(r, units) }
+    if (r.status === 'cancelled' || r.status === 'paid') return { ...r, summary: null }
+    const held = await prices.balances(r.safe, pay.runNeeds(r).map((n) => n.asset), { rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
+    return { ...r, summary: { ...pay.runSummary(r, held), readAt: now() } }
   }
   function sendRunFile(res, id) {
     const f = pay.runFile(db, id)
@@ -579,6 +603,15 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     if (!month && !year) throw new Fail(400, 'bad_period', 'Pick a month (YYYY-MM) or a year (YYYY).')
     return send(res, 200, pay.ledgerCsv(db, { month, year }), { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="gully-labs-team-payouts-${month ?? year}.csv"` })
   }
+  /** Prices for every asset the plans pay in, read on Base now (USDC needs none). */
+  const runPrices = () => prices.readPrices(pay.assetsNeeded(db).filter((k) => k !== 'USDC'), { rpcUrl: env.TEAM_BASE_RPC, fetchImpl, now: now() })
+  async function mailReceipts(ids) {
+    for (const id of ids) {
+      const row = one(db, 'select p.*, m.email from payouts p join members m on m.id = p.member_id where p.id = ?', id)
+      const a = pay.lineAsset(row)
+      await sendMail(...receiptMail({ id: row.id, email: row.email, cents: row.cents, points: row.points, wallet: row.wallet, txHash: row.tx_hash, paidAt: row.paid_at, symbol: a.symbol, amount: a.amount, priceE8: a.priceE8, priceSource: a.priceSource, priceAt: a.priceAt }, BASE))
+    }
+  }
   /** Reads Base for USDC transfers out of the marketing Safe and matches them to run lines; emails a receipt per paid line. */
   async function syncLedger() {
     const s = getSettings(db)
@@ -588,11 +621,25 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     if (!r.ok) return r
     const out = pay.recordTransfers(db, now(), s.marketing_safe, r.transfers)
     db.prepare("insert into settings (key, value) values ('ledger_cursor', ?) on conflict(key) do update set value = excluded.value").run(String(r.toBlock))
-    for (const id of out.paidIds) {
-      const row = one(db, 'select p.*, m.email from payouts p join members m on m.id = p.member_id where p.id = ?', id)
-      await sendMail(...receiptMail({ id: row.id, email: row.email, cents: row.cents, points: row.points, wallet: row.wallet, txHash: row.tx_hash, paidAt: row.paid_at }, BASE))
+    await mailReceipts(out.paidIds)
+    // Lines in ETH or a listed token have no USDC log: every execution of the Safe is read back and matched instead.
+    let execMatched = 0
+    if (one(db, "select 1 from payouts where status = 'ready' and coalesce(asset, 'USDC') != 'USDC'")) {
+      const ef = Math.max(Number(s.ledger_from_block), Number(one(db, "select value from alert_cursors where key = 'exec_cursor'")?.value ?? 0) - 50)
+      const ex = await readback.safeExecutions({ safe: s.marketing_safe, fromBlock: ef, rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
+      if (ex.ok) {
+        for (const e of ex.executions) {
+          if (one(db, 'select 1 from exec_seen where tx_hash = ?', e.txHash)) continue
+          const exec = await readback.readExecution({ txHash: e.txHash, safe: s.marketing_safe, rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
+          if (!exec.ok) continue // read again next time
+          const o = pay.recordExecution(db, now(), s.marketing_safe, exec, { match: readback.matchLines })
+          execMatched += o.matched
+          await mailReceipts(o.paidIds)
+        }
+        db.prepare("insert into alert_cursors (key, value) values ('exec_cursor', ?) on conflict(key) do update set value = excluded.value").run(String(ex.toBlock))
+      }
     }
-    return { ok: true, read: r.transfers.length, matched: out.matched, toBlock: r.toBlock, reconcile: pay.reconcile(db) }
+    return { ok: true, read: r.transfers.length, matched: out.matched + execMatched, toBlock: r.toBlock, reconcile: pay.reconcile(db) }
   }
 
   const server = http.createServer((req, res) => {
