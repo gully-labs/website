@@ -6,6 +6,7 @@ import { bannedHits } from './phrases.mjs'
 import { isDisposable } from './disposable.mjs'
 import { PRODUCTS, productById } from './products.mjs'
 import { kindFor, normHandle, rateCheck, xPostId } from './verify.mjs'
+import { CHAIN_TEMPLATES, chainsFor, isChainTemplate, isOpen, parseProof } from './onchain.mjs'
 
 export class Fail extends Error {
   constructor(status, code, message) {
@@ -254,12 +255,23 @@ const taskView = (t, now) =>
     recheckAt: t.recheck_at ?? null,
     // approved by a person (no automatic check could prove it): shown as "Reviewed by hand"
     byHand: t.status === 'approved' && t.decided_by != null && !t.verified_at,
+    onchain: isChainTemplate(t.template)
+      ? { chainId: t.chain_id ?? null, chainName: t.chain_id ? (chainsFor(t.template).find((c) => c.id === t.chain_id)?.name ?? null) : null, txHash: t.tx_hash ?? null, result: t.chain_result ?? null, explorer: t.explorer_url ?? null, token: t.token ?? null, chains: chainsFor(t.template), proofHint: CHAIN_TEMPLATES[t.template].proof }
+      : null,
   }
 
 export function createTask(db, now, actor, body) {
   needManager(actor)
   const template = TEMPLATES.includes(body.template) ? body.template : fail(400, 'bad_template', 'Pick a task type.')
-  const p = product(body.product)
+  const chainTask = isChainTemplate(template)
+  // An on-chain task belongs to the product whose contracts it reads, and opens only where that product is live.
+  if (chainTask && !isOpen(template)) fail(400, 'not_open', `${CHAIN_TEMPLATES[template].label} tasks open when ${productById(CHAIN_TEMPLATES[template].product)?.name ?? 'the product'} is live on a chain.`)
+  const p = chainTask ? product(CHAIN_TEMPLATES[template].product) : product(body.product)
+  let chainId = null
+  if (chainTask && body.chainId != null && body.chainId !== '') {
+    chainId = Number(body.chainId)
+    if (!chainsFor(template).some((c) => c.id === chainId)) fail(400, 'bad_chain', `${CHAIN_TEMPLATES[template].label} runs on ${chainsFor(template).map((c) => c.name).join(', ')}.`)
+  }
   const title = str(body.title, 140, 'Title')
   const details = str(body.details, 4000, 'Details', { required: false })
   const requireText = str(body.requireText, 200, 'What the post must carry', { required: false }) || null
@@ -285,7 +297,7 @@ export function createTask(db, now, actor, body) {
       if (site && one(db, 'select 1 from text_uses where text_id = ? and site = ?', t.id, site)) fail(409, 'duplicate_text', `This text was already posted on ${site}. Pick another text.`)
       textId = t.id
     }
-    const id = Number(run(db, 'insert into tasks (template, title, product, site, details, assignee_id, created_by, created_at, due_at, text_id, listing_id, require_text) values (?,?,?,?,?,?,?,?,?,?,?,?)', template, title, p.id, site, details, assignee?.id ?? null, actor.id, now, dueAt, textId, listingId, requireText).lastInsertRowid)
+    const id = Number(run(db, 'insert into tasks (template, title, product, site, details, assignee_id, created_by, created_at, due_at, text_id, listing_id, require_text, chain_id) values (?,?,?,?,?,?,?,?,?,?,?,?,?)', template, title, p.id, chainTask ? null : site, details, assignee?.id ?? null, actor.id, now, dueAt, textId, listingId, chainTask ? null : requireText, chainId).lastInsertRowid)
     if (listingId) run(db, "update listings set status = 'assigned', task_id = ? where id = ?", id, listingId)
     audit(db, now, actor.id, 'task.create', id, { template, assignee: assignee?.id ?? null })
     return getTask(db, now, actor, id)
@@ -298,7 +310,7 @@ function rawTask(db, id) {
 /** A member sees a task only when it is theirs or unassigned (to pick up); leads and the owner see all. */
 const seesTask = (m, t) => isManager(m) || t.assignee_id === m.id || (t.assignee_id == null && t.status === 'open' && roleFits(m, t))
 // Unassigned work is offered only to roles that do that kind of work.
-const roleFits = (m, t) => (m.role === 'ambassador' ? t.template === 'social_share' || t.template === 'forum_post' : m.role === 'seo' ? t.template === 'seo_fix' || t.template === 'listing' || t.template === 'submission' : true)
+const roleFits = (m, t) => (m.role === 'ambassador' ? t.template === 'social_share' || t.template === 'forum_post' || isChainTemplate(t.template) : m.role === 'seo' ? t.template === 'seo_fix' || t.template === 'listing' || t.template === 'submission' : true)
 export function getTask(db, now, actor, id) {
   const t = rawTask(db, id)
   if (!t || !seesTask(actor, t)) fail(404, 'not_found', 'No such task.')
@@ -332,6 +344,7 @@ export function submitProof(db, now, actor, id, { url, note, file }) {
   if (!t || t.assignee_id !== actor.id) fail(404, 'not_found', 'No such task.')
   if (t.status !== 'open' && t.status !== 'rejected') fail(400, 'closed', 'This task is already sent in.')
   if (t.verify_state === 'gone') fail(409, 'post_gone', 'The post for this task was deleted before its 7-day check, so this task is closed. A new post does not count for it.')
+  if (isChainTemplate(t.template)) return submitChainProof(db, now, actor, t, { url, note, file })
   const u = httpUrl(url, t.template === 'forum_post' ? 'Posted at' : 'Proof link')
   rateCheck(db, now, actor.id, u.href, fail)
   const xid = kindFor(t.template, u.href) === 'x' ? xPostId(u.href) : null
@@ -353,11 +366,27 @@ export function submitProof(db, now, actor, id, { url, note, file }) {
   })
 }
 
+/** On-chain proof: a transaction hash, an explorer link or (launches) the token address. The chain check runs next. */
+function submitChainProof(db, now, actor, t, { url, note, file }) {
+  if (file) fail(400, 'no_screenshots', 'A screenshot is not proof of an on-chain task. Send the transaction hash; the portal reads it on chain.')
+  const input = str(url, 300, 'The transaction hash')
+  const p = parseProof(input, t.template) ?? fail(400, 'bad_proof', t.template.endsWith('launch') ? 'Send the transaction hash (0x and 64 characters) or the token address.' : 'Send the transaction hash (0x and 64 characters) or its explorer link.')
+  rateCheck(db, now, actor.id, 'chain:', fail)
+  if (p.hash && one(db, "select 1 from used_posts where post_id like ? and task_id != ?", `tx:%:${p.hash}`, t.id)) fail(409, 'tx_used', 'This transaction was already sent in for another task. One transaction counts once.')
+  return tx(db, () => {
+    run(db, "update tasks set status = 'submitted', proof_url = ?, proof_note = ?, submitted_at = ?, reject_reason = null, verify_kind = 'chain', verify_state = 'checking', verify_note = null, verify_at = null, recheck_at = null, chain_result = null, tx_hash = ?, explorer_url = null, token = ? where id = ?", input, str(note, 1000, 'Note', { required: false }), now, p.hash ?? null, p.token ?? null, t.id)
+    audit(db, now, actor.id, 'task.submit', t.id)
+    return getTask(db, now, actor, t.id)
+  })
+}
+
 export function decideTask(db, now, actor, id, { approve, reason }) {
   needManager(actor)
   const t = rawTask(db, id) ?? fail(404, 'not_found', 'No such task.')
   if (t.status !== 'submitted') fail(400, 'not_submitted', 'There is no proof to review on this task.')
   if (t.assignee_id === actor.id && !isOwner(actor)) fail(403, 'own_task', 'Someone else has to review your own task.')
+  // An on-chain task is approved only after the chain check proved it: nobody approves it on trust, the owner included.
+  if (approve && isChainTemplate(t.template) && t.verify_state !== 'verified') fail(409, 'not_verified', 'The chain check has not proved this transaction, so it cannot be approved. Send it back or wait for the check.')
   if (approve && t.verify_state === 'holding') fail(409, 'holding', `This X post is read again on ${new Date(t.recheck_at).toISOString().slice(0, 10)}. Points are paid then if it is still up.`)
   return tx(db, () => {
     if (approve) {
@@ -365,7 +394,7 @@ export function decideTask(db, now, actor, id, { approve, reason }) {
       // A listing pays only once the listing check has read it live on the site (the check pays it then).
       const l = t.listing_id ? one(db, 'select * from listings where id = ?', t.listing_id) : null
       if (l) run(db, "update listings set status = 'live' where id = ?", l.id)
-      const kind = t.template === 'forum_post' || t.template === 'social_share' ? 'post' : t.template === 'listing' || t.template === 'submission' ? 'listing' : null
+      const kind = t.template === 'forum_post' || t.template === 'social_share' ? 'post' : t.template === 'listing' || t.template === 'submission' ? 'listing' : isChainTemplate(t.template) ? 'onchain' : null
       if (kind && t.assignee_id && (kind !== 'listing' || l?.check_state === 'live')) award(db, now, t.assignee_id, kind, `task:${t.id}`)
     } else {
       const why = str(reason, 500, 'A reason')
@@ -609,7 +638,7 @@ export function award(db, now, memberId, kind, ref) {
   if (one(db, 'select 1 from points where kind = ? and ref = ?', kind, ref)) return 0
   const s = getSettings(db)
   const base = Math.max(0, Math.floor(s[`points_${kind}`] ?? 0))
-  const earned = all(db, "select ts, points from points where member_id = ? and kind in ('signup','post','listing') and ts > ?", m.id, now - 32 * DAY)
+  const earned = all(db, "select ts, points from points where member_id = ? and kind in ('signup','post','listing','onchain') and ts > ?", m.id, now - 32 * DAY)
   const today = earned.filter((r) => laDay(r.ts) === laDay(now)).reduce((a, r) => a + r.points, 0)
   const month = earned.filter((r) => laMonth(r.ts) === laMonth(now)).reduce((a, r) => a + r.points, 0)
   const room = Math.max(0, Math.min(s.cap_points_day - today, s.cap_points_month - month))
@@ -678,7 +707,7 @@ export const myPayouts = (db, memberId) => all(db, "select p.*, b.month as run_m
 
 /* --------------------------------------------------------------- settings --- */
 
-const LIMITS = { terms_counsel_ok: [0, 1], rate_usd_per_point: [0, 10], min_payout_usd: [1, 10_000], hold_days: [14, 90], points_signup: [0, 1000], points_post: [0, 1000], points_listing: [0, 1000], cap_points_day: [0, 100_000], cap_points_month: [0, 1_000_000], cap_payout_month_usd: [0, 100_000], cap_batch_usd: [0, 1_000_000] }
+const LIMITS = { terms_counsel_ok: [0, 1], rate_usd_per_point: [0, 10], min_payout_usd: [1, 10_000], hold_days: [14, 90], points_signup: [0, 1000], points_post: [0, 1000], points_listing: [0, 1000], points_onchain: [0, 1000], cap_points_day: [0, 100_000], cap_points_month: [0, 1_000_000], cap_payout_month_usd: [0, 100_000], cap_batch_usd: [0, 1_000_000] }
 export function saveSettings(db, now, actor, body, { otherSafes = [] } = {}) {
   needOwner(actor)
   const changed = {}

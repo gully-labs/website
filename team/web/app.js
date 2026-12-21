@@ -271,7 +271,9 @@ const chip = (s, label) => {
   const [l, k, i] = STATUS[s] ?? [s, '', 'info']
   return `<span class="chip ${k}">${ic(i)}${esc(label ?? l)}</span>`
 }
-const TEMPLATE = { submission: ['Submission', 'upload'], listing: ['Listing', 'globe'], forum_post: ['Forum post', 'message-circle'], sign_up: ['Sign-up', 'log-in'], data_entry: ['Data entry', 'table'], social_share: ['Social share', 'share-2'], seo_fix: ['SEO fix', 'search'] }
+const TEMPLATE = { submission: ['Submission', 'upload'], listing: ['Listing', 'globe'], forum_post: ['Forum post', 'message-circle'], sign_up: ['Sign-up', 'log-in'], data_entry: ['Data entry', 'table'], social_share: ['Social share', 'share-2'], seo_fix: ['SEO fix', 'search'], core_launch: ['Token launch', 'rocket'], rh_swap: ['Swap', 'arrow-left-right'], core_liquidity: ['Pool or liquidity', 'droplet'], kre8_launch: ['kre8 launch', 'rocket'] }
+// On-chain task types: proof is a transaction hash that the portal reads on chain (never a screenshot).
+const CHAIN_T = new Set(['core_launch', 'rh_swap', 'core_liquidity', 'kre8_launch'])
 // Empty states: one line and a small moving drawing (a dotted path with a marker riding it), never a blank box.
 // One line, never a tall empty box: a small moving drawing (a dotted path with a marker riding it), the sentence, the action.
 const art = () => `<svg class="art" viewBox="0 0 56 28" fill="none" aria-hidden="true"><path class="d" d="M2 22c8-14 14 4 22-6s12-12 30-10" stroke="var(--line-2)" stroke-width="2" stroke-linecap="round"/><g class="b"><circle cx="26" cy="15" r="6" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="2"/><path d="m23.4 15 1.8 1.8 3.4-3.6" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`
@@ -459,14 +461,30 @@ function dayline(tasks) {
 const taskRow = (t) => {
   const [tl, ti] = TEMPLATE[t.template] ?? [t.template, 'circle-check']
   const due = t.dueAt ? (t.overdue ? `<span class="chip bad">${ic('circle-alert')}Overdue, ${fmtDay(t.dueAt)}</span>` : `<span>Due ${fmtDay(t.dueAt)}</span>`) : ''
-  return `<button class="item" data-task="${t.id}"><span class="ic">${ic(ti)}</span><span><span class="t">${esc(t.title)}</span><span class="s">${pmark(t.product)}${esc(product(t.product).name)}<span>${tl}</span>${due}${t.assignee && state.areas.manage ? `<span class="row" style="gap:4px">${ic('user')}${esc(t.assignee)}</span>` : ''}</span></span>${chip(t.status)}</button>`
+  return `<button class="item" data-task="${t.id}"><span class="ic">${ic(ti)}</span><span><span class="t">${esc(t.title)}</span><span class="s">${pmark(t.product)}${esc(product(t.product).name)}<span>${tl}</span>${due}${t.assignee && state.areas.manage ? `<span class="row" style="gap:4px">${ic('user')}${esc(t.assignee)}</span>` : ''}</span></span>${t.onchain && t.status === 'submitted' ? chainChip(t) : chip(t.status)}</button>`
 }
 // The four steps every task goes through. A task sent back returns to "Do it".
 const STEPS = ['Taken', 'Do it', 'Proof sent', 'Reviewed']
 const stepOf = (t) => (t.status === 'approved' ? 4 : t.status === 'submitted' ? 3 : t.assigneeId ? 1 : 0)
 // What the automatic check found: held for the 7-day re-read, checked, waiting for a reviewer, or reviewed by hand.
 const VSTATE = { checking: ['Being checked', '', 'refresh-cw'], holding: ['Held for the 7-day check', 'acc', 'clock'], verified: ['Checked by the portal', 'good', 'badge-check'], needs_review: ['Needs a reviewer', 'warn', 'eye'], error: ['Check will run again', 'warn', 'refresh-cw'], gone: ['Post deleted', 'bad', 'circle-alert'], failed: ['Check failed', 'bad', 'circle-alert'] }
+// What the chain check said, in the owner's three words, with the explorer link to see it yourself.
+const CRESULT = { verified: ['Verified', 'good', 'badge-check'], not_found: ['Not found', 'bad', 'circle-alert'], wrong_wallet: ['Wrong wallet', 'bad', 'wallet'], wrong_action: ['Not this action', 'bad', 'circle-alert'], failed_tx: ['Transaction failed', 'bad', 'circle-alert'], too_early: ['Before the task', 'bad', 'clock'], no_wallet: ['No wallet proven', 'warn', 'wallet'], bad_proof: ['Not a hash', 'bad', 'hash'], used: ['Already used', 'bad', 'circle-alert'], pending: ['Not in a block yet', 'warn', 'clock'], rpc: ['Chain not read yet', 'warn', 'refresh-cw'], not_open: ['Not open yet', 'warn', 'clock'] }
+const chainChip = (t) => {
+  const r = t.onchain?.result
+  if (!r && t.verifyState === 'checking') return `<span class="chip">${ic('refresh-cw')}Reading the chain</span>`
+  const [l, k, i] = CRESULT[r] ?? []
+  return l ? `<span class="chip ${k}" data-chain-result="${r}">${ic(i)}${l}</span>` : ''
+}
+const chainNote = (t) => {
+  const o = t.onchain
+  if (!o || !(o.result || t.verifyNote)) return ''
+  const [, k] = CRESULT[o.result] ?? ['', '']
+  const link = o.explorer ? `<a class="btn sm" href="${esc(o.explorer)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}See it on ${esc(o.chainName ?? 'the explorer')}</a>` : ''
+  return `<div class="note ${k === 'good' ? 'good' : k === 'bad' ? 'bad' : ''}" data-chain-note>${ic((CRESULT[o.result] ?? [])[2] ?? 'refresh-cw')}<div class="stack" style="gap:6px"><span><b>${(CRESULT[o.result] ?? ['Being checked'])[0]}.</b> ${esc(t.verifyNote ?? '')}</span>${o.txHash ? `<span class="mono s">${esc(o.txHash.slice(0, 10))}…${esc(o.txHash.slice(-8))}${o.chainName ? ` on ${esc(o.chainName)}` : ''}</span>` : ''}${link}</div></div>`
+}
 const verifyNote = (t) => {
+  if (t.onchain) return chainNote(t)
   if (t.byHand) return `<p class="note">${ic('user')}<span>Reviewed by hand. No automatic check could read this one.</span></p>`
   const v = VSTATE[t.verifyState]
   if (!v || t.verifyState === 'failed') return ''
@@ -662,6 +680,9 @@ async function openTask(id) {
   const mine = t.assigneeId === state.me.id
   const canProof = mine && (t.status === 'open' || t.status === 'rejected')
   const canReview = state.areas.manage && t.status === 'submitted' && t.verifyState !== 'holding'
+  const isChain = CHAIN_T.has(t.template)
+  // an on-chain task is approved only once the chain check proved it; it can still be sent back
+  const canApprove = canReview && (!isChain || t.verifyState === 'verified')
   const isPost = t.template === 'forum_post'
   let text = ''
   if (t.textId && state.areas.posts) {
@@ -673,12 +694,14 @@ async function openTask(id) {
     ${t.details ? `<p style="white-space:pre-wrap">${esc(t.details)}</p>` : ''}${text}
     ${verifyNote(t)}
     ${t.rejectReason ? `<div class="note warn">${ic('circle-alert')}<div><b>Sent back.</b> ${esc(t.rejectReason)}</div></div>` : ''}
-    ${t.proofUrl ? `<div><b>Proof</b><div class="copy"><a href="${esc(t.proofUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.proofUrl)}</a></div>${t.proofNote ? `<p class="muted">${esc(t.proofNote)}</p>` : ''}${t.proofFile ? `<a href="${t.proofFile}" target="_blank" rel="noopener"><img src="${t.proofFile}" alt="Proof screenshot" style="max-width:100%;border-radius:var(--r-m);border:1px solid var(--line);margin-top:8px"></a>` : ''}</div>` : ''}
-    ${canProof ? `<div class="form" id="proof"><label class="f">${isPost ? 'Posted at' : 'Proof link'}<input name="url" type="url" inputmode="url" placeholder="https://" required></label><label class="f">Screenshot, if it helps<input name="file" type="file" accept="image/png,image/jpeg,image/webp" data-preview><span class="hint">PNG, JPEG or WebP, 2 MB at most.</span></label><img class="preview" alt="Screenshot preview" hidden><label class="f">Note<input name="note" maxlength="1000"></label></div>` : ''}
+    ${isChain && t.onchain?.chains?.length ? `<p class="hint">${ic('link')}Runs on ${t.onchain.chains.map((c) => esc(c.name)).join(', ')}. Use the wallet you proved on Me.</p>` : ''}
+    ${t.proofUrl && !isChain ? `<div><b>Proof</b><div class="copy"><a href="${esc(t.proofUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.proofUrl)}</a></div>${t.proofNote ? `<p class="muted">${esc(t.proofNote)}</p>` : ''}${t.proofFile ? `<a href="${t.proofFile}" target="_blank" rel="noopener"><img src="${t.proofFile}" alt="Proof screenshot" style="max-width:100%;border-radius:var(--r-m);border:1px solid var(--line);margin-top:8px"></a>` : ''}</div>` : ''}
+    ${canProof && isChain ? `<div class="form" id="proof"><label class="f">${esc(t.onchain?.proofHint ?? 'Transaction hash')}<input name="url" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…" required><span class="hint">Paste the hash or the explorer link. The portal reads the chain; screenshots do not count.</span></label><label class="f">Note<input name="note" maxlength="1000"></label></div>` : ''}
+    ${canProof && !isChain ? `<div class="form" id="proof"><label class="f">${isPost ? 'Posted at' : 'Proof link'}<input name="url" type="url" inputmode="url" placeholder="https://" required></label><label class="f">Screenshot, if it helps<input name="file" type="file" accept="image/png,image/jpeg,image/webp" data-preview><span class="hint">PNG, JPEG or WebP, 2 MB at most.</span></label><img class="preview" alt="Screenshot preview" hidden><label class="f">Note<input name="note" maxlength="1000"></label></div>` : ''}
     ${canReview ? `<label class="f" id="why">Reason, if you send it back<input name="reason" maxlength="500"></label>` : ''}
     ${!t.assigneeId && t.status === 'open' ? `<p class="muted">Nobody has this task yet.</p>` : ''}
   </div>`
-  const foot = [!t.assigneeId && t.status === 'open' ? `<button class="btn pri" data-do="take">${ic('plus')}Take this task</button>` : '', canProof ? `<button class="btn pri" data-do="proof">${ic('send')}Send for review</button>` : '', canReview ? `<button class="btn danger" data-do="reject">${ic('x')}Send back</button><button class="btn pri" data-do="approve">${ic('check')}Approve</button>` : ''].join('')
+  const foot = [!t.assigneeId && t.status === 'open' ? `<button class="btn pri" data-do="take">${ic('plus')}Take this task</button>` : '', canProof ? `<button class="btn pri" data-do="proof">${ic('send')}Send for review</button>` : '', canReview ? `<button class="btn danger" data-do="reject">${ic('x')}Send back</button>${canApprove ? `<button class="btn pri" data-do="approve">${ic('check')}Approve</button>` : ''}` : ''].join('')
   const d = dialog(esc(t.title), body, foot)
   d.onkeydown = (e) => {
     if (!canReview || e.target.matches('input, textarea, select')) return
@@ -709,7 +732,7 @@ async function openTask(id) {
     }
     if (b.dataset.do === 'proof') {
       const f = formData($('#proof', d))
-      const file = $('#proof input[type=file]', d).files[0]
+      const file = $('#proof input[type=file]', d)?.files?.[0]
       let b64 = null
       if (file && file.size > 2 * 1024 * 1024) {
         toast('The screenshot is over 2 MB. Crop it or save it smaller.', { kind: 'warning' })
@@ -722,7 +745,7 @@ async function openTask(id) {
           r.onload = () => res(String(r.result).split(',')[1])
           r.readAsDataURL(file)
         })
-      await act(() => api(`/api/tasks/${id}/proof`, { url: f.url, note: f.note, file: b64 }), (o) => ({ holding: 'Checked. Held 7 days, then the points are paid.', verified: 'Checked and approved.', needs_review: 'Sent. A reviewer checks this one.', failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] ?? 'Sent for review', doneReload)
+      await act(() => api(`/api/tasks/${id}/proof`, { url: f.url, note: f.note, file: b64 }), (o) => (o.onchain ? ({ verified: 'Verified on chain. A lead approves it next.', error: `Sent. ${o.check?.note ?? 'The chain is read again soon.'}`, failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] : null) ?? ({ holding: 'Checked. Held 7 days, then the points are paid.', verified: 'Checked and approved.', needs_review: 'Sent. A reviewer checks this one.', failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] ?? 'Sent for review', doneReload)
     }
     b.disabled = false
   }
@@ -731,7 +754,11 @@ async function newTask() {
   const people = await api('/api/assignable')
   const d = dialog(
     'New task',
-    `<div class="form" id="nt"><label class="f">Type<select name="template">${Object.entries(TEMPLATE).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+    `<div class="form" id="nt"><label class="f">Type<select name="template">${Object.entries(TEMPLATE).map(([k, [l]]) => {
+      const c = (state.chainTasks ?? []).find((x) => x.template === k)
+      return c ? `<option value="${k}" ${c.open ? '' : 'disabled'}>${l} (${esc(c.productName)}, ${c.open ? 'checked on chain' : 'soon'})</option>` : `<option value="${k}">${l}</option>`
+    }).join('')}</select></label>
+    <label class="f" id="nt-chain" hidden>Chain${tip('Empty means any chain the product runs on. The proof is read on that chain.')}<select name="chainId"><option value="">Any chain it runs on</option></select></label>
     <label class="f">Title<input name="title" maxlength="140" required></label>
     <div class="grid g2"><label class="f">Product${productSelect()}</label><label class="f">Site, if it is for one<input name="site" placeholder="example.com"></label></div>
     <div class="grid g2"><label class="f">Who<select name="assigneeId"><option value="">Open to take</option>${people.map((p) => `<option value="${p.id}">${esc(p.name || p.email)} (${ROLE[p.role]})</option>`).join('')}</select></label><label class="f">Due${dueInput()}</label></div>
@@ -739,6 +766,13 @@ async function newTask() {
     <label class="f">Details<textarea name="details" maxlength="4000"></textarea></label></div>`,
     `<button class="btn pri" data-do="make">${ic('plus')}Make task</button>`,
   )
+  // an on-chain type picks its own product; the chain list is the product's live chains from the registry
+  const sync = () => {
+    const c = (state.chainTasks ?? []).find((x) => x.template === $('#nt [name=template]', d).value)
+    $('#nt-chain', d).hidden = !c
+    if (c) $('#nt-chain select', d).innerHTML = `<option value="">Any chain it runs on</option>${c.chains.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}`
+  }
+  $('#nt [name=template]', d).onchange = sync
   d.onclick = async (e) => {
     if (!e.target.closest('[data-do=make]')) return
     const f = formData($('#nt', d))
@@ -1699,7 +1733,7 @@ async function boot() {
   if (location.pathname === '/signin') return
   try {
     const me = await api('/api/me')
-    Object.assign(state, { me: me.member, csrf: me.csrf, areas: me.areas, products: me.products })
+    Object.assign(state, { me: me.member, csrf: me.csrf, areas: me.areas, products: me.products, chainTasks: me.chainTasks ?? [] })
   } catch {
     return
   }

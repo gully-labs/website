@@ -3,6 +3,7 @@
 // Run: node team/scripts/seed-design.mjs <data dir>
 import path from 'node:path'
 import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import * as c from '../server/core.mjs'
 import { openDb, run, one } from '../server/db.mjs'
 
@@ -137,13 +138,23 @@ export async function seed(dir, now = Date.now()) {
   const xid = ((BigInt(now - 2 * D + 3_600_000) - 1288834974657n) << 22n).toString()
   run(db, "update tasks set status = 'submitted', proof_url = ?, submitted_at = ?, verify_kind = 'x', verify_state = 'holding', verify_note = ?, verify_at = ?, recheck_at = ?, post_id = ? where id = ?", `https://x.com/lena_sample/status/${xid}`, now - 2 * D + 2 * 3_600_000, 'Posted by @lena_sample and carries routerhouse.xyz. Read again in 7 days; points are paid if it is still up.', now - 2 * D + 2 * 3_600_000, now + 5 * D, xid, held.id)
   run(db, 'insert or ignore into used_posts (post_id, member_id, task_id, at, state) values (?,?,?,?,?)', xid, amb.id, held.id, now - 2 * D, 'holding')
+  // an on-chain task the chain check proved (a real recorded RouterHouse swap), waiting for a lead's approve
+  const { loadFixtures } = await import('./fixture-rpc.mjs')
+  const { explorerTx, ONCHAIN } = await import('../server/onchain.mjs')
+  const fx = loadFixtures().find((f) => f.action === 'rh_swap' && !f.expect)
+  if (fx) {
+    const ch = c.createTask(db, now - 3 * D, owner, { template: 'rh_swap', title: 'One swap through RouterHouse', assigneeId: amb.id })
+    const h = fx.tx.hash.toLowerCase()
+    run(db, "update tasks set status = 'submitted', proof_url = ?, submitted_at = ?, verify_kind = 'chain', verify_state = 'verified', verify_note = ?, verify_at = ?, verified_at = ?, chain_id = ?, tx_hash = ?, chain_result = 'verified', explorer_url = ?, post_id = ? where id = ?", h, now - 3_600_000, `A swap through the RouterHouse router on ${ONCHAIN.chains[fx.chainId].name}, sent by your wallet ${fx.tx.from.slice(0, 6)}…${fx.tx.from.slice(-4)}.`, now - 3_600_000, now - 3_600_000, fx.chainId, h, explorerTx(fx.chainId, h), `tx:${fx.chainId}:${h}`, ch.id)
+  }
   const payx = await import('../server/pay.mjs')
   payx.setPlans(db, now - 3 * D, owner, [staff2.id], { schedule: 'per_task', amountType: 'per_task', amountUsd: 18, holdDays: 2 })
   payx.setPlans(db, now - 3 * D, owner, [seo.id], { schedule: 'weekly', amountType: 'salary', amountUsd: 450 })
   return db
 }
 
-if (process.argv[2]) {
+// run as a script only (seed-journeys.mjs imports seed() without running it)
+if (process.argv[2] && path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
   await seed(process.argv[2])
   console.log('seeded', process.argv[2])
 }

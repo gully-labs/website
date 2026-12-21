@@ -12,12 +12,14 @@
 # image -> candidate on an empty data folder (health, sign-in, noindex, signed-out API refused, no test sign-in, no
 # internal data on the public sign-in page, every page sends a signed-out visitor to sign-in) -> sign-in icon gate (the
 # kit's own gate, from gully-ops sites/_shared/signin-icons, in /srv/gullylabs-team/signin-kit) -> UI gate on a seeded
-# candidate (ui-gate.mjs: 6 widths x 2 themes, layout rules) -> swap -> live checks in the container and through the edge Caddy
+# candidate (ui-gate.mjs: 6 widths x 2 themes, layout rules) -> journey gate on a seeded candidate whose chain reads are
+# answered from recorded real mainnet transactions (ops/journeys.mjs: sign in, take an on-chain task, send the hash, see
+# Verified, lead approves, points; 390 and 1440, dark and light) -> swap -> live checks in the container and through the edge Caddy
 # (--resolve, once the site block exists) -> on any red, the previous image returns.
 # Touches only gullylabs-team* containers, images, volumes and files under /srv/gullylabs-team.
 set -euo pipefail
 HOME_DIR=/srv/gullylabs-team
-NAME=gullylabs-team; REPO=gullylabs-team; CAND=gullylabs-team-candidate; UICAND=gullylabs-team-uicand
+NAME=gullylabs-team; REPO=gullylabs-team; CAND=gullylabs-team-candidate; UICAND=gullylabs-team-uicand; JCAND=gullylabs-team-jcand
 HOST=team.gullylabs.xyz
 SRC=""; SHA=""; MODE=run; DRY=0; RUN=""; RB=0
 while [ $# -gt 0 ]; do case "$1" in
@@ -38,11 +40,11 @@ if [ "$MODE" = run ]; then
 fi
 
 # ---- the detached driver ----
-finish() { docker rm -f "$CAND" "$UICAND" >/dev/null 2>&1 || true; echo "$1" > "$RUN/rc.tmp" && mv -f "$RUN/rc.tmp" "$RUN/rc"; say "EXIT $1"; exit "$1"; }
+finish() { docker rm -f "$CAND" "$UICAND" "$JCAND" >/dev/null 2>&1 || true; echo "$1" > "$RUN/rc.tmp" && mv -f "$RUN/rc.tmp" "$RUN/rc"; say "EXIT $1"; exit "$1"; }
 trap 'finish 1' ERR
 cd "$HOME_DIR"
 exec 9>"$HOME_DIR/.deploy.lock"; flock -n 9 || { say "another team deploy is running"; finish 75; }
-guard "$NAME" "$CAND" "$UICAND" "$REPO" gullylabs-team-gate
+guard "$NAME" "$CAND" "$UICAND" "$JCAND" "$REPO" gullylabs-team-gate
 prev_tag() { docker container inspect -f '{{.Config.Image}}' "$NAME" 2>/dev/null | sed 's/.*://' || true; }
 up() { TEAM_TAG=$1 docker compose -f "$HOME_DIR/compose.yaml" up -d --no-build; }
 healthy() { for _ in $(seq 1 30); do docker exec "$1" wget -qO- -T 3 http://127.0.0.1:8080/healthz >/dev/null 2>&1 && return 0; sleep 2; done; return 1; }
@@ -87,7 +89,7 @@ $SLOT timeout -k 30 900 docker build --cpu-quota 100000 --memory 1g -f "$SRC/tea
 
 say "tests inside the image"
 docker run --rm --init --memory 512m --cpus 1 --network none -e NODE_ENV=test -v "$SRC/team/scripts:/app/team/scripts:ro" "$REPO:$SHA" \
-  node --test --test-force-exit --test-reporter=tap team/scripts/test-team.mjs team/scripts/test-pay.mjs team/scripts/test-listings.mjs team/scripts/test-work.mjs > "$RUN/test.log" 2>&1 || { grep -E '^not ok|^# ' "$RUN/test.log" | tail -20; finish 1; }
+  sh -c 'node --test --test-force-exit --test-reporter=tap team/scripts/test-*.mjs' > "$RUN/test.log" 2>&1 || { grep -E '^not ok|^# ' "$RUN/test.log" | tail -20; finish 1; }
 say "$(grep -E '^# (pass|fail)' "$RUN/test.log" | tr '\n' ' ')"
 
 # The gate containers reach the candidates on the project's own bridge network (no host port at all).
@@ -136,6 +138,21 @@ timeout -k 30 1500 docker run --rm --init --memory 3g --cpus 2 --network "$GNET"
   || { tail -40 "$RUN/ui-gate.log"; say "UI candidate: $(docker inspect -f 'running={{.State.Running}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}}' "$UICAND" 2>&1)"; docker logs --tail 40 "$UICAND" > "$RUN/uicand.log" 2>&1; tail -15 "$RUN/uicand.log"; say "UI gate red"; finish 1; }
 say "$(tail -1 "$RUN/ui-gate.log")"
 docker rm -f "$UICAND" >/dev/null 2>&1 || true
+
+say "journey gate on a seeded candidate (recorded mainnet transactions)"
+docker rm -f "$JCAND" >/dev/null 2>&1 || true
+# chain reads go to fixture-rpc.mjs on the candidate's own loopback: the journeys never touch a live chain
+docker run -d --name "$JCAND" --init --memory 768m --cpus 1 --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 --network "$GNET" \
+  -v "$SRC/team/scripts:/app/team/scripts:ro" -e NODE_ENV=test -e TEAM_DEV_LOGIN=1 -e TEAM_OWNER_SUB=design-owner -e TEAM_HASH_SALT=journeys -e TEAM_BASE_URL=http://$JCAND:8080 \
+  -e 'TEAM_RPC_TEMPLATE=http://127.0.0.1:8545/evm/{chainId}' \
+  "$REPO:$SHA" sh -c 'node team/scripts/seed-journeys.mjs /data && (node team/scripts/fixture-rpc.mjs --port 8545 &) && exec node team/server/app.mjs' >/dev/null
+healthy "$JCAND" || { docker logs --tail 30 "$JCAND"; say "journey candidate did not start"; finish 1; }
+mkdir -p "$RUN/journeys"; chmod 777 "$RUN/journeys"
+timeout -k 30 900 docker run --rm --init --memory 2g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
+  -v "$SRC/team/ops:/gate:ro" -v "$SRC:/src:ro" -v "$RUN/journeys:/out" "$IMG" node /gate/journeys.mjs --base "http://$JCAND:8080" --src /src --out /out > "$RUN/journeys.log" 2>&1 \
+  || { tail -40 "$RUN/journeys.log"; docker logs --tail 30 "$JCAND" > "$RUN/jcand.log" 2>&1; tail -15 "$RUN/jcand.log"; say "journey gate red"; finish 1; }
+say "$(tail -1 "$RUN/journeys.log")"
+docker rm -f "$JCAND" >/dev/null 2>&1 || true
 [ "$DRY" = 1 ] && { say "dry run: stopping before the swap"; finish 0; }
 
 say "swap (previous image: ${PREV:-none})"

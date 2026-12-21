@@ -5,7 +5,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 export const ROLES = ['owner', 'lead', 'staff', 'seo', 'ambassador']
-export const TEMPLATES = ['submission', 'listing', 'forum_post', 'sign_up', 'data_entry', 'social_share', 'seo_fix']
+// The last four are on-chain tasks: proof is a transaction hash, read on chain by onchain.mjs (never a screenshot).
+export const TEMPLATES = ['submission', 'listing', 'forum_post', 'sign_up', 'data_entry', 'social_share', 'seo_fix', 'core_launch', 'rh_swap', 'core_liquidity', 'kre8_launch']
 
 // Settings the owner can change in the portal. The rate starts at 0: no points turn into money until the owner sets it.
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -15,6 +16,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   points_signup: 10,
   points_post: 5,
   points_listing: 8,
+  points_onchain: 8,
   cap_points_day: 200,
   cap_points_month: 2000,
   cap_payout_month_usd: 0,
@@ -161,7 +163,7 @@ create table if not exists points (
   id integer primary key,
   ts integer not null,
   member_id integer not null,
-  kind text not null check (kind in ('signup','post','listing','adjust','payout','payout_return')),
+  kind text not null check (kind in ('signup','post','listing','onchain','adjust','payout','payout_return')),
   ref text not null,
   points integer not null,
   note text,
@@ -291,7 +293,35 @@ export function openDb(file = ':memory:') {
     ['tasks', 'require_text', 'text'], ['tasks', 'verify_kind', 'text'], ['tasks', 'verify_state', 'text'], ['tasks', 'verify_note', 'text'], ['tasks', 'verify_at', 'integer'], ['tasks', 'recheck_at', 'integer'], ['tasks', 'post_id', 'text'], ['tasks', 'post_at', 'integer'], ['tasks', 'verified_at', 'integer'],
     ['members', 'x_handle', 'text'], ['members', 'x_handle_at', 'integer'],
     ['payouts', 'basis', 'text'], ['payouts', 'currency', "text not null default 'USDC'"], ['listings', 'dead_at', 'integer'],
+    // 2026-12-21 on-chain tasks: where the chain check found the transaction and what it said.
+    ['tasks', 'chain_id', 'integer'], ['tasks', 'tx_hash', 'text'], ['tasks', 'chain_result', 'text'], ['tasks', 'explorer_url', 'text'], ['tasks', 'token', 'text'],
   ]
+  // 2026-12-21: points for on-chain tasks ('onchain'). SQLite cannot change a CHECK in place, so a database made
+  // before this release gets its points table rebuilt once, rows and ids kept, in one transaction.
+  const pointsSql = db.prepare("select sql from sqlite_master where type = 'table' and name = 'points'").get()?.sql ?? ''
+  if (!pointsSql.includes("'onchain'")) {
+    db.exec('begin immediate')
+    try {
+      db.exec(`create table points_next (
+  id integer primary key,
+  ts integer not null,
+  member_id integer not null,
+  kind text not null check (kind in ('signup','post','listing','onchain','adjust','payout','payout_return')),
+  ref text not null,
+  points integer not null,
+  note text,
+  unique (kind, ref)
+);
+insert into points_next (id, ts, member_id, kind, ref, points, note) select id, ts, member_id, kind, ref, points, note from points;
+drop table points;
+alter table points_next rename to points;
+create index if not exists points_member on points(member_id, ts);`)
+      db.exec('commit')
+    } catch (e) {
+      db.exec('rollback')
+      throw e
+    }
+  }
   for (const [t, c, def] of COLS) if (!db.prepare(`pragma table_info(${t})`).all().some((r) => r.name === c)) db.exec(`alter table ${t} add column ${c} ${def}`)
   db.exec(`create table if not exists product_copy (product text primary key, at integer not null, ok integer not null, title text, description text, image text, why text);
 create table if not exists site_marks (domain text primary key, at integer not null, file text, type text);
