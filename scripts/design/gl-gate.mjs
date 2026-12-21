@@ -57,6 +57,10 @@ export const SCREENS = [
   { key: 'downloads', path: '/downloads' },
   { key: 'explain', path: '/explain' },
   { key: 'ai-tools', path: '/ai-tools' },
+  // Gully Labs docs on Design System v2 (2026-12-21, #257): the docs.gullylabs.xyz home and the UI kit guide, drawn
+  // through their /preview/ paths so the gate reaches them on the main host.
+  { key: 'docs-home', path: '/preview/docs-home' },
+  { key: 'docs-ui-kit', path: '/preview/docs-ui-kit' },
 ]
 /** --home /preview/landing: where the home page lives on a local server (the root path needs the built SPA there). */
 const HOME = arg('home', '/')
