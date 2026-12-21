@@ -1,0 +1,58 @@
+{
+ "expect": "wrong_action",
+ "expectWhy": "a real liquidity REMOVAL (negative liquidityDelta): not proof of adding liquidity",
+ "action": "core_liquidity",
+ "chainId": 99901,
+ "event": "ModifyLiquidity",
+ "recordedAt": "2026-12-21T06:18:15.496Z",
+ "rpc": "railhaus gully-internal",
+ "tx": {
+  "hash": "0x407848656eabf7e188a1d8b92384f824350c5b9b5bbe36b29d803941f451a7e9",
+  "from": "0x5d0580911d84519eee05f257f941efe150ea1c27",
+  "to": "0xb943e41cb331722c21bd5905b7f3eec8abc8f040",
+  "blockNumber": "0x1acd791",
+  "value": "0x0"
+ },
+ "receipt": {
+  "transactionHash": "0x407848656eabf7e188a1d8b92384f824350c5b9b5bbe36b29d803941f451a7e9",
+  "status": "0x1",
+  "from": "0x5d0580911d84519eee05f257f941efe150ea1c27",
+  "to": "0xb943e41cb331722c21bd5905b7f3eec8abc8f040",
+  "blockNumber": "0x1acd791",
+  "logs": [
+   {
+    "address": "0x6d0721230b6bed4bc9eeb65e200b6f90c2c9aee6",
+    "topics": [
+     "0xf208f4912782fd25c7f114ca3723a2d5dd6f3bcc3ac8db5af63baa85f711d5ec",
+     "0x871dbc0d23802db4569e6364d430fddaf40afc708274d7eab1e4c5c84a9a12bd",
+     "0x000000000000000000000000b943e41cb331722c21bd5905b7f3eec8abc8f040"
+    ],
+    "data": "0x00000000000000000000000000000000000000000000000000000000000261d8000000000000000000000000000000000000000000000000000000000002bfd4fffffffffffffffffffffffffffffffffffffffffffffffe03654799ef9c2c450000000000000000000000000000000000000000000000000000000000000004",
+    "logIndex": "0x1"
+   },
+   {
+    "address": "0xb943e41cb331722c21bd5905b7f3eec8abc8f040",
+    "topics": [
+     "0x547f338f02d501a923ee4865857cad34ce600348ee714b1968240d63259bb02e",
+     "0x0000000000000000000000000000000000000000000000000000000000000004"
+    ],
+    "data": "0xfffffffffffffffffffffffffffffffffffffffffffffffe03654799ef9c2c450000000000000000000000000000000000000000000000000000000000000000",
+    "logIndex": "0x2"
+   },
+   {
+    "address": "0x148cd60a1841c19cec188a3dc5403af9ce8631a7",
+    "topics": [
+     "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+     "0x00000000000000000000000090c882d9c307c2bf7e961bc279b0929f92997dd4",
+     "0x0000000000000000000000005d0580911d84519eee05f257f941efe150ea1c27"
+    ],
+    "data": "0x000000000000000000000000000000000000000000000fbd96fcb13673d5cd0d",
+    "logIndex": "0x3"
+   }
+  ]
+ },
+ "block": {
+  "number": "0x1acd791",
+  "timestamp": "0x6b273b14"
+ }
+}

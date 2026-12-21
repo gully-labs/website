@@ -15,7 +15,8 @@ import { baseBlockNumber, readSafe, safeUsdcTransfers, usdcBalance } from './cha
 import * as pay from './pay.mjs'
 import { inviteMail, mailConfigured, receiptMail, saveMailKey, sendMail, setMailDataDir } from './mail.mjs'
 import { OridenLogin, oidcConfig, TX_COOKIE } from './oidc.mjs'
-import { publicProducts, SLUG_RENAMES } from './products.mjs'
+import { productById, publicProducts, SLUG_RENAMES } from './products.mjs'
+import { CHAIN_TEMPLATES, chainsFor, isChainTemplate } from './onchain.mjs'
 import { labsSafes } from './registry.mjs'
 import * as lst from './listings.mjs'
 import { MAX_PROOF_BYTES, PROOF_TYPES, proofPath, scanProof, storeProof } from './proof.mjs'
@@ -28,6 +29,12 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
 const SESSION_COOKIE = '__Host-team'
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', txt: 'text/plain; charset=utf-8', mp4: 'video/mp4', gif: 'image/gif', ico: 'image/x-icon' }
+/** On-chain task types for the task form: label, product, what counts as proof and the chains each runs on now. */
+const chainTaskTypes = () =>
+  Object.entries(CHAIN_TEMPLATES).map(([template, c]) => {
+    const p = productById(c.product)
+    return { template, label: c.label, product: p?.id ?? c.product, productName: p?.name ?? c.product, proof: c.proof, chains: chainsFor(template), open: chainsFor(template).length > 0 }
+  })
 const PAGE = /^\/(tasks|listings|posts|share|brand|week|pay|points|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
 
 export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (...a) => fetch(...a), lookup } = {}) {
@@ -53,8 +60,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   migrateSlugs(db, SLUG_RENAMES, now())
   const markJobs = new Set()
   const library = createLibrary(pick(env.TEAM_LIBRARY_DIR, '/library', path.join(DATA, 'library')))
-  const verifyTask = (id) => vf.verifySubmitted(db, now(), id, { award: core.award, audit: core.audit, fetchImpl, lookup })
-  const dueChecks = () => vf.runDueChecks(db, now(), { award: core.award, audit: core.audit, fetchImpl, lookup })
+  const verifyTask = (id) => vf.verifySubmitted(db, now(), id, { award: core.award, audit: core.audit, fetchImpl, lookup, env })
+  const dueChecks = () => vf.runDueChecks(db, now(), { award: core.award, audit: core.audit, fetchImpl, lookup, env })
   const connections = () => ({ oriden: cfg.enabled && !!cfg.clientId, tendra: false, base: !!env.TEAM_BASE_RPC, resend: mailConfigured() })
   const REG = labsSafes(env.TEAM_REGISTRY_FILE)
   // Listings: the catalog is seeded for every live product it fits (never an empty page); checks run on a timer.
@@ -340,7 +347,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const person = /^\/api\/people\/(\d+)$/.exec(p)
       const task = /^\/api\/tasks\/(\d+)$/.exec(p)
       const get = {
-        '/api/me': () => ({ member: core.me(me), csrf: sess.csrf, areas: areasFor(me), products: publicProducts() }),
+        '/api/me': () => ({ member: core.me(me), csrf: sess.csrf, areas: areasFor(me), products: publicProducts(), chainTasks: chainTaskTypes() }),
         '/api/home': () => ({ ...core.myHome(db, t, me), ...(me.role === 'owner' || me.role === 'lead' ? { alerts: core.alerts(db, t).reduce((a, x) => a + x.items.length, 0) } : {}) }),
         '/api/tasks': () => core.listTasks(db, t, me, { scope: q.scope }),
         '/api/assignable': () => core.assignable(db, me),
@@ -382,10 +389,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     if (isProof) {
       let name = null
       if (body.file) {
+        // a screenshot is never proof of an on-chain task: the chain is read instead (refused before any file check)
+        if (isChainTemplate(core.getTask(db, t, me, id).template)) return json(res, 400, { code: 'no_screenshots', message: 'A screenshot is not proof of an on-chain task. Send the transaction hash; the portal reads it on chain.' })
         const buf = Buffer.from(String(body.file), 'base64')
         const scan = scanProof(buf)
         if (!scan.ok) return json(res, 400, { code: 'bad_file', message: scan.why })
-        core.getTask(db, t, me, id)
         name = storeProof(PROOFS, buf, scan)
       }
       try {

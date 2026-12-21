@@ -1,0 +1,13 @@
+{
+  "name": "gullylabs-team",
+  "private": true,
+  "description": "team.gullylabs.xyz, the Gully Labs team portal. No dependencies: Node 24 built-ins only.",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test --test-force-exit scripts/test-*.mjs",
+    "sync:onchain": "node scripts/sync-onchain.mjs",
+    "check:onchain": "node scripts/sync-onchain.mjs --check",
+    "fixtures:chain": "node scripts/record-chain-fixtures.mjs --out scripts/fixtures/chain"
+  }
+}

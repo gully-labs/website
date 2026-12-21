@@ -9,6 +9,8 @@
 //             the product or carry the required text, and the post must be newer than the task.
 //   web       a forum or article page: it must name the product and link the product's domain (or carry the required
 //             text). A site that refuses scripts (403/429) goes to a reviewer.
+//   chain     Gully Core launches and pools, RouterHouse swaps, kre8 launches: the transaction is read on chain
+//             (onchain.mjs); a lead approves only what the chain check proved.
 //   hand      Discord, private groups and work with nothing public to read: "needs a reviewer", one-click approve.
 //
 // Anti-cheat: one X handle per member (unique), a post id counts once ever (used_posts), a task whose verified post was
@@ -16,6 +18,7 @@
 import { all, one, run, tx } from './db.mjs'
 import { checkPage, safeFetch } from './listings.mjs'
 import { productById } from './products.mjs'
+import { checkChain, isChainTemplate } from './onchain.mjs'
 
 const DAY = 86_400_000
 export const RECHECK_MS = 7 * DAY
@@ -25,6 +28,7 @@ const lc = (s) => String(s ?? '').trim().toLowerCase()
 
 /** What kind of check a task gets, from its type and the proof link. */
 export function kindFor(template, url) {
+  if (isChainTemplate(template)) return 'chain'
   let host = ''
   try {
     host = new URL(url).hostname.replace(/^www\.|^mobile\./, '').toLowerCase()
@@ -128,8 +132,12 @@ export async function readTelegram(url, { fetchImpl = fetch, lookup } = {}) {
  * The check itself, for one task row and its proof link. Pure apart from the reads. ->
  *   { state: 'holding'|'verified'|'failed'|'error'|'needs_review'|'gone', note, postId?, postAt?, recheckAt? }
  */
-export async function checkTask(t, member, { fetchImpl, lookup, now = Date.now() } = {}) {
+export async function checkTask(t, member, { fetchImpl, lookup, env, now = Date.now() } = {}) {
   const kind = kindFor(t.template, t.proof_url)
+  if (kind === 'chain') {
+    const c = await checkChain(t, member, t.proof_url, { fetchImpl, env, now })
+    return { kind, state: c.state, note: c.note, chain: c, postId: c.state === 'verified' ? `tx:${c.chainId}:${c.txHash}` : null, postAt: c.blockAt ?? null }
+  }
   const p = productById(t.product)
   if (kind === 'hand') return { kind, state: 'needs_review', note: /discord/i.test(t.proof_url ?? '') ? 'Discord has no public link to read. A reviewer checks it.' : 'Nothing public to read for this kind of task. A reviewer checks it.' }
   if (kind === 'x') {
@@ -175,27 +183,34 @@ const defaultNeed = (p) => (p?.url ? new URL(p.url).hostname.replace(/^www\./, '
  * Runs the check for one submitted task and writes the outcome. award(db, now, memberId, kind, ref) pays points;
  * audit(db, now, actorId, action, target, detail) logs. Returns the outcome.
  */
-export async function verifySubmitted(db, now, taskId, { award, audit, fetchImpl, lookup } = {}) {
+export async function verifySubmitted(db, now, taskId, { award, audit, fetchImpl, lookup, env } = {}) {
   const t = one(db, 'select * from tasks where id = ?', Number(taskId))
   if (!t || t.status !== 'submitted' || !t.proof_url) return null
   if (kindFor(t.template, t.proof_url) === 'listing') return null // the listing check owns these
   const m = one(db, 'select * from members where id = ?', t.assignee_id)
   if (!m) return null
-  const out = await checkTask(t, m, { fetchImpl, lookup, now })
+  const out = await checkTask(t, m, { fetchImpl, lookup, env, now })
   return tx(db, () => {
     const fresh = one(db, 'select * from tasks where id = ?', t.id)
     if (fresh.status !== 'submitted' || fresh.proof_url !== t.proof_url) return null
     if (out.postId) {
-      const used = one(db, 'select * from used_posts where post_id = ?', out.postId)
+      // counted once: a used_posts row, or another task already holding this post (rows made before used_posts)
+      const used = one(db, 'select * from used_posts where post_id = ?', out.postId) ?? one(db, 'select id as task_id from tasks where post_id = ? and id != ?', out.postId, t.id)
       if (used && used.task_id !== t.id) {
         out.state = 'failed'
-        out.note = 'This post was already sent in for another task. One post counts once.'
+        out.note = out.kind === 'chain' ? 'This transaction was already sent in for another task. One transaction counts once.' : 'This post was already sent in for another task. One post counts once.'
+        if (out.chain) out.chain = { ...out.chain, result: 'used' }
         out.postId = null
       }
     }
     if (out.postId && (out.state === 'holding' || out.state === 'verified')) run(db, 'insert or ignore into used_posts (post_id, member_id, task_id, at, state) values (?,?,?,?,?)', out.postId, t.assignee_id, t.id, now, out.state)
     run(db, 'update tasks set verify_kind = ?, verify_state = ?, verify_note = ?, verify_at = ?, recheck_at = ?, post_id = coalesce(?, post_id), post_at = coalesce(?, post_at) where id = ?', out.kind, out.state, out.note, now, out.recheckAt ?? null, out.state === 'holding' || out.state === 'verified' ? out.postId ?? null : null, out.postAt ?? null, t.id)
-    if (out.state === 'verified') approveVerified(db, now, t, { award, audit })
+    if (out.kind === 'chain') {
+      const c = out.chain ?? {}
+      run(db, 'update tasks set chain_id = coalesce(?, chain_id), tx_hash = coalesce(?, tx_hash), chain_result = ?, explorer_url = ?, token = coalesce(?, token), verified_at = ? where id = ?', c.chainId ?? null, c.txHash ?? null, c.result ?? null, c.explorer ?? null, c.token ?? null, out.state === 'verified' ? now : null, t.id)
+    }
+    // An on-chain task waits for a lead's one-click approve once the chain proved it (the lead sees the explorer link).
+    if (out.state === 'verified' && out.kind !== 'chain') approveVerified(db, now, t, { award, audit })
     else if (out.state === 'failed') {
       // sent back with the check's own reason: the member fixes it and sends again
       run(db, "update tasks set status = 'rejected', decided_by = null, decided_at = ?, reject_reason = ? where id = ?", now, out.note, t.id)
@@ -216,7 +231,7 @@ function approveVerified(db, now, t, { award, audit }) {
  * The 7-day read of held X posts (and a retry of checks X or a site could not answer). A post still up is approved and
  * paid; a post that is gone closes the task for good.
  */
-export async function runDueChecks(db, now, { award, audit, fetchImpl, lookup, limit = 30 } = {}) {
+export async function runDueChecks(db, now, { award, audit, fetchImpl, lookup, env, limit = 30 } = {}) {
   const out = []
   const held = all(db, "select * from tasks where status = 'submitted' and verify_state = 'holding' and recheck_at <= ? order by recheck_at limit ?", now, limit)
   for (const t of held) {
@@ -246,7 +261,7 @@ export async function runDueChecks(db, now, { award, audit, fetchImpl, lookup, l
       run(db, "update tasks set verify_state = 'needs_review', verify_note = coalesce(verify_note, '') || ' Tried for a day; a reviewer checks it.' where id = ?", r.id)
       continue
     }
-    out.push({ id: r.id, ...(await verifySubmitted(db, now, r.id, { award, audit, fetchImpl, lookup })) })
+    out.push({ id: r.id, ...(await verifySubmitted(db, now, r.id, { award, audit, fetchImpl, lookup, env })) })
   }
   return out
 }
