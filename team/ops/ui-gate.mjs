@@ -27,7 +27,7 @@ const OUT = arg('--out', '/out')
 const ONLY = arg('--only', '') ? new Set(arg('--only').split(',')) : null
 fs.mkdirSync(OUT, { recursive: true })
 const SCREENS = {
-  owner: [['today', '/'], ['tasks', '/tasks'], ['review', '/tasks/review'], ['listings', '/listings'], ['posts', '/posts'], ['share-owner', '/share'], ['seo', '/seo'], ['people', '/people'], ['payruns', '/payouts'], ['accounting', '/accounting'], ['register', '/accounting/register'], ['settings', '/settings'], ['brand', '/brand'], ['brand-rh', '/brand/routerhouse'], ['brand-gc', '/brand/gullycore?kind=banner'], ['week', '/week'], ['pay', '/pay'], ['claims-owner', '/claims'], ['audit', '/audit'], ['terms', '/terms'], ['me-owner', '/me']],
+  owner: [['today', '/'], ['tasks', '/tasks'], ['review', '/tasks/review'], ['listings', '/listings'], ['posts', '/posts'], ['share-owner', '/share'], ['seo', '/seo'], ['people', '/people'], ['payruns', '/payouts'], ['payrun', '/payouts/1'], ['accounting', '/accounting'], ['register', '/accounting/register'], ['settings', '/settings'], ['brand', '/brand'], ['brand-rh', '/brand/routerhouse'], ['brand-gc', '/brand/gullycore?kind=banner'], ['week', '/week'], ['pay', '/pay'], ['claims-owner', '/claims'], ['audit', '/audit'], ['terms', '/terms'], ['me-owner', '/me']],
   amb: [['amb-today', '/'], ['amb-tasks', '/tasks'], ['points', '/points'], ['claims', '/claims'], ['share', '/share'], ['amb-week', '/week'], ['amb-brand', '/brand/gullycore'], ['me', '/me']],
   staff: [['staff-today', '/'], ['staff-me', '/me']],
 }
