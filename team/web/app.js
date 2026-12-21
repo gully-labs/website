@@ -87,8 +87,8 @@ document.addEventListener('click', (e) => {
 const NAV = [
   ['Work', [['home', '/', 'Today', 'house'], ['tasks', '/tasks', 'Tasks', 'circle-check'], ['listings', '/listings', 'Listings', 'globe'], ['posts', '/posts', 'Forum posts', 'message-circle'], ['share', '/share', 'Share kit', 'share-2'], ['seo', '/seo', 'SEO', 'search']]],
   ['Team', [['week', '/week', 'Weekly', 'chart-bar'], ['brand', '/brand', 'Brand library', 'package']]],
-  ['Pay', [['points', '/points', 'Points and pay', 'coins']]],
-  ['Admin', [['people', '/people', 'People', 'users'], ['payouts', '/payouts', 'Pay runs', 'wallet'], ['pay', '/pay', 'Pay settings', 'sliders-horizontal'], ['accounting', '/accounting', 'Accounting', 'receipt'], ['settings', '/settings', 'Settings', 'settings'], ['audit', '/audit', 'Audit log', 'shield-check']]],
+  ['Pay', [['points', '/points', 'Points and pay', 'coins'], ['pay', '/pay', 'Pay settings', 'sliders-horizontal']]],
+  ['Admin', [['people', '/people', 'People', 'users'], ['payouts', '/payouts', 'Pay runs', 'wallet'], ['accounting', '/accounting', 'Accounting', 'receipt'], ['settings', '/settings', 'Settings', 'settings'], ['audit', '/audit', 'Audit log', 'shield-check']]],
   ['Help', [['terms', '/terms', 'Ambassador terms', 'book-open'], ['help', 'mailto:team@gullylabs.xyz', 'Help', 'mail']]],
 ]
 // Phone tabs: Today, Tasks, Points (pay for employees), Share, More. Everything else is in the More sheet.
@@ -1198,10 +1198,10 @@ async function pageMe() {
     <div class="card"><h2>${ic('shield-check')}Wallet history</h2>${hist.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>Wallet</th><th></th><th>Proof</th></tr></thead>${body12(hist)}</table></div>${moreBtn(hist.length)}` : empty('No wallet signed yet.')}</div>
   </div><div class="stack">
 <section class="card" id="xhandle"><div class="wc-h"><img src="/brand/marks/x-white.png" alt="" width="20" height="20" class="pmark on-dark"><img src="/brand/marks/x-black.png" alt="" width="20" height="20" class="pmark on-light"><h2>Your X handle</h2>${tip('Only posts from this handle count for your X tasks. One handle per person; it cannot change while a post is held.', 'About the X handle')}${m.xHandle ? `<span class="chip good sp">${ic('check')}@${esc(m.xHandle)}</span>` : `<span class="chip warn sp">${ic('circle-alert')}Not linked</span>`}</div><div class="row xh"><label class="f grow">Handle<input name="xhandle" value="${esc(m.xHandle ?? '')}" placeholder="@yourname" autocomplete="off" spellcheck="false"></label><button class="btn" data-xsave>${ic('check')}Save</button></div></section>
-    <div class="card"><h2>${ic('layers')}Everything here</h2><nav class="list navgrid" aria-label="All pages">${links}<a class="item" href="/terms" data-link><span class="ic">${ic('book-open')}</span><span class="t">Ambassador terms</span>${ic('arrow-right')}</a></nav></div>
     <div class="card"><h2>${ic('mail')}Help</h2><div class="list"><a class="item" href="mailto:team@gullylabs.xyz"><span class="ic">${ic('mail')}</span><span><span class="t">Ask the team</span><span class="s">team@gullylabs.xyz</span></span>${ic('arrow-right')}</a><button class="item" data-tour><span class="ic">${ic('play')}</span><span><span class="t">Take the tour</span><span class="s">Five steps over the menu</span></span>${ic('arrow-right')}</button><a class="item" href="mailto:team@gullylabs.xyz?subject=Team%20portal%3A%20problem"><span class="ic">${ic('circle-alert')}</span><span><span class="t">Report a problem</span><span class="s">Say what you did and what you saw</span></span>${ic('arrow-right')}</a></div></div>
     <div class="card stack"><h2>${ic('settings')}Look</h2>${themeSeg()}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div>
-  </div></div>`
+  </div></div>
+  <div class="card" style="margin-top:12px"><h2>${ic('layers')}Everything here</h2><nav class="list navgrid" aria-label="All pages">${links}<a class="item" href="/terms" data-link><span class="ic">${ic('book-open')}</span><span class="t">Ambassador terms</span>${ic('arrow-right')}</a></nav></div>`
 }
 async function signWallet(address, signer) {
   const ch = await api('/api/wallet/challenge', { address })
