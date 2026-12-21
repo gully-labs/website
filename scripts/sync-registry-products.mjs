@@ -36,6 +36,13 @@ const out = {
     // chain states as the registry has them (live | beta | testnet | devnet | soon | off): the page's status chip is
     // checked against them (a product is not called Live when no chain of it is live).
     chains: typeof p.chains === 'string' ? ['derived'] : [...new Set(Object.values(p.chains ?? {}))].sort(),
+    // for the team portal's listing kit and catalog: chain ids that are live, public links and socials, and whether the
+    // product has packages, an agent skill or an MCP server (which directories it fits)
+    liveChains: typeof p.chains === 'object' && p.chains ? Object.entries(p.chains).filter(([, v]) => v === 'live').map(([k]) => Number(k)).filter(Boolean).sort((x, y) => x - y) : [],
+    links: Object.fromEntries(Object.entries({ app: p.domains?.app, developer: p.domains?.developer, ...(p.socials ?? {}) }).filter(([k, v]) => !k.startsWith('$') && typeof v === 'string' && /^https:\/\//.test(v))),
+    npm: Array.isArray(p.npm) && p.npm.some((x) => x.published),
+    agentSkill: p.agentSkill?.status === 'live',
+    mcp: (p.hosts ?? []).map((h) => h.url).find((u) => /^https:\/\/mcp\./.test(u ?? '')) ?? null,
   })),
 }
 fs.writeFileSync(new URL('../server/data/registry-products.json', import.meta.url), JSON.stringify(out, null, 1) + '\n')

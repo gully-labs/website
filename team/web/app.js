@@ -124,7 +124,7 @@ function frame(inner) {
   <div class="page"><header class="top"><a href="/" data-link aria-label="Gully Labs team, Today"><img src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" class="logo on-dark"><img src="/brand/marks/labs-logotype-color.svg" alt="" class="logo on-light"></a><a class="top-who" href="/me" data-link aria-label="Me: ${esc(whoName())}, ${ROLE[state.me.role]}">${avatar(whoName(), true)}</a></header>
   <main id="main">${inner}</main></div>
   <nav class="tabbar" aria-label="Main">${TABS().map(([href, label, icon]) => `<a href="${href}" data-link ${isCurrent(href.split('#')[0]) ? 'aria-current="page"' : ''}>${ic(icon)}<span>${label}</span></a>`).join('')}<button type="button" data-more aria-haspopup="dialog">${ic('menu')}<span>More</span></button></nav>
-  <div class="sheet" id="more" role="dialog" aria-modal="true" aria-label="All pages"><div class="veil" data-close></div><div class="panel">${who}<nav class="nav" aria-label="All pages">${navGroups(badges)}</nav><div class="sheet-foot">${themeSeg()}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div></div></div>
+  <div class="sheet" id="more" role="dialog" aria-modal="true" aria-label="All pages"><div class="veil" data-close></div><div class="panel">${who}<nav class="nav" aria-label="All pages">${navGroups(badges)}</nav><div class="sheet-foot"><button class="btn" data-tour>${ic('play')}Take the tour</button>${themeSeg()}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div></div></div>
 </div>`
 }
 document.addEventListener('click', (e) => {
@@ -329,6 +329,30 @@ const formData = (root) => Object.fromEntries($$('[name]', root).map((el) => [el
 const productSelect = (name = 'product', sel = '') => `<select name="${name}">${state.products.map((p) => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>`
 const dueInput = () => `<input type="date" name="due">`
 const dueTs = (v) => (v ? Date.parse(`${v}T23:59:00-08:00`) : null)
+// "?" next to a hard word or field: a small popover in plain words. Click or Enter opens it, Escape or a click outside closes.
+const tip = (text, label = 'What is this?') => `<span class="tipw"><button type="button" class="tip" data-tip aria-expanded="false" aria-label="${esc(label)}">?</button><span class="tip-pop" role="tooltip" hidden>${text}</span></span>`
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tip]')
+  for (const o of $$('[data-tip][aria-expanded="true"]')) if (o !== b) (o.setAttribute('aria-expanded', 'false'), (o.nextElementSibling.hidden = true))
+  if (!b) return
+  e.preventDefault()
+  const open = b.getAttribute('aria-expanded') !== 'true'
+  b.setAttribute('aria-expanded', String(open))
+  b.nextElementSibling.hidden = !open
+})
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') for (const o of $$('[data-tip][aria-expanded="true"]')) (o.setAttribute('aria-expanded', 'false'), (o.nextElementSibling.hidden = true))
+})
+// A short "How this works" on each page that needs one: closed by default, three or four steps.
+const HOWTO = {
+  tasks: ['Take a task from "Open to take", or do the ones given to you.', 'Do the work, then send the link (and a screenshot if it asks).', 'A reviewer approves it or sends it back with a reason. Approved work counts to your week.'],
+  listings: ['Pick a site and press Start. It is yours and locked for everyone else.', 'Copy each field from the kit into the site. The logo files are the official ones.', 'Paste the link of your listing. The portal reads it, marks it live and pays the points. It looks again every week.'],
+  posts: ['Pick an approved text and press "Post this".', 'Post it on the site you named, word for word.', 'Send the link in the task. One text goes on one site once.'],
+  share: ['Copy your own link for a product. Every click and sign-up through it counts to you.', 'Use the approved banners and videos as they are.', 'Sign-ups count once the new account does its first real action.'],
+  seo: ['Each product has keywords with the position you last saw.', 'Open a page fix and tick the checklist as you go.', 'Add backlinks when you find them; they are checked by hand for now.'],
+  points: ['Points come from verified sign-ups, approved posts and listings.', 'They wait out the hold, then count towards the monthly run.', 'You are paid in USDC on Base to the wallet you proved on Me.'],
+}
+const howto = (k) => `<details class="howto"><summary>${ic('info')}How this works</summary><ol>${HOWTO[k].map((x) => `<li>${x}</li>`).join('')}</ol></details>`
 const copyBtn = (text, label = 'Copy') => `<button class="btn sm" data-copy="${esc(text)}">${ic('copy')}${label}</button>`
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-copy]')
@@ -394,6 +418,56 @@ function sparkSvg(vals, label) {
   const pts = vals.map((v, i) => `${((i / Math.max(1, vals.length - 1)) * (w - 4) + 2).toFixed(1)},${(22 - (v / hi) * 18).toFixed(1)}`).join(' ')
   return `<svg class="spk" viewBox="0 0 ${w} 24" width="${w}" height="24" role="img" aria-label="${esc(label)}, last ${vals.length} days: ${vals.join(', ')}"><polyline points="${pts}" fill="none" stroke="var(--gl-series-1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pts.split(' ').pop().split(',')[0]}" cy="${pts.split(' ').pop().split(',')[1]}" r="2.5" fill="var(--gl-series-1)"/></svg>`
 }
+// Getting started: the first four things, each ticked from what the person really did. Hidden once done or dismissed.
+function started(st) {
+  if (!st) return ''
+  const items = [
+    ['wallet', 'Prove your payout wallet', '/me#wallet', 'wallet'],
+    ['task', 'Send in your first task', '/tasks/open', 'circle-check'],
+    ...(state.areas.listings ? [['listing', 'Take your first listing', '/listings', 'globe']] : []),
+    ['share', 'Share your own link', '/share', 'share-2'],
+  ]
+  const done = items.filter(([k]) => st[k]).length
+  return `<section class="card started" aria-labelledby="gs-h"><div class="sw-head">${ring(done, items.length)}<div class="grow"><h2 id="gs-h">Getting started</h2><p class="hint">${items.length - done} left. Each one ticks itself when you do it.</p></div><button class="btn sm" data-tour>${ic('play')}Take the tour</button><button class="icon-btn" data-hidestarted aria-label="Hide getting started" title="Hide">${ic('x')}</button></div>
+  <div class="gs">${items.map(([k, label, href, icon]) => `<a class="gsi ${st[k] ? 'ok' : ''}" href="${href}" data-link><span class="ic">${ic(st[k] ? 'check' : icon)}</span><span>${label}</span></a>`).join('')}</div></section>`
+}
+// The first sign-in tour: five short steps over the real menu, skippable, never again unless started from Help.
+const TOUR = () => [
+  ['house', 'Today', 'Your next task, your day and what the team got done this week. Start here each day.', '/'],
+  ['circle-check', 'Tasks', 'Take open work, send the link when it is done, and see what is waiting for review.', '/tasks'],
+  state.areas.listings ? ['globe', 'Listings', 'Pick a site, press Start, copy the ready kit. Paste your listing link and the portal checks it for you.', '/listings'] : ['message-circle', 'Forum posts', 'Approved texts, ready to copy. Each text goes on one site once.', '/posts'],
+  ['share-2', 'Share kit', 'Your own links and the approved banners. Clicks and sign-ups through your links count to you.', '/share'],
+  ['wallet', 'Me', 'Prove your payout wallet with a free signature. Help and this tour are in the menu and on Me.', '/me'],
+]
+function tour(i = 0) {
+  const steps = TOUR()
+  const [icon, title, text, href] = steps[i]
+  $$('.tour-hi').forEach((x) => x.classList.remove('tour-hi'))
+  $$(`.rail .nav a[href="${href}"], .tabbar a[href="${href}"]`).forEach((x) => x.classList.add('tour-hi'))
+  const d = dialog(`${ic(icon)}${title}`, `<p class="tour-t">${text}</p><div class="tour-dots" aria-label="Step ${i + 1} of ${steps.length}">${steps.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`, `<button class="btn" data-tskip>Skip the tour</button><span class="sp"></span>${i ? `<button class="btn" data-tprev>${ic('arrow-left')}Back</button>` : ''}<button class="btn pri" data-tnext>${i === steps.length - 1 ? `${ic('check')}Done` : `${ic('arrow-right')}Next`}</button>`)
+  d.classList.add('tour')
+  $('[data-tnext]', d).focus()
+  const finish = () => {
+    $$('.tour-hi').forEach((x) => x.classList.remove('tour-hi'))
+    d.classList.remove('tour')
+    state.me.tourDone = true
+    api('/api/me/onboarding', { tour: true }).catch(() => {})
+  }
+  d.addEventListener('close', finish, { once: true })
+  d.onclick = (ev) => {
+    if (ev.target.closest('[data-tskip]')) return d.close()
+    if (ev.target.closest('[data-tprev]')) return (d.removeEventListener('close', finish), tour(i - 1))
+    if (ev.target.closest('[data-tnext]')) {
+      if (i === steps.length - 1) return d.close()
+      d.removeEventListener('close', finish)
+      tour(i + 1)
+    }
+  }
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-tour]')) return ($('#more')?.classList.remove('on'), tour(0))
+  if (e.target.closest('[data-hidestarted]')) return act(() => api('/api/me/onboarding', { hideStarted: true }), 'Hidden. The tour stays in Help.', render)
+})
 async function pageHome() {
   const [home, tasks] = await Promise.all([api('/api/home'), api('/api/tasks')])
   state.badges = { toReview: home.toReview, payoutsWaiting: home.payoutsWaiting }
@@ -409,6 +483,7 @@ async function pageHome() {
     : empty('No approved work this week yet.')
   return `${head('Today', `${home.tasks.overdue ? `${home.tasks.overdue} overdue. ` : ''}Times are Pacific.`, state.areas.manage ? `<button class="btn" data-newtask>${ic('plus')}New task</button>` : '')}
   ${nextUp(todo[0], home)}
+  ${started(home.started)}
   <div class="grid g4 tiles">
     ${tile('clock', 'Due today', dueToday, dueToday ? `${home.tasks.overdue} overdue` : 'Nothing due today')}
     ${tile('eye', 'In review', home.tasks.submitted, home.tasks.submitted ? 'Waiting for a reviewer' : 'Nothing sent for review')}
@@ -465,7 +540,7 @@ async function pageTasks(sub) {
   const base = location.pathname
   const chips = types.length > 1 ? `<div class="row chips" role="group" aria-label="Task type"><a class="chip ${type ? '' : 'acc'}" href="${base}" data-link>${ic('layers')}All</a>${types.map((k) => `<a class="chip ${type === k ? 'acc' : ''}" href="${base}?type=${k}" data-link>${ic((TEMPLATE[k] ?? [])[1] ?? 'circle-check')}${(TEMPLATE[k] ?? [k])[0]}</a>`).join('')}</div>` : ''
   const rows = tasks.filter((x) => !type || x.template === type).map(taskRow)
-  return `${head('Tasks', overdue ? `${overdue} overdue.` : '', state.areas.manage ? `<button class="btn pri" data-newtask>${ic('plus')}New task</button>` : '')}${tabs(t)}${chips}${scope === 'review' && rows.length ? `<p class="hint keys">${ic('info')}Keys: J and K move, Enter opens, A approves, R sends back.</p>` : ''}
+  return `${head('Tasks', overdue ? `${overdue} overdue.` : '', state.areas.manage ? `<button class="btn pri" data-newtask>${ic('plus')}New task</button>` : '')}${howto('tasks')}${tabs(t)}${chips}${scope === 'review' && rows.length ? `<p class="hint keys">${ic('info')}Keys: J and K move, Enter opens, A approves, R sends back.</p>` : ''}
   <div class="card"><div class="list">${rows.length ? rows.slice(0, 12).join('') + (rows.length > 12 ? `<div data-rest hidden class="list" style="border-top:1px solid var(--line)">${rows.slice(12).join('')}</div>` : '') : empty(none)}</div>${moreBtn(rows.length)}</div>`
 }
 document.addEventListener('click', (e) => {
@@ -567,31 +642,126 @@ async function newTask() {
 }
 
 /* ---------------------------------------------------------------- listings */
+const sitemark = (site) => `<img class="smark" src="/sitemark/${esc(site)}" alt="" width="28" height="28" loading="lazy">`
+const LSTATUS = { todo: ['Not listed', '', 'circle-help'], assigned: ['Being listed', 'acc', 'user'], submitted: ['Link sent, checking', 'warn', 'clock'], live: ['Live', 'good', 'check'], rejected: ['Sent back', 'bad', 'circle-alert'] }
+const lchip = (l) => {
+  if (l.status === 'live' && l.check?.state === 'gone') return `<span class="chip bad">${ic('circle-alert')}Gone from the site</span>`
+  const [t, k, i] = LSTATUS[l.status] ?? [l.status, '', 'info']
+  return `<span class="chip ${k}">${ic(i)}${t}</span>`
+}
+const LKIND = { launch: 'Launch site', saas: 'Software reviews', company: 'Company profile', crypto: 'Crypto directory', chain: 'Chain ecosystem', dev: 'Developer directory', ai: 'AI directory', directory: 'Directory' }
+const followChip = (l) => (l.check?.dofollow == null ? '' : l.check.dofollow ? `<span class="chip good">${ic('link')}Follow link</span>` : `<span class="chip">${ic('link')}Nofollow</span>`)
 async function pageListings() {
-  const sel = new URLSearchParams(location.search).get('product') ?? ''
+  const q = new URLSearchParams(location.search)
+  const sel = q.get('product') ?? ''
+  const show = q.get('show') ?? 'open'
   const all = await api('/api/listings')
-  const list = sel ? all.filter((l) => l.product === sel) : all
-  const prods = [...new Set(all.map((l) => l.product))]
-  const meters = prods.map((p) => {
+  const prods = [...new Set(all.map((l) => l.product))].sort((a, b) => product(a).name.localeCompare(product(b).name))
+  const inProd = sel ? all.filter((l) => l.product === sel) : all
+  const SHOW = { open: ['Open to take', (l) => l.status === 'todo' || l.status === 'rejected'], mine: ['Mine', (l) => l.mine], live: ['Live', (l) => l.status === 'live'], all: ['All', () => true] }
+  const rank = (l) => (l.mine && l.status !== 'live' ? 0 : l.status === 'rejected' ? 1 : l.status === 'todo' ? 2 : l.status === 'submitted' ? 3 : l.status === 'assigned' ? 4 : 5)
+  const list = inProd.filter(SHOW[show]?.[1] ?? (() => true)).sort((a, b) => rank(a) - rank(b) || product(a.product).name.localeCompare(product(b.product).name) || a.siteName.localeCompare(b.siteName))
+  const prog = prods.map((p) => {
     const mine = all.filter((l) => l.product === p)
     const live = mine.filter((l) => l.status === 'live').length
-    return `<a class="card" href="/listings?product=${p}" data-link style="text-decoration:none;color:inherit"><div class="row">${pchip(p)}<span class="sp mono">${live} / ${mine.length}</span></div><div class="meter" style="margin-top:10px" role="img" aria-label="${live} of ${mine.length} listed"><i style="width:${mine.length ? (live / mine.length) * 100 : 0}%"></i></div></a>`
+    return `<a class="pg ${sel === p ? 'on' : ''}" href="/listings?product=${p}&show=${show}" data-link aria-label="${esc(product(p).name)}: ${live} of ${mine.length} live">${pmark(p)}<span class="pgn">${esc(product(p).name)}</span><span class="mono">${live}/${mine.length}</span><span class="meter"><i style="width:${mine.length ? (live / mine.length) * 100 : 0}%"></i></span></a>`
   })
-  const rows = list.map((l) => `<tr><td>${l.submitUrl ? `<a href="${esc(l.submitUrl)}" target="_blank" rel="noopener noreferrer">${esc(l.siteName)}</a>` : esc(l.siteName)}<div class="muted" style="font-size:12px">${esc(l.site)}</div></td><td>${pchip(l.product)}</td><td>${chip(l.status)}</td><td style="text-align:right">${l.status === 'todo' || l.status === 'rejected' ? `<button class="btn sm" data-claim="${l.id}">${ic('plus')}Take it</button>` : l.liveUrl ? `<a class="btn sm" href="${esc(l.liveUrl)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}Open</a>` : ''}</td></tr>`)
-  return `${head('Listings', 'One listing per site and product. A site someone has is locked for everyone else.', state.areas.manage ? `<button class="btn" data-addlistings>${ic('plus')}Add sites</button>` : '')}
-  <div class="stack">${meters.length ? `<div class="grid g4">${meters.join('')}</div>` : ''}
-  <div class="card"><div class="row" style="margin-bottom:8px"><h2>${ic('globe')}${sel ? esc(product(sel).name) : 'All products'}</h2>${sel ? `<a class="btn sm sp" href="/listings" data-link>${ic('x')}Show all</a>` : ''}</div>
-  ${rows.length ? `<div class="scroll"><table><thead><tr><th>Site</th><th>Product</th><th>Status</th><th></th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('No listing sites yet.', state.areas.manage ? `<button class="btn sm" data-addlistings>${ic('plus')}Add sites</button>` : '')}</div></div>`
+  const lact = (l) =>
+    l.status === 'live' && l.liveUrl
+      ? `<a class="btn sm" href="${esc(l.liveUrl)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}Open</a>`
+      : l.mine || l.status === 'todo' || l.status === 'rejected'
+        ? `<button class="btn sm ${l.mine ? '' : 'pri'}" data-lstart="${l.id}">${ic(l.mine ? 'arrow-right' : 'play')}${l.mine ? 'Continue' : 'Start'}</button>`
+        : state.areas.manage
+          ? `<button class="btn sm" data-lstart="${l.id}">${ic('eye')}View</button>`
+          : ''
+  const rows = list.map((l) => `<div class="lrow">${sitemark(l.site)}<span class="ln"><b>${esc(l.siteName)}</b><small>${esc(l.site)}</small></span><span class="lm">${sel ? '' : pchip(l.product)}<span class="chip">${esc(LKIND[l.kind] ?? l.kind)}</span>${followChip(l)}</span><span class="ls">${lchip(l)}${l.claimedBy && !l.mine && l.status !== 'live' ? `<small>${esc(l.claimedBy)} has it</small>` : ''}</span><span class="la">${lact(l)}</span></div>`)
+  const tabsL = Object.entries(SHOW).map(([k, [label]]) => [`/listings?${new URLSearchParams({ ...(sel ? { product: sel } : {}), show: k })}`, `${label} ${inProd.filter(SHOW[k][1]).length}`, { open: 'search', mine: 'user', live: 'check', all: 'layers' }[k], k === show])
+  return `${head('Listings', 'Pick a site, copy the kit, paste your listing link. The portal checks it and pays the points.', state.areas.manage ? `<button class="btn" data-addlistings>${ic('plus')}Add sites</button>` : '')}${howto('listings')}
+  <div class="pgs">${prog.join('')}</div>
+  <label class="f pgsel">Product<select data-lprod>${[['', `All products (${all.filter((l) => l.status === 'live').length}/${all.length} live)`], ...prods.map((p) => [p, `${product(p).name} (${all.filter((l) => l.product === p && l.status === 'live').length}/${all.filter((l) => l.product === p).length} live)`])].map(([v, t]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+  <nav class="tabs" aria-label="Show">${tabsL.map(([href, label, icon, on]) => `<a href="${esc(href)}" data-link ${on ? 'aria-current="page"' : ''}>${ic(icon)}${label}</a>`).join('')}</nav>
+  <div class="card">${sel ? `<div class="row" style="margin-bottom:8px"><h2>${pmark(sel)}${esc(product(sel).name)}</h2><a class="btn sm sp" href="/listings?show=${show}" data-link>${ic('x')}All products</a></div>` : ''}${rows.length ? `<div class="lrows">${rows.slice(0, 12).join('')}${rows.length > 12 ? `<div data-rest hidden class="lrows">${rows.slice(12).join('')}</div>` : ''}</div>${moreBtn(rows.length)}` : empty(show === 'mine' ? 'You have no listings yet. Start one from Open to take.' : show === 'live' ? 'Nothing live here yet.' : 'Every site here is taken. Check Mine, or ask for more sites.', show === 'open' ? '' : `<a class="btn sm" href="/listings?show=open" data-link>${ic('search')}Open to take</a>`)}</div>`
 }
+// The listing kit: four steps in one window. Numbers are the real order of the work.
+const LSTEPS = ['About the site', 'Your kit', 'Submit it', 'Paste the link']
+async function openListing(id, at = null) {
+  const k = await act(() => api(`/api/listings/${id}/kit`))
+  if (!k) return
+  const l = k.listing
+  const s = k.site ?? { name: l.siteName, domain: l.site, steps: ['Open the site and find its submit page.', 'Fill in the fields from the kit.', 'Submit, then paste the listing link here.'], audience: '', effortMin: null, eligibility: '', logo: '' }
+  const mineNow = l.mine
+  let step = at ?? (l.status === 'submitted' || l.status === 'live' ? 3 : mineNow ? 1 : 0)
+  const fieldRow = (f) => `<div class="kf"><span class="kl">${esc(f.label)}${f.value ? '' : tip(esc(f.source))}</span>${f.value ? `<span class="kv">${esc(f.value)}</span>${copyBtn(f.value)}` : `<span class="kv muted">Not read. ${esc(f.source)}</span><span></span>`}</div>`
+  const all = k.fields.filter((f) => f.value).map((f) => `${f.label}: ${f.value}`).join('\n')
+  const body = () => {
+    const panes = [
+      `<div class="kpane"><div class="row">${sitemark(l.site)}<div><b>${esc(s.name)}</b><div class="muted">${esc(s.domain)}</div></div></div>
+        <dl class="kmeta">${s.audience ? `<dt>Who reads it</dt><dd>${esc(s.audience)}</dd>` : ''}${s.effortMin ? `<dt>Time</dt><dd>About ${s.effortMin} minutes</dd>` : ''}${s.eligibility ? `<dt>Who can list</dt><dd>${esc(s.eligibility)}</dd>` : ''}<dt>Link type ${tip('A follow link passes search ranking to our site; a nofollow link still brings visitors. The portal reads which one it is once the listing is live.')}</dt><dd>${l.check?.dofollow == null ? 'Read when it is live' : l.check.dofollow ? 'Follow' : 'Nofollow'}</dd></dl>
+        ${mineNow ? `<p class="note good">${ic('check')}It is yours. Nobody else can take it.</p>` : l.status === 'todo' || l.status === 'rejected' ? `<p class="hint">Taking it locks this site for ${esc(k.name)} so two people never list the same thing.</p>` : `<p class="note">${ic('user')}${esc(l.claimedBy ?? 'Someone')} has this one.</p>`}</div>`,
+      `<div class="kpane"><div class="row"><span class="hint grow">Copy each field into the site. Read from the Gully registry and ${esc(new URL(product(k.product).url ?? 'https://gullylabs.xyz').host)}.</span>${copyBtn(all, 'Copy all')}</div><div class="kfs">${k.fields.map(fieldRow).join('')}</div>
+        <div class="kf"><span class="kl">Logo ${tip(esc(s.logo || 'Use the official file as it is. Do not redraw or recolour it.'))}</span><span class="kv row">${k.logos.map((g) => `<a class="btn sm" href="${esc(g.href)}" download="${esc(g.file)}">${ic('download')}${esc(g.label)}</a>`).join('')}</span><span></span></div></div>`,
+      `<div class="kpane"><ol class="ksteps">${s.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><div class="row"><a class="btn pri" href="${esc(l.submitUrl ?? `https://${s.domain}`)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}Open ${esc(s.name)}</a>${s.urlChecked === false ? `<span class="hint">If the page has moved, use the site's own Submit link.</span>` : ''}</div><p class="hint">The portal never submits for you: sites ask a person to sign up and confirm.</p></div>`,
+      `<div class="kpane"><div class="form" id="lurl"><label class="f">Link to your listing ${tip('The page on the site that shows the product. The portal opens it and looks for the product name and a link to our site.')}<input name="url" type="url" inputmode="url" placeholder="https://" value="${esc(l.liveUrl ?? '')}" ${mineNow ? '' : 'disabled'}></label><div class="row"><button class="btn pri" data-lurl ${mineNow ? '' : 'disabled'}>${ic('check')}Check it</button>${l.liveUrl ? `<button class="btn" data-lrecheck>${ic('refresh-cw')}Check again</button>` : ''}</div></div>
+        <div id="lres">${l.check ? checkNote(l.check) : mineNow ? '' : '<p class="hint">Only the person who has this listing sends its link.</p>'}</div></div>`,
+    ]
+    return `<ol class="kstepper">${LSTEPS.map((t, i) => `<li class="${i < step ? 'done' : i === step ? 'on' : ''}"><button type="button" data-kgo="${i}" ${i === step ? 'aria-current="step"' : ''}><i>${i + 1}</i><span>${t}</span></button></li>`).join('')}</ol>${panes[step]}`
+  }
+  const foot = () => `${step > 0 ? `<button class="btn" data-kback>${ic('arrow-left')}Back</button>` : ''}<span class="sp"></span>${step === 0 && !mineNow && (l.status === 'todo' || l.status === 'rejected') ? `<button class="btn pri" data-ktake>${ic('check')}Take it</button>` : step < 3 ? `<button class="btn pri" data-knext>${ic('arrow-right')}Next</button>` : `<button class="btn" data-x>${ic('check')}Done</button>`}`
+  const d = dialog(`List ${esc(k.name)} on ${esc(s.name)}`, body(), foot())
+  d.classList.add('kit')
+  $('.df [data-knext], .df [data-ktake], .df [data-x]', d)?.focus()
+  const draw = (focus = '.df [data-knext], .df [data-ktake], .df [data-x]') => {
+    $('.db', d).innerHTML = body()
+    $('.df', d).innerHTML = foot()
+    $(focus, d)?.focus()
+  }
+  d.onclick = async (ev) => {
+    const g = ev.target.closest('[data-kgo]')
+    if (g) return ((step = Number(g.dataset.kgo)), draw(`[data-kgo="${step}"]`))
+    if (ev.target.closest('[data-kback]')) return ((step = Math.max(0, step - 1)), draw())
+    if (ev.target.closest('[data-knext]')) return ((step = Math.min(3, step + 1)), draw())
+    if (ev.target.closest('[data-ktake]')) {
+      const ok = await act(() => api(`/api/listings/${id}/claim`, {}), `${s.name} is yours. Copy the kit next.`)
+      if (ok) {
+        render()
+        return openListing(id, 1)
+      }
+    }
+    if (ev.target.closest('[data-lurl]')) {
+      const url = $('#lurl input[name=url]', d).value.trim()
+      const r = await act(() => api(`/api/listings/${id}/url`, { url }))
+      if (r) showCheck(r)
+    }
+    if (ev.target.closest('[data-lrecheck]')) {
+      const r = await act(() => api(`/api/listings/${id}/check`, {}))
+      if (r) showCheck(r)
+    }
+  }
+  const showCheck = (r) => {
+    $('#lres', d).innerHTML = r.check ? checkNote({ ...r.check, at: Date.now() }) : ''
+    toast(r.check?.state === 'live' ? 'Live. The task is approved.' : r.check?.state === 'missing' ? 'Not there yet. It is checked again in a few hours.' : 'The site would not let us read it. A reviewer looks at it.', { kind: r.check?.state === 'live' ? 'good' : 'warning' })
+    render()
+  }
+  d.addEventListener('close', () => d.classList.remove('kit'), { once: true })
+}
+const checkNote = (c) => `<p class="note ${c.state === 'live' ? 'good' : c.state === 'error' ? '' : 'bad'}">${ic(c.state === 'live' ? 'check' : c.state === 'error' ? 'info' : 'circle-alert')}<span>${esc(c.note ?? '')}${c.at ? ` <span class="muted">Checked ${ago(c.at)}.</span>` : ''}</span></p>`
+document.addEventListener('change', (e) => {
+  const s = e.target.closest('[data-lprod]')
+  if (!s) return
+  const q = new URLSearchParams(location.search)
+  s.value ? q.set('product', s.value) : q.delete('product')
+  history.pushState(null, '', `/listings?${q}`)
+  render()
+})
 document.addEventListener('click', (e) => {
-  const c = e.target.closest('[data-claim]')
-  if (c) return act(() => api(`/api/listings/${c.dataset.claim}/claim`, {}), 'It is yours. The task is in Tasks.', render)
+  const st = e.target.closest('[data-lstart]')
+  if (st) return openListing(Number(st.dataset.lstart))
   if (e.target.closest('[data-addlistings]')) {
-    const d = dialog('Add sites', `<div class="form" id="al"><label class="f">Product${productSelect()}</label><label class="f">Sites, one per line<textarea name="sites" placeholder="producthunt.com&#10;https://alternativeto.net/submit"></textarea></label></div>`, `<button class="btn pri" data-do="add">${ic('plus')}Add</button>`)
+    const d = dialog('Add sites', `<div class="form" id="al"><label class="f">Product${productSelect()}</label><label class="f">Sites, one per line<textarea name="sites" placeholder="producthunt.com&#10;https://alternativeto.net/submit"></textarea></label><p class="hint">The catalog already holds the common sites for every live product. Add only ones it does not have.</p></div>`, `<button class="btn pri" data-do="add">${ic('plus')}Add</button>`)
     d.onclick = async (ev) => {
       if (!ev.target.closest('[data-do=add]')) return
       const f = formData($('#al', d))
-      const rows = f.sites.split('\n').map((s) => s.trim()).filter(Boolean).map((s) => ({ product: f.product, site: s, submitUrl: s.includes('/') ? s : null, source: 'added by hand' }))
+      const rows = f.sites.split('\n').map((x) => x.trim()).filter(Boolean).map((x) => ({ product: f.product, site: x, submitUrl: x.includes('/') ? x : null, source: 'added by hand' }))
       await act(() => api('/api/listings', { rows }), (o) => `${o.added} added${o.skipped.length ? `, ${o.skipped.length} already tracked` : ''}`, doneReload)
     }
   }
@@ -603,7 +773,7 @@ async function pagePosts() {
   const all = await api('/api/texts')
   const list = sel ? all.filter((t) => t.product === sel) : all
   const cards = list.map((t) => `<div class="card stack"><div class="row">${pchip(t.product)}<b>${esc(t.title)}</b></div><p class="post">${esc(t.body)}</p><div class="row">${t.usedOn.length ? t.usedOn.map((u) => `<span class="chip good" title="Already posted here">${ic('check')}${esc(u.site)}</span>`).join('') : `<span class="chip">${ic('clock')}Not posted yet</span>`}<span class="sp row">${copyBtn(t.body)}<button class="btn sm pri" data-post="${t.id}">${ic('send')}Post this</button></span></div></div>`)
-  return `${head('Forum posts', 'Approved texts only. One text goes on one site once.')}<div class="stack">${productFilter('/posts', [...new Set(all.map((t) => t.product))], sel)}<div class="grid g2">${cards.length ? cards.join('') : `<div class="card" style="grid-column:1/-1">${empty('No approved texts yet. The owner adds them from the marketing folder.')}</div>`}</div></div>`
+  return `${head('Forum posts', 'Approved texts only. One text goes on one site once.')}${howto('posts')}<div class="stack">${productFilter('/posts', [...new Set(all.map((t) => t.product))], sel)}<div class="grid g2">${cards.length ? cards.join('') : `<div class="card" style="grid-column:1/-1">${empty('No approved texts yet. The owner adds them from the marketing folder.')}</div>`}</div></div>`
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-post]')
@@ -630,7 +800,7 @@ async function pageShare() {
     const inner = items.length ? items.slice(0, 6).map((a) => `<div class="item"><span class="ic">${ic(icon)}</span><span><span class="t">${esc(a.title)}</span><span class="s">${pmark(a.product)}${esc(product(a.product).name)}</span>${a.body ? `<p class="post" style="margin-top:6px">${esc(a.body)}</p>` : ''}</span>${a.kind === 'post' ? copyBtn(a.body ?? '', 'Copy') : a.file ? `<a class="btn sm" href="${esc(a.file)}" download>${ic('download')}Download</a>` : ''}</div>`).join('') : `<p class="muted" style="padding:8px 4px">No ${label.toLowerCase()} yet.</p>`
     return `<div class="card"><h2>${ic(icon)}${label}</h2><div class="list">${inner}</div></div>`
   })
-  return `${head('Share kit', 'Your own link for each product, and what to post with it.')}
+  return `${head('Share kit', 'Your own link for each product, and what to post with it.')}${howto('share')}
   <div class="stack"><div class="grid split"><div class="card"><h2>${ic('link')}Your links</h2><div class="scroll"><table><thead><tr><th>Product</th><th>Link</th><th class="num">Clicks</th><th class="num">Sign-ups, verified / all</th><th></th></tr></thead>${body12(linkRows)}</table></div>${moreBtn(linkRows.length)}</div>
   <div class="card">${chart('c-clicks', 'Clicks on your links, 30 days', clicks30, { kind: 'area' })}</div></div>
   ${productFilter('/share', [...new Set(assets.map((a) => a.product))], sel)}
@@ -656,7 +826,7 @@ async function pagePoints() {
     : noRate
       ? `<span class="chip warn">${ic('clock')}No points rate set yet</span><p class="hint">Your points keep counting.</p>`
       : `<div class="big">${usd(b.availableCents)}</div><p class="hint">Ready for the next monthly run. One point is $${b.rate}; minimum ${usd(b.minPayoutCents)}.</p>`
-  return `${head('Points and pay', 'Points come from verified sign-ups and approved posts or listings. Pay is USDC on Base.')}
+  return `${head('Points and pay', 'Points come from verified sign-ups and approved posts or listings. Pay is USDC on Base.')}${howto('points')}
   <div class="stack"><div class="grid g3">
     <div class="card stack"><h2>${ic('coins')}Your points</h2><div class="big">${b.total.toLocaleString('en-US')}</div><div class="row"><span class="chip warn">${ic('clock')}${b.onHold} on hold, ${b.holdDays} days</span><span class="chip good">${ic('check')}${b.available} ready</span></div></div>
     <div class="card stack"><h2>${ic('wallet')}Next payout</h2>${payCard}</div>
@@ -686,7 +856,7 @@ async function pageMe() {
     <div class="card"><h2>${ic('shield-check')}Wallet history</h2>${hist.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>Wallet</th><th></th><th>Proof</th></tr></thead>${body12(hist)}</table></div>${moreBtn(hist.length)}` : empty('No wallet signed yet.')}</div>
   </div><div class="stack">
     <div class="card"><h2>${ic('layers')}Everything here</h2><nav class="list" aria-label="All pages">${links}<a class="item" href="/terms" data-link><span class="ic">${ic('book-open')}</span><span class="t">Ambassador terms</span>${ic('arrow-right')}</a></nav></div>
-    <div class="card"><h2>${ic('mail')}Help</h2><div class="list"><a class="item" href="mailto:team@gullylabs.xyz"><span class="ic">${ic('mail')}</span><span><span class="t">Ask the team</span><span class="s">team@gullylabs.xyz</span></span>${ic('arrow-right')}</a><a class="item" href="mailto:team@gullylabs.xyz?subject=Team%20portal%3A%20problem"><span class="ic">${ic('circle-alert')}</span><span><span class="t">Report a problem</span><span class="s">Say what you did and what you saw</span></span>${ic('arrow-right')}</a></div></div>
+    <div class="card"><h2>${ic('mail')}Help</h2><div class="list"><a class="item" href="mailto:team@gullylabs.xyz"><span class="ic">${ic('mail')}</span><span><span class="t">Ask the team</span><span class="s">team@gullylabs.xyz</span></span>${ic('arrow-right')}</a><button class="item" data-tour><span class="ic">${ic('play')}</span><span><span class="t">Take the tour</span><span class="s">Five steps over the menu</span></span>${ic('arrow-right')}</button><a class="item" href="mailto:team@gullylabs.xyz?subject=Team%20portal%3A%20problem"><span class="ic">${ic('circle-alert')}</span><span><span class="t">Report a problem</span><span class="s">Say what you did and what you saw</span></span>${ic('arrow-right')}</a></div></div>
     <div class="card stack"><h2>${ic('settings')}Look</h2>${themeSeg()}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div>
   </div></div>`
 }
@@ -888,7 +1058,7 @@ async function pageSeo(sub) {
   }
   const rows = d.keywords.map((k) => `<tr><td>${pchip(k.product)}</td><td>${esc(k.keyword)}${k.targetUrl ? `<div class="muted" style="font-size:12px">${esc(k.targetUrl.replace(/^https?:\/\//, ''))}</div>` : ''}</td><td class="num">${k.position ?? '<span class="muted">not ranked</span>'}</td><td class="num">${k.volume ?? ''}</td><td style="width:140px">${k.history.length > 1 ? spark(k.history.map(([, p]) => -p)) : '<span class="muted" style="font-size:12px">one check so far</span>'}</td><td style="text-align:right"><button class="btn sm" data-kw='${esc(JSON.stringify(k))}'>${ic('pencil')}Update</button></td></tr>`)
   const top = d.keywords.filter((k) => k.position && k.position <= 10).length
-  return `${head('SEO', 'Keywords per product, with the position you last saw.', `<button class="btn pri" data-seoadd="keyword">${ic('plus')}Add a keyword</button>`)}${t}
+  return `${head('SEO', 'Keywords per product, with the position you last saw.', `<button class="btn pri" data-seoadd="keyword">${ic('plus')}Add a keyword</button>`)}${howto('seo')}${t}
   <div class="stack"><div class="grid g4">${stat('Keywords', d.keywords.length, null, 'full')}${stat('In the top 10', top, null, 'full')}${stat('Page fixes open', d.fixes.filter((f) => f.status === 'open').length, null, 'full')}${stat('Backlinks live', d.backlinks.filter((b) => b.status === 'live').length, null, 'full')}</div>
   <div class="card">${rows.length ? `<div class="scroll"><table><thead><tr><th>Product</th><th>Keyword</th><th class="num">Position</th><th class="num">Searches a month</th><th>Trend, up is better</th><th></th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('No keywords yet.')}</div></div>`
 }
@@ -1035,7 +1205,7 @@ async function pageSettings() {
     : `<div class="note warn">${ic('circle-alert')}<div>The Gully registry does not list the Marketing Safe yet, so there is nothing to confirm. It shows here, read from Base, once the registry entry ships.</div></div>${st.safe ? `<div class="copy addr"><code>${esc(st.safe)}</code></div>` : ''}`}</div>`
   const groupsHtml = `<fieldset><legend>Points per action</legend><div class="fgrid">${numf(s, 'points_signup', 'Verified sign-up', 'pts')}${numf(s, 'points_post', 'Approved post', 'pts')}${numf(s, 'points_listing', 'Approved listing', 'pts')}</div></fieldset>
     <fieldset><legend>Points limits</legend><div class="fgrid">${numf(s, 'cap_points_day', 'Per person a day', 'pts')}${numf(s, 'cap_points_month', 'Per person a month', 'pts')}</div></fieldset>
-    <fieldset><legend>Money</legend><div class="fgrid">${numf(s, 'rate_usd_per_point', 'One point', 'USD', '0.001')}${numf(s, 'min_payout_usd', 'Minimum payout', 'USD', '0.01')}${numf(s, 'hold_days', 'Hold', 'days')}${numf(s, 'cap_payout_month_usd', 'Per person a month', 'USD', '0.01')}${numf(s, 'cap_batch_usd', 'Per run', 'USD', '0.01')}</div><p class="hint">Hold is 14 days at least. At $0 a point, points cannot be paid out.</p></fieldset>`
+    <fieldset><legend>Money</legend><div class="fgrid">${numf(s, 'rate_usd_per_point', `One point${tip('What one point pays in USDC. At 0, points are counted but not paid.')}`, 'USD', '0.001')}${numf(s, 'min_payout_usd', `Minimum payout${tip('Below this, the money waits for next month so small transfers do not waste gas.')}`, 'USD', '0.01')}${numf(s, 'hold_days', `Hold${tip('Days before a point can be paid, so fake sign-ups can be caught first. 14 at least.')}`, 'days')}${numf(s, 'cap_payout_month_usd', 'Per person a month', 'USD', '0.01')}${numf(s, 'cap_batch_usd', `Per run${tip('The most one monthly run can pay in total. A run over it is cut and the rest waits.')}`, 'USD', '0.01')}</div><p class="hint">Hold is 14 days at least. At $0 a point, points cannot be paid out.</p></fieldset>`
   const prods = state.products.filter((p) => p.url).sort((x, y) => eventKeys.includes(y.id) - eventKeys.includes(x.id) || x.name.localeCompare(y.name))
   const prodTiles = prods.map((p) => {
     const on = eventKeys.includes(p.id)
@@ -1169,5 +1339,6 @@ async function boot() {
   }
   await render()
   pollFeed()
+  if (!state.me.tourDone && !$('#dlg')?.open) tour(0)
 }
 boot()

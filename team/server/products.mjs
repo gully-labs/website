@@ -10,7 +10,7 @@ const FILE = process.env.TEAM_PRODUCTS_FILE || [path.join(here, 'data/labs-produ
 const raw = JSON.parse(fs.readFileSync(FILE, 'utf8'))
 
 const LABS = { id: 'gullylabs', registry: 'gully-labs', name: 'Gully Labs', url: 'https://gullylabs.xyz/', status: 'live', mark: { dark: 'labs-mark-reversed.svg', light: 'labs-mark-color.svg' } }
-export const PRODUCTS = Object.freeze([LABS, ...raw.products.map((p) => ({ id: p.id, registry: p.registry, name: p.name, url: p.href, status: p.status, mark: p.mark }))].map(Object.freeze))
+export const PRODUCTS = Object.freeze([LABS, ...raw.products.map((p) => ({ id: p.id, registry: p.registry, name: p.name, url: p.href, status: p.status, mark: p.mark, line: p.line ?? '' }))].map(Object.freeze))
 const byId = new Map(PRODUCTS.map((p) => [p.id, p]))
 // The registry id (gully-pay) and the hub id (gullypay) both find the product.
 for (const p of PRODUCTS) if (p.registry) byId.set(p.registry, p)

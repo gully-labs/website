@@ -146,8 +146,92 @@ const open = async (path) => {
   await page.waitForFunction(() => [...document.querySelectorAll('.uc-plot')].every((c) => c.querySelector('canvas')), null, { timeout: 5000 }).catch(() => {})
   await page.waitForTimeout(450)
 }
+// The first sign-in tour: opens by itself, five steps, all by keyboard, and never again once done.
+async function tourCheck(who) {
+  cur = `${who} tour`
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  const dlg = await page.waitForSelector('dialog.tour[open]', { timeout: 8000 }).catch(() => null)
+  if (!dlg) return fails.push(`${cur}: the tour did not open on first sign-in`)
+  let steps = 0
+  for (; steps < 8; steps++) {
+    if (!(await page.$('dialog.tour[open]'))) break
+    const focused = await page.evaluate(() => document.activeElement?.matches('[data-tnext]'))
+    if (!focused) fails.push(`${cur}: step ${steps + 1}: Next does not have the keyboard focus`)
+    if (steps === 1) await page.screenshot({ path: `${OUT}/${who}-tour-1440.jpg`, type: 'jpeg', quality: 72, scale: 'css' })
+    await page.keyboard.press('Enter')
+    await page.waitForTimeout(120)
+  }
+  if (steps !== 5) fails.push(`${cur}: ${steps} steps by keyboard, expected 5`)
+  await page.waitForTimeout(300)
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  await page.waitForTimeout(800)
+  if (await page.$('dialog.tour[open]')) fails.push(`${cur}: the tour opened again after it was done`)
+}
+// Listings: never empty; the kit opens from the keyboard and walks all four steps; every filled field matches the registry.
+const REGFILE = ['/reg/registry-products.json', new URL('../../server/data/registry-products.json', import.meta.url).pathname].find((f) => fs.existsSync(f))
+async function listingsCheck() {
+  cur = 'listings kit'
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open('/listings?show=all')
+  const n = await page.$$eval('.lrow', (r) => r.length)
+  if (!n) fails.push(`${cur}: the Listings page has no sites`)
+  const api = await (await page.request.get(`${BASE}/api/listings`)).json()
+  if (!api.length) return fails.push(`${cur}: the catalog is empty`)
+  await open('/listings')
+  const start = await page.$('[data-lstart]')
+  if (!start) return fails.push(`${cur}: no Start button on Open to take`)
+  const id = Number(await start.getAttribute('data-lstart'))
+  await start.focus()
+  await page.keyboard.press('Enter')
+  if (!(await page.waitForSelector('dialog.kit[open]', { timeout: 15_000 }).catch(() => null))) return fails.push(`${cur}: Start did not open the kit`)
+  // take it with the keyboard, then Next through the steps
+  for (let step = 0; step < 4; step++) {
+    const on = await page.$eval('dialog.kit .kstepper [aria-current="step"]', (b) => b.textContent.trim()).catch(() => null)
+    if (!on) fails.push(`${cur}: step ${step + 1} is not marked as the current step`)
+    if (step === 1) {
+      await page.screenshot({ path: `${OUT}/listing-kit-1440.jpg`, type: 'jpeg', quality: 72, scale: 'css' })
+      const shown = await page.$$eval('dialog.kit .kf', (rows) => rows.map((r) => [r.querySelector('.kl')?.childNodes[0]?.textContent.trim(), r.querySelector('.kv')?.textContent.trim()]))
+      const kit = await (await page.request.get(`${BASE}/api/listings/${id}/kit`)).json()
+      const reg = REGFILE ? JSON.parse(fs.readFileSync(REGFILE, 'utf8')).products : []
+      const r = reg.find((x) => x.name === kit.name || (x.site && kit.fields.find((f) => f.key === 'website')?.value === x.site))
+      for (const f of kit.fields.filter((x) => x.value)) {
+        const row = shown.find(([l]) => l === f.label)
+        if (!row || row[1] !== f.value) fails.push(`${cur}: field ${f.label} on screen does not match the kit`)
+        if (r && f.source === 'Gully registry') {
+          const want = { name: r.name, website: r.site, docs: r.docs, mcp: r.mcp && new URL(r.mcp).origin + '/' }[f.key] ?? r.links?.[f.key]
+          if (want !== undefined && want !== f.value) fails.push(`${cur}: ${f.label} "${f.value}" is not the registry's "${want}"`)
+        }
+      }
+      if (!r) fails.push(`${cur}: ${kit.name} not found in the registry`)
+    }
+    const next = await page.$('dialog.kit [data-ktake], dialog.kit [data-knext]')
+    if (!next) break
+    const focused = await page.evaluate(() => document.activeElement?.matches('[data-ktake], [data-knext]'))
+    if (!focused) fails.push(`${cur}: step ${step + 1}: the main button does not have the keyboard focus`)
+    await page.keyboard.press('Enter')
+    await page.waitForTimeout(step === 0 ? 1500 : 200)
+    await page.waitForSelector('dialog.kit[open]', { timeout: 15_000 }).catch(() => {})
+  }
+  const last = await page.$eval('dialog.kit .kstepper [aria-current="step"]', (b) => b.textContent.trim()).catch(() => '')
+  if (!/Paste the link/.test(last)) fails.push(`${cur}: the last step was not reached by keyboard (at "${last}")`)
+  if (!(await page.$('dialog.kit input[name=url]:not([disabled])'))) fails.push(`${cur}: the link field is not open after taking the listing`)
+  await page.keyboard.press('Escape')
+  for (const [w, h] of [[390, 844]]) {
+    await page.setViewportSize({ width: w, height: h })
+    await open('/listings?show=mine')
+    await page.click('[data-lstart]')
+    await page.waitForSelector('dialog.kit[open]', { timeout: 15_000 }).catch(() => {})
+    for (const f of await page.evaluate(CHECKS)) fails.push(`${cur} ${w}: ${f}`)
+    await page.screenshot({ path: `${OUT}/listing-kit-${w}.jpg`, type: 'jpeg', quality: 72, scale: 'css' })
+    await page.keyboard.press('Escape')
+  }
+}
 for (const [who, list] of Object.entries(SCREENS)) {
   await page.goto(`${BASE}/auth/dev?as=${encodeURIComponent(emails[who])}`)
+  if (!ONLY) await tourCheck(who)
+  else await page.request.post(`${BASE}/api/me/onboarding`, { data: { tour: true }, headers: { 'x-csrf': (await (await page.request.get(`${BASE}/api/me`)).json()).csrf } })
+  if (who === 'owner' && !ONLY) await listingsCheck()
   for (const theme of ['dark', 'light']) {
     await page.evaluate((t) => (localStorage.setItem('team-theme', t), localStorage.removeItem('team-rail')), theme)
     for (const w of WIDTHS) {

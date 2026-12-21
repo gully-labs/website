@@ -90,7 +90,7 @@ const needManager = (m) => isManager(m) || fail(403, 'forbidden', 'Only a lead o
 
 /* ----------------------------------------------------------------- people --- */
 
-const publicMember = (m) => m && { id: m.id, email: m.email, name: m.name, role: m.role, status: m.status, wallet: m.wallet, walletVerified: !!m.wallet_verified_at, payoutWallet: m.payout_wallet ?? null, payoutWalletAt: m.payout_wallet_at ?? null, payCentsMonth: Number(m.pay_cents_month || 0), refCode: m.ref_code, invitedAt: m.invited_at, joinedAt: m.joined_at, removedAt: m.removed_at }
+const publicMember = (m) => m && { id: m.id, email: m.email, name: m.name, role: m.role, status: m.status, wallet: m.wallet, walletVerified: !!m.wallet_verified_at, payoutWallet: m.payout_wallet ?? null, payoutWalletAt: m.payout_wallet_at ?? null, payCentsMonth: Number(m.pay_cents_month || 0), refCode: m.ref_code, invitedAt: m.invited_at, joinedAt: m.joined_at, removedAt: m.removed_at, tourDone: !!m.tour_done_at }
 const newRef = () => crypto.randomBytes(5).toString('base64url').replace(/[-_]/g, 'x').toLowerCase()
 
 /** The owner account always exists. OWNER_SUB is the Oriden sub of the owner admin (never an email match). */
@@ -363,7 +363,11 @@ export function decideTask(db, now, actor, id, { approve, reason }) {
 export function listListings(db, actor, { product: p } = {}) {
   need(actor, 'listings')
   const rows = p ? all(db, 'select * from listings where product = ? order by status, site', String(p)) : all(db, 'select * from listings order by product, status, site')
-  return rows.map((l) => ({ id: l.id, product: l.product, site: l.site, siteName: l.site_name || l.site, submitUrl: l.submit_url, kind: l.kind, status: l.status, taskId: l.task_id, liveUrl: l.live_url }))
+  const who = new Map(all(db, "select t.id, t.assignee_id, coalesce(nullif(m.name, ''), m.email) as name from tasks t join members m on m.id = t.assignee_id where t.template = 'listing'").map((r) => [r.id, r]))
+  return rows.map((l) => {
+    const t = who.get(l.task_id)
+    return { id: l.id, product: l.product, site: l.site, siteName: l.site_name || l.site, submitUrl: l.submit_url, kind: l.kind, source: l.source, status: l.status, taskId: l.task_id, liveUrl: l.live_url, mine: t?.assignee_id === actor.id, claimedBy: t ? t.name : null, check: l.check_at ? { at: l.check_at, state: l.check_state, note: l.check_note, dofollow: l.dofollow == null ? null : !!l.dofollow } : null }
+  })
 }
 /** Adds listing targets (from the MARKETING folder import or by hand). A site+product pair that exists is skipped. */
 export function addListings(db, now, actor, rows) {
@@ -787,6 +791,16 @@ export function myHome(db, now, actor) {
     signups30: series(all(db, "select ts from signups where member_id = ? and status = 'verified' and ts > ?", actor.id, since), now),
     events: recentEvents(db, actor, isManager(actor) ? null : actor.id),
   }
+  // Getting started: four first steps, each read from what the person has really done.
+  if (!actor.started_hidden_at) {
+    const steps = [
+      ['wallet', !!actor.payout_wallet],
+      ['task', !!one(db, "select 1 from tasks where assignee_id = ? and status in ('submitted','approved')", actor.id)],
+      ['listing', !!one(db, "select 1 from tasks where assignee_id = ? and template = 'listing'", actor.id)],
+      ['share', !!one(db, 'select 1 from clicks where member_id = ?', actor.id)],
+    ]
+    if (steps.some(([, ok]) => !ok)) out.started = Object.fromEntries(steps)
+  }
   for (const t of all(db, 'select status, due_at from tasks where assignee_id = ?', actor.id)) {
     out.tasks[t.status]++
     if (t.due_at && t.due_at < now && (t.status === 'open' || t.status === 'rejected')) out.tasks.overdue++
@@ -808,7 +822,7 @@ export function myHome(db, now, actor) {
 }
 /** Recent events for the live feed and toasts. A member gets their own; a lead and the owner get the team's task events. */
 function recentEvents(db, actor, onlyMemberId) {
-  const names = { 'task.approve': 'Task approved', 'task.reject': 'Task sent back', 'task.submit': 'Proof sent in', 'task.assign': 'Task assigned', 'payout.paid': 'Payout paid', 'member.join': 'Joined the team' }
+  const names = { 'task.approve': 'Task approved', 'task.reject': 'Task sent back', 'task.submit': 'Proof sent in', 'task.assign': 'Task assigned', 'payout.paid': 'Payout paid', 'member.join': 'Joined the team', 'listing.verified': 'Listing checked: live', 'listing.lost': 'Listing gone from its site' }
   const rows = all(db, `select a.id, a.ts, a.action, a.target, a.actor_id from audit a where a.action in (${Object.keys(names).map(() => '?').join(',')}) order by a.id desc limit 200`, ...Object.keys(names))
   const out = []
   for (const r of rows) {
@@ -819,6 +833,11 @@ function recentEvents(db, actor, onlyMemberId) {
       if (!t) continue
       mine = mine || t.assignee_id === actor.id
       title = t.title
+    } else if (r.action.startsWith('listing.')) {
+      const l = one(db, 'select l.site_name, l.site, l.product, t.assignee_id from listings l left join tasks t on t.id = l.task_id where l.id = ?', Number(r.target))
+      if (!l) continue
+      mine = mine || l.assignee_id === actor.id
+      title = `${productById(l.product)?.name ?? l.product} on ${l.site_name || l.site}`
     } else if (r.action.startsWith('payout.')) {
       const p = one(db, 'select member_id, cents from payouts where id = ?', Number(r.target))
       if (!p) continue
@@ -905,4 +924,11 @@ export function settingsInsights(db, now, month = laDay(now).slice(0, 7)) {
   })
   const employees = all(db, "select pay_cents_month c from members where status = 'active' and role in ('staff','seo','lead') and pay_cents_month > 0").map((r) => r.c)
   return { pointsDaily: series(pts, now, 14, (r) => r.points), signups, ambassadors, employeeMonthCents: employees.reduce((a, c) => a + c, 0), employees: employees.length, month }
+}
+
+/** Hide the Getting started card, or mark the tour seen (both stay off on every device). */
+export function setOnboarding(db, now, actor, { tour, hideStarted }) {
+  if (tour != null) run(db, 'update members set tour_done_at = ? where id = ?', tour ? now : null, actor.id)
+  if (hideStarted) run(db, 'update members set started_hidden_at = ? where id = ?', now, actor.id)
+  return { ok: true }
 }
