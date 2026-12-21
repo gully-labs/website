@@ -481,7 +481,7 @@ const chainNote = (t) => {
   if (!o || !(o.result || t.verifyNote)) return ''
   const [, k] = CRESULT[o.result] ?? ['', '']
   const link = o.explorer ? `<a class="btn sm" href="${esc(o.explorer)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}See it on ${esc(o.chainName ?? 'the explorer')}</a>` : ''
-  return `<div class="note ${k === 'good' ? 'good' : k === 'bad' ? 'bad' : ''}" data-chain-note>${ic((CRESULT[o.result] ?? [])[2] ?? 'refresh-cw')}<div class="stack" style="gap:6px"><span><b>${(CRESULT[o.result] ?? ['Being checked'])[0]}.</b> ${esc(t.verifyNote ?? '')}</span>${o.txHash ? `<span class="mono s">${esc(o.txHash.slice(0, 10))}…${esc(o.txHash.slice(-8))}${o.chainName ? ` on ${esc(o.chainName)}` : ''}</span>` : ''}${link}</div></div>`
+  return `<div class="note ${k === 'good' ? 'good' : k === 'bad' ? 'bad' : ''}" data-chain-note>${ic((CRESULT[o.result] ?? [])[2] ?? 'refresh-cw')}<div class="stack" style="gap:6px"><span><b>${(CRESULT[o.result] ?? ['Being checked'])[0]}.</b> ${esc(t.verifyNote ?? '')}</span>${o.txHash ? `<span class="s"><span class="mono">${esc(o.txHash.slice(0, 10))}…${esc(o.txHash.slice(-8))}</span>${o.chainName ? ` on ${esc(o.chainName)}` : ''}</span>` : ''}${link}</div></div>`
 }
 const verifyNote = (t) => {
   if (t.onchain) return chainNote(t)
@@ -694,7 +694,7 @@ async function openTask(id) {
     ${t.details ? `<p style="white-space:pre-wrap">${esc(t.details)}</p>` : ''}${text}
     ${verifyNote(t)}
     ${t.rejectReason ? `<div class="note warn">${ic('circle-alert')}<div><b>Sent back.</b> ${esc(t.rejectReason)}</div></div>` : ''}
-    ${isChain && t.onchain?.chains?.length ? `<p class="hint">${ic('link')}Runs on ${t.onchain.chains.map((c) => esc(c.name)).join(', ')}. Use the wallet you proved on Me.</p>` : ''}
+    ${isChain && t.onchain?.chains?.length ? `<p class="hint row" style="gap:6px;align-items:flex-start">${ic('link')}<span>Runs on ${t.onchain.chains.map((c) => esc(c.name)).join(', ')}. Use the wallet you proved on Me.</span></p>` : ''}
     ${t.proofUrl && !isChain ? `<div><b>Proof</b><div class="copy"><a href="${esc(t.proofUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.proofUrl)}</a></div>${t.proofNote ? `<p class="muted">${esc(t.proofNote)}</p>` : ''}${t.proofFile ? `<a href="${t.proofFile}" target="_blank" rel="noopener"><img src="${t.proofFile}" alt="Proof screenshot" style="max-width:100%;border-radius:var(--r-m);border:1px solid var(--line);margin-top:8px"></a>` : ''}</div>` : ''}
     ${canProof && isChain ? `<div class="form" id="proof"><label class="f">${esc(t.onchain?.proofHint ?? 'Transaction hash')}<input name="url" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…" required><span class="hint">Paste the hash or the explorer link. The portal reads the chain; screenshots do not count.</span></label><label class="f">Note<input name="note" maxlength="1000"></label></div>` : ''}
     ${canProof && !isChain ? `<div class="form" id="proof"><label class="f">${isPost ? 'Posted at' : 'Proof link'}<input name="url" type="url" inputmode="url" placeholder="https://" required></label><label class="f">Screenshot, if it helps<input name="file" type="file" accept="image/png,image/jpeg,image/webp" data-preview><span class="hint">PNG, JPEG or WebP, 2 MB at most.</span></label><img class="preview" alt="Screenshot preview" hidden><label class="f">Note<input name="note" maxlength="1000"></label></div>` : ''}

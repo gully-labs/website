@@ -317,3 +317,18 @@ test('HTTP: roles on one on-chain task, end to end (ambassador sends the hash, s
     await new Promise((r) => app.server.close(r))
   }
 })
+
+test('regression (journey gate 2026-12-21): a transaction another task already holds is refused as used, never a crash', async () => {
+  const w = world()
+  const f = FX.find((x) => x.action === 'rh_swap')
+  c.setVerifiedWallet(w.db, blockAt(f) - 2 * H, w.amb.id, f.tx.from)
+  const old = c.createTask(w.db, blockAt(f) - H, w.owner, { template: f.action, title: 'Older task', assigneeId: w.amb.id })
+  // a row from before used_posts existed: the task holds the post id, used_posts has nothing
+  w.db.prepare('update tasks set post_id = ? where id = ?').run(`tx:${f.chainId}:${f.tx.hash.toLowerCase()}`, old.id)
+  const t = c.createTask(w.db, blockAt(f) - H, w.owner, { template: f.action, title: 'New task', assigneeId: w.amb.id })
+  c.submitProof(w.db, Date.now(), w.get(w.amb.id), t.id, { url: f.tx.hash })
+  const out = await v.verifySubmitted(w.db, Date.now(), t.id, deps)
+  assert.equal(out.state, 'failed')
+  assert.match(out.note, /already sent in/)
+  assert.equal(c.getTask(w.db, Date.now(), w.get(w.amb.id), t.id).onchain.result, 'used')
+})

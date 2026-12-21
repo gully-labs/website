@@ -194,7 +194,8 @@ export async function verifySubmitted(db, now, taskId, { award, audit, fetchImpl
     const fresh = one(db, 'select * from tasks where id = ?', t.id)
     if (fresh.status !== 'submitted' || fresh.proof_url !== t.proof_url) return null
     if (out.postId) {
-      const used = one(db, 'select * from used_posts where post_id = ?', out.postId)
+      // counted once: a used_posts row, or another task already holding this post (rows made before used_posts)
+      const used = one(db, 'select * from used_posts where post_id = ?', out.postId) ?? one(db, 'select id as task_id from tasks where post_id = ? and id != ?', out.postId, t.id)
       if (used && used.task_id !== t.id) {
         out.state = 'failed'
         out.note = out.kind === 'chain' ? 'This transaction was already sent in for another task. One transaction counts once.' : 'This post was already sent in for another task. One post counts once.'

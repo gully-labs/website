@@ -141,11 +141,13 @@ export async function seed(dir, now = Date.now()) {
   // an on-chain task the chain check proved (a real recorded RouterHouse swap), waiting for a lead's approve
   const { loadFixtures } = await import('./fixture-rpc.mjs')
   const { explorerTx, ONCHAIN } = await import('../server/onchain.mjs')
-  const fx = loadFixtures().find((f) => f.action === 'rh_swap' && !f.expect)
+  // the last recorded swap: the journey gate uses the first ones (journey-picks.mjs)
+  const fx = loadFixtures().filter((f) => f.action === 'rh_swap' && !f.expect).at(-1)
   if (fx) {
     const ch = c.createTask(db, now - 3 * D, owner, { template: 'rh_swap', title: 'One swap through RouterHouse', assigneeId: amb.id })
     const h = fx.tx.hash.toLowerCase()
     run(db, "update tasks set status = 'submitted', proof_url = ?, submitted_at = ?, verify_kind = 'chain', verify_state = 'verified', verify_note = ?, verify_at = ?, verified_at = ?, chain_id = ?, tx_hash = ?, chain_result = 'verified', explorer_url = ?, post_id = ? where id = ?", h, now - 3_600_000, `A swap through the RouterHouse router on ${ONCHAIN.chains[fx.chainId].name}, sent by your wallet ${fx.tx.from.slice(0, 6)}…${fx.tx.from.slice(-4)}.`, now - 3_600_000, now - 3_600_000, fx.chainId, h, explorerTx(fx.chainId, h), `tx:${fx.chainId}:${h}`, ch.id)
+    run(db, 'insert or ignore into used_posts (post_id, member_id, task_id, at, state) values (?,?,?,?,?)', `tx:${fx.chainId}:${h}`, amb.id, ch.id, now - 3_600_000, 'verified')
   }
   const payx = await import('../server/pay.mjs')
   payx.setPlans(db, now - 3 * D, owner, [staff2.id], { schedule: 'per_task', amountType: 'per_task', amountUsd: 18, holdDays: 2 })
