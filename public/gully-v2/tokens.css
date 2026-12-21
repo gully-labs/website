@@ -2,27 +2,31 @@
    (tools/v2-system-check.mjs reads it as the allowed set and fails any surface that uses a value outside it).
    Approved by the owner 2026-12-21 ("approved pixel perfect no design gaps no ai text or look"); source preview
    gully-protocol design/gullylabs-v2-2026-12-21. Kit colours unchanged (Gully Labs kit: navy #0E1C38, blue #3754A0,
-   sky #6F8DDF, soft #C9D2E8). No gradients, glow, glass or sparkle. Dark is the default; light is fully designed. */
+   sky #6F8DDF, soft #C9D2E8).
+   Dark surfaces = "B · Ink" (owner 2026-12-21, "B · Ink go the entire stack"; preview gully-protocol
+   design/gullylabs-colours-2026-12-21, dcd5f360): near-black page, the blue comes only from the kit. Light theme, logo, owl
+   and the four kit colours did not change. No gradients, glow, glass or sparkle. Dark is the default; light is fully designed. */
 @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 
 :root {
   color-scheme: dark;
-  --bg: #081329; --sunk: #060F22; --surface: #0E1A34; --raised: #13203D; --hover: #18284A; --line: #273248; --line-2: #33405C;
+  --bg: #06080D; --sunk: #040509; --surface: #0C0F16; --raised: #11151E; --hover: #171C28; --line: #1E2431; --line-2: #2A3142;
   --kit-navy: #0E1C38; --kit-blue: #3754A0; --kit-sky: #6F8DDF; --kit-soft: #C9D2E8;
-  --ink: #FFFFFF; --ink-2: #C9D2E8; --ink-3: #A9B6D6;
-  --accent: #6F8DDF; --accent-ink: #9DB2EC; --on-accent: #081329; --accent-wash: #16264A;
-  --good: #2FD39A; --warn: #F5B547; --bad: #FF8A7A; --on-status: #081329;
-  --good-wash: #0F2A2E; --warn-wash: #2A2516; --bad-wash: #2E1C24;
-  /* categorical series, validated (dataviz validator, dark on #0E1A34): kit sky first */
+  --ink: #FFFFFF; --ink-2: #C9D2E8; --ink-3: #9CA6BC;
+  --accent: #6F8DDF; --accent-ink: #9DB2EC; --on-accent: #06080D; --accent-wash: #121A2E;
+  --good: #2FD39A; --warn: #F5B547; --bad: #FF8A7A; --on-status: #06080D;
+  /* washes: 12 % of the status colour over --surface (no blue cast on the Ink page) */
+  --good-wash: #102726; --warn-wash: #28231C; --bad-wash: #291E22;
+  /* categorical series, validated (dark on --surface #0C0F16: every series 5.1:1 or more): kit sky first */
   --c1: #6F8DDF; --c2: #E76624; --c3: #00A888; --c4: #D28E05; --c5: #E24D8B;
   /* sequential ramp (kit blue family), light to dark reading order */
   --q1: #C9D2E8; --q2: #9DB0E6; --q3: #6F8DDF; --q4: #4F6BC0; --q5: #3754A0;
   --plate: #0E1C38; /* mark tile and owl plate: kit navy in both themes */
   --disc: #FFFFFF; /* white disc behind a chain mark that is dark on its own (Elysium) */
-  --mark-ring: rgba(255, 255, 255, 0.08);
+  --mark-ring: rgba(255, 255, 255, 0.10);
   --ill-navy: #1A2C55; --ill-blue: #3754A0; --ill-sky: #6F8DDF; /* kit blocks in illustrations, fixed per theme */
-  --scrim: rgba(4, 10, 24, 0.62);
+  --scrim: rgba(2, 3, 6, 0.66);
   --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
   /* type scale: 12 13 15 18 22 30 40 56 (ratio ~1.25 from 15) */
@@ -33,7 +37,7 @@
   --r-2: 2px; --r-3: 3px; --r-4: 4px; --r-5: 5px; --r-6: 6px; --r-10: 10px; --r-12: 12px; --r-phone: 28px;
   --tap: 44px; --side: 248px;
   --t-fast: 120ms; --t: 180ms; --t-slow: 320ms; --ease: cubic-bezier(0.2, 0, 0, 1);
-  --shadow-sheet: 0 16px 40px rgba(2, 6, 18, 0.55);
+  --shadow-sheet: 0 16px 40px rgba(0, 0, 0, 0.6);
 }
 :root[data-theme="light"] {
   color-scheme: light;

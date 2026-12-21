@@ -158,18 +158,18 @@
 @font-face { font-family: Figtree; src: url(/fonts/figtree-latin-500.woff2) format('woff2'); font-weight: 400 500; font-display: swap; }
 @font-face { font-family: Figtree; src: url(/fonts/figtree-latin-700.woff2) format('woff2'); font-weight: 600 800; font-display: swap; }
 :root[data-product-brand='gullylabs'] {
-  /* owner request 2026-12-18 "a darker blue": ground #0b1730 -> #081329, alt + footer #0e1c38 -> #0b1834 / #060f22,
-     deep surface #0e1c38 -> #0b1834 (one new step under the kit navy; kit navy, blues and marks unchanged) */
-  --color-bg: #081329;
-  --color-bg-alt: #0b1834;
-  --color-bg-footer: #060f22;
-  --color-surface: #13233f;
-  --color-surface-deep: #0b1834;
-  --color-surface-hover: #1a2c4d;
-  --color-line: #22345a;
-  --color-line-strong: #2f4470;
-  --color-line-hover: #3f5789;
-  --color-grid: #16264a;
+  /* dark surfaces = "B · Ink" (owner 2026-12-21, "B · Ink go the entire stack"): the v2 token values
+     (public/gully-v2/tokens.css); kit navy, blues and marks unchanged */
+  --color-bg: #06080D;
+  --color-bg-alt: #0c0f16;
+  --color-bg-footer: #040509;
+  --color-surface: #11151e;
+  --color-surface-deep: #0c0f16;
+  --color-surface-hover: #171c28;
+  --color-line: #1e2431;
+  --color-line-strong: #2a3142;
+  --color-line-hover: #3a4358;
+  --color-grid: #1e2431;
   --color-axis: #8a97b5;
   --color-ink: #ffffff;
   --color-ink-2: #d6dce8;
@@ -178,13 +178,13 @@
   --color-faint: #a9b5cf;
   --color-gold: #6f8ddf;
   --color-gold-hover: #9db4ee;
-  --color-gold-line: #2f4470;
+  --color-gold-line: #2a3142;
   --color-bar: #6f8ddf;
-  --color-mascot-bg: #13233f;
+  --color-mascot-bg: #11151e;
   --font-display: Figtree, system-ui, sans-serif;
   --font-sans: Figtree, system-ui, sans-serif;
-  --gl-bg: #081329;
-  --gl-surface: #13233f;
+  --gl-bg: #06080D;
+  --gl-surface: #11151e;
   --gl-cyan: #6f8ddf;
   --gl-blue: #3754a0;
   --gl-violet: #6f8ddf;
@@ -193,16 +193,16 @@
   --gl-ink: #0e1c38;
   --gl-gradient: linear-gradient(90deg, #6f8ddf 0%, #9db4ee 100%);
   --gl-font: Figtree, system-ui, sans-serif;
-  --gl-line: #22345a;
-  --gl-line-2: #2f4470;
-  --gl-hover: #1a2c4d;
-  --gl-grid: #16264a;
+  --gl-line: #1e2431;
+  --gl-line-2: #2a3142;
+  --gl-hover: #171c28;
+  --gl-grid: #1e2431;
   --gl-dim: #aab6d0;
-  --gt-bg: #081329;
-  --gt-surface: #13233f;
-  --gt-raise: #1a2c4d;
-  --gt-rule: #22345a;
-  --gt-rule-2: #2f4470;
+  --gt-bg: #06080D;
+  --gt-surface: #11151e;
+  --gt-raise: #171c28;
+  --gt-rule: #1e2431;
+  --gt-rule-2: #2a3142;
   --gt-text: #f1f3f8;
   --gt-muted: #c9d2e8;
   --gt-dim: #aab6d0;
@@ -580,7 +580,7 @@ h1.uppercase, h2.uppercase, h3.uppercase, h4.uppercase { text-transform: none; l
    html.gl-main (set in main.tsx for the main host only), so HolderMaps, Security, the app, docs and pay keep their own
    kits. /landing/fx.js sets data-theme from the saved choice (gl-theme = dark | light | system); no choice = dark (owner
    2026-12-17/18: dark is the default, the device is followed only when the visitor picks System). */
-html.gl-main { --gl-head-bg: rgba(8, 19, 41, .88); }
+html.gl-main { --gl-head-bg: rgba(6, 8, 13, .88); }
 @media (prefers-color-scheme: light) {
   html.gl-main[data-theme=system] {
     color-scheme: light;

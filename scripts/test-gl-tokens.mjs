@@ -23,9 +23,9 @@ for (const theme of ['dark', 'light']) {
   })
 }
 test('kit colours: navy, blue, light blue and ground are the kit values', () => {
-  // owner request 2026-12-18 ("a darker blue"): the dark ground is one step under the kit navy; the kit navy stays the panel
-  assert.equal(TOKENS.dark.bg, '#081329')
-  assert.equal(TOKENS.dark['gu-surface'], '#0E1C38')
+  // owner 2026-12-21 ("B · Ink go the entire stack"): near-black ground and card, the v2 token values; kit colours unchanged
+  assert.equal(TOKENS.dark.bg, '#06080D')
+  assert.equal(TOKENS.dark['gu-surface'], '#0C0F16')
   assert.equal(TOKENS.dark.blue, '#3754A0')
   assert.equal(TOKENS.dark.sky, '#6F8DDF')
   assert.equal(TOKENS.light.bg, '#F1F3F8')

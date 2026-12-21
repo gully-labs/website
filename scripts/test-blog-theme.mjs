@@ -42,11 +42,11 @@ test('nothing of the old brand is left', () => {
 
 test('the head carries the kit navy, the share card and the kit icons', () => {
   const head = read('default.hbs')
-  assert.match(head, /name="theme-color" content="#0E1C38"/)
-  assert.match(read('error.hbs'), /name="theme-color" content="#0E1C38"/)
+  assert.match(head, /name="theme-color" content="#06080D"/)
+  assert.match(read('error.hbs'), /name="theme-color" content="#06080D"/)
   assert.equal([...head.matchAll(/brand\/social\/og-default-1200x630\.png/g)].length, 4)
   const manifest = JSON.parse(read('assets/brand/site.webmanifest'))
-  assert.equal(manifest.theme_color, '#0E1C38')
+  assert.equal(manifest.theme_color, '#06080D')
   for (const i of manifest.icons) assert.ok(fs.existsSync(path.join(THEME, i.src)), i.src)
   const css = read('assets/css/screen.css')
   for (const c of ['#0e1c38', '#3754a0', '#6f8ddf', '#f1f3f8']) assert.ok(css.includes(c), c)
@@ -66,8 +66,8 @@ test('every {{asset}} path exists', () => {
 })
 
 test('only kit colours: no gold, no cyan, no hex outside the kit set', () => {
-  // The kit colours plus the A · Board ground and light-theme steps of the website's server/gl-tokens.mjs (stale audit 2026-12-20).
-  const kit = new Set(['#0e1c38', '#3754a0', '#6f8ddf', '#f1f3f8', '#c9d2e8', '#d6dce8', '#081329', '#ffffff', '#33415f', '#46557a', '#e4e9f4'])
+  // The kit colours plus the B · Ink dark surfaces (owner 2026-12-21, public/gully-v2/tokens.css) and light-theme steps of the website's server/gl-tokens.mjs (stale audit 2026-12-20).
+  const kit = new Set(['#0e1c38', '#3754a0', '#6f8ddf', '#f1f3f8', '#c9d2e8', '#d6dce8', '#06080d', '#040509', '#0c0f16', '#171c28', '#1e2431', '#2a3142', '#3a4358', '#ffffff', '#33415f', '#46557a', '#e4e9f4'])
   for (const f of text.filter((x) => !x.includes('reframe'))) {
     const src = fs.readFileSync(f, 'utf8')
     for (const h of src.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || []) assert.ok(kit.has(h.toLowerCase()), `${path.relative(THEME, f)}: ${h}`)

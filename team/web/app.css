@@ -1,5 +1,5 @@
 /* Gully Labs team portal. Gully Labs kit colours and type, unchanged: the same tokens as the gullylabs.xyz hub
-   (website public/corp/shelf.css): navy #081329, kit blue #3754A0, sky #6F8DDF, Figtree + IBM Plex Mono.
+   (website public/corp/shelf.css): navy #06080D, kit blue #3754A0, sky #6F8DDF, Figtree + IBM Plex Mono.
    Dark is the default; light is fully designed. Chart slots are the kit's validated series colours (gully-live-ui
    tokens.css, .gl-kit-labs). */
 @font-face { font-family: Figtree; font-weight: 500; font-display: swap; src: url(/fonts/figtree-latin-500.woff2) format('woff2'); }
@@ -7,7 +7,7 @@
 @font-face { font-family: 'IBM Plex Mono'; font-weight: 500; font-display: swap; src: url(/fonts/ibm-plex-mono-latin-500.woff2) format('woff2'); }
 
 :root {
-  --bg: #081329; --bg-2: #060f22; --surface: #0e1a34; --surface-2: #14223f; --line: rgba(201, 210, 232, .16); --line-2: rgba(201, 210, 232, .28);
+  --bg: #06080D; --bg-2: #040509; --surface: #0c0f16; --surface-2: #11151e; --line: rgba(201, 210, 232, .16); --line-2: rgba(201, 210, 232, .28);
   --ink: #ffffff; --ink-2: #c9d2e8; --muted: #a9b6d6; --accent: #6f8ddf; --blue: #3754a0; --solid: #ffffff; --on-solid: #0e1c38;
   --good: #2fd39a; --bad: #ff8a7a; --warn: #f5b547; --focus: #6f8ddf;
   --r-xs: 6px; --r-s: 8px; --r-m: 10px; --r-l: 16px; --pill: 999px; --plate: #ffffff; --on-blue: #ffffff; --mark-dark: #0b0d12; --mark-light: #f4f5f7; --veil: rgba(0, 0, 0, .62); --pop-shadow: 0 8px 24px rgba(0, 0, 0, .3);
@@ -511,7 +511,7 @@ label.f.pgsel { display: none; margin-bottom: 12px; }
 /* ---------------------------------------------------- one family with the Command Center (owner 2026-12-20) */
 /* Same kit tokens as the Command Center (Reggie app/css/tokens.css): solid hairline, raised surface, card radius 14,
    control radius 8, filled chips sized to their text, accent primary button. Kit colours unchanged. */
-:root { --line: #273248; --line-2: #33405a; --surface-2: #13203d; --r-l: 14px; --r-m: 8px; --r-s: 8px; --on-accent: #081329; }
+:root { --line: #1E2431; --line-2: #2a3142; --surface-2: #11151e; --r-l: 14px; --r-m: 8px; --r-s: 8px; --on-accent: #06080D; }
 :root[data-theme='light'] { --line: #cbd3e6; --line-2: #b3bfd8; --surface-2: #e4e9f4; --on-accent: #ffffff; }
 .card { border-radius: var(--r-l); }
 .btn { border-radius: var(--r-l); background: var(--surface-2); border-color: var(--line); font-weight: 500; }

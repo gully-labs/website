@@ -44,10 +44,10 @@ export const wagmiConfig = createConfig({
 export const queryClient = new QueryClient()
 
 export const walletTheme: Theme = (() => {
-  const t = darkTheme({ accentColor: '#6f8ddf', accentColorForeground: '#0b1730', borderRadius: 'small', overlayBlur: 'small' })
+  const t = darkTheme({ accentColor: '#6f8ddf', accentColorForeground: '#0c0f16', borderRadius: 'small', overlayBlur: 'small' })
   return {
     ...t,
-    colors: { ...t.colors, modalBackground: '#13233f', modalBorder: '#181630', profileForeground: '#0a0914', generalBorder: '#242140', actionButtonSecondaryBackground: '#110f22', menuItemBackground: '#110f22', modalText: '#ffffff', modalTextSecondary: '#a3a8c3', closeButtonBackground: '#110f22', closeButton: '#a3a8c3' },
+    colors: { ...t.colors, modalBackground: '#11151e', modalBorder: '#181630', profileForeground: '#0a0914', generalBorder: '#242140', actionButtonSecondaryBackground: '#110f22', menuItemBackground: '#110f22', modalText: '#ffffff', modalTextSecondary: '#a3a8c3', closeButtonBackground: '#110f22', closeButton: '#a3a8c3' },
     fonts: { body: "'Hanken Grotesk', sans-serif" },
   }
 })()
