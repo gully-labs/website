@@ -90,12 +90,26 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
 
   /* ---- figures (server-drawn so the first paint has them; home-v2.js adds sparklines and refreshes) */
   const T = (label, win) => doc?.totals?.find((t) => t.label === label && t.window === win)
+  /* the four live tiles (owner 2026-12-21): doc.tiles from server/stat-tiles.mjs; home-v2.js draws the charts into the
+     fixed-height .tc slot (no layout shift) and rolls the figures on refresh. A tile without data says so in words. */
+  const readAt = doc?.generatedAt ? new Date(doc.generatedAt).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT' : null
+  const TL = doc?.tiles ?? {}
+  const chip = (x) => `<span class="tchip">${x.mark ? `<span class="mk"><img src="${M}${esc(x.mark)}" alt="" width="14" height="14"></span>` : ''}<span>${esc(x.name)}</span><b class="num">${usd(x.usd)}</b></span>`
+  const why = (t) => `<p class="twhy">${icon('info', 's16')}${esc(t)}</p>`
+  const tile = (id, ic, label, t, inner, src, extra = '') => `<section class="pane kpi tile k-${id}" id="${id}" tabindex="-1"${extra}><span class="l">${icon(ic)}<span data-tl>${esc(label)}</span></span><span class="v num" data-v>${t?.usd != null ? usd(t.usd) : t?.n != null ? `${t.n} <span class="of">of ${t.of}</span>` : 'Not read'}</span>${inner}<span class="tsrc" data-src>${esc(src)}</span></section>`
+  const v0 = TL.volume?.['24h']
+  const tileVolume = tile('volume', 'chart-line', 'Volume, 24 h', v0, `<div class="tc" data-tc="volume">${v0 && !v0.bars ? why(v0.why) : ''}</div><div class="tchips" data-chips="volume">${(v0?.parts ?? []).map(chip).join('')}</div>`, `Product indexers, read from chain${readAt ? ` · ${readAt}` : ''}`)
+  const L = TL.locked
+  const tileLocked = tile('locked', 'lock', 'Value locked', L, `<span class="d" data-d>${L?.change7d ? `${L.change7d.usd >= 0 ? '+' : ''}${usd(L.change7d.usd)} (${L.change7d.pct}%) vs 7 d ago` : L?.since ? `Recorded since ${esc(new Date(L.since).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric' }))}` : ''}</span><div class="tc" data-tc="locked">${L && !L.line ? why(L.why) : ''}</div><div class="tsplit" data-split="locked"></div>`, `Each pool, read on chain${readAt ? ` · ${readAt}` : ''}`)
+  const F = TL.fees
+  const tileFees = tile('fees', 'scale', 'Fees, 30 d', F, `<span class="d">Into each product's own Safe</span><div class="tc" data-tc="fees">${F && !F.bars ? why(F.why ?? 'No daily fee history yet') : ''}</div><div class="tchips" data-chips="fees">${(F?.parts ?? []).map((x) => `<button type="button" class="tchip" data-safe="${esc(x.id)}" aria-label="${esc(x.name)} fees ${usd(x.usd)}: see its Safe">${x.mark ? `<span class="mk"><img src="${M}${esc(x.mark)}" alt="" width="14" height="14"></span>` : ''}<span>${esc(x.name)}</span><b class="num">${usd(x.usd)}</b></button>`).join('')}</div>`, `Fee inflows, read from chain${readAt ? ` · ${readAt}` : ''}`)
+  const LV = TL.live
+  const tileLive = tile('live-n', 'circle-check', 'Products live', LV ?? { n: null }, `<button type="button" class="tring" data-live-open aria-haspopup="dialog" aria-label="${LV ? `${LV.n} of ${LV.of} products live: see the list` : 'Products'}"><span class="ringbox" data-ring></span><span>See the list</span></button>`, `Gully registry${readAt ? ` · ${readAt}` : ''}`)
   const kpi = (id, ic, label, t, sub) => `<section class="pane kpi k-${id}" id="${id}" tabindex="-1" aria-live="polite"><span class="l">${icon(ic)}${esc(label)}</span><span class="v num" data-v>${t?.usd != null ? usd(t.usd) : 'Not read'}</span><span class="d" data-d>${esc(sub)}</span><span class="spk" data-spk></span></section>`
   const named = (t) => (t?.parts ?? []).map((x) => byId[x.id]?.name).filter(Boolean).join(', ')
   const v24 = T('Volume', '24 h'), tvl = T('Value locked', 'now'), fees = T('Fees', '30 d')
   const rh = byId.routerhouse
   const rhSeries = (rh?.series ?? []).filter((x) => typeof x.v === 'number')
-  const readAt = doc?.generatedAt ? new Date(doc.generatedAt).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT' : null
   const rhByChain = (rh?.byChain30 ?? []).filter((c) => CHAINS[c.chainId] && c.usd > 0)
 
   return `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head}
@@ -143,10 +157,10 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
     <div class="sec-h"><div><h2>Live across chains</h2><p class="lead">Read from each product and checked on chain${readAt ? `. Read <span data-read>${esc(readAt)}</span>` : ''}.</p></div>
       <div class="seg" role="group" aria-label="Volume window" data-vseg>${['24h', '7d', '30d'].map((k, i) => `<button type="button" data-vwin="${k}" aria-pressed="${i === 0}">${k.replace(/(\d+)/, '$1 ')}</button>`).join('')}</div></div>
     <div class="grid figs">
-      ${kpi('volume', 'chart-line', 'Volume, 24 h', v24, v24?.parts?.length ? named(v24) : 'Not read')}
+      ${doc?.tiles ? `${tileVolume}${tileLocked}${tileFees}${tileLive}` : `${kpi('volume', 'chart-line', 'Volume, 24 h', v24, v24?.parts?.length ? named(v24) : 'Not read')}
       ${kpi('locked', 'lock', 'Value locked', tvl, tvl?.parts?.length ? named(tvl) : 'Not read')}
       ${kpi('fees', 'scale', 'Fees, 30 d', fees, fees?.parts?.length ? `Into each product's own Safe` : 'Not read')}
-      <section class="pane kpi k-live" id="live-n" tabindex="-1"><span class="l">${icon('circle-check')}Products live</span><span class="v num">${nLive} <span class="of">of ${ps.length}</span></span><span class="d">Registry status</span><span class="spk"></span></section>
+      <section class="pane kpi k-live" id="live-n" tabindex="-1"><span class="l">${icon('circle-check')}Products live</span><span class="v num">${nLive} <span class="of">of ${ps.length}</span></span><span class="d">Registry status</span><span class="spk"></span></section>`}
       <section class="pane span-8" id="stack" tabindex="-1"><div class="pane-h">${icon('chart-line')}<h3>RouterHouse volume per day, USD</h3><span class="sp"></span>${rhSeries.length >= 3 ? '<span class="chip good"><span class="dot live"></span>Live</span>' : ''}</div><div class="pane-b">${rhSeries.length >= 3 ? `<div data-rh-chart></div><p class="cap">Source: ${esc(host(rh?.ranges?.['30d']?.source ?? 'app.routerhouse.xyz'))}${readAt ? ` · read ${esc(readAt)}` : ''}</p>` : `<div class="empty"><span data-ill="chart"></span><h4>Not read right now</h4><p>The chart shows once RouterHouse answers with three days of fills.</p></div>`}</div></section>
       <section class="pane span-4"><div class="pane-h">${icon('link')}<h3>Chains</h3></div><div class="pane-b"><div class="marks-row">${chains.map((id) => `<span class="m">${chainImg(id)}${esc(CHAINS[id].name)}</span>`).join('')}${byId.morion ? `<span class="m soon"><img class="cmark logo-d" src="${V2}assets/chains/morion-mark-on-dark.svg" alt="" width="24" height="24"><img class="cmark logo-l" src="${V2}assets/chains/morion-mark-on-light.svg" alt="" width="24" height="24">Morion (soon)</span>` : ''}</div>${rhByChain.length ? `<div class="byc"><p class="cap">RouterHouse volume by chain, 30 d</p><div data-rh-split></div></div>` : ''}</div></section>
     </div>
@@ -168,6 +182,8 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
       <div class="cta"><a class="btn primary" href="mailto:team@gullylabs.xyz">${icon('mail', 's16')}team@gullylabs.xyz</a><a class="btn" href="${X}" target="_blank" rel="noopener">${xMark()}Follow on X</a></div></div>
   </div></section>
 </main>
+<div class="scrim" id="dlg-live" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-live-h"><div class="mh">${icon('circle-check')}<h2 id="dlg-live-h">Products, live and soon</h2><span class="sp"></span><button type="button" class="btn icon ghost" data-close aria-label="Close">${icon('x')}</button></div><div class="mb" data-live-list></div><div class="mf ink3">From the Gully registry</div></div></div>
+<div class="scrim" id="dlg-safe" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-safe-h"><div class="mh">${icon('shield-check')}<h2 id="dlg-safe-h">Safe</h2><span class="sp"></span><button type="button" class="btn icon ghost" data-close aria-label="Close">${icon('x')}</button></div><div class="mb" data-safe-list></div><div class="mf ink3" data-safe-src></div></div></div>
 <footer class="foot"><div class="wrap"><img class="logo-d" src="${V2}assets/kit/mark-reversed.svg" alt="" width="25" height="24"><img class="logo-l" src="${V2}assets/kit/mark-color.svg" alt="" width="25" height="24"><span>© 2026 Gully Labs</span>
   <a href="/projects">${icon('boxes', 's16')}All projects</a><a href="https://docs.gullylabs.xyz/">${icon('book-open', 's16')}Docs</a><a href="https://status.gullylabs.xyz/">${icon('activity', 's16')}Status</a><a href="mailto:team@gullylabs.xyz">${icon('mail', 's16')}Email</a><a href="mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz">${icon('message-circle', 's16')}Report a problem</a>
   <nav aria-label="Legal" class="legal"><a href="/terms">${icon('file-text', 's16')}Terms</a><a href="/privacy">${icon('lock', 's16')}Privacy</a><a href="/legal">${icon('scale', 's16')}Legal</a></nav></div></footer>

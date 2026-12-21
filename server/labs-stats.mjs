@@ -34,6 +34,7 @@ import { notifyAdminAlert } from './intake-notify.mjs'
 import { readStats } from './stats.mjs'
 import { tendraBoardProducts } from './tendra-brand.mjs'
 import { historyStore, range, dailySum, bucketAvg } from './labs-history.mjs'
+import { statTiles } from './stat-tiles.mjs'
 
 /** The product list (one source for the page and this board): server/data/labs-products.json. */
 export const PRODUCTS = tendraBoardProducts(JSON.parse(fs.readFileSync(new URL('./data/labs-products.json', import.meta.url), 'utf8')).products)
@@ -51,6 +52,10 @@ export const SOURCES = {
   rhStatus: () => `${RH()}/v1/status`,
   // Fees that ARRIVED in each product's own fee Safe, read from chain (gully-ops l3/fee-inflows)
   fees: () => `${env('FEE_INFLOWS_URL', 'https://api.gullylabs.xyz/fees')}/v1/fees?period=30d`,
+  // the same indexer per PT day per product, and the Safes it watches (the home's Fees tile: daily bars, Safe links)
+  feesDailyRh: () => `${env('FEE_INFLOWS_URL', 'https://api.gullylabs.xyz/fees')}/v1/fees/daily?product=routerhouse&days=30`,
+  feesDailyCore: () => `${env('FEE_INFLOWS_URL', 'https://api.gullylabs.xyz/fees')}/v1/fees/daily?product=gully-core&days=30`,
+  feesSafes: () => `${env('FEE_INFLOWS_URL', 'https://api.gullylabs.xyz/fees')}/v1/fees/products`,
   core: () => `${env('GULLY_CORE_API', 'https://api.gullycore.xyz')}/v1/overview`,
   pay: () => `${env('GULLYPAY_URL', 'https://gullypay.xyz')}/api/public/stats`,
   cairn: () => `${env('CAIRN_URL', 'https://cairnfeeds.xyz')}/api/feeds`,
@@ -537,7 +542,26 @@ export function shapeDoc(raw, now = Date.now()) {
     if (p.apiPrice?.state === 'notread') issues.push({ product: p.id, kind: 'notread', detail: `API price not read (${p.apiPrice.reason}); the page says Not read, never a number` })
     if (p.id === 'cairn' && p.paused) issues.push({ product: 'cairn', kind: 'paused', detail: `no feed updated since ${p.lastUpdate}` })
   }
-  return { generatedAt: new Date(now).toISOString(), products, totals, events, chainChecks: raw.rhChain ?? [], issues }
+  return { generatedAt: new Date(now).toISOString(), products, totals, events, chainChecks: raw.rhChain ?? [], issues, feeDaily: feeDaily(raw) }
+}
+
+/** Pure: fees that arrived in each product's own Safe per PT day, 30 d, from the fee-inflow indexer (chain is the
+    source), and the Safes it watches. A daily read that failed or is still catching up is days: null with the reason
+    (the tile says so); never zeros in place of a read. */
+export function feeDaily(raw) {
+  const one = (id, d) => (bad(d) || d.connected !== true || d.complete !== true
+    ? { id, days: null, why: bad(d) ? 'not read' : d.connected !== true ? 'not connected' : 'catching up' }
+    : { id, days: (d.days ?? []).map((x) => ({ day: x.day, usd: num(x.usd) ?? 0, count: num(x.count) ?? 0 })), readAt: d.readAt ?? null })
+  const w = bad(raw.feesSafes) ? null : raw.feesSafes.products ?? {}
+  const safes = (feedId) => (w?.[feedId] ?? []).map((x) => ({ chain: x.chain, address: x.address }))
+  return {
+    source: SOURCES.feesDailyRh().split('?')[0],
+    products: [
+      { ...one('routerhouse', raw.feesDailyRh), safes: safes('routerhouse') },
+      { ...one('gullycore', raw.feesDailyCore), safes: safes('gully-core') },
+    ],
+    safesRead: w !== null,
+  }
 }
 
 /* ----------------------------------------------------------------------------------- chart ranges + events --- */
@@ -707,6 +731,9 @@ export async function labsStats({ fresh = false, now = Date.now() } = {}) {
           withRanges(doc, raw, (store ||= historyStore()), t)
         } catch {}
         mergeDerived(doc, derivedEvents(cache?.doc, doc, t), t)
+        try {
+          doc.tiles = statTiles(doc)
+        } catch {}
         cache = { at: Date.now(), doc }
         return doc
       })

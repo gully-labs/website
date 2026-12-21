@@ -45,28 +45,84 @@
   let vwin = '24h'
   const VW = { '24h': '24 h', '7d': '7 d', '30d': '30 d' }
   const T = (label, win) => DOC?.totals?.find((t) => t.label === label && t.window === win)
-  const names = (t) => (t?.parts ?? []).map((x) => P(x.id)?.name).filter(Boolean).join(', ')
-  function tile(id, label, t, sub, series) {
-    const el = document.getElementById(id)
-    if (!el) return
-    const l = el.querySelector('.l'); if (l) l.lastChild.textContent = label
-    const v = el.querySelector('[data-v]'), d = el.querySelector('[data-d]'), s = el.querySelector('[data-spk]')
-    if (t?.usd != null) { v.textContent = usd(t.usd); v.classList.remove('na') } else { v.textContent = 'Not read'; v.classList.add('na') }
-    d.textContent = t?.usd != null ? sub : 'Not read right now'
-    if (s) { if (series && series.length > 2) { G.spark(s, series); const g = s.firstChild; g.setAttribute('preserveAspectRatio', 'none'); g.setAttribute('aria-hidden', 'true') } else s.innerHTML = '' }
-    const unp = (t?.parts ?? []).reduce((a, x) => a + (x.unpriced || 0), 0)
-    el.title = t?.parts?.length ? `${t.parts.map((x) => `${P(x.id)?.name} ${usd(x.usd)}`).join(' + ')} = ${usd(t.usd)}${unp ? `; ${unp} unpriced token${unp === 1 ? '' : 's'} not valued` : ''}. Read ${pt(DOC.generatedAt)}` : 'Not read'
+  /* the four live tiles (doc.tiles, server/stat-tiles.mjs): charts from real series only, figures roll on refresh */
+  const hr = (iso) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric' })
+  const why = (t) => `<p class="twhy">${G.ic('info', 's16')}${G.esc(t)}</p>`
+  const chipHtml = (x, btn) => `${btn ? `<button type="button" class="tchip" data-safe="${G.esc(x.id)}" aria-label="${G.esc(x.name)} fees ${usd(x.usd)}: see its Safe">` : '<span class="tchip">'}${x.mark ? `<span class="mk"><img src="/corp/marks/${G.esc(x.mark)}" alt="" width="14" height="14"></span>` : ''}<span>${G.esc(x.name)}</span><b class="num">${usd(x.usd)}</b>${btn ? '</button>' : '</span>'}`
+  const setV = (el, v, fmt) => { const n = el.querySelector('[data-v]'); if (!n) return; if (v == null) { n.textContent = 'Not read'; n.classList.add('na'); return } n.classList.remove('na'); G.roll(n, v, fmt) }
+  const setSrc = (el, s) => { const n = el.querySelector('[data-src]'); if (n) n.textContent = `${s}${DOC?.generatedAt ? ` · ${pt(DOC.generatedAt)}` : ''}` }
+  const drawBars = (slot, b, label, fmtLabel) => {
+    if (!b) return false
+    G.bars(slot, { labels: b.labels.map(fmtLabel), series: b.series.map((s) => ({ name: s.name, data: s.data })), fmt: usd, aria: label })
+    return true
   }
   function figures() {
-    const rh = P('routerhouse')
-    const pts = vwin === '24h' ? rh?.ranges?.['24h']?.points : vwin === '7d' ? rh?.ranges?.['7d']?.points : rh?.series
-    const vt = T('Volume', VW[vwin])
-    tile('volume', `Volume, ${VW[vwin]}`, vt, names(vt), (pts ?? []).map((x) => x.v))
-    tile('locked', 'Value locked', T('Value locked', 'now'), names(T('Value locked', 'now')))
-    tile('fees', 'Fees, 30 d', T('Fees', '30 d'), "Into each product's own Safe")
+    const TL = DOC?.tiles
     $$('[data-vwin]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vwin === vwin)))
     const r = $('[data-read]'); if (r && DOC?.generatedAt) r.textContent = pt(DOC.generatedAt)
+    if (!TL) return
+    /* Volume: hourly bars (24 h) or daily bars (7 d, 30 d), a chip per product */
+    const ve = document.getElementById('volume'), v = TL.volume?.[vwin]
+    if (ve) {
+      ve.querySelector('[data-tl]').textContent = `Volume, ${VW[vwin]}`
+      setV(ve, v?.usd ?? null, usd)
+      const slot = ve.querySelector('[data-tc]')
+      if (!drawBars(slot, v?.bars, `Volume per ${vwin === '24h' ? 'hour' : 'day'}, ${VW[vwin]}`, vwin === '24h' ? hr : day)) slot.innerHTML = why(v?.why ?? 'Not read right now')
+      ve.querySelector('[data-chips]').innerHTML = (v?.parts ?? []).map((x) => chipHtml(x)).join('')
+      setSrc(ve, 'Product indexers, read from chain')
+    }
+    /* Value locked: 30 d line, change vs 7 d ago, split by product */
+    const le = document.getElementById('locked'), L = TL.locked
+    if (le) {
+      if (!le._t) { le._t = 1; le.addEventListener('click', () => le.classList.toggle('open')) }
+      setV(le, L?.usd ?? null, usd)
+      const slot = le.querySelector('[data-tc]')
+      if (L?.line) { G.spark(slot, L.line.map((x) => x.v)); const g = slot.firstChild; g.setAttribute('preserveAspectRatio', 'none'); g.setAttribute('role', 'img'); g.setAttribute('aria-label', `Value locked since ${day(L.line[0].t.slice(0, 10))}`) } else slot.innerHTML = why(L?.why ?? 'Not read right now')
+      const d = le.querySelector('[data-d]')
+      if (d) d.textContent = L?.change7d ? `${L.change7d.usd >= 0 ? '+' : '-'}${usd(Math.abs(L.change7d.usd))} (${L.change7d.pct}%) vs 7 d ago` : L?.since ? `Recorded since ${day(L.since.slice(0, 10))}` : ''
+      const sp = le.querySelector('[data-split]')
+      if (sp && L?.parts?.length) G.split(sp, { aria: 'Value locked by product', fmt: usd, items: L.parts.map((x) => ({ name: x.name, v: x.usd })) })
+      setSrc(le, 'Each pool, read on chain')
+    }
+    /* Fees: daily bars by product into each product's own Safe; a chip opens that Safe */
+    const fe = document.getElementById('fees'), F = TL.fees
+    if (fe) {
+      setV(fe, F?.usd ?? null, usd)
+      const slot = fe.querySelector('[data-tc]')
+      if (!drawBars(slot, F?.bars, 'Fees per day into each Safe, 30 d', day)) slot.innerHTML = why(F?.why ?? 'Not read right now')
+      fe.querySelector('[data-chips]').innerHTML = (F?.parts ?? []).map((x) => chipHtml(x, true)).join('')
+      setSrc(fe, 'Fee inflows, read from chain')
+    }
+    /* Products live: ring of n of m; tap opens the list */
+    const ne = document.getElementById('live-n'), LV = TL.live
+    if (ne && LV) {
+      const n = ne.querySelector('[data-v]'); n.innerHTML = `${LV.n} <span class="of">of ${LV.of}</span>`
+      const rg = ne.querySelector('[data-ring]')
+      if (rg) { if (!rg._r) rg._r = G.ring(rg, (LV.n / LV.of) * 100, 'Products live', '--good'); else rg._r.set((LV.n / LV.of) * 100) }
+      setSrc(ne, 'Gully registry')
+    }
   }
+  const WORDS = { live: 'Live', launching: 'Launching', soon: 'Soon', renaming: 'Renaming', paused: 'Paused' }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-live-open]')) {
+      const LV = DOC?.tiles?.live
+      const box = $('[data-live-list]')
+      if (!LV || !box) return
+      const row = (x) => `<li>${x.mark ? `<span class="mark sm"><img src="/corp/marks/${G.esc(x.mark)}" alt="" width="16" height="16"></span>` : ''}<span class="nm">${G.esc(x.name)}</span><span class="chip ${x.status === 'live' ? 'good' : 'soon'}">${G.ic(x.status === 'live' ? 'circle-check' : 'clock')}${WORDS[x.status] ?? G.esc(x.status)}</span>${x.href ? `<a class="btn icon ghost" href="${G.esc(x.href)}" target="_blank" rel="noopener" aria-label="Open ${G.esc(x.name)}">${G.ic('arrow-up-right', 's16')}</a>` : ''}</li>`
+      const live = LV.rows.filter((x) => x.status === 'live'), later = LV.rows.filter((x) => x.status !== 'live')
+      box.innerHTML = `<h3 class="lh">Live · ${live.length}</h3><ul class="plist">${live.map(row).join('')}</ul><h3 class="lh">Launching or soon · ${later.length}</h3><ul class="plist">${later.map(row).join('')}</ul>`
+      G.icons(); G.modal('dlg-live')
+    }
+    const sb = e.target.closest('[data-safe]')
+    if (sb) {
+      const x = DOC?.tiles?.fees?.parts?.find((p) => p.id === sb.dataset.safe)
+      if (!x) return
+      $('#dlg-safe-h').textContent = `${x.name}: fees and Safe`
+      $('[data-safe-list]').innerHTML = `<p class="sfee"><span>Fees, 30 d</span><b class="num">${usd(x.usd)}</b></p>${x.safes.length ? `<ul class="plist">${x.safes.map((s) => `<li><img class="cmark sm" src="${G.BASE}assets/chains/${CFILE[s.chain] ?? ''}" alt="" width="16" height="16"><span class="nm">${G.esc(s.chainName)}</span><code class="addr" title="${G.esc(s.address)}">${G.esc(s.address.slice(0, 6))}…${G.esc(s.address.slice(-4))}</code>${s.url ? `<a class="btn ghost" href="${G.esc(s.url)}" target="_blank" rel="noopener">${G.ic('arrow-up-right', 's16')}Explorer</a>` : '<span class="ink3">No public explorer</span>'}</li>`).join('')}</ul>` : `<p class="twhy">${G.ic('info', 's16')}${G.esc(x.why ?? 'This Safe is not watched by the fee indexer yet')}</p>`}`
+      $('[data-safe-src]').textContent = x.safes.length ? 'Safes watched by the fee inflow indexer, read from chain' : 'Fees from the product\'s own fee feed'
+      G.icons(); G.modal('dlg-safe')
+    }
+  })
   $$('[data-vwin]').forEach((b) => b.addEventListener('click', () => { vwin = b.dataset.vwin; figures() }))
 
   /* each product card: its two lead figures from the board, or a plain word (never 0) */

@@ -65,6 +65,10 @@ kbd { font: 500 11px var(--mono); padding: 1px 6px; border-radius: 5px; border: 
 .spark path { vector-effect: non-scaling-stroke; }
 .spark path.ln { fill: none; stroke: var(--accent); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
 .spark path.ar { fill: var(--accent); opacity: 0.12; stroke: none; }
+.mbars { display: block; width: 100%; height: 44px; }
+.mbars .hit { fill: transparent; cursor: pointer; }
+.mbars .zero { fill: var(--line-2); }
+.mbars g:hover rect:not(.hit):not(.zero) { opacity: 0.8; }
 .spark circle { fill: var(--accent); }
 
 /* ---------- charts (SVG, hand-built) ---------- */
@@ -252,6 +256,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: var(--f13); }
 .top .search kbd { margin-left: auto; }
 .top .brand-sm { display: flex; align-items: center; gap: var(--s2); }
 .top .brand-sm img { height: 24px; width: auto; }
+.top .brand-sm b { font-size: var(--f15); }
 .page { padding: var(--s4); display: grid; gap: var(--s4); align-content: start; padding-bottom: calc(var(--s4) + 72px); }
 .page-h { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3); }
 .page-h h1 { font-size: var(--f30); letter-spacing: -0.03em; }
