@@ -344,7 +344,26 @@ create table if not exists pay_plans (
   hold_days integer not null default 0,
   updated_at integer not null,
   updated_by integer not null
-);`)
+);
+create table if not exists claim_rounds (
+  id integer primary key,
+  chain_id integer not null,
+  contract text not null,
+  round_id integer not null,
+  token text not null,
+  symbol text not null,
+  decimals integer not null,
+  root text not null,
+  total text not null,
+  start_at integer not null,
+  end_at integer not null,
+  label text not null default '',
+  lines integer not null,
+  tree text not null,
+  created_at integer not null,
+  created_by integer not null
+);
+create unique index if not exists claim_rounds_id on claim_rounds(chain_id, lower(contract), round_id);`)
   return db
 }
 

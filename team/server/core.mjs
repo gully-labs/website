@@ -77,6 +77,7 @@ export const AREAS = Object.freeze({
   brand: ROLES,
   week: ROLES,
   points: ['owner', 'ambassador'],
+  claims: ROLES,
   seo: ['owner', 'lead', 'seo'],
   me: ROLES,
   people: ['owner'],

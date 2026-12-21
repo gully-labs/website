@@ -24,6 +24,7 @@ import { createStatsCache, isInternalRequest } from './stats.mjs'
 import * as vf from './verify.mjs'
 import { createLibrary } from './library.mjs'
 import { qrSvg } from './qr.mjs'
+import * as claims from './claims.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
@@ -35,7 +36,7 @@ const chainTaskTypes = () =>
     const p = productById(c.product)
     return { template, label: c.label, product: p?.id ?? c.product, productName: p?.name ?? c.product, proof: c.proof, chains: chainsFor(template), open: chainsFor(template).length > 0 }
   })
-const PAGE = /^\/(tasks|listings|posts|share|brand|week|pay|points|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
+const PAGE = /^\/(tasks|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
 
 export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (...a) => fetch(...a), lookup } = {}) {
   const prod = env.NODE_ENV === 'production'
@@ -54,6 +55,16 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const otherSafes = JSON.parse(fs.readFileSync(pick(path.join(here, 'data/other-safes.json'), path.join(here, '../data/other-safes.json')), 'utf8')).safes.map((s) => s.address)
   const cfg = oidcConfig(env)
   const login = new OridenLogin(cfg, { fetchImpl, now })
+  // Team claims (GullyLabsTeamClaims): the config is read once; unset contract = "not connected" on the Claim page.
+  const claimsCfg = claims.claimsConfig(env)
+  const claimsReader = () => claims.chainReader(claimsCfg, fetchImpl)
+  const asFail = async (fn) => {
+    try {
+      return await fn()
+    } catch (e) {
+      throw e instanceof Fail || !e.code ? e : new Fail(e.code === 'forbidden' ? 403 : 400, e.code, e.message)
+    }
+  }
   const internalStats = createStatsCache(db, now)
   core.ensureOwner(db, now(), { sub: env.TEAM_OWNER_SUB, email: env.TEAM_OWNER_EMAIL || 'owner@gullylabs.xyz' })
   // retired link slugs (gullypay, gullyrpc) move to the current ones with their click history
@@ -358,6 +369,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/week': () => core.weekly(db, t, me, { week: q.week }),
         '/api/payplans': () => (owner(), { people: pay.listPlans(db, me), totals: pay.planTotals(db, t), dates: Object.fromEntries(pay.SCHEDULES.map((k) => [k, pay.nextDates(k, t)])), settings: { rate: getSettings(db).rate_usd_per_point, holdDays: getSettings(db).hold_days, capMonthUsd: getSettings(db).cap_payout_month_usd, minUsd: getSettings(db).min_payout_usd } }),
         '/api/points': () => ({ ...core.myPoints(db, t, me), switch: publicSwitch() }),
+        '/api/claims': () => (core.need(me, 'claims'), claims.myClaims(db, t, me, claimsCfg, claimsReader())),
+        '/api/claims/rounds': () => (owner(), claims.listRounds(db, t, claimsCfg, claimsReader())),
         '/api/runs': () => (owner(), { runs: pay.listRuns(db), settings: payoutState() }),
         '/api/runs/preview': () => (owner(), pay.previewRun(db, t, me, q.month)),
         '/api/accounting': () => (owner(), { ...pay.ledger(db, { year: q.year, month: q.month }), reconcile: pay.reconcile(db) }),
@@ -372,7 +385,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/seo/report': () => core.seoReport(db, t, me, q.month),
         '/api/audit': () => core.auditLog(db, me, q),
       }
-      if (get[p]) return json(res, 200, get[p]())
+      if (get[p]) return json(res, 200, await get[p]())
       if (person) return json(res, 200, core.personDashboard(db, t, me, person[1]))
       if (task) return json(res, 200, core.getTask(db, t, me, task[1]))
       return p.startsWith('/api/') ? json(res, 404, { code: 'not_found', message: 'Not found.' }) : file(res, WEB, 'index.html', 'no-store')
@@ -448,6 +461,10 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       return json(res, 200, { check: r ?? null, listing: core.listListings(db, me, { product: l.product }).find((x) => x.id === l.id) })
     }
     if (p === '/api/me/xhandle') return json(res, 200, core.setXHandle(db, t, me, body.handle))
+    if (p === '/api/claims/rounds') {
+      if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
+      return json(res, 200, await asFail(() => claims.registerRound(db, t, me, body.round, claimsCfg, claimsReader())))
+    }
     if (p === '/api/payplans') return json(res, 200, pay.setPlans(db, t, me, body.memberIds, body.plan ?? {}))
     if (p === '/api/me/onboarding') return json(res, 200, core.setOnboarding(db, t, me, { tour: body.tour, hideStarted: body.hideStarted === true }))
     if (p === '/api/wallet/challenge') return json(res, 200, pay.walletChallenge(db, t, me, String(body.address ?? '')))
