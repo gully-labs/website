@@ -32,10 +32,14 @@ export function factsOf(p) {
   const chains = r.liveChains ?? []
   const chain = live && (chains.length > 0 || (r.chains ?? []).includes('derived'))
   const solana = live && (r.liveChains ?? []).includes('solana')
-  return { live, chain, chains, mcp: live && !!r.mcp, npm: live && !!r.npm, ai: live && AI.has(r.id), company: p.id === 'gullylabs', token: (live || p.status === 'launching') && TOKENS.has(r.id), solana, l2: live && r.id === 'morion' }
+  return { live, chain, chains, mcp: live && !!r.mcp, npm: live && !!r.npm, ai: live && AI.has(r.id), company: p.id === 'gullylabs', token: (live || p.status === 'launching') && TOKENS.has(r.id), solana, l2: live && r.id === 'morion', testnet: !live && /testnet\b.*\blive\b/i.test(r.statusNote ?? '') }
 }
 export function fits(site, p) {
   const f = factsOf(p)
+  // A site that names its products (product:<id>) fits only those. A product that is not live yet (launching, soon)
+  // gets such a site only when the site itself takes upcoming launches (acceptsUpcoming, read from the site).
+  const named = site.fits.filter((x) => x.startsWith('product:')).map((x) => x.slice(8))
+  if (named.includes(p.id)) return f.live || site.acceptsUpcoming === true || (f.testnet && site.acceptsTestnet === true)
   // token sites also fit a launching product with coins (kre8): its coins trade before the app leaves launch
   if (!f.live && !(f.token && site.fits.includes('token'))) return false
   return site.fits.some((x) => (x === 'live' ? !f.company : x === 'company' ? f.company : x.startsWith('chain:') ? f.chains.includes(Number(x.slice(6))) : !!f[x]))
@@ -43,6 +47,9 @@ export function fits(site, p) {
 /** Adds every catalog site to every live product it fits. Existing rows are kept as they are. */
 export function seedCatalog(db, now) {
   let added = 0
+  // A site taken out of the catalog (dead, paused, ruled out) leaves the board if nobody ever took it.
+  const ids = new Set(CATALOG.sites.map((s) => `catalog:${s.id}`))
+  for (const l of all(db, "select id, source from listings where source like 'catalog:%' and status = 'todo' and task_id is null and live_url is null")) if (!ids.has(l.source)) run(db, 'delete from listings where id = ?', l.id)
   for (const s of CATALOG.sites) {
     for (const p of PRODUCTS) {
       if (!fits(s, p)) continue
@@ -51,6 +58,14 @@ export function seedCatalog(db, now) {
   }
   return added
 }
+/** What a site charges, as its own pages state it. paidOnly = no free way to be listed: the owner approves the cost first. */
+export function siteCost(site) {
+  const c = site?.cost
+  if (!c) return null
+  const usd = Number.isFinite(c.priceUsd) ? c.priceUsd : null
+  return { type: c.type, priceText: c.priceText ?? null, priceUsd: usd, paidOnly: c.type === 'paid' }
+}
+export const costLabel = (c) => (!c ? '' : c.paidOnly ? `Needs owner OK, ${c.priceUsd != null && c.priceUsd > 0 ? `costs $${c.priceUsd}` : 'paid, price not stated by the site'}` : c.type === 'free+paid' ? 'Free listing; paid extras need the owner' : 'Free')
 export const siteInfo = (l) => CATALOG.sites.find((s) => `catalog:${s.id}` === l.source || s.domain === l.site) ?? null
 
 /* ------------------------------------------------------------------ safe fetch */
@@ -107,7 +122,7 @@ export async function productCopy(db, now, p, { fetchImpl = fetch, lookup, force
 }
 const LINK_NAMES = { app: 'App', developer: 'Docs for developers', x: 'X', telegram: 'Telegram', discord: 'Discord', github: 'GitHub', youtube: 'YouTube', medium: 'Medium', blog: 'Blog', status: 'Status page' }
 /** Every field of the listing kit, each with where it came from. */
-export async function kit(db, now, productId, opts = {}) {
+export async function kit(db, now, productId, opts = {}, site = null) {
   const p = productById(productId)
   if (!p) return null
   const r = regOf(p) ?? {}
@@ -135,6 +150,7 @@ export async function kit(db, now, productId, opts = {}) {
     ],
     image: c.ok ? c.image : null,
     pack: textPack(p, r, c),
+    sitePack: site ? sitePack(p, r, c, site) : null,
   }
 }
 /**
@@ -151,6 +167,49 @@ export function textPack(p, r, c) {
   const full = [p.line ? `${p.name}: ${p.line}` : p.name, desc, chains ? `Live on ${chains}.` : null, links.length ? `Links: ${links.join(' , ')}` : null].filter(Boolean).join('\n\n')
   out.push({ key: 'full', label: 'Full text', text: full, source: 'Gully registry and the home page' })
   return out
+}
+/** Cuts at a word, never mid-word, and never past the site's limit. */
+export function cut(text, max) {
+  const t = String(text ?? '').replace(/\s+/g, ' ').trim()
+  if (!max || t.length <= max) return t
+  const head = t.slice(0, max + 1)
+  const at = head.lastIndexOf(' ')
+  return (at > max * 0.5 ? head.slice(0, at) : t.slice(0, max)).replace(/[\s,;:.\-]+$/, '')
+}
+const STATUS_LINE = { launching: 'Launching: not fully live yet.', soon: 'Coming soon: not live yet.' }
+/**
+ * The pack for one site: the same registry and home-page text, cut to that site's limits, with the contact, the
+ * honest labels and what the site asks for. Built by code only; a field we have no source for is left out.
+ */
+export function sitePack(p, r, c, site) {
+  const lim = site?.requirements?.limits ?? {}
+  const desc = c?.ok && c.description ? c.description : null
+  const chains = r.liveChains?.length ? r.liveChains.map((id) => CHAIN_NAMES[id] ?? `Chain ${id}`).join(', ') : null
+  const label = STATUS_LINE[p.status] ?? null
+  const note = p.status !== 'live' && r.statusNote ? `${r.statusNote}.` : null
+  const long = [desc ?? (p.line ? `${p.name}: ${p.line}.` : null), label, note, chains ? `Live on ${chains}.` : null].filter(Boolean).join(' ')
+  const contact = r.id === 'routerhouse' ? 'team@routerhouse.xyz' : 'team@gullylabs.xyz'
+  const links = [['Website', r.site ?? p.url], ['Docs', r.docs ?? r.links?.developer], ['App', r.links?.app], ['X', r.links?.x], ['Telegram', r.links?.telegram], ['Discord', r.links?.discord], ['GitHub', r.links?.github]].filter(([, v]) => v)
+  const cost = siteCost(site)
+  return {
+    site: site?.id ?? null,
+    product: p.id,
+    name: cut(p.name, lim.name),
+    pitch: p.line ? cut(p.line, lim.tagline ?? 60) : null,
+    short: cut(desc ?? (p.line ? `${p.name}: ${p.line}` : p.name), Math.min(lim.description ?? 160, 160)),
+    long: cut(long, lim.description),
+    limits: { name: lim.name ?? null, tagline: lim.tagline ?? null, description: lim.description ?? null },
+    category: CATEGORY[r.id] ?? null,
+    siteCategories: site?.requirements?.categories ?? null,
+    status: p.status,
+    statusLabel: label,
+    chains,
+    links,
+    team: { company: 'Gully Labs', contact },
+    audit: 'Not audited. Say so where the site asks; never claim an audit.',
+    cost: cost ? { ...cost, label: costLabel(cost) } : null,
+    sources: { name: 'Gully registry', pitch: 'gullylabs.xyz product list', description: desc ? `${new URL(p.url).host} home page` : 'gullylabs.xyz product list (home page not read)', links: 'Gully registry' },
+  }
 }
 const CHAIN_NAMES = { 1: 'Ethereum', 56: 'BNB Chain', 4663: 'Robinhood Chain', 8453: 'Base', 42161: 'Arbitrum One', 99901: 'Elysium', 6714: 'Anubis' }
 // The registry's product group, in the words directories use.

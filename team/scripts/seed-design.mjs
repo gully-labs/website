@@ -32,7 +32,7 @@ export async function seed(dir, now = Date.now()) {
   c.addListings(db, now - 34 * D, owner, [
     ['routerhouse', 'alternativeto.net', 'AlternativeTo'], ['routerhouse', 'producthunt.com', 'Product Hunt'], ['routerhouse', 'dappradar.com', 'DappRadar'], ['routerhouse', 'defillama.com', 'DefiLlama'], ['routerhouse', 'coingecko.com', 'CoinGecko'], ['routerhouse', 'saashub.com', 'SaaSHub'],
     ['gullycore', 'dappradar.com', 'DappRadar'], ['gullycore', 'defillama.com', 'DefiLlama'], ['gullycore', 'alchemy.com', 'Alchemy Dapp Store'], ['gullycore', 'producthunt.com', 'Product Hunt'],
-    ['zayden', 'theresanaiforthat.com', "There's An AI For That"], ['zayden', 'futurepedia.io', 'Futurepedia'], ['zayden', 'producthunt.com', 'Product Hunt'],
+    ['zayden', 'theresanaiforthat.com', "There's An AI For That"], ['zayden', 'futuretools.io', 'Future Tools'], ['zayden', 'producthunt.com', 'Product Hunt'],
     ['gullyrpc', 'chainlist.org', 'Chainlist'], ['gullyrpc', 'rpc.info', 'RPC Info'], ['oriden', 'passkeys.directory', 'Passkeys Directory'], ['cairn', 'defillama.com', 'DefiLlama oracles'],
   ].map(([product, site, siteName]) => ({ product, site, siteName, submitUrl: `https://${site}/submit`, source: 'design sample' })))
   c.addTexts(db, now - 34 * D, owner, [
@@ -77,7 +77,7 @@ export async function seed(dir, now = Date.now()) {
   doTask(staff, T('listing', 'List Gully Core on DefiLlama', 'gullycore', 'defillama.com'), 6, 'approved')
   doTask(seo, T('listing', 'List Railhaus on Chainlist', 'gullyrpc', 'chainlist.org'), 5, 'approved')
   doTask(staff, T('listing', 'List RouterHouse on Product Hunt', 'routerhouse', 'producthunt.com', { dueAt: due(15) }), 2, 'submitted')
-  doTask(staff, T('submission', 'Submit Zayden to Futurepedia', 'zayden', 'futurepedia.io', { dueAt: due(11) }), 1, 'open')
+  doTask(staff, T('submission', 'Submit Zayden to Future Tools', 'zayden', 'futuretools.io', { dueAt: due(11) }), 1, 'open')
   doTask(staff, T('data_entry', 'Check 40 venue logos against the official files', 'routerhouse', null, { dueAt: now - 2 * D, details: 'Use the sheet in the marketing folder. Mark each logo as official or wrong.' }), 4, 'open')
   doTask(staff, T('sign_up', 'Make the RouterHouse account on SaaSHub', 'routerhouse', 'saashub.com', { dueAt: due(17) }), 1, 'rejected')
   doTask(staff2, T('data_entry', 'Enter the December listing replies', 'gullycore', null, { dueAt: due(13) }), 1, 'submitted')
