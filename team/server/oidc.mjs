@@ -1,4 +1,4 @@
-// Sign in with Oriden: server-side OIDC code flow with PKCE (issuer https://gullyid.xyz, public first-party client
+// Sign in with Oriden: server-side OIDC code flow with PKCE (issuer https://oriden.xyz, public first-party client
 // "gully-team"; gully-id docs/integrate-current.md). The browser never holds an Oriden token. The server exchanges the
 // code, checks the id_token (iss, aud, nonce, exp), then asks GET /v1/profile who the token belongs to and requires
 // that it was issued to this client. What comes back: the sub, the VERIFIED email (Oriden only returns a verified
@@ -11,11 +11,13 @@ export const TX_COOKIE = '__Host-team_tx'
 const fail = (status, code, message) => ({ ok: false, status, code, message })
 
 export function oidcConfig(env = process.env) {
-  let issuer = String(env.GULLY_ID_ISSUER || 'https://gullyid.xyz').trim().replace(/\/+$/, '')
-  if (/\/\/id\.gullychain\.xyz$/i.test(issuer)) issuer = 'https://gullyid.xyz'
-  // Oriden answers under gullyid.xyz today and under oriden.xyz after its domain move; a token keeps the issuer it was
-  // made under, so both are accepted (TEAM_OIDC_ISSUERS: comma list of extra issuers, default https://oriden.xyz).
-  const extra = String(env.TEAM_OIDC_ISSUERS ?? 'https://oriden.xyz').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter((s) => /^https:\/\/[a-z0-9.-]+$/i.test(s))
+  // Sign-in starts on oriden.xyz (owner 2026-12-21); an env that still names gullyid.xyz (or id.gullychain.xyz) means
+  // oriden.xyz, so a stale .env never sends people back to gullyid.xyz/oauth2/auth.
+  let issuer = String(env.GULLY_ID_ISSUER || 'https://oriden.xyz').trim().replace(/\/+$/, '')
+  if (/\/\/(id\.gullychain\.xyz|(?:[a-z0-9-]+\.)?gullyid\.xyz)$/i.test(issuer)) issuer = 'https://oriden.xyz'
+  // A token keeps the issuer it was made under: id_tokens from gullyid.xyz (before the move) are still accepted
+  // (TEAM_OIDC_ISSUERS: comma list of extra issuers, default https://gullyid.xyz).
+  const extra = String(env.TEAM_OIDC_ISSUERS ?? 'https://gullyid.xyz').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter((s) => /^https:\/\/[a-z0-9.-]+$/i.test(s))
   const issuers = [...new Set([issuer, ...extra])]
   return { issuer, issuers, clientId: String(env.TEAM_OIDC_CLIENT_ID || 'gully-team').trim(), enabled: !/^(off|0|false|no)$/i.test(String(env.TEAM_OIDC ?? 'on')) }
 }
