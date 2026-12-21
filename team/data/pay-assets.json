@@ -1,0 +1,12 @@
+{
+  "about": "Assets a team payout can be sent in from the Gully Labs Marketing Safe on Base, with the on-chain price source for each. Every address and feed was read on Base (chain 8453) on 2026-12-21: token symbol() and decimals(), feed description() and decimals(). A token not on this list has no price source, so its lines wait; they are never guessed. USDC pays 1 USDC per $1 owed.",
+  "chainId": 8453,
+  "sequencer": { "feed": "0xBCF85224fc0756B9Fa45aA7892530B47e10b6433", "description": "L2 Sequencer Uptime Status Feed", "graceSec": 3600 },
+  "assets": [
+    { "key": "USDC", "symbol": "USDC", "name": "USD Coin", "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "decimals": 6, "price": { "type": "par" } },
+    { "key": "ETH", "symbol": "ETH", "name": "Ether (native)", "address": null, "decimals": 18, "price": { "type": "chainlink", "feed": "0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70", "description": "ETH / USD", "maxAgeSec": 3600 } },
+    { "key": "WETH", "symbol": "WETH", "name": "Wrapped Ether", "address": "0x4200000000000000000000000000000000000006", "decimals": 18, "price": { "type": "chainlink", "feed": "0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70", "description": "ETH / USD", "maxAgeSec": 3600 } },
+    { "key": "cbBTC", "symbol": "cbBTC", "name": "Coinbase Wrapped BTC", "address": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf", "decimals": 8, "price": { "type": "chainlink", "feed": "0x07DA0E54543a844a80ABE69c8A12F22B3aA59f9D", "description": "cbBTC / USD", "maxAgeSec": 90000 } },
+    { "key": "EURC", "symbol": "EURC", "name": "Euro Coin", "address": "0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42", "decimals": 6, "price": { "type": "chainlink", "feed": "0xDAe398520e2B67cd3f27aeF9Cf14D93D927f8250", "description": "EURC / USD", "maxAgeSec": 90000 } }
+  ]
+}

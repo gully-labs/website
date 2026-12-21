@@ -152,6 +152,11 @@ export async function seed(dir, now = Date.now()) {
   const payx = await import('../server/pay.mjs')
   payx.setPlans(db, now - 3 * D, owner, [staff2.id], { schedule: 'per_task', amountType: 'per_task', amountUsd: 18, holdDays: 2 })
   payx.setPlans(db, now - 3 * D, owner, [seo.id], { schedule: 'weekly', amountType: 'salary', amountUsd: 450 })
+  payx.setPlans(db, now - 3 * D, owner, [staff.id], { schedule: 'monthly', amountType: 'salary', amountUsd: 1200, currency: 'native' })
+  // one run waiting to be signed, in USDC and ETH (made-up price for the design shots; production prices come from Base)
+  const bid = Number(run(db, "insert into batches (month, created_at, created_by, status, total_cents, safe, file_json) values (?,?,?,'ready',?,?,'{}')", '2026-11', now - 2 * D, owner.id, 132500, '0xde709f2102306220921060314715629080e2fb77').lastInsertRowid)
+  run(db, "insert into payouts (member_id, batch_id, kind, cents, wallet, status, created_at, basis, currency, asset, token, units, decimals, price_e8, price_source, price_feed, price_at, price_read_at) values (?,?,'fixed',120000,?,'ready',?,'salary','native','ETH',null,'797350000000000000',18,'150498160000','Chainlink ETH / USD on Base','0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70',?,?)", staff.id, bid, '0x52908400098527886E0F7030069857D2E4169EE7', now - 2 * D, now - 2 * D - 120_000, now - 2 * D)
+  run(db, "insert into payouts (member_id, batch_id, kind, points, cents, wallet, status, created_at, basis, currency, asset, token, units, decimals, price_e8, price_source, price_at, price_read_at) values (?,?,'points',500,12500,?,'ready',?,'points','USDC','USDC','0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913','125000000',6,'100000000','1 USDC per $1 owed',?,?)", amb.id, bid, '0x8617E340B3D01FA5F11F306F4090FD50E238070D', now - 2 * D, now - 2 * D, now - 2 * D)
   return db
 }
 

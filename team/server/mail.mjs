@@ -59,8 +59,13 @@ export const inviteMail = (m, base) => [
   'You were added to the Gully Labs team portal',
   `Hi${m.name ? ` ${m.name}` : ''},\n\nYou were added to the Gully Labs team portal as ${ROLE[m.role] ?? m.role}.\n\nSign in here: ${base}/\nUse "Sign in with Oriden" with this email address (${m.email}). There is no password to remember.\n\nQuestions: team@gullylabs.xyz\n\nGully Labs`,
 ]
-export const receiptMail = (p, base) => [
-  p.email,
-  `Payout receipt: $${(p.cents / 100).toFixed(2)} USDC`,
-  `Your Gully Labs ambassador payout was paid.\n\nAmount: ${(p.cents / 100).toFixed(2)} USDC on Base\nPoints used: ${p.points}\nTo wallet: ${p.wallet}\nTransaction: https://basescan.org/tx/${p.txHash}\nPaid: ${new Date(p.paidAt).toISOString().slice(0, 10)}\nPayout number: ${p.id}\n\nYour payout history: ${base}/points\n\nKeep this email for your records. Questions: team@gullylabs.xyz\n\nGully Labs`,
-]
+export const receiptMail = (p, base) => {
+  // p.symbol/p.amount for lines paid in ETH or a listed token (the dollar value with the price used); USDC as before
+  const sym = p.symbol ?? 'USDC'
+  const amount = sym === 'USDC' ? `${(p.cents / 100).toFixed(2)} USDC on Base` : `${p.amount} ${sym} on Base, worth $${(p.cents / 100).toFixed(2)} at $${(Number(p.priceE8) / 1e8).toFixed(2)} (${p.priceSource}, ${new Date(p.priceAt).toISOString().slice(0, 16).replace('T', ' ')} UTC)`
+  return [
+    p.email,
+    sym === 'USDC' ? `Payout receipt: $${(p.cents / 100).toFixed(2)} USDC` : `Payout receipt: ${p.amount} ${sym} ($${(p.cents / 100).toFixed(2)})`,
+    `Your Gully Labs team payout was paid.\n\nAmount: ${amount}\nPoints used: ${p.points}\nTo wallet: ${p.wallet}\nTransaction: https://basescan.org/tx/${p.txHash}\nPaid: ${new Date(p.paidAt).toISOString().slice(0, 10)}\nPayout number: ${p.id}\n\nYour payout history: ${base}/points\n\nKeep this email for your records. Questions: team@gullylabs.xyz\n\nGully Labs`,
+  ]
+}

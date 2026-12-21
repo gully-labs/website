@@ -11,7 +11,7 @@ export const usdcUnits = (cents) => BigInt(cents) * 10_000n
 
 
 /* Reads for the payout switch, the run summary and the ledger (all read-only JSON-RPC, TEAM_BASE_RPC). */
-async function rpc(rpcUrl, fetchImpl, method, params) {
+export async function rpc(rpcUrl, fetchImpl, method, params) {
   const r = await fetchImpl(rpcUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: AbortSignal.timeout(15_000) })
   if (!r.ok) throw new Error(`rpc ${r.status}`)
   const j = await r.json()
@@ -28,7 +28,7 @@ const retired = (u) => {
     return true
   }
 }
-async function onBase(rpcUrl, fetchImpl) {
+export async function onBase(rpcUrl, fetchImpl) {
   if (!rpcUrl) throw Object.assign(new Error('no rpc'), { why: 'The Base connection is not set up on the server.' })
   if (retired(rpcUrl)) throw Object.assign(new Error('retired rpc host'), { why: 'The Base connection points at a retired domain. Use rpc.railhaus.xyz.' })
   if (Number(await rpc(rpcUrl, fetchImpl, 'eth_chainId', [])) !== BASE_CHAIN_ID) throw Object.assign(new Error('chain'), { why: 'The server is not reading Base.' })

@@ -739,3 +739,16 @@ ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13
 .claimrow { flex-wrap: wrap; }
 .claimrow .grow { flex: 1 1 220px; min-width: 0; }
 .claimrow .cact { gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+
+/* pay runs: FUND FIRST before signing (2026-12-21) */
+.card.fundfirst { border-color: var(--bad); }
+.card.fundfirst > h2 { color: var(--bad); letter-spacing: .02em; }
+
+/* Telegram Mini App (/tg) */
+.tgapp .box { gap: 16px; }
+.tgapp .card h2 { display: flex; align-items: center; gap: 8px; }
+.tglinks { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.tglinks .btn { justify-content: flex-start; }
+.signin .sso.off { background: var(--surface); color: var(--muted); border-color: var(--line-2); cursor: not-allowed; width: 100%; }
+.switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; cursor: pointer; }
+.switch input { width: 20px; height: 20px; accent-color: var(--accent); }

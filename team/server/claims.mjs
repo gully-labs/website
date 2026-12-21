@@ -24,6 +24,7 @@ export const SEL = {
   approve: selector('approve(address,uint256)'),
   createRound: selector('createRound(uint256,address,bytes32,uint256,uint64,uint64,string)'),
   claim: selector('claim(uint256,uint256,address,uint256,bytes32[])'),
+  claimMany: selector('claimMany((uint256,uint256,address,uint256,bytes32[])[])'),
   roundCount: selector('roundCount()'),
 }
 
@@ -118,6 +119,22 @@ export function claimData(roundId, c) {
 }
 
 /**
+ * claimMany(ClaimArgs[]) calldata: several leaves in one transaction (all or nothing). ClaimArgs is
+ * (roundId, index, account, amount, proof): a dynamic tuple, so the array holds offsets to each tuple.
+ */
+export function claimManyData(list) {
+  if (!Array.isArray(list) || !list.length) fail('empty', 'Nothing to claim.')
+  const tuples = list.map((c) => word(c.roundId) + word(c.index) + addrWord(c.account) + word(c.amount) + word(5 * 32) + word(c.proof.length) + c.proof.map((p) => p.slice(2)).join(''))
+  let off = list.length * 32
+  const heads = tuples.map((t) => {
+    const h = word(off)
+    off += t.length / 2
+    return h
+  })
+  return SEL.claimMany + word(32) + word(list.length) + heads.join('') + tuples.join('')
+}
+
+/**
  * The Safe Transaction Builder file for the Marketing Safe: approve exactly the total (USDC) and create the round, in
  * one batch. Signing it twice cannot fund twice: the contract refuses a second createRound for the same round id.
  */
@@ -156,6 +173,7 @@ export const READ = {
   rounds: selector('rounds(uint256)'),
   isClaimed: selector('isClaimed(uint256,uint256)'),
   claimsPaused: selector('claimsPaused()'),
+  roundState: selector('roundState(uint256)'),
   decimals: selector('decimals()'),
   symbol: selector('symbol()'),
 }
@@ -219,6 +237,12 @@ export function chainReader(cfg, fetchImpl = fetch) {
       const w = words(await ethCall(cfg.contract, READ.rounds + word(roundId)))
       if (w.length < 7) throw new Error('rounds() answered short')
       return { root: '0x' + w[0], token: '0x' + w[1].slice(24), start: Number(BigInt('0x' + w[2])), end: Number(BigInt('0x' + w[3])), closed: BigInt('0x' + w[4]) !== 0n, total: BigInt('0x' + w[5]).toString(), claimed: BigInt('0x' + w[6]).toString() }
+    },
+    /** The contract's own state: 0 no round, 1 waiting for its start, 2 claimable, 3 ended, 4 closed. */
+    async roundState(roundId) {
+      const v = Number(BigInt(await ethCall(cfg.contract, READ.roundState + word(roundId))))
+      if (!(v >= 0 && v <= 4)) throw new Error('roundState out of range')
+      return v
     },
     async isClaimed(roundId, index) {
       return BigInt(await ethCall(cfg.contract, READ.isClaimed + word(roundId) + word(index))) !== 0n
@@ -292,21 +316,30 @@ export async function registerRound(db, now, actor, file, cfg, reader) {
   return { roundId: r.roundId, stored: true }
 }
 
-/** One round's state from chain against the stored tree. */
-function roundState(row, onchain, paused, nowS) {
+/**
+ * One round's state from chain against the stored tree. `onchain.state` is the contract's roundState() (block time on
+ * Base, not the server clock); without it the state is worked out from rounds() and the server time.
+ */
+export function roundState(row, onchain, paused, nowS) {
   if (!onchain) return 'not_read'
-  if (onchain.end === 0) return 'waiting' // the Safe batch has not executed
+  if (onchain.end === 0 || onchain.state === 0) return 'waiting' // the Safe batch has not executed
   if (onchain.root !== row.root) return 'mismatch'
-  if (onchain.closed) return 'closed'
-  if (nowS < onchain.start) return 'soon'
-  if (nowS >= onchain.end) return 'ended'
+  const st = onchain.state ?? (onchain.closed ? 4 : nowS < onchain.start ? 1 : nowS >= onchain.end ? 3 : 2)
+  if (st === 4) return 'closed'
+  if (st === 1) return 'soon'
+  if (st === 3) return 'ended'
   return paused ? 'paused' : 'open'
 }
 
 async function readRounds(rows, reader) {
   const paused = await reader.paused().catch(() => null)
   const out = new Map()
-  await Promise.all(rows.map(async (row) => out.set(row.round_id, await reader.round(row.round_id).catch(() => null))))
+  await Promise.all(
+    rows.map(async (row) => {
+      const [r, st] = await Promise.all([reader.round(row.round_id).catch(() => null), reader.roundState ? reader.roundState(row.round_id).catch(() => null) : null])
+      out.set(row.round_id, r && st != null ? { ...r, state: st } : r)
+    }),
+  )
   return { paused, onchain: out }
 }
 
@@ -340,7 +373,14 @@ export async function myClaims(db, now, member, cfg, reader) {
       }
     }),
   )
-  return { ...pub(cfg), wallets: [...wallets], claims, errors: ERROR_WORDS, readAt: now }
+  // one transaction for every open line of the same wallet in the same token (claimMany: all or nothing)
+  const groups = new Map()
+  for (const c of claims) if (c.state === 'open') {
+    const k = `${c.account.toLowerCase()}|${c.token.toLowerCase()}`
+    groups.set(k, [...(groups.get(k) ?? []), c])
+  }
+  const many = [...groups.values()].filter((l) => l.length > 1).map((l) => ({ account: l[0].account, rounds: l.map((c) => c.roundId), amount: l.reduce((a, c) => a + BigInt(c.amount), 0n).toString(), symbol: l[0].symbol, decimals: l[0].decimals, token: l[0].token, data: claimManyData(l) }))
+  return { ...pub(cfg), wallets: [...wallets], claims, many, errors: ERROR_WORDS, readAt: now }
 }
 
 /** Owner: every stored round with its money on chain (claimed / total) and state. */

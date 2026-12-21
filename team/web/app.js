@@ -1043,7 +1043,8 @@ const planLine = (pl) => `${SCHED[pl.schedule][0]}, ${pl.amountType === 'points'
 const PSTEPS = ['People', 'When', 'Amount', 'Currency', 'Review']
 const pay = { step: 0, ids: new Set(), role: '', plan: { schedule: 'monthly', amountType: 'salary', amountUsd: '', usdPerPoint: '', capUsd: '', minUsd: '', holdDays: '0', currency: 'USDC', tokenSymbol: '', tokenAddress: '' } }
 async function pagePay() {
-  const d = await api('/api/payplans')
+  const [d, assets] = await Promise.all([api('/api/payplans'), api('/api/pay/assets').catch(() => null)])
+  d.assets = assets?.assets ?? []
   pay.data = d
   const people = d.people
   const T = d.totals
@@ -1053,7 +1054,7 @@ async function pagePay() {
   <div class="grid kpis">${tile('calendar', 'Monthly salaries', T.monthly / 100, 'Each month', null, 'money', 'usd')}${tile('calendar', 'Weekly salaries', T.weekly / 100, 'Each week', null, 'money', 'usd')}${tile('circle-check', 'Per task', T.perTaskPeople, `${T.perTaskPeople === 1 ? 'person' : 'people'} paid per approved task`)}${tile('coins', 'On points', T.pointsPeople, `At $${d.settings.rate} a point unless set`)}</div>
   <div class="grid split"><div class="card pstep" id="pstep" data-live>${payStepBody()}</div>
   <div class="stack"><div class="card"><h2>${ic('users')}Plans now</h2>${rows.length ? `<div class="list">${rows.slice(0, 12).join('')}${rows.length > 12 ? `<div data-rest hidden class="list">${rows.slice(12).join('')}</div>` : ''}</div>${moreBtn(rows.length)}` : empty('Nobody on the team yet. Invite people on People.')}</div>
-  <div class="card"><h2>${ic('shield-check')}How pay goes out</h2><ul class="plain"><li>Each run is a Safe file from the Marketing Safe. You sign it; the portal never sends funds.</li><li>Every change here is in the audit log with the old and new plan.</li><li>ETH and token pay wait in the run until the portal reads a live price for them.</li></ul></div></div></div>`
+  <div class="card"><h2>${ic('shield-check')}How pay goes out</h2><ul class="plain"><li>Each run is a Safe file from the Marketing Safe. You sign it; the portal never sends funds.</li><li>Every change here is in the audit log with the old and new plan.</li><li>ETH and listed tokens are priced on Base (Chainlink) when the run is built; no fresh price, the line waits.</li></ul></div></div></div>`
 }
 function payStepBody() {
   const d = pay.data
@@ -1069,14 +1070,20 @@ function payStepBody() {
     radio('schedule', SCHED, P.schedule, (k) => `<small>Next: ${d.dates[k].map((x) => fmtDay(Date.parse(`${x}T20:00:00Z`))).join(', ')}</small>`, (k) => k === 'per_task' && P.amountType === 'salary' ? false : false),
     `${radio('amountType', ATYPE, P.amountType, (k) => `<small>${{ salary: 'The same amount each period', per_task: 'For each approved task', points: 'Ambassadors only' }[k]}</small>`, (k) => (k === 'points' && !allAmb) || (k === 'salary' && P.schedule === 'per_task'))}
      <div class="grid g2">${P.amountType === 'points' ? `<label class="f">Dollars a point<input name="usdPerPoint" inputmode="decimal" placeholder="${d.settings.rate} (from Settings)" value="${esc(P.usdPerPoint)}"></label>` : `<label class="f">${P.amountType === 'per_task' ? 'Dollars a task' : `Dollars each ${P.schedule === 'daily' ? 'day' : P.schedule === 'weekly' ? 'week' : 'month'}`}<input name="amountUsd" inputmode="decimal" placeholder="0.00" value="${esc(P.amountUsd)}"></label>`}<label class="f">Hold days ${tip('Work is paid only after this many days, so a removed post or a refund can be caught first.')}<input name="holdDays" inputmode="numeric" value="${esc(P.holdDays)}"></label><label class="f">Cap a period, optional<input name="capUsd" inputmode="decimal" placeholder="No cap" value="${esc(P.capUsd)}"></label><label class="f">Minimum a payout, optional<input name="minUsd" inputmode="decimal" placeholder="No minimum" value="${esc(P.minUsd)}"></label></div>`,
-    `${radio('currency', CUR, P.currency, (k) => `<small>${{ USDC: 'Default. Paid now in each run.', native: 'Waits until a live price is read.', token: 'Waits until a live price is read.' }[k]}</small>`)}
-     ${P.currency === 'token' ? `<div class="grid g2"><label class="f">Token symbol<input name="tokenSymbol" maxlength="12" value="${esc(P.tokenSymbol)}"></label><label class="f">Token address on Base<input name="tokenAddress" class="mono" placeholder="0x…" value="${esc(P.tokenAddress)}"></label></div>` : ''}
-     <p class="hint">${ic('info')}The USD value is recorded at payout. Until the portal reads a live price, ETH and token lines wait in the run and say why.</p>`,
+    (() => {
+      const A = Object.fromEntries((d.assets ?? []).map((a) => [a.key, a]))
+      const priceLine = (a) => (!a ? 'Price not read' : !a.price?.ok ? `No price now: ${a.price?.why ?? 'not read'}` : a.key === 'USDC' ? '1 USDC per $1 owed' : `${priceUsd(a.price.usdE8)}, ${a.price.source}, ${fmtTime(a.price.updatedAt)}`)
+      const toks = (d.assets ?? []).filter((a) => a.address && a.key !== 'USDC')
+      const tokSel = P.tokenAddress || toks[0]?.address || ''
+      return `${radio('currency', CUR, P.currency, (k) => `<small>${k === 'USDC' ? 'Default. 1 USDC per $1 owed.' : k === 'native' ? esc(priceLine(A.ETH)) : 'WETH, cbBTC or EURC on Base'}</small>`)}
+     ${P.currency === 'token' ? `<label class="f">Token on Base<select name="tokenAddress">${toks.map((a) => `<option value="${esc(a.address)}" ${a.address.toLowerCase() === tokSel.toLowerCase() ? 'selected' : ''}>${esc(a.symbol)}, ${esc(a.name)}: ${esc(priceLine(a))}</option>`).join('') || '<option value="">Prices not read</option>'}</select></label>` : ''}
+     <p class="hint">${ic('info')}Each line owes dollars. ETH and token lines send the dollars at the price read on Base when the run is built, with its source and time. A line without a fresh price waits; it is never guessed.</p>`
+    })(),
     (() => {
       const n = sel.length
       const amt = Number(P.amountType === 'points' ? 0 : P.amountUsd) || 0
       const per = P.amountType === 'salary' ? `${usd(Math.round(amt * 100 * n))} each ${P.schedule === 'daily' ? 'day' : P.schedule === 'weekly' ? 'week' : 'month'}` : P.amountType === 'per_task' ? `${usd(Math.round(amt * 100))} for each approved task` : `$${P.usdPerPoint || d.settings.rate} a point`
-      return `<dl class="rev"><dt>People</dt><dd>${n ? sel.map((p) => esc(p.name)).join(', ') : '<span class="bad-t">Nobody picked</span>'}</dd><dt>When</dt><dd>${SCHED[P.schedule][0]}. Next: ${d.dates[P.schedule].map((x) => fmtDay(Date.parse(`${x}T20:00:00Z`))).join(', ')}</dd><dt>Amount</dt><dd>${ATYPE[P.amountType][0]}, ${per}${P.capUsd ? `, cap $${esc(P.capUsd)}` : ''}${P.minUsd ? `, minimum $${esc(P.minUsd)}` : ''}</dd><dt>Hold</dt><dd>${Number(P.holdDays) || 0} days</dd><dt>Currency</dt><dd>${CUR[P.currency][0]}${P.currency === 'token' ? ` (${esc(P.tokenSymbol || '?')})` : ''}</dd></dl>
+      return `<dl class="rev"><dt>People</dt><dd>${n ? sel.map((p) => esc(p.name)).join(', ') : '<span class="bad-t">Nobody picked</span>'}</dd><dt>When</dt><dd>${SCHED[P.schedule][0]}. Next: ${d.dates[P.schedule].map((x) => fmtDay(Date.parse(`${x}T20:00:00Z`))).join(', ')}</dd><dt>Amount</dt><dd>${ATYPE[P.amountType][0]}, ${per}${P.capUsd ? `, cap $${esc(P.capUsd)}` : ''}${P.minUsd ? `, minimum $${esc(P.minUsd)}` : ''}</dd><dt>Hold</dt><dd>${Number(P.holdDays) || 0} days</dd><dt>Currency</dt><dd>${CUR[P.currency][0]}${P.currency === 'token' ? ` (${esc((d.assets ?? []).find((a) => a.address && a.address.toLowerCase() === String(P.tokenAddress || (d.assets ?? []).find((x) => x.address && x.key !== 'USDC')?.address || '').toLowerCase())?.symbol ?? '?')})` : ''}</dd></dl>
       <div class="rev-t"><span>Total a period</span><b class="mono">${P.amountType === 'salary' ? usd(Math.round(amt * 100 * n)) : P.amountType === 'per_task' ? 'By tasks done' : 'By points earned'}</b></div>`
     })(),
   ]
@@ -1126,7 +1133,8 @@ document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-psave]')) {
     const P = pay.plan
     const num = (v) => (v === '' || v == null ? undefined : Number(v))
-    const plan = { schedule: P.schedule, amountType: P.amountType, amountUsd: num(P.amountUsd), usdPerPoint: num(P.usdPerPoint), capUsd: num(P.capUsd), minUsd: num(P.minUsd), holdDays: num(P.holdDays), currency: P.currency, tokenSymbol: P.tokenSymbol || undefined, tokenAddress: P.tokenAddress || undefined }
+    const tok = P.currency === 'token' ? (pay.data.assets ?? []).find((a) => a.address && a.address.toLowerCase() === String(P.tokenAddress || (pay.data.assets ?? []).find((x) => x.address && x.key !== 'USDC')?.address || '').toLowerCase()) : null
+    const plan = { schedule: P.schedule, amountType: P.amountType, amountUsd: num(P.amountUsd), usdPerPoint: num(P.usdPerPoint), capUsd: num(P.capUsd), minUsd: num(P.minUsd), holdDays: num(P.holdDays), currency: P.currency, tokenSymbol: tok?.symbol, tokenAddress: tok?.address }
     await act(() => api('/api/payplans', { memberIds: [...pay.ids], plan }), `Saved for ${pay.ids.size}. The change is in the audit log.`, () => {
       pay.step = 0
       pay.ids.clear()
@@ -1137,9 +1145,12 @@ document.addEventListener('click', async (e) => {
 
 /* ------------------------------------------------------------------ points */
 const SOON_WHY = 'Payouts open once the marketing Safe is live on Base and counsel signs the terms.'
+// What a line sends: "0.0664 ETH" with the price, its source and time (USDC lines are 1:1 and say nothing more)
+const priceUsd = (e8) => `$${(Number(e8) / 1e8).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+const sendAmount = (l) => (!l.symbol || l.symbol === 'USDC' ? `<span class="mono">${usd(l.cents)}</span> <span class="muted">USDC</span>` : `<span class="mono">${esc(l.amount)}</span> ${esc(l.symbol)}<small class="muted" style="display:block;white-space:nowrap">${priceUsd(l.priceE8)} a coin, ${esc(l.priceSource)}, ${fmtTime(l.priceAt)}</small>`)
 const txLink = (h) => (h ? `<a class="mono" href="https://basescan.org/tx/${esc(h)}" target="_blank" rel="noopener noreferrer">${short(h)}${ic('external-link')}</a>` : '')
-const payRows = (list) => list.map((r) => `<tr><td>${esc(r.month ?? '')}</td><td>${r.kind === 'fixed' ? 'Monthly pay' : `${r.points} points`}</td><td class="num">${usd(r.cents)}</td><td>${chip(r.status === 'ready' ? 'sent' : r.status, r.status === 'ready' ? 'In this month’s run' : undefined)}</td><td>${txLink(r.txHash)}</td></tr>`)
-const payTable = (rows) => (rows.length ? `<div class="scroll"><table><thead><tr><th>Month</th><th>For</th><th class="num">USDC</th><th>Status</th><th>Transaction</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('No payouts yet. Paid lines show here with their Base transaction.'))
+const payRows = (list) => list.map((r) => `<tr><td>${esc(r.month ?? '')}</td><td>${r.kind === 'fixed' ? 'Monthly pay' : `${r.points} points`}</td><td class="num">${usd(r.cents)}${r.symbol && r.symbol !== 'USDC' ? `<small class="muted" style="display:block">${esc(r.amount)} ${esc(r.symbol)}</small>` : ''}</td><td>${chip(r.status === 'ready' ? 'sent' : r.status, r.status === 'ready' ? 'In this month’s run' : undefined)}</td><td>${txLink(r.txHash)}</td></tr>`)
+const payTable = (rows) => (rows.length ? `<div class="scroll"><table><thead><tr><th>Month</th><th>For</th><th class="num">Amount</th><th>Status</th><th>Transaction</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('No payouts yet. Paid lines show here with their Base transaction.'))
 const walletChip = (w) => (!w.wallet ? `<span class="chip warn">${ic('wallet')}No payout wallet</span>` : w.coolingOff ? `<span class="chip warn">${ic('clock')}Payable from ${fmtTime(w.payableFrom)}</span>` : `<span class="chip good">${ic('badge-check')}Signed, ${short(w.wallet)}</span>`)
 // Payout wallet card (Command Center wallet-card anatomy): Base mark and name, the address, its proof state, one action.
 function walletCard(w, { id = '' } = {}) {
@@ -1326,7 +1337,7 @@ async function pagePayouts(sub) {
   } catch (e) {
     pv = { error: e.message }
   }
-  const lineRows = (pv.lines ?? []).map((l) => `<tr><td>${esc(l.member)}</td><td>${ROLE[l.role]}</td><td>${l.kind === 'points' ? `${l.points} points` : l.basis === 'per_task' ? `${l.taskIds.length} ${l.taskIds.length === 1 ? 'task' : 'tasks'}` : 'Salary'}</td><td class="mono">${short(l.wallet)}</td><td class="num">${usd(l.cents)}</td></tr>`)
+  const lineRows = (pv.lines ?? []).map((l) => `<tr><td>${esc(l.member)}</td><td>${ROLE[l.role]}</td><td>${l.kind === 'points' ? `${l.points} points` : l.basis === 'per_task' ? `${l.taskIds.length} ${l.taskIds.length === 1 ? 'task' : 'tasks'}` : 'Salary'}</td><td class="mono">${short(l.wallet)}</td><td class="num">${usd(l.cents)}</td><td>${sendAmount(l)}</td></tr>`)
   const heldRows = (pv.held ?? []).map((h) => `<div class="item"><span class="ic">${ic('clock')}</span><span><span class="t">${esc(h.member)}</span><span class="s">${esc(h.reason)}</span></span>${h.cents ? `<span class="mono">${usd(h.cents)}</span>` : ''}</div>`)
   const runRows = runs.map((r) => `<tr class="click" data-href="/payouts/${r.id}" tabindex="0"><td class="mono">${esc(r.month)}</td><td>${runChip(r.status)}</td><td class="num">${usd(r.totalCents)}</td><td class="num">${usd(r.paidCents)}</td><td class="num">${r.lines.length}</td><td>${fmtDay(r.createdAt)}</td></tr>`)
   const total = (pv.lines ?? []).reduce((a, l) => a + l.cents, 0)
@@ -1334,7 +1345,7 @@ async function pagePayouts(sub) {
   <div class="grid kpis">${tile('layers', 'This run', total / 100, `${lineRows.length} ${lineRows.length === 1 ? 'person' : 'people'}, ${esc(month)}`, null, 'money', 'usd')}${tile('clock', 'Held', (pv.held ?? []).length, (pv.held ?? []).length ? 'Under the minimum or no wallet' : 'Nobody held this month')}${tile('wallet', 'Safe balance', st.safe && st.usdcUnits != null ? Number(BigInt(st.usdcUnits) / 10_000n) / 100 : 'Not read', st.safe ? 'USDC on Base, read now' : 'Marketing Safe not confirmed', null, 'money', 'usd')}${tile('check', 'Runs paid', runs.filter((r) => r.status === 'paid').length, runs.length ? `${runs.length} built in all` : 'None built yet', runs.length ? runsSeries(runs) : null)}</div>
   <div class="grid split"><div class="stack">
     <div class="card"><div class="row" style="margin-bottom:8px"><h2>${ic('layers')}Run for</h2><select data-runkind aria-label="Period type"><option value="month" ${/^\d{4}-\d{2}$/.test(month) ? 'selected' : ''}>Month</option><option value="week" ${/W/.test(month) ? 'selected' : ''}>Week</option><option value="date" ${month.length === 10 ? 'selected' : ''}>Day</option></select><input type="${/W/.test(month) ? 'week' : month.length === 10 ? 'date' : 'month'}" value="${esc(month)}" data-runmonth aria-label="Period" style="width:auto"><span class="sp mono">${usd(total)}</span></div>
-    ${pv.error ? `<div class="note warn">${ic('circle-alert')}<div>${esc(pv.error)}</div></div>` : lineRows.length ? `<div class="scroll"><table><thead><tr><th>Person</th><th>Role</th><th>For</th><th>Wallet</th><th class="num">USDC</th></tr></thead>${body12(lineRows)}</table></div>${moreBtn(lineRows.length)}` : empty('Nobody to pay for this month yet. Set monthly pay on People, and the points rate in Settings.')}
+    ${pv.error ? `<div class="note warn">${ic('circle-alert')}<div>${esc(pv.error)}</div></div>` : lineRows.length ? `<div class="scroll"><table><thead><tr><th>Person</th><th>Role</th><th>For</th><th>Wallet</th><th class="num">Owed</th><th>Sends</th></tr></thead>${body12(lineRows)}</table></div>${moreBtn(lineRows.length)}` : empty('Nobody to pay for this month yet. Set monthly pay on People, and the points rate in Settings.')}
     ${heldRows.length ? `<h3 class="sub">${ic('clock')}Held this month</h3><div class="list">${heldRows.join('')}</div>` : ''}
     <div class="row" style="margin-top:12px"><button class="btn pri" data-buildrun="${esc(month)}" ${st.open && lineRows.length ? '' : 'disabled'}>${ic('check')}Build the run</button>${st.open ? '' : `<span class="hint">Payouts open soon: the switch is off.</span>`}</div></div>
     <div class="card"><h2>${ic('layers')}Runs</h2>${runRows.length ? `<div class="scroll"><table><thead><tr><th>Month</th><th>Status</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Lines</th><th>Built</th></tr></thead>${body12(runRows)}</table></div>${moreBtn(runRows.length)}` : empty('No runs yet. The first one shows here once payouts open.')}</div>
@@ -1344,11 +1355,24 @@ async function pagePayouts(sub) {
 }
 async function pageRun(id) {
   const r = await api(`/api/runs/${id}`)
-  const rows = r.lines.map((l) => `<tr><td>${esc(l.member)}</td><td>${ROLE[l.role] ?? ''}</td><td>${l.kind === 'fixed' ? 'Monthly pay' : `${l.points} points`}</td><td><div class="copy"><code>${esc(l.wallet)}</code></div></td><td class="num">${usd(l.cents)}</td><td>${chip(l.status === 'ready' ? 'sent' : l.status, l.status === 'ready' ? 'To sign' : undefined)}</td><td>${txLink(l.txHash)}</td></tr>`)
+  const rows = r.lines.map((l) => `<tr><td>${esc(l.member)}</td><td>${ROLE[l.role] ?? ''}</td><td>${l.kind === 'fixed' ? 'Monthly pay' : `${l.points} points`}</td><td><div class="copy"><code>${esc(l.wallet)}</code></div></td><td class="num">${usd(l.cents)}</td><td>${sendAmount(l)}</td><td>${chip(l.status === 'ready' ? 'sent' : l.status, l.status === 'ready' ? 'To sign' : undefined)}</td><td>${txLink(l.txHash)}</td></tr>`)
+  const S = r.summary
+  // FUND FIRST: what the Safe still needs per asset, read on Base now; the file can still be downloaded
+  const fund = S?.funding?.length
+    ? `<div class="card ${S.fundFirst ? 'fundfirst' : ''}"><h2>${ic(S.fundFirst ? 'circle-alert' : 'wallet')}${S.fundFirst ? 'FUND FIRST' : 'Safe balance'}</h2>
+      <div class="list">${S.funding.map((f) => `<div class="item"><span class="ic ${f.read && f.short === '0' ? 'ok' : ''}">${ic(!f.read ? 'refresh-cw' : f.short === '0' ? 'check' : 'arrow-down-to-line')}</span><span><span class="t">${!f.read ? `${esc(f.symbol)}: balance not read` : f.short === '0' ? `${esc(f.symbol)}: enough` : `Send ${esc(f.short)} ${esc(f.symbol)} to the Safe`}</span><span class="s">Needs <b class="mono">${esc(f.need)}</b> ${esc(f.symbol)}${f.read ? `, holds <span class="mono">${esc(units(f.haveUnits, f.decimals))}</span>` : ''}</span></span>${!f.read ? chip('requested', 'Not read') : f.short === '0' ? chip('done', 'Enough') : `<span class="chip bad">${ic('circle-alert')}Short</span>`}</div>`).join('')}</div>
+      <p class="hint">Read on Base ${fmtTime(S.readAt)}. ${S.fundFirst ? 'Fund the Marketing Safe on Base, then sign. Signing a short batch fails and pays nobody.' : 'Sign the Safe file in the Marketing Safe.'}</p></div>`
+    : ''
+  const record = r.status === 'ready' || r.status === 'partial'
+    ? `<div class="card"><h2>${ic('link')}After the Safe executes</h2><div class="form"><label class="f">Transaction hash on Base<input name="exectx" class="mono" placeholder="0x…" autocomplete="off" spellcheck="false"></label><button class="btn" data-runexec="${r.id}" style="justify-self:start">${ic('scan')}Read it on Base</button>
+      <p class="hint">The portal reads the transaction on Base and marks only the lines the Safe really paid in it. The ledger also finds it by itself within 10 minutes.</p></div></div>`
+    : ''
   return `<a href="/payouts" data-link class="row muted back">${ic('arrow-left')}Pay runs</a>${head(`Run ${esc(r.month)}`, `${r.lines.length} lines, ${usd(r.totalCents)}. Built ${fmtTime(r.createdAt)}.`, `${r.status === 'cancelled' ? '' : `<a class="btn pri" href="/api/runs/${r.id}/safe.json" download="gully-labs-payout-${esc(r.month)}.json">${ic('download')}Safe file</a>`}${r.status === 'ready' ? `<button class="btn danger" data-runcancel="${r.id}">${ic('x')}Cancel run</button>` : ''}`)}
-  <div class="stack"><div class="row">${runChip(r.status)}${r.safeTxHash ? `<span class="chip good">${ic('check')}${txLink(r.safeTxHash)}</span>` : ''}${r.summary?.fundingShortCents ? `<span class="chip warn">${ic('circle-alert')}Add ${usd(r.summary.fundingShortCents)} USDC first</span>` : ''}</div>
-  ${r.summary ? `<div class="card"><h2>${ic('book-open')}Before you sign</h2><pre class="post plain">${esc(r.summary.text)}</pre></div>` : ''}
-  <div class="card"><div class="scroll"><table><thead><tr><th>Person</th><th>Role</th><th>For</th><th>Wallet</th><th class="num">USDC</th><th>Status</th><th>Transaction</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}</div></div>`
+  <div class="stack"><div class="row">${runChip(r.status)}${r.safeTxHash ? `<span class="chip good">${ic('check')}${txLink(r.safeTxHash)}</span>` : ''}${S?.fundFirst ? `<span class="chip bad">${ic('circle-alert')}Fund first</span>` : ''}</div>
+  ${fund}
+  ${S ? `<details class="card"><summary><h2 style="display:inline-flex">${ic('book-open')}Before you sign, in words</h2></summary><pre class="post plain">${esc(S.text)}</pre></details>` : ''}
+  ${record}
+  <div class="card"><div class="scroll"><table><thead><tr><th>Person</th><th>Role</th><th>For</th><th>Wallet</th><th class="num">Owed</th><th>Sends</th><th>Status</th><th>Transaction</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}</div></div>`
 }
 document.addEventListener('change', (e) => {
   const m = e.target.closest('[data-runmonth]')
@@ -1364,6 +1388,12 @@ document.addEventListener('click', (e) => {
   if (tr && !e.target.closest('a,button')) return go(tr.dataset.href)
   const b = e.target.closest('[data-buildrun]')
   if (b) return act(() => api('/api/runs', { month: b.dataset.buildrun }), (r) => `Run built: ${usd(r.totalCents)}. Download the Safe file next.`, (r) => go(`/payouts/${r.id}`))
+  const rx = e.target.closest('[data-runexec]')
+  if (rx) {
+    const h = $('input[name=exectx]')?.value.trim()
+    if (!/^0x[0-9a-fA-F]{64}$/.test(h ?? '')) return toast('Paste the transaction hash (0x and 64 characters).', { kind: 'warning' })
+    return act(() => api(`/api/runs/${rx.dataset.runexec}/executed`, { txHash: h }), (o) => (o.matched ? `${o.matched} ${o.matched === 1 ? 'line' : 'lines'} paid, read on Base` : 'Already recorded.'), render)
+  }
   const c = e.target.closest('[data-runcancel]')
   if (c) return act(() => api(`/api/runs/${c.dataset.runcancel}/cancel`, {}), 'Run cancelled. Points are back with the ambassadors.', render)
   if (e.target.closest('[data-lsync]')) return act(() => api('/api/ledger/sync', {}), (o) => (o.matched ? `${o.matched} ${o.matched === 1 ? 'payment' : 'payments'} found on Base` : 'Base read. Nothing new.'), render)
@@ -1615,9 +1645,10 @@ async function pageSettings() {
     <div class="card stack" id="pv"><div class="row"><h2>${ic('activity')}What this pays</h2><label class="f inline nf sp"><span class="fl">Example</span><span class="inp"><input type="number" min="0" step="100" value="1000" data-pvn aria-label="Example points"><span class="u">pts</span></span></label></div><div id="pv-out">${previewHtml(s, ins)}</div>${chart('c-pts', 'Points issued, last 14 days', ins.pointsDaily, { height: 112, emptyLine: 'No points issued in the last 14 days.' })}</div>
   </div>
   <div class="card stack"><div class="row"><h2>${ic('activity')}Connections</h2><button class="btn sm sp" data-cxnow>${ic('refresh-cw')}Check now</button></div>
-    <div class="cxs">${conn('oriden', 'Oriden sign-in', 'fingerprint')}${conn('base', 'Base, reads payments', 'link')}${conn('resend', 'Email, invites and receipts', 'mail')}</div>
+    <div class="cxs">${conn('oriden', 'Oriden sign-in', 'fingerprint')}${conn('base', 'Base, reads payments', 'link')}${conn('resend', 'Email, invites and receipts', 'mail')}${conn('telegram', '@GullyLabsBot, alerts in Telegram', 'send')}</div>
     <div class="row mk" id="mk"><label class="f grow">Resend key for the gullylabs.xyz sender<input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.resend ? 'Key set. Paste a new one to replace it' : 're_'}" class="mono"></label><button class="btn" data-mailkey>${ic('key')}Save key</button>${c.resend ? `<button class="btn danger" data-mailkeyclear>${ic('x')}Remove</button>` : ''}</div>
-    <p class="hint">The key is kept on the server and never shown again.</p></div>
+    <div class="row mk" id="tk"><label class="f grow">@GullyLabsBot token from BotFather<input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.telegram ? 'Token set. Paste a new one to replace it' : '123456789:AA…'}" class="mono"></label><button class="btn" data-tgkey>${ic('key')}Save token</button>${c.telegram ? `<button class="btn danger" data-tgkeyclear>${ic('x')}Remove</button>` : ''}</div>
+    <p class="hint">Keys are kept on the server and never shown again. With the bot token set, the bot's menu button opens the portal as a Mini App (${esc(location.origin)}/tg) and alerts start.</p></div>
   <div class="card"><div class="row" style="margin-bottom:12px"><h2>${ic('log-in')}Sign-up reports</h2><span class="hint sp">${eventKeys.length} of ${prods.length} products send sign-ups with their own key</span></div><div class="pts">${prodTiles.join('')}</div></div>`
 }
 // both themes of a product mark at 28 px (the official files, from the hub's list)
@@ -1635,7 +1666,7 @@ async function pollLive(force) {
   } catch {
     return
   }
-  const NAMES = { oriden: 'Oriden sign-in', base: 'Base', resend: 'Email' }
+  const NAMES = { oriden: 'Oriden sign-in', base: 'Base', resend: 'Email', telegram: 'Telegram bot' }
   for (const [k, v] of Object.entries(r.checks)) {
     const el = $(`[data-cx="${k}"]`)
     if (!el) continue
@@ -1674,6 +1705,13 @@ document.addEventListener('click', (e) => {
     return act(() => api('/api/settings/mail-key', { key: v }), 'Email key saved', render)
   }
   if (e.target.closest('[data-mailkeyclear]')) return act(() => api('/api/settings/mail-key', { clear: true }), 'Email key removed', render)
+  if (e.target.closest('[data-tgkey]')) {
+    const inp = $('#tk input[name=key]')
+    const v = inp.value.trim()
+    inp.value = ''
+    return act(() => api('/api/settings/tg-key', { key: v }), 'Bot token saved. Alerts start within a minute.', render)
+  }
+  if (e.target.closest('[data-tgkeyclear]')) return act(() => api('/api/settings/tg-key', { clear: true }), 'Bot token removed. No alerts are sent.', render)
   const k = e.target.closest('[data-ekey]')
   if (k) act(() => api('/api/eventkeys', { product: k.dataset.ekey }), null, (o) => dialog('Sign-up key', `<p>This key is shown once. Give it to the ${esc(product(o.product).name)} server (header <code>x-team-event-key</code>).</p><div class="copy" style="margin-top:12px"><code>${esc(o.key)}</code></div>`, copyBtn(o.key, 'Copy key')).addEventListener('close', render, { once: true }))
 })
@@ -1724,13 +1762,15 @@ async function pageClaims() {
   const net = d.connected ? `${esc(d.chain)}${d.testnet ? ' (testnet, no real money)' : ''}` : ''
   const intro = 'Approved payouts you claim yourself. You pay the gas; the money goes only to the wallet in your line.'
   if (!d.connected) {
-    return `${head('Claim payouts', intro)}
-    <div class="grid split"><div class="stack"><div class="card"><h2>${ic('gift')}Your claims</h2><div class="note warn">${ic('circle-alert')}<span><b>Not connected.</b> ${esc(d.why)}</span></div></div></div>
+    // Soon until Gully Labs deploys the claims contract on Base and the portal is given its address
+    return `${head('Claim payouts', intro, `<span class="chip warn">${ic('clock')}Soon</span>`)}
+    <div class="grid split"><div class="stack"><div class="card"><h2>${ic('gift')}Your claims<span class="chip warn sp">Soon</span></h2><div class="note warn">${ic('clock')}<span><b>Claims open soon.</b> ${esc(d.why)}</span></div></div></div>
     <div class="stack"><div class="card">${chart('c-claimed', 'Claimed by you (USDC)', [], { unit: 'usd', x: 'month', emptyLine: 'Not connected: nothing is read until the claims contract is set.' }).replace(/<span class="n mono">[^<]*<\/span>/, '<span class="n mono" style="white-space:nowrap">Not read</span>')}</div></div></div>
     ${owner ? `<div class="card"><h2>${ic('upload')}Claims rounds</h2>${empty('Rounds can be added once the contract is deployed and set on the server (TEAM_CLAIMS_CONTRACT).')}</div>` : ''}`
   }
   const rows = d.claims.map((c, i) => `<div class="item claimrow"><span class="ic">${ic(c.state === 'claimed' ? 'check' : 'gift')}</span><span class="grow"><span class="t">${amountText(c)} <span class="muted">· Round ${c.roundId}${c.label ? `, ${esc(c.label)}` : ''}</span></span><span class="s">To <code title="${esc(c.account)}">${short(c.account)}</code> · ${c.state === 'soon' && c.start ? 'opens ' + fmtTime(c.start * 1000) : 'ends ' + fmtTime(c.end * 1000)}</span></span><span class="row cact">${claimChip(c.state)}${c.state === 'open' ? `<button class="btn pri sm" data-claim="${i}">${ic('wallet')}Claim</button>` : c.state === 'not_read' ? `<a class="btn sm" href="/claims" data-link>${ic('refresh-cw')}Read again</a>` : ''}</span></div>`)
   const openN = d.claims.filter((c) => c.state === 'open').length
+  const manyBtns = (d.many ?? []).map((m, i) => `<button class="btn pri sm" data-claimall="${i}">${ic('wallet')}Claim all ${m.rounds.length} (${amountText(m)})</button>`).join('')
   // claimed lines per month of their round's end, six months ending at the latest one (a lone bar never spans years)
   const byMonth = new Map()
   for (const c of d.claims) if (c.state === 'claimed' && c.end && c.symbol === 'USDC') byMonth.set(laDay(c.end * 1000).slice(0, 7), (byMonth.get(laDay(c.end * 1000).slice(0, 7)) ?? 0) + Number(BigInt(c.amount) / 10n ** BigInt(Math.max(0, c.decimals - 2))) / 100)
@@ -1740,6 +1780,7 @@ async function pageClaims() {
   return `${head('Claim payouts', intro, `<span class="chip ${d.testnet ? 'warn' : ''}">${ic('link')}${net}</span>`)}
   <div class="grid split"><div class="stack">
     <div class="card"><h2>${ic('gift')}Your claims${openN ? `<span class="chip acc sp">${openN} ready</span>` : ''}</h2>
+      ${manyBtns ? `<div class="row" style="margin-bottom:12px">${manyBtns}<span class="hint">One transaction, one gas fee.</span></div>` : ''}
       ${rows.length ? `<div class="list">${rows.join('')}</div>` : empty(owner ? 'The owner is not paid through claims; your rounds are below.' : d.wallets?.length ? 'Nothing to claim yet. A line shows here when a pay run with your wallet is funded.' : 'Sign your payout wallet on the Me page first; claims are matched to the wallets you signed.', owner || d.wallets?.length ? '' : `<a class="btn sm" href="/me#wallet" data-link>${ic('wallet')}Sign a wallet</a>`)}
       <p class="hint">Read from ${net} ${fmtTime(d.readAt)}. Contract <a href="${d.explorer ? esc(d.explorer) + '/address/' + esc(d.contract) : '#'}" ${d.explorer ? 'target="_blank" rel="noopener"' : ''} class="mono">${short(d.contract)}</a>.</p>
     </div>
@@ -1836,6 +1877,11 @@ document.addEventListener('click', async (e) => {
   if (b) {
     const c = claimState.data?.claims?.[Number(b.dataset.claim)]
     if (c?.data) await claimFlow(c)
+  }
+  const all = e.target.closest('[data-claimall]')
+  if (all) {
+    const m = claimState.data?.many?.[Number(all.dataset.claimall)]
+    if (m?.data) await claimFlow({ ...m, roundId: m.rounds.join(', '), label: 'all in one transaction' })
   }
   if (e.target.closest('[data-claimsadd]')) {
     const f = $('input[name=roundfile]')?.files?.[0]
