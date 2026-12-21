@@ -76,7 +76,7 @@ export function renderDocsHome(head, { map = docsMap(), analytics = true } = {})
     ['/changelog', 'history', 'Changelog', 'What shipped, and when'],
   ].map(([h, i, t, d]) => `<li><a href="${h}">${I(i, '')}<span><b>${t}</b><small>${d}</small></span></a></li>`).join('')
   return `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head}
-<meta name="theme-color" content="#0E1C38"><script src="/landing/fx.js"></script>
+<meta name="theme-color" content="#06080D"><script src="/landing/fx.js"></script>
 <link rel="preload" href="/corp/fonts/figtree-latin-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/corp/docs-home.css">${analytics ? ANALYTICS : ''}</head>
 <body data-page="docs-home" data-registry-sha="${esc(String(map.sha ?? '').slice(0, 12))}">

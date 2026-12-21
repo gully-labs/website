@@ -89,12 +89,12 @@ interface View {
 }
 
 const KIT = {
-  '--color-bg': '#0b1730',
-  '--color-surface': '#13233f',
-  '--color-surface-hover': '#1a2c4d',
-  '--color-line': '#22345a',
-  '--color-line-strong': '#2f4470',
-  '--color-line-hover': '#3f5789',
+  '--color-bg': '#0c0f16',
+  '--color-surface': '#11151e',
+  '--color-surface-hover': '#171c28',
+  '--color-line': '#1e2431',
+  '--color-line-strong': '#2a3142',
+  '--color-line-hover': '#3a4358',
   '--color-ink': '#ffffff',
   '--color-ink-2': '#d6dce8',
   '--color-muted': '#c9d2e8',
@@ -102,7 +102,7 @@ const KIT = {
   '--color-faint': '#a9b5cf',
   '--color-gold': '#6f8ddf',
   '--color-gold-hover': '#9db4ee',
-  '--color-gold-line': '#2f4470',
+  '--color-gold-line': '#2a3142',
 } as CSSProperties
 
 const RANGES: Range[] = ['24h', '7d', '30d', 'all']
@@ -179,7 +179,7 @@ function StreamChart({ view, side }: { view: View; side: Side }) {
       ),
       xAxis: { type: 'category', data: labels, axisTick: { show: false }, axisLabel: { hideOverlap: true } },
       yAxis: { type: 'value', splitNumber: 3, axisLabel: { formatter: (v: number) => usdText(v) } },
-      series: byGroup.map(({ g, data }) => ({ ...barsPreset({ focus: 'series', radius: 2 }), id: g.id, name: g.label, stack: 'all', data, barMaxWidth: 18, itemStyle: { color: g.color, borderColor: '#13233f', borderWidth: 1, borderRadius: 2 } })),
+      series: byGroup.map(({ g, data }) => ({ ...barsPreset({ focus: 'series', radius: 2 }), id: g.id, name: g.label, stack: 'all', data, barMaxWidth: 18, itemStyle: { color: g.color, borderColor: '#11151e', borderWidth: 1, borderRadius: 2 } })),
     }
   }, [view, side])
   return <EChart option={option} height={210} label={`${side === 'mainnet' ? 'Mainnet income' : 'Testnet activity'} per period by stream`} replaceMerge={['series']} emptyLabel={side === 'mainnet' ? 'No mainnet income in this range' : 'No testnet activity in this range'} renderer="svg" />

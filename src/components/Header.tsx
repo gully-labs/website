@@ -409,7 +409,7 @@ export function Header() {
   const focusMenuButton = useCallback(() => requestAnimationFrame(() => menuButton.current?.focus()), [])
 
   return (
-    <header className="gl-head sticky top-0 z-50 border-b border-line bg-[rgba(11,23,48,.88)] backdrop-blur-[10px]">
+    <header className="gl-head sticky top-0 z-50 border-b border-line bg-[rgba(6,8,13,.88)] backdrop-blur-[10px]">
       <div className="flex min-h-16 items-center gap-3 px-page py-2 min-[1024px]:gap-6">
         <Link to={siteHref('/')} className="inline-flex min-h-11 flex-none items-center rounded-btn text-ink" aria-label="Gully Labs home">
           {/* 24 px tall on narrow phones, so the wordmark, Launch app and Menu fit a 375 px screen. */}

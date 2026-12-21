@@ -15,15 +15,16 @@
 :root {
     /* Only kit colours: navy #0e1c38, blue #3754a0, light blue #6f8ddf, ground #f1f3f8 and the kit greys #c9d2e8 #d6dce8.
        Surfaces and lines are those colours mixed, never a new hue. scripts/test-blog-theme.mjs enforces it. */
-    --gl-bg: #0e1c38;            /* page background: the kit navy */
-    --gl-bg-alt: color-mix(in srgb, #0e1c38 95%, #f1f3f8);
-    --gl-bg-footer: color-mix(in srgb, #0e1c38 92%, #3754a0);
-    --gl-surface: color-mix(in srgb, #0e1c38 95%, #f1f3f8);
-    --gl-surface-deep: color-mix(in srgb, #0e1c38 90%, #3754a0);
-    --gl-surface-hover: color-mix(in srgb, #0e1c38 89%, #f1f3f8);
-    --gl-line: color-mix(in srgb, #0e1c38 80%, #6f8ddf);          /* 1 px lines */
-    --gl-line-strong: color-mix(in srgb, #0e1c38 68%, #6f8ddf);
-    --gl-line-hover: color-mix(in srgb, #0e1c38 52%, #6f8ddf);
+    /* dark surfaces = "B · Ink" (owner 2026-12-21): the Gully Labs v2 token values, same as gullylabs.xyz */
+    --gl-bg: #06080d;            /* page background */
+    --gl-bg-alt: #0c0f16;
+    --gl-bg-footer: #040509;
+    --gl-surface: #0c0f16;
+    --gl-surface-deep: #040509;
+    --gl-surface-hover: #171c28;
+    --gl-line: #1e2431;          /* 1 px lines */
+    --gl-line-strong: #2a3142;
+    --gl-line-hover: #3a4358;
     --gl-ink: #f1f3f8;           /* text: the kit ground */
     --gl-ink-2: #d6dce8;
     --gl-muted: #c9d2e8;         /* muted text (kit grey) */
@@ -860,7 +861,7 @@ h1, h2, h3, h4, h5, h6, p, figure, blockquote, ul, ol, dl { margin: 0; }
    remembered (assets/js/theme.js runs in <head> before the first paint, so there is no flash). Buttons are the board's
    12 px rounded rectangles; the solid button is white on dark and navy on light. --------------------------------- */
 :root, :root[data-theme=dark] {
-    --gl-bg: #081329;
+    --gl-bg: #06080d;
     --gl-solid: #ffffff; --gl-on-solid: #0e1c38; --gl-solid-hover: #d6dce8; --gl-on-blue: #f1f3f8;
     --gl-radius-btn: 12px; --gl-radius-card: 14px;
 }

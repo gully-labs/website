@@ -5,7 +5,7 @@
 @font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(/corp/fonts/figtree-latin-700.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Mono';font-weight:500;font-display:swap;src:url(/corp/fonts/ibm-plex-mono-latin-500.woff2) format('woff2')}
 :root{color-scheme:dark;
-  --bg:#081329;--bg2:#060F22;--surface:rgba(111,141,223,.06);--surface2:rgba(111,141,223,.11);
+  --bg:#06080D;--bg2:#040509;--surface:rgba(111,141,223,.06);--surface2:rgba(111,141,223,.11);
   --fg:#FFFFFF;--soft:#C9D2E8;--muted:#A9B6D6;--blue:#3754A0;--sky:#6F8DDF;--line:rgba(201,210,232,.16);--line2:rgba(201,210,232,.28);
   --solid:#FFFFFF;--on-solid:#0E1C38;--hover:rgba(55,84,160,.4);--up:#2FD39A;--warn:#F5B547;--bad:#FF8A7A;
   --r:14px;--f:Figtree,system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--ease:cubic-bezier(.2,.7,.2,1)}

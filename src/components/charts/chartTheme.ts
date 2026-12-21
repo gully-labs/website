@@ -57,8 +57,8 @@ const onHolderMaps = typeof location !== 'undefined' && /^(www\.)?holdermaps\.xy
 /* The Gully Labs kit (2026-11, src/index.css :root[data-product-brand='gullylabs']): the navy the site, app, admin and docs
    wear, and on the main site (html.gl-main) its light theme. Charts read the theme once, when their code loads. */
 const GULLYLABS: Partial<typeof GULLY> = {
-  bg: '#081329', gold: '#6f8ddf', goldHover: '#9db4ee', ink2: '#d6dce8', muted: '#c9d2e8', dim: '#aab6d0', faint: '#a9b5cf',
-  axis: '#8a97b5', grid: '#16264a', line: '#22345a', lineStrong: '#2f4470', lineHover: '#3f5789', surface: '#13233f', surfaceDeep: '#0e1c38',
+  bg: '#06080D', gold: '#6f8ddf', goldHover: '#9db4ee', ink2: '#d6dce8', muted: '#c9d2e8', dim: '#aab6d0', faint: '#a9b5cf',
+  axis: '#8a97b5', grid: '#1e2431', line: '#1e2431', lineStrong: '#2a3142', lineHover: '#3a4358', surface: '#11151e', surfaceDeep: '#0e1c38',
 }
 const GULLYLABS_LIGHT: Partial<typeof GULLY> = {
   bg: '#F1F3F8', gold: '#3754A0', goldHover: '#2A4588', ink: '#0E1C38', ink2: '#26365A', muted: '#46557A', dim: '#4F5E80', faint: '#55648A',

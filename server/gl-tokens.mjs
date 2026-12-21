@@ -5,18 +5,18 @@
 // (scripts/test-gl-tokens.mjs checks them).
 // Theme (owner 2026-12-17/18, "always make dark mode default"): no saved choice = Dark, never the device; the toggle goes
 // Dark -> Light -> System and is remembered (localStorage gl-theme = dark | light | system).
-// Darker blue (owner request 2026-12-18, "make it a darker blue"): the kit has no navy darker than #0E1C38, so ONE new
-// ground step was added below it; logo, accent blue, light blue and every mark are unchanged. Old -> new (dark theme):
-//   bg + hero1 #0E1C38 -> #081329, hero2 #081226 -> #060F22, hero3 / ink / disc #060C1C -> #040A18.
-// The kit navy #0E1C38 stays as the panel (gu-surface) and the text on white buttons. AA re-checked: scripts/test-gl-tokens.mjs.
+// Dark surfaces = "B · Ink" (owner 2026-12-21, "B · Ink go the entire stack"; the values are the v2 token file's,
+// public/gully-v2/tokens.css): near-black ground #06080D, sunk #040509, card #0C0F16, raised #11151E, line #1E2431.
+// Logo, the four kit colours and the light theme did not change; the kit navy #0E1C38 stays as the text on white
+// buttons and the mark plate. AA re-checked: scripts/test-gl-tokens.mjs; no old navy value may return: scripts/test-ink-dark.mjs.
 export const TOKENS = {
   dark: {
-    bg: '#081329', hero1: '#081329', hero2: '#060F22', hero3: '#040A18', ink: '#040A18', disc: '#040A18',
+    bg: '#06080D', hero1: '#06080D', hero2: '#040509', hero3: '#020305', ink: '#020305', disc: '#020305',
     surface: 'rgba(111,141,223,.05)', surface2: 'rgba(111,141,223,.09)', fg: '#FFFFFF', soft: '#C9D2E8',
     blue: '#3754A0', sky: '#6F8DDF', solid: '#FFFFFF', 'on-solid': '#0E1C38', hover: 'rgba(55,84,160,.4)',
     'chip-edge': 'rgba(255,255,255,.22)', sep: 'rgba(255,255,255,.28)', line: 'rgba(201,210,232,.25)',
     ok: '#6F8DDF', bad: '#FF8A7A', soon: '#C9D2E8', lift: 'none', 'toast-shadow': '0 8px 24px rgba(0,0,0,.3)',
-    'gu-ink': '#FFFFFF', 'gu-ink-2': '#C9D2E8', 'gu-muted': '#A9B6D6', 'gu-surface': '#0E1C38', 'gu-surface-2': '#13254A', 'gu-line': '#3754A0', 'gu-grid': '#1B2C55',
+    'gu-ink': '#FFFFFF', 'gu-ink-2': '#C9D2E8', 'gu-muted': '#9CA6BC', 'gu-surface': '#0C0F16', 'gu-surface-2': '#11151E', 'gu-line': '#2A3142', 'gu-grid': '#1E2431',
     'gu-accent': '#6F8DDF', 'gu-on-accent': '#0E1C38', 'gu-series-1': '#6F8DDF', 'gu-series-2': '#E8573A', 'gu-series-3': '#1AA676', 'gu-series-4': '#C2861A', 'gu-series-5': '#8B67F0',
     'gu-up': '#2FD39A', 'gu-down': '#FF5C73', 'gu-warn': '#F5B547', 'gu-focus': '#6F8DDF', 'gu-shadow': '0 10px 30px rgba(0,0,0,.5)',
   },
