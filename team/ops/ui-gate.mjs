@@ -66,7 +66,7 @@ const CHECKS = () => {
     const grow = be.content !== 'none' && be.position === 'absolute' ? Math.max(0, -parseFloat(be.top) || 0) + Math.max(0, -parseFloat(be.bottom) || 0) : 0
     if (b.height + grow < 43.5) out.push(`small target ${Math.round(b.height + grow)}px: ${label(e)}`)
   }
-  for (const a of document.querySelectorAll('.nav a, .tabbar a, .tabbar button')) if (!a.querySelector('svg')) out.push(`nav item without icon: ${label(a)}`)
+  for (const a of document.querySelectorAll('.nav a, .tabbar a, .tabbar button, .ptabs a, .ptabs button')) if (!a.querySelector('svg')) out.push(`nav item without icon: ${label(a)}`)
   for (const i of document.querySelectorAll('img')) if (i.complete && !i.naturalWidth && i.offsetParent) out.push(`broken image ${i.getAttribute('src')}`)
   for (const m of document.querySelectorAll('.pmark')) if (m.tagName !== 'IMG') out.push(`letter placeholder instead of a mark: ${label(m)}`)
   for (const t of document.querySelectorAll('.pt')) if (!t.querySelector('.pm img')) out.push(`product without its mark: ${label(t)}`)
@@ -108,7 +108,7 @@ const CHECKS = () => {
   const walls = [...document.querySelectorAll('main p, main .hint, main small, main .el, main li')].filter((e) => vis(e) && !e.closest('.terms, .post, pre, .tip-pop, .howto, table') && !e.querySelector('p, li') && e.textContent.trim().split(/\s+/).length > 25)
   if (walls.length > 1) out.push(`${walls.length} paragraphs over 25 words: ${walls.map((e) => label(e)).join(' / ')}`)
   // clipped or cut text in the frame and key labels
-  for (const box of [...document.querySelectorAll('.rail, .top, .tabbar')].filter(vis)) {
+  for (const box of [...document.querySelectorAll('.rail, .top, .tabbar, .ptabs')].filter(vis)) {
     const r = box.getBoundingClientRect()
     for (const e of box.querySelectorAll('a, span, b, small, img')) {
       if (!vis(e) || e.closest('.sr-only') || getComputedStyle(e).position === 'absolute') continue
@@ -116,7 +116,7 @@ const CHECKS = () => {
       if (b.right > r.right + 0.5 || b.left < r.left - 0.5 || b.bottom > r.bottom + 0.5) out.push(`cut off at the edge of ${box.className.split(' ')[0]}: ${label(e)}`)
     }
   }
-  for (const e of document.querySelectorAll('.nav .l, .brand span, .who b, .head h1, .card h2, .btn, .chip, .fl, .tile .k, .tabbar span, .cx .cl b, .pt .pn b')) {
+  for (const e of document.querySelectorAll('.nav .l, .brand span, .who b, .head h1, .card h2, .btn, .chip, .fl, .tile .k, .tabbar span, .ptabs span, .cx .cl b, .pt .pn b')) {
     if (!vis(e)) continue
     if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') out.push(`text cut: ${label(e)}`)
   }

@@ -45,9 +45,9 @@ for (const j of journeyPicks()) {
     await row.click()
     await page.locator('dialog[open]').waitFor({ timeout: 10_000 })
   }
-  // toasts live in the Gully Live UI shadow root (part="toast"); wait for the one this click makes
+  // toasts are the Design System v2 toast (.toasts > .toast, GL.toast); wait for the one this click makes
   const clickToast = async (loc) => {
-    const toasts = page.locator('[part=toast]')
+    const toasts = page.locator('.toasts > .toast')
     const before = await toasts.count()
     await loc.click()
     for (let i = 0; i < 60 && (await toasts.count()) <= before; i++) await page.waitForTimeout(250)
@@ -63,7 +63,8 @@ for (const j of journeyPicks()) {
     step = 'take'
     await openTask([j.email, '/tasks/open'])
     const d = page.locator('dialog[open]')
-    await d.locator('[data-do=take]').click()
+    // taking a task re-reads the open list; wait for that read before the next sign-in navigates away
+    await Promise.all([page.waitForResponse((r) => r.url().includes('/api/tasks?scope=open'), { timeout: 15_000 }), d.locator('[data-do=take]').click()])
     await page.waitForLoadState('networkidle')
 
     step = 'proof'
