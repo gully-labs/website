@@ -1724,13 +1724,15 @@ async function pageClaims() {
   const net = d.connected ? `${esc(d.chain)}${d.testnet ? ' (testnet, no real money)' : ''}` : ''
   const intro = 'Approved payouts you claim yourself. You pay the gas; the money goes only to the wallet in your line.'
   if (!d.connected) {
-    return `${head('Claim payouts', intro)}
-    <div class="grid split"><div class="stack"><div class="card"><h2>${ic('gift')}Your claims</h2><div class="note warn">${ic('circle-alert')}<span><b>Not connected.</b> ${esc(d.why)}</span></div></div></div>
+    // Soon until Gully Labs deploys the claims contract on Base and the portal is given its address
+    return `${head('Claim payouts', intro, `<span class="chip warn">${ic('clock')}Soon</span>`)}
+    <div class="grid split"><div class="stack"><div class="card"><h2>${ic('gift')}Your claims<span class="chip warn sp">Soon</span></h2><div class="note warn">${ic('clock')}<span><b>Claims open soon.</b> ${esc(d.why)}</span></div></div></div>
     <div class="stack"><div class="card">${chart('c-claimed', 'Claimed by you (USDC)', [], { unit: 'usd', x: 'month', emptyLine: 'Not connected: nothing is read until the claims contract is set.' }).replace(/<span class="n mono">[^<]*<\/span>/, '<span class="n mono" style="white-space:nowrap">Not read</span>')}</div></div></div>
     ${owner ? `<div class="card"><h2>${ic('upload')}Claims rounds</h2>${empty('Rounds can be added once the contract is deployed and set on the server (TEAM_CLAIMS_CONTRACT).')}</div>` : ''}`
   }
   const rows = d.claims.map((c, i) => `<div class="item claimrow"><span class="ic">${ic(c.state === 'claimed' ? 'check' : 'gift')}</span><span class="grow"><span class="t">${amountText(c)} <span class="muted">· Round ${c.roundId}${c.label ? `, ${esc(c.label)}` : ''}</span></span><span class="s">To <code title="${esc(c.account)}">${short(c.account)}</code> · ${c.state === 'soon' && c.start ? 'opens ' + fmtTime(c.start * 1000) : 'ends ' + fmtTime(c.end * 1000)}</span></span><span class="row cact">${claimChip(c.state)}${c.state === 'open' ? `<button class="btn pri sm" data-claim="${i}">${ic('wallet')}Claim</button>` : c.state === 'not_read' ? `<a class="btn sm" href="/claims" data-link>${ic('refresh-cw')}Read again</a>` : ''}</span></div>`)
   const openN = d.claims.filter((c) => c.state === 'open').length
+  const manyBtns = (d.many ?? []).map((m, i) => `<button class="btn pri sm" data-claimall="${i}">${ic('wallet')}Claim all ${m.rounds.length} (${amountText(m)})</button>`).join('')
   // claimed lines per month of their round's end, six months ending at the latest one (a lone bar never spans years)
   const byMonth = new Map()
   for (const c of d.claims) if (c.state === 'claimed' && c.end && c.symbol === 'USDC') byMonth.set(laDay(c.end * 1000).slice(0, 7), (byMonth.get(laDay(c.end * 1000).slice(0, 7)) ?? 0) + Number(BigInt(c.amount) / 10n ** BigInt(Math.max(0, c.decimals - 2))) / 100)
@@ -1740,6 +1742,7 @@ async function pageClaims() {
   return `${head('Claim payouts', intro, `<span class="chip ${d.testnet ? 'warn' : ''}">${ic('link')}${net}</span>`)}
   <div class="grid split"><div class="stack">
     <div class="card"><h2>${ic('gift')}Your claims${openN ? `<span class="chip acc sp">${openN} ready</span>` : ''}</h2>
+      ${manyBtns ? `<div class="row" style="margin-bottom:12px">${manyBtns}<span class="hint">One transaction, one gas fee.</span></div>` : ''}
       ${rows.length ? `<div class="list">${rows.join('')}</div>` : empty(owner ? 'The owner is not paid through claims; your rounds are below.' : d.wallets?.length ? 'Nothing to claim yet. A line shows here when a pay run with your wallet is funded.' : 'Sign your payout wallet on the Me page first; claims are matched to the wallets you signed.', owner || d.wallets?.length ? '' : `<a class="btn sm" href="/me#wallet" data-link>${ic('wallet')}Sign a wallet</a>`)}
       <p class="hint">Read from ${net} ${fmtTime(d.readAt)}. Contract <a href="${d.explorer ? esc(d.explorer) + '/address/' + esc(d.contract) : '#'}" ${d.explorer ? 'target="_blank" rel="noopener"' : ''} class="mono">${short(d.contract)}</a>.</p>
     </div>
@@ -1836,6 +1839,11 @@ document.addEventListener('click', async (e) => {
   if (b) {
     const c = claimState.data?.claims?.[Number(b.dataset.claim)]
     if (c?.data) await claimFlow(c)
+  }
+  const all = e.target.closest('[data-claimall]')
+  if (all) {
+    const m = claimState.data?.many?.[Number(all.dataset.claimall)]
+    if (m?.data) await claimFlow({ ...m, roundId: m.rounds.join(', '), label: 'all in one transaction' })
   }
   if (e.target.closest('[data-claimsadd]')) {
     const f = $('input[name=roundfile]')?.files?.[0]
