@@ -80,8 +80,15 @@ export function renderDocsHomeV2(head, { map = docsMap(), analytics = true } = {
     const st = WORD[r.status] ?? r.status
     return `<a class="pcard" href="${esc(r.docs)}/" target="_blank" rel="noopener" data-product="${esc(r.id)}" aria-label="${esc(r.name)} docs, ${esc(host(r.docs))}">${markOf(r, 'lg')}<span class="pc-b"><b>${esc(r.name)}</b><small>${esc(r.line || r.note)}</small></span><span class="pc-f"><span class="chip ${TONE[r.status] ?? 'soon'}" data-status="${esc(r.status)}"${r.note ? ` title="${esc(r.note)}"` : ''}>${ic(r.status === 'live' ? 'circle-check' : 'clock')}${esc(st)}</span><span class="ink3 host">${esc(host(r.docs))}${ic('arrow-up-right', 's16')}</span></span></a>`
   }
+  // Beside the intro: the docs sites counted by their registry status (no figure that the registry does not give).
+  const counts = {}
+  for (const r of map.withDocs) counts[r.status] = (counts[r.status] ?? 0) + 1
+  const sumRows = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([s, n]) => `<li><span class="chip ${TONE[s] ?? 'soon'}">${ic(s === 'live' ? 'circle-check' : 'clock', 's16')}${esc(WORD[s] ?? s)}</span><b class="num">${n}</b></li>`)
+  if (map.noDocs.length) sumRows.push(`<li><span class="chip">${ic('info', 's16')}No docs site yet</span><b class="num">${map.noDocs.length}</b></li>`)
+  const summary = `<aside class="isum" aria-label="Docs sites by status"><p class="ink3">${ic('layers', 's16')}Docs sites</p><ul>${sumRows.join('')}</ul><small class="ink3">Gully registry${map.sha ? ` · ${esc(String(map.sha).slice(0, 7))}` : ''}</small></aside>`
   const body = `<div class="dwrap">
-  <section class="intro"><p class="kick ink3">${ic('book-open', 's16')}Gully Labs docs</p><h1>Docs for every Gully Labs product</h1><p class="lede">Each product keeps its docs on its own site. The status is the product's own, from the Gully registry.</p></section>
+  <div class="intro-row">
+  <section class="intro"><p class="kick ink3">${ic('book-open', 's16')}Gully Labs docs</p><h1>Docs for every Gully Labs product</h1><p class="lede">Each product keeps its docs on its own site. The status is the product's own, from the Gully registry.</p></section>${summary}</div>
   <section aria-labelledby="g-docs"><div class="sec-h"><h2 id="g-docs">Product docs</h2><span class="chip">${map.withDocs.length} sites</span></div>
     <div class="pgrid">${map.withDocs.map(card).join('')}</div>
     ${map.noDocs.length ? `<p class="nodocs ink3">${ic('info', 's16')}No docs site yet: ${map.noDocs.map((r) => `<a href="${esc(r.site)}/" target="_blank" rel="noopener">${esc(r.name)}</a>`).join(', ')}.</p>` : ''}</section>

@@ -24,3 +24,21 @@
 @media (min-width: 1024px) { .dfoot { padding: var(--s5) var(--s8); } }
 .app .main > .page { padding-bottom: var(--s8); }
 @media (max-width: 767px) { .intro h1 { font-size: var(--f30); } .dwrap { gap: var(--s8); } }
+/* Docs home: the intro and a status summary side by side on wide screens (gl-gate blank rule, 2026-12-21). */
+.intro-row { display: grid; gap: var(--s6); align-items: start; }
+.isum { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); padding: var(--s4); display: grid; gap: var(--s3); }
+.isum > p { display: flex; align-items: center; gap: 6px; font-size: var(--f13); }
+.isum ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.isum li { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.isum li .chip { display: inline-flex; align-items: center; gap: 6px; }
+.isum li b { font-size: var(--f22); }
+.isum small { font-size: var(--f12); }
+@media (min-width: 1100px) {
+  .intro-row { grid-template-columns: minmax(0, 1fr) 320px; }
+  /* The guide and its "On this page" column stay together on wide screens. */
+  .doc { grid-template-columns: minmax(0, 72ch) 240px; }
+}
+@media (max-width: 1099px) {
+  .brand-sm, .nodocs a { min-height: 44px; display: inline-flex; align-items: center; }
+  [data-theme-toggle] button { min-height: 44px; }
+}

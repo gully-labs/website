@@ -70,3 +70,4 @@ button.tchip:hover, button.tchip:focus-visible { border-color: var(--accent); }
 .pc-k .f b.na { font: 500 var(--f13)/1.5 var(--font); color: var(--ink-3); }
 .pc-k .note { grid-column: 1 / -1; font-size: var(--f12); color: var(--ink-3); align-self: center; }
 @media (max-width: 767px) { .sec-h .seg button { min-height: 44px; } }
+@media (max-width: 767px) { [data-theme-toggle] button { min-height: 44px; } }
