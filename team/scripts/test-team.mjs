@@ -219,10 +219,21 @@ test('fraud checks: self-referral, same device or IP, disposable email', () => {
   assert.ok(isDisposable('guerrillamail.com') && !isDisposable('gmail.com'))
 })
 
+test('Oriden sign-in starts on oriden.xyz (owner 2026-12-21), also when the env still names gullyid.xyz', async () => {
+  const { OridenLogin, oidcConfig } = await import('../server/oidc.mjs')
+  for (const env of [{}, { GULLY_ID_ISSUER: 'https://gullyid.xyz' }, { GULLY_ID_ISSUER: 'https://gullyid.xyz/' }, { GULLY_ID_ISSUER: 'https://id.gullychain.xyz' }]) {
+    const cfg = oidcConfig(env)
+    assert.equal(cfg.issuer, 'https://oriden.xyz')
+    const { location } = new OridenLogin(cfg).start('https://team.gullylabs.xyz/auth/gully/callback')
+    assert.match(location, /^https:\/\/oriden\.xyz\/oauth2\/auth\?/)
+    assert.doesNotMatch(location, /gullyid\.xyz\/oauth2/)
+  }
+})
+
 test('Oriden sign-in accepts both issuers (gullyid.xyz and oriden.xyz) and nothing else', async () => {
   const { OridenLogin, oidcConfig } = await import('../server/oidc.mjs')
   const cfg = oidcConfig({})
-  assert.deepEqual(cfg.issuers, ['https://gullyid.xyz', 'https://oriden.xyz'])
+  assert.deepEqual(cfg.issuers, ['https://oriden.xyz', 'https://gullyid.xyz'])
   const run = async (iss) => {
     const now = Date.now()
     const fake = async (u) => {
