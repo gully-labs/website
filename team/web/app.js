@@ -87,7 +87,7 @@ document.addEventListener('click', (e) => {
 const NAV = [
   ['Work', [['home', '/', 'Today', 'house'], ['tasks', '/tasks', 'Tasks', 'circle-check'], ['listings', '/listings', 'Listings', 'globe'], ['posts', '/posts', 'Forum posts', 'message-circle'], ['share', '/share', 'Share kit', 'share-2'], ['seo', '/seo', 'SEO', 'search']]],
   ['Team', [['week', '/week', 'Weekly', 'chart-bar'], ['brand', '/brand', 'Brand library', 'package']]],
-  ['Pay', [['points', '/points', 'Points and pay', 'coins'], ['pay', '/pay', 'Pay settings', 'sliders-horizontal']]],
+  ['Pay', [['points', '/points', 'Points and pay', 'coins'], ['claims', '/claims', 'Claim payouts', 'gift'], ['pay', '/pay', 'Pay settings', 'sliders-horizontal']]],
   ['Admin', [['people', '/people', 'People', 'users'], ['payouts', '/payouts', 'Pay runs', 'wallet'], ['accounting', '/accounting', 'Accounting', 'receipt'], ['settings', '/settings', 'Settings', 'settings'], ['audit', '/audit', 'Audit log', 'shield-check']]],
   ['Help', [['terms', '/terms', 'Ambassador terms', 'book-open'], ['help', 'mailto:team@gullylabs.xyz', 'Help', 'mail']]],
 ]
@@ -1691,6 +1691,165 @@ async function pageTerms() {
   return `${head('Ambassador terms', '')}<div class="note warn" style="margin-bottom:16px">${ic('circle-alert')}<div><b>Draft: needs counsel.</b> These terms are not final and bind nobody until counsel signs off.</div></div><div class="card terms" style="max-width:76ch">${html}</div>`
 }
 
+/* ------------------------------------------------------------------ claims */
+// Team claims (GullyLabsTeamClaims): each person claims their own approved line from the contract and pays their own
+// gas. The server sends only this member's lines, with the state read live from the chain; the browser simulates the
+// claim before the wallet opens, shows a plain review, and reads the receipt. The money only ever goes to the wallet
+// in the line, whoever sends the transaction.
+const units = (v, dec) => {
+  const n = BigInt(v)
+  const d = 10n ** BigInt(dec)
+  const frac = (n % d).toString().padStart(dec, '0').slice(0, Math.min(dec, 6)).replace(/0+$/, '')
+  return `${(n / d).toLocaleString('en-US')}${frac ? '.' + frac : ''}`
+}
+const amountText = (c) => (c.symbol === 'USDC' ? usd(Number(BigInt(c.amount) / 10n ** BigInt(Math.max(0, c.decimals - 2)))) : `${units(c.amount, c.decimals)} ${c.symbol}`)
+const CLAIM = {
+  open: ['Ready to claim', 'acc', 'gift'],
+  claimed: ['Claimed', 'good', 'check'],
+  waiting: ['Waiting for the Safe to fund it', 'warn', 'clock'],
+  soon: ['Opens soon', 'warn', 'clock'],
+  paused: ['Paused', 'warn', 'pause'],
+  ended: ['Ended, not claimed', 'bad', 'circle-alert'],
+  closed: ['Closed', '', 'lock'],
+  mismatch: ['Do not claim: the round on chain differs', 'bad', 'circle-alert'],
+  not_read: ['Not read', 'warn', 'refresh-cw'],
+}
+const claimChip = (s) => `<span class="chip ${CLAIM[s]?.[1] ?? ''}">${ic(CLAIM[s]?.[2] ?? 'info')}${CLAIM[s]?.[0] ?? esc(s)}</span>`
+const claimState = { data: null }
+async function pageClaims() {
+  const d = await api('/api/claims')
+  claimState.data = d
+  const owner = state.me.role === 'owner'
+  const rounds = owner ? await api('/api/claims/rounds').catch(() => null) : null
+  const net = d.connected ? `${esc(d.chain)}${d.testnet ? ' (testnet, no real money)' : ''}` : ''
+  const intro = 'Approved payouts you claim yourself. You pay the gas; the money goes only to the wallet in your line.'
+  if (!d.connected) {
+    return `${head('Claim payouts', intro)}
+    <div class="grid split"><div class="stack"><div class="card"><h2>${ic('gift')}Your claims</h2><div class="note warn">${ic('circle-alert')}<span><b>Not connected.</b> ${esc(d.why)}</span></div></div></div>
+    <div class="stack"><div class="card">${chart('c-claimed', 'Claimed by you (USDC)', [], { unit: 'usd', x: 'month', emptyLine: 'Not connected: nothing is read until the claims contract is set.' }).replace(/<span class="n mono">[^<]*<\/span>/, '<span class="n mono" style="white-space:nowrap">Not read</span>')}</div></div></div>
+    ${owner ? `<div class="card"><h2>${ic('upload')}Claims rounds</h2>${empty('Rounds can be added once the contract is deployed and set on the server (TEAM_CLAIMS_CONTRACT).')}</div>` : ''}`
+  }
+  const rows = d.claims.map((c, i) => `<div class="item claimrow"><span class="ic">${ic(c.state === 'claimed' ? 'check' : 'gift')}</span><span class="grow"><span class="t">${amountText(c)} <span class="muted">· Round ${c.roundId}${c.label ? `, ${esc(c.label)}` : ''}</span></span><span class="s">To <code title="${esc(c.account)}">${short(c.account)}</code> · ${c.state === 'soon' && c.start ? 'opens ' + fmtTime(c.start * 1000) : 'ends ' + fmtTime(c.end * 1000)}</span></span><span class="row cact">${claimChip(c.state)}${c.state === 'open' ? `<button class="btn pri sm" data-claim="${i}">${ic('wallet')}Claim</button>` : c.state === 'not_read' ? `<a class="btn sm" href="/claims" data-link>${ic('refresh-cw')}Read again</a>` : ''}</span></div>`)
+  const openN = d.claims.filter((c) => c.state === 'open').length
+  // claimed lines per month of their round's end, six months ending at the latest one (a lone bar never spans years)
+  const byMonth = new Map()
+  for (const c of d.claims) if (c.state === 'claimed' && c.end && c.symbol === 'USDC') byMonth.set(laDay(c.end * 1000).slice(0, 7), (byMonth.get(laDay(c.end * 1000).slice(0, 7)) ?? 0) + Number(BigInt(c.amount) / 10n ** BigInt(Math.max(0, c.decimals - 2))) / 100)
+  const lastM = [...byMonth.keys()].sort().at(-1) ?? laDay(Date.now()).slice(0, 7)
+  const series = Array.from({ length: 6 }, (_, i) => { const dt = new Date(`${lastM}-15T12:00:00Z`); dt.setUTCMonth(dt.getUTCMonth() - (5 - i)); const k = dt.toISOString().slice(0, 7); return [k, byMonth.get(k) ?? 0] })
+  const roundRows = rounds?.rounds?.map((r) => `<tr><td>Round ${r.roundId}${r.label ? `<small class="muted" style="display:block">${esc(r.label)}</small>` : ''}</td><td>${r.lines}</td><td class="mono">${amountText({ amount: r.total, decimals: r.decimals, symbol: r.symbol })}</td><td class="mono">${r.claimed == null ? '<span class="muted">Not read</span>' : amountText({ amount: r.claimed, decimals: r.decimals, symbol: r.symbol })}</td><td>${r.state === 'open' ? `<span class="chip acc">${ic('gift')}Open</span>` : claimChip(r.state)}</td></tr>`) ?? []
+  return `${head('Claim payouts', intro, `<span class="chip ${d.testnet ? 'warn' : ''}">${ic('link')}${net}</span>`)}
+  <div class="grid split"><div class="stack">
+    <div class="card"><h2>${ic('gift')}Your claims${openN ? `<span class="chip acc sp">${openN} ready</span>` : ''}</h2>
+      ${rows.length ? `<div class="list">${rows.join('')}</div>` : empty(owner ? 'The owner is not paid through claims; your rounds are below.' : d.wallets?.length ? 'Nothing to claim yet. A line shows here when a pay run with your wallet is funded.' : 'Sign your payout wallet on the Me page first; claims are matched to the wallets you signed.', owner || d.wallets?.length ? '' : `<a class="btn sm" href="/me#wallet" data-link>${ic('wallet')}Sign a wallet</a>`)}
+      <p class="hint">Read from ${net} ${fmtTime(d.readAt)}. Contract <a href="${d.explorer ? esc(d.explorer) + '/address/' + esc(d.contract) : '#'}" ${d.explorer ? 'target="_blank" rel="noopener"' : ''} class="mono">${short(d.contract)}</a>.</p>
+    </div>
+    ${owner ? `<div class="card"><h2>${ic('upload')}Claims rounds</h2>
+      ${roundRows.length ? `<div class="scroll"><table><thead><tr><th>Round</th><th>People</th><th>Total</th><th>Claimed</th><th>State</th></tr></thead>${body12(roundRows)}</table></div>` : empty('No round added yet.')}
+      <div class="form" style="margin-top:14px"><label class="f">Round file (team-claims-round-N.json from claims-round.mjs)<input type="file" name="roundfile" accept="application/json,.json"></label><button class="btn" data-claimsadd>${ic('upload')}Check and add</button>
+      <p class="hint">The portal rebuilds every line from the contract's leaf encoding and checks every proof before it stores the round. The Safe batch file is signed in the Marketing Safe, not here.</p></div></div>` : ''}
+  </div><div class="stack">
+    <div class="card">${chart('c-claimed', 'Claimed by you (USDC)', series, { unit: 'usd', x: 'month', emptyLine: 'Nothing claimed yet. Each claim shows here once it is on chain.' })}</div>
+    <div class="card"><h2>${ic('shield-check')}How a claim works</h2><div class="list">
+      <div class="item"><span class="ic">${ic('wallet')}</span><span><span class="t">Connect any wallet</span><span class="s">The money still goes to the wallet in your line.</span></span></div>
+      <div class="item"><span class="ic">${ic('scan')}</span><span><span class="t">We test it first</span><span class="s">The claim is simulated before your wallet opens.</span></span></div>
+      <div class="item"><span class="ic">${ic('clock')}</span><span><span class="t">Claim before the end</span><span class="s">After it, the rest goes back to the Gully Labs Marketing Safe.</span></span></div>
+      <a class="item" href="mailto:team@gullylabs.xyz?subject=Team%20claims"><span class="ic">${ic('mail')}</span><span><span class="t">Something wrong?</span><span class="s">team@gullylabs.xyz</span></span>${ic('arrow-right')}</a>
+    </div></div>
+  </div></div>`
+}
+// The revert reason of a wallet error, in plain words (the server sends the contract's error words by selector).
+const revertWords = (e) => {
+  const find = (o, n = 0) => (n > 4 || !o ? null : typeof o === 'string' ? (/^0x[0-9a-f]{8}/i.test(o) ? o : null) : find(o.data, n + 1) ?? find(o.error, n + 1) ?? find(o.cause, n + 1))
+  const raw = find(e)
+  const w = raw && claimState.data?.errors?.[raw.slice(0, 10).toLowerCase()]
+  if (w) return w
+  if (e?.code === 4001) return 'You closed the wallet without sending. Nothing was sent.'
+  return `The claim would fail: ${e?.message ? String(e.message).slice(0, 140) : 'no reason given'}. Nothing was sent.`
+}
+const hexChain = (id) => '0x' + Number(id).toString(16)
+async function claimFlow(c) {
+  const d = claimState.data
+  const eth = window.ethereum
+  if (!eth) return toast('No wallet found in this browser. Open this page in your wallet app (Coinbase Wallet, MetaMask, Rabby).', { kind: 'warning', ms: 8000 })
+  let from
+  try {
+    ;[from] = await eth.request({ method: 'eth_requestAccounts' })
+    if (!from) throw new Error('The wallet did not share an address.')
+    if (Number(await eth.request({ method: 'eth_chainId' })) !== d.chainId) {
+      try {
+        await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hexChain(d.chainId) }] })
+      } catch (e) {
+        throw new Error(e?.code === 4902 ? `Add ${d.chain} to your wallet, then try again.` : `Switch your wallet to ${d.chain}, then try again.`)
+      }
+    }
+  } catch (e) {
+    return toast(e?.code === 4001 ? 'Wallet not connected. Nothing was sent.' : e.message, { kind: 'critical', ms: 7000 })
+  }
+  const tx = { from, to: d.contract, data: c.data }
+  // Simulate before the wallet prompt: the exact call, from this wallet, on the latest block.
+  let gas, price
+  try {
+    await eth.request({ method: 'eth_call', params: [tx, 'latest'] })
+    gas = BigInt(await eth.request({ method: 'eth_estimateGas', params: [tx] }))
+    price = BigInt(await eth.request({ method: 'eth_gasPrice' }))
+  } catch (e) {
+    return dialog('This claim would fail', `<div class="note bad">${ic('circle-alert')}<span>${esc(revertWords(e))}</span></div>`, `<button class="btn" data-x>${ic('x')}Close</button>`)
+  }
+  const fee = units((gas * price * 12n) / 10n, 18)
+  const other = from.toLowerCase() !== c.account.toLowerCase()
+  const dl = dialog(
+    'Review your claim',
+    `<div class="list">
+      <div class="item"><span class="ic">${ic('gift')}</span><span><span class="t">You receive ${amountText(c)}</span><span class="s">Round ${c.roundId}${c.label ? `, ${esc(c.label)}` : ''}</span></span></div>
+      <div class="item"><span class="ic">${ic('wallet')}</span><span><span class="t">Paid to ${short(c.account)}</span><span class="s mono">${esc(c.account)}</span></span></div>
+      <div class="item"><span class="ic">${ic('zap')}</span><span><span class="t">You pay the gas, about ${fee} ETH</span><span class="s">Sent from ${short(from)} on ${esc(d.chain)}${d.testnet ? ' (testnet)' : ''}</span></span></div>
+      <div class="item"><span class="ic">${ic('scan')}</span><span><span class="t">Tested: it goes through</span><span class="s">Simulated just now on the latest block</span></span></div>
+    </div>${other ? `<p class="note warn">${ic('circle-alert')}<span>You are sending from another wallet. The money still goes to ${short(c.account)}, not to ${short(from)}.</span></p>` : ''}`,
+    `<button class="btn" data-x>${ic('x')}Cancel</button><button class="btn pri" data-claimsend>${ic('wallet')}Claim in wallet</button>`,
+  )
+  dl.onclick = async (ev) => {
+    if (!ev.target.closest('[data-claimsend]')) return
+    const b = ev.target.closest('[data-claimsend]')
+    b.disabled = true
+    let hash
+    try {
+      hash = await eth.request({ method: 'eth_sendTransaction', params: [{ ...tx, gas: hexChain((gas * 13n) / 10n) }] })
+    } catch (e) {
+      b.disabled = false
+      return toast(revertWords(e), { kind: 'critical', ms: 8000 })
+    }
+    closeDialog()
+    toast(`Claim sent. Waiting for ${d.chain}…`, { kind: 'info' })
+    for (let i = 0; i < 90; i++) {
+      await new Promise((r) => setTimeout(r, 2000))
+      const rc = await eth.request({ method: 'eth_getTransactionReceipt', params: [hash] }).catch(() => null)
+      if (!rc) continue
+      if (rc.status === '0x1') toast(`Claimed ${amountText(c)}.`, { kind: 'good', ms: 7000 })
+      else toast(`The claim failed on chain. Nothing was paid. Transaction ${short(hash)}.`, { kind: 'critical', ms: 9000 })
+      return render()
+    }
+    toast(`Still waiting for ${short(hash)}. It will show here once it is on chain.`, { kind: 'warning', ms: 9000 })
+  }
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-claim]')
+  if (b) {
+    const c = claimState.data?.claims?.[Number(b.dataset.claim)]
+    if (c?.data) await claimFlow(c)
+  }
+  if (e.target.closest('[data-claimsadd]')) {
+    const f = $('input[name=roundfile]')?.files?.[0]
+    if (!f) return toast('Choose the round file first.', { kind: 'warning' })
+    let round
+    try {
+      round = JSON.parse(await f.text())
+    } catch {
+      return toast('That file is not JSON.', { kind: 'critical' })
+    }
+    await act(() => api('/api/claims/rounds', { round }), (o) => (o.stored ? `Round ${o.roundId} added. Its people can see their line now.` : `Round ${o.roundId} was already added.`), render)
+  }
+})
+
 /* ------------------------------------------------------------------ router */
 const skeleton = () => `<div class="skel" aria-busy="true" aria-label="Loading"><div class="sk" style="height:40px;width:40%"></div><div class="grid split"><div class="stack"><div class="sk" style="height:180px"></div><div class="sk" style="height:120px"></div></div><div class="stack"><div class="sk" style="height:200px"></div><div class="sk" style="height:140px"></div></div></div></div>`
 // Review queue keys: J and K move between rows, Enter opens.
@@ -1701,7 +1860,7 @@ document.addEventListener('keydown', (e) => {
   const i = rows.indexOf(document.activeElement)
   rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === 'j' ? 1 : -1)))].focus()
 })
-const PAGES = { '': ['home', pageHome], tasks: ['tasks', pageTasks], listings: ['listings', pageListings], posts: ['posts', pagePosts], share: ['share', pageShare], brand: ['brand', pageBrand], week: ['week', pageWeek], pay: ['pay', pagePay], points: ['points', pagePoints], seo: ['seo', pageSeo], people: ['people', pagePeople], me: ['me', pageMe], payouts: ['payouts', pagePayouts], accounting: ['accounting', pageAccounting], settings: ['settings', pageSettings], audit: ['audit', pageAudit], terms: ['home', pageTerms] }
+const PAGES = { '': ['home', pageHome], tasks: ['tasks', pageTasks], listings: ['listings', pageListings], posts: ['posts', pagePosts], share: ['share', pageShare], brand: ['brand', pageBrand], week: ['week', pageWeek], pay: ['pay', pagePay], points: ['points', pagePoints], claims: ['claims', pageClaims], seo: ['seo', pageSeo], people: ['people', pagePeople], me: ['me', pageMe], payouts: ['payouts', pagePayouts], accounting: ['accounting', pageAccounting], settings: ['settings', pageSettings], audit: ['audit', pageAudit], terms: ['home', pageTerms] }
 let renderSeq = 0
 async function render() {
   const seq = ++renderSeq
