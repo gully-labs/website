@@ -78,7 +78,15 @@
    "statusNote": "The parent company site and hub, gullylabs.xyz",
    "site": "https://gullylabs.xyz",
    "docs": "https://docs.gullylabs.xyz",
-   "chains": []
+   "chains": [],
+   "liveChains": [],
+   "links": {
+    "app": "https://app.gullylabs.xyz",
+    "developer": "https://docs.gullylabs.xyz"
+   },
+   "npm": true,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "gully-core",
@@ -89,7 +97,18 @@
    "docs": "https://docs.gullycore.xyz",
    "chains": [
     "derived"
-   ]
+   ],
+   "liveChains": [],
+   "links": {
+    "app": "https://app.gullycore.xyz",
+    "developer": "https://docs.gullycore.xyz",
+    "x": "https://x.com/gullycore",
+    "telegram": "https://t.me/GullyCore",
+    "github": "https://github.com/gully-core/gully-core-sdk"
+   },
+   "npm": true,
+   "agentSkill": true,
+   "mcp": null
   },
   {
    "id": "gully-core-solana",
@@ -99,7 +118,12 @@
    "chains": [
     "devnet",
     "soon"
-   ]
+   ],
+   "liveChains": [],
+   "links": {},
+   "npm": false,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "gully-chain",
@@ -109,7 +133,14 @@
    "chains": [
     "soon",
     "testnet"
-   ]
+   ],
+   "liveChains": [],
+   "links": {
+    "x": "https://x.com/Gully_Chain"
+   },
+   "npm": false,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "kre8",
@@ -120,7 +151,21 @@
    "docs": "https://docs.kre8.fun",
    "chains": [
     "soon"
-   ]
+   ],
+   "liveChains": [],
+   "links": {
+    "app": "https://app.kre8.fun",
+    "developer": "https://docs.kre8.fun",
+    "x": "https://x.com/Kre8DotFun",
+    "instagram": "https://www.instagram.com/kre8fun",
+    "facebook": "https://www.facebook.com/kre8fun/",
+    "telegram": "https://t.me/kre8news",
+    "youtube": "https://www.youtube.com/@Kre8fun",
+    "medium": "https://medium.com/@kre8"
+   },
+   "npm": true,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "gully-id",
@@ -135,7 +180,23 @@
     "live",
     "off",
     "soon"
-   ]
+   ],
+   "liveChains": [
+    1,
+    56,
+    4663,
+    8453,
+    99901
+   ],
+   "links": {
+    "app": "https://app.oriden.xyz",
+    "developer": "https://oriden.xyz/developers",
+    "telegram": "https://t.me/oridenhq",
+    "bot": "https://t.me/OridenBot"
+   },
+   "npm": true,
+   "agentSkill": true,
+   "mcp": null
   },
   {
    "id": "gully-pay",
@@ -148,7 +209,16 @@
    "renameDomain": "tendrahq.xyz",
    "chains": [
     "soon"
-   ]
+   ],
+   "liveChains": [],
+   "links": {
+    "app": "https://app.tendrahq.xyz",
+    "developer": "https://tendrahq.xyz/docs",
+    "telegram": "https://t.me/tendrahq"
+   },
+   "npm": true,
+   "agentSkill": true,
+   "mcp": null
   },
   {
    "id": "gully-rpc",
@@ -162,7 +232,16 @@
    "chains": [
     "beta",
     "soon"
-   ]
+   ],
+   "liveChains": [],
+   "links": {
+    "app": "https://app.railhaus.xyz",
+    "developer": "https://docs.railhaus.xyz",
+    "telegram": "https://t.me/railhaus"
+   },
+   "npm": false,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "swoop",
@@ -173,7 +252,15 @@
    "docs": "https://docs.swoopads.xyz",
    "chains": [
     "soon"
-   ]
+   ],
+   "liveChains": [],
+   "links": {
+    "app": "https://app.swoopads.xyz",
+    "developer": "https://docs.swoopads.xyz"
+   },
+   "npm": true,
+   "agentSkill": true,
+   "mcp": null
   },
   {
    "id": "multisig",
@@ -187,7 +274,20 @@
    "chains": [
     "live",
     "soon"
-   ]
+   ],
+   "liveChains": [
+    4663,
+    6714,
+    99901
+   ],
+   "links": {
+    "app": "https://safe.morionhq.xyz",
+    "developer": "https://docs.morionhq.xyz",
+    "telegram": "https://t.me/morionhq"
+   },
+   "npm": false,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "gully-ai",
@@ -196,7 +296,21 @@
    "statusNote": "Zayden answers on askzayden.xyz and @zaydenaibot; the paid API is not open yet",
    "site": "https://askzayden.xyz",
    "docs": "https://docs.askzayden.xyz",
-   "chains": []
+   "chains": [],
+   "liveChains": [],
+   "links": {
+    "developer": "https://docs.askzayden.xyz",
+    "telegram": "https://t.me/askzayden",
+    "youtube": "https://www.youtube.com/@askzayden",
+    "instagram": "https://www.instagram.com/askzayden",
+    "facebook": "https://www.facebook.com/AskZayden",
+    "medium": "https://medium.com/@AskZayden",
+    "threads": "https://www.threads.com/@askzayden",
+    "tiktok": "https://www.tiktok.com/@askzayden"
+   },
+   "npm": true,
+   "agentSkill": false,
+   "mcp": "https://mcp.askzayden.xyz/healthz"
   },
   {
    "id": "gully-security",
@@ -207,7 +321,16 @@
    "chains": [
     "live",
     "soon"
-   ]
+   ],
+   "liveChains": [
+    56,
+    4663,
+    8453
+   ],
+   "links": {},
+   "npm": true,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "holdermaps",
@@ -215,28 +338,48 @@
    "status": "retired",
    "statusNote": "Retired 2026-12-20: now part of Zayden (Holder Map on askzayden.xyz/x/holders)",
    "site": "https://holdermaps.xyz",
-   "chains": []
+   "chains": [],
+   "liveChains": [],
+   "links": {},
+   "npm": false,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "gully-studio",
    "name": "Gully Studio",
    "status": "retired",
    "statusNote": "Retired 2026-12-18; ICEKUT replaces it",
-   "chains": []
+   "chains": [],
+   "liveChains": [],
+   "links": {},
+   "npm": false,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "icekut",
    "name": "ICEKUT",
    "status": "soon",
    "statusNote": "Coming soon page on icekut.xyz",
-   "chains": []
+   "chains": [],
+   "liveChains": [],
+   "links": {},
+   "npm": false,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "gully-devtools",
    "name": "Gully developer tools (MCP server, CLI, extension)",
    "status": "soon",
    "statusNote": "No public status feed: MCP server, CLI and extension are not read here",
-   "chains": []
+   "chains": [],
+   "liveChains": [],
+   "links": {},
+   "npm": false,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "gully-bots",
@@ -245,7 +388,12 @@
    "statusNote": "Telegram bots running",
    "chains": [
     "soon"
-   ]
+   ],
+   "liveChains": [],
+   "links": {},
+   "npm": false,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "peddleswap",
@@ -255,7 +403,19 @@
    "chains": [
     "live",
     "soon"
-   ]
+   ],
+   "liveChains": [
+    4663,
+    6714,
+    8453
+   ],
+   "links": {
+    "telegram": "https://t.me/PeddleSwap",
+    "github": "https://github.com/peddleswap"
+   },
+   "npm": false,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "peddles",
@@ -264,7 +424,16 @@
    "statusNote": "Peddles",
    "chains": [
     "live"
-   ]
+   ],
+   "liveChains": [
+    56,
+    4663,
+    8453
+   ],
+   "links": {},
+   "npm": false,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "cairn",
@@ -276,7 +445,17 @@
    "chains": [
     "live",
     "soon"
-   ]
+   ],
+   "liveChains": [
+    99901
+   ],
+   "links": {
+    "app": "https://app.cairnfeeds.xyz",
+    "developer": "https://docs.cairnfeeds.xyz"
+   },
+   "npm": false,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "routerhouse",
@@ -287,7 +466,40 @@
    "docs": "https://docs.routerhouse.xyz",
    "chains": [
     "live"
-   ]
+   ],
+   "liveChains": [
+    56,
+    4663,
+    8453,
+    99901
+   ],
+   "links": {
+    "app": "https://app.routerhouse.xyz",
+    "developer": "https://docs.routerhouse.xyz",
+    "x": "https://x.com/RouterHouse",
+    "telegram": "https://t.me/Router_House",
+    "bot": "https://t.me/routerhousebot",
+    "telegramGroup": "https://t.me/RouterHouseChat",
+    "discord": "https://discord.gg/nN5ZBJpZVm",
+    "github": "https://github.com/routerhouse",
+    "blog": "https://blog.routerhouse.xyz/",
+    "medium": "https://medium.com/@routerhouse",
+    "devto": "https://dev.to/routerhouse",
+    "hashnode": "https://hashnode.com/@routerhouse",
+    "substack": "https://routerhouse.substack.com",
+    "youtube": "https://www.youtube.com/@Router_House",
+    "tiktok": "https://www.tiktok.com/@routerhouse3",
+    "instagram": "https://www.instagram.com/routerhouseapp",
+    "facebook": "https://www.facebook.com/routerhouseapp",
+    "bluesky": "https://bsky.app/profile/routerhouse.bsky.social",
+    "mastodon": "https://mastodon.social/@routerhouse",
+    "tumblr": "https://www.tumblr.com/routerhouse",
+    "linktree": "https://linktr.ee/routerhouse",
+    "status": "https://status.routerhouse.xyz"
+   },
+   "npm": true,
+   "agentSkill": true,
+   "mcp": "https://mcp.routerhouse.xyz/"
   },
   {
    "id": "gully-portal",
@@ -296,7 +508,12 @@
    "statusNote": "Gully Chain Portal, retired with Gully Chain 2026-12-17",
    "chains": [
     "soon"
-   ]
+   ],
+   "liveChains": [],
+   "links": {},
+   "npm": false,
+   "agentSkill": false,
+   "mcp": null
   },
   {
    "id": "morion",
@@ -307,7 +524,16 @@
    "docs": "https://docs.morionhq.xyz",
    "chains": [
     "testnet"
-   ]
+   ],
+   "liveChains": [],
+   "links": {
+    "app": "https://app.morionhq.xyz",
+    "developer": "https://docs.morionhq.xyz",
+    "telegram": "https://t.me/morionhq"
+   },
+   "npm": false,
+   "agentSkill": false,
+   "mcp": null
   }
  ]
 }

@@ -283,6 +283,14 @@ export function openDb(file = ':memory:') {
   const db = new DatabaseSync(file)
   db.exec('pragma journal_mode = wal; pragma foreign_keys = on; pragma busy_timeout = 4000;')
   db.exec(SCHEMA)
+  // Columns added after the first release (an existing database gains them in place).
+  const COLS = [
+    ['listings', 'check_at', 'integer'], ['listings', 'check_state', 'text'], ['listings', 'check_note', 'text'], ['listings', 'dofollow', 'integer'],
+    ['listings', 'live_since', 'integer'], ['listings', 'fail_count', 'integer not null default 0'], ['members', 'tour_done_at', 'integer'], ['members', 'started_hidden_at', 'integer'],
+  ]
+  for (const [t, c, def] of COLS) if (!db.prepare(`pragma table_info(${t})`).all().some((r) => r.name === c)) db.exec(`alter table ${t} add column ${c} ${def}`)
+  db.exec(`create table if not exists product_copy (product text primary key, at integer not null, ok integer not null, title text, description text, image text, why text);
+create table if not exists site_marks (domain text primary key, at integer not null, file text, type text);`)
   return db
 }
 

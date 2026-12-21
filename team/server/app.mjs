@@ -17,6 +17,7 @@ import { inviteMail, mailConfigured, receiptMail, saveMailKey, sendMail, setMail
 import { OridenLogin, oidcConfig, TX_COOKIE } from './oidc.mjs'
 import { publicProducts } from './products.mjs'
 import { labsSafes } from './registry.mjs'
+import * as lst from './listings.mjs'
 import { MAX_PROOF_BYTES, PROOF_TYPES, proofPath, scanProof, storeProof } from './proof.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -25,7 +26,7 @@ const SESSION_COOKIE = '__Host-team'
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', txt: 'text/plain; charset=utf-8', mp4: 'video/mp4', gif: 'image/gif', ico: 'image/x-icon' }
 const PAGE = /^\/(tasks|listings|posts|share|points|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
 
-export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (...a) => fetch(...a) } = {}) {
+export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (...a) => fetch(...a), lookup } = {}) {
   const prod = env.NODE_ENV === 'production'
   const devLogin = env.TEAM_DEV_LOGIN === '1'
   if (prod && devLogin) throw new Error('TEAM_DEV_LOGIN must never be set in production')
@@ -45,6 +46,9 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   core.ensureOwner(db, now(), { sub: env.TEAM_OWNER_SUB, email: env.TEAM_OWNER_EMAIL || 'owner@gullylabs.xyz' })
   const connections = () => ({ oriden: cfg.enabled && !!cfg.clientId, tendra: false, base: !!env.TEAM_BASE_RPC, resend: mailConfigured() })
   const REG = labsSafes(env.TEAM_REGISTRY_FILE)
+  // Listings: the catalog is seeded for every live product it fits (never an empty page); checks run on a timer.
+  lst.seedCatalog(db, now())
+  const checkListings = (ids) => lst.runChecks(db, now(), { ids, award: core.award, audit: core.audit, fetchImpl, lookup })
   // Live checks for Settings, at most once a minute: Oriden answers its discovery document, Base answers its block
   // number on the Base chain id, the email key is set. Each carries the time it was read.
   let liveCache = null
@@ -232,6 +236,25 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         core.need(me, 'share')
         return file(res, KIT, p.slice(5), 'private, max-age=3600')
       }
+      const sm = /^\/sitemark\/([a-z0-9.-]+(?:\/[a-z0-9._-]+)*)$/i.exec(p)
+      if (sm) {
+        core.need(me, 'listings')
+        // Only sites on the list: the server never fetches a domain a person typed into this path.
+        const d = sm[1].toLowerCase()
+        if (!one(db, 'select 1 from listings where site = ?', d)) return json(res, 404, { code: 'not_found', message: 'Not on the list.' })
+        const mark = await lst.siteMark(db, t, DATA, d, { fetchImpl, lookup }).catch(() => null)
+        if (!mark) return file(res, MARKS, 'labs-mark-color.svg', 'private, max-age=86400')
+        res.writeHead(200, { 'Content-Type': mark.type, 'Cache-Control': 'private, max-age=86400', 'Content-Security-Policy': "default-src 'none'; sandbox", 'X-Content-Type-Options': 'nosniff' })
+        return fs.createReadStream(mark.file).pipe(res)
+      }
+      const lk = /^\/api\/listings\/(\d+)\/kit$/.exec(p)
+      if (lk) {
+        core.need(me, 'listings')
+        const l = one(db, 'select * from listings where id = ?', Number(lk[1]))
+        if (!l) return json(res, 404, { code: 'not_found', message: 'No such listing.' })
+        const k = await lst.kit(db, t, l.product, { fetchImpl, lookup })
+        return json(res, 200, { ...k, site: lst.siteInfo(l), listing: core.listListings(db, me, { product: l.product }).find((x) => x.id === l.id) })
+      }
       const pf = /^\/api\/proof\/(\d+)$/.exec(p)
       if (pf) {
         core.getTask(db, t, me, pf[1]) // 404 unless this member may see the task
@@ -344,6 +367,20 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       }
       return json(res, 200, out)
     }
+    const lu = /^\/api\/listings\/(\d+)\/(url|check)$/.exec(p)
+    if (lu) {
+      // The person who has the listing pastes its link: it is sent in as proof and read at once.
+      core.need(me, 'listings')
+      const l = one(db, 'select * from listings where id = ?', Number(lu[1])) ?? (() => { throw new Fail(404, 'not_found', 'No such listing.') })()
+      const task = l.task_id && one(db, 'select * from tasks where id = ?', l.task_id)
+      const managerOk = me.role === 'owner' || me.role === 'lead'
+      if (!task || (task.assignee_id !== me.id && !managerOk)) throw new Fail(403, 'not_yours', 'Only the person who has this listing can send its link.')
+      if (lu[2] === 'url') core.submitProof(db, t, me, task.id, { url: String(body.url ?? '').trim(), note: 'Listing link' })
+      else if (!one(db, 'select live_url from listings where id = ?', l.id)?.live_url) throw new Fail(400, 'no_url', 'Paste the listing link first.')
+      const [r] = await checkListings([l.id])
+      return json(res, 200, { check: r ?? null, listing: core.listListings(db, me, { product: l.product }).find((x) => x.id === l.id) })
+    }
+    if (p === '/api/me/onboarding') return json(res, 200, core.setOnboarding(db, t, me, { tour: body.tour, hideStarted: body.hideStarted === true }))
     if (p === '/api/wallet/challenge') return json(res, 200, pay.walletChallenge(db, t, me, String(body.address ?? '')))
     if (p === '/api/wallet') {
       const w = pay.setPayoutWallet(db, t, me, body)
@@ -463,11 +500,15 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       else res.destroy()
     })
   })
-  return { server, db, connections, syncLedger }
+  return { server, db, connections, syncLedger, checkListings, seed: () => lst.seedCatalog(db, now()) }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { server, db, syncLedger } = createApp()
+  const { server, db, syncLedger, checkListings, seed } = createApp()
+  // Listing checks every 30 minutes (sent-in links within 6 h, live ones every 7 days); the catalog again once a day.
+  setInterval(() => checkListings().catch((e) => console.error('[team] listing checks', e.message)), 1_800_000).unref()
+  setTimeout(() => checkListings().catch(() => {}), 120_000).unref()
+  setInterval(seed, 86_400_000).unref()
   // The ledger follows Base every 10 minutes once payouts are open (a read; nothing is sent).
   setInterval(() => syncLedger().catch((e) => console.error('[team] ledger sync', e.message)), 600_000).unref()
   // A consistent copy of the database once a day (SQLite's own VACUUM INTO), for ops/backup.sh to pick up with the volume.

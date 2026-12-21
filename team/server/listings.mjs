@@ -1,0 +1,243 @@
+// Listing catalog, listing kit and the automatic listing check (owner 2026-12-20: "automate it").
+// - The catalog (team/data/listing-sites.json) is seeded for every live product it fits, so Listings is never empty.
+// - The kit fills every field from one source: the hub list (name, one-line), the Gully registry (site, docs, app,
+//   socials, chains) and the product's own home page (its meta description, read and cached here). A field we could
+//   not read says so; nothing is typed by hand.
+// - The check reads the listing page a person pasted: Live when it names the product and links the product's domain
+//   (rel recorded: follow or not), then the task is approved and points paid by the normal rules. Live listings are
+//   read again every 7 days; one that is gone twice raises an alert. Nothing is ever submitted to a third-party site.
+import dns from 'node:dns/promises'
+import fs from 'node:fs'
+import net from 'node:net'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { all, one, run, tx } from './db.mjs'
+import { PRODUCTS, productById } from './products.mjs'
+
+const here = path.dirname(fileURLToPath(import.meta.url))
+const pick = (...c) => c.find((p) => p && fs.existsSync(p))
+const DAY = 86_400_000
+export const CATALOG = JSON.parse(fs.readFileSync(pick(path.join(here, '../data/listing-sites.json'), path.join(here, 'data/listing-sites.json')), 'utf8'))
+const REGFILE = pick(process.env.TEAM_REGISTRY_FILE, path.join(here, 'data/registry-products.json'), path.join(here, '../../server/data/registry-products.json'))
+const REG = REGFILE ? JSON.parse(fs.readFileSync(REGFILE, 'utf8')) : { products: [] }
+const regOf = (p) => REG.products.find((r) => r.id === p.registry || r.id === p.id) ?? null
+const AI = new Set(['gully-ai'])
+
+/** What a product is, for matching sites: live, on which chains, MCP, packages, AI, the company itself. */
+export function factsOf(p) {
+  const r = regOf(p) ?? {}
+  const live = p.status === 'live'
+  const chains = r.liveChains ?? []
+  const chain = live && (chains.length > 0 || (r.chains ?? []).includes('derived'))
+  return { live, chain, chains, mcp: live && !!r.mcp, npm: live && !!r.npm, ai: live && AI.has(r.id), company: p.id === 'gullylabs' }
+}
+export function fits(site, p) {
+  const f = factsOf(p)
+  if (!f.live) return false
+  return site.fits.some((x) => (x === 'live' ? !f.company : x === 'company' ? f.company : x.startsWith('chain:') ? f.chains.includes(Number(x.slice(6))) : !!f[x]))
+}
+/** Adds every catalog site to every live product it fits. Existing rows are kept as they are. */
+export function seedCatalog(db, now) {
+  let added = 0
+  for (const s of CATALOG.sites) {
+    for (const p of PRODUCTS) {
+      if (!fits(s, p)) continue
+      added += run(db, 'insert or ignore into listings (product, site, site_name, submit_url, kind, source, created_at) values (?,?,?,?,?,?,?)', p.id, s.domain, s.name, s.submitUrl, s.kind, `catalog:${s.id}`, now).changes
+    }
+  }
+  return added
+}
+export const siteInfo = (l) => CATALOG.sites.find((s) => `catalog:${s.id}` === l.source || s.domain === l.site) ?? null
+
+/* ------------------------------------------------------------------ safe fetch */
+// Only public addresses: a pasted link can never make the server read its own network.
+const PRIVATE = [/^0\./, /^10\./, /^127\./, /^169\.254\./, /^172\.(1[6-9]|2\d|3[01])\./, /^192\.168\./, /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./, /^::1$/, /^f[cd]/i, /^fe80/i, /^::ffff:(10|127|192\.168|169\.254)\./i, /^::$/]
+export const isPrivate = (ip) => PRIVATE.some((r) => r.test(ip))
+export async function safeFetch(url, { fetchImpl = fetch, lookup = dns.lookup, max = 2_000_000, timeout = 10_000, accept = 'text/html' } = {}) {
+  let u = new URL(url)
+  for (let hop = 0; hop < 5; hop++) {
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error('only web links')
+    const host = u.hostname.replace(/^\[|\]$/g, '')
+    const ips = net.isIP(host) ? [host] : (await lookup(host, { all: true })).map((a) => a.address)
+    if (!ips.length || ips.some(isPrivate)) throw new Error('not a public address')
+    const ctl = new AbortController()
+    const timer = setTimeout(() => ctl.abort(), timeout)
+    let r
+    try {
+      r = await fetchImpl(u.href, { redirect: 'manual', signal: ctl.signal, headers: { 'user-agent': 'Mozilla/5.0 (compatible; GullyLabsTeamCheck/1.0; +https://team.gullylabs.xyz)', accept } })
+    } finally {
+      clearTimeout(timer)
+    }
+    if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
+      u = new URL(r.headers.get('location'), u)
+      continue
+    }
+    const buf = Buffer.from(await r.arrayBuffer())
+    return { status: r.status, url: u.href, type: r.headers.get('content-type') ?? '', body: buf.subarray(0, max) }
+  }
+  throw new Error('too many redirects')
+}
+
+/* --------------------------------------------------------------- product copy */
+const meta = (html, re) => (re.exec(html)?.[1] ?? '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim()
+export function readMeta(html) {
+  const tag = (name) => meta(html, new RegExp(`<meta[^>]+(?:name|property)=["']${name}["'][^>]*content=["']([^"']*)["']`, 'i')) || meta(html, new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:name|property)=["']${name}["']`, 'i'))
+  return { title: meta(html, /<title[^>]*>([^<]*)<\/title>/i), description: tag('description') || tag('og:description'), image: tag('og:image') }
+}
+/** The product's own words from its home page, read at most once a day. */
+export async function productCopy(db, now, p, { fetchImpl = fetch, lookup, force = false } = {}) {
+  const have = one(db, 'select * from product_copy where product = ?', p.id)
+  if (have && !force && now - have.at < DAY) return have
+  let row
+  try {
+    const r = await safeFetch(p.url, { fetchImpl, lookup })
+    if (r.status !== 200) throw new Error(`answered ${r.status}`)
+    const m = readMeta(r.body.toString('utf8'))
+    row = { ok: 1, title: m.title.slice(0, 200), description: m.description.slice(0, 600), image: m.image ? new URL(m.image, r.url).href : null, why: null }
+  } catch (e) {
+    if (have?.ok) return have // keep the last good copy, with its date
+    row = { ok: 0, title: null, description: null, image: null, why: String(e.message).slice(0, 120) }
+  }
+  run(db, 'insert into product_copy (product, at, ok, title, description, image, why) values (?,?,?,?,?,?,?) on conflict(product) do update set at = excluded.at, ok = excluded.ok, title = excluded.title, description = excluded.description, image = excluded.image, why = excluded.why', p.id, now, row.ok, row.title, row.description, row.image, row.why)
+  return one(db, 'select * from product_copy where product = ?', p.id)
+}
+const LINK_NAMES = { app: 'App', developer: 'Docs for developers', x: 'X', telegram: 'Telegram', discord: 'Discord', github: 'GitHub', youtube: 'YouTube', medium: 'Medium', blog: 'Blog', status: 'Status page' }
+/** Every field of the listing kit, each with where it came from. */
+export async function kit(db, now, productId, opts = {}) {
+  const p = productById(productId)
+  if (!p) return null
+  const r = regOf(p) ?? {}
+  const c = await productCopy(db, now, p, opts)
+  const f = (key, label, value, source) => ({ key, label, value: value ?? null, source })
+  const links = Object.entries(r.links ?? {}).filter(([k]) => LINK_NAMES[k]).map(([k, v]) => f(k, LINK_NAMES[k], v, 'Gully registry'))
+  return {
+    product: p.id,
+    name: p.name,
+    readAt: c.at,
+    fields: [
+      f('name', 'Name', p.name, 'Gully registry'),
+      f('tagline', 'Tagline', p.line || null, 'gullylabs.xyz product list'),
+      f('description', 'Description', c.ok ? c.description || null : null, c.ok ? `${new URL(p.url).host} home page` : `Could not read ${new URL(p.url).host}: ${c.why}`),
+      f('website', 'Website', r.site ?? p.url, 'Gully registry'),
+      f('docs', 'Docs', r.docs ?? null, 'Gully registry'),
+      ...links,
+      f('chains', 'Live chains', r.liveChains?.length ? r.liveChains.map((id) => CHAIN_NAMES[id] ?? `Chain ${id}`).join(', ') : null, 'Gully registry'),
+      f('mcp', 'MCP server', r.mcp ? new URL(r.mcp).origin + '/' : null, 'Gully registry'),
+      f('category', 'Category', CATEGORY[r.id] ?? null, 'Gully registry'),
+    ].filter((x, i, arr) => (x.value || ['description', 'tagline'].includes(x.key)) && (!x.value || arr.findIndex((y) => y.value === x.value) === i)),
+    logos: [
+      { label: 'Logo for dark backgrounds', href: `/brand/marks/${p.mark.dark}`, file: p.mark.dark.split('/').pop() },
+      ...(p.mark.light !== p.mark.dark ? [{ label: 'Logo for light backgrounds', href: `/brand/marks/${p.mark.light}`, file: p.mark.light.split('/').pop() }] : []),
+    ],
+    image: c.ok ? c.image : null,
+  }
+}
+const CHAIN_NAMES = { 1: 'Ethereum', 56: 'BNB Chain', 4663: 'Robinhood Chain', 8453: 'Base', 42161: 'Arbitrum One', 99901: 'Elysium', 6714: 'Anubis' }
+// The registry's product group, in the words directories use.
+const CATEGORY = { routerhouse: 'DeFi, DEX aggregator', 'gully-core': 'DeFi, DEX', peddleswap: 'DeFi, DEX', 'gully-id': 'Wallet, sign-in', 'gully-pay': 'Payments', 'gully-rpc': 'Developer tools, RPC', multisig: 'Wallet, multisig', cairn: 'Oracle', 'gully-ai': 'AI assistant', swoop: 'Advertising', 'gully-security': 'Security', kre8: 'Creator platform', morion: 'Blockchain', peddles: 'Games', 'gully-labs': 'Company' }
+
+/* ---------------------------------------------------------------- the check */
+const strip = (s) => s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')
+/** Reads one listing page. -> { state: 'live' | 'missing' | 'error', dofollow, note } */
+export async function checkPage(url, p, { fetchImpl = fetch, lookup } = {}) {
+  let r
+  try {
+    r = await safeFetch(url, { fetchImpl, lookup })
+  } catch (e) {
+    return { state: 'error', dofollow: null, note: `Could not open the page: ${e.message}` }
+  }
+  if (r.status === 403 || r.status === 429) return { state: 'error', dofollow: null, note: `The site refused the check (${r.status}). Someone reviews it by hand.` }
+  if (r.status !== 200) return { state: 'missing', dofollow: null, note: `The page answered ${r.status}.` }
+  const html = strip(r.body.toString('utf8'))
+  const domain = new URL(p.url).hostname.replace(/^www\./, '')
+  const text = html.replace(/<[^>]+>/g, ' ')
+  const named = text.toLowerCase().includes(p.name.toLowerCase())
+  const anchors = [...html.matchAll(/<a\b[^>]*>/gi)].map((m) => m[0])
+  const ours = anchors.filter((a) => {
+    const h = /href\s*=\s*["']([^"']+)["']/i.exec(a)?.[1]
+    try {
+      const host = new URL(h, r.url).hostname.replace(/^www\./, '')
+      return host === domain || host.endsWith('.' + domain)
+    } catch {
+      return false
+    }
+  })
+  if (!named || !ours.length) return { state: 'missing', dofollow: null, note: !named ? `The page does not name ${p.name}.` : `The page does not link ${domain}.` }
+  const follow = ours.some((a) => !/rel\s*=\s*["'][^"']*\b(nofollow|ugc|sponsored)\b/i.test(a))
+  return { state: 'live', dofollow: follow, note: `Names ${p.name} and links ${domain}${follow ? '' : ' (nofollow)'}.` }
+}
+
+/**
+ * Checks the listings that are due: sent in and not read in 6 hours, or live and not read in 7 days. A sent-in listing
+ * that checks out approves its task (points by the normal caps); a live one that is gone twice is flagged and alerted.
+ */
+export async function runChecks(db, now, { award, audit, ids = null, fetchImpl, lookup, limit = 25 } = {}) {
+  const due = ids
+    ? all(db, `select * from listings where id in (${ids.map(() => '?').join(',')}) and live_url is not null`, ...ids)
+    : all(db, "select * from listings where live_url is not null and ((status = 'submitted' and (check_at is null or check_at < ?)) or (status = 'live' and (check_at is null or check_at < ?))) order by coalesce(check_at, 0) limit ?", now - 6 * 3_600_000, now - 7 * DAY, limit)
+  const out = []
+  for (const l of due) {
+    const p = productById(l.product)
+    if (!p) continue
+    const c = await checkPage(l.live_url, p, { fetchImpl, lookup })
+    tx(db, () => {
+      const fresh = one(db, 'select * from listings where id = ?', l.id)
+      if (c.state === 'live') {
+        run(db, "update listings set check_at = ?, check_state = 'live', check_note = ?, dofollow = ?, fail_count = 0, live_since = coalesce(live_since, ?) where id = ?", now, c.note, c.dofollow ? 1 : 0, now, l.id)
+        if (fresh.status === 'submitted' && fresh.task_id) {
+          const t = one(db, 'select * from tasks where id = ?', fresh.task_id)
+          if (t && t.status === 'submitted') {
+            run(db, "update tasks set status = 'approved', decided_by = null, decided_at = ?, reject_reason = null where id = ?", now, t.id)
+            run(db, "update listings set status = 'live' where id = ?", l.id)
+            if (t.assignee_id) award(db, now, t.assignee_id, 'listing', `task:${t.id}`)
+            audit(db, now, null, 'listing.verified', l.id, { task: t.id, dofollow: c.dofollow })
+            audit(db, now, null, 'task.approve', t.id, { by: 'listing check' })
+          }
+        }
+      } else {
+        const fails = c.state === 'missing' ? (fresh.fail_count ?? 0) + 1 : fresh.fail_count ?? 0
+        run(db, 'update listings set check_at = ?, check_state = ?, check_note = ?, fail_count = ? where id = ?', now, fresh.status === 'live' && fails >= 2 ? 'gone' : c.state, c.note, fails, l.id)
+        if (fresh.status === 'live' && fails === 2) audit(db, now, null, 'listing.lost', l.id, { note: c.note })
+      }
+    })
+    out.push({ id: l.id, ...c })
+  }
+  return out
+}
+
+/* --------------------------------------------------------------- site marks */
+/** The site's own icon (its favicon or touch icon, the file as the site serves it), cached; null when it has none. */
+export async function siteMark(db, now, dataDir, domain, { fetchImpl = fetch, lookup } = {}) {
+  const have = one(db, 'select * from site_marks where domain = ?', domain)
+  if (have && now - have.at < 30 * DAY) return have.file ? { file: path.join(dataDir, 'sitemarks', have.file), type: have.type } : null
+  const host = domain.split('/')[0]
+  let found = null
+  try {
+    const page = await safeFetch(`https://${host}/`, { fetchImpl, lookup, max: 400_000 })
+    const html = page.body.toString('utf8')
+    const links = [...html.matchAll(/<link\b[^>]*>/gi)].map((m) => m[0]).filter((t) => /rel\s*=\s*["'][^"']*(apple-touch-icon|icon)[^"']*["']/i.test(t))
+    const hrefs = [...links.filter((t) => /apple-touch-icon/i.test(t)), ...links].map((t) => /href\s*=\s*["']([^"']+)["']/i.exec(t)?.[1]).filter(Boolean)
+    for (const h of [...hrefs, '/favicon.ico']) {
+      try {
+        const r = await safeFetch(new URL(h, page.url).href, { fetchImpl, lookup, max: 300_000, accept: 'image/*' })
+        const type = r.type.split(';')[0].trim()
+        if (r.status === 200 && /^image\//.test(type) && r.body.length > 64) {
+          found = { body: r.body, type }
+          break
+        }
+      } catch {
+        /* next */
+      }
+    }
+  } catch {
+    /* no mark */
+  }
+  let file = null
+  if (found) {
+    fs.mkdirSync(path.join(dataDir, 'sitemarks'), { recursive: true })
+    file = `${host.replace(/[^a-z0-9.-]/gi, '_')}.${{ 'image/png': 'png', 'image/svg+xml': 'svg', 'image/x-icon': 'ico', 'image/vnd.microsoft.icon': 'ico', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' }[found.type] ?? 'img'}`
+    fs.writeFileSync(path.join(dataDir, 'sitemarks', file), found.body)
+  }
+  run(db, 'insert into site_marks (domain, at, file, type) values (?,?,?,?) on conflict(domain) do update set at = excluded.at, file = excluded.file, type = excluded.type', domain, now, file, found?.type ?? null)
+  return file ? { file: path.join(dataDir, 'sitemarks', file), type: found.type } : null
+}

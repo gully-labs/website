@@ -87,7 +87,7 @@ $SLOT timeout -k 30 900 docker build --cpu-quota 100000 --memory 1g -f "$SRC/tea
 
 say "tests inside the image"
 docker run --rm --init --memory 512m --cpus 1 --network none -e NODE_ENV=test -v "$SRC/team/scripts:/app/team/scripts:ro" "$REPO:$SHA" \
-  node --test --test-force-exit --test-reporter=tap team/scripts/test-team.mjs team/scripts/test-pay.mjs > "$RUN/test.log" 2>&1 || { grep -E '^not ok|^# ' "$RUN/test.log" | tail -20; finish 1; }
+  node --test --test-force-exit --test-reporter=tap team/scripts/test-team.mjs team/scripts/test-pay.mjs team/scripts/test-listings.mjs > "$RUN/test.log" 2>&1 || { grep -E '^not ok|^# ' "$RUN/test.log" | tail -20; finish 1; }
 say "$(grep -E '^# (pass|fail)' "$RUN/test.log" | tr '\n' ' ')"
 
 # The gate containers reach the candidates on the project's own bridge network (no host port at all).
@@ -129,7 +129,7 @@ docker run -d --name "$UICAND" --init --memory 768m --cpus 1 --tmpfs /tmp --tmpf
 healthy "$UICAND" || { docker logs --tail 30 "$UICAND"; say "UI candidate did not start"; finish 1; }
 mkdir -p "$RUN/ui"; chmod 777 "$RUN/ui"
 timeout -k 30 1500 docker run --rm --init --memory 3g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
-  -v "$SRC/team/ops:/gate:ro" -v "$RUN/ui:/out" "$IMG" node /gate/ui-gate.mjs --base "http://$UICAND:8080" --out /out > "$RUN/ui-gate.log" 2>&1 \
+  -v "$SRC/team/ops:/gate:ro" -v "$SRC/server/data:/reg:ro" -v "$RUN/ui:/out" "$IMG" node /gate/ui-gate.mjs --base "http://$UICAND:8080" --out /out > "$RUN/ui-gate.log" 2>&1 \
   || { tail -40 "$RUN/ui-gate.log"; say "UI candidate: $(docker inspect -f 'running={{.State.Running}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}}' "$UICAND" 2>&1)"; docker logs --tail 40 "$UICAND" > "$RUN/uicand.log" 2>&1; tail -15 "$RUN/uicand.log"; say "UI gate red"; finish 1; }
 say "$(tail -1 "$RUN/ui-gate.log")"
 docker rm -f "$UICAND" >/dev/null 2>&1 || true
