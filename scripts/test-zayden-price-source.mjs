@@ -1,6 +1,6 @@
 // Blocking: Zayden's API price is never typed into this site. The one source is the live feed
 // https://api.askzayden.xyz/v1/pricing (field api.tokens), read by server/labs-stats.mjs (zaydenApiPrice) and served in
-// GET /api/labs/stats; the home page (public/corp/shelf.js) draws what that document says, or "Not read".
+// GET /api/labs/stats; the home page (public/corp/home-v2.js) draws what that document says, or "Not read".
 // This test fails when the price shows up as a literal in the site's own source: a dollar amount next to per-token
 // wording, a number assigned to a Per1MUsd field, or today's feed values written out as "$x in" / "$y out".
 //
@@ -72,9 +72,9 @@ test('no Zayden API price is typed into the site source: it comes from the prici
 })
 
 test('the page draws the price from the board document only', () => {
-  const js = fs.readFileSync(path.join(ROOT, 'public/corp/shelf.js'), 'utf8')
-  assert.ok(js.includes('p.apiPrice'), 'shelf.js reads apiPrice from /api/labs/stats')
-  assert.ok(js.includes("chip('held', 'Not read')"), 'a failed or old read says Not read')
+  const js = fs.readFileSync(path.join(ROOT, 'public/corp/home-v2.js'), 'utf8')
+  assert.ok(js.includes('p.apiPrice'), 'home-v2.js reads apiPrice from /api/labs/stats')
+  assert.ok(js.includes('<b class="na">Not read</b>'), 'a failed or old read says Not read')
   assert.ok(/a\.stateLabel/.test(js), 'the sale label ("Soon, not on sale") comes from the document')
   const srv = fs.readFileSync(path.join(ROOT, 'server/labs-stats.mjs'), 'utf8')
   assert.ok(/zaydenPricing: \(\) => `\$\{env\('ZAYDEN_PRICING_API', 'https:\/\/api\.askzayden\.xyz'\)\}\/v1\/pricing`/.test(srv), 'the source is api.askzayden.xyz/v1/pricing')

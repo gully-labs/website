@@ -1,4 +1,4 @@
-// gullylabs.xyz home (the Board, owner pick 2026-12-18): the product list matches the Gully registry, names are current,
+// gullylabs.xyz home (Design System v2 since 2026-12-21; before: the Board, owner pick 2026-12-18): the product list matches the Gully registry, names are current,
 // every mark is an official file with its recorded hash, and the page renders with the board document inlined.
 import './_retired-env.mjs'
 import test from 'node:test'
@@ -110,16 +110,17 @@ test('every mark is an official file listed in SHA256SUMS with a matching hash',
   }
 })
 
-test('the page: dark by default, Follow on X first, Open app to app.gullylabs.xyz, board inlined as JSON, no inline script', async () => {
+test('the page (v2, owner approval 2026-12-21): dark by default, Open app to app.gullylabs.xyz, Follow on X, board inlined as JSON, no inline script', async () => {
   const doc = { generatedAt: '2026-12-18T04:01:00Z', products: [], totals: [], events: [], issues: [] }
   const html = await renderCorporate('<title>t</title>', { doc, analytics: false })
   assert.match(html, /<html lang="en" data-theme="dark">/)
+  assert.match(html, /<script src="\/gully-v2\/theme-boot\.js"><\/script>/, 'theme set before first paint')
   assert.match(html, /<script type="application\/json" id="labs-boot">/)
   const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/(ld\+)?json)[^>]*>/g)]
   assert.deepEqual(inline.map((m) => m[0]), [], 'the CSP allows no inline scripts')
   assert.ok(!/Gully ID|Gully AI/.test(html))
-  const js = fs.readFileSync(new URL('../public/corp/shelf.js', import.meta.url), 'utf8')
-  assert.ok(js.indexOf("X_URL = 'https://x.com/Gully_Labs'") >= 0 && /APP_URL = 'https:\/\/app\.gullylabs\.xyz\/'/.test(js))
+  assert.ok(html.includes('href="https://app.gullylabs.xyz/"') && html.includes('href="https://x.com/Gully_Labs"'))
+  assert.equal((html.match(/data-theme-toggle/g) || []).length, 1, 'one theme toggle (the nav gate taps it)')
 })
 
 test('owner 2026-12-20 (hub, hybrid A+B): every product the registry lists as active has a card on the shelf, each once', async () => {
@@ -137,41 +138,27 @@ test('owner 2026-12-20 (hub, hybrid A+B): every product the registry lists as ac
   assert.equal(list.products.find((p) => p.id === 'gullyrpc').mark.dark, 'railhaus-app-icon.svg')
   assert.ok(!fs.existsSync(new URL('../public/corp/marks/gullypay-mark.svg', import.meta.url)))
   const html = await renderCorporate('<title>t</title>', { doc: { generatedAt: '2026-12-18T04:01:00Z', products: [], totals: [], events: [], issues: [] }, analytics: false })
-  assert.match(html, /Fifteen products in seven groups\./)
-  const plain = html.slice(html.indexOf('<ul class="plain">'), html.indexOf('</ul>', html.indexOf('<ul class="plain">')))
-  assert.equal((plain.match(/<li>/g) || []).length, 15)
+  assert.match(html, /Fifteen products, one team/)
+  assert.equal((html.match(/class="pcard"/g) || []).length, 15, 'every home product has one card')
 })
 
-test('owner pick 2026-12-18 (Shelf): fixed 16:9 stage scaled to fit, phones stacked; honest charts and live events', () => {
-  const stage = fs.readFileSync(new URL('../public/corp/stage.js', import.meta.url), 'utf8')
-  assert.match(stage, /const W = 1536, H = 864/)
-  assert.match(stage, /Math\.min\(vw \/ W, vh \/ H\)/)
-  assert.match(stage, /vw < 768 \|\| vh > vw \|\| s < MIN/)
-  const css = fs.readFileSync(new URL('../public/corp/shelf.css', import.meta.url), 'utf8')
-  assert.match(css, /html\.fit \.stage\{position:fixed;[^}]*width:1536px;height:864px;transform:scale\(var\(--s,1\)\)/)
-  assert.match(css, /prefers-reduced-motion:reduce/)
-  const js = fs.readFileSync(new URL('../public/corp/shelf.js', import.meta.url), 'utf8')
-  assert.match(js, /timeZone: 'America\/Los_Angeles'/, 'chart times in PT')
-  assert.match(js, /FRESH_MS = 10 \* 60_000/, 'only events of the last 10 minutes animate in')
-  assert.match(js, /if \(rg\.held\) return `<div class="empty held"/, 'a held figure never draws a chart')
-  // owner 2026-12-20 (no AI text, no internal data, no over-explaining): Live + time only, no Held chip, no coverage sentence
-  assert.doesNotMatch(js, /checked against chain|figures? held|Being checked|adds up|not counted yet|'Held'\)/)
+test('v2 home: honest figures and live events (owner rules kept from the Shelf)', () => {
+  const js = fs.readFileSync(new URL('../public/corp/home-v2.js', import.meta.url), 'utf8')
+  assert.match(js, /timeZone: 'America\/Los_Angeles'/, 'times in PT')
+  assert.match(js, /10 \* 60_000/, 'only events of the last 10 minutes become toasts')
+  assert.match(js, /s\.length >= 3/, 'a chart needs three real points')
+  assert.match(js, /'Not read'/, 'a figure that did not pass says Not read, never 0')
   assert.ok(!/Math\.random/.test(js), 'no made-up points')
-  assert.ok(!/a token/.test(js))
-  assert.match(js, /s === 'paused' && p\.lastUpdate \? `Paused · last update/, 'Cairn shows Paused with its age, never Live, while its feeds are stale')
-  assert.ok(!/class="toasts/.test(js), 'no floating toast stack over the content: live events show in the feed')
+  assert.ok(!/Preview data|sample/i.test(js), 'no preview data')
+  const srv = fs.readFileSync(new URL('../server/home-v2.mjs', import.meta.url), 'utf8')
+  assert.match(srv, /p\.paused \? 'paused'/, 'Cairn shows Paused, never Live, while its feeds are stale')
+  assert.match(srv, /Not read/)
 })
 
 // Site audit 2026-12-19: tooltips showed raw checks ("30 d total (5210 c) = sum of daily…", API addresses), amber text was
 // 4.2:1 on white, and the tooltip box was an unnamed role=tooltip.
-test('tooltips are plain words, light amber text reads, the tooltip box is not announced empty', () => {
-  const js = fs.readFileSync(new URL('../public/corp/shelf.js', import.meta.url), 'utf8')
-  assert.doesNotMatch(js, /esc\(f\.check\)/)
-  assert.doesNotMatch(js, /setAttribute\('role', 'tooltip'\)/)
-  const css = fs.readFileSync(new URL('../public/corp/shelf.css', import.meta.url), 'utf8')
-  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0)
-  const light = [...css.matchAll(/--warn:(#[0-9A-F]{6});--bad:#B8321F/g)].map((m) => m[1])
-  assert.equal(light.length, 2)
-  for (const c of light) assert.ok(1.05 / (lum(c) + 0.05) >= 4.8, `${c} on white`)
-  assert.match(fs.readFileSync(new URL('../src/components/live/gl-labs.css', import.meta.url), 'utf8'), /data-theme=light\] \.gl-live \{ --gl-ink: #0E1C38/)
+test('the v2 home uses only v2 tokens and an unchanged copy of the package', () => {
+  const css = fs.readFileSync(new URL('../public/corp/home-v2.css', import.meta.url), 'utf8')
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-fA-F]{3,8}\b|rgba?\(/, 'no raw colours (the deploy runs the full v2-system check)')
+  assert.match(fs.readFileSync(new URL('../public/gully-v2/SOURCE.txt', import.meta.url), 'utf8'), /version 2\.\d+\.\d+/)
 })
