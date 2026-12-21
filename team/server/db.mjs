@@ -292,7 +292,7 @@ export function openDb(file = ':memory:') {
     // 2026-12-21 work release: verified tasks (X, Telegram, web pages), the member's X handle, pay plans in payouts.
     ['tasks', 'require_text', 'text'], ['tasks', 'verify_kind', 'text'], ['tasks', 'verify_state', 'text'], ['tasks', 'verify_note', 'text'], ['tasks', 'verify_at', 'integer'], ['tasks', 'recheck_at', 'integer'], ['tasks', 'post_id', 'text'], ['tasks', 'post_at', 'integer'], ['tasks', 'verified_at', 'integer'],
     ['members', 'x_handle', 'text'], ['members', 'x_handle_at', 'integer'],
-    ['payouts', 'basis', 'text'], ['payouts', 'currency', "text not null default 'USDC'"], ['listings', 'dead_at', 'integer'],
+    ['payouts', 'basis', 'text'], ['payouts', 'currency', "text not null default 'USDC'"], ['listings', 'dead_at', 'integer'], ['listings', 'paid_ok_at', 'integer'], ['listings', 'paid_ok_by', 'integer'],
     // 2026-12-21 on-chain tasks: where the chain check found the transaction and what it said.
     ['tasks', 'chain_id', 'integer'], ['tasks', 'tx_hash', 'text'], ['tasks', 'chain_result', 'text'], ['tasks', 'explorer_url', 'text'], ['tasks', 'token', 'text'],
     // 2026-12-21 pay in USDC, ETH or a listed token: what each line sends, at which on-chain price, read when.
