@@ -8,7 +8,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { renderDocsHome, docsMap } from '../server/docs-home.mjs'
+import { docsMap } from '../server/docs-home.mjs'
+import { renderDocsHomeV2 as renderDocsHome, renderUiKitGuide } from '../server/docs-v2.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const THEME = path.join(ROOT, 'ghost/theme/gully')
@@ -54,7 +55,7 @@ test('docs home: every registry product with its own docs host, its status, noth
     assert.ok(html.includes(`href="${p.docs}/"`), `${p.name}: docs link`)
     assert.ok(html.includes(`>${p.name}<`), `${p.name}: registry name`)
   }
-  for (const p of docsMap().withDocs) assert.ok(html.includes(`class="chip ${p.status}"`), `${p.name}: status chip`)
+  for (const p of docsMap().withDocs) assert.ok(html.includes(`data-status="${p.status}"`), `${p.name}: status chip`)
   assert.ok(!oldRe.test(html.replace(/https?:\/\/[^"\s]+/g, '')), `old name: ${html.match(oldRe)?.[0]}`)
   assert.ok(!/stock tracker|tokeni[sz]ed stock|fair price|chainlink|priced two ways/i.test(html), 'stock-tracker copy on the docs home')
 })
@@ -63,10 +64,18 @@ test('docs home: dark by default, toggle, theme boot before paint, routed on the
   const html = renderDocsHome('', { analytics: false })
   assert.match(html, /<html lang="en" data-theme="dark">/)
   assert.match(html, /data-theme-toggle/)
-  assert.ok(html.indexOf('/landing/fx.js') < html.indexOf('/corp/docs-home.css'), 'theme boot before the stylesheet')
+  assert.ok(html.indexOf('/gully-v2/theme-boot.js') < html.indexOf('/gully-v2/tokens.css'), 'theme boot before the stylesheet')
   assert.ok(!/<script>(?!<)/.test(html), 'no inline script (the CSP refuses it)')
-  const css = read('public/corp/docs-home.css')
-  assert.match(css, /:root\[data-theme=light\]/)
-  assert.match(css, /:root\[data-theme=system\]/)
+  assert.match(read('public/gully-v2/tokens.css'), /\[data-theme="?light"?\]/, 'light theme tokens')
+  assert.match(read('public/gully-v2/theme-boot.js'), /system/, 'System follows the device')
   assert.match(read('server/server.mjs'), /url\.pathname === '\/' && host\.startsWith\('docs\.'\)[\s\S]{0,200}renderDocsHome/)
+})
+
+test('docs UI kit guide (v2): real data only, no preview figures, every snippet points at files that ship', () => {
+  const html = renderUiKitGuide('', { analytics: false })
+  assert.ok(!/Preview data|Sign-ups today/.test(html), 'no preview data')
+  for (const m of html.matchAll(/\/gully-v2\/([\w./-]+\.(?:css|js))/g)) assert.ok(fs.existsSync(new URL(`../public/gully-v2/${m[1]}`, import.meta.url)), `${m[1]} ships`)
+  assert.match(html, /<html lang="en" data-theme="dark">/)
+  assert.ok(!/<script>(?!<)/.test(html), 'no inline script')
+  assert.match(read('server/server.mjs'), /url\.pathname === '\/ui-kit' && host\.startsWith\('docs\.'\)/)
 })

@@ -164,7 +164,7 @@ test('soon products carry no figures', () => {
   assert.equal(P(d, 'morion').state, 'launching') // registry 2026-12-20: launching (mainnet not live), no figures
   assert.equal(P(d, 'kre8').state, 'launching')
   assert.equal(P(d, 'icekut').state, 'soon')
-  for (const id of ['morionsafe', 'holdermaps', 'gullysecurity']) assert.equal(P(d, id).state, 'nofigures')
+  for (const id of ['morionsafe', 'gullysecurity']) // HolderMaps left the registry 2026-12-20 assert.equal(P(d, id).state, 'nofigures')
   for (const p of d.products) if (p.state === 'soon' || p.state === 'nofigures') assert.equal(p.figures.length, 0)
 })
 
@@ -259,7 +259,7 @@ test('GET /api/labs/stats answers JSON through the server send() (owner-seen 502
   await handleLabsStats({ method: 'GET' }, res, new URL('http://x/api/labs/stats'), send)
   assert.equal(out.code, 200)
   assert.equal(out.headers['Content-Type'], 'application/json')
-  assert.equal(JSON.parse(out.body).products.length, 16)
+  assert.equal(JSON.parse(out.body).products.length, 15)
 })
 
 test('owner review 2026-12-18: figure labels are distinct per product and short enough for one line', () => {
