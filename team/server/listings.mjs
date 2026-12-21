@@ -22,6 +22,8 @@ const REGFILE = pick(process.env.TEAM_REGISTRY_FILE, path.join(here, 'data/regis
 const REG = REGFILE ? JSON.parse(fs.readFileSync(REGFILE, 'utf8')) : { products: [] }
 const regOf = (p) => REG.products.find((r) => r.id === p.registry || r.id === p.id) ?? null
 const AI = new Set(['gully-ai'])
+// Products with tokens or pools to list on token sites (owner 2026-12-21): Gully Core pools and kre8 coins only.
+const TOKENS = new Set(['gully-core', 'kre8'])
 
 /** What a product is, for matching sites: live, on which chains, MCP, packages, AI, the company itself. */
 export function factsOf(p) {
@@ -29,11 +31,13 @@ export function factsOf(p) {
   const live = p.status === 'live'
   const chains = r.liveChains ?? []
   const chain = live && (chains.length > 0 || (r.chains ?? []).includes('derived'))
-  return { live, chain, chains, mcp: live && !!r.mcp, npm: live && !!r.npm, ai: live && AI.has(r.id), company: p.id === 'gullylabs' }
+  const solana = live && (r.liveChains ?? []).includes('solana')
+  return { live, chain, chains, mcp: live && !!r.mcp, npm: live && !!r.npm, ai: live && AI.has(r.id), company: p.id === 'gullylabs', token: (live || p.status === 'launching') && TOKENS.has(r.id), solana, l2: live && r.id === 'morion' }
 }
 export function fits(site, p) {
   const f = factsOf(p)
-  if (!f.live) return false
+  // token sites also fit a launching product with coins (kre8): its coins trade before the app leaves launch
+  if (!f.live && !(f.token && site.fits.includes('token'))) return false
   return site.fits.some((x) => (x === 'live' ? !f.company : x === 'company' ? f.company : x.startsWith('chain:') ? f.chains.includes(Number(x.slice(6))) : !!f[x]))
 }
 /** Adds every catalog site to every live product it fits. Existing rows are kept as they are. */
@@ -130,7 +134,23 @@ export async function kit(db, now, productId, opts = {}) {
       ...(p.mark.light !== p.mark.dark ? [{ label: 'Logo for light backgrounds', href: `/brand/marks/${p.mark.light}`, file: p.mark.light.split('/').pop() }] : []),
     ],
     image: c.ok ? c.image : null,
+    pack: textPack(p, r, c),
   }
+}
+/**
+ * The ready-to-paste text for a listing, built only from the registry and the product's own home page (true claims
+ * only: nothing here is typed by hand). Each block says where it came from.
+ */
+export function textPack(p, r, c) {
+  const desc = c?.ok && c.description ? c.description : null
+  const chains = r.liveChains?.length ? r.liveChains.map((id) => CHAIN_NAMES[id] ?? `Chain ${id}`).join(', ') : null
+  const links = [r.site ?? p.url, r.docs, r.links?.x, r.links?.telegram, r.links?.github].filter(Boolean)
+  const out = []
+  if (p.line) out.push({ key: 'short', label: 'One line', text: `${p.name}: ${p.line}`.slice(0, 140), source: 'gullylabs.xyz product list' })
+  if (desc) out.push({ key: 'desc', label: 'Description', text: desc, source: `${new URL(p.url).host} home page` })
+  const full = [p.line ? `${p.name}: ${p.line}` : p.name, desc, chains ? `Live on ${chains}.` : null, links.length ? `Links: ${links.join(' , ')}` : null].filter(Boolean).join('\n\n')
+  out.push({ key: 'full', label: 'Full text', text: full, source: 'Gully registry and the home page' })
+  return out
 }
 const CHAIN_NAMES = { 1: 'Ethereum', 56: 'BNB Chain', 4663: 'Robinhood Chain', 8453: 'Base', 42161: 'Arbitrum One', 99901: 'Elysium', 6714: 'Anubis' }
 // The registry's product group, in the words directories use.
@@ -183,11 +203,17 @@ export async function runChecks(db, now, { award, audit, ids = null, fetchImpl, 
     tx(db, () => {
       const fresh = one(db, 'select * from listings where id = ?', l.id)
       if (c.state === 'live') {
-        run(db, "update listings set check_at = ?, check_state = 'live', check_note = ?, dofollow = ?, fail_count = 0, live_since = coalesce(live_since, ?) where id = ?", now, c.note, c.dofollow ? 1 : 0, now, l.id)
+        run(db, "update listings set check_at = ?, check_state = 'live', check_note = ?, dofollow = ?, fail_count = 0, dead_at = null, live_since = coalesce(live_since, ?) where id = ?", now, c.note, c.dofollow ? 1 : 0, now, l.id)
+        const t0 = fresh.task_id ? one(db, 'select * from tasks where id = ?', fresh.task_id) : null
+        // approved by hand before the site showed it: the points are paid now that the check reads it live
+        if (t0 && t0.status === 'approved' && t0.assignee_id) {
+          award(db, now, t0.assignee_id, 'listing', `task:${t0.id}`)
+          run(db, "update tasks set verify_kind = 'listing', verify_state = 'verified', verify_note = ?, verify_at = ?, verified_at = coalesce(verified_at, ?) where id = ?", c.note, now, now, t0.id)
+        }
         if (fresh.status === 'submitted' && fresh.task_id) {
-          const t = one(db, 'select * from tasks where id = ?', fresh.task_id)
+          const t = t0
           if (t && t.status === 'submitted') {
-            run(db, "update tasks set status = 'approved', decided_by = null, decided_at = ?, reject_reason = null where id = ?", now, t.id)
+            run(db, "update tasks set status = 'approved', decided_by = null, decided_at = ?, reject_reason = null, verify_kind = 'listing', verify_state = 'verified', verify_note = ?, verify_at = ?, verified_at = ? where id = ?", now, c.note, now, now, t.id)
             run(db, "update listings set status = 'live' where id = ?", l.id)
             if (t.assignee_id) award(db, now, t.assignee_id, 'listing', `task:${t.id}`)
             audit(db, now, null, 'listing.verified', l.id, { task: t.id, dofollow: c.dofollow })
@@ -196,7 +222,9 @@ export async function runChecks(db, now, { award, audit, ids = null, fetchImpl, 
         }
       } else {
         const fails = c.state === 'missing' ? (fresh.fail_count ?? 0) + 1 : fresh.fail_count ?? 0
-        run(db, 'update listings set check_at = ?, check_state = ?, check_note = ?, fail_count = ? where id = ?', now, fresh.status === 'live' && fails >= 2 ? 'gone' : c.state, c.note, fails, l.id)
+        const gone = fresh.status === 'live' && fails >= 2
+        run(db, 'update listings set check_at = ?, check_state = ?, check_note = ?, fail_count = ?, dead_at = case when ? then coalesce(dead_at, ?) else dead_at end where id = ?', now, gone ? 'gone' : c.state, c.note, fails, gone ? 1 : 0, now, l.id)
+        if (fresh.status === 'submitted' && fresh.task_id) run(db, "update tasks set verify_kind = 'listing', verify_state = ?, verify_note = ?, verify_at = ? where id = ? and status = 'submitted'", c.state === 'error' ? 'needs_review' : 'checking', c.note, now, fresh.task_id)
         if (fresh.status === 'live' && fails === 2) audit(db, now, null, 'listing.lost', l.id, { note: c.note })
       }
     })

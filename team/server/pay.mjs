@@ -11,7 +11,7 @@
 //   switch   payouts stay off until the Safe exists on Base (code and owners), counsel's sign-off is recorded and the owner
 //            has set the rate and the cap. The Safe's balance is never a condition: the owner funds it before signing.
 import crypto from 'node:crypto'
-import { audit, balance, DAY, fail, laMonth, needOwner, payoutView } from './core.mjs'
+import { audit, balance, DAY, fail, laMonth, needOwner, payoutView, weekByKey } from './core.mjs'
 import { all, getSettings, one, run, tx } from './db.mjs'
 import { BASE_CHAIN_ID, BASE_USDC, usdcUnits } from './chain.mjs'
 import { recoverPersonalSign } from './vendor/evm-sig.mjs'
@@ -21,6 +21,9 @@ export const COOLING_MS = 48 * 3_600_000
 const CHALLENGE_TTL = 10 * 60_000
 const EMPLOYEE_ROLES = ['staff', 'seo', 'lead']
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
+// A run covers one period: a month (2026-12), an ISO week (2026-W52) or a Pacific day (2026-12-21).
+export const PERIOD = /^\d{4}-(0[1-9]|1[0-2])$|^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$|^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
+export const periodType = (p) => (/W/.test(p) ? 'weekly' : p.length === 10 ? 'daily' : 'monthly')
 const money = (cents) => `$${(cents / 100).toFixed(2)}`
 const lc = (a) => String(a ?? '').toLowerCase()
 
@@ -105,38 +108,176 @@ export function setPayoutsOpen(db, now, actor, open, { safe = null } = {}) {
 
 /* ------------------------------------------------------------------- run --- */
 
-/** What a run for `month` would pay, without writing anything. Held people are listed with the reason. */
-export function previewRun(db, now, actor, month) {
+/* ---------------------------------------------------------------- plans --- */
+// Pay settings per person (owner 2026-12-21): when (daily, weekly, monthly, per task), how much (fixed salary, a rate per
+// verified task, or points at a rate), in what (USDC by default; the chain's native coin or a token, with the USD value
+// recorded at payout), with a cap, a minimum and hold days. Without a plan a person keeps the old rule: employees their
+// monthly amount, ambassadors their points, both monthly in USDC.
+export const SCHEDULES = ['daily', 'weekly', 'monthly', 'per_task']
+export const AMOUNT_TYPES = ['salary', 'per_task', 'points']
+export const CURRENCIES = ['USDC', 'native', 'token']
+const planRow = (r) => r && { memberId: r.member_id, schedule: r.schedule, amountType: r.amount_type, amountCents: r.amount_cents, usdPerPoint: r.usd_per_point, currency: r.currency, tokenSymbol: r.token_symbol, tokenAddress: r.token_address, capCents: r.cap_cents, minCents: r.min_cents, holdDays: r.hold_days, updatedAt: r.updated_at, custom: true }
+/** The plan in force for a member: their own, else the default for their role. */
+export function planFor(db, m) {
+  const own = planRow(one(db, 'select * from pay_plans where member_id = ?', m.id))
+  if (own) return own
+  const s = getSettings(db)
+  if (m.role === 'ambassador') return { memberId: m.id, schedule: 'monthly', amountType: 'points', amountCents: 0, usdPerPoint: null, currency: 'USDC', capCents: Math.round(s.cap_payout_month_usd * 100), minCents: Math.round(s.min_payout_usd * 100), holdDays: s.hold_days, custom: false }
+  return { memberId: m.id, schedule: 'monthly', amountType: 'salary', amountCents: Number(m.pay_cents_month || 0), usdPerPoint: null, currency: 'USDC', capCents: 0, minCents: 0, holdDays: 0, custom: false }
+}
+const usdIn = (v, name, max = 100_000) => {
+  const n = Number(v)
+  if (!Number.isFinite(n) || n < 0 || n > max) fail(400, 'bad_value', `${name} must be between $0 and $${max.toLocaleString('en-US')}.`)
+  return Math.round(n * 100)
+}
+/** Saves one plan for each member in the list (bulk or one person). Each change is an audit line with before and after. */
+export function setPlans(db, now, actor, memberIds, body) {
+  needOwner(actor)
+  const ids = [...new Set((Array.isArray(memberIds) ? memberIds : []).map(Number).filter((n) => n > 0))].slice(0, 500)
+  if (!ids.length) fail(400, 'no_people', 'Pick at least one person.')
+  const schedule = SCHEDULES.includes(body.schedule) ? body.schedule : fail(400, 'bad_schedule', 'Pick when they are paid: daily, weekly, monthly or per task.')
+  const amountType = AMOUNT_TYPES.includes(body.amountType) ? body.amountType : fail(400, 'bad_amount_type', 'Pick how the amount is set: fixed salary, per task or points.')
+  if (schedule === 'per_task' && amountType === 'salary') fail(400, 'bad_combo', 'A fixed salary is paid daily, weekly or monthly, not per task.')
+  const amountCents = amountType === 'points' ? 0 : usdIn(body.amountUsd, amountType === 'salary' ? 'The salary' : 'The rate per task')
+  if (amountType !== 'points' && amountCents <= 0) fail(400, 'bad_value', 'Set an amount above $0.')
+  const usdPerPoint = amountType === 'points' && body.usdPerPoint !== '' && body.usdPerPoint != null ? Number(body.usdPerPoint) : null
+  if (usdPerPoint != null && !(usdPerPoint > 0 && usdPerPoint <= 10)) fail(400, 'bad_value', 'A point is worth between $0 and $10. Leave it empty to use the rate in Settings.')
+  const currency = CURRENCIES.includes(body.currency ?? 'USDC') ? body.currency ?? 'USDC' : fail(400, 'bad_currency', 'Pick USDC, the native coin or a token.')
+  const tokenSymbol = currency === 'token' ? String(body.tokenSymbol ?? '').trim().toUpperCase().slice(0, 12) || fail(400, 'missing', 'Name the token (its symbol).') : null
+  const tokenAddress = currency === 'token' ? (ADDR.test(String(body.tokenAddress ?? '').trim()) ? String(body.tokenAddress).trim() : fail(400, 'bad_address', 'The token address on Base must be 0x and 40 characters.')) : null
+  const capCents = usdIn(body.capUsd ?? 0, 'The cap', 1_000_000)
+  const minCents = usdIn(body.minUsd ?? 0, 'The minimum', 10_000)
+  const holdDays = Math.floor(Number(body.holdDays ?? 0))
+  if (!(holdDays >= 0 && holdDays <= 90)) fail(400, 'bad_value', 'Hold days must be between 0 and 90.')
+  if (amountType === 'points' && holdDays && holdDays < getSettings(db).hold_days) fail(400, 'bad_value', `Points keep the ${getSettings(db).hold_days}-day hold at least.`)
+  if (capCents && minCents > capCents) fail(400, 'bad_value', 'The minimum is above the cap.')
+  return tx(db, () => {
+    const saved = []
+    for (const id of ids) {
+      const m = one(db, "select * from members where id = ? and status != 'removed'", id) ?? fail(404, 'not_found', `No such person (${id}).`)
+      if (m.role === 'owner') fail(400, 'owner', 'The owner is not paid through the portal.')
+      if (amountType === 'points' && m.role !== 'ambassador') fail(400, 'not_ambassador', `${m.name || m.email} is not an ambassador. Points pay ambassadors only.`)
+      const before = planFor(db, m)
+      run(db, `insert into pay_plans (member_id, schedule, amount_type, amount_cents, usd_per_point, currency, token_symbol, token_address, cap_cents, min_cents, hold_days, updated_at, updated_by) values (?,?,?,?,?,?,?,?,?,?,?,?,?)
+        on conflict(member_id) do update set schedule = excluded.schedule, amount_type = excluded.amount_type, amount_cents = excluded.amount_cents, usd_per_point = excluded.usd_per_point, currency = excluded.currency, token_symbol = excluded.token_symbol, token_address = excluded.token_address, cap_cents = excluded.cap_cents, min_cents = excluded.min_cents, hold_days = excluded.hold_days, updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
+        m.id, schedule, amountType, amountCents, usdPerPoint, currency, tokenSymbol, tokenAddress, capCents, minCents, holdDays, now, actor.id)
+      // a monthly USDC salary is also the person's monthly pay (one number, never two)
+      if (amountType === 'salary' && schedule === 'monthly') run(db, 'update members set pay_cents_month = ? where id = ?', amountCents, m.id)
+      const after = planFor(db, m)
+      const strip = ({ updatedAt, custom, memberId, ...x }) => x
+      audit(db, now, actor.id, 'pay.plan', m.id, { from: strip(before), to: strip(after) })
+      saved.push(after)
+    }
+    return { saved: saved.length, plans: saved }
+  })
+}
+/** Every active person with the plan in force (for the stepper and People). */
+export function listPlans(db, actor) {
+  needOwner(actor)
+  return all(db, "select * from members where status = 'active' and role != 'owner' order by role, name, email").map((m) => ({ id: m.id, name: m.name || m.email, email: m.email, role: m.role, wallet: !!m.payout_wallet, plan: planFor(db, m) }))
+}
+/** The next payout dates for a schedule, from now (Pacific). Runs are built at the end of each period. */
+export function nextDates(schedule, now, n = 3) {
+  const out = []
+  const laDayOf = (ts) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(ts)
+  if (schedule === 'daily' || schedule === 'per_task') for (let i = 1; out.length < n; i++) out.push(laDayOf(now + i * DAY))
+  else if (schedule === 'weekly') {
+    let w = weekByKey('', now)
+    for (let i = 0; out.length < n; i++) {
+      out.push(laDayOf(w.end + 3_600_000))
+      w = weekByKey('', w.end + DAY)
+    }
+  } else {
+    const [y, m] = laDayOf(now).split('-').map(Number)
+    for (let i = 1; out.length < n; i++) {
+      const d = new Date(Date.UTC(y, m - 1 + i, 1))
+      out.push(d.toISOString().slice(0, 10))
+    }
+  }
+  return out
+}
+
+/** The window [start, end) of a period, Pacific. */
+export function periodWindow(period) {
+  const t = periodType(period)
+  const la = (d) => [8, 7].map((h) => Date.parse(`${d}T${String(h).padStart(2, '0')}:00:00Z`)).find((x) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', hour: 'numeric', hourCycle: 'h23' }).format(x) === '00') ?? Date.parse(`${d}T08:00:00Z`)
+  if (t === 'daily') return { start: la(period), end: la(new Date(Date.parse(`${period}T12:00:00Z`) + DAY).toISOString().slice(0, 10)) }
+  if (t === 'weekly') {
+    const w = weekByKey(period, Date.parse(`${period.slice(0, 4)}-12-31T12:00:00Z`) + 14 * DAY)
+    return { start: w.start, end: w.end }
+  }
+  const [y, m] = period.split('-').map(Number)
+  return { start: la(`${period}-01`), end: la(new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10)) }
+}
+const BASIS = { salary: 'Salary', per_task: 'Per task', points: 'Points' }
+const fitsPeriod = (plan, type) => (plan.schedule === 'per_task' ? type === 'daily' : plan.schedule === type)
+
+/** What a run for `period` would pay, without writing anything. Held people are listed with the reason. */
+export function previewRun(db, now, actor, period) {
   needOwner(actor)
   const s = getSettings(db)
-  if (!MONTH.test(String(month ?? ''))) fail(400, 'bad_month', 'Pick a month (YYYY-MM).')
+  if (!PERIOD.test(String(period ?? ''))) fail(400, 'bad_month', 'Pick a month (YYYY-MM), a week (YYYY-Www) or a day (YYYY-MM-DD).')
+  const type = periodType(period)
+  const win = periodWindow(period)
   const lines = []
   const held = []
   const members = all(db, "select * from members where status = 'active' and role != 'owner' order by role, name, email")
+  const monthOfRun = type === 'monthly' ? period : laMonth(Math.min(now, win.end - 1))
   for (const m of members) {
+    const plan = planFor(db, m)
+    if (!fitsPeriod(plan, type)) continue
     const who = { memberId: m.id, member: m.name || m.email, role: m.role }
     let cents = 0
     let points = 0
-    let kind
-    if (m.role === 'ambassador') {
-      kind = 'points'
-      if (!(s.rate_usd_per_point > 0)) continue
+    let taskIds = []
+    const kind = plan.amountType === 'points' ? 'points' : 'fixed'
+    if (plan.amountType === 'points') {
+      if (m.role !== 'ambassador') continue
+      const rate = plan.usdPerPoint ?? s.rate_usd_per_point
+      if (!(rate > 0)) continue
       const b = balance(db, now, m.id)
-      const paidMonth = Number(one(db, "select coalesce(sum(p.cents), 0) n from payouts p join batches b on b.id = p.batch_id where p.member_id = ? and b.month = ? and p.status != 'cancelled'", m.id, month).n)
-      const room = Math.max(0, Math.round(s.cap_payout_month_usd * 100) - paidMonth)
-      cents = Math.min(b.availableCents, room)
+      const avail = Math.floor(b.available * rate * 100 + 1e-6)
+      // points paid in the run's calendar month count against the monthly cap
+      const paidMonth = Number(one(db, "select coalesce(sum(p.cents), 0) n from payouts p join batches b on b.id = p.batch_id where p.member_id = ? and (b.month = ? or (b.month like ? and length(b.month) != 7)) and p.kind = 'points' and p.status != 'cancelled'", m.id, monthOfRun, `${monthOfRun}%`).n)
+      const capMonth = Math.round(s.cap_payout_month_usd * 100)
+      const room = Math.max(0, (plan.custom && plan.capCents ? plan.capCents : capMonth) - (plan.custom && plan.capCents && type !== 'monthly' ? 0 : paidMonth))
+      cents = Math.min(avail, room)
       if (cents <= 0) continue
-      if (cents < b.minPayoutCents) {
-        held.push({ ...who, cents, reason: `Under the ${money(b.minPayoutCents)} minimum. The points stay.` })
+      const min = plan.custom ? plan.minCents : b.minPayoutCents
+      if (cents < min) {
+        held.push({ ...who, cents, reason: `Under the $${(min / 100).toFixed(2)} minimum. The points stay.` })
         continue
       }
-      points = Math.ceil(cents / 100 / s.rate_usd_per_point - 1e-9)
-    } else if (EMPLOYEE_ROLES.includes(m.role)) {
-      kind = 'fixed'
-      cents = Number(m.pay_cents_month || 0)
+      points = Math.ceil(cents / 100 / rate - 1e-9)
+    } else if (plan.amountType === 'salary') {
+      cents = plan.amountCents
       if (cents <= 0) continue
-      if (one(db, "select 1 from payouts p join batches b on b.id = p.batch_id where p.member_id = ? and b.month = ? and p.kind = 'fixed' and p.status != 'cancelled'", m.id, month)) continue
-    } else continue
+      if (one(db, "select 1 from payouts p join batches b on b.id = p.batch_id where p.member_id = ? and b.month = ? and p.kind = 'fixed' and coalesce(p.basis, 'salary') = 'salary' and p.status != 'cancelled'", m.id, period)) continue
+      if (plan.holdDays && now < win.start + plan.holdDays * DAY) {
+        held.push({ ...who, cents, reason: `Payable from ${new Date(win.start + plan.holdDays * DAY).toISOString().slice(0, 10)} (${plan.holdDays} hold days).` })
+        continue
+      }
+    } else {
+      // per task: every approved task not paid yet, decided before the hold ends, at the person's rate
+      const cut = Math.min(now - plan.holdDays * DAY, win.end)
+      taskIds = all(db, "select t.id from tasks t where t.assignee_id = ? and t.status = 'approved' and t.decided_at < ? and not exists (select 1 from payout_tasks pt join payouts p on p.id = pt.payout_id where pt.task_id = t.id and p.status != 'cancelled') order by t.decided_at", m.id, cut).map((r) => r.id)
+      if (!taskIds.length) continue
+      cents = taskIds.length * plan.amountCents
+      if (plan.capCents && cents > plan.capCents) {
+        taskIds = taskIds.slice(0, Math.floor(plan.capCents / plan.amountCents))
+        cents = taskIds.length * plan.amountCents
+        if (!cents) continue
+      }
+      if (cents < plan.minCents) {
+        held.push({ ...who, cents, reason: `${taskIds.length} ${taskIds.length === 1 ? 'task' : 'tasks'}, under the $${(plan.minCents / 100).toFixed(2)} minimum. They wait.` })
+        continue
+      }
+    }
+    if (plan.amountType === 'salary' && plan.capCents && cents > plan.capCents) cents = plan.capCents
+    if (plan.currency !== 'USDC') {
+      held.push({ ...who, cents, reason: `Paid in ${plan.currency === 'token' ? plan.tokenSymbol : 'the native coin'}: the portal has no price source for it yet, so the line waits. Switch the plan to USDC to pay it now.` })
+      continue
+    }
     if (!m.payout_wallet) {
       held.push({ ...who, cents, reason: 'No payout wallet yet.' })
       continue
@@ -145,9 +286,21 @@ export function previewRun(db, now, actor, month) {
       held.push({ ...who, cents, reason: `Wallet changed less than 48 hours ago. Payable from ${new Date(m.payout_wallet_at + COOLING_MS).toISOString().slice(0, 16).replace('T', ' ')} UTC.` })
       continue
     }
-    lines.push({ ...who, kind, cents, points, rate: kind === 'points' ? s.rate_usd_per_point : 0, wallet: m.payout_wallet })
+    lines.push({ ...who, kind, basis: plan.amountType, basisLabel: BASIS[plan.amountType], cents, points, rate: kind === 'points' ? plan.usdPerPoint ?? s.rate_usd_per_point : 0, wallet: m.payout_wallet, currency: 'USDC', taskIds })
   }
-  return { month, lines, held, totalCents: lines.reduce((a, l) => a + l.cents, 0), safe: s.marketing_safe || null }
+  return { month: period, period, type, lines, held, totalCents: lines.reduce((a, l) => a + l.cents, 0), safe: s.marketing_safe || null }
+}
+
+/** What each period costs at the plans in force (for the stepper review and People). */
+export function planTotals(db, now) {
+  const out = { daily: 0, weekly: 0, monthly: 0, perTaskPeople: 0, pointsPeople: 0 }
+  for (const m of all(db, "select * from members where status = 'active' and role != 'owner'")) {
+    const p = planFor(db, m)
+    if (p.amountType === 'salary') out[p.schedule] += p.amountCents
+    else if (p.amountType === 'per_task') out.perTaskPeople++
+    else out.pointsPeople++
+  }
+  return out
 }
 
 /** Builds the month's run: lines, points taken off, the Safe file stored with the run. Refused while a month is red. */
@@ -161,13 +314,15 @@ export function buildRun(db, now, actor, month, { otherSafes = [] } = {}) {
   const red = reconcile(db).months.filter((x) => !x.ok)
   if (red.length) fail(409, 'not_reconciled', `The ledger does not match Base for ${red.map((x) => x.month).join(', ')}. Sort that out before a new run.`)
   return tx(db, () => {
+    if (!PERIOD.test(String(month ?? ''))) fail(400, 'bad_month', 'Pick a month (YYYY-MM), a week (YYYY-Www) or a day (YYYY-MM-DD).')
     if (one(db, "select 1 from batches where month = ? and status = 'ready'", month)) fail(409, 'run_open', `The ${month} run is waiting to be signed. Cancel it first to build it again.`)
     const p = previewRun(db, now, actor, month)
     if (!p.lines.length) fail(409, 'empty', 'Nobody is due a payout for that month.')
     if (p.totalCents > Math.round(s.cap_batch_usd * 100)) fail(409, 'batch_cap', `This run is ${money(p.totalCents)}, over the $${s.cap_batch_usd} limit for one run. Raise the limit in Settings or pay part next month.`)
     const bid = Number(run(db, "insert into batches (month, created_at, created_by, status, total_cents, safe, file_json) values (?,?,?,'ready',?,?,'')", month, now, actor.id, p.totalCents, safe).lastInsertRowid)
     for (const l of p.lines) {
-      const id = Number(run(db, "insert into payouts (member_id, batch_id, kind, points, cents, rate, wallet, status, created_at) values (?,?,?,?,?,?,?,'ready',?)", l.memberId, bid, l.kind, l.points, l.cents, l.rate, l.wallet, now).lastInsertRowid)
+      const id = Number(run(db, "insert into payouts (member_id, batch_id, kind, points, cents, rate, wallet, status, created_at, basis, currency) values (?,?,?,?,?,?,?,'ready',?,?,?)", l.memberId, bid, l.kind, l.points, l.cents, l.rate, l.wallet, now, l.basis, l.currency).lastInsertRowid)
+      for (const tid of l.taskIds ?? []) run(db, 'insert into payout_tasks (payout_id, task_id) values (?,?)', id, tid)
       // The points leave the balance with the run, so they cannot be paid twice; a cancelled run puts them back.
       if (l.kind === 'points') run(db, "insert into points (ts, member_id, kind, ref, points, note) values (?,?,'payout',?,?,?)", now, l.memberId, `payout:${id}`, -l.points, `${month} run`)
     }
@@ -194,7 +349,7 @@ export function cancelRun(db, now, actor, id) {
 export function runDetail(db, id) {
   const b = one(db, 'select * from batches where id = ?', Number(id))
   if (!b) return null
-  const lines = all(db, "select p.*, coalesce(nullif(m.name, ''), m.email) as member_name, m.role as member_role from payouts p join members m on m.id = p.member_id where p.batch_id = ? order by p.id", b.id).map((p) => ({ ...payoutView(p), role: p.member_role, kind: p.kind }))
+  const lines = all(db, "select p.*, coalesce(nullif(m.name, ''), m.email) as member_name, m.role as member_role from payouts p join members m on m.id = p.member_id where p.batch_id = ? order by p.id", b.id).map((p) => ({ ...payoutView(p), role: p.member_role, kind: p.kind, basis: p.basis ?? (p.kind === 'points' ? 'points' : 'salary'), currency: p.currency ?? 'USDC' }))
   return { id: b.id, month: b.month, createdAt: b.created_at, status: b.status, totalCents: b.total_cents, safe: b.safe, safeTxHash: b.safe_tx_hash ?? null, paidCents: lines.filter((l) => l.status === 'paid').reduce((a, l) => a + l.cents, 0), lines }
 }
 export const listRuns = (db) => all(db, 'select id from batches order by id desc limit 120').map((r) => runDetail(db, r.id))
@@ -229,7 +384,7 @@ export function safeRunFile(r) {
 export function runSummary(r, safeUnits = null) {
   const need = usdcUnits(r.totalCents - r.paidCents)
   const lines = [`Run ${r.id}, ${r.month}: ${r.lines.length} payments, ${money(r.totalCents)} USDC on Base from the marketing Safe ${r.safe}.`]
-  for (const l of r.lines) lines.push(`- ${l.member} (${l.role}): ${money(l.cents)} to ${l.wallet}${l.kind === 'points' ? `, ${l.points} points` : ', monthly pay'}`)
+  for (const l of r.lines) lines.push(`- ${l.member} (${l.role}): ${money(l.cents)} to ${l.wallet}${l.kind === 'points' ? `, ${l.points} points` : l.basis === 'per_task' ? ', per task' : ', salary'}`)
   if (safeUnits == null) lines.push('The Safe balance could not be read. Check it holds the total before signing.')
   else if (BigInt(safeUnits) < need) lines.push(`Fund the Marketing Safe with ${money(Number((need - BigInt(safeUnits) + 9_999n) / 10_000n))} USDC on Base before signing.`)
   else lines.push('The Safe holds enough USDC for this run.')

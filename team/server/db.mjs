@@ -287,11 +287,52 @@ export function openDb(file = ':memory:') {
   const COLS = [
     ['listings', 'check_at', 'integer'], ['listings', 'check_state', 'text'], ['listings', 'check_note', 'text'], ['listings', 'dofollow', 'integer'],
     ['listings', 'live_since', 'integer'], ['listings', 'fail_count', 'integer not null default 0'], ['members', 'tour_done_at', 'integer'], ['members', 'started_hidden_at', 'integer'],
+    // 2026-12-21 work release: verified tasks (X, Telegram, web pages), the member's X handle, pay plans in payouts.
+    ['tasks', 'require_text', 'text'], ['tasks', 'verify_kind', 'text'], ['tasks', 'verify_state', 'text'], ['tasks', 'verify_note', 'text'], ['tasks', 'verify_at', 'integer'], ['tasks', 'recheck_at', 'integer'], ['tasks', 'post_id', 'text'], ['tasks', 'post_at', 'integer'], ['tasks', 'verified_at', 'integer'],
+    ['members', 'x_handle', 'text'], ['members', 'x_handle_at', 'integer'],
+    ['payouts', 'basis', 'text'], ['payouts', 'currency', "text not null default 'USDC'"], ['listings', 'dead_at', 'integer'],
   ]
   for (const [t, c, def] of COLS) if (!db.prepare(`pragma table_info(${t})`).all().some((r) => r.name === c)) db.exec(`alter table ${t} add column ${c} ${def}`)
   db.exec(`create table if not exists product_copy (product text primary key, at integer not null, ok integer not null, title text, description text, image text, why text);
-create table if not exists site_marks (domain text primary key, at integer not null, file text, type text);`)
+create table if not exists site_marks (domain text primary key, at integer not null, file text, type text);
+create unique index if not exists members_x_handle on members(lower(x_handle)) where x_handle is not null;
+create unique index if not exists tasks_post_id on tasks(post_id) where post_id is not null;
+create table if not exists payout_tasks (payout_id integer not null references payouts(id), task_id integer not null, primary key (payout_id, task_id));
+create index if not exists payout_tasks_task on payout_tasks(task_id);
+create table if not exists used_posts (post_id text primary key, member_id integer not null, task_id integer not null, at integer not null, state text not null);
+create table if not exists pay_plans (
+  member_id integer primary key references members(id),
+  schedule text not null check (schedule in ('daily','weekly','monthly','per_task')),
+  amount_type text not null check (amount_type in ('salary','per_task','points')),
+  amount_cents integer not null default 0,
+  usd_per_point real,
+  currency text not null default 'USDC' check (currency in ('USDC','native','token')),
+  token_symbol text,
+  token_address text,
+  cap_cents integer not null default 0,
+  min_cents integer not null default 0,
+  hold_days integer not null default 0,
+  updated_at integer not null,
+  updated_by integer not null
+);`)
   return db
+}
+
+const PRODUCT_TABLES = ['tasks', 'listings', 'texts', 'assets', 'clicks', 'signups', 'seo_keywords', 'seo_fixes', 'backlinks', 'briefs', 'event_keys', 'product_copy']
+/**
+ * Moves stored rows from a retired product slug to the current one (gullypay -> tendra), once. A row that would clash
+ * with one already on the new slug stays on the old one (the old slug still resolves to the same product).
+ */
+export function migrateSlugs(db, renames, now = Date.now()) {
+  const moved = {}
+  for (const [from, to] of Object.entries(renames)) {
+    for (const t of PRODUCT_TABLES) {
+      const n = Number(db.prepare(`update or ignore ${t} set product = ? where product = ?`).run(to, from).changes)
+      if (n) moved[`${t}:${from}`] = n
+    }
+  }
+  if (Object.keys(moved).length) db.prepare('insert into audit (ts, actor_id, action, target, detail) values (?,?,?,?,?)').run(now, null, 'product.slug_moved', null, JSON.stringify(moved))
+  return moved
 }
 
 export const one = (db, sql, ...a) => db.prepare(sql).get(...a)

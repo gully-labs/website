@@ -188,7 +188,7 @@ test('points: verified outcomes only, ambassadors only, once per outcome, capped
   throwsCode(() => c.reportSignup(w.db, T0, 'routerhouse', { ref: 'nope', account: 'x' }), 'unknown_ref')
   // approved post and listing
   const t = c.createTask(w.db, T0, w.lead, { template: 'social_share', title: 's', product: 'zayden', assigneeId: w.amb.id })
-  c.submitProof(w.db, T0, w.amb, t.id, { url: 'https://x.com/a/1' })
+  c.submitProof(w.db, T0, w.amb, t.id, { url: 'https://x.com/a/status/1869000000000000001' })
   assert.equal(c.balance(w.db, T0 + 7, w.amb.id).total, 10, 'sent in is not approved')
   c.decideTask(w.db, T0 + 8, w.lead, t.id, { approve: true })
   assert.equal(c.balance(w.db, T0 + 9, w.amb.id).total, 15)

@@ -27,15 +27,15 @@ const OUT = arg('--out', '/out')
 const ONLY = arg('--only', '') ? new Set(arg('--only').split(',')) : null
 fs.mkdirSync(OUT, { recursive: true })
 const SCREENS = {
-  owner: [['today', '/'], ['tasks', '/tasks'], ['review', '/tasks/review'], ['listings', '/listings'], ['posts', '/posts'], ['share-owner', '/share'], ['seo', '/seo'], ['people', '/people'], ['payruns', '/payouts'], ['accounting', '/accounting'], ['register', '/accounting/register'], ['settings', '/settings'], ['audit', '/audit'], ['terms', '/terms'], ['me-owner', '/me']],
-  amb: [['amb-today', '/'], ['amb-tasks', '/tasks'], ['points', '/points'], ['share', '/share'], ['me', '/me']],
+  owner: [['today', '/'], ['tasks', '/tasks'], ['review', '/tasks/review'], ['listings', '/listings'], ['posts', '/posts'], ['share-owner', '/share'], ['seo', '/seo'], ['people', '/people'], ['payruns', '/payouts'], ['accounting', '/accounting'], ['register', '/accounting/register'], ['settings', '/settings'], ['brand', '/brand'], ['brand-rh', '/brand/routerhouse'], ['brand-gc', '/brand/gullycore?kind=banner'], ['week', '/week'], ['pay', '/pay'], ['audit', '/audit'], ['terms', '/terms'], ['me-owner', '/me']],
+  amb: [['amb-today', '/'], ['amb-tasks', '/tasks'], ['points', '/points'], ['share', '/share'], ['amb-week', '/week'], ['amb-brand', '/brand/gullycore'], ['me', '/me']],
   staff: [['staff-today', '/'], ['staff-me', '/me']],
 }
 const VIEWS = { 360: 740, 390: 844, 768: 1024, 1024: 768, 1440: 900, 1920: 912 }
 // laptop windows: screen sizes at 125/150 % scaling, and the page area left inside a browser window on them
 const LAPTOPS = [[1280, 720], [1307, 782], [1366, 768], [1536, 864], [1440, 900], [1280, 585], [1366, 657], [1536, 730], [1046, 626]]
 // screens that show money or activity: each needs a live component
-const LIVE = new Set(['today', 'amb-today', 'staff-today', 'points', 'people', 'payruns', 'accounting', 'share', 'share-owner', 'seo', 'audit', 'settings', 'me', 'staff-me', 'me-owner'])
+const LIVE = new Set(['today', 'amb-today', 'staff-today', 'points', 'people', 'payruns', 'accounting', 'share', 'share-owner', 'seo', 'audit', 'settings', 'week', 'amb-week', 'pay', 'me', 'staff-me', 'me-owner'])
 // a chart counts even when its range is empty (one flat line and a sentence is the chart's own empty state)
 const WIDTHS = arg('--widths', '') ? arg('--widths').split(',').map(Number) : Object.keys(VIEWS).map(Number)
 const fails = []

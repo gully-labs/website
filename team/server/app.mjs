@@ -10,22 +10,25 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as core from './core.mjs'
 import { Fail } from './core.mjs'
-import { all, getSettings, one, openDb } from './db.mjs'
+import { all, getSettings, migrateSlugs, one, openDb } from './db.mjs'
 import { baseBlockNumber, readSafe, safeUsdcTransfers, usdcBalance } from './chain.mjs'
 import * as pay from './pay.mjs'
 import { inviteMail, mailConfigured, receiptMail, saveMailKey, sendMail, setMailDataDir } from './mail.mjs'
 import { OridenLogin, oidcConfig, TX_COOKIE } from './oidc.mjs'
-import { publicProducts } from './products.mjs'
+import { publicProducts, SLUG_RENAMES } from './products.mjs'
 import { labsSafes } from './registry.mjs'
 import * as lst from './listings.mjs'
 import { MAX_PROOF_BYTES, PROOF_TYPES, proofPath, scanProof, storeProof } from './proof.mjs'
 import { createStatsCache, isInternalRequest } from './stats.mjs'
+import * as vf from './verify.mjs'
+import { createLibrary } from './library.mjs'
+import { qrSvg } from './qr.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
 const SESSION_COOKIE = '__Host-team'
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', txt: 'text/plain; charset=utf-8', mp4: 'video/mp4', gif: 'image/gif', ico: 'image/x-icon' }
-const PAGE = /^\/(tasks|listings|posts|share|points|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
+const PAGE = /^\/(tasks|listings|posts|share|brand|week|pay|points|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
 
 export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (...a) => fetch(...a), lookup } = {}) {
   const prod = env.NODE_ENV === 'production'
@@ -46,6 +49,12 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const login = new OridenLogin(cfg, { fetchImpl, now })
   const internalStats = createStatsCache(db, now)
   core.ensureOwner(db, now(), { sub: env.TEAM_OWNER_SUB, email: env.TEAM_OWNER_EMAIL || 'owner@gullylabs.xyz' })
+  // retired link slugs (gullypay, gullyrpc) move to the current ones with their click history
+  migrateSlugs(db, SLUG_RENAMES, now())
+  const markJobs = new Set()
+  const library = createLibrary(pick(env.TEAM_LIBRARY_DIR, '/library', path.join(DATA, 'library')))
+  const verifyTask = (id) => vf.verifySubmitted(db, now(), id, { award: core.award, audit: core.audit, fetchImpl, lookup })
+  const dueChecks = () => vf.runDueChecks(db, now(), { award: core.award, audit: core.audit, fetchImpl, lookup })
   const connections = () => ({ oriden: cfg.enabled && !!cfg.clientId, tendra: false, base: !!env.TEAM_BASE_RPC, resend: mailConfigured() })
   const REG = labsSafes(env.TEAM_REGISTRY_FILE)
   // Listings: the catalog is seeded for every live product it fits (never an empty page); checks run on a timer.
@@ -157,6 +166,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     const r = /^\/r\/([a-z0-9]{4,16})\/([a-z0-9-]{2,40})\/?$/.exec(p)
     if (r && (req.method === 'GET' || req.method === 'HEAD')) {
       if (limited(req, 60)) return send(res, 429, 'Too many requests', { 'Content-Type': TYPES.txt })
+      // a retired slug answers 301 to the current one (the click is counted there, once)
+      if (SLUG_RENAMES[r[2]]) return send(res, 301, '', { Location: `/r/${r[1]}/${SLUG_RENAMES[r[2]]}${url.search}`, 'Cache-Control': 'public, max-age=86400' })
       const to = core.recordClick(db, t, { code: r[1], productId: r[2], ip: ipOf(req), device: deviceOf(req) })
       return send(res, 302, '', { Location: to ?? 'https://gullylabs.xyz/' })
     }
@@ -244,6 +255,26 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
 
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (PAGE.test(p)) return file(res, WEB, 'index.html', 'no-store')
+      const zp = /^\/files\/library\/zips\/([a-z0-9-]+)\.zip$/.exec(p)
+      if (zp) {
+        core.need(me, 'share')
+        return library.zip(req, res, zp[1])
+      }
+      if (p.startsWith('/files/library/')) {
+        core.need(me, 'share')
+        return library.serve(req, res, decodeURIComponent(p.slice('/files/library/'.length)), { download: url.searchParams.get('dl') === '1' })
+      }
+      if (p === '/api/qr') {
+        core.need(me, 'share')
+        const d = String(url.searchParams.get('d') ?? '')
+        if (!d || d.length > 600) return json(res, 400, { code: 'bad_text', message: 'Nothing to draw.' })
+        return send(res, 200, qrSvg(d, { size: Number(url.searchParams.get('s')) === 512 ? 512 : 192 }), { 'Content-Type': TYPES.svg, 'Cache-Control': 'private, max-age=86400', ...(url.searchParams.get('dl') === '1' ? { 'Content-Disposition': `attachment; filename="${String(url.searchParams.get('n') ?? 'link').replace(/[^\w.-]/g, '_')}-qr.svg"` } : {}) })
+      }
+      const lib = /^\/api\/library\/([a-z0-9-]+)$/.exec(p)
+      if (lib) {
+        core.need(me, 'share')
+        return json(res, 200, library.view(lib[1]) ?? { missing: true })
+      }
       if (p.startsWith('/kit/')) {
         core.need(me, 'share')
         return file(res, KIT, p.slice(5), 'private, max-age=3600')
@@ -252,8 +283,18 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (sm) {
         core.need(me, 'listings')
         // Only sites on the list: the server never fetches a domain a person typed into this path.
-        const d = sm[1].toLowerCase()
-        if (!one(db, 'select 1 from listings where site = ?', d)) return json(res, 404, { code: 'not_found', message: 'Not on the list.' })
+        const d = sm[1].toLowerCase().split('/')[0]
+        if (!one(db, "select 1 from listings where site = ? or site like ? || '/%'", d, d)) return json(res, 404, { code: 'not_found', message: 'Not on the list.' })
+        // A mark not read yet answers at once with the Gully Labs mark (short cache) and is fetched in the background,
+        // so a page of new sites never waits on slow favicons.
+        const cached = one(db, 'select at from site_marks where domain = ?', d)
+        if (!cached) {
+          if (!markJobs.has(d)) {
+            markJobs.add(d)
+            lst.siteMark(db, Date.now(), DATA, d, { fetchImpl, lookup }).catch(() => null).finally(() => markJobs.delete(d))
+          }
+          return file(res, MARKS, 'labs-mark-color.svg', 'private, max-age=300')
+        }
         const mark = await lst.siteMark(db, t, DATA, d, { fetchImpl, lookup }).catch(() => null)
         if (!mark) return file(res, MARKS, 'labs-mark-color.svg', 'private, max-age=86400')
         res.writeHead(200, { 'Content-Type': mark.type, 'Cache-Control': 'private, max-age=86400', 'Content-Security-Policy': "default-src 'none'; sandbox", 'X-Content-Type-Options': 'nosniff' })
@@ -300,12 +341,15 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const task = /^\/api\/tasks\/(\d+)$/.exec(p)
       const get = {
         '/api/me': () => ({ member: core.me(me), csrf: sess.csrf, areas: areasFor(me), products: publicProducts() }),
-        '/api/home': () => core.myHome(db, t, me),
+        '/api/home': () => ({ ...core.myHome(db, t, me), ...(me.role === 'owner' || me.role === 'lead' ? { alerts: core.alerts(db, t).reduce((a, x) => a + x.items.length, 0) } : {}) }),
         '/api/tasks': () => core.listTasks(db, t, me, { scope: q.scope }),
         '/api/assignable': () => core.assignable(db, me),
         '/api/listings': () => core.listListings(db, me, q),
         '/api/texts': () => core.listTexts(db, me, q),
-        '/api/share': () => ({ links: core.myLinks(db, me, BASE), assets: core.listAssets(db, me, q), clicks30: core.myHome(db, t, me).clicks30 }),
+        '/api/share': () => ({ links: core.myLinks(db, me, BASE), assets: core.listAssets(db, me, q), clicks30: core.myHome(db, t, me).clicks30, library: library.shareItems() }),
+        '/api/library': () => (core.need(me, 'share'), library.summary()),
+        '/api/week': () => core.weekly(db, t, me, { week: q.week }),
+        '/api/payplans': () => (owner(), { people: pay.listPlans(db, me), totals: pay.planTotals(db, t), dates: Object.fromEntries(pay.SCHEDULES.map((k) => [k, pay.nextDates(k, t)])), settings: { rate: getSettings(db).rate_usd_per_point, holdDays: getSettings(db).hold_days, capMonthUsd: getSettings(db).cap_payout_month_usd, minUsd: getSettings(db).min_payout_usd } }),
         '/api/points': () => ({ ...core.myPoints(db, t, me), switch: publicSwitch() }),
         '/api/runs': () => (owner(), { runs: pay.listRuns(db), settings: payoutState() }),
         '/api/runs/preview': () => (owner(), pay.previewRun(db, t, me, q.month)),
@@ -345,7 +389,10 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         name = storeProof(PROOFS, buf, scan)
       }
       try {
-        return json(res, 200, core.submitProof(db, t, me, id, { url: body.url, note: body.note, file: name }))
+        core.submitProof(db, t, me, id, { url: body.url, note: body.note, file: name })
+        // the automatic check runs at once (X, Telegram, web pages); listings have their own check
+        const check = await verifyTask(id).catch((e) => (console.error('[team] verify', e.message), null))
+        return json(res, 200, { ...core.getTask(db, now(), me, id), check })
       } catch (e) {
         if (name) fs.rmSync(proofPath(PROOFS, name), { force: true })
         throw e
@@ -392,6 +439,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const [r] = await checkListings([l.id])
       return json(res, 200, { check: r ?? null, listing: core.listListings(db, me, { product: l.product }).find((x) => x.id === l.id) })
     }
+    if (p === '/api/me/xhandle') return json(res, 200, core.setXHandle(db, t, me, body.handle))
+    if (p === '/api/payplans') return json(res, 200, pay.setPlans(db, t, me, body.memberIds, body.plan ?? {}))
     if (p === '/api/me/onboarding') return json(res, 200, core.setOnboarding(db, t, me, { tour: body.tour, hideStarted: body.hideStarted === true }))
     if (p === '/api/wallet/challenge') return json(res, 200, pay.walletChallenge(db, t, me, String(body.address ?? '')))
     if (p === '/api/wallet') {
@@ -529,11 +578,14 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       else res.destroy()
     })
   })
-  return { server, db, connections, syncLedger, checkListings, seed: () => lst.seedCatalog(db, now()) }
+  return { server, db, connections, syncLedger, checkListings, dueChecks, seed: () => lst.seedCatalog(db, now()) }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { server, db, syncLedger, checkListings, seed } = createApp()
+  const { server, db, syncLedger, checkListings, dueChecks, seed } = createApp()
+  // task checks: X posts read again after 7 days, checks that could not read their source retried (every 30 minutes)
+  setInterval(() => dueChecks().catch((e) => console.error('[team] task checks', e.message)), 1_800_000).unref()
+  setTimeout(() => dueChecks().catch(() => {}), 90_000).unref()
   // Listing checks every 30 minutes (sent-in links within 6 h, live ones every 7 days); the catalog again once a day.
   setInterval(() => checkListings().catch((e) => console.error('[team] listing checks', e.message)), 1_800_000).unref()
   setTimeout(() => checkListings().catch(() => {}), 120_000).unref()

@@ -87,7 +87,7 @@ $SLOT timeout -k 30 900 docker build --cpu-quota 100000 --memory 1g -f "$SRC/tea
 
 say "tests inside the image"
 docker run --rm --init --memory 512m --cpus 1 --network none -e NODE_ENV=test -v "$SRC/team/scripts:/app/team/scripts:ro" "$REPO:$SHA" \
-  node --test --test-force-exit --test-reporter=tap team/scripts/test-team.mjs team/scripts/test-pay.mjs team/scripts/test-listings.mjs > "$RUN/test.log" 2>&1 || { grep -E '^not ok|^# ' "$RUN/test.log" | tail -20; finish 1; }
+  node --test --test-force-exit --test-reporter=tap team/scripts/test-team.mjs team/scripts/test-pay.mjs team/scripts/test-listings.mjs team/scripts/test-work.mjs > "$RUN/test.log" 2>&1 || { grep -E '^not ok|^# ' "$RUN/test.log" | tail -20; finish 1; }
 say "$(grep -E '^# (pass|fail)' "$RUN/test.log" | tr '\n' ' ')"
 
 # The gate containers reach the candidates on the project's own bridge network (no host port at all).
@@ -123,8 +123,11 @@ docker rm -f "$CAND" >/dev/null 2>&1 || true
 
 say "UI gate on a seeded candidate"
 docker rm -f "$UICAND" >/dev/null 2>&1 || true
+# the brand library, read only, when it has been uploaded (the gate's Brand screens use it)
+mkdir -p /srv/gullylabs-team/library
+LIBMOUNT=""; [ -f /srv/gullylabs-team/library/current/manifest.json ] && LIBMOUNT="-v /srv/gullylabs-team/library:/library:ro -e TEAM_LIBRARY_DIR=/library/current"
 docker run -d --name "$UICAND" --init --memory 768m --cpus 1 --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 --network "$GNET" \
-  -v "$SRC/team/scripts:/app/team/scripts:ro" -e NODE_ENV=test -e TEAM_DEV_LOGIN=1 -e TEAM_OWNER_SUB=design-owner -e TEAM_HASH_SALT=ui -e TEAM_BASE_URL=http://$UICAND:8080 \
+  -v "$SRC/team/scripts:/app/team/scripts:ro" $LIBMOUNT -e NODE_ENV=test -e TEAM_DEV_LOGIN=1 -e TEAM_OWNER_SUB=design-owner -e TEAM_HASH_SALT=ui -e TEAM_BASE_URL=http://$UICAND:8080 \
   "$REPO:$SHA" sh -c 'node team/scripts/seed-design.mjs /data && exec node team/server/app.mjs' >/dev/null
 healthy "$UICAND" || { docker logs --tail 30 "$UICAND"; say "UI candidate did not start"; finish 1; }
 mkdir -p "$RUN/ui"; chmod 777 "$RUN/ui"

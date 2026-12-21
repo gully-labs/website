@@ -13,8 +13,11 @@ services:
     environment:
       NODE_ENV: production
       DATA_DIR: /data
+      TEAM_LIBRARY_DIR: /library/current
     volumes:
       - gullylabs-team-data:/data
+      # brand library (team/scripts/build-library.mjs, uploaded by team/ops/upload-library.sh): read only
+      - /srv/gullylabs-team/library:/library:ro
     networks: [edge]
     mem_limit: 256m
     cpus: 0.5
