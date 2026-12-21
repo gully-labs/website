@@ -141,7 +141,7 @@ try {
     check('localhost keeps /pay by path (development)', local.status === 200 && !local.headers.location, String(local.status))
     const main = await get(MAIN, '/')
     // The flip (owner, 2026-11-08): / is the new landing, indexable with its own canonical; the old preview path redirects to it.
-    check('main /: the home (Shelf, 2026-12-18), indexable, canonical /, title and description in range', main.status === 200 && main.text.includes('/corp/shelf.js') && !/noindex/i.test(main.text) && !/noindex/i.test(main.headers['x-robots-tag'] ?? '') && main.text.includes('<link rel="canonical" href="https://gullylabs.xyz/">') && /<title>[^<]{20,60}<\/title>/.test(main.text) && /<meta name="description" content="[^"]{70,160}"/.test(main.text) && main.text.includes('href="/projects"') && !main.text.includes('/preview/products/'))
+    check('main /: the home (v2, 2026-12-21), indexable, canonical /, title and description in range', main.status === 200 && main.text.includes('/corp/home-v2.js') && !/noindex/i.test(main.text) && !/noindex/i.test(main.headers['x-robots-tag'] ?? '') && main.text.includes('<link rel="canonical" href="https://gullylabs.xyz/">') && /<title>[^<]{20,60}<\/title>/.test(main.text) && /<meta name="description" content="[^"]{70,160}"/.test(main.text) && main.text.includes('href="/projects"') && !main.text.includes('/preview/products/'))
     const prev = await get(MAIN, '/preview/landing')
     check('main /preview/landing: 301 to /', prev.status === 301 && prev.headers.location === '/', String(prev.status))
     check('localhost still serves the preview path, noindex (suite and development)', (await get(`localhost:${PORT}`, '/preview/landing')).status === 200)

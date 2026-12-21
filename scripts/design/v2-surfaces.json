@@ -1,0 +1,7 @@
+{
+  "$comment": "Gully Labs Design System v2 surfaces of this repo (owner approval 2026-12-21). The deploy (gully-ops deploy-gully-web-v2.sh) runs the package's v2-system check over every file listed here (BLOCKING: a colour, radius or font outside public/gully-v2/tokens.css fails the release) and the drift check over public/gully-v2 (BLOCKING: the copy must be byte-identical to gully-ops sites/_shared/gully-v2). Add a surface's own files here in the release that moves it to v2; never list a file of a surface that is not on v2 yet.",
+  "copy": "public/gully-v2",
+  "surfaces": [
+    { "id": "home", "host": "gullylabs.xyz/", "since": "2026-12-21", "files": ["server/home-v2.mjs", "public/corp/home-v2.css", "public/corp/home-v2.js"] }
+  ]
+}

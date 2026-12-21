@@ -44,14 +44,14 @@ test('a row whose source is missing throws: no guessed links', () => {
 })
 
 test('every row has a label, a short line, an icon the page can draw, and a link or a Soon chip', () => {
-  const icons = fs.readFileSync(path.join(ROOT, 'public/corp/icons.js'), 'utf8')
+  const icons = fs.readFileSync(path.join(ROOT, 'public/gully-v2/assets/vendor/lucide-icons.js'), 'utf8')
   const ids = new Set()
   for (const g of HOME_MENU) {
-    assert.ok(icons.includes(`"${g.icon}":`), `group ${g.id}: icon ${g.icon} is in public/corp/icons.js`)
+    assert.ok(icons.includes(`"${g.icon}":`), `group ${g.id}: icon ${g.icon} is in public/gully-v2/assets/vendor/lucide-icons.js`)
     for (const r of g.rows) {
       assert.ok(!ids.has(r.id), `${r.id} twice`); ids.add(r.id)
       assert.ok(r.label && r.line && r.line.split(/\s+/).length <= 7, `${r.id}: label and a line of 7 words or fewer`)
-      assert.ok(icons.includes(`"${r.icon}":`), `${r.id}: icon ${r.icon} is in public/corp/icons.js`)
+      assert.ok(icons.includes(`"${r.icon}":`), `${r.id}: icon ${r.icon} is in public/gully-v2/assets/vendor/lucide-icons.js`)
       assert.ok(r.href || r.status === 'soon', `${r.id}: a link or Soon`)
       assert.ok(!r.href || !/^#|^$/.test(r.href), `${r.id}: no dead link`)
       assert.ok(!/Gully Pay|Gully ID|Gully RPC|Gully AI\b|Gully Chain|Gully Studio|Gully Multisig/.test(`${r.label} ${r.line}`), `${r.id}: no retired name`)

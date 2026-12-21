@@ -1,0 +1,52 @@
+/* Gully Labs Design System v2: tokens. The ONLY file of the system that may hold raw colours, radii and font names
+   (tools/v2-system-check.mjs reads it as the allowed set and fails any surface that uses a value outside it).
+   Approved by the owner 2026-12-21 ("approved pixel perfect no design gaps no ai text or look"); source preview
+   gully-protocol design/gullylabs-v2-2026-12-21. Kit colours unchanged (Gully Labs kit: navy #0E1C38, blue #3754A0,
+   sky #6F8DDF, soft #C9D2E8). No gradients, glow, glass or sparkle. Dark is the default; light is fully designed. */
+@font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --bg: #081329; --sunk: #060F22; --surface: #0E1A34; --raised: #13203D; --hover: #18284A; --line: #273248; --line-2: #33405C;
+  --kit-navy: #0E1C38; --kit-blue: #3754A0; --kit-sky: #6F8DDF; --kit-soft: #C9D2E8;
+  --ink: #FFFFFF; --ink-2: #C9D2E8; --ink-3: #A9B6D6;
+  --accent: #6F8DDF; --accent-ink: #9DB2EC; --on-accent: #081329; --accent-wash: #16264A;
+  --good: #2FD39A; --warn: #F5B547; --bad: #FF8A7A; --on-status: #081329;
+  --good-wash: #0F2A2E; --warn-wash: #2A2516; --bad-wash: #2E1C24;
+  /* categorical series, validated (dataviz validator, dark on #0E1A34): kit sky first */
+  --c1: #6F8DDF; --c2: #E76624; --c3: #00A888; --c4: #D28E05; --c5: #E24D8B;
+  /* sequential ramp (kit blue family), light to dark reading order */
+  --q1: #C9D2E8; --q2: #9DB0E6; --q3: #6F8DDF; --q4: #4F6BC0; --q5: #3754A0;
+  --plate: #0E1C38; /* mark tile and owl plate: kit navy in both themes */
+  --disc: #FFFFFF; /* white disc behind a chain mark that is dark on its own (Elysium) */
+  --mark-ring: rgba(255, 255, 255, 0.08);
+  --ill-navy: #1A2C55; --ill-blue: #3754A0; --ill-sky: #6F8DDF; /* kit blocks in illustrations, fixed per theme */
+  --scrim: rgba(4, 10, 24, 0.62);
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  /* type scale: 12 13 15 18 22 30 40 56 (ratio ~1.25 from 15) */
+  --f11: 11px; --f12: 12px; --f13: 13px; --f15: 15px; --f18: 18px; --f22: 22px; --f30: 30px; --f40: 40px; --f56: 56px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px;
+  /* radii: controls, cards, sheets, pills; the small steps are for swatches, bars, kbd and marks */
+  --r-ctl: 8px; --r-card: 14px; --r-sheet: 18px; --r-pill: 999px; --r-round: 50%;
+  --r-2: 2px; --r-3: 3px; --r-4: 4px; --r-5: 5px; --r-6: 6px; --r-10: 10px; --r-12: 12px; --r-phone: 28px;
+  --tap: 44px; --side: 248px;
+  --t-fast: 120ms; --t: 180ms; --t-slow: 320ms; --ease: cubic-bezier(0.2, 0, 0, 1);
+  --shadow-sheet: 0 16px 40px rgba(2, 6, 18, 0.55);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F1F3F8; --sunk: #E9EDF5; --surface: #FFFFFF; --raised: #EEF1F8; --hover: #E4E9F4; --line: #D3DAEA; --line-2: #BCC6DD;
+  --kit-sky: #3754A0; --kit-soft: #33415F;
+  --ink: #0E1C38; --ink-2: #33415F; --ink-3: #46557A;
+  --accent: #3754A0; --accent-ink: #2D4A93; --on-accent: #FFFFFF; --accent-wash: #E3E9F7;
+  --good: #08704F; --warn: #8A5200; --bad: #B02E1C; --on-status: #FFFFFF;
+  --good-wash: #E2F3EC; --warn-wash: #F8EEDD; --bad-wash: #F9E6E2;
+  --c1: #3754A0; --c2: #F47230; --c3: #00B894; --c4: #F2A600; --c5: #EE7FAC;
+  --q1: #A9B9E3; --q2: #6F8DDF; --q3: #3754A0; --q4: #2A3F78; --q5: #0E1C38;
+  --ill-navy: #0E1C38;
+  --scrim: rgba(14, 28, 56, 0.36);
+  --shadow-sheet: 0 16px 36px rgba(14, 28, 56, 0.16);
+}
+@media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t: 0ms; --t-slow: 0ms; } }
