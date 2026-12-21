@@ -68,12 +68,12 @@ test('gullyMainnetConfig: off without an RPC, off for a testnet RPC, payments on
   assert.equal(p.explorer, 'https://x.test')
 })
 
-test('default env: no 48559 anywhere, Gully Chain Testnet exactly as before', () => {
+test('default env: no 48559 anywhere, the retired testnet 485590 is not a read chain', () => {
   const o = run({})
   assert.ok(!o.read.includes(48559) && !o.pay.includes(48559) && !o.list.includes(48559))
   assert.equal(o.info48559, null)
-  assert.ok(o.read.includes(485590))
-  assert.equal(o.info485590, 'Gully Chain Testnet')
+  assert.ok(!o.read.includes(485590)) // the retired testnet left READ_CHAINS 2026-12-21
+  assert.equal(o.info485590, null)
   assert.ok(!o.holderKeys.includes('gully-mainnet'))
   assert.equal(o.key48559, null)
   assert.equal(o.key485590, 'gully')
@@ -82,7 +82,7 @@ test('default env: no 48559 anywhere, Gully Chain Testnet exactly as before', ()
 
 test('GULLY_RPC_48559 alone: a read-only chain and a Holder Map chain, never a payment chain', () => {
   const o = run({ GULLY_RPC_48559: 'https://rpc.main.test' })
-  assert.ok(o.read.includes(48559) && o.read.includes(485590))
+  assert.ok(o.read.includes(48559) && !o.read.includes(485590))
   assert.ok(!o.pay.includes(48559) && !o.list.includes(48559) && !o.offered.includes(48559))
   assert.equal(o.info48559.name, 'Gully Chain')
   assert.equal(o.info48559.testnet, false)

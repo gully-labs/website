@@ -91,7 +91,7 @@ export interface HubBody {
 type Hist = { t: string; v: number | null }[]
 export interface ProductsStatus {
   pay: { up: number; total: number; status: string | null; history: Hist } | null
-  rpc: { served: number; total: number; gullyChain: boolean; history: Hist } | null
+  rpc: { served: number; total: number; history: Hist } | null
 }
 export interface IpfsStats {
   source: string

@@ -1,8 +1,8 @@
 // Live figures the Gully Labs hub shows for products that run on their own domains (2026-10-26), read server-side
 // because those hosts do not open CORS to gullylabs.xyz. Each figure is the product's OWN public status:
 //
-//   Gully Pay   https://gullypay.xyz/api/status     services operational / services listed, and the overall status
-//   Railhaus   https://gullyrpc.xyz/status.json    networks served (live or beta) / networks listed
+//   Tendra      https://tendrahq.xyz/api/status    services operational / services listed, and the overall status
+//   Railhaus   https://railhaus.xyz/status.json   networks served (live or beta) / networks listed
 //
 //   GET /api/products/status   public, cached 60 s, with a short history per product (one point a minute, the last hour).
 // A product that cannot be read is null, never zero.
@@ -11,8 +11,8 @@ const TTL = 60_000
 const TIMEOUT = 3_000
 const HISTORY = 60
 const SOURCES = {
-  pay: process.env.GULLYPAY_STATUS_URL ?? 'https://gullypay.xyz/api/status',
-  rpc: process.env.GULLYRPC_STATUS_URL ?? 'https://gullyrpc.xyz/status.json',
+  pay: process.env.GULLYPAY_STATUS_URL ?? 'https://tendrahq.xyz/api/status',
+  rpc: process.env.GULLYRPC_STATUS_URL ?? 'https://railhaus.xyz/status.json',
 }
 
 let cache = null
@@ -41,7 +41,7 @@ export function readPay(j) {
 export function readRpc(j) {
   const chains = Array.isArray(j?.chains) ? j.chains : null
   if (!chains) return null
-  return { served: chains.filter((c) => c?.status === 'live' || c?.status === 'beta').length, total: chains.length, gullyChain: chains.some((c) => c?.chainId === 485590 && (c.status === 'live' || c.status === 'beta')) }
+  return { served: chains.filter((c) => c?.status === 'live' || c?.status === 'beta').length, total: chains.length }
 }
 
 function remember(key, at, value) {

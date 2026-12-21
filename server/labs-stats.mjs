@@ -16,14 +16,14 @@
 //                RouterHouse routers read from chain events by routerhouse-listing; a sample of fills is checked
 //                against the chain itself (eth_getTransactionReceipt through Railhaus, keyless `gullychain` project).
 //   Gully Core   api.gullycore.xyz/v1/overview: per chain indexer (pools, volume, value locked, fees paid, feed).
-//   Gully Pay    gullypay.xyz/api/public/stats (30 d payments, merchants, chain mix).
+//   Tendra       tendrahq.xyz/api/public/stats (30 d payments, merchants, chain mix).
 //   Cairn        cairnfeeds.xyz/api/feeds (feeds on Kinetiq Elysium 99901, read from chain by the Cairn site).
 //   Zayden       api.askzayden.xyz/v1/stats (requests per hour, 24 h; moved from api.gullyai.xyz 2026-12-20); api.askzayden.xyz/v1/pricing (the API price per
 //                1M tokens and whether it is on sale: field api.tokens; the one source, never a typed copy).
-//   Railhaus    app.gullyrpc.xyz/api/public/stats (requests 24 h, success %, requests/s).
+//   Railhaus    app.railhaus.xyz/api/public/stats (requests 24 h, success %, requests/s).
 //   Swoop        offers.kre8.fun/v1/stats (offer completions and USDC paid, 24 h).
-//   Oriden       (ex Gully ID) gullyid.xyz/v1/stats/public (accounts, sign-ins). A product with `probe` (Oriden, Tendra,
-//                Morion Safe) is linked at its new host only once that answers 200; until then at `fallback` or not at all.
+//   Oriden       oriden.xyz/v1/stats/public (accounts, sign-ins). Every product is linked at its
+//                current host (the old-host fallbacks went 2026-12-21: the new hosts are live).
 //   Token names  a fill the listing names no symbol for is named from chain: ERC-20 symbol() through Railhaus, cached;
 //                never "a token" (owner 2026-12-18).
 //   PeddleSwap, Peddles: this server's own venue ledger (server/stats.mjs readStats: their APIs, on chain, DefiLlama).
@@ -57,19 +57,19 @@ export const SOURCES = {
   feesDailyCore: () => `${env('FEE_INFLOWS_URL', 'https://api.gullylabs.xyz/fees')}/v1/fees/daily?product=gully-core&days=30`,
   feesSafes: () => `${env('FEE_INFLOWS_URL', 'https://api.gullylabs.xyz/fees')}/v1/fees/products`,
   core: () => `${env('GULLY_CORE_API', 'https://api.gullycore.xyz')}/v1/overview`,
-  pay: () => `${env('GULLYPAY_URL', 'https://gullypay.xyz')}/api/public/stats`,
+  pay: () => `${env('GULLYPAY_URL', 'https://tendrahq.xyz')}/api/public/stats`,
   cairn: () => `${env('CAIRN_URL', 'https://cairnfeeds.xyz')}/api/feeds`,
   zayden: () => `${env('ZAYDEN_API', env('GULLY_AI_API', 'https://api.askzayden.xyz'))}/v1/stats`,
   zaydenPricing: () => `${env('ZAYDEN_PRICING_API', 'https://api.askzayden.xyz')}/v1/pricing`,
-  rpc: () => `${env('GULLYRPC_APP_URL', 'https://app.gullyrpc.xyz')}/api/public/stats`,
+  rpc: () => `${env('GULLYRPC_APP_URL', 'https://app.railhaus.xyz')}/api/public/stats`,
   swoop: () => `${env('GULLY_OFFERWALL_URL', 'https://offers.kre8.fun')}/v1/stats`,
-  gid: () => `${env('GULLY_ID_URL', 'https://gullyid.xyz')}/v1/stats/public`,
+  gid: () => `${env('GULLY_ID_URL', 'https://oriden.xyz')}/v1/stats/public`,
 }
-const RPC = (chainId) => `${env('GULLY_RPC_URL', 'https://rpc.gullyrpc.xyz/gullychain/evm')}/${chainId}`
+const RPC = (chainId) => `${env('GULLY_RPC_URL', 'https://rpc.railhaus.xyz/open/evm')}/${chainId}`
 
 /** Mainnets only: a testnet figure never enters a money total. */
 export const MAINNETS = new Set([1, 56, 4663, 6714, 8453, 42161, 99901])
-const CHAIN_NAMES = { 56: 'BNB Chain', 4663: 'Robinhood Chain', 6714: 'Anubis', 8453: 'Base', 99901: 'Kinetiq Elysium', 485590: 'Gully Chain testnet' }
+const CHAIN_NAMES = { 56: 'BNB Chain', 4663: 'Robinhood Chain', 6714: 'Anubis', 8453: 'Base', 99901: 'Kinetiq Elysium' }
 
 // How old a source's own timestamp may be before its figures are called stale.
 export const STALE_SEC = { routerhouse: 15 * 60, gullycore: 30 * 60, pay: 30 * 60, cairnRead: 30 * 60, zayden: 30 * 60, zaydenPricing: 30 * 60, rpc: 15 * 60, gid: 30 * 60 }
@@ -322,12 +322,12 @@ function gullycore(raw, now) {
 }
 
 function pay(raw, now) {
-  const p = { id: 'gullypay', name: 'Gully Pay', href: 'https://gullypay.xyz/', app: 'https://gullypay.xyz/', line: 'Payments for every app', mark: 'gullypay' }
+  const p = { id: 'gullypay', name: 'Tendra', href: 'https://tendrahq.xyz/', app: 'https://tendrahq.xyz/', line: 'Payments for every app', mark: 'gullypay' }
   const d = raw.pay
   if (bad(d) || !d.totals) return { ...p, state: 'error', error: why(d), figures: [], series: [] }
   const at = Date.parse(d.generatedAt)
   const age = ageSec(at, now)
-  // 2026-12-20: Tendra's totals still count a payment on the retired testnet 485590, so the hub reads the daily series
+  // 2026-12-20: Tendra's totals still count a payment on the retired testnet, so the hub reads the daily series
   // (mainnet only) and shows it only when it equals the sum of the payment rails (card, stablecoin, x402) to the cent.
   const dailySum = sum((d.daily ?? []).map((x) => x.volumeCents))
   const dailyPay = sum((d.daily ?? []).map((x) => x.payments))
@@ -432,7 +432,7 @@ function apiPriceFigures(a) {
 }
 
 function rpc(raw, now) {
-  const base = { id: 'gullyrpc', name: 'Railhaus', href: 'https://gullyrpc.xyz/', app: 'https://app.gullyrpc.xyz/', line: 'Nodes for every chain', mark: 'gullyrpc' }
+  const base = { id: 'gullyrpc', name: 'Railhaus', href: 'https://railhaus.xyz/', app: 'https://app.railhaus.xyz/', line: 'Nodes for every chain', mark: 'gullyrpc' }
   return hourlyProduct(base, raw.rpc, now, STALE_SEC.rpc, (d) => {
     const ok = { ok: d.available === true && num(d.now?.requests24h) !== null, detail: 'Railhaus metrics service answers available' }
     return {
@@ -469,7 +469,7 @@ function gid(raw, now) {
   const base = { id: 'oriden' }
   return hourlyProduct(base, raw.gid, now, STALE_SEC.gid, (d) => ({
     figures: [
-      fig('users', 'Accounts', d.totals?.users ?? null, 'count', 'all time', SOURCES.gid(), { ok: true, detail: 'count from the Oriden API (gullyid.xyz until oriden.xyz opens)' }),
+      fig('users', 'Accounts', d.totals?.users ?? null, 'count', 'all time', SOURCES.gid(), { ok: true, detail: 'count from the Oriden API (oriden.xyz)' }),
       // the 24 h figure is rolling and the hourly buckets start on the hour: the buckets may hold more (25 h), never far less
       fig('signins24h', 'Sign-ins', num(d.signins24h), 'count', '24 h', SOURCES.gid(), { ok: num(d.signins24h) !== null && sum((d.hourly ?? []).map((h) => h.n)) >= num(d.signins24h), detail: 'the hourly buckets (25 h) hold at least the rolling 24 h figure' }),
       fig('mau', 'Monthly active', num(d.mau), 'count', '30 d', SOURCES.gid(), { ok: num(d.mau) !== null, detail: 'count from the Oriden API' }),

@@ -3,9 +3,9 @@
 // one cached read here serves every visitor instead of each browser polling five hosts.
 //
 //   GET /api/hub/live   public, cached 45 s:
-//     id     Oriden aggregate sign-in stats (gullyid.xyz/v1/stats/public: counts only, no personal data)
-//     pay    Gully Pay service states (gullypay.xyz/api/status)
-//     rpc    Railhaus live / beta / coming-soon per feature and chain (gullyrpc.xyz/status.json)
+//     id     Oriden aggregate sign-in stats (oriden.xyz/v1/stats/public: counts only, no personal data)
+//     pay    Tendra service states (tendrahq.xyz/api/status)
+//     rpc    Railhaus live / beta / coming-soon per feature and chain (railhaus.xyz/status.json)
 //     head   Gully Chain latest block (indexer /head)
 //     feed   Gully Chain newest on-chain events (indexer /feed, 12 items)
 //     sentryNet     Gully Sentry network (Gully Sentry's network stats; retired with the Gully Chain testnet 2026-12-15): active keys, operators and
@@ -28,9 +28,9 @@ const TIMEOUT = 6_000
 const UA = 'GullyLabs-Hub/1 (+https://gullylabs.xyz/)'
 const env = (k, d) => String(process.env[k] ?? d).replace(/\/+$/, '')
 const SOURCES = {
-  id: () => `${env('GULLY_ID_URL', 'https://gullyid.xyz')}/v1/stats/public`,
-  pay: () => `${env('GULLYPAY_URL', 'https://gullypay.xyz')}/api/status`,
-  rpc: () => `${env('GULLYRPC_SITE_URL', 'https://gullyrpc.xyz')}/status.json`,
+  id: () => `${env('GULLY_ID_URL', 'https://oriden.xyz')}/v1/stats/public`,
+  pay: () => `${env('GULLYPAY_URL', 'https://tendrahq.xyz')}/api/status`,
+  rpc: () => `${env('GULLYRPC_SITE_URL', 'https://railhaus.xyz')}/status.json`,
   // head, feed and the three Gully Sentry reads are retired with the Gully Chain testnet (2026-12-15): read only when the env
   // names a replacement host, otherwise reported unread.
   head: () => (env('GULLY_INDEXER', '') ? `${env('GULLY_INDEXER', '')}/head` : ''),

@@ -204,7 +204,8 @@ test('/explain is Coming soon: no form, no example, and no script, whatever the 
   assert.match(html, /Coming soon/)
   assert.ok(!/<form|<input|explain\.js/.test(html))
   const tools = pages.find(([, p]) => p === '/ai-tools')[2]
-  assert.ok(!tools.includes('href="/explain"'), 'the AI tools card is Coming soon, with no button')
+  // the footer catalog lists Explain on every page (#225, nothing buried); the card itself has no button
+  assert.ok(tools.includes('<footer') && !tools.split('<footer')[0].includes('href="/explain"'), 'the AI tools card is Coming soon, with no button')
   const home = pages.find(([, p]) => p === '/')[2]
   assert.match(home, /<span class="sv-l">[\s\S]{0,400}?Coming soon<\/span><\/div><h3>Explain a transaction<\/h3>/)
 })

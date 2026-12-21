@@ -140,7 +140,7 @@ const TESTNETS = {
       { id: 'base-sepolia-eth', chainId: 84532, symbol: 'ETH', name: 'Ether (testnet)', kind: 'native', address: null, decimals: 18 },
     ],
   },
-  // Gully Chain Testnet 485590 is retired (data deleted 2026-12-17): no payment entry for it (2026-12-20); READ_CHAINS keeps a read-only lookup until the Score/Holder Map read paths retire.
+  // The retired Gully Chain testnet (data deleted 2026-12-17) is not listed: neither here nor in READ_CHAINS (removed 2026-12-21).
 
 }
 const TESTNET_IDS = process.env.NODE_ENV === 'production' ? [] : [...new Set(String(process.env.GULLY_TESTNET_CHAINS ?? '').split(',').map((s) => Number(s.trim())))].filter((id) => TESTNETS[id])
@@ -167,10 +167,7 @@ const GULLY_MAINNET_ASSETS = GULLY_MAINNET_PAY
  * is ever offered or priced. They are deliberately not in CHAINS, CHAIN_LIST or ASSETS, so nothing in checkout,
  * invoices or plans can see them; rpc() and rpcsFor() serve them for reads. GULLY_RPC_<chainId> overrides the RPCs.
  */
-export const READ_CHAINS = {
-  // retired Gully Chain testnet: read-only lookups only (Gully Score, Holder Map) until those read paths retire; never a payment chain
-  485590: { id: 485590, key: 'gully', name: 'Gully Chain Testnet', testnet: true, readOnly: true, explorer: 'https://testnet.gullyscan.xyz', explorerName: 'Gully Chain Explorer', confirmations: 1, rpcs: [] }, // testnet RPC retired 2026-12-15
-}
+export const READ_CHAINS = {}
 if (GULLY_MAINNET && !GULLY_MAINNET_PAY) {
   const g = GULLY_MAINNET
   READ_CHAINS[g.id] = { id: g.id, key: g.key, name: g.name, testnet: false, readOnly: true, explorer: g.explorer, explorerName: g.explorerName, confirmations: g.confirmations, rpcs: g.rpcs }
