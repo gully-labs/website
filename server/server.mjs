@@ -48,7 +48,7 @@ import { handleHubProducts } from './hub-products.mjs'
 import { handleHubLive } from './hub-live.mjs'
 import { handleLabsStats, startLabsStatsWatchdog } from './labs-stats.mjs'
 import { renderCorporate } from './corporate.mjs'
-import { renderDocsHome } from './docs-home.mjs'
+import { renderDocsHomeV2 as renderDocsHome, renderUiKitGuide } from './docs-v2.mjs'
 import { handleProductStatus } from './product-status.mjs'
 import { API_URL, APP_URL, appTabUrl, holderApiNotice, holderMapsRetired, holderMapsRetiredIcon, ZAYDEN_HOLDERS_HOME, ZAYDEN_URL, zaydenMovedUrl, holderMapsPrimary, holderMapsRoute, holderShortPath, HOLDERMAPS_URL, hostPolicy, isApiHost, isAppHost, isEmbedHost, isHolderMapsHost, isPayHost, isSecurityHost, legalCanonicalPath, MAIN_URL, movedDocsUrl, movedPageUrl, PAY_URL, securityPrimary, securityRoute, SECURITY_URL } from './hosts.mjs'
 import { gullyIdConfig } from './gully-id.mjs'
@@ -404,6 +404,14 @@ async function handleRequest(req, res) {
   if (url.pathname === '/' && host.startsWith('docs.') && (req.method === 'GET' || req.method === 'HEAD')) {
     const meta = pageMeta(host, '/')
     if (meta.found) return send(res, 200, renderDocsHome(headTags(meta)), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
+  }
+  // Design System v2 guide "Use the Gully Labs UI kit" (server/docs-v2.mjs), on the docs host; /preview/docs-ui-kit elsewhere.
+  if ((url.pathname === '/ui-kit' && host.startsWith('docs.')) || url.pathname === '/preview/docs-ui-kit') {
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      const meta = pageMeta('docs.gullylabs.xyz', '/ui-kit')
+      const pv = url.pathname.startsWith('/preview/')
+      if (meta.found) return send(res, 200, renderUiKitGuide(headTags(meta), { analytics: !pv }), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ...(pv ? { 'X-Robots-Tag': 'noindex' } : {}) })
+    }
   }
   if (url.pathname === '/preview/docs-home' && (req.method === 'GET' || req.method === 'HEAD')) {
     const meta = pageMeta('docs.gullylabs.xyz', '/')
