@@ -1,7 +1,7 @@
 {
  "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, status, site and docs hosts, renames, old names, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
  "source": "gully-ops origin/main:stack/registry/products.json",
- "sha256": "6e250a9ce0787e944a35237f2b7065516a0f7d17ff634c640e6e48f60baf3765",
+ "sha256": "542752247997c93070d801a95bd511b74fb3ef3e6472577e8a4f6c58138363c9",
  "oldNames": {
   "Gully ID": "Oriden",
   "Gully Pay": "Tendra",
@@ -300,6 +300,7 @@
    "liveChains": [],
    "links": {
     "developer": "https://docs.askzayden.xyz",
+    "x": "https://x.com/askzayden",
     "telegram": "https://t.me/askzayden",
     "youtube": "https://www.youtube.com/@askzayden",
     "instagram": "https://www.instagram.com/askzayden",
