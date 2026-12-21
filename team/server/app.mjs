@@ -339,7 +339,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         core.need(me, 'listings')
         const l = one(db, 'select * from listings where id = ?', Number(lk[1]))
         if (!l) return json(res, 404, { code: 'not_found', message: 'No such listing.' })
-        const k = await lst.kit(db, t, l.product, { fetchImpl, lookup })
+        const k = await lst.kit(db, t, l.product, { fetchImpl, lookup }, lst.siteInfo(l))
         return json(res, 200, { ...k, site: lst.siteInfo(l), listing: core.listListings(db, me, { product: l.product }).find((x) => x.id === l.id) })
       }
       const pf = /^\/api\/proof\/(\d+)$/.exec(p)
@@ -578,6 +578,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       'tasks/assign': () => core.assignTask(db, t, me, id, body.assigneeId),
       'tasks/decide': () => core.decideTask(db, t, me, id, body),
       'listings/claim': () => core.claimListing(db, t, me, id),
+      'listings/cost': () => core.setListingPaidOk(db, t, me, id, body.ok !== false),
       'people/role': () => (core.setRole(db, t, me, id, body.role), { ok: true }),
       'people/remove': () => core.removeMember(db, t, me, id),
       'people/pay': () => pay.setMonthlyPay(db, t, me, id, body.monthlyUsd),

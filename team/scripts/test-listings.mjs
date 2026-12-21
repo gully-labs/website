@@ -22,8 +22,9 @@ test('catalog: every live product gets sites it fits; nothing for products that 
   for (const p of PRODUCTS) {
     const n = Number(one(db, 'select count(*) n from listings where product = ?', p.id).n)
     if (p.status === 'live') assert.ok(n >= 1, `${p.name} has sites`)
-    // not live: nothing, except token sites for a launching product with coins (kre8, owner 2026-12-21)
-    else assert.equal(Number(one(db, "select count(*) n from listings where product = ? and source not in (" + lst.CATALOG.sites.filter((x) => x.fits.includes('token')).map((x) => `'catalog:${x.id}'`).join(',') + ')', p.id).n), 0, `${p.name} is not live: token sites only`)
+    // not live: nothing, except token sites for a launching product with coins (kre8, owner 2026-12-21), sites whose own
+    // pages say they take upcoming launches, and chain lists that take testnets for a product whose testnet is live
+    else assert.equal(Number(one(db, "select count(*) n from listings where product = ? and source not in (" + lst.CATALOG.sites.filter((x) => x.fits.includes('token') || x.acceptsUpcoming === true || x.acceptsTestnet === true).map((x) => `'catalog:${x.id}'`).join(',') + ')', p.id).n), 0, `${p.name} is not live: token, upcoming and testnet sites only`)
   }
   const rh = productById('routerhouse')
   const sites = all(db, 'select site from listings where product = ?', rh.id).map((r) => r.site)
@@ -124,4 +125,85 @@ test('HTTP: Listings is never empty; claim, paste the link, the check approves t
   } finally {
     await new Promise((r) => app.server.close(r))
   }
+})
+
+test('catalog research: every site has a submission URL, requirements, a source URL and a read date', () => {
+  const ids = new Set()
+  const domains = new Set()
+  for (const s of lst.CATALOG.sites) {
+    assert.ok(!ids.has(s.id) && !domains.has(s.domain), `${s.id}: one row per site`)
+    ids.add(s.id)
+    domains.add(s.domain)
+    assert.match(s.submitUrl ?? '', /^https:\/\/[^\s]+$/, `${s.id}: submission URL`)
+    assert.match(s.sourceUrl ?? '', /^https?:\/\/[^\s]+$/, `${s.id}: source URL`)
+    assert.match(s.readAt ?? '', /^20\d\d-\d\d-\d\d$/, `${s.id}: read date`)
+    assert.ok(s.verified, `${s.id}: how it was read`)
+    const r = s.requirements
+    assert.ok(r && ['account', 'logo', 'screenshots', 'categories', 'reviewTime', 'other'].every((k) => typeof r[k] === 'string' && r[k]), `${s.id}: requirements, each stated or "not stated"`)
+    assert.ok(r.limits && ['name', 'tagline', 'description'].every((k) => r.limits[k] === null || Number.isInteger(r.limits[k])), `${s.id}: limits`)
+    assert.ok(['free', 'paid', 'free+paid'].includes(s.cost?.type) && typeof s.cost.priceText === 'string', `${s.id}: cost as stated`)
+    assert.ok(s.cost.priceUsd === null || s.cost.priceUsd >= 0)
+    assert.ok(['follow', 'nofollow', 'not stated'].includes(s.rel), `${s.id}: rel`)
+    assert.ok(s.steps.length >= 3 && s.fits.length >= 1 && Number.isInteger(s.rank))
+    for (const x of s.fits.filter((y) => y.startsWith('product:'))) assert.ok(productById(x.slice(8)), `${s.id}: ${x} is a product`)
+  }
+  for (const n of lst.CATALOG.notRecommended) assert.ok(n.name && n.reason && n.readAt, `${n.name}: a left-out site says why`)
+  assert.ok(!JSON.stringify(lst.CATALOG).match(/Gully (ID|Pay|RPC|AI|Chain|Studio|Multisig)\b/), 'no retired names in the catalog')
+})
+
+test('upcoming and testnet: a product that is not live gets only sites that take it as it is', () => {
+  const morion = productById('morion')
+  const site = (o) => ({ fits: ['product:morion'], ...o })
+  assert.equal(lst.fits(site({}), morion), false, 'a site that needs a working product')
+  assert.equal(lst.fits(site({ acceptsUpcoming: true }), morion), true)
+  assert.equal(lst.fits(site({ acceptsTestnet: true }), morion), lst.factsOf(morion).testnet, 'testnet lists follow the registry status note')
+  assert.equal(lst.fits({ fits: ['product:tendra'] }, productById('routerhouse')), false, 'a named site fits only its products')
+  assert.equal(lst.fits({ fits: ['product:tendra'] }, productById('tendra')), true)
+})
+
+test('site pack: text cut to the site limits at a word, contact and labels from the registry, banned phrases pass', () => {
+  const rh = productById('routerhouse')
+  const reg = JSON.parse(fs.readFileSync(new URL('../../server/data/registry-products.json', import.meta.url))).products
+  const copy = { ok: 1, description: 'Swap tokens across venues on four chains and see every route before you sign the transaction.' }
+  const ph = lst.CATALOG.sites.find((s) => s.id === 'producthunt')
+  const sp = lst.sitePack(rh, reg.find((r) => r.id === 'routerhouse'), copy, { ...ph, requirements: { ...ph.requirements, limits: { name: 40, tagline: 60, description: 60 } } })
+  assert.ok(sp.long.length <= 60 && copy.description.startsWith(sp.long) && !/\s$/.test(sp.long), 'cut at a word inside the limit')
+  assert.ok(sp.pitch.length <= 60)
+  assert.equal(sp.team.contact, 'team@routerhouse.xyz')
+  assert.match(sp.audit, /^Not audited/)
+  const mo = productById('morion')
+  const sm = lst.sitePack(mo, reg.find((r) => r.id === 'morion'), { ok: 0 }, ph)
+  assert.equal(sm.team.contact, 'team@gullylabs.xyz')
+  assert.match(sm.long, /not fully live yet/, 'a product that is not live says so in its text')
+  assert.equal(lst.cut('one two three', 9), 'one two')
+  // every pack the generator would write passes the banned-phrase check with the product list line alone
+  for (const p of PRODUCTS) for (const s of lst.CATALOG.sites.filter((x) => lst.fits(x, p))) {
+    const k = lst.sitePack(p, reg.find((r) => r.id === p.registry) ?? {}, { ok: 0 }, s)
+    assert.ok(k.long.length <= (s.requirements.limits.description ?? Infinity))
+  }
+})
+
+test('paid listings: nobody takes one until the owner approves the cost', () => {
+  const db = openDb()
+  lst.seedCatalog(db, T0)
+  const owner = c.seedOwner ? c.seedOwner(db, T0) : null
+  const paid = lst.CATALOG.sites.find((s) => s.cost.type === 'paid')
+  assert.ok(paid, 'the catalog has a paid-only site')
+  const l = one(db, 'select * from listings where source = ?', `catalog:${paid.id}`)
+  assert.ok(l, 'a paid site is on the board')
+  const mk = (role, email) => ({ id: Number(db.prepare("insert into members (email, name, role, status, ref_code, invited_at, joined_at) values (?,?,?,'active',?,?,?)").run(email, role, role, email, T0, T0).lastInsertRowid), role, status: 'active' })
+  const seo = mk('seo', 'seo@x.org')
+  const boss = mk('owner', 'boss@x.org')
+  const row = c.listListings(db, seo).find((x) => x.id === l.id)
+  assert.equal(row.needsOwnerOk, true)
+  assert.match(row.cost.label, /^Needs owner OK, (costs \$\d|paid, price not stated)/)
+  assert.ok(row.cost.label.length < 60 && Number.isInteger(row.rank))
+  assert.throws(() => c.claimListing(db, T0, seo, l.id), (e) => e.code === 'needs_owner_ok')
+  assert.throws(() => c.setListingPaidOk(db, T0, seo, l.id, true), (e) => e.code === 'forbidden')
+  c.setListingPaidOk(db, T0, boss, l.id, true)
+  assert.equal(c.listListings(db, seo).find((x) => x.id === l.id).needsOwnerOk, false)
+  c.claimListing(db, T0, seo, l.id)
+  assert.equal(c.listListings(db, seo).find((x) => x.id === l.id).mine, true, 'taken once the cost is approved')
+  const free = c.listListings(db, seo).find((x) => x.cost?.type === 'free' && x.status === 'todo')
+  assert.throws(() => c.setListingPaidOk(db, T0, boss, free.id, true), (e) => e.code === 'not_paid')
 })

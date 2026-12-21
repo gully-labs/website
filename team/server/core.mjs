@@ -6,6 +6,7 @@ import { all, DEFAULT_SETTINGS, getSettings, one, ROLES, run, TEMPLATES, tx } fr
 import { bannedHits } from './phrases.mjs'
 import { isDisposable } from './disposable.mjs'
 import { PRODUCTS, productById } from './products.mjs'
+import { costLabel, siteCost, siteInfo } from './listings.mjs'
 import { kindFor, normHandle, rateCheck, xPostId } from './verify.mjs'
 import { CHAIN_TEMPLATES, chainsFor, isChainTemplate, isOpen, parseProof } from './onchain.mjs'
 
@@ -290,6 +291,7 @@ export function createTask(db, now, actor, body) {
       if (!site) fail(400, 'missing', 'A listing needs the site it goes on.')
       // One listing per site and product, ever. A second task for the same pair is refused.
       const have = one(db, 'select * from listings where product = ? and site = ?', p.id, site)
+      if (have) needPaidOk(have)
       if (have && have.status !== 'todo' && have.status !== 'rejected') fail(409, 'duplicate_listing', `${p.name} is already ${have.status === 'live' ? 'listed' : 'being listed'} on ${site}.`)
       listingId = have ? have.id : Number(run(db, 'insert into listings (product, site, site_name, submit_url, created_at) values (?,?,?,?,?)', p.id, site, site, null, now).lastInsertRowid)
     }
@@ -412,6 +414,23 @@ export function decideTask(db, now, actor, id, { approve, reason }) {
 
 /* --------------------------------------------------------------- listings --- */
 
+/** A site with no free way in costs money: nobody takes it until the owner has said yes to that cost. */
+const costOf = (l) => siteCost(siteInfo(l))
+const needPaidOk = (l) => {
+  const c = costOf(l)
+  if (c?.paidOnly && !l.paid_ok_at) fail(403, 'needs_owner_ok', `${costLabel(c)}. It can be taken once the owner approves the cost.`)
+}
+/** The owner approves (or takes back) the cost of a paid listing. Only then can a member take it. */
+export function setListingPaidOk(db, now, actor, id, ok) {
+  needOwner(actor)
+  const l = one(db, 'select * from listings where id = ?', Number(id)) ?? fail(404, 'not_found', 'No such listing.')
+  const c = costOf(l)
+  if (!c?.paidOnly) fail(400, 'not_paid', 'This site has a free listing: nothing to approve.')
+  if (!ok && l.status !== 'todo' && l.status !== 'rejected') fail(409, 'in_progress', 'Someone is already listing it.')
+  run(db, 'update listings set paid_ok_at = ?, paid_ok_by = ? where id = ?', ok ? now : null, ok ? actor.id : null, l.id)
+  audit(db, now, actor.id, ok ? 'listing.cost_ok' : 'listing.cost_ok_removed', l.id, { site: l.site, product: l.product, cost: c.priceText, usd: c.priceUsd })
+  return { ok: true }
+}
 export function listListings(db, actor, { product: p } = {}) {
   need(actor, 'listings')
   const rows = p ? all(db, 'select * from listings where product = ? order by status, site', String(p)) : all(db, 'select * from listings order by product, status, site')
@@ -420,8 +439,12 @@ export function listListings(db, actor, { product: p } = {}) {
     const t = who.get(l.task_id)
     // The tracker's four stages: to do (open or being listed) -> submitted -> live -> dead (gone from the site twice).
     const stage = l.check_state === 'gone' ? 'dead' : l.status === 'live' ? 'live' : l.status === 'submitted' ? 'submitted' : 'todo'
-    return { id: l.id, product: l.product, site: l.site, siteName: l.site_name || l.site, submitUrl: l.submit_url, kind: l.kind, source: l.source, status: l.status, stage, liveSince: l.live_since ?? null, deadAt: l.dead_at ?? null, taskId: l.task_id, liveUrl: l.live_url, mine: t?.assignee_id === actor.id, claimedBy: t ? t.name : null, check: l.check_at ? { at: l.check_at, state: l.check_state, note: l.check_note, dofollow: l.dofollow == null ? null : !!l.dofollow } : null }
+    return { id: l.id, product: l.product, site: l.site, siteName: l.site_name || l.site, submitUrl: l.submit_url, kind: l.kind, source: l.source, status: l.status, stage, liveSince: l.live_since ?? null, deadAt: l.dead_at ?? null, taskId: l.task_id, liveUrl: l.live_url, mine: t?.assignee_id === actor.id, claimedBy: t ? t.name : null, ...costView(l), check: l.check_at ? { at: l.check_at, state: l.check_state, note: l.check_note, dofollow: l.dofollow == null ? null : !!l.dofollow } : null }
   })
+}
+const costView = (l) => {
+  const c = costOf(l)
+  return { cost: c ? { type: c.type, priceText: c.priceText, priceUsd: c.priceUsd, label: costLabel(c) } : null, needsOwnerOk: !!c?.paidOnly && !l.paid_ok_at, paidOkAt: l.paid_ok_at ?? null, rank: siteInfo(l)?.rank ?? null }
 }
 /** Adds listing targets (from the MARKETING folder import or by hand). A site+product pair that exists is skipped. */
 export function addListings(db, now, actor, rows) {
@@ -447,6 +470,7 @@ export function claimListing(db, now, actor, id) {
   need(actor, 'listings')
   const l = one(db, 'select * from listings where id = ?', Number(id)) ?? fail(404, 'not_found', 'No such listing.')
   if (l.status !== 'todo' && l.status !== 'rejected') fail(409, 'duplicate_listing', `Someone already has ${l.site}.`)
+  needPaidOk(l)
   return tx(db, () => {
     const p = productById(l.product)
     const tid = Number(run(db, "insert into tasks (template, title, product, site, details, assignee_id, created_by, created_at, listing_id) values ('listing',?,?,?,?,?,?,?,?)", `List ${p?.name ?? l.product} on ${l.site_name || l.site}`, l.product, l.site, l.submit_url ? `Submit here: ${l.submit_url}` : '', actor.id, actor.id, now, l.id).lastInsertRowid)
@@ -890,7 +914,7 @@ export function myHome(db, now, actor) {
 }
 /** Recent events for the live feed and toasts. A member gets their own; a lead and the owner get the team's task events. */
 function recentEvents(db, actor, onlyMemberId) {
-  const names = { 'task.approve': 'Task approved', 'task.reject': 'Task sent back', 'task.submit': 'Proof sent in', 'task.assign': 'Task assigned', 'payout.paid': 'Payout paid', 'member.join': 'Joined the team', 'listing.verified': 'Listing checked: live', 'listing.lost': 'Listing gone from its site' }
+  const names = { 'task.approve': 'Task approved', 'task.reject': 'Task sent back', 'task.submit': 'Proof sent in', 'task.assign': 'Task assigned', 'payout.paid': 'Payout paid', 'member.join': 'Joined the team', 'listing.cost_ok': 'Listing cost approved', 'listing.verified': 'Listing checked: live', 'listing.lost': 'Listing gone from its site' }
   const rows = all(db, `select a.id, a.ts, a.action, a.target, a.actor_id from audit a where a.action in (${Object.keys(names).map(() => '?').join(',')}) order by a.id desc limit 200`, ...Object.keys(names))
   const out = []
   for (const r of rows) {

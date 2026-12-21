@@ -72,8 +72,10 @@ test('listing catalog: no duplicate sites; token sites only for products with to
   const cg = CATALOG.sites.find((s) => s.id === 'coingecko')
   const fitsCg = PRODUCTS.filter((p) => fits(cg, p)).map((p) => p.id).sort()
   assert.deepEqual(fitsCg, ['gullycore', 'kre8'])
-  const l2 = CATALOG.sites.find((s) => s.id === 'l2beat')
-  assert.deepEqual(PRODUCTS.filter((p) => fits(l2, p)), []) // Morion is not live yet
+  // Morion is not live yet: L2BEAT is off the board (left out with the reason, 2026-12-21 research) until mainnet
+  assert.equal(CATALOG.sites.find((s) => s.id === 'l2beat'), undefined)
+  assert.match(CATALOG.notRecommended.find((n) => n.name === 'L2BEAT').reason, /testnet|not live/i)
+  assert.deepEqual(PRODUCTS.filter((p) => CATALOG.sites.some((s) => s.fits.includes('l2') && fits(s, p))), [])
 })
 
 test('X post: author must be the linked handle, newer than the task, carry the link; held 7 days, then paid', async () => {
