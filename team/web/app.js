@@ -1725,7 +1725,8 @@ async function pageClaims() {
   const intro = 'Approved payouts you claim yourself. You pay the gas; the money goes only to the wallet in your line.'
   if (!d.connected) {
     return `${head('Claim payouts', intro)}
-    <div class="card"><h2>${ic('gift')}Your claims</h2><div class="note warn">${ic('circle-alert')}<span><b>Not connected.</b> ${esc(d.why)}</span></div></div>
+    <div class="grid split"><div class="stack"><div class="card"><h2>${ic('gift')}Your claims</h2><div class="note warn">${ic('circle-alert')}<span><b>Not connected.</b> ${esc(d.why)}</span></div></div></div>
+    <div class="stack"><div class="card">${chart('c-claimed', 'Claimed by you (USDC)', [], { unit: 'usd', x: 'month', emptyLine: 'Not connected: nothing is read until the claims contract is set.' }).replace(/<span class="n mono">[^<]*<\/span>/, '<span class="n mono" style="white-space:nowrap">Not read</span>')}</div></div></div>
     ${owner ? `<div class="card"><h2>${ic('upload')}Claims rounds</h2>${empty('Rounds can be added once the contract is deployed and set on the server (TEAM_CLAIMS_CONTRACT).')}</div>` : ''}`
   }
   const rows = d.claims.map((c, i) => `<div class="item claimrow"><span class="ic">${ic(c.state === 'claimed' ? 'check' : 'gift')}</span><span class="grow"><span class="t">${amountText(c)} <span class="muted">· Round ${c.roundId}${c.label ? `, ${esc(c.label)}` : ''}</span></span><span class="s">To <code title="${esc(c.account)}">${short(c.account)}</code> · ${c.state === 'soon' && c.start ? 'opens ' + fmtTime(c.start * 1000) : 'ends ' + fmtTime(c.end * 1000)}</span></span><span class="row cact">${claimChip(c.state)}${c.state === 'open' ? `<button class="btn pri sm" data-claim="${i}">${ic('wallet')}Claim</button>` : c.state === 'not_read' ? `<a class="btn sm" href="/claims" data-link>${ic('refresh-cw')}Read again</a>` : ''}</span></div>`)
@@ -1747,7 +1748,7 @@ async function pageClaims() {
       <div class="form" style="margin-top:14px"><label class="f">Round file (team-claims-round-N.json from claims-round.mjs)<input type="file" name="roundfile" accept="application/json,.json"></label><button class="btn" data-claimsadd>${ic('upload')}Check and add</button>
       <p class="hint">The portal rebuilds every line from the contract's leaf encoding and checks every proof before it stores the round. The Safe batch file is signed in the Marketing Safe, not here.</p></div></div>` : ''}
   </div><div class="stack">
-    <div class="card">${chart('c-claimed', 'Claimed by you, by round end (USDC)', series, { unit: 'usd', x: 'month', emptyLine: 'Nothing claimed yet. Each claim shows here once it is on chain.' })}</div>
+    <div class="card">${chart('c-claimed', 'Claimed by you (USDC)', series, { unit: 'usd', x: 'month', emptyLine: 'Nothing claimed yet. Each claim shows here once it is on chain.' })}</div>
     <div class="card"><h2>${ic('shield-check')}How a claim works</h2><div class="list">
       <div class="item"><span class="ic">${ic('wallet')}</span><span><span class="t">Connect any wallet</span><span class="s">The money still goes to the wallet in your line.</span></span></div>
       <div class="item"><span class="ic">${ic('scan')}</span><span><span class="t">We test it first</span><span class="s">The claim is simulated before your wallet opens.</span></span></div>
