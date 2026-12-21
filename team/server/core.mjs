@@ -607,7 +607,20 @@ export function balance(db, now, memberId) {
     if (r.points > 0 && r.kind !== 'payout_return' && r.ts > cut) onHold += r.points
   }
   const available = Math.max(0, total - onHold)
-  return { total, onHold, available, rate: s.rate_usd_per_point, availableCents: Math.floor(available * s.rate_usd_per_point * 100 + 1e-6), holdDays: s.hold_days, minPayoutCents: Math.round(s.min_payout_usd * 100) }
+  // When the points on hold become payable: one entry per Pacific day, soonest first.
+  const rel = new Map()
+  for (const r of rows) if (r.points > 0 && r.kind !== 'payout_return' && r.ts > cut) {
+    const at = r.ts + s.hold_days * DAY
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(at)
+    const e = rel.get(day) ?? { day, at, points: 0 }
+    e.points += r.points
+    e.at = Math.min(e.at, at)
+    rel.set(day, e)
+  }
+  const releases = [...rel.values()].sort((a, b) => a.at - b.at)
+  const availableCents = Math.floor(available * s.rate_usd_per_point * 100 + 1e-6)
+  const capMonthCents = Math.round(s.cap_payout_month_usd * 100)
+  return { total, onHold, available, rate: s.rate_usd_per_point, availableCents, holdDays: s.hold_days, minPayoutCents: Math.round(s.min_payout_usd * 100), capMonthCents, expectedCents: capMonthCents > 0 ? Math.min(availableCents, capMonthCents) : availableCents, releases }
 }
 export function myPoints(db, now, actor) {
   need(actor, 'points')

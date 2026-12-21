@@ -1,7 +1,6 @@
 // Gully Labs team portal, browser side. No framework and no build: ES modules, the Gully Live UI kit for stats, charts
 // and toasts, Lucide for icons. Every page has its own URL; the server answers the same index.html for each.
 import { ICONS, createElement } from '/vendor/lucide.js'
-import '/vendor/gully-live-ui/gl-stat.js'
 import uPlot from '/vendor/uplot/uPlot.esm.js'
 import { toast } from '/vendor/gully-live-ui/gl-actions.js'
 
@@ -112,13 +111,84 @@ const themeBtn = () => {
   const [, label, icon] = THEMES.find((x) => x[0] === t)
   return `<button type="button" class="icon-btn" data-themecycle aria-label="Theme: ${label}. Switch to ${THEMES.find((x) => x[0] === THEME_NEXT[t])[1]}" title="Theme: ${label}">${ic(icon)}</button>`
 }
-const navGroups = (badges) => groups().map(([g, items]) => `<div class="ng ${g === 'Help' ? 'ng-help' : ''}" role="group" aria-label="${g}"><span class="gh" aria-hidden="true">${g}</span>${items.map((n) => navLink(n, badges[n[0]])).join('')}</div>`).join('')
+// A group folds into one row with a flyout when the rail would not fit the window (short laptop screens): the rail
+// never gets its own scrollbar. The group holding the open page never folds.
+const GROUP_ICON = { Work: 'layout-dashboard', Pay: 'coins', Admin: 'shield', Help: 'circle-help' }
+const navGroups = (badges, fold = false) =>
+  groups()
+    .map(([g, items]) => {
+      const n = items.reduce((a, it) => a + (Number(badges[it[0]]) || 0), 0)
+      const btn = fold ? `<button type="button" class="gb" data-gfold="${g}" aria-expanded="false" aria-haspopup="true" title="${g}">${ic(GROUP_ICON[g] ?? 'layers')}<span class="l">${g}</span>${n ? `<span class="n">${n}</span>` : ''}${ic('chevron-right', 'gc')}</button>` : ''
+      return `<div class="ng ${g === 'Help' ? 'ng-help' : ''}" role="group" aria-label="${g}" data-g="${g}"><span class="gh" aria-hidden="true">${g}</span>${btn}${items.map((it) => navLink(it, badges[it[0]])).join('')}</div>`
+    })
+    .join('')
+function fitRail() {
+  const rail = $('.rail')
+  closeFly()
+  if (!rail || getComputedStyle(rail).display === 'none') return
+  $$('.ng.fold', rail).forEach((g) => g.classList.remove('fold'))
+  const over = () => rail.scrollHeight > rail.clientHeight + 1
+  if (!over()) return
+  const cand = $$('.ng', rail).filter((g) => getComputedStyle(g).display !== 'none' && !g.querySelector('a[aria-current="page"]') && g.querySelectorAll('a').length > 1).reverse()
+  for (const g of cand) {
+    g.classList.add('fold')
+    if (!over()) break
+  }
+}
+function closeFly(focusBack) {
+  const f = $('.fly')
+  if (!f) return
+  const b = $(`.gb[data-gfold="${f.dataset.g}"]`)
+  b?.setAttribute('aria-expanded', 'false')
+  f.remove()
+  if (focusBack) b?.focus()
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-gfold]')
+  if (!b) {
+    if (!e.target.closest('.fly')) closeFly()
+    return
+  }
+  const open = $('.fly')?.dataset.g === b.dataset.gfold
+  closeFly()
+  if (open) return
+  const g = b.closest('.ng')
+  const r = b.getBoundingClientRect()
+  const f = document.createElement('div')
+  f.className = 'fly'
+  f.dataset.g = b.dataset.gfold
+  f.setAttribute('role', 'menu')
+  f.setAttribute('aria-label', b.dataset.gfold)
+  f.innerHTML = `<span class="fh">${b.dataset.gfold}</span>${$$('a', g).map((a) => a.outerHTML.replace('<a ', '<a role="menuitem" ')).join('')}`
+  document.body.append(f)
+  const h = f.offsetHeight
+  f.style.left = `${Math.round(($('.rail')?.getBoundingClientRect().right ?? r.right) + 8)}px`
+  f.style.top = `${Math.round(Math.max(8, Math.min(r.top - 8, innerHeight - h - 8)))}px`
+  b.setAttribute('aria-expanded', 'true')
+  $('a', f)?.focus()
+})
+document.addEventListener('keydown', (e) => {
+  const f = $('.fly')
+  if (!f) return
+  if (e.key === 'Escape') return closeFly(true)
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault()
+    const items = $$('a', f)
+    const i = items.indexOf(document.activeElement)
+    items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus()
+  }
+})
+let fitT = 0
+addEventListener('resize', () => {
+  clearTimeout(fitT)
+  fitT = setTimeout(fitRail, 60)
+})
 function frame(inner) {
   const badges = { tasks: state.badges.toReview, payouts: state.badges.payoutsWaiting }
   const who = `<a class="who" href="/me" data-link ${isCurrent('/me') ? 'aria-current="page"' : ''} title="Me">${avatar(whoName(), true)}<span class="wn"><b>${esc(whoName())}</b><small>${ROLE[state.me.role]}</small></span></a>`
   return `<div class="app">
   <aside class="rail"><a class="brand" href="/" data-link aria-label="Gully Labs team, Today"><img src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" class="logo on-dark"><img src="/brand/marks/labs-logotype-color.svg" alt="" class="logo on-light"><img src="/brand/marks/labs-mark-reversed.svg" alt="" class="mark on-dark"><img src="/brand/marks/labs-mark-color.svg" alt="" class="mark on-light"><span>Team</span></a>
-    <nav class="nav" aria-label="Main">${navGroups(badges)}</nav>
+    <nav class="nav" aria-label="Main">${navGroups(badges, true)}</nav>
     <div class="rail-foot">${who}<div class="foot-row">${themeBtn()}<a class="icon-btn help-ic" href="/terms" data-link aria-label="Ambassador terms" title="Ambassador terms">${ic('book-open')}</a><a class="icon-btn help-ic" href="mailto:team@gullylabs.xyz" aria-label="Help" title="Help">${ic('mail')}</a><button type="button" class="icon-btn" data-railmini aria-label="${document.documentElement.dataset.rail === 'mini' ? 'Show the full menu' : 'Show icons only'}" title="${document.documentElement.dataset.rail === 'mini' ? 'Show the full menu' : 'Show icons only'}">${ic(document.documentElement.dataset.rail === 'mini' ? 'chevron-right' : 'chevron-left')}</button><button class="icon-btn" data-signout aria-label="Sign out" title="Sign out">${ic('log-out')}</button></div></div>
   </aside>
   <div class="page"><header class="top"><a href="/" data-link aria-label="Gully Labs team, Today"><img src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" class="logo on-dark"><img src="/brand/marks/labs-logotype-color.svg" alt="" class="logo on-light"></a><a class="top-who" href="/me" data-link aria-label="Me: ${esc(whoName())}, ${ROLE[state.me.role]}">${avatar(whoName(), true)}</a></header>
@@ -143,6 +213,7 @@ document.addEventListener('click', (e) => {
     m.title = m.getAttribute('aria-label')
     m.innerHTML = ic(mini ? 'chevron-right' : 'chevron-left')
     requestAnimationFrame(redrawCharts)
+    fitRail()
   }
 })
 document.documentElement.dataset.rail = localStorage.getItem('team-rail') === 'mini' ? 'mini' : ''
@@ -229,9 +300,9 @@ function chart(id, title, series, { kind = 'bars', unit = '', height = 160, x = 
   // An all-zero range draws no axes: one flat line and one sentence, so a chart is never an empty 0 to 1 grid.
   if (!sum) {
     charts.delete(id)
-    return `<figure class="uc uc-none"><figcaption><span class="t">${esc(title)}</span><span class="n mono">${fmtUnit(0, unit)}</span></figcaption><svg class="flat" viewBox="0 0 200 8" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="4" x2="200" y2="4"/></svg><p class="uc-empty">${ic('chart-bar')}${esc(emptyLine)}</p></figure>`
+    return `<figure class="uc uc-none" data-live><figcaption><span class="t">${esc(title)}</span><span class="n mono">${fmtUnit(0, unit)}</span></figcaption><svg class="flat" viewBox="0 0 200 8" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="4" x2="200" y2="4"/></svg><p class="uc-empty">${ic('chart-bar')}${esc(emptyLine)}</p></figure>`
   }
-  return `<figure class="uc"><figcaption><span class="t">${esc(title)}</span><span class="n mono">${fmtUnit(sum, unit)}</span></figcaption>
+  return `<figure class="uc" data-live><figcaption><span class="t">${esc(title)}</span><span class="n mono">${fmtUnit(sum, unit)}</span></figcaption>
   <div class="uc-plot" id="${id}" style="height:${height}px" aria-hidden="true"><div class="sk" style="height:100%"></div></div>
   <table class="sr-only"><caption>${esc(title)}</caption><tbody>${series.map(([k, v]) => `<tr><th>${fx(k)}</th><td>${fmtUnit(v, unit)}</td></tr>`).join('')}</tbody></table></figure>`
 }
@@ -303,7 +374,6 @@ const redrawCharts = () => [...charts.keys()].forEach((id) => drawChart(id, char
 // The last 30 Pacific days as [day, value], from a { day: value } map: a sparse set still draws a full chart.
 const days30 = (map) => Array.from({ length: 30 }, (_, i) => laDay(Date.now() - (29 - i) * 86_400_000)).map((d) => [d, map[d] ?? 0])
 const total = (s) => s.reduce((a, [, v]) => a + v, 0)
-const stat = (label, value, spark, attrs = '') => `<gl-stat label="${esc(label)}" value="${value}" ${spark ? `spark="${spark.map(([, v]) => v).join(',')}"` : ''} ${attrs}></gl-stat>`
 
 function dialog(title, body, footer) {
   let d = $('#dlg')
@@ -410,8 +480,32 @@ function nextUp(next, home) {
   <h2 id="nx-h">${esc(next.title)}</h2><div class="s row">${pmark(next.product)}<span>${esc(product(next.product).name)}</span><span class="chip">${ic(ti)}${tl}</span></div>${stepper(next)}
   <div class="row"><button class="btn pri grow" data-task="${next.id}">${ic('upload')}${label}</button>${home.tasks.open + home.tasks.rejected > 1 ? `<a class="btn" href="/tasks" data-link>${ic('arrow-right')}${home.tasks.open + home.tasks.rejected - 1} more</a>` : ''}</div></section>`
 }
-// A small stat tile: label, number, one line under it, and a 7-day sparkline when the week has data.
-const tile = (icon, label, value, sub, series, cls = '') => `<div class="card tile ${cls}"><span class="k">${ic(icon)}${label}</span><b class="big">${value}</b>${series && total(series) ? sparkSvg(series.map(([, v]) => v), label) : ''}<small>${sub}</small></div>`
+// The stat tile, same anatomy as the Command Center KPI tile: icon and label, the figure with a sparkline, one foot line.
+// The figure counts up once on first draw. A series with no data draws a slim dashed line, never an empty chart.
+const tile = (icon, label, value, sub, series, cls = '', fmt = 'int') => {
+  const n = typeof value === 'number' ? value : null
+  const shown = n == null ? value : fmt === 'usd' ? usd(Math.round(n * 100)) : n.toLocaleString('en-US')
+  const spk = series ? (total(series) ? sparkSvg(series.map(([, v]) => v), label) : '<span class="flat-s" aria-hidden="true"></span>') : ''
+  return `<div class="card tile kpi ${cls}" ${series ? 'data-live' : ''}><span class="k">${ic(icon)}<span class="kl">${label}</span></span><span class="kpi-m"><b class="big mono" ${n != null ? `data-count="${n}" data-fmt="${fmt}"` : ''}>${shown}</b>${spk}</span><small>${sub}</small></div>`
+}
+// gl-stat callers now draw the same tile (one family across the portal)
+const stat = (label, value, spark, attrs = '') => tile(STAT_ICON[label] ?? 'activity', esc(label), value, spark ? (total(spark) ? 'Last 30 days' : 'None in the last 30 days') : '', spark ? spark.slice(-14) : null, '', /unit="usd"/.test(attrs) ? 'usd' : 'int')
+const STAT_ICON = { 'Tasks approved': 'circle-check', 'Link clicks': 'link', 'Verified sign-ups': 'log-in', 'Paid out': 'wallet', Points: 'coins', Keywords: 'search', 'In the top 10': 'trending-up', 'Page fixes open': 'circle-check', 'Backlinks live': 'link', Employees: 'users', Ambassadors: 'megaphone', 'Unmatched transfers': 'circle-alert' }
+function countUp() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  for (const el of $$('[data-count]')) {
+    const to = Number(el.dataset.count)
+    if (!to) continue
+    const f = el.dataset.fmt === 'usd' ? (v) => usd(Math.round(v * 100)) : (v) => Math.round(v).toLocaleString('en-US')
+    const t0 = performance.now()
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 600)
+      el.textContent = f(k === 1 ? to : to * (1 - Math.pow(1 - k, 3)))
+      if (k < 1 && el.isConnected) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  }
+}
 function sparkSvg(vals, label) {
   const hi = Math.max(...vals, 1)
   const w = 96
@@ -569,7 +663,7 @@ async function openTask(id) {
     <div class="row">${chip(t.status)}<span class="chip">${ic(ti)}${tl}</span>${pchip(t.product)}${t.site ? `<span class="chip">${ic('globe')}${esc(t.site)}</span>` : ''}${t.dueAt ? `<span class="chip ${t.overdue ? 'bad' : ''}">${ic('calendar')}Due ${fmtTime(t.dueAt)}</span>` : ''}</div>
     ${t.details ? `<p style="white-space:pre-wrap">${esc(t.details)}</p>` : ''}${text}
     ${t.rejectReason ? `<div class="note warn">${ic('circle-alert')}<div><b>Sent back.</b> ${esc(t.rejectReason)}</div></div>` : ''}
-    ${t.proofUrl ? `<div><b>Proof</b><div class="copy"><a href="${esc(t.proofUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.proofUrl)}</a></div>${t.proofNote ? `<p class="muted">${esc(t.proofNote)}</p>` : ''}${t.proofFile ? `<a href="${t.proofFile}" target="_blank" rel="noopener"><img src="${t.proofFile}" alt="Proof screenshot" style="max-width:100%;border-radius:8px;border:1px solid var(--line);margin-top:8px"></a>` : ''}</div>` : ''}
+    ${t.proofUrl ? `<div><b>Proof</b><div class="copy"><a href="${esc(t.proofUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.proofUrl)}</a></div>${t.proofNote ? `<p class="muted">${esc(t.proofNote)}</p>` : ''}${t.proofFile ? `<a href="${t.proofFile}" target="_blank" rel="noopener"><img src="${t.proofFile}" alt="Proof screenshot" style="max-width:100%;border-radius:var(--r-m);border:1px solid var(--line);margin-top:8px"></a>` : ''}</div>` : ''}
     ${canProof ? `<div class="form" id="proof"><label class="f">${isPost ? 'Posted at' : 'Proof link'}<input name="url" type="url" inputmode="url" placeholder="https://" required></label><label class="f">Screenshot, if it helps<input name="file" type="file" accept="image/png,image/jpeg,image/webp" data-preview><span class="hint">PNG, JPEG or WebP, 2 MB at most.</span></label><img class="preview" alt="Screenshot preview" hidden><label class="f">Note<input name="note" maxlength="1000"></label></div>` : ''}
     ${canReview ? `<label class="f" id="why">Reason, if you send it back<input name="reason" maxlength="500"></label>` : ''}
     ${!t.assigneeId && t.status === 'open' ? `<p class="muted">Nobody has this task yet.</p>` : ''}
@@ -800,7 +894,10 @@ async function pageShare() {
     const inner = items.length ? items.slice(0, 6).map((a) => `<div class="item"><span class="ic">${ic(icon)}</span><span><span class="t">${esc(a.title)}</span><span class="s">${pmark(a.product)}${esc(product(a.product).name)}</span>${a.body ? `<p class="post" style="margin-top:6px">${esc(a.body)}</p>` : ''}</span>${a.kind === 'post' ? copyBtn(a.body ?? '', 'Copy') : a.file ? `<a class="btn sm" href="${esc(a.file)}" download>${ic('download')}Download</a>` : ''}</div>`).join('') : `<p class="muted" style="padding:8px 4px">No ${label.toLowerCase()} yet.</p>`
     return `<div class="card"><h2>${ic(icon)}${label}</h2><div class="list">${inner}</div></div>`
   })
+  const clicks = total(clicks30)
+  const sig = links.filter((l) => l.signupsConnected)
   return `${head('Share kit', 'Your own link for each product, and what to post with it.')}${howto('share')}
+  <div class="grid kpis">${tile('link', 'Clicks', clicks, clicks ? '30 days, chart below' : 'None in 30 days')}${tile('log-in', 'Sign-ups', sig.length ? sig.reduce((a, l) => a + l.signups, 0) : 'Not connected', sig.length ? `${sig.reduce((a, l) => a + l.verified, 0)} verified` : 'No product reports sign-ups yet')}${tile('share-2', 'Links', links.length, `${links.filter((l) => l.clicks).length} with clicks`)}</div>
   <div class="stack"><div class="grid split"><div class="card"><h2>${ic('link')}Your links</h2><div class="scroll"><table><thead><tr><th>Product</th><th>Link</th><th class="num">Clicks</th><th class="num">Sign-ups, verified / all</th><th></th></tr></thead>${body12(linkRows)}</table></div>${moreBtn(linkRows.length)}</div>
   <div class="card">${chart('c-clicks', 'Clicks on your links, 30 days', clicks30, { kind: 'area' })}</div></div>
   ${productFilter('/share', [...new Set(assets.map((a) => a.product))], sel)}
@@ -808,36 +905,87 @@ async function pageShare() {
 }
 
 /* ------------------------------------------------------------------ points */
-const SOON_WHY = 'Payouts start once the Gully Labs marketing Safe is live on Base and counsel signs the ambassador terms. Your points keep counting.'
+const SOON_WHY = 'Payouts open once the marketing Safe is live on Base and counsel signs the terms.'
 const txLink = (h) => (h ? `<a class="mono" href="https://basescan.org/tx/${esc(h)}" target="_blank" rel="noopener noreferrer">${short(h)}${ic('external-link')}</a>` : '')
 const payRows = (list) => list.map((r) => `<tr><td>${esc(r.month ?? '')}</td><td>${r.kind === 'fixed' ? 'Monthly pay' : `${r.points} points`}</td><td class="num">${usd(r.cents)}</td><td>${chip(r.status === 'ready' ? 'sent' : r.status, r.status === 'ready' ? 'In this month’s run' : undefined)}</td><td>${txLink(r.txHash)}</td></tr>`)
 const payTable = (rows) => (rows.length ? `<div class="scroll"><table><thead><tr><th>Month</th><th>For</th><th class="num">USDC</th><th>Status</th><th>Transaction</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('No payouts yet. Paid lines show here with their Base transaction.'))
 const walletChip = (w) => (!w.wallet ? `<span class="chip warn">${ic('wallet')}No payout wallet</span>` : w.coolingOff ? `<span class="chip warn">${ic('clock')}Payable from ${fmtTime(w.payableFrom)}</span>` : `<span class="chip good">${ic('badge-check')}Signed, ${short(w.wallet)}</span>`)
+// Payout wallet card (Command Center wallet-card anatomy): Base mark and name, the address, its proof state, one action.
+function walletCard(w, { id = '' } = {}) {
+  const state = !w.wallet ? ['No wallet yet', 'warn', 'wallet'] : w.coolingOff ? [`Payable from ${fmtDay(w.payableFrom)}`, 'warn', 'clock'] : ['Signed by you', 'good', 'badge-check']
+  return `<section class="card wcard" ${id ? `id="${id}"` : ''} aria-labelledby="wc-h"><div class="wc-h"><img src="/brand/marks/chain-base.svg" alt="" width="20" height="20" class="pmark"><h2 id="wc-h">Payout wallet</h2>${tip('Signing a message is free and moves nothing. A new wallet is paid 48 hours after the change, and you get an email. Nobody from Gully Labs will ever ask for your recovery phrase.', 'About the wallet proof')}<span class="chip ${state[1]} sp">${ic(state[2])}${state[0]}</span></div>
+  ${w.wallet ? `<div class="copy addr"><code title="${esc(w.wallet)}">${esc(w.wallet)}</code>${copyBtn(w.wallet)}</div>` : `<p class="wc-none">USDC on Base goes to a wallet you prove is yours. One free signature, no transaction.</p>`}
+  <div class="row wc-a"><button class="btn ${w.wallet ? '' : 'pri'}" data-wconnect>${ic('wallet')}${w.wallet ? 'Change wallet' : 'Add wallet'}</button><button class="btn ghost" data-wmanual>${ic('pencil')}Sign by hand</button></div></section>`
+}
+// The release line: today on the left, the end of the hold on the right. Each dot is a day when points on hold become
+// ready to pay, sized by how many. The same drawing idea as the day line on Today.
+function releaseLine(b) {
+  const span = b.holdDays * 86_400_000
+  const now = Date.now()
+  const max = Math.max(1, ...b.releases.map((r) => r.points))
+  const dots = b.releases.map((r) => {
+    const x = Math.max(2, Math.min(98, ((r.at - now) / span) * 100))
+    const sz = 8 + Math.round((r.points / max) * 8)
+    return `<span class="rl-d" style="left:${x.toFixed(1)}%;width:${sz}px;height:${sz}px" title="${r.points} points ready ${fmtDay(r.at)}"></span>`
+  })
+  const end = fmtDay(now + span)
+  return `<div class="rl" role="img" aria-label="${b.releases.length ? b.releases.map((r) => `${r.points} points ready ${fmtDay(r.at)}`).join(', ') : 'Nothing on hold'}"><span class="rl-a"></span>${dots.join('')}<span class="rl-t"><span>Today</span><span>${end}</span></span></div>`
+}
 async function pagePoints() {
   const [p, mine] = await Promise.all([api('/api/points'), api('/api/me/pay')])
   const b = p.balance
   const KIND = { signup: 'Verified sign-up', post: 'Approved post', listing: 'Approved listing', adjust: 'Adjustment', payout: 'Moved to a payout run', payout_return: 'Returned, run cancelled' }
-  const ledger = p.ledger.map((r) => `<tr><td>${fmtDay(r.ts)}</td><td>${KIND[r.kind] ?? esc(r.kind)}${r.note ? ` <span class="muted">(${esc(r.note)})</span>` : ''}</td><td class="num" style="color:${r.points < 0 ? 'var(--bad)' : 'inherit'}">${r.points > 0 ? '+' : ''}${r.points}</td></tr>`)
+  const KIC = { signup: 'log-in', post: 'message-circle', listing: 'globe', adjust: 'pencil', payout: 'wallet', payout_return: 'refresh-cw' }
+  const ledger = p.ledger.map((r) => `<tr><td class="mono">${fmtDay(r.ts)}</td><td><span class="cell">${ic(KIC[r.kind] ?? 'activity')}${KIND[r.kind] ?? esc(r.kind)}${r.note ? ` <span class="muted">${esc(r.note)}</span>` : ''}</span></td><td class="num ${r.points < 0 ? 'neg' : 'pos'}">${r.points > 0 ? '+' : ''}${r.points}</td></tr>`)
   const perDay = {}
   for (const r of p.ledger.filter((x) => x.points > 0)) perDay[laDay(r.ts)] = (perDay[laDay(r.ts)] ?? 0) + r.points
-  const noRate = !(b.rate > 0)
-  const payCard = !p.payoutsOpen
-    ? `<span class="chip warn">${ic('clock')}Payouts open soon</span><p class="hint">${SOON_WHY}</p>`
-    : noRate
-      ? `<span class="chip warn">${ic('clock')}No points rate set yet</span><p class="hint">Your points keep counting.</p>`
-      : `<div class="big">${usd(b.availableCents)}</div><p class="hint">Ready for the next monthly run. One point is $${b.rate}; minimum ${usd(b.minPayoutCents)}.</p>`
-  return `${head('Points and pay', 'Points come from verified sign-ups and approved posts or listings. Pay is USDC on Base.')}${howto('points')}
-  <div class="stack"><div class="grid g3">
-    <div class="card stack"><h2>${ic('coins')}Your points</h2><div class="big">${b.total.toLocaleString('en-US')}</div><div class="row"><span class="chip warn">${ic('clock')}${b.onHold} on hold, ${b.holdDays} days</span><span class="chip good">${ic('check')}${b.available} ready</span></div></div>
-    <div class="card stack"><h2>${ic('wallet')}Next payout</h2>${payCard}</div>
-    <div class="card stack"><h2>${ic('shield-check')}Payout wallet</h2><div>${walletChip(mine)}</div><a class="btn" href="/me" data-link>${ic('pencil')}${mine.wallet ? 'Change wallet' : 'Add wallet'}</a></div>
+  const d30 = days30(perDay)
+  const d14 = d30.slice(-14)
+  const week = total(d30.slice(-7))
+  const next = b.releases[0]
+  const sw = p.switch ?? { open: p.payoutsOpen, steps: [] }
+  const done = sw.steps.filter((x) => x.ok).length
+  const rateSet = b.rate > 0
+  const both = b.available + b.onHold
+  const readyPct = both > 0 ? Math.round((b.available / both) * 100) : 0
+  const monthName = new Intl.DateTimeFormat('en-US', { timeZone: LA, month: 'long' }).format(Date.now())
+    const expSub = !rateSet ? 'Points keep counting until the owner sets a rate' : !b.available ? 'No ready points yet' : b.expectedCents < b.minPayoutCents ? `Under the ${usd(b.minPayoutCents)} minimum, so it waits` : `${b.available.toLocaleString('en-US')} ready points at $${b.rate} each${b.capMonthCents && b.availableCents > b.capMonthCents ? ', at the monthly cap' : ''}`
+  const status = sw.open ? ['Payouts are open', `Ready points go into the ${monthName} run.`, chip('active', 'Open')] : [`${sw.steps.length - done} ${sw.steps.length - done === 1 ? 'step' : 'steps'} before payouts open`, 'Your points keep counting meanwhile.', '']
+  const steps = sw.steps.map((x) => `<li class="${x.ok ? 'ok' : ''}">${ic(x.ok ? 'check' : 'clock')}<span>${esc(x.label)}${x.key === 'base' && !x.read ? ' <span class="muted">(not read yet)</span>' : ''}</span></li>`).join('')
+  const pays = payRows(mine.payouts)
+  return `${head('Points and pay', `Points turn into USDC on Base once a month. ${b.holdDays} days on hold first.`)}${howto('points')}
+  <div class="grid kpis">
+    ${tile('coins', 'Points', b.total, week ? `+${week} in the last 7 days` : 'None in the last 7 days', d14)}
+    <div class="card tile kpi split-t" data-live><span class="k">${ic('clock')}<span class="kl">Ready and on hold</span></span>
+      <div class="sbar" role="img" aria-label="${b.available} ready, ${b.onHold} on hold">${both ? `<i class="r" style="--w:${readyPct}%"></i><i class="h" style="--w:${100 - readyPct}%"></i>` : ''}</div>
+      <span class="sbar-l"><span><i class="dot r"></i>Ready <b class="mono">${b.available.toLocaleString('en-US')}</b></span><span><i class="dot h"></i>On hold <b class="mono">${b.onHold.toLocaleString('en-US')}</b></span></span>
+      <small>${next ? `Next ${next.points} ready ${fmtDay(next.at)}` : 'Nothing on hold'}</small></div>
+    <div class="card tile kpi money" data-live><span class="k">${ic('wallet')}<span class="kl">Next payout</span></span><span class="kpi-m"><b class="big mono" ${rateSet ? `data-count="${b.expectedCents / 100}" data-fmt="usd"` : ''}>${rateSet ? usd(b.expectedCents) : 'Rate not set'}</b></span>
+      ${rateSet && b.minPayoutCents ? `<div class="sbar" role="img" aria-label="${usd(b.expectedCents)} of the ${usd(b.minPayoutCents)} minimum"><i class="${b.expectedCents >= b.minPayoutCents ? 'r' : 'h'}" style="--w:${Math.min(100, Math.round((b.expectedCents / b.minPayoutCents) * 100))}%"></i></div>` : ''}<small>${expSub}</small></div>
   </div>
-  <div class="card">${chart('c-pts', 'Points earned, 30 days', days30(perDay), { kind: 'area' })}</div>
-  <div class="grid g2"><div class="card"><h2>${ic('receipt')}Points history</h2>${ledger.length ? `<div class="scroll"><table><thead><tr><th>Day</th><th>What</th><th class="num">Points</th></tr></thead>${body12(ledger)}</table></div>${moreBtn(ledger.length)}` : empty('No points yet. Share a link or take a post task.', `<a class="btn sm" href="/share" data-link>${ic('share-2')}Open share kit</a>`)}</div>
-  <div class="card"><h2>${ic('wallet')}Paid to you</h2>${payTable(payRows(mine.payouts))}</div></div></div>`
+  <div class="pp">
+    <div class="side">
+      <section class="card pstat" aria-labelledby="ps-h"><div class="sw-head">${ring(done, sw.steps.length || 1)}<div class="grow"><h2 id="ps-h">${status[0]}</h2><p class="hint">${status[1]}</p></div>${status[2]}</div><ul class="ckl">${steps}</ul></section>
+      ${walletCard(mine)}
+    </div>
+    <section class="card pc" aria-labelledby="hl-h"><div class="ch"><h2 id="hl-h">${ic('clock')}When points free up</h2><span class="hint sp">${b.holdDays}-day hold</span></div>${releaseLine(b)}${b.releases.length ? `<ol class="rels">${b.releases.slice(0, 5).map((r) => `<li><span class="mono">${fmtDay(r.at)}</span><span class="rl-bar"><i style="--w:${Math.round((r.points / Math.max(...b.releases.map((x) => x.points))) * 100)}%"></i></span><b class="mono">+${r.points}</b><span class="muted mono">${rateSet ? usd(Math.floor(r.points * b.rate * 100)) : ''}</span></li>`).join('')}</ol>${b.releases.length > 5 ? `<p class="hint">${b.releases.length - 5} more days after that.</p>` : ''}` : empty('Nothing on hold. New points wait here for the hold, then count as ready.')}</section>
+    <section class="card ph" aria-labelledby="hi-h"><div class="ch"><h2 id="hi-h">${ic('receipt')}History</h2><div class="seg sm sp" role="tablist" aria-label="History"><button type="button" role="tab" data-hist="pts" aria-selected="true" aria-pressed="true">Points ${ledger.length}</button><button type="button" role="tab" data-hist="pay" aria-selected="false" aria-pressed="false">Payouts ${pays.length}</button></div></div>
+      <div data-histp="pts">${ledger.length ? `<div class="scroll"><table><thead><tr><th>Day</th><th>For</th><th class="num">Points</th></tr></thead>${body12(ledger)}</table></div>${moreBtn(ledger.length)}` : empty('No points yet. Share your link or take a post task.', `<a class="btn sm" href="/share" data-link>${ic('share-2')}Share kit</a>`)}</div>
+      <div data-histp="pay" hidden>${payTable(pays)}</div></section>
+  </div>`
 }
+document.addEventListener('click', (e) => {
+  const h = e.target.closest('[data-hist]')
+  if (!h) return
+  const card = h.closest('.card')
+  $$('[data-hist]', card).forEach((x) => (x.setAttribute('aria-selected', String(x === h)), x.setAttribute('aria-pressed', String(x === h))))
+  $$('[data-histp]', card).forEach((x) => (x.hidden = x.dataset.histp !== h.dataset.hist))
+  redrawCharts()
+})
 
 /* ---------------------------------------------------------------------- me */
+// paid USDC per month, last 6 months (paid lines only, on the month they were paid)
+const months6 = (pays) => Array.from({ length: 6 }, (_, i) => { const d = new Date(); d.setUTCDate(15); d.setUTCMonth(d.getUTCMonth() - (5 - i)); return d.toISOString().slice(0, 7) }).map((m) => [m, pays.filter((x) => x.status === 'paid' && x.paidAt && laDay(x.paidAt).slice(0, 7) === m).reduce((a, x) => a + x.cents, 0) / 100])
 async function pageMe() {
   const w = await api('/api/me/pay')
   const m = state.me
@@ -846,13 +994,9 @@ async function pageMe() {
   const links = allowed().filter((n) => n[0] !== 'me' && n[0] !== 'help' && n[0] !== 'terms').map((n) => `<a class="item" href="${n[1]}" data-link><span class="ic">${ic(n[3])}</span><span class="t">${n[2]}</span>${ic('arrow-right')}</a>`).join('')
   return `${head(esc(m.name || m.email), `${ROLE[m.role]}. ${esc(m.email)}`)}
   <div class="grid split"><div class="stack">
-    <div class="card stack" id="wallet"><h2>${ic('wallet')}Payout wallet</h2>
-      ${w.wallet ? `<div class="copy"><code>${esc(w.wallet)}</code></div>` : ''}<div class="row">${walletChip(w)}${w.payoutsOpen ? '' : `<span class="chip">${ic('clock')}Payouts open soon</span>`}</div>
-      <p class="hint">USDC on Base goes to this wallet. You prove it is yours by signing a short message: free, no transaction. A new wallet is paid 48 hours after the change, and you get an email.</p>
-      <div class="row"><button class="btn pri" data-wconnect>${ic('wallet')}${w.wallet ? 'Change wallet' : 'Add wallet'}</button><button class="btn" data-wmanual>${ic('pencil')}Sign by hand</button></div>
-      <p class="hint">${ic('shield-check')}Nobody from Gully Labs will ever ask for your recovery phrase or private key.</p></div>
-    ${emp ? `<div class="card stack"><h2>${ic('coins')}Monthly pay</h2><div class="big">${m.payCentsMonth ? usd(m.payCentsMonth) : '<span class="muted">Not set</span>'}</div><p class="hint">${m.payCentsMonth ? 'Paid in USDC on Base in the monthly run.' : 'The owner sets your monthly amount.'}${w.payoutsOpen ? '' : ` ${SOON_WHY.split('. ')[0]}.`}</p></div>` : ''}
-    <div class="card"><h2>${ic('receipt')}Paid to you</h2>${payTable(payRows(w.payouts))}</div>
+    ${walletCard(w, { id: 'wallet' })}
+    ${emp ? `<div class="grid g2 kpis">${tile('coins', 'Monthly pay', m.payCentsMonth ? m.payCentsMonth / 100 : 'Not set', m.payCentsMonth ? 'USDC on Base, in the monthly run' : 'The owner sets your monthly amount', null, 'money', 'usd')}${tile('wallet', 'Paid to you', w.payouts.filter((x) => x.status === 'paid').reduce((a, x) => a + x.cents, 0) / 100, w.payoutsOpen ? 'All time, read from Base' : 'Payouts open soon', null, 'money', 'usd')}</div>` : ''}
+    <div class="card"><h2>${ic('receipt')}Paid to you</h2>${chart('c-mepaid', 'USDC paid, last 6 months', months6(w.payouts), { unit: 'usd', x: 'month', height: 96, emptyLine: w.payoutsOpen ? 'Nothing paid yet. Each payout shows here with its Base transaction.' : 'Nothing paid yet. Payouts open soon.' })}${w.payouts.length ? payTable(payRows(w.payouts)) : ''}</div>
     <div class="card"><h2>${ic('shield-check')}Wallet history</h2>${hist.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>Wallet</th><th></th><th>Proof</th></tr></thead>${body12(hist)}</table></div>${moreBtn(hist.length)}` : empty('No wallet signed yet.')}</div>
   </div><div class="stack">
     <div class="card"><h2>${ic('layers')}Everything here</h2><nav class="list" aria-label="All pages">${links}<a class="item" href="/terms" data-link><span class="ic">${ic('book-open')}</span><span class="t">Ambassador terms</span>${ic('arrow-right')}</a></nav></div>
@@ -928,6 +1072,8 @@ function switchCard(st, { counsel = false } = {}) {
   ${counsel ? `<label class="f inline">Counsel sign-off<select data-counsel><option value="0" ${st.counselSigned ? '' : 'selected'}>Not yet</option><option value="1" ${st.counselSigned ? 'selected' : ''}>Signed</option></select></label>` : ''}
   <div class="row"><button class="btn ${st.open ? 'danger' : 'pri'}" data-popen="${st.open ? 0 : 1}" ${!st.open && done < items.length ? 'disabled' : ''}>${ic(st.open ? 'x' : 'check')}${st.open ? 'Close payouts' : 'Open payouts'}</button><span class="hint">The Safe needs no funds to open. Each run says how much USDC to add.</span></div></div>`
 }
+// paid USDC per month for the last 6 months, from the runs (a run's paid amount sits on its month)
+const runsSeries = (runs) => Array.from({ length: 6 }, (_, i) => { const d = new Date(); d.setUTCDate(15); d.setUTCMonth(d.getUTCMonth() - (5 - i)); return d.toISOString().slice(0, 7) }).map((m) => [m, runs.filter((r) => r.month === m).reduce((a, r) => a + r.paidCents, 0) / 100])
 async function pagePayouts(sub) {
   if (sub) return pageRun(Number(sub))
   const month = new URLSearchParams(location.search).get('month') || laMonthNow()
@@ -943,6 +1089,7 @@ async function pagePayouts(sub) {
   const runRows = runs.map((r) => `<tr class="click" data-href="/payouts/${r.id}" tabindex="0"><td class="mono">${esc(r.month)}</td><td>${runChip(r.status)}</td><td class="num">${usd(r.totalCents)}</td><td class="num">${usd(r.paidCents)}</td><td class="num">${r.lines.length}</td><td>${fmtDay(r.createdAt)}</td></tr>`)
   const total = (pv.lines ?? []).reduce((a, l) => a + l.cents, 0)
   return `${head('Pay runs', 'One run a month: check the list, download the Safe file, sign it in the marketing Safe.', `<button class="btn" data-lsync>${ic('refresh-cw')}Read Base now</button>`)}
+  <div class="grid kpis">${tile('layers', 'This run', total / 100, `${lineRows.length} ${lineRows.length === 1 ? 'person' : 'people'}, ${esc(month)}`, null, 'money', 'usd')}${tile('clock', 'Held', (pv.held ?? []).length, (pv.held ?? []).length ? 'Under the minimum or no wallet' : 'Nobody held this month')}${tile('wallet', 'Safe balance', st.safe && st.usdcUnits != null ? Number(BigInt(st.usdcUnits) / 10_000n) / 100 : 'Not read', st.safe ? 'USDC on Base, read now' : 'Marketing Safe not confirmed', null, 'money', 'usd')}${tile('check', 'Runs paid', runs.filter((r) => r.status === 'paid').length, runs.length ? `${runs.length} built in all` : 'None built yet', runs.length ? runsSeries(runs) : null)}</div>
   <div class="grid split"><div class="stack">
     <div class="card"><div class="row" style="margin-bottom:8px"><h2>${ic('layers')}Run for</h2><input type="month" value="${esc(month)}" data-runmonth aria-label="Month" style="width:auto"><span class="sp mono">${usd(total)}</span></div>
     ${pv.error ? `<div class="note warn">${ic('circle-alert')}<div>${esc(pv.error)}</div></div>` : lineRows.length ? `<div class="scroll"><table><thead><tr><th>Person</th><th>Role</th><th>For</th><th>Wallet</th><th class="num">USDC</th></tr></thead>${body12(lineRows)}</table></div>${moreBtn(lineRows.length)}` : empty('Nobody to pay for this month yet. Set monthly pay on People, and the points rate in Settings.')}
@@ -996,7 +1143,7 @@ async function pageAccounting(sub) {
   })
   return `${head('Accounting', 'Every payout read from Base and matched to a person, run and month.', `<a class="btn" href="/api/accounting.csv?year=${esc(year)}" download>${ic('download')}${esc(year)} CSV</a>`)}${tabs([['/accounting', 'Ledger', 'receipt'], ['/accounting/register', 'People register', 'users']])}
   <div class="stack">${a.reconcile.ok ? `<div class="note good">${ic('check')}<div><b>The ledger matches Base</b> for every month with payouts.</div></div>` : `<div class="note bad">${ic('circle-alert')}<div><b>Does not match Base: ${bad.map((m) => m.month).join(', ')}.</b> New runs are blocked until each transfer is explained.</div></div>`}
-  <div class="grid g4">${stat('Paid in ' + year, a.totalCents / 100, null, 'unit="usd" full')}${stat('Employees', ((a.byRole.staff ?? 0) + (a.byRole.seo ?? 0) + (a.byRole.lead ?? 0)) / 100, null, 'unit="usd" full')}${stat('Ambassadors', (a.byRole.ambassador ?? 0) / 100, null, 'unit="usd" full')}${stat('Unmatched transfers', a.unmatched.length, null, 'full')}</div>
+  <div class="grid g4 kpis">${tile('wallet', `Paid in ${esc(year)}`, a.totalCents / 100, `${a.lines.length} ${a.lines.length === 1 ? 'payment' : 'payments'} read from Base`, months.map((m) => [m, (a.byMonth[m] ?? 0) / 100]), 'money', 'usd')}${tile('users', 'Employees', ((a.byRole.staff ?? 0) + (a.byRole.seo ?? 0) + (a.byRole.lead ?? 0)) / 100, 'Monthly pay', null, 'money', 'usd')}${tile('megaphone', 'Ambassadors', (a.byRole.ambassador ?? 0) / 100, 'Points paid out', null, 'money', 'usd')}${tile('circle-alert', 'Unmatched', a.unmatched.length, a.unmatched.length ? 'Explain each before the next run' : 'Every transfer matched', null, a.unmatched.length ? 'bad' : '')}</div>
   <div class="grid split"><div class="card">${chart('c-acc', `Paid per month, ${year}`, months.map((m) => [m, (a.byMonth[m] ?? 0) / 100]), { unit: 'usd', x: 'month' })}</div>
   <div class="card"><h2>${ic('users')}By person</h2>${people.length ? `<div class="scroll"><table>${body12(people)}</table></div>${moreBtn(people.length)}` : empty('No one paid yet.')}</div></div>
   ${un.length ? `<div class="card flag"><h2>${ic('circle-alert')}Not matched to anyone</h2><p class="hint">USDC left the marketing Safe and matches no run line. Find out why before the next run.</p><div class="scroll"><table><thead><tr><th>Day</th><th>To</th><th class="num">USDC</th><th>Transaction</th></tr></thead>${body12(un)}</table></div></div>` : ''}
@@ -1059,7 +1206,7 @@ async function pageSeo(sub) {
   const rows = d.keywords.map((k) => `<tr><td>${pchip(k.product)}</td><td>${esc(k.keyword)}${k.targetUrl ? `<div class="muted" style="font-size:12px">${esc(k.targetUrl.replace(/^https?:\/\//, ''))}</div>` : ''}</td><td class="num">${k.position ?? '<span class="muted">not ranked</span>'}</td><td class="num">${k.volume ?? ''}</td><td style="width:140px">${k.history.length > 1 ? spark(k.history.map(([, p]) => -p)) : '<span class="muted" style="font-size:12px">one check so far</span>'}</td><td style="text-align:right"><button class="btn sm" data-kw='${esc(JSON.stringify(k))}'>${ic('pencil')}Update</button></td></tr>`)
   const top = d.keywords.filter((k) => k.position && k.position <= 10).length
   return `${head('SEO', 'Keywords per product, with the position you last saw.', `<button class="btn pri" data-seoadd="keyword">${ic('plus')}Add a keyword</button>`)}${howto('seo')}${t}
-  <div class="stack"><div class="grid g4">${stat('Keywords', d.keywords.length, null, 'full')}${stat('In the top 10', top, null, 'full')}${stat('Page fixes open', d.fixes.filter((f) => f.status === 'open').length, null, 'full')}${stat('Backlinks live', d.backlinks.filter((b) => b.status === 'live').length, null, 'full')}</div>
+  <div class="stack"><div class="grid g4 kpis">${tile('search', 'Keywords', d.keywords.length, `${new Set(d.keywords.map((k) => k.product)).size} products`)}${tile('trending-up', 'In the top 10', top, d.keywords.length ? `of ${d.keywords.length} tracked` : 'Nothing tracked yet')}${tile('circle-check', 'Page fixes open', d.fixes.filter((f) => f.status === 'open').length, `${d.fixes.filter((f) => f.status === 'done').length} done`)}${tile('link', 'Backlinks live', d.backlinks.filter((b) => b.status === 'live').length, `${d.backlinks.filter((b) => b.status === 'lost').length} lost`)}</div>
   <div class="card">${rows.length ? `<div class="scroll"><table><thead><tr><th>Product</th><th>Keyword</th><th class="num">Position</th><th class="num">Searches a month</th><th>Trend, up is better</th><th></th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('No keywords yet.')}</div></div>`
 }
 // A small trend line for a table cell (the kit's 2 px line on the first chart slot).
@@ -1067,7 +1214,7 @@ function spark(vals) {
   const lo = Math.min(...vals)
   const hi = Math.max(...vals)
   const pts = vals.map((v, i) => `${(i / (vals.length - 1)) * 116 + 2},${22 - ((v - lo) / (hi - lo || 1)) * 20}`).join(' ')
-  return `<svg viewBox="0 0 120 24" width="120" height="24" role="img" aria-label="Position trend"><polyline points="${pts}" fill="none" stroke="var(--gl-series-1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  return `<svg class="spk" viewBox="0 0 120 24" width="120" height="24" role="img" aria-label="Position trend"><polyline points="${pts}" fill="none" stroke="var(--gl-series-1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 }
 function seoForm(kind, v = {}) {
   const forms = {
@@ -1105,7 +1252,7 @@ async function pagePeople(sub) {
   const d = await api('/api/people')
   const rows = d.people.map((p) => `<tr class="click" data-person="${p.id}" tabindex="0"><td><b style="font-weight:500">${esc(p.name || p.email)}</b><div class="muted" style="font-size:12px">${esc(p.email)}</div></td><td>${ROLE[p.role]}</td><td>${chip(p.status)}</td><td class="num">${p.tasksOpen}${p.overdue ? ` <span class="chip bad">${ic('circle-alert')}${p.overdue} late</span>` : ''}</td><td class="num">${p.tasksDone30}</td><td class="num">${p.clicks30}</td><td class="num">${p.signups30}</td><td class="num">${p.points}</td><td class="num">${usd(p.paidCents)}</td></tr>`)
   return `${head('People', 'Everyone on the team and their last 30 days.', `<button class="btn pri" data-invite>${ic('plus')}Add a person</button>`)}
-  <div class="stack"><div class="grid g4">${stat('Tasks approved', total(d.team.done30), d.team.done30, 'full live')}${stat('Link clicks', total(d.team.clicks30), d.team.clicks30, 'full live')}${stat('Verified sign-ups', total(d.team.signups30), d.team.signups30, 'full live')}${stat('Paid out', total(d.team.paid30), d.team.paid30, 'unit="usd" live')}</div>
+  <div class="stack"><div class="grid g4 kpis">${stat('Tasks approved', total(d.team.done30), d.team.done30, 'full live')}${stat('Link clicks', total(d.team.clicks30), d.team.clicks30, 'full live')}${stat('Verified sign-ups', total(d.team.signups30), d.team.signups30, 'full live')}${stat('Paid out', total(d.team.paid30), d.team.paid30, 'unit="usd" live')}</div>
   <div class="grid g2"><div class="card">${chart('c-tdone', 'Tasks approved, 30 days', d.team.done30)}</div><div class="card">${chart('c-tsign', 'Verified sign-ups, 30 days', d.team.signups30, { kind: 'area' })}</div></div>
   <div class="card"><h2>${ic('users')}The team</h2><div class="scroll"><table><thead><tr><th>Person</th><th>Role</th><th>Status</th><th class="num">Open tasks</th><th class="num">Done</th><th class="num">Clicks</th><th class="num">Sign-ups</th><th class="num">Points</th><th class="num">Paid</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}</div></div>`
 }
@@ -1119,7 +1266,7 @@ async function pagePerson(id) {
   const actions = p.role === 'owner' ? '' : `<select data-role="${p.id}" aria-label="Role" style="width:auto">${['staff', 'seo', 'ambassador', 'lead'].map((r) => `<option value="${r}" ${p.role === r ? 'selected' : ''}>${ROLE[r]}</option>`).join('')}</select>${p.status === 'removed' ? '' : `<button class="btn danger" data-remove="${p.id}">${ic('x')}Remove and sign out</button>`}`
   return `<a href="/people" data-link class="row muted" style="text-decoration:none;margin-bottom:8px;min-height:44px">${ic('arrow-left')}People</a>${head(esc(p.name || p.email), `${esc(p.email)}. ${ROLE[p.role]}. ${d.sessions} open ${d.sessions === 1 ? 'session' : 'sessions'}.`, actions)}
   <div class="stack"><div class="row">${chip(p.status)}${walletChip({ wallet: p.payoutWallet, coolingOff: p.payoutWalletAt && Date.now() < p.payoutWalletAt + 48 * 3_600_000, payableFrom: p.payoutWalletAt + 48 * 3_600_000 })}<span class="chip">${ic('calendar')}Added ${fmtDay(p.invitedAt)}</span></div>
-  <div class="grid g4">${stat('Tasks approved', total(d.done30), d.done30, 'full')}${stat('Link clicks', total(d.clicks30), d.clicks30, 'full')}${stat('Verified sign-ups', total(d.signups30), d.signups30, 'full')}${stat('Points', d.balance.total, d.points30, 'full')}</div>
+  <div class="grid g4 kpis">${stat('Tasks approved', total(d.done30), d.done30, 'full')}${stat('Link clicks', total(d.clicks30), d.clicks30, 'full')}${stat('Verified sign-ups', total(d.signups30), d.signups30, 'full')}${stat('Points', d.balance.total, d.points30, 'full')}</div>
   <div class="grid g2"><div class="card">${chart('c-pd', 'Tasks approved, 30 days', d.done30)}</div><div class="card">${chart('c-pc', 'Link clicks, 30 days', d.clicks30, { kind: 'area' })}</div></div>
   <div class="grid g2"><div class="card"><h2>${ic('circle-check')}Tasks</h2><div class="list">${tasks.length ? tasks.slice(0, 8).join('') : empty('No tasks yet.')}</div></div>
   <div class="stack"><div class="card"><h2>${ic('log-in')}Sign-ups</h2>${signs.length ? `<div class="scroll"><table>${body12(signs, 8)}</table></div>${moreBtn(signs.length, 8)}` : '<p class="muted">None yet.</p>'}</div>${emp ? `<div class="card stack"><h2>${ic('coins')}Monthly pay</h2><div class="form row" id="mp"><label class="f grow">USD a month<input name="usd" type="number" min="0" step="0.01" value="${(p.payCentsMonth / 100).toFixed(2)}"></label><button class="btn pri" data-setpay="${p.id}">${ic('check')}Save</button></div><p class="hint">Paid in USDC on Base in the monthly run. 0 means nothing is paid.</p></div>` : ''}<div class="card"><h2>${ic('wallet')}Payouts</h2>${payTable(pays)}</div></div></div></div>`
@@ -1286,8 +1433,11 @@ document.addEventListener('click', (e) => {
 
 /* ------------------------------------------------------------ audit, terms */
 async function pageAudit() {
-  const rows = (await api('/api/audit')).map((r) => `<tr><td class="mono" style="white-space:nowrap">${fmtTime(r.ts)}</td><td>${esc(r.actor)}</td><td><span class="chip">${esc(r.action)}</span></td><td class="mono">${esc(r.target ?? '')}</td><td class="muted" style="font-size:12px">${esc(r.detail ? JSON.stringify(r.detail) : '')}</td></tr>`)
-  return `${head('Audit log', 'Every change, who made it and when.')}<div class="card">${rows.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>On</th><th>Details</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('Nothing logged yet.')}</div>`
+  const list = await api('/api/audit')
+  const rows = list.map((r) => `<tr><td class="mono" style="white-space:nowrap">${fmtTime(r.ts)}</td><td>${esc(r.actor)}</td><td><span class="chip">${esc(r.action)}</span></td><td class="mono">${esc(r.target ?? '')}</td><td class="muted" style="font-size:12px">${esc(r.detail ? JSON.stringify(r.detail) : '')}</td></tr>`)
+  const byDay = {}
+  for (const r of list) byDay[laDay(r.ts)] = (byDay[laDay(r.ts)] ?? 0) + 1
+  return `${head('Audit log', 'Every change, who made it and when.')}<div class="card" data-live>${chart('c-audit', 'Changes, last 30 days', days30(byDay), { height: 96, emptyLine: 'No changes in the last 30 days.' })}</div><div class="card">${rows.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>On</th><th>Details</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('Nothing logged yet.')}</div>`
 }
 async function pageTerms() {
   const html = await (await fetch('/terms.html')).text()
@@ -1313,9 +1463,10 @@ async function render() {
   const root = $('#root')
   if (!page || !state.areas[page[0]]) {
     root.innerHTML = frame(`${head('Not here', '')}<div class="card">${empty('This page does not exist, or your role does not open it.', `<a class="btn sm" href="/" data-link>${ic('house')}Home</a>`)}</div>`)
+    fitRail()
     return
   }
-  if (!root.firstChild || !$('main', root)) root.innerHTML = frame(skeleton())
+  if (!root.firstChild || !$('main', root)) (root.innerHTML = frame(skeleton())), fitRail()
   else $('main', root).innerHTML = skeleton()
   let inner
   try {
@@ -1326,6 +1477,8 @@ async function render() {
   }
   if (seq !== renderSeq) return
   root.innerHTML = frame(inner)
+  fitRail()
+  countUp()
   document.title = `${$('h1', root)?.textContent ?? 'Team'} | Gully Labs team`
 }
 

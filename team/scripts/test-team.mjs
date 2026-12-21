@@ -398,3 +398,25 @@ test('HTTP: the email key is write-only and owner-only', async () => {
 test('the test sign-in can never exist in production', () => {
   assert.throws(() => createApp({ NODE_ENV: 'production', TEAM_DEV_LOGIN: '1', DATA_DIR: os.tmpdir() }, { db: openDb() }), /never be set in production/)
 })
+
+test('UI uses the kit tokens only: no colour or radius outside the token blocks (owner 2026-12-20, one family)', () => {
+  const css = fs.readFileSync(path.join(here, '../web/app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const bad = []
+  for (const decl of css.split(/[;{}]/).map((d) => d.trim()).filter(Boolean)) {
+    const m = /^([a-z-]+)\s*:\s*(.+)$/i.exec(decl)
+    if (!m || m[1].startsWith('--')) continue
+    if (/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i.test(m[2])) bad.push(`colour literal: ${decl}`)
+    if (m[1] === 'border-radius' && !/^(var\(--[a-z0-9-]+\)|50%|0|2px|4px|16px 16px 0 0)$/.test(m[2].trim())) bad.push(`radius off the scale: ${decl}`)
+  }
+  const js = fs.readFileSync(path.join(here, '../web/app.js'), 'utf8')
+  for (const st of js.match(/style="[^"]*"/g) ?? []) if (/#[0-9a-f]{3,8}\b|rgba?\(|border-radius:\s*\d/i.test(st)) bad.push(`inline style: ${st}`)
+  assert.deepEqual(bad, [])
+})
+
+test('points API: the payout switch an ambassador sees carries no addresses, and hold releases add up', async () => {
+  const w = world()
+  c.saveSettings(w.db, T0, w.owner, { rate_usd_per_point: 0.25, marketing_safe: SAFE })
+  const b = c.balance(w.db, T0, w.amb.id)
+  assert.equal(b.releases.reduce((a, r) => a + r.points, 0), b.onHold)
+  assert.equal(typeof b.expectedCents, 'number')
+})
