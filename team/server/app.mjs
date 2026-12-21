@@ -294,7 +294,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/listings': () => core.listListings(db, me, q),
         '/api/texts': () => core.listTexts(db, me, q),
         '/api/share': () => ({ links: core.myLinks(db, me, BASE), assets: core.listAssets(db, me, q), clicks30: core.myHome(db, t, me).clicks30 }),
-        '/api/points': () => core.myPoints(db, t, me),
+        '/api/points': () => ({ ...core.myPoints(db, t, me), switch: publicSwitch() }),
         '/api/runs': () => (owner(), { runs: pay.listRuns(db), settings: payoutState() }),
         '/api/runs/preview': () => (owner(), pay.previewRun(db, t, me, q.month)),
         '/api/accounting': () => (owner(), { ...pay.ledger(db, { year: q.year, month: q.month }), reconcile: pay.reconcile(db) }),
@@ -457,6 +457,23 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const payoutState = () => {
     const s = getSettings(db)
     return { open: s.payouts_open === 1, safe: s.marketing_safe || null, counselSigned: s.terms_counsel_ok === 1, rateUsdPerPoint: s.rate_usd_per_point, capPersonMonthUsd: s.cap_payout_month_usd, capRunUsd: s.cap_batch_usd }
+  }
+  // The payout switch as an ambassador sees it: four yes/no steps, no addresses. "Safe found on Base" comes from the last
+  // read (at most a minute old); a missing read starts one and says "not read" until it lands.
+  const publicSwitch = () => {
+    const s = getSettings(db)
+    const addr = s.marketing_safe || REG.marketing
+    const read = addr && safeCache?.address === addr ? safeCache.out : null
+    if (addr && (!read || now() - safeCache.at > 60_000)) safeCheck(addr).catch(() => {})
+    return {
+      open: s.payouts_open === 1,
+      steps: [
+        { key: 'safe', ok: !!s.marketing_safe, label: 'Marketing Safe confirmed' },
+        { key: 'base', ok: !!read?.verified, label: 'Safe found on Base', read: !!read },
+        { key: 'counsel', ok: s.terms_counsel_ok === 1, label: 'Counsel signed the terms' },
+        { key: 'rate', ok: s.rate_usd_per_point > 0 && s.cap_payout_month_usd > 0, label: 'Points rate and cap set' },
+      ],
+    }
   }
   const ccRun = (r) => ({ id: r.id, month: r.month, status: r.status, createdAt: r.createdAt, totalCents: r.totalCents, paidCents: r.paidCents, safe: r.safe, safeTxHash: r.safeTxHash, lines: r.lines.length })
   async function runWithSummary(id) {

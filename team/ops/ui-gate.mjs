@@ -12,6 +12,11 @@
 //   - charts: every plot drawn, inside its box; no empty-axis chart (an all-zero series is one flat line and a sentence)
 //   - a visible focus ring on the first keyboard stops (1440 dark)
 //   - on the phone, the main action of Today inside the first view
+//   - (2026-12-20) real laptop windows (Windows scaling 125/150 %, browser chrome included): every screen at 1046 x 626
+//     and 1307 x 782, Today and the money screen at 1280x720, 1307x782, 1366x768, 1536x864, 1440x900, 1280x585,
+//     1366x657, 1536x730: the rail never scrolls (it folds a group into a flyout instead), the flyout opens on screen
+//   - chips and badges no wider than their text and padding; no card more than 60 % empty; at most one paragraph over
+//     25 words per screen; every money or activity screen shows a live component ([data-live], a drawn chart, a ring)
 // Shots: <out>/<screen>-<width>-<theme>.jpg (the pixel references for the next release).
 //   node ui-gate.mjs --base http://host:port --out /out [--only settings,today] [--widths 390,1920]
 import fs from 'node:fs'
@@ -27,9 +32,14 @@ const SCREENS = {
   staff: [['staff-today', '/'], ['staff-me', '/me']],
 }
 const VIEWS = { 360: 740, 390: 844, 768: 1024, 1024: 768, 1440: 900, 1920: 912 }
+// laptop windows: screen sizes at 125/150 % scaling, and the page area left inside a browser window on them
+const LAPTOPS = [[1280, 720], [1307, 782], [1366, 768], [1536, 864], [1440, 900], [1280, 585], [1366, 657], [1536, 730], [1046, 626]]
+// screens that show money or activity: each needs a live component
+const LIVE = new Set(['today', 'amb-today', 'staff-today', 'points', 'people', 'payruns', 'accounting', 'share', 'share-owner', 'seo', 'audit', 'settings', 'me', 'staff-me', 'me-owner'])
+// a chart counts even when its range is empty (one flat line and a sentence is the chart's own empty state)
 const WIDTHS = arg('--widths', '') ? arg('--widths').split(',').map(Number) : Object.keys(VIEWS).map(Number)
 const fails = []
-const browser = await chromium.launch()
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
 const ctx = await browser.newContext()
 const page = await ctx.newPage()
 let cur = ''
@@ -67,7 +77,36 @@ const CHECKS = () => {
     if ((oy === 'auto' || oy === 'scroll') && e.scrollHeight > e.clientHeight + 1) out.push(`inner scrollbar: ${e.className || e.tagName} (${e.scrollHeight}px in ${e.clientHeight}px)`)
   }
   const rail = document.querySelector('.rail')
-  if (rail && vis(rail) && innerHeight >= 720 && rail.scrollHeight > rail.clientHeight + 1) out.push(`rail does not fit: ${rail.scrollHeight}px in ${rail.clientHeight}px`)
+  if (rail && vis(rail) && innerHeight >= 460 && rail.scrollHeight > rail.clientHeight + 1) out.push(`rail does not fit: ${rail.scrollHeight}px in ${rail.clientHeight}px`)
+  // chips and badges sized to their text: never stretched across a card
+  for (const c of document.querySelectorAll('main .chip, main .n, dialog .chip')) {
+    if (!vis(c)) continue
+    const w0 = c.getBoundingClientRect().width
+    const keep = c.style.cssText
+    c.style.width = 'max-content'
+    c.style.flex = 'none'
+    const w1 = c.getBoundingClientRect().width
+    c.style.cssText = keep
+    if (w0 > w1 + 2 && !c.matches('.chips a.chip')) out.push(`chip stretched ${Math.round(w0)}px for ${Math.round(w1)}px of text: ${label(c)}`)
+  }
+  // no card more than 60 % empty: the box around everything drawn in it covers at least 40 % of its inside
+  for (const c of document.querySelectorAll('main .card')) {
+    if (!vis(c) || c.getBoundingClientRect().height < 120) continue // stat tiles are compact by design
+    const cs = getComputedStyle(c)
+    const b = c.getBoundingClientRect()
+    const inner = { l: b.left + parseFloat(cs.paddingLeft), r: b.right - parseFloat(cs.paddingRight), t: b.top + parseFloat(cs.paddingTop), b: b.bottom - parseFloat(cs.paddingBottom) }
+    let L = Infinity, R = -Infinity, T = Infinity, B = -Infinity
+    const take = (r) => { if (r.width < 1 || r.height < 1) return; L = Math.min(L, r.left); R = Math.max(R, r.right); T = Math.min(T, r.top); B = Math.max(B, r.bottom) }
+    const tw = document.createTreeWalker(c, NodeFilter.SHOW_TEXT)
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) if (n.textContent.trim() && n.parentElement && vis(n.parentElement)) { const rg = document.createRange(); rg.selectNodeContents(n); take(rg.getBoundingClientRect()) }
+    for (const e of c.querySelectorAll('svg, img, canvas, input, select, textarea, .sbar, .meter, .rl, .btn')) if (vis(e)) take(e.getBoundingClientRect())
+    const area = Math.max(1, (inner.r - inner.l) * (inner.b - inner.t))
+    const used = R > L ? ((Math.min(R, inner.r) - Math.max(L, inner.l)) * (Math.min(B, inner.b) - Math.max(T, inner.t))) / area : 0
+    if (used < 0.4) out.push(`card ${Math.round((1 - used) * 100)}% empty: ${label(c.querySelector('h2') ?? c)}`)
+  }
+  // no paragraph walls: at most one block over 25 words per screen (terms and posted texts are content, not UI copy)
+  const walls = [...document.querySelectorAll('main p, main .hint, main small, main .el, main li')].filter((e) => vis(e) && !e.closest('.terms, .post, pre, .tip-pop, .howto, table') && !e.querySelector('p, li') && e.textContent.trim().split(/\s+/).length > 25)
+  if (walls.length > 1) out.push(`${walls.length} paragraphs over 25 words: ${walls.map((e) => label(e)).join(' / ')}`)
   // clipped or cut text in the frame and key labels
   for (const box of [...document.querySelectorAll('.rail, .top, .tabbar')].filter(vis)) {
     const r = box.getBoundingClientRect()
@@ -248,6 +287,7 @@ for (const [who, list] of Object.entries(SCREENS)) {
         }
         if (Date.now() - t0 > 8000) console.log(`  slow: ${cur} ${Date.now() - t0} ms`)
         for (const f of await page.evaluate(CHECKS)) fails.push(`${cur}: ${f}`)
+        if (LIVE.has(name) && !(await page.$('main [data-live], main .uc-plot canvas, main .ring, main .dayline, main .spk, main .cx'))) fails.push(`${cur}: a money or activity screen without a live component`)
         if (w === 1440 && theme === 'dark') {
           // keyboard: the first stops each show a focus ring
           await page.mouse.click(1, 1).catch(() => {})
@@ -268,16 +308,47 @@ for (const [who, list] of Object.entries(SCREENS)) {
     }
   }
   if (ONLY) continue
-  // the rail on a short desktop: everything fits with no inner scrollbar
-  await page.evaluate(() => localStorage.setItem('team-theme', 'dark'))
-  await page.setViewportSize({ width: 1280, height: 720 })
-  cur = `${who} rail 1280x720`
-  try {
-    await open('/')
+  // laptop windows: every screen at the two sizes the owner uses, Today and the money screen at every laptop size
+  const money = list.find(([n]) => n === 'points' || n === 'payruns' || n === 'staff-me')
+  const plan = [...list.flatMap(([n, p]) => [[n, p, 1046, 626, 'dark'], [n, p, 1307, 782, 'light']]), ...LAPTOPS.flatMap(([w, h]) => [list[0], money].filter(Boolean).map(([n, p]) => [n, p, w, h, 'dark']))]
+  for (const [name, path, w, h, theme] of plan) {
+    await page.evaluate((t) => (localStorage.setItem('team-theme', t), localStorage.removeItem('team-rail')), theme)
+    await page.setViewportSize({ width: w, height: h })
+    cur = `${name} ${w}x${h} ${theme} (laptop)`
+    try {
+      await open(path)
+    } catch (e) {
+      fails.push(`${cur}: did not load (${e.message.split('\n')[0]})`)
+      continue
+    }
     for (const f of await page.evaluate(CHECKS)) fails.push(`${cur}: ${f}`)
-    await page.screenshot({ path: `${OUT}/${who}-rail-1280x720.jpg`, type: 'jpeg', quality: 72, scale: 'css' })
-  } catch (e) {
-    fails.push(`${cur}: did not load (${e.message.split('\n')[0]})`)
+    await page.screenshot({ path: `${OUT}/${name}-${w}x${h}-${theme}.jpg`, type: 'jpeg', quality: 72, scale: 'css' })
+    shots++
+  }
+  // a folded group opens its flyout on screen, every link 44 px, Escape closes it and gives the focus back
+  await page.setViewportSize({ width: 1046, height: 626 })
+  cur = `${who} rail flyout 1046x626`
+  await open('/')
+  const gb = await page.$('.ng.fold .gb')
+  if (who === 'owner' && !gb) fails.push(`${cur}: the owner rail at 626 px tall has no folded group`)
+  if (gb) {
+    await gb.click()
+    await page.waitForTimeout(250)
+    const fly = await page.evaluate(() => {
+      const f = document.querySelector('.fly')
+      if (!f) return null
+      const b = f.getBoundingClientRect()
+      return { on: b.top >= 0 && b.bottom <= innerHeight && b.right <= innerWidth, small: [...f.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().height < 44).length, focus: document.activeElement?.closest('.fly') != null }
+    })
+    if (!fly) fails.push(`${cur}: the folded group did not open`)
+    else {
+      if (!fly.on) fails.push(`${cur}: the flyout runs off the screen`)
+      if (fly.small) fails.push(`${cur}: ${fly.small} flyout links under 44 px`)
+      if (!fly.focus) fails.push(`${cur}: the flyout did not take the keyboard focus`)
+      await page.screenshot({ path: `${OUT}/${who}-rail-flyout-1046x626.jpg`, type: 'jpeg', quality: 72, scale: 'css' })
+      await page.keyboard.press('Escape')
+      if (await page.$('.fly')) fails.push(`${cur}: Escape did not close the flyout`)
+    }
   }
 }
 await browser.close()
