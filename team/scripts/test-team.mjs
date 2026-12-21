@@ -420,3 +420,85 @@ test('points API: the payout switch an ambassador sees carries no addresses, and
   assert.equal(b.releases.reduce((a, r) => a + r.points, 0), b.onHold)
   assert.equal(typeof b.expectedCents, 'number')
 })
+
+/* ------------------------------------------------- /internal/stats feed --- */
+
+test('internal stats (gullylabs.stats/1): Pacific days, only really sent payouts, no person, not public', async () => {
+  const { teamStats, isPrivateAddress, pacificDay } = await import('../server/stats.mjs')
+  const h = await httpWorld()
+  try {
+    const db = h.app.db
+    const t = Date.now()
+    const m = one(db, "select id from members where email = 'amb@x.org'").id
+    const ins = (sql, ...a) => db.prepare(sql).run(...a)
+    ins("insert into points (ts, member_id, kind, ref, points) values (?,?,?,?,?)", t - 1000, m, 'signup', 'r1', 10)
+    ins("insert into points (ts, member_id, kind, ref, points) values (?,?,?,?,?)", t - 2000, m, 'post', 'r2', 5)
+    ins("insert into points (ts, member_id, kind, ref, points) values (?,?,?,?,?)", t - 3000, m, 'payout', 'r3', -15) // not earned
+    ins("insert into points (ts, member_id, kind, ref, points) values (?,?,?,?,?)", t - 40 * D, m, 'signup', 'r4', 99) // outside 30 days
+    ins("insert into signups (ts, member_id, product, account_hash, status) values (?,?,?,?,?)", t - 1000, m, 'routerhouse', 'h1', 'verified')
+    ins("insert into signups (ts, member_id, product, account_hash, status) values (?,?,?,?,?)", t - 1000, m, 'routerhouse', 'h2', 'pending')
+    ins("insert into signups (ts, member_id, product, account_hash, status) values (?,?,?,?,?)", t - 1000, m, 'routerhouse', 'h3', 'rejected')
+    const b = Number(ins("insert into batches (month, created_at, created_by, total_cents, safe, file_json) values ('2026-12', ?, ?, 3000, ?, '{}')", t, m, SAFE).lastInsertRowid)
+    const p1 = Number(ins("insert into payouts (member_id, batch_id, kind, cents, wallet, status, created_at, tx_hash, paid_at) values (?,?,?,?,?,?,?,?,?)", m, b, 'fixed', 1250, W1, 'paid', t, '0x' + 'a'.repeat(64), t - 500).lastInsertRowid)
+    ins("insert into payouts (member_id, batch_id, kind, cents, wallet, status, created_at, tx_hash, paid_at) values (?,?,?,?,?,?,?,?,?)", m, b, 'fixed', 999, W2, 'paid', t, null, t - 400) // paid with no transfer: not counted
+    ins("insert into payouts (member_id, batch_id, kind, cents, wallet, status, created_at) values (?,?,?,?,?,?,?)", m, b, 'fixed', 700, W2, 'ready', t)
+    ins("insert into chain_transfers (tx_hash, log_index, block, ts, from_addr, to_addr, units, payout_id) values (?,?,?,?,?,?,?,?)", '0x' + 'a'.repeat(64), 0, 1, t - 500, SAFE, W1.toLowerCase(), '12500000', p1)
+
+    const body = teamStats(db, t)
+    assert.equal(body.schema, 'gullylabs.stats/1')
+    assert.equal(body.product, 'team')
+    assert.equal(body.tz, 'America/Los_Angeles')
+    assert.ok(!Number.isNaN(Date.parse(body.asOf)))
+    const UNITS = { points: 'count', signups: 'count', payouts: 'count', payoutsUsd: 'usd' }
+    assert.deepEqual(Object.keys(body.metrics).sort(), Object.keys(UNITS).sort())
+    for (const [id, x] of Object.entries(body.metrics)) {
+      assert.equal(x.unit, UNITS[id])
+      assert.equal(x.days.length, 30)
+      for (let i = 1; i < 30; i++) assert.ok(x.days[i - 1].day < x.days[i].day)
+      assert.equal(x.days.at(-1).day, pacificDay(t))
+      assert.equal(x.today, x.days.at(-1).value)
+      for (const r of x.days) assert.ok(Number.isFinite(r.value) && r.value >= 0)
+    }
+    assert.equal(body.metrics.points.today, 15)
+    assert.equal(body.metrics.points.days.reduce((a, r) => a + r.value, 0), 15)
+    assert.equal(body.metrics.signups.today, 2)
+    assert.equal(body.metrics.payouts.today, 1)
+    assert.equal(body.metrics.payoutsUsd.today, 12.5)
+    assert.equal(body.events.length, 1)
+    assert.match(body.events[0].id, /^team-payout-[0-9a-f]{16}$/)
+    assert.equal(body.events[0].kind, 'payout')
+    assert.equal(body.events[0].text, 'Team payout $12.50')
+    assert.equal(body.events[0].amountUsd, 12.5)
+    const text = JSON.stringify(body)
+    assert.doesNotMatch(text, /@/)
+    assert.doesNotMatch(text, /0x[0-9a-fA-F]{40}/)
+    assert.doesNotMatch(text, /[0-9a-fA-F]{64}/)
+
+    for (const a of ['127.0.0.1', '::1', '::ffff:127.0.0.1', '10.0.0.2', '172.18.0.4', '192.168.0.9', 'fd00::2']) assert.ok(isPrivateAddress(a), a)
+    for (const a of ['8.8.8.8', '172.32.0.1', '::ffff:1.1.1.1', '2001:db8::1', '', undefined]) assert.ok(!isPrivateAddress(a), String(a))
+
+    const ok = await fetch(`${h.base}/internal/stats`)
+    assert.equal(ok.status, 200)
+    assert.match(ok.headers.get('content-type'), /application\/json/)
+    assert.equal(ok.headers.get('cache-control'), 'no-store')
+    assert.equal((await ok.json()).product, 'team')
+    for (const hd of ['cf-connecting-ip', 'cf-ray', 'x-real-ip', 'forwarded', 'x-forwarded-for']) {
+      const r = await fetch(`${h.base}/internal/stats`, { headers: { [hd]: '203.0.113.9' } })
+      assert.equal(r.status, 404, hd)
+      assert.equal(await r.text(), '', hd)
+    }
+    assert.equal((await fetch(`${h.base}/internal/stats`, { method: 'POST' })).status, 404)
+  } finally {
+    await h.close()
+  }
+  // A database that cannot be read answers 503, never zeros.
+  const h2 = await httpWorld()
+  try {
+    h2.app.db.exec('drop table chain_transfers')
+    const r = await fetch(`${h2.base}/internal/stats`)
+    assert.equal(r.status, 503)
+    assert.deepEqual(await r.json(), { error: 'stats not read' })
+  } finally {
+    await h2.close()
+  }
+})
