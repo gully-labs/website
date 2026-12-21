@@ -19,6 +19,7 @@ import { publicProducts } from './products.mjs'
 import { labsSafes } from './registry.mjs'
 import * as lst from './listings.mjs'
 import { MAX_PROOF_BYTES, PROOF_TYPES, proofPath, scanProof, storeProof } from './proof.mjs'
+import { createStatsCache, isInternalRequest } from './stats.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
@@ -43,6 +44,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const otherSafes = JSON.parse(fs.readFileSync(pick(path.join(here, 'data/other-safes.json'), path.join(here, '../data/other-safes.json')), 'utf8')).safes.map((s) => s.address)
   const cfg = oidcConfig(env)
   const login = new OridenLogin(cfg, { fetchImpl, now })
+  const internalStats = createStatsCache(db, now)
   core.ensureOwner(db, now(), { sub: env.TEAM_OWNER_SUB, email: env.TEAM_OWNER_EMAIL || 'owner@gullylabs.xyz' })
   const connections = () => ({ oriden: cfg.enabled && !!cfg.clientId, tendra: false, base: !!env.TEAM_BASE_RPC, resend: mailConfigured() })
   const REG = labsSafes(env.TEAM_REGISTRY_FILE)
@@ -139,6 +141,16 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://gullyid.xyz https://oriden.xyz")
 
     if (p === '/healthz') return json(res, 200, { ok: true })
+    /* Business feed for the owner's Command Center (stats.mjs): docker network only, a bare 404 through the edge. */
+    if (p === '/internal/stats') {
+      if (req.method !== 'GET' || !isInternalRequest(req)) return send(res, 404, '', { 'Content-Length': '0' })
+      try {
+        return json(res, 200, internalStats())
+      } catch (e) {
+        console.error('[team] internal stats', e.message)
+        return json(res, 503, { error: 'stats not read' })
+      }
+    }
     if (p === '/robots.txt') return send(res, 200, 'User-agent: *\nDisallow: /\n', { 'Content-Type': TYPES.txt })
 
     /* a member's tracked link: count the click, forward to the product */
