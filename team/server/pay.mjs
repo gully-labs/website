@@ -146,6 +146,8 @@ export function setPlans(db, now, actor, memberIds, body) {
   const currency = CURRENCIES.includes(body.currency ?? 'USDC') ? body.currency ?? 'USDC' : fail(400, 'bad_currency', 'Pick USDC, the native coin or a token.')
   const tokenSymbol = currency === 'token' ? String(body.tokenSymbol ?? '').trim().toUpperCase().slice(0, 12) || fail(400, 'missing', 'Name the token (its symbol).') : null
   const tokenAddress = currency === 'token' ? (ADDR.test(String(body.tokenAddress ?? '').trim()) ? String(body.tokenAddress).trim() : fail(400, 'bad_address', 'The token address on Base must be 0x and 40 characters.')) : null
+  // only tokens on the payout list have a price source on Base; anything else could never be paid
+  if (currency === 'token' && !assetForPlan({ currency, tokenAddress })) fail(400, 'not_listed', `Pick a token on the payout list (${listedTokens().join(', ')}). Others have no price source on Base.`)
   const capCents = usdIn(body.capUsd ?? 0, 'The cap', 1_000_000)
   const minCents = usdIn(body.minUsd ?? 0, 'The minimum', 10_000)
   const holdDays = Math.floor(Number(body.holdDays ?? 0))

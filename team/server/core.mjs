@@ -1,5 +1,6 @@
 // Team portal rules: people, tasks, listings, forum texts, tracked links, points and payouts.
 // Pure functions over the database (db.mjs) so every rule has a test (team/scripts/test-*.mjs). No HTTP here.
+import { assetByKey, fmtUnits } from './prices.mjs'
 import crypto from 'node:crypto'
 import { all, DEFAULT_SETTINGS, getSettings, one, ROLES, run, TEMPLATES, tx } from './db.mjs'
 import { bannedHits } from './phrases.mjs'
@@ -691,7 +692,8 @@ export function myPoints(db, now, actor) {
 /* ---------------------------------------------------------------- payouts --- */
 // Runs, wallets and the ledger live in pay.mjs. This file keeps the views the other pages share.
 
-export const payoutView = (p) => ({ id: p.id, memberId: p.member_id, member: p.member_name, kind: p.kind, points: p.points, cents: p.cents, wallet: p.wallet, status: p.status, createdAt: p.created_at, paidAt: p.paid_at, txHash: p.tx_hash, runId: p.batch_id })
+// asset/amount: what the line sends (USDC 1:1 for rows from before 2026-12-21); the price stays on the run page
+export const payoutView = (p) => ({ id: p.id, memberId: p.member_id, member: p.member_name, kind: p.kind, points: p.points, cents: p.cents, wallet: p.wallet, status: p.status, createdAt: p.created_at, paidAt: p.paid_at, txHash: p.tx_hash, runId: p.batch_id, symbol: assetByKey(p.asset ?? 'USDC')?.symbol ?? 'USDC', amount: p.units ? fmtUnits(p.units, p.decimals ?? 6) : (p.cents / 100).toFixed(2) })
 export const ADDR = /^0x[0-9a-fA-F]{40}$/
 
 /** The Oriden account wallet, read at sign-in (shown only; payouts go to the signed payout wallet in pay.mjs). */

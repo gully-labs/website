@@ -212,11 +212,12 @@ test('pay plans: stepper rules, audit, periods, per-task pay once, non-USDC held
   assert.match(line.reason, /wallet/)
   assert.equal(pay.nextDates('weekly', T0).length, 3)
   // a token plan is held, never paid in USDC by mistake
-  pay.setPlans(w.db, T0, w.owner, [w.emp.id], { schedule: 'monthly', amountType: 'salary', amountUsd: 300, currency: 'token', tokenSymbol: 'CORE', tokenAddress: '0x1111111111111111111111111111111111111111' })
+  assert.throws(() => pay.setPlans(w.db, T0, w.owner, [w.emp.id], { schedule: 'monthly', amountType: 'salary', amountUsd: 300, currency: 'token', tokenSymbol: 'CORE', tokenAddress: '0x1111111111111111111111111111111111111111' }), (e) => e.code === 'not_listed')
+  pay.setPlans(w.db, T0, w.owner, [w.emp.id], { schedule: 'monthly', amountType: 'salary', amountUsd: 300, currency: 'token', tokenSymbol: 'WETH', tokenAddress: '0x4200000000000000000000000000000000000006' })
   const pv2 = pay.previewRun(w.db, T0, w.owner, '2026-12')
   const held = pv2.held.find((l) => l.memberId === w.emp.id)
-  assert.ok(held, 'token pay is held')
-  assert.match(held.reason, /price source/)
+  assert.ok(held, 'token pay without a price read is held')
+  assert.match(held.reason, /never guessed/)
 })
 
 test('brand library: only listed files, range requests, streamed zip opens', async () => {

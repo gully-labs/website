@@ -739,3 +739,7 @@ ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13
 .claimrow { flex-wrap: wrap; }
 .claimrow .grow { flex: 1 1 220px; min-width: 0; }
 .claimrow .cact { gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+
+/* pay runs: FUND FIRST before signing (2026-12-21) */
+.card.fundfirst { border-color: var(--bad); }
+.card.fundfirst > h2 { color: var(--bad); letter-spacing: .02em; }

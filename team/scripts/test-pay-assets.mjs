@@ -148,7 +148,8 @@ test('run in three assets: priced lines with source and time, Safe file per asse
   assert.deepEqual(bare.held.map((h) => h.member).sort(), ['eth', 'weth'])
   assert.match(bare.held[0].reason, /never guessed/)
   // an unlisted token waits with its reason
-  pay.setPlans(w.db, T0, w.owner, [w.weth.id], { schedule: 'monthly', amountType: 'salary', amountUsd: 300, currency: 'token', tokenSymbol: 'PEPE', tokenAddress: '0x' + '9'.repeat(40) })
+  throwsCode(() => pay.setPlans(w.db, T0, w.owner, [w.weth.id], { schedule: 'monthly', amountType: 'salary', amountUsd: 300, currency: 'token', tokenSymbol: 'PEPE', tokenAddress: '0x' + '9'.repeat(40) }), 'not_listed')
+  w.db.prepare("update pay_plans set token_symbol = 'PEPE', token_address = ? where member_id = ?").run('0x' + '9'.repeat(40), w.weth.id) // a plan saved before the list existed
   assert.match(pay.previewRun(w.db, T0, w.owner, '2026-12', { prices: await prices.readPrices(['ETH'], { ...base, now: T0 }) }).held.find((h) => h.member === 'weth').reason, /not on the payout list/)
   pay.setPlans(w.db, T0, w.owner, [w.weth.id], { schedule: 'monthly', amountType: 'salary', amountUsd: 300, currency: 'token', tokenSymbol: 'WETH', tokenAddress: WETH })
   assert.deepEqual(pay.assetsNeeded(w.db).sort(), ['ETH', 'USDC', 'WETH'])
