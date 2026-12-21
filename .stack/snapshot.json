@@ -1,7 +1,7 @@
 {
  "view": "public",
  "schema": 1,
- "registrySha256": "080e3534a2c3180d0e573f025f1b073c81c909889a3da9e1f1751dfb7cb4a771",
+ "registrySha256": "c4c254508d210ed0d4dab31efe367ececcf0954eeee85546b152b2148d128469",
  "stackCheck": {
   "sha256": "f01df9c95c70bd83be16c51f4dfb4157d6ecc25f10bab1f60cb1daa8a38f1e9a"
  },
@@ -486,7 +486,11 @@
      ]
     },
     {
-     "url": "https://verify.gullychain.xyz/"
+     "url": "https://verify.gullychain.xyz/",
+     "expect": [
+      301,
+      302
+     ]
     },
     {
      "url": "https://sentry.gullychain.xyz/"
@@ -578,16 +582,16 @@
     {
      "package": "@kre8fun/embed",
      "path": "packages/kre8",
-     "published": null,
-     "next": "0.2.0",
+     "published": "0.2.0",
+     "next": "0.2.1",
      "publicSource": "https://github.com/gully-labs/sdk",
      "repo": "sdk"
     },
     {
      "package": "@gullylabs/kre8-embed",
      "path": "packages/kre8-embed",
-     "published": "0.1.0",
-     "next": "0.2.0",
+     "published": "0.2.0",
+     "next": "0.2.1",
      "publicSource": "https://github.com/gully-labs/sdk",
      "repo": "sdk"
     }
@@ -944,8 +948,7 @@
      "url": "https://app.tendrahq.xyz/",
      "expect": [
       200,
-      301,
-      308
+      302
      ]
     },
     {
@@ -1608,7 +1611,10 @@
      "url": "https://icekut.xyz/"
     },
     {
-     "url": "https://www.icekut.xyz/"
+     "url": "https://www.icekut.xyz/",
+     "expect": [
+      301
+     ]
     },
     {
      "url": "https://dev1.icekut.xyz/"
@@ -2118,7 +2124,8 @@
    ],
    "pages": {
     "website": "https://morionhq.xyz/",
-    "docs": "https://docs.morionhq.xyz/"
+    "docs": "https://docs.morionhq.xyz/",
+    "stats": "https://explorer.morionhq.xyz/stats.json"
    },
    "socialsPending": {
     "x": null
@@ -2135,6 +2142,18 @@
     },
     {
      "url": "https://app.morionhq.xyz/"
+    },
+    {
+     "url": "https://faucet.morionhq.xyz/"
+    },
+    {
+     "url": "https://explorer.morionhq.xyz/"
+    },
+    {
+     "url": "https://explorer.morionhq.xyz/stats.json",
+     "expect": [
+      200
+     ]
     }
    ],
    "chains": {
@@ -2392,16 +2411,16 @@
    {
     "package": "@kre8fun/embed",
     "path": "packages/kre8",
-    "published": null,
-    "next": "0.2.0",
+    "published": "0.2.0",
+    "next": "0.2.1",
     "publicSource": "https://github.com/gully-labs/sdk",
     "repo": "sdk"
    },
    {
     "package": "@gullylabs/kre8-embed",
     "path": "packages/kre8-embed",
-    "published": "0.1.0",
-    "next": "0.2.0",
+    "published": "0.2.0",
+    "next": "0.2.1",
     "publicSource": "https://github.com/gully-labs/sdk",
     "repo": "sdk"
    }
@@ -2604,6 +2623,7 @@
     "terminal": "live",
     "router": "live",
     "oracle": "live",
+    "zayden": "live",
     "embed": "live",
     "launch": "live",
     "launchpad": "live",
@@ -2768,7 +2788,7 @@
     "wallet": "live",
     "swap": "live",
     "bridge": "live",
-    "quick-pay": "testnet",
+    "quick-pay": "off",
     "sign-in-solana": "live",
     "verified-connections": "live",
     "one-tap": "soon",
@@ -2784,7 +2804,7 @@
     "gateway": "beta",
     "keyless": "live",
     "gully-internal": "live",
-    "dev-api": "beta"
+    "dev-api": "soon"
    },
    "solana": {
     "gateway": "soon"
@@ -2792,9 +2812,10 @@
   },
   "gully-pay": {
    "evm": {
-    "checkout": "testnet",
-    "x402": "testnet",
-    "subscriptions": "testnet"
+    "checkout": "live",
+    "x402": "live",
+    "subscriptions": "testnet",
+    "any-token": "live"
    }
   },
   "kre8": {
@@ -2820,14 +2841,14 @@
   },
   "swoop": {
    "evm": {
-    "ads": "beta",
-    "actions": "off",
+    "ads": "live",
+    "actions": "live",
     "referrals": "live",
     "marketing": "live",
-    "network": "off",
+    "network": "beta",
     "token-promo": "off",
     "verify": "off",
-    "copilot": "off"
+    "copilot": "beta"
    }
   },
   "multisig": {
@@ -2835,17 +2856,6 @@
     "safe": "live",
     "tx-builder": "live",
     "core-apps": "live"
-   }
-  },
-  "gully-chain": {
-   "evm": {
-    "bridge-eth": "testnet",
-    "bridge-usdc": "testnet",
-    "faucet": "testnet",
-    "explorer": "testnet",
-    "dev-api": "beta",
-    "builder-fee-share": "off",
-    "oracle-price-feeds": "testnet"
    }
   },
   "morion": {
@@ -3222,6 +3232,132 @@
       "until": "2027-01-31",
       "reason": "registry exception"
      }
+    }
+   ]
+  },
+  {
+   "id": "gully-v2",
+   "version": "2.1.0",
+   "match": "folder",
+   "files": [
+    "assets/chains/anubis.svg",
+    "assets/chains/arbitrum.svg",
+    "assets/chains/base.svg",
+    "assets/chains/bnb.svg",
+    "assets/chains/elysium.png",
+    "assets/chains/ethereum.svg",
+    "assets/chains/morion-mark-on-dark.svg",
+    "assets/chains/morion-mark-on-light.svg",
+    "assets/chains/robinhood.svg",
+    "assets/chains/solana.svg",
+    "assets/fonts/LICENSE-inter.txt",
+    "assets/fonts/LICENSE-jetbrains-mono.txt",
+    "assets/fonts/inter-latin-wght-normal.woff2",
+    "assets/fonts/jetbrains-mono-latin-wght-normal.woff2",
+    "assets/kit/logotype-color.svg",
+    "assets/kit/logotype-reversed.svg",
+    "assets/kit/mark-color.svg",
+    "assets/kit/mark-reversed.svg",
+    "assets/kit/owl-laptop.png",
+    "assets/kit/owl-tablet.png",
+    "assets/kit/owl-thumbs-up.png",
+    "assets/social/x-black.png",
+    "assets/social/x-white.png",
+    "assets/tokens/eth.svg",
+    "assets/tokens/usdc.svg",
+    "assets/vendor/LICENSE-lucide.txt",
+    "assets/vendor/LICENSE-uplot.txt",
+    "assets/vendor/lucide-icons.js",
+    "assets/vendor/uPlot.iife.min.js",
+    "assets/vendor/uPlot.min.css",
+    "gl.css",
+    "gl.js",
+    "site-nav.js",
+    "site.css",
+    "theme-boot.js",
+    "tokens.css"
+   ],
+   "blobs": {
+    "assets/chains/anubis.svg": "ee281fd45710e76d7392ad8e937cdf06012fc018",
+    "assets/chains/arbitrum.svg": "2708e867dbcfd244edc0913dbf449f77643446d7",
+    "assets/chains/base.svg": "c30b868a28de4dbc310b11a75d3482f3b75c9c69",
+    "assets/chains/bnb.svg": "20c6ce39bce8eaf37af932d207bf5f58d5db7e57",
+    "assets/chains/elysium.png": "7f0942a17456e5e9d9d73dbe21ae392d6bfea294",
+    "assets/chains/ethereum.svg": "9e30b824252561c4f918fdc789a2356a8b16ed22",
+    "assets/chains/morion-mark-on-dark.svg": "68c7cae7637775c4b97a5137f90922da28b4b3f8",
+    "assets/chains/morion-mark-on-light.svg": "c3f8c165b154e383e5042e207173b29f02223e60",
+    "assets/chains/robinhood.svg": "6e4e9df58fcacefe87e323aa45d26c67576befef",
+    "assets/chains/solana.svg": "81e7e82431c87bf2b5d03a206db87852e9bb3061",
+    "assets/fonts/LICENSE-inter.txt": "40589daa9de8bc96606292ea0be712ff0f0626eb",
+    "assets/fonts/LICENSE-jetbrains-mono.txt": "8f7ed671137e7a27c646ead86f45d5cb4875f459",
+    "assets/fonts/inter-latin-wght-normal.woff2": "808ce167a5ad86f09a4989773cdab7a40d3bb590",
+    "assets/fonts/jetbrains-mono-latin-wght-normal.woff2": "cd5102a44c763f1cfe9f2b199fd5d7257491c0dd",
+    "assets/kit/logotype-color.svg": "dffaf77eb357be9d640b4f074c7a5d974ad01f46",
+    "assets/kit/logotype-reversed.svg": "4bf1a99c6616266614c2b4d3bcefcf3468d72893",
+    "assets/kit/mark-color.svg": "d006eebcb0cf7627b00b8e8cd49a2f8f5d4f4ea5",
+    "assets/kit/mark-reversed.svg": "0fcccbc53f40133421966f6ecbefc8660f84138e",
+    "assets/kit/owl-laptop.png": "b7c1b1c35b9e599397e572340ed5c4b3629829f1",
+    "assets/kit/owl-tablet.png": "375749056c5590b0256154311c0f00806fd24fd5",
+    "assets/kit/owl-thumbs-up.png": "2562ff617e4d0e2f6812a64bc2ef974fbdcbd9e5",
+    "assets/social/x-black.png": "29552c1950c8326e81e21d3f61f389d0ac5627fb",
+    "assets/social/x-white.png": "33f4c112d5cfeb2e23f6ce13f28e4d894bcec2bd",
+    "assets/tokens/eth.svg": "b12bf73368eb9244d59bba91237f6f1a30e5016d",
+    "assets/tokens/usdc.svg": "32cd3cf3c25fd956dbab1a6b6650050443af4138",
+    "assets/vendor/LICENSE-lucide.txt": "325e8ff0aae2dde3134c1ceed780a11d7bd8f544",
+    "assets/vendor/LICENSE-uplot.txt": "cde4b3f8352d147d5e626fea36358797c4fc06f2",
+    "assets/vendor/lucide-icons.js": "529a629bc0b68e11d715d307be2c6a69d80ff1f4",
+    "assets/vendor/uPlot.iife.min.js": "047f29b64f200a4a872758256e5e66930353d757",
+    "assets/vendor/uPlot.min.css": "a030d63f20dafd22c0edbd181002dade612c8f4a",
+    "gl.css": "f9859536f32f7c31f89be629407a29ff5d45b9a7",
+    "gl.js": "2a60351f5cd40a6629c8a7971b17b811e0624c8f",
+    "site-nav.js": "bf50f735de04ab93b2a20b62ef2c09cf39a05f6e",
+    "site.css": "0cabcf5f9bcbcd60a05fe2ff55d225bb936b0b6c",
+    "theme-boot.js": "f74f70630022ecf385933c1dc125ea886fcf4192",
+    "tokens.css": "ff0377b5b66df7995810142fe2ed4984e30827c1"
+   },
+   "sha256": {
+    "assets/chains/anubis.svg": "704e1a9fce139d16a82ce9bc2c3e427d90717c25c93757562d69095a35baf2b5",
+    "assets/chains/arbitrum.svg": "b9705e97053966c91dd08935c07c368289f156fbdda5177fc87ba7af32e788d0",
+    "assets/chains/base.svg": "2816d0c5ea2f446884d7d00d063a9087b8064c9c75159ad38b820857d68fd97e",
+    "assets/chains/bnb.svg": "851383e5fad73c4f6f7f6656f8967ca5581ba9804737cce158dace0cf5264d12",
+    "assets/chains/elysium.png": "2e79a1c428baa7e0337ebd34a3266cd0978ba2ad21d02626c2626308f8779f36",
+    "assets/chains/ethereum.svg": "85551cf36187f880ee92e45cd37316ce48fdfbd76421768b79534c26d464e10b",
+    "assets/chains/morion-mark-on-dark.svg": "fa1c3fd1b5c8a86e6030cadd9a7c0f6c0bd3d9ed64053f524d099f6b706a7e38",
+    "assets/chains/morion-mark-on-light.svg": "6cb336b39527fdaf79961844662556de76974e36f72224e091c3becf9ba07885",
+    "assets/chains/robinhood.svg": "7f21a743caa31e4b2962f417871abb3f1325c7a972addfcfdbdb1cf529221d4a",
+    "assets/chains/solana.svg": "1b40f5023665185a7ec596084a5516851d02aa512b84a01ea68b95863c87f9f9",
+    "assets/fonts/LICENSE-inter.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+    "assets/fonts/LICENSE-jetbrains-mono.txt": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
+    "assets/fonts/inter-latin-wght-normal.woff2": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+    "assets/fonts/jetbrains-mono-latin-wght-normal.woff2": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+    "assets/kit/logotype-color.svg": "2f0cefcb06bf26e6683dcc532e369dbec6e315051f26a453132e0e71caf692c1",
+    "assets/kit/logotype-reversed.svg": "db34f10cdf149859f31121b3b03c61f9064301a254d54fd0238d30c630ee13a6",
+    "assets/kit/mark-color.svg": "74eda59d5c4f0e12df9470fa818f549fb8e05c8ac94aca9da8bdbff65ce24cf6",
+    "assets/kit/mark-reversed.svg": "fb8954c41543fc9eeb6e365e693ebe16a5baf57cd216ee692baac32fe0392ff3",
+    "assets/kit/owl-laptop.png": "9d6daa19ea36a9547728483f4899a9dc03424b4bed6e0ffec7f3c8e1ec9097d1",
+    "assets/kit/owl-tablet.png": "99883b0a47b73ce8b1bd33c8ad2e79b3e766dea04e1c3670f49edd6eaf568376",
+    "assets/kit/owl-thumbs-up.png": "caa0c934648c123f9e91cb4677e14accd5d7669459d03dc329c547408c9251af",
+    "assets/social/x-black.png": "bd95568509bfd8ce86c70cbee7a9b6059ed6833fcc5d02862252816c341ffde1",
+    "assets/social/x-white.png": "e6ded464fddabf4dca2e4249e04558bef8e8681477022520db03259139d52a0e",
+    "assets/tokens/eth.svg": "046f528acedd8171f3aa7b073a3ef76f7408f877ef0dd50e63f7152cde262929",
+    "assets/tokens/usdc.svg": "fe4f9d5f34ef4ebeb5d80e1f5ff63dcaf5a0d5495f4adf206e4c3011d1f5c57d",
+    "assets/vendor/LICENSE-lucide.txt": "1e7290b35280a048667bbf0ebabac1c7fd52a75300e8b2946ac165715997f2bc",
+    "assets/vendor/LICENSE-uplot.txt": "8f989229699b4fe2f1a0432d0e9edc338a8a911e250e2d1b01ecd770a5f5b1bd",
+    "assets/vendor/lucide-icons.js": "83566646bf48e2aa17a08d0693ba06e9cfa187b007ab42d51225ef7ea604fc52",
+    "assets/vendor/uPlot.iife.min.js": "19c8d4c6ad88929a79f4ae49d6f7161566dfd0ba3d15cc495e974f787eb78f1f",
+    "assets/vendor/uPlot.min.css": "df630c6a8d6f8eeaff264b50f73ce5b114f646ffd9a0bb74f049b0a00135fa04",
+    "gl.css": "4beb83d21611bb41aaf6da9876612c4953f459b07f225e8fe2289551ad5ec0a8",
+    "gl.js": "38bb72f15a720f50fa6479d07cc301584e16dd5c250a450d224d6e2fc5114fa0",
+    "site-nav.js": "304fabb660af099dbaa4627d2732999abd3f759c01b450424460aaaa0d81aa7e",
+    "site.css": "398521dc6a93599f4f4701b1569e38f26921791a71a2699399279852c1cd166d",
+    "theme-boot.js": "f3d5a3117d157284163736b2d93bf404f10fd6c3a9219c1d3cda31b28f75e5c0",
+    "tokens.css": "08debb84297a5afbf428f0b7a12d9ba4bd733db028c0c9fb6dd2b7722dc97694"
+   },
+   "canonicalVersion": "2.1.0",
+   "consumers": [
+    {
+     "repo": "website",
+     "dir": "public/gully-v2"
     }
    ]
   },
@@ -4268,7 +4404,7 @@
   ]
  },
  "llms": {
-  "askzayden.xyz": "# Zayden\n\n> Know what you sign before you sign it. Zayden explains transactions, addresses and signing requests in plain words,\n> and answers questions about Gully Labs products from their docs with a link to the page each answer came from. Free,\n> no sign-in needed. Run by Gully Labs LLC.\n\n## Use it\n- Hosted MCP server for AI agents (read-only tools, Streamable HTTP, no install): `https://mcp.askzayden.xyz/mcp`\n\n## Product\n- [Zayden](https://askzayden.xyz/)\n- [Features](https://askzayden.xyz/features)\n- [Pricing](https://askzayden.xyz/pricing)\n- [Status](https://askzayden.xyz/status)\n\n## Developers\n- [Docs](https://docs.askzayden.xyz/)\n- [Developers](https://askzayden.xyz/developers)\n- [MCP server](https://docs.askzayden.xyz/mcp/): hosted, read-only MCP tools at mcp.askzayden.xyz/mcp (Streamable HTTP, no install, no sign-in)\n\n## Legal\n- [Terms](https://askzayden.xyz/terms)\n- [Privacy](https://askzayden.xyz/privacy)\n\n## Official accounts\n- [Zayden on X](https://x.com/askzayden)\n- [Zayden on Telegram](https://t.me/askzayden)\n- [Zayden on YouTube](https://www.youtube.com/@askzayden)\n- [Zayden on Instagram](https://www.instagram.com/askzayden)\n- [Zayden on Facebook](https://www.facebook.com/AskZayden)\n- [Zayden on Medium](https://medium.com/@AskZayden)\n- [Zayden on Threads](https://www.threads.com/@askzayden)\n- [Zayden on TikTok](https://www.tiktok.com/@askzayden)\n- [@zaydenaibot](https://t.me/zaydenaibot): Straight answers about Gully Labs products, with the source\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "askzayden.xyz": "# Zayden\n\n> Know what you sign before you sign it. Zayden explains transactions, addresses and signing requests in plain words,\n> and answers questions about Gully Labs products from their docs with a link to the page each answer came from. Free:\n> docs answers need no sign-in; 3 model answers without an account, then sign in with Oriden (free) for 20 a day. Run by\n> Gully Labs LLC.\n\n## Use it\n- Hosted MCP server for AI agents (read-only tools, Streamable HTTP, no install): `https://mcp.askzayden.xyz/mcp`\n\n## Product\n- [Zayden](https://askzayden.xyz/)\n- [Features](https://askzayden.xyz/features)\n- [Pricing](https://askzayden.xyz/pricing)\n- [Status](https://askzayden.xyz/status)\n- [Telegram bot](https://t.me/zaydenaibot): token cards: paste a contract, chart link or $TICKER in a group for price and market cap in USD, pool depth, holders and a simulated buy and sell, each figure with its source; /bundle and /chart too; watchlists (/watch: alerts when the price moves or holders change), posts for groups and Telegram channels with a preview before the first post (/posts, /channels), /holders as a picture, /xp @handle; best calls per group (/calls) and quote stickers (/quote, /addsticker); Connect with Oriden (/connect: wallet swap alerts and /wallet balances, address only, no keys); a live feed in the Mini App (Beta) of tokens called in your groups; /credits for your linked credit balance (credits never expire); /project verify compares a token's owner() on chain with your connected Oriden wallet; on X, every answer reply has a page at askzayden.xyz/a/<id> with the figures, sources, chart, holder map and explorer links (opens when Zayden's X account is connected)\n\n## Developers\n- [Docs](https://docs.askzayden.xyz/)\n- [Developers](https://askzayden.xyz/developers)\n- [MCP server](https://docs.askzayden.xyz/mcp/): hosted, read-only MCP tools at mcp.askzayden.xyz/mcp (Streamable HTTP, no install, no sign-in)\n\n## Legal\n- [Terms](https://askzayden.xyz/terms)\n- [Privacy](https://askzayden.xyz/privacy)\n\n## Official accounts\n- [Zayden on X](https://x.com/askzayden)\n- [Zayden on Telegram](https://t.me/askzayden)\n- [Zayden on YouTube](https://www.youtube.com/@askzayden)\n- [Zayden on Instagram](https://www.instagram.com/askzayden)\n- [Zayden on Facebook](https://www.facebook.com/AskZayden)\n- [Zayden on Medium](https://medium.com/@AskZayden)\n- [Zayden on Threads](https://www.threads.com/@askzayden)\n- [Zayden on TikTok](https://www.tiktok.com/@askzayden)\n- [@zaydenaibot](https://t.me/zaydenaibot): Straight answers about Gully Labs products, with the source\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "cairnfeeds.xyz": "# Cairn\n\n> Cairn by Gully Labs: signed price feeds for chains and coins without one. Several signers, one price, and it fails\n> closed when it is not sure.\n\nLive on Kinetiq Elysium (chain 99901) as a beta: HYPE/USD, ETH/USD, BTC/USD, USDC/USD and perp-implied stock feeds. Beta, signers run by Gully Labs. Reading a feed on chain is free; custom and chain-sponsored feeds are paid, and the pricing page says when their sale is paused. Paid on-demand updates are not open: no feed takes a fee today.\n\n## Use it\n- Every feed with its latest round: `GET https://cairnfeeds.xyz/api/v1/feeds`\n- One feed: `GET https://cairnfeeds.xyz/api/v1/feeds/{slug}`\n- Round history of a feed: `GET https://cairnfeeds.xyz/api/v1/feeds/{slug}/rounds`\n- On chain (Kinetiq Elysium, chain 99901): `latestRoundData() on the feed address, the AggregatorV3 interface`\n\n## Product\n- [Cairn](https://cairnfeeds.xyz/)\n- [Feeds app](https://app.cairnfeeds.xyz/): a page per feed with rounds, signers and freshness\n- [Pricing](https://cairnfeeds.xyz/pricing/)\n\n## Developers\n- [Docs](https://docs.cairnfeeds.xyz/)\n- [Price feeds on Kinetiq Elysium](https://docs.cairnfeeds.xyz/elysium-price-feeds/): addresses and how to read them with viem, Solidity or one HTTP call\n- [API reference](https://docs.cairnfeeds.xyz/api-reference/)\n- [HTTP API](https://cairnfeeds.xyz/api/v1/feeds): read-only JSON: feeds, latest round, history, status\n- [OpenAPI](https://cairnfeeds.xyz/api/openapi.yaml)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "docs.cairnfeeds.xyz": "# Cairn docs\n\n> How to read a Cairn price feed, check its freshness and understand how rounds are signed. Cairn is live on Kinetiq\n> Elysium (chain 99901) as a beta, with signers run by Gully Labs.\n\n## Use it\n- Every feed with its latest round: `GET https://cairnfeeds.xyz/api/v1/feeds`\n- One feed: `GET https://cairnfeeds.xyz/api/v1/feeds/{slug}`\n- Round history of a feed: `GET https://cairnfeeds.xyz/api/v1/feeds/{slug}/rounds`\n- On chain (Kinetiq Elysium, chain 99901): `latestRoundData() on the feed address, the AggregatorV3 interface`\n\n## Docs\n- [Cairn docs](https://docs.cairnfeeds.xyz/)\n- [Price feeds on Kinetiq Elysium](https://docs.cairnfeeds.xyz/elysium-price-feeds/): every feed address, viem and Solidity examples\n- [API reference](https://docs.cairnfeeds.xyz/api-reference/)\n- [OpenAPI](https://cairnfeeds.xyz/api/openapi.yaml)\n\n## Product\n- [Cairn](https://cairnfeeds.xyz/)\n- [Feeds app](https://app.cairnfeeds.xyz/)\n- [Pricing](https://cairnfeeds.xyz/pricing/): reading feeds is free\n\n## AI agents\n- [For AI agents](https://docs.cairnfeeds.xyz/ai-agents/): agent skill, CLI and MCP lines for Cairn\n- [Agent skill: cairn](https://docs.cairnfeeds.xyz/skills/cairn/SKILL.md): Read Cairn price feeds (crypto and perp-implied stock feeds on Kinetiq Elysium) on chain or over the Cairn HTTP API, with correct staleness handling.\n- [Agent skills index](https://docs.cairnfeeds.xyz/.well-known/agent-skills/index.json): install with `npx skills add docs.cairnfeeds.xyz`\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "docs.morionhq.xyz": "# Morion docs\n\n> What Morion is, how to add the network, the faucet, the bridge, private receiving, post-quantum accounts and the\n> honest limits.\n\n## Docs\n- [Morion docs](https://docs.morionhq.xyz/)\n- [Add the network](https://docs.morionhq.xyz/add-network/)\n- [Faucet](https://docs.morionhq.xyz/faucet/)\n- [Bridge](https://docs.morionhq.xyz/bridge/)\n- [Private receiving](https://docs.morionhq.xyz/private-receiving/)\n- [No public mempool](https://docs.morionhq.xyz/no-public-mempool/)\n- [Post-quantum accounts](https://docs.morionhq.xyz/post-quantum-accounts/)\n- [What is coming](https://docs.morionhq.xyz/coming/)\n- [Honest limits](https://docs.morionhq.xyz/limits/)\n\n## Official accounts\n- [Morion on Telegram](https://t.me/morionhq)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
@@ -4276,7 +4412,7 @@
   "docs.swoopads.xyz": "# Swoop Ads docs\n\n> Documentation for Swoop Ads: how creators earn, how sponsors reach people, how to install the tag and use the API.\n\n## Use it\n- Ad tag (one script line; pinned build and SRI hash on the Install the tag page): `https://swoopads.xyz/t.js`\n- Swoop Check widget: `https://swoopads.xyz/c.js`\n\n## Start\n- [Docs](https://docs.swoopads.xyz/)\n- [For creators](https://docs.swoopads.xyz/start/creators/)\n- [For sponsors](https://docs.swoopads.xyz/start/sponsors/)\n- [Create your first campaign](https://docs.swoopads.xyz/tutorials/create-your-first-campaign/)\n\n## Developers\n- [Install the tag](https://docs.swoopads.xyz/tag/)\n- [SDK](https://docs.swoopads.xyz/sdk/)\n- [Mobile](https://docs.swoopads.xyz/mobile/)\n- [Swoop Check](https://docs.swoopads.xyz/check/)\n- [Plugins](https://docs.swoopads.xyz/plugins/)\n- [API](https://docs.swoopads.xyz/api/)\n- [OpenAPI](https://docs.swoopads.xyz/openapi.json)\n\n## AI agents\n- [For AI agents](https://docs.swoopads.xyz/ai-agents/): agent skill, CLI and MCP lines for Swoop\n- [Agent skill: swoop](https://docs.swoopads.xyz/skills/swoop/SKILL.md): Add Swoop Ads to a website with the sponsor unit tag, the free Swoop Check human check for forms, and the server-side verify call.\n- [Agent skills index](https://docs.swoopads.xyz/.well-known/agent-skills/index.json): install with `npx skills add docs.swoopads.xyz`\n\n## Official accounts\n- [@SwoopAdsBot](https://t.me/SwoopAdsBot): prices, spots, your numbers and opt-in alerts by role; group setup for offers\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "gullychain.xyz": "# Gully Chain\n\n> Gully Chain and its test network 485590 have been retired. News: https://x.com/Gully_Labs. Contact:\n> team@gullylabs.xyz.\n\n## Gully Chain\n- [Gully Chain (retired)](https://gullychain.xyz/)\n\n## Official accounts\n- [Gully Chain on X](https://x.com/Gully_Chain)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "gullycore.xyz": "# Gully Core\n\n> Gully Core is the launchpad and DEX core for any chain. Launch tokens, run a launchpad, DEX or stock market. Outside\n> builders pay Gully a flat 0.30% of every trade and nothing else.\n\nLive on Anubis, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium; Solana is coming. Built on PancakeSwap Infinity's audited core.\n\n## Use it\n- Install the SDK: `npm install @gullycore/sdk`\n- Run the CLI: `npx @gullycore/cli --help`\n- Start an app from the template: `npx @gullycore/create-app my-app`\n- Chains, contracts and fees as JSON: `GET https://gullycore.xyz/manifest.json`\n- Swap quote (chainId 8453, 56, 4663, 99901 or 6714): `GET https://app.gullycore.xyz/v1/chains/{chainId}/quote?tokenIn=&tokenOut=&amount=`\n- MCP server for AI agents (read-only tools, needs Node 20+): `npx -y github:gully-labs/gully-mcp`\n\n## Product\n- [Gully Core](https://gullycore.xyz/)\n- [App](https://app.gullycore.xyz/)\n- [Manifest](https://gullycore.xyz/manifest.json): chains, contracts and fees in one JSON file\n\n## Developers\n- [Docs](https://docs.gullycore.xyz/): full docs index at https://docs.gullycore.xyz/llms.txt\n- [API reference](https://docs.gullycore.xyz/api/)\n- [SDK](https://docs.gullycore.xyz/sdk/)\n- [CLI](https://docs.gullycore.xyz/cli/)\n- [OpenAPI](https://docs.gullycore.xyz/api/gully-core.json)\n\n## Official accounts\n- [Gully Core on X](https://x.com/gullycore)\n- [Gully Core on Telegram](https://t.me/GullyCore)\n- [Gully Core on GitHub](https://github.com/gully-core/gully-core-sdk)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
-  "gullyid.xyz": "# Oriden\n\n> Oriden is one account for kre8, Swoop, Tendra, Gully Core and every Gully app: sign in with a passkey, an email code,\n> a browser wallet or Solana, get one wallet address on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium and Ethereum,\n> and recover without a seed phrase.\n\nOriden is the new name of Gully ID. Accounts, passkeys and app integrations keep working, and the sign-in address for apps stays gullyid.xyz.\n\n## Use it\n- Install the SDK: `npm install @gullylabs/id`\n- Hosted sign-in SDK (pin a version with SRI from the Sign-in SDK page): `https://gullyid.xyz/sdk/v1.js`\n- OpenID Connect discovery: `GET https://gullyid.xyz/.well-known/openid-configuration`\n- Sign-in options that are on today: `GET https://gullyid.xyz/v1/auth/methods`\n\n## Product\n- [Oriden](https://oriden.xyz/)\n- [About](https://oriden.xyz/about)\n- [Security](https://oriden.xyz/security)\n\n## Developers\n- [Developer docs](https://docs.oriden.xyz/)\n- [Quickstart](https://docs.oriden.xyz/quickstart)\n- [Sign-in options](https://docs.oriden.xyz/sign-in-options)\n- [OpenID Connect](https://docs.oriden.xyz/oidc)\n- [Sign-in SDK](https://docs.oriden.xyz/sdk)\n- [Wallet SDK](https://docs.oriden.xyz/wallet-sdk)\n- [Pay with Tendra](https://docs.oriden.xyz/pay-with-tendra)\n- [API reference](https://docs.oriden.xyz/api)\n- [SDK source](https://github.com/oridenhq/gully-id-sdk): MIT\n\n## AI agents\n- [For AI agents](https://docs.oriden.xyz/ai-agents): agent skill, CLI and MCP lines for Oriden\n- [Agent skill: oriden](https://docs.oriden.xyz/skills/oriden/SKILL.md): Add Oriden sign-in (passkey, email code, wallet, Solana and more) and the Gully Wallet to a web app, pin the hosted SDKs with SRI hashes from the live manifests, run the OpenID Connect flow, and read the shared public profile.\n- [Agent skills index](https://docs.oriden.xyz/.well-known/agent-skills/index.json): install with `npx skills add docs.oriden.xyz`\n\n## Official accounts\n- [Oriden on Telegram](https://t.me/oridenhq)\n- [@OridenBot](https://t.me/OridenBot): Continue with Telegram sign-in, security and wallet alerts, Oriden News posts\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "gullyid.xyz": "# Oriden\n\n> Oriden is one account for kre8, Swoop, Tendra, Gully Core and every Gully app: sign in with a passkey, an email code,\n> a browser wallet or Solana, get one wallet address on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium and Ethereum,\n> and recover without a seed phrase.\n\nOriden is the new name of Gully ID. Accounts, passkeys and app integrations keep working. Apps sign in at oriden.xyz (OpenID Connect issuer https://oriden.xyz/).\n\n## Use it\n- Install the SDK: `npm install @oriden/sdk`\n- Hosted sign-in SDK (pin a version with SRI from the Sign-in SDK page): `https://oriden.xyz/sdk/v1.js`\n- OpenID Connect discovery: `GET https://oriden.xyz/.well-known/openid-configuration`\n- Sign-in options that are on today: `GET https://oriden.xyz/v1/auth/methods`\n\n## Product\n- [Oriden](https://oriden.xyz/)\n- [About](https://oriden.xyz/about)\n- [Security](https://oriden.xyz/security)\n\n## Developers\n- [Developer docs](https://docs.oriden.xyz/)\n- [Quickstart](https://docs.oriden.xyz/quickstart)\n- [Sign-in options](https://docs.oriden.xyz/sign-in-options)\n- [OpenID Connect](https://docs.oriden.xyz/oidc)\n- [Sign-in SDK](https://docs.oriden.xyz/sdk)\n- [Wallet SDK](https://docs.oriden.xyz/wallet-sdk)\n- [Pay with Tendra](https://docs.oriden.xyz/pay-with-tendra)\n- [API reference](https://docs.oriden.xyz/api)\n- [SDK source](https://github.com/oridenhq/gully-id-sdk): MIT\n\n## AI agents\n- [For AI agents](https://docs.oriden.xyz/ai-agents): agent skill, CLI and MCP lines for Oriden\n- [Agent skill: oriden](https://docs.oriden.xyz/skills/oriden/SKILL.md): Add Oriden sign-in (passkey, email code, wallet, Solana and more) and the Oriden Wallet to a web app, pin the hosted SDKs with SRI hashes from the live manifests, run the OpenID Connect flow, and read the shared public profile.\n- [Agent skills index](https://docs.oriden.xyz/.well-known/agent-skills/index.json): install with `npx skills add docs.oriden.xyz`\n\n## Official accounts\n- [Oriden on Telegram](https://t.me/oridenhq)\n- [@OridenBot](https://t.me/OridenBot): Continue with Telegram sign-in, security and wallet alerts, Oriden News posts\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "gullymultisig.xyz": "# Morion Safe\n\n> Morion Safe is a Safe multisig for teams and treasuries on Kinetiq Elysium, Robinhood Chain and Anubis Network.\n> Several owners, a confirmation threshold, built on Safe. Its new home is https://safe.morionhq.xyz/. This address\n> (gullymultisig.xyz) keeps working: the app, deep links and the Safe API paths (/cgw, /txs-<chain id>/api) stay as they\n> are.\n\n## Product\n- [Morion Safe](https://safe.morionhq.xyz/): the new home\n- [Morion Safe on this address](https://gullymultisig.xyz/)\n- [Open the app here](https://gullymultisig.xyz/welcome)\n- [Move your Safe list to safe.morionhq.xyz](https://gullymultisig.xyz/landing/move.html)\n- [Transaction Builder](https://gullymultisig.xyz/tx-builder/)\n- [Morion docs](https://docs.morionhq.xyz/)\n- [Privacy](https://gullymultisig.xyz/privacy/)\n\n## Official accounts\n- [Morion Safe on Telegram](https://t.me/morionhq)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "gullypay.xyz": "# Tendra\n\n> Tendra: accept USDC on Base, Ethereum, BNB Chain, Solana and Arbitrum, and USDG on Robinhood Chain, and let AI agents\n> pay your API over x402. Fees from 0.85%, no monthly fee.\n\nTendra is the new name of Gully Pay. Pay with Tendra lets a buyer pay from an Oriden wallet on Base, BNB Chain and Robinhood Chain; the buyer pays a small network fee. Payments settle to the Tendra treasury and are paid out to the merchant's own wallet.\n\n## Use it\n- Install the SDK: `npm install @tendra/pay`\n\n## Product\n- [Tendra](https://tendrahq.xyz/)\n- [Checkout](https://tendrahq.xyz/checkout)\n- [x402 pay-per-call](https://tendrahq.xyz/x402)\n- [Pricing](https://tendrahq.xyz/pricing): stablecoins 0.85%, x402 0.85%, no monthly or setup fee\n- [Integrations](https://tendrahq.xyz/integrations): WooCommerce, Shopify, Magento, OpenCart, WordPress, Wix\n- [Status](https://tendrahq.xyz/status)\n\n## Developers\n- [Developers](https://tendrahq.xyz/developers)\n- [Docs](https://docs.tendrahq.xyz/)\n- [API reference](https://docs.tendrahq.xyz/reference)\n\n## AI agents\n- [For AI agents](https://docs.tendrahq.xyz/ai-agents): agent skill, CLI and MCP lines for Tendra\n- [Agent skill: gully-pay](https://docs.tendrahq.xyz/skills/gully-pay/SKILL.md): Take crypto payments with Tendra, create a hosted checkout session from a server, verify signed webhooks, and use the x402 pay-per-request flow.\n- [Agent skills index](https://docs.tendrahq.xyz/.well-known/agent-skills/index.json): install with `npx skills add docs.tendrahq.xyz`\n\n## Official accounts\n- [Tendra on Telegram](https://t.me/tendrahq)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "gullyrpc.xyz": "# Railhaus\n\n> Railhaus is JSON-RPC and node infrastructure by Gully Labs: one API key for Kinetiq Elysium, Anubis, Robinhood,\n> Arbitrum, BNB Chain, Base and Ethereum. Failover between upstreams, live usage per key, a free tier with open sign-up\n> and USD plans through Tendra.\n\nRailhaus is the new name of Gully RPC: the same gateway, keys and plans. The rpc.railhaus.xyz addresses keep working.\n\n## Use it\n- RPC with your key: `POST https://rpc.railhaus.xyz/{project}/evm/{chainId}`\n\n## Product\n- [Railhaus](https://railhaus.xyz/)\n- [Pricing](https://railhaus.xyz/pricing/)\n- [Status](https://railhaus.xyz/status/)\n- [Dashboard](https://app.railhaus.xyz/): sign up, keys and usage\n\n## Developers\n- [Docs](https://railhaus.xyz/docs/)\n\n## Official accounts\n- [Railhaus on Telegram](https://t.me/railhaus)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
@@ -4385,7 +4521,7 @@
   "api": {
    "title": "RouterHouse Order API",
    "version": "1.0.0",
-   "openapiSha256": "ebe0771e59621af72c925f1fef0491b81f30ad1de273d0ab23eaae0a063c8e5b",
+   "openapiSha256": "2831f6d5118a3bcdeef3cf850f5f59b0e974c6702c622bab93e42d445d2b6048",
    "operations": [
     {
      "op": "DELETE /v1/alerts/{id}",
@@ -4494,6 +4630,10 @@
     {
      "op": "GET /v1/quote",
      "operationId": "getQuote"
+    },
+    {
+     "op": "GET /v1/quote/stream",
+     "operationId": "getQuoteStream"
     },
     {
      "op": "GET /v1/safety/{chainId}/{token}",
@@ -4698,6 +4838,7 @@
     "private",
     "recipient",
     "recipients",
+    "ref",
     "slippageBps",
     "swapMode",
     "taker",
@@ -5424,7 +5565,7 @@
    {
     "id": "launchpad-adapters",
     "title": "Add your launchpad: check if a launchpad or token is read (GET /v1/launchpad/check), ask for it (POST /v1/launchpad/requests); Pump.fun, four.meme, Clanker and Zora coins read, Virtuals blocked with the reason",
-    "state": "soon"
+    "state": "live"
    },
    {
     "id": "limit-orders-dca",
@@ -5447,6 +5588,11 @@
     "state": "soon"
    },
    {
+    "id": "referral-link",
+    "title": "Referral links: ref=<0x address> on a swap link or on /v1/order gives that address 10 % of RouterHouse's own router fee on the swap, booked per chain and paid with the developer payouts; the user pays nothing extra",
+    "state": "live"
+   },
+   {
     "id": "integrator-fee",
     "title": "Integrator fee on routed fills, on the chains where it is open (GET /v1/chains, integratorFees.open)",
     "state": "live"
@@ -5464,17 +5610,17 @@
    {
     "id": "quote-stream",
     "title": "Quote streams (GET /v1/quote/stream, Server-Sent Events: one router quote per new block)",
-    "state": "soon"
+    "state": "live"
    },
    {
     "id": "telegram-miniapp",
     "title": "RouterHouse in Telegram: the Mini App at app.routerhouse.xyz/tg/ (Swap, Stocks, Portfolio, Alerts, More), opened from @routerhousebot",
-    "state": "soon"
+    "state": "live"
    },
    {
     "id": "telegram-swap",
     "title": "Swap from @routerhousebot, confirmed in your own wallet (app.routerhouse.xyz/tg/confirm/)",
-    "state": "soon"
+    "state": "live"
    },
    {
     "id": "hosted-mcp",
@@ -5513,12 +5659,12 @@
    {
     "id": "discord",
     "title": "RouterHouse on Discord: server set-up from the admin console, slash commands (/quote with a Swap in app button and a price chart from real candles, /alert price alerts posted in #alerts, /support tickets for linked accounts with replies by direct message, /chains, /venues, /status, /docs, /link with the Verified and Builder roles, /founding), a batched #routes feed of real swaps, the news mirror in #announcements, status notices in #status, #api-help and #showcase forums with tags, #changelog from GitHub releases, Founding integrator private channels, weekly office hours (off until the owner sets the time), a pinned header card with an animated banner and link buttons in 13 key channels",
-    "state": "soon"
+    "state": "live"
    },
    {
     "id": "telegram-group",
     "title": "RouterHouse community group on Telegram (t.me/RouterHouseChat): set-up from the admin console (topics Start here, Announcements, General, API help, Showcase, Quotes & routes, Support; pinned cards made with the shared card design, edited in place), a join check for every new member (the bot sends a one-tap page on app.routerhouse.xyz/tg/join/, Telegram's signed data checked; doubtful requests wait for the owner), 24 h text-only for new members, spam and look-alike names removed, /report, /chains, /venues, /support and /help in the group",
-    "state": "soon"
+    "state": "live"
    },
    {
     "id": "autopost",
@@ -5631,7 +5777,7 @@
     "reason": "same as solana"
    }
   ],
-  "contentSha256": "4f0e24d276e2e53b61982134b449d465ab425073fa4ba0b0092d231812077282"
+  "contentSha256": "e3539371f64f42b33b19fc083c70bb50a2c317ba024e92ef07e97ef4acc8b5d0"
  },
  "routerhouseContracts": [
   {
