@@ -58,7 +58,7 @@ export async function seed(dir, now = Date.now()) {
     const at = now - daysAgo * D + (n++ % 7) * 3_600_000
     const t = c.createTask(db, at, lead, { ...body, assigneeId: who?.id })
     if (!who || outcome === 'open') return t
-    c.submitProof(db, at + 4 * 3_600_000, who, t.id, { url: `https://${body.site ?? 'example.com'}/item/${1000 + t.id}`, note: '' })
+    c.submitProof(db, at + 4 * 3_600_000, who, t.id, { url: body.site === 'x.com' ? `https://x.com/sample/status/${1869000000000000000n + BigInt(t.id)}` : `https://${body.site ?? 'example.com'}/item/${1000 + t.id}`, note: '' })
     if (outcome === 'approved') c.decideTask(db, Math.min(now - 60_000, at + 9 * 3_600_000), lead, t.id, { approve: true })
     if (outcome === 'rejected') c.decideTask(db, at + 9 * 3_600_000, lead, t.id, { approve: false, reason: 'The link opens the draft, not the public page. Send the public link.' })
     return t
@@ -130,6 +130,16 @@ export async function seed(dir, now = Date.now()) {
   c.saveBrief(db, now - 6 * D, seo, { product: 'routerhouse', title: 'How a swap router picks a route', keyword: 'dex aggregator base', outline: 'What a route is. Why one venue is not enough. How quotes are compared. What the user sees before signing. Fees.', status: 'writing', dueAt: now + 4 * D })
   c.saveBrief(db, now - 12 * D, seo, { product: 'zayden', title: 'What an unlimited approval means', keyword: 'what does this approval do', outline: 'Approvals in plain words. Exact amount against unlimited. How to check yours. How to remove one.', status: 'published', url: 'https://blog.gullylabs.xyz/sample-approval-post' })
   c.saveBrief(db, now - 2 * D, seo, { product: 'gullyrpc', title: 'Picking an RPC endpoint for Base', keyword: 'base rpc endpoint', outline: 'Public against private endpoints. Limits. Latency. What to measure.', status: 'draft', dueAt: now + 9 * D })
+
+  // Work release: X handles, one post held for its 7-day check, pay plans of each kind
+  c.setXHandle(db, now - 20 * D, one(db, 'select * from members where id = ?', amb.id), 'lena_sample')
+  const held = c.createTask(db, now - 2 * D, owner, { template: 'social_share', product: 'routerhouse', title: 'Post the router launch on X', assigneeId: amb.id, requireText: 'routerhouse.xyz' })
+  const xid = ((BigInt(now - 2 * D + 3_600_000) - 1288834974657n) << 22n).toString()
+  run(db, "update tasks set status = 'submitted', proof_url = ?, submitted_at = ?, verify_kind = 'x', verify_state = 'holding', verify_note = ?, verify_at = ?, recheck_at = ?, post_id = ? where id = ?", `https://x.com/lena_sample/status/${xid}`, now - 2 * D + 2 * 3_600_000, 'Posted by @lena_sample and carries routerhouse.xyz. Read again in 7 days; points are paid if it is still up.', now - 2 * D + 2 * 3_600_000, now + 5 * D, xid, held.id)
+  run(db, 'insert or ignore into used_posts (post_id, member_id, task_id, at, state) values (?,?,?,?,?)', xid, amb.id, held.id, now - 2 * D, 'holding')
+  const payx = await import('../server/pay.mjs')
+  payx.setPlans(db, now - 3 * D, owner, [staff2.id], { schedule: 'per_task', amountType: 'per_task', amountUsd: 18, holdDays: 2 })
+  payx.setPlans(db, now - 3 * D, owner, [seo.id], { schedule: 'weekly', amountType: 'salary', amountUsd: 450 })
   return db
 }
 

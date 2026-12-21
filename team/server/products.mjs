@@ -10,10 +10,16 @@ const FILE = process.env.TEAM_PRODUCTS_FILE || [path.join(here, 'data/labs-produ
 const raw = JSON.parse(fs.readFileSync(FILE, 'utf8'))
 
 const LABS = { id: 'gullylabs', registry: 'gully-labs', name: 'Gully Labs', url: 'https://gullylabs.xyz/', status: 'live', mark: { dark: 'labs-mark-reversed.svg', light: 'labs-mark-color.svg' } }
-export const PRODUCTS = Object.freeze([LABS, ...raw.products.map((p) => ({ id: p.id, registry: p.registry, name: p.name, url: p.href, status: p.status, mark: p.mark, line: p.line ?? '' }))].map(Object.freeze))
+// The portal's own id (link slug) for products whose hub id still carries a retired name (owner renames 2026-12-18).
+// Old slugs keep working: /r/<code>/gullypay answers 301 to /r/<code>/tendra and every stored row is moved over.
+export const SLUG_RENAMES = Object.freeze({ gullypay: 'tendra', gullyrpc: 'railhaus' })
+export const PRODUCTS = Object.freeze([LABS, ...raw.products.map((p) => ({ id: SLUG_RENAMES[p.id] ?? p.id, hubId: p.id, registry: p.registry, name: p.name, url: p.href, status: p.status, mark: p.mark, line: p.line ?? '' }))].map(Object.freeze))
 const byId = new Map(PRODUCTS.map((p) => [p.id, p]))
-// The registry id (gully-pay) and the hub id (gullypay) both find the product.
-for (const p of PRODUCTS) if (p.registry) byId.set(p.registry, p)
+// The registry id (gully-pay), the hub id (gullypay) and the portal slug (tendra) all find the product.
+for (const p of PRODUCTS) {
+  if (p.registry) byId.set(p.registry, p)
+  if (p.hubId) byId.set(p.hubId, p)
+}
 export const productById = (id) => byId.get(String(id ?? '').toLowerCase()) ?? null
 /** What the browser gets: name, status and where its marks are served. */
 export const publicProducts = () => PRODUCTS.map((p) => ({ id: p.id, name: p.name, url: p.url, status: p.status, mark: `/brand/marks/${p.mark.dark}`, markLight: `/brand/marks/${p.mark.light}` }))

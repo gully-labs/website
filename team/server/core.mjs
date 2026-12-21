@@ -5,6 +5,7 @@ import { all, DEFAULT_SETTINGS, getSettings, one, ROLES, run, TEMPLATES, tx } fr
 import { bannedHits } from './phrases.mjs'
 import { isDisposable } from './disposable.mjs'
 import { PRODUCTS, productById } from './products.mjs'
+import { kindFor, normHandle, rateCheck, xPostId } from './verify.mjs'
 
 export class Fail extends Error {
   constructor(status, code, message) {
@@ -72,11 +73,14 @@ export const AREAS = Object.freeze({
   listings: ['owner', 'lead', 'staff', 'seo'],
   posts: ['owner', 'lead', 'staff', 'ambassador'],
   share: ROLES,
+  brand: ROLES,
+  week: ROLES,
   points: ['owner', 'ambassador'],
   seo: ['owner', 'lead', 'seo'],
   me: ROLES,
   people: ['owner'],
   payouts: ['owner'],
+  pay: ['owner'],
   accounting: ['owner'],
   settings: ['owner'],
   audit: ['owner'],
@@ -90,7 +94,7 @@ const needManager = (m) => isManager(m) || fail(403, 'forbidden', 'Only a lead o
 
 /* ----------------------------------------------------------------- people --- */
 
-const publicMember = (m) => m && { id: m.id, email: m.email, name: m.name, role: m.role, status: m.status, wallet: m.wallet, walletVerified: !!m.wallet_verified_at, payoutWallet: m.payout_wallet ?? null, payoutWalletAt: m.payout_wallet_at ?? null, payCentsMonth: Number(m.pay_cents_month || 0), refCode: m.ref_code, invitedAt: m.invited_at, joinedAt: m.joined_at, removedAt: m.removed_at, tourDone: !!m.tour_done_at }
+const publicMember = (m) => m && { id: m.id, email: m.email, name: m.name, role: m.role, status: m.status, wallet: m.wallet, walletVerified: !!m.wallet_verified_at, payoutWallet: m.payout_wallet ?? null, payoutWalletAt: m.payout_wallet_at ?? null, payCentsMonth: Number(m.pay_cents_month || 0), xHandle: m.x_handle ?? null, refCode: m.ref_code, invitedAt: m.invited_at, joinedAt: m.joined_at, removedAt: m.removed_at, tourDone: !!m.tour_done_at }
 const newRef = () => crypto.randomBytes(5).toString('base64url').replace(/[-_]/g, 'x').toLowerCase()
 
 /** The owner account always exists. OWNER_SUB is the Oriden sub of the owner admin (never an email match). */
@@ -242,6 +246,14 @@ const taskView = (t, now) =>
     rejectReason: t.reject_reason,
     textId: t.text_id,
     listingId: t.listing_id,
+    requireText: t.require_text ?? null,
+    verifyKind: t.verify_kind ?? (t.proof_url ? kindFor(t.template, t.proof_url) : null),
+    verifyState: t.verify_state ?? null,
+    verifyNote: t.verify_note ?? null,
+    verifyAt: t.verify_at ?? null,
+    recheckAt: t.recheck_at ?? null,
+    // approved by a person (no automatic check could prove it): shown as "Reviewed by hand"
+    byHand: t.status === 'approved' && t.decided_by != null && !t.verified_at,
   }
 
 export function createTask(db, now, actor, body) {
@@ -250,6 +262,7 @@ export function createTask(db, now, actor, body) {
   const p = product(body.product)
   const title = str(body.title, 140, 'Title')
   const details = str(body.details, 4000, 'Details', { required: false })
+  const requireText = str(body.requireText, 200, 'What the post must carry', { required: false }) || null
   const site = body.site ? siteOf(body.site) || fail(400, 'bad_site', 'The site must be a web address.') : null
   const dueAt = body.dueAt ? Number(body.dueAt) : null
   if (dueAt != null && !(dueAt > 0)) fail(400, 'bad_due', 'The due date is not a date.')
@@ -272,7 +285,7 @@ export function createTask(db, now, actor, body) {
       if (site && one(db, 'select 1 from text_uses where text_id = ? and site = ?', t.id, site)) fail(409, 'duplicate_text', `This text was already posted on ${site}. Pick another text.`)
       textId = t.id
     }
-    const id = Number(run(db, 'insert into tasks (template, title, product, site, details, assignee_id, created_by, created_at, due_at, text_id, listing_id) values (?,?,?,?,?,?,?,?,?,?,?)', template, title, p.id, site, details, assignee?.id ?? null, actor.id, now, dueAt, textId, listingId).lastInsertRowid)
+    const id = Number(run(db, 'insert into tasks (template, title, product, site, details, assignee_id, created_by, created_at, due_at, text_id, listing_id, require_text) values (?,?,?,?,?,?,?,?,?,?,?,?)', template, title, p.id, site, details, assignee?.id ?? null, actor.id, now, dueAt, textId, listingId, requireText).lastInsertRowid)
     if (listingId) run(db, "update listings set status = 'assigned', task_id = ? where id = ?", id, listingId)
     audit(db, now, actor.id, 'task.create', id, { template, assignee: assignee?.id ?? null })
     return getTask(db, now, actor, id)
@@ -318,7 +331,12 @@ export function submitProof(db, now, actor, id, { url, note, file }) {
   const t = rawTask(db, id)
   if (!t || t.assignee_id !== actor.id) fail(404, 'not_found', 'No such task.')
   if (t.status !== 'open' && t.status !== 'rejected') fail(400, 'closed', 'This task is already sent in.')
+  if (t.verify_state === 'gone') fail(409, 'post_gone', 'The post for this task was deleted before its 7-day check, so this task is closed. A new post does not count for it.')
   const u = httpUrl(url, t.template === 'forum_post' ? 'Posted at' : 'Proof link')
+  rateCheck(db, now, actor.id, u.href, fail)
+  const xid = kindFor(t.template, u.href) === 'x' ? xPostId(u.href) : null
+  if (kindFor(t.template, u.href) === 'x' && !xid) fail(400, 'bad_url', 'Send the link of the post itself (it has /status/ and a number).')
+  if (xid && one(db, 'select 1 from used_posts where post_id = ? and task_id != ?', xid, t.id)) fail(409, 'post_used', 'This post was already sent in for another task. One post counts once.')
   const proofSite = siteOf(u.href)
   return tx(db, () => {
     if (t.text_id) {
@@ -328,7 +346,7 @@ export function submitProof(db, now, actor, id, { url, note, file }) {
       if (!used) run(db, 'insert into text_uses (text_id, site, url, member_id, task_id, ts) values (?,?,?,?,?,?)', t.text_id, proofSite, u.href, actor.id, t.id, now)
       else run(db, 'update text_uses set url = ?, ts = ? where id = ?', u.href, now, used.id)
     }
-    run(db, "update tasks set status = 'submitted', proof_url = ?, proof_note = ?, proof_file = coalesce(?, proof_file), submitted_at = ?, reject_reason = null where id = ?", u.href, str(note, 1000, 'Note', { required: false }), file ?? null, now, t.id)
+    run(db, "update tasks set status = 'submitted', proof_url = ?, proof_note = ?, proof_file = coalesce(?, proof_file), submitted_at = ?, reject_reason = null, verify_kind = ?, verify_state = 'checking', verify_note = null, verify_at = null, recheck_at = null where id = ?", u.href, str(note, 1000, 'Note', { required: false }), file ?? null, now, kindFor(t.template, u.href), t.id)
     if (t.listing_id) run(db, "update listings set status = 'submitted', live_url = ? where id = ?", u.href, t.listing_id)
     audit(db, now, actor.id, 'task.submit', t.id)
     return getTask(db, now, actor, t.id)
@@ -340,12 +358,15 @@ export function decideTask(db, now, actor, id, { approve, reason }) {
   const t = rawTask(db, id) ?? fail(404, 'not_found', 'No such task.')
   if (t.status !== 'submitted') fail(400, 'not_submitted', 'There is no proof to review on this task.')
   if (t.assignee_id === actor.id && !isOwner(actor)) fail(403, 'own_task', 'Someone else has to review your own task.')
+  if (approve && t.verify_state === 'holding') fail(409, 'holding', `This X post is read again on ${new Date(t.recheck_at).toISOString().slice(0, 10)}. Points are paid then if it is still up.`)
   return tx(db, () => {
     if (approve) {
       run(db, "update tasks set status = 'approved', decided_by = ?, decided_at = ?, reject_reason = null where id = ?", actor.id, now, t.id)
-      if (t.listing_id) run(db, "update listings set status = 'live' where id = ?", t.listing_id)
+      // A listing pays only once the listing check has read it live on the site (the check pays it then).
+      const l = t.listing_id ? one(db, 'select * from listings where id = ?', t.listing_id) : null
+      if (l) run(db, "update listings set status = 'live' where id = ?", l.id)
       const kind = t.template === 'forum_post' || t.template === 'social_share' ? 'post' : t.template === 'listing' || t.template === 'submission' ? 'listing' : null
-      if (kind && t.assignee_id) award(db, now, t.assignee_id, kind, `task:${t.id}`)
+      if (kind && t.assignee_id && (kind !== 'listing' || l?.check_state === 'live')) award(db, now, t.assignee_id, kind, `task:${t.id}`)
     } else {
       const why = str(reason, 500, 'A reason')
       run(db, "update tasks set status = 'rejected', decided_by = ?, decided_at = ?, reject_reason = ? where id = ?", actor.id, now, why, t.id)
@@ -366,7 +387,9 @@ export function listListings(db, actor, { product: p } = {}) {
   const who = new Map(all(db, "select t.id, t.assignee_id, coalesce(nullif(m.name, ''), m.email) as name from tasks t join members m on m.id = t.assignee_id where t.template = 'listing'").map((r) => [r.id, r]))
   return rows.map((l) => {
     const t = who.get(l.task_id)
-    return { id: l.id, product: l.product, site: l.site, siteName: l.site_name || l.site, submitUrl: l.submit_url, kind: l.kind, source: l.source, status: l.status, taskId: l.task_id, liveUrl: l.live_url, mine: t?.assignee_id === actor.id, claimedBy: t ? t.name : null, check: l.check_at ? { at: l.check_at, state: l.check_state, note: l.check_note, dofollow: l.dofollow == null ? null : !!l.dofollow } : null }
+    // The tracker's four stages: to do (open or being listed) -> submitted -> live -> dead (gone from the site twice).
+    const stage = l.check_state === 'gone' ? 'dead' : l.status === 'live' ? 'live' : l.status === 'submitted' ? 'submitted' : 'todo'
+    return { id: l.id, product: l.product, site: l.site, siteName: l.site_name || l.site, submitUrl: l.submit_url, kind: l.kind, source: l.source, status: l.status, stage, liveSince: l.live_since ?? null, deadAt: l.dead_at ?? null, taskId: l.task_id, liveUrl: l.live_url, mine: t?.assignee_id === actor.id, claimedBy: t ? t.name : null, check: l.check_at ? { at: l.check_at, state: l.check_state, note: l.check_note, dofollow: l.dofollow == null ? null : !!l.dofollow } : null }
   })
 }
 /** Adds listing targets (from the MARKETING folder import or by hand). A site+product pair that exists is skipped. */
@@ -944,4 +967,125 @@ export function setOnboarding(db, now, actor, { tour, hideStarted }) {
   if (tour != null) run(db, 'update members set tour_done_at = ? where id = ?', tour ? now : null, actor.id)
   if (hideStarted) run(db, 'update members set started_hidden_at = ? where id = ?', now, actor.id)
   return { ok: true }
+}
+
+/* ---------------------------------------------------------------- X handle --- */
+
+/** The member's own X handle: one per member, never shared by two members. Every change is logged. */
+export function setXHandle(db, now, actor, value) {
+  const h = value === '' || value == null ? null : normHandle(value) ?? fail(400, 'bad_handle', 'That is not an X handle (letters, numbers and _ , 15 at most).')
+  if (h && one(db, 'select id from members where lower(x_handle) = ? and id != ?', h, actor.id)) fail(409, 'handle_taken', 'Another member already linked this X handle.')
+  if (one(db, "select 1 from tasks where assignee_id = ? and verify_state = 'holding'", actor.id) && (actor.x_handle ?? null) !== h) fail(409, 'handle_holding', 'You have X posts waiting for their 7-day check. Change the handle after they are paid.')
+  run(db, 'update members set x_handle = ?, x_handle_at = ? where id = ?', h, h ? now : null, actor.id)
+  audit(db, now, actor.id, 'member.x_handle', actor.id, { from: actor.x_handle ?? null, to: h })
+  return { xHandle: h }
+}
+
+/* ----------------------------------------------------------- weekly work --- */
+
+const LA_TZ = 'America/Los_Angeles'
+/** Monday 00:00 Pacific of the week holding ts, and its ISO week label (2026-W51). */
+export function weekOf(ts) {
+  const d = laDay(ts) // YYYY-MM-DD in Pacific time
+  const day = new Date(`${d}T12:00:00Z`)
+  const dow = (day.getUTCDay() + 6) % 7 // Monday = 0
+  const mon = new Date(day.getTime() - dow * DAY)
+  const monDay = mon.toISOString().slice(0, 10)
+  // the instant Pacific Monday starts: try both offsets and keep the one that is that day at 00:00 in Pacific
+  const start = [8, 7].map((h) => Date.parse(`${monDay}T${String(h).padStart(2, '0')}:00:00Z`)).find((t) => laDay(t) === monDay && laDay(t - 1) !== monDay) ?? Date.parse(`${monDay}T08:00:00Z`)
+  const th = new Date(mon.getTime() + 3 * DAY)
+  const y = th.getUTCFullYear()
+  const w = 1 + Math.round((th - Date.UTC(y, 0, 4) - 3 * DAY + ((new Date(Date.UTC(y, 0, 4)).getUTCDay() + 6) % 7) * DAY) / (7 * DAY))
+  return { key: `${y}-W${String(w).padStart(2, '0')}`, start, end: start + 7 * DAY, monday: monDay }
+}
+export function weekByKey(key, now) {
+  if (!/^\d{4}-W\d{2}$/.test(String(key ?? ''))) return weekOf(now)
+  for (let i = 0; i < 160; i++) {
+    const w = weekOf(now - i * 7 * DAY)
+    if (w.key === key) return w
+    if (w.key < key) break
+  }
+  return weekOf(now)
+}
+
+/** What a person did in one week (Pacific Monday to Sunday). Real rows only. */
+function personWeek(db, m, w) {
+  const q = (sql, ...a) => Number(one(db, sql, ...a).n)
+  const done = q("select count(*) n from tasks where assignee_id = ? and status = 'approved' and decided_at >= ? and decided_at < ?", m.id, w.start, w.end)
+  return {
+    id: m.id,
+    name: m.name || m.email.split('@')[0],
+    role: m.role,
+    tasksDone: done,
+    verified: q("select count(*) n from tasks where assignee_id = ? and status = 'approved' and verified_at is not null and decided_at >= ? and decided_at < ?", m.id, w.start, w.end),
+    byHand: q("select count(*) n from tasks where assignee_id = ? and status = 'approved' and verified_at is null and decided_at >= ? and decided_at < ?", m.id, w.start, w.end),
+    listingsLive: q('select count(*) n from listings l join tasks t on t.id = l.task_id where t.assignee_id = ? and l.live_since >= ? and l.live_since < ?', m.id, w.start, w.end),
+    postsLive: q("select count(*) n from tasks where assignee_id = ? and template in ('social_share','forum_post') and status = 'approved' and verified_at is not null and decided_at >= ? and decided_at < ?", m.id, w.start, w.end),
+    postsHolding: q("select count(*) n from tasks where assignee_id = ? and verify_state = 'holding'", m.id),
+    clicks: q('select count(*) n from clicks where member_id = ? and ts >= ? and ts < ?', m.id, w.start, w.end),
+    signups: q("select count(*) n from signups where member_id = ? and status = 'verified' and ts >= ? and ts < ?", m.id, w.start, w.end),
+    points: q("select coalesce(sum(points), 0) n from points where member_id = ? and points > 0 and kind in ('signup','post','listing','adjust') and ts >= ? and ts < ?", m.id, w.start, w.end),
+    open: q("select count(*) n from tasks where assignee_id = ? and status in ('open','rejected')", m.id),
+  }
+}
+/**
+ * Weekly summary. A member sees their own week; the owner (and leads) see everyone, the team totals, who did what for
+ * each product, and the alerts. Sign-ups through links come from each product's own key; a product without one says
+ * "not connected".
+ */
+export function weekly(db, now, actor, { week } = {}) {
+  const w = weekByKey(week, now)
+  const prev = weekOf(w.start - DAY)
+  const next = w.end <= now ? weekOf(w.end + DAY) : null
+  const mgr = isManager(actor)
+  const members = mgr ? all(db, "select * from members where status = 'active' and role != 'owner' order by role, name, email") : [actor]
+  const people = members.map((m) => personWeek(db, m, w))
+  const days = Array.from({ length: 7 }, (_, i) => laDay(w.start + i * DAY + 3_600_000))
+  const perDay = (sql, ...a) => {
+    const rows = all(db, sql, ...a)
+    return days.map((d) => [d, rows.filter((r) => laDay(r.ts) === d).length])
+  }
+  const who = mgr ? '' : ' and assignee_id = ?'
+  const whoArg = mgr ? [] : [actor.id]
+  const out = {
+    week: { key: w.key, start: w.start, end: w.end, monday: w.monday, prev: prev.key, next: next?.key ?? null, current: now >= w.start && now < w.end },
+    people,
+    daily: perDay(`select decided_at as ts from tasks where status = 'approved' and decided_at >= ? and decided_at < ?${who}`, w.start, w.end, ...whoArg),
+    connected: all(db, 'select product from event_keys').map((r) => r.product),
+  }
+  if (mgr) {
+    const rows = all(db, "select t.product, t.assignee_id, t.template, t.verified_at, coalesce(nullif(m.name, ''), m.email) as name from tasks t join members m on m.id = t.assignee_id where t.status = 'approved' and t.decided_at >= ? and t.decided_at < ?", w.start, w.end)
+    const byProduct = new Map()
+    for (const r of rows) {
+      const p = byProduct.get(r.product) ?? byProduct.set(r.product, { product: r.product, tasks: 0, verified: 0, people: new Map() }).get(r.product)
+      p.tasks++
+      if (r.verified_at) p.verified++
+      const pp = p.people.get(r.assignee_id) ?? p.people.set(r.assignee_id, { id: r.assignee_id, name: r.name.split('@')[0], n: 0 }).get(r.assignee_id)
+      pp.n++
+    }
+    const live = all(db, 'select l.product, count(*) n from listings l where l.live_since >= ? and l.live_since < ? group by l.product', w.start, w.end)
+    const clicks = all(db, 'select product, count(*) n from clicks where ts >= ? and ts < ? group by product', w.start, w.end)
+    const sign = all(db, "select product, count(*) n from signups where status = 'verified' and ts >= ? and ts < ? group by product", w.start, w.end)
+    const ids = new Set([...byProduct.keys(), ...live.map((r) => r.product), ...clicks.map((r) => r.product), ...sign.map((r) => r.product)])
+    out.products = [...ids].map((id) => {
+      const p = byProduct.get(id)
+      return { product: id, tasks: p?.tasks ?? 0, verified: p?.verified ?? 0, listingsLive: Number(live.find((r) => r.product === id)?.n ?? 0), clicks: Number(clicks.find((r) => r.product === id)?.n ?? 0), signups: out.connected.includes(id) ? Number(sign.find((r) => r.product === id)?.n ?? 0) : null, people: p ? [...p.people.values()].sort((a, b) => b.n - a.n) : [] }
+    }).sort((a, b) => b.tasks - a.tasks || b.clicks - a.clicks)
+    out.alerts = alerts(db, now)
+  }
+  return out
+}
+
+/** Work that sits too long. Thresholds in plain numbers; each alert links to the task. */
+export const ALERT_RULES = Object.freeze({ reviewHours: 72, handHours: 48, overdueDays: 2, idleDays: 7 })
+export function alerts(db, now) {
+  const H = 3_600_000
+  const name = "coalesce(nullif(m.name, ''), m.email)"
+  const pick = (sql, ...a) => all(db, sql, ...a).map((r) => ({ id: r.id, title: r.title, product: r.product, who: r.who ? String(r.who).split('@')[0] : null, since: r.since }))
+  return [
+    { key: 'review', label: `Waiting for review over ${ALERT_RULES.reviewHours} h`, items: pick(`select t.id, t.title, t.product, ${name} as who, t.submitted_at as since from tasks t left join members m on m.id = t.assignee_id where t.status = 'submitted' and coalesce(t.verify_state, '') != 'holding' and t.submitted_at < ? order by t.submitted_at limit 50`, now - ALERT_RULES.reviewHours * H) },
+    { key: 'hand', label: `Needs a reviewer over ${ALERT_RULES.handHours} h`, items: pick(`select t.id, t.title, t.product, ${name} as who, coalesce(t.verify_at, t.submitted_at) as since from tasks t left join members m on m.id = t.assignee_id where t.status = 'submitted' and t.verify_state = 'needs_review' and coalesce(t.verify_at, t.submitted_at) < ? order by since limit 50`, now - ALERT_RULES.handHours * H) },
+    { key: 'overdue', label: `Overdue more than ${ALERT_RULES.overdueDays} days`, items: pick(`select t.id, t.title, t.product, ${name} as who, t.due_at as since from tasks t left join members m on m.id = t.assignee_id where t.status in ('open','rejected') and t.due_at is not null and t.due_at < ? order by t.due_at limit 50`, now - ALERT_RULES.overdueDays * DAY) },
+    { key: 'idle', label: `Taken, no proof after ${ALERT_RULES.idleDays} days`, items: pick(`select t.id, t.title, t.product, ${name} as who, t.created_at as since from tasks t join members m on m.id = t.assignee_id where t.status = 'open' and t.due_at is null and t.created_at < ? order by t.created_at limit 50`, now - ALERT_RULES.idleDays * DAY) },
+  ].filter((a) => a.items.length)
 }

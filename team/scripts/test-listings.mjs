@@ -22,7 +22,8 @@ test('catalog: every live product gets sites it fits; nothing for products that 
   for (const p of PRODUCTS) {
     const n = Number(one(db, 'select count(*) n from listings where product = ?', p.id).n)
     if (p.status === 'live') assert.ok(n >= 1, `${p.name} has sites`)
-    else assert.equal(n, 0, `${p.name} is not live: no sites`)
+    // not live: nothing, except token sites for a launching product with coins (kre8, owner 2026-12-21)
+    else assert.equal(Number(one(db, "select count(*) n from listings where product = ? and source not in (" + lst.CATALOG.sites.filter((x) => x.fits.includes('token')).map((x) => `'catalog:${x.id}'`).join(',') + ')', p.id).n), 0, `${p.name} is not live: token sites only`)
   }
   const rh = productById('routerhouse')
   const sites = all(db, 'select site from listings where product = ?', rh.id).map((r) => r.site)

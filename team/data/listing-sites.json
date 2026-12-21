@@ -1,24 +1,1163 @@
 {
-  "$comment": "Listing catalog for the team portal (owner 2026-12-20: never an empty Listings page). One row per site. fits = which products it suits, read from the registry facts (live = any live product; chain = a live product with on-chain contracts; chain:<id> = live on that chain; mcp = has an MCP server; npm = publishes packages; ai = an AI product; company = Gully Labs itself). submitUrl is the site's own submit page; urlChecked records whether the box reached it (403 = the site blocks scripts, the page may still be right). doFollow is never assumed: the listing check records it from the live page. Nothing here submits anything: people submit, the portal fills the fields and checks the result.",
-  "checkedAt": "2026-12-20",
-  "sites": [
-    { "id": "producthunt", "name": "Product Hunt", "domain": "producthunt.com", "submitUrl": "https://www.producthunt.com/posts/new", "urlChecked": false, "kind": "launch", "audience": "Early adopters, makers and tech press", "effortMin": 45, "fits": ["live"], "eligibility": "A live product with a public page. One launch per product; plan the day with the team.", "logo": "Square logo, at least 240 x 240", "steps": ["Sign in to Product Hunt with your own account.", "Open the submit page and paste the website link.", "Fill in the name, tagline and description from the kit.", "Upload the logo and two or three screenshots of the live product.", "Pick a launch date, then save. Paste the product page link here when it is up."] },
-    { "id": "alternativeto", "name": "AlternativeTo", "domain": "alternativeto.net", "submitUrl": "https://alternativeto.net/manage-item/", "urlChecked": false, "kind": "launch", "audience": "People comparing apps and looking for alternatives", "effortMin": 20, "fits": ["live"], "eligibility": "Any live product. Listings are reviewed by their editors before they show.", "logo": "Square logo, PNG", "steps": ["Sign in to AlternativeTo.", "Add a new app and paste the website link.", "Fill in the name, description and platforms (Web).", "Upload the logo, then submit for review.", "Paste the app page link here once it is public."] },
-    { "id": "saashub", "name": "SaaSHub", "domain": "saashub.com", "submitUrl": "https://www.saashub.com/submit", "urlChecked": false, "kind": "saas", "audience": "Buyers comparing software tools", "effortMin": 15, "fits": ["live"], "eligibility": "Any live product with its own website.", "logo": "Square logo", "steps": ["Sign in to SaaSHub.", "Open the submit page and paste the website link.", "Fill in the name, tagline and description from the kit.", "Submit. Paste the product page link here once it is approved."] },
-    { "id": "g2", "name": "G2", "domain": "g2.com", "submitUrl": "https://www.g2.com/products/new", "urlChecked": false, "kind": "saas", "audience": "Business software buyers reading reviews", "effortMin": 30, "fits": ["live"], "eligibility": "Software products. A free listing; G2 checks the company email.", "logo": "Square logo, PNG", "steps": ["Use your gullylabs.xyz email: G2 checks the company domain.", "Open the new product page and fill in the name, website and description.", "Pick the category closest to the product.", "Submit. Paste the product page link here once it is live."] },
-    { "id": "capterra", "name": "Capterra", "domain": "capterra.com", "submitUrl": "https://www.capterra.com/vendors/sign-up", "urlChecked": false, "kind": "saas", "audience": "Business software buyers", "effortMin": 30, "fits": ["live"], "eligibility": "Software products with a business use. A free basic listing.", "logo": "Square logo", "steps": ["Sign up as a vendor with your gullylabs.xyz email.", "Add the product: name, website, description and category.", "Submit for review. Paste the listing link here once it is live."] },
-    { "id": "crunchbase", "name": "Crunchbase", "domain": "crunchbase.com", "submitUrl": "https://www.crunchbase.com/add-new", "urlChecked": false, "kind": "company", "audience": "Investors, press and partners looking up companies", "effortMin": 20, "fits": ["company"], "eligibility": "The company profile for Gully Labs only, not each product.", "logo": "Square logo", "steps": ["Sign in to Crunchbase.", "Add a new organization: Gully Labs, website gullylabs.xyz.", "Fill in the short description and links from the kit.", "Submit. Paste the profile link here once it is public."] },
-    { "id": "dappradar", "name": "DappRadar", "domain": "dappradar.com", "submitUrl": "https://dappradar.com/dashboard/submit-dapp", "urlChecked": false, "kind": "crypto", "audience": "Crypto users browsing apps by chain", "effortMin": 30, "fits": ["chain"], "eligibility": "An app with live smart contracts. You list the contract addresses per chain.", "logo": "Square logo, PNG", "steps": ["Sign in to the DappRadar dashboard.", "Start a new dapp and fill in the name, website and description.", "Add the live chains and the contract addresses from the product docs.", "Upload the logo and submit. Paste the dapp page link here once it is live."] },
-    { "id": "alchemy", "name": "Alchemy Dapp Store", "domain": "alchemy.com", "submitUrl": "https://www.alchemy.com/dapps/submit", "urlChecked": true, "kind": "crypto", "audience": "Web3 developers and users browsing dapps", "effortMin": 15, "fits": ["chain"], "eligibility": "An app or tool for a chain Alchemy lists.", "logo": "Square logo", "steps": ["Open the submit page.", "Fill in the name, website, description and category from the kit.", "Add the chains it runs on and upload the logo.", "Submit. Paste the dapp page link here once it is live."] },
-    { "id": "defillama", "name": "DefiLlama", "domain": "defillama.com", "submitUrl": "https://github.com/DefiLlama/DefiLlama-Adapters", "urlChecked": true, "kind": "crypto", "audience": "DeFi users, funds and analysts", "effortMin": 120, "fits": ["chain"], "eligibility": "Needs live contracts with TVL or volume. The listing is a pull request with an adapter that reads the chain.", "logo": "Square logo, PNG or SVG", "steps": ["Read the adapter guide in the repository.", "Write the adapter that reads the product's contracts (a developer task: ask in Tasks if you are not one).", "Open the pull request with the name, website, X, logo and description from the kit.", "Paste the protocol page link here once it is merged and live."] },
-    { "id": "base-ecosystem", "name": "Base ecosystem", "domain": "base.org", "submitUrl": "https://github.com/base/web", "urlChecked": true, "kind": "chain", "audience": "Base users and builders", "effortMin": 40, "fits": ["chain:8453"], "eligibility": "Live on Base (chain 8453). The ecosystem page is filled from a pull request.", "logo": "Square logo, PNG", "steps": ["Open the base/web repository and find the ecosystem data file.", "Add an entry with the name, description, website, category and logo from the kit.", "Open the pull request.", "Paste the ecosystem page link here once it is merged."] },
-    { "id": "dappbay", "name": "BNB Chain DappBay", "domain": "dappbay.bnbchain.org", "submitUrl": "https://dappbay.bnbchain.org/submit-dapp", "urlChecked": true, "kind": "chain", "audience": "BNB Chain users browsing apps", "effortMin": 30, "fits": ["chain:56"], "eligibility": "Live on BNB Chain (chain 56) with contract addresses.", "logo": "Square logo, PNG", "steps": ["Open the submit page.", "Fill in the name, website, description, category and socials from the kit.", "Add the BNB Chain contract addresses from the product docs.", "Submit. Paste the dapp page link here once it is live."] },
-    { "id": "arbitrum-portal", "name": "Arbitrum Portal", "domain": "portal.arbitrum.io", "submitUrl": "https://portal.arbitrum.io/", "urlChecked": false, "kind": "chain", "audience": "Arbitrum users and builders", "effortMin": 30, "fits": ["chain:42161"], "eligibility": "Live on Arbitrum One (chain 42161).", "logo": "Square logo", "steps": ["Open the portal and use its add-a-project link.", "Fill in the name, website, description and category from the kit.", "Submit. Paste the project page link here once it is live."] },
-    { "id": "mcp-registry", "name": "MCP Registry", "domain": "registry.modelcontextprotocol.io", "submitUrl": "https://github.com/modelcontextprotocol/registry", "urlChecked": true, "kind": "dev", "audience": "AI agent builders looking for MCP servers", "effortMin": 45, "fits": ["mcp"], "eligibility": "Products with a public MCP server. Published with the registry's own command-line tool.", "logo": "Not asked", "steps": ["Read the publishing guide in the registry repository.", "Publish the server entry with its name, description and the MCP address from the kit (a developer task).", "Paste the registry entry link here once it is listed."] },
-    { "id": "smithery", "name": "Smithery", "domain": "smithery.ai", "submitUrl": "https://smithery.ai/", "urlChecked": true, "kind": "dev", "audience": "AI agent builders", "effortMin": 20, "fits": ["mcp"], "eligibility": "Products with a public MCP server.", "logo": "Square logo", "steps": ["Sign in to Smithery and choose to add a server.", "Give the MCP address, name and description from the kit.", "Publish. Paste the server page link here."] },
-    { "id": "glama", "name": "Glama MCP servers", "domain": "glama.ai", "submitUrl": "https://glama.ai/mcp/servers", "urlChecked": true, "kind": "dev", "audience": "AI agent builders", "effortMin": 15, "fits": ["mcp"], "eligibility": "Products with a public MCP server.", "logo": "Square logo", "steps": ["Open the MCP servers page and use its add-server link.", "Give the name, description, MCP address and repository from the kit.", "Submit. Paste the server page link here once it is listed."] },
-    { "id": "awesome-mcp", "name": "awesome-mcp-servers", "domain": "github.com/punkpeye/awesome-mcp-servers", "submitUrl": "https://github.com/punkpeye/awesome-mcp-servers", "urlChecked": true, "kind": "dev", "audience": "Developers browsing curated MCP lists on GitHub", "effortMin": 15, "fits": ["mcp"], "eligibility": "Products with a public MCP server. One line in the right section, by pull request.", "logo": "Not asked", "steps": ["Open the list and find the section that fits the product.", "Add one line: name, link and the short description from the kit, in the list's own format.", "Open the pull request. Paste the pull request link here; it counts once it is merged."] },
-    { "id": "taaft", "name": "There's An AI For That", "domain": "theresanaiforthat.com", "submitUrl": "https://theresanaiforthat.com/submit/", "urlChecked": false, "kind": "ai", "audience": "People looking for AI tools", "effortMin": 20, "fits": ["ai"], "eligibility": "AI products only. A paid fast track exists; use the free listing.", "logo": "Square logo", "steps": ["Open the submit page.", "Fill in the name, website, tagline and description from the kit.", "Pick the task category and submit the free listing.", "Paste the tool page link here once it is live."] },
-    { "id": "futurepedia", "name": "Futurepedia", "domain": "futurepedia.io", "submitUrl": "https://www.futurepedia.io/submit-tool", "urlChecked": false, "kind": "ai", "audience": "People looking for AI tools", "effortMin": 20, "fits": ["ai"], "eligibility": "AI products only.", "logo": "Square logo", "steps": ["Open the submit page.", "Fill in the name, website and description from the kit.", "Submit. Paste the tool page link here once it is live."] }
-  ]
+ "$comment": "Listing catalog for the team portal (owner 2026-12-20: never an empty Listings page). One row per site. fits = which products it suits, read from the registry facts (live = any live product; chain = a live product with on-chain contracts; chain:<id> = live on that chain; mcp = has an MCP server; npm = publishes packages; ai = an AI product; company = Gully Labs itself; token = a product with tokens or pools: Gully Core pools, kre8 coins; solana = live on Solana; l2 = a live rollup (Morion once live)). submitUrl is the site's own submit page; urlChecked records whether the box reached it (403 = the site blocks scripts, the page may still be right). doFollow is never assumed: the listing check records it from the live page. Nothing here submits anything: people submit, the portal fills the fields and checks the result.",
+ "checkedAt": "2026-12-21",
+ "sites": [
+  {
+   "id": "producthunt",
+   "name": "Product Hunt",
+   "domain": "producthunt.com",
+   "submitUrl": "https://www.producthunt.com/posts/new",
+   "urlChecked": false,
+   "kind": "launch",
+   "audience": "Early adopters, makers and tech press",
+   "effortMin": 45,
+   "fits": [
+    "live"
+   ],
+   "eligibility": "A live product with a public page. One launch per product; plan the day with the team.",
+   "logo": "Square logo, at least 240 x 240",
+   "steps": [
+    "Sign in to Product Hunt with your own account.",
+    "Open the submit page and paste the website link.",
+    "Fill in the name, tagline and description from the kit.",
+    "Upload the logo and two or three screenshots of the live product.",
+    "Pick a launch date, then save. Paste the product page link here when it is up."
+   ]
+  },
+  {
+   "id": "alternativeto",
+   "name": "AlternativeTo",
+   "domain": "alternativeto.net",
+   "submitUrl": "https://alternativeto.net/manage-item/",
+   "urlChecked": false,
+   "kind": "launch",
+   "audience": "People comparing apps and looking for alternatives",
+   "effortMin": 20,
+   "fits": [
+    "live"
+   ],
+   "eligibility": "Any live product. Listings are reviewed by their editors before they show.",
+   "logo": "Square logo, PNG",
+   "steps": [
+    "Sign in to AlternativeTo.",
+    "Add a new app and paste the website link.",
+    "Fill in the name, description and platforms (Web).",
+    "Upload the logo, then submit for review.",
+    "Paste the app page link here once it is public."
+   ]
+  },
+  {
+   "id": "saashub",
+   "name": "SaaSHub",
+   "domain": "saashub.com",
+   "submitUrl": "https://www.saashub.com/submit",
+   "urlChecked": false,
+   "kind": "saas",
+   "audience": "Buyers comparing software tools",
+   "effortMin": 15,
+   "fits": [
+    "live"
+   ],
+   "eligibility": "Any live product with its own website.",
+   "logo": "Square logo",
+   "steps": [
+    "Sign in to SaaSHub.",
+    "Open the submit page and paste the website link.",
+    "Fill in the name, tagline and description from the kit.",
+    "Submit. Paste the product page link here once it is approved."
+   ]
+  },
+  {
+   "id": "g2",
+   "name": "G2",
+   "domain": "g2.com",
+   "submitUrl": "https://www.g2.com/products/new",
+   "urlChecked": false,
+   "kind": "saas",
+   "audience": "Business software buyers reading reviews",
+   "effortMin": 30,
+   "fits": [
+    "live"
+   ],
+   "eligibility": "Software products. A free listing; G2 checks the company email.",
+   "logo": "Square logo, PNG",
+   "steps": [
+    "Use your gullylabs.xyz email: G2 checks the company domain.",
+    "Open the new product page and fill in the name, website and description.",
+    "Pick the category closest to the product.",
+    "Submit. Paste the product page link here once it is live."
+   ]
+  },
+  {
+   "id": "capterra",
+   "name": "Capterra",
+   "domain": "capterra.com",
+   "submitUrl": "https://www.capterra.com/vendors/sign-up",
+   "urlChecked": false,
+   "kind": "saas",
+   "audience": "Business software buyers",
+   "effortMin": 30,
+   "fits": [
+    "live"
+   ],
+   "eligibility": "Software products with a business use. A free basic listing.",
+   "logo": "Square logo",
+   "steps": [
+    "Sign up as a vendor with your gullylabs.xyz email.",
+    "Add the product: name, website, description and category.",
+    "Submit for review. Paste the listing link here once it is live."
+   ]
+  },
+  {
+   "id": "crunchbase",
+   "name": "Crunchbase",
+   "domain": "crunchbase.com",
+   "submitUrl": "https://www.crunchbase.com/add-new",
+   "urlChecked": false,
+   "kind": "company",
+   "audience": "Investors, press and partners looking up companies",
+   "effortMin": 20,
+   "fits": [
+    "company"
+   ],
+   "eligibility": "The company profile for Gully Labs only, not each product.",
+   "logo": "Square logo",
+   "steps": [
+    "Sign in to Crunchbase.",
+    "Add a new organization: Gully Labs, website gullylabs.xyz.",
+    "Fill in the short description and links from the kit.",
+    "Submit. Paste the profile link here once it is public."
+   ]
+  },
+  {
+   "id": "dappradar",
+   "name": "DappRadar",
+   "domain": "dappradar.com",
+   "submitUrl": "https://dappradar.com/dashboard/submit-dapp",
+   "urlChecked": false,
+   "kind": "crypto",
+   "audience": "Crypto users browsing apps by chain",
+   "effortMin": 30,
+   "fits": [
+    "chain"
+   ],
+   "eligibility": "An app with live smart contracts. You list the contract addresses per chain.",
+   "logo": "Square logo, PNG",
+   "steps": [
+    "Sign in to the DappRadar dashboard.",
+    "Start a new dapp and fill in the name, website and description.",
+    "Add the live chains and the contract addresses from the product docs.",
+    "Upload the logo and submit. Paste the dapp page link here once it is live."
+   ]
+  },
+  {
+   "id": "alchemy",
+   "name": "Alchemy Dapp Store",
+   "domain": "alchemy.com",
+   "submitUrl": "https://www.alchemy.com/dapps/submit",
+   "urlChecked": true,
+   "kind": "crypto",
+   "audience": "Web3 developers and users browsing dapps",
+   "effortMin": 15,
+   "fits": [
+    "chain"
+   ],
+   "eligibility": "An app or tool for a chain Alchemy lists.",
+   "logo": "Square logo",
+   "steps": [
+    "Open the submit page.",
+    "Fill in the name, website, description and category from the kit.",
+    "Add the chains it runs on and upload the logo.",
+    "Submit. Paste the dapp page link here once it is live."
+   ]
+  },
+  {
+   "id": "defillama",
+   "name": "DefiLlama",
+   "domain": "defillama.com",
+   "submitUrl": "https://github.com/DefiLlama/DefiLlama-Adapters",
+   "urlChecked": true,
+   "kind": "crypto",
+   "audience": "DeFi users, funds and analysts",
+   "effortMin": 120,
+   "fits": [
+    "chain"
+   ],
+   "eligibility": "Needs live contracts with TVL or volume. The listing is a pull request with an adapter that reads the chain.",
+   "logo": "Square logo, PNG or SVG",
+   "steps": [
+    "Read the adapter guide in the repository.",
+    "Write the adapter that reads the product's contracts (a developer task: ask in Tasks if you are not one).",
+    "Open the pull request with the name, website, X, logo and description from the kit.",
+    "Paste the protocol page link here once it is merged and live."
+   ]
+  },
+  {
+   "id": "base-ecosystem",
+   "name": "Base ecosystem",
+   "domain": "base.org",
+   "submitUrl": "https://github.com/base/web",
+   "urlChecked": true,
+   "kind": "chain",
+   "audience": "Base users and builders",
+   "effortMin": 40,
+   "fits": [
+    "chain:8453"
+   ],
+   "eligibility": "Live on Base (chain 8453). The ecosystem page is filled from a pull request.",
+   "logo": "Square logo, PNG",
+   "steps": [
+    "Open the base/web repository and find the ecosystem data file.",
+    "Add an entry with the name, description, website, category and logo from the kit.",
+    "Open the pull request.",
+    "Paste the ecosystem page link here once it is merged."
+   ]
+  },
+  {
+   "id": "dappbay",
+   "name": "BNB Chain DappBay",
+   "domain": "dappbay.bnbchain.org",
+   "submitUrl": "https://dappbay.bnbchain.org/submit-dapp",
+   "urlChecked": true,
+   "kind": "chain",
+   "audience": "BNB Chain users browsing apps",
+   "effortMin": 30,
+   "fits": [
+    "chain:56"
+   ],
+   "eligibility": "Live on BNB Chain (chain 56) with contract addresses.",
+   "logo": "Square logo, PNG",
+   "steps": [
+    "Open the submit page.",
+    "Fill in the name, website, description, category and socials from the kit.",
+    "Add the BNB Chain contract addresses from the product docs.",
+    "Submit. Paste the dapp page link here once it is live."
+   ]
+  },
+  {
+   "id": "arbitrum-portal",
+   "name": "Arbitrum Portal",
+   "domain": "portal.arbitrum.io",
+   "submitUrl": "https://portal.arbitrum.io/",
+   "urlChecked": false,
+   "kind": "chain",
+   "audience": "Arbitrum users and builders",
+   "effortMin": 30,
+   "fits": [
+    "chain:42161"
+   ],
+   "eligibility": "Live on Arbitrum One (chain 42161).",
+   "logo": "Square logo",
+   "steps": [
+    "Open the portal and use its add-a-project link.",
+    "Fill in the name, website, description and category from the kit.",
+    "Submit. Paste the project page link here once it is live."
+   ]
+  },
+  {
+   "id": "mcp-registry",
+   "name": "MCP Registry",
+   "domain": "registry.modelcontextprotocol.io",
+   "submitUrl": "https://github.com/modelcontextprotocol/registry",
+   "urlChecked": true,
+   "kind": "dev",
+   "audience": "AI agent builders looking for MCP servers",
+   "effortMin": 45,
+   "fits": [
+    "mcp"
+   ],
+   "eligibility": "Products with a public MCP server. Published with the registry's own command-line tool.",
+   "logo": "Not asked",
+   "steps": [
+    "Read the publishing guide in the registry repository.",
+    "Publish the server entry with its name, description and the MCP address from the kit (a developer task).",
+    "Paste the registry entry link here once it is listed."
+   ]
+  },
+  {
+   "id": "smithery",
+   "name": "Smithery",
+   "domain": "smithery.ai",
+   "submitUrl": "https://smithery.ai/",
+   "urlChecked": true,
+   "kind": "dev",
+   "audience": "AI agent builders",
+   "effortMin": 20,
+   "fits": [
+    "mcp"
+   ],
+   "eligibility": "Products with a public MCP server.",
+   "logo": "Square logo",
+   "steps": [
+    "Sign in to Smithery and choose to add a server.",
+    "Give the MCP address, name and description from the kit.",
+    "Publish. Paste the server page link here."
+   ]
+  },
+  {
+   "id": "glama",
+   "name": "Glama MCP servers",
+   "domain": "glama.ai",
+   "submitUrl": "https://glama.ai/mcp/servers",
+   "urlChecked": true,
+   "kind": "dev",
+   "audience": "AI agent builders",
+   "effortMin": 15,
+   "fits": [
+    "mcp"
+   ],
+   "eligibility": "Products with a public MCP server.",
+   "logo": "Square logo",
+   "steps": [
+    "Open the MCP servers page and use its add-server link.",
+    "Give the name, description, MCP address and repository from the kit.",
+    "Submit. Paste the server page link here once it is listed."
+   ]
+  },
+  {
+   "id": "awesome-mcp",
+   "name": "awesome-mcp-servers",
+   "domain": "github.com/punkpeye/awesome-mcp-servers",
+   "submitUrl": "https://github.com/punkpeye/awesome-mcp-servers",
+   "urlChecked": true,
+   "kind": "dev",
+   "audience": "Developers browsing curated MCP lists on GitHub",
+   "effortMin": 15,
+   "fits": [
+    "mcp"
+   ],
+   "eligibility": "Products with a public MCP server. One line in the right section, by pull request.",
+   "logo": "Not asked",
+   "steps": [
+    "Open the list and find the section that fits the product.",
+    "Add one line: name, link and the short description from the kit, in the list's own format.",
+    "Open the pull request. Paste the pull request link here; it counts once it is merged."
+   ]
+  },
+  {
+   "id": "taaft",
+   "name": "There's An AI For That",
+   "domain": "theresanaiforthat.com",
+   "submitUrl": "https://theresanaiforthat.com/submit/",
+   "urlChecked": false,
+   "kind": "ai",
+   "audience": "People looking for AI tools",
+   "effortMin": 20,
+   "fits": [
+    "ai"
+   ],
+   "eligibility": "AI products only. A paid fast track exists; use the free listing.",
+   "logo": "Square logo",
+   "steps": [
+    "Open the submit page.",
+    "Fill in the name, website, tagline and description from the kit.",
+    "Pick the task category and submit the free listing.",
+    "Paste the tool page link here once it is live."
+   ]
+  },
+  {
+   "id": "futurepedia",
+   "name": "Futurepedia",
+   "domain": "futurepedia.io",
+   "submitUrl": "https://www.futurepedia.io/submit-tool",
+   "urlChecked": false,
+   "kind": "ai",
+   "audience": "People looking for AI tools",
+   "effortMin": 20,
+   "fits": [
+    "ai"
+   ],
+   "eligibility": "AI products only.",
+   "logo": "Square logo",
+   "steps": [
+    "Open the submit page.",
+    "Fill in the name, website and description from the kit.",
+    "Submit. Paste the tool page link here once it is live."
+   ]
+  },
+  {
+   "id": "coingecko",
+   "name": "CoinGecko",
+   "domain": "coingecko.com",
+   "submitUrl": "https://www.coingecko.com/en/coins/new",
+   "urlChecked": false,
+   "kind": "token",
+   "audience": "Traders checking a token or pool",
+   "effortMin": 30,
+   "fits": [
+    "token"
+   ],
+   "eligibility": "Only tokens and pools that trade. Never list a test coin.",
+   "logo": "Square logo, 200 x 200 PNG",
+   "steps": [
+    "Check the token or pool is live and has trading on a supported chain.",
+    "Open the site's token or listing form.",
+    "Fill in the fields from the kit: contract, links, logo.",
+    "Send it, then paste the token or pool page here once it shows."
+   ]
+  },
+  {
+   "id": "coinmarketcap",
+   "name": "CoinMarketCap",
+   "domain": "coinmarketcap.com",
+   "submitUrl": "https://coinmarketcap.com/request/",
+   "urlChecked": false,
+   "kind": "token",
+   "audience": "Traders checking a token or pool",
+   "effortMin": 30,
+   "fits": [
+    "token"
+   ],
+   "eligibility": "Only tokens and pools that trade. Never list a test coin.",
+   "logo": "Square logo, 200 x 200 PNG",
+   "steps": [
+    "Check the token or pool is live and has trading on a supported chain.",
+    "Open the site's token or listing form.",
+    "Fill in the fields from the kit: contract, links, logo.",
+    "Send it, then paste the token or pool page here once it shows."
+   ]
+  },
+  {
+   "id": "dexscreener",
+   "name": "DexScreener",
+   "domain": "dexscreener.com",
+   "submitUrl": "https://marketplace.dexscreener.com/product/token-info",
+   "urlChecked": false,
+   "kind": "token",
+   "audience": "Traders checking a token or pool",
+   "effortMin": 30,
+   "fits": [
+    "token"
+   ],
+   "eligibility": "Only tokens and pools that trade. Never list a test coin.",
+   "logo": "Square logo, 200 x 200 PNG",
+   "steps": [
+    "Check the token or pool is live and has trading on a supported chain.",
+    "Open the site's token or listing form.",
+    "Fill in the fields from the kit: contract, links, logo.",
+    "Send it, then paste the token or pool page here once it shows."
+   ]
+  },
+  {
+   "id": "dextools",
+   "name": "DEXTools",
+   "domain": "dextools.io",
+   "submitUrl": "https://www.dextools.io/marketplace/",
+   "urlChecked": false,
+   "kind": "token",
+   "audience": "Traders checking a token or pool",
+   "effortMin": 30,
+   "fits": [
+    "token"
+   ],
+   "eligibility": "Only tokens and pools that trade. Never list a test coin.",
+   "logo": "Square logo, 200 x 200 PNG",
+   "steps": [
+    "Check the token or pool is live and has trading on a supported chain.",
+    "Open the site's token or listing form.",
+    "Fill in the fields from the kit: contract, links, logo.",
+    "Send it, then paste the token or pool page here once it shows."
+   ]
+  },
+  {
+   "id": "geckoterminal",
+   "name": "GeckoTerminal",
+   "domain": "geckoterminal.com",
+   "submitUrl": "https://www.geckoterminal.com/",
+   "urlChecked": false,
+   "kind": "token",
+   "audience": "Traders checking a token or pool",
+   "effortMin": 30,
+   "fits": [
+    "token"
+   ],
+   "eligibility": "Only tokens and pools that trade. Never list a test coin.",
+   "logo": "Square logo, 200 x 200 PNG",
+   "steps": [
+    "Check the token or pool is live and has trading on a supported chain.",
+    "Open the site's token or listing form.",
+    "Fill in the fields from the kit: contract, links, logo.",
+    "Send it, then paste the token or pool page here once it shows."
+   ]
+  },
+  {
+   "id": "birdeye",
+   "name": "Birdeye",
+   "domain": "birdeye.so",
+   "submitUrl": "https://birdeye.so/",
+   "urlChecked": false,
+   "kind": "token",
+   "audience": "Traders checking a token or pool",
+   "effortMin": 30,
+   "fits": [
+    "token"
+   ],
+   "eligibility": "Only tokens and pools that trade. Never list a test coin.",
+   "logo": "Square logo, 200 x 200 PNG",
+   "steps": [
+    "Check the token or pool is live and has trading on a supported chain.",
+    "Open the site's token or listing form.",
+    "Fill in the fields from the kit: contract, links, logo.",
+    "Send it, then paste the token or pool page here once it shows."
+   ]
+  },
+  {
+   "id": "coinpaprika",
+   "name": "CoinPaprika",
+   "domain": "coinpaprika.com",
+   "submitUrl": "https://coinpaprika.com/",
+   "urlChecked": false,
+   "kind": "token",
+   "audience": "Traders checking a token or pool",
+   "effortMin": 30,
+   "fits": [
+    "token"
+   ],
+   "eligibility": "Only tokens and pools that trade. Never list a test coin.",
+   "logo": "Square logo, 200 x 200 PNG",
+   "steps": [
+    "Check the token or pool is live and has trading on a supported chain.",
+    "Open the site's token or listing form.",
+    "Fill in the fields from the kit: contract, links, logo.",
+    "Send it, then paste the token or pool page here once it shows."
+   ]
+  },
+  {
+   "id": "livecoinwatch",
+   "name": "LiveCoinWatch",
+   "domain": "livecoinwatch.com",
+   "submitUrl": "https://www.livecoinwatch.com/",
+   "urlChecked": false,
+   "kind": "token",
+   "audience": "Traders checking a token or pool",
+   "effortMin": 30,
+   "fits": [
+    "token"
+   ],
+   "eligibility": "Only tokens and pools that trade. Never list a test coin.",
+   "logo": "Square logo, 200 x 200 PNG",
+   "steps": [
+    "Check the token or pool is live and has trading on a supported chain.",
+    "Open the site's token or listing form.",
+    "Fill in the fields from the kit: contract, links, logo.",
+    "Send it, then paste the token or pool page here once it shows."
+   ]
+  },
+  {
+   "id": "coincodex",
+   "name": "CoinCodex",
+   "domain": "coincodex.com",
+   "submitUrl": "https://coincodex.com/",
+   "urlChecked": false,
+   "kind": "token",
+   "audience": "Traders checking a token or pool",
+   "effortMin": 30,
+   "fits": [
+    "token"
+   ],
+   "eligibility": "Only tokens and pools that trade. Never list a test coin.",
+   "logo": "Square logo, 200 x 200 PNG",
+   "steps": [
+    "Check the token or pool is live and has trading on a supported chain.",
+    "Open the site's token or listing form.",
+    "Fill in the fields from the kit: contract, links, logo.",
+    "Send it, then paste the token or pool page here once it shows."
+   ]
+  },
+  {
+   "id": "show-hn",
+   "name": "Hacker News, Show HN",
+   "domain": "news.ycombinator.com",
+   "submitUrl": "https://news.ycombinator.com/submit",
+   "urlChecked": false,
+   "kind": "launch",
+   "audience": "Early adopters, makers and tech press",
+   "effortMin": 30,
+   "fits": [
+    "live"
+   ],
+   "eligibility": "A live product with a public page.",
+   "logo": "Square logo, at least 240 x 240",
+   "steps": [
+    "Sign in to the site with your own account.",
+    "Open its submit page and paste the website link.",
+    "Fill the name, tagline and description from the kit; upload the logo.",
+    "Send it, then paste the product page link here once it is up."
+   ]
+  },
+  {
+   "id": "betalist",
+   "name": "BetaList",
+   "domain": "betalist.com",
+   "submitUrl": "https://betalist.com/submit",
+   "urlChecked": false,
+   "kind": "launch",
+   "audience": "Early adopters, makers and tech press",
+   "effortMin": 30,
+   "fits": [
+    "live"
+   ],
+   "eligibility": "A live product with a public page.",
+   "logo": "Square logo, at least 240 x 240",
+   "steps": [
+    "Sign in to the site with your own account.",
+    "Open its submit page and paste the website link.",
+    "Fill the name, tagline and description from the kit; upload the logo.",
+    "Send it, then paste the product page link here once it is up."
+   ]
+  },
+  {
+   "id": "uneed",
+   "name": "Uneed",
+   "domain": "uneed.best",
+   "submitUrl": "https://www.uneed.best/submit-a-tool",
+   "urlChecked": false,
+   "kind": "launch",
+   "audience": "Early adopters, makers and tech press",
+   "effortMin": 30,
+   "fits": [
+    "live"
+   ],
+   "eligibility": "A live product with a public page.",
+   "logo": "Square logo, at least 240 x 240",
+   "steps": [
+    "Sign in to the site with your own account.",
+    "Open its submit page and paste the website link.",
+    "Fill the name, tagline and description from the kit; upload the logo.",
+    "Send it, then paste the product page link here once it is up."
+   ]
+  },
+  {
+   "id": "peerlist",
+   "name": "Peerlist",
+   "domain": "peerlist.io",
+   "submitUrl": "https://peerlist.io/launchpad",
+   "urlChecked": false,
+   "kind": "launch",
+   "audience": "Early adopters, makers and tech press",
+   "effortMin": 30,
+   "fits": [
+    "live"
+   ],
+   "eligibility": "A live product with a public page.",
+   "logo": "Square logo, at least 240 x 240",
+   "steps": [
+    "Sign in to the site with your own account.",
+    "Open its submit page and paste the website link.",
+    "Fill the name, tagline and description from the kit; upload the logo.",
+    "Send it, then paste the product page link here once it is up."
+   ]
+  },
+  {
+   "id": "microlaunch",
+   "name": "Microlaunch",
+   "domain": "microlaunch.net",
+   "submitUrl": "https://microlaunch.net/",
+   "urlChecked": false,
+   "kind": "launch",
+   "audience": "Early adopters, makers and tech press",
+   "effortMin": 30,
+   "fits": [
+    "live"
+   ],
+   "eligibility": "A live product with a public page.",
+   "logo": "Square logo, at least 240 x 240",
+   "steps": [
+    "Sign in to the site with your own account.",
+    "Open its submit page and paste the website link.",
+    "Fill the name, tagline and description from the kit; upload the logo.",
+    "Send it, then paste the product page link here once it is up."
+   ]
+  },
+  {
+   "id": "devhunt",
+   "name": "DevHunt",
+   "domain": "devhunt.org",
+   "submitUrl": "https://devhunt.org/",
+   "urlChecked": false,
+   "kind": "launch",
+   "audience": "Early adopters, makers and tech press",
+   "effortMin": 30,
+   "fits": [
+    "npm",
+    "mcp"
+   ],
+   "eligibility": "A live product with a public page.",
+   "logo": "Square logo, at least 240 x 240",
+   "steps": [
+    "Sign in to the site with your own account.",
+    "Open its submit page and paste the website link.",
+    "Fill the name, tagline and description from the kit; upload the logo.",
+    "Send it, then paste the product page link here once it is up."
+   ]
+  },
+  {
+   "id": "indiehackers",
+   "name": "Indie Hackers",
+   "domain": "indiehackers.com",
+   "submitUrl": "https://www.indiehackers.com/products",
+   "urlChecked": false,
+   "kind": "launch",
+   "audience": "Early adopters, makers and tech press",
+   "effortMin": 30,
+   "fits": [
+    "live"
+   ],
+   "eligibility": "A live product with a public page.",
+   "logo": "Square logo, at least 240 x 240",
+   "steps": [
+    "Sign in to the site with your own account.",
+    "Open its submit page and paste the website link.",
+    "Fill the name, tagline and description from the kit; upload the logo.",
+    "Send it, then paste the product page link here once it is up."
+   ]
+  },
+  {
+   "id": "robinhood-chain",
+   "name": "Robinhood Chain ecosystem",
+   "domain": "robinhood.com",
+   "submitUrl": "https://robinhood.com/",
+   "urlChecked": false,
+   "kind": "chain",
+   "audience": "People using that chain's apps",
+   "effortMin": 30,
+   "fits": [
+    "chain:4663"
+   ],
+   "eligibility": "Only for chains the product is live on.",
+   "logo": "Square logo, PNG",
+   "steps": [
+    "Open the chain's ecosystem or app directory form.",
+    "Fill the fields from the kit; name only chains the product is live on.",
+    "Upload the logo from the kit.",
+    "Send it, then paste the listing link here once it shows."
+   ]
+  },
+  {
+   "id": "solana-ecosystem",
+   "name": "Solana ecosystem",
+   "domain": "solana.com",
+   "submitUrl": "https://solana.com/ecosystem",
+   "urlChecked": false,
+   "kind": "chain",
+   "audience": "People using that chain's apps",
+   "effortMin": 30,
+   "fits": [
+    "solana"
+   ],
+   "eligibility": "Only for chains the product is live on.",
+   "logo": "Square logo, PNG",
+   "steps": [
+    "Open the chain's ecosystem or app directory form.",
+    "Fill the fields from the kit; name only chains the product is live on.",
+    "Upload the logo from the kit.",
+    "Send it, then paste the listing link here once it shows."
+   ]
+  },
+  {
+   "id": "cryptorank",
+   "name": "CryptoRank",
+   "domain": "cryptorank.io",
+   "submitUrl": "https://cryptorank.io/",
+   "urlChecked": false,
+   "kind": "crypto",
+   "audience": "Crypto users browsing apps",
+   "effortMin": 30,
+   "fits": [
+    "chain"
+   ],
+   "eligibility": "A live product with contracts on a live chain.",
+   "logo": "Square logo, PNG",
+   "steps": [
+    "Sign in or open the project form.",
+    "Fill the fields from the kit, with the live chains and contracts.",
+    "Upload the logo from the kit.",
+    "Send it, then paste the project page link here once it is up."
+   ]
+  },
+  {
+   "id": "rootdata",
+   "name": "RootData",
+   "domain": "rootdata.com",
+   "submitUrl": "https://www.rootdata.com/",
+   "urlChecked": false,
+   "kind": "crypto",
+   "audience": "Crypto users browsing apps",
+   "effortMin": 30,
+   "fits": [
+    "chain",
+    "company"
+   ],
+   "eligibility": "A live product with contracts on a live chain.",
+   "logo": "Square logo, PNG",
+   "steps": [
+    "Sign in or open the project form.",
+    "Fill the fields from the kit, with the live chains and contracts.",
+    "Upload the logo from the kit.",
+    "Send it, then paste the project page link here once it is up."
+   ]
+  },
+  {
+   "id": "l2beat",
+   "name": "L2BEAT",
+   "domain": "l2beat.com",
+   "submitUrl": "https://l2beat.com/",
+   "urlChecked": false,
+   "kind": "crypto",
+   "audience": "Crypto users browsing apps",
+   "effortMin": 30,
+   "fits": [
+    "l2"
+   ],
+   "eligibility": "A live product with contracts on a live chain.",
+   "logo": "Square logo, PNG",
+   "steps": [
+    "Sign in or open the project form.",
+    "Fill the fields from the kit, with the live chains and contracts.",
+    "Upload the logo from the kit.",
+    "Send it, then paste the project page link here once it is up."
+   ]
+  },
+  {
+   "id": "eth-magicians",
+   "name": "Ethereum Magicians",
+   "domain": "ethereum-magicians.org",
+   "submitUrl": "https://ethereum-magicians.org/",
+   "urlChecked": false,
+   "kind": "forum",
+   "audience": "Developers and power users",
+   "effortMin": 40,
+   "fits": [
+    "chain"
+   ],
+   "eligibility": "A real question or answer; no ads.",
+   "logo": "None needed",
+   "steps": [
+    "Read the forum's rules first; some do not allow product posts.",
+    "Write a useful post in your own words, from the kit's facts only.",
+    "Name the product and link its site.",
+    "Paste the link of your post here."
+   ]
+  },
+  {
+   "id": "ethresearch",
+   "name": "ethresear.ch",
+   "domain": "ethresear.ch",
+   "submitUrl": "https://ethresear.ch/",
+   "urlChecked": false,
+   "kind": "forum",
+   "audience": "Developers and power users",
+   "effortMin": 40,
+   "fits": [
+    "l2"
+   ],
+   "eligibility": "A real question or answer; no ads.",
+   "logo": "None needed",
+   "steps": [
+    "Read the forum's rules first; some do not allow product posts.",
+    "Write a useful post in your own words, from the kit's facts only.",
+    "Name the product and link its site.",
+    "Paste the link of your post here."
+   ]
+  },
+  {
+   "id": "arbitrum-forum",
+   "name": "Arbitrum forum",
+   "domain": "forum.arbitrum.foundation",
+   "submitUrl": "https://forum.arbitrum.foundation/",
+   "urlChecked": false,
+   "kind": "forum",
+   "audience": "Developers and power users",
+   "effortMin": 40,
+   "fits": [
+    "chain:42161"
+   ],
+   "eligibility": "A real question or answer; no ads.",
+   "logo": "None needed",
+   "steps": [
+    "Read the forum's rules first; some do not allow product posts.",
+    "Write a useful post in your own words, from the kit's facts only.",
+    "Name the product and link its site.",
+    "Paste the link of your post here."
+   ]
+  },
+  {
+   "id": "eth-stackexchange",
+   "name": "Ethereum Stack Exchange",
+   "domain": "ethereum.stackexchange.com",
+   "submitUrl": "https://ethereum.stackexchange.com/",
+   "urlChecked": false,
+   "kind": "forum",
+   "audience": "Developers and power users",
+   "effortMin": 40,
+   "fits": [
+    "chain"
+   ],
+   "eligibility": "A real question or answer; no ads.",
+   "logo": "None needed",
+   "steps": [
+    "Read the forum's rules first; some do not allow product posts.",
+    "Write a useful post in your own words, from the kit's facts only.",
+    "Name the product and link its site.",
+    "Paste the link of your post here."
+   ]
+  },
+  {
+   "id": "sol-stackexchange",
+   "name": "Solana Stack Exchange",
+   "domain": "solana.stackexchange.com",
+   "submitUrl": "https://solana.stackexchange.com/",
+   "urlChecked": false,
+   "kind": "forum",
+   "audience": "Developers and power users",
+   "effortMin": 40,
+   "fits": [
+    "solana"
+   ],
+   "eligibility": "A real question or answer; no ads.",
+   "logo": "None needed",
+   "steps": [
+    "Read the forum's rules first; some do not allow product posts.",
+    "Write a useful post in your own words, from the kit's facts only.",
+    "Name the product and link its site.",
+    "Paste the link of your post here."
+   ]
+  },
+  {
+   "id": "r-ethdev",
+   "name": "Reddit r/ethdev",
+   "domain": "reddit.com/r/ethdev",
+   "submitUrl": "https://www.reddit.com/r/ethdev/",
+   "urlChecked": false,
+   "kind": "forum",
+   "audience": "Developers and power users",
+   "effortMin": 40,
+   "fits": [
+    "chain",
+    "npm"
+   ],
+   "eligibility": "A real question or answer; no ads.",
+   "logo": "None needed",
+   "steps": [
+    "Read the forum's rules first; some do not allow product posts.",
+    "Write a useful post in your own words, from the kit's facts only.",
+    "Name the product and link its site.",
+    "Paste the link of your post here."
+   ]
+  },
+  {
+   "id": "r-solana",
+   "name": "Reddit r/solana",
+   "domain": "reddit.com/r/solana",
+   "submitUrl": "https://www.reddit.com/r/solana/",
+   "urlChecked": false,
+   "kind": "forum",
+   "audience": "Developers and power users",
+   "effortMin": 40,
+   "fits": [
+    "solana"
+   ],
+   "eligibility": "A real question or answer; no ads.",
+   "logo": "None needed",
+   "steps": [
+    "Read the forum's rules first; some do not allow product posts.",
+    "Write a useful post in your own words, from the kit's facts only.",
+    "Name the product and link its site.",
+    "Paste the link of your post here."
+   ]
+  },
+  {
+   "id": "r-defi",
+   "name": "Reddit r/defi",
+   "domain": "reddit.com/r/defi",
+   "submitUrl": "https://www.reddit.com/r/defi/",
+   "urlChecked": false,
+   "kind": "forum",
+   "audience": "Developers and power users",
+   "effortMin": 40,
+   "fits": [
+    "chain"
+   ],
+   "eligibility": "A real question or answer; no ads.",
+   "logo": "None needed",
+   "steps": [
+    "Read the forum's rules first; some do not allow product posts.",
+    "Write a useful post in your own words, from the kit's facts only.",
+    "Name the product and link its site.",
+    "Paste the link of your post here."
+   ]
+  },
+  {
+   "id": "devto",
+   "name": "DEV",
+   "domain": "dev.to",
+   "submitUrl": "https://dev.to/new",
+   "urlChecked": false,
+   "kind": "forum",
+   "audience": "Developers and power users",
+   "effortMin": 40,
+   "fits": [
+    "npm",
+    "mcp"
+   ],
+   "eligibility": "A real question or answer; no ads.",
+   "logo": "None needed",
+   "steps": [
+    "Read the forum's rules first; some do not allow product posts.",
+    "Write a useful post in your own words, from the kit's facts only.",
+    "Name the product and link its site.",
+    "Paste the link of your post here."
+   ]
+  },
+  {
+   "id": "hashnode",
+   "name": "Hashnode",
+   "domain": "hashnode.com",
+   "submitUrl": "https://hashnode.com/",
+   "urlChecked": false,
+   "kind": "forum",
+   "audience": "Developers and power users",
+   "effortMin": 40,
+   "fits": [
+    "npm",
+    "mcp"
+   ],
+   "eligibility": "A real question or answer; no ads.",
+   "logo": "None needed",
+   "steps": [
+    "Read the forum's rules first; some do not allow product posts.",
+    "Write a useful post in your own words, from the kit's facts only.",
+    "Name the product and link its site.",
+    "Paste the link of your post here."
+   ]
+  },
+  {
+   "id": "farcaster-base",
+   "name": "Farcaster /base",
+   "domain": "farcaster.xyz/~/channel/base",
+   "submitUrl": "https://farcaster.xyz/~/channel/base",
+   "urlChecked": false,
+   "kind": "forum",
+   "audience": "Developers and power users",
+   "effortMin": 40,
+   "fits": [
+    "chain:8453"
+   ],
+   "eligibility": "A real question or answer; no ads.",
+   "logo": "None needed",
+   "steps": [
+    "Read the forum's rules first; some do not allow product posts.",
+    "Write a useful post in your own words, from the kit's facts only.",
+    "Name the product and link its site.",
+    "Paste the link of your post here."
+   ]
+  },
+  {
+   "id": "farcaster-dev",
+   "name": "Farcaster /dev",
+   "domain": "farcaster.xyz/~/channel/dev",
+   "submitUrl": "https://farcaster.xyz/~/channel/dev",
+   "urlChecked": false,
+   "kind": "forum",
+   "audience": "Developers and power users",
+   "effortMin": 40,
+   "fits": [
+    "npm",
+    "mcp"
+   ],
+   "eligibility": "A real question or answer; no ads.",
+   "logo": "None needed",
+   "steps": [
+    "Read the forum's rules first; some do not allow product posts.",
+    "Write a useful post in your own words, from the kit's facts only.",
+    "Name the product and link its site.",
+    "Paste the link of your post here."
+   ]
+  },
+  {
+   "id": "awesome-ethereum",
+   "name": "GitHub Awesome Ethereum list",
+   "domain": "github.com/ttumiel/awesome-ethereum",
+   "submitUrl": "https://github.com/ttumiel/Awesome-Ethereum",
+   "urlChecked": false,
+   "kind": "dev",
+   "audience": "Developers wiring tools into AI agents",
+   "effortMin": 20,
+   "fits": [
+    "chain",
+    "npm"
+   ],
+   "eligibility": "A live MCP server or developer tool.",
+   "logo": "Square logo, PNG",
+   "steps": [
+    "Open the site's submit page or repository.",
+    "Fill the fields from the kit (MCP address, docs).",
+    "Send it (a pull request for lists on GitHub).",
+    "Paste the listing or merged pull request link here."
+   ]
+  },
+  {
+   "id": "toolify",
+   "name": "Toolify",
+   "domain": "toolify.ai",
+   "submitUrl": "https://www.toolify.ai/submit",
+   "urlChecked": false,
+   "kind": "ai",
+   "audience": "People looking for AI tools",
+   "effortMin": 20,
+   "fits": [
+    "ai"
+   ],
+   "eligibility": "A live AI product.",
+   "logo": "Square logo, PNG",
+   "steps": [
+    "Open the site's submit page.",
+    "Fill the fields from the kit.",
+    "Upload the logo from the kit.",
+    "Send it, then paste the listing link here once it is up."
+   ]
+  },
+  {
+   "id": "mcp-so",
+   "name": "mcp.so",
+   "domain": "mcp.so",
+   "submitUrl": "https://mcp.so/submit",
+   "urlChecked": false,
+   "kind": "dev",
+   "audience": "Developers wiring tools into AI agents",
+   "effortMin": 20,
+   "fits": [
+    "mcp"
+   ],
+   "eligibility": "A live MCP server or developer tool.",
+   "logo": "Square logo, PNG",
+   "steps": [
+    "Open the site's submit page or repository.",
+    "Fill the fields from the kit (MCP address, docs).",
+    "Send it (a pull request for lists on GitHub).",
+    "Paste the listing or merged pull request link here."
+   ]
+  },
+  {
+   "id": "pulsemcp",
+   "name": "PulseMCP",
+   "domain": "pulsemcp.com",
+   "submitUrl": "https://www.pulsemcp.com/submit",
+   "urlChecked": false,
+   "kind": "dev",
+   "audience": "Developers wiring tools into AI agents",
+   "effortMin": 20,
+   "fits": [
+    "mcp"
+   ],
+   "eligibility": "A live MCP server or developer tool.",
+   "logo": "Square logo, PNG",
+   "steps": [
+    "Open the site's submit page or repository.",
+    "Fill the fields from the kit (MCP address, docs).",
+    "Send it (a pull request for lists on GitHub).",
+    "Paste the listing or merged pull request link here."
+   ]
+  }
+ ]
 }

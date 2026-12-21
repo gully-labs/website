@@ -1,0 +1,122 @@
+// Brand library (owner 2026-12-21: "add all branding kit promo videos ad to be accessible for all projects").
+// The files live on the box under /srv/gullylabs-team/library (mounted read-only at TEAM_LIBRARY_DIR), never in the
+// image. manifest.json lists every file with its source path and sha256 (team/scripts/build-library.mjs writes it from
+// the official kits and the MARKETING folder; files are byte-identical copies). Only a file the manifest lists is ever
+// served, so nothing else in that folder (or anywhere) can be fetched through it. Signed-in team members only.
+import fs from 'node:fs'
+import path from 'node:path'
+
+const TYPES = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', mp4: 'video/mp4', webm: 'video/webm', pdf: 'application/pdf', zip: 'application/zip', css: 'text/css; charset=utf-8', txt: 'text/plain; charset=utf-8' }
+export const KINDS = ['logo', 'kit', 'video', 'banner', 'social']
+
+export function createLibrary(dir) {
+  let cache = null
+  const file = dir ? path.join(dir, 'manifest.json') : null
+  function load() {
+    if (!file || !fs.existsSync(file)) return null
+    const st = fs.statSync(file)
+    if (cache && cache.mtime === st.mtimeMs) return cache.lib
+    let lib
+    try {
+      lib = JSON.parse(fs.readFileSync(file, 'utf8'))
+    } catch {
+      return cache?.lib ?? null
+    }
+    const allowed = new Map()
+    for (const p of lib.products ?? []) for (const it of p.items ?? []) allowed.set(it.file, it)
+    cache = { mtime: st.mtimeMs, lib, allowed }
+    return lib
+  }
+  const summary = () => {
+    const lib = load()
+    if (!lib) return { ready: false, products: [] }
+    return {
+      ready: true,
+      builtAt: lib.builtAt ?? null,
+      products: lib.products.map((p) => ({ id: p.id, name: p.name, counts: Object.fromEntries(KINDS.map((k) => [k, p.items.filter((i) => i.kind === k).length])), bytes: p.items.reduce((a, i) => a + (i.bytes || 0), 0), zip: p.zip ?? null, cover: p.items.find((i) => i.kind === 'logo' && i.bg !== 'light')?.file ?? null, coverLight: p.items.find((i) => i.kind === 'logo' && i.bg === 'light')?.file ?? null })),
+    }
+  }
+  const product = (id) => load()?.products.find((p) => p.id === id) ?? null
+  /** The product as members see it: the kit's rules added, and no laptop paths (the source stays in the manifest). */
+  const view = (id) => {
+    const p = product(id)
+    return p && { ...p, kitSource: undefined, rules: load()?.rules ?? null, builtAt: load()?.builtAt ?? null, items: p.items.map(({ source, ...i }) => i) }
+  }
+  /** Banners, videos and social images for the Share kit (approved first, drafts labelled). */
+  const shareItems = (limit = 4) => {
+    const lib = load()
+    if (!lib) return []
+    const out = []
+    for (const p of lib.products) for (const k of ['banner', 'video', 'social']) out.push(...p.items.filter((i) => i.kind === k).sort((a, b) => (a.status === 'approved' ? 0 : 1) - (b.status === 'approved' ? 0 : 1)).slice(0, limit).map(({ source, ...i }) => ({ ...i, product: p.id })))
+    return out
+  }
+  /** Streams one listed file; video and big files answer HTTP range requests (206). */
+  function serve(req, res, rel, { download = false } = {}) {
+    load()
+    const it = cache?.allowed.get(rel)
+    const full = it && path.normalize(path.join(dir, rel))
+    if (!it || !full.startsWith(path.normalize(dir) + path.sep) || !fs.existsSync(full)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' })
+      return res.end('Not found')
+    }
+    const size = fs.statSync(full).size
+    const type = TYPES[path.extname(full).slice(1).toLowerCase()] ?? 'application/octet-stream'
+    const head = { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" }
+    if (download) head['Content-Disposition'] = `attachment; filename="${path.basename(full).replace(/[^\w.-]/g, '_')}"`
+    const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ''))
+    if (m && (m[1] || m[2])) {
+      let start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]))
+      let end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1
+      if (start >= size || start > end) {
+        res.writeHead(416, { 'Content-Range': `bytes */${size}` })
+        return res.end()
+      }
+      res.writeHead(206, { ...head, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 })
+      if (req.method === 'HEAD') return res.end()
+      return fs.createReadStream(full, { start, end }).pipe(res)
+    }
+    res.writeHead(200, { ...head, 'Content-Length': size })
+    if (req.method === 'HEAD') return res.end()
+    fs.createReadStream(full).pipe(res)
+  }
+  /**
+   * One product's whole library as a zip, streamed (store mode, no copy on disk). The CRC-32 and sizes come from the
+   * manifest, so the length is known up front and the browser shows a real progress bar.
+   */
+  function zip(req, res, id) {
+    const p = product(id)
+    const items = (p?.items ?? []).filter((i) => i.crc32 != null && fs.existsSync(path.join(dir, i.file)))
+    if (!p || !items.length) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
+      return res.end('Not found')
+    }
+    const name = (i) => Buffer.from(i.file.split('/').slice(1).join('/'))
+    const total = items.reduce((a, i) => a + 76 + 2 * name(i).length + i.bytes, 22)
+    res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Length': total, 'Content-Disposition': `attachment; filename="${id}-brand-library.zip"`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' })
+    if (req.method === 'HEAD') return res.end()
+    const DOS = [0x21, 0x5a] // 2025-01-01 00:00 (fixed, so the same files always give the same zip)
+    const central = []
+    let off = 0
+    const run = async () => {
+      for (const i of items) {
+        const n = name(i)
+        const h = Buffer.alloc(30)
+        h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(0, 8); h.writeUInt16LE(0, 10); h.writeUInt16LE(DOS[1] << 8 | DOS[0], 12)
+        h.writeUInt32LE(i.crc32 >>> 0, 14); h.writeUInt32LE(i.bytes, 18); h.writeUInt32LE(i.bytes, 22); h.writeUInt16LE(n.length, 26); h.writeUInt16LE(0, 28)
+        if (!res.write(Buffer.concat([h, n]))) await new Promise((r) => res.once('drain', r))
+        for await (const chunk of fs.createReadStream(path.join(dir, i.file))) if (!res.write(chunk)) await new Promise((r) => res.once('drain', r))
+        const c = Buffer.alloc(46)
+        c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(0x0800, 8); c.writeUInt16LE(0, 10); c.writeUInt16LE(0, 12); c.writeUInt16LE(DOS[1] << 8 | DOS[0], 14)
+        c.writeUInt32LE(i.crc32 >>> 0, 16); c.writeUInt32LE(i.bytes, 20); c.writeUInt32LE(i.bytes, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(off, 42)
+        central.push(Buffer.concat([c, n]))
+        off += 30 + n.length + i.bytes
+      }
+      const cd = Buffer.concat(central)
+      const e = Buffer.alloc(22)
+      e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(items.length, 8); e.writeUInt16LE(items.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(off, 16)
+      res.end(Buffer.concat([cd, e]))
+    }
+    run().catch(() => res.destroy())
+  }
+  return { summary, product, view, shareItems, serve, zip, ready: () => !!load() }
+}
