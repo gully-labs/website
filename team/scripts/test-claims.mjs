@@ -267,6 +267,40 @@ test('API: /api/claims for every role, rounds owner only, not connected without 
   }
 })
 
+// Owner 2026-12-21 (TEAM-VERIFY #259): chain-verified tasks earn points of kind 'onchain' (default 8). They are paid
+// like post and listing points: the pay run carries them, so the claims round built from that run carries them too.
+test('onchain points are paid like post and listing points: run line -> claims round leaf', () => {
+  const DAYMS = 86_400_000
+  const T = NOW * 1000
+  const db = openDb()
+  const owner = one(db, 'select * from members where id = ?', c.ensureOwner(db, T - 90 * DAYMS, { sub: 'owner-sub' }))
+  const inv = c.invite(db, T - 90 * DAYMS, owner, { email: 'amb@x.org', role: 'ambassador' })
+  const amb = c.memberForSignIn(db, T - 90 * DAYMS, { sub: `sub-${inv.id}`, email: 'amb@x.org', emailVerified: true, name: 'amb' })
+  const old = T - 40 * DAYMS // past the hold
+  assert.equal(c.award(db, old, amb.id, 'post', 'task:1'), 5)
+  assert.equal(c.award(db, old, amb.id, 'listing', 'task:2'), 8)
+  assert.equal(c.award(db, old, amb.id, 'onchain', 'task:3'), 8)
+  assert.equal(c.award(db, old, amb.id, 'onchain', 'task:3'), 0, 'one transaction counts once')
+  const ch = pay.walletChallenge(db, T - 5 * DAYMS, amb, ADDRS[0])
+  pay.setPayoutWallet(db, T - 5 * DAYMS, amb, { nonce: ch.nonce, signature: signPersonalForTest(ch.message, KEYS[0]) })
+  c.saveSettings(db, T, owner, { marketing_safe: SAFE, terms_counsel_ok: 1, rate_usd_per_point: 1, cap_payout_month_usd: 1000, min_payout_usd: 10, cap_batch_usd: 5000 })
+  pay.setPayoutsOpen(db, T, owner, true, { safe: { code: true, owners: 2 } })
+  const month = new Date(T).toISOString().slice(0, 7)
+  const run = pay.runDetail(db, pay.buildRun(db, T, owner, month).id)
+  const line = run.lines.find((l) => l.wallet.toLowerCase() === ADDRS[0].toLowerCase())
+  assert.equal(line.cents, (5 + 8 + 8) * 100, 'post 5 + listing 8 + onchain 8 points at $1')
+  const ls = linesFromRun(run)
+  assert.deepEqual(ls.map((l) => [l.account.toLowerCase(), l.amount]), [[ADDRS[0].toLowerCase(), String(21n * 1_000_000n)]])
+  const r = buildRound({ contract: CONTRACT, roundId: 1, token: BASE_USDC, lines: ls, start: 0, end: END, now: NOW })
+  assert.equal(r.total, '21000000')
+  assert.ok(verify(r.claims[0].proof, r.root, leafHash({ chainId: 8453, contract: CONTRACT, roundId: 1, index: 0, account: ADDRS[0], amount: 21_000_000n })))
+  // the weekly and settings views count them too
+  const wk = c.weekly(db, old + 1000, owner, {})
+  assert.equal(wk.people.find((x) => x.id === amb.id).points, 21, 'weekly counts onchain points')
+  const ins = c.settingsInsights(db, old + 1000)
+  assert.equal(ins.pointsDaily.reduce((a, [, v]) => a + v, 0), 21, 'points issued chart counts onchain points')
+})
+
 if (process.env.FIXTURE_OUT) {
   const r = round()
   const f = safeBatchFile(r, { safe: SAFE, createdAt: 0 })

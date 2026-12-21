@@ -973,7 +973,7 @@ export function auditLog(db, actor, { before } = {}) {
  * needs (net points, recent earned points by age in days, USD already paid this month). Employees: monthly pay.
  */
 export function settingsInsights(db, now, month = laDay(now).slice(0, 7)) {
-  const pts = all(db, "select ts, points from points where points > 0 and kind in ('signup','post','listing','adjust') and ts > ?", now - 14 * DAY)
+  const pts = all(db, "select ts, points from points where points > 0 and kind in ('signup','post','listing','onchain','adjust') and ts > ?", now - 14 * DAY)
   const sign = all(db, 'select ts, product from signups where ts > ?', now - 7 * DAY)
   const products = [...new Set(sign.map((r) => r.product))]
   const signups = Object.fromEntries(products.map((p) => [p, series(sign.filter((r) => r.product === p), now, 7).map(([, v]) => v)]))
@@ -1054,7 +1054,7 @@ function personWeek(db, m, w) {
     postsHolding: q("select count(*) n from tasks where assignee_id = ? and verify_state = 'holding'", m.id),
     clicks: q('select count(*) n from clicks where member_id = ? and ts >= ? and ts < ?', m.id, w.start, w.end),
     signups: q("select count(*) n from signups where member_id = ? and status = 'verified' and ts >= ? and ts < ?", m.id, w.start, w.end),
-    points: q("select coalesce(sum(points), 0) n from points where member_id = ? and points > 0 and kind in ('signup','post','listing','adjust') and ts >= ? and ts < ?", m.id, w.start, w.end),
+    points: q("select coalesce(sum(points), 0) n from points where member_id = ? and points > 0 and kind in ('signup','post','listing','onchain','adjust') and ts >= ? and ts < ?", m.id, w.start, w.end),
     open: q("select count(*) n from tasks where assignee_id = ? and status in ('open','rejected')", m.id),
   }
 }
