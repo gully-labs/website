@@ -51,6 +51,10 @@ export function chainsOf(doc) {
   return ORDER.filter((id) => seen.has(id))
 }
 
+/** The board as the first paint needs it: each product without its `extra` block, and ranges only for RouterHouse (the
+    volume window). Keeps the page light on slow phones (phone gate, slow 4G); the 60 s refresh reads the full board. */
+export const slim = (doc) => ({ ...doc, products: (doc.products ?? []).map(({ extra, ranges, ...p }) => (p.id === 'routerhouse' ? { ...p, ranges } : p)) })
+
 /** Pure: the page. `doc` may be null (the board could not be read): figures then say "Not read" and the script retries. */
 export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
   const home = products.filter((p) => p.home)
@@ -167,7 +171,7 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
 <footer class="foot"><div class="wrap"><img class="logo-d" src="${V2}assets/kit/mark-reversed.svg" alt="" width="25" height="24"><img class="logo-l" src="${V2}assets/kit/mark-color.svg" alt="" width="25" height="24"><span>© 2026 Gully Labs</span>
   <a href="/projects">${icon('boxes', 's16')}All projects</a><a href="https://docs.gullylabs.xyz/">${icon('book-open', 's16')}Docs</a><a href="https://status.gullylabs.xyz/">${icon('activity', 's16')}Status</a><a href="mailto:team@gullylabs.xyz">${icon('mail', 's16')}Email</a><a href="mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz">${icon('message-circle', 's16')}Report a problem</a>
   <nav aria-label="Legal" class="legal"><a href="/terms">${icon('file-text', 's16')}Terms</a><a href="/privacy">${icon('lock', 's16')}Privacy</a><a href="/legal">${icon('scale', 's16')}Legal</a></nav></div></footer>
-${doc ? `<script type="application/json" id="labs-boot">${json(doc)}</script>` : ''}
+${doc ? `<script type="application/json" id="labs-boot">${json(slim(doc))}</script>` : ''}
 <script type="application/json" id="labs-hero">${json(hero.map((p) => ({ name: p.name, area: GROUPS.find((g) => g.id === p.group)?.name ?? '', mark: M + p.mark.dark })))}</script>
 <script src="${V2}assets/vendor/lucide-icons.js"></script><script src="${V2}assets/vendor/uPlot.iife.min.js"></script><script src="${V2}gl.js"></script><script src="${V2}site-nav.js"></script>
 <script src="/corp/home-v2.js"></script>
