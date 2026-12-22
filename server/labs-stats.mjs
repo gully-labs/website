@@ -488,13 +488,16 @@ function venue(raw, id, now) {
   const at = Date.parse(doc.generatedAt)
   const age = ageSec(at, now)
   const vol = v.series?.volume ?? [], tvl = v.series?.tvl ?? [], fees = v.series?.fees ?? []
+  // DefiLlama puts the running day in the daily series before it is in the all-time total: compare finished UTC days only
+  const today = Math.floor((Number.isFinite(at) ? at : now) / 86_400_000) * 86_400
+  const finished = vol.filter((x) => x.t < today)
   const last30 = (xs) => xs.slice(-30)
   const src = (k) => v.sources?.[k]?.url || v.sources?.[k]?.name || 'gullylabs.xyz/api/stats'
   const tvlCheck = { ok: tvl.length > 0 && near(num(v.tvlUsd), num(tvl.at(-1)?.v), Math.max(1, Math.abs(num(v.tvlUsd) ?? 0) * 0.1)), detail: `value locked within 10 % of the series' last day (${src('tvl')})` }
   const v30 = vol.length >= 2 ? +sum(last30(vol).map((x) => x.v)).toFixed(2) : null
   const vCheck = { ok: v30 !== null && near(sum((v.daily ?? []).slice(-30).map((x) => x.v)), v30, 0.05), detail: '30 d volume = sum of the daily series' }
   const figures = [fig('volume30d', '30 d volume', v30, 'usd', '30 d', src('volume'), vCheck), fig('tvl', 'Value locked', num(v.tvlUsd), 'usd', 'now', src('tvl'), tvlCheck)]
-  if (num(v.volumeAllUsd) !== null) figures.push(fig('volumeAll', 'All-time volume', num(v.volumeAllUsd), 'usd', v.volumeAllSince ? `since ${v.volumeAllSince.slice(0, 10)}` : 'all time', src('volume'), { ok: num(v.volumeAllUsd) + 0.05 >= sum(vol.map((x) => x.v)), detail: 'all-time volume is at least the sum of the daily series' }))
+  if (num(v.volumeAllUsd) !== null) figures.push(fig('volumeAll', 'All-time volume', num(v.volumeAllUsd), 'usd', v.volumeAllSince ? `since ${v.volumeAllSince.slice(0, 10)}` : 'all time', src('volume'), { ok: num(v.volumeAllUsd) + 0.05 >= sum(finished.map((x) => x.v)), detail: 'all-time volume is at least the sum of the finished days (UTC)' }))
   if (fees.length) {
     const f30 = +sum(last30(fees).map((x) => x.v)).toFixed(2)
     figures.push(fig('fees30d', 'Fees', f30, 'usd', '30 d', src('fees'), { ok: num(v.feesAllUsd) === null || f30 <= num(v.feesAllUsd) + 0.05, detail: '30 d fees never exceed all-time fees' }))
