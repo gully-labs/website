@@ -257,7 +257,7 @@ try {
   check('startup: private chats see start, app, gap, top, movers, holders, alerts, security, score, ask, contact, help, stop (in that order, no scan, no launches since 2026-11-08)', JSON.stringify(cmds) === JSON.stringify(['start', 'app', 'gap', 'top', 'movers', 'holders', 'alerts', 'security', 'score', 'ask', 'contact', 'help', 'stop']), cmds.join())
   check('startup: groups see gap, top, help only', JSON.stringify(scoped('all_group_chats').map((c) => c.command)) === JSON.stringify(['gap', 'top', 'help']), scoped('all_group_chats').map((c) => c.command).join())
   check('startup: the default scope gets the private list', JSON.stringify(scoped('default').map((c) => c.command)) === JSON.stringify(cmds))
-  check('startup: command descriptions are short, plain and start with an emoji (3 to 60 characters)', cmdCalls.flatMap((c) => c.body.commands).every((c) => c.description.length >= 3 && c.description.length <= 60 && /^\p{Extended_Pictographic}/u.test(c.description)), cmdList.map((c) => c.description).join(' | '))
+  check('startup: command descriptions are short and plain, no emoji (3 to 60 characters)', cmdCalls.flatMap((c) => c.body.commands).every((c) => c.description.length >= 3 && c.description.length <= 60 && !/\p{Extended_Pictographic}/u.test(c.description)), cmdList.map((c) => c.description).join(' | '))
   const menuButton = calls.find((c) => c.method === 'setChatMenuButton')?.body.menu_button
   check('startup: the chat menu button lists the commands (type commands), so users see them', menuButton?.type === 'commands' && Object.keys(menuButton).length === 1, JSON.stringify(menuButton))
   check('startup: getMe read the bot name', calls.some((c) => c.method === 'getMe'))
@@ -321,11 +321,14 @@ try {
   check('/start sends an animation (sendAnimation), uploaded as the 960×540 kit MP4 the first time', !!an1 && an1.body.multipart === true && an1.body.animation?.file === true && an1.body.animation.type === 'video/mp4' && an1.body.animation.name === 'gully-labs.mp4' && an1.body.animation.size === BANNER_MP4.length && an1.body.animation.size < 1_048_576 && an1.body.width === '960' && an1.body.height === '540', JSON.stringify({ ...an1?.body.animation, w: an1?.body.width, h: an1?.body.height }))
   check('a file_id cached for an older banner file is not reused', an1?.body.animation !== 'STALE_GIF_FILE_ID' && calls.every((c) => c.body.animation !== 'STALE_GIF_FILE_ID'))
   const cap1 = an1?.body.caption ?? ''
-  check('the caption: welcome, Gully Labs, the live count of stock tokens, alerts, Zayden, Holder Map + Security, not advice', cap1.startsWith('👋 <b>Welcome to Gully Labs</b>: Web3 and DeFi tools you can use today.') && cap1.includes('<b>Gully Labs</b> · see if stock tokens trade above or below the real share price.') && cap1.includes('Holder Map shows who holds a token') && cap1.includes(`📈 ${ROWS.length} stock tokens on Robinhood Chain, BNB Chain and Solana`) && cap1.includes('🔔 alerts right here') && cap1.includes('🤖 Zayden answers') && cap1.includes('Information only, not investment advice.') && cap1.length < 1024 && an1.body.parse_mode === 'HTML', cap1)
+  // owner phone review 2026-12-22 (09-17-13): a short welcome without emoji strings and at most six buttons
+  check('the caption: at most three lines, no emoji, the live count of stock tokens, not advice', cap1.split('\n').length <= 3 && !/\p{Extended_Pictographic}/u.test(cap1) && cap1.startsWith('<b>Gully Labs</b>. ') && cap1.includes(`${ROWS.length} stock tokens on Robinhood Chain, BNB Chain and Solana`) && cap1.includes('Information only, not investment advice.') && cap1.length < 300 && an1.body.parse_mode === 'HTML', cap1)
   const menuKb = an1?.body.reply_markup?.inline_keyboard ?? []
-  check('the banner carries the main menu: 📱 Open app, then 10 buttons in 5 rows (no launches since 2026-11-08)', menuKb.length === 6 && flat(menuKb).length === 11 && JSON.stringify(flat(menuKb).map((b) => b.text)) === JSON.stringify(['📱 Open app', '📈 Stocks', '🔥 Top gaps', '🚀 Movers', '🔔 My alerts', '🤖 Zayden', '👥 Holder Map', '🛡 Security', '💼 App dashboard ↗', '🧭 More', '⚙️ Settings']))
+  check('the banner carries six buttons at most, two a row, none long enough to be cut on a phone', flat(menuKb).length <= 6 && menuKb.every((r) => r.length <= 2) && flat(menuKb).every((b) => b.text.length <= 18) && JSON.stringify(flat(menuKb).map((b) => b.text)) === JSON.stringify(['📱 Open app', '📈 Stocks', '🔥 Top gaps', '🔔 My alerts', '🤖 Ask Zayden', '🧭 More']))
+  const allKb = ui.allView().keyboard
+  check('More holds every other screen, one press from the start card, two a row', JSON.stringify(data(allKb)) === JSON.stringify(['mv:24h', 'hm', 'sec', 'more', 'set', 'm']) && button(allKb, /Dashboard/)?.url === 'https://app.gullylabs.xyz' && allKb.every((r) => r.length <= 2) && flat(allKb).every((b) => b.text.length <= 18))
   check('📱 Open app is an inline web_app button to the Mini App (private chat)', menuKb[0]?.[0]?.web_app?.url === 'https://gullylabs.xyz/tg' && menuKb[0][0].callback_data === undefined && menuKb[0][0].url === undefined)
-  check('the menu: App dashboard is a url button, the others are routes', button(menuKb, /App dashboard/)?.url === 'https://app.gullylabs.xyz' && JSON.stringify(data(menuKb)) === JSON.stringify(['stk', 'top', 'mv:24h', 'ma', 'ai', 'hm', 'sec', 'more', 'set']))
+  check('the menu buttons are routes', JSON.stringify(data(menuKb)) === JSON.stringify(['stk', 'top', 'ma', 'ai', 'all']))
   const storedBanner = JSON.parse(fs.readFileSync(path.join(tmp, 'telegram.json'), 'utf8')).banner
   check('the banner file_id is stored after the first upload, keyed on the hash of the MP4', storedBanner?.fileId === BANNER_FILE_ID && storedBanner.sha === crypto.createHash('sha256').update(BANNER_MP4).digest('hex').slice(0, 16), JSON.stringify(storedBanner))
   await say(privateChat(801), '/start')
@@ -336,7 +339,7 @@ try {
   })
   await say(privateChat(802), '/start')
   const cap3 = calls.filter((c) => c.method === 'sendAnimation' && c.body.chat_id === '802').at(-1)?.body.caption ?? ''
-  check('caption: an unreadable tracker drops the number, never shows 0', cap3.includes('📈 Stock tokens on Robinhood Chain') && !/\d+ stock tokens/.test(cap3), cap3)
+  check('caption: an unreadable tracker drops the number, never shows 0', cap3.includes('Stock tokens on Robinhood Chain') && !/\d+ stock tokens/.test(cap3), cap3)
   tg.setTrackerReaderForTest(async () => ROWS)
   // Drill down from the banner: the first screen is a new text message, then that one is edited.
   const bannerId = calls.filter((c) => c.method === 'sendAnimation' && c.body.chat_id === '800').at(-1).resultId
@@ -399,7 +402,7 @@ try {
   /* ------------------------------------------- /launches (retired 2026-11-08) --- */
   await say(privateChat(340), '/launches')
   const ln = view(340)
-  check('/launches answers the retired note with the main menu (public, read-only)', /retired on 2026-11-08/.test(ln.text) && /gullycore\.xyz/.test(ln.text) && !/DeepCore/.test(ln.text) && JSON.stringify(data(ln.kb)) === JSON.stringify(['stk', 'top', 'mv:24h', 'ma', 'ai', 'hm', 'sec', 'more', 'set']), ln.text)
+  check('/launches answers the retired note with the main menu (public, read-only)', /retired on 2026-11-08/.test(ln.text) && /gullycore\.xyz/.test(ln.text) && !/DeepCore/.test(ln.text) && JSON.stringify(data(ln.kb)) === JSON.stringify(['stk', 'top', 'ma', 'ai', 'all']), ln.text)
   for (const old of ['dc:0', 'dc:8453', 'dl:8453:1111111111111111111111111111111111111111:0', 'dla:0', 'dla:0:4663', 'dlk:4663']) {
     await press(privateChat(340), old)
     check(`old launch button ${old}: the retired note, nothing read`, /retired on 2026-11-08/.test(view(340).text), view(340).text)
@@ -846,7 +849,8 @@ try {
   const descriptions = cmdList.map((c) => c.description)
   const jargon = [...shownTexts, ...buttonTexts, ...descriptions].filter((x) => JARGON.test(x))
   check(`plain words: no screen, alert, toast, button or command says "api.", "API", "RPC" (the product name Railhaus is fine), "feed", "UTC", "pool", "on-chain" or a raw time (${shownTexts.length} texts, ${buttonTexts.length} buttons)`, shownTexts.length > 100 && jargon.length === 0, jargon.slice(0, 3).join(' | '))
-  const moreUrls = flat(ui.moreView().keyboard).map((b) => b.url).filter(Boolean)
+  const moreUrls = [...flat(ui.moreView().keyboard).map((b) => b.url).filter(Boolean), ...[...ui.moreView().text.matchAll(/href="([^"]+)"/g)].map((m) => m[1])]
+  check('Products: links in the text, at most six buttons, no "best price" claim, no test network', flat(ui.moreView().keyboard).length <= 6 && !/best price|testnet/i.test(ui.moreView().text + JSON.stringify(ui.moreView().keyboard)))
   check('More: every product on its own domain, no retired chain link, no waitlist', ['https://routerhouse.xyz', 'https://cairnfeeds.xyz', 'https://gullycore.xyz', 'https://swoopads.xyz', 'https://oriden.xyz', 'https://tendrahq.xyz', 'https://railhaus.xyz', 'https://morionhq.xyz', 'https://holdermaps.xyz', 'https://gullysecurity.xyz', 'https://askzayden.xyz', 'https://icekut.xyz'].every((u) => moreUrls.includes(u)) && !/waitlist/i.test(ui.moreView().text) && !moreUrls.some((u) => /GullyChain/i.test(u)) && !/GullyChain/.test(ui.moreView().text + flat(ui.moreView().keyboard).map((b) => b.text).join(' ')) && !/not audited|unaudited/i.test(ui.moreView().text), JSON.stringify(moreUrls))
   const chainlink = shownTexts.filter((x) => /Chainlink/.test(x))
   check('Chainlink is named at most once per screen, and only in the help text', chainlink.every((x) => /Gully Labs bot/.test(x) && x.split('Chainlink').length === 2), chainlink.filter((x) => !/Gully Labs bot/.test(x)).slice(0, 2).join(' | '))

@@ -50,7 +50,7 @@ function signedOut() {
       <a class="sso" href="/auth/start?next=/tg" data-signin-option="gullyid"><span>Sign in with Oriden</span></a>
       <span class="sso off" aria-disabled="true" data-signin-option="telegram"><span>Sign in with Telegram</span><span class="chip warn" style="margin-left:auto">Soon</span></span>
     </div>
-    <p class="hint">Oriden uses your passkey. Telegram sign-in opens once its bot is connected. Not invited yet? <a href="mailto:team@gullylabs.xyz">team@gullylabs.xyz</a></p>`
+    <p class="hint">Oriden uses your passkey. Telegram sign-in opens once its bot is connected. New here? Sign in and apply to be an ambassador. Help: <a href="mailto:team@gullylabs.xyz">team@gullylabs.xyz</a></p>`
   for (const o of root.querySelectorAll('[data-signin-option]')) o.prepend(signInIcon(o.dataset.signinOption, { base: '/vendor/signin-icons/', theme: 'auto' }))
 }
 
