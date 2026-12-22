@@ -1,7 +1,7 @@
 {
- "$comment": "The Gully Labs site menu (every header: the home page, the server-drawn pages and the React pages; desktop menus, the 'All' panel and the phone sheet). Owner 2026-12-20 'nothing buried' and 2026-12-21 'all menus are too big or too long': at most 5 header items and one action; a menu holds at most 8 rows of icon + name + 5 words in at most 2 columns and never takes more than 60 % of the window height; everything is also in the one 'All' panel with search (Ctrl K) and in the phone sheet. The limits are in `limits`; scripts/test-menu-limits.mjs fails when a menu goes over them. top: true = its own header menu; top: false = only in the All panel and the phone sheet. The Products menu is drawn from the product list (server/data/labs-products.json, which follows the registry): one row per area, then the rows given here. Rows say WHERE their link comes from, never a hand-typed copy of a shared fact: host = a Gully Labs host in the registry (server/data/registry-products.json labs.hosts; planned = a 'Soon' row that is not a link), footer = server/data/footer.json column/label (the one footer catalog), bot = a registry Gully Labs bot, page = a page of this site, mail = team@gullylabs.xyz. Read by server/home-menu.mjs; the reach gate (scripts/design/reach.json) is a separate list, so removing a row here fails the gate instead of quietly shrinking it.",
- "limits": { "top": 5, "actions": 1, "rows": 8, "words": 5, "labelWords": 3, "columns": 2, "heightPct": 60 },
- "action": { "id": "app", "host": "https://app.gullylabs.xyz/", "label": "Open app", "icon": "arrow-up-right" },
+ "$comment": "The Gully Labs site menu (every header: the home page, the server-drawn pages and the React pages; desktop menus, the 'All' panel and the phone sheet). Owner 2026-12-20 'nothing buried' and 2026-12-21 'all menus are too big or too long': at most 6 header items (five menus and All) and one filled action (Create account, with Sign in beside it as a plain link; owner 2026-12-22 \"wheres the sign up?\"); a menu holds at most 8 rows, an even number so its two columns have no hole, of icon + name + 5 words in at most 2 columns and never takes more than 60 % of the window height; everything is also in the one 'All' panel with search (Ctrl K) and in the phone sheet. The limits are in `limits`; scripts/test-menu-limits.mjs fails when a menu goes over them. top: true = its own header menu; top: false = only in the All panel and the phone sheet. The Products menu is drawn from the product list (server/data/labs-products.json, which follows the registry): one row per area, then the rows given here. Rows say WHERE their link comes from, never a hand-typed copy of a shared fact: host (+ path) = a Gully Labs host in the registry (server/data/registry-products.json labs.hosts; planned = a 'Soon' row that is not a link), footer = server/data/footer.json column/label (the one footer catalog), bot = a registry Gully Labs bot, page = a page of this site, mail = team@gullylabs.xyz. Read by server/home-menu.mjs; the reach gate (scripts/design/reach.json) is a separate list, so removing a row here fails the gate instead of quietly shrinking it.",
+ "limits": {"top":6,"actions":1,"rows":8,"words":5,"labelWords":3,"columns":2,"heightPct":60},
+ "account": { "signup": { "id": "signup", "host": "https://app.gullylabs.xyz/", "path": "?new=1", "label": "Create account", "icon": "user-plus" }, "signin": { "id": "signin", "host": "https://app.gullylabs.xyz/", "path": "?signin=1", "label": "Sign in", "icon": "key-round" } },
  "groups": [
   {
    "id": "products",
@@ -10,7 +10,7 @@
    "top": true,
    "areas": true,
    "rows": [
-    { "id": "projects", "footer": "company/Projects", "label": "All projects", "line": "Every product, read live", "icon": "layout-grid" }
+    {"id":"projects","footer":"company/Projects","label":"All projects","line":"Every product, read live","icon":"layout-grid"}
    ]
   },
   {
@@ -19,13 +19,28 @@
    "icon": "code-xml",
    "top": true,
    "rows": [
-    { "id": "docs", "host": "https://docs.gullylabs.xyz/", "label": "Docs", "line": "Guides and API pages", "icon": "book-open" },
-    { "id": "downloads", "footer": "company/Downloads", "line": "Packages, plugins and apps", "icon": "download" },
-    { "id": "ai-tools", "footer": "tools/AI tools", "line": "MCP server, CLI, editor add-on", "icon": "terminal" },
-    { "id": "widget", "footer": "company/Widget", "line": "The tracker on your page", "icon": "box" },
-    { "id": "partners", "footer": "company/Partners", "line": "For launchpads, wallets and chains", "icon": "network" },
-    { "id": "services", "footer": "company/Services", "line": "We build for other teams", "icon": "hammer" },
-    { "id": "verify", "host": "https://verify.gullylabs.xyz/", "label": "Verify a contract", "line": "Contract source checks", "icon": "shield-check" }
+    {"id":"docs","host":"https://docs.gullylabs.xyz/","label":"Docs","line":"Guides and API pages","icon":"book-open"},
+    {"id":"downloads","footer":"company/Downloads","line":"Packages, plugins and apps","icon":"download"},
+    {"id":"ai-tools","footer":"tools/AI tools","line":"MCP server, CLI, editor add-on","icon":"terminal"},
+    {"id":"widget","footer":"company/Widget","line":"The tracker on your page","icon":"box"},
+    {"id":"partners","footer":"company/Partners","line":"Launchpads, wallets and chains","icon":"network"},
+    {"id":"services","footer":"company/Services","line":"We build for other teams","icon":"hammer"},
+    {"id":"pricing","footer":"company/Pricing","line":"Tracker API and Analytics plans","icon":"tag"},
+    {"id":"verify","host":"https://verify.gullylabs.xyz/","label":"Verify a contract","line":"Source checks","icon":"shield-check"}
+   ]
+  },
+  {
+   "id": "tools",
+   "title": "Tools",
+   "icon": "sliders-horizontal",
+   "top": true,
+   "rows": [
+    {"id":"app","host":"https://app.gullylabs.xyz/","label":"Open app","line":"Keys, usage, billing and alerts","icon":"layout-dashboard"},
+    {"id":"tracker","footer":"tools/Stock tracker","line":"Stock tokens against share price","icon":"chart-candlestick"},
+    {"id":"score","footer":"tools/Gully Score","line":"Contract score, 0 to 100","icon":"gauge"},
+    {"id":"explain","footer":"tools/Explain a transaction","line":"What a transaction did","icon":"receipt","chip":"soon"},
+    {"id":"ipfs","footer":"tools/Gully IPFS","line":"Our IPFS node and gateway","icon":"hard-drive"},
+    {"id":"analytics","footer":"tools/Analytics","line":"Page views plus wallets","icon":"chart-line"}
    ]
   },
   {
@@ -34,13 +49,14 @@
    "icon": "briefcase",
    "top": true,
    "rows": [
-    { "id": "about", "page": "/about", "label": "About", "line": "Who we are", "icon": "briefcase" },
-    { "id": "teams", "host": "https://team.gullylabs.xyz/", "label": "Teams", "line": "Staff and ambassadors", "icon": "users" },
-    { "id": "pricing", "footer": "company/Pricing", "line": "Tracker API and Analytics plans", "icon": "tag" },
-    { "id": "ecosystem", "footer": "company/Ecosystem", "line": "Projects and services they use", "icon": "globe" },
-    { "id": "blog", "host": "https://blog.gullylabs.xyz/", "label": "Blog", "line": "News and releases", "icon": "file-text" },
-    { "id": "github", "footer": "follow/GitHub", "label": "GitHub", "line": "Our public code", "icon": "git-branch" },
-    { "id": "x", "footer": "follow/X", "label": "X", "line": "Follow @Gully_Labs", "icon": "megaphone", "mark": "x" }
+    {"id":"about","page":"/about","label":"About","line":"Who we are","icon":"briefcase"},
+    {"id":"ambassador","host":"https://team.gullylabs.xyz/","path":"signin","label":"Join as ambassador","line":"Apply, the owner approves","icon":"user-plus"},
+    {"id":"teams","host":"https://team.gullylabs.xyz/","label":"Teams","line":"Staff and ambassador portal","icon":"users"},
+    {"id":"ecosystem","footer":"company/Ecosystem","line":"Projects and services they use","icon":"globe"},
+    {"id":"blog","host":"https://blog.gullylabs.xyz/","label":"Blog","line":"News and releases","icon":"file-text"},
+    {"id":"telegram","footer":"follow/Telegram","label":"Telegram news","line":"Releases and news","icon":"send"},
+    {"id":"x","footer":"follow/X","label":"X","line":"Follow @Gully_Labs","icon":"megaphone","mark":"x"},
+    {"id":"github","footer":"follow/GitHub","label":"GitHub","line":"Our public code","icon":"git-branch"}
    ]
   },
   {
@@ -49,26 +65,12 @@
    "icon": "life-buoy",
    "top": true,
    "rows": [
-    { "id": "ask", "footer": "company/Ask Zayden", "line": "Questions about any product", "icon": "sparkles" },
-    { "id": "status", "host": "https://status.gullylabs.xyz/", "label": "Status", "line": "Every service, live", "icon": "activity" },
-    { "id": "email", "mail": "", "label": "Email us", "line": "team@gullylabs.xyz", "icon": "mail" },
-    { "id": "contact-form", "footer": "company/Contact", "label": "Project enquiry", "line": "Tell us what to build", "icon": "inbox" },
-    { "id": "report", "mail": "Problem on gullylabs.xyz", "label": "Report a problem", "line": "Tell us what broke", "icon": "circle-alert" },
-    { "id": "telegram", "footer": "follow/Telegram", "label": "Telegram news", "line": "Releases and news", "icon": "send" },
-    { "id": "bot", "bot": "GullyLabsBot", "label": "Telegram bot", "line": "Alerts and answers in Telegram", "icon": "bell" }
-   ]
-  },
-  {
-   "id": "tools",
-   "title": "Tools",
-   "icon": "sliders-horizontal",
-   "top": false,
-   "rows": [
-    { "id": "tracker", "footer": "tools/Stock tracker", "line": "Stock tokens against share price", "icon": "chart-candlestick" },
-    { "id": "score", "footer": "tools/Gully Score", "line": "Contract score, 0 to 100", "icon": "gauge" },
-    { "id": "explain", "footer": "tools/Explain a transaction", "line": "What a transaction did", "icon": "receipt", "chip": "soon" },
-    { "id": "ipfs", "footer": "tools/Gully IPFS", "line": "Our IPFS node and gateway", "icon": "hard-drive" },
-    { "id": "analytics", "footer": "tools/Analytics", "line": "Page views plus wallets", "icon": "chart-line" }
+    {"id":"ask","footer":"company/Ask Zayden","line":"Questions about any product","icon":"sparkles"},
+    {"id":"status","host":"https://status.gullylabs.xyz/","label":"Status","line":"Every service, live","icon":"activity"},
+    {"id":"email","mail":"","label":"Email us","line":"team@gullylabs.xyz","icon":"mail"},
+    {"id":"contact-form","footer":"company/Contact","label":"Project enquiry","line":"Tell us what to build","icon":"inbox"},
+    {"id":"report","mail":"Problem on gullylabs.xyz","label":"Report a problem","line":"Tell us what broke","icon":"circle-alert"},
+    {"id":"bot","bot":"GullyLabsBot","label":"Telegram bot","line":"Alerts and answers in Telegram","icon":"bell"}
    ]
   }
  ]

@@ -20,6 +20,7 @@ import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
 import { collectStatus, statusFindings } from './status-check.mjs'
 import { navCheck } from './nav-check.mjs'
+import { menuFit } from './menu-fit.mjs'
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1] }
 const flag = (k) => process.argv.includes(`--${k}`)
@@ -154,10 +155,10 @@ for (const theme of themes) {
     await ctx.close()
   }
 }
-// Navigation (nav-check.mjs). A finding must show twice: one more look on a fresh run before it counts.
+// Navigation (nav-check.mjs, and menu-fit.mjs: every menu whole in the window, at most 8 rows, no holes). A finding must show twice: one more look on a fresh run before it counts.
 if (drawn.some((s) => s.key === 'home') && !flag('no-nav')) {
   try {
-    const run = () => navCheck(browser, BASE, { home: HOME, pages: HOME === '/' })
+    const run = async () => [...await navCheck(browser, BASE, { home: HOME, pages: HOME === '/' }), ...await menuFit(browser, BASE, { home: HOME })]
     let nav = await run()
     if (nav.length) { const again = new Set((await run()).map((f) => f.at + f.note)); nav = nav.filter((f) => again.has(f.at + f.note)) }
     findings.push(...nav)

@@ -6,7 +6,6 @@ import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Activity, ArrowLeftRight, ArrowUpRight, BookOpen, Box, Boxes, Briefcase, ChartCandlestick, ChartLine, CodeXml, CreditCard, FileText, FingerprintPattern, Gamepad2, Gauge, Gift, HardDrive, KeyRound, Layers, LayoutGrid, Link as LinkIcon, Lock, Mail, Map as MapIcon, MessageCircle, Play, Radar, Rocket, Scale, Send, Server, ShieldCheck, Sparkles, Tag, Trophy, type LucideProps, Vault, Zap } from 'lucide-react'
 import type { ComponentType } from 'react'
-import { APP_URL } from '../site-host'
 import { FOOTER_COLUMNS, FOOTER_COPY, FOOTER_FIGURES, FOOTER_LEGAL, FOOTER_TAGLINE, type FooterColumnDef, type NavLinkDef } from '../content/nav'
 import SITE_NAV from '../content/site-nav.json'
 import { ic } from './ui'
@@ -168,10 +167,7 @@ export function ConsoleHeader() {
           <div className="navr">
             <span className="gn-c" {...html(SITE_NAV.search)} />
             <ThemeToggle className="gid-chip" />
-            <a className="gn-act wide-only" href={APP_URL} target="_blank" rel="noopener noreferrer" aria-label="Open app" title="Open app" onClick={() => track('launch-app', { from: 'header' })}>
-              {ic(Zap)}
-              <span className="lbl">{SITE_NAV.action.label}</span>
-            </a>
+            <span className="gn-c" onClick={() => track('launch-app', { from: 'header' })} {...html(SITE_NAV.account)} />
             <span className="gn-c" {...html(SITE_NAV.burger)} />
           </div>
         </div>

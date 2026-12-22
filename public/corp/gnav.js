@@ -40,6 +40,8 @@
         var over = x.m.getBoundingClientRect().right - (root.clientWidth - 8);
         if (over > 0) x.m.style.marginLeft = -Math.ceil(over) + "px";
       }
+      /* All may use the window down to 8 px from its edge, so a laptop shows every row at once */
+      else x.m.style.maxHeight = Math.max(240, Math.floor(root.clientHeight - x.m.getBoundingClientRect().top - 8)) + "px";
       $$(".gn-rows,.gn-cols", x.m).forEach(function (s) { s.scrollTop = 0; });
       if (focus) { var r = rows(x); (focus === "last" ? r[r.length - 1] : r[0]) && (focus === "last" ? r[r.length - 1] : r[0]).focus(); }
     }

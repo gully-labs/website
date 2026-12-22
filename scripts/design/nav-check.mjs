@@ -8,9 +8,9 @@
 //   dead-link    no link with href "#" (or none); every product once in the menu and once in the phone drawer, with its mark
 //   keyboard     Enter opens, arrows walk the rows, Escape closes and gives the focus back; a closed menu takes no focus
 //   stats        each Live figures row shows its figure (in view, ringed) and closes the menu, on the stage and on phones
-//   phone        the Menu button opens the sheet (search on top, collapsed groups), 44 px rows, X + Open app + theme,
+//   phone        the Menu button opens the sheet (account actions, search, collapsed groups), 44 px rows, X + Open app + theme,
 //                closes on a choice or Escape
-// Since 2026-12-21 the header is the shared site navigation (server/site-nav.mjs): Products, Build, Company, Help and the
+// Since 2026-12-21 the header is the shared site navigation (server/site-nav.mjs): Products, Build, Tools, Company, Help and the
 // All panel (every product and page, with search). Products are listed once in All and once in the phone sheet; the
 // size limits of the menus are in scripts/test-menu-limits.mjs.
 //   touch        a tap opens a header menu and it stays open (no hover on touch screens)
@@ -63,7 +63,7 @@ export async function navCheck(browser, base, { home = '/', pages = false, shots
     try {
       const page = await open(ctx)
       const ids = await page.$$eval('[data-menu]', (bs) => bs.filter((b) => b.getBoundingClientRect().width > 0).map((b) => b.dataset.menu))
-      if (ids.length !== 5) bad(at, `header shows ${ids.length} menus, expected Products, Build, Company, Help and All`)
+      if (ids.length !== 6) bad(at, `header shows ${ids.length} menus, expected Products, Build, Tools, Company, Help and All`)
       for (const id of ids) {
         const btn = page.locator(`[data-menu="${id}"]`)
         const name = (await btn.innerText()).trim()
@@ -221,7 +221,7 @@ export async function navCheck(browser, base, { home = '/', pages = false, shots
       if (!d.search) bad(at, 'the sheet has no search field')
       const openGroup = async (sel) => { const id = await page.evaluate((sel) => document.querySelector(sel)?.closest('.gn-body')?.id ?? null, sel); if (id && (await page.evaluate((id) => document.getElementById(id).hidden, id))) { await page.locator(`[aria-controls="${id}"]`).tap(); await settle(page) } }
       if (!d.x) bad(at, 'the drawer has no Follow on X')
-      if (!d.app) bad(at, 'the drawer has no Open app')
+      if (!d.app) bad(at, 'the drawer has no Open app row')
       if (!d.theme) bad(at, 'no 44 px theme button on the phone header')
       if (d.sideways) bad(at, 'the open drawer scrolls sideways')
       if (!d.stats.length) bad(at, 'the sheet has no Live figures rows')

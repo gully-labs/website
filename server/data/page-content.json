@@ -388,16 +388,44 @@
     "Services"
    ],
    [
+    "/pricing",
+    "Pricing"
+   ],
+   [
+    "https://app.gullylabs.xyz/",
+    "Open app"
+   ],
+   [
+    "/tracker",
+    "Stock tracker"
+   ],
+   [
+    "/score",
+    "Gully Score"
+   ],
+   [
+    "/explain",
+    "Explain a transaction"
+   ],
+   [
+    "/products/ipfs",
+    "Gully IPFS"
+   ],
+   [
+    "/analytics",
+    "Analytics"
+   ],
+   [
     "/about",
     "About"
    ],
    [
-    "https://team.gullylabs.xyz/",
-    "Teams"
+    "https://team.gullylabs.xyz/signin",
+    "Join as ambassador"
    ],
    [
-    "/pricing",
-    "Pricing"
+    "https://team.gullylabs.xyz/",
+    "Teams"
    ],
    [
     "/ecosystem",
@@ -408,12 +436,16 @@
     "Blog"
    ],
    [
-    "https://github.com/gully-labs",
-    "GitHub"
+    "https://t.me/GullyLabsNews",
+    "Telegram news"
    ],
    [
     "https://x.com/Gully_Labs",
     "X"
+   ],
+   [
+    "https://github.com/gully-labs",
+    "GitHub"
    ],
    [
     "/ask",
@@ -434,10 +466,6 @@
    [
     "mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz",
     "Report a problem"
-   ],
-   [
-    "https://t.me/GullyLabsNews",
-    "Telegram news"
    ],
    [
     "https://t.me/GullyLabsBot",
@@ -474,16 +502,44 @@
     "Services"
    ],
    [
+    "/pricing",
+    "Pricing"
+   ],
+   [
+    "https://app.gullylabs.xyz/",
+    "Open app"
+   ],
+   [
+    "/tracker",
+    "Stock tracker"
+   ],
+   [
+    "/score",
+    "Gully Score"
+   ],
+   [
+    "/explain",
+    "Explain a transaction"
+   ],
+   [
+    "/products/ipfs",
+    "Gully IPFS"
+   ],
+   [
+    "/analytics",
+    "Analytics"
+   ],
+   [
     "/about",
     "About"
    ],
    [
-    "https://team.gullylabs.xyz/",
-    "Teams"
+    "https://team.gullylabs.xyz/signin",
+    "Join as ambassador"
    ],
    [
-    "/pricing",
-    "Pricing"
+    "https://team.gullylabs.xyz/",
+    "Teams"
    ],
    [
     "/ecosystem",
@@ -494,12 +550,16 @@
     "Blog"
    ],
    [
-    "https://github.com/gully-labs",
-    "GitHub"
+    "https://t.me/GullyLabsNews",
+    "Telegram news"
    ],
    [
     "https://x.com/Gully_Labs",
     "X"
+   ],
+   [
+    "https://github.com/gully-labs",
+    "GitHub"
    ],
    [
     "/ask",
@@ -520,10 +580,6 @@
    [
     "mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz",
     "Report a problem"
-   ],
-   [
-    "https://t.me/GullyLabsNews",
-    "Telegram news"
    ],
    [
     "https://t.me/GullyLabsBot",
