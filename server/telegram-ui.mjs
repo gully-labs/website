@@ -22,7 +22,8 @@
 //   bco | bci                  🔕 Stop announcements (on every broadcast) | switch them back on
 //   san:0|1                    Settings: announcements off | on (private chats)
 //   hm                         Holder Map: what it is, where it has data      sec  Gully Security, Score, monitors
-//   more                       More from Gully Labs: every product domain, plans, docs, blog, news channels
+//   all                        More: every screen that is not on the start card (movers, maps, security, products, settings)
+//   more                       Gully products: every product domain, plans, docs, blog, news channel
 //   mon[:p2]                   my security monitors       mo:<id>       one monitor
 //   mop|mor|mom:<id>           pause, resume, mute 24h a monitor
 //   mmu:<id>                   Mute 24h on a monitor alert delivery (never gated, like mute:<id>)
@@ -161,13 +162,24 @@ export const callbackDataOf = (kb) => (kb ?? []).flat().map((b) => b.callback_da
 
 /* ------------------------------------------------------------ main menu --- */
 
+// The start card (owner phone review 2026-12-22): with "Open app" on top in a private chat, six buttons in all. Everything
+// else is one press away behind More (allView).
 export const MENU_KEYBOARD = [
   [btn('📈 Stocks', 'stk'), btn('🔥 Top gaps', 'top')],
-  [btn('🚀 Movers', 'mv:24h')],
-  [btn('🔔 My alerts', 'ma'), btn('🤖 Zayden', 'ai')],
-  [btn('👥 Holder Map', 'hm'), btn('🛡 Security', 'sec')],
-  [ubtn('💼 App dashboard ↗', PORTAL), btn('🧭 More', 'more'), btn('⚙️ Settings', 'set')],
+  [btn('🔔 My alerts', 'ma'), btn('🤖 Ask Zayden', 'ai')],
+  [btn('🧭 More', 'all')],
 ]
+
+/** More: the screens that are not on the start card. */
+export const allView = () => ({
+  text: '<b>More</b>\nOther things this bot does, and every Gully product.',
+  keyboard: [
+    [btn('🚀 Movers', 'mv:24h'), btn('👥 Holder Map', 'hm')],
+    [btn('🛡 Security', 'sec'), btn('🧩 Gully products', 'more')],
+    [ubtn('💼 Dashboard', PORTAL), btn('⚙️ Settings', 'set')],
+    nav('m'),
+  ],
+})
 
 /** Plain words for an error that came back from a module: a short sentence is kept, anything technical is not. */
 export function friendlyError(error, fallback = 'Something went wrong. Try again in a minute.') {
@@ -180,17 +192,14 @@ export function friendlyError(error, fallback = 'Something went wrong. Try again
 export function menuCaption(n) {
   const count = num(n) && n > 0 ? `${n} stock tokens` : 'Stock tokens'
   return [
-    '👋 <b>Welcome to Gully Labs</b>: Web3 and DeFi tools you can use today.',
-    '<b>Gully Labs</b> · see if stock tokens trade above or below the real share price.',
-    `📈 ${count} on Robinhood Chain, BNB Chain and Solana · 🔔 alerts right here · 🤖 Zayden answers.`,
-    '👥 Holder Map shows who holds a token; 🛡 Gully Security scans contracts.',
-    '',
+    '<b>Gully Labs</b>. See if a stock token costs more or less than the real share.',
+    `${count} on Robinhood Chain, BNB Chain and Solana. Pick one, or set an alert.`,
     '<i>Information only, not investment advice.</i>',
   ].join('\n')
 }
 
 /** The menu as a text screen (Menu pressed anywhere but on the banner). */
-export const menuView = (n) => ({ text: `${menuCaption(n)}\n\nPick a screen below.`, keyboard: MENU_KEYBOARD })
+export const menuView = (n) => ({ text: menuCaption(n), keyboard: MENU_KEYBOARD })
 
 export function helpView(linked) {
   const text = [
@@ -201,14 +210,14 @@ export function helpView(linked) {
     '/gap NVDA · one stock (add <code>bsc</code>, <code>robinhood</code> or <code>solana</code>)',
     '/top · biggest gaps right now',
     '/movers · biggest changes',
-    '/holders · 👥 Holder Map: who holds a token, and which wallets belong together',
-    '/security · 🛡 Gully Security: contract scans, Gully Score and monitors',
+    '/holders · Holder Map: who holds a token, and which wallets belong together',
+    '/security · Gully Security: contract scans, Gully Score and monitors',
     '/score 0x… · the Gully Score of a contract (add <code>base</code>, <code>ethereum</code>…)',
     '/ask · ask Zayden a question',
     `/more · every Gully product: ${payName()}, Railhaus, HolderMaps, Gully Security, Zayden, ICEKUT`,
-    '/contact · 💬 write to the Gully Labs team (we reply here)',
+    '/contact · write to the Gully Labs team (we reply here)',
     '/app · open the Gully app inside Telegram',
-    ...(linked ? ['/alerts · your alerts', '/monitors · your contract monitors', '/stop · unlink this chat'] : ['🔔 Want alerts? Link your wallet: app dashboard (app.gullylabs.xyz), Alerts tab, Connect Telegram.']),
+    ...(linked ? ['/alerts · your alerts', '/monitors · your contract monitors', '/stop · unlink this chat'] : ['Want alerts? Link your wallet: app dashboard (app.gullylabs.xyz), Alerts tab, Connect Telegram.']),
     '/stop announcements · no more news from Gully Labs (alerts keep coming)',
     '',
     '<i>Information only, not investment advice.</i>',
@@ -235,7 +244,7 @@ export function holderMapView(stockChains = []) {
       names.length ? `Maps are ready for any token and for stock tokens on ${esc(names.join(', '))}.` : 'Maps for stock tokens follow soon.',
       'Browse every map on the site.',
     ].join('\n'),
-    keyboard: [[ubtn('👥 Open Holder Map ↗', holderHomeUrl())], nav('m')],
+    keyboard: [[ubtn('👥 Open Holder Map ↗', holderHomeUrl())], nav('all')],
   }
 }
 
@@ -252,7 +261,7 @@ export const securityView = (linked) => ({
   keyboard: [
     [ubtn('🛡 Gully Security ↗', securityHomeUrl()), ubtn('🏅 Gully Score ↗', SCORE_URL)],
     [linked ? btn('📡 My monitors', 'mon') : ubtn('📡 Set up monitors ↗', `${PORTAL}/#security`), ubtn('🔍 Scan a contract ↗', `${PORTAL}/#security`)],
-    nav('m'),
+    nav('all'),
   ],
 })
 
@@ -284,33 +293,28 @@ export const PRODUCT_URLS = Object.freeze({
   kre8: 'https://kre8.fun',
 })
 
-/** 🧭 More from Gully Labs: every product on its own domain, plans, docs, blog and the news channels. */
+const plink = (name, key) => `<b><a href="${PRODUCT_URLS[key]}">${name}</a></b>`
+/** Gully products: one line and one link each (links in the text, not seventeen buttons), then prices, docs, blog and news. */
 export const moreView = () => ({
   text: [
-    '<b>🧭 More from Gully Labs</b>',
-    '🔀 <b>RouterHouse</b>: swaps at the best price across every venue, by Gully Core.',
-    '🪨 <b>Cairn</b>: prices for apps on Kinetiq Elysium, stocks included. Free to read.',
-    '🧱 <b>Gully Core</b>: launchpad and DEX contracts on five mainnets.',
-    `🧾 <b>${payName()}</b>: stablecoin checkout; Pay with Gully on Base, BNB Chain and Robinhood Chain.`,
-    '📣 <b>Swoop Ads</b>: the ad network that pays creators, paid in USD.',
-    '🪪 <b>Oriden</b>: one account and wallet for every Gully app.',
-    '🔌 <b>Railhaus</b>: connect your app to every chain we serve.',
-    '⛓ <b>Morion</b> and 🎬 <b>kre8</b>: our chain and the creator app, both coming soon.',
-    '👥 <b>HolderMaps</b> · 🛡 <b>Gully Security</b> · 🤖 <b>Zayden</b> · 🎬 <b>ICEKUT</b> (film, music and games, coming soon).',
-    '',
-    'Plans and prices, the docs, the blog and the news channels are below.',
+    '<b>Gully products</b>',
+    `${plink('RouterHouse', 'routerhouse')}: swaps across many venues, by Gully Core.`,
+    `${plink('Gully Core', 'core')}: launchpad and DEX contracts.`,
+    `${plink(payName(), 'pay')}: stablecoin checkout.`,
+    `${plink('Swoop Ads', 'swoop')}: the ad network that pays creators.`,
+    `${plink('Oriden', 'id')}: one account and wallet for every Gully app.`,
+    `${plink('Railhaus', 'rpc')}: connect your app to every chain we serve.`,
+    `${plink('Cairn', 'cairn')}: prices for apps on Kinetiq Elysium, stocks included.`,
+    `${plink('Zayden', 'ai')}: explains transactions and tokens in plain words.`,
+    `${plink('HolderMaps', 'holdermaps')}: who holds a token, as a map.`,
+    `${plink('Gully Security', 'security')}: contract scans and scores.`,
+    `${plink('kre8', 'kre8')}: the creator app.`,
+    `Coming soon: ${plink('Morion', 'chain')} (our chain) and ${plink('ICEKUT', 'studio')} (film, music and games).`,
   ].join('\n'),
   keyboard: [
-    [ubtn('🔀 RouterHouse ↗', PRODUCT_URLS.routerhouse), ubtn('🪨 Cairn ↗', PRODUCT_URLS.cairn)],
-    [ubtn('🧱 Gully Core ↗', PRODUCT_URLS.core), ubtn(`🧾 ${payName()} ↗`, PRODUCT_URLS.pay)],
-    [ubtn('📣 Swoop Ads ↗', PRODUCT_URLS.swoop), ubtn('🪪 Oriden ↗', PRODUCT_URLS.id)],
-    [ubtn('🔌 Railhaus ↗', PRODUCT_URLS.rpc), ubtn('⛓ Morion ↗', PRODUCT_URLS.chain)],
-    [ubtn('🎬 kre8 (testnet) ↗', PRODUCT_URLS.kre8), ubtn('👥 HolderMaps ↗', PRODUCT_URLS.holdermaps)],
-    [ubtn('🛡 Gully Security ↗', PRODUCT_URLS.security), ubtn('🤖 Zayden ↗', PRODUCT_URLS.ai)],
-    [ubtn('🎬 ICEKUT ↗', PRODUCT_URLS.studio), ubtn('💳 Plans & prices ↗', `${SITE}/pricing`)],
-    [ubtn('📚 Docs ↗', 'https://docs.gullylabs.xyz'), ubtn('📝 Blog ↗', 'https://blog.gullylabs.xyz')],
-    [ubtn('📣 Gully Labs News ↗', 'https://t.me/GullyLabsNews')],
-    nav('m'),
+    [ubtn('💳 Plans and prices', `${SITE}/pricing`), ubtn('📚 Docs', 'https://docs.gullylabs.xyz')],
+    [ubtn('📝 Blog', 'https://blog.gullylabs.xyz'), ubtn('📣 News channel', 'https://t.me/GullyLabsNews')],
+    nav('all'),
   ],
 })
 
@@ -619,15 +623,15 @@ export function moversView(m, win) {
   const toggles = [btn(win === '24h' ? '• 24h •' : '24h', 'mv:24h'), btn(win === '1h' ? '• 1h •' : '1h', 'mv:1h'), btn('🔄 Refresh', `mv:${win}`)]
   const list = Array.isArray(m?.byGap) ? m.byGap.slice(0, LIST_MAX) : null
   const head = `<b>🚀 Movers · ${win}</b>`
-  if (!list) return { text: `${head}\nMovers aren’t available right now. Try again in a minute.`, keyboard: [toggles, nav('m')] }
-  if (!list.length) return { text: `${head}\nNot enough history yet to compare with ${win} ago. Check back later.`, keyboard: [toggles, nav('m')] }
+  if (!list) return { text: `${head}\nMovers aren’t available right now. Try again in a minute.`, keyboard: [toggles, nav('all')] }
+  if (!list.length) return { text: `${head}\nNot enough history yet to compare with ${win} ago. Check back later.`, keyboard: [toggles, nav('all')] }
   const from = win === '1h' ? 'm1' : 'm24'
   // The move is in percentage points of the gap ("moved +1.50, now +2.25%"); a chain the bot has no card for links to the site.
   const keys = list.map((e, i) => {
     const label = `${i + 1}. ${e.ticker} · ${shortChain(e.chain)}  moved ${signed(e.gapChangePp)} → now ${signed(e.gapNow)}%`
     return [CODE_OF[e.chain] ? btn(label, `c:${CODE_OF[e.chain]}:${e.ticker}:${from}`) : ubtn(`${label} ↗`, stockUrl(e.chain, e.ticker))]
   })
-  return { text: `${head}\nThe biggest moves in the gap over ${win}, and where each token is now. Tap one for details.`, keyboard: [...keys, toggles, nav('m')] }
+  return { text: `${head}\nThe biggest moves in the gap over ${win}, and where each token is now. Tap one for details.`, keyboard: [...keys, toggles, nav('all')] }
 }
 
 /* ------------------------------------------------------------ my alerts --- */
@@ -750,7 +754,7 @@ const announceRow = (announce) => (announce === null || announce === undefined ?
 
 export function settingsView({ link, workspace, notify, alertsCount, isLinker, announce = null }) {
   const ann = announce === null || announce === undefined ? [] : [`Announcements: ${announce ? 'on' : 'off'}`]
-  if (!link) return { text: ['<b>⚙️ Settings</b>', 'This chat is not linked to a wallet. Link it in the app dashboard (app.gullylabs.xyz) (Alerts tab, Connect Telegram) to get alerts here.', ...ann].join('\n'), keyboard: [[ubtn('🔗 Link wallet ↗', PORTAL_ALERTS)], ...announceRow(announce), nav('m')] }
+  if (!link) return { text: ['<b>⚙️ Settings</b>', 'This chat is not linked to a wallet. Link it in the app dashboard (app.gullylabs.xyz) (Alerts tab, Connect Telegram) to get alerts here.', ...ann].join('\n'), keyboard: [[ubtn('🔗 Link wallet ↗', PORTAL_ALERTS)], ...announceRow(announce), nav('all')] }
   const lines = [
     '<b>⚙️ Settings</b>',
     `Wallet: <code>${esc(shortAddr(link.address))}</code>`,
@@ -767,7 +771,7 @@ export function settingsView({ link, workspace, notify, alertsCount, isLinker, a
       ...(notify ? [[btn(notify.telegramUsage ? '📣 Usage notices: on → off' : '📣 Usage notices: off → on', `snt:${notify.telegramUsage ? 0 : 1}`)]] : []),
       ...announceRow(announce),
       [btn('🔓 Unlink', 'sul')],
-      nav('m'),
+      nav('all'),
     ],
   }
 }

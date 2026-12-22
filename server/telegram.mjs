@@ -334,22 +334,22 @@ export async function alertChannels() {
 
 /* -------------------------------------------------------------- startup --- */
 
-// The commands people see behind the Menu button: short, plain words, one emoji first. /menu still works when
+// The commands people see behind the Menu button: short, plain words, no emoji. /menu still works when
 // typed; it is the same screen as /start's menu, so the list shows /start only.
 const COMMANDS = {
-  start: '🏠 Main menu',
-  app: '📱 Open the Gully app inside Telegram',
-  gap: '📈 One stock token, e.g. /gap NVDA',
-  top: '🔥 Furthest from the real share price',
-  movers: '🚀 Biggest gap moves in 24 hours',
-  holders: '👥 Holder Map: who holds a token',
-  alerts: '🔔 Your alerts: pause, mute, test or delete',
-  security: '🛡 Contract scans, Gully Score and monitors',
-  score: '🏅 A contract’s Gully Score, e.g. /score 0x…',
-  ask: '🤖 Ask Zayden a question',
-  contact: '💬 Write to the Gully Labs team',
-  help: '❓ What this bot does',
-  stop: '🔕 Stop announcements, or unlink this chat',
+  start: 'Main menu',
+  app: 'Open the Gully app inside Telegram',
+  gap: 'One stock token, e.g. /gap NVDA',
+  top: 'Furthest from the real share price',
+  movers: 'Biggest gap moves in 24 hours',
+  holders: 'Holder Map: who holds a token',
+  alerts: 'Your alerts: pause, mute, test or delete',
+  security: 'Contract scans, Gully Score and monitors',
+  score: 'A contract’s Gully Score, e.g. /score 0x…',
+  ask: 'Ask Zayden a question',
+  contact: 'Write to the Gully Labs team',
+  help: 'What this bot does',
+  stop: 'Stop announcements, or unlink this chat',
 }
 const SCOPE_COMMANDS = {
   private: ['start', 'app', 'gap', 'top', 'movers', 'holders', 'alerts', 'security', 'score', 'ask', 'contact', 'help', 'stop'],
@@ -1145,6 +1145,7 @@ async function routeView(route, c) {
   }
   if (route === 'hm') return c.answer(), ui.holderMapView(holderStockChains())
   if (route === 'sec') return c.answer(), ui.securityView(!!link)
+  if (route === 'all') return c.answer(), ui.allView()
   if (route === 'more') return c.answer(), ui.moreView()
   if ((m = route.match(/^mon(?::p(\d{1,2}))?$/))) return c.answer(), monitorsScreen(link, Number(m[1] ?? 1))
   if ((m = route.match(/^(mo|mop|mor|mom):(mon_[\w-]{12})$/))) {
@@ -1341,7 +1342,7 @@ export async function followsChannel(userId, { fresh = false } = {}) {
 }
 
 const gateView = (ch) => ({
-  text: '<b>📣 Follow Gully Labs News to use this bot</b>\n📊 The widest stock-token gaps · 🔔 alerts in your chat · 🛠 product drops.\nJoin the channel, then tap <b>I’ve joined</b>.',
+  text: '<b>Follow Gully Labs News to use this bot</b>\nThe widest stock-token gaps, alerts in your chat and product drops.\nJoin the channel, then tap <b>I’ve joined</b>.',
   keyboard: [[ubtn(`📣 Join ${ch.startsWith('@') ? ch : 'the channel'} ↗`, channelUrl(ch))], [btn('✅ I’ve joined', 'jchk')]],
 })
 
