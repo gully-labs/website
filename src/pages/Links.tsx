@@ -57,7 +57,7 @@ function groups(pay: PayCfg | null): Group[] {
     {
       title: 'Products',
       items: [
-        { label: 'Holder Map', desc: 'Who really holds a token: clusters, bundled buys, a health score', href: utm('https://holdermaps.xyz/'), icon: Orbit },
+        { label: 'Holder Map', desc: 'Who really holds a token: clusters, bundled buys, a health score', href: utm('https://askzayden.xyz/x/holders'), icon: Orbit },
         { label: 'Gully Security', desc: 'Security scan of a contract or codebase; reviews quoted on request', href: utm('https://gullysecurity.xyz/'), icon: ShieldCheck },
         { label: 'Gully Score', desc: 'A 0 to 100 contract score from public evidence, every weight shown', href: utm('https://gullylabs.xyz/score'), icon: Gauge },
         { label: 'Zayden', desc: 'Ask anything about Gully Labs, with sources', href: utm('https://gullylabs.xyz/ask'), icon: Sparkles },

@@ -324,13 +324,13 @@ export const PRODUCTS: ProductDef[] = [
   },
   {
     slug: 'holders',
-    name: 'HolderMaps',
+    name: 'Holder Map',
     group: 'labs',
-    line: 'Who really holds a token: bubble maps, wallet clusters and deep checks.',
-    short: 'Holder bubble maps and deep checks.',
+    line: 'Who really holds a token: bubble maps and wallet clusters, now in Zayden.',
+    short: 'Holder bubble maps, in Zayden.',
     logo: LOGO.holders,
-    url: 'https://holdermaps.xyz',
-    urlLabel: 'holdermaps.xyz',
+    url: 'https://askzayden.xyz/x/holders',
+    urlLabel: 'askzayden.xyz/x/holders',
     docs: 'https://docs.gullylabs.xyz/holder-map',
     hub: ['holders'],
     og: '/brand/web/og/holdermaps.jpg',
@@ -338,13 +338,13 @@ export const PRODUCTS: ProductDef[] = [
     features: [
       { t: 'Bubble maps', d: 'The biggest wallets as bubbles; links are shared funding and transfers.' },
       { t: 'Launch health', d: 'Bundled buys, snipers, the deployer’s record and liquidity, scored part by part.' },
-      { t: 'Deep check', d: 'Funding trace and shared-funder clusters in one report.' },
+      { t: 'Clusters', d: 'Wallets funded from the same source, grouped in one view.' },
       { t: 'Embed and API', d: 'A one-tag embed for launchpads and a public JSON API.' },
     ],
     how: [
       ['Paste a token', 'Any contract on a supported chain.'],
       ['Read the map', 'Clusters, insiders and the launch checks.'],
-      ['Go deeper', 'Run a Deep check or set cluster alerts.'],
+      ['Go deeper', 'Open the map in Zayden.'],
     ],
     faq: [['Which chains?', 'Robinhood Chain, BNB Chain, Base, HyperEVM and Solana.']],
     pricing: 'holders',
@@ -596,7 +596,7 @@ export const PRODUCTS: ProductDef[] = [
     features: [
       { t: 'One-step launch', d: 'A token and its pool in a single transaction, with a fee that opens high and falls to 1%.' },
       { t: 'Your own site', d: 'Launchpads, DEXes and stock markets on the shared core, with no contracts to deploy.' },
-      { t: 'Checked by HolderMaps', d: 'Every launch can be mapped and health-checked.' },
+      { t: 'Holder Map in Zayden', d: 'Every launch can be mapped and health-checked.' },
       { t: 'For outside builders', d: 'A flat 0.30% of every trade on pools you create, and nothing else.' },
       { t: 'Its lineage', d: 'Built on PancakeSwap Infinity’s audited core.' },
     ],
@@ -660,7 +660,7 @@ export const SERVICES: ServiceDef[] = [
   { key: 'apps', title: 'dApp, web and mobile development', desc: 'Front ends, wallets and apps like kre8.fun: passkeys, feeds, trading.', deliverables: ['React / Next.js web app', 'iOS and Android apps', 'Passkey and wallet sign-in', 'Indexer and API'], timeline: '4–12 weeks', proof: 'street' },
   { key: 'payments', title: 'Payments integration', desc: 'Crypto checkout and x402 pay-per-request with Gully Pay.', deliverables: ['Hosted checkout or pay links', 'x402 for APIs and agents', 'Signed webhooks', 'Settlement to your wallets'], timeline: '1–3 weeks', proof: 'pay' },
   { key: 'infra', title: 'RPC and infrastructure', desc: 'Nodes, gateways and observability with Railhaus.', deliverables: ['Dedicated or shared nodes', 'RPC gateway with keys', 'Usage metering', 'Status page and alerts'], timeline: '1–4 weeks', proof: 'rpc' },
-  { key: 'launch', title: 'Token launch, quests and growth', desc: 'Launch on Gully Core, map the holders, and grow with on-chain Quests.', deliverables: ['Launch plan and contracts', 'Gully Core launch', 'Quests campaign with reward pools', 'HolderMaps health checks'], timeline: '1–4 weeks', proof: 'gully-core' },
+  { key: 'launch', title: 'Token launch, quests and growth', desc: 'Launch on Gully Core, map the holders, and grow with on-chain Quests.', deliverables: ['Launch plan and contracts', 'Gully Core launch', 'Quests campaign with reward pools', 'Holder Map health checks'], timeline: '1–4 weeks', proof: 'gully-core' },
   { key: 'ai', title: 'AI integration', desc: 'Assistants that cite their sources and read live on-chain data, like Zayden.', deliverables: ['Retrieval over your docs', 'Live data tools', 'Chat on web and Telegram', 'Evaluation and logs'], timeline: '2–6 weeks', proof: 'ai' },
 ]
 

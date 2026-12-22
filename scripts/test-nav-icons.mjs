@@ -66,8 +66,7 @@ try {
   checkSurface('gullylabs.xyz header', at('/', h(chrome.ConsoleHeader)), { min: 6 })
   const nav = await vite.ssrLoadModule('/src/content/nav.ts')
   const catalog = nav.FOOTER_COLUMNS.reduce((n, c) => n + c.links.length + (c.href ? 1 : 0), 0)
-  // The sheet: the header's items and pages, then the catalog's product columns (an address already listed is not repeated).
-  checkSurface('gullylabs.xyz Menu sheet', at('/products/pay', h(chrome.ConsoleSheet, { home: false, close: () => {} })), { min: 27 })
+  // (The Menu sheet is part of the header since 2026-12-21: the shared site navigation, checked with it above.)
   // The footer: every catalog link, the tagged heading link, the kit badge and the three legal links.
   checkSurface('gullylabs.xyz footer', at('/pricing', h(chrome.ConsoleFooter)), { min: catalog + 3 })
   checkSurface('HolderMaps header', at('/', h(hm.HmHeader)), { min: 5 }) // Map a token is the header's button, not a menu item

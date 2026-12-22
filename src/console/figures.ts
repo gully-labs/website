@@ -22,7 +22,7 @@ export function productFigures(l: Live): Record<ProductKey, ProductFigure> {
     // Gully IPFS: pinned CIDs from the node; when only the gateway answers, its response time.
     ipfs: ipfs?.pinned != null ? { value: ipfs.pinned, label: 'CIDs pinned · Gully IPFS', spark: ipfs.history.map((h) => h.pinned), color: C.s[0] } : { value: ipfs?.gatewayMs ?? null, fmt: (v) => `${Math.round(v)} ms`, label: ipfs?.gatewayUp ? 'gateway response · Gully IPFS' : 'Gully IPFS gateway · not reachable yet', spark: (ipfs?.history ?? []).map((h) => h.ms), color: C.s[0] },
     // HolderMaps' own holder sources (GET /api/status, group holders): the weakest one's 24 h uptime.
-    holders: { value: hUp, fmt: fmtPct, label: holders.length ? `uptime 24h · ${holders.length} HolderMaps sources` : 'HolderMaps sources · reading', spark: (holders[0]?.history ?? []).map((_, i) => (holders.every((c) => c.history[i]?.up == null) ? null : Math.round(Math.min(...holders.map((c) => c.history[i]?.up ?? 1)) * 1000) / 10)), color: C.s[2] },
+    holders: { value: hUp, fmt: fmtPct, label: holders.length ? `uptime 24h · ${holders.length} Holder Map sources` : 'Holder Map sources · reading', spark: (holders[0]?.history ?? []).map((_, i) => (holders.every((c) => c.history[i]?.up == null) ? null : Math.round(Math.min(...holders.map((c) => c.history[i]?.up ?? 1)) * 1000) / 10)), color: C.s[2] },
     security: { value: secUp, fmt: fmtPct, label: sec.length ? 'uptime 24h · scan engine + monitors' : 'chains scanned', spark: (sec[0]?.history ?? []).map((h) => h.up), color: C.s[0] },
     // ICEKUT (replaced the old game studio 2026-12-18) is a Coming soon page: no figure to read yet.
     studio: { value: null, label: 'Coming soon · icekut.xyz', spark: [], color: C.s[3] },

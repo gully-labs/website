@@ -55,7 +55,7 @@ export const productsNav: NavGroup = {
   icon: LayoutGrid,
   items: [
     { label: 'Stock tracker', desc: 'Stock tokens against their fair price', to: '/tracker', icon: Activity, match: ['/tracker'] },
-    { label: 'HolderMaps', desc: 'Who really holds a token, checked live', href: 'https://holdermaps.xyz/', newTab: true, icon: ScanSearch },
+    { label: 'Holder Map', desc: 'Who really holds a token, in Zayden', href: 'https://askzayden.xyz/x/holders', newTab: true, icon: ScanSearch },
     { label: 'Swap', desc: 'Swap any stock token from its page', to: '/tracker/robinhood/NVDA#swap', icon: ArrowLeftRight },
     { label: 'Alerts', desc: 'Gap alerts by Telegram or webhook', to: '/#alerts', icon: BellRing },
     { label: 'Gully Analytics', desc: 'Web analytics that see the wallet', to: '/analytics', icon: ChartNoAxesCombined, match: ['/analytics'] },

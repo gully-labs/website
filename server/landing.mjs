@@ -11,10 +11,12 @@ import { hubLive } from './hub-live.mjs'
 import { readStats } from './stats.mjs'
 import { readTracker } from './tracker.mjs'
 import { board, cards, constellation, diagrams, ptTime, serviceView, STATUS_WORD, toolLine, trackerView } from './landing-graphs.mjs'
-import { ANALYTICS_PLANS, ANALYTICS_TRIAL_DAYS, HOLDER_DEEP, PERIOD_DAYS, PLANS, SECURITY } from './plans.mjs'
+import { ANALYTICS_PLANS, ANALYTICS_TRIAL_DAYS, PERIOD_DAYS, PLANS, SECURITY } from './plans.mjs'
 import { ICONS } from './landing-icons.mjs'
 import { gullyCore } from './gully-core.mjs'
 import { TOKEN_CSS, THEME_BOOT } from './gl-tokens.mjs'
+import { siteNav } from './site-nav.mjs'
+import { PRODUCTS } from './labs-stats.mjs'
 
 const CONTENT = tendraContent(JSON.parse(fs.readFileSync(new URL('./data/page-content.json', import.meta.url), 'utf8')))
 const L = CONTENT.landing
@@ -40,7 +42,9 @@ export const BUILD = [
   { key: 'chain', label: 'Create a chain', icon: 'boxes', title: 'Your own chain', body: 'An Arbitrum Orbit chain with everything around it: explorer, bridge and RPC included. We launch it with you.', steps: ['Tell us what you need', 'We set up the chain', 'You go live'], cta: 'Start a chain', href: '/services#contact' },
   { key: 'locks', label: 'Locks + splits', icon: 'lock', title: 'Locks, vesting and splits', body: 'Lock liquidity, vest tokens, run airdrops and split revenue with your team.', steps: ['Pick a position', 'Set the date', 'Lock it'], cta: 'Set up a lock', href: `${CORE}/locks/new` },
 ]
-const NAV = [['https://app.gullylabs.xyz', 'The app', 'layout-grid'], ['/tracker', 'Tracker', 'chart-candlestick'], ['/projects', 'Projects', 'boxes'], ['/services', 'Development', 'hammer'], ['https://docs.gullylabs.xyz', 'Docs', 'book-open'], ['/status', 'Status', 'activity']]
+/* The header is the shared site navigation (server/site-nav.mjs, owner 2026-12-21: at most 5 items and one action,
+   every page in the All panel and the phone sheet). The products are the registry list (server/labs-stats.mjs PRODUCTS). */
+const SITE_NAV = siteNav({ products: PRODUCTS })
 /** Product tiles: the landing's list, kre8 beside its chain, the Gully Core emblem from its own kit. */
 /** Features with their own host and a real probe, so their status is read like any product's. */
 const KRE8 = { key: 'kre8', name: 'kre8', icon: BR.kre8.icon.src, href: 'https://kre8.fun', label: 'Coming' }
@@ -127,12 +131,12 @@ export const TILES = [byKey.core, byKey.chain, KRE8, ...L.products.filter((p) =>
 export const GROUPS = [
   { key: 'chain', title: 'Launch and trade', line: 'The launchpad and DEX core, the consumer app, the multisig and our own chain, coming soon.', keys: ['core', 'kre8', 'multisig', 'chain'] },
   { key: 'pay', title: 'Payments, identity and RPC', line: 'Checkout, sign-in, one API key for every network, and ads that pay creators.', keys: ['pay', 'id', 'rpc', 'swoop'] },
-  { key: 'data', title: 'Data and security', line: 'Who holds a token, whether a contract is safe, and prices on chain.', keys: ['holdermaps', 'security', 'cairn'] },
+  { key: 'data', title: 'Data and security', line: 'Whether a contract is safe, and prices on chain.', keys: ['security', 'cairn'] },
   { key: 'play', title: 'Film, games and AI', line: 'ICEKUT (film, music and games, coming soon) and Zayden, the Gully Labs assistant.', keys: ['studio', 'ai'] },
   { key: 'peddle', title: 'Peddle family', line: 'Gully Labs projects for trading and DeFi, each on its own site.', keys: ['peddleswap', 'peddles'] },
 ]
 
-const MAP_NODES = ['id', 'pay', 'rpc', 'holdermaps', 'security', 'studio', 'ai', 'chain', 'core', 'kre8', 'multisig'].map((k) => {
+const MAP_NODES = ['id', 'pay', 'rpc', 'security', 'studio', 'ai', 'chain', 'core', 'kre8', 'multisig'].map((k) => {
   const p = TILES.find((q) => q.key === k)
   return { key: k, name: p.name, href: p.href, icon: iconOf(p), inset: k === 'multisig' ? 8 : 0 }
 })
@@ -151,7 +155,7 @@ function slim({ hub: h, products: p, live: l, stats: s, tracker: t }) {
 }
 
 /** The bar, the header and the footer: the landing and the product pages draw the same ones. */
-export const pageTop = () => `<div class="fx" id="fx"><a href="https://x.com/Gully_Labs" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.9 2h6.4l4.4 5.9zm-1.1 18h1.7L7.3 3.9H5.5z"/></svg><span>Follow @Gully_Labs on X</span></a><button type="button" aria-label="Dismiss">×</button></div><header class="top"><div class="w"><a href="/" aria-label="Gully Labs home"><img class="on-dark" src="/brand/kit/logotype-reversed.svg" alt="Gully Labs" width="154" height="28"><img class="on-light" src="/brand/kit/logotype-color.svg" alt="Gully Labs" width="154" height="28"></a><nav aria-label="Main"><ul>${NAV.map(([href, label, ic]) => `<li><a href="${esc(href)}" aria-label="${esc(label)}" title="${esc(label)}"${ext(href) ? ' target="_blank" rel="noopener noreferrer"' : ''}>${icon(ic)}<span>${esc(label)}</span></a></li>`).join('')}</ul></nav><button type="button" class="thm" data-theme-toggle aria-label="Theme: System. Change theme"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span data-theme-word>System</span></button><a class="gid-chip" href="https://app.gullylabs.xyz" target="_blank" rel="noopener noreferrer" aria-label="Oriden: sign in" data-testid="gully-id-chip"><img src="/brand/oriden/oriden-mark-small-on-dark.svg" width="20" height="20" alt=""><span class="gid-t">Oriden</span><span class="gid-sep" aria-hidden="true"></span><span class="gid-a">Sign in</span></a>${cap('https://app.gullylabs.xyz', 'Open app', 'solid sm')}</div></header>`
+export const pageTop = () => `<div class="fx" id="fx"><a href="https://x.com/Gully_Labs" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.9 2h6.4l4.4 5.9zm-1.1 18h1.7L7.3 3.9H5.5z"/></svg><span>Follow @Gully_Labs on X</span></a><button type="button" aria-label="Dismiss">×</button></div><link rel="stylesheet" href="/corp/gnav.css"><div class="gn-frame" data-gn-frame="page">${SITE_NAV.sprite}<header class="top"><div class="w gn-wrap"><a href="/" aria-label="Gully Labs home"><img class="on-dark" src="/brand/kit/logotype-reversed.svg" alt="Gully Labs" width="154" height="28"><img class="on-light" src="/brand/kit/logotype-color.svg" alt="Gully Labs" width="154" height="28"></a>${SITE_NAV.nav}<span class="gn-sp"></span>${SITE_NAV.search}<button type="button" class="thm" data-theme-toggle aria-label="Theme: System. Change theme"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span data-theme-word>System</span></button>${SITE_NAV.action}${SITE_NAV.burger}</div></header>${SITE_NAV.drawer}</div><script src="/corp/gnav.js" data-auto></script>`
 /** ONE catalog for the footer on every surface (server/data/footer.json: columns, labels, icons, hrefs); the React
     pages (src/content/nav.ts) and the blog theme draw the same columns. A column with a tag (Testnet) has its heading
     as the link to that product's own site, so the tag is only ever the label of a link. */
@@ -209,7 +213,6 @@ export const priceCards = () => [
   { name: 'Gully Labs API', big: usd(PLANS.free.priceUsdc), unit: 'to start', line: `${PLANS.pro.name} ${usd(PLANS.pro.priceUsdc)} and ${PLANS.business.name} ${usd(PLANS.business.priceUsdc)} per ${PERIOD_DAYS} days.` },
   { name: 'Gully Analytics', big: usd(ANALYTICS_PLANS.starter.priceUsdc), unit: `per ${PERIOD_DAYS} days`, line: `After a ${ANALYTICS_TRIAL_DAYS}-day free trial. ${ANALYTICS_PLANS.growth.name} is ${usd(ANALYTICS_PLANS.growth.priceUsdc)}.` },
   { name: SECURITY.scan.name, big: usd(SECURITY.scan.priceUsd), unit: 'a scan', line: `${SECURITY.scan.freePerMonth.free} free each month on the ${PLANS.free.name} plan. The contract score is free.` },
-  { name: HOLDER_DEEP.name, big: usd(HOLDER_DEEP.priceUsd), unit: 'a check', line: 'The Holder Map itself is free for any token.' },
 ]
 const TOOL_CARD = { holders: 'holdermaps', score: 'security' }
 /** Zayden's line: what it answers from, and whether the written answers are on right now. */
