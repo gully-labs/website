@@ -12,6 +12,7 @@ import * as c from '../server/core.mjs'
 import { createApp } from '../server/app.mjs'
 import { all, one, openDb, run } from '../server/db.mjs'
 import { addressOfKeyForTest, signPersonalForTest } from '../server/vendor/evm-sig.mjs'
+import { setMailFetchForTest } from '../server/mail.mjs'
 import { createFakeX } from './fixture-x.mjs'
 
 const D = 86_400_000
@@ -22,6 +23,8 @@ const W = K.map(addressOfKeyForTest)
 const KEYS = { clientId: 'x-client-id-0123456789', clientSecret: 'x-client-secret-0123456789abcdef0123' }
 const code = (fn, want) => assert.throws(fn, (e) => e.code === want || assert.fail(`expected ${want}, got ${e.code}: ${e.message}`))
 const codeAsync = (p, want) => assert.rejects(p, (e) => e.code === want || assert.fail(`expected ${want}, got ${e.code}: ${e.message}`))
+/** The short form as a person fills it in (made-up test data). */
+const FORM = { name: 'Test Person', country: 'PT', timeZone: 'Europe/Lisbon', languages: 'English, Portuguese', x: '@test_person', telegram: 'https://t.me/test_person_tg', help: ['posts', 'translate'], rules: true }
 const user = (h, { days = 400, followers = 1500, id } = {}, now = T0) => ({ id: id ?? String(1000 + h.length * 7 + h.charCodeAt(0)), handle: h.toLowerCase(), shown: h, name: h, createdAt: now - days * D, followers })
 
 function world() {
@@ -56,7 +59,6 @@ test('the steps come in order and each one is saved', async () => {
   let app = w.app('sub-a')
   assert.equal(a.stepOf(app), 'x')
   code(() => a.walletChallenge(w.db, T0, app, W[0], BASE), 'no_post') // the wallet is the last step
-  code(() => a.submit(w.db, T0, app, { xOn: true }), 'no_post')
   app = await connect(w, app, 'ok-alice')
   assert.equal(a.stepOf(app), 'post')
   assert.match(app.verify_code, /^GL-[A-Z2-9]{6}$/)
@@ -65,24 +67,25 @@ test('the steps come in order and each one is saved', async () => {
   w.x.post('alice', a.postText(app.verify_code))
   app = (await a.checkPost(w.db, T0, app, { x: w.xl })).app
   assert.equal(a.stepOf(app), 'wallet')
-  code(() => a.submit(w.db, T0, app, { xOn: true }), 'no_wallet')
   app = signWallet(w, app, K[0])
   assert.equal(a.stepOf(app), 'review')
   // a returning applicant gets the same application, where they stopped
   assert.equal(a.stepOf(a.forSignIn(w.db, T0 + D, { sub: 'sub-a' })), 'review')
-  app = a.submit(w.db, T0, app, { xOn: true })
+  app = a.submit(w.db, T0, app, { form: FORM })
   assert.equal(a.stepOf(app), 'submitted')
   code(() => a.unlinkX(w.db, T0, app), 'not_draft') // nothing changes while it is being read
   code(() => a.clearWallet(w.db, T0, app), 'not_draft')
 })
 
-test('without X keys nothing can be sent, and nothing is ever marked verified', async () => {
+test('without X keys nothing is ever marked verified, and the form still goes to the owner', async () => {
   const w = world()
   const off = new a.XLogin({ keys: () => null, fetchImpl: w.x.fetchImpl, now: () => T0 })
   assert.equal(off.configured, false)
   assert.equal(off.start(1, `${BASE}/apply/x/callback`), null)
-  const app = await ready(w, 'sub-a', 'alice', K[0])
-  code(() => a.submit(w.db, T0, app, { xOn: false }), 'x_off')
+  const sent = a.submit(w.db, T0, w.app('sub-a'), { form: FORM })
+  assert.equal(sent.status, 'submitted')
+  assert.equal(sent.x_verified_at, null)
+  assert.equal(sent.x_handle, null)
   assert.equal(a.view(w.db, T0, w.app('sub-new'), { xOn: false }).xOn, false)
 })
 
@@ -270,7 +273,7 @@ test('the one-time wallet link: 15 minutes, once, and only for a draft', async (
 
 test('approve makes an ambassador and nothing else; reject keeps them out; applying again waits 30 days', async () => {
   const w = world()
-  let app = a.submit(w.db, T0, await ready(w, 'sub-a', 'alice', K[0]), { xOn: true })
+  let app = a.submit(w.db, T0, await ready(w, 'sub-a', 'alice', K[0]), { form: FORM })
   assert.equal(all(w.db, "select * from tg_outbox where kind = 'application'").length, 1) // the owner is told
   assert.equal(c.memberForSignIn(w.db, T0, { sub: 'sub-a', email: 'sub-a@x.org', emailVerified: true }), null) // not in before approval
   code(() => a.decide(w.db, T0, { role: 'lead', id: 9 }, app.id, { approve: true }), 'forbidden')
@@ -289,7 +292,7 @@ test('approve makes an ambassador and nothing else; reject keeps them out; apply
   assert.equal(c.canOpen(m, 'settings'), false)
   code(() => a.decide(w.db, T0, w.owner, app.id, { approve: true }), 'not_waiting')
   // reject, with and without a reason
-  let b = a.submit(w.db, T0, await ready(w, 'sub-b', 'bob', K[1]), { xOn: true })
+  let b = a.submit(w.db, T0, await ready(w, 'sub-b', 'bob', K[1]), { form: FORM })
   b = w.get(a.decide(w.db, T0, w.owner, b.id, { approve: false, reason: ' Not a fit right now ' }).application.id)
   assert.equal(b.status, 'rejected')
   assert.equal(a.view(w.db, T0, b, {}).reason, 'Not a fit right now')
@@ -373,8 +376,8 @@ async function prodLike(env = {}) {
       }
       return r
     }
-    const signIn = async (sub) => {
-      const s = await go('/auth/start')
+    const signIn = async (sub, as) => {
+      const s = await go(`/auth/start${as ? `?as=${as}` : ''}`)
       const q = new URL(s.headers.get('location')).searchParams
       nonce = q.get('nonce')
       return go(`/auth/gully/callback?state=${q.get('state')}&code=${sub}`)
@@ -442,8 +445,8 @@ test('HTTP: a non-member who signs in lands on Apply, never on the old error, an
     const ch = await (await anon.go(`/api/apply/sign/${tok}/challenge`, { body: { address: W[0] } })).json()
     assert.equal((await anon.go(`/api/apply/sign/${tok}/save`, { body: { nonce: ch.nonce, signature: signPersonalForTest(ch.message, K[0]) } })).status, 200)
     assert.equal((await anon.go(`/api/apply/sign/${tok}`)).status, 410) // used
-    assert.equal((await b.go('/api/apply/submit', { body: {}, csrf: st.csrf })).status, 400) // terms not ticked
-    v = await (await b.go('/api/apply/submit', { body: { terms: true }, csrf: st.csrf })).json()
+    assert.equal((await b.go('/api/apply/submit', { body: { form: FORM }, csrf: st.csrf })).status, 400) // rules not ticked
+    v = await (await b.go('/api/apply/submit', { body: { terms: true, form: FORM }, csrf: st.csrf })).json()
     assert.equal(v.status, 'submitted')
     // approved: the next visit to /apply becomes a member session of an ambassador
     const owner = one(s.app.db, "select * from members where role = 'owner'")
@@ -465,7 +468,7 @@ test('HTTP: a non-member who signs in lands on Apply, never on the old error, an
   }
 })
 
-test('HTTP: without X keys Connect X answers "opens soon" and nothing can be sent; closed sign-up refuses as before', async () => {
+test('HTTP: without X keys the form is still sent; an invite and a closed sign-up work as before', async () => {
   const s = await prodLike()
   try {
     const b = s.browser()
@@ -473,7 +476,9 @@ test('HTTP: without X keys Connect X answers "opens soon" and nothing can be sen
     const st = await (await b.go('/api/apply')).json()
     assert.equal(st.xOn, false)
     assert.equal((await b.go('/apply/x/start')).headers.get('location'), '/apply?x=x_off')
-    assert.equal((await b.go('/api/apply/submit', { body: { terms: true }, csrf: st.csrf })).status, 409)
+    const wrong = await b.go('/api/apply/submit', { body: { terms: true, form: { ...FORM, country: 'ZZ' } }, csrf: st.csrf })
+    assert.equal(wrong.status, 400)
+    assert.equal((await wrong.json()).field, 'country') // the page marks the field
     assert.equal(s.x.calls.token + s.x.calls.me, 0)
     // a removed member does not come back as an applicant
     const owner = one(s.app.db, "select * from members where role = 'owner'")
@@ -536,6 +541,136 @@ test('HTTP: the write limit is per application; several applicants on one networ
     await other.signIn('shared-net-fresh')
     const ost = await (await other.go('/api/apply')).json()
     assert.notEqual((await other.go('/api/apply/wallet/remove', { body: {}, csrf: ost.csrf })).status, 429)
+  } finally {
+    await s.close()
+  }
+})
+
+test('the form: every field checked, handles tidied, and nothing else kept (no ID, address or wallet key)', () => {
+  const w = world()
+  const app = w.app('sub-f')
+  for (const [field, v] of [['name', ' '], ['country', 'ZZ'], ['country', 'Portugal'], ['timeZone', 'Mars/Base'], ['languages', ''], ['x', 'not a handle'], ['telegram', 'abc'], ['help', []], ['help', ['nothing we list']], ['rules', false]]) {
+    assert.throws(() => a.submit(w.db, T0, app, { form: { ...FORM, [field]: v } }), (e) => e.code === 'bad_form' && e.field === field, field)
+  }
+  assert.throws(() => a.submit(w.db, T0, app, { form: { ...FORM, x: '', telegram: '' } }), /X handle, your Telegram username, or both/)
+  const sent = a.submit(w.db, T0, app, { form: { ...FORM, x: 'https://x.com/Test_Person?s=20', passport: 'X123', homeAddress: '1 Street', privateKey: '0xdead', seedPhrase: 'one two' } })
+  assert.deepEqual(JSON.parse(sent.form), { name: 'Test Person', country: 'PT', timeZone: 'Europe/Lisbon', languages: 'English, Portuguese', x: 'Test_Person', telegram: 'test_person_tg', help: ['posts', 'translate'] })
+  assert.equal(/X123|1 Street|0xdead|one two/.test(JSON.stringify(all(w.db, 'select * from applications'))), false)
+})
+
+test('text from strangers: no markup, links, hidden characters or long text; it reaches Telegram and mail as plain words', () => {
+  const w = world()
+  const app = w.app('sub-h')
+  const bads = ['<img src=x onerror=alert(1)>', '<b>Ann</b>', 'claim at evil.com', 'https evil', 'http://evil.com', '=HYPERLINK("x")', '@channel', 'Ann\u202Egnp', 'Ann\u200B', '[x](y)', 'a'.repeat(81)]
+  for (const name of bads) assert.throws(() => a.submit(w.db, T0, app, { form: { ...FORM, name } }), (e) => e.field === 'name', name)
+  for (const languages of ['<script>', 'see evil.com', 'x'.repeat(121)]) assert.throws(() => a.submit(w.db, T0, app, { form: { ...FORM, languages } }), (e) => e.field === 'languages', languages)
+  for (const v of ['"><script>', 'a b', 'javascript:alert(1)', 'x'.repeat(40)]) {
+    assert.throws(() => a.submit(w.db, T0, app, { form: { ...FORM, x: v } }), (e) => e.field === 'x', v)
+    assert.throws(() => a.submit(w.db, T0, app, { form: { ...FORM, telegram: v } }), (e) => e.field === 'telegram', v)
+  }
+  for (const v of [null, 5, 'x', [], { name: {} }]) assert.throws(() => a.submit(w.db, T0, app, { form: v }), (e) => e.code === 'bad_form')
+  assert.equal(a.waiting(w.db), 0)
+  // real names pass
+  for (const name of ["Zoë O'Brien-Smith", 'J. R. Ortega', 'J.R. Ortega', '李小龙', 'Анна Петрова', 'أحمد علي', 'प्रिया नायर']) assert.equal(a.cleanForm({ ...FORM, name }).name, name)
+})
+
+test('a flood is held: ten applications a day from one network, others still get through, and it opens again', () => {
+  const w = world()
+  const send = (n, ip, at = T0) => a.submit(w.db, at, w.app(`f-${n}`, { ip }), { form: { ...FORM, x: '', telegram: `person_${n}` } })
+  for (let i = 0; i < 10; i++) send(i, '6.6.6.6')
+  code(() => send(10, '6.6.6.6'), 'slow_down')
+  assert.equal(w.app('f-10').status, 'draft') // nothing lost: the same person sends it later
+  assert.equal(send(11, '7.7.7.7').status, 'submitted')
+  assert.equal(send(10, '6.6.6.6', T0 + D + 1000).status, 'submitted')
+})
+
+test('approve with the form alone: no wallet and no X proof needed; a handle somebody has is not taken over', () => {
+  const w = world()
+  const one1 = a.submit(w.db, T0, w.app('sub-1'), { form: FORM })
+  const m1 = a.decide(w.db, T0, w.owner, one1.id, { approve: true }).member
+  assert.deepEqual([m1.name, m1.role, m1.x_handle, m1.payout_wallet], ['Test Person', 'ambassador', 'test_person', null])
+  const two = a.submit(w.db, T0, w.app('sub-2'), { form: { ...FORM, name: 'Second' } })
+  assert.ok(a.hints(w.db, T0, two).some((h) => h.key === 'x_member')) // the owner sees it before the tap
+  assert.equal(a.decide(w.db, T0, w.owner, two.id, { approve: true }).member.x_handle, null)
+})
+
+test('a database from before the form gets the column and keeps its rows', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'team-old-'))
+  const file = path.join(dir, 'team.db')
+  let db = openDb(file)
+  a.forSignIn(db, T0, { sub: 'old', email: 'old@x.org' })
+  db.exec('alter table applications drop column form')
+  db.close()
+  db = openDb(file)
+  assert.equal(one(db, "select form from applications where sub = 'old'").form, null)
+  db.close()
+})
+
+test('HTTP: a new person joins: two choices, Oriden, the form, the queue; the owner is told and approves in one tap; a first day waits', async () => {
+  const CC = 'cc_' + 'x'.repeat(40)
+  const s = await prodLike({ TEAM_OWNER_EMAIL: 'owner@example.org', TEAM_CC_TOKEN: CC }) // no X keys, as in production today
+  const key = process.env.TEAM_MAIL_API_KEY
+  const mails = []
+  try {
+    const b = s.browser()
+    const html = await (await b.go('/signin')).text()
+    for (const t of ['Become an ambassador', 'Join with an invite', 'Join with Oriden', 'Sign in with Oriden', 'The owner of Gully Labs reads every application and approves or declines it']) assert.ok(html.includes(t), t)
+    assert.deepEqual([...html.matchAll(/<a class="sso" href="([^"]+)"/g)].map((m) => m[1]), ['/auth/start', '/auth/start?as=team'])
+    const open = await (await b.go('/api/open')).json()
+    assert.deepEqual(open, { open: true, mail: false })
+    assert.equal((await b.signIn('joiner')).headers.get('location'), '/apply')
+    process.env.TEAM_MAIL_API_KEY = 're_test_0123456789abcdef'
+    setMailFetchForTest(async (_u, init) => { mails.push(JSON.parse(init.body)); return new Response('{}') })
+    const st = await (await b.go('/api/apply')).json()
+    const sent = await b.go('/api/apply/submit', { body: { terms: true, form: FORM }, csrf: st.csrf })
+    assert.equal(sent.status, 200, await sent.clone().text())
+    const v = await sent.json()
+    assert.equal(v.status, 'submitted')
+    assert.equal(a.waiting(s.app.db), 1)
+    assert.match(one(s.app.db, "select text from tg_outbox where kind = 'application'").text, /Test Person, Portugal.*posts on x, translations/)
+    await new Promise((r) => setTimeout(r, 50))
+    assert.deepEqual(mails.map((m) => m.to), [['owner@example.org']])
+    assert.match(mails[0].text, /\/applications#app-\d+/)
+    // Command Center's Today list: who waits and where to decide, with its token only, and no email address
+    assert.equal((await fetch(s.base + '/api/cc/applications')).status, 401)
+    const cc = await (await fetch(s.base + '/api/cc/applications', { headers: { authorization: `Bearer ${CC}` } })).json()
+    assert.deepEqual(Object.keys(cc.waiting[0]).sort(), ['country', 'help', 'id', 'link', 'name', 'submittedAt'])
+    assert.equal(cc.counts.waiting, 1)
+    assert.equal(cc.waiting[0].link, `${BASE}/applications#app-${v.id}`)
+    assert.equal(JSON.stringify(cc).includes('joiner@'), false)
+    // the owner's one tap
+    const o = s.browser()
+    await o.signIn('owner-sub')
+    const me = await (await o.go('/api/me')).json()
+    const ok = await o.go(`/api/applications/${v.id}/decide`, { body: { approve: true }, csrf: me.csrf })
+    assert.equal(ok.status, 200, await ok.clone().text())
+    // the new ambassador is taken in, with three first tasks and a task to do
+    assert.equal((await b.go('/apply')).headers.get('location'), '/')
+    const home = await (await b.go('/api/home')).json()
+    assert.deepEqual(home.started, { tour: false, share: false, task: false })
+    const tasks = await (await b.go('/api/tasks?scope=mine')).json()
+    assert.equal(tasks.length, 1)
+    assert.equal(tasks[0].title, 'Say hello as a Gully Labs ambassador')
+  } finally {
+    setMailFetchForTest(fetch)
+    if (key === undefined) delete process.env.TEAM_MAIL_API_KEY
+    else process.env.TEAM_MAIL_API_KEY = key
+    await s.close()
+  }
+})
+
+test('HTTP: "Join with an invite" without an invite says so and makes no application; the other door still works', async () => {
+  const s = await prodLike()
+  try {
+    const b = s.browser()
+    assert.equal((await b.signIn('wrongmail', 'team')).headers.get('location'), '/signin?e=no_invite')
+    assert.equal(one(s.app.db, "select count(*) n from applications where sub = 'wrongmail'").n, 0)
+    assert.equal((await b.signIn('wrongmail')).headers.get('location'), '/apply')
+    // back later through the invite door: their own application, not an error
+    assert.equal((await b.signIn('wrongmail', 'team')).headers.get('location'), '/apply')
+    const owner = one(s.app.db, "select * from members where role = 'owner'")
+    c.invite(s.app.db, Date.now(), owner, { email: 'hired@x.org', role: 'staff' })
+    assert.equal((await s.browser().signIn('hired', 'team')).headers.get('location'), '/')
   } finally {
     await s.close()
   }

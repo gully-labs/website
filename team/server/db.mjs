@@ -422,7 +422,8 @@ create table if not exists applications (
   decided_at integer,
   decided_by integer,
   reason text,
-  member_id integer
+  member_id integer,
+  form text
 );
 create unique index if not exists applications_x_user on applications(x_user_id) where x_user_id is not null;
 create unique index if not exists applications_wallet on applications(lower(wallet)) where wallet is not null;
@@ -432,6 +433,8 @@ create table if not exists apply_sessions (id text primary key, application_id i
 create table if not exists apply_challenges (nonce text primary key, application_id integer not null, address text not null, message text not null, created_at integer not null);
 create table if not exists apply_links (token_hash text primary key, application_id integer not null, created_at integer not null, used_at integer);
 create table if not exists x_spend (day text primary key, micros integer not null default 0, reads integer not null default 0, alerted integer not null default 0);`)
+  // a database made before the short form (2026-12-22) has the table without its column
+  if (!db.prepare('pragma table_info(applications)').all().some((r) => r.name === 'form')) db.exec('alter table applications add column form text')
   return db
 }
 

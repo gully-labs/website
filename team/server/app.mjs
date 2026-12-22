@@ -44,6 +44,7 @@ const PAGE = /^\/(tasks|applications|listings|posts|share|brand|week|pay|points|
 const NEXT_COOKIE = 'team_next'
 const APPLY_COOKIE = '__Host-team_apply'
 const NEXTS = new Set(['/tg'])
+const AS_COOKIE = '__Host-team_as'
 
 export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (...a) => fetch(...a), lookup } = {}) {
   const prod = env.NODE_ENV === 'production'
@@ -236,6 +237,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (rf) return sendRunFile(res, rf[1])
       const rd = /^\/api\/cc\/runs\/(\d+)$/.exec(p)
       if (rd) return json(res, 200, await runWithSummary(rd[1]))
+      if (p === '/api/cc/applications') return json(res, 200, { counts: apply.counts(db), waiting: apply.waitingList(db, BASE), ...apply.openState(db, { mail: mailConfigured() }), link: `${BASE}/applications` })
       if (p === '/api/cc/runs') return json(res, 200, { runs: pay.listRuns(db).map(ccRun), settings: payoutState() })
       if (p === '/api/cc/accounting') return json(res, 200, { ...pay.ledger(db, { year: q.year, month: q.month }), reconcile: pay.reconcile(db) })
       if (p === '/api/cc/accounting.csv') return sendCsv(res, q)
@@ -247,8 +249,10 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     if (p === '/auth/start') {
       if (!cfg.enabled) return send(res, 302, '', { Location: '/signin?e=off' })
       const s = login.start(`${BASE}/auth/gully/callback`)
+      // "Join with an invite" says so (?as=team): an account with no invite is then told that, not sent to the ambassador form
+      const team = url.searchParams.get('as') === 'team'
       const nx = NEXTS.has(url.searchParams.get('next')) ? url.searchParams.get('next') : null
-      const ck = [`${TX_COOKIE}=${s.state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`, ...(nx ? [`${NEXT_COOKIE}=${encodeURIComponent(nx)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`] : [])]
+      const ck = [`${TX_COOKIE}=${s.state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`, `${AS_COOKIE}=${team ? 'team' : ''}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${team ? 600 : 0}`, ...(nx ? [`${NEXT_COOKIE}=${encodeURIComponent(nx)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`] : [])]
       return send(res, 302, '', { Location: s.location, 'Set-Cookie': ck })
     }
     if (p === '/auth/gully/callback') {
@@ -265,6 +269,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
           core.audit(db, t, null, 'signin.refused', null, { sub: core.tag(out.sub).slice(0, 12) })
           return send(res, 302, '', { Location: `/signin?e=${was ? 'removed' : 'not_invited'}`, 'Set-Cookie': clear })
         }
+        const invited = cookies(req)[AS_COOKIE] === 'team' && !one(db, 'select 1 from applications where sub = ?', out.sub)
+        if (invited) return send(res, 302, '', { Location: '/signin?e=no_invite', 'Set-Cookie': clear })
         const a = apply.forSignIn(db, t, { sub: out.sub, email: out.email, name: out.name, ip: ipOf(req), device: deviceOf(req) })
         const as = apply.createSession(db, t, a.id)
         return send(res, 302, '', { Location: '/apply', 'Set-Cookie': [clear, ck(APPLY_COOKIE, as.token, 12 * 3600)] })
@@ -325,6 +331,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (p.startsWith('/fonts/')) return file(res, FONTS, p.slice('/fonts/'.length), 'public, max-age=31536000, immutable')
       if (/^\/(app\.css|app\.js|boot\.js|signin\.js|apply\.js|apply\.css|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
     }
+
+    if (p === '/api/open' && req.method === 'GET') return json(res, 200, apply.openState(db, { mail: mailConfigured() }))
 
     /* ---- open sign-up. An applicant has their own cookie and reaches only the routes in this block. ---- */
     if (p === '/apply' || p.startsWith('/apply/') || p === '/api/apply' || p.startsWith('/api/apply/')) {
@@ -426,8 +434,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (p === '/api/apply/wallet/remove') return json(res, 200, applyView(apply.clearWallet(db, t, app)))
       if (p === '/api/apply/wallet/link') return json(res, 200, apply.signLink(db, t, app, BASE))
       if (p === '/api/apply/submit') {
-        if (body.terms !== true) return json(res, 400, { code: 'terms', message: 'Tick the box to say you read the ambassador terms.' })
-        return json(res, 200, applyView(apply.submit(db, t, app, { xOn: xl.configured })))
+        if (body.terms !== true) return json(res, 400, { code: 'terms', message: 'Tick the box to agree to the rules.' })
+        const sent = apply.submit(db, t, app, { form: { ...body.form, rules: true } })
+        const mail = apply.submittedMail(db, sent, BASE)
+        if (mail) sendMail(...mail).catch(() => {}) // the application is in the queue whatever the mail does
+        return json(res, 200, applyView(sent))
       }
       if (p === '/api/apply/again') return json(res, 200, applyView(apply.again(db, t, app)))
       return json(res, 404, { code: 'not_found', message: 'Not found.' })
@@ -535,7 +546,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const get = {
         '/api/me': () => ({ member: core.me(me), csrf: sess.csrf, areas: areasFor(me), products: publicProducts(), chainTasks: chainTaskTypes() }),
         '/api/home': () => ({ ...core.myHome(db, t, me), ...(me.role === 'owner' || me.role === 'lead' ? { alerts: core.alerts(db, t).reduce((a, x) => a + x.items.length, 0) } : {}), ...(me.role === 'owner' ? { applicationsWaiting: apply.waiting(db) } : {}) }),
-        '/api/applications': () => (owner(), { ...apply.list(db, t), xOn: xl.configured, mail: mailConfigured() }),
+        '/api/applications': () => (owner(), { ...apply.list(db, t), xOn: xl.configured, mail: mailConfigured(), told: { telegram: !!tgToken() && !!one(db, 'select tg_user_id from members where id = ?', me.id)?.tg_user_id, email: mailConfigured() && me.email !== 'owner@gullylabs.xyz' } }),
         '/api/tasks': () => core.listTasks(db, t, me, { scope: q.scope }),
         '/api/assignable': () => core.assignable(db, me),
         '/api/listings': () => core.listListings(db, me, q),
@@ -706,6 +717,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const out = apply.decide(db, t, me, ad[1], { approve: body.approve === true, reason: body.reason })
       xl.drop(Number(ad[1]))
       const a = one(db, 'select * from applications where id = ?', Number(ad[1]))
+      // the new ambassador finds a first task waiting, so the first-day list never points at an empty page
+      if (out.member) core.createTask(db, t, me, { template: 'social_share', product: 'gullylabs', assigneeId: out.member.id, dueAt: t + 7 * 86_400_000, title: 'Say hello as a Gully Labs ambassador', details: 'Write one post in your own words, on X or in your Telegram channel: who you are and which Gully Labs product you will talk about. Say that you are a Gully Labs ambassador. No price or profit promises. Then paste the link to your post here.' })
       const mail = apply.decisionMail(a, body.approve === true, BASE)
       return json(res, 200, { application: out.application, emailed: mail ? await sendMail(...mail) : false })
     }
@@ -853,7 +866,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
 
   const server = http.createServer((req, res) => {
     handle(req, res).catch((e) => {
-      if (e instanceof Fail) return json(res, e.status, { code: e.code, message: e.message })
+      if (e instanceof Fail) return json(res, e.status, { code: e.code, message: e.message, ...(e.field ? { field: e.field } : {}) })
       console.error('[team]', e)
       if (!res.headersSent) json(res, 500, { code: 'server', message: 'Something broke on our side. Try again.' })
       else res.destroy()

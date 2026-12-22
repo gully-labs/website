@@ -17,16 +17,32 @@
   <div class="box">
     <img class="logo on-dark" src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" height="40">
     <img class="logo on-light" src="/brand/marks/labs-logotype-color.svg" alt="Gully Labs" height="40">
-    <div>
-      <h1>Team portal</h1>
-      <p class="muted" style="margin-top:6px">For Gully Labs staff and ambassadors. New here? Sign in and apply to be an ambassador.</p>
-    </div>
+    <h1>Gully Labs team</h1>
     <p class="err" id="err" hidden role="alert"></p>
-    <div data-signin-options>
-      <!-- the Oriden tile comes from the sign-in icon kit (vendor/signin-icons, byte-identical, gully-ops sites/_shared/signin-icons) -->
-      <a class="sso" href="/auth/start" data-signin-option="gullyid"><span>Sign in with Oriden</span></a>
+    <!-- Two equal choices (owner 2026-12-22, "wheres the sign up?"). Both go to Oriden, which makes an account or signs in.
+         The Oriden tile comes from the sign-in icon kit (vendor/signin-icons, byte-identical, gully-ops sites/_shared/signin-icons) -->
+    <div class="doors" data-signin-options>
+      <section class="card door" aria-labelledby="d-join">
+        <h2 id="d-join">Become an ambassador</h2>
+        <p>New here? Make a free Oriden account, then fill in a short form.</p>
+        <a class="sso" href="/auth/start" data-join><span>Join with Oriden</span></a>
+      </section>
+      <section class="card door" aria-labelledby="d-in">
+        <h2 id="d-in">Join with an invite</h2>
+        <p>Use the email your invite was sent to. On the team already? Sign in here too.</p>
+        <a class="sso" href="/auth/start?as=team" data-signin-option="gullyid"><span>Sign in with Oriden</span></a>
+      </section>
     </div>
-    <p class="hint">Invited to the team? Use the email your invite was sent to. Help: <a href="mailto:team@gullylabs.xyz">team@gullylabs.xyz</a></p>
+    <section class="after" aria-labelledby="d-after">
+      <h2 id="d-after">How joining works</h2>
+      <p class="msg info" id="gate" role="status" hidden></p>
+      <ol>
+        <li><b>Send the form</b><span>Two minutes: who you are, where you are, and what you want to help with.</span></li>
+        <li><b>The owner decides</b><span>The owner of Gully Labs reads every application and approves or declines it.</span></li>
+        <li><b>You get the answer</b><span id="answer">Sign in here to see it. Approved: the portal opens with three small first tasks.</span></li>
+      </ol>
+    </section>
+    <p class="hint">We never ask for ID documents, your home address, or a wallet key or seed phrase. Help: <a href="mailto:team@gullylabs.xyz">team@gullylabs.xyz</a></p>
     <div class="seg" role="group" aria-label="Theme" style="max-width:280px">
       <button type="button" data-t="dark">Dark</button><button type="button" data-t="light">Light</button><button type="button" data-t="system">System</button>
     </div>
