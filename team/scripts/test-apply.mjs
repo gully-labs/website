@@ -558,6 +558,32 @@ test('the form: every field checked, handles tidied, and nothing else kept (no I
   assert.equal(/X123|1 Street|0xdead|one two/.test(JSON.stringify(all(w.db, 'select * from applications'))), false)
 })
 
+test('text from strangers: no markup, links, hidden characters or long text; it reaches Telegram and mail as plain words', () => {
+  const w = world()
+  const app = w.app('sub-h')
+  const bads = ['<img src=x onerror=alert(1)>', '<b>Ann</b>', 'claim at evil.com', 'https evil', 'http://evil.com', '=HYPERLINK("x")', '@channel', 'Ann\u202Egnp', 'Ann\u200B', '[x](y)', 'a'.repeat(81)]
+  for (const name of bads) assert.throws(() => a.submit(w.db, T0, app, { form: { ...FORM, name } }), (e) => e.field === 'name', name)
+  for (const languages of ['<script>', 'see evil.com', 'x'.repeat(121)]) assert.throws(() => a.submit(w.db, T0, app, { form: { ...FORM, languages } }), (e) => e.field === 'languages', languages)
+  for (const v of ['"><script>', 'a b', 'javascript:alert(1)', 'x'.repeat(40)]) {
+    assert.throws(() => a.submit(w.db, T0, app, { form: { ...FORM, x: v } }), (e) => e.field === 'x', v)
+    assert.throws(() => a.submit(w.db, T0, app, { form: { ...FORM, telegram: v } }), (e) => e.field === 'telegram', v)
+  }
+  for (const v of [null, 5, 'x', [], { name: {} }]) assert.throws(() => a.submit(w.db, T0, app, { form: v }), (e) => e.code === 'bad_form')
+  assert.equal(a.waiting(w.db), 0)
+  // real names pass
+  for (const name of ["Zoë O'Brien-Smith", 'J. R. Ortega', 'J.R. Ortega', '李小龙', 'Анна Петрова', 'أحمد علي', 'प्रिया नायर']) assert.equal(a.cleanForm({ ...FORM, name }).name, name)
+})
+
+test('a flood is held: ten applications a day from one network, others still get through, and it opens again', () => {
+  const w = world()
+  const send = (n, ip, at = T0) => a.submit(w.db, at, w.app(`f-${n}`, { ip }), { form: { ...FORM, x: '', telegram: `person_${n}` } })
+  for (let i = 0; i < 10; i++) send(i, '6.6.6.6')
+  code(() => send(10, '6.6.6.6'), 'slow_down')
+  assert.equal(w.app('f-10').status, 'draft') // nothing lost: the same person sends it later
+  assert.equal(send(11, '7.7.7.7').status, 'submitted')
+  assert.equal(send(10, '6.6.6.6', T0 + D + 1000).status, 'submitted')
+})
+
 test('approve with the form alone: no wallet and no X proof needed; a handle somebody has is not taken over', () => {
   const w = world()
   const one1 = a.submit(w.db, T0, w.app('sub-1'), { form: FORM })

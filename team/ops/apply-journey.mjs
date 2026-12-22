@@ -110,6 +110,21 @@ for (const width of WIDTHS) {
       })
       if (!ring) fails.push(`${where()}: no visible focus ring on the first keyboard stop`)
       const send = page.locator('[data-form] button.btn.pri')
+      if (n === 1) {
+        // a stranger's account name is markup: it must show as text on their page and on the owner's, never run
+        step = 'hostile-text'
+        const evil = '<img src=x onerror=window.__ran=1>'
+        const h = await mk()
+        await h.page.goto(`${BASE}/auth/dev/apply?sub=gate-evil-${id}&name=${encodeURIComponent(evil)}`)
+        await expect(h.page.locator('#f-name'), 'the form for a hostile account name', h.page)
+        if ((await h.page.inputValue('#f-name')) !== evil) fails.push(`${where()}: the name is not shown as plain text`)
+        const o = await asOwner('/applications')
+        await expect(o.page.getByText(evil), 'the hostile name as plain text in the owner list', o.page)
+        for (const p of [h.page, o.page]) if (await p.evaluate(() => window.__ran || document.querySelector('img[src="x"]'))) fails.push(`${where()}: text from a stranger became markup`)
+        await h.ctx.close()
+        await o.ctx.close()
+        step = 'form-empty'
+      }
       await page.fill('#f-name', '')
       await page.locator('#f-rules').check()
       await send.click()

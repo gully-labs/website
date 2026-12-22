@@ -39,6 +39,8 @@ export const postText = (code, env = process.env) => {
 export const intentUrl = (text) => `https://x.com/intent/post?text=${encodeURIComponent(text)}`
 
 export const RULES = Object.freeze({
+  sentPerNetworkDay: 10, // applications one network may send in 24 hours
+  sentPerDay: 200, // and everybody together, so a flood cannot bury the real ones
   autoChecks: 3, // paid X reads per application; after that the applicant pastes the link (free)
   autoCheckGapMs: 20_000,
   linkChecksPerHour: 10,
@@ -480,12 +482,19 @@ const isZone = (z) => {
 export function cleanForm(b) {
   const t = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n)
   const bad = (field, msg) => { throw Object.assign(new Fail(400, 'bad_form', msg), { field }) }
+  // Strangers write this, and it lands in the owner's Telegram and email, where a web address becomes a link: names and
+  // languages are words only. No markup, no address, no invisible or direction-changing characters.
+  const words = (v, more) => new RegExp(`^[\\p{L}][\\p{L}\\p{M}\\p{N} '’${more}-]*$`, 'u').test(v) && !/\.\p{L}{2}/u.test(v) && !/https?|www/i.test(v)
+  if (String(b?.name ?? '').length > 80) bad('name', 'Your name can have up to 80 characters.')
+  if (String(b?.languages ?? '').length > 120) bad('languages', 'Languages can have up to 120 characters.')
   const name = t(b?.name, 80)
   if (name.length < 2) bad('name', 'Write your name.')
+  if (!words(name, '.')) bad('name', 'A name has letters, spaces, dots, hyphens and apostrophes only.')
   if (!countryName(b?.country)) bad('country', 'Pick your country.')
   if (!isZone(b?.timeZone)) bad('timeZone', 'Pick your time zone.')
   const languages = t(b?.languages, 120)
   if (languages.length < 2) bad('languages', 'Write the languages you speak.')
+  if (!words(languages, ',/()&')) bad('languages', 'Write languages as words, with commas between them.')
   const x = t(b?.x, 100).replace(/^(https?:\/\/)?(www\.)?(x|twitter)\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, '')
   if (x && !/^[A-Za-z0-9_]{1,15}$/.test(x)) bad('x', 'An X handle has letters, numbers and _ only, up to 15.')
   const telegram = t(b?.telegram, 100).replace(/^(https?:\/\/)?t\.me\//i, '').replace(/^@/, '').replace(/[/?].*$/, '')
@@ -508,6 +517,8 @@ export function submit(db, now, a, { form } = {}) {
   needDraft(a)
   if (getSettings(db).apply_open !== 1) fail(409, 'closed', 'Applications are closed right now.')
   const f = cleanForm(form)
+  const sent = (where, ...v) => Number(one(db, `select count(*) n from applications where submitted_at > ? ${where}`, now - DAY, ...v).n)
+  if ((a.ip_hash && sent('and ip_hash = ?', a.ip_hash) >= RULES.sentPerNetworkDay) || sent('') >= RULES.sentPerDay) fail(429, 'slow_down', 'Too many applications came in today. Your answers are kept here. Send it again tomorrow.')
   run(db, "update applications set status = 'submitted', form = ?, name = ?, submitted_at = ?, updated_at = ? where id = ?", JSON.stringify(f), f.name, now, now, a.id)
   audit(db, now, null, 'apply.submit', a.id, null)
   const owner = one(db, "select id from members where role = 'owner' and status = 'active'")
