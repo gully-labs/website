@@ -886,7 +886,12 @@ export function myHome(db, now, actor) {
   }
   // Getting started: four first steps, each read from what the person has really done.
   if (!actor.started_hidden_at) {
-    const steps = [
+    // An ambassador's first day (owner 2026-12-22): three small tasks. The wallet waits until there is something to pay.
+    const steps = actor.role === 'ambassador' ? [
+      ['tour', !!actor.tour_done_at],
+      ['share', !!one(db, 'select 1 from clicks where member_id = ?', actor.id)],
+      ['task', !!one(db, "select 1 from tasks where assignee_id = ? and status in ('submitted','approved')", actor.id)],
+    ] : [
       ['wallet', !!actor.payout_wallet],
       ['task', !!one(db, "select 1 from tasks where assignee_id = ? and status in ('submitted','approved')", actor.id)],
       ['listing', !!one(db, "select 1 from tasks where assignee_id = ? and template = 'listing'", actor.id)],

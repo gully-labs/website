@@ -542,15 +542,20 @@ function sparkSvg(vals, label) {
 // Getting started: the first four things, each ticked from what the person really did. Hidden once done or dismissed.
 function started(st) {
   if (!st) return ''
-  const items = [
+  const first = state.me.role === 'ambassador'
+  const items = first ? [
+    ['tour', 'Take the two-minute tour', '#tour', 'play'],
+    ['share', 'Open your own link once', '/share', 'share-2'],
+    ['task', 'Send in your first task', '/tasks', 'circle-check'],
+  ] : [
     ['wallet', 'Prove your payout wallet', '/me#wallet', 'wallet'],
     ['task', 'Send in your first task', '/tasks/open', 'circle-check'],
     ...(state.areas.listings ? [['listing', 'Take your first listing', '/listings', 'globe']] : []),
     ['share', 'Share your own link', '/share', 'share-2'],
   ]
   const done = items.filter(([k]) => st[k]).length
-  return `<section class="card started" aria-labelledby="gs-h"><div class="sw-head">${ring(done, items.length)}<div class="grow"><h2 id="gs-h">Getting started</h2><p class="hint">${items.length - done} left. Each one ticks itself when you do it.</p></div><button class="btn sm" data-tour>${ic('play')}Take the tour</button><button class="icon-btn" data-hidestarted aria-label="Hide getting started" title="Hide">${ic('x')}</button></div>
-  <div class="gs">${items.map(([k, label, href, icon]) => `<a class="gsi ${st[k] ? 'ok' : ''}" href="${href}" data-link><span class="ic">${ic(st[k] ? 'check' : icon)}</span><span>${label}</span></a>`).join('')}</div></section>`
+  return `<section class="card started" aria-labelledby="gs-h"><div class="sw-head">${ring(done, items.length)}<div class="grow"><h2 id="gs-h">${first ? 'Your first day' : 'Getting started'}</h2><p class="hint">${items.length - done} left. Each one ticks itself when you do it.</p></div>${first ? '' : `<button class="btn sm" data-tour>${ic('play')}Take the tour</button>`}<button class="icon-btn" data-hidestarted aria-label="Hide getting started" title="Hide">${ic('x')}</button></div>
+  <div class="gs">${items.map(([k, label, href, icon]) => `<a class="gsi ${st[k] ? 'ok' : ''}" href="${href}" ${k === 'tour' ? 'data-tour' : 'data-link'}><span class="ic">${ic(st[k] ? 'check' : icon)}</span><span>${label}</span></a>`).join('')}</div></section>`
 }
 // The first sign-in tour: five short steps over the real menu, skippable, never again unless started from Help.
 const TOUR = () => [
@@ -572,7 +577,7 @@ function tour(i = 0) {
     $$('.tour-hi').forEach((x) => x.classList.remove('tour-hi'))
     d.classList.remove('tour')
     state.me.tourDone = true
-    api('/api/me/onboarding', { tour: true }).catch(() => {})
+    api('/api/me/onboarding', { tour: true }).then(() => location.pathname === '/' && render(), () => {}) // the first-day list ticks it at once
   }
   d.addEventListener('close', finish, { once: true })
   d.onclick = (ev) => {
@@ -1564,37 +1569,35 @@ async function pagePeople(sub) {
 const xmark = () => `<img src="/brand/marks/x-white.png" alt="" width="16" height="16" class="pmark on-dark"><img src="/brand/marks/x-black.png" alt="" width="16" height="16" class="pmark on-light">`
 const ageDays = (ts) => Math.floor((Date.now() - ts) / 86_400_000)
 const APP_STATUS = { draft: ['Started', ''], submitted: ['Waiting', 'warn'], approved: ['Approved', 'good'], rejected: ['Rejected', 'bad'] }
-const APP_STEP = { x: 'Has not connected X', post: 'Has not posted yet', wallet: 'No wallet yet', review: 'Has not sent it' }
+const appX = (a) => a.x?.handle ?? a.form?.x ?? null
+const whoIs = (a) => a.form?.name || a.name || a.email || 'No name'
 function appCard(a) {
   const hints = a.hints.map((h) => `<span class="chip warn">${ic('circle-alert')}${esc(h.text)}</span>`).join('')
-  return `<article class="card stack appc" data-app="${a.id}"><div class="row"><h2>${xmark()}<a href="https://x.com/${esc(a.x.handle)}" target="_blank" rel="noopener noreferrer">@${esc(a.x.handle)}</a></h2><span class="hint sp">${fmtTime(a.submittedAt)}</span></div>
-  <dl class="appf"><div><dt>Followers</dt><dd class="mono">${a.x.followers.toLocaleString('en-US')}</dd></div><div><dt>X account age</dt><dd class="mono">${ageDays(a.x.createdAt).toLocaleString('en-US')} days</dd></div><div><dt>Wallet</dt><dd class="mono">${short(a.wallet)}</dd></div><div><dt>Oriden</dt><dd>${esc(a.name || a.email || 'No name')}</dd></div></dl>
+  return `<article class="card stack appc" id="app-${a.id}" data-app="${a.id}"><div class="row"><h2>${esc(whoIs(a))}</h2><span class="hint sp">${fmtTime(a.submittedAt)}</span></div>
+  <dl class="appf">${a.form ? `<div><dt>Country</dt><dd>${esc(a.form.countryName)}</dd></div><div><dt>Time zone</dt><dd>${esc(a.form.timeZone.replaceAll('_', ' '))}</dd></div><div><dt>Languages</dt><dd>${esc(a.form.languages)}</dd></div>` : ''}<div><dt>X</dt><dd>${appX(a) ? `<a href="https://x.com/${esc(appX(a))}" target="_blank" rel="noopener noreferrer">@${esc(appX(a))}</a>` : 'Not given'}</dd></div><div><dt>Telegram</dt><dd>${a.form?.telegram ? `<a href="https://t.me/${esc(a.form.telegram)}" target="_blank" rel="noopener noreferrer">@${esc(a.form.telegram)}</a>` : 'Not given'}</dd></div>${a.x ? `<div><dt>X followers</dt><dd class="mono">${a.x.followers.toLocaleString('en-US')}</dd></div>` : ''}<div><dt>Email</dt><dd>${esc(a.email || 'None')}</dd></div></dl>
+  ${a.form ? `<div class="row">${a.form.help.map((h) => `<span class="chip acc">${esc(h)}</span>`).join('')}</div>` : ''}
   <div class="row">${hints || `<span class="chip good">${ic('check')}No screening hints</span>`}</div>
-  <div class="row"><button class="btn pri" data-app-ok="${a.id}">${ic('check')}Approve</button><button class="btn danger" data-app-no="${a.id}" data-handle="${esc(a.x.handle)}">${ic('x')}Reject</button>${a.x.postUrl ? `<a class="btn ghost" href="${esc(a.x.postUrl)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}Verification post</a>` : ''}</div></article>`
+  <div class="row"><button class="btn pri" data-app-ok="${a.id}">${ic('check')}Approve</button><button class="btn danger" data-app-no="${a.id}" data-handle="${esc(whoIs(a))}">${ic('x')}Reject</button>${a.x?.postUrl ? `<a class="btn ghost" href="${esc(a.x.postUrl)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}Verification post</a>` : ''}</div></article>`
 }
 async function pageApplications() {
   const d = await api('/api/applications')
   state.badges.applications = d.counts.waiting
   const waiting = d.applications.filter((a) => a.status === 'submitted')
   const rest = d.applications.filter((a) => a.status !== 'submitted')
-  const rows = rest.map((a) => `<tr><td>${a.x ? `<b style="font-weight:500">@${esc(a.x.handle)}</b>` : '<span class="muted">No X yet</span>'}<div class="muted" style="font-size:12px">${esc(a.name || a.email || '')}</div></td><td><span class="chip ${APP_STATUS[a.status][1]}">${APP_STATUS[a.status][0]}</span></td><td class="muted">${a.status === 'draft' ? APP_STEP[a.step] : esc(a.reason ?? '')}</td><td class="num">${a.x ? a.x.followers.toLocaleString('en-US') : ''}</td><td>${fmtDay(a.decidedAt ?? a.startedAt)}</td><td>${a.memberId ? `<a href="/people/${a.memberId}" data-link>Open</a>` : ''}</td></tr>`)
-  const pct = d.spend.capUsd > 0 ? Math.min(100, Math.round((d.spend.spentUsd / d.spend.capUsd) * 100)) : 0
-  const xcard = `<div class="card stack"><div class="row"><h2>${ic('badge-check')}X checks today</h2><span class="sp">${d.xOn ? chip('active', 'X connected') : `<span class="chip warn">${ic('clock')}X keys missing</span>`}</span></div>
-    <div class="xsp" data-live><div class="xsp-n mono">$${d.spend.spentUsd.toFixed(2)} <small>of $${d.spend.capUsd.toFixed(2)}</small></div><div class="xsp-bar" role="img" aria-label="${pct} percent of today's limit used"><i style="width:${pct}%"></i></div><p class="hint">${d.spend.reads} paid ${d.spend.reads === 1 ? 'read' : 'reads'} today (UTC). At the limit, applicants paste their post link instead.</p></div>
-    ${d.xOn ? '' : `<div class="note warn">${ic('circle-alert')}<div>The apply page says "Opens soon" and nobody can send an application until the X keys are saved. <a href="/settings" data-link>Open Settings</a></div></div>`}
-    <p class="hint">Applicants need an X account ${d.min.ageDays} days old with ${d.min.followers.toLocaleString('en-US')} followers. Sign-up is ${d.open ? 'open' : 'closed'}. <a href="/settings" data-link>Change</a></p></div>`
+  const rows = rest.map((a) => `<tr><td><b style="font-weight:500">${esc(whoIs(a))}</b><div class="muted" style="font-size:12px">${appX(a) ? `@${esc(appX(a))}` : esc(a.email || '')}</div></td><td><span class="chip ${APP_STATUS[a.status][1]}">${APP_STATUS[a.status][0]}</span></td><td class="muted">${a.status === 'draft' ? 'Has not sent it' : esc(a.reason ?? '')}</td><td>${esc(a.form?.countryName ?? '')}</td><td>${fmtDay(a.decidedAt ?? a.startedAt)}</td><td>${a.memberId ? `<a href="/people/${a.memberId}" data-link>Open</a>` : ''}</td></tr>`)
+  const xcard = `<div class="card stack"><h2>${ic('users')}Sign-up</h2><p>Sign-up is ${d.open ? '<b>open</b>. Anyone with an Oriden account can send the form' : '<b>closed</b>. Only invited people can join'}. <a href="/settings" data-link>Change</a></p><p class="hint" data-told>${d.told.telegram || d.told.email ? `You are told of each new application ${[d.told.telegram && 'in Telegram', d.told.email && 'by email'].filter(Boolean).join(' and ')}.` : 'New applications show only on this page: no Telegram bot and no email key is set. <a href="/settings" data-link>Open Settings</a>'}</p></div>`
   return `${head('Applications', 'People who applied to be ambassadors.')}
   <div class="stack"><div class="grid g4 kpis">${tile('clock', 'Waiting', d.counts.waiting, 'For your decision')}${tile('circle-check', 'Approved', d.counts.approved, 'Now ambassadors')}${tile('x', 'Rejected', d.counts.rejected, 'Can apply again in 30 days')}${tile('users', 'Started', d.counts.started, 'Not sent yet')}</div>
   <div class="grid g2 eq"><div class="card">${chart('c-apps', 'Applications received, 14 days', d.daily, { height: 112, emptyLine: 'No applications in the last 14 days.' })}</div>${xcard}</div>
-  <div class="card stack"><h2>${ic('clock')}Waiting for you</h2>${waiting.length ? `<div class="grid g2">${waiting.map(appCard).join('')}</div>` : empty('Nobody is waiting. New applications show here and in Telegram.')}</div>
-  ${rows.length ? `<div class="card"><h2>${ic('users')}Everyone else</h2><div class="scroll"><table><thead><tr><th>Applicant</th><th>Status</th><th>Note</th><th class="num">Followers</th><th>Date</th><th></th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}</div>` : ''}</div>`
+  <div class="card stack"><h2>${ic('clock')}Waiting for you</h2>${waiting.length ? `<div class="grid g2">${waiting.map(appCard).join('')}</div>` : empty('Nobody is waiting. New applications show here.')}</div>
+  ${rows.length ? `<div class="card"><h2>${ic('users')}Everyone else</h2><div class="scroll"><table><thead><tr><th>Applicant</th><th>Status</th><th>Note</th><th>Country</th><th>Date</th><th></th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}</div>` : ''}</div>`
 }
 document.addEventListener('click', (e) => {
   const ok = e.target.closest('[data-app-ok]')
-  if (ok) return act(() => api(`/api/applications/${ok.dataset.appOk}/decide`, { approve: true }), (o) => `Approved. @${o.application.x.handle} is an ambassador${o.emailed ? ' and was emailed' : ''}.`, render)
+  if (ok) return act(() => api(`/api/applications/${ok.dataset.appOk}/decide`, { approve: true }), (o) => `Approved. ${whoIs(o.application)} is an ambassador${o.emailed ? ' and was emailed' : ' and sees it at the next visit'}.`, render)
   const no = e.target.closest('[data-app-no]')
   if (no) {
-    const d = dialog(`Reject @${no.dataset.handle}`, `<div class="form"><label class="f">Reason, shown to the applicant (optional)<input name="reason" maxlength="300" autocomplete="off"></label></div>`, `<button class="btn danger" data-do="reject">${ic('x')}Reject</button>`)
+    const d = dialog(`Reject ${esc(no.dataset.handle)}`, `<div class="form"><label class="f">Reason, shown to the applicant (optional)<input name="reason" maxlength="300" autocomplete="off"></label></div>`, `<button class="btn danger" data-do="reject">${ic('x')}Reject</button>`)
     d.addEventListener('click', (ev) => {
       if (ev.target.closest('[data-do=reject]')) act(() => api(`/api/applications/${no.dataset.appNo}/decide`, { approve: false, reason: $('input[name=reason]', d).value.trim() }), (o) => `Rejected${o.emailed ? ' and emailed' : ''}.`, doneReload)
     })
@@ -1717,7 +1720,7 @@ async function pageSettings() {
     <div class="row mk" id="mk"><label class="f grow">Resend key for the gullylabs.xyz sender<input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.resend ? 'Key set. Paste a new one to replace it' : 're_'}" class="mono"></label><button class="btn" data-mailkey>${ic('key')}Save key</button>${c.resend ? `<button class="btn danger" data-mailkeyclear>${ic('x')}Remove</button>` : ''}</div>
     <div class="row mk" id="tk"><label class="f grow">@GullyLabsBot token from BotFather<input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.telegram ? 'Token set. Paste a new one to replace it' : '123456789:AA…'}" class="mono"></label><button class="btn" data-tgkey>${ic('key')}Save token</button>${c.telegram ? `<button class="btn danger" data-tgkeyclear>${ic('x')}Remove</button>` : ''}</div>
     <div class="row mk" id="xk"><label class="f grow">X app Client ID (OAuth 2.0)<input name="clientId" type="password" autocomplete="off" spellcheck="false" placeholder="${c.x ? 'Keys set. Paste both again to replace them' : 'Client ID'}" class="mono"></label><label class="f grow">X app Client Secret<input name="clientSecret" type="password" autocomplete="off" spellcheck="false" placeholder="${c.x ? 'Set' : 'Client Secret'}" class="mono"></label><button class="btn" data-xkey>${ic('key')}Save keys</button>${c.x ? `<button class="btn danger" data-xkeyclear>${ic('x')}Remove</button>` : ''}</div>
-    <p class="hint">X app callback URL: <code class="mono">${esc(location.origin)}/apply/x/callback</code>. Without the X keys, the apply page says "Opens soon" and no application can be sent.</p>
+    <p class="hint">X app callback URL: <code class="mono">${esc(location.origin)}/apply/x/callback</code>. Without the X keys people type their X handle on the form instead of connecting it.</p>
     <p class="hint">Keys are kept on the server and never shown again. With the bot token set, the bot's menu button opens the portal as a Mini App (${esc(location.origin)}/tg) and alerts start.</p></div>
   <div class="card"><div class="row" style="margin-bottom:12px"><h2>${ic('log-in')}Sign-up reports</h2><span class="hint sp">${eventKeys.length} of ${prods.length} products send sign-ups with their own key</span></div><div class="pts">${prodTiles.join('')}</div></div>`
 }
@@ -1779,9 +1782,9 @@ document.addEventListener('click', (e) => {
     const b = $('#xk input[name=clientSecret]')
     const v = { clientId: a.value.trim(), clientSecret: b.value.trim() }
     a.value = b.value = ''
-    return act(() => api('/api/settings/x-key', v), 'X keys saved. Connect X is open on the apply page.', render)
+    return act(() => api('/api/settings/x-key', v), 'X keys saved. People can connect X on the form.', render)
   }
-  if (e.target.closest('[data-xkeyclear]')) return act(() => api('/api/settings/x-key', { clear: true }), 'X keys removed. The apply page says "Opens soon".', render)
+  if (e.target.closest('[data-xkeyclear]')) return act(() => api('/api/settings/x-key', { clear: true }), 'X keys removed. People type their X handle instead.', render)
   if (e.target.closest('[data-mailkeyclear]')) return act(() => api('/api/settings/mail-key', { clear: true }), 'Email key removed', render)
   if (e.target.closest('[data-tgkey]')) {
     const inp = $('#tk input[name=key]')
