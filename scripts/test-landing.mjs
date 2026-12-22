@@ -179,7 +179,7 @@ test('the footer is the one catalog (server/data/footer.json): compact, no link 
   // The header: every link keeps a name and a tooltip when its text is hidden (under 900 px).
   const top = html.slice(html.indexOf('<header class="top"'), html.indexOf('</header>'))
   const navItems = [...top.matchAll(/<button type="button"[^>]*data-menu="m\d"[^>]*>(.*?)<\/button>/g)].map((m) => m[1])
-  assert.ok(navItems.length === 5 && navItems.every((t) => /<svg class="gi"/.test(t) && t.replace(/<svg[\s\S]*?<\/svg>/g, '').trim().length >= 3), 'five header items, each an icon and a name (the shared site navigation)')
+  assert.ok(navItems.length === 6 && navItems.every((t) => /<svg class="gi"/.test(t) && t.replace(/<svg[\s\S]*?<\/svg>/g, '').trim().length >= 3), 'five menus and All, each an icon and a name (the shared site navigation)')
   assert.ok(html.slice(html.indexOf('<footer')).includes('href="/projects"'), 'the footer links /projects')
   const grouped = new Set(L.GROUPS.flatMap((g) => g.keys))
   assert.deepEqual([...grouped].sort(), L.TILES.map((t) => t.key).sort(), 'every tile is in a group of /projects and every group member has a tile')

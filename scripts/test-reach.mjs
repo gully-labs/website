@@ -60,7 +60,8 @@ test('every row has a label, a short line, an icon the page can draw, and a link
 })
 
 test('every place the reach gate requires is covered by the menu, the header buttons or the footer', () => {
-  const header = ['https://x.com/Gully_Labs', 'https://app.gullylabs.xyz/']
+  const { account } = read('server/data/home-menu.json')
+  const header = ['https://x.com/Gully_Labs', 'https://app.gullylabs.xyz/', ...[account.signup, account.signin].map((x) => x.host + x.path)]
   const footerLinks = ['/terms', '/privacy', '/legal'].map((p) => `https://gullylabs.xyz${p}`)
   const abs = (h) => (h?.startsWith('/') ? `https://gullylabs.xyz${h}` : h)
   for (const r of REACH) {
