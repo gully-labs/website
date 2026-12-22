@@ -29,17 +29,26 @@
     t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash')
     clearTimeout(t._fl); t._fl = setTimeout(() => t.classList.remove('flash'), 2400)
   }
-  G.siteNav({ onGoto: goto })
   document.addEventListener('click', (e) => {
     const pk = e.target.closest('[data-pick]')
     if (pk) goto(`p-${pk.dataset.pick}`)
   })
 
   /* product filter */
-  $$('[data-pf] button').forEach((b) => b.addEventListener('click', () => {
-    $$('[data-pf] button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
-    $$('[data-pgrid] .pcard').forEach((c) => { c.hidden = b.dataset.a !== 'all' && c.dataset.g !== b.dataset.a })
-  }))
+  const pickArea = (a) => {
+    const btn = $$('[data-pf] button').find((x) => x.dataset.a === a)
+    if (!btn) return false
+    $$('[data-pf] button').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)))
+    $$('[data-pgrid] .pcard').forEach((c) => { c.hidden = a !== 'all' && c.dataset.g !== a })
+    return true
+  }
+  $$('[data-pf] button').forEach((b) => b.addEventListener('click', () => pickArea(b.dataset.a)))
+  /* the site menu (server/site-nav.mjs, /corp/gnav.js): a Products row shows its area in the product grid; a Live
+     figures row shows its figure; /?area=trade#products arrives with the area already picked */
+  const toArea = (a) => { if (!pickArea(a)) return false; document.getElementById('products').scrollIntoView({ block: 'start', behavior: G.RM ? 'auto' : 'smooth' }); return true }
+  window.GLNav.init({ onGoto: goto, onArea: toArea, theme: G.theme })
+  const area0 = new URLSearchParams(location.search).get('area')
+  if (area0) pickArea(area0)
 
   /* figures */
   let vwin = '24h'

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-19T12:03:57.042Z",
+ "updatedAt": "2026-12-22T01:29:17.973Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -71,8 +71,8 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#map",
    "section": "What integrates how",
-   "text": "HolderMaps (@gullylabs/holders on npm, or the embed.gullylabs.xyz script): Integrate the Holder Map Stock token tracker (@gullylabs/tracker and @gullylabs/widget on npm, the script, or the REST API): SDK Gully Score badge (An SVG badge and a widget, no package): Badges Oriden (Hosted sign-in script or plain OIDC + PKCE): Oriden sign-in Gully Pay (Public HTTP API: checkout, pay links, x402, webhooks): tendrahq.xyz/docs Gully Core (Contracts, addresses and SDK from its own docs): docs.gullycore.xyz Gully Security (Public reports and scans on gullysecurity.xyz; the website API for scores): Gully Security On npm under the @gullylabs scope: tracker, widget and holders (0.1.x, MIT, ESM and CommonJS with types, source github.com/gully-labs/sdk). Every other integration below is a hosted script or an HTTP API, so nothing on this page needs a package that does not exist yet.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "text": "HolderMaps (@gullylabs/holders on npm, or the embed.gullylabs.xyz script): Integrate the Holder Map Stock token tracker (@gullylabs/tracker and @gullylabs/widget on npm, the script, or the REST API): SDK Gully Score badge (An SVG badge and a widget, no package): Badges Oriden (Hosted sign-in script or plain OIDC + PKCE): Oriden sign-in Tendra (Public HTTP API: checkout, pay links, x402, webhooks): tendrahq.xyz/docs Gully Core (Contracts, addresses and SDK from its own docs): docs.gullycore.xyz Gully Security (Public reports and scans on gullysecurity.xyz; the website API for scores): Gully Security On npm under the @gullylabs scope: tracker, widget and holders (0.1.x, MIT, ESM and CommonJS with types, source github.com/gully-labs/sdk). Every other integration below is a hosted script or an HTTP API, so nothing on this page needs a package that does not exist yet.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "f532c4eda6c7",
@@ -89,17 +89,17 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#id",
    "section": "Sign in with Oriden",
-   "text": "Create the client in the Oriden console. The hosted script at https://gullyid.xyz/sdk/v1.js draws the official button and runs the flow; the id_token carries the user's wallet and.gully name. Guide: Oriden sign-in.",
-   "updatedAt": "2026-12-19T06:38:20.330Z"
+   "text": "Create the client in the Oriden console. The hosted script at https://oriden.xyz/sdk/v1.js draws the official button and runs the flow; the id_token carries the user's wallet and.gully name. Guide: Oriden sign-in.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
-   "id": "8e057c680a7e",
+   "id": "773fa833588f",
    "source": "Docs",
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#pay",
-   "section": "Payments: Gully Pay",
-   "text": "Gully Pay is the payment gateway for every Gully product: checkout, pay links, merchant stores, x402 micropayments and signed webhooks, paid to your own wallets. The REST docs, keys and webhook signing are at tendrahq.xyz/docs.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "section": "Payments: Tendra",
+   "text": "Tendra is the payment gateway for every Gully product: checkout, pay links, merchant stores, x402 micropayments and signed webhooks, paid to your own wallets. The REST docs, keys and webhook signing are at tendrahq.xyz/docs.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "d01748fcaf8b",
@@ -107,8 +107,8 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#chain",
    "section": "Gully Core",
-   "text": "The Gully Chain testnet (chain 485590) is retired. Contract addresses, ABIs, the bridge,.gully names, account abstraction and the Gully Core launchpad and DEX core are documented for builders at docs.gullychain.xyz; Gully Core itself, on its five mainnets and the testnet, at docs.gullycore.xyz.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "text": "Gully Core, the DEX core and launchpad on its five mainnets, is documented for builders at docs.gullycore.xyz. The Morion testnet (chain 7878787, testnet only) is documented at docs.morionhq.xyz.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "d90b86f5bd54",
@@ -125,8 +125,8 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#coming",
    "section": "Coming to npm",
-   "text": "These SDKs exist in the products' own repositories and are published to npm with the Gully Chain mainnet release; until then this page gives no install line for them, and their products integrate through the hosted scripts and APIs above. @gullylabs/chain: Gully Chain for viem (chain objects, every address and ABI, launchpad, swap,.gully names, passkey accounts, bridge, indexer, cross-chain buys). Today: docs.gullycore.xyz. @gullylabs/id: the OIDC + PKCE client, passkey and email sign-in, the account directory. Today: the hosted script above. @gullylabs/pay: x402 client, Agent Wallets, on-chain payment verification. Today: the HTTP API above. @gullylabs/security, @gullylabs/kre8-embed and @gullylabs/ads: the security badge element, kre8.fun coin cards and the Gully Ads publisher slots. Not published; Gully Ads serving is off in production.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "text": "These SDKs exist in the products' own repositories and are published to npm when each product's npm organisation is set up; until then this page gives no install line for them, and their products integrate through the hosted scripts and APIs above. Gully Core for viem (chain objects, every address and ABI, launchpad, swap). Today: docs.gullycore.xyz. The Oriden SDK: the OIDC + PKCE client, passkey and email sign-in, the account directory. Today: the hosted script above. The Tendra SDK: x402 client, Agent Wallets, on-chain payment verification. Today: the HTTP API above. @gullylabs/security, @gullylabs/kre8-embed and @gullylabs/ads: the security badge element, kre8.fun coin cards and the Gully Ads publisher slots. Not published; Gully Ads serving is off in production.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "7e22799ac225",
@@ -134,8 +134,8 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#versions",
    "section": "Versions and support",
-   "text": "The published packages are 0.x: minor versions may change APIs, patch versions never do. The repository has a CHANGELOG. Hosted scripts (embed.gullylabs.xyz/widget.js, gullyid.xyz/sdk/v1.js) are versioned in their URL or stable by contract; the API changelog is in the changelog. Questions: Discord, @Gully_Labs, or GitHub.",
-   "updatedAt": "2026-11-10T10:16:59.823Z"
+   "text": "The published packages are 0.x: minor versions may change APIs, patch versions never do. The repository has a CHANGELOG. Hosted scripts (embed.gullylabs.xyz/widget.js, oriden.xyz/sdk/v1.js) are versioned in their URL or stable by contract; the API changelog is in the changelog. Questions: Discord, @Gully_Labs, or GitHub.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "e20f8be116a1",
@@ -224,8 +224,8 @@
    "title": "API reference",
    "url": "https://docs.gullylabs.xyz/api",
    "section": null,
-   "text": "Read-only JSON for the tracker, the Holder Map, Gully Score and more, plus the routes our own checkout and AI pages call. No key is needed to start; a key raises the tracker’s rate limit. Every public Gully Labs endpoint: the tracker (rows, history, movers, gap index), Holder Map, Gully Score, Gully Security, stats, status, geo, launchpad launches, Solana and Jupiter, Zayden, plans and Gully Pay, with response fields, caching, CORS, rate limits and errors.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "text": "Read-only JSON for the tracker, the Holder Map, Gully Score and more, plus the routes our own checkout and AI pages call. No key is needed to start; a key raises the tracker’s rate limit. Every public Gully Labs endpoint: the tracker (rows, history, movers, gap index), Holder Map, Gully Score, Gully Security, stats, status, geo, launchpad launches, Solana, Zayden, plans and Gully Pay, with response fields, caching, CORS, rate limits and errors.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "dbee1d92300b",
@@ -386,8 +386,8 @@
    "title": "API reference",
    "url": "https://docs.gullylabs.xyz/api#solana",
    "section": "Solana: /api/solana",
-   "text": "The Solana side of the site: a narrow RPC proxy, the Solana Pay lookup and the Jupiter swap proxy for xStocks. No CORS on any of them: they serve our own pages. Unknown paths answer 404. More in the Solana and swaps guides. POST /api/solana/rpc (JSON-RPC 2.0 for six methods only: getLatestBlockhash, getSignatureStatuses, getBalance, getAccountInfo, getTokenAccountsByOwner, sendTransaction (base64, 1,700 characters at most). Params are rebuilt and checked; anything else is -32601. Body 4,000 bytes at most.): 120 reads and 10 sends a minute per address (429 as a JSON-RPC error with Retry-After). 502 when Solana cannot be reached. GET /api/solana/pay/find?quote= (Whether a Solana Pay quote has been paid: { reference, paid, signatures[] } (signature, slot, confirmationStatus, blockTime), failed transactions left out. 404 for an unknown quote.): 40 a minute per address. GET /api/solana/jupiter/quote?ticker=&side=&with=&amount= (A Jupiter quote for an xStock: side buy or sell, with SOL or USDC. { quote } with id, inAmount, outAmount, minOut, priceImpactPct, route, platformFee, slippageBps, expiresAt (60 s).): 20 a minute per address; cached 10 s. Region-gated (451). POST /api/solana/jupiter/swap (Body { quoteId, userPublicKey }. Answers { swapTransaction, lastValidBlockHeight, feeAccount }: an unsigned transaction for the user’s wallet to sign. A quote older than 60 s is 410 EXPIRED.): 6 a minute per address. Region-gated (451). Swap errors carry a code: BAD_TOKEN, BAD_PAIR, BAD_AMOUNT, BAD_USER (400), NO_ROUTE (404), EXPIRED (410), RATE_LIMITED or BUSY (429), REGION (451), UNREADABLE (502).",
-   "updatedAt": "2026-10-18T19:46:28.270Z"
+   "text": "The Solana side of the site: a narrow RPC proxy, and the Solana Pay lookup (stock swaps are routed by RouterHouse, which pages ask directly). No CORS on any of them: they serve our own pages. Unknown paths answer 404. More in the Solana and swaps guides. POST /api/solana/rpc (JSON-RPC 2.0 for six methods only: getLatestBlockhash, getSignatureStatuses, getBalance, getAccountInfo, getTokenAccountsByOwner, sendTransaction (base64, 1,700 characters at most). Params are rebuilt and checked; anything else is -32601. Body 4,000 bytes at most.): 120 reads and 10 sends a minute per address (429 as a JSON-RPC error with Retry-After). 502 when Solana cannot be reached. GET /api/solana/pay/find?quote= (Whether a Solana Pay quote has been paid: { reference, paid, signatures[] } (signature, slot, confirmationStatus, blockTime), failed transactions left out. 404 for an unknown quote.): 40 a minute per address. Swap errors carry a code: BAD_TOKEN, BAD_PAIR, BAD_AMOUNT, BAD_USER (400), NO_ROUTE (404), EXPIRED (410), RATE_LIMITED or BUSY (429), REGION (451), UNREADABLE (502).",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "1ef1ea2b87f5",
@@ -1142,8 +1142,8 @@
    "title": "Gully Security",
    "url": "https://docs.gullylabs.xyz/gully-security",
    "section": null,
-   "text": "Scan contracts and code from the app, read the findings with their locations and draft proofs of concept, and ask people for a Security Review when a scan is not enough. Live today: the AI Security Scan, the Gully Score and contract monitors. Gully Security: the AI Security Scan (live; an AI review only for now), reading and publishing a report, the Gully Score and monitors, and requesting a human Security Review (quoted on request). Full audits are not offered.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "text": "Scan contracts and code from the app, read the findings with their locations and draft proofs of concept, and ask people for a Security Review when a scan is not enough. Live today: the Security Scan, the Gully Score and contract monitors. Gully Security: the Security Scan (live), reading and publishing a report, the Gully Score and monitors, and requesting a human Security Review (quoted on request). Full audits are not offered.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "1521036e3a19",
@@ -1151,8 +1151,8 @@
    "title": "Gully Security",
    "url": "https://docs.gullylabs.xyz/gully-security#tiers",
    "section": "Tiers",
-   "text": "AI Security Scan (live): automated and self-serve, in the app. For now it is an AI review only: our static-tools worker is not running yet, so Slither, Aderyn and fuzzing do not run, and every report says so in its label and lists those tools as not run. The AI reads the code for known vulnerability classes and ranks what it finds. Security Review (on request): people read your code, check the findings by hand and write up what they find. Quoted per project after a request. Audit: planned for later. It is not offered today and cannot be requested yet. Gully Score and monitors (live): see the Gully Score and the Monitors tab of the app. A scan can miss issues (business logic, economic and cross-contract attacks, off-chain risks) and can report false positives. Every report says so. Gully Labs has not audited any project.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "text": "Security Scan (live): automated and self-serve. What it can run right now is on the engine page; each report lists the checks that ran and those that did not. Security Review (on request): people read your code, check the findings by hand and write up what they find. Quoted per project after a request. Audit: planned for later. It is not offered today and cannot be requested yet. Gully Score and monitors (live): see the Gully Score and the Monitors tab of the app. A scan can miss issues (business logic, economic and cross-contract attacks, off-chain risks) and can report false positives. Every report says so. Gully Labs has not audited any project.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "074456551b5e",
@@ -1664,8 +1664,8 @@
    "title": "Stock pages",
    "url": "https://docs.gullylabs.xyz/stock-pages#side",
    "section": "Swap, contracts and follow",
-   "text": "Swap: a swap card for the token, through LI.FI on Robinhood Chain and BNB Chain and Jupiter on Solana. It stays closed where the region check says so. Your wallet signs everything; see Swaps. Contracts: the token, its fair-price feed (or the fair-price source) and its pool, each with a copy button and an explorer link (Blockscout, BscScan, Etherscan or Solscan, by chain). Follow: “Alert me when the gap moves” opens the app’s Alerts tab with this token ready in the new-alert dialog, a button that copies a live badge for your site, and the same token on other chains. The page also has a “Post on X” button that shares the token’s gap, and a link to the pool on DexScreener.",
-   "updatedAt": "2026-10-19T01:11:03.920Z"
+   "text": "Swap: a swap card for the token, routed by RouterHouse on Robinhood Chain, BNB Chain and Solana. It stays closed where the region check says so. Your wallet signs everything; see Swaps. Contracts: the token, its fair-price feed (or the fair-price source) and its pool, each with a copy button and an explorer link (Blockscout, BscScan, Etherscan or Solscan, by chain). Follow: “Alert me when the gap moves” opens the app’s Alerts tab with this token ready in the new-alert dialog, a button that copies a live badge for your site, and the same token on other chains. The page also has a “Post on X” button that shares the token’s gap, and a link to the pool on DexScreener.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "89b1731d3275",
@@ -1700,8 +1700,8 @@
    "title": "Swaps",
    "url": "https://docs.gullylabs.xyz/swaps",
    "section": null,
-   "text": "Each stock page can swap into or out of its token, right beside the gap. The routing is LI.FI on EVM chains and Jupiter on Solana; your own wallet signs every transaction. How swaps work on Gully Labs stock pages: LI.FI on Robinhood Chain and BNB Chain, Jupiter on Solana, the region check (GET /api/geo), the Jupiter proxy, fees, and why your wallet signs everything.",
-   "updatedAt": "2026-10-18T19:46:28.270Z"
+   "text": "Each stock page can swap into or out of its token, right beside the gap. RouterHouse routes every swap and checks the price against the stock’s reference first; your own wallet signs every transaction. How swaps work on Gully Labs stock pages: every swap is routed by RouterHouse on Robinhood Chain, BNB Chain and Solana, with its fair-price check, the region check (GET /api/geo), fees, and why your wallet signs everything.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "38acada4a0c8",
@@ -1709,8 +1709,8 @@
    "title": "Swaps",
    "url": "https://docs.gullylabs.xyz/swaps#what",
    "section": "Swaps on stock pages",
-   "text": "Open a token from the tracker and its page has a swap card. On and it pays with the chain’s native coin (ETH or BNB) through; on it buys or sells the xStock with SOL or USDC through. The card sits next to the live gap so you can see the fair price before you trade. Swaps are executed by third-party exchanges. The token is issued by a third party that can pause, block or change it; it tracks the stock but is not the share itself.",
-   "updatedAt": "2026-10-21T01:30:05.761Z"
+   "text": "Open a token from the tracker and its page has a swap card. On and it pays with the chain’s native coin (ETH or BNB); on it buys or sells the xStock with SOL or USDC. routes all of them. The card sits next to the live gap so you can see the fair price before you trade. Swaps are executed by third-party exchanges. The token is issued by a third party that can pause, block or change it; it tracks the stock but is not the share itself.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "00175a84e9f3",
@@ -1727,26 +1727,17 @@
    "title": "Swaps",
    "url": "https://docs.gullylabs.xyz/swaps#gates",
    "section": "Before a swap is shown",
-   "text": "Three checks run before any swap code is even loaded: The token is on a chain we can route: or ( ), or ( ). Your region may see it. The page asks GET /api/geo, which reads the country Cloudflare attaches to the request; no third-party geo service is called. The United States and comprehensively sanctioned countries (Cuba, Iran, North Korea, Syria) are not offered swaps. If the country cannot be told (no header, unknown, Tor), the swap is not shown; if the check itself fails, the page fails closed too. You tick “I understand” under a short notice. The tick is remembered in this browser only. A blocked or unknown region still sees the gap, a gap alert button and the pool on: never a dead end. The country is a guess from the IP address, not identity.",
-   "updatedAt": "2026-10-21T01:30:05.761Z"
+   "text": "Three checks run before any swap code is even loaded: The token is on a chain routes:, or. Your region may see it. The page asks GET /api/geo, which reads the country Cloudflare attaches to the request; no third-party geo service is called. The United States and comprehensively sanctioned countries (Cuba, Iran, North Korea, Syria) are not offered swaps. If the country cannot be told (no header, unknown, Tor), the swap is not shown; if the check itself fails, the page fails closed too. You tick “I understand” under a short notice. The tick is remembered in this browser only. A blocked or unknown region still sees the gap, a gap alert button and the pool on: never a dead end. The country is a guess from the IP address, not identity.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
-   "id": "eb0cf484acd2",
+   "id": "e4a5b8e571d3",
    "source": "Docs",
    "title": "Swaps",
-   "url": "https://docs.gullylabs.xyz/swaps#evm",
-   "section": "EVM chains: LI.FI",
-   "text": "On and the card is the widget, locked to the token’s chain and connected to the site’s own wallet connection. Nothing is executed from here.",
-   "updatedAt": "2026-11-09T01:22:22.638Z"
-  },
-  {
-   "id": "302950459016",
-   "source": "Docs",
-   "title": "Swaps",
-   "url": "https://docs.gullylabs.xyz/swaps#solana",
-   "section": "Solana: Jupiter",
-   "text": "On the card asks this site for a quote and an unsigned transaction, so the browser talks only to gullylabs.xyz. Your wallet signs and sends it. The proxy applies the same region check (it answers 451 where swaps are not offered), caches quotes and limits the rate: GET /api/solana/jupiter/quote (20 a minute per IP): A quote to buy the xStock with SOL or USDC, or sell it back; cached 10 s per pair and amount POST /api/solana/jupiter/swap (6 a minute per IP): Turns a quote (valid 60 s) into an unsigned transaction for your wallet: { quoteId, userPublicKey } Slippage (0.5%): Every quote states its minimum out and its price impact More on Solana coverage: Solana.",
-   "updatedAt": "2026-10-21T01:30:05.761Z"
+   "url": "https://docs.gullylabs.xyz/swaps#routing",
+   "section": "Routed by RouterHouse",
+   "text": "The card asks (api.routerhouse.xyz) for a quote, comparing the exchanges on the token’s chain. Before your wallet is asked, RouterHouse builds the order with your wallet as the taker and simulates it. The card then checks it calls only the RouterHouse router and approves only the exact amount you sell. Nothing stays approved after the swap. Stock tokens get a fair-price check: RouterHouse compares the price with the stock’s reference (the official price while the US market is open; a perp-implied price from Cairn while it is closed) and refuses to build an order outside its band. The quote shows the verdict in plain words. More on Solana coverage: Solana.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "b3762e753f3d",
@@ -1754,8 +1745,8 @@
    "title": "Swaps",
    "url": "https://docs.gullylabs.xyz/swaps#fees",
    "section": "Fees",
-   "text": "Any fee Gully Labs adds is set by Gully Labs on the server and stated in the quote before you confirm. Exchanges and networks charge their own fees and slippage on top. What this build of the site says: ,: On Solana the fee and its recipient come from the same server-side record for the quote and the swap, so a page cannot ask for a different fee or recipient. A swap with no usable fee account carries no fee, and the quote says so.",
-   "updatedAt": "2026-11-07T01:38:40.876Z"
+   "text": "RouterHouse takes its router fee (0.15 % at outside exchanges). Any Gully Labs fee is set at build time, paid in the same transaction to the Gully Labs treasury Safe, and shown in the quote before you confirm. Exchanges and networks charge their own fees and slippage on top. What this build of the site says: ,:",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "677d9202055e",
@@ -1763,8 +1754,8 @@
    "title": "Swaps",
    "url": "https://docs.gullylabs.xyz/swaps#custody",
    "section": "What we never do",
-   "text": "Gully Labs never holds your funds or your keys. Quotes and unsigned transactions come from or through our pages and proxy; your wallet signs and sends every transaction. Swaps are information and tooling, not investment advice.",
-   "updatedAt": "2026-10-21T01:30:05.761Z"
+   "text": "Gully Labs never holds your funds or your keys. Quotes and unsigned, simulated transactions come from; your wallet signs and sends every transaction. Swaps are information and tooling, not investment advice.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "91ecb051746a",
@@ -1772,8 +1763,8 @@
    "title": "Solana",
    "url": "https://docs.gullylabs.xyz/solana",
    "section": null,
-   "text": "Solana is the tracker’s third chain, beside Robinhood Chain and BNB Chain: xStocks are priced two ways like every other token, and Gully Pay accepts SOL, USDC and USDT. Gully Labs on Solana: xStocks in the tracker, fair prices from Chainlink or the issuer's quote, the Holder Map on Solana, Solana Pay in Gully Pay, and Jupiter swaps on stock pages.",
-   "updatedAt": "2026-10-18T19:46:28.270Z"
+   "text": "Solana is the tracker’s third chain, beside Robinhood Chain and BNB Chain: xStocks are priced two ways like every other token, and Gully Pay accepts SOL, USDC and USDT. Gully Labs on Solana: xStocks in the tracker, fair prices from Chainlink or the issuer's quote, the Holder Map on Solana, Solana Pay in Gully Pay, and RouterHouse swaps on stock pages.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "6429c40b7466",
@@ -1781,8 +1772,8 @@
    "title": "Solana",
    "url": "https://docs.gullylabs.xyz/solana#coverage",
    "section": "What we cover on Solana",
-   "text": "Tracker: xStocks, Backed Finance’s tokenised stocks (SPL Token-2022), in the same row shape as the EVM chains, so history, movers, the heatmap, the bot’s /gap and /top, and gap alerts all work unchanged. Holder Map: the largest holders of each tracked xStock. Gully Pay: SOL, USDC and USDT through Solana Pay. Swaps: buy or sell an xStock with SOL or USDC through Jupiter, on its stock page.",
-   "updatedAt": "2026-10-18T19:46:28.270Z"
+   "text": "Tracker: xStocks, Backed Finance’s tokenised stocks (SPL Token-2022), in the same row shape as the EVM chains, so history, movers, the heatmap, the bot’s /gap and /top, and gap alerts all work unchanged. Holder Map: the largest holders of each tracked xStock. Gully Pay: SOL, USDC and USDT through Solana Pay. Swaps: buy or sell an xStock with SOL or USDC on its stock page, routed by RouterHouse.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "9e8ef919dd71",
@@ -1830,13 +1821,13 @@
    "updatedAt": "2026-11-07T01:38:40.876Z"
   },
   {
-   "id": "ffb2e4bd24e2",
+   "id": "5b228662e483",
    "source": "Docs",
    "title": "Solana",
    "url": "https://docs.gullylabs.xyz/solana#swaps",
-   "section": "Jupiter swaps",
-   "text": "On a Solana stock page the swap card uses Jupiter: buy the xStock with SOL or USDC, or sell it back. Quotes and the unsigned transaction come through our proxy, behind the same region check as every swap; your wallet signs it. See Swaps.",
-   "updatedAt": "2026-10-18T19:46:28.270Z"
+   "section": "Swaps",
+   "text": "On a Solana stock page the swap card is routed by RouterHouse: buy the xStock with SOL or USDC, or sell it back. RouterHouse checks the price against the stock’s reference and builds the unsigned transaction, behind the same region check as every swap; your wallet signs it. See Swaps.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "14a28190c054",
@@ -2150,8 +2141,8 @@
    "title": "Roadmap",
    "url": "https://docs.gullylabs.xyz/roadmap",
    "section": null,
-   "text": "What we are building and where each track stands. LIVE means in production; PLANNED means nothing exists yet. The changelog says when something ships. What Gully Labs is building, with an honest status for each track: Morion, our own chain (planned) and Gully Security (the AI Security Scan, Gully Score and monitors are live; Security Reviews are quoted on request; audits are not offered).",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "text": "What we are building and where each track stands. LIVE means in production; PLANNED means nothing exists yet. The changelog says when something ships. What Gully Labs is building, with an honest status for each track: Morion, our own chain (planned) and Gully Security (the Security Scan, Gully Score and monitors are live; Security Reviews are quoted on request; audits are not offered).",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "3a969a52ee54",
@@ -2159,8 +2150,8 @@
    "title": "Roadmap",
    "url": "https://docs.gullylabs.xyz/roadmap#status",
    "section": "Status",
-   "text": "Our own Arbitrum Orbit chain. The docs are open; the network is not live yet. Live: the AI Security Scan (an AI review only until the static-tools worker runs), the Gully Score and contract monitors. Security Reviews are quoted on request. Full audits are planned and not offered. Status as of 18 October 2026. The changelog records every change of status.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "text": "Our own Arbitrum Orbit chain. The docs are open; the network is not live yet. Live: the Security Scan, the Gully Score and contract monitors. Security Reviews are quoted on request. Full audits are planned and not offered. Status as of 18 October 2026. The changelog records every change of status.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "6ec238f6f890",
@@ -2177,8 +2168,8 @@
    "title": "Roadmap",
    "url": "https://docs.gullylabs.xyz/roadmap#security",
    "section": "Gully Security",
-   "text": "Gully Labs does not audit anything today and has published no audit reports. Live now: the AI Security Scan (an AI review only until our static-tools worker runs, and labelled so on every report), the Gully Score and contract monitors. A human Security Review is quoted on request. Audits open only when the people, the process and the public record behind them exist, and the changelog will say when they do. Security work on both halves of a Web3 product: the smart contracts, and the code around them. Contract audits cover Solidity on the EVM chains we already work with. Code audits cover what usually goes wrong next to the contracts: dApp frontends, backends and APIs, key management, wallet-connect and signing flows, infrastructure and CI. It follows what the established security firms offer (audits, public reports, a public project score and onchain monitoring), and the rules below are written against what their critics point out: scores whose weights are not published, badges that read as endorsements, and reports that do not say which code they covered.",
-   "updatedAt": "2026-10-18T23:19:51.457Z"
+   "text": "Gully Labs does not audit anything today and has published no audit reports. Live now: the Security Scan (automated; each report lists the checks that ran and those that did not), the Gully Score and contract monitors. A human Security Review is quoted on request. Audits open only when the people, the process and the public record behind them exist, and the changelog will say when they do. Security work on both halves of a Web3 product: the smart contracts, and the code around them. Contract audits cover Solidity on the EVM chains we already work with. Code audits cover what usually goes wrong next to the contracts: dApp frontends, backends and APIs, key management, wallet-connect and signing flows, infrastructure and CI. It follows what the established security firms offer (audits, public reports, a public project score and onchain monitoring), and the rules below are written against what their critics point out: scores whose weights are not published, badges that read as endorsements, and reports that do not say which code they covered.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "eef138406a9a",
@@ -2186,8 +2177,8 @@
    "title": "Roadmap",
    "url": "https://docs.gullylabs.xyz/roadmap#stages",
    "section": "The stages",
-   "text": "AI Security Scan A self-serve scan of a deployed contract, a Solidity repository, an upload or a web2 codebase. Today it is an AI review only: the static-tools worker (Slither and Aderyn) is not running on our server yet, so no static analysis or fuzzing runs, and every report is labelled “AI review only — static tools unavailable” with those tools listed as not run. Once the worker runs, its tools feed the AI pass and the label changes. Free scans each month by plan, then paid with Gully Pay. The result is labelled an automated scan, never a review or an audit. Start one on gullylabs.xyz/security. Security Review People on our team read the code in scope with the scan’s output as a starting point, check each finding by hand and write up what they find. Quoted per project: ask through the form on gullylabs.xyz/security. The aim, as the practice grows, is two reviewers per review, every fix reviewed, and a report published with the client’s consent, pinned to the exact commit hash that was reviewed. Smart-contract audits and code audits Smart-contract audit: a security review plus formal checks of the core maths and accounting, a full fix review and a public report. We will use the word audit for our own work only once there is a public record of reviews and contest results to point to.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "text": "Security Scan A self-serve scan of a deployed contract, a Solidity repository, an upload or a web2 codebase. What it can run right now is on gullysecurity.xyz/engine, and each report lists the checks that ran and those that did not. Free scans each month by plan, then paid with Gully Pay. The result is labelled an automated scan, never a review or an audit. Start one on gullylabs.xyz/security. Security Review People on our team read the code in scope with the scan’s output as a starting point, check each finding by hand and write up what they find. Quoted per project: ask through the form on gullylabs.xyz/security. The aim, as the practice grows, is two reviewers per review, every fix reviewed, and a report published with the client’s consent, pinned to the exact commit hash that was reviewed. Smart-contract audits and code audits Smart-contract audit: a security review plus formal checks of the core maths and accounting, a full fix review and a public report. We will use the word audit for our own work only once there is a public record of reviews and contest results to point to. Code audit for the non-contract parts: dApp frontends, backends and APIs, key and secret management, wallet-connect and signing flows, infrastructure and CI, checked against a checklist based on the OWASP Application Security Verification Standard (ASVS). Gully Score and monitoring",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "ba544396b29c",
@@ -2195,8 +2186,8 @@
    "title": "Roadmap",
    "url": "https://docs.gullylabs.xyz/roadmap#stages",
    "section": "The stages",
-   "text": "review and a public report. We will use the word audit for our own work only once there is a public record of reviews and contest results to point to. Code audit for the non-contract parts: dApp frontends, backends and APIs, key and secret management, wallet-connect and signing flows, infrastructure and CI, checked against a checklist based on the OWASP Application Security Verification Standard (ASVS). Gully Score and monitoring Gully Score (live at gullylabs.xyz/score): a 0 to 100 score for any contract from public evidence, with every component, weight and source shown. The rules are below; the method is on Gully Score. Monitoring (live in the app): alerts when a watched contract changes its admin key, transfers ownership, moves a large amount out, pauses or upgrades, delivered by Telegram and signed webhooks, the way gap alerts are. Bug bounty hosting Later: hosting bug bounty programmes for projects we have reviewed.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "text": "and APIs, key and secret management, wallet-connect and signing flows, infrastructure and CI, checked against a checklist based on the OWASP Application Security Verification Standard (ASVS). Gully Score and monitoring Gully Score (live at gullylabs.xyz/score): a 0 to 100 score for any contract from public evidence, with every component, weight and source shown. The rules are below; the method is on Gully Score. Monitoring (live in the app): alerts when a watched contract changes its admin key, transfers ownership, moves a large amount out, pauses or upgrades, delivered by Telegram and signed webhooks, the way gap alerts are. Bug bounty hosting Later: hosting bug bounty programmes for projects we have reviewed.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "b47edd1a6709",
@@ -2213,8 +2204,8 @@
    "title": "Roadmap",
    "url": "https://docs.gullylabs.xyz/roadmap#today",
    "section": "What you can buy today",
-   "text": "Gully Security: the AI Security Scan (self-serve in the app, free scans each month by plan, then a fixed price; an AI review only for now), the Gully Score (free to look up) and contract monitors (by plan). A human Security Review is quoted on request through the form on gullylabs.xyz/security. A full audit is not offered yet.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "text": "Gully Security: the Security Scan (automated and self-serve), the Gully Score (free to look up) and contract monitors (by plan). A human Security Review is quoted on request through the form on gullylabs.xyz/security. A full audit is not offered yet.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "5778b557c5ce",
@@ -2348,8 +2339,8 @@
    "title": "Gully Security",
    "url": "https://gullylabs.xyz/security",
    "section": null,
-   "text": "Live: the AI Security Scan (an AI review of a contract or codebase), the Gully Score and contract monitors. A human Security Review is quoted on request; a full audit is not offered yet.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "text": "Live: the automated Security Scan of a contract or codebase, the Gully Score and contract monitors. A human Security Review is quoted on request; a full audit is not offered yet.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "8c6c48941c07",
@@ -2357,8 +2348,8 @@
    "title": "Gully Security",
    "url": "https://gullylabs.xyz/security",
    "section": "Find the bugs before they ship",
-   "text": "Run the AI Security Scan on a contract or a codebase from the app: an AI review only for now, labelled as such on every report. Check any contract’s Gully Score and watch your own with monitors. When you need people to read the code, ask us to quote a Security Review. A scan is not an audit, and we do not offer audits yet. Start a scan (opens in a new tab) Request a review Published reports See a sample report Scan terms",
-   "updatedAt": "2026-10-21T02:58:24.977Z"
+   "text": "Run a Security Scan on a contract or a codebase from the app. Each report lists the checks that ran and those that did not. Check any contract’s Gully Score and watch your own with monitors. When you need people to read the code, ask us to quote a Security Review. A scan is not an audit, and we do not offer audits yet. Start a scan (opens in a new tab) Request a review Published reports See a sample report Scan terms",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "b830372f99e2",
@@ -2375,8 +2366,8 @@
    "title": "Gully Security",
    "url": "https://gullylabs.xyz/security",
    "section": "Tiers",
-   "text": "AI Security Scan. Live today as an AI review only: our static-analysis tools are not running yet, so no Slither, Aderyn or fuzzing runs, and every report’s label says so. Point it at a verified contract on a chain, a GitHub repository at a commit, an upload, or a web2 codebase; the AI reads the code for known vulnerability classes and ranks what it finds. What you get: Findings by severity with file and line; A draft proof of concept where one can be written, marked executed or not; Every tool that ran, and every tool that did not with the reason; A report you can export to PDF and, if you choose, publish. Limits: An AI review only for now: static analysers and fuzzing are not run, and the report lists them as not run; It can miss issues: business logic, economic and cross-contract attacks, off-chain and key-management risks; It can report false positives; It is not an audit and is no guarantee of safety. Security Review. Engineers on our team read your code with the scan’s output as a starting point, check the findings by hand, look at the logic the tools cannot follow, and write up what they find. What you get: A scope agreed with you before work starts; Findings checked by a person, with fixes discussed; A written report. Limits: Quoted after we see the code; no list price; A time-boxed review, not a guarantee. Audit. A full audit is planned as a later tier. We do not sell it today and it cannot be requested yet. If you need people on your code now, ask for a Security Review. What you get: Not available yet. Limits: Gully Labs has not audited any project, and nothing on this site says otherwise.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "text": "Security Scan. Live. Point it at a verified contract on a chain, a GitHub repository at a commit, an upload, or a web2 codebase. It checks the code for known vulnerability classes, and the report lists every check that ran. What you get: Findings by severity with file and line; A draft proof of concept where one can be written, marked executed or not; Every tool that ran, and every tool that did not with the reason; A report you can export to PDF and, if you choose, publish. Limits: It can miss issues: business logic, economic and cross-contract attacks, off-chain and key-management risks; It can report false positives; It is not an audit and is no guarantee of safety. Security Review. Engineers on our team read your code with the scan’s output as a starting point, check the findings by hand, look at the logic the tools cannot follow, and write up what they find. What you get: A scope agreed with you before work starts; Findings checked by a person, with fixes discussed; A written report. Limits: Quoted after we see the code; no list price; A time-boxed review, not a guarantee. Audit. A full audit is planned as a later tier. We do not sell it today and it cannot be requested yet. If you need people on your code now, ask for a Security Review. What you get: Not available yet. Limits: Gully Labs has not audited any project, and nothing on this site says otherwise.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "32dc16aabae5",
@@ -2447,8 +2438,8 @@
    "title": "Gully Security on the home page",
    "url": "https://gullylabs.xyz/#security",
    "section": "What is live, on request and not offered",
-   "text": "AI Security Scan Gully Score Monitors Security Review Full Audit",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "text": "Security Scan Gully Score Monitors Security Review Full Audit",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "a688cba5b24c",
@@ -2573,8 +2564,8 @@
    "title": "Services",
    "url": "https://gullylabs.xyz/services",
    "section": "What we build",
-   "text": "Smart Contracts. Solidity and Rust contracts designed, tested and deployed to mainnet. Typical timeline: 6–12 weeks. Includes: Token and NFT standards; DeFi protocols; Upgradeable architectures. dApps & Frontends. Wallet-connected web and mobile apps people can actually use. Typical timeline: 8–16 weeks. Includes: Wallet integration; Indexing and APIs; Web and mobile clients. Chain Infrastructure. Nodes, rollups, bridges and the plumbing underneath. Typical timeline: 8–20 weeks. Includes: L2 and appchain setup; Bridges and oracles; Node operations. Gully Security. Scan, review and watch your contracts before and after launch. A scan is not an audit; full audits are not offered yet. Typical timeline: Quoted. Includes: AI Security Scan (live, AI review only); Security Review by people, quoted on request; Gully Score and contract monitors (live).",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "text": "Smart Contracts. Solidity and Rust contracts designed, tested and deployed to mainnet. Typical timeline: 6–12 weeks. Includes: Token and NFT standards; DeFi protocols; Upgradeable architectures. dApps & Frontends. Wallet-connected web and mobile apps people can actually use. Typical timeline: 8–16 weeks. Includes: Wallet integration; Indexing and APIs; Web and mobile clients. Chain Infrastructure. Nodes, rollups, bridges and the plumbing underneath. Typical timeline: 8–20 weeks. Includes: L2 and appchain setup; Bridges and oracles; Node operations. Gully Security. Scan, review and watch your contracts before and after launch. A scan is not an audit; full audits are not offered yet. Typical timeline: Quoted. Includes: Security Scan (live, automated); Security Review by people, quoted on request; Gully Score and contract monitors (live).",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "85e02c6302dc",
@@ -2600,8 +2591,8 @@
    "title": "Gully Labs links and contact",
    "url": "https://gullylabs.xyz/",
    "section": null,
-   "text": "Where to find Gully Labs. X: https://x.com/Gully_Labs. GitHub: https://github.com/gully-labs. Telegram: https://t.me/GullyLabsNews. TelegramBot: https://t.me/GullyLabsBot. YouTube: https://www.youtube.com/@Gully_Labs. TikTok: https://www.tiktok.com/@gully_labs. Facebook: https://www.facebook.com/gullylabsllc. Medium: https://medium.com/@labsgully. Stock tracker: https://gullylabs.xyz/tracker. HolderMaps: https://holdermaps.xyz/. Swap: https://gullylabs.xyz/tracker/robinhood/NVDA#swap. Alerts: https://gullylabs.xyz/#alerts. Gully Analytics: https://gullylabs.xyz/analytics. Morion: https://morionhq.xyz/. Gully Security: https://gullysecurity.xyz/. Railhaus: https://railhaus.xyz/. Gully Pay: https://tendrahq.xyz/. All projects: https://gullylabs.xyz/projects. Docs: https://docs.gullylabs.xyz. API docs: (live value)/api. SDK: https://github.com/gully-labs/sdk. Widget: https://gullylabs.xyz/widget. Changelog: (live value)/changelog. Status: https://gullylabs.xyz/status. Services: https://gullylabs.xyz/services. About: https://gullylabs.xyz/about. Ecosystem: https://gullylabs.xyz/ecosystem. Partners: https://gullylabs.xyz/partners. Blog: https://blog.gullylabs.xyz. Pricing: https://gullylabs.xyz/pricing. Zayden: https://gullylabs.xyz/ask. Holder Map: https://gullylabs.xyz/holders. Gully Labs App: https://app.gullylabs.xyz/. Gully Score: https://gullylabs.xyz/score. Roadmap: https://docs.gullylabs.xyz/roadmap. L3 roadmap: https://docs.gullylabs.xyz/roadmap-l3. Every link in one place: https://gullylabs.xyz/links. For project enquiries use the contact form on https://gullylabs.xyz/services.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "text": "Where to find Gully Labs. X: https://x.com/Gully_Labs. GitHub: https://github.com/gully-labs. Telegram: https://t.me/GullyLabsNews. TelegramBot: https://t.me/GullyLabsBot. YouTube: https://www.youtube.com/@Gully_Labs. TikTok: https://www.tiktok.com/@gully_labs. Facebook: https://www.facebook.com/gullylabsllc. Medium: https://medium.com/@labsgully. Stock tracker: https://gullylabs.xyz/tracker. Holder Map: https://askzayden.xyz/x/holders. Swap: https://gullylabs.xyz/tracker/robinhood/NVDA#swap. Alerts: https://gullylabs.xyz/#alerts. Gully Analytics: https://gullylabs.xyz/analytics. Morion: https://morionhq.xyz/. Gully Security: https://gullysecurity.xyz/. Railhaus: https://railhaus.xyz/. Gully Pay: https://tendrahq.xyz/. All projects: https://gullylabs.xyz/projects. Docs: https://docs.gullylabs.xyz. API docs: (live value)/api. SDK: https://github.com/gully-labs/sdk. Widget: https://gullylabs.xyz/widget. Changelog: (live value)/changelog. Status: https://gullylabs.xyz/status. Services: https://gullylabs.xyz/services. About: https://gullylabs.xyz/about. Ecosystem: https://gullylabs.xyz/ecosystem. Partners: https://gullylabs.xyz/partners. Blog: https://blog.gullylabs.xyz. Pricing: https://gullylabs.xyz/pricing. Zayden: https://gullylabs.xyz/ask. Holder Map: https://gullylabs.xyz/holders. Gully Labs App: https://app.gullylabs.xyz/. Gully Score: https://gullylabs.xyz/score. Roadmap: https://docs.gullylabs.xyz/roadmap. L3 roadmap: https://docs.gullylabs.xyz/roadmap-l3. Every link in one place: https://gullylabs.xyz/links. For project enquiries use the contact form on https://gullylabs.xyz/services.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "b33b0edf6fb3",
@@ -2888,8 +2879,8 @@
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy#s10",
    "section": "When we share your information",
-   "text": "We don’t sell personal data or share it for advertising. These services see some of it because they carry, host or power what you use: Cloudflare (DNS, network, TLS and firewall) carries all traffic to our sites, so it sees your IP address and requests, and tells our server your country. OVHcloud hosts the servers our sites, data and backups live on. Anthropic and, when switched on, Voyage AI: Zayden questions, as above. Anthropic also reviews the code of Gully Security scans. Etherscan, Blockscout, Sourcify, GitHub and the npm registry: the contract, repository or dependency list a Gully Security scan or a Gully Score reads, as above. Blockscout, Moralis, dRPC and other public node providers, and launchpad APIs: token addresses for the Holder Map, as above. We read transactions, balances and ENS names through public RPC endpoints, which can include your address. Your wallet talks to its own nodes. Telegram: everything you send to or receive from the bot. Wallet and swap services you choose to use: WalletConnect when you connect a wallet that way, LI.FI in the swap widget, and Jupiter for Solana swaps (it receives your public key). Addresses you give us: alert, store and partner launch webhooks are sent to the URLs you set. Where we publish: our pages link to Gully Labs on X, YouTube, TikTok, Facebook, Medium, GitHub and Telegram. They are plain links: nothing from those platforms loads on our pages, and their own policies apply once you visit them.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "text": "We don’t sell personal data or share it for advertising. These services see some of it because they carry, host or power what you use: Cloudflare (DNS, network, TLS and firewall) carries all traffic to our sites, so it sees your IP address and requests, and tells our server your country. OVHcloud hosts the servers our sites, data and backups live on. Anthropic and, when switched on, Voyage AI: Zayden questions, as above. Anthropic also reviews the code of Gully Security scans. Etherscan, Blockscout, Sourcify, GitHub and the npm registry: the contract, repository or dependency list a Gully Security scan or a Gully Score reads, as above. Blockscout, Moralis, dRPC and other public node providers, and launchpad APIs: token addresses for the Holder Map, as above. We read transactions, balances and ENS names through public RPC endpoints, which can include your address. Your wallet talks to its own nodes. Telegram: everything you send to or receive from the bot. Wallet and swap services you choose to use: WalletConnect when you connect a wallet that way, and RouterHouse, the Gully Labs routing service, for swaps and bridges on every chain including Solana. RouterHouse receives your wallet address or public key, the tokens, amounts and chains of the swap you ask for, so it can quote and build the transaction. Where RouterHouse routes a swap or bridge through Relay, Relay receives the transaction details it needs to carry it out.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "7f0e937c199b",
@@ -2897,8 +2888,8 @@
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy#s10",
    "section": "When we share your information",
-   "text": "on X, YouTube, TikTok, Facebook, Medium, GitHub and Telegram. They are plain links: nothing from those platforms loads on our pages, and their own policies apply once you visit them. We access or disclose data only to provide what you asked for, to help with a support case you raise, to investigate or stop abuse of the services, when the law requires it (we tell you before we answer a request about you unless the law forbids it), or to a buyer if Gully Labs is sold, under this policy. We may use aggregated, de-identified figures (such as visit counts) for any purpose.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "ask for, so it can quote and build the transaction. Where RouterHouse routes a swap or bridge through Relay, Relay receives the transaction details it needs to carry it out. Addresses you give us: alert, store and partner launch webhooks are sent to the URLs you set. Where we publish: our pages link to Gully Labs on X, YouTube, TikTok, Facebook, Medium, GitHub and Telegram. They are plain links: nothing from those platforms loads on our pages, and their own policies apply once you visit them. We access or disclose data only to provide what you asked for, to help with a support case you raise, to investigate or stop abuse of the services, when the law requires it (we tell you before we answer a request about you unless the law forbids it), or to a buyer if Gully Labs is sold, under this policy. We may use aggregated, de-identified figures (such as visit counts) for any purpose.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "a5f830ea694a",
@@ -3185,8 +3176,8 @@
    "title": "Terms of Service",
    "url": "https://gullylabs.xyz/terms#s13",
    "section": "Swaps and third-party protocols",
-   "text": "Where we show a swap, it is a window onto third-party protocols (LI.FI routes and, for Solana, Jupiter). Your wallet signs and sends the transaction to those protocols; Gully Labs does not execute, route, hold or settle it, and is not your broker or exchange. Quotes, prices, slippage, fees and outcomes are theirs, and the token issuer’s own terms apply to the token. Read the risk notice before you swap.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "Where we show a swap or a bridge, it is routed by RouterHouse, the Gully Labs routing service, across third-party protocols and venues (for example Uniswap, PancakeSwap or Relay). Your wallet signs and sends the transaction itself; Gully Labs never holds your tokens and is not your broker or exchange. On EVM chains Gully Labs charges a fee of 0.3 % of the swap, shown in the quote before you sign and paid to the Gully Labs treasury. Solana swaps carry no Gully Labs fee. Prices, slippage, the venues’ own fees and outcomes come from those protocols, and the token issuer’s own terms apply to the token. Read the risk notice before you swap.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "f7cfcd848df6",
@@ -3464,8 +3455,8 @@
    "title": "Roadmap: the Gully L3 spec",
    "url": "https://github.com/gully-labs/website/blob/main/ops/l3/SPEC.md#6-explorer-chain-kit",
    "section": "6. Explorer: Chain Kit",
-   "text": "Chain Kit is Gully Explorer (a static Vite/React app) reading the chain's RPC and a per-chain gully-indexer (Ponder). It is hard-wired to Gully Chain (485590) today; per-chain config is tracked in gully-labs/gully-explorer. Blockscout (and its Postgres/backend/frontend/Redis stack) is no longer planned (2026-10-28). Served through gully-web on explorer.devnet.gullylabs.xyz (S1) and explorer.gullylabs.xyz (S2) the way the blog is forwarded (server/blog.mjs), never on a public host port. Hyperlane messages are shown by Hyperlane's own explorer once the chain is in the registry; Chain Kit shows the Mailbox Dispatch/Process events like any contract.",
-   "updatedAt": "2026-10-28T20:43:00.160Z"
+   "text": "Chain Kit is Gully Explorer (a static Vite/React app) reading the chain's RPC and a per-chain gully-indexer (Ponder). It was hard-wired to the retired Gully Chain testnet (485590); per-chain config is tracked in gully-labs/gully-explorer. Blockscout (and its Postgres/backend/frontend/Redis stack) is no longer planned (2026-10-28). Served through gully-web on explorer.devnet.gullylabs.xyz (S1) and explorer.gullylabs.xyz (S2) the way the blog is forwarded (server/blog.mjs), never on a public host port. Hyperlane messages are shown by Hyperlane's own explorer once the chain is in the registry; Chain Kit shows the Mailbox Dispatch/Process events like any contract.",
+   "updatedAt": "2026-12-22T01:29:17.973Z"
   },
   {
    "id": "51cb9c8184f0",
@@ -3922,8 +3913,8 @@
    "title": "In-page stock token swaps (Tracker)",
    "url": "https://docs.gullylabs.xyz/swaps",
    "section": "In-page stock token swaps",
-   "text": "In-page stock token swaps is part of Tracker. Status: live now. Lets a visitor swap into or out of a stock token from its page, routed by LI.FI on Robinhood Chain and BNB Chain and by Jupiter on Solana. The visitor's own wallet signs everything. Solana quotes and swap transactions go through GET /api/solana/jupiter/quote and POST /api/solana/jupiter/swap; the server returns an unsigned transaction and holds no key. A region check (GET /api/geo, from Cloudflare's CF-IPCountry header) can close the swap card; the list is in server/geo.mjs.",
-   "updatedAt": "2026-10-19T01:11:03.920Z",
+   "text": "In-page stock token swaps is part of Tracker. Status: live now. Lets a visitor swap into or out of a stock token from its page, routed by RouterHouse on Robinhood Chain, BNB Chain and Solana, with its fair-price check on stock tokens. The visitor's own wallet signs everything. Quotes and orders come from api.routerhouse.xyz (/v1/quote, /v1/order); the card checks each order calls only the RouterHouse router with exact-amount approvals before the wallet is asked. Gully Labs fee on Robinhood Chain and BNB Chain: VITE_ROUTERHOUSE_FEE_BPS to the Gully Labs treasury Safe; none on Solana. A region check (GET /api/geo, from Cloudflare's CF-IPCountry header) can close the swap card; the list is in server/geo.mjs.",
+   "updatedAt": "2026-12-22T01:29:17.973Z",
    "feature": "tracker-swaps",
    "status": "live"
   },
@@ -3933,8 +3924,8 @@
    "title": "Solana xStocks coverage (Tracker)",
    "url": "https://docs.gullylabs.xyz/solana",
    "section": "Solana xStocks coverage",
-   "text": "Solana xStocks coverage is part of Tracker. Status: live now. Extends the tracker to Solana xStocks, with the Holder Map, Solana Pay payments and Jupiter swaps on the same chain. 49 xStocks are followed (those with a DEX pool of at least $1,000 per DexScreener, server/data/solana-stocks.json). Gully Pay accepts SOL, USDC and USDT on Solana.",
-   "updatedAt": "2026-10-19T01:11:03.920Z",
+   "text": "Solana xStocks coverage is part of Tracker. Status: live now. Extends the tracker to Solana xStocks, with the Holder Map, Solana Pay payments and RouterHouse swaps on the same chain. 49 xStocks are followed (those with a DEX pool of at least $1,000 per DexScreener, server/data/solana-stocks.json). Gully Pay accepts SOL, USDC and USDT on Solana.",
+   "updatedAt": "2026-12-22T01:29:17.973Z",
    "feature": "tracker-solana",
    "status": "live"
   },
@@ -4126,13 +4117,13 @@
    "status": "live"
   },
   {
-   "id": "7e7b837b674e",
+   "id": "3a2457c31855",
    "source": "Features",
-   "title": "AI Security Scan (Gully Security)",
+   "title": "Security Scan (Gully Security)",
    "url": "https://gullylabs.xyz/security",
-   "section": "AI Security Scan",
-   "text": "AI Security Scan is part of Gully Security. Status: live now. A self-serve automated scan of a deployed contract, a Solidity repository, an upload or a web2 codebase. It is an AI review only until the static-tools worker runs, and is never called an audit. Inputs: deployed address, GitHub repo and commit, uploaded file, or web2 repo (checklist mode). Chains: Ethereum, Base, Arbitrum, OP Mainnet, BNB Chain, Polygon, Avalanche, Sepolia and Base Sepolia (server/security/chains.mjs). Price $85 per scan beyond the monthly allowance (SECURITY.scan.priceUsd); free scans a month: Free 1, Pro 3, Business 10; up to 2 active scans; uploads up to 2,000,000 bytes (server/plans.mjs). Every report is labelled \"AI review only — static tools unavailable\" and every finding has verifiedByHuman false. No refunds: a paid scan that fails gives the workspace a re-run credit, spent after the free quota and before the price; terms at https://gullylabs.xyz/legal/scan-terms. Live scanner status (AI review, static tools, queue) at GET /api/security/engine, shown at checkout and on /security; a sample report on a fictional contract at https://gullylabs.xyz/security/sample.",
-   "updatedAt": "2026-11-25T18:50:21.763Z",
+   "section": "Security Scan",
+   "text": "Security Scan is part of Gully Security. Status: live now. A self-serve automated scan of a deployed contract, a Solidity repository, an upload or a web2 codebase. What it can run right now is shown live at https://gullysecurity.xyz/engine. It is never called an audit. Inputs: deployed address, GitHub repo and commit, uploaded file, or web2 repo (checklist mode). Chains: Ethereum, Base, Arbitrum, OP Mainnet, BNB Chain, Polygon, Avalanche, Sepolia and Base Sepolia (server/security/chains.mjs). Price $85 per scan beyond the monthly allowance (SECURITY.scan.priceUsd); free scans a month: Free 1, Pro 3, Business 10; up to 2 active scans; uploads up to 2,000,000 bytes (server/plans.mjs). Every report names the checks that ran and those that did not, and every finding has verifiedByHuman false. No refunds: a paid scan that fails gives the workspace a re-run credit, spent after the free quota and before the price; terms at https://gullylabs.xyz/legal/scan-terms. Live scanner status (AI review, static tools, queue) at GET /api/security/engine, shown at checkout and on /security; a sample report on a fictional contract at https://gullylabs.xyz/security/sample.",
+   "updatedAt": "2026-12-22T01:29:17.973Z",
    "feature": "security-ai-scan",
    "status": "live"
   },
@@ -4912,8 +4903,8 @@
    "title": "Live board and product launcher (Gully Labs)",
    "url": "https://gullylabs.xyz/projects",
    "section": "Live board and product launcher",
-   "text": "Live board and product launcher is part of Gully Labs. Status: live now. Shows every Gully product as one compact card with its live state, and a live board with surfaces up, Gully Quests and the networks Gully Pay and Railhaus serve. GET /api/hub probes every public Gully surface once a minute from the server and caches the answer for 60 seconds (server/hub.mjs). New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Morion Safe (safe.morionhq.xyz), Zayden (gullyai.xyz and its API), and the Gully Pay admin. A surface still being set up reads \"coming\" until it answers 200; it is never shown as up or down before that. The same board appears on gullylabs.xyz, /projects and the Gully Labs App (app.gullylabs.xyz).",
-   "updatedAt": "2026-12-19T12:03:57.042Z",
+   "text": "Live board and product launcher is part of Gully Labs. Status: live now. Shows every Gully product as one compact card with its live state, and a live board with surfaces up, Gully Quests and the networks Gully Pay and Railhaus serve. GET /api/hub probes every public Gully surface once a minute from the server and caches the answer for 60 seconds (server/hub.mjs). New surfaces are checked too: the Gully Street feed, the copy trading engine (copy.kre8.fun), Morion Safe (safe.morionhq.xyz), Zayden (askzayden.xyz and its API), and the Tendra admin. A surface still being set up reads \"coming\" until it answers 200; it is never shown as up or down before that. The same board appears on gullylabs.xyz, /projects and the Gully Labs App (app.gullylabs.xyz).",
+   "updatedAt": "2026-12-22T01:29:17.973Z",
    "feature": "gully-labs-live-board",
    "status": "live"
   },
@@ -4934,8 +4925,8 @@
    "title": "Roadmap: Zayden API (Zayden), not available yet",
    "url": "https://gullylabs.xyz/products",
    "section": "Zayden API (building)",
-   "text": "Zayden API (Zayden) is being built and is NOT available yet: coming soon, with no date. Do not tell anyone they can use it today. An OpenAI-compatible API for the gully-ai model at ai.gullylabs.xyz/v1, documented at gullyai.xyz/docs; it goes live when the GPU server arrives. Base URL https://ai.gullylabs.xyz/v1, model gully-ai, with chat completions, streaming, /v1/models and /v1/usage. The site shows the API as coming until ai.gullylabs.xyz/healthz answers 200 (server/hub.mjs).",
-   "updatedAt": "2026-12-19T09:51:07.833Z",
+   "text": "Zayden API (Zayden) is being built and is NOT available yet: coming soon, with no date. Do not tell anyone they can use it today. An OpenAI-compatible API for Zayden at api.askzayden.xyz, documented at docs.askzayden.xyz; paid API sales open once Zayden has its own Safe. Base URL https://api.askzayden.xyz/v1, with an API key; chat completions, streaming, /v1/models and /v1/usage. The site shows the API as coming until api.askzayden.xyz/healthz answers 200 (server/hub.mjs); paid keys are sold only once Zayden has its own Safe.",
+   "updatedAt": "2026-12-22T01:29:17.973Z",
    "feature": "gully-ai-api",
    "status": "building"
   }

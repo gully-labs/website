@@ -361,61 +361,173 @@
   "header": [
    [
     "/projects",
-    "Projects"
+    "All projects"
+   ],
+   [
+    "https://docs.gullylabs.xyz/",
+    "Docs"
+   ],
+   [
+    "/downloads",
+    "Downloads"
+   ],
+   [
+    "/ai-tools",
+    "AI tools"
+   ],
+   [
+    "/widget",
+    "Widget"
+   ],
+   [
+    "/partners",
+    "Partners"
    ],
    [
     "/services",
     "Services"
    ],
    [
-    "/tracker",
-    "Tracker"
+    "/about",
+    "About"
    ],
    [
-    "https://app.gullylabs.xyz",
-    "App"
+    "https://team.gullylabs.xyz/",
+    "Teams"
    ],
    [
-    "https://docs.gullylabs.xyz",
-    "Docs"
+    "/pricing",
+    "Pricing"
    ],
    [
-    "https://blog.gullylabs.xyz",
+    "/ecosystem",
+    "Ecosystem"
+   ],
+   [
+    "https://blog.gullylabs.xyz/",
     "Blog"
    ],
    [
+    "https://github.com/gully-labs",
+    "GitHub"
+   ],
+   [
+    "https://x.com/Gully_Labs",
+    "X"
+   ],
+   [
+    "/ask",
+    "Ask Zayden"
+   ],
+   [
+    "https://status.gullylabs.xyz/",
+    "Status"
+   ],
+   [
+    "mailto:team@gullylabs.xyz",
+    "Email us"
+   ],
+   [
     "/services#contact",
-    "Contact"
+    "Project enquiry"
+   ],
+   [
+    "mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz",
+    "Report a problem"
+   ],
+   [
+    "https://t.me/GullyLabsNews",
+    "Telegram news"
+   ],
+   [
+    "https://t.me/GullyLabsBot",
+    "Telegram bot"
    ]
   ],
   "headerHome": [
    [
     "/projects",
-    "Projects"
+    "All projects"
+   ],
+   [
+    "https://docs.gullylabs.xyz/",
+    "Docs"
+   ],
+   [
+    "/downloads",
+    "Downloads"
+   ],
+   [
+    "/ai-tools",
+    "AI tools"
+   ],
+   [
+    "/widget",
+    "Widget"
+   ],
+   [
+    "/partners",
+    "Partners"
    ],
    [
     "/services",
     "Services"
    ],
    [
-    "/tracker",
-    "Tracker"
+    "/about",
+    "About"
    ],
    [
-    "https://app.gullylabs.xyz",
-    "App"
+    "https://team.gullylabs.xyz/",
+    "Teams"
    ],
    [
-    "https://docs.gullylabs.xyz",
-    "Docs"
+    "/pricing",
+    "Pricing"
    ],
    [
-    "https://blog.gullylabs.xyz",
+    "/ecosystem",
+    "Ecosystem"
+   ],
+   [
+    "https://blog.gullylabs.xyz/",
     "Blog"
    ],
    [
+    "https://github.com/gully-labs",
+    "GitHub"
+   ],
+   [
+    "https://x.com/Gully_Labs",
+    "X"
+   ],
+   [
+    "/ask",
+    "Ask Zayden"
+   ],
+   [
+    "https://status.gullylabs.xyz/",
+    "Status"
+   ],
+   [
+    "mailto:team@gullylabs.xyz",
+    "Email us"
+   ],
+   [
     "/services#contact",
-    "Contact"
+    "Project enquiry"
+   ],
+   [
+    "mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz",
+    "Report a problem"
+   ],
+   [
+    "https://t.me/GullyLabsNews",
+    "Telegram news"
+   ],
+   [
+    "https://t.me/GullyLabsBot",
+    "Telegram bot"
    ]
   ],
   "footer": [
@@ -525,8 +637,8 @@
       "Railhaus"
      ],
      [
-      "/products/holders",
-      "HolderMaps"
+      "https://askzayden.xyz/x/holders",
+      "Holder Map"
      ],
      [
       "/products/security",
@@ -585,7 +697,7 @@
   ],
   "/projects": [
    "Projects: everything else we build · Gully Labs",
-   "Every Gully Labs project, read live: Gully Core, kre8, Swoop Ads, Cairn, Gully Pay, Oriden, Railhaus, HolderMaps, Gully Security and more."
+   "Every Gully Labs project, read live: Gully Core, kre8, Swoop Ads, Cairn, Gully Pay, Oriden, Railhaus, Gully Security and more."
   ],
   "/downloads": [
    "Downloads: every Gully app, plugin and package · Gully Labs",
@@ -645,7 +757,7 @@
   ],
   "/legal": [
    "Legal: Terms and Privacy · Gully Labs",
-   "The Terms of Service and Privacy Policy of every Gully Labs product in one place: Gully Labs, HolderMaps, kre8.fun, Gully Pay and more."
+   "The Terms of Service and Privacy Policy of every Gully Labs product in one place: Gully Labs, kre8.fun, Gully Pay and more."
   ],
   "/links": [
    "Links · Gully Labs",
@@ -688,8 +800,8 @@
    "One key for every network: the node control plane and RPC gateway behind every Gully chain. Live charts, features, pricing and FAQ on this page."
   ],
   "/products/holders": [
-   "HolderMaps · Gully Labs",
-   "Who really holds a token: bubble maps, wallet clusters and deep checks. Live charts, features, pricing and FAQ on this page."
+   "Holder Map · Gully Labs",
+   "Who really holds a token: bubble maps and wallet clusters, now in Zayden. Live charts, features, pricing and FAQ on this page."
   ],
   "/products/security": [
    "Gully Security · Gully Labs",
@@ -1979,10 +2091,10 @@
    ]
   },
   "holders": {
-   "name": "HolderMaps",
-   "line": "Who really holds a token: bubble maps, wallet clusters and deep checks.",
-   "url": "https://holdermaps.xyz",
-   "urlLabel": "holdermaps.xyz",
+   "name": "Holder Map",
+   "line": "Who really holds a token: bubble maps and wallet clusters, now in Zayden.",
+   "url": "https://askzayden.xyz/x/holders",
+   "urlLabel": "askzayden.xyz/x/holders",
    "cta": null,
    "cta2": null,
    "docs": "https://docs.gullylabs.xyz/holder-map",
@@ -2002,8 +2114,8 @@
      "d": "Bundled buys, snipers, the deployer’s record and liquidity, scored part by part."
     },
     {
-     "t": "Deep check",
-     "d": "Funding trace and shared-funder clusters in one report."
+     "t": "Clusters",
+     "d": "Wallets funded from the same source, grouped in one view."
     },
     {
      "t": "Embed and API",
@@ -2021,17 +2133,17 @@
     ],
     [
      "Go deeper",
-     "Run a Deep check or set cluster alerts."
+     "Open the map in Zayden."
     ]
    ],
-   "price": "Plans and fees are published on holdermaps.xyz, in USD.",
+   "price": "Plans and fees are published on askzayden.xyz/x/holders, in USD.",
    "faq": [
     [
      "Which chains?",
      "Robinhood Chain, BNB Chain, Base, HyperEVM and Solana."
     ],
     [
-     "Does HolderMaps work on Morion?",
+     "Does Holder Map work on Morion?",
      "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
     ]
    ]
@@ -2285,7 +2397,7 @@
      "d": "Launchpads, DEXes and stock markets on the shared core, with no contracts to deploy."
     },
     {
-     "t": "Checked by HolderMaps",
+     "t": "Holder Map in Zayden",
      "d": "Every launch can be mapped and health-checked."
     },
     {
@@ -2356,10 +2468,6 @@
   [
    "Railhaus",
    "https://railhaus.xyz"
-  ],
-  [
-   "HolderMaps",
-   "https://holdermaps.xyz"
   ],
   [
    "Gully Security",
@@ -2780,15 +2888,6 @@
     "href": "/products/rpc"
    },
    {
-    "key": "holdermaps",
-    "name": "HolderMaps",
-    "line": "Who really holds a token? Bubble maps, read live.",
-    "icon": "/brand/hub/icons/holdermaps.png",
-    "label": "Live",
-    "fact": "Six chains",
-    "href": "/products/holders"
-   },
-   {
     "key": "security",
     "name": "Gully Security",
     "line": "Review. Validate. Defend.",
@@ -3069,7 +3168,7 @@
        "Telegram bot + Mini App: The tracker, new launches and gap alerts in Telegram"
       ],
       [
-       "https://holdermaps.xyz/",
+       "https://askzayden.xyz/x/holders",
        "Holder Map: Who really holds a token: clusters, bundled buys, a health score"
       ],
       [
@@ -3943,7 +4042,7 @@
       "Launch plan and contracts",
       "Gully Core launch",
       "Quests campaign with reward pools",
-      "HolderMaps health checks"
+      "Holder Map health checks"
      ],
      "links": [
       [
@@ -5274,7 +5373,7 @@
       ],
       [
        "/products/holders",
-       "HolderMaps: Who really holds a token: bubble maps, wallet clusters and deep checks."
+       "Holder Map: Who really holds a token: bubble maps and wallet clusters, now in Zayden."
       ],
       [
        "/products/security",
@@ -5356,38 +5455,66 @@
    ]
   },
   "/downloads": {
-   "h1": "Every Gully download in one place.",
+   "h1": "Every download in one place.",
    "sections": [
+    {
+     "h": "Gully Labs",
+     "level": 2,
+     "p": [],
+     "list": [
+      "@gullylabs/widgets: npm i @gullylabs/widgets. Version 0.3.1."
+     ],
+     "links": [],
+     "qa": []
+    },
     {
      "h": "Gully Core",
      "level": 2,
      "p": [],
      "list": [
-      "@gullylabs/core-sdk: Typed client for Gully Core pools, vaults, locks and fees on every Gully Core chain. Version 0.3.1.",
-      "@gullylabs/core-cli: Swap, pool, liquidity and fee commands from your terminal. Version 0.3.1.",
-      "@gullylabs/create-core-app: Scaffold a launchpad or DEX site on Gully Core. Version 0.3.1."
+      "@gullycore/sdk: npm i @gullycore/sdk. Version 0.6.1.",
+      "@gullycore/connect: npm i @gullycore/connect. Version 0.2.3.",
+      "@gullycore/widgets: npm i @gullycore/widgets. Version 0.4.2.",
+      "@gullycore/create-app: npm create @gullycore/app. Version 0.6.2.",
+      "@gullycore/cli: npx @gullycore/cli. Version 0.8.2."
      ],
      "links": [],
      "qa": []
     },
     {
-     "h": "Gully Chain and bridge",
+     "h": "kre8",
      "level": 2,
      "p": [],
      "list": [
-      "@gullylabs/chain: Chain definitions and helpers for Gully Chain. Version 0.3.1."
+      "@kre8fun/embed: npm i @kre8fun/embed. Version 0.2.0.",
+      "@gullylabs/kre8-embed: npm i @gullylabs/kre8-embed. Version 0.2.0."
      ],
      "links": [],
      "qa": []
     },
     {
-     "h": "Oriden and Gully Pay",
+     "h": "Oriden",
      "level": 2,
      "p": [],
      "list": [
-      "@gullylabs/id: Sign in with Oriden. Version 0.1.0.",
-      "@gullylabs/pay: Accept payments through Gully Pay. Version 0.1.1.",
-      "Gully Lens for Chrome: coming soon. Explain a transaction, contract or signature in plain words before you sign. Read-only."
+      "@oriden/sdk: npm i @oriden/sdk. Version 0.4.1.",
+      "@oriden/wallet: npm i @oriden/wallet. Version 0.4.1.",
+      "@oriden/authjs: npm i @oriden/authjs. Version 0.1.1.",
+      "@gullylabs/id: npm i @gullylabs/id. Version 0.4.1.",
+      "@gullylabs/wallet: coming soon. The @gullylabs/wallet package for Oriden, installed from npm.",
+      "create-oriden-app: coming soon. The create-oriden-app package for Oriden, installed from npm.",
+      "create-gully-app: coming soon. The create-gully-app package for Oriden, installed from npm."
+     ],
+     "links": [],
+     "qa": []
+    },
+    {
+     "h": "Tendra",
+     "level": 2,
+     "p": [],
+     "list": [
+      "@tendra/pay: npm i @tendra/pay. Version 0.2.1.",
+      "@gullylabs/pay: npm i @gullylabs/pay. Version 0.2.1."
      ],
      "links": [],
      "qa": []
@@ -5397,38 +5524,68 @@
      "level": 2,
      "p": [],
      "list": [
-      "Swoop Ads for WordPress: Swoop Spots and Swoop Check (a free human check) on your WordPress site. Install from the zip. Version 0.2.0.",
-      "Swoop Ads for Shopify: Theme extension for Shopify stores. Install from the zip. Version 0.2.0.",
-      "Tag Manager template and recipes: Google Tag Manager template plus Zapier and Make recipes. Version 0.1.0.",
-      "Postback verifiers: Check Swoop postback signatures in PHP, Node and Python. Version 0.1.0.",
-      "WordPress plugin directory: coming soon. One-click install and updates from the WordPress.org plugin directory."
+      "@swoopads/sdk: npm i @swoopads/sdk. Version 0.2.1.",
+      "@gullylabs/ads: npm i @gullylabs/ads. Version 0.2.1.",
+      "Swoop Ads for WordPress: Swoop Spots and Swoop Check (a free human check) on your WordPress site. Install from the zip.. Version 0.2.0.",
+      "Swoop Ads for Shopify: Theme extension for Shopify stores. Install from the zip.. Version 0.2.0.",
+      "Tag Manager template and recipes: Google Tag Manager template plus Zapier and Make recipes.. Version 0.1.0.",
+      "Postback verifiers: Check Swoop postback signatures in PHP, Node and Python.. Version 0.1.0."
      ],
      "links": [],
      "qa": []
     },
     {
-     "h": "kre8, kre8 Radio and kre8 Films",
+     "h": "Zayden",
      "level": 2,
      "p": [],
      "list": [
-      "kre8 for iPhone: coming soon. The kre8 app on your phone: watch, listen, tip and collect.",
-      "kre8 for Android: coming soon. The kre8 app on your phone: watch, listen, tip and collect.",
-      "kre8 Radio for iPhone: coming soon. Creator radio stations and live shows, with background play and CarPlay.",
-      "kre8 Radio for Android: coming soon. Creator radio stations and live shows, with background play and Android Auto.",
-      "kre8 Films for iPhone: coming soon. Creator premieres, members-only films and watch parties, with downloads to watch offline.",
-      "kre8 Films for Android and Android TV: coming soon. Creator premieres, members-only films and watch parties, on phones and TVs."
+      "@askzayden/mcp: npx @askzayden/mcp. Version 0.4.1.",
+      "Zayden for Chrome: coming soon. Zayden on Chrome, from Chrome Web Store.",
+      "Zayden for Edge: coming soon. Zayden on Edge, from Edge Add-ons.",
+      "Zayden for Firefox: coming soon. Zayden on Firefox, from Firefox Add-ons.",
+      "Zayden for iPhone and iPad: coming soon. Zayden on iPhone and iPad, from App Store.",
+      "Zayden for Android: coming soon. Zayden on Android, from Google Play.",
+      "Zayden for Windows: coming soon. Zayden on Windows, from Windows.",
+      "Zayden for Mac: coming soon. Zayden on Mac, from Mac."
      ],
      "links": [],
      "qa": []
     },
     {
-     "h": "Zayden and developer tools",
+     "h": "Gully Security",
      "level": 2,
      "p": [],
      "list": [
-      "Gully MCP server: coming soon. Read-only Gully Chain, Gully Core and docs tools for AI assistants such as Claude and Cursor.",
-      "Gully CLI: coming soon. One command line for Zayden, Gully Core, chain reads and docs.",
-      "Gully Dev Copilot for VS Code: coming soon. Explain code and contracts, draft tests and check an integration, inside your editor."
+      "@gullylabs/security: npm i @gullylabs/security. Version 0.2.1."
+     ],
+     "links": [],
+     "qa": []
+    },
+    {
+     "h": "Cairn",
+     "level": 2,
+     "p": [],
+     "list": [
+      "@cairnfeeds/sdk: coming soon. The @cairnfeeds/sdk package for Cairn, installed from npm.",
+      "@cairnfeeds/widgets: coming soon. The @cairnfeeds/widgets package for Cairn, installed from npm.",
+      "@cairnfeeds/contracts: coming soon. The @cairnfeeds/contracts package for Cairn, installed from npm."
+     ],
+     "links": [],
+     "qa": []
+    },
+    {
+     "h": "RouterHouse",
+     "level": 2,
+     "p": [],
+     "list": [
+      "@routerhouse/sdk: npm i @routerhouse/sdk. Version 0.4.3.",
+      "@routerhouse/mcp: npx @routerhouse/mcp. Version 0.3.0.",
+      "@routerhouse/react: npm i @routerhouse/react. Version 0.3.0.",
+      "@routerhouse/widget: npm i @routerhouse/widget. Version 0.3.0.",
+      "@routerhouse/react-native: npm i @routerhouse/react-native. Version 0.3.0.",
+      "routerhouse: npm i routerhouse. Version 0.3.0.",
+      "create-routerhouse: npm create routerhouse. Version 0.3.0.",
+      "@routerhouse/stealth: coming soon. The @routerhouse/stealth package for RouterHouse, installed from npm."
      ],
      "links": [],
      "qa": []
@@ -5953,7 +6110,7 @@
       ],
       [
        "/products/holders",
-       "HolderMaps"
+       "Holder Map"
       ]
      ],
      "qa": []
@@ -5961,7 +6118,7 @@
    ]
   },
   "/products/holders": {
-   "h1": "HolderMaps",
+   "h1": "Holder Map",
    "crumbs": [
     [
      "/projects",
@@ -5978,12 +6135,12 @@
      "list": [],
      "links": [
       [
-       "https://holdermaps.xyz",
-       "Open holdermaps.xyz"
+       "https://askzayden.xyz/x/holders",
+       "Open askzayden.xyz/x/holders"
       ],
       [
        "https://docs.gullylabs.xyz/holder-map",
-       "HolderMaps docs"
+       "Holder Map docs"
       ]
      ],
      "qa": []
@@ -5995,7 +6152,7 @@
      "list": [
       "Bubble maps: The biggest wallets as bubbles; links are shared funding and transfers.",
       "Launch health: Bundled buys, snipers, the deployer’s record and liquidity, scored part by part.",
-      "Deep check: Funding trace and shared-funder clusters in one report.",
+      "Clusters: Wallets funded from the same source, grouped in one view.",
       "Embed and API: A one-tag embed for launchpads and a public JSON API."
      ],
      "links": [],
@@ -6008,7 +6165,7 @@
      "list": [
       "Paste a token: Any contract on a supported chain.",
       "Read the map: Clusters, insiders and the launch checks.",
-      "Go deeper: Run a Deep check or set cluster alerts."
+      "Go deeper: Open the map in Zayden."
      ],
      "links": [],
      "qa": []
@@ -6025,7 +6182,7 @@
        "Robinhood Chain, BNB Chain, Base, HyperEVM and Solana."
       ],
       [
-       "Does HolderMaps work on Morion?",
+       "Does Holder Map work on Morion?",
        "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
       ]
      ]
@@ -6147,7 +6304,7 @@
       ],
       [
        "/products/holders",
-       "HolderMaps"
+       "Holder Map"
       ],
       [
        "/products",
@@ -6523,7 +6680,7 @@
      "list": [
       "One-step launch: A token and its pool in a single transaction, with a fee that opens high and falls to 1%.",
       "Your own site: Launchpads, DEXes and stock markets on the shared core, with no contracts to deploy.",
-      "Checked by HolderMaps: Every launch can be mapped and health-checked.",
+      "Holder Map in Zayden: Every launch can be mapped and health-checked.",
       "For outside builders: A flat 0.30% of every trade on pools you create, and nothing else.",
       "Its lineage: Built on PancakeSwap Infinity’s audited core."
      ],

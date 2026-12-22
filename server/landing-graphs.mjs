@@ -196,7 +196,7 @@ const MAPS = {
   wide: { vb: [926, 646], r: 34, rc: 47, spark: 3, t: [13, 23, 40], at: { id: [163, 114], pay: [451, 58], rpc: [740, 114], holdermaps: [785, 330], security: [622, 548], studio: [280, 548], ai: [118, 330], chain: [451, 300], core: [451, 548], kre8: [118, 548], multisig: [785, 548] } },
   tall: { vb: [360, 600], r: 24, rc: 32, spark: 2.4, t: [8, 15, 28], at: { id: [64, 62], pay: [180, 62], rpc: [296, 62], ai: [64, 216], chain: [180, 216], holdermaps: [296, 216], studio: [64, 376], core: [180, 376], security: [296, 376], kre8: [100, 530], multisig: [260, 530] } },
 }
-const EDGES = [['id', 'chain', 'live'], ['id', 'pay', 'plan'], ['id', 'rpc', 'plan'], ['pay', 'chain', 'live'], ['pay', 'rpc', 'plan'], ['rpc', 'chain', 'live'], ['chain', 'holdermaps', 'live'], ['chain', 'security', 'live'], ['chain', 'core', 'live'], ['chain', 'kre8', 'live'], ['chain', 'multisig', 'live']]
+const EDGES = [['id', 'chain', 'live'], ['id', 'pay', 'plan'], ['id', 'rpc', 'plan'], ['pay', 'chain', 'live'], ['pay', 'rpc', 'plan'], ['rpc', 'chain', 'live'], ['chain', 'security', 'live'], ['chain', 'core', 'live'], ['chain', 'kre8', 'live'], ['chain', 'multisig', 'live']]
 /** Rings on the kit palette; the logos carry each product's own colour. */
 const RING = '#6F8DDF'
 function curve(a, b, c, k = 18) {

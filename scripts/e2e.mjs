@@ -892,7 +892,7 @@ const shotFull = async (page, name) => {
 
 /** The standalone checkout frame: no site header, nav or footer; the kit's "Secured by Gully Pay" mark; noindex. */
 async function checkStandalone(page, label) {
-  check(`${label}: no site nav, Launch app or site footer`, (await page.getByRole('link', { name: /Launch app/ }).count()) === 0 && (await page.getByText('© 2026 GULLY LABS').count()) === 0 && (await page.getByRole('navigation', { name: 'Main' }).count()) === 0)
+  check(`${label}: no site nav, Launch app or site footer`, (await page.getByRole('link', { name: /Open app/ }).count()) === 0 && (await page.getByText('© 2026 GULLY LABS').count()) === 0 && (await page.getByRole('navigation', { name: 'Main' }).count()) === 0)
   check(`${label}: the footer says SECURED BY GULLY PAY with the shield and the kit mark`, (await page.locator('footer img[src="/brand/products/gullypay-mark.svg"]').count()) === 1 && (await page.getByRole('link', { name: /Secured by Gully Pay/ }).count()) === 1 && /SECURED BY/.test((await page.locator('footer').first().textContent()) ?? '') && !/POWERED BY/.test((await page.locator('footer').first().textContent()) ?? '') && (await page.locator('footer a svg.lucide-shield-check').count()) === 1)
   check(`${label}: the header carries the small Secured by Gully Pay seal`, (await page.locator('header').first().getByTestId('secured-by-small').count()) === 1)
   check(`${label}: non-custodial badge and legal links in a new tab`, (await page.getByText('Non-custodial').count()) >= 1 && (await page.locator('nav[aria-label="Legal"] a[target="_blank"]').count()) >= 2)
@@ -2658,7 +2658,7 @@ await step('analytics events', async () => {
   const ev = []
   const collect = async () => ev.push(...(await page.evaluate(() => window.__ev)))
   await page.goto(BASE + '/tracker')
-  const launch = page.locator('header a[aria-label="Launch app"]').first()
+  const launch = page.locator('header a[aria-label="Open app"]').first()
   await launch.waitFor()
   await launch.evaluate((a) => a.addEventListener('click', (e) => e.preventDefault()))
   await launch.click()
@@ -2742,7 +2742,7 @@ await step('analytics events', async () => {
   const dp = await dnt.newPage()
   await dp.goto(BASE + '/status')
   await dp.getByRole('heading', { name: /System status/i }).waitFor()
-  const dpLaunch = dp.locator('header a[aria-label="Launch app"]').first()
+  const dpLaunch = dp.locator('header a[aria-label="Open app"]').first()
   await dpLaunch.evaluate((a) => a.addEventListener('click', (e) => e.preventDefault()))
   await dpLaunch.click()
   check('analytics: Do Not Track sends nothing', (await dp.evaluate(() => window.__ev.length)) === 0, JSON.stringify(await dp.evaluate(() => window.__ev)))
@@ -2753,7 +2753,7 @@ await step('analytics events', async () => {
   const bw = watch(bp, 'analytics blocked')
   await bp.goto(BASE + '/status')
   await bp.getByRole('heading', { name: /System status/i }).waitFor()
-  const bpLaunch = bp.locator('header a[aria-label="Launch app"]').first()
+  const bpLaunch = bp.locator('header a[aria-label="Open app"]').first()
   await bpLaunch.evaluate((a) => a.addEventListener('click', (e) => e.preventDefault()))
   await bpLaunch.click()
   check('analytics: with the script blocked, Launch app still works', /app/.test((await bpLaunch.getAttribute('href')) ?? ''))
@@ -3289,7 +3289,7 @@ await step('design audit 4', async () => {
     const r = await page.evaluate(() => {
       const bar = document.querySelector('header > div')
       const shown = [...bar.querySelectorAll('a, button')].filter((e) => e.getBoundingClientRect().width > 0)
-      return { right: Math.round(Math.max(...shown.map((e) => e.getBoundingClientRect().right))), vw: document.documentElement.clientWidth, launch: shown.some((e) => /Launch app/.test(e.textContent)) }
+      return { right: Math.round(Math.max(...shown.map((e) => e.getBoundingClientRect().right))), vw: document.documentElement.clientWidth, launch: shown.some((e) => /Open app/.test(e.textContent)) }
     })
     check(`da4 header ${width}: Launch app is shown and nothing in the bar runs off the screen (right ${r.right} of ${r.vw})`, r.launch && r.right <= r.vw, JSON.stringify(r))
     // D4-7: no chart line is drawn with a pathLength dash on a non-scaling stroke (Chrome drew those lines only in part).

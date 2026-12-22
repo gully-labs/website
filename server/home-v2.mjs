@@ -3,22 +3,18 @@
 // Pure: the page from the board document (GET /api/labs/stats, server/labs-stats.mjs) and the resolved Company menu
 // (server/home-menu.mjs). Every figure is the board's own, with its source and read time; a figure that is not ok is a
 // word ("Not read", "Soon"), never 0 and never a sample. public/corp/home-v2.js draws the charts and refreshes every 60 s.
-// The header keeps the menu contract of the reach and nav gates (scripts/design/reach-check.mjs, nav-check.mjs):
-// header .nav .menu (Products, Stats, Company), header .acts, #drawer, [data-menu], [data-burger], #labs-boot.
+// The header is the shared site navigation (server/site-nav.mjs: Products, Build, Company, Help, All + Open app); it
+// keeps the menu contract of the reach and nav gates (scripts/design/reach-check.mjs, nav-check.mjs):
+// header .nav .menu, header .acts, #drawer, [data-menu], [data-burger], #labs-boot.
 // Styles: public/gully-v2 (the shared package, byte-identical) + public/corp/home-v2.css (tokens only, v2-system check).
+
+import { AREAS } from './home-menu.mjs'
+import { siteNav } from './site-nav.mjs'
 
 export const V2 = '/gully-v2/'
 const M = '/corp/marks/'
 const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty']
-export const GROUPS = [
-  { id: 'trade', name: 'Trade', icon: 'arrow-left-right' },
-  { id: 'pay', name: 'Pay', icon: 'credit-card' },
-  { id: 'identity', name: 'Identity', icon: 'fingerprint-pattern' },
-  { id: 'ai', name: 'AI', icon: 'sparkles' },
-  { id: 'chain', name: 'Chain', icon: 'layers' },
-  { id: 'data', name: 'Data', icon: 'radar' },
-  { id: 'creators', name: 'Creators', icon: 'users' },
-]
+export const GROUPS = AREAS.filter((a) => a.id !== 'more')
 /** Chain marks (official files in the v2 package, sha256 in its SHA256SUMS). onlight = a dark mark on the white disc. */
 export const CHAINS = {
   1: { name: 'Ethereum', file: 'ethereum.svg' },
@@ -67,24 +63,9 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
   const groups = GROUPS.filter((g) => ps.some((p) => p.group === g.id))
   const hero = ['routerhouse', 'gullypay', 'kre8', 'cairn'].map((id) => ps.find((p) => p.id === id)).filter(Boolean)
 
-  /* ---- header menus (contract of the reach and nav gates) */
-  const prodRow = (p, part) => {
-    const s = statusOf(p)
-    const inner = `${markImg(p, part ? 16 : 20, 'ib')}<span class="tx">${esc(p.name)}<small>${esc(s === 'renaming' && p.was ? `Was ${p.was} · ${p.line}` : p.line)}</small></span>${s !== 'live' ? chipOf(p) : ''}`
-    return p.link || p.link === undefined ? `<a class="${part ? 'part' : ''}" href="${esc(p.href)}" target="_blank" rel="noopener">${inner}</a>` : `<button class="mi${part ? ' part' : ''}" type="button" data-pick="${esc(p.id)}">${inner}</button>`
-  }
-  const prodMenu = (h) => [...GROUPS, { id: 'more', name: 'More from Gully Labs', icon: 'boxes' }].map((g) => {
-    const list = (doc?.products ?? products).map(live).filter((p) => p.group === g.id && !p.part)
-    return list.length ? `<div class="grp"><${h}>${icon(g.icon)}${esc(g.name)}</${h}>${list.map((p) => prodRow(p) + (doc?.products ?? products).map(live).filter((x) => x.part === p.id).map((x) => prodRow(x, true)).join('')).join('')}</div>` : ''
-  }).join('')
-  const STATS = [['volume', 'chart-line', 'Volume', 'Swaps and payments, 24 h, 7 d or 30 d'], ['locked', 'lock', 'Value locked', 'Pools on mainnets'], ['fees', 'scale', 'Fees', 'What the products earn, 30 d'], ['stack', 'activity', 'Live across chains', 'RouterHouse volume and chains']]
-  const statRows = STATS.map(([k, ic, t, s]) => `<button class="mi" type="button" data-goto="${k}"><span class="ib">${icon(ic)}</span><span class="tx">${t}<small>${s}</small></span></button>`).join('')
-  const coRow = (r) => {
-    const inner = `<span class="ib">${icon(r.icon)}</span><span class="tx">${esc(r.label)}<small>${esc(r.line)}</small></span>${r.status === 'soon' ? `<span class="chip soon">${icon('clock')}Soon</span>` : ''}`
-    return r.href ? `<a href="${esc(r.href)}"${r.ext ? ' target="_blank" rel="noopener"' : ''} data-reach="${esc(r.id)}">${inner}</a>` : `<span class="mi soon" role="note" aria-label="${esc(`${r.label}: soon. ${r.line}`)}" data-reach="${esc(r.id)}">${inner}</span>`
-  }
-  const coMenu = (h) => menu.map((g) => `<div class="grp"><${h}>${icon(g.icon)}${esc(g.title)}</${h}>${g.rows.map(coRow).join('')}</div>`).join('')
-  const X = 'https://x.com/Gully_Labs', APP = 'https://app.gullylabs.xyz/'
+  /* ---- header: the shared site navigation (server/site-nav.mjs; contract of the reach and nav gates) */
+  const nav = siteNav({ products: (doc?.products ?? products).map(live), home: true })
+  const X = 'https://x.com/Gully_Labs'
   const xMark = (w = 16) => `<img class="logo-d" src="${V2}assets/social/x-white.png" alt="" width="${w}" height="${w}"><img class="logo-l" src="${V2}assets/social/x-black.png" alt="" width="${w}" height="${w}">`
   const logo = (w, h) => `<img class="logo-d" src="${V2}assets/kit/logotype-reversed.svg" alt="Gully Labs" width="${w}" height="${h}"><img class="logo-l" src="${V2}assets/kit/logotype-color.svg" alt="Gully Labs" width="${w}" height="${h}">`
 
@@ -115,25 +96,15 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
   return `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head}
 <script src="${V2}theme-boot.js"></script>
 <link rel="preload" href="${V2}assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${V2}tokens.css"><link rel="stylesheet" href="${V2}assets/vendor/uPlot.min.css"><link rel="stylesheet" href="${V2}gl.css"><link rel="stylesheet" href="${V2}site.css"><link rel="stylesheet" href="/corp/home-v2.css">${analytics}</head>
+<link rel="stylesheet" href="${V2}tokens.css"><link rel="stylesheet" href="${V2}assets/vendor/uPlot.min.css"><link rel="stylesheet" href="${V2}gl.css"><link rel="stylesheet" href="${V2}site.css"><link rel="stylesheet" href="/corp/gnav.css"><link rel="stylesheet" href="/corp/home-v2.css">${analytics}</head>
 <body class="v2">
 <a class="sr skip" href="#main">Skip to content</a>
-<header class="gtop" data-top><div class="wrap">
+<div class="gn-frame" data-gn-frame="v2">${nav.sprite}<header class="gtop" data-top><div class="wrap gn-wrap">
   <a class="brand" href="/" aria-label="Gully Labs home">${logo(146, 26)}</a>
-  <ul class="nav">
-    <li><button type="button" aria-expanded="false" aria-controls="m1" data-menu="m1">${icon('boxes', 's16')}Products${icon('chevron-down', 'chev')}</button><div class="menu" id="m1" role="group" aria-label="Products" style="--cols:3"><div class="cols">${prodMenu('h4')}</div></div></li>
-    <li><button type="button" aria-expanded="false" aria-controls="m2" data-menu="m2">${icon('chart-line', 's16')}Stats${icon('chevron-down', 'chev')}</button><div class="menu" id="m2" role="group" aria-label="Stats" style="--cols:1"><div class="cols"><div class="grp">${statRows}</div></div></div></li>
-    <li><button type="button" aria-expanded="false" aria-controls="m3" data-menu="m3">${icon('briefcase', 's16')}Company${icon('chevron-down', 'chev')}</button><div class="menu" id="m3" role="group" aria-label="Company" style="--cols:2"><div class="cols">${coMenu('h4')}</div></div></li>
-  </ul>
-  <div class="acts">
-    <div data-theme-toggle data-compact></div>
-    <a class="btn icon ghost wide-only" href="${X}" target="_blank" rel="noopener" aria-label="Follow Gully Labs on X" title="Follow @Gully_Labs on X">${xMark()}</a>
-    <a class="btn primary wide-only" href="${APP}" target="_blank" rel="noopener">${icon('arrow-up-right', 's16')}Open app</a>
-    <button class="btn icon ghost burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Menu" data-burger>${icon('menu')}</button>
-  </div>
+  ${nav.nav}
+  <div class="acts">${nav.search}${nav.theme}${nav.action}${nav.burger}</div>
 </div></header>
-<nav class="drawer" id="drawer" data-drawer aria-label="Menu">${prodMenu('h3')}<div class="grp"><h3>${icon('chart-line')}Stats</h3>${statRows}</div>${coMenu('h3')}
-  <div class="cta"><a class="btn" href="${X}" target="_blank" rel="noopener">${xMark()}Follow @Gully_Labs on X</a><a class="btn primary" href="${APP}" target="_blank" rel="noopener">${icon('arrow-up-right', 's16')}Open app</a></div></nav>
+${nav.drawer}</div>
 <main id="main">
   <section class="wrap hero site-hero" id="about">
     <div>
@@ -189,7 +160,7 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
   <nav aria-label="Legal" class="legal"><a href="/terms">${icon('file-text', 's16')}Terms</a><a href="/privacy">${icon('lock', 's16')}Privacy</a><a href="/legal">${icon('scale', 's16')}Legal</a></nav></div></footer>
 ${doc ? `<script type="application/json" id="labs-boot">${json(slim(doc))}</script>` : ''}
 <script type="application/json" id="labs-hero">${json(hero.map((p) => ({ name: p.name, area: GROUPS.find((g) => g.id === p.group)?.name ?? '', mark: M + p.mark.dark })))}</script>
-<script src="${V2}assets/vendor/lucide-icons.js"></script><script src="${V2}assets/vendor/uPlot.iife.min.js"></script><script src="${V2}gl.js"></script><script src="${V2}site-nav.js"></script>
+<script src="${V2}assets/vendor/lucide-icons.js"></script><script src="${V2}assets/vendor/uPlot.iife.min.js"></script><script src="${V2}gl.js"></script><script src="/corp/gnav.js"></script>
 <script src="/corp/home-v2.js"></script>
 </body></html>`
 }

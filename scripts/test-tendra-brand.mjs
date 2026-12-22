@@ -146,7 +146,7 @@ test('server-drawn product page, /api/brands and the board, switch off then on',
   const off = render(undefined)
   const off2 = render('off')
   assert.equal(off.html, off2.html, 'unset and off draw the same page')
-  assert.ok(off.html.includes('Gully Pay') && !off.html.includes('Tendra'))
+  assert.ok(off.html.includes('Gully Pay') && !off.html.slice(off.html.indexOf('<main')).includes('Tendra'), 'the page itself (the shared menu above it names products from the registry)')
   assert.ok(off.html.includes(GULLY_PAY_TODAY.icon[0]))
   assert.equal(off.brand.name, 'Gully Pay')
   assert.equal(off.board.name, 'Tendra', 'the home shelf names Tendra with the switch off too (Shelf, 2026-12-18)')

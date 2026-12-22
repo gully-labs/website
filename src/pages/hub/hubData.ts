@@ -86,15 +86,6 @@ export const HUB_PRODUCTS: HubProduct[] = [
     links: [['Portal', 'https://app.railhaus.xyz'], ['Status', 'https://railhaus.xyz/status']],
   },
   {
-    key: 'holdermaps', name: 'HolderMaps', domain: 'holdermaps.xyz', url: 'https://holdermaps.xyz', page: 'holders', layer: 'data', status: 'live', color: '#FFD52E',
-    icon: I('holdermaps'),
-    line: 'Who really holds a token? Bubble maps, read live.',
-    about: 'Map any token’s holders on Robinhood Chain, BNB Chain, Base, HyperEVM or Solana: top wallets, linked clusters and launch health.',
-    live: ['Any-token holder maps on five chains', 'Replay, live updates, CSV export', 'Deep check: $9 per token'],
-    next: [],
-    links: [['Open a map', 'https://holdermaps.xyz']],
-  },
-  {
     key: 'security', name: 'Gully Security', domain: 'gullysecurity.xyz', url: 'https://gullysecurity.xyz', page: 'security', layer: 'data', status: 'live', color: '#F2B232',
     icon: I('security'),
     line: 'Review. Validate. Defend.',
@@ -118,9 +109,9 @@ export const HUB_PRODUCTS: HubProduct[] = [
     icon: I('ai'),
     line: 'Zayden, the Gully Labs assistant. It answers from the Gully docs for now.',
     about: 'Zayden is the Gully Labs assistant. Today it answers questions about every Gully product from their public docs, with sources, on askzayden.xyz, in the docs and in Telegram. Its own model is not connected yet, so there are no written answers and no model API for now.',
-    live: ['Zayden on askzayden.xyz and in the docs: answers from the docs, with sources', 'Telegram chat with @GullyLabsBot'],
+    live: ['Zayden on askzayden.xyz and in the docs: answers from the docs, with sources', 'Telegram chat with @GullyLabsBot', 'Holder Map: who holds a token'],
     next: ['Written answers from its own model', 'Gully MCP server, Gully CLI and Dev Copilot', 'Zayden Pro plan'],
-    links: [['Docs', 'https://askzayden.xyz/docs/']],
+    links: [['Docs', 'https://askzayden.xyz/docs/'], ['Holder Map', 'https://askzayden.xyz/x/holders']],
   },
 ]
 export const productOf = (k: ProductKey) => HUB_PRODUCTS.find((p) => p.key === k) as HubProduct
@@ -133,7 +124,6 @@ export const EDGES: [ProductKey, ProductKey, 'live' | 'plan', string][] = [
   ['pay', 'chain', 'plan', 'Payments on Morion when it opens'],
   ['pay', 'rpc', 'plan', 'Railhaus paid plans billed through Gully Pay'],
   ['rpc', 'chain', 'plan', 'Serves Morion when it opens'],
-  ['chain', 'holdermaps', 'plan', 'Holder maps of Morion tokens'],
   ['chain', 'security', 'plan', 'Security scans of Morion contracts'],
 ]
 export const JOURNEY: Record<'id' | 'pay' | 'chain', ProductKey[]> = { id: ['id'], pay: ['id', 'pay'], chain: ['id', 'pay', 'chain'] }
@@ -431,7 +421,7 @@ export function changes(prev: Seen | null, next: Seen, src: Sources): { title: s
   if (next.quest != null && prev.quest != null && next.quest > prev.quest) out.push({ title: 'Quest completed', text: `${next.quest - prev.quest} new on Gully Chain`, icon: 'check' })
   if (next.idAt && prev.idAt && next.idAt > prev.idAt) out.push({ title: 'New Oriden sign-in', text: `With ${METHOD[src.live?.id?.recent?.[0]?.method ?? ''] ?? 'a passkey or wallet'}`, icon: 'zap' })
   if (next.feedId && prev.feedId && next.feedId !== prev.feedId) out.push({ title: 'New on Gully Chain', text: `A ${src.live?.feed?.items?.[0]?.kind ?? 'transaction'} just landed on chain 485590`, icon: 'blocks' })
-  if (next.maps != null && prev.maps != null && next.maps > prev.maps) out.push({ title: 'Holder map opened', text: `${next.maps - prev.maps} new on HolderMaps today`, icon: 'activity' })
+  if (next.maps != null && prev.maps != null && next.maps > prev.maps) out.push({ title: 'Holder map opened', text: `${next.maps - prev.maps} new today`, icon: 'activity' })
   return out
 }
 

@@ -32,7 +32,7 @@ export const LAUNCH: LaunchItem[] = [
   { key: 'safe', name: 'Morion Safe', url: 'https://safe.morionhq.xyz', icon: Vault, line: 'Multisig wallets on Anubis and Kinetiq Elysium.', hub: ['safe'] },
   { key: 'pay', name: 'Gully Pay', url: 'https://tendrahq.xyz', icon: CircleDollarSign, line: 'Open sign-up, hosted checkout, x402 on five chains.', hub: ['pay', 'x402'] },
   { key: 'rpc', name: 'Railhaus', url: 'https://railhaus.xyz', icon: Server, line: 'One key for every network.', hub: ['rpc-site', 'rpc-gateway'] },
-  { key: 'holders', name: 'HolderMaps', url: 'https://holdermaps.xyz', icon: ScanSearch, line: 'Who holds a token: bubble maps and deep checks.', hub: ['holders'] },
+  { key: 'holders', name: 'Holder Map', url: 'https://askzayden.xyz/x/holders', icon: ScanSearch, line: 'Who holds a token: bubble maps, in Zayden.', hub: ['holders'] },
   { key: 'security', name: 'Gully Security', url: 'https://gullysecurity.xyz', icon: ShieldCheck, line: 'AI contract scans, monitors and reports.', hub: ['security'] },
   { key: 'ai', name: 'Zayden', url: 'https://askzayden.xyz', icon: Bot, line: 'Answers from public docs, with sources.', hub: ['gullyai'] },
   { key: 'studio', name: 'ICEKUT', url: 'https://icekut.xyz', icon: Gamepad2, line: 'Film, music and games from one studio. Coming soon.', hub: ['studio'] },
@@ -165,7 +165,6 @@ export function whatsNew(): NewItem[] {
     { product: 'Morion Safe', text: 'Multisig wallets on Anubis and Kinetiq Elysium', url: 'https://safe.morionhq.xyz', hub: ['safe'] },
     { product: 'Gully Pay', text: 'Open sign-up and hosted checkout; x402 on Base, Ethereum, BNB Chain and Solana', url: 'https://tendrahq.xyz', hub: ['pay', 'x402'] },
     { product: 'Gully Pay', text: 'Mobile apps', url: 'https://tendrahq.xyz', tag: 'in progress' },
-    { product: 'HolderMaps', text: 'Standalone app with the new design', url: 'https://holdermaps.xyz', hub: ['holders'] },
     { product: 'Zayden', text: 'Answers from public docs, with sources, on askzayden.xyz', url: 'https://askzayden.xyz', hub: ['gullyai'] },
     { product: 'ICEKUT', text: 'Film, music and games from one studio: first title in development', url: 'https://icekut.xyz', tag: 'coming' },
   ]

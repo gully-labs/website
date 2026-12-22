@@ -120,7 +120,7 @@ test('the page (v2, owner approval 2026-12-21): dark by default, Open app to app
   assert.deepEqual(inline.map((m) => m[0]), [], 'the CSP allows no inline scripts')
   assert.ok(!/Gully ID|Gully AI/.test(html))
   assert.ok(html.includes('href="https://app.gullylabs.xyz/"') && html.includes('href="https://x.com/Gully_Labs"'))
-  assert.equal((html.match(/data-theme-toggle/g) || []).length, 1, 'one theme toggle (the nav gate taps it)')
+  assert.equal((html.match(/data-gn-theme/g) || []).length, 1, 'one theme toggle (the nav gate taps it)')
 })
 
 test('owner 2026-12-20 (hub, hybrid A+B): every product the registry lists as active has a card on the shelf, each once', async () => {

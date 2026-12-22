@@ -67,7 +67,7 @@ export const SURFACES = [
   { key: 'rpc-site', group: 'labs', name: 'Railhaus', url: 'https://railhaus.xyz', probe: 'https://railhaus.xyz/status.json' },
   { key: 'rpc-app', group: 'labs', name: 'Railhaus app', url: 'https://app.railhaus.xyz' },
   { key: 'rpc-gateway', group: 'labs', name: 'Railhaus gateway', url: 'https://rpc.railhaus.xyz' },
-  { key: 'holders', group: 'labs', name: 'HolderMaps', url: 'https://holdermaps.xyz' },
+  { key: 'holders', group: 'labs', name: 'Holder Map', url: 'https://askzayden.xyz/x/holders' },
   { key: 'security', group: 'labs', name: 'Gully Security', url: 'https://gullysecurity.xyz' },
   { key: 'gullyai', group: 'labs', name: 'Zayden', url: 'https://askzayden.xyz' },
   // The model goes live when the GPU box arrives: until the gateway answers 200 it is "coming", not down.

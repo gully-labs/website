@@ -140,6 +140,7 @@ for (const { url } of entries) {
   if (!shell.includes('data-shell')) gaps.push('no pre-rendered body')
   for (const m of shell.matchAll(/<a href="([^"]*)"([^>]*)>(.*?)<\/a>/gs)) {
     const href = unescape(m[1])
+    if (/^(mailto|tel):/.test(href)) continue // an email or phone link is not a page
     if (!m[3].trim()) gaps.push(`a link with no text: ${href}`)
     if (/^https?:\/\//.test(href) && !href.startsWith(`${SITE}/`)) {
       if (!/target="_blank"/.test(m[2]) || !/rel="noopener noreferrer"/.test(m[2])) gaps.push(`external link not in a new tab: ${href}`)

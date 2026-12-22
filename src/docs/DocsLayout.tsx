@@ -66,7 +66,7 @@ const PRODUCT_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
   { label: 'Morion docs', href: 'https://docs.morionhq.xyz/', icon: Network },
   { label: 'Gully Pay docs', href: 'https://tendrahq.xyz/docs', icon: CircleDollarSign },
   { label: 'Railhaus docs', href: 'https://railhaus.xyz/docs/', icon: Server },
-  { label: 'HolderMaps', href: 'https://holdermaps.xyz/', icon: ScanSearch },
+  { label: 'Holder Map', href: 'https://askzayden.xyz/x/holders', icon: ScanSearch },
   { label: 'Gully Security', href: 'https://gullysecurity.xyz/', icon: ShieldCheck },
   { label: 'ICEKUT (coming soon)', href: 'https://icekut.xyz/', icon: Gamepad2 },
 ]

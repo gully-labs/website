@@ -223,7 +223,7 @@ export const PRODUCTS: ProductDef[] = [
   { key: 'rpc', name: 'Railhaus', url: 'https://railhaus.xyz', app: 'https://app.railhaus.xyz', docs: 'https://railhaus.xyz/docs/', icon: Server, blurb: 'Node control plane and RPC gateway for every Gully chain.' },
   // A Gully Labs service (no own domain or kit): grouped with Railhaus as infrastructure.
   { key: 'ipfs', name: 'Gully IPFS', url: 'https://docs.gullylabs.xyz/ipfs', icon: HardDrive, blurb: 'Our IPFS node and read-only gateway for Gully content: token art, metadata and .gully sites.' },
-  { key: 'holders', name: 'HolderMaps', url: 'https://holdermaps.xyz', icon: ScanSearch, blurb: 'Who really holds a token: bubble maps, clusters and deep checks.' },
+  { key: 'holders', name: 'Holder Map', url: 'https://askzayden.xyz/x/holders', icon: ScanSearch, blurb: 'Who really holds a token: bubble maps and clusters, in Zayden.' },
   { key: 'security', name: 'Gully Security', url: 'https://gullysecurity.xyz', icon: ShieldCheck, blurb: 'Security scans, monitors and reports for any contract.' },
   { key: 'studio', name: 'ICEKUT', url: 'https://icekut.xyz', icon: Gamepad2, blurb: 'Film, music and games from one studio. Coming soon: the first title is in development.' },
 ]
