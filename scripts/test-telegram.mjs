@@ -325,8 +325,8 @@ try {
   check('the caption: at most three lines, no emoji, the live count of stock tokens, not advice', cap1.split('\n').length <= 3 && !/\p{Extended_Pictographic}/u.test(cap1) && cap1.startsWith('<b>Gully Labs</b>. ') && cap1.includes(`${ROWS.length} stock tokens on Robinhood Chain, BNB Chain and Solana`) && cap1.includes('Information only, not investment advice.') && cap1.length < 300 && an1.body.parse_mode === 'HTML', cap1)
   const menuKb = an1?.body.reply_markup?.inline_keyboard ?? []
   check('the banner carries six buttons at most, two a row, none long enough to be cut on a phone', flat(menuKb).length <= 6 && menuKb.every((r) => r.length <= 2) && flat(menuKb).every((b) => b.text.length <= 18) && JSON.stringify(flat(menuKb).map((b) => b.text)) === JSON.stringify(['📱 Open app', '📈 Stocks', '🔥 Top gaps', '🔔 My alerts', '🤖 Ask Zayden', '🧭 More']))
-  const allKb = ui.allView().keyboard
-  check('More holds every other screen, one press from the start card, two a row', JSON.stringify(data(allKb)) === JSON.stringify(['mv:24h', 'hm', 'sec', 'more', 'set', 'm']) && button(allKb, /Dashboard/)?.url === 'https://app.gullylabs.xyz' && allKb.every((r) => r.length <= 2) && flat(allKb).every((b) => b.text.length <= 18))
+  const moreKb = ui.allView().keyboard
+  check('More holds every other screen, one press from the start card, two a row', JSON.stringify(data(moreKb)) === JSON.stringify(['mv:24h', 'hm', 'sec', 'more', 'set', 'm', 'm']) && button(moreKb, /Dashboard/)?.url === 'https://app.gullylabs.xyz' && moreKb.every((r) => r.length <= 2) && flat(moreKb).every((b) => b.text.length <= 18))
   check('📱 Open app is an inline web_app button to the Mini App (private chat)', menuKb[0]?.[0]?.web_app?.url === 'https://gullylabs.xyz/tg' && menuKb[0][0].callback_data === undefined && menuKb[0][0].url === undefined)
   check('the menu buttons are routes', JSON.stringify(data(menuKb)) === JSON.stringify(['stk', 'top', 'ma', 'ai', 'all']))
   const storedBanner = JSON.parse(fs.readFileSync(path.join(tmp, 'telegram.json'), 'utf8')).banner
@@ -774,7 +774,7 @@ try {
   await press(ada, 'set')
   const st = view(111)
   check('⚙️ Settings: wallet (short), workspace, chat, alerts, usage notices', st.text.includes(`Wallet: <code>${me.slice(0, 6)}…${me.slice(-4)}</code>`) && /Team: /.test(st.text) && /Chat: this private chat/.test(st.text) && /Alerts: 1/.test(st.text) && /Usage notices: off/.test(st.text), st.text)
-  check('Settings buttons: Mute all, Usage notices, Announcements, Unlink, Back, Menu', JSON.stringify(data(st.kb)) === JSON.stringify(['smu', 'snt:1', 'san:0', 'sul', 'm', 'm']), JSON.stringify(data(st.kb)))
+  check('Settings buttons: Mute all, Usage notices, Announcements, Unlink, Back, Menu', JSON.stringify(data(st.kb)) === JSON.stringify(['smu', 'snt:1', 'san:0', 'sul', 'all', 'm']), JSON.stringify(data(st.kb)))
   check('Settings shows announcements on', /Announcements: on/.test(st.text))
   await press(ada, 'snt:1')
   const meNow = await dev.call('/api/developer/me')
@@ -869,7 +869,7 @@ try {
   check('gate: "I’ve joined" without joining is refused with an alert', /Not joined yet/.test(lastAnswer().text ?? '') && /few seconds/.test(lastAnswer().text ?? '') && lastAnswer().show_alert === true)
   nonMembers.delete(9901)
   await press(ng1, 'jchk', { msgId: null })
-  check('gate: after joining, "I’ve joined" opens the menu', /Thanks for following/.test(lastAnswer().text ?? '') && /Pick a screen below/.test(lastText(9901)))
+  check('gate: after joining, "I’ve joined" opens the menu', /Thanks for following/.test(lastAnswer().text ?? '') && /Pick one, or set an alert/.test(lastText(9901)))
   await say(ng1, '/help')
   check('gate: a follower uses the bot normally', !/Follow Gully Labs News/.test(lastText(9901)))
   const ng2 = privateChat(9902, 'Ivy')

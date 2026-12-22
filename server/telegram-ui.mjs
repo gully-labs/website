@@ -177,7 +177,7 @@ export const allView = () => ({
     [btn('🚀 Movers', 'mv:24h'), btn('👥 Holder Map', 'hm')],
     [btn('🛡 Security', 'sec'), btn('🧩 Gully products', 'more')],
     [ubtn('💼 Dashboard', PORTAL), btn('⚙️ Settings', 'set')],
-    [btn('🏠 Menu', 'm')],
+    nav('m'),
   ],
 })
 

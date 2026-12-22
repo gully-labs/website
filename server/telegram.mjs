@@ -334,7 +334,7 @@ export async function alertChannels() {
 
 /* -------------------------------------------------------------- startup --- */
 
-// The commands people see behind the Menu button: short, plain words, one emoji first. /menu still works when
+// The commands people see behind the Menu button: short, plain words, no emoji. /menu still works when
 // typed; it is the same screen as /start's menu, so the list shows /start only.
 const COMMANDS = {
   start: 'Main menu',
@@ -1342,7 +1342,7 @@ export async function followsChannel(userId, { fresh = false } = {}) {
 }
 
 const gateView = (ch) => ({
-  text: '<b>📣 Follow Gully Labs News to use this bot</b>\n📊 The widest stock-token gaps · 🔔 alerts in your chat · 🛠 product drops.\nJoin the channel, then tap <b>I’ve joined</b>.',
+  text: '<b>Follow Gully Labs News to use this bot</b>\nThe widest stock-token gaps, alerts in your chat and product drops.\nJoin the channel, then tap <b>I’ve joined</b>.',
   keyboard: [[ubtn(`📣 Join ${ch.startsWith('@') ? ch : 'the channel'} ↗`, channelUrl(ch))], [btn('✅ I’ve joined', 'jchk')]],
 })
 
