@@ -29,9 +29,11 @@
 // A trailing "!" opens the route as a new message instead of editing (used on Zayden answers, so an
 // answer is never overwritten by the next screen).
 
-import { payName } from './tendra-brand.mjs'
 import { TZ, dayLA, timeLA } from './time-la.mjs'
 import { holderHomeUrl, holderPageUrl, securityUrl } from './hosts.mjs'
+
+// The payment product is Tendra in every bot text (owner 2026-12-18 rename; the bot does not wait for the site's TENDRA_BRAND switch).
+const payName = () => 'Tendra'
 export const SITE = 'https://gullylabs.xyz'
 export const PORTAL = 'https://app.gullylabs.xyz'
 export const PORTAL_ALERTS = `${PORTAL}/#alerts`
@@ -202,7 +204,7 @@ export function helpView(linked) {
     '/holders · 👥 Holder Map: who holds a token, and which wallets belong together',
     '/security · 🛡 Gully Security: contract scans, Gully Score and monitors',
     '/score 0x… · the Gully Score of a contract (add <code>base</code>, <code>ethereum</code>…)',
-    '/ask · ask Zayden (Zayden) a question',
+    '/ask · ask Zayden a question',
     `/more · every Gully product: ${payName()}, Railhaus, HolderMaps, Gully Security, Zayden, ICEKUT`,
     '/contact · 💬 write to the Gully Labs team (we reply here)',
     '/app · open the Gully app inside Telegram',

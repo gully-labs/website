@@ -267,6 +267,18 @@ try {
   check('startup: no hype words in the public texts', !/\b(moon|gem|100x|guaranteed|lambo)\b/i.test(tg.BOT_DESCRIPTION + tg.BOT_SHORT_DESCRIPTION))
   // owner 2026-12-20: no retired product name in a bot's public texts (the description still said Gully Pay)
   check('startup: no retired product names in the public texts', !/Gully (Pay|AI|ID|RPC|Chain|Multisig|Studio)\b|HolderMaps/.test(tg.BOT_DESCRIPTION + tg.BOT_SHORT_DESCRIPTION))
+  // owner 2026-12-21 (audit B2): the live menu said "Ask Zayden (Zayden) a question". No doubled name "X (X)" and no
+  // retired product name in any command description, in the help and products screens, or in any string of the bot files.
+  const DOUBLED = /\b(\w+) \(\1\)/
+  const RETIRED = /Gully (Pay|AI|ID|RPC|Chain|Multisig|Studio)\b/
+  const menuTexts = [...cmdCalls.flatMap((c) => c.body.commands.map((d) => d.description)), ui.helpView(true).text, ui.helpView(false).text, ui.moreView().text, JSON.stringify(ui.moreView().keyboard)]
+  const badMenu = menuTexts.filter((t) => DOUBLED.test(t) || RETIRED.test(t))
+  check('startup: no doubled name "X (X)" and no retired product name in the command descriptions, help or products screens', badMenu.length === 0, badMenu.join(' | ').slice(0, 300))
+  const botDir = path.join(import.meta.dirname, '../server')
+  const badLines = fs.readdirSync(botDir).filter((f) => /^telegram.*\.mjs$/.test(f)).flatMap((f) =>
+    fs.readFileSync(path.join(botDir, f), 'utf8').split('\n').map((l, i) => [f, i + 1, l]).filter(([, , l]) => !/^\s*(\/\/|\/?\*)/.test(l) && (DOUBLED.test(l) || RETIRED.test(l))).map(([f2, n]) => `${f2}:${n}`),
+  )
+  check('bot text: no doubled name "X (X)" and no retired product name in any telegram*.mjs string', badLines.length === 0, badLines.join(', '))
   const photoCalls = () => calls.filter((c) => c.method === 'setMyProfilePhoto')
   const AVATAR = fs.readFileSync(path.join(import.meta.dirname, '../public/brand/telegram/avatar-640.png'))
   check('startup: the kit avatar is set with setMyProfilePhoto (static photo, attach://avatar, byte size of the kit file)', photoCalls().length === 1 && photoCalls()[0].body.photo === JSON.stringify({ type: 'static', photo: 'attach://avatar' }) && photoCalls()[0].body.avatar?.size === AVATAR.length, JSON.stringify(photoCalls()[0]?.body))

@@ -346,7 +346,7 @@ const COMMANDS = {
   alerts: '🔔 Your alerts: pause, mute, test or delete',
   security: '🛡 Contract scans, Gully Score and monitors',
   score: '🏅 A contract’s Gully Score, e.g. /score 0x…',
-  ask: '🤖 Ask Zayden (Zayden) a question',
+  ask: '🤖 Ask Zayden a question',
   contact: '💬 Write to the Gully Labs team',
   help: '❓ What this bot does',
   stop: '🔕 Stop announcements, or unlink this chat',
