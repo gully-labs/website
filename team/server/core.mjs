@@ -83,6 +83,7 @@ export const AREAS = Object.freeze({
   seo: ['owner', 'lead', 'seo'],
   me: ROLES,
   people: ['owner'],
+  applications: ['owner'],
   payouts: ['owner'],
   pay: ['owner'],
   accounting: ['owner'],
@@ -734,7 +735,7 @@ export const myPayouts = (db, memberId) => all(db, "select p.*, b.month as run_m
 
 /* --------------------------------------------------------------- settings --- */
 
-const LIMITS = { terms_counsel_ok: [0, 1], rate_usd_per_point: [0, 10], min_payout_usd: [1, 10_000], hold_days: [14, 90], points_signup: [0, 1000], points_post: [0, 1000], points_listing: [0, 1000], points_onchain: [0, 1000], cap_points_day: [0, 100_000], cap_points_month: [0, 1_000_000], cap_payout_month_usd: [0, 100_000], cap_batch_usd: [0, 1_000_000] }
+const LIMITS = { terms_counsel_ok: [0, 1], rate_usd_per_point: [0, 10], min_payout_usd: [1, 10_000], hold_days: [14, 90], points_signup: [0, 1000], points_post: [0, 1000], points_listing: [0, 1000], points_onchain: [0, 1000], cap_points_day: [0, 100_000], cap_points_month: [0, 1_000_000], cap_payout_month_usd: [0, 100_000], cap_batch_usd: [0, 1_000_000], apply_open: [0, 1], apply_min_x_age_days: [0, 3650], apply_min_x_followers: [0, 10_000_000], apply_x_cap_usd_day: [0, 1000] }
 export function saveSettings(db, now, actor, body, { otherSafes = [] } = {}) {
   needOwner(actor)
   const changed = {}
@@ -750,7 +751,7 @@ export function saveSettings(db, now, actor, body, { otherSafes = [] } = {}) {
       val = Number(v)
       const [lo, hi] = LIMITS[k]
       if (!Number.isFinite(val) || val < lo || val > hi) fail(400, 'bad_value', `${k.replaceAll('_', ' ')} must be between ${lo} and ${hi}.`)
-      if (k !== 'rate_usd_per_point' && k !== 'min_payout_usd' && k !== 'cap_payout_month_usd' && k !== 'cap_batch_usd') val = Math.floor(val)
+      if (k !== 'rate_usd_per_point' && k !== 'min_payout_usd' && k !== 'cap_payout_month_usd' && k !== 'cap_batch_usd' && k !== 'apply_x_cap_usd_day') val = Math.floor(val)
     }
     run(db, 'insert into settings (key, value) values (?,?) on conflict(key) do update set value = excluded.value', k, String(val))
     changed[k] = val

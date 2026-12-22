@@ -28,6 +28,7 @@ import * as claims from './claims.mjs'
 import * as prices from './prices.mjs'
 import * as readback from './readback.mjs'
 import * as tg from './telegram.mjs'
+import * as apply from './apply.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
@@ -39,8 +40,9 @@ const chainTaskTypes = () =>
     const p = productById(c.product)
     return { template, label: c.label, product: p?.id ?? c.product, productName: p?.name ?? c.product, proof: c.proof, chains: chainsFor(template), open: chainsFor(template).length > 0 }
   })
-const PAGE = /^\/(tasks|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
+const PAGE = /^\/(tasks|applications|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
 const NEXT_COOKIE = 'team_next'
+const APPLY_COOKIE = '__Host-team_apply'
 const NEXTS = new Set(['/tg'])
 
 export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (...a) => fetch(...a), lookup } = {}) {
@@ -79,7 +81,14 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const verifyTask = (id) => vf.verifySubmitted(db, now(), id, { award: core.award, audit: core.audit, fetchImpl, lookup, env })
   const dueChecks = () => vf.runDueChecks(db, now(), { award: core.award, audit: core.audit, fetchImpl, lookup, env })
   const tgToken = () => tg.botToken(DATA, env)
-  const connections = () => ({ oriden: cfg.enabled && !!cfg.clientId, tendra: false, base: !!env.TEAM_BASE_RPC, resend: mailConfigured(), telegram: !!tgToken() })
+  // Open sign-up (apply.mjs). X keys come from Settings (write-only file) or the box .env; without them Connect X says
+  // "Opens soon". With the test sign-in on (never in production) X is the stand-in from scripts/fixture-x.mjs.
+  let fakeX = null
+  const loadFakeX = async () => (fakeX ??= (await import('../scripts/fixture-x.mjs')).createFakeX({ now }))
+  const xFetch = devLogin ? async (...a) => (await loadFakeX()).fetchImpl(...a) : fetchImpl
+  const xl = new apply.XLogin({ keys: () => apply.xKeys(DATA, env), fetchImpl: xFetch, now, urls: devLogin ? { authorize: `${BASE}/auth/dev/x-authorize` } : {} })
+  const notices = new Map() // application id -> the sentence its next page load shows once (why X could not be linked)
+  const connections = () => ({ oriden: cfg.enabled && !!cfg.clientId, tendra: false, base: !!env.TEAM_BASE_RPC, resend: mailConfigured(), telegram: !!tgToken(), x: xl.configured })
   const REG = labsSafes(env.TEAM_REGISTRY_FILE)
   // Listings: the catalog is seeded for every live product it fits (never an empty page); checks run on a timer.
   lst.seedCatalog(db, now())
@@ -103,7 +112,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     const telegram = !tok
       ? { ok: false, at, why: 'No bot token, so no alerts are sent' }
       : await timed(fetchImpl(`https://api.telegram.org/bot${tok}/getMe`).then((r) => r.json())).then((j) => (j.ok ? { ok: true, at, note: `@${j.result.username}` } : { ok: false, at, why: 'Telegram refused the token' }), () => ({ ok: false, at, why: 'Telegram did not answer' }))
-    liveCache = { at, checks: { oriden, base, resend, telegram } }
+    const x = xl.configured ? { ok: true, at, note: 'Keys set' } : { ok: false, at, why: 'No keys, so Connect X says "Opens soon"' }
+    liveCache = { at, checks: { oriden, base, resend, telegram, x } }
     return liveCache.checks
   }
   // The Marketing Safe from the registry, read on Base: code, owners (must include the Master Safe) and threshold.
@@ -165,6 +175,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     fs.createReadStream(full).pipe(res)
   }
   const sessionCookie = (token, maxAge) => `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`
+  // Cookies of the apply flow. With the test sign-in (plain http, never production) the __Host- prefix and Secure go.
+  const ckName = (n) => (devLogin ? n.replace('__Host-', '') : n)
+  const ck = (n, v, maxAge) => `${ckName(n)}=${v}; Path=/; HttpOnly; ${devLogin ? '' : 'Secure; '}SameSite=Lax; Max-Age=${maxAge}`
+  const memberCookie = (token) => (devLogin ? sessionCookie(token, 12 * 3600).replace('__Host-team', devCookie).replace(' Secure;', '') : sessionCookie(token, 12 * 3600))
+  const applyView = (a) => apply.view(db, now(), a, { xOn: xl.configured, autoOn: !!xl.tokenFor(a.id) && apply.budgetFor(db, now(), apply.RULES.timelinePosts * apply.RULES.postReadMicros), env })
   const areasFor = (m) => ({ ...Object.fromEntries(Object.keys(core.AREAS).map((a) => [a, core.canOpen(m, a)])), manage: m.role === 'owner' || m.role === 'lead' })
 
   async function handle(req, res) {
@@ -176,7 +191,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     res.setHeader('X-Frame-Options', 'DENY')
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
-    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://gullyid.xyz https://oriden.xyz")
+    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://gullyid.xyz https://oriden.xyz https://x.com")
 
     if (p === '/healthz') return json(res, 200, { ok: true })
     /* Business feed for the owner's Command Center (stats.mjs): docker network only, a bare 404 through the edge. */
@@ -242,8 +257,16 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       // The owner is the fixed Oriden account; everyone else needs an invite for their verified email.
       const m = core.memberForSignIn(db, t, { sub: out.sub, email: out.email, emailVerified: !!out.email, name: out.name })
       if (!m) {
-        core.audit(db, t, null, 'signin.refused', null, { sub: core.tag(out.sub).slice(0, 12) })
-        return send(res, 302, '', { Location: '/signin?e=not_invited', 'Set-Cookie': clear })
+        // Not on the team. An account that was removed stays out; anyone else lands on Apply (owner 2026-12-21), with
+        // an applicant session that opens the apply page and nothing else.
+        const was = one(db, 'select status from members where sub = ?', out.sub)
+        if (was || getSettings(db).apply_open !== 1) {
+          core.audit(db, t, null, 'signin.refused', null, { sub: core.tag(out.sub).slice(0, 12) })
+          return send(res, 302, '', { Location: `/signin?e=${was ? 'removed' : 'not_invited'}`, 'Set-Cookie': clear })
+        }
+        const a = apply.forSignIn(db, t, { sub: out.sub, email: out.email, name: out.name, ip: ipOf(req), device: deviceOf(req) })
+        const as = apply.createSession(db, t, a.id)
+        return send(res, 302, '', { Location: '/apply', 'Set-Cookie': [clear, ck(APPLY_COOKIE, as.token, 12 * 3600)] })
       }
       if (out.wallet) core.setVerifiedWallet(db, t, m.id, out.wallet)
       db.prepare('update members set last_ip_hash = ?, last_device_hash = ? where id = ?').run(core.tag(ipOf(req)), core.tag(deviceOf(req)), m.id)
@@ -261,6 +284,27 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       return send(res, 302, '', { Location: url.searchParams.get('to') || '/', 'Set-Cookie': sessionCookie(s.token, 12 * 3600).replace('__Host-team', devCookie).replace(' Secure;', '') })
     }
 
+    if (devLogin && p === '/auth/dev/apply') {
+      // Test sign-in as a NON-member: what Oriden would hand back for an account that is not on the team.
+      const sub = String(url.searchParams.get('sub') ?? '').slice(0, 64)
+      if (!/^[a-z0-9-]{3,64}$/.test(sub) || one(db, 'select 1 from members where sub = ?', sub)) return send(res, 404, 'No such applicant', { 'Content-Type': TYPES.txt })
+      const a = apply.forSignIn(db, t, { sub, email: url.searchParams.get('email') || null, name: url.searchParams.get('name') || '', ip: url.searchParams.get('ip') || ipOf(req), device: deviceOf(req) })
+      const as = apply.createSession(db, t, a.id)
+      return send(res, 302, '', { Location: '/apply', 'Set-Cookie': [ck(APPLY_COOKIE, as.token, 12 * 3600), `${devCookie}=; Path=/; Max-Age=0`] })
+    }
+    if (devLogin && p === '/auth/dev/x-authorize') {
+      // The stand-in for X's consent page: answers at once. ?dev=ok-<handle> | new-<handle> | small-<handle> | deny
+      const back = new URL(String(url.searchParams.get('redirect_uri')))
+      const dev = url.searchParams.get('dev') || 'ok-tester'
+      back.searchParams.set('state', url.searchParams.get('state') ?? '')
+      if (dev === 'deny') back.searchParams.set('error', 'access_denied')
+      else back.searchParams.set('code', dev)
+      return send(res, 302, '', { Location: `${back.pathname}${back.search}` })
+    }
+    if (devLogin && p === '/auth/dev/x-post') {
+      const made = (await loadFakeX()).post(String(url.searchParams.get('u') ?? ''), String(url.searchParams.get('text') ?? ''))
+      return json(res, 200, made)
+    }
     // Any other /auth/ path (the test sign-in when it is off, typos) is a plain 404, never the sign-in redirect.
     if (p.startsWith('/auth/') && p !== '/auth/signout') return send(res, 404, 'Not found', { 'Content-Type': TYPES.txt })
     const token = cookies(req)[SESSION_COOKIE] ?? (devLogin ? cookies(req)[devCookie] : undefined)
@@ -278,7 +322,113 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (p.startsWith('/brand/marks/')) return file(res, MARKS, p.slice('/brand/marks/'.length), 'public, max-age=86400')
       if (p.startsWith('/brand/oriden/')) return file(res, SIGNIN, p.slice('/brand/oriden/'.length), 'public, max-age=86400')
       if (p.startsWith('/fonts/')) return file(res, FONTS, p.slice('/fonts/'.length), 'public, max-age=31536000, immutable')
-      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
+      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|apply\.js|apply\.css|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
+    }
+
+    /* ---- open sign-up. An applicant has their own cookie and reaches only the routes in this block. ---- */
+    if (p === '/apply' || p.startsWith('/apply/') || p === '/api/apply' || p.startsWith('/api/apply/')) {
+      const aTok = cookies(req)[ckName(APPLY_COOKIE)]
+      const asess = apply.sessionApp(db, t, aTok)
+      const isGet = req.method === 'GET' || req.method === 'HEAD'
+      // the wallet step carried to a wallet app's browser by a one-time link: no session, the link is the permission
+      const sg = /^\/apply\/sign\/([A-Za-z0-9_-]{40,50})$/.exec(p)
+      if (sg && isGet) return file(res, WEB, 'apply.html', 'no-store')
+      const sga = /^\/api\/apply\/sign\/([A-Za-z0-9_-]{40,50})(\/challenge|\/save)?$/.exec(p)
+      if (sga) {
+        if (limited(req, 30)) return json(res, 429, { code: 'slow_down', message: 'Too many requests. Wait a minute.' })
+        const a = apply.appForSignLink(db, t, sga[1])
+        if (!a) return json(res, 410, { code: 'link_dead', message: 'This link was used or is older than 15 minutes. Go back to the apply page and make a new one.' })
+        if (isGet && !sga[2]) return json(res, 200, { ok: true, handle: a.x_shown || a.x_handle })
+        if (req.method !== 'POST' || !sga[2]) return json(res, 405, { code: 'method', message: 'Not allowed.' })
+        const body = await readBody(req, 4000)
+        if (!body || typeof body !== 'object') return json(res, 400, { code: 'bad_body', message: 'That did not come through. Try again.' })
+        if (sga[2] === '/challenge') return json(res, 200, apply.walletChallenge(db, t, a, String(body.address ?? ''), BASE))
+        const done = apply.setWallet(db, t, a, body)
+        apply.useSignLink(db, t, sga[1])
+        return json(res, 200, { ok: true, wallet: done.wallet })
+      }
+      if (p === '/apply' || p === '/apply/') {
+        if (!isGet) return json(res, 405, { code: 'method', message: 'Not allowed.' })
+        if (sess) return send(res, 302, '', { Location: '/' })
+        if (!asess) return send(res, 302, '', { Location: '/signin' })
+        // Approved: the applicant is a member now, so this visit becomes a member session and opens the portal.
+        const m = asess.app.status === 'approved' && asess.app.member_id ? one(db, "select * from members where id = ? and status = 'active'", asess.app.member_id) : null
+        if (m) {
+          apply.endSession(db, aTok)
+          return send(res, 302, '', { Location: '/', 'Set-Cookie': [ck(APPLY_COOKIE, '', 0), memberCookie(core.createSession(db, t, m.id).token)] })
+        }
+        return file(res, WEB, 'apply.html', 'no-store')
+      }
+      if (!asess) return p.startsWith('/api/') ? json(res, 401, { code: 'signed_out', message: 'Sign in first.' }) : send(res, 302, '', { Location: '/signin' })
+      const app = asess.app
+      if (p === '/apply/x/start' && isGet) {
+        const back = (code) => send(res, 302, '', { Location: `/apply?x=${code}` })
+        if (!xl.configured) return back('x_off')
+        if (!apply.budgetFor(db, t, apply.RULES.userReadMicros)) return back('x_paused')
+        try {
+          apply.connectAllowed(db, t, app)
+        } catch (e) {
+          if (!(e instanceof Fail)) throw e
+          notices.set(app.id, { code: e.code, message: e.message })
+          return back(e.code)
+        }
+        const s = xl.start(app.id, `${BASE}/apply/x/callback`)
+        const dev = devLogin && url.searchParams.get('dev') ? `&dev=${encodeURIComponent(url.searchParams.get('dev'))}` : ''
+        return send(res, 302, '', { Location: s.location + dev, 'Set-Cookie': ck(apply.X_COOKIE, s.state, 600) })
+      }
+      if (p === '/apply/x/callback' && isGet) {
+        const clearX = ck(apply.X_COOKIE, '', 0)
+        const out = await xl.finish(url.searchParams, cookies(req)[ckName(apply.X_COOKIE)], app.id)
+        let code = 'linked'
+        if (!out.ok) {
+          code = out.code
+          notices.set(app.id, { code: out.code, message: out.message })
+        } else {
+          apply.book(db, t, apply.RULES.userReadMicros, 'users/me')
+          try {
+            apply.linkX(db, t, apply.sessionApp(db, t, aTok).app, out.user)
+          } catch (e) {
+            if (!(e instanceof Fail)) throw e
+            xl.drop(app.id)
+            code = e.code
+            notices.set(app.id, { code: e.code, message: e.message })
+          }
+        }
+        return send(res, 302, '', { Location: `/apply?x=${code}`, 'Set-Cookie': clearX })
+      }
+      if (p === '/api/apply' && isGet) {
+        const notice = notices.get(app.id) ?? null
+        notices.delete(app.id)
+        return json(res, 200, { ...applyView(app), csrf: asess.csrf, notice, mail: mailConfigured() })
+      }
+      if (req.method !== 'POST') return json(res, 404, { code: 'not_found', message: 'Not found.' })
+      if (req.headers['x-csrf'] !== asess.csrf) return json(res, 403, { code: 'csrf', message: 'This page is out of date. Reload it and try again.' })
+      if (limited(req, 40)) return json(res, 429, { code: 'slow_down', message: 'Too many requests. Wait a minute.' })
+      const body = await readBody(req, 4000)
+      if (body === undefined || body === null || typeof body !== 'object') return json(res, 400, { code: 'bad_body', message: 'That did not come through. Try again.' })
+      if (p === '/api/apply/signout') {
+        apply.endSession(db, aTok)
+        xl.drop(app.id)
+        return send(res, 204, '', { 'Set-Cookie': ck(APPLY_COOKIE, '', 0) })
+      }
+      if (p === '/api/apply/x/disconnect') {
+        xl.drop(app.id)
+        return json(res, 200, applyView(apply.unlinkX(db, t, app)))
+      }
+      if (p === '/api/apply/post/check') {
+        const r = await apply.checkPost(db, t, app, { url: body.url, x: xl, fetchImpl: xFetch })
+        return json(res, 200, { ...applyView(r.app), found: r.found, why: r.why ?? null, needLink: !!r.needLink })
+      }
+      if (p === '/api/apply/wallet/challenge') return json(res, 200, apply.walletChallenge(db, t, app, String(body.address ?? ''), BASE))
+      if (p === '/api/apply/wallet') return json(res, 200, applyView(apply.setWallet(db, t, app, body)))
+      if (p === '/api/apply/wallet/remove') return json(res, 200, applyView(apply.clearWallet(db, t, app)))
+      if (p === '/api/apply/wallet/link') return json(res, 200, apply.signLink(db, t, app, BASE))
+      if (p === '/api/apply/submit') {
+        if (body.terms !== true) return json(res, 400, { code: 'terms', message: 'Tick the box to say you read the ambassador terms.' })
+        return json(res, 200, applyView(apply.submit(db, t, app, { xOn: xl.configured })))
+      }
+      if (p === '/api/apply/again') return json(res, 200, applyView(apply.again(db, t, app)))
+      return json(res, 404, { code: 'not_found', message: 'Not found.' })
     }
 
     if (!sess) {
@@ -382,7 +532,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const task = /^\/api\/tasks\/(\d+)$/.exec(p)
       const get = {
         '/api/me': () => ({ member: core.me(me), csrf: sess.csrf, areas: areasFor(me), products: publicProducts(), chainTasks: chainTaskTypes() }),
-        '/api/home': () => ({ ...core.myHome(db, t, me), ...(me.role === 'owner' || me.role === 'lead' ? { alerts: core.alerts(db, t).reduce((a, x) => a + x.items.length, 0) } : {}) }),
+        '/api/home': () => ({ ...core.myHome(db, t, me), ...(me.role === 'owner' || me.role === 'lead' ? { alerts: core.alerts(db, t).reduce((a, x) => a + x.items.length, 0) } : {}), ...(me.role === 'owner' ? { applicationsWaiting: apply.waiting(db) } : {}) }),
+        '/api/applications': () => (owner(), { ...apply.list(db, t), xOn: xl.configured, mail: mailConfigured() }),
         '/api/tasks': () => core.listTasks(db, t, me, { scope: q.scope }),
         '/api/assignable': () => core.assignable(db, me),
         '/api/listings': () => core.listListings(db, me, q),
@@ -548,6 +699,26 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (set) tg.setMenuButton(tgToken(), BASE, fetchImpl).catch(() => false)
       return json(res, 200, { set })
     }
+    const ad = /^\/api\/applications\/(\d+)\/decide$/.exec(p)
+    if (ad) {
+      const out = apply.decide(db, t, me, ad[1], { approve: body.approve === true, reason: body.reason })
+      xl.drop(Number(ad[1]))
+      const a = one(db, 'select * from applications where id = ?', Number(ad[1]))
+      const mail = apply.decisionMail(a, body.approve === true, BASE)
+      return json(res, 200, { application: out.application, emailed: mail ? await sendMail(...mail) : false })
+    }
+    if (p === '/api/settings/x-key') {
+      if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
+      let set
+      try {
+        set = apply.saveXKeys(DATA, body.clear === true ? null : { clientId: String(body.clientId ?? '').trim(), clientSecret: String(body.clientSecret ?? '').trim() }, env)
+      } catch {
+        throw new Fail(400, 'bad_key', 'Those do not look like an X app Client ID and Client Secret (OAuth 2.0 keys from the X developer console).')
+      }
+      liveCache = null
+      core.audit(db, t, me.id, body.clear === true ? 'settings.x_key_clear' : 'settings.x_key_set', null, null)
+      return json(res, 200, { set })
+    }
     if (p === '/api/settings/mail-key') {
       if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
       const key = String(body.key ?? '').trim()
@@ -698,7 +869,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     const out = await tg.send(db, now(), token, BASE, fetchImpl)
     return { connected: true, queued, ...out }
   }
-  return { server, db, connections, syncLedger, checkListings, dueChecks, alerts, setMenu: () => tg.setMenuButton(tgToken(), BASE, fetchImpl), seed: () => lst.seedCatalog(db, now()) }
+  return { server, db, xl, connections, syncLedger, checkListings, dueChecks, alerts, setMenu: () => tg.setMenuButton(tgToken(), BASE, fetchImpl), seed: () => lst.seedCatalog(db, now()) }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

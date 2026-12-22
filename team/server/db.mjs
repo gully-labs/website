@@ -28,6 +28,11 @@ export const DEFAULT_SETTINGS = Object.freeze({
   ledger_from_block: 0,
   ledger_cursor: 0,
   payout_chain_id: 8453,
+  // Open sign-up (owner 2026-12-21): anyone may apply; these are the minimums and the daily limit on paid X reads.
+  apply_open: 1,
+  apply_min_x_age_days: 90,
+  apply_min_x_followers: 100,
+  apply_x_cap_usd_day: 5,
 })
 
 const SCHEMA = `
@@ -385,7 +390,48 @@ create table if not exists tg_outbox (
   unique (member_id, kind, ref)
 );
 create index if not exists tg_outbox_unsent on tg_outbox(sent_at, id);
-create table if not exists alert_cursors (key text primary key, value text not null);`)
+create table if not exists alert_cursors (key text primary key, value text not null);
+create table if not exists applications (
+  id integer primary key,
+  sub text not null unique,
+  email text,
+  name text not null default '',
+  status text not null default 'draft' check (status in ('draft','submitted','approved','rejected')),
+  created_at integer not null,
+  updated_at integer not null,
+  ip_hash text,
+  device_hash text,
+  x_user_id text,
+  x_handle text,
+  x_shown text,
+  x_name text,
+  x_created_at integer,
+  x_followers integer,
+  x_connected_at integer,
+  verify_code text,
+  x_checks integer not null default 0,
+  x_check_at integer,
+  x_verified_at integer,
+  post_id text,
+  post_url text,
+  wallet text,
+  wallet_msg text,
+  wallet_sig text,
+  wallet_at integer,
+  submitted_at integer,
+  decided_at integer,
+  decided_by integer,
+  reason text,
+  member_id integer
+);
+create unique index if not exists applications_x_user on applications(x_user_id) where x_user_id is not null;
+create unique index if not exists applications_wallet on applications(lower(wallet)) where wallet is not null;
+create unique index if not exists applications_post on applications(post_id) where post_id is not null;
+create index if not exists applications_status on applications(status, submitted_at);
+create table if not exists apply_sessions (id text primary key, application_id integer not null references applications(id), csrf text not null, created integer not null, seen integer not null);
+create table if not exists apply_challenges (nonce text primary key, application_id integer not null, address text not null, message text not null, created_at integer not null);
+create table if not exists apply_links (token_hash text primary key, application_id integer not null, created_at integer not null, used_at integer);
+create table if not exists x_spend (day text primary key, micros integer not null default 0, reads integer not null default 0, alerted integer not null default 0);`)
   return db
 }
 

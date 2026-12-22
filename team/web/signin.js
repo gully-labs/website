@@ -2,7 +2,8 @@ import { signInIcon } from '/vendor/signin-icons/signin-icons.js'
 
 for (const o of document.querySelectorAll('[data-signin-option]')) o.prepend(signInIcon(o.dataset.signinOption, { base: '/vendor/signin-icons/', theme: 'auto' }))
 const WHY = {
-  not_invited: 'This Oriden account is not on the team. Sign in with the email you were invited with, or ask the owner to add you.',
+  not_invited: 'Applications are closed right now, and this Oriden account is not on the team. If you were invited, sign in with the email your invite was sent to.',
+  removed: 'This account was removed from the team. Write to team@gullylabs.xyz if that is a mistake.',
   off: 'Sign-in is switched off right now.',
   bad_state: 'That sign-in link was stale. Start again.',
   idp_error: 'Oriden did not complete the sign-in. Try again.',

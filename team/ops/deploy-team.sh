@@ -14,7 +14,8 @@
 # kit's own gate, from gully-ops sites/_shared/signin-icons, in /srv/gullylabs-team/signin-kit) -> UI gate on a seeded
 # candidate (ui-gate.mjs: 6 widths x 2 themes, layout rules) -> journey gate on a seeded candidate whose chain reads are
 # answered from recorded real mainnet transactions (ops/journeys.mjs: sign in, take an on-chain task, send the hash, see
-# Verified, lead approves, points; 390 and 1440, dark and light) -> swap -> live checks in the container and through the edge Caddy
+# Verified, lead approves, points; 390 and 1440, dark and light) -> apply journey gate (ops/apply-journey.mjs: a
+# non-member applies with X mocked, the owner approves or rejects; 390, 768, 1440) -> swap -> live checks in the container and through the edge Caddy
 # (--resolve, once the site block exists) -> on any red, the previous image returns.
 # Touches only gullylabs-team* containers, images, volumes and files under /srv/gullylabs-team.
 set -euo pipefail
@@ -54,6 +55,9 @@ live_checks() {
   docker exec "$NAME" wget -qO- -T 5 http://127.0.0.1:8080/signin | grep -q 'Sign in with Oriden' || { say "live: sign-in page"; return 1; }
   [ "$(status_of "$NAME" /api/people)" = 401 ] || { say "live: signed-out API is not refused"; return 1; }
   [ "$(status_of "$NAME" '/auth/dev?as=owner@gullylabs.xyz')" = 404 ] || { say "live: the test sign-in answers in production"; return 1; }
+  [ "$(status_of "$NAME" /apply)" = 302 ] || { say "live: /apply signed out is not sent to sign-in"; return 1; }
+  [ "$(status_of "$NAME" /api/apply)" = 401 ] || { say "live: the apply API answers signed out"; return 1; }
+  [ "$(status_of "$NAME" '/auth/dev/apply?sub=abc')" = 404 ] || { say "live: the test applicant sign-in answers in production"; return 1; }
   if edge_block; then
     local r=(--resolve "$HOST:443:127.0.0.1" -k -sS -m 10)
     curl "${r[@]}" "https://$HOST/signin" | grep -q 'Sign in with Oriden' || { say "live: sign-in through the edge"; return 1; }
@@ -109,7 +113,11 @@ if [ "$c_ok" = 1 ]; then
   [ "$(status_of "$CAND" '/auth/dev?as=x')" = 404 ] || { say "cand: test sign-in answers"; c_ok=0; }
   # no internal data on the only public page: no wallet addresses, no emails but the public contact
   if grep -oE '0x[0-9a-fA-F]{40}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' "$RUN/signin.html" | grep -vx 'team@gullylabs.xyz' | grep -q .; then say "cand: internal data on the sign-in page"; c_ok=0; fi
-  for pth in / /tasks /people /payouts /accounting /me /settings; do [ "$(status_of "$CAND" "$pth")" = 302 ] || { say "cand: $pth signed out is not sent to sign-in"; c_ok=0; }; done
+  [ "$(status_of "$CAND" /api/apply)" = 401 ] || { say "cand: the apply API answers signed out"; c_ok=0; }
+  [ "$(status_of "$CAND" '/auth/dev/apply?sub=abc')" = 404 ] || { say "cand: the test applicant sign-in answers"; c_ok=0; }
+  [ "$(status_of "$CAND" /auth/dev/x-authorize)" = 404 ] || { say "cand: the X stand-in answers in a production-like candidate"; c_ok=0; }
+  grep -q 'not on the team' "$RUN/signin.html" && { say "cand: the old invite-only wording is on the sign-in page"; c_ok=0; }
+  for pth in / /tasks /people /payouts /accounting /me /settings /apply /applications; do [ "$(status_of "$CAND" "$pth")" = 302 ] || { say "cand: $pth signed out is not sent to sign-in"; c_ok=0; }; done
 fi
 if [ "$c_ok" = 1 ]; then
   say "sign-in icon gate"
@@ -152,6 +160,14 @@ timeout -k 30 900 docker run --rm --init --memory 2g --cpus 2 --network "$GNET" 
   -v "$SRC/team/ops:/gate:ro" -v "$SRC:/src:ro" -v "$RUN/journeys:/out" "$IMG" node /gate/journeys.mjs --base "http://$JCAND:8080" --src /src --out /out > "$RUN/journeys.log" 2>&1 \
   || { tail -40 "$RUN/journeys.log"; docker logs --tail 30 "$JCAND" > "$RUN/jcand.log" 2>&1; tail -15 "$RUN/jcand.log"; say "journey gate red"; finish 1; }
 say "$(tail -1 "$RUN/journeys.log")"
+# Open sign-up: the whole apply journey on the same candidate (it has no X keys, so the run starts at "Opens soon";
+# X is the stand-in from scripts/fixture-x.mjs, the wallet a throwaway key). 390, 768, 1440, dark and light.
+say "apply journey gate (X stand-in, no real X call)"
+mkdir -p "$RUN/apply"; chmod 777 "$RUN/apply"
+timeout -k 30 1200 docker run --rm --init --memory 2g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
+  -v "$SRC/team/ops:/gate:ro" -v "$SRC:/src:ro" -v "$RUN/apply:/out" "$IMG" node /gate/apply-journey.mjs --base "http://$JCAND:8080" --src /src --out /out > "$RUN/apply-journey.log" 2>&1 \
+  || { tail -40 "$RUN/apply-journey.log"; docker logs --tail 30 "$JCAND" > "$RUN/jcand-apply.log" 2>&1; tail -15 "$RUN/jcand-apply.log"; say "apply journey gate red"; finish 1; }
+say "$(tail -1 "$RUN/apply-journey.log")"
 docker rm -f "$JCAND" >/dev/null 2>&1 || true
 [ "$DRY" = 1 ] && { say "dry run: stopping before the swap"; finish 0; }
 
