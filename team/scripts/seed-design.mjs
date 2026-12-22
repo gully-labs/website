@@ -157,6 +157,17 @@ export async function seed(dir, now = Date.now()) {
   const bid = Number(run(db, "insert into batches (month, created_at, created_by, status, total_cents, safe, file_json) values (?,?,?,'ready',?,?,'{}')", '2026-11', now - 2 * D, owner.id, 132500, '0xde709f2102306220921060314715629080e2fb77').lastInsertRowid)
   run(db, "insert into payouts (member_id, batch_id, kind, cents, wallet, status, created_at, basis, currency, asset, token, units, decimals, price_e8, price_source, price_feed, price_at, price_read_at) values (?,?,'fixed',120000,?,'ready',?,'salary','native','ETH',null,'797350000000000000',18,'150498160000','Chainlink ETH / USD on Base','0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70',?,?)", staff.id, bid, '0x52908400098527886E0F7030069857D2E4169EE7', now - 2 * D, now - 2 * D - 120_000, now - 2 * D)
   run(db, "insert into payouts (member_id, batch_id, kind, points, cents, wallet, status, created_at, basis, currency, asset, token, units, decimals, price_e8, price_source, price_at, price_read_at) values (?,?,'points',500,12500,?,'ready',?,'points','USDC','USDC','0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913','125000000',6,'100000000','1 USDC per $1 owed',?,?)", amb.id, bid, '0x8617E340B3D01FA5F11F306F4090FD50E238070D', now - 2 * D, now - 2 * D, now - 2 * D)
+  // Open sign-up: applications in every state for the owner's Applications screen (sample people, never production).
+  const appRow = (i, status, h, followers, ageDays, extra = {}) =>
+    run(db, 'insert into applications (sub, email, name, status, created_at, updated_at, ip_hash, device_hash, x_user_id, x_handle, x_shown, x_name, x_created_at, x_followers, x_connected_at, verify_code, x_verified_at, post_id, post_url, wallet, wallet_msg, wallet_sig, wallet_at, submitted_at, decided_at, decided_by, reason) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      `design-app-${i}`, `${h ?? `visitor${i}`}@example.com`, extra.name ?? '', status, now - (i + 1) * 7_200_000, now, extra.ip ?? `ip${i}`, `dev${i}`, h ? String(9000 + i) : null, h ? h.toLowerCase() : null, h, extra.name ?? '', h ? now - ageDays * D : null, h ? followers : null, h ? now - i * 7_200_000 : null, h ? `GL-DEMO${i}` : null,
+      status === 'draft' ? null : now - i * 7_000_000, status === 'draft' ? null : String(8000 + i), status === 'draft' ? null : `https://x.com/${h}/status/${8000 + i}`, status === 'draft' ? null : `0x${String(i).repeat(40)}`, status === 'draft' ? null : 'design sample', status === 'draft' ? null : '0x00', status === 'draft' ? null : now - i * 6_900_000,
+      status === 'draft' ? null : now - i * 6_800_000, status === 'rejected' ? now - 3_600_000 : null, status === 'rejected' ? owner.id : null, extra.reason ?? null)
+  appRow(1, 'submitted', 'NoraWrites', 18400, 2210, { name: 'Nora Lindqvist' })
+  appRow(2, 'submitted', 'defi_kofi', 1260, 412, { name: 'Kofi Mensah', ip: 'shared' })
+  appRow(3, 'submitted', 'Lena0nchain', 140, 96, { name: 'Lena', ip: 'shared' })
+  appRow(4, 'rejected', 'quickflipz', 310, 120, { reason: 'Mostly reposts. Apply again with your own posts.', ip: 'shared' })
+  appRow(5, 'draft', null, 0, 0, { name: 'Sam Ortega' })
   return db
 }
 

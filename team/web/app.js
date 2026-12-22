@@ -88,7 +88,7 @@ const NAV = [
   ['Work', [['home', '/', 'Today', 'house'], ['tasks', '/tasks', 'Tasks', 'circle-check'], ['listings', '/listings', 'Listings', 'globe'], ['posts', '/posts', 'Forum posts', 'message-circle'], ['share', '/share', 'Share kit', 'share-2'], ['seo', '/seo', 'SEO', 'search']]],
   ['Team', [['week', '/week', 'Weekly', 'chart-bar'], ['brand', '/brand', 'Brand library', 'package']]],
   ['Pay', [['points', '/points', 'Points and pay', 'coins'], ['claims', '/claims', 'Claim payouts', 'gift'], ['pay', '/pay', 'Pay settings', 'sliders-horizontal']]],
-  ['Admin', [['people', '/people', 'People', 'users'], ['payouts', '/payouts', 'Pay runs', 'wallet'], ['accounting', '/accounting', 'Accounting', 'receipt'], ['settings', '/settings', 'Settings', 'settings'], ['audit', '/audit', 'Audit log', 'shield-check']]],
+  ['Admin', [['people', '/people', 'People', 'users'], ['applications', '/applications', 'Applications', 'badge-check'], ['payouts', '/payouts', 'Pay runs', 'wallet'], ['accounting', '/accounting', 'Accounting', 'receipt'], ['settings', '/settings', 'Settings', 'settings'], ['audit', '/audit', 'Audit log', 'shield-check']]],
   ['Help', [['terms', '/terms', 'Ambassador terms', 'book-open'], ['help', 'mailto:team@gullylabs.xyz', 'Help', 'mail']]],
 ]
 // Phone tabs: Today, Tasks, Points (pay for employees), Share, More. Everything else is in the More sheet.
@@ -185,7 +185,7 @@ addEventListener('resize', () => {
   fitT = setTimeout(fitRail, 60)
 })
 function frame(inner) {
-  const badges = { tasks: state.badges.toReview, payouts: state.badges.payoutsWaiting }
+  const badges = { tasks: state.badges.toReview, payouts: state.badges.payoutsWaiting, applications: state.badges.applications }
   const who = `<a class="who" href="/me" data-link ${isCurrent('/me') ? 'aria-current="page"' : ''} title="Me">${avatar(whoName(), true)}<span class="wn"><b>${esc(whoName())}</b><small>${ROLE[state.me.role]}</small></span></a>`
   return `<div class="app">
   <aside class="rail"><a class="brand" href="/" data-link aria-label="Gully Labs team, Today"><img src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" class="logo on-dark"><img src="/brand/marks/labs-logotype-color.svg" alt="" class="logo on-light"><img src="/brand/marks/labs-mark-reversed.svg" alt="" class="mark on-dark"><img src="/brand/marks/labs-mark-color.svg" alt="" class="mark on-light"><span>Team</span></a>
@@ -591,7 +591,7 @@ document.addEventListener('click', (e) => {
 })
 async function pageHome() {
   const [home, tasks] = await Promise.all([api('/api/home'), api('/api/tasks')])
-  state.badges = { toReview: home.toReview, payoutsWaiting: home.payoutsWaiting }
+  state.badges = { toReview: home.toReview, payoutsWaiting: home.payoutsWaiting, applications: home.applicationsWaiting }
   home.events.forEach((e) => state.seen.add(e.id))
   const todo = tasks.filter((t) => t.assigneeId === state.me.id && (t.status === 'open' || t.status === 'rejected')).sort(byDue)
   const rest = tasks.filter((t) => t.status !== 'approved' && t.id !== todo[0]?.id).sort(byDue)
@@ -1560,6 +1560,46 @@ async function pagePeople(sub) {
   <div class="grid g2"><div class="card">${chart('c-tdone', 'Tasks approved, 30 days', d.team.done30)}</div><div class="card">${chart('c-tsign', 'Verified sign-ups, 30 days', d.team.signups30, { kind: 'area' })}</div></div>
   <div class="card"><h2>${ic('users')}The team</h2><div class="scroll"><table><thead><tr><th>Person</th><th>Role</th><th>Status</th><th class="num">Open tasks</th><th class="num">Done</th><th class="num">Clicks</th><th class="num">Sign-ups</th><th class="num">Points</th><th class="num">Paid</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}</div></div>`
 }
+/* ------------------------------------------------------------ applications */
+const xmark = () => `<img src="/brand/marks/x-white.png" alt="" width="16" height="16" class="pmark on-dark"><img src="/brand/marks/x-black.png" alt="" width="16" height="16" class="pmark on-light">`
+const ageDays = (ts) => Math.floor((Date.now() - ts) / 86_400_000)
+const APP_STATUS = { draft: ['Started', ''], submitted: ['Waiting', 'warn'], approved: ['Approved', 'good'], rejected: ['Rejected', 'bad'] }
+const APP_STEP = { x: 'Has not connected X', post: 'Has not posted yet', wallet: 'No wallet yet', review: 'Has not sent it' }
+function appCard(a) {
+  const hints = a.hints.map((h) => `<span class="chip warn">${ic('circle-alert')}${esc(h.text)}</span>`).join('')
+  return `<article class="card stack appc" data-app="${a.id}"><div class="row"><h2>${xmark()}<a href="https://x.com/${esc(a.x.handle)}" target="_blank" rel="noopener noreferrer">@${esc(a.x.handle)}</a></h2><span class="hint sp">${fmtTime(a.submittedAt)}</span></div>
+  <dl class="appf"><div><dt>Followers</dt><dd class="mono">${a.x.followers.toLocaleString('en-US')}</dd></div><div><dt>X account age</dt><dd class="mono">${ageDays(a.x.createdAt).toLocaleString('en-US')} days</dd></div><div><dt>Wallet</dt><dd class="mono">${short(a.wallet)}</dd></div><div><dt>Oriden</dt><dd>${esc(a.name || a.email || 'No name')}</dd></div></dl>
+  <div class="row">${hints || `<span class="chip good">${ic('check')}No screening hints</span>`}</div>
+  <div class="row"><button class="btn pri" data-app-ok="${a.id}">${ic('check')}Approve</button><button class="btn danger" data-app-no="${a.id}" data-handle="${esc(a.x.handle)}">${ic('x')}Reject</button>${a.x.postUrl ? `<a class="btn ghost" href="${esc(a.x.postUrl)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}Verification post</a>` : ''}</div></article>`
+}
+async function pageApplications() {
+  const d = await api('/api/applications')
+  state.badges.applications = d.counts.waiting
+  const waiting = d.applications.filter((a) => a.status === 'submitted')
+  const rest = d.applications.filter((a) => a.status !== 'submitted')
+  const rows = rest.map((a) => `<tr><td>${a.x ? `<b style="font-weight:500">@${esc(a.x.handle)}</b>` : '<span class="muted">No X yet</span>'}<div class="muted" style="font-size:12px">${esc(a.name || a.email || '')}</div></td><td><span class="chip ${APP_STATUS[a.status][1]}">${APP_STATUS[a.status][0]}</span></td><td class="muted">${a.status === 'draft' ? APP_STEP[a.step] : esc(a.reason ?? '')}</td><td class="num">${a.x ? a.x.followers.toLocaleString('en-US') : ''}</td><td>${fmtDay(a.decidedAt ?? a.startedAt)}</td><td>${a.memberId ? `<a href="/people/${a.memberId}" data-link>Open</a>` : ''}</td></tr>`)
+  const pct = d.spend.capUsd > 0 ? Math.min(100, Math.round((d.spend.spentUsd / d.spend.capUsd) * 100)) : 0
+  const xcard = `<div class="card stack"><div class="row"><h2>${ic('badge-check')}X checks today</h2><span class="sp">${d.xOn ? chip('active', 'X connected') : `<span class="chip warn">${ic('clock')}X keys missing</span>`}</span></div>
+    <div class="xsp" data-live><div class="xsp-n mono">$${d.spend.spentUsd.toFixed(2)} <small>of $${d.spend.capUsd.toFixed(2)}</small></div><div class="xsp-bar" role="img" aria-label="${pct} percent of today's limit used"><i style="width:${pct}%"></i></div><p class="hint">${d.spend.reads} paid ${d.spend.reads === 1 ? 'read' : 'reads'} today (UTC). At the limit, applicants paste their post link instead.</p></div>
+    ${d.xOn ? '' : `<div class="note warn">${ic('circle-alert')}<div>The apply page says "Opens soon" and nobody can send an application until the X keys are saved. <a href="/settings" data-link>Open Settings</a></div></div>`}
+    <p class="hint">Applicants need an X account ${d.min.ageDays} days old with ${d.min.followers.toLocaleString('en-US')} followers. Sign-up is ${d.open ? 'open' : 'closed'}. <a href="/settings" data-link>Change</a></p></div>`
+  return `${head('Applications', 'People who applied to be ambassadors.')}
+  <div class="stack"><div class="grid g4 kpis">${tile('clock', 'Waiting', d.counts.waiting, 'For your decision')}${tile('circle-check', 'Approved', d.counts.approved, 'Now ambassadors')}${tile('x', 'Rejected', d.counts.rejected, 'Can apply again in 30 days')}${tile('users', 'Started', d.counts.started, 'Not sent yet')}</div>
+  <div class="grid g2 eq"><div class="card">${chart('c-apps', 'Applications received, 14 days', d.daily, { height: 112, emptyLine: 'No applications in the last 14 days.' })}</div>${xcard}</div>
+  <div class="card stack"><h2>${ic('clock')}Waiting for you</h2>${waiting.length ? `<div class="grid g2">${waiting.map(appCard).join('')}</div>` : empty('Nobody is waiting. New applications show here and in Telegram.')}</div>
+  ${rows.length ? `<div class="card"><h2>${ic('users')}Everyone else</h2><div class="scroll"><table><thead><tr><th>Applicant</th><th>Status</th><th>Note</th><th class="num">Followers</th><th>Date</th><th></th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}</div>` : ''}</div>`
+}
+document.addEventListener('click', (e) => {
+  const ok = e.target.closest('[data-app-ok]')
+  if (ok) return act(() => api(`/api/applications/${ok.dataset.appOk}/decide`, { approve: true }), (o) => `Approved. @${o.application.x.handle} is an ambassador${o.emailed ? ' and was emailed' : ''}.`, render)
+  const no = e.target.closest('[data-app-no]')
+  if (no) {
+    const d = dialog(`Reject @${no.dataset.handle}`, `<div class="form"><label class="f">Reason, shown to the applicant (optional)<input name="reason" maxlength="300" autocomplete="off"></label></div>`, `<button class="btn danger" data-do="reject">${ic('x')}Reject</button>`)
+    d.addEventListener('click', (ev) => {
+      if (ev.target.closest('[data-do=reject]')) act(() => api(`/api/applications/${no.dataset.appNo}/decide`, { approve: false, reason: $('input[name=reason]', d).value.trim() }), (o) => `Rejected${o.emailed ? ' and emailed' : ''}.`, doneReload)
+    })
+  }
+})
 async function pagePerson(id) {
   const d = await api(`/api/people/${id}`)
   const p = d.person
@@ -1655,6 +1695,7 @@ async function pageSettings() {
     ${st.safe && st.safe.toLowerCase() !== reg.toLowerCase() ? `<div class="note warn">${ic('circle-alert')}<div>The saved Safe <code class="mono">${short(st.safe)}</code> is not the one in the registry. Use the registry Safe.</div></div>` : ''}`
     : `<div class="note warn">${ic('circle-alert')}<div>The Gully registry does not list the Marketing Safe yet, so there is nothing to confirm. It shows here, read from Base, once the registry entry ships.</div></div>${st.safe ? `<div class="copy addr"><code>${esc(st.safe)}</code></div>` : ''}`}</div>`
   const groupsHtml = `<fieldset><legend>Points per action</legend><div class="fgrid">${numf(s, 'points_signup', 'Verified sign-up', 'pts')}${numf(s, 'points_post', 'Approved post', 'pts')}${numf(s, 'points_listing', 'Approved listing', 'pts')}</div></fieldset>
+    <fieldset><legend>Applications</legend><div class="fgrid"><label class="f nf"><span class="fl">Open sign-up${tip('Open: anyone can sign in and apply. Closed: only invited people get in.')}</span><select name="apply_open"><option value="1" ${s.apply_open === 1 ? 'selected' : ''}>Open</option><option value="0" ${s.apply_open === 1 ? '' : 'selected'}>Closed</option></select></label>${numf(s, 'apply_min_x_age_days', 'X account age, at least', 'days')}${numf(s, 'apply_min_x_followers', 'X followers, at least', '')}${numf(s, 'apply_x_cap_usd_day', `X checks a day${tip('The most to spend a day on automatic X reads. At this limit, applicants paste their post link, which is free to check.')}`, 'USD', '0.01')}</div></fieldset>
     <fieldset><legend>Points limits</legend><div class="fgrid">${numf(s, 'cap_points_day', 'Per person a day', 'pts')}${numf(s, 'cap_points_month', 'Per person a month', 'pts')}</div></fieldset>
     <fieldset><legend>Money</legend><div class="fgrid">${numf(s, 'rate_usd_per_point', `One point${tip('What one point pays in USDC. At 0, points are counted but not paid.')}`, 'USD', '0.001')}${numf(s, 'min_payout_usd', `Minimum payout${tip('Below this, the money waits for next month so small transfers do not waste gas.')}`, 'USD', '0.01')}${numf(s, 'hold_days', `Hold${tip('Days before a point can be paid, so fake sign-ups can be caught first. 14 at least.')}`, 'days')}${numf(s, 'cap_payout_month_usd', 'Per person a month', 'USD', '0.01')}${numf(s, 'cap_batch_usd', `Per run${tip('The most one monthly run can pay in total. A run over it is cut and the rest waits.')}`, 'USD', '0.01')}</div><p class="hint">Hold is 14 days at least. At $0 a point, points cannot be paid out.</p></fieldset>`
   const prods = state.products.filter((p) => p.url).sort((x, y) => eventKeys.includes(y.id) - eventKeys.includes(x.id) || x.name.localeCompare(y.name))
@@ -1672,9 +1713,11 @@ async function pageSettings() {
     <div class="card stack" id="pv"><div class="row"><h2>${ic('activity')}What this pays</h2><label class="f inline nf sp"><span class="fl">Example</span><span class="inp"><input type="number" min="0" step="100" value="1000" data-pvn aria-label="Example points"><span class="u">pts</span></span></label></div><div id="pv-out">${previewHtml(s, ins)}</div>${chart('c-pts', 'Points issued, last 14 days', ins.pointsDaily, { height: 112, emptyLine: 'No points issued in the last 14 days.' })}</div>
   </div>
   <div class="card stack"><div class="row"><h2>${ic('activity')}Connections</h2><button class="btn sm sp" data-cxnow>${ic('refresh-cw')}Check now</button></div>
-    <div class="cxs">${conn('oriden', 'Oriden sign-in', 'fingerprint')}${conn('base', 'Base, reads payments', 'link')}${conn('resend', 'Email, invites and receipts', 'mail')}${conn('telegram', '@GullyLabsBot, alerts in Telegram', 'send')}</div>
+    <div class="cxs">${conn('oriden', 'Oriden sign-in', 'fingerprint')}${conn('base', 'Base, reads payments', 'link')}${conn('resend', 'Email, invites and receipts', 'mail')}${conn('telegram', '@GullyLabsBot, alerts in Telegram', 'send')}${conn('x', 'X, verifies applicants', 'badge-check')}</div>
     <div class="row mk" id="mk"><label class="f grow">Resend key for the gullylabs.xyz sender<input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.resend ? 'Key set. Paste a new one to replace it' : 're_'}" class="mono"></label><button class="btn" data-mailkey>${ic('key')}Save key</button>${c.resend ? `<button class="btn danger" data-mailkeyclear>${ic('x')}Remove</button>` : ''}</div>
     <div class="row mk" id="tk"><label class="f grow">@GullyLabsBot token from BotFather<input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.telegram ? 'Token set. Paste a new one to replace it' : '123456789:AA…'}" class="mono"></label><button class="btn" data-tgkey>${ic('key')}Save token</button>${c.telegram ? `<button class="btn danger" data-tgkeyclear>${ic('x')}Remove</button>` : ''}</div>
+    <div class="row mk" id="xk"><label class="f grow">X app Client ID (OAuth 2.0)<input name="clientId" type="password" autocomplete="off" spellcheck="false" placeholder="${c.x ? 'Keys set. Paste both again to replace them' : 'Client ID'}" class="mono"></label><label class="f grow">X app Client Secret<input name="clientSecret" type="password" autocomplete="off" spellcheck="false" placeholder="${c.x ? 'Set' : 'Client Secret'}" class="mono"></label><button class="btn" data-xkey>${ic('key')}Save keys</button>${c.x ? `<button class="btn danger" data-xkeyclear>${ic('x')}Remove</button>` : ''}</div>
+    <p class="hint">X app callback URL: <code class="mono">${esc(location.origin)}/apply/x/callback</code>. Without the X keys, the apply page says "Opens soon" and no application can be sent.</p>
     <p class="hint">Keys are kept on the server and never shown again. With the bot token set, the bot's menu button opens the portal as a Mini App (${esc(location.origin)}/tg) and alerts start.</p></div>
   <div class="card"><div class="row" style="margin-bottom:12px"><h2>${ic('log-in')}Sign-up reports</h2><span class="hint sp">${eventKeys.length} of ${prods.length} products send sign-ups with their own key</span></div><div class="pts">${prodTiles.join('')}</div></div>`
 }
@@ -1693,7 +1736,7 @@ async function pollLive(force) {
   } catch {
     return
   }
-  const NAMES = { oriden: 'Oriden sign-in', base: 'Base', resend: 'Email', telegram: 'Telegram bot' }
+  const NAMES = { oriden: 'Oriden sign-in', base: 'Base', resend: 'Email', telegram: 'Telegram bot', x: 'X' }
   for (const [k, v] of Object.entries(r.checks)) {
     const el = $(`[data-cx="${k}"]`)
     if (!el) continue
@@ -1731,6 +1774,14 @@ document.addEventListener('click', (e) => {
     inp.value = ''
     return act(() => api('/api/settings/mail-key', { key: v }), 'Email key saved', render)
   }
+  if (e.target.closest('[data-xkey]')) {
+    const a = $('#xk input[name=clientId]')
+    const b = $('#xk input[name=clientSecret]')
+    const v = { clientId: a.value.trim(), clientSecret: b.value.trim() }
+    a.value = b.value = ''
+    return act(() => api('/api/settings/x-key', v), 'X keys saved. Connect X is open on the apply page.', render)
+  }
+  if (e.target.closest('[data-xkeyclear]')) return act(() => api('/api/settings/x-key', { clear: true }), 'X keys removed. The apply page says "Opens soon".', render)
   if (e.target.closest('[data-mailkeyclear]')) return act(() => api('/api/settings/mail-key', { clear: true }), 'Email key removed', render)
   if (e.target.closest('[data-tgkey]')) {
     const inp = $('#tk input[name=key]')
@@ -1933,7 +1984,7 @@ document.addEventListener('keydown', (e) => {
   const i = rows.indexOf(document.activeElement)
   rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === 'j' ? 1 : -1)))].focus()
 })
-const PAGES = { '': ['home', pageHome], tasks: ['tasks', pageTasks], listings: ['listings', pageListings], posts: ['posts', pagePosts], share: ['share', pageShare], brand: ['brand', pageBrand], week: ['week', pageWeek], pay: ['pay', pagePay], points: ['points', pagePoints], claims: ['claims', pageClaims], seo: ['seo', pageSeo], people: ['people', pagePeople], me: ['me', pageMe], payouts: ['payouts', pagePayouts], accounting: ['accounting', pageAccounting], settings: ['settings', pageSettings], audit: ['audit', pageAudit], terms: ['home', pageTerms] }
+const PAGES = { '': ['home', pageHome], tasks: ['tasks', pageTasks], listings: ['listings', pageListings], posts: ['posts', pagePosts], share: ['share', pageShare], brand: ['brand', pageBrand], week: ['week', pageWeek], pay: ['pay', pagePay], points: ['points', pagePoints], claims: ['claims', pageClaims], seo: ['seo', pageSeo], people: ['people', pagePeople], applications: ['applications', pageApplications], me: ['me', pageMe], payouts: ['payouts', pagePayouts], accounting: ['accounting', pageAccounting], settings: ['settings', pageSettings], audit: ['audit', pageAudit], terms: ['home', pageTerms] }
 let renderSeq = 0
 async function render() {
   const seq = ++renderSeq

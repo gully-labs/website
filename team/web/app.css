@@ -755,3 +755,20 @@ ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13
 .signin .sso.off { background: var(--surface); color: var(--muted); border-color: var(--line-2); cursor: not-allowed; width: 100%; }
 .switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; cursor: pointer; }
 .switch input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+/* Applications (owner): one card per waiting applicant, the X check budget as a bar */
+.appc h2 a { color: var(--ink); text-decoration: none; }
+.appc h2 a:hover { text-decoration: underline; }
+.appf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0; }
+.appf div { min-width: 0; }
+.appf dt { color: var(--muted); font-size: 12px; }
+.appf dd { margin: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xsp { display: grid; gap: 8px; }
+.xsp-n { font: 500 22px/1.1 var(--mono); }
+.xsp-n small { font-size: 13px; color: var(--muted); }
+.xsp-bar { height: 8px; border-radius: var(--pill); background: var(--surface-2); overflow: hidden; }
+.xsp-bar i { display: block; height: 100%; min-width: 2px; border-radius: var(--pill); background: var(--accent); transition: width .32s cubic-bezier(.2, 0, 0, 1); }
+@media (prefers-reduced-motion: reduce) { .xsp-bar i { transition: none; } }
+/* Listings on a phone: a long cost chip ("Needs owner OK, paid, price not stated by the site") wraps inside its row
+   instead of pushing the page sideways (the UI gate caught 395 px at 360 and 390). */
+@media (max-width: 560px) { .lrow .lm .chip { white-space: normal; height: auto; min-height: 24px; padding-block: 3px; width: auto; align-items: flex-start; } .lrow .lm .chip svg.i { margin-top: 3px; } }
