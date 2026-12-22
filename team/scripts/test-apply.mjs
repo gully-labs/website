@@ -507,3 +507,36 @@ test('HTTP: without X keys Connect X answers "opens soon" and nothing can be sen
     await s.close()
   }
 })
+
+// Regression (deploy run 20261222T015427Z, apply journey gate red at the 5th and 6th applicant): the write limit was
+// one counter per IP, shared by every applicant behind it (and with tracked-link clicks), so ordinary use by a few
+// people on one network answered "Too many requests".
+test('HTTP: the write limit is per application; several applicants on one network do not block each other', async () => {
+  const s = await prodLike({ TEAM_X_CLIENT_ID: KEYS.clientId, TEAM_X_CLIENT_SECRET: KEYS.clientSecret })
+  try {
+    // tracked-link clicks from the same address do not use up an applicant's writes
+    for (let i = 0; i < 30; i++) await fetch(`${s.base}/r/abcd/tendra`, { redirect: 'manual' })
+    let last
+    for (let n = 0; n < 6; n++) {
+      const b = s.browser()
+      await b.signIn(`shared-net-${n}`)
+      const st = await (await b.go('/api/apply')).json()
+      for (let i = 0; i < 12; i++) {
+        const r = await b.go('/api/apply/wallet/remove', { body: {}, csrf: st.csrf })
+        assert.notEqual(r.status, 429, `applicant ${n + 1}, write ${i + 1}`)
+      }
+      last = { b, st }
+    }
+    // one application that hammers is still slowed down
+    let slowed = false
+    for (let i = 0; i < 40 && !slowed; i++) slowed = (await last.b.go('/api/apply/wallet/remove', { body: {}, csrf: last.st.csrf })).status === 429
+    assert.equal(slowed, true)
+    // and so is one address far past what a shared network of applicants needs
+    const other = s.browser()
+    await other.signIn('shared-net-fresh')
+    const ost = await (await other.go('/api/apply')).json()
+    assert.notEqual((await other.go('/api/apply/wallet/remove', { body: {}, csrf: ost.csrf })).status, 429)
+  } finally {
+    await s.close()
+  }
+})
