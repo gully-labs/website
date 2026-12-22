@@ -195,6 +195,20 @@ dialog .df { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 2
 /* sign-in */
 .signin { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
 .signin .box { width: min(400px, 100%); display: grid; gap: 20px; }
+.signin .box:has(.doors) { width: min(720px, 100%); }
+.signin .doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.signin .door { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; padding: 20px; }
+.signin .door h2 { margin: 0; font-size: 18px; }
+.signin .door p { color: var(--ink-2); }
+.signin .door .sso { justify-self: stretch; margin-top: 8px; }
+.signin .after { display: grid; gap: 12px; }
+.signin .after h2 { font-size: 16px; }
+.signin .after .msg { margin: 0; padding: 10px 12px; border-radius: var(--r-s); font-size: 14px; line-height: 20px; color: var(--ink-2); background: var(--surface-2); }
+.signin .after ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: n; }
+.signin .after li { counter-increment: n; display: grid; gap: 4px; align-content: start; padding-top: 12px; border-top: 2px solid var(--line-2); font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.signin .after li b { color: var(--ink); font-weight: 700; }
+.signin .after li b::before { content: counter(n) ' '; color: var(--accent); }
+@media (max-width: 640px) { .signin .doors, .signin .after ol { grid-template-columns: minmax(0, 1fr); } }
 .signin .logo { height: 40px; justify-self: start; }
 .signin .ob { display: block; border: 0; background: none; padding: 0; cursor: pointer; justify-self: start; border-radius: var(--r-m); }
 .signin .ob img { display: block; height: 44px; width: auto; }

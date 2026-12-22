@@ -160,8 +160,8 @@ timeout -k 30 900 docker run --rm --init --memory 2g --cpus 2 --network "$GNET" 
   -v "$SRC/team/ops:/gate:ro" -v "$SRC:/src:ro" -v "$RUN/journeys:/out" "$IMG" node /gate/journeys.mjs --base "http://$JCAND:8080" --src /src --out /out > "$RUN/journeys.log" 2>&1 \
   || { tail -40 "$RUN/journeys.log"; docker logs --tail 30 "$JCAND" > "$RUN/jcand.log" 2>&1; tail -15 "$RUN/jcand.log"; say "journey gate red"; finish 1; }
 say "$(tail -1 "$RUN/journeys.log")"
-# Open sign-up: the whole apply journey on the same candidate (it has no X keys, so the run starts at "Opens soon";
-# X is the stand-in from scripts/fixture-x.mjs, the wallet a throwaway key). 390, 768, 1440, dark and light.
+# Open sign-up: the whole apply journey on the same candidate (it starts without X keys;
+# X is the stand-in from scripts/fixture-x.mjs). 390, 768, 1440, dark and light.
 say "apply journey gate (X stand-in, no real X call)"
 mkdir -p "$RUN/apply"; chmod 777 "$RUN/apply"
 timeout -k 30 1200 docker run --rm --init --memory 2g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \

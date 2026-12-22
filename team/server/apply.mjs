@@ -18,7 +18,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { all, getSettings, one, run, tx } from './db.mjs'
-import { audit, fail, sha, tag } from './core.mjs'
+import { audit, Fail, fail, sha, tag } from './core.mjs'
 import { normHandle, readX, xPostId } from './verify.mjs'
 import { recoverPersonalSign, toChecksum } from './vendor/evm-sig.mjs'
 
@@ -297,6 +297,8 @@ export function view(db, now, a, { xOn, autoOn, env } = {}) {
     name: a.name || null,
     email: a.email || null,
     xOn: !!xOn,
+    form: formOf(a),
+    helpList: Object.entries(HELP),
     min: minimums(db),
     x: a.x_user_id ? { handle: a.x_shown || a.x_handle, followers: a.x_followers, createdAt: a.x_created_at } : null,
     post: a.x_user_id ? { code: a.verify_code, text, intentUrl: intentUrl(text), verified: !!a.x_verified_at, url: a.post_url || null, autoLeft: autoOn ? Math.max(0, RULES.autoChecks - a.x_checks) : 0 } : null,
@@ -458,18 +460,58 @@ export function appForSignLink(db, now, token) {
 }
 export const useSignLink = (db, now, token) => run(db, 'update apply_links set used_at = ? where token_hash = ?', now, sha(token))
 
-/* ----------------------------------------------------------------- submit --- */
+/* ------------------------------------------------------- the form and submit --- */
 
-export function submit(db, now, a, { xOn } = {}) {
+/** What a person can offer to help with (owner 2026-12-22). The page, the owner's card and the checks read this list. */
+export const HELP = Object.freeze({ posts: 'Posts on X', video: 'Videos and images', writing: 'Articles and SEO', listings: 'Listings and directories', translate: 'Translations', chats: 'Answering people in chats', testing: 'Testing products' })
+const REGION = new Intl.DisplayNames(['en'], { type: 'region' })
+export const countryName = (cc) => (/^(?!EU|EZ|UN|XA|XB|ZZ|QO)[A-Z]{2}$/.test(cc ?? '') && REGION.of(cc) !== cc ? REGION.of(cc) : null)
+const isZone = (z) => {
+  try {
+    return typeof z === 'string' && z.length < 60 && !!new Intl.DateTimeFormat('en', { timeZone: z })
+  } catch {
+    return false
+  }
+}
+/**
+ * The short form: name, country, time zone, languages, X and Telegram handles, what they want to help with. Nothing
+ * else is read from the request, so an ID document, a home address or a key is never stored even if somebody sends one.
+ */
+export function cleanForm(b) {
+  const t = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n)
+  const bad = (field, msg) => { throw Object.assign(new Fail(400, 'bad_form', msg), { field }) }
+  const name = t(b?.name, 80)
+  if (name.length < 2) bad('name', 'Write your name.')
+  if (!countryName(b?.country)) bad('country', 'Pick your country.')
+  if (!isZone(b?.timeZone)) bad('timeZone', 'Pick your time zone.')
+  const languages = t(b?.languages, 120)
+  if (languages.length < 2) bad('languages', 'Write the languages you speak.')
+  const x = t(b?.x, 100).replace(/^(https?:\/\/)?(www\.)?(x|twitter)\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, '')
+  if (x && !/^[A-Za-z0-9_]{1,15}$/.test(x)) bad('x', 'An X handle has letters, numbers and _ only, up to 15.')
+  const telegram = t(b?.telegram, 100).replace(/^(https?:\/\/)?t\.me\//i, '').replace(/^@/, '').replace(/[/?].*$/, '')
+  if (telegram && !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(telegram)) bad('telegram', 'A Telegram username has 5 to 32 letters, numbers or _.')
+  if (!x && !telegram) bad('x', 'Add your X handle, your Telegram username, or both.')
+  const help = [...new Set(Array.isArray(b?.help) ? b.help : [])].filter((h) => Object.hasOwn(HELP, h))
+  if (!help.length) bad('help', 'Pick at least one thing you want to help with.')
+  if (b?.rules !== true) bad('rules', 'Tick the box to agree to the rules.')
+  return { name, country: b.country, timeZone: b.timeZone, languages, x: x || null, telegram: telegram || null, help }
+}
+export const formOf = (a) => (a.form ? JSON.parse(a.form) : null)
+/** What the owner sees an applicant called in one line. */
+export const label = (a) => {
+  const f = formOf(a)
+  return f?.name || a.name || (a.x_handle ? `@${a.x_shown || a.x_handle}` : 'Someone')
+}
+
+/** Sends the application. The owner's decision is the gate: no X check and no wallet are needed to apply. */
+export function submit(db, now, a, { form } = {}) {
   needDraft(a)
   if (getSettings(db).apply_open !== 1) fail(409, 'closed', 'Applications are closed right now.')
-  if (!xOn) fail(409, 'x_off', 'Applications cannot be sent until X verification opens.')
-  if (!a.x_user_id || !a.x_verified_at) fail(409, 'no_post', 'Verify your X account first.')
-  if (!a.wallet || !a.wallet_sig) fail(409, 'no_wallet', 'Add your payout wallet first.')
-  run(db, "update applications set status = 'submitted', submitted_at = ?, updated_at = ? where id = ?", now, now, a.id)
-  audit(db, now, null, 'apply.submit', a.id, { handle: a.x_handle })
+  const f = cleanForm(form)
+  run(db, "update applications set status = 'submitted', form = ?, name = ?, submitted_at = ?, updated_at = ? where id = ?", JSON.stringify(f), f.name, now, now, a.id)
+  audit(db, now, null, 'apply.submit', a.id, null)
   const owner = one(db, "select id from members where role = 'owner' and status = 'active'")
-  if (owner) run(db, 'insert or ignore into tg_outbox (member_id, kind, ref, text, link, created_at) values (?,?,?,?,?,?)', owner.id, 'application', String(a.id), `New ambassador application from @${a.x_shown || a.x_handle} (${Number(a.x_followers).toLocaleString('en-US')} followers).`, '/applications', now)
+  if (owner) run(db, 'insert or ignore into tg_outbox (member_id, kind, ref, text, link, created_at) values (?,?,?,?,?,?)', owner.id, 'application', `${a.id}:${now}`, `New ambassador application: ${f.name}, ${countryName(f.country)}. Wants to help with ${f.help.map((h) => HELP[h].toLowerCase()).join(', ')}.`, `/applications#app-${a.id}`, now)
   return get(db, a.id)
 }
 /** A rejected applicant may start again after the wait. X and wallet are cleared; everything is proven again. */
@@ -500,6 +542,10 @@ export function hints(db, now, a) {
     if (near.length) out.push({ key: 'lookalike', text: `Handle looks like @${near[0]}` })
     if (/gully|routerhouse|kre8|oriden|tendra|railhaus|morion|zayden|swoop|cairn|icekut/.test(a.x_handle.replace(/_/g, ''))) out.push({ key: 'brand', text: 'Handle uses one of our names' })
   }
+  const f = formOf(a)
+  if (f?.x && one(db, 'select 1 from members where lower(x_handle) = ?', lc(f.x))) out.push({ key: 'x_member', text: `@${f.x} belongs to a team member already` })
+  else if (f?.x && one(db, "select 1 from applications where id != ? and lower(json_extract(form, '$.x')) = ?", a.id, lc(f.x))) out.push({ key: 'x_twice', text: `@${f.x} is on another application too` })
+  if (f?.x && !a.x_user_id && /gully|routerhouse|kre8|oriden|tendra|railhaus|morion|zayden|swoop|cairn|icekut/.test(lc(f.x).replace(/_/g, ''))) out.push({ key: 'brand', text: 'Handle uses one of our names' })
   const since = (a.created_at ?? now) - DAY
   const until = (a.created_at ?? now) + DAY
   const sameIp = a.ip_hash ? Number(one(db, 'select count(*) n from applications where ip_hash = ? and id != ? and created_at between ? and ?', a.ip_hash, a.id, since, until).n) : 0
@@ -515,6 +561,7 @@ const adminView = (db, now, a) => ({
   step: stepOf(a),
   name: a.name || null,
   email: a.email || null,
+  form: ((f) => f && { ...f, countryName: countryName(f.country), help: f.help.map((h) => HELP[h]).filter(Boolean) })(formOf(a)),
   x: a.x_user_id ? { handle: a.x_shown || a.x_handle, name: a.x_name, followers: a.x_followers, createdAt: a.x_created_at, verified: !!a.x_verified_at, postUrl: a.post_url } : null,
   wallet: a.wallet || null,
   startedAt: a.created_at,
@@ -552,11 +599,14 @@ export function decide(db, now, actor, id, { approve, reason } = {}) {
     if (one(db, 'select 1 from members where sub = ?', a.sub)) fail(409, 'already_member', 'This Oriden account is already on the People list.')
     const mail = a.email || `applicant-${a.id}@no-email.invalid`
     if (one(db, 'select 1 from members where email = ?', mail)) fail(409, 'email_taken', `${mail} is already on the People list. Remove or change that person first.`)
-    if (one(db, 'select 1 from members where lower(x_handle) = ?', a.x_handle)) fail(409, 'x_taken', `@${a.x_handle} is already linked to a team member.`)
-    if (one(db, 'select 1 from members where lower(payout_wallet) = ?', lc(a.wallet))) fail(409, 'wallet_taken', 'That wallet is already the payout wallet of a team member.')
+    if (a.x_handle && one(db, 'select 1 from members where lower(x_handle) = ?', a.x_handle)) fail(409, 'x_taken', `@${a.x_handle} is already linked to a team member.`)
+    // a handle that was only typed is taken over when it is free; a taken one is left for the person to sort out on Me
+    const typed = formOf(a)?.x ? lc(formOf(a).x) : null
+    const handle = a.x_handle ?? (typed && !one(db, 'select 1 from members where lower(x_handle) = ?', typed) ? typed : null)
+    if (a.wallet && one(db, 'select 1 from members where lower(payout_wallet) = ?', lc(a.wallet))) fail(409, 'wallet_taken', 'That wallet is already the payout wallet of a team member.')
     const ref = crypto.randomBytes(5).toString('base64url').replace(/[-_]/g, 'x').toLowerCase()
-    const mid = Number(run(db, "insert into members (email, name, role, status, sub, ref_code, invited_by, invited_at, joined_at, x_handle, x_handle_at, payout_wallet, payout_wallet_at) values (?,?,'ambassador','active',?,?,?,?,?,?,?,?,?)", mail, a.name || a.x_name || '', a.sub, ref, actor.id, now, now, a.x_handle, now, a.wallet, now).lastInsertRowid)
-    run(db, 'insert into wallet_proofs (member_id, address, message, signature, created_at, replaced) values (?,?,?,?,?,null)', mid, a.wallet, a.wallet_msg, a.wallet_sig, a.wallet_at)
+    const mid = Number(run(db, "insert into members (email, name, role, status, sub, ref_code, invited_by, invited_at, joined_at, x_handle, x_handle_at, payout_wallet, payout_wallet_at) values (?,?,'ambassador','active',?,?,?,?,?,?,?,?,?)", mail, a.name || a.x_name || '', a.sub, ref, actor.id, now, now, handle, handle ? now : null, a.wallet, a.wallet ? now : null).lastInsertRowid)
+    if (a.wallet) run(db, 'insert into wallet_proofs (member_id, address, message, signature, created_at, replaced) values (?,?,?,?,?,null)', mid, a.wallet, a.wallet_msg, a.wallet_sig, a.wallet_at)
     run(db, "update applications set status = 'approved', decided_at = ?, decided_by = ?, reason = null, member_id = ?, updated_at = ? where id = ?", now, actor.id, mid, now, a.id)
     audit(db, now, actor.id, 'apply.approve', a.id, { member: mid })
     audit(db, now, mid, 'member.join', mid, { by: 'application' })
@@ -564,6 +614,23 @@ export function decide(db, now, actor, id, { approve, reason } = {}) {
   })
 }
 
+/** The owner is told of a new application by email too, when mail is set and the owner's real address is known. */
+export function submittedMail(db, a, base) {
+  const to = one(db, "select email from members where role = 'owner' and status = 'active'")?.email
+  if (!to || to === 'owner@gullylabs.xyz') return null
+  return [to, `New ambassador application: ${label(a)}`, `${label(a)} applied to be a Gully Labs ambassador.\n\nRead it and decide: ${base}/applications#app-${a.id}`]
+}
+/** Public, for the sign-in page: whether applications are open, and whether answers go out by email. */
+export const openState = (db, { mail }) => ({ open: getSettings(db).apply_open === 1, mail: !!mail })
+/** For Gully Command Center's Today list: who waits, in one line each, with the page where the owner decides. No email. */
+export const waitingList = (db, base) => all(db, "select * from applications where status = 'submitted' order by submitted_at limit 50").map((a) => {
+  const f = formOf(a)
+  return { id: a.id, name: label(a), country: f ? countryName(f.country) : null, help: f ? f.help.map((h) => HELP[h]) : [], submittedAt: a.submitted_at, link: `${base}/applications#app-${a.id}` }
+})
+export const counts = (db) => {
+  const n = (s) => Number(one(db, 'select count(*) n from applications where status = ?', s).n)
+  return { waiting: n('submitted'), started: n('draft'), approved: n('approved'), rejected: n('rejected') }
+}
 export const decisionMail = (a, approved, base) =>
   !a.email
     ? null
