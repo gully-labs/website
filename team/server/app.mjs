@@ -128,7 +128,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     safeCache = { address, at: now(), out }
     return out
   }
-  const hits = new Map() // ip -> [timestamps], for the public endpoints
+  const hits = new Map() // bucket|key -> [timestamps]: each limit counts only its own requests
 
   const send = (res, status, body, headers = {}) => {
     res.writeHead(status, { 'Cache-Control': 'no-store', ...headers })
@@ -138,8 +138,9 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const cookies = (req) => Object.fromEntries(String(req.headers.cookie ?? '').split(';').map((c) => c.trim().split('=')).filter((p) => p[0]).map(([k, ...v]) => [k, v.join('=')]))
   const ipOf = (req) => String(req.headers['cf-connecting-ip'] ?? req.headers['x-forwarded-for']?.split(',')[0] ?? req.socket?.remoteAddress ?? '').trim()
   const deviceOf = (req) => `${req.headers['user-agent'] ?? ''}|${req.headers['accept-language'] ?? ''}`
-  const limited = (req, max, windowMs = 60_000) => {
-    const k = ipOf(req)
+  // `bucket` names the limit, `key` who it counts (the address unless given): limits never share a counter.
+  const limited = (req, max, bucket, key = ipOf(req), windowMs = 60_000) => {
+    const k = `${bucket}|${key}`
     const t = now()
     const l = (hits.get(k) ?? []).filter((x) => x > t - windowMs)
     l.push(t)
@@ -209,7 +210,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     /* a member's tracked link: count the click, forward to the product */
     const r = /^\/r\/([a-z0-9]{4,16})\/([a-z0-9-]{2,40})\/?$/.exec(p)
     if (r && (req.method === 'GET' || req.method === 'HEAD')) {
-      if (limited(req, 60)) return send(res, 429, 'Too many requests', { 'Content-Type': TYPES.txt })
+      if (limited(req, 60, 'click')) return send(res, 429, 'Too many requests', { 'Content-Type': TYPES.txt })
       // a retired slug answers 301 to the current one (the click is counted there, once)
       if (SLUG_RENAMES[r[2]]) return send(res, 301, '', { Location: `/r/${r[1]}/${SLUG_RENAMES[r[2]]}${url.search}`, 'Cache-Control': 'public, max-age=86400' })
       const to = core.recordClick(db, t, { code: r[1], productId: r[2], ip: ipOf(req), device: deviceOf(req) })
@@ -218,7 +219,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
 
     /* a product's server reports a sign-up that came in with ?ref=<code> */
     if (p === '/api/events/signup' && req.method === 'POST') {
-      if (limited(req, 600)) return json(res, 429, { code: 'slow_down', message: 'Too many requests.' })
+      if (limited(req, 600, 'event')) return json(res, 429, { code: 'slow_down', message: 'Too many requests.' })
       const productId = core.productForEventKey(db, String(req.headers['x-team-event-key'] ?? ''))
       if (!productId) return json(res, 401, { code: 'bad_key', message: 'Unknown event key.' })
       const body = await readBody(req, 10_000)
@@ -335,7 +336,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (sg && isGet) return file(res, WEB, 'apply.html', 'no-store')
       const sga = /^\/api\/apply\/sign\/([A-Za-z0-9_-]{40,50})(\/challenge|\/save)?$/.exec(p)
       if (sga) {
-        if (limited(req, 30)) return json(res, 429, { code: 'slow_down', message: 'Too many requests. Wait a minute.' })
+        if (limited(req, 30, 'sign', sga[1]) || limited(req, 300, 'sign-ip')) return json(res, 429, { code: 'slow_down', message: 'Too many requests. Wait a minute.' })
         const a = apply.appForSignLink(db, t, sga[1])
         if (!a) return json(res, 410, { code: 'link_dead', message: 'This link was used or is older than 15 minutes. Go back to the apply page and make a new one.' })
         if (isGet && !sga[2]) return json(res, 200, { ok: true, handle: a.x_shown || a.x_handle })
@@ -403,7 +404,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       }
       if (req.method !== 'POST') return json(res, 404, { code: 'not_found', message: 'Not found.' })
       if (req.headers['x-csrf'] !== asess.csrf) return json(res, 403, { code: 'csrf', message: 'This page is out of date. Reload it and try again.' })
-      if (limited(req, 40)) return json(res, 429, { code: 'slow_down', message: 'Too many requests. Wait a minute.' })
+      // 40 writes a minute for one application; an address shared by many applicants (an office, a campus) gets 300
+      if (limited(req, 40, 'apply', app.id) || limited(req, 300, 'apply-ip')) return json(res, 429, { code: 'slow_down', message: 'Too many requests. Wait a minute.' })
       const body = await readBody(req, 4000)
       if (body === undefined || body === null || typeof body !== 'object') return json(res, 400, { code: 'bad_body', message: 'That did not come through. Try again.' })
       if (p === '/api/apply/signout') {
