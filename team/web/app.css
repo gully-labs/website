@@ -526,7 +526,7 @@ label.f.pgsel { display: none; margin-bottom: 12px; }
 .chips a.chip.acc { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 /* a long listing chip ("Needs owner OK, paid, price not stated by the site") wraps inside its row on a phone instead of
    pushing the page sideways (ui gate: listings 360/390, 2026-12-21) */
-.lm .chip { height: auto; min-height: 24px; padding-block: 3px; white-space: normal; border-radius: 12px; }
+.lm .chip { height: auto; min-height: 24px; padding-block: 3px; white-space: normal; border-radius: var(--r-s); }
 h2 { line-height: 22px; }
 h2 svg.i { color: var(--muted); }
 
