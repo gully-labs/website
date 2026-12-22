@@ -769,6 +769,3 @@ ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13
 .xsp-bar { height: 8px; border-radius: var(--pill); background: var(--surface-2); overflow: hidden; }
 .xsp-bar i { display: block; height: 100%; min-width: 2px; border-radius: var(--pill); background: var(--accent); transition: width .32s cubic-bezier(.2, 0, 0, 1); }
 @media (prefers-reduced-motion: reduce) { .xsp-bar i { transition: none; } }
-/* Listings on a phone: a long cost chip ("Needs owner OK, paid, price not stated by the site") wraps inside its row
-   instead of pushing the page sideways (the UI gate caught 395 px at 360 and 390). */
-@media (max-width: 560px) { .lrow .lm .chip { white-space: normal; height: auto; min-height: 24px; padding-block: 3px; width: auto; align-items: flex-start; } .lrow .lm .chip svg.i { margin-top: 3px; } }
