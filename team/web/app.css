@@ -632,6 +632,7 @@ td .cell svg.i { color: var(--muted); }
 .gb .n { font: 500 12px/1 var(--mono); color: var(--on-solid); background: var(--solid); border-radius: var(--pill); padding: 4px 7px; }
 .ng.fold > a, .ng.fold > .gh { display: none; }
 .ng.fold > .gb { display: flex; }
+.ng.fold:has(a[aria-current='page']) > .gb { background: var(--surface-2); color: var(--ink); box-shadow: inset 2px 0 0 var(--accent); }
 :root[data-rail='mini'] .gb { justify-content: center; padding: 0; }
 :root[data-rail='mini'] .gb .l, :root[data-rail='mini'] .gb .gc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 :root[data-rail='mini'] .gb .n { position: absolute; top: 2px; right: 4px; padding: 2px 5px; font-size: 10px; }
