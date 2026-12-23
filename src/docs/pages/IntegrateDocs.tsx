@@ -46,11 +46,10 @@ const ID = `<!-- Sign in with Oriden: the hosted SDK, no package -->
   // or gid.signIn({ mode: 'popup' | 'redirect' | 'passkey' })
 "></script>
 
-<!-- Or the plain OIDC code flow with PKCE against the issuer https://gullyid.xyz (the issuer and passkey domain keep
-     that name so existing sign-ins keep working): the id_token carries the user's wallet; verify it on your backend with the issuer's JWKS (/.well-known/openid-configuration). -->`
+<!-- Or the plain OIDC code flow with PKCE against the issuer https://oriden.xyz/: the id_token carries the user's wallet; verify it on your backend with the issuer's JWKS (/.well-known/openid-configuration). -->`
 
-const PAY = `# Tendra is a public HTTP API (served on gullypay.xyz): checkout, pay links, x402 micropayments, signed webhooks.
-curl https://gullypay.xyz/api/x402/status        # networks, assets, schemes
+const PAY = `# Tendra is a public HTTP API (served on tendrahq.xyz): checkout, pay links, x402 micropayments, signed webhooks.
+curl https://tendrahq.xyz/api/x402/status        # networks, assets, schemes
 # Create a checkout from your server with your merchant key, send the buyer to the returned URL,
 # and read the signed webhook when it is paid: https://tendrahq.xyz/docs`
 
@@ -63,7 +62,7 @@ export function IntegrateDocs() {
       slug="integrate"
       eyebrow="START · INTEGRATE"
       title="Integrate in 5 minutes"
-      description="Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Oriden, Gully Pay and Gully Security."
+      description="Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for the Holder Map, the tracker, Oriden, Tendra and Gully Security."
       lead="Every Gully product can be used from your own site or app today: three small packages on npm, hosted scripts that need no build step, and public HTTP APIs. This page lists what integrates how, with a quickstart each. Only what is published is given as an install line; what is still coming to npm says so."
       sections={sections}
     >
@@ -72,7 +71,7 @@ export function IntegrateDocs() {
           head={['Product', 'Integrate through', 'Docs']}
           variant="routes"
           rows={[
-            ['HolderMaps', <><C>@gullylabs/holders</C> on npm, or the <C>embed.gullylabs.xyz</C> script</>, <DocLink to="holder-map-integrate">Integrate the Holder Map</DocLink>],
+            ['Holder Map', <><C>@gullylabs/holders</C> on npm, or the <C>embed.gullylabs.xyz</C> script</>, <DocLink to="holder-map-integrate">Integrate the Holder Map</DocLink>],
             ['Stock token tracker', <><C>@gullylabs/tracker</C> and <C>@gullylabs/widget</C> on npm, the script, or the REST API</>, <DocLink to="sdk">SDK</DocLink>],
             ['Gully Score badge', 'An SVG badge and a widget, no package', <DocLink to="badges">Badges</DocLink>],
             ['Oriden', 'Hosted sign-in script or plain OIDC + PKCE', <Ext href="https://oriden.xyz/developers">Oriden sign-in</Ext>],
@@ -91,7 +90,7 @@ export function IntegrateDocs() {
         <CodeBlock lang="bash" code={INSTALL} />
         <CodeBlock lang="js" code={WIDGETS} />
         <P>
-          The map of any token, who holds it and how the biggest wallets connect, from <DocLink to="holder-map">HolderMaps</DocLink>; the tracker client returns the same rows the{' '}
+          The map of any token, who holds it and how the biggest wallets connect, from <DocLink to="holder-map">the Holder Map</DocLink>; the tracker client returns the same rows the{' '}
           <DocLink to="api">API reference</DocLink> describes. No key is needed; a key from the <Ext href="https://app.gullylabs.xyz">app</Ext> raises the <DocLink to="api-keys">rate limit</DocLink>.
         </P>
         <CodeBlock lang="html" code={SCRIPT} />
@@ -146,7 +145,7 @@ export function IntegrateDocs() {
             The Tendra SDK: x402 client, Agent Wallets, on-chain payment verification. Today: the HTTP API above.
           </li>
           <li>
-            <C>@gullylabs/security</C>, <C>@gullylabs/kre8-embed</C> and <C>@gullylabs/ads</C>: the security badge element, kre8.fun coin cards and the Gully Ads publisher slots. Not published; Gully Ads serving is off in production.
+            <C>@gullylabs/security</C>, <C>@gullylabs/kre8-embed</C> and <C>@gullylabs/ads</C>: the security badge element, kre8.fun coin cards and the Swoop Ads publisher slots. Not published.
           </li>
         </List>
       </Section>

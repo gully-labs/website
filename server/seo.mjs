@@ -180,7 +180,7 @@ export function pricingChains() {
 const DOCS_PAGES = {
   '/': ['Gully Labs docs', 'Docs for every Gully Labs product, each on its own site, with the status of each.'],
   '/ui-kit': ['Use the Gully Labs UI kit · Gully Labs docs', 'Add the Gully Labs UI kit to a page: the files, the theme before paint, a live stat tile and its options.'],
-  '/integrate': ['Integrate in 5 minutes · Gully Labs docs', 'Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for HolderMaps, the tracker, Oriden, Gully Pay and Gully Security.'],
+  '/integrate': ['Integrate in 5 minutes · Gully Labs docs', 'Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for the Holder Map, the tracker, Oriden, Tendra and Gully Security.'],
   '/methodology': ['Methodology · Gully Labs docs', 'How fair prices, onchain prices, gaps and staleness are read and computed for every tokenised stock.'],
   '/api': ['API reference · Gully Labs docs', 'The public tracker API: endpoints, fields, rate limits and errors. Free to call with no key.'],
   '/widget': ['Widget guide · Gully Labs docs', 'Embed the live tracker with one script tag: ticker, badge and table, with every option.'],
