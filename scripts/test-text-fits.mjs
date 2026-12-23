@@ -1,0 +1,45 @@
+// Text always fits its box (owner 2026-12-23: a visitor, not us, found cut-off button text). Blocking:
+//   node --test scripts/test-text-fits.mjs
+// The home page and the server-drawn pages at nine window sizes, dark and light: no sideways scroll, no control narrower
+// than its text, no text cut by its box. It failed on 2026-12-23 at 360, 390 (the product switch), 1024 (a closed menu made
+// the page 51 px wider) and 1280 to 1920 (chart sources and Zayden's price ended in dots).
+import './_retired-env.mjs'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { launch } from './design/launch.mjs'
+import { startNavHarness } from './design/nav-harness.mjs'
+import { WIDTHS, textFits } from './design/text-fits.mjs'
+
+test('every text fits at nine window sizes, dark and light', async (t) => {
+  let browser
+  try { browser = await launch() } catch { return t.skip('Chromium is not installed here (the deploy gate runs it on the box)') }
+  const h = await startNavHarness(), faults = []
+  try {
+    for (const theme of ['dark', 'light']) for (const p of ['/', '/projects', '/downloads', '/explain', '/ai-tools']) {
+      const page = await browser.newPage({ reducedMotion: 'reduce' })
+      await page.addInitScript((m) => localStorage.setItem('gl-theme', m), theme)
+      await page.goto(h.base + p, { waitUntil: 'load' }); await page.waitForTimeout(400)
+      // the longest figure a card shows: Zayden's price with both numbers (the fixtures have no price read)
+      if (p === '/') await page.evaluate(() => { const k = document.querySelector('[data-k="zayden"]'); k.innerHTML = '<span class="f"><small>Answers, 24 h</small><b>13,237</b></span><span class="f"><small>API price, 1M tokens</small><b>$0.40 in / $4.00 out</b></span>' })
+      for (const [width, height] of WIDTHS) {
+        await page.setViewportSize({ width, height }); await page.waitForTimeout(120)
+        for (const f of await page.evaluate(textFits)) faults.push(`${p} ${theme} ${width}: ${f}`)
+      }
+      await page.close()
+    }
+  } finally { await browser.close(); await h.close() }
+  assert.deepEqual(faults, [])
+})
+
+test('a counted figure under reduced motion is the real figure, not the 0 it starts from', () => {
+  // /about showed "$0.00" value locked and volume to everyone with reduced motion on
+  assert.match(fs.readFileSync(new URL('../src/hooks/useCountUp.ts', import.meta.url), 'utf8'), /return prefersReducedMotion\(\) \? target : value/)
+})
+
+test('the Ask box never says "try again later" when its writing service is down: it names the place that answers', () => {
+  const src = fs.readFileSync(new URL('../src/components/ask/AskPanel.tsx', import.meta.url), 'utf8')
+  assert.ok(!/try again later|We're on it/i.test(src))
+  assert.equal((src.match(/<DownNotice \/>/g) ?? []).length, 2)
+  assert.match(src, /https:\/\/askzayden\.xyz\/chat/)
+})

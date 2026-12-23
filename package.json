@@ -110,6 +110,7 @@
     "test:reach": "node --test --test-force-exit scripts/test-reach.mjs",
     "test:menu-fit": "node --test scripts/test-menu-fit.mjs",
     "test:menu-limits": "node --test scripts/test-menu-limits.mjs",
+    "test:text-fits": "node --test scripts/test-text-fits.mjs",
     "test:downloads": "node --test scripts/test-downloads.mjs",
     "test:holdermaps-listed": "node --test scripts/test-holdermaps-listed.mjs",
     "test:corp-nav": "node scripts/test-corp-nav.mjs",
