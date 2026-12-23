@@ -354,11 +354,15 @@ export const TESTNET_PRODUCT_URLS = {
   'copy-trading': 'https://kre8.fun',
 }
 
+/* Products that are retired in the Gully registry and folded into another one: their old page here opens the new home. */
+export const RETIRED_PRODUCT_URLS = { holders: ZAYDEN_HOLDERS_HOME }
+
 /** The new home of a moved main-site page (gullylabs.xyz), or null when the path still belongs to Gully Labs. */
 export function movedPageUrl(pathname) {
   const p = String(pathname ?? '').replace(/(.)\/+$/, '$1')
   const tn = /^\/(?:preview\/)?products\/([a-z0-9-]+)$/.exec(p)
   if (tn && Object.hasOwn(TESTNET_PRODUCT_URLS, tn[1])) return TESTNET_PRODUCT_URLS[tn[1]]
+  if (tn && Object.hasOwn(RETIRED_PRODUCT_URLS, tn[1])) return RETIRED_PRODUCT_URLS[tn[1]]
   // The DeepCore partnership ended on 2026-10-29: its old pages open Gully Core, Gully Chain's own launchpad and DEX core.
   if (p === '/products/deepcore' || p === '/projects/deepcore') return 'https://gullylabs.xyz/products/gully-core'
   // The product list moved to /projects (owner, 2026-11-20); each product keeps its own page at /products/<slug>.

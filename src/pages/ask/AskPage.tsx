@@ -45,7 +45,7 @@ export function AskPage() {
               <h1 className={h1}>
                 Ask Zayden about <span className="text-gold">Gully Labs</span>
               </h1>
-              <p className="m-0 max-w-[620px] text-[17px] leading-[1.6] text-muted">The tracker, its API and widget, plans and alerts, Gully Analytics, Gully Pay, Chain Kit, Gully Chain, Gully Core, kre8, Oriden, Railhaus, Gully IPFS, Swoop Ads and our other projects. Answers come from our public docs and site, with the sources linked, and live figures where they matter.</p>
+              <p className="m-0 max-w-[620px] text-[17px] leading-[1.6] text-muted">The tracker, its API and widget, plans and alerts, Gully Analytics, Gully Pay, Chain Kit, Morion, Gully Core, kre8, Oriden, Railhaus, Gully IPFS, Swoop Ads and our other projects. Answers come from our public docs and site, with the sources linked, and live figures where they matter.</p>
             </header>
             <AskPanel variant="page" />
           </div>

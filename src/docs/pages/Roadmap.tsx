@@ -9,12 +9,13 @@ import { SmartLink } from '../../components/SmartLink'
 import { useDocHref, type DocSlug } from '../nav'
 
 /* The general roadmap: every track with its status, so nothing planned reads as shipped and nothing live
-   reads as planned. Status words are fixed: LIVE (in production), ON REQUEST (quoted per project, people do
+   reads as planned. Status words are fixed: LIVE (in production), TESTNET LIVE (open on a test network), ON REQUEST (quoted per project, people do
    the work), IN PROGRESS (being built), PLANNED (not started). */
 
-type Status = 'live' | 'request' | 'progress' | 'planned'
+type Status = 'live' | 'testnet' | 'request' | 'progress' | 'planned'
 const PILL: Record<Status, [string, string]> = {
   live: ['LIVE', 'border-success-line text-green'],
+  testnet: ['TESTNET LIVE', 'border-success-line text-green'],
   request: ['ON REQUEST', 'border-gold-line text-gold'],
   progress: ['IN PROGRESS', 'border-gold-line text-gold'],
   planned: ['PLANNED', 'border-line-strong text-dim'],
@@ -81,7 +82,7 @@ function Stage({ n, status, children }: { n: string; status: Status; children: R
 
 const sections = [
   { id: 'status', title: 'Status' },
-  { id: 'l3', title: 'Gully L3' },
+  { id: 'l3', title: 'Morion' },
   { id: 'security', title: 'Gully Security' },
   { id: 'stages', title: 'The stages' },
   { id: 'score', title: 'Gully Score: the rules' },
@@ -94,28 +95,28 @@ export function Roadmap() {
       slug="roadmap"
       eyebrow="MORE · ROADMAP"
       title="Roadmap"
-      description="What Gully Labs is building, with an honest status for each track: Morion, our own chain (planned) and Gully Security (the Security Scan, Gully Score and monitors are live; Security Reviews are quoted on request; audits are not offered)."
+      description="What Gully Labs is building, with an honest status for each track: Morion, our own chain (testnet live, mainnet not live) and Gully Security (the Security Scan, Gully Score and monitors are live; Security Reviews are quoted on request; audits are not offered)."
       lead="What we are building and where each track stands. LIVE means in production; PLANNED means nothing exists yet. The changelog says when something ships."
       sections={sections}
     >
       <Section id="status" title="Status">
         <div className="flex flex-col gap-2">
-          <Track icon={Layers} title="Morion" status="planned" to="roadmap" href="https://docs.morionhq.xyz/">
-            Our own Arbitrum Orbit chain. The docs are open; the network is not live yet.
+          <Track icon={Layers} title="Morion" status="testnet" to="roadmap" href="https://docs.morionhq.xyz/">
+            Our own Arbitrum Orbit chain. The testnet is live, with an explorer, a faucet and a bridge. Mainnet is not live.
           </Track>
           <Track icon={ShieldCheck} title="Gully Security" status="live" to="roadmap" hash="security">
             Live: the Security Scan, the Gully Score and contract monitors. Security Reviews are quoted on request. Full audits are planned and not offered.
           </Track>
         </div>
         <P>
-          Status as of 18 October 2026. The <DocLink to="changelog">changelog</DocLink> records every change of status.
+          Status as of 22 December 2026. The <DocLink to="changelog">changelog</DocLink> records every change of status.
         </P>
       </Section>
 
-      <Section id="l3" title="Gully L3">
+      <Section id="l3" title="Morion">
         <P>
-          The full spec, its stages and its open decisions live on <DocLink to="roadmap-l3">Roadmap: Gully L3</DocLink>: settlement to Arbitrum One, data availability, the gas token, Chain Kit as the
-          explorer, Gully Pay native on the chain and Hyperlane as the interop layer. Today the spec is written and a light devnet is prepared; no chain is running.
+          Morion is our Arbitrum Orbit chain (chain id 7878787). The testnet has been running since 19 December 2026. Network details, the explorer and the faucet are in the{' '}
+          <Ext href="https://docs.morionhq.xyz/">Morion docs</Ext>.
         </P>
       </Section>
 

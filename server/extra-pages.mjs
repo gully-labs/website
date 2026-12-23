@@ -39,7 +39,7 @@ export function renderDownloads(head) {
   const live = items.filter((i) => i.state !== 'soon').length
   const groups = DL.groups.map((g) => `<div class="dlg"><h2 class="t" id="dl-${esc(g.id)}">${esc(g.title)}</h2>${renderDl({ product: DL.product, title: g.title, items: g.items })}</div>`).join('')
   const ld = JSON.stringify(jsonLd({ ...DL, items })).replace(/</g, '\\u003c')
-  return page(head, `${hero('Downloads', 'Every Gully download in one place.', `Packages, plugins and apps for Gully Core, Gully Chain, Oriden, Gully Pay, Swoop Ads, kre8 and Zayden. ${live} available today; the rest say what they will do and what works now. Nothing here needs an account.`)}
+  return page(head, `${hero('Downloads', 'Every Gully download in one place.', `Packages, plugins and apps for Gully Core, Oriden, Tendra, Swoop Ads, kre8 and Zayden. ${live} available today; the rest say what they will do and what works now. Nothing here needs an account.`)}
 <section class="s"><div class="w">${groups}<p class="sub" style="margin-top:20px">No account, no tracking and no cookies are needed to download. Checksums let you verify files.</p></div></section><script type="application/ld+json">${ld}</script>`, { extraCss: DL_CSS })
 }
 

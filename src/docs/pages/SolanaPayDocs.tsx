@@ -58,7 +58,7 @@ export function SolanaPayDocs() {
           Solana Pay works in Gully Labs’ own checkout: the quotes made for the pay page and the app’s checkout. It uses the same quotes, ledger and one-signature-one-payment rule as the EVM chains. Merchant stores take the EVM chains for now, so a store does not offer Solana.
         </P>
         <P>
-          The specification is the <Ext href="https://docs.solanapay.com/spec">Solana Pay transfer request</Ext>. {SOLANA} as a whole (the tracker, Holder Map and swaps) is on the <DocLink to="solana">Solana</DocLink> page.
+          The specification is the <Ext href="https://github.com/solana-foundation/pay/blob/master/SPEC.md">Solana Pay transfer request</Ext>. {SOLANA} as a whole (the tracker, Holder Map and swaps) is on the <DocLink to="solana">Solana</DocLink> page.
         </P>
       </Section>
 

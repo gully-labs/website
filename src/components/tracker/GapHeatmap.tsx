@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { EChart } from '../charts/EChart'
 import type { ChartEvent } from '../charts/chart-utils'
 import { heatmapPreset, itemTooltip, tipHtml, C } from '../charts/chartPresets'
+import { hex, readableOn } from '../../lib/gapColours'
 import { CHAIN_NAME, DOWN, fmtCompactUsd, fmtGap, fmtPrice, stockPath, UP, type TrackerRow } from '../../lib/tracker'
 
 /* Gap heatmap: every trusted stock as a tile, sized by the liquidity of the pool its price comes from
@@ -12,18 +13,10 @@ import { CHAIN_NAME, DOWN, fmtCompactUsd, fmtGap, fmtPrice, stockPath, UP, type 
 
 const NEUTRAL = C.lineHover
 const SCALE = 3 // % at which a tile reaches full colour
-const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
 const mix = (a: string, b: string, t: number) => {
   const A = hex(a)
   const B = hex(b)
   return `#${A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('')}`
-}
-const lum = (c: string) => {
-  const [r, g, b] = hex(c).map((v) => {
-    const s = v / 255
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 /* The scale is four fixed steps per side, each a set share of the kit's UP or DOWN token over the neutral, so a
    tile never lands on an off-token in-between colour (design audit N24). */
@@ -94,12 +87,12 @@ export function GapHeatmap({ rows, inLinePct }: { rows: TrackerRow[]; inLinePct:
             rich: {
               t: { fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: 15, lineHeight: 17 },
               g: { fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, lineHeight: 14 },
-              c: { fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, lineHeight: 17, opacity: 0.75 },
+              c: { fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, lineHeight: 17 },
             },
           },
           data: tiles.map((r) => {
             const fill = gapColour(r.gapPct!, inLinePct)
-            const ink = lum(fill) > 0.18 ? C.bg : C.ink
+            const ink = readableOn(fill, C.bg, C.ink)
             // Rough tile area from its share of the box (gaps and squarifying ignored).
             const area = total && width ? (r.pool!.liquidityUsd / total) * width * HEIGHT * 0.85 : 0
             return {

@@ -71,7 +71,7 @@ export const SITE = 'https://gullylabs.xyz'
 
 /** Docs of the products on their own domains (2026-10-26): the old slugs here 301 there (server/hosts.mjs movedDocsUrl). */
 export const PRODUCT_DOCS: { name: string; href: string; note: string }[] = [
-  { name: 'Morion', href: 'https://docs.morionhq.xyz/', note: 'Our own chain. Coming soon; the docs are open to read.' },
+  { name: 'Morion', href: 'https://docs.morionhq.xyz/', note: 'Our own chain. Developers can use it today; mainnet is not open yet.' },
   { name: 'Gully Pay', href: 'https://tendrahq.xyz/docs', note: 'x402, checkout, merchant stores, webhooks and USDC.' },
   { name: 'Railhaus', href: 'https://railhaus.xyz/docs/', note: 'Endpoints, API keys, served networks and limits.' },
   { name: 'Gully Security', href: 'https://gullysecurity.xyz/', note: 'Security scans, monitors and published reports.' },

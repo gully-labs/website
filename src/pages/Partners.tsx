@@ -20,7 +20,7 @@ import { ListLaunchpadForm, MapTokenForm } from './ecosystem/Forms'
    the Holder Map has checked, per chain (GET /api/holders/launches). White-label says what it is today. */
 
 const ease = [0.2, 0.8, 0.2, 1] as const
-const STATUS_STYLE = { Live: 'border-success-line text-green', 'On request': 'border-gold-line text-gold', 'Not live yet': 'border-dashed border-line-strong text-ink-2' } as const
+const STATUS_STYLE = { Live: 'border-success-line text-green', 'On request': 'border-gold-line text-gold', 'Mainnet soon': 'border-dashed border-line-strong text-ink-2' } as const
 
 function usePoll<T>(path: string, ms: number) {
   const [d, setD] = useState<T | null>(null)
@@ -79,7 +79,7 @@ export function Partners() {
           <span className={eyebrow}>PARTNERS · GULLY LABS</span>
           <h1 className="heading-1">Build on the Holder Map</h1>
           <p className="m-0 max-w-[620px] text-[18px] leading-[1.6] text-muted">
-            For launchpads, wallets, explorers and chains: show who holds a token, check every new launch, and get the setup in a few lines. Everything here exists in code today; what does not yet says so.
+            For launchpads, wallets, explorers and chains: show who holds a token and check every new launch. Items not open yet are marked Soon.
           </p>
           <Segmented<Audience> label="I run a" value={who} onChange={setWho} options={audiences.map((a) => ({ id: a.id, label: a.label.toUpperCase() }))} className="max-w-full overflow-x-auto max-[479px]:gap-0.5 max-[479px]:[&>button]:px-2" />
           <motion.p key={who} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease }} className="m-0 text-[15px] text-ink-2" aria-live="polite">
@@ -140,7 +140,7 @@ export function Partners() {
                 layout
                 transition={{ layout: { duration: 0.35, ease } }}
                 key={b.id}
-                className={`card flex min-w-0 flex-col gap-2 p-4 transition-colors ${b.status === 'Not live yet' ? 'border-dashed border-line-strong' : ''} ${mine ? 'border-gold-line' : ''}`}
+                className={`card flex min-w-0 flex-col gap-2 p-4 transition-colors ${b.status === 'Mainnet soon' ? 'border-dashed border-line-strong' : ''} ${mine ? 'border-gold-line' : ''}`}
                 data-benefit={b.id}
               >
                 <div className="flex items-start justify-between gap-2">

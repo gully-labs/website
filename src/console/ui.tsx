@@ -218,7 +218,7 @@ export interface ProductDef {
 /* The products: six on their own domains since 2026-10-26 (Gully Labs is the hub that points to them), plus Gully IPFS,
    a Gully Labs service documented at docs.gullylabs.xyz/ipfs. */
 export const PRODUCTS: ProductDef[] = [
-  { key: 'chain', name: 'Morion', url: 'https://morionhq.xyz', docs: 'https://docs.morionhq.xyz', icon: Network, blurb: 'Our own chain. Coming soon.' },
+  { key: 'chain', name: 'Morion', url: 'https://morionhq.xyz', docs: 'https://docs.morionhq.xyz', icon: Network, blurb: 'Our own chain. Mainnet is not open yet.' },
   { key: 'pay', name: 'Gully Pay', url: 'https://tendrahq.xyz', docs: 'https://tendrahq.xyz/docs', icon: CircleDollarSign, blurb: 'x402 payments, checkout and a merchant OS, settled on chain.' },
   { key: 'rpc', name: 'Railhaus', url: 'https://railhaus.xyz', app: 'https://app.railhaus.xyz', docs: 'https://railhaus.xyz/docs/', icon: Server, blurb: 'Node control plane and RPC gateway for every Gully chain.' },
   // A Gully Labs service (no own domain or kit): grouped with Railhaus as infrastructure.

@@ -128,6 +128,8 @@
     "test:gl-tokens": "node --test scripts/test-gl-tokens.mjs",
     "design:gate": "node scripts/design/gl-gate.mjs",
     "test:extra-pages": "node --test scripts/test-extra-pages.mjs",
+    "test:gap-colours": "node --test scripts/test-gap-colours.mjs",
+    "test:retired-products": "node --test scripts/test-retired-products.mjs",
     "test:no-testnet": "node --test scripts/test-no-testnet.mjs",
     "test:audit-wording": "node --test scripts/test-audit-wording.mjs"
   },

@@ -67,7 +67,7 @@ const GULLYLABS_LIGHT: Partial<typeof GULLY> = {
 }
 const docRoot = typeof document !== 'undefined' ? document.documentElement : null
 const onGullyLabs = !!docRoot && docRoot.dataset.productBrand === 'gullylabs'
-const lightTheme =
+export const lightTheme =
   !!docRoot &&
   docRoot.classList.contains('gl-main') &&
   (docRoot.getAttribute('data-theme') === 'light' || (docRoot.getAttribute('data-theme') === 'system' && typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: light)').matches))
