@@ -423,7 +423,7 @@ export function zaydenApiPrice(d, readAtMs, now = Date.now()) {
     text: `${usdPrice(inp)} in / ${usdPrice(outp)} out per 1M tokens`,
     later: typeof t.later === 'string' ? t.later : null,
     riseNoticeDays: num(t.riseNoticeDays),
-    opensWhen: typeof t.opensWhen === 'string' ? t.opensWhen : null,
+    opensWhen: !onSale && typeof t.opensWhen === 'string' ? t.opensWhen : null,
   }
 }
 /** The same price as two figures (input, output) for consumers that list figures. */
