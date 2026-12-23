@@ -6,6 +6,7 @@
 //           fails on every page (owner, 2026-12-06: the whole body moved 48 px after load).
 //   status: on the server-drawn pages (home, projects) no chip says Down while /api/hub says the component is up
 //           (scripts/design/status-check.mjs; owner, 2026-11-28).
+//   text-fit: no button or link narrower than its words and no text cut by its box, dots included (text-fits.mjs).
 //   nav:    the home page's header menus and phone drawer with a real mouse, keyboard and touch, and the links of the
 //           other pages' headers (scripts/design/nav-check.mjs; owner report 2026-12-18). Findings count for `home`.
 //   pixel:  the first screen of each page, data masked (live numbers, charts, times), against the approved reference in
@@ -21,6 +22,7 @@ import pixelmatch from 'pixelmatch'
 import { collectStatus, statusFindings } from './status-check.mjs'
 import { navCheck } from './nav-check.mjs'
 import { menuFit } from './menu-fit.mjs'
+import { textFits } from './text-fits.mjs'
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1] }
 const flag = (k) => process.argv.includes(`--${k}`)
@@ -120,6 +122,8 @@ for (const theme of themes) {
         if (cls > CLS_LIMIT) { const top = [...shifts].sort((a, b) => b.v - a.v)[0]; findings.push({ at, rule: 'cls', note: `page layout shift ${cls.toFixed(4)} (limit ${CLS_LIMIT}); largest ${top.v.toFixed(4)} from ${top.src || '?'}` }) }
         const r = await page.evaluate(checkLayout, { phone: width <= 430 })
         for (const f of r) findings.push({ at, ...f })
+        // text-fit (owner 2026-12-23): no control narrower than its text, no text cut by its box (text-fits.mjs)
+        for (const f of await page.evaluate(textFits)) findings.push({ at, rule: 'text-fit', note: f })
         for (const e of errs) findings.push({ at, rule: 'console', note: e })
         if (STATUS_SCREENS.has(s.key)) {
           let st = statusFindings(await page.evaluate(collectStatus))

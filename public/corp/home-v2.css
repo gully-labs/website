@@ -75,3 +75,9 @@ button.tchip:hover, button.tchip:focus-visible { border-color: var(--accent); }
 .v2 .seg button { flex: none; }
 .v2 .kpi .d { white-space: normal; overflow: visible; }
 .v2 [data-hero-ill] text:first-of-type { font-size: 11px !important; }
+/* Phones: the product switch shows all eight areas at once, four to a row (it was one row that scrolled, with "Creators"
+   out of sight and nothing to say so). */
+@media (max-width: 767px) {
+  .v2 .sec-h .seg[data-pf] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; overflow: visible; }
+  .v2 .sec-h .seg[data-pf] button { min-width: 0; padding: 0 4px; justify-content: center; }
+}

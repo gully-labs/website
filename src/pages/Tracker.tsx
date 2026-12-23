@@ -247,7 +247,9 @@ export function Tracker() {
                       </a>
                     </div>
                   </div>
-                  <dl className="m-0 grid grid-cols-4 gap-px overflow-hidden rounded-panel border border-line bg-line max-[520px]:grid-cols-2">
+                  {/* four across only when the card has room for the longest label ("LIQUIDITY" was cut at 768 and at 1280) */}
+                  <div className="@container">
+                  <dl className="m-0 grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line @min-[410px]:grid-cols-4">
                     {[
                       { k: 'ONCHAIN', v: fmtPrice(sel.onchain) },
                       { k: 'FAIR', v: fmtPrice(sel.fair) },
@@ -262,6 +264,7 @@ export function Tracker() {
                       </div>
                     ))}
                   </dl>
+                  </div>
                   <GapHistory chain={sel.chain} ticker={sel.ticker} inLinePct={data.rules.inLinePct} />
                   <span className="font-mono text-[11px] leading-[1.5] text-faint">
                     {sel.pool ? `${sel.pool.dex}${sel.pool.labels.length ? ` ${sel.pool.labels.join('/')}` : ''} · ${sel.ticker}/${sel.pool.against}` : 'no pool'} · fair from {fairSourceLabel(sel)}, updated {ageText(sel.feedUpdatedAt, now)}

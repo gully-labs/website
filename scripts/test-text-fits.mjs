@@ -25,6 +25,8 @@ test('every text fits at nine window sizes, dark and light', async (t) => {
       for (const [width, height] of WIDTHS) {
         await page.setViewportSize({ width, height }); await page.waitForTimeout(120)
         for (const f of await page.evaluate(textFits)) faults.push(`${p} ${theme} ${width}: ${f}`)
+        // a choice of the product switch that is out of sight cannot be picked: every one is whole in the window
+        if (p === '/') for (const n of await page.evaluate(() => [...document.querySelectorAll('[data-pf] button')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 }).map((e) => e.textContent.trim()))) faults.push(`${p} ${theme} ${width}: "${n}" of the product switch is out of sight`)
       }
       await page.close()
     }
@@ -56,4 +58,15 @@ test('no page links to kre8.fun/launch: it answers 404 until coin launches open'
 test('docs header: the Tracker link leaves before the row is full (the DOCS mark lay under the Zayden button at 768)', () => {
   const src = fs.readFileSync(new URL('../src/docs/DocsLayout.tsx', import.meta.url), 'utf8')
   assert.match(src, /\/tracker`\}[^>]*max-\[859px\]:hidden/)
+})
+
+test('tracker: the four figures of the picked stock sit two across until the card has room for "LIQUIDITY" (cut at 768 and 1280)', () => {
+  const src = fs.readFileSync(new URL('../src/pages/Tracker.tsx', import.meta.url), 'utf8')
+  assert.match(src, /<div className="@container">\s*<dl className="[^"]*\bgrid-cols-2\b[^"]*@min-\[410px\]:grid-cols-4/)
+  assert.ok(!/<dl className="[^"]*(?<![:\w-])grid-cols-4/.test(src))
+})
+
+test('the deploy gate runs the text-fit check on every gated screen', () => {
+  const src = fs.readFileSync(new URL('./design/gl-gate.mjs', import.meta.url), 'utf8')
+  assert.match(src, /page\.evaluate\(textFits\)\) findings\.push\(\{ at, rule: 'text-fit'/)
 })

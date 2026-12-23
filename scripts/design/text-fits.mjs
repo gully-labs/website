@@ -14,7 +14,7 @@ export function textFits() {
     if (!t.width) continue
     for (let p = e, wide = true; p && p !== document.body && wide; p = p.parentElement) {
       const s = getComputedStyle(p), r = p.getBoundingClientRect()
-      if (s.clip !== 'auto' || (s.position === 'absolute' && r.width <= 2)) break // screen-reader-only
+      if (s.clip !== 'auto' || s.clipPath !== 'none' || (s.position === 'absolute' && r.width <= 2)) break // screen-reader-only
       const over = t.right > r.right + 1.5 || t.left < r.left - 1.5
       if (over && s.display !== 'inline' && p.matches('button,a,summary,[role="button"],[role="tab"]')) { out.add(`"${say}" is wider than its button (${Math.round(t.width)} in ${Math.round(r.width)})`); break }
       if (/auto|scroll/.test(s.overflowX) || /ticker|marquee|tape|tp-/.test(String(p.className))) wide = false
