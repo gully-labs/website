@@ -20,6 +20,7 @@
 // Shots: <out>/<screen>-<width>-<theme>.jpg (the pixel references for the next release).
 //   node ui-gate.mjs --base http://host:port --out /out [--only settings,today] [--widths 390,1920]
 import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const arg = (k, d) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : d)
 const BASE = arg('--base')
@@ -208,7 +209,7 @@ async function tourCheck(who) {
   if (await page.$('dialog.tour[open]')) fails.push(`${cur}: the tour opened again after it was done`)
 }
 // Listings: never empty; the kit opens from the keyboard and walks all four steps; every filled field matches the registry.
-const REGFILE = ['/reg/registry-products.json', new URL('../../server/data/registry-products.json', import.meta.url).pathname].find((f) => fs.existsSync(f))
+const REGFILE = ['/reg/registry-products.json', fileURLToPath(new URL('../../server/data/registry-products.json', import.meta.url))].find((f) => fs.existsSync(f))
 async function listingsCheck() {
   cur = 'listings kit'
   await page.setViewportSize({ width: 1440, height: 900 })

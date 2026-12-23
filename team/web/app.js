@@ -135,6 +135,8 @@ function fitRail() {
     g.classList.add('fold')
     if (!over()) break
   }
+  // a very short window: the group of the open page folds as well, and its button is marked as the current one
+  if (over()) $('.ng:has(a[aria-current="page"])', rail)?.classList.add('fold')
 }
 function closeFly(focusBack) {
   const f = $('.fly')
