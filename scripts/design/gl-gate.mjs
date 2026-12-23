@@ -68,6 +68,10 @@ const HOME = arg('home', '/')
 const pick = arg('routes', '')
 // Every screen blocks (design round 5, 2026-11-27): pixel < 8 % vs design/reference and the layout rules. --blocking a,b narrows it.
 const BLOCKING = new Set(arg('blocking', SCREENS.map((s) => s.key).join(',')).split(','))
+/** --pixel-report: the owner's standing OK (2026-12-08) for ONE release that changes screens on purpose. Only the pixel
+ *  comparison is printed instead of failing; layout, nav, jumps and redirects keep blocking on every screen. */
+const PIXEL_REPORT = flag('pixel-report')
+export const blocks = (f, { blocking, pixelReport }) => blocking.has(f.at.split(' ')[0]) && !(pixelReport && f.rule === 'pixel')
 const screens = pick ? SCREENS.filter((s) => pick.split(',').includes(s.path) || pick.split(',').includes(s.key)) : SCREENS
 const widths = arg('widths', '390,768,1440,1920').split(',').map(Number)
 const themes = arg('themes', 'dark,light').split(',')
@@ -166,8 +170,8 @@ if (drawn.some((s) => s.key === 'home') && !flag('no-nav')) {
 }
 await browser.close()
 fs.writeFileSync(path.join(OUT, 'findings.json'), JSON.stringify({ base: BASE, at: new Date().toISOString(), findings, pixels }, null, 2))
-const blocking = findings.filter((f) => BLOCKING.has(f.at.split(' ')[0]))
-for (const f of findings) console.log(`${BLOCKING.has(f.at.split(' ')[0]) ? 'FAIL' : 'REPORT'} ${f.at}: ${f.rule}: ${f.note}`)
+const blocking = findings.filter((f) => blocks(f, { blocking: BLOCKING, pixelReport: PIXEL_REPORT }))
+for (const f of findings) console.log(`${blocks(f, { blocking: BLOCKING, pixelReport: PIXEL_REPORT }) ? 'FAIL' : 'REPORT'} ${f.at}: ${f.rule}: ${f.note}`)
 for (const p of pixels) console.log(`PIXEL ${p.at}: ${p.pct == null ? p.note : `${p.pct}%`}`)
 console.log(`${blocking.length ? 'GATE FAIL' : 'GATE PASS'}: ${screens.length} screens x ${widths.length} widths x ${themes.length} themes, ${blocking.length} blocking findings, ${findings.length - blocking.length} report-only`)
 process.exit(blocking.length && !AUDIT ? 1 : 0)
