@@ -35,6 +35,7 @@ import { readStats } from './stats.mjs'
 import { tendraBoardProducts } from './tendra-brand.mjs'
 import { historyStore, range, dailySum, bucketAvg } from './labs-history.mjs'
 import { statTiles } from './stat-tiles.mjs'
+import { tapeDoc } from './tape.mjs'
 
 /** The product list (one source for the page and this board): server/data/labs-products.json. */
 export const PRODUCTS = tendraBoardProducts(JSON.parse(fs.readFileSync(new URL('./data/labs-products.json', import.meta.url), 'utf8')).products)
@@ -745,8 +746,18 @@ export async function labsStats({ fresh = false, now = Date.now() } = {}) {
   return inflight
 }
 
+/** The project tape (tape.mjs) from the board as it is now. Never waits: an old board starts a read for the next call. */
+export function labsTape() {
+  labsStats().catch(() => undefined)
+  return tapeDoc(cache?.doc ?? null, PRODUCTS)
+}
+
 export async function handleLabsStats(req, res, url, send) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, JSON.stringify({ error: 'GET only' }), { 'Content-Type': 'application/json', Allow: 'GET' })
+  if (url?.searchParams?.get('view') === 'tape') {
+    const tape = labsTape()
+    return send(res, 200, req.method === 'HEAD' ? '' : JSON.stringify(tape), { 'Content-Type': 'application/json', 'Cache-Control': tape.readAt ? 'public, max-age=15' : 'no-store', 'Access-Control-Allow-Origin': '*' })
+  }
   let body
   let code = 200
   try {
