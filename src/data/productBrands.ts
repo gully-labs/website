@@ -136,11 +136,11 @@ export const GULLY_PRODUCT_BRANDS: Record<BrandKey, ProductBrand> = {
   },
   ai: {
     name: 'Zayden',
-    kit: 'Zayden kit (ex Gully AI, 2026-12-17)',
+    kit: 'Zayden kit 2.2.0 (the robot face, owner 2026-12-22)',
     ownKit: true,
-    icon: { src: '/brand/zayden/icon-192.png', source: 'gully-protocol design/zayden-a-2026-12-17/kit/favicon/icon-192.png', sha256: '014583cb84f02c4c8a76ce3dede2fbdc536b70a257c314a36ce20b7508a91560', w: 192, h: 192, ground: true },
-    logo: { src: '/brand/zayden/zayden-lockup-horizontal-on-dark@2x.png', source: 'gully-protocol design/zayden-a-2026-12-17/kit/logo/png/zayden-lockup-horizontal-on-dark@2x.png', sha256: '8e12a5bdb3168e523eee99145b767f76517e284f80eb62902339b97ad8e17242', w: 468, h: 128 },
-    extra: { logo1x: { src: '/brand/zayden/zayden-lockup-horizontal-on-dark.png', source: 'gully-protocol design/zayden-a-2026-12-17/kit/logo/png/zayden-lockup-horizontal-on-dark.png', sha256: 'c4406cdf49ca7ef61498aa8f1ab7745a9169f96e1ebcdcefbebaeb6fcfc97913', w: 234, h: 64 } },
+    icon: { src: '/brand/zayden/icon-192.png', source: 'gully-protocol design/zayden-kit/favicon/icon-192.png', sha256: '504a8b4efd50ede0df428a05340d263ca7db2992bf479c8e9d06d435bbe95aeb', w: 192, h: 192, ground: true },
+    logo: { src: '/brand/zayden/zayden-lockup-horizontal-on-dark@2x.png', source: 'gully-protocol design/zayden-kit/logo/png/zayden-lockup-horizontal-on-dark@2x.png', sha256: '67c106044593b9d4a3fc79c8c32373405c3e166be6897685d820098989a1c33c', w: 468, h: 128 },
+    extra: { logo1x: { src: '/brand/zayden/zayden-lockup-horizontal-on-dark.png', source: 'gully-protocol design/zayden-kit/logo/png/zayden-lockup-horizontal-on-dark.png', sha256: '55e6ef837aaf78160f6589c2c7e160c5c6d29ab73dbeb05600973a78855e354a', w: 234, h: 64 } },
   },
   swoop: {
     name: 'Swoop Ads',

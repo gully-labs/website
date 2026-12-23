@@ -196,6 +196,20 @@ test('no retired mark is served: the yellow kre8 icon and wordmark, the PeddleQu
   assert.equal(PRODUCT_BRANDS.kre8.icon.sha256, '784a6b94d8b1805290ab356b47b44720962ca2b0ed30c5c125a8479004b68342', 'kre8 icon = kit K2 (gully-street public/brand/kre8-icon-192.png)')
 })
 
+/* Owner, 2026-12-22: the robot face is Zayden's logo, icon and avatar everywhere; the Z and the full-body robot with the
+   old G are retired. Every Zayden picture on this site is a file of kit 2.2.0 (gully-protocol design/zayden-kit). */
+test('Zayden is the robot face: no Z mark and no old robot anywhere in public/, and each picture is the kit file', () => {
+  const z = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'server/data/retired-marks.json'), 'utf8')).groups.find((g) => g.id === 'zayden-z').shas)
+  assert.ok(z.size > 100)
+  const all = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(path.join(dir, e.name)) : [path.join(dir, e.name)]))
+  assert.deepEqual(all(path.join(ROOT, 'public')).filter((f) => z.has(sha(f))).map((f) => path.relative(ROOT, f)), [])
+  const pub = path.join(ROOT, 'public')
+  assert.equal(sha(path.join(pub, 'corp/marks/zayden-mark-on-dark.svg')), '4f36c5092f36a9d09e1ca8a8978b452c9a86587a1492eaf681b78b45675279cb') // logo/zayden-mark-on-dark.svg
+  assert.equal(sha(path.join(pub, 'brand/zayden/zayden-face-192.webp')), '0d922edd6be17a4312580066e09c8ec17e8e1edf0cacc9d6533d753a9b2f6a33') // profile-picture/zayden-face-192.webp
+  assert.deepEqual(all(path.join(pub, 'brand/zayden')).map((f) => path.basename(f)).filter((f) => /mascot|robot/.test(f)), [], 'the full-body drawings still carry the old G')
+  assert.equal(PRODUCT_BRANDS.ai.icon.sha256, sha(path.join(pub, 'brand/zayden/icon-192.png')))
+})
+
 test('/projects: no tile of a retired Gully Chain tool; Morion wears its own mark; no PeddleQuest', async () => {
   const { headTags, pageMeta } = await import('../server/seo.mjs')
   const L = await import('../server/landing.mjs')

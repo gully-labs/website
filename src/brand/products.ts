@@ -4,8 +4,8 @@
    HolderMaps: its brand kit (Desktop/GULLY LABS GRAPHICS/HolderMaps/brand-kit), files copied byte-exact to
    public/brand/holdermaps. Tokens (kit CLAUDE_INTEGRATION_PROMPT.md section 6): ink #0A0A0A, carbon #161616,
    yellow #FFD52E, gradient #FFE03A -> #FDB813, white. Its page palette is src/holdermaps/hm.css (.hm on the layout).
-   Zayden (GullyAI Neon Robot Logo.png, 2172 x 724), composed by scripts/product-brand-assets.py from the kit files
-   only, palette sampled from the logo (CSS side: src/index.css [data-product-brand='gullyai']):
+   Zayden: kit 2.2.0 (gully-protocol design/zayden-kit), files copied byte-exact to public/brand/zayden;
+   palette (CSS side: src/index.css [data-product-brand='gullyai']):
      background #000406   the logo's backdrop
      accent     #00F5F3   "AI", median of its cyan letter pixels
      accent 2   #00E3FC   the G mark's blue-cyan
@@ -28,7 +28,7 @@ export interface ProductBrand {
   logo: { src: string; src2x: string; w: number; h: number }
   mark: string
   og: string
-  /** A kit mascot. */
+  /** A kit picture beside the page copy (Zayden: the robot face). */
   mascot: { src: string; w: number; h: number }
 }
 
@@ -49,7 +49,7 @@ export const PRODUCT_BRANDS: Record<ProductBrandKey, ProductBrand> = {
     logo: { src: ZAYDEN.extra!.logo1x.src, src2x: ZAYDEN.logo!.src, w: 468, h: 128 },
     mark: ZAYDEN.icon.src,
     og: '/brand/zayden/og-default-1200x630.png',
-    mascot: { src: '/brand/zayden/zayden-mascot-03_thinking-256w.png', w: 256, h: 252 },
+    mascot: { src: '/brand/zayden/zayden-face-192.webp', w: 192, h: 192 },
   },
 }
 

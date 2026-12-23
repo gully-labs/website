@@ -6,12 +6,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
-import os from 'node:os'
+import { tempDir } from './_temp-dir.mjs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { readJsonFile, writeJsonFile } from '../server/json-file.mjs'
 
-const dir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'gully-billing-store-'))
+const dir = () => tempDir('gully-billing-store-')
 const LEDGER = { payments: [{ id: 'p1', kind: 'plan', chainId: 8453, assetId: 'usdc-base', symbol: 'USDC', decimals: 6, usdCents: '4900', txHash: '0x' + 'ab'.repeat(32) }], quotes: [], invoices: [], links: [] }
 
 test('no file and no previous copy is a first start', () => {

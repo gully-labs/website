@@ -4,7 +4,7 @@
 //
 //   HolderMaps   holdermaps.xyz       kit: Desktop/GULLY LABS GRAPHICS/HolderMaps/brand-kit, copied byte-exact to
 //                                     public/brand/holdermaps (favicon.ico packs the kit's 16/32/48 PNGs unchanged)
-//   Zayden     /ask, docs /gully-ai kit: Desktop/GULLY LABS GRAPHICS/GullyAI, composed by scripts/product-brand-assets.py
+//   Zayden     /ask, docs /gully-ai kit: gully-protocol design/zayden-kit, copied byte-exact to public/brand/zayden
 //
 // Keep in step with src/brand/products.ts.
 
@@ -30,7 +30,7 @@ export const PRODUCT_BRANDS = {
     icons: { 16: 'favicon-16.png', 32: 'favicon-32.png', 48: 'favicon-48.png', 180: 'apple-touch-icon-180.png', 192: 'icon-192.png', 512: 'icon-512.png' },
     og: '/brand/zayden/og-default-1200x630.png',
     twitter: null,
-    ogAlt: 'Zayden logo and the Zayden robot: ask anything about Gully Labs.',
+    ogAlt: 'Zayden: the robot face and the name.',
   },
 }
 

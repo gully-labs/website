@@ -100,6 +100,18 @@ export const GULLY_CORE: GullyCoreView = {
       "logo": "/chains/elysium.svg"
     },
     {
+      "chainId": 7878787,
+      "key": "morion-testnet",
+      "name": "Morion",
+      "kind": "testnet",
+      "status": "testnet",
+      "state": "Testnet live",
+      "multisig": false,
+      "app": "https://testnet.gullycore.xyz/",
+      "explorer": "https://explorer.morionhq.xyz",
+      "logo": "https://gullycore.xyz/chains/morion.svg"
+    },
+    {
       "chainId": 999,
       "key": "hyperevm",
       "name": "HyperEVM",
@@ -131,12 +143,14 @@ export const GULLY_CORE: GullyCoreView = {
     "BNB Chain",
     "Kinetiq Elysium"
   ],
-  "testnets": [],
+  "testnets": [
+    "Morion"
+  ],
   "coming": [
     "HyperEVM",
     "Solana"
   ],
-  "whereLive": "On Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets.",
+  "whereLive": "On Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets and on Morion testnet.",
   "multisigChains": [
     "Anubis Network",
     "Robinhood Chain",
@@ -148,9 +162,7 @@ export const GULLY_CORE: GullyCoreView = {
     "docs": "https://docs.gullycore.xyz",
     "app": "https://app.gullycore.xyz",
     "testnetApp": "https://testnet.gullycore.xyz/",
-    "multisig": "https://gullymultisig.xyz",
-    "explorer": "https://gullyscan.xyz",
-    "testnetExplorer": "https://testnet.gullyscan.xyz",
+    "multisig": "https://safe.morionhq.xyz",
     "manifest": "https://gullycore.xyz/manifest.json"
   },
   "builderFeePct": 0.3,
@@ -171,6 +183,12 @@ export const GULLY_CORE: GullyCoreView = {
     {
       "id": "oracle",
       "name": "Price oracle",
+      "group": "trade",
+      "status": "live"
+    },
+    {
+      "id": "zayden",
+      "name": "Ask Zayden",
       "group": "trade",
       "status": "live"
     },
@@ -266,7 +284,7 @@ export const GULLY_CORE: GullyCoreView = {
     },
     {
       "id": "signin",
-      "name": "Gully ID and Pay",
+      "name": "Oriden and Pay",
       "group": "manage",
       "status": "live"
     },
@@ -304,7 +322,7 @@ export const GULLY_CORE: GullyCoreView = {
       "id": "bot",
       "name": "Telegram buy bot",
       "group": "developers",
-      "status": "testnet"
+      "status": "planned"
     }
   ]
 }

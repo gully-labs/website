@@ -41,7 +41,7 @@ export function AskPage() {
           <div className="flex min-w-0 flex-col gap-8">
             <header className="flex flex-col gap-4">
               <GullyAiLogo height={56} className="-ml-2" />
-              <span className={eyebrow}>ZAYDEN · ZAYDEN · BY GULLY LABS</span>
+              <span className={eyebrow}>ZAYDEN · BY GULLY LABS</span>
               <h1 className={h1}>
                 Ask Zayden about <span className="text-gold">Gully Labs</span>
               </h1>
@@ -50,7 +50,7 @@ export function AskPage() {
             <AskPanel variant="page" />
           </div>
           <aside aria-label="What Zayden reads" className="flex min-w-0 flex-col gap-4 min-[1100px]:sticky min-[1100px]:top-24">
-            <img src={PRODUCT_BRANDS.gullyai.mascot.src} width={128} height={126} alt="" aria-hidden decoding="async" className="mx-auto block max-[1099px]:hidden" />
+            <img src={PRODUCT_BRANDS.gullyai.mascot.src} width={128} height={128} alt="" aria-hidden decoding="async" className="mx-auto block max-[1099px]:hidden" />
             <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5">
               <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[1px] text-faint">
                 <Database aria-hidden size={14} className="text-gold" /> ITS INDEX

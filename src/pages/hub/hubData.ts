@@ -111,7 +111,7 @@ export const HUB_PRODUCTS: HubProduct[] = [
     about: 'Zayden is the Gully Labs assistant. It explains transactions, contracts and tokens in plain words, shows who holds a token, and names its sources, on askzayden.xyz and in Telegram. The paid API is not open yet.',
     live: ['Answers on askzayden.xyz, with sources', 'Holder maps: who holds a token', 'Telegram chat with @zaydenaibot'],
     next: ['Paid API', 'Paid plans'],
-    links: [['Docs', 'https://askzayden.xyz/docs/']],
+    links: [['Docs', 'https://askzayden.xyz/docs/'], ['Holder Map', 'https://askzayden.xyz/x/holders']],
   },
 ]
 export const productOf = (k: ProductKey) => HUB_PRODUCTS.find((p) => p.key === k) as HubProduct
