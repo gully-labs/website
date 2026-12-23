@@ -2561,8 +2561,8 @@
    {
     "key": "cairn",
     "name": "Cairn price feeds",
-    "line": "Price feeds on Kinetiq Elysium, with stock feeds read from perpetual markets. Beta: signers run by Gully Labs.",
-    "state": "Beta",
+    "line": "Price feeds on Kinetiq Elysium, with stock feeds read from perpetual markets. Signers run by Gully Labs.",
+    "state": "Live",
     "href": "https://cairnfeeds.xyz",
     "icon": "/brand/products/cairn-app-icon.svg"
    },

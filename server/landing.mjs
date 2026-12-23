@@ -48,8 +48,8 @@ const SITE_NAV = siteNav({ products: PRODUCTS })
 /** Product tiles: the landing's list, kre8 beside its chain, the Gully Core emblem from its own kit. */
 /** Features with their own host and a real probe, so their status is read like any product's. */
 const KRE8 = { key: 'kre8', name: 'kre8', icon: BR.kre8.icon.src, href: 'https://kre8.fun', label: 'Coming' }
-/** Products with their own site and kit that are not among the eight hub products. Cairn is a beta: its tile says so. */
-const MORE = [{ key: 'swoop', name: 'Swoop Ads', icon: BR.swoop.icon.src, href: 'https://swoopads.xyz', label: 'Live' }, { key: 'cairn', name: 'Cairn', icon: BR.cairn.icon.src, href: 'https://cairnfeeds.xyz', label: 'Beta' }]
+/** Products with their own site and kit that are not among the eight hub products. */
+const MORE = [{ key: 'swoop', name: 'Swoop Ads', icon: BR.swoop.icon.src, href: 'https://swoopads.xyz', label: 'Live' }, { key: 'cairn', name: 'Cairn', icon: BR.cairn.icon.src, href: 'https://cairnfeeds.xyz', label: 'Live' }]
 /* No testnet on this site (owner, 2026-12-01: "take testnet off our production sites"): a product that runs only on a
    test network is one labelled link to its own site (TESTNET), with no figure, chart or chain row here. */
 export const isTestnet = (p) => /test\s?net/i.test(p?.label ?? '')
