@@ -6,7 +6,7 @@ import { all, DEFAULT_SETTINGS, getSettings, one, ROLES, run, TEMPLATES, tx } fr
 import { bannedHits } from './phrases.mjs'
 import { isDisposable } from './disposable.mjs'
 import { PRODUCTS, productById } from './products.mjs'
-import { costLabel, siteCost, siteInfo } from './listings.mjs'
+import { costLabel, gateOf, siteCost, siteInfo } from './listings.mjs'
 import { kindFor, normHandle, rateCheck, xPostId } from './verify.mjs'
 import { CONNECTION_LINE, earnsNothing, engagementHits } from './taskrules.mjs'
 import { addDays, laDay, startOfDay, weekday } from './time.mjs'
@@ -299,6 +299,7 @@ export function createTask(db, now, actor, body) {
       // One listing per site and product, ever. A second task for the same pair is refused.
       const have = one(db, 'select * from listings where product = ? and site = ?', p.id, site)
       if (have) needPaidOk(have)
+      needGateOpen(db, now, have ?? { product: p.id, site })
       if (have && have.status !== 'todo' && have.status !== 'rejected') fail(409, 'duplicate_listing', `${p.name} is already ${have.status === 'live' ? 'listed' : 'being listed'} on ${site}.`)
       listingId = have ? have.id : Number(run(db, 'insert into listings (product, site, site_name, submit_url, created_at) values (?,?,?,?,?)', p.id, site, site, null, now).lastInsertRowid)
     }
@@ -346,6 +347,7 @@ export function assignTask(db, now, actor, id, assigneeId) {
     if (!self || t.assignee_id != null || !seesTask(actor, t)) fail(403, 'forbidden', 'Only a lead or the owner assigns tasks.')
   }
   if (t.status === 'approved') fail(400, 'closed', 'This task is done.')
+  if (t.listing_id && assigneeId) needGateOpen(db, now, one(db, 'select * from listings where id = ?', t.listing_id))
   const a = assigneeId == null || assigneeId === '' ? null : (one(db, "select id from members where id = ? and status = 'active'", Number(assigneeId)) ?? fail(400, 'bad_assignee', 'That person is not on the team.'))
   run(db, 'update tasks set assignee_id = ? where id = ?', a?.id ?? null, t.id)
   audit(db, now, actor.id, 'task.assign', t.id, { to: a?.id ?? null })
@@ -358,6 +360,7 @@ export function submitProof(db, now, actor, id, { url, note, file, connection })
   if (!t || t.assignee_id !== actor.id) fail(404, 'not_found', 'No such task.')
   if (t.closed_at) fail(409, 'missed', 'The day for this task is over, so it is closed. Take one from today.')
   if (t.status !== 'open' && t.status !== 'rejected') fail(400, 'closed', 'This task is already sent in.')
+  if (t.listing_id) needGateOpen(db, now, one(db, 'select * from listings where id = ?', t.listing_id))
   if (t.posts && connection !== true) fail(400, 'say_connection', t.posts === 2 ? 'Tick the box first: you wrote from the product account.' : `Tick the box first. ${CONNECTION_LINE}`)
   if (t.verify_state === 'gone') fail(409, 'post_gone', 'The post for this task was deleted before its 7-day check, so this task is closed. A new post does not count for it.')
   if (isChainTemplate(t.template)) return submitChainProof(db, now, actor, t, { url, note, file })
@@ -454,6 +457,11 @@ const needPaidOk = (l) => {
   const c = costOf(l)
   if (c?.paidOnly && !l.paid_ok_at) fail(403, 'needs_owner_ok', `${costLabel(c)}. It can be taken once the owner approves the cost.`)
 }
+/** A site that waits for something the product does not do yet: nobody takes it or sends its link before that is live. */
+const needGateOpen = (db, now, l) => {
+  const g = l && gateOf(db, now, l)
+  if (g && !g.open) fail(403, 'gate_closed', `${g.label}. It opens by itself: ${g.why}.`)
+}
 /** The owner approves (or takes back) the cost of a paid listing. Only then can a member take it. */
 export function setListingPaidOk(db, now, actor, id, ok) {
   needOwner(actor)
@@ -465,7 +473,7 @@ export function setListingPaidOk(db, now, actor, id, ok) {
   audit(db, now, actor.id, ok ? 'listing.cost_ok' : 'listing.cost_ok_removed', l.id, { site: l.site, product: l.product, cost: c.priceText, usd: c.priceUsd })
   return { ok: true }
 }
-export function listListings(db, actor, { product: p } = {}) {
+export function listListings(db, actor, { product: p, now = Date.now() } = {}) {
   need(actor, 'listings')
   const rows = p ? all(db, 'select * from listings where product = ? order by status, site', String(p)) : all(db, 'select * from listings order by product, status, site')
   const who = new Map(all(db, "select t.id, t.assignee_id, coalesce(nullif(m.name, ''), m.email) as name from tasks t join members m on m.id = t.assignee_id where t.template = 'listing'").map((r) => [r.id, r]))
@@ -474,7 +482,7 @@ export function listListings(db, actor, { product: p } = {}) {
     const t = who.get(l.task_id)
     // The tracker's four stages: to do (open or being listed) -> submitted -> live -> dead (gone from the site twice).
     const stage = l.check_state === 'gone' ? 'dead' : l.status === 'live' ? 'live' : l.status === 'submitted' ? 'submitted' : 'todo'
-    return { id: l.id, product: l.product, site: l.site, siteName: l.site_name || l.site, submitUrl: l.submit_url, kind: l.kind, source: l.source, status: free.has(l.id) ? 'todo' : l.status, stage, liveSince: l.live_since ?? null, deadAt: l.dead_at ?? null, taskId: l.task_id, liveUrl: l.live_url, mine: t?.assignee_id === actor.id, claimedBy: t ? t.name : null, ...costView(l), check: l.check_at ? { at: l.check_at, state: l.check_state, note: l.check_note, dofollow: l.dofollow == null ? null : !!l.dofollow } : null }
+    return { id: l.id, product: l.product, site: l.site, siteName: l.site_name || l.site, submitUrl: l.submit_url, kind: l.kind, source: l.source, status: free.has(l.id) ? 'todo' : l.status, stage, liveSince: l.live_since ?? null, deadAt: l.dead_at ?? null, taskId: l.task_id, liveUrl: l.live_url, mine: t?.assignee_id === actor.id, claimedBy: t ? t.name : null, ...costView(l), gate: gateOf(db, now, l), check: l.check_at ? { at: l.check_at, state: l.check_state, note: l.check_note, dofollow: l.dofollow == null ? null : !!l.dofollow } : null }
   })
 }
 const costView = (l) => {
@@ -504,6 +512,7 @@ export function addListings(db, now, actor, rows) {
 export function claimListing(db, now, actor, id) {
   need(actor, 'listings')
   const l = one(db, 'select * from listings where id = ?', Number(id)) ?? fail(404, 'not_found', 'No such listing.')
+  needGateOpen(db, now, l)
   // a daily listing task nobody took yet holds the row: pressing Start here takes that task
   const waiting = l.status === 'assigned' && l.task_id ? one(db, "select id from tasks where id = ? and routine_id is not null and assignee_id is null and status = 'open' and closed_at is null", l.task_id) : null
   if (waiting) {

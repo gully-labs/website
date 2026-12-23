@@ -340,6 +340,7 @@ create index if not exists points_member on points(member_id, ts);`)
   }
   for (const [t, c, def] of COLS) if (!db.prepare(`pragma table_info(${t})`).all().some((r) => r.name === c)) db.exec(`alter table ${t} add column ${c} ${def}`)
   db.exec(`create table if not exists product_copy (product text primary key, at integer not null, ok integer not null, title text, description text, image text, why text);
+create table if not exists gate_reads (gate text primary key, read_at integer not null, ok_at integer, chains text not null default '[]', why text);
 create table if not exists site_marks (domain text primary key, at integer not null, file text, type text);
 create unique index if not exists members_x_handle on members(lower(x_handle)) where x_handle is not null;
 create unique index if not exists tasks_post_id on tasks(post_id) where post_id is not null;

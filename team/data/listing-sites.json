@@ -1,6 +1,14 @@
 {
- "$comment": "Listing catalog for the team portal (owner 2026-12-20: never an empty Listings page). One row per site. fits = which products it suits, read from the registry facts (live = any live product; chain = a live product with on-chain contracts; chain:<id> = live on that chain; mcp = has an MCP server; npm = publishes packages; ai = an AI product; company = Gully Labs itself; token = a product with tokens or pools: Gully Core pools, kre8 coins; solana = live on Solana; l2 = a live rollup (Morion once live)). submitUrl is the site's own submit page; urlChecked records whether the box reached it (403 = the site blocks scripts, the page may still be right). doFollow is never assumed: the listing check records it from the live page. Nothing here submits anything: people submit, the portal fills the fields and checks the result. 2026-12-21 research: every row carries cost, requirements, rel, acceptsUpcoming, sourceUrl and readAt as read from the site's own pages on that date (verified says how: read, blocked, from search snippet). fits may name products (product:<id>). cost.type paid = no free way in: the owner approves the cost before anyone can take it. notRecommended lists the sites looked at and left out, with the reason.",
+ "$comment": "Listing catalog for the team portal (owner 2026-12-20: never an empty Listings page). One row per site. fits = which products it suits, read from the registry facts (live = any live product; chain = a live product with on-chain contracts; chain:<id> = live on that chain; mcp = has an MCP server; npm = publishes packages; ai = an AI product; company = Gully Labs itself; token = a product with tokens or pools: Gully Core pools, kre8 coins; solana = live on Solana; l2 = a live rollup (Morion once live)). submitUrl is the site's own submit page; urlChecked records whether the box reached it (403 = the site blocks scripts, the page may still be right). doFollow is never assumed: the listing check records it from the live page. Nothing here submits anything: people submit, the portal fills the fields and checks the result. 2026-12-21 research: every row carries cost, requirements, rel, acceptsUpcoming, sourceUrl and readAt as read from the site's own pages on that date (verified says how: read, blocked, from search snippet). fits may name products (product:<id>). cost.type paid = no free way in: the owner approves the cost before anyone can take it. notRecommended lists the sites looked at and left out, with the reason. A site with gate names one of gates: while that gate is closed, everyone sees the row for the gate's product and its text, and the server refuses to take it, make a task for it or send its link. The server reads gates.<id>.supportedUrl by itself and opens the gate; nobody opens it by hand. texts = what to paste on that site: {chains}, {count} and {endpoint} are filled only from that same read (2026-12-23).",
  "checkedAt": "2026-12-21",
+ "gates": {
+  "tendra-x402": {
+   "group": "Tendra x402",
+   "product": "tendra",
+   "label": "Wait until the standard x402 version of Tendra is live",
+   "supportedUrl": "https://tendrahq.xyz/api/x402/facilitator/supported"
+  }
+ },
  "sites": [
   {
    "id": "producthunt",
@@ -269,13 +277,13 @@
    "fits": [
     "chain:8453"
    ],
-   "eligibility": "Live on Base (chain 8453). The ecosystem page is filled from a pull request.",
+   "eligibility": "Live on Base (chain 8453).",
    "logo": "Square logo, PNG",
    "steps": [
-    "Open the base/web repository and find the ecosystem data file.",
-    "Add an entry with the name, description, website, category and logo from the kit.",
-    "Open the pull request.",
-    "Paste the ecosystem page link here once it is merged."
+    "Open the form \"Base Ecosystem Project Update Submission\".",
+    "Fill in the name, website, short description and category from the kit.",
+    "The form asks for a link to the logo picture, not a file: use the logo address from the kit.",
+    "Send it. Paste the ecosystem page link here once the product shows there."
    ],
    "cost": {
     "type": "free",
@@ -302,7 +310,7 @@
     "https://github.com/base/web",
     "https://docs.google.com/forms/d/e/1FAIpQLSchiaag_jx3u0NvMiTg2sGCKYzc23eUphRAiqyjfPM82Aeanw/viewform"
    ],
-   "readAt": "2026-12-21",
+   "readAt": "2026-12-23",
    "verified": "read",
    "reach": "Official Base directory; the first place Base users and partners look for apps on the chain.",
    "recommended": true,
@@ -586,7 +594,6 @@
    "audience": "Projects, facilitators, SDKs and services that use the x402 payment protocol.",
    "effortMin": 40,
    "fits": [
-    "product:tendra",
     "product:routerhouse"
    ],
    "eligibility": "Projects, facilitators, SDKs and services that use the x402 payment protocol.",
@@ -625,9 +632,330 @@
    ],
    "readAt": "2026-12-21",
    "verified": "read; steps from search snippet",
-   "reach": "The one list buyers of x402 tooling read; Tendra is an x402 gateway, so this is its most relevant listing.",
+   "reach": "The x402 project itself. Tendra has its own row for the Facilitators page.",
    "recommended": true,
    "rank": 12
+  },
+  {
+   "id": "x402-docs-facilitators",
+   "name": "x402 docs, Facilitators page",
+   "domain": "docs.x402.org",
+   "submitUrl": "https://github.com/x402-foundation/x402/edit/main/docs/dev-tools/facilitators.md",
+   "urlChecked": true,
+   "kind": "dev",
+   "audience": "Developers choosing who settles their x402 payments",
+   "effortMin": 45,
+   "fits": [
+    "product:tendra"
+   ],
+   "gate": "tendra-x402",
+   "eligibility": "A facilitator in production. The page says it lists \"selected production options\", so a request can be refused.",
+   "logo": "none",
+   "steps": [
+    "Sign in to GitHub with your own account. Every commit must be signed, so set up commit signing first.",
+    "Fork x402-foundation/x402 and open docs/dev-tools/facilitators.md.",
+    "Add the table row below in alphabetical order. Change nothing else.",
+    "Open the pull request. Say which networks you tested and link one real settlement from the block explorer.",
+    "Paste https://docs.x402.org/dev-tools/facilitators here once the request is merged."
+   ],
+   "texts": [
+    {
+     "label": "Table row",
+     "text": "| [Tendra](https://tendrahq.xyz) | Hosted x402 facilitator for {chains} (API: `{endpoint}`) |"
+    },
+    {
+     "label": "Request title",
+     "text": "docs: add Tendra to the facilitators page"
+    },
+    {
+     "label": "Request text",
+     "text": "Adds Tendra to the production facilitators table.\n\nNetworks: {chains}\nEndpoint: {endpoint}\nSupported kinds: {supported}\nTest settlement: (paste the block explorer link of your own test payment)"
+    }
+   ],
+   "cost": {
+    "type": "free",
+    "priceText": "no fee named; pull request",
+    "priceUsd": 0
+   },
+   "requirements": {
+    "account": "GitHub, with signed commits",
+    "logo": "none",
+    "screenshots": "none",
+    "limits": {
+     "name": null,
+     "tagline": null,
+     "description": null
+    },
+    "categories": "not stated",
+    "reviewTime": "not stated; many facilitator requests were open on 2026-12-23",
+    "other": "One table row: name with link, then a short description. The request template asks for a description, tests and a checklist. Recent merged examples: requests 4341, 4402 and 4411. x402.org/ecosystem answers 404, so this table is the list to be on."
+   },
+   "rel": "not stated",
+   "acceptsUpcoming": false,
+   "sourceUrl": "https://docs.x402.org/dev-tools/facilitators",
+   "sourceUrls": [
+    "https://docs.x402.org/dev-tools/facilitators",
+    "https://github.com/x402-foundation/x402/blob/main/CONTRIBUTING.md",
+    "https://github.com/x402-foundation/x402/pulls"
+   ],
+   "readAt": "2026-12-23",
+   "verified": "read",
+   "reach": "The official list. The x402 docs send developers here to choose a facilitator.",
+   "recommended": true,
+   "rank": 1
+  },
+  {
+   "id": "x402scan-facilitators",
+   "name": "x402scan, facilitators",
+   "domain": "github.com/Merit-Systems/x402scan",
+   "submitUrl": "https://github.com/Merit-Systems/x402scan",
+   "urlChecked": true,
+   "kind": "payments",
+   "audience": "People who compare facilitators by real settled payments",
+   "effortMin": 60,
+   "fits": [
+    "product:tendra"
+   ],
+   "gate": "tendra-x402",
+   "eligibility": "A facilitator with at least 10 real USDC transfers on a chain x402scan reads.",
+   "logo": "Logo file added to apps/scan/public in the pull request",
+   "steps": [
+    "Check first: Tendra needs at least 10 USDC transfers on chain. If it has fewer, stop here and tell a lead.",
+    "Ask a lead for the public addresses that send the settlements (they are the signers in the supported list) and the date of the first settlement.",
+    "Fork the repository. Add packages/external/facilitators/src/facilitators/tendra.ts, copied from a neighbour, and export it in index.ts and src/lists/all.ts. Write the addresses in lower case and pick a colour nobody uses.",
+    "Add the README line below and the official logo from the kit.",
+    "Open the pull request, then paste https://www.x402scan.com/facilitators here once Tendra shows."
+   ],
+   "texts": [
+    {
+     "label": "Request title",
+     "text": "Add Tendra facilitator"
+    },
+    {
+     "label": "Request text",
+     "text": "Adds Tendra, a hosted x402 facilitator.\n\nNetworks: {chains}\nEndpoint: {endpoint}\nWebsite: https://tendrahq.xyz\nTest settlement: (paste the block explorer link of your own test payment)"
+    }
+   ],
+   "cost": {
+    "type": "free",
+    "priceText": "no cost mentioned; pull request",
+    "priceUsd": 0
+   },
+   "requirements": {
+    "account": "GitHub",
+    "logo": "Logo file added to apps/scan/public in the pull request",
+    "screenshots": "none",
+    "limits": {
+     "name": null,
+     "tagline": null,
+     "description": null
+    },
+    "categories": "facilitators",
+    "reviewTime": "not stated",
+    "other": "The config needs id, name, logo, link, colour, addresses per chain and dateOfFirstTransaction, which must match the chain. Request 1346 shows the current files; the README still describes an older path."
+   },
+   "rel": "not stated",
+   "acceptsUpcoming": false,
+   "sourceUrl": "https://github.com/Merit-Systems/x402scan",
+   "sourceUrls": [
+    "https://github.com/Merit-Systems/x402scan",
+    "https://github.com/Merit-Systems/x402scan/pull/1346",
+    "https://www.x402scan.com/facilitators"
+   ],
+   "readAt": "2026-12-23",
+   "verified": "read",
+   "reach": "The explorer for x402 activity. It shows only what is on chain.",
+   "recommended": true,
+   "rank": 3
+  },
+  {
+   "id": "gold-402",
+   "name": "gold-402 directory",
+   "domain": "github.com/Haustorium12/gold-402",
+   "submitUrl": "https://github.com/Haustorium12/gold-402/blob/main/directory/facilitators.md",
+   "urlChecked": true,
+   "kind": "payments",
+   "audience": "Developers who look for x402 services that answer",
+   "effortMin": 25,
+   "fits": [
+    "product:tendra"
+   ],
+   "gate": "tendra-x402",
+   "eligibility": "A live endpoint. It is probed before the merge and again every night.",
+   "logo": "none",
+   "steps": [
+    "Sign in to GitHub with your own account and fork the repository.",
+    "Add the entry below to directory/facilitators.md. No badges and no marketing words.",
+    "Open a pull request with the title below. It is the only way in.",
+    "Paste the link of directory/facilitators.md here once it is merged."
+   ],
+   "texts": [
+    {
+     "label": "Request title",
+     "text": "Add Tendra"
+    },
+    {
+     "label": "Entry",
+     "text": "[Tendra](https://tendrahq.xyz) — Hosted x402 facilitator that verifies and settles payments on {chains}. The supported list is public at {supported}."
+    }
+   ],
+   "cost": {
+    "type": "free",
+    "priceText": "free (pull request)",
+    "priceUsd": 0
+   },
+   "requirements": {
+    "account": "GitHub",
+    "logo": "none",
+    "screenshots": "none",
+    "limits": {
+     "name": null,
+     "tagline": null,
+     "description": null
+    },
+    "categories": "facilitators",
+    "reviewTime": "not stated; requests were merged on 2026-12-21",
+    "other": "Up to three factual sentences. A Contact line is optional and would be public: leave it out or use the team email."
+   },
+   "rel": "not stated",
+   "acceptsUpcoming": false,
+   "sourceUrl": "https://github.com/Haustorium12/gold-402",
+   "sourceUrls": [
+    "https://github.com/Haustorium12/gold-402",
+    "https://github.com/Haustorium12/gold-402/blob/main/CONTRIBUTING.md"
+   ],
+   "readAt": "2026-12-23",
+   "verified": "read",
+   "reach": "Small (16 stars) but active, and it removes services that stop answering.",
+   "recommended": true,
+   "rank": 6
+  },
+  {
+   "id": "x402-list",
+   "name": "x402-list.com, facilitators",
+   "domain": "x402-list.com",
+   "submitUrl": "https://x402-list.com/submit",
+   "urlChecked": true,
+   "kind": "payments",
+   "audience": "People who look for x402 services and facilitators",
+   "effortMin": 20,
+   "fits": [
+    "product:tendra"
+   ],
+   "gate": "tendra-x402",
+   "eligibility": "A facilitator whose settling addresses have recent USDC settlements on chain.",
+   "logo": "not stated",
+   "steps": [
+    "Open the submit page and choose the Facilitator tab.",
+    "Fill in the name, website and description below, with the team email from the kit.",
+    "Ask a lead for the public settling addresses and paste them (25 at most). The site checks them for recent USDC settlements.",
+    "Tick only the networks named below. Leave the volume field empty.",
+    "Send it once: a second try within 14 days of a refusal costs $0.50. Paste the listing link here when it is up."
+   ],
+   "texts": [
+    {
+     "label": "Name",
+     "text": "Tendra"
+    },
+    {
+     "label": "Website",
+     "text": "https://tendrahq.xyz"
+    },
+    {
+     "label": "Description",
+     "text": "Tendra verifies and settles x402 payments on {chains}. API address: {endpoint}"
+    }
+   ],
+   "cost": {
+    "type": "free+paid",
+    "priceText": "First submission free; $0.50 paid with x402 only to send it again within 14 days of a refusal",
+    "priceUsd": 0
+   },
+   "requirements": {
+    "account": "none; an email address",
+    "logo": "not stated",
+    "screenshots": "none",
+    "limits": {
+     "name": null,
+     "tagline": null,
+     "description": null
+    },
+    "categories": "Base, Polygon, Optimism, Solana, other",
+    "reviewTime": "Read by hand, 7 days",
+    "other": "One submission per email every 7 days. Fields: facilitator name, website (own site or docs), email, description, settling addresses, networks, optional short name, claimed volume, notes."
+   },
+   "rel": "not stated",
+   "acceptsUpcoming": false,
+   "sourceUrl": "https://x402-list.com/submit",
+   "sourceUrls": [
+    "https://x402-list.com/submit"
+   ],
+   "readAt": "2026-12-23",
+   "verified": "read",
+   "reach": "A directory with its own facilitator page that checks addresses on chain.",
+   "recommended": true,
+   "rank": 5
+  },
+  {
+   "id": "awesome-agentic-commerce",
+   "name": "awesome-agentic-commerce (Merit Systems)",
+   "domain": "github.com/Merit-Systems/awesome-agentic-commerce",
+   "submitUrl": "https://github.com/Merit-Systems/awesome-agentic-commerce",
+   "urlChecked": true,
+   "kind": "payments",
+   "audience": "Builders of payments for software agents",
+   "effortMin": 25,
+   "fits": [
+    "product:tendra"
+   ],
+   "gate": "tendra-x402",
+   "eligibility": "Resources for agent payments. The README welcomes pull requests.",
+   "logo": "none",
+   "steps": [
+    "Sign in to GitHub with your own account and fork the repository.",
+    "Add the line below to README.md, at the end of the section Facilitators & Networks.",
+    "Open the pull request with one change only. Paste the repository link here once it is merged."
+   ],
+   "texts": [
+    {
+     "label": "Request title",
+     "text": "Add Tendra to Facilitators & Networks"
+    },
+    {
+     "label": "Line",
+     "text": "- [Tendra](https://tendrahq.xyz) - Hosted x402 facilitator for {chains}."
+    }
+   ],
+   "cost": {
+    "type": "free",
+    "priceText": "free (pull request)",
+    "priceUsd": 0
+   },
+   "requirements": {
+    "account": "GitHub",
+    "logo": "none",
+    "screenshots": "none",
+    "limits": {
+     "name": null,
+     "tagline": null,
+     "description": null
+    },
+    "categories": "Facilitators & Networks",
+    "reviewTime": "not stated; the last merges seen were in July 2026",
+    "other": "No contributing guide. The last six closed requests seen, all adding a product, were not merged."
+   },
+   "rel": "not stated",
+   "acceptsUpcoming": false,
+   "sourceUrl": "https://github.com/Merit-Systems/awesome-agentic-commerce",
+   "sourceUrls": [
+    "https://github.com/Merit-Systems/awesome-agentic-commerce",
+    "https://raw.githubusercontent.com/Merit-Systems/awesome-agentic-commerce/master/README.md"
+   ],
+   "readAt": "2026-12-23",
+   "verified": "read",
+   "reach": "By the makers of x402scan. A pull request is free, but few are merged.",
+   "recommended": true,
+   "rank": 72
   },
   {
    "id": "passkeys-directory",
@@ -2721,7 +3049,6 @@
    "audience": "Explorer of x402 servers, resources, facilitators and their transaction volumes.",
    "effortMin": 20,
    "fits": [
-    "product:tendra",
     "product:routerhouse",
     "product:zayden"
    ],
@@ -2774,7 +3101,6 @@
    "audience": "x402 paid endpoints that agents can discover and call.",
    "effortMin": 20,
    "fits": [
-    "product:tendra",
     "product:routerhouse",
     "product:zayden"
    ],
@@ -3691,17 +4017,33 @@
    "urlChecked": true,
    "kind": "payments",
    "audience": "Curated list of x402 implementations, SDKs, facilitators, tools and ecosystem projects.",
-   "effortMin": 40,
+   "effortMin": 25,
    "fits": [
     "product:tendra"
    ],
-   "eligibility": "Curated list of x402 implementations, SDKs, facilitators, tools and ecosystem projects.",
+   "gate": "tendra-x402",
+   "eligibility": "A working x402 resource, described in a neutral tone.",
    "logo": "none",
    "steps": [
-    "Sign in to GitHub with your own account and open the repository.",
-    "Open the submit page and fill in the name, pitch and description from the kit (cut to this site's limits).",
-    "Upload the official logo and the screenshots from the pack, in the sizes the site asks for.",
-    "Submit by hand. Paste the link of the listing here once it is public."
+    "Sign in to GitHub with your own account and fork the repository.",
+    "Add the line below to README.md, at the end of Hosted Facilitators.",
+    "Open the pull request with the title below. One resource in one request.",
+    "Fill in the template: what it is, why it belongs, the checklist, the category Facilitators.",
+    "Paste the repository link here once it is merged."
+   ],
+   "texts": [
+    {
+     "label": "Request title",
+     "text": "Add Tendra"
+    },
+    {
+     "label": "Line",
+     "text": "- [Tendra](https://tendrahq.xyz) - Hosted x402 facilitator that verifies and settles payments on {chains}."
+    },
+    {
+     "label": "Why it belongs",
+     "text": "It is a hosted facilitator with a public list of supported networks: {supported}"
+    }
    ],
    "cost": {
     "type": "free",
@@ -3717,19 +4059,20 @@
      "tagline": null,
      "description": null
     },
-    "categories": "Facilitators, Production Implementations, Server Frameworks & Middleware, Tools & Utilities, Ecosystem Projects",
-    "reviewTime": "not stated",
-    "other": "README has a Contributing section; its text was past the part read (file is very long). Last update date not seen."
+    "categories": "Facilitators (Hosted Facilitators)",
+    "reviewTime": "The guide says 24 to 48 hours; the last merges seen were on 2026-07-28",
+    "other": "Format: [Name](link) - Description. One or two sentences, neutral, ends with a full stop."
    },
    "rel": "not stated",
-   "acceptsUpcoming": null,
-   "sourceUrl": "https://raw.githubusercontent.com/xpaysh/awesome-x402/main/README.md",
+   "acceptsUpcoming": false,
+   "sourceUrl": "https://github.com/xpaysh/awesome-x402/blob/main/CONTRIBUTING.md",
    "sourceUrls": [
+    "https://github.com/xpaysh/awesome-x402/blob/main/CONTRIBUTING.md",
     "https://raw.githubusercontent.com/xpaysh/awesome-x402/main/README.md"
    ],
-   "readAt": "2026-12-21",
+   "readAt": "2026-12-23",
    "verified": "read",
-   "reach": "The x402 awesome list builders find by search; a PR is free.",
+   "reach": "The largest x402 list (318 stars). Many requests wait there.",
    "recommended": true,
    "rank": 70
   },
@@ -6349,6 +6692,94 @@
    "cost": "not stated",
    "sourceUrl": null,
    "readAt": "2026-12-21"
+  },
+  {
+   "name": "Coinbase x402 Bazaar, for Tendra",
+   "domain": "docs.cdp.coinbase.com",
+   "reason": "Lists only paid endpoints that settled a payment through Coinbase's own facilitator. Tendra is a facilitator itself, so it cannot be listed there.",
+   "cost": "free",
+   "sourceUrl": "https://docs.cdp.coinbase.com/x402/seller/get-discovered",
+   "readAt": "2026-12-23"
+  },
+  {
+   "name": "402 Index",
+   "domain": "402index.io",
+   "reason": "Lists paid endpoints, not facilitators (it probes the address for a payment request). Useful later for a product with a live paid x402 endpoint.",
+   "cost": "free",
+   "sourceUrl": "https://402index.io",
+   "readAt": "2026-12-23"
+  },
+  {
+   "name": "Satring",
+   "domain": "satring.com",
+   "reason": "Lists paid APIs with a price per call, not facilitators.",
+   "cost": "not stated",
+   "sourceUrl": "https://satring.com/submit",
+   "readAt": "2026-12-23"
+  },
+  {
+   "name": "Circle Agent Marketplace",
+   "domain": "developers.circle.com",
+   "reason": "Lists paid services with a payout wallet, not facilitators.",
+   "cost": "not stated",
+   "sourceUrl": "https://developers.circle.com/agent-stack/agent-marketplace/get-listed",
+   "readAt": "2026-12-23"
+  },
+  {
+   "name": "B402 Bazaar (Binance)",
+   "domain": null,
+   "reason": "A listing comes only from settling through Binance's own facilitator. Its page did not open here; this is from a search result.",
+   "cost": "not stated",
+   "sourceUrl": null,
+   "readAt": "2026-12-23"
+  },
+  {
+   "name": "Monad Portal, API hub",
+   "domain": "monad.xyz",
+   "reason": "Needs a payment address on Monad. Tendra is not on Monad.",
+   "cost": "not stated",
+   "sourceUrl": "https://tally.so/r/ODN4Op",
+   "readAt": "2026-12-23"
+  },
+  {
+   "name": "Hedera x402 docs",
+   "domain": "docs.hedera.com",
+   "reason": "Names only facilitators for Hedera. Tendra is not on Hedera.",
+   "cost": "free",
+   "sourceUrl": null,
+   "readAt": "2026-12-23"
+  },
+  {
+   "name": "x402 facilitator wiki (lordbasilaiassistant)",
+   "domain": "github.com",
+   "reason": "Charges $0.01 for each listing and its page answers 404.",
+   "cost": "$0.01",
+   "sourceUrl": null,
+   "readAt": "2026-12-23"
+  },
+  {
+   "name": "xpay.sh facilitator comparison",
+   "domain": "xpay.sh",
+   "reason": "A comparison page kept by another facilitator. It has no way to send a listing.",
+   "cost": "not stated",
+   "sourceUrl": "https://www.xpay.sh/x402-facilitators/",
+   "readAt": "2026-12-23"
+  },
+  {
+   "name": "x402.watch",
+   "domain": "x402.watch",
+   "reason": "Did not open when read, so its rules are not known.",
+   "cost": "not stated",
+   "sourceUrl": "https://x402.watch",
+   "readAt": "2026-12-23"
+  },
+  {
+   "name": "Solana x402 facilitator page",
+   "domain": "solana.com",
+   "reason": "A guide to building a facilitator. It has no list to join.",
+   "cost": "free",
+   "sourceUrl": "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/tools/x402-facilitator.mdx",
+   "readAt": "2026-12-23"
   }
  ]
 }

@@ -8,6 +8,7 @@ import * as c from '../server/core.mjs'
 import * as lst from '../server/listings.mjs'
 import { createApp } from '../server/app.mjs'
 import { all, one, openDb } from '../server/db.mjs'
+import * as routines from '../server/routines.mjs'
 import { PRODUCTS, productById } from '../server/products.mjs'
 
 const T0 = Date.parse('2026-12-20T18:00:00Z')
@@ -206,4 +207,119 @@ test('paid listings: nobody takes one until the owner approves the cost', () => 
   assert.equal(c.listListings(db, seo).find((x) => x.id === l.id).mine, true, 'taken once the cost is approved')
   const free = c.listListings(db, seo).find((x) => x.cost?.type === 'free' && x.status === 'todo')
   assert.throws(() => c.setListingPaidOk(db, T0, boss, free.id, true), (e) => e.code === 'not_paid')
+})
+
+/* ------------------------------------------------------- sites that wait (gates) */
+// The answer of an x402 facilitator's supported list, as the x402 v2 types write it.
+const supported = (...networks) => ({ kinds: networks.map((network) => ({ x402Version: 2, scheme: 'exact', network })), extensions: [], signers: {} })
+const answers = (status, body) => ({ fetchImpl: async () => { if (!status) throw new Error('timeout'); return page(typeof body === 'string' ? body : JSON.stringify(body), status, { 'content-type': 'application/json' }) }, lookup: PUBLIC })
+const member = (db, role) => ({ id: Number(db.prepare("insert into members (email, name, role, status, ref_code, invited_at, joined_at) values (?,?,?,'active',?,?,?)").run(`${role}@x.org`, role, role, role, T0, T0).lastInsertRowid), role, status: 'active' })
+const GATED = lst.CATALOG.sites.filter((s) => s.gate === 'tendra-x402')
+
+test('Tendra x402 group: every row fits Tendra only, has its text, and says nothing the supported list does not prove', () => {
+  assert.deepEqual(GATED.map((s) => s.id).sort(), ['awesome-agentic-commerce', 'awesome-x402', 'gold-402', 'x402-docs-facilitators', 'x402-list', 'x402scan-facilitators'])
+  for (const s of lst.CATALOG.sites) if (s.gate) assert.ok(lst.CATALOG.gates[s.gate], `${s.id}: the gate exists`)
+  for (const s of GATED) {
+    assert.deepEqual(s.fits, ['product:tendra'], s.id)
+    const all = s.texts.map((t) => t.text).join('\n')
+    assert.match(all, /\{chains\}/, `${s.id}: chains come from the live list`)
+    assert.doesNotMatch(all, /\b(audited?|cheapest|best|first|only|leading|fastest|trusted|secure|free|no fees?|users|merchants|volume|every chain|Base|Solana|Robinhood|Arbitrum|BNB|Ethereum)\b/i, `${s.id}: no claim typed by hand`)
+  }
+})
+
+test('gate: opens only from the live supported list (version 2, exact, a main network), closes on a clear no, keeps a day when unread', async () => {
+  const db = openDb()
+  lst.seedCatalog(db, T0)
+  const l = one(db, "select * from listings where source = 'catalog:gold-402'")
+  const at = async (now, a) => { await lst.readGates(db, now, a); return lst.gateOf(db, now, l) }
+  assert.equal(lst.gateOf(db, T0, l).open, false, 'closed before the first read')
+  for (const [name, a] of Object.entries({
+    'not there': answers(404, 'no'), 'a web page': answers(200, '<html></html>'), empty: answers(200, { kinds: [] }), 'test network': answers(200, supported('eip155:84532')),
+    'version 1': answers(200, { kinds: [{ x402Version: 1, scheme: 'exact', network: 'eip155:8453' }] }), 'other scheme': answers(200, { kinds: [{ x402Version: 2, scheme: 'upto', network: 'eip155:8453' }] }), silent: answers(0),
+  })) assert.equal((await at(T0, a)).open, false, name)
+  const open = await at(T0, answers(200, supported('eip155:8453', 'eip155:84532', 'eip155:42161', 'eip155:8453')))
+  assert.deepEqual([open.open, open.chains], [true, ['Base', 'Arbitrum One']])
+  assert.equal((await at(T0 + 3_600_000, answers(0))).open, true, 'one missed read changes nothing')
+  assert.equal((await at(T0 + 25 * 3_600_000, answers(0))).open, false, 'a day without a read closes it')
+  await at(T0 + 26 * 3_600_000, answers(200, supported('eip155:8453')))
+  assert.equal((await at(T0 + 27 * 3_600_000, answers(404, 'gone'))).open, false, 'taken off again: closed at once')
+})
+
+test('closed gate: everyone sees the row, nobody can take it, make a task for it or send its link; open: they can', async () => {
+  const db = openDb()
+  lst.seedCatalog(db, T0)
+  const seo = member(db, 'seo')
+  const boss = member(db, 'owner')
+  const l = one(db, "select * from listings where source = 'catalog:gold-402'")
+  const shut = (e) => e.code === 'gate_closed' && /Wait until the standard x402 version of Tendra is live/.test(e.message)
+  const seen = c.listListings(db, seo, { now: T0 }).find((x) => x.id === l.id)
+  assert.deepEqual([seen.gate.open, seen.gate.group], [false, 'Tendra x402'])
+  assert.throws(() => c.claimListing(db, T0, seo, l.id), shut)
+  assert.throws(() => c.claimListing(db, T0, boss, l.id), shut, 'the owner too')
+  const task = { template: 'listing', title: 'List Tendra on x402-list', product: 'tendra', site: 'https://x402-list.com' }
+  assert.throws(() => c.createTask(db, T0, boss, task), shut)
+  assert.match(lst.siteTexts(lst.siteInfo(l), lst.gateOf(db, T0, l))[1].text, /\[chains: filled in when this opens\]/)
+  await lst.readGates(db, T0, answers(200, supported('eip155:8453', 'eip155:42161')))
+  const text = lst.siteTexts(lst.siteInfo(l), lst.gateOf(db, T0, l))[1].text
+  assert.match(text, /payments on Base and Arbitrum One\. .*https:\/\/tendrahq\.xyz\/api\/x402\/facilitator\/supported\.$/)
+  assert.doesNotMatch(text, /[{}]/)
+  const t = c.claimListing(db, T0, seo, l.id)
+  await lst.readGates(db, T0 + 1000, answers(404, ''))
+  assert.throws(() => c.submitProof(db, T0 + 2000, seo, t.id, { url: 'https://github.com/Haustorium12/gold-402' }), shut, 'closed again before the link was sent')
+  assert.equal(one(db, 'select status from listings where id = ?', l.id).status, 'assigned')
+  await lst.readGates(db, T0 + 3000, answers(200, supported('eip155:8453')))
+  c.submitProof(db, T0 + 4000, seo, t.id, { url: 'https://github.com/Haustorium12/gold-402' })
+  assert.equal(one(db, 'select status from listings where id = ?', l.id).status, 'submitted')
+})
+
+test('the gate holds Tendra only, daily tasks skip it, and the Coinbase list drops Tendra but keeps a row someone took', async () => {
+  const db = openDb()
+  const add = (id) => db.prepare("insert into listings (product, site, site_name, submit_url, kind, source, created_at, status, live_url) values ('tendra','docs.cdp.coinbase.com','x','https://x.org','payments','catalog:cdp-x402-bazaar',?,?,?)").run(T0, id ? 'live' : 'todo', id)
+  add(null)
+  lst.seedCatalog(db, T0)
+  assert.equal(one(db, "select count(*) n from listings where product = 'tendra' and site = 'docs.cdp.coinbase.com'").n, 0)
+  add('https://docs.cdp.coinbase.com/x')
+  lst.seedCatalog(db, T0)
+  assert.equal(one(db, "select count(*) n from listings where product = 'tendra' and site = 'docs.cdp.coinbase.com'").n, 1)
+  assert.equal(lst.gateOf(db, T0, { product: 'routerhouse', site: 'x402-list.com' }), null)
+  member(db, 'owner')
+  db.exec("delete from listings where product != 'tendra' or source not in (" + GATED.map((s) => `'catalog:${s.id}'`).join(',') + ')')
+  routines.seedStarter(db, T0)
+  routines.generate(db, T0)
+  assert.equal(one(db, "select count(*) n from tasks where listing_id is not null").n, 0, 'no daily task for a site that waits')
+  await lst.readGates(db, T0 + 86_400_000, answers(200, supported('eip155:8453')))
+  routines.generate(db, T0 + 86_400_000)
+  assert.ok(one(db, 'select count(*) n from tasks where listing_id is not null').n > 0, 'once open, the daily tasks take it')
+})
+
+test('HTTP: a closed site is on the board, taking it answers why, the kit shows the marked text; the read opens it', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'team-gate-'))
+  let live = false
+  const fetchImpl = async (u) => (String(u) === 'https://tendrahq.xyz/api/x402/facilitator/supported' ? page(live ? JSON.stringify(supported('eip155:8453')) : 'no', live ? 200 : 404) : page('<h1>Tendra</h1>'))
+  const app = createApp({ DATA_DIR: dir, TEAM_DEV_LOGIN: '1', TEAM_OWNER_SUB: 'owner-sub', TEAM_BASE_URL: 'https://team.gullylabs.xyz' }, { now: () => T0, fetchImpl, lookup: PUBLIC })
+  await new Promise((r) => app.server.listen(0, '127.0.0.1', r))
+  const base = `http://127.0.0.1:${app.server.address().port}`
+  try {
+    c.invite(app.db, T0, one(app.db, "select * from members where role = 'owner'"), { email: 'seo@x.org', role: 'seo' })
+    const cookie = (await fetch(`${base}/auth/dev?as=seo@x.org`, { redirect: 'manual' })).headers.get('set-cookie').split(';')[0]
+    const me = await (await fetch(`${base}/api/me`, { headers: { cookie } })).json()
+    const get = (p) => fetch(base + p, { headers: { cookie } }).then((x) => x.json())
+    const take = (id) => fetch(`${base}/api/listings/${id}/claim`, { method: 'POST', headers: { cookie, 'content-type': 'application/json', 'x-csrf': me.csrf }, body: '{}' })
+    await app.readGates()
+    const row = (await get('/api/listings')).find((l) => l.site === 'x402-list.com')
+    assert.equal(row.gate.open, false)
+    assert.equal(row.gate.why, 'its supported list answers 404')
+    const no = await take(row.id)
+    assert.equal(no.status, 403)
+    assert.equal((await no.json()).code, 'gate_closed')
+    assert.match((await get(`/api/listings/${row.id}/kit`)).texts.at(-1).text, /\[chains: filled in when this opens\]/)
+    live = true
+    await app.readGates()
+    assert.match((await get(`/api/listings/${row.id}/kit`)).texts.at(-1).text, /payments on Base\. API address: https:\/\/tendrahq\.xyz\/api\/x402\/facilitator$/)
+    assert.equal((await take(row.id)).status, 200)
+  } finally {
+    app.server.close()
+    app.db.close()
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })
