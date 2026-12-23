@@ -49,7 +49,13 @@ export function seedCatalog(db, now) {
   let added = 0
   // A site taken out of the catalog (dead, paused, ruled out) leaves the board if nobody ever took it.
   const ids = new Set(CATALOG.sites.map((s) => `catalog:${s.id}`))
-  for (const l of all(db, "select id, source from listings where source like 'catalog:%' and status = 'todo' and task_id is null and live_url is null")) if (!ids.has(l.source)) run(db, 'delete from listings where id = ?', l.id)
+  // The same for a site that no longer fits one product (its rules were read again).
+  const left = (l) => {
+    const s = CATALOG.sites.find((x) => `catalog:${x.id}` === l.source)
+    const p = productById(l.product)
+    return s && p && s.fits.every((x) => x.startsWith('product:')) && !s.fits.includes(`product:${p.id}`)
+  }
+  for (const l of all(db, "select id, source, product from listings where source like 'catalog:%' and status = 'todo' and task_id is null and live_url is null")) if (!ids.has(l.source) || left(l)) run(db, 'delete from listings where id = ?', l.id)
   for (const s of CATALOG.sites) {
     for (const p of PRODUCTS) {
       if (!fits(s, p)) continue
@@ -67,6 +73,54 @@ export function siteCost(site) {
 }
 export const costLabel = (c) => (!c ? '' : c.paidOnly ? `Needs owner OK, ${c.priceUsd != null && c.priceUsd > 0 ? `costs $${c.priceUsd}` : 'paid, price not stated by the site'}` : c.type === 'free+paid' ? 'Free listing; paid extras need the owner' : 'Free')
 export const siteInfo = (l) => CATALOG.sites.find((s) => `catalog:${s.id}` === l.source || s.domain === l.site) ?? null
+
+/* ------------------------------------------------------------------ gates */
+// A site with a gate cannot be used until the product really does what the site lists. The gate opens only from the
+// product's own public answer (an x402 facilitator's supported list), read here; there is no button for it.
+const GATE_TTL = DAY
+const X402_CHAINS = { 'eip155:1': 'Ethereum', 'eip155:56': 'BNB Chain', 'eip155:4663': 'Robinhood Chain', 'eip155:8453': 'Base', 'eip155:42161': 'Arbitrum One', 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp': 'Solana' }
+const gateUrl = (id) => (id === 'tendra-x402' && process.env.TEAM_X402_SUPPORTED_URL) || CATALOG.gates[id].supportedUrl
+/** The main networks an x402 supported answer names in version 2 with the exact scheme; test networks do not count. */
+export function x402Chains(j) {
+  const kinds = Array.isArray(j?.kinds) ? j.kinds : []
+  return [...new Set(kinds.filter((k) => k?.x402Version === 2 && k.scheme === 'exact' && Object.hasOwn(X402_CHAINS, k.network)).map((k) => X402_CHAINS[k.network]))]
+}
+/** Reads every gate. An answer that is not a supported list closes the gate at once; no answer keeps the last one for a day. */
+export async function readGates(db, now, { fetchImpl = fetch, lookup } = {}) {
+  for (const id of Object.keys(CATALOG.gates ?? {})) {
+    let chains = null
+    let why = null
+    try {
+      const r = await safeFetch(gateUrl(id), { fetchImpl, lookup, accept: 'application/json' })
+      if (r.status >= 500 || r.status === 429) throw new Error(`answered ${r.status}`)
+      let j = null
+      try {
+        j = r.status === 200 ? JSON.parse(r.body.toString('utf8')) : null
+      } catch {
+        /* not a supported list */
+      }
+      chains = x402Chains(j)
+      if (!chains.length) why = r.status === 200 ? 'its supported list names no main network yet' : `its supported list answers ${r.status}`
+    } catch (e) {
+      why = `its supported list could not be read (${String(e.message).slice(0, 80)})`
+    }
+    if (chains) run(db, 'insert into gate_reads (gate, read_at, ok_at, chains, why) values (?,?,?,?,?) on conflict(gate) do update set read_at = excluded.read_at, ok_at = excluded.ok_at, chains = excluded.chains, why = excluded.why', id, now, chains.length ? now : null, JSON.stringify(chains), why)
+    else run(db, "insert into gate_reads (gate, read_at, ok_at, chains, why) values (?,?,null,'[]',?) on conflict(gate) do update set read_at = excluded.read_at, why = excluded.why", id, now, why)
+  }
+}
+/** The gate of one listing: null when it has none, else { open, group, label, why, chains, readAt }. */
+export function gateOf(db, now, l) {
+  const id = siteInfo(l)?.gate
+  const g = id && CATALOG.gates[id]
+  if (!g || productById(l.product)?.id !== g.product) return null
+  const r = one(db, 'select * from gate_reads where gate = ?', id)
+  const chains = r ? JSON.parse(r.chains) : []
+  const open = !!r?.ok_at && now - r.ok_at < GATE_TTL && chains.length > 0
+  return { open, group: g.group, label: g.label, why: open ? null : r?.why ?? 'its supported list was not read yet', chains: open ? chains : [], readAt: r?.read_at ?? null, supportedUrl: gateUrl(id) }
+}
+const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`)
+/** The text for one site. The chains come from the gate's own read; until then the place stays marked, never guessed. */
+export const siteTexts = (site, gate) => (site?.texts ?? []).map((t) => ({ label: t.label, text: t.text.replaceAll('{chains}', gate?.open ? list(gate.chains) : '[chains: filled in when this opens]').replaceAll('{supported}', gate?.supportedUrl ?? '').replaceAll('{endpoint}', (gate?.supportedUrl ?? '').replace(/\/supported$/, '')) }))
 
 /* ------------------------------------------------------------------ safe fetch */
 // Only public addresses: a pasted link can never make the server read its own network.

@@ -99,6 +99,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const routineTick = () => routines.tick(db, now())
   routineTick()
   const checkListings = (ids) => lst.runChecks(db, now(), { ids, award: core.award, audit: core.audit, fetchImpl, lookup })
+  const readGates = () => lst.readGates(db, now(), { fetchImpl, lookup })
   // Live checks for Settings, at most once a minute: Oriden answers its discovery document, Base answers its block
   // number on the Base chain id, the email key is set. Each carries the time it was read.
   let liveCache = null
@@ -508,7 +509,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         const l = one(db, 'select * from listings where id = ?', Number(lk[1]))
         if (!l) return json(res, 404, { code: 'not_found', message: 'No such listing.' })
         const k = await lst.kit(db, t, l.product, { fetchImpl, lookup }, lst.siteInfo(l))
-        return json(res, 200, { ...k, site: lst.siteInfo(l), listing: core.listListings(db, me, { product: l.product }).find((x) => x.id === l.id) })
+        return json(res, 200, { ...k, texts: lst.siteTexts(lst.siteInfo(l), lst.gateOf(db, t, l)), site: lst.siteInfo(l), listing: core.listListings(db, me, { product: l.product, now: t }).find((x) => x.id === l.id) })
       }
       const pf = /^\/api\/proof\/(\d+)$/.exec(p)
       if (pf) {
@@ -554,7 +555,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/applications': () => (owner(), { ...apply.list(db, t), xOn: xl.configured, mail: mailConfigured(), told: { telegram: !!tgToken() && !!one(db, 'select tg_user_id from members where id = ?', me.id)?.tg_user_id, email: mailConfigured() && me.email !== 'owner@gullylabs.xyz' } }),
         '/api/tasks': () => core.listTasks(db, t, me, { scope: q.scope }),
         '/api/assignable': () => core.assignable(db, me),
-        '/api/listings': () => core.listListings(db, me, q),
+        '/api/listings': () => core.listListings(db, me, { ...q, now: t }),
         '/api/texts': () => core.listTexts(db, me, q),
         '/api/share': () => ({ links: core.myLinks(db, me, BASE), assets: core.listAssets(db, me, q), clicks30: core.myHome(db, t, me).clicks30, library: library.shareItems() }),
         '/api/library': () => (core.need(me, 'share'), library.summary()),
@@ -651,7 +652,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (lu[2] === 'url') core.submitProof(db, t, me, task.id, { url: String(body.url ?? '').trim(), note: 'Listing link' })
       else if (!one(db, 'select live_url from listings where id = ?', l.id)?.live_url) throw new Fail(400, 'no_url', 'Paste the listing link first.')
       const [r] = await checkListings([l.id])
-      return json(res, 200, { check: r ?? null, listing: core.listListings(db, me, { product: l.product }).find((x) => x.id === l.id) })
+      return json(res, 200, { check: r ?? null, listing: core.listListings(db, me, { product: l.product, now: t }).find((x) => x.id === l.id) })
     }
     if (p === '/api/me/xhandle') return json(res, 200, core.setXHandle(db, t, me, body.handle))
     if (p === '/api/claims/rounds') {
@@ -895,11 +896,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     const out = await tg.send(db, now(), token, BASE, fetchImpl)
     return { connected: true, queued, ...out }
   }
-  return { server, db, xl, routineTick, connections, syncLedger, checkListings, dueChecks, alerts, setMenu: () => tg.setMenuButton(tgToken(), BASE, fetchImpl), seed: () => lst.seedCatalog(db, now()) }
+  return { server, db, xl, routineTick, connections, syncLedger, checkListings, readGates, dueChecks, alerts, setMenu: () => tg.setMenuButton(tgToken(), BASE, fetchImpl), seed: () => lst.seedCatalog(db, now()) }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { server, db, syncLedger, checkListings, dueChecks, alerts, setMenu, seed, routineTick } = createApp()
+  const { server, db, syncLedger, checkListings, readGates, dueChecks, alerts, setMenu, seed, routineTick } = createApp()
   // Routines every minute: new tasks at midnight Pacific, unfinished ones closed, the 8 AM list when it is switched on
   setInterval(() => {
     try {
@@ -917,6 +918,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // Listing checks every 30 minutes (sent-in links within 6 h, live ones every 7 days); the catalog again once a day.
   setInterval(() => checkListings().catch((e) => console.error('[team] listing checks', e.message)), 1_800_000).unref()
   setTimeout(() => checkListings().catch(() => {}), 120_000).unref()
+  // Sites that wait for a product's own public answer (listing-sites.json gates): read every 30 minutes.
+  setInterval(() => readGates().catch((e) => console.error('[team] listing gates', e.message)), 1_800_000).unref()
+  setTimeout(() => readGates().catch(() => {}), 20_000).unref()
   setInterval(seed, 86_400_000).unref()
   // The ledger follows Base every 10 minutes once payouts are open (a read; nothing is sent).
   setInterval(() => syncLedger().catch((e) => console.error('[team] ledger sync', e.message)), 600_000).unref()

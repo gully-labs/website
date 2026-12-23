@@ -13,7 +13,7 @@
 import { all, getSettings, one, run, TEMPLATES, tx } from './db.mjs'
 import { AREAS, audit, fail, listTasks, needOwner, weekByKey } from './core.mjs'
 import { chainsFor, CHAIN_TEMPLATES, isChainTemplate, isOpen as chainOpen } from './onchain.mjs'
-import { siteCost, siteInfo } from './listings.mjs'
+import { gateOf, siteCost, siteInfo } from './listings.mjs'
 import { PRODUCTS, productById } from './products.mjs'
 import { STARTER } from './starter.mjs'
 import { BRAND_LINE, CONNECTION, CONNECTION_LINE, wordHits } from './taskrules.mjs'
@@ -75,10 +75,11 @@ function rotation(routines) {
 const activeRoutines = (db, day) => all(db, 'select * from routines where active = 1 order by id').filter((r) => isOn(r, day))
 
 /** The free row with the best value: free sites first, then the catalog's rank. One site and one product a day if possible. */
-function nextListing(db, r, usedSites, usedProducts) {
+function nextListing(db, now, r, usedSites, usedProducts) {
   const rows = all(db, "select * from listings where status = 'todo' and live_url is null and not exists (select 1 from tasks t where t.listing_id = listings.id and t.closed_at is null and t.status != 'approved')")
     .filter((l) => productById(l.product) && isLive(productById(l.product)) && ( // a product that is not open yet is not listed anywhere
       r.product === '*' || productById(l.product).id === productById(r.product)?.id))
+    .filter((l) => gateOf(db, now, l)?.open !== false) // waits for something the product does not do yet
     .map((l) => ({ l, info: siteInfo(l), cost: siteCost(siteInfo(l)) }))
     .filter((x) => !x.cost?.paidOnly || x.l.paid_ok_at)
     .map((x) => ({ ...x, order: [x.cost?.paidOnly ? 2 : x.cost?.type === 'free+paid' ? 1 : 0, x.info?.rank ?? 999, x.l.id] }))
@@ -128,7 +129,7 @@ export function generate(db, now) {
         let l = null
         let p
         if (LISTING_TYPES.has(r.template)) {
-          l = nextListing(db, r, sites, prods)
+          l = nextListing(db, now, r, sites, prods)
           if (!l) continue
           p = productById(l.product)
           sites.add(l.site)
