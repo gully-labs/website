@@ -36,7 +36,7 @@ export const BOT_GROUPS = [
     id: 'bot_discord',
     section: 'bots',
     title: 'Gully Discord app (one app for every Gully Labs product)',
-    body: 'The one "Gully" Discord application: Zayden (/ask, /explain, /token), and later buy and launch alerts and quest roles. kre8 has its own app on admin.kre8.fun and Swoop its own on admin.swoopads.xyz. The application id, public key and server id are not secret; the bot token and the client secret are write-only.',
+    body: 'The one "Gully" Discord application: Zayden (/ask, /explain, /token), stock tokens (/gap, /top, /movers), /products, /help, /report, and later buy and launch alerts and quest roles. kre8 has its own app on admin.kre8.fun and Swoop its own on admin.swoopads.xyz. The application id, public key and server id are not secret; the bot token and the client secret are write-only.',
     usedIn: 'Zayden on Discord (signed HTTP interactions, flag AI_SURFACE_DISCORD), Discord account linking for Zayden (flag AI_LINKING). A saved value is used within seconds, no restart.',
     guide: {
       steps: [
@@ -68,7 +68,7 @@ export const BOT_GROUPS = [
       { label: 'Install link (slash commands + thread permissions only)', value: read('DISCORD_APP_ID') ? installUrl(read('DISCORD_APP_ID')) : null, empty: 'Appears once the application id is saved.', url: true },
       { label: 'OAuth2 redirect (account linking)', value: 'https://gullylabs.xyz/api/surfaces/link/discord/callback' },
     ],
-    actions: [{ id: 'bot_discord_register', label: 'Register slash commands', detail: 'Sends the /ask, /explain and /token command list to Discord. Posts nothing in any channel.' }],
+    actions: [{ id: 'bot_discord_register', label: 'Register slash commands', detail: 'Sends the command list to Discord. Posts nothing in any channel.' }],
   },
   {
     id: 'bot_telegram',

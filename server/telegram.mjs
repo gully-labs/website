@@ -865,6 +865,22 @@ async function gapScreen(args) {
   )
 }
 
+/**
+ * The public answers the Discord app shows too (server/surfaces/discord.mjs), so both bots read the same prices and say the
+ * same words. A list of views; null for a command that is not shared.
+ */
+export async function sharedViews(name, { ticker = '', chain = '' } = {}) {
+  if (name === 'top') return [ui.topView(await rowsOrNull())]
+  if (name === 'movers') return [await moversScreen('24h')]
+  if (name === 'products') return [ui.moreView()]
+  if (name !== 'gap') return null
+  const t = String(ticker).trim().toUpperCase().replace(/^\$/, '')
+  const key = chain ? chainArgOf(String(chain).toLowerCase()) : null
+  const followed = /^[A-Z.]{1,8}$/.test(t) ? tracker.trackedStocks().filter((s) => s.ticker === t && (!key || s.chain === key)) : []
+  // the same token on two chains is two cards here (Telegram asks which one with buttons)
+  return followed.length ? Promise.all(followed.map((s) => stockCard(ui.CODE_OF[s.chain], t, 'x'))) : [await gapScreen(`${t || '-'} ${key ?? ''}`)]
+}
+
 /* ---------------------------------------------------------------- updates --- */
 
 // Unlinked chats may use these; everything else from them is ignored.

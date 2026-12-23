@@ -155,6 +155,40 @@ test('discord: /explain and /token accept only well-formed hex; role gate limits
   assert.ok(D.COMMANDS.every((c) => c.name && c.description.length <= 100))
 })
 
+test('discord: /gap, /top, /movers, /products, /help and /report answer like the Telegram bot, with Zayden off', async () => {
+  off()
+  const run = (name, options = []) => discordPost({ type: 2, token: 'tk', guild_id: 'g1', member: { user: { id: '42' }, roles: [] }, data: { name, options } })
+  const T = await import('../server/telegram.mjs')
+  const row = (chain, gapPct) => ({ chain, ticker: 'NVDA', name: 'NVIDIA', status: 'in-line', gapPct, onchain: 101.2, fair: 100, sessionOpen: true, asOf: new Date().toISOString(), pool: { liquidityUsd: 50000 } })
+  const now = Date.now() / 1000
+  T.setTrackerReaderForTest(async () => [row('robinhood', 1.2), row('bsc', -0.8)])
+  T.setHistoryReaderForTest(() => Array.from({ length: 24 }, (_, i) => [now - (23 - i) * 3600, i / 10, 100, 100]))
+  const one = await run('gap', [{ name: 'ticker', value: 'nvda' }, { name: 'chain', value: 'robinhood' }])
+  assert.deepEqual(JSON.parse(one.out.body), { type: 5, data: { flags: 64 } })
+  const msg = one.calls[0].body
+  assert.match(msg.content, /\*\*NVDA\*\* · Robinhood Chain/)
+  assert.match(msg.content, /24h gap `[▁▂▃▄▅▆▇█]+`/, 'the live chart')
+  assert.doesNotMatch(msg.content, /<b>|<code>|&lt;/)
+  assert.ok(msg.components[0].components.every((b) => b.style === 5 && b.url.startsWith('https://')), 'only page links: Telegram buttons would do nothing here')
+  assert.deepEqual(msg.allowed_mentions, { parse: [] })
+  assert.match((await run('gap', [{ name: 'ticker', value: '@everyone' }])).calls[0].body.content, /not a ticker/)
+  const top = (await run('top')).calls[0].body.content
+  assert.match(top, /1\. \S+ NVDA/)
+  assert.doesNotMatch(top, /Tap one/)
+  T.setTrackerReaderForTest(async () => { throw new Error('down') })
+  assert.match((await run('top')).calls[0].body.content, /available right now/, 'no feed, no figure')
+  const products = (await run('products')).calls[0].body.content
+  assert.match(products, /\*\*\[RouterHouse\]\(<https:\/\/routerhouse\.xyz>\)\*\*/)
+  const help = JSON.parse((await run('help')).out.body).data
+  for (const c of D.COMMANDS) assert.ok(help.content.includes(`/${c.name}`), `/${c.name} is in /help`)
+  assert.match(JSON.parse((await run('report')).out.body).data.content, /team@gullylabs\.xyz/)
+  // Zayden's own commands still say they are off, and no text names a retired product or doubles a name
+  assert.match(JSON.parse((await run('ask', [{ name: 'question', value: 'hi' }])).out.body).data.content, /not switched on/)
+  assert.doesNotMatch(JSON.stringify(D.COMMANDS) + help.content + products, /Gully (Pay|AI|ID|RPC|Chain|Multisig|Studio)\b|\b(\w+) \(\1\)/)
+  T.setTrackerReaderForTest(null)
+  T.setHistoryReaderForTest(null)
+})
+
 /* ----------------------------------------------------------- farcaster --- */
 
 test('farcaster: webhook HMAC, mention filter, dedupe, dry-run reply, author cap', async () => {
