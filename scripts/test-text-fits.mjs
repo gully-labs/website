@@ -43,3 +43,12 @@ test('the Ask box never says "try again later" when its writing service is down:
   assert.equal((src.match(/<DownNotice \/>/g) ?? []).length, 2)
   assert.match(src, /https:\/\/askzayden\.xyz\/chat/)
 })
+
+test('light theme: the grey of a thin-pool gap follows the theme (the fixed grey was 2.8:1 on the light page)', () => {
+  const src = fs.readFileSync(new URL('../src/lib/tracker.ts', import.meta.url), 'utf8')
+  assert.match(src.slice(src.indexOf('export function gapColor')).slice(0, 400), /'thin'\) return 'var\(--color-faint\)'/)
+})
+
+test('no page links to kre8.fun/launch: it answers 404 until coin launches open', () => {
+  for (const f of ['../src/terminal/catalog.ts', '../server/data/page-content.json']) assert.ok(!/kre8\.fun\/launch|STREET\}\/launch/.test(fs.readFileSync(new URL(f, import.meta.url), 'utf8')), f)
+})
