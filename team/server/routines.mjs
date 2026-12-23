@@ -72,10 +72,12 @@ function rotation(routines) {
   }
   return (r, slot, n) => PRODUCTS[(n + (lanes.get(`${r.id}:${slot}`) ?? 0)) % PRODUCTS.length]
 }
-const activeRoutines = (db, day) => all(db, 'select * from routines where active = 1 order by id').filter((r) => isOn(r, day))
+// the launch backlog (backlog.mjs) has a row of its own so its tasks follow the same rules, but it never repeats
+const BACKLOG = 'launch-backlog'
+const activeRoutines = (db, day) => all(db, 'select * from routines where active = 1 and coalesce(key, \'\') != ? order by id', BACKLOG).filter((r) => isOn(r, day))
 
 /** The free row with the best value: free sites first, then the catalog's rank. One site and one product a day if possible. */
-function nextListing(db, r, usedSites, usedProducts) {
+export function nextListing(db, r, usedSites, usedProducts) {
   const rows = all(db, "select * from listings where status = 'todo' and live_url is null and not exists (select 1 from tasks t where t.listing_id = listings.id and t.closed_at is null and t.status != 'approved')")
     .filter((l) => productById(l.product) && isLive(productById(l.product)) && ( // a product that is not open yet is not listed anywhere
       r.product === '*' || productById(l.product).id === productById(r.product)?.id))
@@ -87,7 +89,7 @@ function nextListing(db, r, usedSites, usedProducts) {
 }
 
 /** The words, type and proof one slot gets for one product. */
-function taskFor(r, p) {
+export function taskFor(r, p) {
   const open = isLive(p)
   const soon = !open && !LISTING_TYPES.has(r.template)
   const template = soon ? 'team_work' : r.template
@@ -199,6 +201,7 @@ export function tick(db, now) {
 
 /* ---------------------------------------------------------------- what people see --- */
 
+const SOON = { day: 0, week: 1, launch: 2 }
 /** Today for one member: their tasks for today, what is left of their week, and what is open to take. */
 export function dayView(db, now, actor) {
   const today = laDay(now)
@@ -209,7 +212,7 @@ export function dayView(db, now, actor) {
   const isToday = (t) => (todo(t) ? t.routine?.day === today || (t.dueAt != null && t.dueAt < end) || t.status === 'rejected' : t.submittedAt >= start && t.submittedAt < end)
   const order = (a, b) => (todo(b) - todo(a)) || (a.dueAt ?? 9e15) - (b.dueAt ?? 9e15) || a.id - b.id
   const list = mine.filter(isToday).sort(order)
-  const week = mine.filter((t) => !isToday(t) && todo(t) && t.routine?.period === 'week').sort(order)
+  const week = mine.filter((t) => !isToday(t) && todo(t) && (t.routine?.period === 'week' || t.routine?.period === 'launch')).sort(order)
   const open = listTasks(db, now, actor, { scope: 'open' })
   const left = list.filter(todo)
   return {
@@ -221,8 +224,9 @@ export function dayView(db, now, actor) {
     minutesLeft: left.reduce((a, t) => a + (t.routine?.minutes ?? 0), 0),
     openToday: open.filter((t) => t.routine?.period === 'day').length,
     openWeek: open.filter((t) => t.routine?.period === 'week').length,
+    openLaunch: open.filter((t) => t.routine?.period === 'launch').length,
     // three to start with, so a person with nothing yet has a button and not an empty page
-    suggest: left.length ? [] : open.filter((t) => t.routine).sort((a, b) => (a.routine.period === 'week') - (b.routine.period === 'week') || a.overdue - b.overdue || a.dueAt - b.dueAt).slice(0, 3),
+    suggest: left.length ? [] : open.filter((t) => t.routine).sort((a, b) => SOON[a.routine.period] - SOON[b.routine.period] || a.overdue - b.overdue || a.dueAt - b.dueAt).slice(0, 3),
     nextAt: end,
   }
 }
@@ -232,7 +236,7 @@ export function weekStats(db, now, actor, week) {
   const w = weekByKey(week, now)
   const mgr = actor.role === 'owner' || actor.role === 'lead'
   const days = Array.from({ length: 7 }, (_, i) => addDays(w.monday, i))
-  const rows = all(db, `select t.product, t.assignee_id, t.status, t.closed_as, t.routine_day, t.period, t.submitted_at, coalesce(nullif(m.name, ''), m.email) as name from tasks t left join members m on m.id = t.assignee_id where t.routine_id is not null and t.routine_day >= ? and t.routine_day <= ? and coalesce(t.closed_as, '') != 'off'${mgr ? '' : ' and t.assignee_id = ?'}`, days[0], days[6], ...(mgr ? [] : [actor.id]))
+  const rows = all(db, `select t.product, t.assignee_id, t.status, t.closed_as, t.routine_day, t.period, t.submitted_at, coalesce(nullif(m.name, ''), m.email) as name from tasks t left join members m on m.id = t.assignee_id where t.routine_id is not null and t.period != 'launch' and t.routine_day >= ? and t.routine_day <= ? and coalesce(t.closed_as, '') != 'off'${mgr ? '' : ' and t.assignee_id = ?'}`, days[0], days[6], ...(mgr ? [] : [actor.id]))
   const state = (r) => (r.closed_as === 'missed' ? 'missed' : r.status === 'submitted' || r.status === 'approved' ? 'done' : 'open')
   const group = (keyOf, make) => {
     const g = new Map()
@@ -299,12 +303,12 @@ function view(db, now, r) {
 }
 export function listRoutines(db, now, actor) {
   needOwner(actor)
-  const rows = all(db, 'select * from routines order by days = \'weekly\', case when days = \'weekly\' then weekday else 0 end, due_time, id')
+  const rows = all(db, 'select * from routines where coalesce(key, \'\') != ? order by days = \'weekly\', case when days = \'weekly\' then weekday else 0 end, due_time, id', BACKLOG)
   const on = rows.filter((r) => isOn(r, laDay(now)))
   const sum = (weekly) => on.filter((r) => (r.days === 'weekly') === weekly).reduce((a, r) => ({ tasks: a.tasks + r.copies, minutes: a.minutes + r.copies * r.minutes }), { tasks: 0, minutes: 0 })
   return { routines: rows.map((r) => view(db, now, r)), daily: sum(false), weekly: sum(true), coverage: coverage(db, now), products: PRODUCTS.length, reminders: getSettings(db).routine_reminders === 1, today: laDay(now) }
 }
-const rawRoutine = (db, id) => one(db, 'select * from routines where id = ?', Number(id)) ?? fail(404, 'not_found', 'No such routine.')
+const rawRoutine = (db, id) => one(db, 'select * from routines where id = ? and coalesce(key, \'\') != ?', Number(id), BACKLOG) ?? fail(404, 'not_found', 'No such routine.')
 
 /** Saves a routine (new without an id). Every rule about what a task may ask is checked here. */
 export function saveRoutine(db, now, actor, id, b) {

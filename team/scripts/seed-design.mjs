@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as c from '../server/core.mjs'
 import { all, openDb, run, one } from '../server/db.mjs'
+import { setBacklog } from '../server/backlog.mjs'
 import { closeMissed, generate, seedStarter } from '../server/routines.mjs'
 
 export async function seed(dir, now = Date.now()) {
@@ -187,6 +188,12 @@ export async function seed(dir, now = Date.now()) {
       run(db, "update tasks set status = ?, submitted_at = ?, proof_note = 'Did every step. One link on the page was old, now fixed.', verify_kind = 'hand', verify_state = 'needs_review', decided_by = ?, decided_at = ? where id = ?", d ? 'approved' : 'submitted', sent, d ? lead.id : null, d ? sent : null, t.id)
     })
   }
+  setBacklog(db, now - 3 * D, owner, true)
+  all(db, "select id from tasks where period = 'launch' and listing_id is null order by id").forEach((t, i) => {
+    if (i % 4 > 1) return
+    const m = crew[1 + (i % 6)]
+    run(db, "update tasks set assignee_id = ?, status = ?, submitted_at = ?, proof_note = 'Went through every page. Three wrong lines, listed here.', verify_kind = 'hand', verify_state = 'needs_review', decided_by = ?, decided_at = ? where id = ?", m.id, i % 8 === 1 ? 'submitted' : 'approved', now - D, i % 8 === 1 ? null : owner.id, i % 8 === 1 ? null : now - D / 2, t.id)
+  })
   return db
 }
 

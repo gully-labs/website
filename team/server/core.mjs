@@ -246,7 +246,7 @@ const taskView = (t, now) =>
     status: t.closed_at ? 'missed' : t.status,
     overdue: !t.closed_at && !!t.due_at && t.due_at < now && (t.status === 'open' || t.status === 'rejected'),
     // routine tasks: day or week, how long it takes, what proof it needs and what is ticked before it is sent
-    routine: t.routine_id ? { id: t.routine_id, day: t.routine_day, period: t.period, minutes: t.minutes, proof: t.proof_need ?? 'link', posts: t.posts } : null,
+    routine: t.routine_id ? { id: t.routine_id, day: t.routine_day, period: t.period, minutes: t.minutes, launch: t.period === 'launch', proof: t.proof_need ?? 'link', posts: t.posts } : null,
     proofUrl: t.proof_url,
     proofFile: t.proof_file ? `/api/proof/${t.id}` : null,
     proofNote: t.proof_note,
@@ -422,6 +422,7 @@ export function decideTask(db, now, actor, id, { approve, reason }) {
   needManager(actor)
   const t = rawTask(db, id) ?? fail(404, 'not_found', 'No such task.')
   if (t.status !== 'submitted') fail(400, 'not_submitted', 'There is no proof to review on this task.')
+  if (t.period === 'launch' && !isOwner(actor)) fail(403, 'owner_review', 'The owner reviews launch tasks.')
   if (t.assignee_id === actor.id && !isOwner(actor)) fail(403, 'own_task', 'Someone else has to review your own task.')
   // An on-chain task is approved only after the chain check proved it: nobody approves it on trust, the owner included.
   if (approve && isChainTemplate(t.template) && t.verify_state !== 'verified') fail(409, 'not_verified', 'The chain check has not proved this transaction, so it cannot be approved. Send it back or wait for the check.')
@@ -447,6 +448,9 @@ export function decideTask(db, now, actor, id, { approve, reason }) {
 }
 
 /* --------------------------------------------------------------- listings --- */
+
+/** The kit of one row: roles that open Listings, and whoever holds the task for that row (a launch task is for any member). */
+export const needListing = (db, actor, id) => (AREAS.listings.includes(actor.role) || one(db, 'select 1 from tasks where listing_id = ? and assignee_id = ? and closed_at is null', Number(id), actor.id) ? true : need(actor, 'listings'))
 
 /** A site with no free way in costs money: nobody takes it until the owner has said yes to that cost. */
 const costOf = (l) => siteCost(siteInfo(l))

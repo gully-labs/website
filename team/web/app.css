@@ -817,6 +817,10 @@ fieldset.roles legend { padding: 0 6px; font-size: 13px; color: var(--muted); }
 .db2 { display: flex; gap: 2px; height: 8px; }
 .db2 i { display: block; border-radius: 4px; animation: dmin .6s ease-out; transform-origin: left; }
 .db2 .d, .dcb .d, .dmkey .d { background: var(--accent); }
+.db2 .o { background: var(--line-2); }
+.dm.lb { margin-top: 12px; }
+.dm.lb li { grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 48px; }
+@media (min-width: 1200px) { .dm.lb { grid-template-columns: 1fr 1fr; column-gap: 28px; } }
 .db2 .m, .dcb .m, .dmkey .m { background: var(--warn); }
 @keyframes dmin { from { transform: scaleX(0); } }
 .dmcols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
@@ -833,5 +837,6 @@ fieldset.roles legend { padding: 0 6px; font-size: 13px; color: var(--muted); }
   .item.take, .item.rt { grid-template-columns: auto minmax(0, 1fr); }
   .dm li { grid-template-columns: minmax(0, 1fr) 60px 76px; }
   .dm .db2 { grid-column: 1 / -1; grid-row: 2; }
+  .dm.lb li { grid-template-columns: minmax(0, 1fr) 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .db2 i { animation: none; } }

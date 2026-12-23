@@ -521,14 +521,14 @@ function dayCard(home) {
   const rows = d.list.map((t) => (t.status === 'open' || t.status === 'rejected' ? taskRow(t) : `<button class="item isdone" data-task="${t.id}"><span class="ic ok">${ic('check')}</span><span><span class="t">${esc(t.title)}</span><span class="s">${pmark(t.product)}${esc(product(t.product).name)}</span></span>${chip(t.status)}</button>`))
   const left = d.total - d.done
   return `<div class="card day" data-live><div class="sw-head">${ring(d.done, d.total)}<div class="grow"><h2>Your day</h2><p class="hint">${!d.total ? 'Tasks you take show here.' : left ? `${left} left${d.minutesLeft ? `, about ${d.minutesLeft} minutes` : ''}.` : 'All sent in.'}</p></div><span class="chip ${home.streak ? 'warn' : ''}">${ic('flame')}${home.streak ? `${home.streak} ${home.streak === 1 ? 'day' : 'days'} in a row` : 'No streak yet'}</span></div>
-  ${rows.length ? `${left ? dayline(d.list) : ''}<div class="list">${rows.slice(0, 12).join('')}</div>` : ''}${d.week.length ? `<h3>${ic('calendar')}Later this week</h3><div class="list">${d.week.slice(0, 6).map(taskRow).join('')}</div>` : ''}
+  ${rows.length ? `${left ? dayline(d.list) : ''}<div class="list">${rows.slice(0, 12).join('')}</div>` : ''}${d.week.length ? `<h3>${ic('calendar')}Coming up</h3><div class="list">${d.week.slice(0, 6).map(taskRow).join('')}</div>` : ''}
   ${d.openToday + d.openWeek && !d.suggest.length ? `<a class="btn sm" href="/tasks/open" data-link>${ic('search')}${d.openToday} open today, ${d.openWeek} this week</a>` : ''}</div>`
 }
 function nextUp(next, home) {
   const d = home.day
   // Today's own work is done, or nothing taken yet: what to take next, right here, never an empty page.
   if (!next && d.suggest.length)
-    return `<section class="card next" aria-labelledby="nx-h"><div class="row"><h2 id="nx-h">${d.total ? 'Done for today. Want one more' : 'Pick your first task for today'}</h2><a class="btn sm sp" href="/tasks/open" data-link>${ic('arrow-right')}All ${d.openToday + d.openWeek} open</a></div><div class="list">${d.suggest.map(takeRow).join('')}</div></section>`
+    return `<section class="card next" aria-labelledby="nx-h"><div class="row"><h2 id="nx-h">${d.total ? 'Done for today. Want one more' : 'Pick your first task for today'}</h2><a class="btn sm sp" href="/tasks/open" data-link>${ic('arrow-right')}All ${d.openToday + d.openWeek + d.openLaunch} open</a></div><div class="list">${d.suggest.map(takeRow).join('')}</div></section>`
   // Nothing due: one slim strip with the way to find work, never a tall empty card.
   if (!next)
     return `<section class="card next slim" aria-labelledby="nx-h">${art()}<div class="grow"><h2 id="nx-h">${d.total ? 'Done for today' : 'Nothing waiting on you'}</h2><p class="hint">New tasks come at midnight Pacific. ${state.areas.listings ? 'A listing is always there to do.' : 'A forum answer is always there to do.'}</p></div>${alwaysOn('pri')}</section>`
@@ -643,7 +643,7 @@ async function pageHome() {
   ${dayCard(home)}
   ${started(home.started)}
   <div class="grid g4 tiles">
-    ${tile('search', 'Open to take', home.day.openToday + home.day.openWeek, `${home.day.openToday} for today, ${home.day.openWeek} for the week`)}
+    ${tile('search', 'Open to take', home.day.openToday + home.day.openWeek + home.day.openLaunch, `${home.day.openToday} today, ${home.day.openWeek} this week${home.day.openLaunch ? `, ${home.day.openLaunch} for launch` : ''}`)}
     ${tile('eye', 'In review', home.tasks.submitted, home.tasks.submitted ? 'Waiting for a reviewer' : 'Nothing sent for review')}
     ${tile('circle-alert', 'Overdue', home.tasks.overdue, home.tasks.overdue ? 'Finish or send these first' : 'Nothing is late')}
     ${tile(amb ? 'coins' : 'circle-check', amb ? 'Points this week' : 'Approved this week', weekTotal, amb ? `${home.balance?.total ?? 0} points in total` : weekTotal ? 'Last 7 days' : 'None in the last 7 days', home.week)}
@@ -699,7 +699,7 @@ async function pageTasks(sub) {
   const list = tasks.filter((x) => !type || x.template === type)
   const rows = list.map(taskRow)
   if (scope === 'open' && list.length) {
-    const G = [['Today', 'sun', (x) => x.routine?.period === 'day'], ['This week', 'calendar', (x) => x.routine?.period === 'week'], ['Any time', 'layers', (x) => !x.routine]]
+    const G = [['Today', 'sun', (x) => x.routine?.period === 'day'], ['This week', 'calendar', (x) => x.routine?.period === 'week'], ['Launch work', 'rocket', (x) => x.routine?.period === 'launch'], ['Any time', 'layers', (x) => !x.routine]]
     const cards = G.map(([label, icon, f]) => {
       const g = list.filter(f)
       if (!g.length) return ''
@@ -748,6 +748,7 @@ async function openTask(id) {
     ${isChain && t.onchain?.chains?.length ? `<p class="hint row" style="gap:6px;align-items:flex-start">${ic('link')}<span>Runs on ${t.onchain.chains.map((c) => esc(c.name)).join(', ')}. Use the wallet you proved on Me.</span></p>` : ''}
     ${(t.proofUrl || t.proofNote || t.proofFile) && !isChain ? `<div><b>Proof</b>${t.proofUrl ? `<div class="copy"><a href="${esc(t.proofUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.proofUrl)}</a></div>` : ''}${t.proofNote ? `<p class="muted">${esc(t.proofNote)}</p>` : ''}${t.proofFile ? `<a href="${t.proofFile}" target="_blank" rel="noopener"><img src="${t.proofFile}" alt="Proof screenshot" style="max-width:100%;border-radius:var(--r-m);border:1px solid var(--line);margin-top:8px"></a>` : ''}</div>` : ''}
     ${canProof && isChain ? `<div class="form" id="proof"><label class="f">${esc(t.onchain?.proofHint ?? 'Transaction hash')}<input name="url" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…" required><span class="hint">Paste the hash or the explorer link. The portal reads the chain; screenshots do not count.</span></label><label class="f">Note<input name="note" maxlength="1000"></label></div>` : ''}
+    ${t.routine?.launch ? '<p class="hint">The owner reviews this one.</p>' : ''}
     ${canProof && !isChain && need !== 'link' ? `<div class="form" id="proof">${need === 'shot' ? `<label class="f">Screenshot<input name="file" type="file" accept="image/png,image/jpeg,image/webp" data-preview required><span class="hint">PNG, JPEG or WebP, 2 MB at most.</span></label><img class="preview" alt="Screenshot preview" hidden>` : ''}<label class="f">${need === 'shot' ? 'What you found' : 'What you did'}<textarea name="note" maxlength="1000" rows="4"></textarea></label><label class="f">Link, if there is one<input name="url" type="url" inputmode="url" placeholder="https://"></label>${tick}</div>` : ''}
     ${canProof && !isChain && need === 'link' ? `<div class="form" id="proof"><label class="f">${isPost ? 'Posted at' : 'Proof link'}<input name="url" type="url" inputmode="url" placeholder="https://" required></label><label class="f">Screenshot, if it helps<input name="file" type="file" accept="image/png,image/jpeg,image/webp" data-preview><span class="hint">PNG, JPEG or WebP, 2 MB at most.</span></label><img class="preview" alt="Screenshot preview" hidden><label class="f">Note<input name="note" maxlength="1000"></label>${tick}</div>` : ''}
     ${canReview ? `<label class="f" id="why">Reason, if you send it back<input name="reason" maxlength="500"></label>` : ''}
@@ -801,7 +802,7 @@ async function openTask(id) {
           r.onload = () => res(String(r.result).split(',')[1])
           r.readAsDataURL(file)
         })
-      await act(() => api(`/api/tasks/${id}/proof`, { url: f.url, note: f.note, file: b64, connection: f.connection === true }), (o) => (o.status === 'approved' && !o.check ? 'Done.' : null) ?? (o.onchain ? ({ verified: 'Verified on chain. A lead approves it next.', error: `Sent. ${o.check?.note ?? 'The chain is read again soon.'}`, failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] : null) ?? ({ holding: 'Checked. Held 7 days, then the points are paid.', verified: 'Checked and approved.', needs_review: 'Sent. A reviewer checks this one.', failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] ?? 'Sent. A lead reads it next.', doneReload)
+      await act(() => api(`/api/tasks/${id}/proof`, { url: f.url, note: f.note, file: b64, connection: f.connection === true }), (o) => (o.status === 'approved' && !o.check ? 'Done.' : null) ?? (o.onchain ? ({ verified: 'Verified on chain. A lead approves it next.', error: `Sent. ${o.check?.note ?? 'The chain is read again soon.'}`, failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] : null) ?? ({ holding: 'Checked. Held 7 days, then the points are paid.', verified: 'Checked and approved.', needs_review: 'Sent. A reviewer checks this one.', failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] ?? (t.routine?.launch ? 'Sent. The owner reads it next.' : 'Sent. A lead reads it next.'), doneReload)
     }
     b.disabled = false
   }
@@ -961,7 +962,7 @@ async function openListing(id, at = null) {
   }
   const showCheck = (r) => {
     $('#lres', d).innerHTML = r.check ? checkNote({ ...r.check, at: Date.now() }) : ''
-    toast(r.check?.state === 'live' ? 'Live. The task is approved.' : r.check?.state === 'missing' ? 'Not there yet. It is checked again in a few hours.' : 'The site would not let us read it. A reviewer looks at it.', { kind: r.check?.state === 'live' ? 'good' : 'warning' })
+    toast(r.check?.state === 'live' ? 'Live. The site shows it.' : r.check?.state === 'missing' ? 'Not there yet. It is checked again in a few hours.' : 'The site would not let us read it. A reviewer looks at it.', { kind: r.check?.state === 'live' ? 'good' : 'warning' })
     render()
   }
   d.addEventListener('close', () => d.classList.remove('kit'), { once: true })
@@ -1138,6 +1139,12 @@ const clockWord = (hm) => { const [h, m] = hm.split(':').map(Number); return `${
 const whenWord = (r) => `${r.days === 'daily' ? 'Every day' : r.days === 'weekdays' ? 'Monday to Friday' : `Every ${WDAYS[r.weekday - 1]}`}, by ${clockWord(r.dueTime)}`
 const routines = { list: [] }
 const plainTitle = (t) => t.replaceAll('{product}', 'each product').replaceAll('{site}', 'its site')
+// The launch backlog: off, it says what it would make; on, how far each product is.
+function backlogCard(b) {
+  const line = b.total ? `${b.done} done, ${b.review} waiting for your review, ${b.taken} taken, ${b.late} late.` : `${b.plan.tasks} tasks, about ${Math.round(b.plan.minutes / 60)} hours, deadlines over ${b.plan.weeks} weeks. Made once.`
+  const top = Math.max(1, ...b.products.map((x) => x.total))
+  return `<div class="card cov"><div class="sw-head">${ring(b.done, b.total || b.plan.tasks)}<div class="grow"><h2>Launch backlog</h2><p class="hint">${line}</p></div>${b.review ? `<a class="btn sm" href="/tasks/review" data-link>${ic('eye')}Review ${b.review}</a>` : ''}<label class="switch"><input type="checkbox" data-rbacklog ${b.on ? 'checked' : ''} aria-label="Launch backlog"><span>${b.on ? 'On' : 'Off'}</span></label></div>${b.products.length ? `<ul class="dm lb">${b.products.map((x) => `<li><span class="dl">${pchip(x.product)}</span><span class="db2" role="img" aria-label="${x.done} of ${x.total} done"><i class="d" style="width:${(x.done / top) * 100}%"></i><i class="o" style="width:${((x.total - x.done) / top) * 100}%"></i></span><span class="mono">${x.done}/${x.total}</span></li>`).join('')}</ul>` : ''}</div>`
+}
 async function pageRoutines() {
   const d = await api('/api/routines')
   routines.list = d.routines
@@ -1146,6 +1153,7 @@ async function pageRoutines() {
   const miss = d.coverage.missing
   return `${head('Routines', 'Each routine makes its tasks by itself, every day or every week.', `<button class="btn" data-rrun>${ic('refresh-cw')}Make today's tasks now</button><button class="btn pri" data-redit="new">${ic('plus')}New routine</button>`)}
   <div class="card cov" data-live><div class="sw-head">${ring(d.coverage.covered.length, d.products)}<div class="grow"><h2>Products in the next 7 days</h2><p class="hint">${miss.length ? `Nothing planned for ${miss.map((x) => esc(product(x).name)).join(', ')}. Switch on a routine that goes round all products.` : 'Every product gets at least one task.'}</p></div><label class="switch"><input type="checkbox" data-rremind ${d.reminders ? 'checked' : ''}><span>Morning list on Telegram, 8 AM${d.telegram ? '' : ' (bot not connected)'}</span></label></div></div>
+  ${backlogCard(d.backlog)}
   <div class="stack">${group('Every day', 'sun', d.routines.filter((r) => r.days !== 'weekly'), d.daily)}${group('Every week', 'calendar', d.routines.filter((r) => r.days === 'weekly'), d.weekly)}</div>`
 }
 async function editRoutine(id) {
@@ -1200,6 +1208,8 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('change', (e) => {
   const on = e.target.closest('[data-ron]')
   if (on) return act(() => api(`/api/routines/${on.dataset.ron}/on`, { on: on.checked }), on.checked ? 'On. Its next tasks come by themselves.' : 'Off. Tasks already on the list stay for today.', render)
+  const bl = e.target.closest('[data-rbacklog]')
+  if (bl) return act(() => api('/api/routines/backlog', { on: bl.checked }), (o) => (o.on ? `On. ${o.changed} tasks are open to take.` : `Off. ${o.changed} tasks nobody had taken are put away.`), render)
   const rm = e.target.closest('[data-rremind]')
   if (rm) act(() => api('/api/settings', { routine_reminders: rm.checked ? 1 : 0 }), rm.checked ? 'On. The list goes out at 8 AM Pacific.' : 'Off', render)
 })

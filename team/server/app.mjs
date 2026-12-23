@@ -30,6 +30,7 @@ import * as readback from './readback.mjs'
 import * as tg from './telegram.mjs'
 import * as apply from './apply.mjs'
 import * as routines from './routines.mjs'
+import * as backlog from './backlog.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
@@ -46,6 +47,9 @@ const NEXT_COOKIE = 'team_next'
 const APPLY_COOKIE = '__Host-team_apply'
 const NEXTS = new Set(['/tg'])
 const AS_COOKIE = '__Host-team_as'
+
+// One row is read for whoever holds its task (needListing checked it first); the whole list stays with the roles that open Listings.
+const rowReader = (me) => (core.AREAS.listings.includes(me.role) ? me : { ...me, role: 'staff' })
 
 export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (...a) => fetch(...a), lookup } = {}) {
   const prod = env.NODE_ENV === 'production'
@@ -483,7 +487,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       }
       const sm = /^\/sitemark\/([a-z0-9.-]+(?:\/[a-z0-9._-]+)*)$/i.exec(p)
       if (sm) {
-        core.need(me, 'listings')
+        if (!one(db, 'select 1 from tasks where listing_id is not null and assignee_id = ? and closed_at is null', me.id)) core.need(me, 'listings')
         // Only sites on the list: the server never fetches a domain a person typed into this path.
         const d = sm[1].toLowerCase().split('/')[0]
         if (!one(db, "select 1 from listings where site = ? or site like ? || '/%'", d, d)) return json(res, 404, { code: 'not_found', message: 'Not on the list.' })
@@ -504,11 +508,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       }
       const lk = /^\/api\/listings\/(\d+)\/kit$/.exec(p)
       if (lk) {
-        core.need(me, 'listings')
+        core.needListing(db, me, lk[1])
         const l = one(db, 'select * from listings where id = ?', Number(lk[1]))
         if (!l) return json(res, 404, { code: 'not_found', message: 'No such listing.' })
         const k = await lst.kit(db, t, l.product, { fetchImpl, lookup }, lst.siteInfo(l))
-        return json(res, 200, { ...k, site: lst.siteInfo(l), listing: core.listListings(db, me, { product: l.product }).find((x) => x.id === l.id) })
+        return json(res, 200, { ...k, site: lst.siteInfo(l), listing: core.listListings(db, rowReader(me), { product: l.product }).find((x) => x.id === l.id) })
       }
       const pf = /^\/api\/proof\/(\d+)$/.exec(p)
       if (pf) {
@@ -559,7 +563,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/share': () => ({ links: core.myLinks(db, me, BASE), assets: core.listAssets(db, me, q), clicks30: core.myHome(db, t, me).clicks30, library: library.shareItems() }),
         '/api/library': () => (core.need(me, 'share'), library.summary()),
         '/api/week': () => ({ ...core.weekly(db, t, me, { week: q.week }), routines: routines.weekStats(db, t, me, q.week) }),
-        '/api/routines': () => ({ ...routines.listRoutines(db, t, me), telegram: !!tgToken() }),
+        '/api/routines': () => ({ ...routines.listRoutines(db, t, me), backlog: backlog.backlogView(db, t), telegram: !!tgToken() }),
         '/api/payplans': () => (owner(), { people: pay.listPlans(db, me), totals: pay.planTotals(db, t), dates: Object.fromEntries(pay.SCHEDULES.map((k) => [k, pay.nextDates(k, t)])), settings: { rate: getSettings(db).rate_usd_per_point, holdDays: getSettings(db).hold_days, capMonthUsd: getSettings(db).cap_payout_month_usd, minUsd: getSettings(db).min_payout_usd } }),
         '/api/points': () => ({ ...core.myPoints(db, t, me), switch: publicSwitch() }),
         '/api/tg': () => ({ bot: !!tgToken(), botName: 'GullyLabsBot', telegramSignIn: 'soon', ...tg.view(db, me.id) }),
@@ -643,7 +647,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     const lu = /^\/api\/listings\/(\d+)\/(url|check)$/.exec(p)
     if (lu) {
       // The person who has the listing pastes its link: it is sent in as proof and read at once.
-      core.need(me, 'listings')
+      core.needListing(db, me, lu[1])
       const l = one(db, 'select * from listings where id = ?', Number(lu[1])) ?? (() => { throw new Fail(404, 'not_found', 'No such listing.') })()
       const task = l.task_id && one(db, 'select * from tasks where id = ?', l.task_id)
       const managerOk = me.role === 'owner' || me.role === 'lead'
@@ -651,7 +655,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (lu[2] === 'url') core.submitProof(db, t, me, task.id, { url: String(body.url ?? '').trim(), note: 'Listing link' })
       else if (!one(db, 'select live_url from listings where id = ?', l.id)?.live_url) throw new Fail(400, 'no_url', 'Paste the listing link first.')
       const [r] = await checkListings([l.id])
-      return json(res, 200, { check: r ?? null, listing: core.listListings(db, me, { product: l.product }).find((x) => x.id === l.id) })
+      return json(res, 200, { check: r ?? null, listing: core.listListings(db, rowReader(me), { product: l.product }).find((x) => x.id === l.id) })
     }
     if (p === '/api/me/xhandle') return json(res, 200, core.setXHandle(db, t, me, body.handle))
     if (p === '/api/claims/rounds') {
@@ -754,6 +758,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     }
     const post = {
       '/api/routines': () => routines.saveRoutine(db, t, me, null, body),
+      '/api/routines/backlog': () => backlog.setBacklog(db, t, me, body.on === true),
       '/api/routines/run': () => routines.makeNow(db, t, me),
       '/api/tasks': () => core.createTask(db, t, me, body),
       '/api/listings': () => core.addListings(db, t, me, body.rows),
