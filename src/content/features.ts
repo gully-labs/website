@@ -820,7 +820,7 @@ export const features: Feature[] = [
     product: "Gully Chains",
     name: "Gully Chains sign-up (no waitlist)",
     status: "live",
-    summary: "Closed: Gully Chain is retired and Morion (morionhq.xyz) is not live yet. The old waitlist endpoints still answer for older clients and gate nothing.",
+    summary: "Closed: Gully Chain is retired. Morion (morionhq.xyz) takes its place; its mainnet is not live yet. The old waitlist endpoints still answer for older clients and gate nothing.",
     facts: [
       "POST /api/developer/chains-waitlist and POST /api/chains/waitlist still save an email, for backward compatibility only.",
       "The app's old chain page opens morionhq.xyz."

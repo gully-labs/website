@@ -26,8 +26,8 @@ export const RATE = { perHour: 5, windowMs: 3_600_000 }
 export const MAX_PENDING = 200
 export const MAX_STORED = 1_000
 
-/** The chains a launchpad can be listed on: the ones the Holder Map reads. */
-export const ecosystemChains = () => Object.entries(HOLDER_CHAINS).map(([key, c]) => ({ key, name: c.name, solana: key === 'solana' }))
+/** The chains a launchpad can be listed on: the mainnets the Holder Map reads. */
+export const ecosystemChains = () => Object.entries(HOLDER_CHAINS).filter(([, c]) => !c.testnet).map(([key, c]) => ({ key, name: c.name, solana: key === 'solana' }))
 
 const EMAIL_RE = /^[^@\s<>"']{1,64}@[^@\s<>"']{1,190}\.[^@\s<>"']{2,24}$/
 const TELEGRAM_RE = /^(@[A-Za-z][A-Za-z0-9_]{4,31}|https:\/\/t\.me\/[A-Za-z][A-Za-z0-9_]{4,31})$/

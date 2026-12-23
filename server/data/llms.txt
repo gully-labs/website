@@ -48,7 +48,7 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Engineering services](https://gullylabs.xyz/services) (live): Gully Labs takes on smart contract, dApp, chain infrastructure and security work on request.
 - [Blog](https://blog.gullylabs.xyz/) (live): A self-hosted Ghost blog at blog.gullylabs.xyz with generated share images.
 - [Token logo service](https://gullylabs.xyz/) (live): Serves token logos by chain and address for the whole stack, from the first source that returns a valid image.
-- [Gully Chains sign-up (no waitlist)](https://gullylabs.xyz/) (live): Closed: Gully Chain is retired and Morion (morionhq.xyz) is not live yet. The old waitlist endpoints still answer for older clients and gate nothing.
+- [Gully Chains sign-up (no waitlist)](https://gullylabs.xyz/) (live): Closed: Gully Chain is retired. Morion (morionhq.xyz) takes its place; its mainnet is not live yet. The old waitlist endpoints still answer for older clients and gate nothing.
 - [Map any token](https://gullylabs.xyz/holders) (live): The Holder Map accepts any ERC-20 on four EVM chains and any SPL token on Solana, not only launchpad launches and stock tokens. A pasted address is checked to be a token first.
 - [Launchpad registry (Peddles, PeddleSwap)](https://docs.gullylabs.xyz/holder-map-integrate) (live): A registry of launchpads lets the Holder Map recognise a token as a launch from a known launchpad. Peddles and PeddleSwap are the first two entries.
 - [Integrate the Holder Map](https://docs.gullylabs.xyz/holder-map-integrate) (live): A docs page and a partner guide that explain the embed, the iframe, the public API and the share card, and invite launchpads to be listed.

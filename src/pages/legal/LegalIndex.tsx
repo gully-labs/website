@@ -34,7 +34,6 @@ export const LEGAL_INDEX: Entry[] = [
       ['Security scan terms (scans in the app)', '/legal/scan-terms'],
     ],
   },
-  { key: 'holdermaps', name: 'HolderMaps', logo: logoOf('holders'), line: 'Holder bubble maps for any token, with linked wallets, launch health and the paid Deep check.', terms: 'https://holdermaps.xyz/terms', privacy: 'https://holdermaps.xyz/privacy' },
   {
     key: 'kre8',
     name: 'kre8.fun',

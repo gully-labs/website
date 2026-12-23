@@ -56,6 +56,7 @@ const GOOD = {
 try {
   /* ------------------------------------------------------------ public read --- */
   const eco = await call('/api/ecosystem')
+  check('GET /api/ecosystem: mainnets only, no retired chain', eco.data.chains.length > 0 && !eco.data.chains.some((c) => /test|Gully Chain/i.test(c.name)))
   check('GET /api/ecosystem answers 200', eco.status === 200)
   check('it lists the supported chains', Array.isArray(eco.data?.chains) && eco.data.chains.some((c) => c.key === 'base') && eco.data.chains.some((c) => c.key === 'solana'))
   check('launchpads is null or a list (hidden while there is no registry)', eco.data?.launchpads === null || Array.isArray(eco.data?.launchpads))

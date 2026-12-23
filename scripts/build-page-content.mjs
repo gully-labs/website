@@ -169,7 +169,7 @@ export async function build() {
   body['/projects'] = {
     h1: 'Everything else we build and run.',
     sections: [
-      sec(null, { p: ['Gully Core, Gully Chain, kre8, payments, identity, RPC, data and games: each runs on its own site, and each is read live.'] }),
+      sec(null, { p: ['Gully Core, Morion, kre8, payments, identity, RPC, data and games: each runs on its own site, and each is read live.'] }),
       sec('Products', { level: 3, links: PUB.filter((p) => !['ipfs'].includes(p.slug)).map((p) => [`/products/${p.slug}`, `${p.name}: ${p.line}`]) }),
       sec('On their own sites', { level: 3, links: C.PRODUCTS.filter(C.isTestnetOnly).map((p) => [p.url, named(p)]) }),
       sec('Peddle family', { level: 3, links: H.PEDDLE_FAMILY.map((p) => [`/projects/${p.page}`, `${p.name} (${p.kind}): ${p.line}`]) }),
@@ -254,7 +254,7 @@ export async function build() {
   // The landing (server/landing.mjs): the same words and marks the current landing uses.
   const statusWord = (p) => H.STATUS_LABEL[p.status]
   // `fact`: the card's fixed line when no live figure is worth showing.
-  const FACT = { id: 'Passkeys, wallets, email', pay: 'Checkout and x402', chain: 'Arbitrum Orbit L3', rpc: 'One key, every network', holdermaps: 'Six chains', security: 'Scan, score, monitor', studio: 'Web and phone', ai: 'Zayden assistant' }
+  const FACT = { id: 'Passkeys, wallets, email', pay: 'Checkout and x402', chain: 'Arbitrum Orbit L3', rpc: 'One key, every network', security: 'Scan, score, monitor', studio: 'Web and phone', ai: 'Zayden assistant' }
   const productCard = (p) => ({ key: p.key, name: p.name, line: p.line, icon: p.icon, label: statusWord(p), fact: FACT[p.key], href: linkOf(C.productBySlug(p.page)) })
   const chainProduct = (slug, key, label, fact) => {
     const p = C.productBySlug(slug)

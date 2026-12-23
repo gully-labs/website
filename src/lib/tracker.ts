@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { lightTheme } from '../components/charts/chartTheme'
+import { gapPair } from './gapColours'
 
 /* The /api/tracker document (server/tracker.mjs), typed. A price is a number or null (could not be
    read); `status` says which, so nothing on the page invents a value for a missing one. */
@@ -250,8 +252,7 @@ export const ageText = (iso: string | null, now: number) => {
 /** The page of one stock token on one chain. */
 export const stockPath = (r: { chain: string; ticker: string }) => `/tracker/${r.chain}/${r.ticker}`
 
-export const UP = '#20a0c4'
-export const DOWN = '#ff6b81'
+export const { up: UP, down: DOWN } = gapPair(lightTheme)
 
 /** The colour of a gap figure in text: teal above, vermilion below, but neutral (undefined, the text
     colour) while the stock is in line, so a -0.08% next to an "In line" pill never reads as an alarm;

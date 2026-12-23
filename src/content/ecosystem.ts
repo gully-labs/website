@@ -57,7 +57,7 @@ export interface Benefit {
   title: string
   text: string
   /** The honest state of it today. */
-  status: 'Live' | 'On request' | 'Not live yet'
+  status: 'Live' | 'On request' | 'Mainnet soon'
   docs?: { label: string; href: string }
   /** Which audiences it matters most to, in order of importance. */
   for: Audience[]
@@ -72,7 +72,7 @@ export const benefits: Benefit[] = [
   { id: 'webhooks', title: 'Launch webhooks', text: 'A signed webhook (and optional Telegram message) for every new launchpad launch on a chain you choose.', status: 'Live', docs: { label: 'Plans and alerts docs', href: `${DOCS}/plans-alerts` }, for: ['launchpads', 'wallets'] },
   { id: 'whitelabel', title: 'White-label', text: 'The embedded map without the “Powered by Gully Labs” credit, on the Business plan. Add your embed key to the widget; the server checks your plan on every load.', status: 'Live', docs: { label: 'API keys docs', href: `${DOCS}/api-keys` }, for: ['launchpads', 'wallets', 'explorers'] },
   { id: 'pay', title: 'Gully Pay', text: 'Non-custodial crypto checkout: invoices, pay links and signed webhooks, paid to your own wallets. A transaction fee only.', status: 'Live', docs: { label: 'Gully Pay docs', href: `${DOCS}/gully-pay-merchants` }, for: ['chains', 'wallets', 'launchpads'] },
-  { id: 'chainkit', title: 'Morion', text: 'Our own chain, with its docs open to read today. The network itself is not live yet.', status: 'Not live yet', docs: { label: 'Morion docs', href: 'https://docs.morionhq.xyz/' }, for: ['chains', 'explorers'] },
+  { id: 'chainkit', title: 'Morion', text: 'Our own chain. Explorer, faucet and docs are open to developers; mainnet is not open yet.', status: 'Mainnet soon', docs: { label: 'Morion docs', href: 'https://docs.morionhq.xyz/' }, for: ['chains', 'explorers'] },
 ]
 
 export interface Snippet {

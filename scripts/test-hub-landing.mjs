@@ -17,8 +17,8 @@ const full = { hub, products, live, liveState: 'ok', stats: { totals: { tvlUsd: 
 const none = { hub: null, products: null, live: null, liveState: 'error', stats: null }
 const NOW = Date.parse('2026-10-28T02:10:00Z')
 
-test('catalog: eight Gully-named products in story order, every link and news item points at a real product', () => {
-  assert.deepEqual(H.HUB_PRODUCTS.map((p) => p.key), ['id', 'pay', 'chain', 'rpc', 'holdermaps', 'security', 'studio', 'ai'])
+test('catalog: seven Gully-named products in story order, every link and news item points at a real product', () => {
+  assert.deepEqual(H.HUB_PRODUCTS.map((p) => p.key), ['id', 'pay', 'chain', 'rpc', 'security', 'studio', 'ai'])
   const keys = new Set(H.HUB_PRODUCTS.map((p) => p.key))
   for (const [a, b] of H.EDGES) assert.ok(keys.has(a) && keys.has(b), `${a}-${b}`)
   for (const n of H.NEWS) {
@@ -44,11 +44,10 @@ test('readings from live sources: each product gets its own figure', () => {
   assert.equal(R.chain.kpi.v, 1829, 'indexer head wins over the hub head')
   assert.equal(R.chain.series.rows.length, 24)
   assert.deepEqual([R.rpc.kpi.v, R.rpc.kpi.of], [6, 6])
-  assert.equal(R.holdermaps.kpi.v, 6)
   assert.equal(R.security.kpi.v, 0, 'a real zero from the counter stays a zero')
-  assert.equal(R.ai.state, 'coming')
+  assert.equal(R.ai.state, 'up', 'Zayden is live (registry), no longer drawn as coming')
   assert.equal(R.ai.kpi, null)
-  assert.match(R.ai.why, /model is not connected/)
+  assert.match(R.ai.why, /with sources|Model answering/)
   // ICEKUT (key studio) is a Coming soon page: no figure, never Live
   assert.equal(R.studio.kpi, null)
   assert.equal(R.studio.state, 'coming')
@@ -81,9 +80,9 @@ test('suite and uptime states', () => {
   assert.equal(s.total, hub.services.filter((x) => x.state !== 'coming').length)
   assert.equal(s.up, hub.services.filter((x) => x.state === 'up').length)
   assert.equal(s.tvl, 71401.4)
-  const down = { ...hub, services: hub.services.map((x) => (x.key === 'holders' ? { ...x, up: false, state: 'down' } : x)) }
-  assert.equal(H.upState(down, 'holdermaps'), 'down')
-  assert.equal(H.upState(hub, 'holdermaps'), 'up')
+  const down = { ...hub, services: hub.services.map((x) => (x.key === 'security' ? { ...x, up: false, state: 'down' } : x)) }
+  assert.equal(H.upState(down, 'security'), 'down')
+  assert.equal(H.upState(hub, 'security'), 'up')
   assert.equal(H.upState(null, 'pay'), 'reading')
 })
 
@@ -98,9 +97,9 @@ test('toasts: nothing on the first reading, one per real change after', () => {
   const a = H.seenOf(full)
   assert.deepEqual(H.changes(null, a, full), [])
   assert.deepEqual(H.changes(a, a, full), [])
-  const more = { ...full, hub: { ...hub, quests: { ...hub.quests, completions: hub.quests.completions + 2 } }, products: { ...products, holders: { ...products.holders, today: products.holders.today + 1 } } }
+  const more = { ...full, hub: { ...hub, quests: { ...hub.quests, completions: hub.quests.completions + 2 } } }
   const c = H.changes(a, H.seenOf(more), more)
-  assert.deepEqual(c.map((x) => x.title).sort(), ['Holder map opened', 'Quest completed'])
+  assert.deepEqual(c.map((x) => x.title).sort(), ['Quest completed'])
 })
 
 test('formatting and map geometry', () => {
@@ -136,9 +135,9 @@ test('Peddle family: PeddleSwap (DEX) and Peddles (launchpad), official logos by
   for (const p of H.PEDDLE_FAMILY) assert.match(projects, new RegExp(`slug: '${p.page}',\\s+key: '${p.key}',\\s+family: 'Peddle'`), p.key)
 })
 
-test('product count: ten projects (eight Gully-named + PeddleSwap and Peddles) are on /projects; the home page is the app (2026-11-20)', async () => {
-  assert.equal(H.PRODUCT_COUNT, 10)
-  assert.equal(H.PRODUCT_COUNT_WORD, 'ten')
+test('product count: nine projects (seven Gully-named + PeddleSwap and Peddles) are on /projects; the home page is the app (2026-11-20)', async () => {
+  assert.equal(H.PRODUCT_COUNT, 9)
+  assert.equal(H.PRODUCT_COUNT_WORD, 'nine')
   assert.ok(H.LANDING_TITLE.length + 13 <= 60 && H.LANDING_DESCRIPTION.length >= 120 && H.LANDING_DESCRIPTION.length <= 160, 'the home title and description are in range')
   // The server's head tags come from the same table as the page's (src/content/seoPages.ts, through
   // server/data/page-content.json), and its list from src/content/appServices.ts (home) and hubData (/projects).

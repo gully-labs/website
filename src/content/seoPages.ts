@@ -27,7 +27,7 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
   },
   '/projects': {
     title: 'Projects: everything else we build',
-    description: 'Every Gully Labs project, read live: Gully Core, kre8, Swoop Ads, Cairn, Gully Pay, Oriden, Railhaus, HolderMaps, Gully Security and more.',
+    description: 'Every Gully Labs project, read live: Gully Core, kre8, Swoop Ads, Cairn, Gully Pay, Oriden, Railhaus, Morion, Gully Security and more.',
   },
   '/downloads': {
     title: 'Downloads: every Gully app, plugin and package',
@@ -87,7 +87,7 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
   },
   '/legal': {
     title: 'Legal: Terms and Privacy',
-    description: 'The Terms of Service and Privacy Policy of every Gully Labs product in one place: Gully Labs, HolderMaps, kre8.fun, Gully Pay and more.',
+    description: 'The Terms of Service and Privacy Policy of every Gully Labs product in one place: Gully Labs, kre8.fun, Gully Pay, Oriden, Zayden and more.',
   },
   '/links': {
     title: 'Links',
