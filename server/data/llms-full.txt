@@ -517,25 +517,14 @@ Public pages that list the third-party data and infrastructure Gully Labs relies
 
 URL: https://gullylabs.xyz/ecosystem
 
-### Managed chains offer (closed) (Gully Chains, live)
+### Token logos on tracker, swap, score and widget (Brand, live)
 
-The managed-chain offer is closed; chain launch is a quoted service. The plans config is still served here for older clients.
+Stock rows, stock pages, the swap and the widget show token logos from the logo service instead of a generic building icon, and the stock page keeps the Holder Map.
 
-- gullylabs.xyz/chains, /chains/launch and /chain-kit answer 301 to gullychain.xyz and kre8.fun (server/hosts.mjs movedPageUrl).
-- GET /api/chains/plans still serves the config from server/chains-plans.mjs.
-- Sign-up is open on gullychain.xyz; there is no waitlist. The old POST /api/chains/waitlist still answers but gates nothing.
+- Only valid EVM addresses or Solana mints are sent to the logo service; anything else gets the neutral token glyph with no request.
+- The widget uses the embed's API base for logos (public/widget.js).
 
-URL: https://gullychain.xyz/
-
-### Included services on the testnet (Gully Chains, testnet)
-
-The Chain Kit explorer is planned. The Gully Bridge and faucet, Gully Analytics, Holder Map and Security monitors, Gully Pay and Hyperlane setup are listed as testnet services for a Gully Chains chain.
-
-- SERVICES in server/chains-plans.mjs gives insight, pay and hyperlane the status testnet; chainkit (the explorer, bridge and faucet) is planned and on a waitlist.
-- Chain Kit (waitlist) and the insight services are included in the managed price; Gully Pay and Hyperlane are add-ons.
-- The page says nothing about Gully Chains is live yet.
-
-URL: https://gullychain.xyz/
+URL: https://gullylabs.xyz/tracker
 
 ### Tracker API client (SDK, beta)
 
@@ -874,7 +863,6 @@ URL: https://safe.morionhq.xyz
 - Gully Core built into client chains (planned): Putting the Gully Core launchpad on a client chain from the start, with a revenue share on launch fees, is planned. It is not built.
 - Peddles read on chain (building): Peddles figures would be read straight from its contracts instead of only from the venue's API, with a live ledger series and an on-chain panel on its project page.
 - Holder Map tab in the home console (building): The home page product console gains a Holder Map tab showing the live mini map of the newest launchpad launch with the latest launches under it.
-- Token logos on tracker, swap, score and widget (building): Stock rows, stock pages, the swap and the widget would show token logos from the logo service instead of a generic building icon, and the stock page keeps the self-gating Holder Map.
 - Gully Explorer for your chain (building): Gully Explorer, our own MIT-licensed block explorer, branded for your EVM chain and run by Gully Labs. Per-chain deployments for Chain Kit are being built.
 - Verified contracts (building): Verified contracts show their source, ABI and compiler settings, with Read and Write tabs, from a self-hosted Sourcify server. A public explorer API is coming soon.
 - Chain launch interface (building): A rebranded Arbitrum Orbit deployment UI. It is not deployed and currently targets Arbitrum Sepolia only.
