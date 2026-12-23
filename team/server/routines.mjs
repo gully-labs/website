@@ -76,15 +76,19 @@ function rotation(routines) {
 const BACKLOG = 'launch-backlog'
 const activeRoutines = (db, day) => all(db, 'select * from routines where active = 1 and coalesce(key, \'\') != ? order by id', BACKLOG).filter((r) => isOn(r, day))
 
-/** The free row with the best value: free sites first, then the catalog's rank. One site and one product a day if possible. */
+/**
+ * The next free row: free sites first, then the product with the fewest listing tasks so far, then that product's best
+ * site by the catalog's rank. So every open product gets its turn, best site first. One site a day if possible.
+ */
 export function nextListing(db, r, usedSites, usedProducts) {
+  const had = new Map(all(db, "select product p, count(*) n from tasks where listing_id is not null and coalesce(closed_as, '') != 'off' group by product").map((x) => [productById(x.p)?.id, Number(x.n)]))
   const rows = all(db, "select * from listings where status = 'todo' and live_url is null and not exists (select 1 from tasks t where t.listing_id = listings.id and t.closed_at is null and t.status != 'approved')")
     .filter((l) => productById(l.product) && isLive(productById(l.product)) && ( // a product that is not open yet is not listed anywhere
       r.product === '*' || productById(l.product).id === productById(r.product)?.id))
     .map((l) => ({ l, info: siteInfo(l), cost: siteCost(siteInfo(l)) }))
     .filter((x) => !x.cost?.paidOnly || x.l.paid_ok_at)
-    .map((x) => ({ ...x, order: [x.cost?.paidOnly ? 2 : x.cost?.type === 'free+paid' ? 1 : 0, x.info?.rank ?? 999, x.l.id] }))
-    .sort((a, b) => a.order[0] - b.order[0] || a.order[1] - b.order[1] || a.order[2] - b.order[2])
+    .map((x) => ({ ...x, order: [x.cost?.paidOnly ? 2 : x.cost?.type === 'free+paid' ? 1 : 0, had.get(productById(x.l.product).id) ?? 0, x.info?.rank ?? 999, x.l.id] }))
+    .sort((a, b) => a.order[0] - b.order[0] || a.order[1] - b.order[1] || a.order[2] - b.order[2] || a.order[3] - b.order[3])
   return (rows.find((x) => !usedSites.has(x.l.site) && !usedProducts.has(x.l.product)) ?? rows.find((x) => !usedSites.has(x.l.site)) ?? rows[0])?.l ?? null
 }
 
@@ -262,6 +266,31 @@ export function weekStats(db, now, actor, week) {
     products: group((r) => r.product, (r) => ({ product: r.product })),
     people: group((r) => r.assignee_id ?? 0, (r) => ({ id: r.assignee_id ?? null, name: r.name ? String(r.name).split('@')[0] : null })),
   }
+}
+
+/**
+ * Work per product, for the owner: every product of the registry with its last 7 days, and a warning for one that had
+ * none. A plan that is younger than 7 days warns nobody yet: it says when the first task comes.
+ */
+export function workPerProduct(db, now) {
+  const today = laDay(now)
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
+  const rows = all(db, "select product, created_at, status, closed_as, period from tasks where coalesce(closed_as, '') != 'off' and coalesce(period, '') != 'practice' and created_at >= ?", startOfDay(addDays(today, -60)))
+  const began = one(db, 'select min(created_at) t from routines').t
+  const young = began == null || laDay(began) > addDays(today, -6)
+  const next = young ? coverage(db, now).covered : []
+  return PRODUCTS.map((p) => {
+    const mine = rows.filter((r) => (productById(r.product)?.id ?? r.product) === p.id)
+    const week = mine.filter((r) => laDay(r.created_at) >= days[0])
+    const last = mine.reduce((a, r) => Math.max(a, r.created_at), 0)
+    const state = week.length ? 'ok' : !young || !next.includes(p.id) ? 'none' : 'soon'
+    return {
+      product: p.id, state, made: week.length, last: last ? laDay(last) : null,
+      done: week.filter((r) => r.status === 'submitted' || r.status === 'approved').length,
+      missed: week.filter((r) => r.closed_as === 'missed').length,
+      days: days.map((d) => week.filter((r) => laDay(r.created_at) === d).length),
+    }
+  }).sort((a, b) => (a.state === 'ok') - (b.state === 'ok') || b.made - a.made)
 }
 
 /* -------------------------------------------------------------- the owner's page --- */

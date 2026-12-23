@@ -31,6 +31,7 @@ import * as tg from './telegram.mjs'
 import * as apply from './apply.mjs'
 import * as routines from './routines.mjs'
 import * as backlog from './backlog.mjs'
+import { guideOf, guides, practiceTask } from './guides.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
@@ -42,7 +43,7 @@ const chainTaskTypes = () =>
     const p = productById(c.product)
     return { template, label: c.label, product: p?.id ?? c.product, productName: p?.name ?? c.product, proof: c.proof, chains: chainsFor(template), open: chainsFor(template).length > 0 }
   })
-const PAGE = /^\/(tasks|applications|routines|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
+const PAGE = /^\/(tasks|how|applications|routines|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
 const NEXT_COOKIE = 'team_next'
 const APPLY_COOKIE = '__Host-team_apply'
 const NEXTS = new Set(['/tg'])
@@ -562,7 +563,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/texts': () => core.listTexts(db, me, q),
         '/api/share': () => ({ links: core.myLinks(db, me, BASE), assets: core.listAssets(db, me, q), clicks30: core.myHome(db, t, me).clicks30, library: library.shareItems() }),
         '/api/library': () => (core.need(me, 'share'), library.summary()),
-        '/api/week': () => ({ ...core.weekly(db, t, me, { week: q.week }), routines: routines.weekStats(db, t, me, q.week) }),
+        '/api/week': () => ({ ...core.weekly(db, t, me, { week: q.week }), routines: routines.weekStats(db, t, me, q.week), work: me.role === 'owner' ? routines.workPerProduct(db, t) : null }),
+        '/api/howto': () => guides(),
         '/api/routines': () => ({ ...routines.listRoutines(db, t, me), backlog: backlog.backlogView(db, t), telegram: !!tgToken() }),
         '/api/payplans': () => (owner(), { people: pay.listPlans(db, me), totals: pay.planTotals(db, t), dates: Object.fromEntries(pay.SCHEDULES.map((k) => [k, pay.nextDates(k, t)])), settings: { rate: getSettings(db).rate_usd_per_point, holdDays: getSettings(db).hold_days, capMonthUsd: getSettings(db).cap_payout_month_usd, minUsd: getSettings(db).min_payout_usd } }),
         '/api/points': () => ({ ...core.myPoints(db, t, me), switch: publicSwitch() }),
@@ -584,7 +586,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       }
       if (get[p]) return json(res, 200, await get[p]())
       if (person) return json(res, 200, core.personDashboard(db, t, me, person[1]))
-      if (task) return json(res, 200, core.getTask(db, t, me, task[1]))
+      if (task) return json(res, 200, { ...core.getTask(db, t, me, task[1]), guide: guideOf(db, one(db, 'select * from tasks where id = ?', Number(task[1]))) })
       return p.startsWith('/api/') ? json(res, 404, { code: 'not_found', message: 'Not found.' }) : file(res, WEB, 'index.html', 'no-store')
     }
 
@@ -758,6 +760,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     }
     const post = {
       '/api/routines': () => routines.saveRoutine(db, t, me, null, body),
+      '/api/practice': () => practiceTask(db, t, me),
       '/api/routines/backlog': () => backlog.setBacklog(db, t, me, body.on === true),
       '/api/routines/run': () => routines.makeNow(db, t, me),
       '/api/tasks': () => core.createTask(db, t, me, body),

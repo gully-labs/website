@@ -840,3 +840,33 @@ fieldset.roles legend { padding: 0 6px; font-size: 13px; color: var(--muted); }
   .dm.lb li { grid-template-columns: minmax(0, 1fr) 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .db2 i { animation: none; } }
+
+/* the tour sits low so the screen it talks about stays in view */
+dialog.tour { margin: auto auto 24px; }
+dialog.tour::backdrop { background: color-mix(in srgb, var(--bg) 45%, transparent); }
+@media (min-width: 861px) { dialog.tour { margin: auto 32px 32px auto; } }
+main .tour-hi { outline-offset: 4px; }
+button.gsi { font: inherit; text-align: left; color: inherit; cursor: pointer; }
+/* how to */
+.hrules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; }
+.hrules > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
+.hrules .ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-s); background: var(--surface-2); color: var(--accent); }
+.hrules b { display: block; font-size: 14px; }
+.hrules small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.hjump { display: flex; flex-wrap: wrap; gap: 8px; }
+.hgrid { align-items: start; }
+.hc { scroll-margin-top: 84px; }
+.hc:target { border-color: var(--accent); }
+.hc blockquote { margin: 0; padding: 10px 14px; border-left: 2px solid var(--good); font-size: 14px; line-height: 1.5; color: var(--ink-2); background: var(--surface-2); border-radius: 0 var(--r-s) var(--r-s) 0; }
+.nos { display: grid; gap: 6px; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.nos li::marker { color: var(--warn); }
+.btn.howl { justify-self: start; align-self: flex-start; }
+/* work per product */
+.wp { list-style: none; margin: 0; padding: 0; }
+.wp li { display: grid; grid-template-columns: minmax(0, 170px) 92px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 44px; border-top: 1px solid var(--line); font-size: 13px; }
+.wp:first-of-type li:first-child { border-top: 0; }
+.wp .dl { min-width: 0; overflow: hidden; }
+.wk { display: flex; align-items: flex-end; gap: 4px; height: 24px; }
+.wk i { width: 8px; border-radius: 2px; background: var(--line-2); }
+.wk i.d { background: var(--accent); }
+@media (max-width: 560px) { .wp li { grid-template-columns: minmax(0, 1fr) 92px; padding: 8px 0; } .wp .wn { grid-column: 1 / -1; } }

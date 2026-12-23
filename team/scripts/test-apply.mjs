@@ -647,7 +647,7 @@ test('HTTP: a new person joins: two choices, Oriden, the form, the queue; the ow
     // the new ambassador is taken in, with three first tasks and a task to do
     assert.equal((await b.go('/apply')).headers.get('location'), '/')
     const home = await (await b.go('/api/home')).json()
-    assert.deepEqual(home.started, { tour: false, share: false, task: false })
+    assert.deepEqual(home.started, { tour: false, share: false, task: false, practice: false })
     const tasks = await (await b.go('/api/tasks?scope=mine')).json()
     assert.equal(tasks.length, 1)
     assert.equal(tasks[0].title, 'Say hello as a Gully Labs ambassador')

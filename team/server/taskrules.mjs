@@ -44,4 +44,4 @@ export function isXLink(url) {
   }
 }
 /** X cuts off apps that reward people for posting there (January 2026): a routine task proved by an X post earns nothing. */
-export const earnsNothing = (task) => !!task?.routine_id && (task.verify_kind === 'x' || isXLink(task.proof_url))
+export const earnsNothing = (task) => task?.period === 'practice' || !!task?.routine_id && (task.verify_kind === 'x' || isXLink(task.proof_url))
