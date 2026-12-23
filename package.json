@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/build-ask-index.mjs && node scripts/build-page-content.mjs",
+    "prebuild": "node scripts/build-ask-index.mjs && node scripts/build-page-content.mjs && node --test scripts/test-integrate-names.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
@@ -136,7 +136,8 @@
     "test:gap-colours": "node --test scripts/test-gap-colours.mjs",
     "test:retired-products": "node --test scripts/test-retired-products.mjs",
     "test:no-testnet": "node --test scripts/test-no-testnet.mjs",
-    "test:audit-wording": "node --test scripts/test-audit-wording.mjs"
+    "test:audit-wording": "node --test scripts/test-audit-wording.mjs",
+    "test:integrate-names": "node --test scripts/test-integrate-names.mjs"
   },
   "dependencies": {
     "@arbitrum/chain-sdk": "0.28.0",
