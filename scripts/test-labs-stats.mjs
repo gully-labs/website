@@ -427,6 +427,20 @@ test('Zayden API price: read from the pricing feed (api.tokens), with source, re
   assert.ok(d.totals.every((x) => !x.covers.includes('zayden') && !x.notCounted.includes('zayden')))
 })
 
+test('Zayden API price: once it is on sale "opens when" is gone and nothing is missing; before that it must be there', async () => {
+  const { feedContract } = await import('../server/labs-contract.mjs')
+  const miss = (z) => feedContract(raw({ zaydenPricing: z }), NOW).map((b) => b.path).filter((x) => x.includes('opensWhen'))
+  const sold = fx('zayden-pricing')
+  delete sold.api.tokens.opensWhen
+  assert.deepEqual(miss(sold), ['zaydenPricing.api.tokens.opensWhen'])
+  sold.api.tokens.onSale = true
+  sold.api.tokens.state = 'open'
+  assert.deepEqual(miss(sold), [])
+  const a = P(shapeDoc(raw({ zaydenPricing: sold }), NOW), 'zayden').apiPrice
+  assert.equal(a.stateLabel, 'On sale')
+  assert.equal(a.opensWhen, null)
+})
+
 test('Zayden API price: the numbers follow the feed (a changed feed changes the figures and the text)', () => {
   const bent = fx('zayden-pricing')
   bent.api.tokens.inputPer1MUsd = 0.125
