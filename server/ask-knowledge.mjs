@@ -29,7 +29,7 @@ export const PRODUCTS = [
   { id: 'ipfs', name: 'Gully IPFS', re: /ipfs/i, page: 'https://docs.gullylabs.xyz/ipfs' },
   { id: 'security', name: 'Gully Security', re: /gully-security|gully security|\/security|\/score|gully score|scan terms/i, page: 'https://docs.gullylabs.xyz/gully-security' },
   { id: 'holder-map', name: 'Holder Map', re: /holder/i, page: 'https://docs.gullylabs.xyz/holder-map' },
-  { id: 'pay', name: 'Gully Pay', re: /tendra|gully pay|gullypay|gully-pay|merchant|solana pay|payments?\b/i, page: 'https://tendrahq.xyz' },
+  { id: 'pay', name: 'Tendra', re: /tendra|gully pay|gullypay|gully-pay|merchant|solana pay|payments?\b/i, page: 'https://tendrahq.xyz' },
   { id: 'analytics', name: 'Gully Analytics', re: /analytics|umami/i, page: 'https://docs.gullylabs.xyz/analytics' },
   { id: 'studio', name: 'ICEKUT', re: /icekut/i, page: 'https://icekut.xyz' },
   { id: 'ai', name: 'Zayden', re: /zayden|gully-ai|gully ai|\/ask\b/i, page: 'https://docs.gullylabs.xyz/gully-ai' },

@@ -4,6 +4,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { features } from '../src/content/features.ts'
+import { knowledgeView } from '../server/ask-knowledge.mjs'
 import { TESTNET_PRODUCT_URLS, movedPageUrl } from '../server/hosts.mjs'
 
 const read = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url), 'utf8'))
@@ -26,4 +28,19 @@ test('the old HolderMaps product page opens the holder map in Zayden; live produ
 test('Morion reads as open to developers with its mainnet closed, never as "not live"', () => {
   const text = JSON.stringify([content.product, content.landing, content.body['/partners'], content.body['/ecosystem']])
   assert.ok(!/network is not live|not live yet/i.test(text))
+})
+// Release review 2026-12-23: /services proved its work with Gully Quests (it ran on the retired test network), Zayden's page
+// linked a closed offer on gullychain.xyz and still said Gully Pay, and the light /ask title was dark on dark.
+test('/services shows no quests from the retired test network', () => {
+  for (const v of [content.body['/services'], content.services]) assert.ok(!/Gully Quests/.test(JSON.stringify(v)))
+})
+test('no feature people can use today links to a retired host', () => {
+  const bad = features.filter((f) => ['live', 'beta', 'testnet'].includes(f.status) && /\/\/([a-z0-9-]+\.)*(gullychain|gullyscan|gullystudio|holdermaps)\.xyz/.test(f.url)).map((f) => f.id)
+  assert.deepEqual(bad, [])
+})
+test('what Zayden knows lists the payment product as Tendra', () => {
+  assert.equal(knowledgeView({ chunks: [] }).products.find((p) => p.id === 'pay').name, 'Tendra')
+})
+test("Zayden's own colours set the text colour too, so a title never takes the page's light-mode ink", () => {
+  assert.match(fs.readFileSync(new URL('../src/brand/GullyAiBrand.tsx', import.meta.url), 'utf8'), /data-product-brand="gullyai" className=\{`text-ink /)
 })

@@ -27,7 +27,7 @@ export function GullyAiLogo({ height = 40, className = '' }: { height?: number; 
 /** A Zayden surface: its kit palette for everything inside ([data-product-brand='gullyai'] in src/index.css). */
 export function GullyAiScope({ children, className = '', as: Tag = 'div', ...rest }: { children: ReactNode; className?: string; as?: 'div' | 'section'; 'aria-label'?: string; 'data-testid'?: string }) {
   return (
-    <Tag data-product-brand="gullyai" className={className} {...rest}>
+    <Tag data-product-brand="gullyai" className={`text-ink ${className}`} {...rest}>
       {children}
     </Tag>
   )

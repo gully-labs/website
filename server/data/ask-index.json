@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-23T03:17:25.160Z",
+ "updatedAt": "2026-12-23T08:04:14.545Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -4458,28 +4458,6 @@
    "updatedAt": "2026-10-19T01:23:17.562Z",
    "feature": "ecosystem-page",
    "status": "live"
-  },
-  {
-   "id": "98966a8abadd",
-   "source": "Features",
-   "title": "Managed chains offer (closed) (Gully Chains)",
-   "url": "https://gullychain.xyz/",
-   "section": "Managed chains offer (closed)",
-   "text": "Managed chains offer (closed) is part of Gully Chains. Status: live now. The managed-chain offer is closed; chain launch is a quoted service. The plans config is still served here for older clients. gullylabs.xyz/chains, /chains/launch and /chain-kit answer 301 to gullychain.xyz and kre8.fun (server/hosts.mjs movedPageUrl). GET /api/chains/plans still serves the config from server/chains-plans.mjs. Sign-up is open on gullychain.xyz; there is no waitlist. The old POST /api/chains/waitlist still answers but gates nothing.",
-   "updatedAt": "2026-12-19T09:51:07.833Z",
-   "feature": "chains-offer",
-   "status": "live"
-  },
-  {
-   "id": "301cc7e56c98",
-   "source": "Features",
-   "title": "Included services on the testnet (Gully Chains)",
-   "url": "https://gullychain.xyz/",
-   "section": "Included services on the testnet",
-   "text": "Included services on the testnet is part of Gully Chains. Status: on testnet only, not on mainnet yet. The Chain Kit explorer is planned. The Gully Bridge and faucet, Gully Analytics, Holder Map and Security monitors, Gully Pay and Hyperlane setup are listed as testnet services for a Gully Chains chain. SERVICES in server/chains-plans.mjs gives insight, pay and hyperlane the status testnet; chainkit (the explorer, bridge and faucet) is planned and on a waitlist. Chain Kit (waitlist) and the insight services are included in the managed price; Gully Pay and Hyperlane are add-ons. The page says nothing about Gully Chains is live yet.",
-   "updatedAt": "2026-10-26T08:51:33.289Z",
-   "feature": "chains-testnet-services",
-   "status": "testnet"
   },
   {
    "id": "c98968020398",

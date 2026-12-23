@@ -1010,40 +1010,6 @@ export const features: Feature[] = [
     ]
   },
   {
-    id: "chains-offer",
-    product: "Gully Chains",
-    name: "Managed chains offer (closed)",
-    status: "live",
-    summary: "The managed-chain offer is closed; chain launch is a quoted service. The plans config is still served here for older clients.",
-    facts: [
-      "gullylabs.xyz/chains, /chains/launch and /chain-kit answer 301 to gullychain.xyz and kre8.fun (server/hosts.mjs movedPageUrl).",
-      "GET /api/chains/plans still serves the config from server/chains-plans.mjs.",
-      "Sign-up is open on gullychain.xyz; there is no waitlist. The old POST /api/chains/waitlist still answers but gates nothing."
-    ],
-    url: "https://gullychain.xyz/",
-    source: [
-      "website:server/chains-plans.mjs",
-      "website:server/chains-waitlist.mjs",
-      "website:server/hosts.mjs"
-    ]
-  },
-  {
-    id: "chains-testnet-services",
-    product: "Gully Chains",
-    name: "Included services on the testnet",
-    status: "testnet",
-    summary: "The Chain Kit explorer is planned. The Gully Bridge and faucet, Gully Analytics, Holder Map and Security monitors, Gully Pay and Hyperlane setup are listed as testnet services for a Gully Chains chain.",
-    facts: [
-      "SERVICES in server/chains-plans.mjs gives insight, pay and hyperlane the status testnet; chainkit (the explorer, bridge and faucet) is planned and on a waitlist.",
-      "Chain Kit (waitlist) and the insight services are included in the managed price; Gully Pay and Hyperlane are add-ons.",
-      "The page says nothing about Gully Chains is live yet."
-    ],
-    url: "https://gullychain.xyz/",
-    source: [
-      "website:server/chains-plans.mjs"
-    ]
-  },
-  {
     id: "chains-account-abstraction",
     product: "Gully Chains",
     name: "Account abstraction and sponsored gas",

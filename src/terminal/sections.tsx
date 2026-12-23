@@ -93,7 +93,7 @@ export function CaseStudies() {
   const { hub } = live
   const cases: { slug: string; title: string; built: string; services: string; metric: ReactNode; metricLabel: string }[] = [
     { slug: 'pay', title: 'A payment gateway', built: 'x402 facilitator, hosted checkout and merchant webhooks, used by every Gully product.', services: 'Payments · Contracts · Apps', metric: hub?.x402 ? String(hub.x402.networks.length) : '—', metricLabel: 'x402 networks live' },
-    { slug: 'quests', title: 'On-chain growth', built: 'A quest registry with verifiers and ETH reward pools, wired into kre8.', services: 'Launch & growth · Contracts', metric: hub ? (stateOf(hub, ['street']) === 'up' ? 'live' : '—') : '—', metricLabel: 'kre8 status' },
+    { slug: 'rpc', title: 'An RPC gateway', built: 'Railhaus: keys, usage metering and a status page for every network it serves.', services: 'RPC and infrastructure', metric: hub ? (stateOf(hub, ['rpc-gateway']) === 'up' ? 'live' : '—') : '—', metricLabel: 'gateway status' },
     { slug: 'gully-core', title: 'A launchpad and DEX core', built: 'Gully Core: one-step launches, launchpads and DEXes on one shared core.', services: 'Launch & growth · Contracts', metric: String(GULLY_CORE.liveMainnets.length), metricLabel: 'mainnets live' },
     { slug: 'security', title: 'Security reviews and monitoring', built: 'AI scans, monitors and a public score, offered to every team.', services: 'Security', metric: hub ? (stateOf(hub, ['security']) === 'up' ? 'live' : '—') : '—', metricLabel: 'scan engine status' },
   ]
