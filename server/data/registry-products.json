@@ -1,7 +1,7 @@
 {
  "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, status, site and docs hosts, renames, old names, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
  "source": "gully-ops origin/main:stack/registry/products.json",
- "sha256": "dc3ec7b47d97742b2a85996151be39f96765ceb06d1bab41a7918e2f7f95a8e6",
+ "sha256": "7e9bf470837f1a5f1466e610fc81e1b72cc1ec7bf6aa74cb3e29897e4ae8ae2e",
  "oldNames": {
   "Gully ID": "Oriden",
   "Gully Pay": "Tendra",
@@ -319,7 +319,7 @@
    "id": "gully-pay",
    "name": "Tendra",
    "status": "live",
-   "statusNote": "Live as Tendra on tendrahq.xyz; API on tendrahq.xyz/api (gullypay.xyz/api keeps answering); checkout and payment links stay on gullypay.xyz until checkout.tendrahq.xyz has DNS",
+   "statusNote": "Live as Tendra on tendrahq.xyz; API on tendrahq.xyz/api (gullypay.xyz/api keeps answering); new checkouts are on tendrahq.xyz/checkout and payment links on tendrahq.xyz/pay since 2026-12-23; earlier links keep working",
    "site": "https://tendrahq.xyz",
    "docs": "https://docs.tendrahq.xyz",
    "rename": "Tendra",
