@@ -1096,20 +1096,19 @@ export const features: Feature[] = [
     id: "token-logos-tracker-swap-score-widget",
     product: "Brand",
     name: "Token logos on tracker, swap, score and widget",
-    status: "building",
-    summary: "Stock rows, stock pages, the swap and the widget would show token logos from the logo service instead of a generic building icon, and the stock page keeps the self-gating Holder Map.",
+    status: "live",
+    summary: "Stock rows, stock pages, the swap and the widget show token logos from the logo service instead of a generic building icon, and the stock page keeps the Holder Map.",
     facts: [
       "Only valid EVM addresses or Solana mints are sent to the logo service; anything else gets the neutral token glyph with no request.",
-      "The widget uses the embed's API base for logos (public/widget.js).",
-      "Status board contrast and a ghost chart for empty states are also fixed in this branch."
+      "The widget uses the embed's API base for logos (public/widget.js)."
     ],
     url: "https://gullylabs.xyz/tracker",
     source: [
-      "website:fix/design-site:src/components/tracker/StockLogo.tsx",
-      "website:fix/design-site:src/pages/StockPage.tsx",
-      "website:fix/design-site:public/widget.js",
-      "website:fix/design-site:src/components/swap/SolanaSwap.tsx",
-      "website:fix/design-site:src/pages/score/ScorePage.tsx"
+      "website:src/components/tracker/StockLogo.tsx",
+      "website:src/pages/StockPage.tsx",
+      "website:public/widget.js",
+      "website:src/components/swap/SolanaSwap.tsx",
+      "website:src/pages/score/ScorePage.tsx"
     ]
   },
   {

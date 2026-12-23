@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-23T08:04:14.545Z",
+ "updatedAt": "2026-12-23T08:11:40.347Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -4515,15 +4515,15 @@
    "status": "building"
   },
   {
-   "id": "e0c5f3fc40ed",
-   "source": "Roadmap",
-   "title": "Roadmap: Token logos on tracker, swap, score and widget (Brand), not available yet",
-   "url": "https://gullylabs.xyz/products",
-   "section": "Token logos on tracker, swap, score and widget (building)",
-   "text": "Token logos on tracker, swap, score and widget (Brand) is being built and is NOT available yet: coming soon, with no date. Do not tell anyone they can use it today. Stock rows, stock pages, the swap and the widget would show token logos from the logo service instead of a generic building icon, and the stock page keeps the self-gating Holder Map. Only valid EVM addresses or Solana mints are sent to the logo service; anything else gets the neutral token glyph with no request. The widget uses the embed's API base for logos (public/widget.js). Status board contrast and a ghost chart for empty states are also fixed in this branch.",
-   "updatedAt": "2026-10-19T01:11:03.920Z",
+   "id": "5f9b39aa2220",
+   "source": "Features",
+   "title": "Token logos on tracker, swap, score and widget (Brand)",
+   "url": "https://gullylabs.xyz/tracker",
+   "section": "Token logos on tracker, swap, score and widget",
+   "text": "Token logos on tracker, swap, score and widget is part of Brand. Status: live now. Stock rows, stock pages, the swap and the widget show token logos from the logo service instead of a generic building icon, and the stock page keeps the Holder Map. Only valid EVM addresses or Solana mints are sent to the logo service; anything else gets the neutral token glyph with no request. The widget uses the embed's API base for logos (public/widget.js).",
+   "updatedAt": "2026-12-23T08:11:40.347Z",
    "feature": "token-logos-tracker-swap-score-widget",
-   "status": "building"
+   "status": "live"
   },
   {
    "id": "fe3c85043093",
