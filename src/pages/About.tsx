@@ -4,8 +4,7 @@ import { Seo } from '../components/Seo'
 import { VenueBars, VenueTimeline } from '../components/charts/VenueCharts'
 import { eyebrow, h2 } from '../components/ui'
 import { VenueChip } from '../components/ProjectRows'
-import { comingSoon, projects } from '../content/projects'
-import { IN_THE_LAB, PROJECTS_LIVE } from '../content/stats'
+import { PRODUCTS_LIVE, PRODUCTS_NEXT, PRODUCTS_TOTAL } from '../content/stats'
 import { useCountUp } from '../hooks/useCountUp'
 import { useStats } from '../hooks/useStats'
 import { fmtTime, fmtUsd, nameOf } from '../lib/stats'
@@ -13,8 +12,6 @@ import { fmtTime, fmtUsd, nameOf } from '../lib/stats'
 const linkCard =
   'group relative flex flex-col gap-[14px] overflow-hidden rounded-card border border-line bg-surface p-7 text-left text-ink transition-colors hover:border-gold hover:text-ink'
 
-const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six']
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 const rise = (i: number) => ({ animation: `gl-rise .55s ${i * 0.07}s ease both` })
 
 function Money({ value, state }: { value: number | null | undefined; state: 'loading' | 'error' | 'ok' }) {
@@ -60,8 +57,7 @@ export function About() {
             communities to DeFi infrastructure.
           </p>
           <p className="m-0 text-[18px] leading-[1.6] text-muted" style={rise(3)}>
-            Running our own products keeps our engineering honest. Partners get a team that has shipped to mainnet and supported what it
-            shipped.
+            We use the same tools ourselves. Partners get a team that has shipped to mainnet and supported what it shipped.
           </p>
         </div>
         <div className="relative aspect-square overflow-hidden rounded-modal bg-mascot-bg" style={rise(2)}>
@@ -72,8 +68,8 @@ export function About() {
       <section aria-label="Gully Labs in numbers" className="flex flex-col gap-3 px-page pb-24">
         <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-px overflow-hidden rounded-card border border-line bg-line">
           {[
-            { label: 'PROJECTS LIVE', value: <>{PROJECTS_LIVE}</>, gold: false, note: <span className="flex flex-wrap gap-1.5">{projects.map((p) => <VenueChip key={p.key} venue={p.key} name={p.name} />)}</span> },
-            { label: 'IN THE LAB', value: <>{IN_THE_LAB}</>, gold: false, note: `slot ${comingSoon.join(', ')}` },
+            { label: 'PRODUCTS LIVE', value: <>{PRODUCTS_LIVE}</>, gold: false, note: `of ${PRODUCTS_TOTAL} products` },
+            { label: 'OPENING NEXT', value: <>{PRODUCTS_TOTAL - PRODUCTS_LIVE}</>, gold: false, note: PRODUCTS_NEXT.join(', ') },
             { label: 'TOTAL VALUE LOCKED', value: <Money value={T?.tvlUsd} state={st.k} />, gold: true, note: T ? <Covers keys={T.covers.tvlUsd} /> : '' },
             { label: 'VOLUME ALL-TIME', value: <Money value={T?.volumeAllUsd} state={st.k} />, gold: false, note: T ? <Covers keys={T.covers.volumeAllUsd} /> : '' },
           ].map((s, i) => (
@@ -124,7 +120,7 @@ export function About() {
           </span>
           <span className="font-display text-[40px] leading-none font-extrabold uppercase">Our own products</span>
           <span className="text-[16px] leading-[1.55] text-muted">
-            {cap(words[projects.length + comingSoon.length])} projects funded and built in-house. {cap(words[projects.length])} are live.
+            {PRODUCTS_TOTAL} products funded and built in-house. {PRODUCTS_LIVE} are live.
           </span>
           <span className="mt-2 inline-flex min-h-11 items-center text-[15px] text-gold">See the projects →</span>
           <span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-gold transition-transform duration-300 group-hover:scale-x-100" />

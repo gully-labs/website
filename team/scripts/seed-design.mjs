@@ -5,7 +5,8 @@ import path from 'node:path'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as c from '../server/core.mjs'
-import { openDb, run, one } from '../server/db.mjs'
+import { all, openDb, run, one } from '../server/db.mjs'
+import { closeMissed, generate, seedStarter } from '../server/routines.mjs'
 
 export async function seed(dir, now = Date.now()) {
   fs.rmSync(path.join(dir, 'team.sqlite'), { force: true })
@@ -168,6 +169,24 @@ export async function seed(dir, now = Date.now()) {
   appRow(3, 'submitted', 'Lena0nchain', 140, 96, { name: 'Lena', ip: 'shared' })
   appRow(4, 'rejected', 'quickflipz', 310, 120, { reason: 'Mostly reposts. Apply again with your own posts.', ip: 'shared' })
   appRow(5, 'draft', null, 0, 0, { name: 'Sam Ortega' })
+
+  // Routines: four days of the starter set with some work sent in, some not, and today half taken
+  seedStarter(db, now - 4 * D)
+  const crew = [owner, lead, staff, staff2, seo, amb, amb2]
+  for (let d = 4; d >= 0; d--) {
+    const at = now - d * D
+    closeMissed(db, at)
+    generate(db, at)
+    all(db, "select * from tasks where routine_id is not null and assignee_id is null and status = 'open' and closed_at is null and created_at = ? order by id", at).forEach((t, i) => {
+      const fits = crew.filter((m) => t.for_roles.split(',').includes(m.role))
+      if ((i + d) % (d ? 5 : 2) === 0 || !fits.length) return
+      const m = fits[(i + d) % fits.length]
+      run(db, 'update tasks set assignee_id = ? where id = ?', m.id, t.id)
+      if ((i + d) % 7 === 3) return
+      const sent = Math.min(now - 1000, at + 60_000 * (i + 5))
+      run(db, "update tasks set status = ?, submitted_at = ?, proof_note = 'Did every step. One link on the page was old, now fixed.', verify_kind = 'hand', verify_state = 'needs_review', decided_by = ?, decided_at = ? where id = ?", d ? 'approved' : 'submitted', sent, d ? lead.id : null, d ? sent : null, t.id)
+    })
+  }
   return db
 }
 

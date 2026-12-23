@@ -129,9 +129,9 @@ const byKey = Object.fromEntries(L.products.map((p) => [p.key, p]))
 export const TILES = [byKey.core, byKey.chain, KRE8, ...L.products.filter((p) => !['core', 'chain'].includes(p.key)), ...MORE, ...L.peddle]
 /** The /projects page: every Gully project and product that is not a service of the app, in groups. */
 export const GROUPS = [
-  { key: 'chain', title: 'Launch and trade', line: 'The launchpad and DEX core, the consumer app, the multisig and our own chain, coming soon.', keys: ['core', 'kre8', 'multisig', 'chain'] },
+  { key: 'chain', title: 'Launch and trade', line: 'The launchpad and DEX core, the consumer app, the multisig and our own chain.', keys: ['core', 'kre8', 'multisig', 'chain'] },
   { key: 'pay', title: 'Payments, identity and RPC', line: 'Checkout, sign-in, one API key for every network, and ads that pay creators.', keys: ['pay', 'id', 'rpc', 'swoop'] },
-  { key: 'data', title: 'Data and security', line: 'Whether a contract is safe, and prices on chain.', keys: ['security', 'cairn'] },
+  { key: 'data', title: 'Data and security', line: 'Contract scans and prices on chain.', keys: ['security', 'cairn'] },
   { key: 'play', title: 'Film, games and AI', line: 'ICEKUT (film, music and games, coming soon) and Zayden, the Gully Labs assistant.', keys: ['studio', 'ai'] },
   { key: 'peddle', title: 'Peddle family', line: 'Gully Labs projects for trading and DeFi, each on its own site.', keys: ['peddleswap', 'peddles'] },
 ]

@@ -46,9 +46,9 @@ test('readings from live sources: each product gets its own figure', () => {
   assert.deepEqual([R.rpc.kpi.v, R.rpc.kpi.of], [6, 6])
   assert.equal(R.holdermaps, undefined, 'HolderMaps is retired into Zayden: no node, no reading')
   assert.equal(R.security.kpi.v, 0, 'a real zero from the counter stays a zero')
-  assert.equal(R.ai.state, 'coming')
+  assert.equal(R.ai.state, 'up', 'Zayden is live (registry), no longer drawn as coming')
   assert.equal(R.ai.kpi, null)
-  assert.match(R.ai.why, /model is not connected/)
+  assert.match(R.ai.why, /with sources|Model answering/)
   // ICEKUT (key studio) is a Coming soon page: no figure, never Live
   assert.equal(R.studio.kpi, null)
   assert.equal(R.studio.state, 'coming')
@@ -98,9 +98,9 @@ test('toasts: nothing on the first reading, one per real change after', () => {
   const a = H.seenOf(full)
   assert.deepEqual(H.changes(null, a, full), [])
   assert.deepEqual(H.changes(a, a, full), [])
-  const more = { ...full, hub: { ...hub, quests: { ...hub.quests, completions: hub.quests.completions + 2 } }, products: { ...products, holders: { ...products.holders, today: products.holders.today + 1 } } }
+  const more = { ...full, hub: { ...hub, quests: { ...hub.quests, completions: hub.quests.completions + 2 } } }
   const c = H.changes(a, H.seenOf(more), more)
-  assert.deepEqual(c.map((x) => x.title).sort(), ['Holder map opened', 'Quest completed'])
+  assert.deepEqual(c.map((x) => x.title).sort(), ['Quest completed'])
 })
 
 test('formatting and map geometry', () => {

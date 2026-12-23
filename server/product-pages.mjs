@@ -18,7 +18,7 @@ const ext = (h) => /^https?:/.test(h)
 const within = (p, ms) => Promise.race([p.catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))])
 
 /** Which landing card and which live series belong to a product. */
-const CARD = { 'gully-id': 'id', pay: 'pay', rpc: 'rpc', holders: 'ai', security: 'security', studio: 'studio', ai: 'ai', safe: 'multisig', 'gully-core': 'core' }
+const CARD = { 'gully-id': 'id', pay: 'pay', rpc: 'rpc', security: 'security', studio: 'studio', ai: 'ai', safe: 'multisig', 'gully-core': 'core' }
 /** Marks from the product brand registry (src/data/productBrands.ts, carried in page-content.json). */
 const CHAIN = { key: 'chain', icon: CONTENT.brands.chain.icon.src }
 const CORE = { key: 'core', icon: CONTENT.brands.core.icon.src }

@@ -166,13 +166,14 @@ test('footer, rendered: brand line with the kit badge, the four columns, one leg
   for (const f of ['powered-by-clear-white.svg', 'powered-by-clear-navy.svg', 'wordmark-reversed.svg', 'wordmark-color.svg']) assert.ok(fs.existsSync(path.join(ROOT, 'public/brand/kit', f)), f)
 })
 
-test('header: the shared site navigation (five menus, search, theme, one action); the Menu sheet has no retired name', async () => {
+test('header: the shared site navigation (five menus and All, search, theme, Sign in and Create account); the Menu sheet has no retired name', async () => {
   const head = await at('/pricing', chrome.ConsoleHeader)
   assert.ok(head.includes('<nav class="gn-main" aria-label="Main">'), 'the shared nav')
-  assert.equal((head.slice(0, head.indexOf('id="drawer"')).match(/data-menu="/g) ?? []).length, 5, 'five header items')
+  assert.equal((head.slice(0, head.indexOf('id="drawer"')).match(/data-menu="/g) ?? []).length, 6, 'five menus and All')
   const bar = head.slice(head.indexOf('<header'), head.indexOf('</header>'))
-  assert.equal((bar.match(/class="gn-act/g) ?? []).length, 1, 'one action')
-  assert.ok(bar.includes('aria-label="Open app"') && bar.includes('title="Open app"') && bar.includes('href="https://app.gullylabs.xyz"'), 'Open app has a name and a tooltip')
+  assert.equal((bar.match(/class="gn-act/g) ?? []).length, 1, 'one main action')
+  assert.ok(bar.includes('href="https://app.gullylabs.xyz/?new=1"') && bar.includes('Create account'), 'Create account')
+  assert.ok(bar.includes('href="https://app.gullylabs.xyz/?signin=1"') && bar.includes('Sign in'), 'Sign in')
   assert.ok(!/Start a project|gully-id-chip|Launch app/.test(bar), 'no second action')
   assert.deepEqual(site.headerNav(false), site.headerNav(true), 'one menu on every page')
   const sheet = head.slice(head.indexOf('id="drawer"'))

@@ -1,0 +1,67 @@
+/* The project tape under the gullylabs.xyz header (public/corp/tape.js, server/tape.mjs; design gully-protocol
+   design/gullylabs-tape-2026-12-21). One stylesheet for every page that has the site header. No raw colour here: each
+   frame maps its own tokens onto the --tp-* names (v2: public/gully-v2/tokens.css; page: server/gl-tokens.mjs; lc: the
+   React pages, src/index.css), so dark and light come from the frame. The height is fixed: nothing below ever moves. */
+
+[data-tape-frame] {
+  --tp-bg: var(--surface); --tp-raised: var(--raised); --tp-line: var(--line);
+  --tp-ink: var(--ink); --tp-ink2: var(--ink-2); --tp-ink3: var(--ink-3); --tp-accent: var(--accent);
+  --tp-good: var(--good); --tp-warn: var(--warn); --tp-plate: var(--plate);
+  --tp-font: var(--font);
+}
+[data-tape-frame="page"] {
+  --tp-bg: var(--gu-surface); --tp-raised: var(--gu-surface-2); --tp-line: var(--gu-grid);
+  --tp-ink: var(--gu-ink); --tp-ink2: var(--gu-ink-2); --tp-ink3: var(--gu-muted); --tp-accent: var(--gu-accent);
+  --tp-good: color-mix(in srgb, var(--gu-up) 72%, var(--gu-ink)); --tp-warn: color-mix(in srgb, var(--gu-warn) 72%, var(--gu-ink));
+  --tp-plate: var(--navy);
+  --tp-font: var(--gu-family);
+}
+[data-tape-frame="lc"] {
+  --tp-bg: var(--gl-surface); --tp-raised: var(--gl-hover); --tp-line: var(--gl-line);
+  --tp-ink: var(--gl-text); --tp-ink2: var(--gl-text-muted); --tp-ink3: var(--gl-dim); --tp-accent: var(--gl-cyan);
+  --tp-good: var(--color-green); --tp-warn: var(--gl-text-muted);
+  --tp-plate: var(--gl-ink);
+  --tp-font: var(--gl-font);
+}
+html[data-theme="light"] [data-tape-frame="lc"] { --tp-plate: var(--gl-text); }
+@media (prefers-color-scheme: light) { html[data-theme="system"] [data-tape-frame="lc"] { --tp-plate: var(--gl-text); } }
+
+.gtape, .gtape * { box-sizing: border-box; }
+.gtape { display: flex; align-items: center; height: 53px; width: 100%; max-width: 100%; margin: 0; overflow: hidden; position: relative; background: var(--tp-bg); border-bottom: 1px solid var(--tp-line); font: 400 13px/1.3 var(--tp-font); color: var(--tp-ink2); text-align: left; }
+.gtape img { display: block; flex: none; object-fit: contain; max-width: none; }
+.gtape .tp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.gtape .tp-view { flex: 1 1 auto; min-width: 0; height: 52px; overflow: hidden; position: relative; }
+.gtape .tp-track { display: flex; width: max-content; padding: 4px 0; animation: tp-run var(--tp-s, 90s) linear infinite; }
+.gtape .tp-row { display: flex; align-items: center; flex: none; list-style: none; margin: 0; padding: 0; gap: 0; }
+.gtape .tp-row > li { display: flex; align-items: center; flex: none; margin: 0; padding: 0; }
+@keyframes tp-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* It holds still under the pointer and while an item has focus, so a link can be read and pressed. */
+.gtape .tp-view:focus-within .tp-track { animation-play-state: paused; }
+@media (hover: hover) { .gtape .tp-view:hover .tp-track { animation-play-state: paused; } }
+/* One still row that scrolls by hand: the keyboard is inside it, everything fits, or the visitor asked for less motion. */
+.gtape.is-static .tp-track { animation: none; }
+.gtape.is-static .tp-clone { display: none; }
+.gtape.is-static .tp-view { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+@media (prefers-reduced-motion: reduce) {
+  .gtape .tp-track { animation: none; }
+  .gtape .tp-clone { display: none; }
+  .gtape .tp-view { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+}
+
+.gtape a.tp-i { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; white-space: nowrap; font: 400 13px/1.3 var(--tp-font); color: var(--tp-ink2); cursor: pointer; }
+.gtape a.tp-i:hover { background: var(--tp-raised); color: var(--tp-ink); }
+.gtape a.tp-i:focus-visible { outline: 2px solid var(--tp-accent); outline-offset: -2px; background: var(--tp-raised); color: var(--tp-ink); }
+.gtape .tp-i b { font-weight: 600; color: var(--tp-ink); }
+.gtape .tp-n { font-variant-numeric: tabular-nums; color: var(--tp-ink); }
+.gtape .tp-l { font-size: 12px; color: var(--tp-ink3); }
+.gtape .tp-m { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 6px; background: var(--tp-plate); }
+.gtape .tp-s { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--tp-ink3); }
+.gtape .tp-s::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; border: 2px solid currentColor; }
+.gtape .tp-s.good { color: var(--tp-good); }
+.gtape .tp-s.warn { color: var(--tp-warn); }
+.gtape .tp-s.none::before { display: none; }
+.gtape .tp-s.good::before, .gtape .tp-s.warn::before { background: currentColor; }
+@media print { .gtape { display: none; } }
+@media (scripting: none) { .gtape { display: none; } }

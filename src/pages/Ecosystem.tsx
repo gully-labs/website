@@ -12,6 +12,7 @@ import { VenueLogo } from '../components/logos/VenueLogo'
 import { Segmented } from '../components/ui/Segmented'
 import { btnGold, btnOutline, eyebrow } from '../components/ui'
 import { projectPath, projects, type Project } from '../content/projects'
+import { PRODUCTS_TOTAL } from '../content/stats'
 import { integrationKinds, integrations, type Integration, type IntegrationKind } from '../content/ecosystem'
 import { fmtDate, fmtTime, fmtUsd, sourceHost, type Venue, type VenueOk } from '../lib/stats'
 import { getJson } from '../lib/holders'
@@ -223,11 +224,11 @@ export function Ecosystem() {
         <span className={eyebrow}>ECOSYSTEM · GULLY LABS</span>
         <h1 className="heading-1">What we build, what we use</h1>
         <p className="m-0 max-w-[720px] text-[18px] leading-[1.6] text-muted">
-          Every project below is Gully Labs’ own: the Peddle family (PeddleSwap, Peddles) for trading and DeFi. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner.
+          PeddleSwap and Peddles are Gully Labs projects for trading and DeFi. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner.
         </p>
         <nav aria-label="On this page" className="flex flex-wrap gap-2">
           {[
-            ['#projects', 'Our projects'],
+            ['#projects', 'Peddle family'],
             ['#integrates', 'Integrates with'],
             // While /api/ecosystem is read the chip keeps its place, unseen, so the row never wraps late (CLS).
             ...(pads?.length || !padsRead ? [['#launchpads', 'Launchpads on the Holder Map']] : []),
@@ -249,7 +250,7 @@ export function Ecosystem() {
         {/* The hero's second column (design round 5): what this page lists, counted from the same lists below. */}
         <aside aria-label="On this page, counted" className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line max-[1179px]:hidden min-[1800px]:grid-cols-4">
           {[
-            ['Our projects', projects.length, '#projects'],
+            ['Our products', PRODUCTS_TOTAL, '/projects'],
             ['Services we call', integrations.length, '#integrates'],
             ['Kinds of service', integrationKinds.length, '#integrates'],
             ['Launchpads mapped', pads?.length ?? null, '#launchpads'],
@@ -266,7 +267,7 @@ export function Ecosystem() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-2">
             <h2 id="eco-projects" className="heading-2">
-              Our projects
+              Peddle family
             </h2>
             <p className="m-0 text-[14px] text-muted">Live from each project’s own API
               {/* The read time keeps its width while loading (unseen), so the filter beside it never wraps late (CLS). */}

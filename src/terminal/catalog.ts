@@ -6,7 +6,7 @@ import { GULLY_CORE } from '../content/gullyCore.generated.ts'
 import { PAY_NAME, PRODUCT_BRANDS, payText, type BrandKey } from '../data/productBrands.ts'
 
 export type Group = 'chain' | 'labs'
-export type Slug = 'gully-id' | 'chain' | 'street' | 'bridge' | 'safe' | 'pay' | 'rpc' | 'holders' | 'security' | 'ai' | 'studio' | 'ipfs' | 'quests' | 'offerwall' | 'gully-social' | 'copy-trading' | 'gully-core' | 'gully-sentry'
+export type Slug = 'gully-id' | 'chain' | 'street' | 'bridge' | 'safe' | 'pay' | 'rpc' | 'security' | 'ai' | 'studio' | 'ipfs' | 'quests' | 'offerwall' | 'gully-social' | 'copy-trading' | 'gully-core' | 'gully-sentry'
 
 /** A logo straight from a product's kit (web copies in public/brand/web/logos or the kit SVG), or, for a product with
     no kit of its own, the Gully Chain (or Gully Labs) kit mark with the product's name beside it. */
@@ -41,8 +41,8 @@ export interface ProductDef {
   features: Feature[]
   how: [string, string][]
   faq: [string, string][]
-  /** Where its prices live: read live from /api/plans ('security' | 'holders'), quoted per project, or free. */
-  pricing: 'security' | 'holders' | 'free-testnet' | 'free' | 'core' | 'on-site' | 'quoted'
+  /** Where its prices live: read live from /api/plans ('security'), quoted per project, or free. */
+  pricing: 'security' | 'free-testnet' | 'free' | 'core' | 'on-site' | 'quoted'
   /** Where it runs, when it is not simply "Runs on Gully Chain" (a product on several chains). */
   runs?: string
 }
@@ -60,7 +60,6 @@ const LOGO = {
   id: kitLogo('id', 34),
   pay: kitLogo('pay', 34),
   rpc: kitLogo('rpc', 38),
-  holders: kitLogo('holdermaps', 34),
   security: kitLogo('security', 30),
   ai: kitLogo('ai', 40),
   studio: kitLogo('studio', 44),
@@ -86,7 +85,7 @@ export const PRODUCTS: ProductDef[] = [
     short: 'Passwordless sign-in for any app.',
     logo: LOGO.id,
     url: 'https://oriden.xyz',
-    urlLabel: 'gullyid.xyz',
+    urlLabel: 'oriden.xyz',
     docs: 'https://oriden.xyz/developers',
     hub: ['gully-id'],
     og: '/brand/web/og/gully-labs.jpg',
@@ -95,17 +94,17 @@ export const PRODUCTS: ProductDef[] = [
       { t: 'Passkeys, wallets and email', d: 'Sign in with a passkey, a wallet (SIWE) or an email code. No passwords.' },
       { t: 'Standard OpenID Connect', d: 'Any app or website adds it like any OIDC provider, or with the Sign in with Oriden SDK.' },
       { t: 'Per-app consent', d: 'People choose what each app receives; recovery is slow and visible.' },
-      { t: 'Developer console', d: 'Register apps, set redirect URIs and see sign-ins at gullyid.xyz/developers/console.' },
+      { t: 'Developer console', d: 'Register apps, set redirect URIs and see sign-ins at oriden.xyz/developers/console.' },
     ],
     how: [
       ['Register your app', 'Create it in the developer console and copy the client ID.'],
-      ['Add the button', 'Use the SDK or any OIDC library with gullyid.xyz as the issuer.'],
+      ['Add the button', 'Use the SDK, or any OpenID Connect library with the issuer named in the docs.'],
       ['Read the claims', 'Get the person’s ID and only what they agreed to share.'],
     ],
     faq: [
       ['Is it free?', 'Free up to 1,000 monthly active users; larger plans are billed through Gully Pay.'],
       ['Which Gully products use it?', 'kre8, Swoop Ads, Gully Pay and the Gully Labs app sign in with it today, and every other Gully product is moving to it.'],
-      ['Google and X sign-in?', 'Coming: the provider keys are pending.'],
+      ['Google and X sign-in?', 'Coming soon.'],
     ],
     pricing: 'on-site',
   },
@@ -113,8 +112,8 @@ export const PRODUCTS: ProductDef[] = [
     slug: 'chain',
     name: 'Morion',
     group: 'chain',
-    line: 'Our own chain, an Arbitrum Orbit L3. Its docs are open; the network is not live yet.',
-    short: 'Our own chain. Coming soon.',
+    line: 'Our own chain, an Arbitrum Orbit L3. Explorer, faucet and docs are open to developers; mainnet is not open yet.',
+    short: 'Our own chain. Mainnet is not open yet.',
     logo: LOGO.chain,
     url: 'https://morionhq.xyz',
     urlLabel: 'morionhq.xyz',
@@ -131,7 +130,7 @@ export const PRODUCTS: ProductDef[] = [
       ['Follow the launch', 'News is posted on the Gully Labs accounts.'],
     ],
     faq: [
-      ['Is Morion live?', 'Not yet. Where it stands today is on morionhq.xyz.'],
+      ['Is Morion live?', 'Developers can use it today. Mainnet is not open yet; morionhq.xyz says where it stands.'],
       ['Can you launch a chain for us?', 'Yes. Chain launch is one of our services: explorer, bridge and RPC included, run by us.'],
     ],
     pricing: 'free-testnet',
@@ -272,7 +271,7 @@ export const PRODUCTS: ProductDef[] = [
     short: 'x402 payments and checkout.',
     logo: LOGO.pay,
     url: 'https://tendrahq.xyz',
-    urlLabel: 'gullypay.xyz',
+    urlLabel: 'tendrahq.xyz',
     docs: 'https://tendrahq.xyz/docs',
     hub: ['pay', 'x402'],
     og: '/brand/web/og/gully-pay.jpg',
@@ -303,13 +302,13 @@ export const PRODUCTS: ProductDef[] = [
     short: 'RPC gateway, one key for every chain.',
     logo: LOGO.rpc,
     url: 'https://railhaus.xyz',
-    urlLabel: 'gullyrpc.xyz',
+    urlLabel: 'railhaus.xyz',
     docs: 'https://railhaus.xyz/docs/',
     hub: ['rpc-site', 'rpc-app', 'rpc-gateway'],
     og: '/brand/web/og/gully-rpc.jpg',
     category: 'DeveloperApplication',
     features: [
-      { t: 'One URL shape', d: 'rpc.gullyrpc.xyz/<project>/evm/<chainId> for every network we serve.' },
+      { t: 'One URL shape', d: 'rpc.railhaus.xyz/<project>/evm/<chainId> for every network we serve.' },
       { t: 'Every Gully chain', d: 'Every chain Gully runs is served through Railhaus, with the same key.' },
       { t: 'Usage per project', d: 'Requests, errors and latency per key, in the portal.' },
       { t: 'Billed through Gully Pay', d: 'Plans paid on chain; no cards on file.' },
@@ -321,33 +320,6 @@ export const PRODUCTS: ProductDef[] = [
     ],
     faq: [['Which networks are served?', 'The live list is on this page, read from the gateway itself.']],
     pricing: 'on-site',
-  },
-  {
-    slug: 'holders',
-    name: 'Holder Map',
-    group: 'labs',
-    line: 'Who really holds a token: bubble maps and wallet clusters, now in Zayden.',
-    short: 'Holder bubble maps, in Zayden.',
-    logo: LOGO.holders,
-    url: 'https://askzayden.xyz/x/holders',
-    urlLabel: 'askzayden.xyz/x/holders',
-    docs: 'https://docs.gullylabs.xyz/holder-map',
-    hub: ['holders'],
-    og: '/brand/web/og/holdermaps.jpg',
-    category: 'FinanceApplication',
-    features: [
-      { t: 'Bubble maps', d: 'The biggest wallets as bubbles; links are shared funding and transfers.' },
-      { t: 'Launch health', d: 'Bundled buys, snipers, the deployer’s record and liquidity, scored part by part.' },
-      { t: 'Clusters', d: 'Wallets funded from the same source, grouped in one view.' },
-      { t: 'Embed and API', d: 'A one-tag embed for launchpads and a public JSON API.' },
-    ],
-    how: [
-      ['Paste a token', 'Any contract on a supported chain.'],
-      ['Read the map', 'Clusters, insiders and the launch checks.'],
-      ['Go deeper', 'Open the map in Zayden.'],
-    ],
-    faq: [['Which chains?', 'Robinhood Chain, BNB Chain, Base, HyperEVM and Solana.']],
-    pricing: 'holders',
   },
   {
     slug: 'security',
@@ -380,11 +352,11 @@ export const PRODUCTS: ProductDef[] = [
     slug: 'ai',
     name: 'Zayden',
     group: 'labs',
-    line: 'Answers about Gully with sources and live figures; the Zayden API opens when its GPU box is up.',
+    line: 'Explains anything on chain in plain words before you sign, with sources. The paid API is not open yet.',
     short: 'Cited answers; API coming.',
     logo: LOGO.ai,
     url: 'https://askzayden.xyz',
-    urlLabel: 'gullyai.xyz',
+    urlLabel: 'askzayden.xyz',
     docs: 'https://askzayden.xyz/docs/',
     hub: ['gullyai', 'ai-api'],
     og: '/brand/web/og/gully-ai.jpg',
@@ -392,12 +364,12 @@ export const PRODUCTS: ProductDef[] = [
     features: [
       { t: 'Cited answers', d: 'Every answer names its sources and quotes live figures where they matter.' },
       { t: 'Everywhere', d: 'On the site, in the docs, in the app and in Telegram.' },
-      { t: 'API (coming)', d: 'Shown as coming until the gateway answers; never as down.' },
+      { t: 'API (coming)', d: 'The paid API is not open yet.' },
     ],
     how: [
       ['Ask', 'Ask about any Gully product, plan or doc.'],
       ['Check the sources', 'Each answer links what it read.'],
-      ['Build on it', 'The API opens with the GPU box.'],
+      ['Build on it', 'The paid API is not open yet; the docs say when it is.'],
     ],
     faq: [['Can you add AI to our product?', 'Yes. AI integration is one of our services.']],
     pricing: 'on-site',
@@ -596,7 +568,7 @@ export const PRODUCTS: ProductDef[] = [
     features: [
       { t: 'One-step launch', d: 'A token and its pool in a single transaction, with a fee that opens high and falls to 1%.' },
       { t: 'Your own site', d: 'Launchpads, DEXes and stock markets on the shared core, with no contracts to deploy.' },
-      { t: 'Holder Map in Zayden', d: 'Every launch can be mapped and health-checked.' },
+      { t: 'Holder maps', d: 'Zayden maps who holds a token and checks its launch.' },
       { t: 'For outside builders', d: 'A flat 0.30% of every trade on pools you create, and nothing else.' },
       { t: 'Its lineage', d: 'Built on PancakeSwap Infinity’s audited core.' },
     ],
@@ -638,7 +610,7 @@ export const pricingNote = (p: Pick<ProductDef, 'pricing' | 'urlLabel'>) =>
         ? `Builders pay ${GULLY_CORE.builderFeePct ?? 0.3}% of every trade on the pools they create, and nothing else; the Safe can lower it per pool and never raises it above ${GULLY_CORE.builderFeeCapPct ?? 0.4}%. Gully’s own surfaces (kre8) keep their own fee schedule.`
         : p.pricing === 'quoted' ? 'Quoted per project. Tell us what you need below.' : `Plans and fees are published on ${p.urlLabel}, in USD.`
 /** Every question on a product's page: its own, then the one every product answers. */
-export const productFaq = (p: Pick<ProductDef, 'name' | 'faq'>): [string, string][] => [...p.faq, [`Does ${p.name} work on Morion?`, 'Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz.']]
+export const productFaq = (p: Pick<ProductDef, 'name' | 'faq'>): [string, string][] => [...p.faq, [`Does ${p.name} work on Morion?`, 'Not yet. Morion mainnet is not open. morionhq.xyz says where it stands.']]
 /** The line under a product's name: where it runs. */
 export const runsLine = (p: Pick<ProductDef, 'group' | 'runs'>) => p.runs ?? 'Built and run by Gully Labs'
 
@@ -660,11 +632,11 @@ export const SERVICES: ServiceDef[] = [
   { key: 'apps', title: 'dApp, web and mobile development', desc: 'Front ends, wallets and apps like kre8.fun: passkeys, feeds, trading.', deliverables: ['React / Next.js web app', 'iOS and Android apps', 'Passkey and wallet sign-in', 'Indexer and API'], timeline: '4–12 weeks', proof: 'street' },
   { key: 'payments', title: 'Payments integration', desc: 'Crypto checkout and x402 pay-per-request with Gully Pay.', deliverables: ['Hosted checkout or pay links', 'x402 for APIs and agents', 'Signed webhooks', 'Settlement to your wallets'], timeline: '1–3 weeks', proof: 'pay' },
   { key: 'infra', title: 'RPC and infrastructure', desc: 'Nodes, gateways and observability with Railhaus.', deliverables: ['Dedicated or shared nodes', 'RPC gateway with keys', 'Usage metering', 'Status page and alerts'], timeline: '1–4 weeks', proof: 'rpc' },
-  { key: 'launch', title: 'Token launch, quests and growth', desc: 'Launch on Gully Core, map the holders, and grow with on-chain Quests.', deliverables: ['Launch plan and contracts', 'Gully Core launch', 'Quests campaign with reward pools', 'Holder Map health checks'], timeline: '1–4 weeks', proof: 'gully-core' },
+  { key: 'launch', title: 'Token launch, quests and growth', desc: 'Launch on Gully Core, map the holders, and grow with on-chain Quests.', deliverables: ['Launch plan and contracts', 'Gully Core launch', 'Quests campaign with reward pools', 'Holder map in Zayden'], timeline: '1–4 weeks', proof: 'gully-core' },
   { key: 'ai', title: 'AI integration', desc: 'Assistants that cite their sources and read live on-chain data, like Zayden.', deliverables: ['Retrieval over your docs', 'Live data tools', 'Chat on web and Telegram', 'Evaluation and logs'], timeline: '2–6 weeks', proof: 'ai' },
 ]
 
 /** The service a product page offers to build "one like it" (its Start a project link and its Links section). */
-export const SERVICE_FOR: Partial<Record<Slug, ServiceKey>> = { 'gully-sentry': 'security', chain: 'chain', street: 'apps', bridge: 'chain', safe: 'contracts', pay: 'payments', rpc: 'infra', holders: 'apps', security: 'security', ai: 'ai', ipfs: 'infra', quests: 'launch', offerwall: 'launch', 'gully-social': 'apps', 'copy-trading': 'apps', 'gully-core': 'launch' }
+export const SERVICE_FOR: Partial<Record<Slug, ServiceKey>> = { 'gully-sentry': 'security', chain: 'chain', street: 'apps', bridge: 'chain', safe: 'contracts', pay: 'payments', rpc: 'infra', security: 'security', ai: 'ai', ipfs: 'infra', quests: 'launch', offerwall: 'launch', 'gully-social': 'apps', 'copy-trading': 'apps', 'gully-core': 'launch' }
 
 export const BUDGETS = ['Under $10k', '$10k–$25k', '$25k–$50k', '$50k–$100k', '$100k+', 'Not sure yet']

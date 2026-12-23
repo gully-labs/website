@@ -269,7 +269,7 @@ export const LEGAL_INDEX_LINKS = [
   ['/privacy', 'Gully Labs Privacy Policy'],
   ['/legal/merchant-terms', 'Gully Labs merchant terms'],
   ['/legal/scan-terms', 'Gully Labs security scan terms'],
-  ...[['HolderMaps', 'holdermaps.xyz'], ['Morion', 'morionhq.xyz'], ['kre8.fun', 'kre8.fun'], ['Gully Pay', 'tendrahq.xyz'], ['Oriden', 'oriden.xyz'], ['Railhaus', 'railhaus.xyz'], ['Zayden', 'askzayden.xyz'], ['Gully Security', 'gullysecurity.xyz']].flatMap(([n, d]) => [
+  ...[['Morion', 'morionhq.xyz'], ['kre8.fun', 'kre8.fun'], ['Gully Pay', 'tendrahq.xyz'], ['Oriden', 'oriden.xyz'], ['Railhaus', 'railhaus.xyz'], ['Zayden', 'askzayden.xyz'], ['Gully Security', 'gullysecurity.xyz']].flatMap(([n, d]) => [
     [`https://${d}/terms`, `${n} Terms of Service`],
     [`https://${d}/privacy`, `${n} Privacy Policy`],
   ]),

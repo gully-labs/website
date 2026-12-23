@@ -58,13 +58,13 @@ export function Services() {
       </section>
       <section id="work" className="gt-sec" aria-labelledby="work-h">
         <div className="gt-wrap">
-          <SecHead n="02" label="Case studies" title="Our products are the proof" id="work-h" />
+          <SecHead n="02" label="Case studies" title="Products we built and run" id="work-h" />
           <CaseStudies />
         </div>
       </section>
       <section className="gt-sec" aria-labelledby="process-h">
         <div className="gt-wrap">
-          <SecHead n="03" label="Process" title="Discover. Build. Launch. Grow." id="process-h" />
+          <SecHead n="03" label="Process" title="What we do, step by step" id="process-h" />
           <Process />
         </div>
       </section>

@@ -295,7 +295,7 @@ function seoDescription(sf) {
 }
 
 /** Top-level site pages that are not marketing copy (app shells, redirects, per-item views) or are read elsewhere. */
-const AUTO_SKIP = new Set(['Home', 'Links', 'NotFound', 'RouteError', 'GoTo', 'LazyRoutes', 'ProjectDetail', 'StockPage', 'HoldersPage', 'EmbedHolders'])
+const AUTO_SKIP = new Set(['Home', 'Links', 'NotFound', 'RouteError', 'GoTo', 'LazyRoutes', 'ProjectDetail', 'StockPage', 'HoldersPage', 'HoldersDeepPage', 'EmbedHolders'])
 const AUTO_TITLES = { Chains: 'Gully Chains', Ecosystem: 'Gully Labs ecosystem', Partners: 'Gully Labs partners' }
 const kebab = (n) => n.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 

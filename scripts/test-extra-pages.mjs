@@ -43,3 +43,17 @@ test('/ai-tools: every tool says Live or Coming soon; nothing unpublished is off
   assert.ok(html.includes('Not on npm yet'))
   assert.ok(!/admin\.|internal|e2e/i.test(html.slice(html.indexOf('<main>'), html.indexOf('</main>'))))
 })
+// Audit 2026-12-22: /downloads sold retired products' packages. Every npm item that can be installed is a published package of
+// the Gully registry, and nothing on the page names a retired product or an old address.
+test('/downloads: live npm packages come from the registry; no retired product or old address', () => {
+  const m = downloadsManifest()
+  const { npm } = JSON.parse(fs.readFileSync(new URL('../.stack/snapshot.json', import.meta.url), 'utf8'))
+  const published = new Set(Object.values(npm).flat().filter((p) => p.published).map((p) => p.package))
+  const live = m.groups.flatMap((g) => g.items).filter((i) => i.platform === 'npm' && i.state !== 'soon')
+  assert.ok(live.length > 0)
+  for (const i of live) assert.ok(published.has(i.name), `${i.name} is not a published package in the registry`)
+  const { products } = JSON.parse(fs.readFileSync(new URL('../server/data/registry-products.json', import.meta.url), 'utf8'))
+  const body = renderDownloads(head).match(/<main>[\s\S]*<\/main>/)[0]
+  for (const p of products.filter((x) => x.status === 'retired')) assert.ok(!body.includes(p.name), `${p.name} is retired`)
+  assert.ok(!/Gully (Pay|ID|RPC|AI|Multisig)\b|gully(id|pay|rpc|ai|chain|multisig)\.xyz/i.test(body), 'an old name or address')
+})

@@ -370,34 +370,6 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
         ),
       }
     }
-    case 'holders': {
-      const hd = hp?.holders
-      const st = chainState(hp, hpState, 'holders')
-      return {
-        kpis: [
-          { label: 'Maps opened today', value: hd?.today ?? null, spark: (hd?.daily ?? []).map((d) => d.maps), sub: 'UTC day, this server' },
-          { label: 'Tokens mapped today', value: hd?.tokens ?? null, sub: 'distinct tokens' },
-          { label: 'Chains today', value: hd ? hd.byChain.length : null, sub: 'of six supported' },
-          { label: 'Site state', text: <Dot s={stateOf(hub, ['holders'])} />, sub: 'holdermaps.xyz' },
-        ],
-        main: (
-          <TChart
-            label="HolderMaps · maps per day"
-            tabs={[{ id: 'd', label: 'Maps', title: 'Holder maps opened per day', series: [{ name: 'Maps', color: ACCENT, values: (hd?.daily ?? []).map((d) => d.maps) }], labels: (hd?.daily ?? []).map((d) => d.day.slice(5)), fmt: (v) => fmtInt(v), state: st, empty: (hd?.daily.length ?? 0) < 2 ? 'the daily series starts today: a point is added each day' : undefined, head: hd ? fmtInt(hd.today) : '—', sub: 'maps opened today' }]}
-          />
-        ),
-        side: (
-          <Panel label="Most scanned today">
-            {hd ? <HBars rows={hd.top.filter((t) => t.chain !== 'gully').map((t) => ({ label: `${t.symbol ? `$${t.symbol}` : `${t.token.slice(0, 8)}…`} · ${t.chain}`, value: t.scans, href: `https://holdermaps.xyz/${t.chain}/${t.token}` }))} empty="no maps opened yet today" /> : <Empty state={st === 'loading' ? 'loading' : 'offline'} />}
-          </Panel>
-        ),
-        extra: (
-          <Panel label="Maps by chain today">
-            {hd ? <HBars rows={hd.byChain.filter((c) => c.chain !== 'gully').map((c) => ({ label: c.chain, value: c.maps }))} empty="no maps opened yet today" /> : <Empty state={st === 'loading' ? 'loading' : 'offline'} />}
-          </Panel>
-        ),
-      }
-    }
     case 'security': {
       const sc = hp?.security
       const st = chainState(hp, hpState, 'security')
@@ -681,7 +653,6 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
 }
 
 function Pricing({ p, plans }: { p: ProductDef; plans: Plans | null }) {
-  const days = plans?.periodDays ?? 30
   if (p.pricing === 'security') {
     const sc = plans?.security?.scan
     return (
@@ -697,26 +668,6 @@ function Pricing({ p, plans }: { p: ProductDef; plans: Plans | null }) {
             <td>quoted per project</td>
             <td>people read the code</td>
           </tr>
-        </tbody>
-      </table>
-    )
-  }
-  if (p.pricing === 'holders') {
-    return (
-      <table className="gt-table gt-price">
-        <tbody>
-          {(plans?.plans ?? []).map((x) => (
-            <tr key={x.id}>
-              <td>{x.name}</td>
-              <td className="num">{x.priceUsdc === 0 ? 'Free' : `${fmtUsd(x.priceUsdc)} / ${days} days`}</td>
-              <td>{x.historyDays ? `${x.historyDays} days of history` : ''}</td>
-            </tr>
-          ))}
-          {!plans?.plans && (
-            <tr>
-              <td colSpan={3}>reading /api/plans…</td>
-            </tr>
-          )}
         </tbody>
       </table>
     )

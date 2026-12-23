@@ -270,7 +270,6 @@ const LABS: { k: string; name: string; url: string }[] = [
   { k: 'rpc-site', name: 'Railhaus', url: 'https://railhaus.xyz' },
   { k: 'rpc-app', name: 'Railhaus app', url: 'https://app.railhaus.xyz' },
   { k: 'rpc-gateway', name: 'RPC gateway', url: 'https://rpc.gullyrpc.xyz' },
-  { k: 'holders', name: 'Holder Map', url: 'https://askzayden.xyz/x/holders' },
   { k: 'security', name: 'Gully Security', url: 'https://gullysecurity.xyz' },
   { k: 'gullyai', name: 'Zayden', url: 'https://askzayden.xyz' },
   { k: 'ai-api', name: 'Zayden API', url: 'https://askzayden.xyz/docs/' },

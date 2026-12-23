@@ -114,8 +114,8 @@ test('a missed probe is retried, one missed round is "checking", "down" needs ro
     const u = String(url)
     calls.set(u, (calls.get(u) ?? 0) + 1)
     if (init.method === 'POST') return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: '0x1' }), { status: 200 })
-    // holdermaps: the first try of every round times out, the second try answers.
-    if (u.startsWith('https://holdermaps.xyz') && calls.get(u) % 2 === 1) throw new DOMException('aborted', 'AbortError')
+    // swoopads.xyz: the first try of every round times out, the second try answers.
+    if (u.startsWith('https://swoopads.xyz') && calls.get(u) % 2 === 1) throw new DOMException('aborted', 'AbortError')
     if (u.includes('analytics.gullylabs.xyz') && mode !== 'ok') throw new TypeError('fetch failed')
     return new Response('ok', { status: 200 })
   })
@@ -126,8 +126,8 @@ test('a missed probe is retried, one missed round is "checking", "down" needs ro
     return (k) => out.services.find((s) => s.key === k)
   }
   let by = await round()
-  assert.equal(by('holders').state, 'up', 'the second try in the same round answered')
-  assert.equal(typeof by('holders').ms, 'number')
+  assert.equal(by('swoop').state, 'up', 'the second try in the same round answered')
+  assert.equal(typeof by('swoop').ms, 'number')
   assert.deepEqual([by('analytics').state, by('analytics').up, by('analytics').ms], ['checking', false, null])
   assert.equal(calls.get('https://analytics.gullylabs.xyz'), 2, 'tried twice in the round')
   for (let i = 1; i < DOWN_AFTER; i++) by = await round()

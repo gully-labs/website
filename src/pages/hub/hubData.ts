@@ -1,7 +1,7 @@
-/* Landing "Constellation" (owner pick, 2026-10-27): the eight products, how they connect, the dated What's new and the
+/* Landing "Constellation" (owner pick, 2026-10-27): the products, how they connect, the dated What's new and the
    pure adapters that turn the live sources into one reading per product. No React here, so scripts/test-hub-landing.mjs
    can run every adapter against fixtures (node strips the types).
-   Sources: /api/hub (uptime, quests, x402, RPC gateway), /api/hub/products (Gully Chain by hour, HolderMaps, Security),
+   Sources: /api/hub (uptime, quests, x402, RPC gateway), /api/hub/products (Security),
    /api/stats (venues we built) and /api/hub/live (Oriden stats, Gully Pay status, Railhaus status.json, indexer).
    Labels were checked live on 2026-10-27: pay.gullypay.xyz tip pages answered 525 (rolling out), merchant review is
    live (admin.gullypay.xyz, gullypay.xyz/setup), sentry.gullychain.xyz is up with the mint not open yet.
@@ -13,7 +13,7 @@ import { SEO_PAGES } from '../../content/seoPages.ts'
 import { PAY_NAME, PRODUCT_BRANDS, payText } from '../../data/productBrands.ts'
 
 export type LayerKey = 'identity' | 'payments' | 'chain' | 'data' | 'play'
-export type ProductKey = 'id' | 'pay' | 'chain' | 'rpc' | 'holdermaps' | 'security' | 'studio' | 'ai'
+export type ProductKey = 'id' | 'pay' | 'chain' | 'rpc' | 'security' | 'studio' | 'ai'
 export type Status = 'live' | 'testnet' | 'beta' | 'soon' | 'docs'
 
 export interface HubProduct {
@@ -70,10 +70,10 @@ export const HUB_PRODUCTS: HubProduct[] = [
   {
     key: 'chain', name: 'Morion', domain: 'morionhq.xyz', url: 'https://morionhq.xyz', page: 'chain', layer: 'chain', status: 'soon', color: '#00B2FA',
     icon: I('chain'),
-    line: 'Our own chain. Coming soon.',
-    about: 'An Arbitrum Orbit L3 of our own. Its docs are open to read; the network is not live yet.',
-    live: ['Docs at docs.morionhq.xyz'],
-    next: ['The test network', 'Mainnet, after a clean test run'],
+    line: 'Our own chain. Mainnet is not open yet.',
+    about: 'An Arbitrum Orbit L3 of our own. Explorer, faucet and docs are open to developers; mainnet is not open yet.',
+    live: ['Explorer, faucet, bridge and docs for developers'],
+    next: ['Mainnet'],
     links: [['Docs', 'https://docs.morionhq.xyz']],
   },
   {
@@ -88,7 +88,7 @@ export const HUB_PRODUCTS: HubProduct[] = [
   {
     key: 'security', name: 'Gully Security', domain: 'gullysecurity.xyz', url: 'https://gullysecurity.xyz', page: 'security', layer: 'data', status: 'live', color: '#F2B232',
     icon: I('security'),
-    line: 'Review. Validate. Defend.',
+    line: 'Check a smart contract before you trust it.',
     about: 'Automated security scans of any smart contract on seven mainnets, reports you can publish at a public link, the Gully Score and contract monitors, and human Security Reviews quoted on request. A scan is not an audit.',
     live: ['Security Scan', 'Publish a report at a public link', 'Gully Score and contract monitors'],
     next: ['Security Review by people: quoted on request'],
@@ -105,13 +105,13 @@ export const HUB_PRODUCTS: HubProduct[] = [
     links: [['Coming soon page', 'https://icekut.xyz']],
   },
   {
-    key: 'ai', name: 'Zayden', domain: 'askzayden.xyz', url: 'https://askzayden.xyz', page: 'ai', layer: 'play', status: 'docs', color: '#00F0F2',
+    key: 'ai', name: 'Zayden', domain: 'askzayden.xyz', url: 'https://askzayden.xyz', page: 'ai', layer: 'play', status: 'live', color: '#00F0F2',
     icon: I('ai'),
-    line: 'Zayden, the Gully Labs assistant. It answers from the Gully docs for now.',
-    about: 'Zayden is the Gully Labs assistant. Today it answers questions about every Gully product from their public docs, with sources, on askzayden.xyz, in the docs and in Telegram. Its own model is not connected yet, so there are no written answers and no model API for now.',
-    live: ['Zayden on askzayden.xyz and in the docs: answers from the docs, with sources', 'Telegram chat with @GullyLabsBot', 'Holder Map: who holds a token'],
-    next: ['Written answers from its own model', 'Gully MCP server, Gully CLI and Dev Copilot', 'Zayden Pro plan'],
-    links: [['Docs', 'https://askzayden.xyz/docs/'], ['Holder Map', 'https://askzayden.xyz/x/holders']],
+    line: 'Explains anything on chain in plain words before you sign.',
+    about: 'Zayden is the Gully Labs assistant. It explains transactions, contracts and tokens in plain words, shows who holds a token, and names its sources, on askzayden.xyz and in Telegram. The paid API is not open yet.',
+    live: ['Answers on askzayden.xyz, with sources', 'Holder maps: who holds a token', 'Telegram chat with @zaydenaibot'],
+    next: ['Paid API', 'Paid plans'],
+    links: [['Docs', 'https://askzayden.xyz/docs/']],
   },
 ]
 export const productOf = (k: ProductKey) => HUB_PRODUCTS.find((p) => p.key === k) as HubProduct
@@ -130,8 +130,8 @@ export const JOURNEY: Record<'id' | 'pay' | 'chain', ProductKey[]> = { id: ['id'
 
 /** Map layouts: wide (desktop) and tall (phones), in SVG units. Gully Chain sits in the middle. */
 export const MAP = {
-  wide: { vb: [760, 560] as const, r: 30, rc: 42, at: { id: [128, 118], pay: [380, 64], rpc: [632, 118], holdermaps: [672, 330], security: [530, 488], studio: [230, 488], ai: [88, 330], chain: [380, 282] } as Record<ProductKey, [number, number]> },
-  tall: { vb: [360, 580] as const, r: 24, rc: 32, at: { id: [70, 62], pay: [290, 62], rpc: [62, 236], chain: [180, 226], holdermaps: [298, 236], studio: [70, 402], security: [290, 402], ai: [180, 520] } as Record<ProductKey, [number, number]> },
+  wide: { vb: [760, 560] as const, r: 30, rc: 42, at: { id: [128, 118], pay: [380, 64], rpc: [632, 118], security: [530, 488], studio: [230, 488], ai: [88, 330], chain: [380, 282] } as Record<ProductKey, [number, number]> },
+  tall: { vb: [360, 580] as const, r: 24, rc: 32, at: { id: [70, 62], pay: [290, 62], rpc: [62, 236], chain: [180, 226], studio: [70, 402], security: [290, 402], ai: [180, 520] } as Record<ProductKey, [number, number]> },
 }
 
 /** One curve between two nodes, bent away from the map's centre so lines do not stack. */
@@ -156,7 +156,7 @@ export const LATEST: { key: string; name: string; line: string; state: LatestSta
   { key: 'gid', name: 'Oriden sign-in and wallet', line: 'Email, wallet, Solana or passkey sign-in. One wallet address on Ethereum, Base, BNB Chain, Robinhood Chain and Kinetiq Elysium, with Solana balances from a linked wallet.', state: 'Live', href: 'https://oriden.xyz', icon: I('id') },
   { key: 'cairn', name: 'Cairn price feeds', line: 'Price feeds on Kinetiq Elysium, with stock feeds read from perpetual markets. Beta: signers run by Gully Labs.', state: 'Beta', href: 'https://cairnfeeds.xyz', icon: I('cairn') },
   { key: 'pay', name: payText('Gully Pay at 0.85%'), line: 'Stablecoin and x402 payments cost 0.85% per payment.', state: 'Live', href: 'https://tendrahq.xyz/pricing', icon: I('pay') },
-  { key: 'zayden', name: 'Zayden', line: 'The Zayden assistant. It answers from the Gully docs, with sources; its own model is not connected yet.', state: 'Beta', href: 'https://askzayden.xyz', icon: I('ai') },
+  { key: 'zayden', name: 'Zayden', line: 'Explains transactions, contracts and tokens in plain words before you sign, with its sources.', state: 'Live', href: 'https://askzayden.xyz', icon: I('ai') },
   { key: 'mirrors', name: 'kre8 coin mirrors', line: 'Every new kre8 coin gets a mirror on other chains automatically, at its own address there.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
   { key: 'core-solana', name: 'Gully Core on Solana', line: 'The same launch types and fees, coming to Solana. Builders can try it today.', state: 'Coming', href: 'https://docs.gullycore.xyz/solana/', icon: I('core') },
   { key: 'kre8-apps', name: 'kre8, kre8 Radio and kre8 Films apps', line: 'Phone apps for kre8, creator radio and premieres.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
@@ -254,7 +254,6 @@ export const SERVICE_KEYS: Record<ProductKey, string[]> = {
   pay: ['pay', 'x402'],
   chain: ['chain-site', 'street', 'explorer', 'faucet', 'bridge', 'indexer', 'rpc-public', 'safe', 'copy', 'social-api', 'docs', 'devportal', 'sentry', 'offerwall'],
   rpc: ['rpc-site', 'rpc-app', 'rpc-gateway'],
-  holdermaps: ['holders'],
   security: ['security'],
   studio: ['studio'],
   ai: ['gullyai', 'ai-api'],
@@ -332,13 +331,6 @@ export function reading(src: Sources, key: ProductKey): Reading {
     else r.why = hub ? 'Gateway unreadable right now' : 'Loading…'
     r.series = { name: 'rpc.gullyrpc.xyz response time', unit: 'ms', kind: 'line', rows: latency(hub, 'rpc-gateway') }
     if (live?.rpc) r.extra.push(['Live features', live.rpc.features.filter((f) => f.status === 'live').map((f) => f.name).join(', ') || '–'])
-  } else if (key === 'holdermaps') {
-    r.source = 'gullylabs.xyz/api/hub/products'
-    if (prod?.holders) {
-      r.kpi = { v: prod.holders.today, label: 'holder maps opened today', short: 'maps today' }
-      r.series = { name: 'Holder maps opened per day', unit: 'maps', kind: 'bars', rows: prod.holders.daily.map((h) => ({ v: h.maps, x: dd(h.day) })) }
-      r.extra.push(['Tokens mapped today', prod.holders.tokens])
-    } else r.why = prod ? 'Map counter unreadable right now' : 'Loading…'
   } else if (key === 'security') {
     r.source = 'gullylabs.xyz/api/hub/products'
     if (prod?.security) {
@@ -356,11 +348,10 @@ export function reading(src: Sources, key: ProductKey): Reading {
   } else if (key === 'ai') {
     r.source = 'gullylabs.xyz/api/hub'
     const api = hub?.services.find((s) => s.key === 'ai-api')
-    r.state = 'coming'
     const answering = api && (api.state === 'up' || api.up)
-    r.why = answering ? 'Model answering' : 'Answers come from the docs: the model is not connected yet'
-    r.note = answering ? 'Model answering' : 'answers from the docs'
-    r.series = { name: 'gullyai.xyz response time', unit: 'ms', kind: 'line', rows: latency(hub, 'gullyai') }
+    r.why = answering ? 'Model answering' : r.state === 'up' ? 'Answers with sources on askzayden.xyz' : hub ? 'Zayden unreadable right now' : 'Loading…'
+    r.note = answering ? 'Model answering' : 'answers with sources'
+    r.series = { name: 'askzayden.xyz response time', unit: 'ms', kind: 'line', rows: latency(hub, 'gullyai') }
   }
   return r
 }
@@ -405,14 +396,12 @@ export interface Seen {
   quest: number | null
   idAt: number | null
   feedId: string | null
-  maps: number | null
 }
 export function seenOf(src: Sources): Seen {
   return {
     quest: num(src.hub?.quests?.completions),
     idAt: src.live?.id?.recent?.[0] ? Date.parse(src.live.id.recent[0].at) : null,
     feedId: src.live?.feed?.items?.[0]?.id ?? null,
-    maps: num(src.products?.holders?.today),
   }
 }
 export function changes(prev: Seen | null, next: Seen, src: Sources): { title: string; text: string; icon: 'activity' | 'blocks' | 'zap' | 'check' }[] {
@@ -421,7 +410,6 @@ export function changes(prev: Seen | null, next: Seen, src: Sources): { title: s
   if (next.quest != null && prev.quest != null && next.quest > prev.quest) out.push({ title: 'Quest completed', text: `${next.quest - prev.quest} new on Gully Chain`, icon: 'check' })
   if (next.idAt && prev.idAt && next.idAt > prev.idAt) out.push({ title: 'New Oriden sign-in', text: `With ${METHOD[src.live?.id?.recent?.[0]?.method ?? ''] ?? 'a passkey or wallet'}`, icon: 'zap' })
   if (next.feedId && prev.feedId && next.feedId !== prev.feedId) out.push({ title: 'New on Gully Chain', text: `A ${src.live?.feed?.items?.[0]?.kind ?? 'transaction'} just landed on chain 485590`, icon: 'blocks' })
-  if (next.maps != null && prev.maps != null && next.maps > prev.maps) out.push({ title: 'Holder map opened', text: `${next.maps - prev.maps} new today`, icon: 'activity' })
   return out
 }
 
@@ -450,7 +438,7 @@ export const PEDDLE_FAMILY: PeddleProduct[] = [
   { key: 'peddleswap', name: 'PeddleSwap', kind: 'DEX', domain: 'peddleswap.xyz', url: 'https://peddleswap.xyz/', page: 'peddleswap', status: 'live', color: '#C4F44A', logo: '/venues/peddleswap.png', line: 'Swap, earn fees from liquidity, lock tokens or LP.' },
   { key: 'peddles', name: 'Peddles', kind: 'Launchpad', domain: 'peddles.xyz', url: 'https://peddles.xyz/', page: 'peddles', status: 'live', color: '#27B6FF', logo: '/venues/peddles.svg', line: 'Launch memecoins paired to tokenised stocks; holders are paid in that stock.' },
 ]
-/** Every product the landing presents: the eight Gully-named ones and the Peddle family. */
+/** Every product the landing presents: the Gully-named ones and the Peddle family. */
 export const PRODUCT_COUNT = HUB_PRODUCTS.length + PEDDLE_FAMILY.length
 const COUNT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen']
 export const PRODUCT_COUNT_WORD = COUNT_WORDS[PRODUCT_COUNT] ?? String(PRODUCT_COUNT)

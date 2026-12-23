@@ -753,7 +753,7 @@
   ],
   "/projects": [
    "Projects: everything else we build · Gully Labs",
-   "Every Gully Labs project, read live: Gully Core, kre8, Swoop Ads, Cairn, Gully Pay, Oriden, Railhaus, Gully Security and more."
+   "Every Gully Labs project, read live: Gully Core, kre8, Swoop Ads, Cairn, Gully Pay, Oriden, Railhaus, Morion, Gully Security and more."
   ],
   "/downloads": [
    "Downloads: every Gully app, plugin and package · Gully Labs",
@@ -813,7 +813,7 @@
   ],
   "/legal": [
    "Legal: Terms and Privacy · Gully Labs",
-   "The Terms of Service and Privacy Policy of every Gully Labs product in one place: Gully Labs, kre8.fun, Gully Pay and more."
+   "The Terms of Service and Privacy Policy of every Gully Labs product in one place: Gully Labs, kre8.fun, Gully Pay, Oriden, Zayden and more."
   ],
   "/links": [
    "Links · Gully Labs",
@@ -855,17 +855,13 @@
    "Railhaus · Gully Labs",
    "One key for every network: the node control plane and RPC gateway behind every Gully chain. Live charts, features, pricing and FAQ on this page."
   ],
-  "/products/holders": [
-   "Holder Map · Gully Labs",
-   "Who really holds a token: bubble maps and wallet clusters, now in Zayden. Live charts, features, pricing and FAQ on this page."
-  ],
   "/products/security": [
    "Gully Security · Gully Labs",
    "AI security scans, contract monitors and the Gully Score for any contract. Live charts, features, pricing and FAQ on this page."
   ],
   "/products/ai": [
    "Zayden · Gully Labs",
-   "Answers about Gully with sources and live figures; the Zayden API opens when its GPU box is up. Live charts on this page."
+   "Explains anything on chain in plain words before you sign, with sources. The paid API is not open yet. Live charts on this page."
   ],
   "/products/studio": [
    "ICEKUT · Gully Labs",
@@ -1895,7 +1891,7 @@
    "name": "Oriden",
    "line": "Passwordless sign-in for any app: passkeys, wallets and email over OpenID Connect, with per-app consent.",
    "url": "https://oriden.xyz",
-   "urlLabel": "gullyid.xyz",
+   "urlLabel": "oriden.xyz",
    "cta": null,
    "cta2": null,
    "docs": "https://oriden.xyz/developers",
@@ -1920,7 +1916,7 @@
     },
     {
      "t": "Developer console",
-     "d": "Register apps, set redirect URIs and see sign-ins at gullyid.xyz/developers/console."
+     "d": "Register apps, set redirect URIs and see sign-ins at oriden.xyz/developers/console."
     }
    ],
    "how": [
@@ -1930,14 +1926,14 @@
     ],
     [
      "Add the button",
-     "Use the SDK or any OIDC library with gullyid.xyz as the issuer."
+     "Use the SDK, or any OpenID Connect library with the issuer named in the docs."
     ],
     [
      "Read the claims",
      "Get the person’s ID and only what they agreed to share."
     ]
    ],
-   "price": "Plans and fees are published on gullyid.xyz, in USD.",
+   "price": "Plans and fees are published on oriden.xyz, in USD.",
    "faq": [
     [
      "Is it free?",
@@ -1949,11 +1945,11 @@
     ],
     [
      "Google and X sign-in?",
-     "Coming: the provider keys are pending."
+     "Coming soon."
     ],
     [
      "Does Oriden work on Morion?",
-     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
     ]
    ]
   },
@@ -2015,7 +2011,7 @@
     ],
     [
      "Does Morion Safe work on Morion?",
-     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
     ]
    ]
   },
@@ -2023,7 +2019,7 @@
    "name": "Gully Pay",
    "line": "x402 payments, hosted checkout and a merchant OS, settled on chain to your own wallet.",
    "url": "https://tendrahq.xyz",
-   "urlLabel": "gullypay.xyz",
+   "urlLabel": "tendrahq.xyz",
    "cta": null,
    "cta2": null,
    "docs": "https://tendrahq.xyz/docs",
@@ -2070,7 +2066,7 @@
      "One signed webhook per step, with receipts."
     ]
    ],
-   "price": "Plans and fees are published on gullypay.xyz, in USD.",
+   "price": "Plans and fees are published on tendrahq.xyz, in USD.",
    "faq": [
     [
      "How many payments has Gully Pay processed?",
@@ -2082,7 +2078,7 @@
     ],
     [
      "Does Gully Pay work on Morion?",
-     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
     ]
    ]
   },
@@ -2090,7 +2086,7 @@
    "name": "Railhaus",
    "line": "One key for every network: the node control plane and RPC gateway behind every Gully chain.",
    "url": "https://railhaus.xyz",
-   "urlLabel": "gullyrpc.xyz",
+   "urlLabel": "railhaus.xyz",
    "cta": null,
    "cta2": null,
    "docs": "https://railhaus.xyz/docs/",
@@ -2105,7 +2101,7 @@
    "features": [
     {
      "t": "One URL shape",
-     "d": "rpc.gullyrpc.xyz/<project>/evm/<chainId> for every network we serve."
+     "d": "rpc.railhaus.xyz/<project>/evm/<chainId> for every network we serve."
     },
     {
      "t": "Every Gully chain",
@@ -2134,7 +2130,7 @@
      "Requests, errors and latency per project."
     ]
    ],
-   "price": "Plans and fees are published on gullyrpc.xyz, in USD.",
+   "price": "Plans and fees are published on railhaus.xyz, in USD.",
    "faq": [
     [
      "Which networks are served?",
@@ -2142,65 +2138,7 @@
     ],
     [
      "Does Railhaus work on Morion?",
-     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
-    ]
-   ]
-  },
-  "holders": {
-   "name": "Holder Map",
-   "line": "Who really holds a token: bubble maps and wallet clusters, now in Zayden.",
-   "url": "https://askzayden.xyz/x/holders",
-   "urlLabel": "askzayden.xyz/x/holders",
-   "cta": null,
-   "cta2": null,
-   "docs": "https://docs.gullylabs.xyz/holder-map",
-   "group": "labs",
-   "hub": [
-    "holders"
-   ],
-   "og": "/brand/web/og/holdermaps.jpg",
-   "category": "FinanceApplication",
-   "features": [
-    {
-     "t": "Bubble maps",
-     "d": "The biggest wallets as bubbles; links are shared funding and transfers."
-    },
-    {
-     "t": "Launch health",
-     "d": "Bundled buys, snipers, the deployer’s record and liquidity, scored part by part."
-    },
-    {
-     "t": "Clusters",
-     "d": "Wallets funded from the same source, grouped in one view."
-    },
-    {
-     "t": "Embed and API",
-     "d": "A one-tag embed for launchpads and a public JSON API."
-    }
-   ],
-   "how": [
-    [
-     "Paste a token",
-     "Any contract on a supported chain."
-    ],
-    [
-     "Read the map",
-     "Clusters, insiders and the launch checks."
-    ],
-    [
-     "Go deeper",
-     "Open the map in Zayden."
-    ]
-   ],
-   "price": "Plans and fees are published on askzayden.xyz/x/holders, in USD.",
-   "faq": [
-    [
-     "Which chains?",
-     "Robinhood Chain, BNB Chain, Base, HyperEVM and Solana."
-    ],
-    [
-     "Does Holder Map work on Morion?",
-     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
     ]
    ]
   },
@@ -2258,15 +2196,15 @@
     ],
     [
      "Does Gully Security work on Morion?",
-     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
     ]
    ]
   },
   "ai": {
    "name": "Zayden",
-   "line": "Answers about Gully with sources and live figures; the Zayden API opens when its GPU box is up.",
+   "line": "Explains anything on chain in plain words before you sign, with sources. The paid API is not open yet.",
    "url": "https://askzayden.xyz",
-   "urlLabel": "gullyai.xyz",
+   "urlLabel": "askzayden.xyz",
    "cta": null,
    "cta2": null,
    "docs": "https://askzayden.xyz/docs/",
@@ -2288,7 +2226,7 @@
     },
     {
      "t": "API (coming)",
-     "d": "Shown as coming until the gateway answers; never as down."
+     "d": "The paid API is not open yet."
     }
    ],
    "how": [
@@ -2302,10 +2240,10 @@
     ],
     [
      "Build on it",
-     "The API opens with the GPU box."
+     "The paid API is not open yet; the docs say when it is."
     ]
    ],
-   "price": "Plans and fees are published on gullyai.xyz, in USD.",
+   "price": "Plans and fees are published on askzayden.xyz, in USD.",
    "faq": [
     [
      "Can you add AI to our product?",
@@ -2313,7 +2251,7 @@
     ],
     [
      "Does Zayden work on Morion?",
-     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
     ]
    ]
   },
@@ -2367,7 +2305,7 @@
     ],
     [
      "Does ICEKUT work on Morion?",
-     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
     ]
    ]
   },
@@ -2421,7 +2359,7 @@
     ],
     [
      "Does Gully IPFS work on Morion?",
-     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
     ]
    ]
   },
@@ -2453,8 +2391,8 @@
      "d": "Launchpads, DEXes and stock markets on the shared core, with no contracts to deploy."
     },
     {
-     "t": "Holder Map in Zayden",
-     "d": "Every launch can be mapped and health-checked."
+     "t": "Holder maps",
+     "d": "Zayden maps who holds a token and checks its launch."
     },
     {
      "t": "For outside builders",
@@ -2491,7 +2429,7 @@
     ],
     [
      "Does Gully Core work on Morion?",
-     "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
     ]
    ]
   }
@@ -2639,8 +2577,8 @@
    {
     "key": "zayden",
     "name": "Zayden",
-    "line": "The Zayden assistant. It answers from the Gully docs, with sources; its own model is not connected yet.",
-    "state": "Beta",
+    "line": "Explains transactions, contracts and tokens in plain words before you sign, with its sources.",
+    "state": "Live",
     "href": "https://askzayden.xyz",
     "icon": "/brand/zayden/icon-192.png"
    },
@@ -2928,7 +2866,7 @@
    {
     "key": "chain",
     "name": "Morion",
-    "line": "Our own chain. Coming soon.",
+    "line": "Our own chain. Mainnet is not open yet.",
     "icon": "/brand/products/morion-mark-on-dark.svg",
     "label": "Coming online",
     "fact": "Arbitrum Orbit L3",
@@ -2946,7 +2884,7 @@
    {
     "key": "security",
     "name": "Gully Security",
-    "line": "Review. Validate. Defend.",
+    "line": "Check a smart contract before you trust it.",
     "icon": "/brand/hub/icons/security.png",
     "label": "Live",
     "fact": "Scan, score, monitor",
@@ -2964,9 +2902,9 @@
    {
     "key": "ai",
     "name": "Zayden",
-    "line": "Zayden, the Gully Labs assistant. It answers from the Gully docs for now.",
+    "line": "Explains anything on chain in plain words before you sign.",
     "icon": "/brand/zayden/icon-192.png",
-    "label": "Docs answers",
+    "label": "Live",
     "fact": "Zayden assistant",
     "href": "/products/ai"
    },
@@ -3019,7 +2957,7 @@
      "level": 2,
      "p": [
       "Gully Labs is a blockchain development company. We design, build and release Web3 projects under our own name, from trading communities to DeFi infrastructure.",
-      "Running our own products keeps our engineering honest. Partners get a team that has shipped to mainnet and supported what it shipped."
+      "We use the same tools ourselves. Partners get a team that has shipped to mainnet and supported what it shipped."
      ],
      "list": [],
      "links": [],
@@ -3156,7 +3094,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "The tracker, its API and widget, plans and alerts, Gully Analytics, Gully Pay, Chain Kit, Gully Chain, Gully Core, kre8, Oriden, Railhaus, Gully IPFS, Swoop Ads and our other projects. Answers come from our public docs and site, with the sources linked, and live figures where they matter.",
+      "The tracker, its API and widget, plans and alerts, Gully Analytics, Gully Pay, Chain Kit, Morion, Gully Core, kre8, Oriden, Railhaus, Gully IPFS, Swoop Ads and our other projects. Answers come from our public docs and site, with the sources linked, and live figures where they matter.",
       "Zayden reads these live when you ask about a stock. Press a bar to open its page."
      ],
      "list": [],
@@ -3245,7 +3183,7 @@
       ],
       [
        "https://morionhq.xyz/",
-       "Morion: Our own chain. Coming soon"
+       "Morion: Our own chain. Mainnet is not open yet"
       ],
       [
        "https://railhaus.xyz/",
@@ -3310,7 +3248,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Every project below is Gully Labs’ own: the Peddle family (PeddleSwap, Peddles) for trading and DeFi. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner."
+      "PeddleSwap and Peddles are Gully Labs projects for trading and DeFi. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner."
      ],
      "list": [],
      "links": [
@@ -3441,7 +3379,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "For launchpads, wallets, explorers and chains: show who holds a token, check every new launch, and get the setup in a few lines. Everything here exists in code today; what does not yet says so."
+      "For launchpads, wallets, explorers and chains: show who holds a token and check every new launch. Items not open yet are marked Soon."
      ],
      "list": [],
      "links": [],
@@ -4098,7 +4036,7 @@
       "Launch plan and contracts",
       "Gully Core launch",
       "Quests campaign with reward pools",
-      "Holder Map health checks"
+      "Holder map in Zayden"
      ],
      "links": [
       [
@@ -5399,7 +5337,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Gully Core, Gully Chain, kre8, payments, identity, RPC, data and games: each runs on its own site, and each is read live."
+      "Gully Core, Morion, kre8, payments, identity, RPC, data and games: each runs on its own site, and each is read live."
      ],
      "list": [],
      "links": [],
@@ -5428,16 +5366,12 @@
        "Railhaus: One key for every network: the node control plane and RPC gateway behind every Gully chain."
       ],
       [
-       "/products/holders",
-       "Holder Map: Who really holds a token: bubble maps and wallet clusters, now in Zayden."
-      ],
-      [
        "/products/security",
        "Gully Security: AI security scans, contract monitors and the Gully Score for any contract."
       ],
       [
        "/products/ai",
-       "Zayden: Answers about Gully with sources and live figures; the Zayden API opens when its GPU box is up."
+       "Zayden: Explains anything on chain in plain words before you sign, with sources. The paid API is not open yet."
       ],
       [
        "/products/studio",
@@ -5735,7 +5669,7 @@
      "links": [
       [
        "https://oriden.xyz",
-       "Open gullyid.xyz"
+       "Open oriden.xyz"
       ],
       [
        "https://oriden.xyz/developers",
@@ -5752,7 +5686,7 @@
       "Passkeys, wallets and email: Sign in with a passkey, a wallet (SIWE) or an email code. No passwords.",
       "Standard OpenID Connect: Any app or website adds it like any OIDC provider, or with the Sign in with Oriden SDK.",
       "Per-app consent: People choose what each app receives; recovery is slow and visible.",
-      "Developer console: Register apps, set redirect URIs and see sign-ins at gullyid.xyz/developers/console."
+      "Developer console: Register apps, set redirect URIs and see sign-ins at oriden.xyz/developers/console."
      ],
      "links": [],
      "qa": []
@@ -5763,7 +5697,7 @@
      "p": [],
      "list": [
       "Register your app: Create it in the developer console and copy the client ID.",
-      "Add the button: Use the SDK or any OIDC library with gullyid.xyz as the issuer.",
+      "Add the button: Use the SDK, or any OpenID Connect library with the issuer named in the docs.",
       "Read the claims: Get the person’s ID and only what they agreed to share."
      ],
      "links": [],
@@ -5773,7 +5707,7 @@
      "h": "Prices in USD",
      "level": 2,
      "p": [
-      "Plans and fees are published on gullyid.xyz, in USD."
+      "Plans and fees are published on oriden.xyz, in USD."
      ],
      "list": [],
      "links": [],
@@ -5796,11 +5730,11 @@
       ],
       [
        "Google and X sign-in?",
-       "Coming: the provider keys are pending."
+       "Coming soon."
       ],
       [
        "Does Oriden work on Morion?",
-       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
       ]
      ]
     },
@@ -5911,7 +5845,7 @@
       ],
       [
        "Does Morion Safe work on Morion?",
-       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
       ]
      ]
     },
@@ -5965,7 +5899,7 @@
      "links": [
       [
        "https://tendrahq.xyz",
-       "Open gullypay.xyz"
+       "Open tendrahq.xyz"
       ],
       [
        "https://tendrahq.xyz/docs",
@@ -6004,7 +5938,7 @@
      "h": "Prices in USD",
      "level": 2,
      "p": [
-      "Plans and fees are published on gullypay.xyz, in USD."
+      "Plans and fees are published on tendrahq.xyz, in USD."
      ],
      "list": [],
      "links": [],
@@ -6027,7 +5961,7 @@
       ],
       [
        "Does Gully Pay work on Morion?",
-       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
       ]
      ]
     },
@@ -6081,7 +6015,7 @@
      "links": [
       [
        "https://railhaus.xyz",
-       "Open gullyrpc.xyz"
+       "Open railhaus.xyz"
       ],
       [
        "https://railhaus.xyz/docs/",
@@ -6095,7 +6029,7 @@
      "level": 2,
      "p": [],
      "list": [
-      "One URL shape: rpc.gullyrpc.xyz/<project>/evm/<chainId> for every network we serve.",
+      "One URL shape: rpc.railhaus.xyz/<project>/evm/<chainId> for every network we serve.",
       "Every Gully chain: Every chain Gully runs is served through Railhaus, with the same key.",
       "Usage per project: Requests, errors and latency per key, in the portal.",
       "Billed through Gully Pay: Plans paid on chain; no cards on file."
@@ -6119,7 +6053,7 @@
      "h": "Prices in USD",
      "level": 2,
      "p": [
-      "Plans and fees are published on gullyrpc.xyz, in USD."
+      "Plans and fees are published on railhaus.xyz, in USD."
      ],
      "list": [],
      "links": [],
@@ -6138,7 +6072,7 @@
       ],
       [
        "Does Railhaus work on Morion?",
-       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
       ]
      ]
     },
@@ -6159,107 +6093,6 @@
       [
        "/products/pay",
        "Gully Pay"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/holders",
-       "Holder Map"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/products/holders": {
-   "h1": "Holder Map",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Built and run by Gully Labs."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://askzayden.xyz/x/holders",
-       "Open askzayden.xyz/x/holders"
-      ],
-      [
-       "https://docs.gullylabs.xyz/holder-map",
-       "Holder Map docs"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Bubble maps: The biggest wallets as bubbles; links are shared funding and transfers.",
-      "Launch health: Bundled buys, snipers, the deployer’s record and liquidity, scored part by part.",
-      "Clusters: Wallets funded from the same source, grouped in one view.",
-      "Embed and API: A one-tag embed for launchpads and a public JSON API."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Paste a token: Any contract on a supported chain.",
-      "Read the map: Clusters, insiders and the launch checks.",
-      "Go deeper: Open the map in Zayden."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "Which chains?",
-       "Robinhood Chain, BNB Chain, Base, HyperEVM and Solana."
-      ],
-      [
-       "Does Holder Map work on Morion?",
-       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/services?service=apps#contact",
-       "Service: dApp, web and mobile development"
-      ],
-      [
-       "/products/rpc",
-       "Railhaus"
       ],
       [
        "/products",
@@ -6340,7 +6173,7 @@
       ],
       [
        "Does Gully Security work on Morion?",
-       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
       ]
      ]
     },
@@ -6359,8 +6192,8 @@
        "Service: Security reviews and monitoring"
       ],
       [
-       "/products/holders",
-       "Holder Map"
+       "/products/rpc",
+       "Railhaus"
       ],
       [
        "/products",
@@ -6394,7 +6227,7 @@
      "links": [
       [
        "https://askzayden.xyz",
-       "Open gullyai.xyz"
+       "Open askzayden.xyz"
       ],
       [
        "https://askzayden.xyz/docs/",
@@ -6410,7 +6243,7 @@
      "list": [
       "Cited answers: Every answer names its sources and quotes live figures where they matter.",
       "Everywhere: On the site, in the docs, in the app and in Telegram.",
-      "API (coming): Shown as coming until the gateway answers; never as down."
+      "API (coming): The paid API is not open yet."
      ],
      "links": [],
      "qa": []
@@ -6422,7 +6255,7 @@
      "list": [
       "Ask: Ask about any Gully product, plan or doc.",
       "Check the sources: Each answer links what it read.",
-      "Build on it: The API opens with the GPU box."
+      "Build on it: The paid API is not open yet; the docs say when it is."
      ],
      "links": [],
      "qa": []
@@ -6431,7 +6264,7 @@
      "h": "Prices in USD",
      "level": 2,
      "p": [
-      "Plans and fees are published on gullyai.xyz, in USD."
+      "Plans and fees are published on askzayden.xyz, in USD."
      ],
      "list": [],
      "links": [],
@@ -6450,7 +6283,7 @@
       ],
       [
        "Does Zayden work on Morion?",
-       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
       ]
      ]
     },
@@ -6556,7 +6389,7 @@
       ],
       [
        "Does ICEKUT work on Morion?",
-       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
       ]
      ]
     },
@@ -6662,7 +6495,7 @@
       ],
       [
        "Does Gully IPFS work on Morion?",
-       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
       ]
      ]
     },
@@ -6736,7 +6569,7 @@
      "list": [
       "One-step launch: A token and its pool in a single transaction, with a fee that opens high and falls to 1%.",
       "Your own site: Launchpads, DEXes and stock markets on the shared core, with no contracts to deploy.",
-      "Holder Map in Zayden: Every launch can be mapped and health-checked.",
+      "Holder maps: Zayden maps who holds a token and checks its launch.",
       "For outside builders: A flat 0.30% of every trade on pools you create, and nothing else.",
       "Its lineage: Built on PancakeSwap Infinity’s audited core."
      ],
@@ -6782,7 +6615,7 @@
       ],
       [
        "Does Gully Core work on Morion?",
-       "Not yet. Morion, our own chain, is not live. Where it stands today is on morionhq.xyz."
+       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
       ]
      ]
     },

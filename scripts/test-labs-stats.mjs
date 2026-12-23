@@ -239,6 +239,23 @@ test('PeddleSwap and Peddles: figures from the venue ledger, reconciled; a missi
   assert.equal(P(gone, 'peddles').figures.length, 0)
 })
 
+// 2026-12-22: Peddles traded $345 today, DefiLlama had it in the daily series and not yet in the all-time total, and the
+// release gate stopped gullylabs.xyz. The running day is left out; a finished day that is missing still holds the figure.
+test('Peddles: all-time volume is compared with finished days, and a missing finished day still holds it', () => {
+  const ledger = (days) => {
+    const doc = structuredClone(fx('labs-stats'))
+    const v = doc.venues.find((x) => x.key === 'peddles')
+    const day = Math.floor(Date.parse(doc.generatedAt) / 86_400_000) * 86_400
+    v.volumeAllUsd = 7164.06
+    v.series = { ...v.series, volume: days.map(([back, usd]) => ({ t: day - back * 86_400, v: usd })) }
+    return shapeDoc(raw({ venues: doc }), NOW)
+  }
+  const running = F(ledger([[2, 7000], [1, 164.06], [0, 345]]), 'peddles', 'volumeAll')
+  assert.equal(running.state, 'ok')
+  assert.equal(running.value, 7164.06)
+  assert.equal(F(ledger([[2, 7000], [1, 509.06], [0, 0]]), 'peddles', 'volumeAll').state, 'held')
+})
+
 test('no retired names in the board: Gully AI, Gully Chain', () => {
   const s = JSON.stringify(shapeDoc(raw(), NOW).products.map((p) => [p.name, p.line]))
   assert.ok(!/Gully AI|Gully Chain|Gully ID/.test(s), s)

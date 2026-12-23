@@ -316,7 +316,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
         <ul className="m-0 grid list-none gap-2 p-0 min-[640px]:grid-cols-2">
           {[
             ['Gully Labs docs', 'Every product, how it works', 'https://docs.gullylabs.xyz'],
-            ['Morion docs', 'Our own chain, coming soon', 'https://docs.morionhq.xyz'],
+            ['Morion docs', 'Our own chain, open to developers', 'https://docs.morionhq.xyz'],
             ['Prices', 'What each plan costs', '/pricing'],
             ['System status', 'What is up right now', '/status'],
             ['Stock tracker', 'Live gaps to fair price', '/tracker'],

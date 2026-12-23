@@ -117,7 +117,7 @@ if [ "$c_ok" = 1 ]; then
   [ "$(status_of "$CAND" '/auth/dev/apply?sub=abc')" = 404 ] || { say "cand: the test applicant sign-in answers"; c_ok=0; }
   [ "$(status_of "$CAND" /auth/dev/x-authorize)" = 404 ] || { say "cand: the X stand-in answers in a production-like candidate"; c_ok=0; }
   grep -q 'not on the team' "$RUN/signin.html" && { say "cand: the old invite-only wording is on the sign-in page"; c_ok=0; }
-  for pth in / /tasks /people /payouts /accounting /me /settings /apply /applications; do [ "$(status_of "$CAND" "$pth")" = 302 ] || { say "cand: $pth signed out is not sent to sign-in"; c_ok=0; }; done
+  for pth in / /tasks /people /payouts /accounting /me /settings /apply /applications /routines; do [ "$(status_of "$CAND" "$pth")" = 302 ] || { say "cand: $pth signed out is not sent to sign-in"; c_ok=0; }; done
 fi
 if [ "$c_ok" = 1 ]; then
   say "sign-in icon gate"
@@ -172,6 +172,17 @@ docker rm -f "$JCAND" >/dev/null 2>&1 || true
 [ "$DRY" = 1 ] && { say "dry run: stopping before the swap"; finish 0; }
 
 say "swap (previous image: ${PREV:-none})"
+# the database first: a full copy taken by SQLite itself while the portal runs. No copy, no swap. The last three stay.
+if [ -n "$PREV" ] && [ "$(docker inspect -f '{{.State.Running}}' "$NAME" 2>/dev/null)" = true ]; then
+  docker exec -e BK="before-$SHA" "$NAME" node -e '
+    const fs = require("node:fs"), { DatabaseSync } = require("node:sqlite"), dir = (process.env.DATA_DIR || "/data") + "/backup", f = dir + "/" + process.env.BK + ".sqlite"
+    fs.mkdirSync(dir, { recursive: true }); fs.rmSync(f, { force: true })
+    const db = new DatabaseSync(dir + "/../team.sqlite"); db.exec("pragma busy_timeout = 10000"); db.exec("vacuum into \x27" + f + "\x27"); db.close()
+    const c = new DatabaseSync(f, { readOnly: true }), ok = c.prepare("pragma integrity_check").get().integrity_check, n = c.prepare("select count(*) n from members").get().n; c.close()
+    if (ok !== "ok" || !n) { console.error("backup check: " + ok + ", members " + n); process.exit(1) }
+    for (const o of fs.readdirSync(dir).filter((x) => x.startsWith("before-")).map((x) => [fs.statSync(dir + "/" + x).mtimeMs, x]).sort((p, q) => q[0] - p[0]).slice(3)) fs.rmSync(dir + "/" + o[1])
+    console.log("backup " + f + ", " + fs.statSync(f).size + " bytes")' || { say "database backup failed: nothing was swapped"; finish 1; }
+fi
 [ -n "$PREV" ] && echo "$PREV" > "$HOME_DIR/.prev-tag"
 cp "$SRC/team/ops/compose.yaml" "$HOME_DIR/compose.yaml"
 up "$SHA"

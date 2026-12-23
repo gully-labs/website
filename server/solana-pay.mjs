@@ -2,7 +2,7 @@
 // transfer-request URLs, and how a payment transaction is read and checked. billing.mjs uses these
 // through payments.mjs exactly as it uses the EVM chains: same quotes, same ledger, same reuse rule.
 //
-// Spec followed: Solana Pay transfer requests (https://docs.solanapay.com/spec):
+// Spec followed: Solana Pay transfer requests (https://github.com/solana-foundation/pay/blob/master/SPEC.md):
 //   solana:<recipient>?amount=<decimal>&spl-token=<mint>&reference=<pubkey>&label=&message=
 // Each quote gets its own `reference` (32 random bytes as a public key). A wallet that follows the spec
 // adds it as a read-only key to the transfer instruction, so the payment is found with

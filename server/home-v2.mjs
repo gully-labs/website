@@ -27,7 +27,7 @@ export const CHAINS = {
   solana: { name: 'Solana', file: 'solana.svg' },
 }
 const ORDER = [8453, 56, 4663, 99901, 1, 42161, 6714, 'solana']
-const WORD = { live: 'Live', launching: 'Launching', renaming: 'Renaming', paused: 'Paused', soon: 'Soon', stale: 'Stale', error: 'Not answering', held: 'Not shown yet' }
+export const WORD = { live: 'Live', launching: 'Launching', renaming: 'Renaming', paused: 'Paused', soon: 'Soon', stale: 'Stale', error: 'Not answering', held: 'Not shown yet' }
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c')
@@ -35,7 +35,7 @@ export const usd = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e4 ? `
 const icon = (n, cls = '') => `<i data-i="${n}"${cls ? ` class="${cls}"` : ''}></i>`
 export const host = (u) => String(u || '').replace(/^https?:\/\/|\/$/g, '')
 export const statusOf = (p) => (p.state === 'error' ? 'error' : p.state === 'stale' ? 'stale' : p.paused ? 'paused' : p.status)
-const tone = (s) => (s === 'live' ? 'good' : s === 'error' || s === 'stale' || s === 'paused' ? 'warn' : 'soon')
+export const tone = (s) => (s === 'live' ? 'good' : s === 'error' || s === 'stale' || s === 'paused' ? 'warn' : 'soon')
 const chipOf = (p) => { const s = statusOf(p); return `<span class="chip ${tone(s)}">${icon(s === 'live' ? 'circle-check' : s === 'soon' || s === 'launching' ? 'clock' : 'info')}${esc(s === 'renaming' && p.was ? `Was ${p.was}` : WORD[s] || s)}</span>` }
 export const markImg = (p, size = 20, cls = '') => `<span class="mark${size >= 28 ? ' lg' : size <= 16 ? ' sm' : ''}${cls ? ' ' + cls : ''}"><img src="${M}${esc(p.mark?.dark)}" alt="" width="${size}" height="${size}" decoding="async"></span>`
 export const chainImg = (id, cls = '') => { const c = CHAINS[id]; return c ? `<img class="cmark ${cls}${c.onlight ? ' onlight' : ''}" src="${V2}assets/chains/${c.file}" alt="" width="24" height="24">` : '' }
