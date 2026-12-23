@@ -74,6 +74,7 @@ const isManager = (m) => m.role === 'owner' || m.role === 'lead'
 export const AREAS = Object.freeze({
   home: ROLES,
   tasks: ROLES,
+  how: ROLES,
   listings: ['owner', 'lead', 'staff', 'seo'],
   posts: ['owner', 'lead', 'staff', 'ambassador'],
   share: ROLES,
@@ -246,7 +247,8 @@ const taskView = (t, now) =>
     status: t.closed_at ? 'missed' : t.status,
     overdue: !t.closed_at && !!t.due_at && t.due_at < now && (t.status === 'open' || t.status === 'rejected'),
     // routine tasks: day or week, how long it takes, what proof it needs and what is ticked before it is sent
-    routine: t.routine_id ? { id: t.routine_id, day: t.routine_day, period: t.period, minutes: t.minutes, proof: t.proof_need ?? 'link', posts: t.posts } : null,
+    practice: t.period === 'practice',
+    routine: t.routine_id || t.period === 'practice' ? { id: t.routine_id, day: t.routine_day, period: t.period, minutes: t.minutes, launch: t.period === 'launch', proof: t.proof_need ?? 'link', posts: t.posts } : null,
     proofUrl: t.proof_url,
     proofFile: t.proof_file ? `/api/proof/${t.id}` : null,
     proofNote: t.proof_note,
@@ -361,7 +363,7 @@ export function submitProof(db, now, actor, id, { url, note, file, connection })
   if (t.posts && connection !== true) fail(400, 'say_connection', t.posts === 2 ? 'Tick the box first: you wrote from the product account.' : `Tick the box first. ${CONNECTION_LINE}`)
   if (t.verify_state === 'gone') fail(409, 'post_gone', 'The post for this task was deleted before its 7-day check, so this task is closed. A new post does not count for it.')
   if (isChainTemplate(t.template)) return submitChainProof(db, now, actor, t, { url, note, file })
-  if (t.routine_id && t.proof_need !== 'link') return submitWorkProof(db, now, actor, t, { url, note, file })
+  if (t.proof_need && t.proof_need !== 'link') return submitWorkProof(db, now, actor, t, { url, note, file })
   const u = httpUrl(url, t.template === 'forum_post' ? 'Posted at' : 'Proof link')
   rateCheck(db, now, actor.id, u.href, fail)
   const xid = kindFor(t.template, u.href) === 'x' ? xPostId(u.href) : null
@@ -396,9 +398,10 @@ function submitWorkProof(db, now, actor, t, { url, note, file }) {
   return tx(db, () => {
     run(db, "update tasks set status = 'submitted', proof_url = ?, proof_note = ?, proof_file = coalesce(?, proof_file), submitted_at = ?, connection_at = ?, reject_reason = null, verify_kind = 'hand', verify_state = 'needs_review', verify_note = 'A lead reads this one.', verify_at = ?, recheck_at = null where id = ?", link, text, file ?? null, now, t.posts ? now : null, now, t.id)
     audit(db, now, actor.id, 'task.submit', t.id)
-    if (isOwner(actor)) {
+    // practice needs nobody's time: it is done when it is sent
+    if (isOwner(actor) || t.period === 'practice') {
       run(db, "update tasks set status = 'approved', decided_by = ?, decided_at = ? where id = ?", actor.id, now, t.id)
-      audit(db, now, actor.id, 'task.approve', t.id, { by: 'the owner did it' })
+      audit(db, now, actor.id, 'task.approve', t.id, { by: t.period === 'practice' ? 'practice' : 'the owner did it' })
     }
     return getTask(db, now, actor, t.id)
   })
@@ -422,6 +425,7 @@ export function decideTask(db, now, actor, id, { approve, reason }) {
   needManager(actor)
   const t = rawTask(db, id) ?? fail(404, 'not_found', 'No such task.')
   if (t.status !== 'submitted') fail(400, 'not_submitted', 'There is no proof to review on this task.')
+  if (t.period === 'launch' && !isOwner(actor)) fail(403, 'owner_review', 'The owner reviews launch tasks.')
   if (t.assignee_id === actor.id && !isOwner(actor)) fail(403, 'own_task', 'Someone else has to review your own task.')
   // An on-chain task is approved only after the chain check proved it: nobody approves it on trust, the owner included.
   if (approve && isChainTemplate(t.template) && t.verify_state !== 'verified') fail(409, 'not_verified', 'The chain check has not proved this transaction, so it cannot be approved. Send it back or wait for the check.')
@@ -447,6 +451,9 @@ export function decideTask(db, now, actor, id, { approve, reason }) {
 }
 
 /* --------------------------------------------------------------- listings --- */
+
+/** The kit of one row: roles that open Listings, and whoever holds the task for that row (a launch task is for any member). */
+export const needListing = (db, actor, id) => (AREAS.listings.includes(actor.role) || one(db, 'select 1 from tasks where listing_id = ? and assignee_id = ? and closed_at is null', Number(id), actor.id) ? true : need(actor, 'listings'))
 
 /** A site with no free way in costs money: nobody takes it until the owner has said yes to that cost. */
 const costOf = (l) => siteCost(siteInfo(l))
@@ -706,7 +713,7 @@ export function award(db, now, memberId, kind, ref) {
   if (one(db, 'select 1 from points where kind = ? and ref = ?', kind, ref)) return 0
   // a routine task proved by an X post earns nothing, whichever path approved it (taskrules.mjs)
   const forTask = /^task:(\d+)$/.exec(ref)
-  if (forTask && earnsNothing(one(db, 'select routine_id, verify_kind, proof_url from tasks where id = ?', Number(forTask[1])))) return 0
+  if (forTask && earnsNothing(one(db, 'select routine_id, period, verify_kind, proof_url from tasks where id = ?', Number(forTask[1])))) return 0
   const s = getSettings(db)
   const base = Math.max(0, Math.floor(s[`points_${kind}`] ?? 0))
   const earned = all(db, "select ts, points from points where member_id = ? and kind in ('signup','post','listing','onchain') and ts > ?", m.id, now - 32 * DAY)
@@ -937,6 +944,14 @@ export function streakOf(db, now, memberId) {
   return n
 }
 
+export const FIRST_DAY = Object.freeze({
+  owner: ['tour', 'routines', 'invite', 'review', 'practice'],
+  lead: ['tour', 'task', 'review', 'wallet', 'practice'],
+  staff: ['tour', 'task', 'listing', 'wallet', 'practice'],
+  seo: ['tour', 'seofix', 'listing', 'wallet', 'practice'],
+  ambassador: ['tour', 'share', 'task', 'practice'],
+})
+
 /** What one member sees on Home: only their own numbers. */
 export function myHome(db, now, actor) {
   const since = now - 30 * DAY
@@ -949,17 +964,22 @@ export function myHome(db, now, actor) {
   }
   // Getting started: four first steps, each read from what the person has really done.
   if (!actor.started_hidden_at) {
-    // An ambassador's first day (owner 2026-12-22): three small tasks. The wallet waits until there is something to pay.
-    const steps = actor.role === 'ambassador' ? [
-      ['tour', !!actor.tour_done_at],
-      ['share', !!one(db, 'select 1 from clicks where member_id = ?', actor.id)],
-      ['task', !!one(db, "select 1 from tasks where assignee_id = ? and status in ('submitted','approved')", actor.id)],
-    ] : [
-      ['wallet', !!actor.payout_wallet],
-      ['task', !!one(db, "select 1 from tasks where assignee_id = ? and status in ('submitted','approved')", actor.id)],
-      ['listing', !!one(db, "select 1 from tasks where assignee_id = ? and template = 'listing'", actor.id)],
-      ['share', !!one(db, 'select 1 from clicks where member_id = ?', actor.id)],
-    ]
+    // Each role starts with its own first day (owner 2026-12-22), and every one ends with a practice task. An
+    // ambassador's wallet waits until there is something to pay.
+    const did = (sql) => !!one(db, sql, actor.id)
+    const STEP = {
+      tour: () => !!actor.tour_done_at,
+      share: () => did('select 1 from clicks where member_id = ?'),
+      task: () => did("select 1 from tasks where assignee_id = ? and status in ('submitted','approved') and coalesce(period, '') != 'practice'"),
+      wallet: () => !!actor.payout_wallet,
+      listing: () => did("select 1 from tasks where assignee_id = ? and template = 'listing'"),
+      seofix: () => did("select 1 from tasks where assignee_id = ? and template = 'seo_fix'"),
+      routines: () => did("select 1 from audit where actor_id = ? and action like 'routine.%'") || did("select 1 from audit where actor_id = ? and action = 'backlog.on'"),
+      invite: () => did("select 1 from members where id != ? and status != 'removed'"),
+      review: () => did("select 1 from tasks where decided_by = ? and assignee_id != decided_by"),
+      practice: () => did("select 1 from tasks where assignee_id = ? and period = 'practice' and status = 'approved'"),
+    }
+    const steps = FIRST_DAY[actor.role].map((k) => [k, STEP[k]()])
     if (steps.some(([, ok]) => !ok)) out.started = Object.fromEntries(steps)
   }
   for (const t of all(db, 'select status, due_at from tasks where assignee_id = ? and closed_at is null', actor.id)) {

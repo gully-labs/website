@@ -271,7 +271,10 @@ export async function runChecks(db, now, { award, audit, ids = null, fetchImpl, 
         }
         if (fresh.status === 'submitted' && fresh.task_id) {
           const t = t0
-          if (t && t.status === 'submitted') {
+          if (t && t.status === 'submitted' && t.period === 'launch') {
+            // the site shows it; a launch task still waits for the owner's yes (decideTask pays it then)
+            run(db, "update tasks set verify_kind = 'listing', verify_state = 'needs_review', verify_note = 'The listing is live on the site. The owner approves it next.', verify_at = ? where id = ?", now, t.id)
+          } else if (t && t.status === 'submitted') {
             run(db, "update tasks set status = 'approved', decided_by = null, decided_at = ?, reject_reason = null, verify_kind = 'listing', verify_state = 'verified', verify_note = ?, verify_at = ?, verified_at = ? where id = ?", now, c.note, now, now, t.id)
             run(db, "update listings set status = 'live' where id = ?", l.id)
             if (t.assignee_id) award(db, now, t.assignee_id, 'listing', `task:${t.id}`)

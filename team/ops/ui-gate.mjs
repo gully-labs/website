@@ -28,8 +28,8 @@ const OUT = arg('--out', '/out')
 const ONLY = arg('--only', '') ? new Set(arg('--only').split(',')) : null
 fs.mkdirSync(OUT, { recursive: true })
 const SCREENS = {
-  owner: [['today', '/'], ['tasks', '/tasks'], ['review', '/tasks/review'], ['open', '/tasks/open'], ['routines', '/routines'], ['listings', '/listings'], ['posts', '/posts'], ['share-owner', '/share'], ['seo', '/seo'], ['people', '/people'], ['applications', '/applications'], ['payruns', '/payouts'], ['payrun', '/payouts/1'], ['accounting', '/accounting'], ['register', '/accounting/register'], ['settings', '/settings'], ['brand', '/brand'], ['brand-rh', '/brand/routerhouse'], ['brand-gc', '/brand/gullycore?kind=banner'], ['week', '/week'], ['pay', '/pay'], ['claims-owner', '/claims'], ['audit', '/audit'], ['terms', '/terms'], ['me-owner', '/me']],
-  amb: [['amb-today', '/'], ['amb-tasks', '/tasks'], ['amb-open', '/tasks/open'], ['points', '/points'], ['claims', '/claims'], ['share', '/share'], ['amb-week', '/week'], ['amb-brand', '/brand/gullycore'], ['me', '/me']],
+  owner: [['today', '/'], ['tasks', '/tasks'], ['how', '/how'], ['review', '/tasks/review'], ['open', '/tasks/open'], ['routines', '/routines'], ['listings', '/listings'], ['posts', '/posts'], ['share-owner', '/share'], ['seo', '/seo'], ['people', '/people'], ['applications', '/applications'], ['payruns', '/payouts'], ['payrun', '/payouts/1'], ['accounting', '/accounting'], ['register', '/accounting/register'], ['settings', '/settings'], ['brand', '/brand'], ['brand-rh', '/brand/routerhouse'], ['brand-gc', '/brand/gullycore?kind=banner'], ['week', '/week'], ['pay', '/pay'], ['claims-owner', '/claims'], ['audit', '/audit'], ['terms', '/terms'], ['me-owner', '/me']],
+  amb: [['amb-today', '/'], ['amb-tasks', '/tasks'], ['amb-how', '/how'], ['amb-open', '/tasks/open'], ['points', '/points'], ['claims', '/claims'], ['share', '/share'], ['amb-week', '/week'], ['amb-brand', '/brand/gullycore'], ['me', '/me']],
   staff: [['staff-today', '/'], ['staff-open', '/tasks/open'], ['staff-week', '/week'], ['staff-me', '/me']],
 }
 const VIEWS = { 360: 740, 390: 844, 768: 1024, 1024: 768, 1440: 900, 1920: 912 }
@@ -194,15 +194,20 @@ async function tourCheck(who) {
   const dlg = await page.waitForSelector('dialog.tour[open]', { timeout: 8000 }).catch(() => null)
   if (!dlg) return fails.push(`${cur}: the tour did not open on first sign-in`)
   let steps = 0
+  const paths = new Set()
   for (; steps < 8; steps++) {
     if (!(await page.$('dialog.tour[open]'))) break
     const focused = await page.evaluate(() => document.activeElement?.matches('[data-tnext]'))
     if (!focused) fails.push(`${cur}: step ${steps + 1}: Next does not have the keyboard focus`)
     if (steps === 1) await page.screenshot({ path: `${OUT}/${who}-tour-1440.jpg`, type: 'jpeg', quality: 72, scale: 'css' })
+    // each step stands on its own screen, with the part it talks about outlined
+    await page.waitForSelector('main .tour-hi', { timeout: 8000 }).catch(() => fails.push(`${cur}: step ${steps + 1} outlines nothing on ${new URL(page.url()).pathname}`))
+    paths.add(new URL(page.url()).pathname)
     await page.keyboard.press('Enter')
     await page.waitForTimeout(120)
   }
   if (steps !== 5) fails.push(`${cur}: ${steps} steps by keyboard, expected 5`)
+  if (paths.size !== 5) fails.push(`${cur}: the tour visited ${[...paths].join(', ')}, expected five screens`)
   await page.waitForTimeout(300)
   await page.goto(BASE + '/', { waitUntil: 'load' })
   await page.waitForTimeout(800)

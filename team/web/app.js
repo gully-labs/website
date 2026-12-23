@@ -86,7 +86,7 @@ document.addEventListener('click', (e) => {
 // Grouped menu: Work, Pay, Admin (owner and leads only, by role), Help. Me, theme and sign-out sit in the rail footer.
 const NAV = [
   ['Work', [['home', '/', 'Today', 'house'], ['tasks', '/tasks', 'Tasks', 'circle-check'], ['listings', '/listings', 'Listings', 'globe'], ['posts', '/posts', 'Forum posts', 'message-circle'], ['share', '/share', 'Share kit', 'share-2'], ['seo', '/seo', 'SEO', 'search']]],
-  ['Team', [['week', '/week', 'Weekly', 'chart-bar'], ['brand', '/brand', 'Brand library', 'package']]],
+  ['Team', [['week', '/week', 'Weekly', 'chart-bar'], ['brand', '/brand', 'Brand library', 'package'], ['how', '/how', 'How to', 'info']]],
   ['Pay', [['points', '/points', 'Points and pay', 'coins'], ['claims', '/claims', 'Claim payouts', 'gift'], ['pay', '/pay', 'Pay settings', 'sliders-horizontal']]],
   ['Admin', [['people', '/people', 'People', 'users'], ['applications', '/applications', 'Applications', 'badge-check'], ['routines', '/routines', 'Routines', 'calendar'], ['payouts', '/payouts', 'Pay runs', 'wallet'], ['accounting', '/accounting', 'Accounting', 'receipt'], ['settings', '/settings', 'Settings', 'settings'], ['audit', '/audit', 'Audit log', 'shield-check']]],
   ['Help', [['terms', '/terms', 'Ambassador terms', 'book-open'], ['help', 'mailto:team@gullylabs.xyz', 'Help', 'mail']]],
@@ -521,14 +521,14 @@ function dayCard(home) {
   const rows = d.list.map((t) => (t.status === 'open' || t.status === 'rejected' ? taskRow(t) : `<button class="item isdone" data-task="${t.id}"><span class="ic ok">${ic('check')}</span><span><span class="t">${esc(t.title)}</span><span class="s">${pmark(t.product)}${esc(product(t.product).name)}</span></span>${chip(t.status)}</button>`))
   const left = d.total - d.done
   return `<div class="card day" data-live><div class="sw-head">${ring(d.done, d.total)}<div class="grow"><h2>Your day</h2><p class="hint">${!d.total ? 'Tasks you take show here.' : left ? `${left} left${d.minutesLeft ? `, about ${d.minutesLeft} minutes` : ''}.` : 'All sent in.'}</p></div><span class="chip ${home.streak ? 'warn' : ''}">${ic('flame')}${home.streak ? `${home.streak} ${home.streak === 1 ? 'day' : 'days'} in a row` : 'No streak yet'}</span></div>
-  ${rows.length ? `${left ? dayline(d.list) : ''}<div class="list">${rows.slice(0, 12).join('')}</div>` : ''}${d.week.length ? `<h3>${ic('calendar')}Later this week</h3><div class="list">${d.week.slice(0, 6).map(taskRow).join('')}</div>` : ''}
+  ${rows.length ? `${left ? dayline(d.list) : ''}<div class="list">${rows.slice(0, 12).join('')}</div>` : ''}${d.week.length ? `<h3>${ic('calendar')}Coming up</h3><div class="list">${d.week.slice(0, 6).map(taskRow).join('')}</div>` : ''}
   ${d.openToday + d.openWeek && !d.suggest.length ? `<a class="btn sm" href="/tasks/open" data-link>${ic('search')}${d.openToday} open today, ${d.openWeek} this week</a>` : ''}</div>`
 }
 function nextUp(next, home) {
   const d = home.day
   // Today's own work is done, or nothing taken yet: what to take next, right here, never an empty page.
   if (!next && d.suggest.length)
-    return `<section class="card next" aria-labelledby="nx-h"><div class="row"><h2 id="nx-h">${d.total ? 'Done for today. Want one more' : 'Pick your first task for today'}</h2><a class="btn sm sp" href="/tasks/open" data-link>${ic('arrow-right')}All ${d.openToday + d.openWeek} open</a></div><div class="list">${d.suggest.map(takeRow).join('')}</div></section>`
+    return `<section class="card next" aria-labelledby="nx-h"><div class="row"><h2 id="nx-h">${d.total ? 'Done for today. Want one more' : 'Pick your first task for today'}</h2><a class="btn sm sp" href="/tasks/open" data-link>${ic('arrow-right')}All ${d.openToday + d.openWeek + d.openLaunch} open</a></div><div class="list">${d.suggest.map(takeRow).join('')}</div></section>`
   // Nothing due: one slim strip with the way to find work, never a tall empty card.
   if (!next)
     return `<section class="card next slim" aria-labelledby="nx-h">${art()}<div class="grow"><h2 id="nx-h">${d.total ? 'Done for today' : 'Nothing waiting on you'}</h2><p class="hint">New tasks come at midnight Pacific. ${state.areas.listings ? 'A listing is always there to do.' : 'A forum answer is always there to do.'}</p></div>${alwaysOn('pri')}</section>`
@@ -570,61 +570,107 @@ function sparkSvg(vals, label) {
   const pts = vals.map((v, i) => `${((i / Math.max(1, vals.length - 1)) * (w - 4) + 2).toFixed(1)},${(22 - (v / hi) * 18).toFixed(1)}`).join(' ')
   return `<svg class="spk" viewBox="0 0 ${w} 24" width="${w}" height="24" role="img" aria-label="${esc(label)}, last ${vals.length} days: ${vals.join(', ')}"><polyline points="${pts}" fill="none" stroke="var(--gl-series-1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pts.split(' ').pop().split(',')[0]}" cy="${pts.split(' ').pop().split(',')[1]}" r="2.5" fill="var(--gl-series-1)"/></svg>`
 }
-// Getting started: the first four things, each ticked from what the person really did. Hidden once done or dismissed.
+// Your first day: a different start for each role (core.mjs FIRST_DAY), each step ticked from what the person really did,
+// and a practice task at the end. Hidden once done or dismissed.
+const FIRST = {
+  tour: ['Take the two-minute tour', '', 'play'],
+  share: ['Open your own link once', '/share', 'share-2'],
+  task: ['Send in your first task', '/tasks/open', 'circle-check'],
+  wallet: ['Prove your payout wallet', '/me#wallet', 'wallet'],
+  listing: ['Take your first listing', '/listings', 'globe'],
+  seofix: ['Take your first SEO fix', '/tasks/open', 'search'],
+  routines: ["Press Make today's tasks now", '/routines', 'refresh-cw'],
+  invite: ['Invite your first person', '/people', 'users'],
+  review: ['Review the first work sent in', '/tasks/review', 'eye'],
+  practice: ['Finish with a practice task', '', 'pencil'],
+}
 function started(st) {
   if (!st) return ''
-  const first = state.me.role === 'ambassador'
-  const items = first ? [
-    ['tour', 'Take the two-minute tour', '#tour', 'play'],
-    ['share', 'Open your own link once', '/share', 'share-2'],
-    ['task', 'Send in your first task', '/tasks', 'circle-check'],
-  ] : [
-    ['wallet', 'Prove your payout wallet', '/me#wallet', 'wallet'],
-    ['task', 'Send in your first task', '/tasks/open', 'circle-check'],
-    ...(state.areas.listings ? [['listing', 'Take your first listing', '/listings', 'globe']] : []),
-    ['share', 'Share your own link', '/share', 'share-2'],
-  ]
-  const done = items.filter(([k]) => st[k]).length
-  return `<section class="card started" aria-labelledby="gs-h"><div class="sw-head">${ring(done, items.length)}<div class="grow"><h2 id="gs-h">${first ? 'Your first day' : 'Getting started'}</h2><p class="hint">${items.length - done} left. Each one ticks itself when you do it.</p></div>${first ? '' : `<button class="btn sm" data-tour>${ic('play')}Take the tour</button>`}<button class="icon-btn" data-hidestarted aria-label="Hide getting started" title="Hide">${ic('x')}</button></div>
-  <div class="gs">${items.map(([k, label, href, icon]) => `<a class="gsi ${st[k] ? 'ok' : ''}" href="${href}" ${k === 'tour' ? 'data-tour' : 'data-link'}><span class="ic">${ic(st[k] ? 'check' : icon)}</span><span>${label}</span></a>`).join('')}</div></section>`
+  const keys = Object.keys(st)
+  const done = keys.filter((k) => st[k]).length
+  const item = (k) => {
+    const [label, href, icon] = FIRST[k]
+    const inner = `<span class="ic">${ic(st[k] ? 'check' : icon)}</span><span>${label}</span>`
+    return href ? `<a class="gsi ${st[k] ? 'ok' : ''}" href="${href}" data-link>${inner}</a>` : `<button type="button" class="gsi ${st[k] ? 'ok' : ''}" data-${k}>${inner}</button>`
+  }
+  return `<section class="card started" aria-labelledby="gs-h"><div class="sw-head">${ring(done, keys.length)}<div class="grow"><h2 id="gs-h">Your first day</h2><p class="hint">${keys.length - done} left. Each one ticks itself when you do it.</p></div><button class="icon-btn" data-hidestarted aria-label="Hide your first day" title="Hide">${ic('x')}</button></div>
+  <div class="gs">${keys.map(item).join('')}</div></section>`
 }
-// The first sign-in tour: five short steps over the real menu, skippable, never again unless started from Help.
+// The tour: five steps, each on the real screen it talks about, with that part outlined. It opens by itself on the first
+// sign-in, can be skipped at any step (Escape too), and starts again from Help on Me or from How to.
 const TOUR = () => [
-  ['house', 'Today', 'Your next task, your day and what the team got done this week. Start here each day.', '/'],
-  ['circle-check', 'Tasks', 'Take open work, send the link when it is done, and see what is waiting for review.', '/tasks'],
-  state.areas.listings ? ['globe', 'Listings', 'Pick a site, press Start, copy the ready kit. Paste your listing link and the portal checks it for you.', '/listings'] : ['message-circle', 'Forum posts', 'Approved texts, ready to copy. Each text goes on one site once.', '/posts'],
-  ['share-2', 'Share kit', 'Your own links and the approved banners. Clicks and sign-ups through your links count to you.', '/share'],
-  ['wallet', 'Me', 'Prove your payout wallet with a free signature. Help and this tour are in the menu and on Me.', '/me'],
+  ['house', 'Today', 'Your next task and your day are here. The ring fills as you send work in.', '/', '.card.next'],
+  ['circle-check', 'Take a task', 'Each row shows the time it takes and when it is due. Press Take it and it is yours.', '/tasks/open', '.tg, .list'],
+  ['info', 'Do it', 'Every kind of work has a card: the steps, a good example, and what gets sent back.', '/how', '.hc'],
+  ['upload', 'Send proof', 'Open your task under Mine and send the link, screenshot or note. A lead reads it and answers.', '/tasks', '.tabs'],
+  state.areas.points ? ['coins', 'Points', 'Approved work can earn points. They wait out a hold, then count towards the monthly run.', '/points', '.card'] : ['wallet', 'Your pay', 'You have a monthly amount in place of points. Prove your payout wallet here.', '/me', '#wallet'],
 ]
+let tourFrom = null
+const tourMark = (sel) => {
+  $$('.tour-hi').forEach((x) => x.classList.remove('tour-hi'))
+  const el = sel && $(`main ${sel.replaceAll(', ', ', main ')}`)
+  if (!el) return
+  el.classList.add('tour-hi')
+  el.scrollIntoView({ block: 'start', behavior: 'instant' })
+  window.scrollBy({ top: -84, behavior: 'instant' })
+}
 function tour(i = 0) {
   const steps = TOUR()
-  const [icon, title, text, href] = steps[i]
-  $$('.tour-hi').forEach((x) => x.classList.remove('tour-hi'))
-  $$(`.rail .nav a[href="${href}"], .tabbar a[href="${href}"]`).forEach((x) => x.classList.add('tour-hi'))
-  const d = dialog(`${ic(icon)}${title}`, `<p class="tour-t">${text}</p><div class="tour-dots" aria-label="Step ${i + 1} of ${steps.length}">${steps.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`, `<button class="btn" data-tskip>Skip the tour</button><span class="sp"></span>${i ? `<button class="btn" data-tprev>${ic('arrow-left')}Back</button>` : ''}<button class="btn pri" data-tnext>${i === steps.length - 1 ? `${ic('check')}Done` : `${ic('arrow-right')}Next`}</button>`)
+  const [icon, title, text, path, sel] = steps[i]
+  if (i === 0 && tourFrom == null) tourFrom = location.pathname + location.search + location.hash
+  const d = dialog(`${ic(icon)}${title}`, `<p class="tour-t">${text}</p><div class="tour-dots" role="img" aria-label="Step ${i + 1} of ${steps.length}">${steps.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`, `<button class="btn" data-tskip>Skip the tour</button><span class="sp"></span>${i ? `<button class="btn" data-tprev>${ic('arrow-left')}Back</button>` : ''}<button class="btn pri" data-tnext>${i === steps.length - 1 ? `${ic('check')}Done` : `${ic('arrow-right')}Next`}</button>`)
   d.classList.add('tour')
+  d.dataset.step = i
   $('[data-tnext]', d).focus()
+  const here = () => d.open && d.dataset.step === String(i)
+  if (location.pathname === path && $('main h1')) tourMark(sel)
+  else {
+    history.replaceState(null, '', path)
+    render().then(() => here() && tourMark(sel))
+  }
   const finish = () => {
-    $$('.tour-hi').forEach((x) => x.classList.remove('tour-hi'))
+    tourMark('')
     d.classList.remove('tour')
+    delete d.dataset.step
     state.me.tourDone = true
-    api('/api/me/onboarding', { tour: true }).then(() => location.pathname === '/' && render(), () => {}) // the first-day list ticks it at once
+    history.replaceState(null, '', tourFrom ?? '/')
+    tourFrom = null
+    // the first-day list ticks it at once
+    api('/api/me/onboarding', { tour: true }).catch(() => {}).then(() => render()).then(() => window.scrollTo(0, 0))
   }
   d.addEventListener('close', finish, { once: true })
   d.onclick = (ev) => {
     if (ev.target.closest('[data-tskip]')) return d.close()
-    if (ev.target.closest('[data-tprev]')) return (d.removeEventListener('close', finish), tour(i - 1))
-    if (ev.target.closest('[data-tnext]')) {
-      if (i === steps.length - 1) return d.close()
-      d.removeEventListener('close', finish)
-      tour(i + 1)
-    }
+    const to = ev.target.closest('[data-tprev]') ? i - 1 : ev.target.closest('[data-tnext]') ? i + 1 : null
+    if (to == null) return
+    if (to === steps.length) return d.close()
+    d.removeEventListener('close', finish)
+    tour(to)
   }
 }
-document.addEventListener('click', (e) => {
+document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-tour]')) return ($('#more')?.classList.remove('on'), tour(0))
   if (e.target.closest('[data-hidestarted]')) return act(() => api('/api/me/onboarding', { hideStarted: true }), 'Hidden. The tour stays in Help.', render)
+  if (e.target.closest('[data-practice]')) {
+    const o = await act(() => api('/api/practice', {}))
+    if (o) openTask(o.id)
+  }
+  const h = e.target.closest('[data-how]')
+  if (h) {
+    e.preventDefault()
+    closeDialog()
+    go(h.getAttribute('href'))
+  }
 })
+/* ------------------------------------------------------------------ how to */
+async function pageHow() {
+  const d = await api('/api/howto')
+  const card = (g) => `<section class="card hc" id="${g.id}" aria-labelledby="h-${g.id}"><h2 id="h-${g.id}">${ic(g.icon)}${esc(g.title)}<span class="chip sp">${ic('clock')}${esc(g.minutes)}</span></h2><ol class="todo">${g.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><h3>${ic('check')}A good one</h3><blockquote>${esc(g.good)}</blockquote><h3>${ic('x')}What comes back</h3><ul class="nos">${g.bad.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`
+  return `${head('How to', 'One card for each kind of work.', `<button class="btn" data-practice>${ic('pencil')}Practice task</button><button class="btn" data-tour>${ic('play')}Take the tour</button>`)}
+  <div class="stack"><section class="card" aria-labelledby="hr-h"><h2 id="hr-h">${ic('shield-check')}The rules</h2><div class="hrules">${d.rules.map((r) => `<div><span class="ic">${ic(r.icon)}</span><span><b>${esc(r.title)}</b><small>${esc(r.text)}</small></span></div>`).join('')}</div></section>
+  <nav class="hjump" aria-label="Kinds of work">${d.cards.map((g) => `<a class="btn sm" href="/how#${g.id}" data-how>${ic(g.icon)}${esc(g.title)}</a>`).join('')}</nav>
+  <div class="grid g2 hgrid">${d.cards.map(card).join('')}</div></div>`
+}
 async function pageHome() {
   const [home, tasks] = await Promise.all([api('/api/home'), api('/api/tasks')])
   state.badges = { toReview: home.toReview, payoutsWaiting: home.payoutsWaiting, applications: home.applicationsWaiting }
@@ -643,7 +689,7 @@ async function pageHome() {
   ${dayCard(home)}
   ${started(home.started)}
   <div class="grid g4 tiles">
-    ${tile('search', 'Open to take', home.day.openToday + home.day.openWeek, `${home.day.openToday} for today, ${home.day.openWeek} for the week`)}
+    ${tile('search', 'Open to take', home.day.openToday + home.day.openWeek + home.day.openLaunch, `${home.day.openToday} today, ${home.day.openWeek} this week${home.day.openLaunch ? `, ${home.day.openLaunch} for launch` : ''}`)}
     ${tile('eye', 'In review', home.tasks.submitted, home.tasks.submitted ? 'Waiting for a reviewer' : 'Nothing sent for review')}
     ${tile('circle-alert', 'Overdue', home.tasks.overdue, home.tasks.overdue ? 'Finish or send these first' : 'Nothing is late')}
     ${tile(amb ? 'coins' : 'circle-check', amb ? 'Points this week' : 'Approved this week', weekTotal, amb ? `${home.balance?.total ?? 0} points in total` : weekTotal ? 'Last 7 days' : 'None in the last 7 days', home.week)}
@@ -699,7 +745,7 @@ async function pageTasks(sub) {
   const list = tasks.filter((x) => !type || x.template === type)
   const rows = list.map(taskRow)
   if (scope === 'open' && list.length) {
-    const G = [['Today', 'sun', (x) => x.routine?.period === 'day'], ['This week', 'calendar', (x) => x.routine?.period === 'week'], ['Any time', 'layers', (x) => !x.routine]]
+    const G = [['Today', 'sun', (x) => x.routine?.period === 'day'], ['This week', 'calendar', (x) => x.routine?.period === 'week'], ['Launch work', 'rocket', (x) => x.routine?.period === 'launch'], ['Any time', 'layers', (x) => !x.routine]]
     const cards = G.map(([label, icon, f]) => {
       const g = list.filter(f)
       if (!g.length) return ''
@@ -742,12 +788,14 @@ async function openTask(id) {
   }
   const body = `<div class="stack">${stepper(t)}
     <div class="row">${chip(t.status)}<span class="chip">${ic(ti)}${tl}</span>${t.routine?.minutes ? `<span class="chip">${ic('clock')}${t.routine.minutes} min</span>` : ''}${pchip(t.product)}${t.site ? `<span class="chip">${ic('globe')}${esc(t.site)}</span>` : ''}${t.dueAt ? `<span class="chip ${t.overdue ? 'bad' : ''}">${ic('calendar')}Due ${fmtTime(t.dueAt)}</span>` : ''}</div>
-    ${steps}${text}${xNote}
+    ${steps}${text}${xNote}${t.practice ? '<p class="hint">This one is for practice. It earns no points and nobody has to review it.</p>' : ''}
+    ${t.guide ? `<a class="btn sm howl" href="/how#${t.guide}" data-how>${ic('info')}How to do this, with an example</a>` : ''}
     ${verifyNote(t)}
     ${t.rejectReason ? `<div class="note warn">${ic('circle-alert')}<div><b>Sent back.</b> ${esc(t.rejectReason)}</div></div>` : ''}
     ${isChain && t.onchain?.chains?.length ? `<p class="hint row" style="gap:6px;align-items:flex-start">${ic('link')}<span>Runs on ${t.onchain.chains.map((c) => esc(c.name)).join(', ')}. Use the wallet you proved on Me.</span></p>` : ''}
     ${(t.proofUrl || t.proofNote || t.proofFile) && !isChain ? `<div><b>Proof</b>${t.proofUrl ? `<div class="copy"><a href="${esc(t.proofUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.proofUrl)}</a></div>` : ''}${t.proofNote ? `<p class="muted">${esc(t.proofNote)}</p>` : ''}${t.proofFile ? `<a href="${t.proofFile}" target="_blank" rel="noopener"><img src="${t.proofFile}" alt="Proof screenshot" style="max-width:100%;border-radius:var(--r-m);border:1px solid var(--line);margin-top:8px"></a>` : ''}</div>` : ''}
     ${canProof && isChain ? `<div class="form" id="proof"><label class="f">${esc(t.onchain?.proofHint ?? 'Transaction hash')}<input name="url" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…" required><span class="hint">Paste the hash or the explorer link. The portal reads the chain; screenshots do not count.</span></label><label class="f">Note<input name="note" maxlength="1000"></label></div>` : ''}
+    ${t.routine?.launch ? '<p class="hint">The owner reviews this one.</p>' : ''}
     ${canProof && !isChain && need !== 'link' ? `<div class="form" id="proof">${need === 'shot' ? `<label class="f">Screenshot<input name="file" type="file" accept="image/png,image/jpeg,image/webp" data-preview required><span class="hint">PNG, JPEG or WebP, 2 MB at most.</span></label><img class="preview" alt="Screenshot preview" hidden>` : ''}<label class="f">${need === 'shot' ? 'What you found' : 'What you did'}<textarea name="note" maxlength="1000" rows="4"></textarea></label><label class="f">Link, if there is one<input name="url" type="url" inputmode="url" placeholder="https://"></label>${tick}</div>` : ''}
     ${canProof && !isChain && need === 'link' ? `<div class="form" id="proof"><label class="f">${isPost ? 'Posted at' : 'Proof link'}<input name="url" type="url" inputmode="url" placeholder="https://" required></label><label class="f">Screenshot, if it helps<input name="file" type="file" accept="image/png,image/jpeg,image/webp" data-preview><span class="hint">PNG, JPEG or WebP, 2 MB at most.</span></label><img class="preview" alt="Screenshot preview" hidden><label class="f">Note<input name="note" maxlength="1000"></label>${tick}</div>` : ''}
     ${canReview ? `<label class="f" id="why">Reason, if you send it back<input name="reason" maxlength="500"></label>` : ''}
@@ -801,7 +849,7 @@ async function openTask(id) {
           r.onload = () => res(String(r.result).split(',')[1])
           r.readAsDataURL(file)
         })
-      await act(() => api(`/api/tasks/${id}/proof`, { url: f.url, note: f.note, file: b64, connection: f.connection === true }), (o) => (o.status === 'approved' && !o.check ? 'Done.' : null) ?? (o.onchain ? ({ verified: 'Verified on chain. A lead approves it next.', error: `Sent. ${o.check?.note ?? 'The chain is read again soon.'}`, failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] : null) ?? ({ holding: 'Checked. Held 7 days, then the points are paid.', verified: 'Checked and approved.', needs_review: 'Sent. A reviewer checks this one.', failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] ?? 'Sent. A lead reads it next.', doneReload)
+      await act(() => api(`/api/tasks/${id}/proof`, { url: f.url, note: f.note, file: b64, connection: f.connection === true }), (o) => (o.status === 'approved' && !o.check ? 'Done.' : null) ?? (o.onchain ? ({ verified: 'Verified on chain. A lead approves it next.', error: `Sent. ${o.check?.note ?? 'The chain is read again soon.'}`, failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] : null) ?? ({ holding: 'Checked. Held 7 days, then the points are paid.', verified: 'Checked and approved.', needs_review: 'Sent. A reviewer checks this one.', failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] ?? (t.routine?.launch ? 'Sent. The owner reads it next.' : 'Sent. A lead reads it next.'), doneReload)
     }
     b.disabled = false
   }
@@ -961,7 +1009,7 @@ async function openListing(id, at = null) {
   }
   const showCheck = (r) => {
     $('#lres', d).innerHTML = r.check ? checkNote({ ...r.check, at: Date.now() }) : ''
-    toast(r.check?.state === 'live' ? 'Live. The task is approved.' : r.check?.state === 'missing' ? 'Not there yet. It is checked again in a few hours.' : 'The site would not let us read it. A reviewer looks at it.', { kind: r.check?.state === 'live' ? 'good' : 'warning' })
+    toast(r.check?.state === 'live' ? 'Live. The site shows it.' : r.check?.state === 'missing' ? 'Not there yet. It is checked again in a few hours.' : 'The site would not let us read it. A reviewer looks at it.', { kind: r.check?.state === 'live' ? 'good' : 'warning' })
     render()
   }
   d.addEventListener('close', () => d.classList.remove('kit'), { once: true })
@@ -1120,6 +1168,7 @@ async function pageWeek() {
   <div class="grid kpis">${tile('circle-check', 'Tasks done', sum('tasksDone'), `${sum('verified')} checked by the portal`, w.daily)}${tile('globe', 'Listings live', sum('listingsLive'), 'Went live this week')}${tile('message-circle', 'Posts live', sum('postsLive'), sum('postsHolding') ? `${sum('postsHolding')} held for the 7-day check` : 'Checked and still up')}${tile('link', 'Clicks', sum('clicks'), typeof sign === 'number' ? `${sign} verified sign-ups` : 'Sign-ups not connected')}</div>
   <div class="grid split"><div class="stack">
     ${routineCard}
+    ${w.work ? workCard(w.work) : ''}
     <div class="card">${chart('c-wk', 'Tasks approved each day', w.daily, { height: 120, emptyLine: 'Nothing approved this week yet.' })}</div>
     <div class="card"><h2>${ic('users')}${mgr ? 'Who did what' : 'Your week'}</h2>${rows.length ? `<div class="scroll"><table class="wk"><thead><tr><th>Person</th><th class="num">Tasks</th><th class="num">Listings</th><th class="num">Posts</th><th class="num">Clicks</th><th class="num">Sign-ups</th><th class="num">Points</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('Nobody on the team yet.')}</div>
   </div><div class="stack">
@@ -1127,6 +1176,14 @@ async function pageWeek() {
     ${mgr ? `<div class="card"><h2>${ic('layers')}By product</h2>${prodCards.length ? `<div class="pws">${prodCards.join('')}</div>` : empty('No work for any product this week yet.')}</div>` : ''}
     <div class="card"><h2>${ic('info')}How it is counted</h2><ul class="plain"><li>Checked: the portal read the post or listing itself. By hand: a reviewer approved it.</li><li>X posts are read again after 7 days before their points are paid.</li><li>Sign-ups come from each product's own report${w.connected.length ? `: ${w.connected.map((x) => esc(product(x).name)).join(', ')}` : '; none is connected yet'}.</li></ul></div>
   </div></div>`
+}
+
+// Work per product, the last 7 days for every product in the registry. One with nothing in 7 days is a warning.
+function workCard(list) {
+  const top = Math.max(1, ...list.flatMap((x) => x.days))
+  const none = list.filter((x) => x.state === 'none').length
+  const row = (x) => `<li class="${x.state}"><span class="dl">${pchip(x.product)}</span><span class="wk" role="img" aria-label="Tasks made each day: ${x.days.join(', ')}">${x.days.map((n) => `<i style="height:${n ? 20 + (n / top) * 80 : 8}%" class="${n ? 'd' : ''}"></i>`).join('')}</span>${x.state === 'ok' ? `<span class="wn"><b class="mono">${x.made}</b> made, <b class="mono">${x.done}</b> done${x.missed ? `, <b class="mono late">${x.missed}</b> missed` : ''}</span>` : x.state === 'soon' ? '<span class="wn muted">First task comes this week</span>' : `<span class="wn"><span class="chip warn">${ic('circle-alert')}${x.last ? `Nothing since ${fmtDay(Date.parse(`${x.last}T12:00:00Z`))}` : 'No work yet'}</span></span>`}</li>`
+  return `<div class="card" id="work" data-live><h2>${ic('layers')}Work per product<span class="chip sp ${none ? 'warn' : 'good'}">${none ? `${none} with nothing in 7 days` : 'All have work'}</span></h2><ul class="wp">${list.slice(0, 12).map(row).join('')}</ul>${list.length > 12 ? `<div data-rest hidden><ul class="wp">${list.slice(12).map(row).join('')}</ul></div>` : ''}${moreBtn(list.length)}${none ? `<a class="btn sm" href="/routines" data-link>${ic('calendar')}Open Routines</a>` : ''}</div>`
 }
 
 /* -------------------------------------------------------------- routines */
@@ -1138,6 +1195,12 @@ const clockWord = (hm) => { const [h, m] = hm.split(':').map(Number); return `${
 const whenWord = (r) => `${r.days === 'daily' ? 'Every day' : r.days === 'weekdays' ? 'Monday to Friday' : `Every ${WDAYS[r.weekday - 1]}`}, by ${clockWord(r.dueTime)}`
 const routines = { list: [] }
 const plainTitle = (t) => t.replaceAll('{product}', 'each product').replaceAll('{site}', 'its site')
+// The launch backlog: off, it says what it would make; on, how far each product is.
+function backlogCard(b) {
+  const line = b.total ? `${b.done} done, ${b.review} waiting for your review, ${b.taken} taken, ${b.late} late.` : `${b.plan.tasks} tasks, about ${Math.round(b.plan.minutes / 60)} hours, deadlines over ${b.plan.weeks} weeks. Made once.`
+  const top = Math.max(1, ...b.products.map((x) => x.total))
+  return `<div class="card cov"><div class="sw-head">${ring(b.done, b.total || b.plan.tasks)}<div class="grow"><h2>Launch backlog</h2><p class="hint">${line}</p></div>${b.review ? `<a class="btn sm" href="/tasks/review" data-link>${ic('eye')}Review ${b.review}</a>` : ''}<label class="switch"><input type="checkbox" data-rbacklog ${b.on ? 'checked' : ''} aria-label="Launch backlog"><span>${b.on ? 'On' : 'Off'}</span></label></div>${b.products.length ? `<ul class="dm lb">${b.products.map((x) => `<li><span class="dl">${pchip(x.product)}</span><span class="db2" role="img" aria-label="${x.done} of ${x.total} done"><i class="d" style="width:${(x.done / top) * 100}%"></i><i class="o" style="width:${((x.total - x.done) / top) * 100}%"></i></span><span class="mono">${x.done}/${x.total}</span></li>`).join('')}</ul>` : ''}</div>`
+}
 async function pageRoutines() {
   const d = await api('/api/routines')
   routines.list = d.routines
@@ -1146,6 +1209,7 @@ async function pageRoutines() {
   const miss = d.coverage.missing
   return `${head('Routines', 'Each routine makes its tasks by itself, every day or every week.', `<button class="btn" data-rrun>${ic('refresh-cw')}Make today's tasks now</button><button class="btn pri" data-redit="new">${ic('plus')}New routine</button>`)}
   <div class="card cov" data-live><div class="sw-head">${ring(d.coverage.covered.length, d.products)}<div class="grow"><h2>Products in the next 7 days</h2><p class="hint">${miss.length ? `Nothing planned for ${miss.map((x) => esc(product(x).name)).join(', ')}. Switch on a routine that goes round all products.` : 'Every product gets at least one task.'}</p></div><label class="switch"><input type="checkbox" data-rremind ${d.reminders ? 'checked' : ''}><span>Morning list on Telegram, 8 AM${d.telegram ? '' : ' (bot not connected)'}</span></label></div></div>
+  ${backlogCard(d.backlog)}
   <div class="stack">${group('Every day', 'sun', d.routines.filter((r) => r.days !== 'weekly'), d.daily)}${group('Every week', 'calendar', d.routines.filter((r) => r.days === 'weekly'), d.weekly)}</div>`
 }
 async function editRoutine(id) {
@@ -1200,6 +1264,8 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('change', (e) => {
   const on = e.target.closest('[data-ron]')
   if (on) return act(() => api(`/api/routines/${on.dataset.ron}/on`, { on: on.checked }), on.checked ? 'On. Its next tasks come by themselves.' : 'Off. Tasks already on the list stay for today.', render)
+  const bl = e.target.closest('[data-rbacklog]')
+  if (bl) return act(() => api('/api/routines/backlog', { on: bl.checked }), (o) => (o.on ? `On. ${o.changed} tasks are open to take.` : `Off. ${o.changed} tasks nobody had taken are put away.`), render)
   const rm = e.target.closest('[data-rremind]')
   if (rm) act(() => api('/api/settings', { routine_reminders: rm.checked ? 1 : 0 }), rm.checked ? 'On. The list goes out at 8 AM Pacific.' : 'Off', render)
 })
@@ -1412,7 +1478,7 @@ async function pageMe() {
     <div class="card"><h2>${ic('shield-check')}Wallet history</h2>${hist.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>Wallet</th><th></th><th>Proof</th></tr></thead>${body12(hist)}</table></div>${moreBtn(hist.length)}` : empty('No wallet signed yet.')}</div>
   </div><div class="stack">
 <section class="card" id="xhandle"><div class="wc-h"><img src="/brand/marks/x-white.png" alt="" width="20" height="20" class="pmark on-dark"><img src="/brand/marks/x-black.png" alt="" width="20" height="20" class="pmark on-light"><h2>Your X handle</h2>${tip('Only posts from this handle count for your X tasks. One handle per person; it cannot change while a post is held.', 'About the X handle')}${m.xHandle ? `<span class="chip good sp">${ic('check')}@${esc(m.xHandle)}</span>` : `<span class="chip warn sp">${ic('circle-alert')}Not linked</span>`}</div><div class="row xh"><label class="f grow">Handle<input name="xhandle" value="${esc(m.xHandle ?? '')}" placeholder="@yourname" autocomplete="off" spellcheck="false"></label><button class="btn" data-xsave>${ic('check')}Save</button></div></section>
-    <div class="card"><h2>${ic('mail')}Help</h2><div class="list"><a class="item" href="mailto:team@gullylabs.xyz"><span class="ic">${ic('mail')}</span><span><span class="t">Ask the team</span><span class="s">team@gullylabs.xyz</span></span>${ic('arrow-right')}</a><button class="item" data-tour><span class="ic">${ic('play')}</span><span><span class="t">Take the tour</span><span class="s">Five steps over the menu</span></span>${ic('arrow-right')}</button><a class="item" href="mailto:team@gullylabs.xyz?subject=Team%20portal%3A%20problem"><span class="ic">${ic('circle-alert')}</span><span><span class="t">Report a problem</span><span class="s">Say what you did and what you saw</span></span>${ic('arrow-right')}</a></div></div>
+    <div class="card"><h2>${ic('mail')}Help</h2><div class="list"><a class="item" href="mailto:team@gullylabs.xyz"><span class="ic">${ic('mail')}</span><span><span class="t">Ask the team</span><span class="s">team@gullylabs.xyz</span></span>${ic('arrow-right')}</a><a class="item" href="/how" data-link><span class="ic">${ic('info')}</span><span><span class="t">How to</span><span class="s">One card for each kind of work</span></span>${ic('arrow-right')}</a><button class="item" data-tour><span class="ic">${ic('play')}</span><span><span class="t">Take the tour</span><span class="s">Five steps on the real screens</span></span>${ic('arrow-right')}</button><a class="item" href="mailto:team@gullylabs.xyz?subject=Team%20portal%3A%20problem"><span class="ic">${ic('circle-alert')}</span><span><span class="t">Report a problem</span><span class="s">Say what you did and what you saw</span></span>${ic('arrow-right')}</a></div></div>
     <div class="card stack"><h2>${ic('settings')}Look</h2>${themeSeg()}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div>
   </div></div>
   <div class="card" style="margin-top:12px"><h2>${ic('layers')}Everything here</h2><nav class="list navgrid" aria-label="All pages">${links}<a class="item" href="/terms" data-link><span class="ic">${ic('book-open')}</span><span class="t">Ambassador terms</span>${ic('arrow-right')}</a></nav></div>`
@@ -2124,7 +2190,7 @@ document.addEventListener('keydown', (e) => {
   const i = rows.indexOf(document.activeElement)
   rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === 'j' ? 1 : -1)))].focus()
 })
-const PAGES = { '': ['home', pageHome], tasks: ['tasks', pageTasks], listings: ['listings', pageListings], posts: ['posts', pagePosts], share: ['share', pageShare], brand: ['brand', pageBrand], week: ['week', pageWeek], pay: ['pay', pagePay], points: ['points', pagePoints], claims: ['claims', pageClaims], seo: ['seo', pageSeo], people: ['people', pagePeople], applications: ['applications', pageApplications], routines: ['routines', pageRoutines], me: ['me', pageMe], payouts: ['payouts', pagePayouts], accounting: ['accounting', pageAccounting], settings: ['settings', pageSettings], audit: ['audit', pageAudit], terms: ['home', pageTerms] }
+const PAGES = { '': ['home', pageHome], how: ['how', pageHow], tasks: ['tasks', pageTasks], listings: ['listings', pageListings], posts: ['posts', pagePosts], share: ['share', pageShare], brand: ['brand', pageBrand], week: ['week', pageWeek], pay: ['pay', pagePay], points: ['points', pagePoints], claims: ['claims', pageClaims], seo: ['seo', pageSeo], people: ['people', pagePeople], applications: ['applications', pageApplications], routines: ['routines', pageRoutines], me: ['me', pageMe], payouts: ['payouts', pagePayouts], accounting: ['accounting', pageAccounting], settings: ['settings', pageSettings], audit: ['audit', pageAudit], terms: ['home', pageTerms] }
 let renderSeq = 0
 async function render() {
   const seq = ++renderSeq
