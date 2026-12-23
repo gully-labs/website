@@ -85,6 +85,20 @@
     "developer": "https://docs.gullylabs.xyz"
    },
    "npm": true,
+   "packages": [
+    {
+     "name": "@gullylabs/widgets",
+     "version": "0.3.1",
+     "source": "https://github.com/gully-labs/sdk"
+    }
+   ],
+   "bots": [
+    {
+     "username": "GullyLabsBot",
+     "name": "Gully Labs",
+     "does": "Holder Map and Gully Security checks, Zayden answers, the Gully Labs Mini App"
+    }
+   ],
    "agentSkill": false,
    "mcp": null
   },
@@ -107,6 +121,38 @@
     "github": "https://github.com/gully-core/gully-core-sdk"
    },
    "npm": true,
+   "packages": [
+    {
+     "name": "@gullycore/sdk",
+     "version": "0.6.1",
+     "source": "https://github.com/gully-core/gully-core-sdk"
+    },
+    {
+     "name": "@gullycore/connect",
+     "version": "0.2.3",
+     "source": "https://github.com/gully-core/gully-core-sdk"
+    },
+    {
+     "name": "@gullycore/widgets",
+     "version": "0.4.2",
+     "source": "https://github.com/gully-core/gully-core-sdk"
+    },
+    {
+     "name": "@gullycore/create-app",
+     "version": "0.6.2",
+     "source": "https://github.com/gully-core/gully-core-sdk"
+    },
+    {
+     "name": "@gullycore/cli",
+     "version": "0.8.2",
+     "source": "https://github.com/gully-core/gully-core-sdk"
+    }
+   ],
+   "skill": {
+    "status": "live",
+    "install": "npx skills add docs.gullycore.xyz",
+    "page": "https://docs.gullycore.xyz/ai-agents/"
+   },
    "agentSkill": true,
    "mcp": null
   },
@@ -139,6 +185,11 @@
     "x": "https://x.com/Gully_Chain"
    },
    "npm": false,
+   "skill": {
+    "status": "prepared",
+    "install": "npx skills add docs.gullychain.xyz",
+    "page": "https://docs.gullychain.xyz/ai-agents/"
+   },
    "agentSkill": false,
    "mcp": null
   },
@@ -164,6 +215,25 @@
     "medium": "https://medium.com/@kre8"
    },
    "npm": true,
+   "packages": [
+    {
+     "name": "@kre8fun/embed",
+     "version": "0.2.0",
+     "source": "https://github.com/gully-labs/sdk"
+    },
+    {
+     "name": "@gullylabs/kre8-embed",
+     "version": "0.2.0",
+     "source": "https://github.com/gully-labs/sdk"
+    }
+   ],
+   "bots": [
+    {
+     "username": "kre8_bot",
+     "name": "kre8",
+     "does": "the one kre8 bot: alerts, launches, rewards, sign in; in groups buy alerts (/setup) and the holder gate (/gate)"
+    }
+   ],
    "agentSkill": false,
    "mcp": null
   },
@@ -195,6 +265,48 @@
     "bot": "https://t.me/OridenBot"
    },
    "npm": true,
+   "packages": [
+    {
+     "name": "@oriden/sdk",
+     "version": "0.4.1",
+     "source": "https://github.com/oridenhq/gully-id-sdk"
+    },
+    {
+     "name": "@oriden/wallet",
+     "version": "0.4.1",
+     "source": "https://github.com/oridenhq/gully-id-sdk"
+    },
+    {
+     "name": "@oriden/authjs",
+     "version": "0.1.1",
+     "source": "https://github.com/oridenhq/gully-id-sdk"
+    },
+    {
+     "name": "@gullylabs/id",
+     "version": "0.4.1",
+     "source": "https://github.com/oridenhq/gully-id-sdk"
+    },
+    {
+     "name": "@gullylabs/wallet",
+     "version": null,
+     "source": "https://github.com/oridenhq/gully-id-sdk"
+    },
+    {
+     "name": "create-oriden-app",
+     "version": null,
+     "source": "https://github.com/oridenhq/gully-id-sdk"
+    },
+    {
+     "name": "create-gully-app",
+     "version": null,
+     "source": "https://github.com/oridenhq/gully-id-sdk"
+    }
+   ],
+   "skill": {
+    "status": "live",
+    "install": "npx skills add docs.oriden.xyz",
+    "page": "https://docs.oriden.xyz/ai-agents"
+   },
    "agentSkill": true,
    "mcp": null
   },
@@ -217,6 +329,21 @@
     "telegram": "https://t.me/tendrahq"
    },
    "npm": true,
+   "packages": [
+    {
+     "name": "@tendra/pay",
+     "version": "0.2.1"
+    },
+    {
+     "name": "@gullylabs/pay",
+     "version": "0.2.1"
+    }
+   ],
+   "skill": {
+    "status": "live",
+    "install": "npx skills add docs.tendrahq.xyz",
+    "page": "https://docs.tendrahq.xyz/ai-agents"
+   },
    "agentSkill": true,
    "mcp": null
   },
@@ -259,6 +386,30 @@
     "developer": "https://docs.swoopads.xyz"
    },
    "npm": true,
+   "packages": [
+    {
+     "name": "@swoopads/sdk",
+     "version": "0.2.1",
+     "source": "https://github.com/gully-labs/sdk"
+    },
+    {
+     "name": "@gullylabs/ads",
+     "version": "0.2.1",
+     "source": "https://github.com/gully-labs/sdk"
+    }
+   ],
+   "skill": {
+    "status": "live",
+    "install": "npx skills add docs.swoopads.xyz",
+    "page": "https://docs.swoopads.xyz/ai-agents/"
+   },
+   "bots": [
+    {
+     "username": "SwoopAdsBot",
+     "name": "Swoop Ads",
+     "does": "prices, spots, your numbers and opt-in alerts by role; group setup for offers"
+    }
+   ],
    "agentSkill": true,
    "mcp": null
   },
@@ -310,6 +461,71 @@
     "tiktok": "https://www.tiktok.com/@askzayden"
    },
    "npm": true,
+   "packages": [
+    {
+     "name": "@askzayden/mcp",
+     "version": "0.4.1"
+    }
+   ],
+   "surfaces": [
+    {
+     "id": "web",
+     "status": "live",
+     "where": "askzayden.xyz"
+    },
+    {
+     "id": "phone",
+     "status": "live",
+     "where": "askzayden.xyz, Add to Home Screen"
+    },
+    {
+     "id": "mcp",
+     "status": "live",
+     "where": "mcp.askzayden.xyz"
+    },
+    {
+     "id": "lens",
+     "status": "stores",
+     "where": "Chrome Web Store, Edge Add-ons, Firefox Add-ons"
+    },
+    {
+     "id": "telegram",
+     "status": "live",
+     "where": "t.me/zaydenaibot"
+    },
+    {
+     "id": "discord",
+     "status": "opens",
+     "where": "Invite link from the Discord app"
+    },
+    {
+     "id": "api",
+     "status": "opens",
+     "where": "api.askzayden.xyz"
+    },
+    {
+     "id": "mobile",
+     "status": "stores",
+     "where": "App Store, Google Play"
+    },
+    {
+     "id": "desktop",
+     "status": "stores",
+     "where": "Windows, Mac"
+    }
+   ],
+   "skill": {
+    "status": "prepared",
+    "install": "npx skills add docs.askzayden.xyz",
+    "page": "https://docs.askzayden.xyz/ai-agents/"
+   },
+   "bots": [
+    {
+     "username": "zaydenaibot",
+     "name": "Zayden",
+     "does": "Straight answers about Gully Labs products, with the source"
+    }
+   ],
    "agentSkill": false,
    "mcp": "https://mcp.askzayden.xyz/healthz"
   },
@@ -330,6 +546,13 @@
    ],
    "links": {},
    "npm": true,
+   "packages": [
+    {
+     "name": "@gullylabs/security",
+     "version": "0.2.1",
+     "source": "https://github.com/gully-labs/sdk"
+    }
+   ],
    "agentSkill": false,
    "mcp": null
   },
@@ -455,6 +678,25 @@
     "developer": "https://docs.cairnfeeds.xyz"
    },
    "npm": false,
+   "packages": [
+    {
+     "name": "@cairnfeeds/sdk",
+     "version": null
+    },
+    {
+     "name": "@cairnfeeds/widgets",
+     "version": null
+    },
+    {
+     "name": "@cairnfeeds/contracts",
+     "version": null
+    }
+   ],
+   "skill": {
+    "status": "prepared",
+    "install": "npx skills add docs.cairnfeeds.xyz",
+    "page": "https://docs.cairnfeeds.xyz/ai-agents/"
+   },
    "agentSkill": false,
    "mcp": null
   },
@@ -499,6 +741,60 @@
     "status": "https://status.routerhouse.xyz"
    },
    "npm": true,
+   "packages": [
+    {
+     "name": "@routerhouse/sdk",
+     "version": "0.4.3",
+     "source": "https://github.com/routerhouse/routerhouse-sdk"
+    },
+    {
+     "name": "@routerhouse/mcp",
+     "version": "0.3.0",
+     "source": "https://github.com/routerhouse/routerhouse-sdk"
+    },
+    {
+     "name": "@routerhouse/react",
+     "version": "0.3.0",
+     "source": "https://github.com/routerhouse/routerhouse-sdk"
+    },
+    {
+     "name": "@routerhouse/widget",
+     "version": "0.3.0",
+     "source": "https://github.com/routerhouse/routerhouse-sdk"
+    },
+    {
+     "name": "@routerhouse/react-native",
+     "version": "0.3.0",
+     "source": "https://github.com/routerhouse/routerhouse-sdk"
+    },
+    {
+     "name": "routerhouse",
+     "version": "0.3.0",
+     "source": "https://github.com/routerhouse/routerhouse-sdk"
+    },
+    {
+     "name": "create-routerhouse",
+     "version": "0.3.0",
+     "source": "https://github.com/routerhouse/routerhouse-sdk"
+    },
+    {
+     "name": "@routerhouse/stealth",
+     "version": null,
+     "source": "https://github.com/routerhouse/routerhouse-sdk"
+    }
+   ],
+   "skill": {
+    "status": "live",
+    "install": "npx skills add docs.routerhouse.xyz",
+    "page": "https://docs.routerhouse.xyz/ai-agents/"
+   },
+   "bots": [
+    {
+     "username": "routerhousebot",
+     "name": "RouterHouse",
+     "does": "read-only quotes (route, venues compared, router fee, the least you get), chains, status, opt-in account alerts and the @Router_House channel posts; never signs or holds funds"
+    }
+   ],
    "agentSkill": true,
    "mcp": "https://mcp.routerhouse.xyz/"
   },

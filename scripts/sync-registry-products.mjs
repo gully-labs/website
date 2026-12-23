@@ -1,11 +1,13 @@
 // Refresh server/data/registry-products.json from the Gully registry (gully-ops origin/main stack/registry/products.json).
 // Run: node scripts/sync-registry-products.mjs <path to a gully-ops checkout> ; then npm run test:corporate.
+// (A path ending in .json is read as a saved copy of that file: no git, for a run without the network.)
 import fs from 'node:fs'
 import crypto from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 const ops = process.argv[2] || '../gully-ops'
-execFileSync('git', ['-C', ops, 'fetch', '-q', 'origin'])
-const raw = execFileSync('git', ['-C', ops, 'show', 'origin/main:stack/registry/products.json'])
+const saved = /\.json$/.test(ops)
+if (!saved) execFileSync('git', ['-C', ops, 'fetch', '-q', 'origin'])
+const raw = saved ? fs.readFileSync(ops) : execFileSync('git', ['-C', ops, 'show', 'origin/main:stack/registry/products.json'])
 const d = JSON.parse(raw.toString('utf8'))
 const out = {
   $comment: 'Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, status, site and docs hosts, renames, old names, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.',
@@ -41,6 +43,12 @@ const out = {
     liveChains: typeof p.chains === 'object' && p.chains ? Object.entries(p.chains).filter(([, v]) => v === 'live').map(([k]) => Number(k)).filter(Boolean).sort((x, y) => x - y) : [],
     links: Object.fromEntries(Object.entries({ app: p.domains?.app, developer: p.domains?.developer, ...(p.socials ?? {}) }).filter(([k, v]) => !k.startsWith('$') && typeof v === 'string' && /^https:\/\//.test(v))),
     npm: Array.isArray(p.npm) && p.npm.some((x) => x.published),
+    // for /downloads (server/downloads.mjs): every package with the version that is on npm (null = not published yet),
+    // the agent skill pack and the product's Telegram bots that are open (not retired, retiring or pending)
+    ...(Array.isArray(p.npm) && p.npm.length ? { packages: p.npm.map((x) => ({ name: x.package, version: x.published ?? null, ...(x.publicSource ? { source: x.publicSource } : {}) })) } : {}),
+    ...(Array.isArray(p.surfaces?.items) ? { surfaces: p.surfaces.items.map((x) => ({ id: x.id, status: x.status, where: x.where })) } : {}),
+    ...(p.agentSkill?.install ? { skill: { status: p.agentSkill.status, install: p.agentSkill.install, page: p.agentSkill.page } } : {}),
+    ...((p.bots ?? []).some((b) => !b.retired && !b.retiring && !b.pending) ? { bots: p.bots.filter((b) => !b.retired && !b.retiring && !b.pending).map((b) => ({ username: b.username, name: b.name, does: b.does })) } : {}),
     agentSkill: p.agentSkill?.status === 'live',
     mcp: (p.hosts ?? []).map((h) => h.url).find((u) => /^https:\/\/mcp\./.test(u ?? '')) ?? null,
   })),

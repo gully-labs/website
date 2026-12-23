@@ -34,6 +34,10 @@
 
 /* header: one line 1024-1920 */
 .lc .nav{position:sticky;top:0;z-index:20;background:var(--gl-head-bg,rgba(6,5,13,.84));backdrop-filter:blur(10px);border-bottom:1px solid var(--gl-line)}
+/* the shared site navigation (public/corp/gnav.css) draws its own list, menus and buttons inside the bar */
+.lc .gn-top ul.gn-nav,.lc .gn-top ul.gn-nav.nav{position:static;display:flex;background:none;backdrop-filter:none;border:0;gap:2px}
+.lc .gn-top .menu a,.lc .gn-top .menu a:hover{height:auto;border-radius:10px;font-weight:inherit}
+@media (max-width:1023px){.lc .gn-top ul.gn-nav{display:none}}
 .lc .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:14px;flex-wrap:nowrap;min-width:0}
 .lc .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;flex:none}
 .lc .brand img{display:block}

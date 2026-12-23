@@ -7,8 +7,12 @@
 //   fits         every menu, open, ends inside the window at 1280x720 .. 1920x1080 and at 125 % zoom; every row reachable
 //   dead-link    no link with href "#" (or none); every product once in the menu and once in the phone drawer, with its mark
 //   keyboard     Enter opens, arrows walk the rows, Escape closes and gives the focus back; a closed menu takes no focus
-//   stats        each Stats row shows its figure (in view, ringed) and closes the menu, on the stage and on phones
-//   phone        the Menu button opens the drawer, 44 px rows, Follow on X + Open app + theme, closes on a choice or Escape
+//   stats        each Live figures row shows its figure (in view, ringed) and closes the menu, on the stage and on phones
+//   phone        the Menu button opens the sheet (account actions, search, collapsed groups), 44 px rows, X + Open app + theme,
+//                closes on a choice or Escape
+// Since 2026-12-21 the header is the shared site navigation (server/site-nav.mjs): Products, Build, Tools, Company, Help and the
+// All panel (every product and page, with search). Products are listed once in All and once in the phone sheet; the
+// size limits of the menus are in scripts/test-menu-limits.mjs.
 //   touch        a tap opens a header menu and it stays open (no hover on touch screens)
 //   pages        (live only) /projects, /about, /services, /downloads: no "#" links, no link to a home section that is gone
 
@@ -28,6 +32,7 @@ const read = (page, id) => page.evaluate((id) => {
 const unreachable = (page, id) => page.evaluate((id) => {
   const m = document.getElementById(id), out = []
   for (const el of m.querySelectorAll('a,button')) {
+    if (el.closest('[hidden]')) continue
     el.scrollIntoView({ block: 'nearest' })
     const r = el.getBoundingClientRect(), box = m.getBoundingClientRect()
     if (r.top < Math.max(0, box.top) - 1 || r.bottom > Math.min(innerHeight, box.bottom) + 1 || r.left < -1 || r.right > innerWidth + 1) out.push(el.textContent.trim().slice(0, 24))
@@ -58,7 +63,7 @@ export async function navCheck(browser, base, { home = '/', pages = false, shots
     try {
       const page = await open(ctx)
       const ids = await page.$$eval('[data-menu]', (bs) => bs.filter((b) => b.getBoundingClientRect().width > 0).map((b) => b.dataset.menu))
-      if (ids.length < 3) bad(at, `header shows ${ids.length} menus, expected Products, Stats and Company`)
+      if (ids.length !== 6) bad(at, `header shows ${ids.length} menus, expected Products, Build, Tools, Company, Help and All`)
       for (const id of ids) {
         const btn = page.locator(`[data-menu="${id}"]`)
         const name = (await btn.innerText()).trim()
@@ -107,14 +112,14 @@ export async function navCheck(browser, base, { home = '/', pages = false, shots
       return {
         products: doc ? doc.products.map((p) => p.name) : null,
         dead: [...document.querySelectorAll('a')].filter((a) => !a.getAttribute('href') || a.getAttribute('href') === '#').map((a) => a.textContent.trim().slice(0, 30)),
-        menu: rows(document.getElementById('m1')), drawer: rows(document.getElementById('drawer')),
-        other: [...document.querySelectorAll('.menu:not(#m1) a,.menu:not(#m1) button')].map((el) => ({ t: el.textContent.trim().slice(0, 20), icon: !!el.querySelector('img,svg') })),
-        heads: [...document.querySelectorAll('#m1 h4, #drawer h3')].filter((h) => !h.querySelector('svg')).map((h) => h.textContent.trim()),
+        menu: rows(document.querySelector('.menu.gn-panel .gn-cols')), drawer: rows(document.querySelector('#drawer .gn-sheet-in')).filter((r) => r.t !== 'Ask Zayden' || r.icon),
+        other: [...document.querySelectorAll('.menu a,.menu button')].filter((el) => !el.closest('.gn-none')).map((el) => ({ t: el.textContent.trim().slice(0, 20), icon: !!el.querySelector('img,svg') })),
+        heads: [...document.querySelectorAll('.menu.gn-panel h4, #drawer h3')].filter((h) => !h.querySelector('svg')).map((h) => h.textContent.trim()),
         focusable: [...document.querySelectorAll('.menu:not(.open) a,.menu:not(.open) button')].filter((el) => getComputedStyle(el).visibility !== 'hidden').length,
       }
     })
     if (dom.dead.length) bad(at, `${dom.dead.length} dead links (href "#" or none): ${dom.dead.slice(0, 5).join(', ')}`)
-    for (const [where, rows] of [['Products menu', dom.menu], ['phone drawer', dom.drawer]]) {
+    for (const [where, rows] of [['All panel', dom.menu], ['phone sheet', dom.drawer]]) {
       for (const n of dom.products ?? []) { const c = rows.filter((r) => r.t === n).length; if (c !== 1) bad(at, `${where}: ${n} is listed ${c} times, expected once`) }
       const bare = rows.filter((r) => !r.icon || !r.img).map((r) => r.t)
       if (bare.length) bad(at, `${where}: rows without a loaded mark or icon: ${bare.slice(0, 5).join(', ')}`)
@@ -147,7 +152,7 @@ export async function navCheck(browser, base, { home = '/', pages = false, shots
 
     // Stats rows: each one shows its figure, ringed, and closes the menu
     const stats = await page.$$eval('.menu [data-goto]', (els) => els.map((e) => [e.closest('.menu').id, e.dataset.goto, e.textContent.trim().slice(0, 20)]))
-    if (!stats.length) bad(at, 'the Stats menu has no rows')
+    if (!stats.length) bad(at, 'the All panel has no Live figures rows')
     for (const [mid, key, label] of stats) {
       await page.locator(`[data-menu="${mid}"]`).click(); await settle(page)
       await page.locator(`#${mid} [data-goto="${key}"]`).click(); await page.waitForTimeout(450)
@@ -196,24 +201,34 @@ export async function navCheck(browser, base, { home = '/', pages = false, shots
       if (shots) await page.screenshot({ path: `${shots}/drawer-${w}x${h}.png` }).catch(() => {})
       const d = await page.evaluate(() => {
         const el = document.getElementById('drawer')
-        const rows = [...el.querySelectorAll('a,button')]
+        const rows = [...el.querySelectorAll('a,button')].filter((r) => !r.closest('.gn-none'))
+        const collapsed = rows.filter((r) => r.closest('.gn-body')).filter((r) => r.getBoundingClientRect().height > 0).length
+        // every group open, to measure its rows; then closed again, as the visitor finds it
+        const bodies = [...el.querySelectorAll('.gn-body')]
+        bodies.forEach((b) => { b.hidden = false })
+        const small = rows.filter((r) => { const b = r.getBoundingClientRect(); return b.height < 43.5 || b.width < 44 }).map((r) => r.textContent.trim().slice(0, 20))
+        bodies.forEach((b) => { b.hidden = true })
         return {
-          small: rows.filter((r) => { const b = r.getBoundingClientRect(); return b.height < 43.5 || b.width < 44 }).map((r) => r.textContent.trim().slice(0, 20)),
+          small, collapsed, search: !!el.querySelector('.gn-find input[type=search]'),
           x: rows.some((r) => /x\.com\/Gully_Labs/.test(r.href || '')), app: rows.some((r) => /^https:\/\/app\.gullylabs\.xyz\/?$/.test(r.href || '')),
-          theme: (() => { const t = document.querySelector('[data-theme-toggle]')?.getBoundingClientRect(); return !!t && t.width >= 44 && t.height >= 44 })(),
+          theme: (() => { const t = document.querySelector('[data-gn-theme], [data-theme-toggle]')?.getBoundingClientRect(); return !!t && t.width >= 44 && t.height >= 44 })(),
           sideways: document.documentElement.scrollWidth > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1,
           stats: rows.filter((r) => r.dataset.goto).map((r) => r.dataset.goto),
         }
       })
       if (d.small.length) bad(at, `drawer rows under 44 px: ${d.small.slice(0, 5).join(', ')}`)
+      if (d.collapsed) bad(at, `${d.collapsed} rows show before a group is opened: the sheet opens with its groups collapsed`)
+      if (!d.search) bad(at, 'the sheet has no search field')
+      const openGroup = async (sel) => { const id = await page.evaluate((sel) => document.querySelector(sel)?.closest('.gn-body')?.id ?? null, sel); if (id && (await page.evaluate((id) => document.getElementById(id).hidden, id))) { await page.locator(`[aria-controls="${id}"]`).tap(); await settle(page) } }
       if (!d.x) bad(at, 'the drawer has no Follow on X')
-      if (!d.app) bad(at, 'the drawer has no Open app')
+      if (!d.app) bad(at, 'the drawer has no Open app row')
       if (!d.theme) bad(at, 'no 44 px theme button on the phone header')
       if (d.sideways) bad(at, 'the open drawer scrolls sideways')
-      if (!d.stats.length) bad(at, 'the drawer has no Stats rows')
+      if (!d.stats.length) bad(at, 'the sheet has no Live figures rows')
       // a Stats row: the drawer closes and the figure is in view, ringed
       for (const key of d.stats) {
         if (!(await dr()).open) { await burger.tap(); await settle(page) }
+        await openGroup(`#drawer [data-goto="${key}"]`)
         await page.locator(`#drawer [data-goto="${key}"]`).tap(); await page.waitForTimeout(700)
         const r = await page.evaluate((key) => { const t = document.getElementById(key); if (!t) return null; const b = t.getBoundingClientRect(); return { in: b.top >= 60 && b.bottom <= innerHeight + 1 && b.width > 0, ring: t.classList.contains('flash') } }, key)
         if ((await dr()).open) bad(at, `Stats > ${key}: the drawer stays open over the page`)
@@ -223,7 +238,8 @@ export async function navCheck(browser, base, { home = '/', pages = false, shots
       // a product link: opens its site in a new tab and the drawer closes behind it
       await ctx.route(/^https:\/\/(?!gullylabs\.xyz)/, (r) => (r.request().isNavigationRequest() ? r.fulfill({ status: 200, contentType: 'text/html', body: '<title>ok</title>' }) : r.fallback()))
       if (!(await dr()).open) { await burger.tap(); await settle(page) }
-      const link = page.locator('#drawer a[target=_blank]').first()
+      await openGroup('#drawer .gn-body a[target=_blank]')
+      const link = page.locator('#drawer .gn-body a[target=_blank]').first()
       const [pop] = await Promise.all([ctx.waitForEvent('page', { timeout: 8000 }).catch(() => null), link.tap()])
       await pop?.close().catch(() => {})
       await settle(page)
@@ -235,7 +251,7 @@ export async function navCheck(browser, base, { home = '/', pages = false, shots
       if ((await dr()).open || !(await page.evaluate(() => document.activeElement?.hasAttribute('data-burger')))) bad(at, 'Escape does not close the drawer and give the focus back to Menu')
       // theme: Dark -> Light on a tap
       const t0 = await page.evaluate(() => document.documentElement.dataset.theme)
-      await page.locator('[data-theme-toggle]').tap(); await page.waitForTimeout(100)
+      await page.locator('[data-gn-theme], [data-theme-toggle]').first().tap(); await page.waitForTimeout(100)
       if ((await page.evaluate(() => document.documentElement.dataset.theme)) === t0) bad(at, 'the theme button does nothing')
     } catch (e) { bad(at, `check stopped: ${String(e.message ?? e).split('\n')[0].slice(0, 180)}`) }
     await ctx.close()

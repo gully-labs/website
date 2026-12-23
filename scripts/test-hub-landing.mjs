@@ -44,6 +44,7 @@ test('readings from live sources: each product gets its own figure', () => {
   assert.equal(R.chain.kpi.v, 1829, 'indexer head wins over the hub head')
   assert.equal(R.chain.series.rows.length, 24)
   assert.deepEqual([R.rpc.kpi.v, R.rpc.kpi.of], [6, 6])
+  assert.equal(R.holdermaps, undefined, 'HolderMaps is retired into Zayden: no node, no reading')
   assert.equal(R.security.kpi.v, 0, 'a real zero from the counter stays a zero')
   assert.equal(R.ai.state, 'up', 'Zayden is live (registry), no longer drawn as coming')
   assert.equal(R.ai.kpi, null)

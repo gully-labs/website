@@ -1,0 +1,48 @@
+{
+ "$comment": "Files a product ships outside npm (plugin and template zips), each with its sha256, keyed by registry product id. The registry does not carry files yet; when it does, scripts/sync-registry-products.mjs vendors them and this file goes. server/downloads.mjs shows a file only under a product the registry lists as not retired; scripts/test-downloads.mjs checks every entry (https, 64-hex sha256, a registry product).",
+ "files": {
+  "swoop": [
+   {
+    "id": "swoop-wp",
+    "platform": "wordpress",
+    "name": "Swoop Ads for WordPress",
+    "url": "https://docs.swoopads.xyz/downloads/swoop-ads-wordpress-0.2.0.zip",
+    "version": "0.2.0",
+    "sha256": "960ac2a68e41ad41373e4778dd9f9480b1f7677ea6a6d46e451a4153b6bfffaa",
+    "minOS": "5.8",
+    "summary": "Swoop Spots and Swoop Check (a free human check) on your WordPress site. Install from the zip.",
+    "docs": "https://docs.swoopads.xyz/plugins/"
+   },
+   {
+    "id": "swoop-shopify",
+    "platform": "shopify",
+    "name": "Swoop Ads for Shopify",
+    "url": "https://docs.swoopads.xyz/downloads/swoop-ads-shopify-extension-0.2.0.zip",
+    "version": "0.2.0",
+    "sha256": "f587a242b27c243b219e49d6fac4e843fc30f9ef7ac55b80eac232cc9ff09505",
+    "summary": "Theme extension for Shopify stores. Install from the zip.",
+    "docs": "https://docs.swoopads.xyz/plugins/"
+   },
+   {
+    "id": "swoop-gtm",
+    "platform": "gtm",
+    "name": "Tag Manager template and recipes",
+    "url": "https://docs.swoopads.xyz/downloads/swoop-ads-gtm-and-recipes-0.1.0.zip",
+    "version": "0.1.0",
+    "sha256": "da9c255e4f5be2055282b0b290225853f78b6f243a834bf5b4e9ad857cf6cae6",
+    "summary": "Google Tag Manager template plus Zapier and Make recipes.",
+    "docs": "https://docs.swoopads.xyz/plugins/"
+   },
+   {
+    "id": "swoop-verify",
+    "platform": "github",
+    "name": "Postback verifiers",
+    "url": "https://docs.swoopads.xyz/downloads/swoop-postback-verifiers-0.1.0.zip",
+    "version": "0.1.0",
+    "sha256": "cdb27b3cdb77bb0cbb6a39ce580ff8b9a8528971fbba3385e4d25cb8df7e83ef",
+    "summary": "Check Swoop postback signatures in PHP, Node and Python.",
+    "docs": "https://docs.swoopads.xyz/plugins/"
+   }
+  ]
+ }
+}

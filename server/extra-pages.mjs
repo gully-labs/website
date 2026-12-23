@@ -1,6 +1,7 @@
 // Three server-drawn pages on the Gully Labs page frame (landing.mjs header, footer, tokens, Light/Dark/System):
-//   /downloads  every Gully download from the shared downloads kit (gully-ops sites/_shared/downloads, vendored
-//               byte-identical in server/vendor/gully-downloads; hub manifest = server/data/gully-downloads.json).
+//   /downloads  every download, drawn with the shared downloads kit (gully-ops sites/_shared/downloads, vendored
+//               byte-identical in server/vendor/gully-downloads) from the registry (server/downloads.mjs: packages
+//               that are on npm, skill packs, MCP servers, bots, files with a checksum; no hand list).
 //               "Coming soon" items have no link, no store badge and no email capture (kit rules, enforced in code).
 //   /explain    Explain a transaction: Coming soon (owner, 2026-12-02: no testnet on this site). What it will do, no form.
 //   /ai-tools   Use Gully with AI tools: Zayden, the read-only Gully MCP server, the CLI and the editor extension,
@@ -10,8 +11,10 @@ import fs from 'node:fs'
 import { CSS, cap, esc, icon, pageFoot, pageTop } from './landing.mjs'
 import { render as renderDl, jsonLd } from './vendor/gully-downloads/downloads.mjs'
 
-const DL = JSON.parse(fs.readFileSync(new URL('./data/gully-downloads.json', import.meta.url), 'utf8'))
+import { downloadsManifest } from './downloads.mjs'
 const DL_CSS = fs.readFileSync(new URL('./vendor/gully-downloads/downloads.css', import.meta.url), 'utf8')
+const DLX_CSS = `.dlj{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.dlj a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--blue);border-radius:999px;font-size:14px;font-weight:600;color:var(--soft);text-decoration:none}.dlj a:hover,.dlj a:focus-visible{color:var(--sky);border-color:var(--sky)}
+.dlx{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.dlx li{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;min-height:44px;padding:8px 14px;border:1px solid var(--blue);border-radius:12px;font-size:14px;color:var(--soft)}.dlx .ic{width:16px;height:16px;flex:none}.dlx .k{font-weight:600;min-width:132px}.dlx code{font:500 13px/1.5 'IBM Plex Mono',ui-monospace,monospace;word-break:break-word}.dlx a{color:var(--sky)}.dlg h2{scroll-margin-top:84px}`
 
 const PCSS = `.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ph{padding:22px 0 18px;background:radial-gradient(ellipse at 66% 45%,var(--hero1) 0,var(--hero2) 58%,var(--hero3) 100%)}
@@ -34,13 +37,17 @@ ${pageFoot()}
 const hero = (eye, h1, lede, cta = '') => `<section class="ph"><div class="w"><p class="eye">${esc(eye)}</p><h1>${esc(h1)}</h1><p class="lede">${esc(lede)}</p>${cta ? `<div class="cta">${cta}</div>` : ''}</div></section>`
 
 /** /downloads: one group per product, from the hub manifest. */
+const XICON = { skill: 'sparkles', mcp: 'server', bot: 'send', app: 'layout-grid' }
+const extraRow = (e) => `<li>${icon(XICON[e.kind])}<span class="k">${esc(e.label)}</span>${e.state === 'soon' ? '<span class="chip">Coming soon</span>' : e.code ? `<code>${esc(e.code)}</code>${e.href ? ` <a href="${esc(e.href)}" target="_blank" rel="noopener noreferrer">How it works</a>` : ''}` : `<a href="${esc(e.href)}" target="_blank" rel="noopener noreferrer">${esc(e.text)}</a>`}</li>`
 export function renderDownloads(head) {
+  const DL = downloadsManifest()
   const items = DL.groups.flatMap((g) => g.items)
   const live = items.filter((i) => i.state !== 'soon').length
-  const groups = DL.groups.map((g) => `<div class="dlg"><h2 class="t" id="dl-${esc(g.id)}">${esc(g.title)}</h2>${renderDl({ product: DL.product, title: g.title, items: g.items })}</div>`).join('')
+  const jump = `<nav class="dlj" aria-label="Products on this page">${DL.groups.map((g) => `<a href="#dl-${esc(g.id)}">${esc(g.title)}</a>`).join('')}</nav>`
+  const groups = DL.groups.map((g) => `<div class="dlg"><h2 class="t" id="dl-${esc(g.id)}">${esc(g.title)}</h2>${g.items.length ? renderDl({ product: DL.product, title: g.title, items: g.items }) : ''}${g.extras.length ? `<ul class="dlx">${g.extras.map(extraRow).join('')}</ul>` : ''}</div>`).join('')
   const ld = JSON.stringify(jsonLd({ ...DL, items })).replace(/</g, '\\u003c')
-  return page(head, `${hero('Downloads', 'Every Gully download in one place.', `Packages, plugins and apps for Gully Core, Oriden, Tendra, Swoop Ads, kre8 and Zayden. ${live} available today; the rest say what they will do and what works now. Nothing here needs an account.`)}
-<section class="s"><div class="w">${groups}<p class="sub" style="margin-top:20px">No account, no tracking and no cookies are needed to download. Checksums let you verify files.</p></div></section><script type="application/ld+json">${ld}</script>`, { extraCss: DL_CSS })
+  return page(head, `${hero('Downloads', 'Every download in one place.', `Packages, plugins and apps, read from the product registry. ${live} available today; the rest say Coming soon. No account needed.`)}
+<section class="s"><div class="w">${jump}${groups}<p class="sub" style="margin-top:20px">No app is in an app store yet. Package versions are the ones on npm. Checksums let you verify files.</p></div></section><script type="application/ld+json">${ld}</script>`, { extraCss: DL_CSS + DLX_CSS })
 }
 
 /** /explain: Coming soon (owner, 2026-12-02). The explainer reads a test network today, and this site shows mainnet data

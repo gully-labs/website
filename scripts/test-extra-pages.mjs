@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import crypto from 'node:crypto'
 import { renderAiTools, renderDownloads, renderExplain } from '../server/extra-pages.mjs'
+import { downloadsManifest } from '../server/downloads.mjs'
 
 const head = '<title>t</title>'
 test('the downloads kit copy is byte-identical to its SHA256SUMS', () => {
@@ -15,7 +16,7 @@ test('the downloads kit copy is byte-identical to its SHA256SUMS', () => {
 })
 test('/downloads: every group, coming soon items carry no store link or badge, live files carry a checksum', () => {
   const html = renderDownloads(head)
-  const m = JSON.parse(fs.readFileSync(new URL('../server/data/gully-downloads.json', import.meta.url), 'utf8'))
+  const m = downloadsManifest()
   for (const g of m.groups) assert.ok(html.includes(`id="dl-${g.id}"`), g.id)
   for (const card of html.split('<article').slice(1).filter((c) => c.includes('data-state="soon"'))) {
     assert.ok(!/gdl-btn|gdl-badge/.test(card), 'a soon card has no download button or badge')
@@ -32,7 +33,7 @@ test('/explain: Coming soon, with no form and no script, flag on or off', () => 
     const html = renderExplain(head)
     assert.ok(html.includes('Coming soon') && html.includes('fixed template'), `flag ${flag}`)
     // (the site footer's one labelled "Gully Chain · Testnet" link group is the same on every page; the page itself has none)
-    assert.ok(!/id="xform"|<form|<input|\/gl-kit\/explain\.js|test\s?net/i.test(html.replace(/<footer[\s\S]*<\/footer>/, '')), `flag ${flag}: no form, script or test-network wording`)
+    assert.ok(!/id="xform"|<form|<input|\/gl-kit\/explain\.js|test\s?net/i.test(html.replace(/<footer[\s\S]*<\/footer>/, '').replace(/^[\s\S]*<main/, '<main')), `flag ${flag}: no form, script or test-network wording`)
   }
   if (old === undefined) delete process.env.AI_EXPLAIN_TX; else process.env.AI_EXPLAIN_TX = old
 })
@@ -45,7 +46,7 @@ test('/ai-tools: every tool says Live or Coming soon; nothing unpublished is off
 // Audit 2026-12-22: /downloads sold retired products' packages. Every npm item that can be installed is a published package of
 // the Gully registry, and nothing on the page names a retired product or an old address.
 test('/downloads: live npm packages come from the registry; no retired product or old address', () => {
-  const m = JSON.parse(fs.readFileSync(new URL('../server/data/gully-downloads.json', import.meta.url), 'utf8'))
+  const m = downloadsManifest()
   const { npm } = JSON.parse(fs.readFileSync(new URL('../.stack/snapshot.json', import.meta.url), 'utf8'))
   const published = new Set(Object.values(npm).flat().filter((p) => p.published).map((p) => p.package))
   const live = m.groups.flatMap((g) => g.items).filter((i) => i.platform === 'npm' && i.state !== 'soon')

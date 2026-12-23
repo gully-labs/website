@@ -361,61 +361,229 @@
   "header": [
    [
     "/projects",
-    "Projects"
+    "All projects"
+   ],
+   [
+    "https://docs.gullylabs.xyz/",
+    "Docs"
+   ],
+   [
+    "/downloads",
+    "Downloads"
+   ],
+   [
+    "/ai-tools",
+    "AI tools"
+   ],
+   [
+    "/widget",
+    "Widget"
+   ],
+   [
+    "/partners",
+    "Partners"
    ],
    [
     "/services",
     "Services"
    ],
    [
+    "/pricing",
+    "Pricing"
+   ],
+   [
+    "https://app.gullylabs.xyz/",
+    "Open app"
+   ],
+   [
     "/tracker",
-    "Tracker"
+    "Stock tracker"
    ],
    [
-    "https://app.gullylabs.xyz",
-    "App"
+    "/score",
+    "Gully Score"
    ],
    [
-    "https://docs.gullylabs.xyz",
-    "Docs"
+    "/explain",
+    "Explain a transaction"
    ],
    [
-    "https://blog.gullylabs.xyz",
+    "/products/ipfs",
+    "Gully IPFS"
+   ],
+   [
+    "/analytics",
+    "Analytics"
+   ],
+   [
+    "/about",
+    "About"
+   ],
+   [
+    "https://team.gullylabs.xyz/signin",
+    "Join as ambassador"
+   ],
+   [
+    "https://team.gullylabs.xyz/",
+    "Teams"
+   ],
+   [
+    "/ecosystem",
+    "Ecosystem"
+   ],
+   [
+    "https://blog.gullylabs.xyz/",
     "Blog"
    ],
    [
+    "https://t.me/GullyLabsNews",
+    "Telegram news"
+   ],
+   [
+    "https://x.com/Gully_Labs",
+    "X"
+   ],
+   [
+    "https://github.com/gully-labs",
+    "GitHub"
+   ],
+   [
+    "/ask",
+    "Ask Zayden"
+   ],
+   [
+    "https://status.gullylabs.xyz/",
+    "Status"
+   ],
+   [
+    "mailto:team@gullylabs.xyz",
+    "Email us"
+   ],
+   [
     "/services#contact",
-    "Contact"
+    "Project enquiry"
+   ],
+   [
+    "mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz",
+    "Report a problem"
+   ],
+   [
+    "https://t.me/GullyLabsBot",
+    "Telegram bot"
    ]
   ],
   "headerHome": [
    [
     "/projects",
-    "Projects"
+    "All projects"
+   ],
+   [
+    "https://docs.gullylabs.xyz/",
+    "Docs"
+   ],
+   [
+    "/downloads",
+    "Downloads"
+   ],
+   [
+    "/ai-tools",
+    "AI tools"
+   ],
+   [
+    "/widget",
+    "Widget"
+   ],
+   [
+    "/partners",
+    "Partners"
    ],
    [
     "/services",
     "Services"
    ],
    [
+    "/pricing",
+    "Pricing"
+   ],
+   [
+    "https://app.gullylabs.xyz/",
+    "Open app"
+   ],
+   [
     "/tracker",
-    "Tracker"
+    "Stock tracker"
    ],
    [
-    "https://app.gullylabs.xyz",
-    "App"
+    "/score",
+    "Gully Score"
    ],
    [
-    "https://docs.gullylabs.xyz",
-    "Docs"
+    "/explain",
+    "Explain a transaction"
    ],
    [
-    "https://blog.gullylabs.xyz",
+    "/products/ipfs",
+    "Gully IPFS"
+   ],
+   [
+    "/analytics",
+    "Analytics"
+   ],
+   [
+    "/about",
+    "About"
+   ],
+   [
+    "https://team.gullylabs.xyz/signin",
+    "Join as ambassador"
+   ],
+   [
+    "https://team.gullylabs.xyz/",
+    "Teams"
+   ],
+   [
+    "/ecosystem",
+    "Ecosystem"
+   ],
+   [
+    "https://blog.gullylabs.xyz/",
     "Blog"
    ],
    [
+    "https://t.me/GullyLabsNews",
+    "Telegram news"
+   ],
+   [
+    "https://x.com/Gully_Labs",
+    "X"
+   ],
+   [
+    "https://github.com/gully-labs",
+    "GitHub"
+   ],
+   [
+    "/ask",
+    "Ask Zayden"
+   ],
+   [
+    "https://status.gullylabs.xyz/",
+    "Status"
+   ],
+   [
+    "mailto:team@gullylabs.xyz",
+    "Email us"
+   ],
+   [
     "/services#contact",
-    "Contact"
+    "Project enquiry"
+   ],
+   [
+    "mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz",
+    "Report a problem"
+   ],
+   [
+    "https://t.me/GullyLabsBot",
+    "Telegram bot"
    ]
   ],
   "footer": [
@@ -2994,7 +3162,7 @@
        "Telegram bot + Mini App: The tracker, new launches and gap alerts in Telegram"
       ],
       [
-       "https://holdermaps.xyz/",
+       "https://askzayden.xyz/x/holders",
        "Holder Map: Who really holds a token: clusters, bundled buys, a health score"
       ],
       [
@@ -5277,27 +5445,66 @@
    ]
   },
   "/downloads": {
-   "h1": "Every Gully download in one place.",
+   "h1": "Every download in one place.",
    "sections": [
     {
-     "h": "Gully Core",
+     "h": "Gully Labs",
      "level": 2,
      "p": [],
      "list": [
-      "@gullycore/sdk: Typed client for Gully Core pools, vaults, locks and fees on every Gully Core chain. Version 0.6.2.",
-      "@gullycore/cli: Swap, pool, liquidity and fee commands from your terminal. Version 0.8.2.",
-      "@gullycore/create-app: Scaffold a launchpad or DEX site on Gully Core. Version 0.6.2."
+      "@gullylabs/widgets: npm i @gullylabs/widgets. Version 0.3.1."
      ],
      "links": [],
      "qa": []
     },
     {
-     "h": "Oriden and Tendra",
+     "h": "Gully Core",
      "level": 2,
      "p": [],
      "list": [
-      "@oriden/sdk: Sign in with Oriden. Version 0.4.1.",
-      "@tendra/pay: Accept payments through Tendra. Version 0.2.3."
+      "@gullycore/sdk: npm i @gullycore/sdk. Version 0.6.1.",
+      "@gullycore/connect: npm i @gullycore/connect. Version 0.2.3.",
+      "@gullycore/widgets: npm i @gullycore/widgets. Version 0.4.2.",
+      "@gullycore/create-app: npm create @gullycore/app. Version 0.6.2.",
+      "@gullycore/cli: npx @gullycore/cli. Version 0.8.2."
+     ],
+     "links": [],
+     "qa": []
+    },
+    {
+     "h": "kre8",
+     "level": 2,
+     "p": [],
+     "list": [
+      "@kre8fun/embed: npm i @kre8fun/embed. Version 0.2.0.",
+      "@gullylabs/kre8-embed: npm i @gullylabs/kre8-embed. Version 0.2.0."
+     ],
+     "links": [],
+     "qa": []
+    },
+    {
+     "h": "Oriden",
+     "level": 2,
+     "p": [],
+     "list": [
+      "@oriden/sdk: npm i @oriden/sdk. Version 0.4.1.",
+      "@oriden/wallet: npm i @oriden/wallet. Version 0.4.1.",
+      "@oriden/authjs: npm i @oriden/authjs. Version 0.1.1.",
+      "@gullylabs/id: npm i @gullylabs/id. Version 0.4.1.",
+      "@gullylabs/wallet: coming soon. The @gullylabs/wallet package for Oriden, installed from npm.",
+      "create-oriden-app: coming soon. The create-oriden-app package for Oriden, installed from npm.",
+      "create-gully-app: coming soon. The create-gully-app package for Oriden, installed from npm."
+     ],
+     "links": [],
+     "qa": []
+    },
+    {
+     "h": "Tendra",
+     "level": 2,
+     "p": [],
+     "list": [
+      "@tendra/pay: npm i @tendra/pay. Version 0.2.1.",
+      "@gullylabs/pay: npm i @gullylabs/pay. Version 0.2.1."
      ],
      "links": [],
      "qa": []
@@ -5307,39 +5514,68 @@
      "level": 2,
      "p": [],
      "list": [
-      "Swoop Ads for WordPress: Swoop Spots and Swoop Check (a free human check) on your WordPress site. Install from the zip. Version 0.2.0.",
-      "Swoop Ads for Shopify: Theme extension for Shopify stores. Install from the zip. Version 0.2.0.",
-      "Tag Manager template and recipes: Google Tag Manager template plus Zapier and Make recipes. Version 0.1.0.",
-      "Postback verifiers: Check Swoop postback signatures in PHP, Node and Python. Version 0.1.0.",
-      "WordPress plugin directory: coming soon. One-click install and updates from the WordPress.org plugin directory."
+      "@swoopads/sdk: npm i @swoopads/sdk. Version 0.2.1.",
+      "@gullylabs/ads: npm i @gullylabs/ads. Version 0.2.1.",
+      "Swoop Ads for WordPress: Swoop Spots and Swoop Check (a free human check) on your WordPress site. Install from the zip.. Version 0.2.0.",
+      "Swoop Ads for Shopify: Theme extension for Shopify stores. Install from the zip.. Version 0.2.0.",
+      "Tag Manager template and recipes: Google Tag Manager template plus Zapier and Make recipes.. Version 0.1.0.",
+      "Postback verifiers: Check Swoop postback signatures in PHP, Node and Python.. Version 0.1.0."
      ],
      "links": [],
      "qa": []
     },
     {
-     "h": "kre8, kre8 Radio and kre8 Films",
+     "h": "Zayden",
      "level": 2,
      "p": [],
      "list": [
-      "kre8 for iPhone: coming soon. The kre8 app on your phone: watch, listen, tip and collect.",
-      "kre8 for Android: coming soon. The kre8 app on your phone: watch, listen, tip and collect.",
-      "kre8 Radio for iPhone: coming soon. Creator radio stations and live shows, with background play and CarPlay.",
-      "kre8 Radio for Android: coming soon. Creator radio stations and live shows, with background play and Android Auto.",
-      "kre8 Films for iPhone: coming soon. Creator premieres, members-only films and watch parties, with downloads to watch offline.",
-      "kre8 Films for Android and Android TV: coming soon. Creator premieres, members-only films and watch parties, on phones and TVs."
+      "@askzayden/mcp: npx @askzayden/mcp. Version 0.4.1.",
+      "Zayden for Chrome: coming soon. Zayden on Chrome, from Chrome Web Store.",
+      "Zayden for Edge: coming soon. Zayden on Edge, from Edge Add-ons.",
+      "Zayden for Firefox: coming soon. Zayden on Firefox, from Firefox Add-ons.",
+      "Zayden for iPhone and iPad: coming soon. Zayden on iPhone and iPad, from App Store.",
+      "Zayden for Android: coming soon. Zayden on Android, from Google Play.",
+      "Zayden for Windows: coming soon. Zayden on Windows, from Windows.",
+      "Zayden for Mac: coming soon. Zayden on Mac, from Mac."
      ],
      "links": [],
      "qa": []
     },
     {
-     "h": "Zayden and developer tools",
+     "h": "Gully Security",
      "level": 2,
      "p": [],
      "list": [
-      "Gully Lens for Chrome: coming soon. Explain a transaction, contract or signature in plain words before you sign. Read-only.",
-      "Gully MCP server: coming soon. Read-only chain, Gully Core and docs tools for AI assistants such as Claude and Cursor.",
-      "Gully CLI: coming soon. One command line for Zayden, Gully Core, chain reads and docs.",
-      "Gully Dev Copilot for VS Code: coming soon. Explain code and contracts, draft tests and check an integration, inside your editor."
+      "@gullylabs/security: npm i @gullylabs/security. Version 0.2.1."
+     ],
+     "links": [],
+     "qa": []
+    },
+    {
+     "h": "Cairn",
+     "level": 2,
+     "p": [],
+     "list": [
+      "@cairnfeeds/sdk: coming soon. The @cairnfeeds/sdk package for Cairn, installed from npm.",
+      "@cairnfeeds/widgets: coming soon. The @cairnfeeds/widgets package for Cairn, installed from npm.",
+      "@cairnfeeds/contracts: coming soon. The @cairnfeeds/contracts package for Cairn, installed from npm."
+     ],
+     "links": [],
+     "qa": []
+    },
+    {
+     "h": "RouterHouse",
+     "level": 2,
+     "p": [],
+     "list": [
+      "@routerhouse/sdk: npm i @routerhouse/sdk. Version 0.4.3.",
+      "@routerhouse/mcp: npx @routerhouse/mcp. Version 0.3.0.",
+      "@routerhouse/react: npm i @routerhouse/react. Version 0.3.0.",
+      "@routerhouse/widget: npm i @routerhouse/widget. Version 0.3.0.",
+      "@routerhouse/react-native: npm i @routerhouse/react-native. Version 0.3.0.",
+      "routerhouse: npm i routerhouse. Version 0.3.0.",
+      "create-routerhouse: npm create routerhouse. Version 0.3.0.",
+      "@routerhouse/stealth: coming soon. The @routerhouse/stealth package for RouterHouse, installed from npm."
      ],
      "links": [],
      "qa": []

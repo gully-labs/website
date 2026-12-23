@@ -202,10 +202,10 @@ test('a test-network product is one labelled link to its own site: no page, no f
 test('/explain is Coming soon: no form, no example, and no script, whatever the server flag says', () => {
   const html = pages.find(([, p]) => p === '/explain')[2]
   assert.match(html, /Coming soon/)
-  assert.ok(!/<form|<input|explain\.js/.test(html))
+  assert.ok(!/<form|<input|explain\.js/.test(html.replace(/^[\s\S]*<main/, '<main')), 'no form, example or script on the page (the header\'s menu search is not the page)')
   const tools = pages.find(([, p]) => p === '/ai-tools')[2]
   // the footer catalog lists Explain on every page (#225, nothing buried); the card itself has no button
-  assert.ok(tools.includes('<footer') && !tools.split('<footer')[0].includes('href="/explain"'), 'the AI tools card is Coming soon, with no button')
+  assert.ok(tools.includes('<footer') && !tools.split('<footer')[0].replace(/^[\s\S]*<main/, '<main').includes('href="/explain"'), 'the AI tools card is Coming soon, with no button')
   const home = pages.find(([, p]) => p === '/')[2]
   assert.match(home, /<span class="sv-l">[\s\S]{0,400}?Coming soon<\/span><\/div><h3>Explain a transaction<\/h3>/)
 })

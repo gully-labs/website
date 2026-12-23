@@ -61,14 +61,14 @@ test('removed pages: Products and the five HolderMaps / Gully Security tools lea
   const want = {
     products: ['https://gullylabs.xyz/projects', 'page'],
     tracker: ['https://gullylabs.xyz/tracker', 'page'],
-    alerts: ['https://holdermaps.xyz/', 'home'],
+    alerts: ['https://askzayden.xyz/x/holders', 'home'],
     score: ['https://gullylabs.xyz/score', 'page'],
     widgets: ['https://gullylabs.xyz/widget', 'page'],
-    telegram: ['https://holdermaps.xyz/', 'home'],
+    telegram: ['https://askzayden.xyz/x/holders', 'home'],
   }
   for (const t of nav.REMOVED_TABS) {
     assert.match(svgOf(t.icon), /^<svg\b/, `${t.id}: icon`)
-    assert.ok(['HolderMaps', 'Gully Security', 'Gully Labs'].includes(t.of), `${t.id}: belongs to a product`)
+    assert.ok(['Zayden', 'Gully Security', 'Gully Labs'].includes(t.of), `${t.id}: belongs to a product`)
     assert.deepEqual([t.href, t.where], want[t.id], t.id)
     assert.equal(nav.redirectFor(t.id), t.href, t.id)
     assert.equal(nav.redirectFor(`#${t.id}`), t.href, `#${t.id}`)
@@ -86,7 +86,7 @@ test('products: every product hash leaves for the product\'s own app; the app\'s
     chain: 'https://morionhq.xyz',
     pay: 'https://tendrahq.xyz',
     rpc: 'https://app.railhaus.xyz',
-    holders: 'https://holdermaps.xyz',
+    holders: 'https://askzayden.xyz/x/holders',
     security: 'https://gullysecurity.xyz',
     studio: 'https://icekut.xyz',
   }
@@ -166,19 +166,20 @@ test('footer, rendered: brand line with the kit badge, the four columns, one leg
   for (const f of ['powered-by-clear-white.svg', 'powered-by-clear-navy.svg', 'wordmark-reversed.svg', 'wordmark-color.svg']) assert.ok(fs.existsSync(path.join(ROOT, 'public/brand/kit', f)), f)
 })
 
-test('header: every link has a name and a tooltip for when its label is hidden; the Menu sheet lists no address twice and no retired name', async () => {
+test('header: the shared site navigation (five menus and All, search, theme, Sign in and Create account); the Menu sheet has no retired name', async () => {
   const head = await at('/pricing', chrome.ConsoleHeader)
-  const nav = /<nav aria-label="Main">([\s\S]*?)<\/nav>/.exec(head)[1]
-  const items = linksOf(nav)
-  assert.deepEqual(items.map((l) => l.text), site.headerNav(false).map((l) => l.label))
-  for (const l of items) assert.ok(new RegExp(`title="${l.text}"`).test(l.attrs) && new RegExp(`aria-label="${l.text}"`).test(l.attrs), `${l.text}: title and aria-label`)
-  for (const name of ['Launch app', 'Start a project', 'Oriden: sign in']) assert.ok(head.includes(`aria-label="${name}"`) && head.includes(`title="${name}"`), name)
-  const { MemoryRouter } = await import('react-router')
-  const sheet = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/pricing'] }, createElement(chrome.ConsoleSheet, { home: false, close: () => {} })))
-  const s = linksOf(sheet)
-  assert.equal(new Set(s.map((l) => l.href.replace(/\/$/, ''))).size, s.length, `the Menu sheet repeats an address: ${s.map((l) => l.href).filter((x, i, a) => a.indexOf(x) !== i)}`)
+  assert.ok(head.includes('<nav class="gn-main" aria-label="Main">'), 'the shared nav')
+  assert.equal((head.slice(0, head.indexOf('id="drawer"')).match(/data-menu="/g) ?? []).length, 6, 'five menus and All')
+  const bar = head.slice(head.indexOf('<header'), head.indexOf('</header>'))
+  assert.equal((bar.match(/class="gn-act/g) ?? []).length, 1, 'one main action')
+  assert.ok(bar.includes('href="https://app.gullylabs.xyz/?new=1"') && bar.includes('Create account'), 'Create account')
+  assert.ok(bar.includes('href="https://app.gullylabs.xyz/?signin=1"') && bar.includes('Sign in'), 'Sign in')
+  assert.ok(!/Start a project|gully-id-chip|Launch app/.test(bar), 'no second action')
+  assert.deepEqual(site.headerNav(false), site.headerNav(true), 'one menu on every page')
+  const sheet = head.slice(head.indexOf('id="drawer"'))
+  assert.ok(linksOf(sheet).length >= 30, 'the sheet lists the products and pages')
   assert.ok(!RETIRED.test(sheet) && !/· Testnet/.test(sheet), 'retired names or Testnet tails in the Menu sheet')
-  assert.ok(!/Testnet|Gully Chain/.test(sheet), 'no test network and no retired chain in the sheet')
+  assert.ok(!/Testnet|Gully Chain|HolderMaps/.test(sheet), 'no test network and no retired product in the sheet')
 })
 
 test('DeepCore ban: no file under src/ names the old partner', () => {

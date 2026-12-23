@@ -99,7 +99,7 @@ export function PublicOverview() {
             Holder maps opened per day
           </h2>
           <LiveChart series={mapsDaily} kind="bars" unit="plain" height={160} empty={prod.error ? 'The map counter did not answer' : 'No maps opened yet'} loading={loading.prod} label="Holder maps opened per day" />
-          <span className={mono}>HolderMaps public counter</span>
+          <span className={mono}>Holder Map public counter</span>
         </section>
         <section className={panel} aria-labelledby="pub-id">
           <h2 id="pub-id" className={panelTitle}>

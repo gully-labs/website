@@ -177,10 +177,11 @@ export async function build() {
   }
 
   // /downloads, /explain, /ai-tools (server/extra-pages.mjs): what crawlers read when the page is not drawn by the server.
-  const DLM = JSON.parse(fs.readFileSync(new URL('../server/data/gully-downloads.json', import.meta.url), 'utf8'))
+  const { downloadsManifest } = await import('../server/downloads.mjs')
+  const DLM = downloadsManifest()
   body['/downloads'] = {
-    h1: 'Every Gully download in one place.',
-    sections: DLM.groups.map((g) => sec(g.title, { level: 2, list: g.items.map((i) => `${i.name}: ${i.state === 'soon' ? 'coming soon. ' + i.willDo : (i.summary ?? '') + (i.version ? ' Version ' + i.version + '.' : '')}`) })),
+    h1: 'Every download in one place.',
+    sections: DLM.groups.filter((g) => g.items.length).map((g) => sec(g.title, { level: 2, list: g.items.map((i) => `${i.name}: ${i.state === 'soon' ? 'coming soon. ' + i.willDo : (i.summary ?? i.install ?? '') + (i.version ? '. Version ' + i.version + '.' : '')}`) })),
   }
   body['/explain'] = {
     h1: 'Explain a transaction in plain words.',

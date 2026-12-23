@@ -178,8 +178,8 @@ test('the footer is the one catalog (server/data/footer.json): compact, no link 
   }
   // The header: every link keeps a name and a tooltip when its text is hidden (under 900 px).
   const top = html.slice(html.indexOf('<header class="top"'), html.indexOf('</header>'))
-  const navLinks = [...top.matchAll(/<li><a\b([^>]*)>/g)].map((m) => m[1])
-  assert.ok(navLinks.length >= 5 && navLinks.every((t) => /aria-label="[^"]{3,}"/.test(t) && /title="[^"]{3,}"/.test(t)), 'header links carry aria-label and title')
+  const navItems = [...top.matchAll(/<button type="button"[^>]*data-menu="m\d"[^>]*>(.*?)<\/button>/g)].map((m) => m[1])
+  assert.ok(navItems.length === 6 && navItems.every((t) => /<svg class="gi"/.test(t) && t.replace(/<svg[\s\S]*?<\/svg>/g, '').trim().length >= 3), 'five menus and All, each an icon and a name (the shared site navigation)')
   assert.ok(html.slice(html.indexOf('<footer')).includes('href="/projects"'), 'the footer links /projects')
   const grouped = new Set(L.GROUPS.flatMap((g) => g.keys))
   assert.deepEqual([...grouped].sort(), L.TILES.map((t) => t.key).sort(), 'every tile is in a group of /projects and every group member has a tile')
@@ -279,7 +279,8 @@ test('the landing sells in order: promise, the app, free tools, Zayden, prices, 
   // Prices: every figure is read from server/plans.mjs.
   const P = await import('../server/plans.mjs')
   const pr = html.slice(html.indexOf('id="pricing"'), html.indexOf('id="family"'))
-  for (const n of [P.PLANS.pro.priceUsdc, P.PLANS.business.priceUsdc, P.ANALYTICS_PLANS.starter.priceUsdc, P.ANALYTICS_PLANS.growth.priceUsdc, P.SECURITY.scan.priceUsd, P.HOLDER_DEEP.priceUsd]) assert.ok(pr.includes(`$${n}`), `$${n}`)
+  for (const n of [P.PLANS.pro.priceUsdc, P.PLANS.business.priceUsdc, P.ANALYTICS_PLANS.starter.priceUsdc, P.ANALYTICS_PLANS.growth.priceUsdc, P.SECURITY.scan.priceUsd]) assert.ok(pr.includes(`$${n}`), `$${n}`)
+  assert.ok(!/Deep check/.test(pr), 'the Holder Map Deep check is not sold here (HolderMaps is retired into Zayden)')
   assert.ok(pr.includes('href="/pricing"'))
   const src = fs.readFileSync(new URL('../server/landing.mjs', import.meta.url), 'utf8')
   const home = src.slice(src.indexOf('/* ---- The home page'), src.indexOf('/** The two script files'))

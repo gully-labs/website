@@ -2,6 +2,9 @@
  "$comment": "Reach gate (owner 2026-12-14 and 2026-12-20, 'nothing buried'): every place below must be one click from the gullylabs.xyz home page, in the desktop header (menus and header buttons) AND in the phone menu (the drawer and the phone header buttons). in = 'menus' (default) or 'page' (anywhere on the home page, e.g. the legal pages in the footer). soon = true: while its host is not open, a 'Soon' row with data-reach=<id> and no link counts (the registry's planned flag decides, see server/home-menu.mjs). Every product of the home page document must also be in the Products menu and the drawer. This list is kept apart from server/data/home-menu.json on purpose: taking a row out of the menu fails the gate. Adding a place here is free; removing one needs the owner.",
  "required": [
   { "id": "teams", "name": "Teams (staff and ambassadors)", "href": "^https://team\\.gullylabs\\.xyz/?$", "soon": true },
+  { "id": "ambassador", "name": "Join as ambassador", "href": "^https://team\\.gullylabs\\.xyz/signin$" },
+  { "id": "signup", "name": "Create account", "href": "^https://app\\.gullylabs\\.xyz/\\?new=1$" },
+  { "id": "signin", "name": "Sign in", "href": "^https://app\\.gullylabs\\.xyz/\\?signin=1$" },
   { "id": "verify", "name": "Verify a contract", "href": "^https://verify\\.gullylabs\\.xyz/?$", "soon": true },
   { "id": "docs", "name": "Docs", "href": "^https://docs\\.gullylabs\\.xyz/?$" },
   { "id": "status", "name": "Status", "href": "^https://status\\.gullylabs\\.xyz/?$" },

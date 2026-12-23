@@ -54,13 +54,13 @@ export const AI_TAB = { id: 'ai', label: 'Zayden', icon: Bot } as const
       home      the product's home, because the feature has no page of its own on the web yet (gap alerts and the
                 Telegram bot are HolderMaps features; their management UI moves there with HolderMaps' own app). */
 export type RemovedTab = 'products' | 'tracker' | 'alerts' | 'score' | 'widgets' | 'telegram'
-export const REMOVED_TABS: { id: RemovedTab; label: string; icon: LucideIcon; of: 'Gully Labs' | 'HolderMaps' | 'Gully Security'; href: string; where: 'page' | 'home' }[] = [
+export const REMOVED_TABS: { id: RemovedTab; label: string; icon: LucideIcon; of: 'Gully Labs' | 'Zayden' | 'Gully Security'; href: string; where: 'page' | 'home' }[] = [
   { id: 'products', label: 'Products', icon: Boxes, of: 'Gully Labs', href: PRODUCTS_URL, where: 'page' },
-  { id: 'tracker', label: 'Tracker', icon: ChartCandlestick, of: 'HolderMaps', href: 'https://gullylabs.xyz/tracker', where: 'page' },
-  { id: 'alerts', label: 'Alerts', icon: BellRing, of: 'HolderMaps', href: 'https://holdermaps.xyz/', where: 'home' },
+  { id: 'tracker', label: 'Tracker', icon: ChartCandlestick, of: 'Zayden', href: 'https://gullylabs.xyz/tracker', where: 'page' },
+  { id: 'alerts', label: 'Alerts', icon: BellRing, of: 'Zayden', href: 'https://askzayden.xyz/x/holders', where: 'home' },
   { id: 'score', label: 'Gully Score', icon: Gauge, of: 'Gully Security', href: 'https://gullylabs.xyz/score', where: 'page' },
-  { id: 'widgets', label: 'Widgets', icon: AppWindow, of: 'HolderMaps', href: 'https://gullylabs.xyz/widget', where: 'page' },
-  { id: 'telegram', label: 'Telegram', icon: Send, of: 'HolderMaps', href: 'https://holdermaps.xyz/', where: 'home' },
+  { id: 'widgets', label: 'Widgets', icon: AppWindow, of: 'Zayden', href: 'https://gullylabs.xyz/widget', where: 'page' },
+  { id: 'telegram', label: 'Telegram', icon: Send, of: 'Zayden', href: 'https://askzayden.xyz/x/holders', where: 'home' },
 ]
 export const isRemovedTab = (id: string): id is RemovedTab => REMOVED_TABS.some((s) => s.id === id)
 
@@ -70,7 +70,7 @@ export const HANDOFF_TABS: { id: HandoffTab; label: string; icon: LucideIcon; pr
   { id: 'chain', label: 'Morion', icon: Network, product: 'chain', href: 'https://morionhq.xyz' },
   { id: 'pay', label: 'Gully Pay', icon: CircleDollarSign, product: 'pay', href: 'https://tendrahq.xyz' },
   { id: 'rpc', label: 'Railhaus', icon: Server, product: 'rpc', href: 'https://app.railhaus.xyz' },
-  { id: 'holders', label: 'HolderMaps', icon: ScanSearch, product: 'holders', href: 'https://holdermaps.xyz' },
+  { id: 'holders', label: 'Holder Map', icon: ScanSearch, product: 'holders', href: 'https://askzayden.xyz/x/holders' },
   { id: 'security', label: 'Gully Security', icon: ShieldCheck, product: 'security', href: 'https://gullysecurity.xyz' },
   { id: 'studio', label: 'ICEKUT', icon: Gamepad2, product: 'studio', href: 'https://icekut.xyz' },
 ]
