@@ -31,7 +31,7 @@ export interface GullyCoreView {
   whereLive: string
   multisigChains: string[]
   multisigUrl: string
-  links: { site: string; docs: string; app: string; testnetApp: string; multisig: string; explorer: string; testnetExplorer: string; manifest: string }
+  links: { site: string; docs: string; app: string; testnetApp: string; multisig: string; manifest: string }
   builderFeePct: number | null
   builderFeeCapPct: number | null
   features: GullyCoreFeature[]

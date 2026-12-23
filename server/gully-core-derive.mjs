@@ -119,7 +119,7 @@ export function derive(m) {
     multisigChains,
     // Morion Safe's address since 2026-12-18; the Core manifest may still name the old host.
     multisigUrl: links.multisig === 'https://gullymultisig.xyz' ? 'https://safe.morionhq.xyz' : links.multisig,
-    links: { site: links.site, docs: links.docs, app: links.app, testnetApp: links.testnetApp, multisig: links.multisig, explorer: links.explorer, testnetExplorer: links.testnetExplorer, manifest: links.manifest ?? MANIFEST_URL },
+    links: { site: links.site, docs: links.docs, app: links.app, testnetApp: links.testnetApp, multisig: links.multisig, manifest: links.manifest ?? MANIFEST_URL },
     builderFeePct: fees.outsideBuilders?.builderFeePct ?? null,
     builderFeeCapPct: fees.outsideBuilders?.capPct ?? null,
     features,
@@ -179,7 +179,7 @@ export interface GullyCoreView {
   whereLive: string
   multisigChains: string[]
   multisigUrl: string
-  links: { site: string; docs: string; app: string; testnetApp: string; multisig: string; explorer: string; testnetExplorer: string; manifest: string }
+  links: { site: string; docs: string; app: string; testnetApp: string; multisig: string; manifest: string }
   builderFeePct: number | null
   builderFeeCapPct: number | null
   features: GullyCoreFeature[]
