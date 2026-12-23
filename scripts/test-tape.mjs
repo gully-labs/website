@@ -38,6 +38,7 @@ test('all our projects, each once, in the product list order, with their link an
 test('a figure is the board\'s own, with unit, source and read time, and the same one as on the home card', () => {
   assert.deepEqual(one('routerhouse').figure, { text: '$1,234.50', label: 'total, 24 h', at: new Date(T0 - 1000).toISOString(), source: 'example.test' })
   assert.equal(one('gullyrpc').figure.text, '1.23M')
+  assert.equal(one('swoop', withFig('swoop', { label: 'Paid (USDC)' })).figure.label, 'paid (USDC), 24 h')
   const lead = Object.fromEntries([...read('public/corp/home-v2.js').match(/const LEAD = \{(.*?)\}\n/)[1].matchAll(/(\w+): \['(\w+)'/g)].map((m) => [m[1], m[2]]))
   assert.deepEqual(FIGURE, lead)
 })

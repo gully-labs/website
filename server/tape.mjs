@@ -22,7 +22,7 @@ function figureOf(p, boardAt) {
   if (!f || f.state !== 'ok' || !Number.isFinite(f.value) || f.value <= 0 || !['usd', 'count'].includes(f.unit)) return null
   if (f.unit === 'usd' && f.value < 0.005) return null // would read $0.00
   const window = f.window === 'now' || f.window === 'all time' || f.label.includes(f.window) ? '' : `, ${f.window}`
-  return { text: f.unit === 'usd' ? usd(f.value) : count(f.value), label: `${f.label.toLowerCase()}${window}`, at: p.readAt ?? boardAt, source: /^https?:/.test(f.source ?? '') ? host(f.source) : 'gullylabs.xyz' }
+  return { text: f.unit === 'usd' ? usd(f.value) : count(f.value), label: `${f.label[0].toLowerCase()}${f.label.slice(1)}${window}`, at: p.readAt ?? boardAt, source: /^https?:/.test(f.source ?? '') ? host(f.source) : 'gullylabs.xyz' }
 }
 
 /** Pure: the tape of a board document. `products` = the product list, used alone while there is no current board. */
