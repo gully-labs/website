@@ -2,10 +2,12 @@
 // (owner 2026-12-18: "stale logos ... not in sync with the projects"). scripts/test-corporate.mjs hashes every file under
 // public/corp and every mark the product list names, and fails on a match.
 //
-// Run: node scripts/sync-retired-marks.mjs <GRAPHICS\GULLY LABS GRAPHICS> <gully-ops checkout at origin/main>
+// Run: node scripts/sync-retired-marks.mjs <GRAPHICS\GULLY LABS GRAPHICS> <gully-ops checkout at origin/main> <gully-protocol checkout>
 // Groups:
 //   gully-id       the Gully ID kit (renamed Oriden 2026-12-18; kit design/oriden-rename-2026-12-18/kit)
 //   gully-ai       the Gully AI kit + gully-ops retired-marks group gully-ai-mark (renamed Zayden 2026-12-17)
+//   zayden-z       the first Zayden kit: the Z mark and the full-body robot with the old G (owner 2026-12-22: the robot face
+//                  replaces them; gully-protocol design/zayden-kit/retired.json)
 //   gully-chain    Gully Chain kit v4 + social kit (retired 2026-12-17; Morion is the chain)
 //   gully-multisig the Gully Multisig landing's own marks (renamed Morion Safe 2026-12-18; its mark-color.svg is the
 //                  Gully Labs mark, which stays current: the test separately refuses a Labs mark on any other product)
@@ -17,8 +19,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 
-const [gfx, ops] = process.argv.slice(2)
-if (!gfx || !ops) throw new Error('usage: node scripts/sync-retired-marks.mjs <GULLY LABS GRAPHICS dir> <gully-ops dir>')
+const [gfx, ops, protocol] = process.argv.slice(2)
+if (!gfx || !ops || !protocol) throw new Error('usage: node scripts/sync-retired-marks.mjs <GULLY LABS GRAPHICS dir> <gully-ops dir> <gully-protocol dir>')
 const IMG = /\.(svg|png|webp|jpg|jpeg|gif|ico)$/i
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')
 const walk = (d, out = []) => {
@@ -39,6 +41,7 @@ const files = (dir) => walk(path.join(gfx, dir)).map(sha)
 const groups = [
   { id: 'gully-id', product: 'Oriden (was Gully ID)', retired: '2026-12-18', shas: files('Gully ID') },
   { id: 'gully-ai', product: 'Zayden (was Gully AI)', retired: '2026-12-17', shas: [...files('GullyAI'), ...fromOps('gully-ai-mark')] },
+  { id: 'zayden-z', product: 'Zayden (the Z mark and the robot with the old G)', retired: '2026-12-22', shas: JSON.parse(fs.readFileSync(path.join(protocol, 'design/zayden-kit/retired.json'), 'utf8')).files.map((f) => f.sha256) },
   { id: 'gully-chain', product: 'Gully Chain (retired; Morion is the chain)', retired: '2026-12-17', shas: files('Gully Chain') },
   { id: 'gully-multisig', product: 'Morion Safe (was Gully Multisig)', retired: '2026-12-18', shas: walk(path.join(ops, 'sites/gullymultisig.xyz/landing/brand')).map(sha) },
   { id: 'kre8-yellow', product: 'kre8 (first yellow kit)', retired: '2026-11-19', shas: fromOps('kre8-yellow-kit') },

@@ -56,7 +56,7 @@ const HM = 'holdermaps.xyz'
 const get = (host, p, opts) => hostRequest(BASE, host, p, opts)
 const DRAFT = /review by counsel|pending legal review|Draft:|HtmlComment/i
 const ldOf = (html) => [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map((x) => JSON.parse(x[1]))
-const shellLegal = (html) => /<nav aria-label="Legal">[^]*href="[^"]*\/terms"[^]*href="[^"]*\/privacy"[^]*href="[^"]*\/legal"/.test(html)
+const shellLegal = (html) => /<nav aria-label="Legal"[^>]*>[^]*href="[^"]*\/terms"[^]*href="[^"]*\/privacy"[^]*href="[^"]*\/legal"/.test(html)
 
 try {
   await import('../server/server.mjs')

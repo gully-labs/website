@@ -7,7 +7,7 @@
    200 yet; nothing is shown as up that was not checked, and no figure is typed in. */
 import { TZ } from '../lib/time'
 import type { ComponentType, ReactNode } from 'react'
-import { Activity, ArrowUpRight, Bot, CircleDollarSign, Gamepad2, HardDrive, Rocket, Server, ShieldCheck, Vault, type LucideProps } from 'lucide-react'
+import { Activity, ArrowUpRight, Bot, CircleDollarSign, Gamepad2, HardDrive, Rocket, ScanSearch, Server, ShieldCheck, Vault, type LucideProps } from 'lucide-react'
 import './console.css'
 import { C, fmtInt } from './charts'
 import { hubState, LiveProvider, useLive, type HubBody } from './live'
@@ -32,6 +32,7 @@ export const LAUNCH: LaunchItem[] = [
   { key: 'safe', name: 'Morion Safe', url: 'https://safe.morionhq.xyz', icon: Vault, line: 'Multisig wallets on Anubis and Kinetiq Elysium.', hub: ['safe'] },
   { key: 'pay', name: 'Gully Pay', url: 'https://tendrahq.xyz', icon: CircleDollarSign, line: 'Open sign-up, hosted checkout, x402 on five chains.', hub: ['pay', 'x402'] },
   { key: 'rpc', name: 'Railhaus', url: 'https://railhaus.xyz', icon: Server, line: 'One key for every network.', hub: ['rpc-site', 'rpc-gateway'] },
+  { key: 'holders', name: 'Holder Map', url: 'https://askzayden.xyz/x/holders', icon: ScanSearch, line: 'Who holds a token: bubble maps, in Zayden.', hub: ['gullyai'] },
   { key: 'security', name: 'Gully Security', url: 'https://gullysecurity.xyz', icon: ShieldCheck, line: 'AI contract scans, monitors and reports.', hub: ['security'] },
   { key: 'ai', name: 'Zayden', url: 'https://askzayden.xyz', icon: Bot, line: 'Answers from public docs, with sources.', hub: ['gullyai'] },
   { key: 'studio', name: 'ICEKUT', url: 'https://icekut.xyz', icon: Gamepad2, line: 'Film, music and games from one studio. Coming soon.', hub: ['studio'] },

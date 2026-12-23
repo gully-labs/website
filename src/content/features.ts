@@ -1010,40 +1010,6 @@ export const features: Feature[] = [
     ]
   },
   {
-    id: "chains-offer",
-    product: "Gully Chains",
-    name: "Managed chains offer (closed)",
-    status: "live",
-    summary: "The managed-chain offer is closed; chain launch is a quoted service. The plans config is still served here for older clients.",
-    facts: [
-      "gullylabs.xyz/chains, /chains/launch and /chain-kit answer 301 to gullychain.xyz and kre8.fun (server/hosts.mjs movedPageUrl).",
-      "GET /api/chains/plans still serves the config from server/chains-plans.mjs.",
-      "Sign-up is open on gullychain.xyz; there is no waitlist. The old POST /api/chains/waitlist still answers but gates nothing."
-    ],
-    url: "https://gullychain.xyz/",
-    source: [
-      "website:server/chains-plans.mjs",
-      "website:server/chains-waitlist.mjs",
-      "website:server/hosts.mjs"
-    ]
-  },
-  {
-    id: "chains-testnet-services",
-    product: "Gully Chains",
-    name: "Included services on the testnet",
-    status: "testnet",
-    summary: "The Chain Kit explorer is planned. The Gully Bridge and faucet, Gully Analytics, Holder Map and Security monitors, Gully Pay and Hyperlane setup are listed as testnet services for a Gully Chains chain.",
-    facts: [
-      "SERVICES in server/chains-plans.mjs gives insight, pay and hyperlane the status testnet; chainkit (the explorer, bridge and faucet) is planned and on a waitlist.",
-      "Chain Kit (waitlist) and the insight services are included in the managed price; Gully Pay and Hyperlane are add-ons.",
-      "The page says nothing about Gully Chains is live yet."
-    ],
-    url: "https://gullychain.xyz/",
-    source: [
-      "website:server/chains-plans.mjs"
-    ]
-  },
-  {
     id: "chains-account-abstraction",
     product: "Gully Chains",
     name: "Account abstraction and sponsored gas",
@@ -1130,20 +1096,19 @@ export const features: Feature[] = [
     id: "token-logos-tracker-swap-score-widget",
     product: "Brand",
     name: "Token logos on tracker, swap, score and widget",
-    status: "building",
-    summary: "Stock rows, stock pages, the swap and the widget would show token logos from the logo service instead of a generic building icon, and the stock page keeps the self-gating Holder Map.",
+    status: "live",
+    summary: "Stock rows, stock pages, the swap and the widget show token logos from the logo service instead of a generic building icon, and the stock page keeps the Holder Map.",
     facts: [
       "Only valid EVM addresses or Solana mints are sent to the logo service; anything else gets the neutral token glyph with no request.",
-      "The widget uses the embed's API base for logos (public/widget.js).",
-      "Status board contrast and a ghost chart for empty states are also fixed in this branch."
+      "The widget uses the embed's API base for logos (public/widget.js)."
     ],
     url: "https://gullylabs.xyz/tracker",
     source: [
-      "website:fix/design-site:src/components/tracker/StockLogo.tsx",
-      "website:fix/design-site:src/pages/StockPage.tsx",
-      "website:fix/design-site:public/widget.js",
-      "website:fix/design-site:src/components/swap/SolanaSwap.tsx",
-      "website:fix/design-site:src/pages/score/ScorePage.tsx"
+      "website:src/components/tracker/StockLogo.tsx",
+      "website:src/pages/StockPage.tsx",
+      "website:public/widget.js",
+      "website:src/components/swap/SolanaSwap.tsx",
+      "website:src/pages/score/ScorePage.tsx"
     ]
   },
   {

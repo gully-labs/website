@@ -26,6 +26,7 @@
     "features": [
      "terminal",
      "oracle",
+     "zayden",
      "embed"
     ]
    },
@@ -125,7 +126,7 @@
     "id": "sign-in",
     "label": "Sign in",
     "icon": "key-round",
-    "href": "https://gullyid.xyz",
+    "href": "https://oriden.xyz",
     "style": "secondary"
    },
    {
@@ -186,14 +187,9 @@
       "href": "https://gullycore.xyz/#chains"
      },
      {
-      "label": "Gully Multisig",
+      "label": "Morion Safe",
       "icon": "shield-check",
-      "href": "https://gullymultisig.xyz"
-     },
-     {
-      "label": "Explorer",
-      "icon": "search",
-      "href": "https://gullyscan.xyz"
+      "href": "https://safe.morionhq.xyz"
      },
      {
       "label": "Blog",
@@ -206,14 +202,14 @@
     "group": "Gully Labs",
     "links": [
      {
-      "label": "Sign in with Gully ID",
+      "label": "Sign in with Oriden",
       "icon": "key-round",
-      "href": "https://gullyid.xyz"
+      "href": "https://oriden.xyz"
      },
      {
-      "label": "Gully Pay",
+      "label": "Tendra",
       "icon": "credit-card",
-      "href": "https://gullypay.xyz"
+      "href": "https://tendrahq.xyz"
      },
      {
       "label": "Gully Labs",
@@ -228,12 +224,12 @@
      {
       "label": "Terms",
       "icon": "file-text",
-      "href": "https://app.gullycore.xyz/terms"
+      "href": "https://gullycore.xyz/terms/"
      },
      {
       "label": "Privacy",
       "icon": "shield-check",
-      "href": "https://app.gullycore.xyz/privacy"
+      "href": "https://gullycore.xyz/privacy/"
      }
     ]
    }
@@ -255,6 +251,7 @@
    "features": [
     "terminal",
     "oracle",
+    "zayden",
     "embed"
    ]
   },
@@ -342,7 +339,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "testnet"
    }
   },
   {
@@ -375,7 +373,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "off"
    }
   },
   {
@@ -406,7 +405,37 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "testnet"
+   }
+  },
+  {
+   "id": "zayden",
+   "name": "Ask Zayden",
+   "group": "trade",
+   "line": "Tokens, pools and transactions explained in plain words before you sign.",
+   "note": null,
+   "motif": "zayden",
+   "state": {
+    "kind": "live",
+    "label": "Live"
+   },
+   "contracts": [],
+   "app": null,
+   "docs": {
+    "href": "https://docs.gullycore.xyz/trust/#ask-zayden",
+    "slug": "trust",
+    "exists": true,
+    "external": false
+   },
+   "status": {
+    "56": "live",
+    "999": "coming",
+    "4663": "live",
+    "6714": "live",
+    "8453": "live",
+    "99901": "live",
+    "7878787": "live"
    }
   },
   {
@@ -433,7 +462,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "testnet"
    }
   },
   {
@@ -464,7 +494,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "testnet"
    }
   },
   {
@@ -495,7 +526,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "testnet"
    }
   },
   {
@@ -526,7 +558,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "testnet"
    }
   },
   {
@@ -557,7 +590,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "testnet"
    }
   },
   {
@@ -588,7 +622,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "testnet"
    }
   },
   {
@@ -619,7 +654,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "testnet"
    }
   },
   {
@@ -646,7 +682,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "testnet"
    }
   },
   {
@@ -678,7 +715,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "testnet"
    }
   },
   {
@@ -711,7 +749,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "testnet"
    }
   },
   {
@@ -742,7 +781,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "testnet"
    }
   },
   {
@@ -774,7 +814,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "live"
    }
   },
   {
@@ -805,7 +846,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "testnet"
    }
   },
   {
@@ -833,7 +875,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "live"
    }
   },
   {
@@ -861,14 +904,15 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "live"
    }
   },
   {
    "id": "signin",
-   "name": "Gully ID and Pay",
+   "name": "Oriden and Pay",
    "group": "manage",
-   "line": "Sign in with Gully ID, bill through Gully Pay.",
+   "line": "Sign in with Oriden, bill through Tendra.",
    "note": null,
    "motif": "signin",
    "state": {
@@ -889,7 +933,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "live"
    }
   },
   {
@@ -917,7 +962,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "live"
    }
   },
   {
@@ -945,7 +991,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "live"
    }
   },
   {
@@ -973,7 +1020,8 @@
     "4663": "live",
     "6714": "live",
     "8453": "live",
-    "99901": "live"
+    "99901": "live",
+    "7878787": "live"
    }
   },
   {
@@ -1001,7 +1049,8 @@
     "4663": "testnet",
     "6714": "testnet",
     "8453": "testnet",
-    "99901": "testnet"
+    "99901": "testnet",
+    "7878787": "testnet"
    }
   },
   {
@@ -1029,7 +1078,8 @@
     "4663": "planned",
     "6714": "planned",
     "8453": "planned",
-    "99901": "planned"
+    "99901": "planned",
+    "7878787": "planned"
    }
   },
   {
@@ -1037,11 +1087,11 @@
    "name": "Telegram buy bot",
    "group": "developers",
    "line": "Every buy of your token, posted to your group.",
-   "note": "Posts Gully Core launches and buys on Gully Chain testnet via @GullyBuyBot. Mainnet chains follow when the bots get a multi-chain feed.",
+   "note": "Opens when the bot reads the live chains.",
    "motif": "bot",
    "state": {
-    "kind": "testnet",
-    "label": "Live on testnet"
+    "kind": "planned",
+    "label": "Soon"
    },
    "contracts": [],
    "app": null,
@@ -1052,12 +1102,13 @@
     "external": false
    },
    "status": {
-    "56": "testnet",
+    "56": "planned",
     "999": "coming",
-    "4663": "testnet",
-    "6714": "testnet",
-    "8453": "testnet",
-    "99901": "testnet"
+    "4663": "planned",
+    "6714": "planned",
+    "8453": "planned",
+    "99901": "planned",
+    "7878787": "planned"
    }
   }
  ],
@@ -1101,14 +1152,14 @@
     "feeRecipient": "0xaaa3ee4e1c7b6241156516D4B630A3bF2541f786",
     "gasUsed": 152631332
    },
-   "sourcify": "https://verify.gullychain.xyz/v2/contracts/6714",
+   "sourcify": "https://verify.gullylabs.xyz/v2/contracts/6714",
    "contracts": {
     "governanceSafe": {
      "address": "0xaaa3ee4e1c7b6241156516D4B630A3bF2541f786",
      "contract": "Safe L2 1.4.1 proxy",
      "package": "-",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xaaa3ee4e1c7b6241156516D4B630A3bF2541f786",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xaaa3ee4e1c7b6241156516D4B630A3bF2541f786",
       "sourcifyMatch": "exact_match",
       "explorer": "https://browser.anubispace.org/address/0xaaa3ee4e1c7b6241156516D4B630A3bF2541f786",
       "explorerVerified": false
@@ -1119,7 +1170,7 @@
      "contract": "Vault",
      "package": "core",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x080afe8C30e48e126e9EFAd6F455BaF53c16Ec91",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x080afe8C30e48e126e9EFAd6F455BaF53c16Ec91",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x080afe8C30e48e126e9EFAd6F455BaF53c16Ec91",
       "explorerVerified": false
@@ -1130,7 +1181,7 @@
      "contract": "CLPoolManager",
      "package": "core",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xC85Edc14Fc6053151066f6D497B11E6982946a50",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xC85Edc14Fc6053151066f6D497B11E6982946a50",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xC85Edc14Fc6053151066f6D497B11E6982946a50",
       "explorerVerified": false
@@ -1141,7 +1192,7 @@
      "contract": "BinPoolManager",
      "package": "core",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x4f5c8F759912BbcE685B2315136615Bb13DDe509",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x4f5c8F759912BbcE685B2315136615Bb13DDe509",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x4f5c8F759912BbcE685B2315136615Bb13DDe509",
       "explorerVerified": false
@@ -1152,7 +1203,7 @@
      "contract": "CLPoolManagerOwner",
      "package": "core",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x90A2f18177d6f26989A68243878C2F75DccAefad",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x90A2f18177d6f26989A68243878C2F75DccAefad",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x90A2f18177d6f26989A68243878C2F75DccAefad",
       "explorerVerified": false
@@ -1163,7 +1214,7 @@
      "contract": "BinPoolManagerOwner",
      "package": "core",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x3cfA5C87C0C87c91cA0d74d55a4ef537b9B85f85",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x3cfA5C87C0C87c91cA0d74d55a4ef537b9B85f85",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x3cfA5C87C0C87c91cA0d74d55a4ef537b9B85f85",
       "explorerVerified": false
@@ -1174,7 +1225,7 @@
      "contract": "CLPositionDescriptorOffChain",
      "package": "periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x698F2f44853EfF532a64C4eB5E28E1ED7d100367",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x698F2f44853EfF532a64C4eB5E28E1ED7d100367",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x698F2f44853EfF532a64C4eB5E28E1ED7d100367",
       "explorerVerified": false
@@ -1185,7 +1236,7 @@
      "contract": "CLPositionManager",
      "package": "periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xD6b8c02DF7439EC9375A788eC0170e2C6165d66f",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xD6b8c02DF7439EC9375A788eC0170e2C6165d66f",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xD6b8c02DF7439EC9375A788eC0170e2C6165d66f",
       "explorerVerified": false
@@ -1196,7 +1247,7 @@
      "contract": "BinPositionManager",
      "package": "periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xC1AeDb36E3A7aa65ed6e57C6a92e4F77CF4A1059",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xC1AeDb36E3A7aa65ed6e57C6a92e4F77CF4A1059",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xC1AeDb36E3A7aa65ed6e57C6a92e4F77CF4A1059",
       "explorerVerified": false
@@ -1207,7 +1258,7 @@
      "contract": "CLQuoter",
      "package": "periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xDf09efdcD7fCe3161b4827451438F326A876Ab85",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xDf09efdcD7fCe3161b4827451438F326A876Ab85",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xDf09efdcD7fCe3161b4827451438F326A876Ab85",
       "explorerVerified": false
@@ -1218,7 +1269,7 @@
      "contract": "BinQuoter",
      "package": "periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x22e92D7CAACD03240ac5112e0fcDDD637723bF4a",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x22e92D7CAACD03240ac5112e0fcDDD637723bF4a",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x22e92D7CAACD03240ac5112e0fcDDD637723bF4a",
       "explorerVerified": false
@@ -1229,7 +1280,7 @@
      "contract": "MixedQuoter",
      "package": "periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x692FFd043C357E5d9b54A5558Ce69d73F1e5c923",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x692FFd043C357E5d9b54A5558Ce69d73F1e5c923",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x692FFd043C357E5d9b54A5558Ce69d73F1e5c923",
       "explorerVerified": false
@@ -1240,7 +1291,7 @@
      "contract": "TickLens",
      "package": "periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x889d17041635DAbaecE32862f831Bffc1bc93872",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x889d17041635DAbaecE32862f831Bffc1bc93872",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x889d17041635DAbaecE32862f831Bffc1bc93872",
       "explorerVerified": false
@@ -1251,7 +1302,7 @@
      "contract": "UniversalRouter",
      "package": "router",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xB364DE5817a37507D1E83A113Ed738f8c01d4bF6",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xB364DE5817a37507D1E83A113Ed738f8c01d4bF6",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xB364DE5817a37507D1E83A113Ed738f8c01d4bF6",
       "explorerVerified": false
@@ -1262,7 +1313,7 @@
      "contract": "GullyCoreRegistry",
      "package": "registry",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x25f7B2B9e5875CdB338D90B9e5D8049919b5179e",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x25f7B2B9e5875CdB338D90B9e5D8049919b5179e",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x25f7B2B9e5875CdB338D90B9e5D8049919b5179e",
       "explorerVerified": false
@@ -1273,7 +1324,7 @@
      "contract": "GullyCoreLaunchRegistry",
      "package": "registry",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x2B8Fde685b5Cb053F1A02B0918c33471b30EA79b",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x2B8Fde685b5Cb053F1A02B0918c33471b30EA79b",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x2B8Fde685b5Cb053F1A02B0918c33471b30EA79b",
       "explorerVerified": false
@@ -1284,7 +1335,7 @@
      "contract": "GullyCoreLPLocker",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x0a8448CdbbAEE70F70C05aA6e724F65a0137C7ac",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x0a8448CdbbAEE70F70C05aA6e724F65a0137C7ac",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x0a8448CdbbAEE70F70C05aA6e724F65a0137C7ac",
       "explorerVerified": false
@@ -1295,7 +1346,7 @@
      "contract": "LaunchTokenFactory",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x5d5Ff065fBE83F2aD5710A1A5919B90720AAc7de",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x5d5Ff065fBE83F2aD5710A1A5919B90720AAc7de",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x5d5Ff065fBE83F2aD5710A1A5919B90720AAc7de",
       "explorerVerified": false
@@ -1306,7 +1357,7 @@
      "contract": "GullyCoreBinLPLocker",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xbecB073A8726F2c8D115281E9416b11d11b6D843",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xbecB073A8726F2c8D115281E9416b11d11b6D843",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xbecB073A8726F2c8D115281E9416b11d11b6D843",
       "explorerVerified": false
@@ -1317,7 +1368,7 @@
      "contract": "LaunchGuardHook",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xC456f2870c38131823d165F53b52954c6B275313",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xC456f2870c38131823d165F53b52954c6B275313",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xC456f2870c38131823d165F53b52954c6B275313",
       "explorerVerified": false
@@ -1328,7 +1379,7 @@
      "contract": "BinLaunchGuardHook",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x24E6fc761907293336521C5bf9658B04F80275dd",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x24E6fc761907293336521C5bf9658B04F80275dd",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x24E6fc761907293336521C5bf9658B04F80275dd",
       "explorerVerified": false
@@ -1339,7 +1390,7 @@
      "contract": "LaunchLegs",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x10bE54546E0462a998AA6F5251B4E84816e1Ec00",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x10bE54546E0462a998AA6F5251B4E84816e1Ec00",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x10bE54546E0462a998AA6F5251B4E84816e1Ec00",
       "explorerVerified": false
@@ -1350,7 +1401,7 @@
      "contract": "LaunchPolicy",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x2812776ff40Ee0d2849E2F85458855f615011d13",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x2812776ff40Ee0d2849E2F85458855f615011d13",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x2812776ff40Ee0d2849E2F85458855f615011d13",
       "explorerVerified": false
@@ -1361,7 +1412,7 @@
      "contract": "LaunchpadKitV2",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xb0BBe5b05A97Bd57DccF3fBd9CF420483b441a23",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xb0BBe5b05A97Bd57DccF3fBd9CF420483b441a23",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xb0BBe5b05A97Bd57DccF3fBd9CF420483b441a23",
       "explorerVerified": false
@@ -1372,7 +1423,7 @@
      "contract": "GullyCoreProtocolFeeControllerV5",
      "package": "fees",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xC576eBFE93B3e524b2310d283E5eA6A91869cc7F",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xC576eBFE93B3e524b2310d283E5eA6A91869cc7F",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xC576eBFE93B3e524b2310d283E5eA6A91869cc7F",
       "explorerVerified": false
@@ -1383,7 +1434,7 @@
      "contract": "GullyCoreDynamicFeeHook",
      "package": "hooks",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x899a4142927E87650f1aE36771acaf53da673c1A",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x899a4142927E87650f1aE36771acaf53da673c1A",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x899a4142927E87650f1aE36771acaf53da673c1A",
       "explorerVerified": false
@@ -1394,7 +1445,7 @@
      "contract": "GullyCoreBinDynamicFeeHook",
      "package": "hooks",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x77847893f16CC3d6D71f7A4dB121Dbfbc4fb7eeD",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x77847893f16CC3d6D71f7A4dB121Dbfbc4fb7eeD",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x77847893f16CC3d6D71f7A4dB121Dbfbc4fb7eeD",
       "explorerVerified": false
@@ -1405,7 +1456,7 @@
      "contract": "GullyCoreDexHook",
      "package": "hooks",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xEb5213F79280d64E93521dB81b4DbCD32016D239",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xEb5213F79280d64E93521dB81b4DbCD32016D239",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xEb5213F79280d64E93521dB81b4DbCD32016D239",
       "explorerVerified": false
@@ -1416,7 +1467,7 @@
      "contract": "GullyCoreOracleHook",
      "package": "hooks",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x9A8ecfF94Bc5e1381A74Bcfb71d5E0d6bc194C7C",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x9A8ecfF94Bc5e1381A74Bcfb71d5E0d6bc194C7C",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x9A8ecfF94Bc5e1381A74Bcfb71d5E0d6bc194C7C",
       "explorerVerified": false
@@ -1427,7 +1478,7 @@
      "contract": "RevShareHook",
      "package": "hooks-revshare",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xC3B2E38Bc1Ed53D2B759E70308EAC2c89C57c4CB",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xC3B2E38Bc1Ed53D2B759E70308EAC2c89C57c4CB",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xC3B2E38Bc1Ed53D2B759E70308EAC2c89C57c4CB",
       "explorerVerified": false
@@ -1438,7 +1489,7 @@
      "contract": "GullyCoreTunerGate",
      "package": "governance",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x204CE69ED339A4A304ff99cb07B9935e19642023",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x204CE69ED339A4A304ff99cb07B9935e19642023",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x204CE69ED339A4A304ff99cb07B9935e19642023",
       "explorerVerified": false
@@ -1449,7 +1500,7 @@
      "contract": "GullyCorePadFactory",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x5b86f33c0EE370e898aEdAc5183aF988A8D9ed78",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x5b86f33c0EE370e898aEdAc5183aF988A8D9ed78",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x5b86f33c0EE370e898aEdAc5183aF988A8D9ed78",
       "explorerVerified": false
@@ -1460,7 +1511,7 @@
      "contract": "GullyCoreSplitFactory",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x60C2042F1F2dFC40854746D580c17B69E8D6A87E",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x60C2042F1F2dFC40854746D580c17B69E8D6A87E",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x60C2042F1F2dFC40854746D580c17B69E8D6A87E",
       "explorerVerified": false
@@ -1471,7 +1522,7 @@
      "contract": "GullyCorePositionLock",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x26B21b16A406c2B49764b8D5b8DCbFD2E18A8e16",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x26B21b16A406c2B49764b8D5b8DCbFD2E18A8e16",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x26B21b16A406c2B49764b8D5b8DCbFD2E18A8e16",
       "explorerVerified": false
@@ -1482,7 +1533,7 @@
      "contract": "GullyCoreTokenLock",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x21083D362A572852ca8B554BBA68C3219716e570",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x21083D362A572852ca8B554BBA68C3219716e570",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x21083D362A572852ca8B554BBA68C3219716e570",
       "explorerVerified": false
@@ -1493,7 +1544,7 @@
      "contract": "GullyCoreMultisend",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x71A999Cf87C6D55d5F01D630d9796dccF20c8e38",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x71A999Cf87C6D55d5F01D630d9796dccF20c8e38",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x71A999Cf87C6D55d5F01D630d9796dccF20c8e38",
       "explorerVerified": false
@@ -1504,7 +1555,7 @@
      "contract": "GullyCoreDropFactory",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x267dB93A69dB8B9aCF9fda6fF38c7A087427fa0A",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x267dB93A69dB8B9aCF9fda6fF38c7A087427fa0A",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x267dB93A69dB8B9aCF9fda6fF38c7A087427fa0A",
       "explorerVerified": false
@@ -1515,7 +1566,7 @@
      "contract": "GullyCoreLaunchAndBuy",
      "package": "launch-periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x899A91d4821484cf7D21184dA95EB98F579E8eaE",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x899A91d4821484cf7D21184dA95EB98F579E8eaE",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x899A91d4821484cf7D21184dA95EB98F579E8eaE",
       "explorerVerified": false
@@ -1526,7 +1577,7 @@
      "contract": "GullyCoreFillRouter",
      "package": "routing",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x40f2a66CaBFa88380a47A1f9368Bb0896Fc6FAB8",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x40f2a66CaBFa88380a47A1f9368Bb0896Fc6FAB8",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x40f2a66CaBFa88380a47A1f9368Bb0896Fc6FAB8",
       "explorerVerified": false
@@ -1537,7 +1588,7 @@
      "contract": "GullyCoreRangeOrders",
      "package": "orders",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xe829227F33631c0aE0ef56Ed60E24D8CAC0E88c6",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xe829227F33631c0aE0ef56Ed60E24D8CAC0E88c6",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xe829227F33631c0aE0ef56Ed60E24D8CAC0E88c6",
       "explorerVerified": false
@@ -1548,7 +1599,7 @@
      "contract": "GullyCoreDCA",
      "package": "orders",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xCAEe747229149bA8BAf030f86DB8585752a32a70",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xCAEe747229149bA8BAf030f86DB8585752a32a70",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xCAEe747229149bA8BAf030f86DB8585752a32a70",
       "explorerVerified": false
@@ -1559,7 +1610,7 @@
      "contract": "GullyCoreVaultFactory",
      "package": "vaults",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xE7824a44A624E77563d8bF739504F5F72Ff5b877",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xE7824a44A624E77563d8bF739504F5F72Ff5b877",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xE7824a44A624E77563d8bF739504F5F72Ff5b877",
       "explorerVerified": false
@@ -1570,7 +1621,7 @@
      "contract": "GullyCoreManagedVault",
      "package": "vaults",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x7677f401973f11478042Cd9e15C2A3233807fAe7",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x7677f401973f11478042Cd9e15C2A3233807fAe7",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x7677f401973f11478042Cd9e15C2A3233807fAe7",
       "explorerVerified": false
@@ -1581,7 +1632,7 @@
      "contract": "GullyCoreLiquidityRewardsHook",
      "package": "lp-rewards",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xCb3A1c38B34607373c0C2E82faF458FF6d638cea",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xCb3A1c38B34607373c0C2E82faF458FF6d638cea",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xCb3A1c38B34607373c0C2E82faF458FF6d638cea",
       "explorerVerified": false
@@ -1592,7 +1643,7 @@
      "contract": "GullyCorePad",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xAe1C538aAfC81A50842A70539145C6A8e2abe5cf",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xAe1C538aAfC81A50842A70539145C6A8e2abe5cf",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xAe1C538aAfC81A50842A70539145C6A8e2abe5cf",
       "explorerVerified": false
@@ -1603,7 +1654,7 @@
      "contract": "CreateX (unmodified)",
      "package": "-",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x657c2DEeA3f5250cb0CC2a486A7ada028dE3e405",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x657c2DEeA3f5250cb0CC2a486A7ada028dE3e405",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0x657c2DEeA3f5250cb0CC2a486A7ada028dE3e405",
       "explorerVerified": false
@@ -1614,7 +1665,7 @@
      "contract": "Permit2 (unmodified)",
      "package": "-",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0xFB8D25F84898b6Cd01468c6cc8692cf950784838",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0xFB8D25F84898b6Cd01468c6cc8692cf950784838",
       "sourcifyMatch": "match",
       "explorer": "https://browser.anubispace.org/address/0xFB8D25F84898b6Cd01468c6cc8692cf950784838",
       "explorerVerified": false
@@ -1625,7 +1676,7 @@
      "contract": "Multicall3 (unmodified)",
      "package": "-",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/6714/0x72119Ec596C04f6696ADF9b49EDC219232Ac5513",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/6714/0x72119Ec596C04f6696ADF9b49EDC219232Ac5513",
       "sourcifyMatch": "exact_match",
       "explorer": "https://browser.anubispace.org/address/0x72119Ec596C04f6696ADF9b49EDC219232Ac5513",
       "explorerVerified": false
@@ -1672,7 +1723,7 @@
     "feeRecipient": "0xaaa3ee4e1c7b6241156516D4B630A3bF2541f786",
     "gasUsed": 152771064
    },
-   "sourcify": "https://verify.gullychain.xyz/v2/contracts/4663",
+   "sourcify": "https://verify.gullylabs.xyz/v2/contracts/4663",
    "contracts": {
     "vault": {
      "address": "0x90c882D9C307c2bF7E961bC279b0929f92997dD4",
@@ -2210,7 +2261,7 @@
     "feeRecipient": "0xaaa3ee4e1c7b6241156516D4B630A3bF2541f786",
     "gasUsed": 0
    },
-   "sourcify": "https://verify.gullychain.xyz/v2/contracts/8453",
+   "sourcify": "https://verify.gullylabs.xyz/v2/contracts/8453",
    "contracts": {
     "vault": {
      "address": "0x90c882D9C307c2bF7E961bC279b0929f92997dD4",
@@ -2748,7 +2799,7 @@
     "feeRecipient": "0xaaa3ee4e1c7b6241156516D4B630A3bF2541f786",
     "gasUsed": 152770980
    },
-   "sourcify": "https://verify.gullychain.xyz/v2/contracts/56",
+   "sourcify": "https://verify.gullylabs.xyz/v2/contracts/56",
    "contracts": {
     "vault": {
      "address": "0x90c882D9C307c2bF7E961bC279b0929f92997dD4",
@@ -3320,14 +3371,14 @@
     "feeRecipient": "0xeeA52db4B0233c4170cca7ef109aE70FE8f67F4c",
     "gasUsed": 0
    },
-   "sourcify": "https://verify.gullychain.xyz/v2/contracts/99901",
+   "sourcify": "https://verify.gullylabs.xyz/v2/contracts/99901",
    "contracts": {
     "governanceSafe": {
      "address": "0xeeA52db4B0233c4170cca7ef109aE70FE8f67F4c",
      "contract": "Safe L2 1.4.1 proxy",
      "package": "-",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xeeA52db4B0233c4170cca7ef109aE70FE8f67F4c",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xeeA52db4B0233c4170cca7ef109aE70FE8f67F4c",
       "sourcifyMatch": "exact_match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xeeA52db4B0233c4170cca7ef109aE70FE8f67F4c",
       "explorerVerified": null
@@ -3338,7 +3389,7 @@
      "contract": "Vault",
      "package": "core",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x90c882D9C307c2bF7E961bC279b0929f92997dD4",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x90c882D9C307c2bF7E961bC279b0929f92997dD4",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x90c882D9C307c2bF7E961bC279b0929f92997dD4",
       "explorerVerified": null
@@ -3349,7 +3400,7 @@
      "contract": "CLPoolManager",
      "package": "core",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x6D0721230b6beD4bc9eeb65E200B6f90c2C9aEE6",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x6D0721230b6beD4bc9eeb65E200B6f90c2C9aEE6",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x6D0721230b6beD4bc9eeb65E200B6f90c2C9aEE6",
       "explorerVerified": null
@@ -3360,7 +3411,7 @@
      "contract": "BinPoolManager",
      "package": "core",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x4255B0B14F3dd4e2350954Da78707E3fA6c94E2B",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x4255B0B14F3dd4e2350954Da78707E3fA6c94E2B",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x4255B0B14F3dd4e2350954Da78707E3fA6c94E2B",
       "explorerVerified": null
@@ -3371,7 +3422,7 @@
      "contract": "CLPoolManagerOwner",
      "package": "core",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xAC57987b453533e3D67881026dA5CA271A7c7438",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xAC57987b453533e3D67881026dA5CA271A7c7438",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xAC57987b453533e3D67881026dA5CA271A7c7438",
       "explorerVerified": null
@@ -3382,7 +3433,7 @@
      "contract": "BinPoolManagerOwner",
      "package": "core",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xF8b4B5b1444fC2843BcA72b56d094a947b63654a",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xF8b4B5b1444fC2843BcA72b56d094a947b63654a",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xF8b4B5b1444fC2843BcA72b56d094a947b63654a",
       "explorerVerified": null
@@ -3393,7 +3444,7 @@
      "contract": "CLPositionDescriptorOffChain",
      "package": "periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x8504aD36c38D34b31B431169530eC56340e1dF5f",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x8504aD36c38D34b31B431169530eC56340e1dF5f",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x8504aD36c38D34b31B431169530eC56340e1dF5f",
       "explorerVerified": null
@@ -3404,7 +3455,7 @@
      "contract": "CLPositionManager",
      "package": "periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xb943e41CB331722c21bD5905B7F3EEc8aBC8f040",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xb943e41CB331722c21bD5905B7F3EEc8aBC8f040",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xb943e41CB331722c21bD5905B7F3EEc8aBC8f040",
       "explorerVerified": null
@@ -3415,7 +3466,7 @@
      "contract": "BinPositionManager",
      "package": "periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x824Fa9019B69BBCCB86066D9BA6590B13Dcb70B1",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x824Fa9019B69BBCCB86066D9BA6590B13Dcb70B1",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x824Fa9019B69BBCCB86066D9BA6590B13Dcb70B1",
       "explorerVerified": null
@@ -3426,7 +3477,7 @@
      "contract": "CLQuoter",
      "package": "periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xAFFd2FcE14990C624aDf076C479a098Fa37b35eb",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xAFFd2FcE14990C624aDf076C479a098Fa37b35eb",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xAFFd2FcE14990C624aDf076C479a098Fa37b35eb",
       "explorerVerified": null
@@ -3437,7 +3488,7 @@
      "contract": "BinQuoter",
      "package": "periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x4206Bb61C793027EcfB2d56e91Be78a5ba3b0BDB",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x4206Bb61C793027EcfB2d56e91Be78a5ba3b0BDB",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x4206Bb61C793027EcfB2d56e91Be78a5ba3b0BDB",
       "explorerVerified": null
@@ -3448,7 +3499,7 @@
      "contract": "MixedQuoter",
      "package": "periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x167737D0d044808d7b786D6E1Ead25Bd6B75C2Ce",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x167737D0d044808d7b786D6E1Ead25Bd6B75C2Ce",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x167737D0d044808d7b786D6E1Ead25Bd6B75C2Ce",
       "explorerVerified": null
@@ -3459,7 +3510,7 @@
      "contract": "TickLens",
      "package": "periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x46B2C141271f676c1bdd1174BB05120e48990e64",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x46B2C141271f676c1bdd1174BB05120e48990e64",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x46B2C141271f676c1bdd1174BB05120e48990e64",
       "explorerVerified": null
@@ -3470,7 +3521,7 @@
      "contract": "UniversalRouter",
      "package": "router",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x202965D0Bd6735050bE2A6EfDB9b9F04f4Df2B90",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x202965D0Bd6735050bE2A6EfDB9b9F04f4Df2B90",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x202965D0Bd6735050bE2A6EfDB9b9F04f4Df2B90",
       "explorerVerified": null
@@ -3481,7 +3532,7 @@
      "contract": "GullyCoreRegistry",
      "package": "registry",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x352e2881Ae34bCcF8e6bB3BC38dC0Ffe9e99Aa2a",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x352e2881Ae34bCcF8e6bB3BC38dC0Ffe9e99Aa2a",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x352e2881Ae34bCcF8e6bB3BC38dC0Ffe9e99Aa2a",
       "explorerVerified": null
@@ -3492,7 +3543,7 @@
      "contract": "GullyCoreLaunchRegistry",
      "package": "registry",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x232B22f21cF12Db740df21DE09915eC7F6e61039",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x232B22f21cF12Db740df21DE09915eC7F6e61039",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x232B22f21cF12Db740df21DE09915eC7F6e61039",
       "explorerVerified": null
@@ -3503,7 +3554,7 @@
      "contract": "GullyCoreLPLocker",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x9a88B84193F790CD3E8d99594d67F83cE6900097",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x9a88B84193F790CD3E8d99594d67F83cE6900097",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x9a88B84193F790CD3E8d99594d67F83cE6900097",
       "explorerVerified": null
@@ -3514,7 +3565,7 @@
      "contract": "LaunchTokenFactory",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xc43AcDa7f74AA372Cab96E58C97Eb9a62cf1BE70",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xc43AcDa7f74AA372Cab96E58C97Eb9a62cf1BE70",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xc43AcDa7f74AA372Cab96E58C97Eb9a62cf1BE70",
       "explorerVerified": null
@@ -3525,7 +3576,7 @@
      "contract": "GullyCoreBinLPLocker",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x98A0dC1FE694DB36eEdf767f976792eA00F20e68",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x98A0dC1FE694DB36eEdf767f976792eA00F20e68",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x98A0dC1FE694DB36eEdf767f976792eA00F20e68",
       "explorerVerified": null
@@ -3536,7 +3587,7 @@
      "contract": "LaunchGuardHook",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xB4553D0e24E4d541c620612A99c816a89aA4f30A",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xB4553D0e24E4d541c620612A99c816a89aA4f30A",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xB4553D0e24E4d541c620612A99c816a89aA4f30A",
       "explorerVerified": null
@@ -3547,7 +3598,7 @@
      "contract": "BinLaunchGuardHook",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x9D3B43CD5c5df9810B044b0694669b206646A70E",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x9D3B43CD5c5df9810B044b0694669b206646A70E",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x9D3B43CD5c5df9810B044b0694669b206646A70E",
       "explorerVerified": null
@@ -3558,7 +3609,7 @@
      "contract": "LaunchLegs",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x72f5d873464899C163C7330909b371B452D37cA6",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x72f5d873464899C163C7330909b371B452D37cA6",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x72f5d873464899C163C7330909b371B452D37cA6",
       "explorerVerified": null
@@ -3569,7 +3620,7 @@
      "contract": "LaunchPolicy",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xf63a3359f9174C37131adbd2D3AB17b3e9De4041",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xf63a3359f9174C37131adbd2D3AB17b3e9De4041",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xf63a3359f9174C37131adbd2D3AB17b3e9De4041",
       "explorerVerified": null
@@ -3580,7 +3631,7 @@
      "contract": "LaunchpadKitV2",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xb204c2c6CB7Ad0758Fa90B73E1B0e2405A510636",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xb204c2c6CB7Ad0758Fa90B73E1B0e2405A510636",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xb204c2c6CB7Ad0758Fa90B73E1B0e2405A510636",
       "explorerVerified": null
@@ -3591,7 +3642,7 @@
      "contract": "GullyCoreProtocolFeeControllerV5",
      "package": "fees",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x8aE0C023A4e345Ff9D14E123848816ad332fDe95",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x8aE0C023A4e345Ff9D14E123848816ad332fDe95",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x8aE0C023A4e345Ff9D14E123848816ad332fDe95",
       "explorerVerified": null
@@ -3602,7 +3653,7 @@
      "contract": "GullyCoreDynamicFeeHook",
      "package": "hooks",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xB2Fc45D22683beC1e72Ec5D316d910294551bA00",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xB2Fc45D22683beC1e72Ec5D316d910294551bA00",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xB2Fc45D22683beC1e72Ec5D316d910294551bA00",
       "explorerVerified": null
@@ -3613,7 +3664,7 @@
      "contract": "GullyCoreBinDynamicFeeHook",
      "package": "hooks",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x8664b12e10a5A1FE86c47481333Bf56894b68BBd",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x8664b12e10a5A1FE86c47481333Bf56894b68BBd",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x8664b12e10a5A1FE86c47481333Bf56894b68BBd",
       "explorerVerified": null
@@ -3624,7 +3675,7 @@
      "contract": "GullyCoreDexHook",
      "package": "hooks",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x26F5e7144dBe0ADB6767D7889b79e50693d50E5D",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x26F5e7144dBe0ADB6767D7889b79e50693d50E5D",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x26F5e7144dBe0ADB6767D7889b79e50693d50E5D",
       "explorerVerified": null
@@ -3635,7 +3686,7 @@
      "contract": "GullyCoreOracleHook",
      "package": "hooks",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xA8F9049ec5a0b8D4451a3915606ac83278798eB9",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xA8F9049ec5a0b8D4451a3915606ac83278798eB9",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xA8F9049ec5a0b8D4451a3915606ac83278798eB9",
       "explorerVerified": null
@@ -3646,7 +3697,7 @@
      "contract": "RevShareHook",
      "package": "hooks-revshare",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xFcf532aFA09F822BC5c89f7a004CBd4d0BDCBf1c",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xFcf532aFA09F822BC5c89f7a004CBd4d0BDCBf1c",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xFcf532aFA09F822BC5c89f7a004CBd4d0BDCBf1c",
       "explorerVerified": null
@@ -3657,7 +3708,7 @@
      "contract": "GullyCoreTunerGate",
      "package": "governance",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xED0C799f0fe1BfDf85E9298BF6383d0526331Cd0",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xED0C799f0fe1BfDf85E9298BF6383d0526331Cd0",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xED0C799f0fe1BfDf85E9298BF6383d0526331Cd0",
       "explorerVerified": null
@@ -3668,7 +3719,7 @@
      "contract": "GullyCorePadFactory",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xFB740b71F8548b013f921dC331e5662f8bc5b7BD",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xFB740b71F8548b013f921dC331e5662f8bc5b7BD",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xFB740b71F8548b013f921dC331e5662f8bc5b7BD",
       "explorerVerified": null
@@ -3679,7 +3730,7 @@
      "contract": "GullyCoreSplitFactory",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x6e38c46A7f836896E635c28afE98b022f93D01df",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x6e38c46A7f836896E635c28afE98b022f93D01df",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x6e38c46A7f836896E635c28afE98b022f93D01df",
       "explorerVerified": null
@@ -3690,7 +3741,7 @@
      "contract": "GullyCorePositionLock",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x7b63b4C482E23C423ED65a8648358C5417703Ea3",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x7b63b4C482E23C423ED65a8648358C5417703Ea3",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x7b63b4C482E23C423ED65a8648358C5417703Ea3",
       "explorerVerified": null
@@ -3701,7 +3752,7 @@
      "contract": "GullyCoreTokenLock",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x593a98b20A78538432571cb90704A234fa9D7ED5",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x593a98b20A78538432571cb90704A234fa9D7ED5",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x593a98b20A78538432571cb90704A234fa9D7ED5",
       "explorerVerified": null
@@ -3712,7 +3763,7 @@
      "contract": "GullyCoreMultisend",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x0D13fC3102079CBA6c2629c8de003DD3cB333bc4",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x0D13fC3102079CBA6c2629c8de003DD3cB333bc4",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x0D13fC3102079CBA6c2629c8de003DD3cB333bc4",
       "explorerVerified": null
@@ -3723,7 +3774,7 @@
      "contract": "GullyCoreDropFactory",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x3259f54374e4970c908112c1682F000612d5D422",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x3259f54374e4970c908112c1682F000612d5D422",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x3259f54374e4970c908112c1682F000612d5D422",
       "explorerVerified": null
@@ -3734,7 +3785,7 @@
      "contract": "GullyCoreLaunchAndBuy",
      "package": "launch-periphery",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xA2098A55A9C6A01aBFcd71F56c018014f6a7Ea9C",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xA2098A55A9C6A01aBFcd71F56c018014f6a7Ea9C",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xA2098A55A9C6A01aBFcd71F56c018014f6a7Ea9C",
       "explorerVerified": null
@@ -3745,7 +3796,7 @@
      "contract": "GullyCoreFillRouter",
      "package": "routing",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x7577aEcB9862a7a6022Dcf1D3a3623ED91EdD9c6",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x7577aEcB9862a7a6022Dcf1D3a3623ED91EdD9c6",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x7577aEcB9862a7a6022Dcf1D3a3623ED91EdD9c6",
       "explorerVerified": null
@@ -3756,7 +3807,7 @@
      "contract": "GullyCoreRangeOrders",
      "package": "orders",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x66a92Db09eB576bb90C0d1C209AeB160bAdE91E9",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x66a92Db09eB576bb90C0d1C209AeB160bAdE91E9",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x66a92Db09eB576bb90C0d1C209AeB160bAdE91E9",
       "explorerVerified": null
@@ -3767,7 +3818,7 @@
      "contract": "GullyCoreDCA",
      "package": "orders",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x5D39079CE27819682613b67D3EB13D88B3A1146F",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x5D39079CE27819682613b67D3EB13D88B3A1146F",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x5D39079CE27819682613b67D3EB13D88B3A1146F",
       "explorerVerified": null
@@ -3778,7 +3829,7 @@
      "contract": "GullyCoreVaultFactory",
      "package": "vaults",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xDB61faBF2B15654edB01c25E162ae579f729407F",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xDB61faBF2B15654edB01c25E162ae579f729407F",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xDB61faBF2B15654edB01c25E162ae579f729407F",
       "explorerVerified": null
@@ -3789,7 +3840,7 @@
      "contract": "GullyCoreManagedVault",
      "package": "vaults",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xe0Dc3211294F5e00677051B00816015934cCD835",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xe0Dc3211294F5e00677051B00816015934cCD835",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xe0Dc3211294F5e00677051B00816015934cCD835",
       "explorerVerified": null
@@ -3800,7 +3851,7 @@
      "contract": "GullyCoreLiquidityRewardsHook",
      "package": "lp-rewards",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xb6E700a7fdC274f85E521A49159503d54E23fE4e",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0xb6E700a7fdC274f85E521A49159503d54E23fE4e",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0xb6E700a7fdC274f85E521A49159503d54E23fE4e",
       "explorerVerified": null
@@ -3811,9 +3862,547 @@
      "contract": "GullyCorePad",
      "package": "launchpad",
      "verification": {
-      "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x9199602A03696401bc7E15343E7D9CA00997Efb4",
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/99901/0x9199602A03696401bc7E15343E7D9CA00997Efb4",
       "sourcifyMatch": "match",
       "explorer": "https://elysium.kinetiq.xyz/address/0x9199602A03696401bc7E15343E7D9CA00997Efb4",
+      "explorerVerified": null
+     }
+    }
+   }
+  },
+  {
+   "chainId": 7878787,
+   "key": "morion-testnet",
+   "name": "Morion Testnet",
+   "kind": "testnet",
+   "status": "testnet",
+   "native": "ETH",
+   "quote": "ETH",
+   "note": "Test network. Tokens and ETH here have no value.",
+   "rpc": "https://rpc.railhaus.xyz/open/evm/7878787",
+   "explorer": "https://explorer.morionhq.xyz",
+   "app": "https://testnet.gullycore.xyz/",
+   "governance": "1-of-1 Safe (testnet)",
+   "icon": "https://gullycore.xyz/chains/morion.svg",
+   "statusBy": {},
+   "surfaces": {
+    "site": true,
+    "docs": true,
+    "core": true,
+    "explorer": "https://explorer.morionhq.xyz",
+    "multisig": false,
+    "bridge": true,
+    "offerwall": false,
+    "kre8": false
+   },
+   "health": {
+    "rpc": "https://rpc.railhaus.xyz/open/evm/7878787"
+   },
+   "deployment": {
+    "version": "3.0.0-testnet",
+    "release": 3,
+    "deployedAt": "2026-12-22",
+    "commit": "5e6bcbbd9c7f35d304e34f46ae9c66ba8a9132d4",
+    "deployer": "0x96Cf48eA80bb4d40FE98d9Dbe6AFf08624514CE2",
+    "governanceSafe": "0x59817b472092780C9ecC905cB2D986ad4EeB6b4b",
+    "ops": "0xb48f0a00a7f56aaa801CDF2462be2Bb8f6f9a8B8",
+    "feeRecipient": "0x59817b472092780C9ecC905cB2D986ad4EeB6b4b",
+    "gasUsed": 180389609
+   },
+   "sourcify": "https://verify.gullylabs.xyz/v2/contracts/7878787",
+   "contracts": {
+    "governanceSafe": {
+     "address": "0x59817b472092780C9ecC905cB2D986ad4EeB6b4b",
+     "contract": "Safe L2 1.4.1 proxy",
+     "package": "-",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x59817b472092780C9ecC905cB2D986ad4EeB6b4b",
+      "sourcifyMatch": "exact_match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "vault": {
+     "address": "0x975d1943280450D3EC2c47cAc8c7F3b0f4605F6B",
+     "contract": "Vault",
+     "package": "core",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x975d1943280450D3EC2c47cAc8c7F3b0f4605F6B",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "clPoolManager": {
+     "address": "0xBAd5A1Ce062A0153b2E5b60673Afe0e5659FF597",
+     "contract": "CLPoolManager",
+     "package": "core",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0xBAd5A1Ce062A0153b2E5b60673Afe0e5659FF597",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "binPoolManager": {
+     "address": "0x3eA189c0975889d7a21C876dAA4B4D4Aa73f0882",
+     "contract": "BinPoolManager",
+     "package": "core",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x3eA189c0975889d7a21C876dAA4B4D4Aa73f0882",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "clPoolManagerOwner": {
+     "address": "0xFD90780c5b0E271eC05F727425c5BC2Ec82dfA42",
+     "contract": "CLPoolManagerOwner",
+     "package": "core",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0xFD90780c5b0E271eC05F727425c5BC2Ec82dfA42",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "binPoolManagerOwner": {
+     "address": "0x92dFb5BbD6C6C22Fe6d4E2762a1ac2701f176203",
+     "contract": "BinPoolManagerOwner",
+     "package": "core",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x92dFb5BbD6C6C22Fe6d4E2762a1ac2701f176203",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "clPositionDescriptor": {
+     "address": "0xebf716a5A37f0E16088B8589e2fEfD9D6CcB0422",
+     "contract": "CLPositionDescriptorOffChain",
+     "package": "periphery",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0xebf716a5A37f0E16088B8589e2fEfD9D6CcB0422",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "clPositionManager": {
+     "address": "0x783A6DC8C9f2C606D5B1818eCCdeCB2E87bD19bF",
+     "contract": "CLPositionManager",
+     "package": "periphery",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x783A6DC8C9f2C606D5B1818eCCdeCB2E87bD19bF",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "binPositionManager": {
+     "address": "0x7e3193e38f3A33ec1eC7Da2EdE9300560eA4aaf5",
+     "contract": "BinPositionManager",
+     "package": "periphery",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x7e3193e38f3A33ec1eC7Da2EdE9300560eA4aaf5",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "clQuoter": {
+     "address": "0xc7ADBaF08463A23E8EE7F8579033b29Cb5aaD4B3",
+     "contract": "CLQuoter",
+     "package": "periphery",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0xc7ADBaF08463A23E8EE7F8579033b29Cb5aaD4B3",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "binQuoter": {
+     "address": "0x7Cb9F91dae8CB037C3b74bAf7A7E626407d17136",
+     "contract": "BinQuoter",
+     "package": "periphery",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x7Cb9F91dae8CB037C3b74bAf7A7E626407d17136",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "mixedQuoter": {
+     "address": "0x50363817f6e56e81E3359032e7833EfB90f2D0f4",
+     "contract": "MixedQuoter",
+     "package": "periphery",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x50363817f6e56e81E3359032e7833EfB90f2D0f4",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "clTickLens": {
+     "address": "0x3bf15dca897aAfC830a8FCa473D5e5eF8a5bbca1",
+     "contract": "TickLens",
+     "package": "periphery",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x3bf15dca897aAfC830a8FCa473D5e5eF8a5bbca1",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "universalRouter": {
+     "address": "0x86d18F7714CCe02d93663ffc7206fDC8C7D3fA00",
+     "contract": "UniversalRouter",
+     "package": "router",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x86d18F7714CCe02d93663ffc7206fDC8C7D3fA00",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "registry": {
+     "address": "0x730B158D09eFC0542053BaB6Fe8F17366662c90e",
+     "contract": "GullyCoreRegistry",
+     "package": "registry",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x730B158D09eFC0542053BaB6Fe8F17366662c90e",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "launchRegistry": {
+     "address": "0x501c2f669e52e2d3A381B515104110a0Fe0c7A32",
+     "contract": "GullyCoreLaunchRegistry",
+     "package": "registry",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x501c2f669e52e2d3A381B515104110a0Fe0c7A32",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "lpLocker": {
+     "address": "0x5011E3bAf2e2F5b21c90680125047ce74cec814A",
+     "contract": "GullyCoreLPLocker",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x5011E3bAf2e2F5b21c90680125047ce74cec814A",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "launchTokenFactory": {
+     "address": "0x85a0CA509492C357154CD07b21a2D48667823b3c",
+     "contract": "LaunchTokenFactory",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x85a0CA509492C357154CD07b21a2D48667823b3c",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "binLpLocker": {
+     "address": "0xCe739ECb62042fbf55f96839e0d17317eCC6eFbD",
+     "contract": "GullyCoreBinLPLocker",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0xCe739ECb62042fbf55f96839e0d17317eCC6eFbD",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "launchGuardHook": {
+     "address": "0xbeE77a93C81b974d9893038073fb98b8707ABA3c",
+     "contract": "LaunchGuardHook",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0xbeE77a93C81b974d9893038073fb98b8707ABA3c",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "binLaunchGuardHook": {
+     "address": "0x6Ba1ea3405a729b48e05a16ad15d1198ddB35FC7",
+     "contract": "BinLaunchGuardHook",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x6Ba1ea3405a729b48e05a16ad15d1198ddB35FC7",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "launchLegs": {
+     "address": "0x96c70A75308da99151b2BDC0b5f362859AC3dA3C",
+     "contract": "LaunchLegs",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x96c70A75308da99151b2BDC0b5f362859AC3dA3C",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "launchPolicy": {
+     "address": "0x33734C3Ef5Fb700ccA2E1924D4cD345D8E8c9aDd",
+     "contract": "LaunchPolicy",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x33734C3Ef5Fb700ccA2E1924D4cD345D8E8c9aDd",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "launchpadKitV2": {
+     "address": "0x695D4116d50A60Dba04ad230641E8523f62E2E98",
+     "contract": "LaunchpadKitV2",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x695D4116d50A60Dba04ad230641E8523f62E2E98",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "feeControllerV5": {
+     "address": "0x2233519e5af111E499A05A9aCe205fef5B5A4640",
+     "contract": "GullyCoreProtocolFeeControllerV5",
+     "package": "fees",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x2233519e5af111E499A05A9aCe205fef5B5A4640",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "dynamicFeeHook": {
+     "address": "0x8E47472aAa845eb0A89fbb5B46cfFeF77F4f4425",
+     "contract": "GullyCoreDynamicFeeHook",
+     "package": "hooks",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x8E47472aAa845eb0A89fbb5B46cfFeF77F4f4425",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "binDynamicFeeHook": {
+     "address": "0xEBf4FcEE112bC3A4087a97720e2ECe96bAa199b6",
+     "contract": "GullyCoreBinDynamicFeeHook",
+     "package": "hooks",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0xEBf4FcEE112bC3A4087a97720e2ECe96bAa199b6",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "dexHook": {
+     "address": "0x7091bAA12d4EfC4746dD5C640D51Aa05D38fe8f4",
+     "contract": "GullyCoreDexHook",
+     "package": "hooks",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x7091bAA12d4EfC4746dD5C640D51Aa05D38fe8f4",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "oracleHook": {
+     "address": "0xc4a32E43Cbea6a16796AFFAe2167D702e9aad288",
+     "contract": "GullyCoreOracleHook",
+     "package": "hooks",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0xc4a32E43Cbea6a16796AFFAe2167D702e9aad288",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "revShareHook": {
+     "address": "0x83EbA005001CfC8325412C8Be9b3B774E9173F99",
+     "contract": "RevShareHook",
+     "package": "hooks-revshare",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x83EbA005001CfC8325412C8Be9b3B774E9173F99",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "tunerGate": {
+     "address": "0x82a83B70a44a054844bE031c66027B5FbD0E27E2",
+     "contract": "GullyCoreTunerGate",
+     "package": "governance",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x82a83B70a44a054844bE031c66027B5FbD0E27E2",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "padFactory": {
+     "address": "0x8e5945E3c4571bA08501A39B607a902A3912a514",
+     "contract": "GullyCorePadFactory",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x8e5945E3c4571bA08501A39B607a902A3912a514",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "splitFactory": {
+     "address": "0x9D391ac94B38bb7F818AB28b52Ee43A38794D182",
+     "contract": "GullyCoreSplitFactory",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x9D391ac94B38bb7F818AB28b52Ee43A38794D182",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "positionLock": {
+     "address": "0x5dA24B2a0e76d3dcf1E2093bac6bC479243749df",
+     "contract": "GullyCorePositionLock",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x5dA24B2a0e76d3dcf1E2093bac6bC479243749df",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "tokenLock": {
+     "address": "0xC31b640D53EffbC14E21174e7b76B7c4b80012Ce",
+     "contract": "GullyCoreTokenLock",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0xC31b640D53EffbC14E21174e7b76B7c4b80012Ce",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "multisend": {
+     "address": "0xC9B988eEdCdb82079CeF7d6FAc5Bd064cbD7815b",
+     "contract": "GullyCoreMultisend",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0xC9B988eEdCdb82079CeF7d6FAc5Bd064cbD7815b",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "dropFactory": {
+     "address": "0x7b6Cf1fFf6F2359Bf82b72B122FC0C50DC63c2bA",
+     "contract": "GullyCoreDropFactory",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x7b6Cf1fFf6F2359Bf82b72B122FC0C50DC63c2bA",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "launchAndBuy": {
+     "address": "0x6632EcAe81eb9Fb59C1686A060D09766387a69Ce",
+     "contract": "GullyCoreLaunchAndBuy",
+     "package": "launch-periphery",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x6632EcAe81eb9Fb59C1686A060D09766387a69Ce",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "fillRouter": {
+     "address": "0xC9b1CC1c2757eA8d6537824db0523A0EA8c7f0df",
+     "contract": "GullyCoreFillRouter",
+     "package": "routing",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0xC9b1CC1c2757eA8d6537824db0523A0EA8c7f0df",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "rangeOrders": {
+     "address": "0x19EBfE1492A07e2343C4801FE165413C3c93CDd5",
+     "contract": "GullyCoreRangeOrders",
+     "package": "orders",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x19EBfE1492A07e2343C4801FE165413C3c93CDd5",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "dca": {
+     "address": "0x65361906Cd852a986C2a5249edfF2122BEd3f33c",
+     "contract": "GullyCoreDCA",
+     "package": "orders",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x65361906Cd852a986C2a5249edfF2122BEd3f33c",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "vaultFactory": {
+     "address": "0xFC46b583eF9A33452370364f3baB1bDA3bf37730",
+     "contract": "GullyCoreVaultFactory",
+     "package": "vaults",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0xFC46b583eF9A33452370364f3baB1bDA3bf37730",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "managedVaultImplementation": {
+     "address": "0x5fE34ad9Bd52922a5b67e61D4D86f614E5BD1C89",
+     "contract": "GullyCoreManagedVault",
+     "package": "vaults",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x5fE34ad9Bd52922a5b67e61D4D86f614E5BD1C89",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "liquidityRewardsHook": {
+     "address": "0x7dA8A386784272FB36AFBcf8E579f00AA694Db47",
+     "contract": "GullyCoreLiquidityRewardsHook",
+     "package": "lp-rewards",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0x7dA8A386784272FB36AFBcf8E579f00AA694Db47",
+      "sourcifyMatch": "match",
+      "explorer": null,
+      "explorerVerified": null
+     }
+    },
+    "padImplementation": {
+     "address": "0xDfcC4609f9e591a58081Cf61b8FF8785C98d397B",
+     "contract": "GullyCorePad",
+     "package": "launchpad",
+     "verification": {
+      "sourcify": "https://verify.gullylabs.xyz/v2/contract/7878787/0xDfcC4609f9e591a58081Cf61b8FF8785C98d397B",
+      "sourcifyMatch": "match",
+      "explorer": null,
       "explorerVerified": null
      }
     }
@@ -3830,7 +4419,7 @@
     4663,
     99901
    ],
-   "checkedAt": "2026-12-05",
+   "checkedAt": "2026-12-22",
    "readBy": "GET /v1/chains/<chainId>/sources"
   },
   "fees": {
@@ -3946,6 +4535,20 @@
     "note": "Quotes compare Gully Core pools with five other venues. Gully Core pools first; a fill at another venue goes through the FillRouter. Quotes read through Gully RPC."
    },
    {
+    "chainId": 7878787,
+    "key": "morion-testnet",
+    "name": "Morion Testnet",
+    "family": "evm",
+    "native": "ETH",
+    "quote": "ETH",
+    "icon": "https://gullycore.xyz/chains/morion.svg",
+    "status": "testnet",
+    "routedFills": "core-pools-only",
+    "venues": [],
+    "route": "gully-core",
+    "note": "Gully Core pools are deployed. The Router API does not serve this chain yet. Test tokens, no value."
+   },
+   {
     "chainId": 1,
     "key": "ethereum",
     "name": "Ethereum",
@@ -3981,7 +4584,7 @@
   ]
  },
  "solana": {
-  "note": "Gully Core on Solana. status: live (mainnet), devnet (Solana devnet only, devnet SOL has no value), soon (not built or not deployed). Fees are the same schedule as the EVM chains: rates in millionths (1e6 = 100%), the launch fee $2 in SOL.",
+  "note": "Gully Core on Solana. status: live (mainnet), devnet (Solana devnet only, devnet SOL has no value), soon (not built or not deployed). Fees are the same schedule as the EVM chains: rates in millionths (1e6 = 100%), the launch fee a flat amount in SOL.",
   "mainnet": {
    "key": "solana",
    "family": "solana",
@@ -4134,7 +4737,7 @@
    }
   ],
   "support": {
-   "note": "One feature list, two chain families. evm: live (on a mainnet), testnet (Gully Chain Testnet only), soon. solana: live, devnet, soon.",
+   "note": "One feature list, two chain families. evm: live (on a mainnet), testnet (Morion Testnet only), soon. solana: live, devnet, soon.",
    "families": [
     "evm",
     "solana"
@@ -4196,12 +4799,12 @@
     },
     {
      "id": "launchFee",
-     "name": "Launch fee ($2)",
+     "name": "Launch fee",
      "evm": "live",
      "evmFeature": "launch",
      "evmNote": null,
      "solana": "devnet",
-     "solanaNote": "$2 in SOL, set by the Squads."
+     "solanaNote": "A flat amount in SOL, set by the Squads."
     },
     {
      "id": "launchpads",
@@ -4289,27 +4892,27 @@
      "name": "Multisig governance",
      "evm": "live",
      "evmFeature": null,
-     "evmNote": "Chain Safe, Gully Multisig app.",
+     "evmNote": "Chain Safe, Morion Safe app.",
      "solana": "devnet",
      "solanaNote": "Squads 2-of-3 holds the upgrade authority and the fees."
     },
     {
      "id": "names",
      "name": ".gully names",
-     "evm": "testnet",
+     "evm": "soon",
      "evmFeature": null,
-     "evmNote": "Gully Chain Testnet.",
+     "evmNote": "Not deployed on a live chain yet.",
      "solana": "soon",
      "solanaNote": null
     },
     {
      "id": "demos",
      "name": "Demo dapps",
-     "evm": "testnet",
+     "evm": "soon",
      "evmFeature": null,
-     "evmNote": "Five demo sites on Gully Chain Testnet.",
+     "evmNote": "The five demo sites closed with Gully Chain Testnet.",
      "solana": "devnet",
-     "solanaNote": "Skyline Pad, Pebble and Tidal Swap switch between Gully Chain Testnet and Solana Devnet in one app; Keystone (vaults) and Meridian (stocks) show Solana as Soon."
+     "solanaNote": "Skyline Pad, Pebble and Tidal Swap run on Solana Devnet; Keystone (vaults) and Meridian (stocks) show Solana as Soon."
     }
    ]
   }
@@ -4329,63 +4932,96 @@
    "creatorPct": 50,
    "gullyPct": 50,
    "creatorTaxSharePct": 10,
-   "launchFee": "$2, paid in the chain's native coin (fees.launch)",
-   "note": "Gully's own surfaces (kre8) keep the release-2 rules. The launch fee is $2 on every chain, except where fees.launch says otherwise."
+   "launchFee": "what launchFeeWei() answers on each chain, paid in its native coin (fees.launch)",
+   "note": "Gully's own surfaces (kre8) keep the release-2 rules. The launch fee is what fees.launch reads from each chain."
   },
-  "launchFeeUsd": 2,
   "launch": {
+   "readFrom": "launchFeeWei() of the launch kit on each chain",
+   "readAt": "2026-12-19T14:51Z",
+   "plannedUsd": 2,
    "priceSource": "CoinGecko simple/price",
-   "priceAt": "2026-11-10T23:56:45Z",
+   "priceAt": "2026-12-19T14:51:07Z",
    "chains": {
     "56": {
      "native": "BNB",
      "amount": "0.0029",
      "wei": "2900000000000000",
-     "approxUsd": 1.97,
-     "priceUsd": 679.56,
      "onChainWei": "100000000000000",
+     "onChainAmount": "0.0001",
+     "onChainUsd": 0.05,
+     "readAt": "2026-12-19T14:51Z",
+     "capWei": "10000000000000000",
      "status": "awaiting-safe",
-     "line": "$2, paid in BNB"
+     "plannedUsd": 2,
+     "line": "0.0001 BNB, about $0.05",
+     "plan": "$2 planned (0.0029 BNB); waits for the chain's Safe to sign, then 7 days' notice"
     },
     "4663": {
      "native": "ETH",
      "amount": "0.00098",
      "wei": "980000000000000",
-     "approxUsd": 2.01,
-     "priceUsd": 2048.92,
      "onChainWei": "100000000000000",
+     "onChainAmount": "0.0001",
+     "onChainUsd": 0.16,
+     "readAt": "2026-12-19T14:51Z",
+     "capWei": "10000000000000000",
      "status": "awaiting-safe",
-     "line": "$2, paid in ETH"
+     "plannedUsd": 2,
+     "line": "0.0001 ETH, about $0.16",
+     "plan": "$2 planned (0.00098 ETH); waits for the chain's Safe to sign, then 7 days' notice"
     },
     "6714": {
      "native": "gasDAI",
      "amount": "0",
      "wei": "0",
-     "approxUsd": 0,
      "onChainWei": "0",
+     "onChainAmount": "0",
+     "onChainUsd": 0,
+     "readAt": "2026-12-19T14:51Z",
+     "capWei": "10000000000000000",
      "status": "exception",
-     "line": "none (gasDAI is gas-only, so the fee stays 0 until a kit that takes it in a token ships)"
+     "line": "none",
+     "plan": "none planned: gasDAI only pays for gas"
     },
     "8453": {
      "native": "ETH",
      "amount": "0.00098",
      "wei": "980000000000000",
-     "approxUsd": 2.01,
-     "priceUsd": 2048.92,
      "onChainWei": "100000000000000",
+     "onChainAmount": "0.0001",
+     "onChainUsd": 0.16,
+     "readAt": "2026-12-19T14:51Z",
+     "capWei": "10000000000000000",
      "status": "awaiting-safe",
-     "line": "$2, paid in ETH"
+     "plannedUsd": 2,
+     "line": "0.0001 ETH, about $0.16",
+     "plan": "$2 planned (0.00098 ETH); waits for the chain's Safe to sign, then 7 days' notice"
     },
     "99901": {
      "native": "HYPE",
-     "amount": "0.01",
-     "wei": "10000000000000000",
-     "approxUsd": 0.72,
-     "priceUsd": 72.26,
+     "amount": "0.0001",
+     "wei": "100000000000000",
      "onChainWei": "100000000000000",
-     "status": "awaiting-safe",
-     "atCap": true,
-     "line": "0.01 HYPE, about $0.72 (the kit's cap of 0.01 native is below $2 in HYPE)"
+     "onChainAmount": "0.0001",
+     "onChainUsd": 0.01,
+     "readAt": "2026-12-19T14:51Z",
+     "capWei": "10000000000000000",
+     "status": "live",
+     "line": "0.0001 HYPE, about $0.01",
+     "plan": "no change planned; the contract allows at most 0.01 HYPE"
+    },
+    "7878787": {
+     "native": "ETH",
+     "amount": "0.0001",
+     "wei": "100000000000000",
+     "onChainWei": "100000000000000",
+     "onChainAmount": "0.0001",
+     "onChainUsd": null,
+     "readAt": "2026-12-22T19:53Z",
+     "capWei": "10000000000000000",
+     "status": "live",
+     "line": "0.0001 ETH",
+     "plan": "no change planned; the contract allows at most 0.01 ETH"
     }
    }
   },
@@ -4417,7 +5053,8 @@
    "4663": "0x8aE0C023A4e345Ff9D14E123848816ad332fDe95",
    "6714": "0xC576eBFE93B3e524b2310d283E5eA6A91869cc7F",
    "8453": "0x8aE0C023A4e345Ff9D14E123848816ad332fDe95",
-   "99901": "0x8aE0C023A4e345Ff9D14E123848816ad332fDe95"
+   "99901": "0x8aE0C023A4e345Ff9D14E123848816ad332fDe95",
+   "7878787": "0x2233519e5af111E499A05A9aCe205fef5B5A4640"
   }
  },
  "feeSchedule": {
@@ -4434,15 +5071,15 @@
     "pendingSig": "pendingLaunchFee()",
     "pendingSelector": "0x853b8dea",
     "want": {
-     "56": "2900000000000000",
-     "4663": "980000000000000",
+     "56": "100000000000000",
+     "4663": "100000000000000",
      "6714": "0",
-     "8453": "980000000000000",
-     "99901": "10000000000000000"
+     "8453": "100000000000000",
+     "99901": "100000000000000",
+     "7878787": "100000000000000"
     },
     "reasons": {
-     "6714": "none (gasDAI is gas-only, so the fee stays 0 until a kit that takes it in a token ships)",
-     "99901": "0.01 HYPE, about $0.72 (the kit's cap of 0.01 native is below $2 in HYPE)"
+     "6714": "gasDAI only pays for gas, so no launch fee can be charged yet"
     }
    },
    {
@@ -4458,7 +5095,8 @@
      "4663": "10000000000000000",
      "6714": "10000000000000000",
      "8453": "10000000000000000",
-     "99901": "10000000000000000"
+     "99901": "10000000000000000",
+     "7878787": "10000000000000000"
     }
    },
    {
@@ -4474,7 +5112,8 @@
      "4663": "604800",
      "6714": "604800",
      "8453": "604800",
-     "99901": "604800"
+     "99901": "604800",
+     "7878787": "604800"
     }
    },
    {
@@ -4490,7 +5129,8 @@
      "4663": "5000",
      "6714": "5000",
      "8453": "5000",
-     "99901": "5000"
+     "99901": "5000",
+     "7878787": "5000"
     }
    },
    {
@@ -4506,7 +5146,8 @@
      "4663": "10000",
      "6714": "10000",
      "8453": "10000",
-     "99901": "10000"
+     "99901": "10000",
+     "7878787": "10000"
     }
    },
    {
@@ -4522,7 +5163,8 @@
      "4663": "1000",
      "6714": "1000",
      "8453": "1000",
-     "99901": "1000"
+     "99901": "1000",
+     "7878787": "1000"
     }
    },
    {
@@ -4538,7 +5180,8 @@
      "4663": "1000000000000000",
      "6714": "1000000000000000",
      "8453": "1000000000000000",
-     "99901": "1000000000000000"
+     "99901": "1000000000000000",
+     "7878787": "1000000000000000"
     }
    },
    {
@@ -4554,7 +5197,8 @@
      "4663": "1000",
      "6714": "1000",
      "8453": "1000",
-     "99901": "1000"
+     "99901": "1000",
+     "7878787": "1000"
     }
    },
    {
@@ -4570,7 +5214,8 @@
      "4663": "0",
      "6714": "0",
      "8453": "0",
-     "99901": "0"
+     "99901": "0",
+     "7878787": "0"
     }
    },
    {
@@ -4586,7 +5231,8 @@
      "4663": "0",
      "6714": "0",
      "8453": "0",
-     "99901": "0"
+     "99901": "0",
+     "7878787": "0"
     }
    },
    {
@@ -4602,7 +5248,8 @@
      "4663": "0",
      "6714": "0",
      "8453": "0",
-     "99901": "0"
+     "99901": "0",
+     "7878787": "0"
     }
    },
    {
@@ -4618,7 +5265,8 @@
      "4663": "5000",
      "6714": "5000",
      "8453": "5000",
-     "99901": "5000"
+     "99901": "5000",
+     "7878787": "5000"
     }
    },
    {
@@ -4634,7 +5282,8 @@
      "4663": "0",
      "6714": "0",
      "8453": "0",
-     "99901": "0"
+     "99901": "0",
+     "7878787": "0"
     }
    },
    {
@@ -4650,7 +5299,8 @@
      "4663": "5000",
      "6714": "5000",
      "8453": "5000",
-     "99901": "5000"
+     "99901": "5000",
+     "7878787": "5000"
     }
    },
    {
@@ -4666,7 +5316,8 @@
      "4663": "10000000000000",
      "6714": "0",
      "8453": "10000000000000",
-     "99901": "10000000000000"
+     "99901": "10000000000000",
+     "7878787": "10000000000000"
     },
     "reasons": {
      "6714": "gasDAI is gas-only: no call can carry native value"
@@ -4685,7 +5336,8 @@
      "4663": "10000000000000",
      "6714": "0",
      "8453": "10000000000000",
-     "99901": "10000000000000"
+     "99901": "10000000000000",
+     "7878787": "10000000000000"
     },
     "reasons": {
      "6714": "gasDAI is gas-only: no call can carry native value"
@@ -4704,7 +5356,8 @@
      "4663": "100000000000000",
      "6714": "100000000000000",
      "8453": "100000000000000",
-     "99901": "100000000000000"
+     "99901": "100000000000000",
+     "7878787": "100000000000000"
     }
    },
    {
@@ -4720,7 +5373,8 @@
      "4663": "700",
      "6714": "700",
      "8453": "700",
-     "99901": "700"
+     "99901": "700",
+     "7878787": "700"
     }
    },
    {
@@ -4736,7 +5390,8 @@
      "4663": "2000",
      "6714": "2000",
      "8453": "2000",
-     "99901": "2000"
+     "99901": "2000",
+     "7878787": "2000"
     }
    },
    {
@@ -4752,7 +5407,8 @@
      "4663": "10000000000000",
      "6714": "0",
      "8453": "10000000000000",
-     "99901": "10000000000000"
+     "99901": "10000000000000",
+     "7878787": "10000000000000"
     },
     "reasons": {
      "6714": "gasDAI is gas-only: no call can carry native value"
@@ -4771,7 +5427,8 @@
      "4663": "100000000000000",
      "6714": "100000000000000",
      "8453": "100000000000000",
-     "99901": "100000000000000"
+     "99901": "100000000000000",
+     "7878787": "100000000000000"
     }
    },
    {
@@ -4787,7 +5444,8 @@
      "4663": "10",
      "6714": "10",
      "8453": "10",
-     "99901": "10"
+     "99901": "10",
+     "7878787": "10"
     }
    },
    {
@@ -4803,7 +5461,8 @@
      "4663": "10",
      "6714": "10",
      "8453": "10",
-     "99901": "10"
+     "99901": "10",
+     "7878787": "10"
     }
    },
    {
@@ -4819,7 +5478,8 @@
      "4663": "50",
      "6714": "50",
      "8453": "50",
-     "99901": "50"
+     "99901": "50",
+     "7878787": "50"
     }
    },
    {
@@ -4835,7 +5495,8 @@
      "4663": "15",
      "6714": "15",
      "8453": "15",
-     "99901": "15"
+     "99901": "15",
+     "7878787": "15"
     }
    },
    {
@@ -4851,7 +5512,8 @@
      "4663": "50",
      "6714": "50",
      "8453": "50",
-     "99901": "50"
+     "99901": "50",
+     "7878787": "50"
     }
    },
    {
@@ -4867,7 +5529,8 @@
      "4663": "10000000000000",
      "6714": "0",
      "8453": "10000000000000",
-     "99901": "10000000000000"
+     "99901": "10000000000000",
+     "7878787": "10000000000000"
     },
     "reasons": {
      "6714": "gasDAI is gas-only: no call can carry native value"
@@ -4886,7 +5549,8 @@
      "4663": "50",
      "6714": "50",
      "8453": "50",
-     "99901": "50"
+     "99901": "50",
+     "7878787": "50"
     }
    },
    {
@@ -4902,7 +5566,8 @@
      "4663": "10000000000000",
      "6714": "0",
      "8453": "10000000000000",
-     "99901": "10000000000000"
+     "99901": "10000000000000",
+     "7878787": "10000000000000"
     },
     "reasons": {
      "6714": "gasDAI is gas-only: no call can carry native value"
@@ -4921,7 +5586,8 @@
      "4663": "10000000000000",
      "6714": "0",
      "8453": "10000000000000",
-     "99901": "10000000000000"
+     "99901": "10000000000000",
+     "7878787": "10000000000000"
     },
     "reasons": {
      "6714": "gasDAI is gas-only: no call can carry native value"
@@ -4940,7 +5606,8 @@
      "4663": "100",
      "6714": "100",
      "8453": "100",
-     "99901": "100"
+     "99901": "100",
+     "7878787": "100"
     }
    },
    {
@@ -4956,7 +5623,8 @@
      "4663": "300",
      "6714": "300",
      "8453": "300",
-     "99901": "300"
+     "99901": "300",
+     "7878787": "300"
     }
    },
    {
@@ -4972,7 +5640,8 @@
      "4663": "0",
      "6714": "0",
      "8453": "0",
-     "99901": "0"
+     "99901": "0",
+     "7878787": "0"
     }
    },
    {
@@ -4988,7 +5657,8 @@
      "4663": "10000000000000000",
      "6714": "10000000000000000",
      "8453": "10000000000000000",
-     "99901": "10000000000000000"
+     "99901": "10000000000000000",
+     "7878787": "10000000000000000"
     }
    },
    {
@@ -5004,7 +5674,8 @@
      "4663": "3000",
      "6714": "3000",
      "8453": "3000",
-     "99901": "3000"
+     "99901": "3000",
+     "7878787": "3000"
     }
    },
    {
@@ -5020,7 +5691,8 @@
      "4663": "4000",
      "6714": "4000",
      "8453": "4000",
-     "99901": "4000"
+     "99901": "4000",
+     "7878787": "4000"
     }
    },
    {
@@ -5036,7 +5708,8 @@
      "4663": "604800",
      "6714": "604800",
      "8453": "604800",
-     "99901": "604800"
+     "99901": "604800",
+     "7878787": "604800"
     }
    }
   ]
@@ -5047,18 +5720,16 @@
   "app": "https://app.gullycore.xyz",
   "testnetApp": "https://testnet.gullycore.xyz/",
   "demos": "https://testnet.gullycore.xyz/demos",
-  "multisig": "https://gullymultisig.xyz",
-  "explorer": "https://gullyscan.xyz",
-  "testnetExplorer": "https://testnet.gullyscan.xyz",
+  "multisig": "https://safe.morionhq.xyz",
   "status": "https://status.gullylabs.xyz",
   "blog": "https://gullycore.xyz/blog/",
   "labs": "https://gullylabs.xyz",
-  "id": "https://gullyid.xyz",
-  "pay": "https://gullypay.xyz",
+  "id": "https://oriden.xyz",
+  "pay": "https://tendrahq.xyz",
   "manifest": "https://gullycore.xyz/manifest.json",
   "x": "https://x.com/gullycore",
   "telegram": "https://t.me/GullyCore",
-  "github": "https://github.com/gully-labs/gully-core-sdk"
+  "github": "https://github.com/gully-core/gully-core-sdk"
  },
  "demos": [],
  "docsPages": {
@@ -5100,7 +5771,7 @@
   "buy-bot": {
    "title": "Telegram buy bot",
    "nav": "Buy bot",
-   "description": "Post every buy of your token to your Telegram group, with the buyer, the amount and the market cap. Add the bot, run one command and pick how it looks."
+   "description": "The Telegram buy bot for Gully Core tokens is not open yet. What it will post in your group, and what you can use today."
   },
   "buys-feed": {
    "title": "Buys feed",
@@ -5203,9 +5874,9 @@
    "description": "The Gully Core TypeScript SDK, module by module: chains, address book, launches, launchpads and DEXes, market data, locks, drops, splits and routing."
   },
   "sign-in": {
-   "title": "Sign in with Gully ID",
-   "nav": "Gully ID and Pay",
-   "description": "Add Sign in with Gully ID to your launchpad or app with one button, and take payments through Gully Pay. Passkey, wallet or email, no passwords."
+   "title": "Sign in with Oriden",
+   "nav": "Oriden and Pay",
+   "description": "Add Sign in with Oriden to your launchpad or app with one button, and take payments through Tendra. Passkey, wallet or email, no passwords."
   },
   "solana": {
    "title": "Gully Core on Solana (devnet)",
@@ -5235,7 +5906,7 @@
   "trust": {
    "title": "Trust and audits",
    "nav": "Trust",
-   "description": "What to trust about Gully Core: the core design it is built on, Gully Labs' own contracts, verified source, governance and licence."
+   "description": "What to trust about Gully Core: the core design it is built on, Gully Labs' own contracts, verified source, governance, Zayden's plain-words check before you sign, and licence."
   },
   "vaults": {
    "title": "Vaults",
@@ -5291,6 +5962,6 @@
  ],
  "generated": {
   "by": "sites/_gullycore/tools/build-manifest.mjs",
-  "commit": "55136c71f072f52e3c63e2f703dd2d9b854ef01d"
+  "commit": "3dec1f94ab38b59d1075bfca6bed3269f19bc970"
  }
 }

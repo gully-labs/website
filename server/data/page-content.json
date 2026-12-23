@@ -256,28 +256,28 @@
   },
   "ai": {
    "name": "Zayden",
-   "kit": "Zayden kit (ex Gully AI, 2026-12-17)",
+   "kit": "Zayden kit 2.2.0 (the robot face, owner 2026-12-22)",
    "ownKit": true,
    "icon": {
     "src": "/brand/zayden/icon-192.png",
-    "source": "gully-protocol design/zayden-a-2026-12-17/kit/favicon/icon-192.png",
-    "sha256": "014583cb84f02c4c8a76ce3dede2fbdc536b70a257c314a36ce20b7508a91560",
+    "source": "gully-protocol design/zayden-kit/favicon/icon-192.png",
+    "sha256": "504a8b4efd50ede0df428a05340d263ca7db2992bf479c8e9d06d435bbe95aeb",
     "w": 192,
     "h": 192,
     "ground": true
    },
    "logo": {
     "src": "/brand/zayden/zayden-lockup-horizontal-on-dark@2x.png",
-    "source": "gully-protocol design/zayden-a-2026-12-17/kit/logo/png/zayden-lockup-horizontal-on-dark@2x.png",
-    "sha256": "8e12a5bdb3168e523eee99145b767f76517e284f80eb62902339b97ad8e17242",
+    "source": "gully-protocol design/zayden-kit/logo/png/zayden-lockup-horizontal-on-dark@2x.png",
+    "sha256": "67c106044593b9d4a3fc79c8c32373405c3e166be6897685d820098989a1c33c",
     "w": 468,
     "h": 128
    },
    "extra": {
     "logo1x": {
      "src": "/brand/zayden/zayden-lockup-horizontal-on-dark.png",
-     "source": "gully-protocol design/zayden-a-2026-12-17/kit/logo/png/zayden-lockup-horizontal-on-dark.png",
-     "sha256": "c4406cdf49ca7ef61498aa8f1ab7745a9169f96e1ebcdcefbebaeb6fcfc97913",
+     "source": "gully-protocol design/zayden-kit/logo/png/zayden-lockup-horizontal-on-dark.png",
+     "sha256": "55e6ef837aaf78160f6589c2c7e160c5c6d29ab73dbeb05600973a78855e354a",
      "w": 234,
      "h": 64
     }
@@ -2561,8 +2561,8 @@
    {
     "key": "cairn",
     "name": "Cairn price feeds",
-    "line": "Price feeds on Kinetiq Elysium, with stock feeds read from perpetual markets. Beta: signers run by Gully Labs.",
-    "state": "Beta",
+    "line": "Price feeds on Kinetiq Elysium, with stock feeds read from perpetual markets. Signers run by Gully Labs.",
+    "state": "Live",
     "href": "https://cairnfeeds.xyz",
     "icon": "/brand/products/cairn-app-icon.svg"
    },
@@ -3935,8 +3935,8 @@
      ],
      "links": [
       [
-       "https://kre8.fun",
-       "Our own product that proves it: Gully Quests · Testnet"
+       "/products/gully-core",
+       "Our own product that proves it: Gully Core"
       ]
      ],
      "qa": []
@@ -5452,7 +5452,7 @@
      "level": 2,
      "p": [],
      "list": [
-      "@gullylabs/widgets: npm i @gullylabs/widgets. Version 0.3.1."
+      "@gullylabs/widgets: npm i @gullylabs/widgets. Version 0.3.2."
      ],
      "links": [],
      "qa": []
@@ -5462,11 +5462,12 @@
      "level": 2,
      "p": [],
      "list": [
-      "@gullycore/sdk: npm i @gullycore/sdk. Version 0.6.1.",
+      "@gullycore/sdk: npm i @gullycore/sdk. Version 0.6.2.",
       "@gullycore/connect: npm i @gullycore/connect. Version 0.2.3.",
       "@gullycore/widgets: npm i @gullycore/widgets. Version 0.4.2.",
       "@gullycore/create-app: npm create @gullycore/app. Version 0.6.2.",
-      "@gullycore/cli: npx @gullycore/cli. Version 0.8.2."
+      "@gullycore/cli: npx @gullycore/cli. Version 0.8.2.",
+      "@gullycore/create-hook: coming soon. The @gullycore/create-hook package for Gully Core, installed from npm."
      ],
      "links": [],
      "qa": []
@@ -5476,8 +5477,8 @@
      "level": 2,
      "p": [],
      "list": [
-      "@kre8fun/embed: npm i @kre8fun/embed. Version 0.2.0.",
-      "@gullylabs/kre8-embed: npm i @gullylabs/kre8-embed. Version 0.2.0."
+      "@kre8fun/embed: npm i @kre8fun/embed. Version 0.2.1.",
+      "@gullylabs/kre8-embed: npm i @gullylabs/kre8-embed. Version 0.2.1."
      ],
      "links": [],
      "qa": []
@@ -5489,7 +5490,7 @@
      "list": [
       "@oriden/sdk: npm i @oriden/sdk. Version 0.4.1.",
       "@oriden/wallet: npm i @oriden/wallet. Version 0.4.1.",
-      "@oriden/authjs: npm i @oriden/authjs. Version 0.1.1.",
+      "@oriden/authjs: npm i @oriden/authjs. Version 0.1.2.",
       "@gullylabs/id: npm i @gullylabs/id. Version 0.4.1.",
       "@gullylabs/wallet: coming soon. The @gullylabs/wallet package for Oriden, installed from npm.",
       "create-oriden-app: coming soon. The create-oriden-app package for Oriden, installed from npm.",
@@ -5503,8 +5504,8 @@
      "level": 2,
      "p": [],
      "list": [
-      "@tendra/pay: npm i @tendra/pay. Version 0.2.1.",
-      "@gullylabs/pay: npm i @gullylabs/pay. Version 0.2.1."
+      "@tendra/pay: npm i @tendra/pay. Version 0.2.3.",
+      "@gullylabs/pay: npm i @gullylabs/pay. Version 0.2.3."
      ],
      "links": [],
      "qa": []
@@ -5514,8 +5515,8 @@
      "level": 2,
      "p": [],
      "list": [
-      "@swoopads/sdk: npm i @swoopads/sdk. Version 0.2.1.",
-      "@gullylabs/ads: npm i @gullylabs/ads. Version 0.2.1.",
+      "@swoopads/sdk: npm i @swoopads/sdk. Version 0.2.2.",
+      "@gullylabs/ads: npm i @gullylabs/ads. Version 0.2.2.",
       "Swoop Ads for WordPress: Swoop Spots and Swoop Check (a free human check) on your WordPress site. Install from the zip.. Version 0.2.0.",
       "Swoop Ads for Shopify: Theme extension for Shopify stores. Install from the zip.. Version 0.2.0.",
       "Tag Manager template and recipes: Google Tag Manager template plus Zapier and Make recipes.. Version 0.1.0.",
@@ -5529,7 +5530,11 @@
      "level": 2,
      "p": [],
      "list": [
-      "@askzayden/mcp: npx @askzayden/mcp. Version 0.4.1.",
+      "@askzayden/mcp: npx @askzayden/mcp. Version 0.4.2.",
+      "@askzayden/sdk: npm i @askzayden/sdk. Version 0.1.0.",
+      "@askzayden/react: npm i @askzayden/react. Version 0.1.0.",
+      "@askzayden/widget: npm i @askzayden/widget. Version 0.1.0.",
+      "@askzayden/chain-kit: npm i @askzayden/chain-kit. Version 0.1.0.",
       "Zayden for Chrome: coming soon. Zayden on Chrome, from Chrome Web Store.",
       "Zayden for Edge: coming soon. Zayden on Edge, from Edge Add-ons.",
       "Zayden for Firefox: coming soon. Zayden on Firefox, from Firefox Add-ons.",
@@ -5546,7 +5551,7 @@
      "level": 2,
      "p": [],
      "list": [
-      "@gullylabs/security: npm i @gullylabs/security. Version 0.2.1."
+      "@gullylabs/security: npm i @gullylabs/security. Version 0.2.2."
      ],
      "links": [],
      "qa": []
@@ -5556,9 +5561,9 @@
      "level": 2,
      "p": [],
      "list": [
-      "@cairnfeeds/sdk: coming soon. The @cairnfeeds/sdk package for Cairn, installed from npm.",
-      "@cairnfeeds/widgets: coming soon. The @cairnfeeds/widgets package for Cairn, installed from npm.",
-      "@cairnfeeds/contracts: coming soon. The @cairnfeeds/contracts package for Cairn, installed from npm."
+      "@cairnfeeds/sdk: npm i @cairnfeeds/sdk. Version 0.1.0.",
+      "@cairnfeeds/widgets: npm i @cairnfeeds/widgets. Version 0.1.0.",
+      "@cairnfeeds/contracts: npm i @cairnfeeds/contracts. Version 0.1.0."
      ],
      "links": [],
      "qa": []
@@ -5568,13 +5573,13 @@
      "level": 2,
      "p": [],
      "list": [
-      "@routerhouse/sdk: npm i @routerhouse/sdk. Version 0.4.3.",
-      "@routerhouse/mcp: npx @routerhouse/mcp. Version 0.3.0.",
-      "@routerhouse/react: npm i @routerhouse/react. Version 0.3.0.",
-      "@routerhouse/widget: npm i @routerhouse/widget. Version 0.3.0.",
-      "@routerhouse/react-native: npm i @routerhouse/react-native. Version 0.3.0.",
-      "routerhouse: npm i routerhouse. Version 0.3.0.",
-      "create-routerhouse: npm create routerhouse. Version 0.3.0.",
+      "@routerhouse/sdk: npm i @routerhouse/sdk. Version 0.4.4.",
+      "@routerhouse/mcp: npx @routerhouse/mcp. Version 0.4.4.",
+      "@routerhouse/react: npm i @routerhouse/react. Version 0.4.4.",
+      "@routerhouse/widget: npm i @routerhouse/widget. Version 0.4.4.",
+      "@routerhouse/react-native: npm i @routerhouse/react-native. Version 0.4.4.",
+      "routerhouse: npm i routerhouse. Version 0.4.4.",
+      "create-routerhouse: npm create routerhouse. Version 0.4.4.",
       "@routerhouse/stealth: coming soon. The @routerhouse/stealth package for RouterHouse, installed from npm."
      ],
      "links": [],

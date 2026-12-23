@@ -1,7 +1,7 @@
 {
  "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, status, site and docs hosts, renames, old names, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
  "source": "gully-ops origin/main:stack/registry/products.json",
- "sha256": "1bc94c33692cd6c11a813f0e9e8008a282d4f6374834ced33714979d495c35ba",
+ "sha256": "7e9bf470837f1a5f1466e610fc81e1b72cc1ec7bf6aa74cb3e29897e4ae8ae2e",
  "oldNames": {
   "Gully ID": "Oriden",
   "Gully Pay": "Tendra",
@@ -88,7 +88,7 @@
    "packages": [
     {
      "name": "@gullylabs/widgets",
-     "version": "0.3.1",
+     "version": "0.3.2",
      "source": "https://github.com/gully-labs/sdk"
     }
    ],
@@ -124,7 +124,7 @@
    "packages": [
     {
      "name": "@gullycore/sdk",
-     "version": "0.6.1",
+     "version": "0.6.2",
      "source": "https://github.com/gully-core/gully-core-sdk"
     },
     {
@@ -145,6 +145,11 @@
     {
      "name": "@gullycore/cli",
      "version": "0.8.2",
+     "source": "https://github.com/gully-core/gully-core-sdk"
+    },
+    {
+     "name": "@gullycore/create-hook",
+     "version": null,
      "source": "https://github.com/gully-core/gully-core-sdk"
     }
    ],
@@ -218,12 +223,12 @@
    "packages": [
     {
      "name": "@kre8fun/embed",
-     "version": "0.2.0",
+     "version": "0.2.1",
      "source": "https://github.com/gully-labs/sdk"
     },
     {
      "name": "@gullylabs/kre8-embed",
-     "version": "0.2.0",
+     "version": "0.2.1",
      "source": "https://github.com/gully-labs/sdk"
     }
    ],
@@ -278,7 +283,7 @@
     },
     {
      "name": "@oriden/authjs",
-     "version": "0.1.1",
+     "version": "0.1.2",
      "source": "https://github.com/oridenhq/gully-id-sdk"
     },
     {
@@ -314,7 +319,7 @@
    "id": "gully-pay",
    "name": "Tendra",
    "status": "live",
-   "statusNote": "Live as Tendra on tendrahq.xyz; API on tendrahq.xyz/api (gullypay.xyz/api keeps answering); checkout and payment links stay on gullypay.xyz until checkout.tendrahq.xyz has DNS",
+   "statusNote": "Live as Tendra on tendrahq.xyz; API on tendrahq.xyz/api (gullypay.xyz/api keeps answering); new checkouts are on tendrahq.xyz/checkout and payment links on tendrahq.xyz/pay since 2026-12-23; earlier links keep working",
    "site": "https://tendrahq.xyz",
    "docs": "https://docs.tendrahq.xyz",
    "rename": "Tendra",
@@ -332,11 +337,11 @@
    "packages": [
     {
      "name": "@tendra/pay",
-     "version": "0.2.1"
+     "version": "0.2.3"
     },
     {
      "name": "@gullylabs/pay",
-     "version": "0.2.1"
+     "version": "0.2.3"
     }
    ],
    "skill": {
@@ -389,12 +394,12 @@
    "packages": [
     {
      "name": "@swoopads/sdk",
-     "version": "0.2.1",
+     "version": "0.2.2",
      "source": "https://github.com/gully-labs/sdk"
     },
     {
      "name": "@gullylabs/ads",
-     "version": "0.2.1",
+     "version": "0.2.2",
      "source": "https://github.com/gully-labs/sdk"
     }
    ],
@@ -464,7 +469,23 @@
    "packages": [
     {
      "name": "@askzayden/mcp",
-     "version": "0.4.1"
+     "version": "0.4.2"
+    },
+    {
+     "name": "@askzayden/sdk",
+     "version": "0.1.0"
+    },
+    {
+     "name": "@askzayden/react",
+     "version": "0.1.0"
+    },
+    {
+     "name": "@askzayden/widget",
+     "version": "0.1.0"
+    },
+    {
+     "name": "@askzayden/chain-kit",
+     "version": "0.1.0"
     }
    ],
    "surfaces": [
@@ -549,7 +570,7 @@
    "packages": [
     {
      "name": "@gullylabs/security",
-     "version": "0.2.1",
+     "version": "0.2.2",
      "source": "https://github.com/gully-labs/sdk"
     }
    ],
@@ -623,19 +644,27 @@
    "id": "peddleswap",
    "name": "PeddleSwap",
    "status": "live",
-   "statusNote": "PeddleSwap DEX",
+   "statusNote": "DEX live on Robinhood Chain, Base, BNB Chain, Anubis and Elysium",
+   "site": "https://peddleswap.xyz",
+   "docs": "https://docs.peddleswap.xyz",
    "chains": [
     "live",
     "soon"
    ],
    "liveChains": [
+    56,
     4663,
     6714,
-    8453
+    8453,
+    99901
    ],
    "links": {
+    "app": "https://peddleswap.xyz",
+    "developer": "https://docs.peddleswap.xyz/developers",
+    "x": "https://x.com/PeddleSwap",
     "telegram": "https://t.me/PeddleSwap",
-    "github": "https://github.com/peddleswap"
+    "github": "https://github.com/peddleswap",
+    "blog": "https://blog.peddleswap.xyz/"
    },
    "npm": false,
    "agentSkill": false,
@@ -645,16 +674,28 @@
    "id": "peddles",
    "name": "Peddles",
    "status": "live",
-   "statusNote": "Peddles",
+   "statusNote": "Launchpad for memecoins paired to tokenised stocks",
+   "site": "https://peddles.xyz",
+   "docs": "https://docs.peddles.xyz",
    "chains": [
     "live"
    ],
    "liveChains": [
+    1,
     56,
     4663,
-    8453
+    6714,
+    8453,
+    99901
    ],
-   "links": {},
+   "links": {
+    "app": "https://peddles.xyz",
+    "developer": "https://dev.peddles.xyz",
+    "x": "https://x.com/PeddlesX",
+    "telegram": "https://t.me/peddlesnews",
+    "github": "https://github.com/peddles-markets",
+    "blog": "https://blog.peddles.xyz/"
+   },
    "npm": false,
    "agentSkill": false,
    "mcp": null
@@ -677,19 +718,19 @@
     "app": "https://app.cairnfeeds.xyz",
     "developer": "https://docs.cairnfeeds.xyz"
    },
-   "npm": false,
+   "npm": true,
    "packages": [
     {
      "name": "@cairnfeeds/sdk",
-     "version": null
+     "version": "0.1.0"
     },
     {
      "name": "@cairnfeeds/widgets",
-     "version": null
+     "version": "0.1.0"
     },
     {
      "name": "@cairnfeeds/contracts",
-     "version": null
+     "version": "0.1.0"
     }
    ],
    "skill": {
@@ -744,37 +785,37 @@
    "packages": [
     {
      "name": "@routerhouse/sdk",
-     "version": "0.4.3",
+     "version": "0.4.4",
      "source": "https://github.com/routerhouse/routerhouse-sdk"
     },
     {
      "name": "@routerhouse/mcp",
-     "version": "0.3.0",
+     "version": "0.4.4",
      "source": "https://github.com/routerhouse/routerhouse-sdk"
     },
     {
      "name": "@routerhouse/react",
-     "version": "0.3.0",
+     "version": "0.4.4",
      "source": "https://github.com/routerhouse/routerhouse-sdk"
     },
     {
      "name": "@routerhouse/widget",
-     "version": "0.3.0",
+     "version": "0.4.4",
      "source": "https://github.com/routerhouse/routerhouse-sdk"
     },
     {
      "name": "@routerhouse/react-native",
-     "version": "0.3.0",
+     "version": "0.4.4",
      "source": "https://github.com/routerhouse/routerhouse-sdk"
     },
     {
      "name": "routerhouse",
-     "version": "0.3.0",
+     "version": "0.4.4",
      "source": "https://github.com/routerhouse/routerhouse-sdk"
     },
     {
      "name": "create-routerhouse",
-     "version": "0.3.0",
+     "version": "0.4.4",
      "source": "https://github.com/routerhouse/routerhouse-sdk"
     },
     {

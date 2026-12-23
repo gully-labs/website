@@ -27,14 +27,13 @@ export function GullyAiLogo({ height = 40, className = '' }: { height?: number; 
 /** A Zayden surface: its kit palette for everything inside ([data-product-brand='gullyai'] in src/index.css). */
 export function GullyAiScope({ children, className = '', as: Tag = 'div', ...rest }: { children: ReactNode; className?: string; as?: 'div' | 'section'; 'aria-label'?: string; 'data-testid'?: string }) {
   return (
-    <Tag data-product-brand="gullyai" className={className} {...rest}>
+    <Tag data-product-brand="gullyai" className={`text-ink ${className}`} {...rest}>
       {children}
     </Tag>
   )
 }
 
-/** The logo and one kit mascot on the logo's backdrop: the head of a Zayden page (the docs). A fixed-height band:
-    the logo sits in its own-ratio box, the mascot in a square box, both letterboxed (object-fit: contain). */
+/** The logo on its backdrop: the head of a Zayden page (the docs). The robot face is in the logo, so it is not drawn twice. */
 export function GullyAiBanner({ children }: { children?: ReactNode }) {
   return (
     <GullyAiScope className="flex min-h-[88px] items-center justify-between gap-4 overflow-hidden rounded-card border border-line bg-bg px-5 py-3" data-testid="gullyai-banner">
@@ -42,9 +41,6 @@ export function GullyAiBanner({ children }: { children?: ReactNode }) {
         <GullyAiLogo height={48} />
         {children && <p className="m-0 text-[14px] leading-[1.5] text-muted">{children}</p>}
       </div>
-      <span className="relative block size-16 shrink-0 max-[480px]:hidden" aria-hidden>
-        <img src={AI.mascot.src} width={AI.mascot.w} height={AI.mascot.h} alt="" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-contain" />
-      </span>
     </GullyAiScope>
   )
 }

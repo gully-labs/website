@@ -389,7 +389,7 @@ try {
   const load = mon.monitorLoad()
   check('RPC load: 3 calls a minute per chain, about 1 per contract', load.perChainPerMin === 3 && load.perContractPerMin === 1 && load.loopSeconds === 60, JSON.stringify(load))
   const src = fs.readFileSync(new URL('../server/server.mjs', import.meta.url), 'utf8')
-  const loops = src.slice(src.indexOf('function startLoops()'), src.indexOf('function startLoops()') + 2000)
+  const loops = src.slice(src.indexOf('function startLoops()'), src.indexOf('\n}\n', src.indexOf('function startLoops()')))
   check('the loop starts only from startLoops() (never in standby)', /startSecMonitor\(\)/.test(loops) && src.split('startSecMonitor()').length === 2)
   check('the score page links work from the facts the monitor keeps', mon.monitorFacts(8453, VAULT)?.events.some((e) => e.privileged) === true)
 } catch (e) {

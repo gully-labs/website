@@ -152,7 +152,7 @@ try {
   const menuAt = calls.findIndex((c) => c.method === 'setChatMenuButton')
   const lastCmdAt = calls.findLastIndex((c) => c.method === 'setMyCommands')
   check('startup: the Menu button lists the commands (setChatMenuButton type commands), set after every setMyCommands', calls[menuAt]?.body.menu_button?.type === 'commands' && lastCmdAt >= 0 && lastCmdAt < menuAt)
-  check('startup: command descriptions are plain words led by an emoji', cmdCalls.flatMap((c) => c.body.commands).every((x) => /^\p{Extended_Pictographic}/u.test(x.description) && !JARGON.test(x.description) && x.description.length <= 60))
+  check('startup: command descriptions are plain words, no emoji (owner phone review 2026-12-22)', cmdCalls.flatMap((c) => c.body.commands).every((x) => !/\p{Extended_Pictographic}/u.test(x.description) && !JARGON.test(x.description) && x.description.length <= 60))
 
   /* ------------------------------------------------------- bot users --- */
   await say(2001, '/start', 'en')

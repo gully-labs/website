@@ -81,7 +81,8 @@ test('off: the server keeps page-content.json, /api/brands and the home board as
   const L = await import('../server/labs-stats.mjs')
   const row = L.PRODUCTS.find((p) => p.id === 'gullypay')
   // The home shelf names Tendra and draws the Tendra kit already (owner 2026-12-18, Shelf pick: the old Gully Pay cube was wrong there)
-  assert.deepEqual([row.name, row.was, row.mark.dark, row.mark.light], ['Tendra', 'Gully Pay', 'tendra/logo/mark-metal.svg', 'tendra/logo/mark-ink.svg'])
+  // `was` went with the registry's rename entry: the registry itself says Tendra now
+  assert.deepEqual([row.name, row.was, row.mark.dark, row.mark.light], ['Tendra', undefined, 'tendra/logo/mark-metal.svg', 'tendra/logo/mark-ink.svg'])
 })
 
 test('on: Tendra name, Tendra kit files and the Pay with Tendra button; links unchanged', () => {
