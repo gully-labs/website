@@ -52,3 +52,8 @@ test('light theme: the grey of a thin-pool gap follows the theme (the fixed grey
 test('no page links to kre8.fun/launch: it answers 404 until coin launches open', () => {
   for (const f of ['../src/terminal/catalog.ts', '../server/data/page-content.json']) assert.ok(!/kre8\.fun\/launch|STREET\}\/launch/.test(fs.readFileSync(new URL(f, import.meta.url), 'utf8')), f)
 })
+
+test('docs header: the Tracker link leaves before the row is full (the DOCS mark lay under the Zayden button at 768)', () => {
+  const src = fs.readFileSync(new URL('../src/docs/DocsLayout.tsx', import.meta.url), 'utf8')
+  assert.match(src, /\/tracker`\}[^>]*max-\[859px\]:hidden/)
+})
