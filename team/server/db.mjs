@@ -6,7 +6,7 @@ import path from 'node:path'
 
 export const ROLES = ['owner', 'lead', 'staff', 'seo', 'ambassador']
 // The last four are on-chain tasks: proof is a transaction hash, read on chain by onchain.mjs (never a screenshot).
-export const TEMPLATES = ['submission', 'listing', 'forum_post', 'sign_up', 'data_entry', 'social_share', 'seo_fix', 'core_launch', 'rh_swap', 'core_liquidity', 'kre8_launch']
+export const TEMPLATES = ['submission', 'listing', 'forum_post', 'sign_up', 'data_entry', 'social_share', 'seo_fix', 'core_launch', 'rh_swap', 'core_liquidity', 'kre8_launch', 'team_work']
 
 // Settings the owner can change in the portal. The rate starts at 0: no points turn into money until the owner sets it.
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -33,6 +33,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   apply_min_x_age_days: 90,
   apply_min_x_followers: 100,
   apply_x_cap_usd_day: 5,
+  // Routines (owner 2026-12-22): the 8 AM Pacific list on Telegram is off until the owner switches it on.
+  routine_reminders: 0,
 })
 
 const SCHEMA = `
@@ -304,6 +306,10 @@ export function openDb(file = ':memory:') {
     ['payouts', 'asset', "text not null default 'USDC'"], ['payouts', 'token', 'text'], ['payouts', 'units', 'text'], ['payouts', 'decimals', 'integer'],
     ['payouts', 'price_e8', 'text'], ['payouts', 'price_source', 'text'], ['payouts', 'price_feed', 'text'], ['payouts', 'price_at', 'integer'], ['payouts', 'price_read_at', 'integer'],
     // Telegram (@GullyLabsBot): the member's Telegram user id once the mini app proved it, and their alert switch.
+    // 2026-12-22 routines: which routine made the task, for which day and slot (routine_key is unique), who may take it,
+    // what proof it needs, and when an unfinished one closes. closed_as: 'missed' | 'off'; a closed task stays on record.
+    ['tasks', 'routine_id', 'integer'], ['tasks', 'routine_key', 'text'], ['tasks', 'routine_day', 'text'], ['tasks', 'period', 'text'], ['tasks', 'close_at', 'integer'], ['tasks', 'closed_at', 'integer'], ['tasks', 'closed_as', 'text'],
+    ['tasks', 'minutes', 'integer'], ['tasks', 'for_roles', 'text'], ['tasks', 'proof_need', 'text'], ['tasks', 'posts', 'integer not null default 0'], ['tasks', 'connection_at', 'integer'],
     ['members', 'tg_user_id', 'text'], ['members', 'tg_username', 'text'], ['members', 'tg_linked_at', 'integer'], ['members', 'tg_alerts', 'integer not null default 1'],
   ]
   // 2026-12-21: points for on-chain tasks ('onchain'). SQLite cannot change a CHECK in place, so a database made
@@ -432,6 +438,32 @@ create index if not exists applications_status on applications(status, submitted
 create table if not exists apply_sessions (id text primary key, application_id integer not null references applications(id), csrf text not null, created integer not null, seen integer not null);
 create table if not exists apply_challenges (nonce text primary key, application_id integer not null, address text not null, message text not null, created_at integer not null);
 create table if not exists apply_links (token_hash text primary key, application_id integer not null, created_at integer not null, used_at integer);
+create table if not exists routines (
+  id integer primary key,
+  key text unique,
+  title text not null,
+  steps text not null default '',
+  soon_title text not null default '',
+  soon_steps text not null default '',
+  template text not null default 'team_work',
+  product text not null default '*',
+  who text not null,
+  days text not null check (days in ('daily','weekdays','weekday','weekly')),
+  weekday integer not null default 5,
+  due_time text not null default '17:00',
+  copies integer not null default 1,
+  minutes integer not null default 15,
+  proof text not null default 'note' check (proof in ('link','shot','note')),
+  posts integer not null default 0,
+  strict integer not null default 0,
+  active integer not null default 1,
+  paused_until text,
+  created_at integer not null,
+  updated_at integer not null,
+  updated_by integer
+);
+create unique index if not exists tasks_routine_key on tasks(routine_key) where routine_key is not null;
+create index if not exists tasks_routine_day on tasks(routine_id, routine_day);
 create table if not exists x_spend (day text primary key, micros integer not null default 0, reads integer not null default 0, alerted integer not null default 0);`)
   // a database made before the short form (2026-12-22) has the table without its column
   if (!db.prepare('pragma table_info(applications)').all().some((r) => r.name === 'form')) db.exec('alter table applications add column form text')

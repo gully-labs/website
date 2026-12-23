@@ -29,6 +29,7 @@ import * as prices from './prices.mjs'
 import * as readback from './readback.mjs'
 import * as tg from './telegram.mjs'
 import * as apply from './apply.mjs'
+import * as routines from './routines.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
@@ -40,7 +41,7 @@ const chainTaskTypes = () =>
     const p = productById(c.product)
     return { template, label: c.label, product: p?.id ?? c.product, productName: p?.name ?? c.product, proof: c.proof, chains: chainsFor(template), open: chainsFor(template).length > 0 }
   })
-const PAGE = /^\/(tasks|applications|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
+const PAGE = /^\/(tasks|applications|routines|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
 const NEXT_COOKIE = 'team_next'
 const APPLY_COOKIE = '__Host-team_apply'
 const NEXTS = new Set(['/tg'])
@@ -93,6 +94,10 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const REG = labsSafes(env.TEAM_REGISTRY_FILE)
   // Listings: the catalog is seeded for every live product it fits (never an empty page); checks run on a timer.
   lst.seedCatalog(db, now())
+  // Routines: the starter set is added once (never over the owner's edits), then today's tasks are made if missing.
+  routines.seedStarter(db, now())
+  const routineTick = () => routines.tick(db, now())
+  routineTick()
   const checkListings = (ids) => lst.runChecks(db, now(), { ids, award: core.award, audit: core.audit, fetchImpl, lookup })
   // Live checks for Settings, at most once a minute: Oriden answers its discovery document, Base answers its block
   // number on the Base chain id, the email key is set. Each carries the time it was read.
@@ -545,7 +550,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const task = /^\/api\/tasks\/(\d+)$/.exec(p)
       const get = {
         '/api/me': () => ({ member: core.me(me), csrf: sess.csrf, areas: areasFor(me), products: publicProducts(), chainTasks: chainTaskTypes() }),
-        '/api/home': () => ({ ...core.myHome(db, t, me), ...(me.role === 'owner' || me.role === 'lead' ? { alerts: core.alerts(db, t).reduce((a, x) => a + x.items.length, 0) } : {}), ...(me.role === 'owner' ? { applicationsWaiting: apply.waiting(db) } : {}) }),
+        '/api/home': () => ({ ...core.myHome(db, t, me), day: routines.dayView(db, t, me), ...(me.role === 'owner' || me.role === 'lead' ? { alerts: core.alerts(db, t).reduce((a, x) => a + x.items.length, 0) } : {}), ...(me.role === 'owner' ? { applicationsWaiting: apply.waiting(db) } : {}) }),
         '/api/applications': () => (owner(), { ...apply.list(db, t), xOn: xl.configured, mail: mailConfigured(), told: { telegram: !!tgToken() && !!one(db, 'select tg_user_id from members where id = ?', me.id)?.tg_user_id, email: mailConfigured() && me.email !== 'owner@gullylabs.xyz' } }),
         '/api/tasks': () => core.listTasks(db, t, me, { scope: q.scope }),
         '/api/assignable': () => core.assignable(db, me),
@@ -553,7 +558,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/texts': () => core.listTexts(db, me, q),
         '/api/share': () => ({ links: core.myLinks(db, me, BASE), assets: core.listAssets(db, me, q), clicks30: core.myHome(db, t, me).clicks30, library: library.shareItems() }),
         '/api/library': () => (core.need(me, 'share'), library.summary()),
-        '/api/week': () => core.weekly(db, t, me, { week: q.week }),
+        '/api/week': () => ({ ...core.weekly(db, t, me, { week: q.week }), routines: routines.weekStats(db, t, me, q.week) }),
+        '/api/routines': () => ({ ...routines.listRoutines(db, t, me), telegram: !!tgToken() }),
         '/api/payplans': () => (owner(), { people: pay.listPlans(db, me), totals: pay.planTotals(db, t), dates: Object.fromEntries(pay.SCHEDULES.map((k) => [k, pay.nextDates(k, t)])), settings: { rate: getSettings(db).rate_usd_per_point, holdDays: getSettings(db).hold_days, capMonthUsd: getSettings(db).cap_payout_month_usd, minUsd: getSettings(db).min_payout_usd } }),
         '/api/points': () => ({ ...core.myPoints(db, t, me), switch: publicSwitch() }),
         '/api/tg': () => ({ bot: !!tgToken(), botName: 'GullyLabsBot', telegramSignIn: 'soon', ...tg.view(db, me.id) }),
@@ -597,7 +603,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         name = storeProof(PROOFS, buf, scan)
       }
       try {
-        core.submitProof(db, t, me, id, { url: body.url, note: body.note, file: name })
+        core.submitProof(db, t, me, id, { url: body.url, note: body.note, file: name, connection: body.connection === true })
         // the automatic check runs at once (X, Telegram, web pages); listings have their own check
         const check = await verifyTask(id).catch((e) => (console.error('[team] verify', e.message), null))
         return json(res, 200, { ...core.getTask(db, now(), me, id), check })
@@ -747,6 +753,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       return json(res, 200, { set })
     }
     const post = {
+      '/api/routines': () => routines.saveRoutine(db, t, me, null, body),
+      '/api/routines/run': () => routines.makeNow(db, t, me),
       '/api/tasks': () => core.createTask(db, t, me, body),
       '/api/listings': () => core.addListings(db, t, me, body.rows),
       '/api/texts/start': () => core.startPost(db, t, me, body),
@@ -763,6 +771,9 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     const byId = {
       'tasks/assign': () => core.assignTask(db, t, me, id, body.assigneeId),
       'tasks/decide': () => core.decideTask(db, t, me, id, body),
+      'routines/save': () => routines.saveRoutine(db, t, me, id, body),
+      'routines/on': () => routines.setRoutineOn(db, t, me, id, body.on === true),
+      'routines/pause': () => routines.pauseRoutine(db, t, me, id, body.days),
       'listings/claim': () => core.claimListing(db, t, me, id),
       'listings/cost': () => core.setListingPaidOk(db, t, me, id, body.ok !== false),
       'people/role': () => (core.setRole(db, t, me, id, body.role), { ok: true }),
@@ -884,11 +895,19 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     const out = await tg.send(db, now(), token, BASE, fetchImpl)
     return { connected: true, queued, ...out }
   }
-  return { server, db, xl, connections, syncLedger, checkListings, dueChecks, alerts, setMenu: () => tg.setMenuButton(tgToken(), BASE, fetchImpl), seed: () => lst.seedCatalog(db, now()) }
+  return { server, db, xl, routineTick, connections, syncLedger, checkListings, dueChecks, alerts, setMenu: () => tg.setMenuButton(tgToken(), BASE, fetchImpl), seed: () => lst.seedCatalog(db, now()) }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { server, db, syncLedger, checkListings, dueChecks, alerts, setMenu, seed } = createApp()
+  const { server, db, syncLedger, checkListings, dueChecks, alerts, setMenu, seed, routineTick } = createApp()
+  // Routines every minute: new tasks at midnight Pacific, unfinished ones closed, the 8 AM list when it is switched on
+  setInterval(() => {
+    try {
+      routineTick()
+    } catch (e) {
+      console.error('[team] routines', e.message)
+    }
+  }, 60_000).unref()
   // Telegram alerts every minute (nothing without a bot token); the bot's menu button points at /tg
   setInterval(() => alerts().catch((e) => console.error('[team] telegram alerts', e.message)), 60_000).unref()
   setTimeout(() => setMenu().catch(() => {}), 30_000).unref()
