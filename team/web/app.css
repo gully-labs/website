@@ -383,6 +383,7 @@ main { max-width: 1600px; margin: 0 auto; }
 .ring .rt { fill: none; stroke: var(--line-2); stroke-width: 5; }
 .ring .rv { fill: none; stroke: var(--good); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset .9s cubic-bezier(.2, .7, .2, 1); }
 .ring text { font: 500 13px var(--mono); fill: var(--ink); }
+.ring.long text { font-size: 11px; }
 .checks .item { min-height: 48px; padding: 8px 2px; }
 .checks .item .ic { width: 32px; height: 32px; }
 .checks .item .t { font-weight: 500; font-size: 14px; }
@@ -784,3 +785,52 @@ ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13
 .xsp-bar { height: 8px; border-radius: var(--pill); background: var(--surface-2); overflow: hidden; }
 .xsp-bar i { display: block; height: 100%; min-width: 2px; border-radius: var(--pill); background: var(--accent); transition: width .32s cubic-bezier(.2, 0, 0, 1); }
 @media (prefers-reduced-motion: reduce) { .xsp-bar i { transition: none; } }
+/* routines: rows with their own button, the day ring, done and missed */
+.tk { display: block; min-width: 0; min-height: 44px; padding: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.tk:hover .t { color: var(--accent); }
+.item.take, .item.rt { grid-template-columns: auto minmax(0, 1fr) auto; }
+.item.take .ic, .item.rt .ic { background: var(--surface-2); }
+.item.take .t, .item.rt .t { white-space: normal; }
+.item .s svg.i { width: 12px; height: 12px; }
+.late { color: var(--warn); }
+.item.isdone .t { color: var(--muted); font-weight: 500; }
+.item.rt.off .tk { opacity: .6; }
+.item.rt .ra { display: flex; align-items: center; gap: 12px; }
+.item.rt .switch { min-width: 60px; margin-left: 0; }
+.card.cov, .card.day { margin-bottom: 12px; }
+.card.day { display: grid; gap: 12px; }
+.card.day > .btn { justify-self: start; }
+.card.day h3, .card h3 { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font: 700 14px var(--font); color: var(--ink-2); }
+.card.tg h2 .chip, .card h2 > .chip.sp { font-weight: 500; }
+ol.todo { display: grid; gap: 8px; margin: 0; padding-left: 22px; line-height: 1.5; }
+ol.todo li::marker { color: var(--accent); font: 500 13px var(--mono); }
+.tickbox { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 14px; }
+.tickbox input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+fieldset.roles { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 8px 14px; border: 1px solid var(--line-2); border-radius: var(--r-m); }
+fieldset.roles[hidden], #rt-wd[hidden] { display: none; }
+fieldset.roles legend { padding: 0 6px; font-size: 13px; color: var(--muted); }
+.dm { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.dm li { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 62px 78px; gap: 10px; align-items: center; min-height: 32px; font-size: 13px; }
+.dm .dl { min-width: 0; overflow: hidden; }
+.dm small { color: var(--muted); font-family: var(--font); }
+.db2 { display: flex; gap: 2px; height: 8px; }
+.db2 i { display: block; border-radius: 4px; animation: dmin .6s ease-out; transform-origin: left; }
+.db2 .d, .dcb .d, .dmkey .d { background: var(--accent); }
+.db2 .m, .dcb .m, .dmkey .m { background: var(--warn); }
+@keyframes dmin { from { transform: scaleX(0); } }
+.dmcols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.dc { display: grid; gap: 6px; justify-items: center; }
+.dc small { color: var(--muted); font-size: 12px; }
+.dcb { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; width: min(100%, 28px); height: 88px; border-bottom: 1px solid var(--line-2); }
+.dcb i { display: block; border-radius: 4px; }
+.dmkey { display: flex; gap: 16px; margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+.dmkey span { display: inline-flex; align-items: center; gap: 6px; }
+.dmkey i { width: 10px; height: 10px; border-radius: 2px; }
+@media (max-width: 560px) {
+  .item.take .btn { grid-column: 2; justify-self: start; }
+  .item.rt .ra { grid-column: 2; justify-self: stretch; justify-content: space-between; }
+  .item.take, .item.rt { grid-template-columns: auto minmax(0, 1fr); }
+  .dm li { grid-template-columns: minmax(0, 1fr) 60px 76px; }
+  .dm .db2 { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .db2 i { animation: none; } }

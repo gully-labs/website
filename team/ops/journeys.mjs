@@ -40,7 +40,7 @@ for (const j of journeyPicks()) {
   }
   const openTask = async (list) => {
     await as(...list)
-    const row = page.locator('button.item', { hasText: j.title }).first()
+    const row = page.locator('button.item, .item .tk', { hasText: j.title }).first()
     await row.waitFor({ timeout: 15_000 })
     await row.click()
     await page.locator('dialog[open]').waitFor({ timeout: 10_000 })
