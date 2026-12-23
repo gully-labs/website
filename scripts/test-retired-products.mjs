@@ -44,3 +44,11 @@ test('what Zayden knows lists the payment product as Tendra', () => {
 test("Zayden's own colours set the text colour too, so a title never takes the page's light-mode ink", () => {
   assert.match(fs.readFileSync(new URL('../src/brand/GullyAiBrand.tsx', import.meta.url), 'utf8'), /data-product-brand="gullyai" className=\{`text-ink /)
 })
+test('/services: the case cards fill their rows, no card alone on the last one', () => {
+  const src = fs.readFileSync(new URL('../src/terminal/sections.tsx', import.meta.url), 'utf8')
+  const css = fs.readFileSync(new URL('../src/terminal/terminal.css', import.meta.url), 'utf8')
+  const cards = src.slice(src.indexOf('const cases:'), src.indexOf('  ]\n', src.indexOf('const cases:'))).match(/\{ slug: '/g).length
+  const cols = /\.gt-cases \{[^}]*grid-template-columns: repeat\((\d+), minmax\(0, 1fr\)\)/.exec(css)
+  assert.ok(cols, 'the grid names its number of columns')
+  assert.equal(cards % Number(cols[1]), 0, `${cards} cards in ${cols?.[1]} columns`)
+})

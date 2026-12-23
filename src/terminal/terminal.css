@@ -1064,9 +1064,10 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gt-2);
 }
+@media (max-width: 640px) { .gt-cases { grid-template-columns: 1fr; } }
 .gt-case {
   display: grid;
   gap: var(--gt-1);
