@@ -5,7 +5,7 @@ import { ContactContext } from './ContactContext'
 import { emptyForm, type ContactForm } from './contactForm'
 import { ConsoleFooter, ConsoleHeader } from '../console/Chrome'
 import { HmFooter, HmHeader } from '../holdermaps/HmChrome'
-import { isHolderMapsHost } from '../site-host'
+import { isAppHost, isHolderMapsHost, isSecurityHost } from '../site-host'
 import { LiveProvider } from '../console/live'
 import { ConsoleToasts } from '../console/ui'
 import '../console/console.css'
@@ -14,6 +14,7 @@ import { BackToTop } from './LayoutScroll'
 import { AskLauncher } from './ask/AskLauncher'
 import { PwaCards } from './pwa/PwaCards'
 import { FollowBar } from './FollowBar'
+import { SiteTape } from './SiteTape'
 import { scrollToAnchor } from '../lib/anchors'
 import { prefetchPath } from '../pages/routeChunks'
 
@@ -92,6 +93,8 @@ export function Layout() {
 
   const api = useMemo(() => ({ openContact }), [openContact])
   const hm = isHolderMapsHost()
+  // gullylabs.xyz only: the app (its /create-chain sits in this layout) and gullysecurity.xyz are their own surfaces.
+  const tape = !hm && !isAppHost() && !isSecurityHost()
 
   return (
     <ContactContext.Provider value={api}>
@@ -106,6 +109,7 @@ export function Layout() {
           </a>
           <FollowBar />
           {hm ? <HmHeader /> : <ConsoleHeader />}
+          {tape && <SiteTape />}
           {/* min-h-screen: the footer starts below the first screen, so a page that draws its content late never moves a
               footer that was in view (CLS, 2026-12-06). */}
           <main id="main" key={pathname} tabIndex={-1} className="min-h-screen animate-[gl-fade_.25s_ease-out_both] outline-none">

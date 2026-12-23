@@ -46,7 +46,8 @@ import { handleIpfsPins, startIpfsPins } from './ipfs-pins.mjs'
 import { handleHub } from './hub.mjs'
 import { handleHubProducts } from './hub-products.mjs'
 import { handleHubLive } from './hub-live.mjs'
-import { handleLabsStats, startLabsStatsWatchdog } from './labs-stats.mjs'
+import { handleLabsStats, labsTape, startLabsStatsWatchdog } from './labs-stats.mjs'
+import { withTape } from './tape.mjs'
 import { renderCorporate } from './corporate.mjs'
 import { renderDocsHomeV2 as renderDocsHome, renderUiKitGuide } from './docs-v2.mjs'
 import { handleProductStatus } from './product-status.mjs'
@@ -397,7 +398,7 @@ async function handleRequest(req, res) {
   // Any other host (local runs, the suite) still serves the preview path, noindex, so the page can be tested without the live host name.
   if (url.pathname === '/preview/landing') {
     const meta = pageMeta(host, url.pathname)
-    if (meta.found) return send(res, 200, await renderLanding(headTags(meta), null, { preview: true }), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' })
+    if (meta.found) return send(res, 200, withTape(await renderLanding(headTags(meta), null, { preview: true }), 'page', labsTape()), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' })
   }
   // docs.gullylabs.xyz home (stale audit 2026-12-20): the A · Board docs map, every product's docs host and status from the
   // Gully registry (server/docs-home.mjs). /preview/docs-home serves it on any other host (local runs, the suite).
@@ -421,31 +422,31 @@ async function handleRequest(req, res) {
   // live stats of every product (server/corporate.mjs). /preview/corporate serves it on any other host (local runs, the suite).
   if (url.pathname === '/' && host === 'gullylabs.xyz' && (req.method === 'GET' || req.method === 'HEAD')) {
     const meta = pageMeta(host, '/')
-    if (meta.found) return send(res, 200, await renderCorporate(headTags(meta)), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
+    if (meta.found) return send(res, 200, withTape(await renderCorporate(headTags(meta)), 'v2', labsTape()), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
   }
   if (url.pathname === '/preview/corporate' && (req.method === 'GET' || req.method === 'HEAD')) {
     const meta = pageMeta(host, '/preview/landing')
-    if (meta.found) return send(res, 200, await renderCorporate(headTags(meta), { analytics: false }), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' })
+    if (meta.found) return send(res, 200, withTape(await renderCorporate(headTags(meta), { analytics: false }), 'v2', labsTape()), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' })
   }
   // /projects (owner, 2026-11-20): every Gully project and product that is not a service of the app, drawn by the server
   // like the home page. Local runs (and the suite) serve it too; the other hosts send /projects to the main site.
   if (url.pathname.replace(/(.)\/+$/, '$1') === '/projects' && (req.method === 'GET' || req.method === 'HEAD') && !isAppHost(host) && !isHolderMapsHost(host) && !isSecurityHost(host) && !host.startsWith('docs.') && !host.startsWith('admin.')) {
     const meta = pageMeta(host, '/projects')
-    if (meta.found) return send(res, 200, tendraPage(await renderProjects(headTags(meta), null, { preview: false }), url.pathname), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
+    if (meta.found) return send(res, 200, withTape(tendraPage(await renderProjects(headTags(meta), null, { preview: false }), url.pathname), 'page', labsTape()), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
   }
   // /downloads, /explain, /ai-tools (2026-11-27, design lane): server-drawn on the same frame (server/extra-pages.mjs).
   const extraPath = url.pathname.replace(/(.)\/+$/, '$1')
   const extra = { '/downloads': renderDownloads, '/explain': renderExplain, '/ai-tools': renderAiTools }[extraPath]
   if (extra && (req.method === 'GET' || req.method === 'HEAD') && !isAppHost(host) && !isHolderMapsHost(host) && !isSecurityHost(host) && !host.startsWith('docs.') && !host.startsWith('admin.')) {
     const meta = pageMeta(host, extraPath)
-    if (meta.found) return send(res, 200, tendraPage(extra(headTags(meta)), url.pathname), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
+    if (meta.found) return send(res, 200, withTape(tendraPage(extra(headTags(meta)), url.pathname), 'page', labsTape()), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
   }
   // One page per product and per Gully Core build, on the shared template: preview only, noindex, until the owner flips them.
   const preview = /^\/preview\/(products|build)\/([a-z0-9-]+)$/.exec(url.pathname)
   if (preview && (req.method === 'GET' || req.method === 'HEAD')) {
     const kind = preview[1] === 'build' ? 'build' : 'product'
     const m = productMeta(kind, preview[2])
-    if (m) return send(res, 200, await renderProduct(headTags({ ...pageMeta(host, '/preview/landing'), title: m.title, description: m.description }), kind, preview[2]), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' })
+    if (m) return send(res, 200, withTape(await renderProduct(headTags({ ...pageMeta(host, '/preview/landing'), title: m.title, description: m.description }), kind, preview[2]), 'page', labsTape()), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' })
   }
   if (url.pathname === '/robots.txt') return send(res, 200, robotsFor(host), { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' })
   if (url.pathname === '/sitemap.xml') {
