@@ -12,7 +12,8 @@
 # image -> candidate on an empty data folder (health, sign-in, noindex, signed-out API refused, no test sign-in, no
 # internal data on the public sign-in page, every page sends a signed-out visitor to sign-in) -> sign-in icon gate (the
 # kit's own gate, from gully-ops sites/_shared/signin-icons, in /srv/gullylabs-team/signin-kit) -> UI gate on a seeded
-# candidate (ui-gate.mjs: 6 widths x 2 themes, layout rules) -> journey gate on a seeded candidate whose chain reads are
+# candidate (ui-gate.mjs: 6 widths x 2 themes, layout rules) -> shell-uniform gate (the one Gully Labs app shell: copy
+# check and the shell as drawn, dark and light) -> journey gate on a seeded candidate whose chain reads are
 # answered from recorded real mainnet transactions (ops/journeys.mjs: sign in, take an on-chain task, send the hash, see
 # Verified, lead approves, points; 390 and 1440, dark and light) -> apply journey gate (ops/apply-journey.mjs: a
 # non-member applies with X mocked, the owner approves or rejects; 390, 768, 1440) -> swap -> live checks in the container and through the edge Caddy
@@ -145,6 +146,22 @@ timeout -k 30 1500 docker run --rm --init --memory 3g --cpus 2 --network "$GNET"
   -v "$SRC/team/ops:/gate:ro" -v "$SRC/server/data:/reg:ro" -v "$RUN/ui:/out" "$IMG" node /gate/ui-gate.mjs --base "http://$UICAND:8080" --out /out > "$RUN/ui-gate.log" 2>&1 \
   || { tail -40 "$RUN/ui-gate.log"; say "UI candidate: $(docker inspect -f 'running={{.State.Running}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}}' "$UICAND" 2>&1)"; docker logs --tail 40 "$UICAND" > "$RUN/uicand.log" 2>&1; tail -15 "$RUN/uicand.log"; say "UI gate red"; finish 1; }
 say "$(tail -1 "$RUN/ui-gate.log")"
+
+# shell-uniform (blocking): the portal wears the ONE Gully Labs app shell. The copy in team/web/gully-shell is the
+# package byte for byte, and a real browser reads the shell as drawn on the seeded candidate (dark and light) against
+# shell.json: ground, type, side menu, brand file, nav rows, top bar, page title, buttons, cards, tabs, figures.
+say "shell-uniform gate"
+mkdir -p "$RUN/shell"; chmod 777 "$RUN/shell"
+docker run --rm --network none --memory 256m --cpus 1 "$REPO:$SHA" node team/web/gully-shell/tools/shell-uniform.mjs copy team/web/gully-shell > "$RUN/shell-copy.log" 2>&1 \
+  || { tail -20 "$RUN/shell-copy.log"; say "shell-uniform: the copy of the shell is not the package"; finish 1; }
+SHCK=$(docker exec "$UICAND" node -e 'fetch("http://127.0.0.1:8080/auth/dev?as=owner@gullylabs.xyz",{redirect:"manual"}).then(r=>console.log((r.headers.get("set-cookie")||"").split(";")[0]),()=>console.log(""))')
+[ -n "$SHCK" ] || { say "shell-uniform: no test sign-in on the UI candidate"; finish 1; }
+printf '%s' '{"button":".btn","primary":".btn.pri","card":".card","figures":".mono"}' > "$RUN/shell/selectors.json"
+timeout -k 30 600 docker run --rm --init --memory 2g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT=/usr/lib/node_modules/playwright/index.mjs \
+  -v "$SRC/team/web/gully-shell:/shell:ro" -v "$RUN/shell:/out" "$IMG" node /shell/tools/shell-uniform.mjs measure --spec /shell/shell.json \
+  --url "http://$UICAND:8080/" --url "http://$UICAND:8080/tasks" --selectors /out/selectors.json --theme-key team-theme --cookie "$SHCK" --wait ".gls-page-h h1" --report /out/shell-uniform.json > "$RUN/shell-uniform.log" 2>&1 \
+  || { tail -40 "$RUN/shell-uniform.log"; say "shell-uniform gate red"; finish 1; }
+say "$(tail -1 "$RUN/shell-uniform.log")"
 docker rm -f "$UICAND" >/dev/null 2>&1 || true
 
 say "journey gate on a seeded candidate (recorded mainnet transactions)"

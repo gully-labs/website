@@ -14,7 +14,7 @@
 //   - on the phone, the main action of Today inside the first view
 //   - (2026-12-20) real laptop windows (Windows scaling 125/150 %, browser chrome included): every screen at 1046 x 626
 //     and 1307 x 782, Today and the money screen at 1280x720, 1307x782, 1366x768, 1536x864, 1440x900, 1280x585,
-//     1366x657, 1536x730: the rail never scrolls (it folds a group into a flyout instead), the flyout opens on screen
+//     1366x657, 1536x730: the side menu never scrolls (it folds its groups instead); a folded group opens in place
 //   - chips and badges no wider than their text and padding; no card more than 60 % empty; at most one paragraph over
 //     25 words per screen; every money or activity screen shows a live component ([data-live], a drawn chart, a ring)
 // Shots: <out>/<screen>-<width>-<theme>.jpg (the pixel references for the next release).
@@ -67,17 +67,17 @@ const CHECKS = () => {
     const grow = be.content !== 'none' && be.position === 'absolute' ? Math.max(0, -parseFloat(be.top) || 0) + Math.max(0, -parseFloat(be.bottom) || 0) : 0
     if (b.height + grow < 43.5) out.push(`small target ${Math.round(b.height + grow)}px: ${label(e)}`)
   }
-  for (const a of document.querySelectorAll('.nav a, .tabbar a, .tabbar button')) if (!a.querySelector('svg')) out.push(`nav item without icon: ${label(a)}`)
+  for (const a of document.querySelectorAll('.gls-nav a, .gls-ptabs a, .gls-ptabs button')) if (!a.querySelector('svg')) out.push(`nav item without icon: ${label(a)}`)
   for (const i of document.querySelectorAll('img')) if (i.complete && !i.naturalWidth && i.offsetParent) out.push(`broken image ${i.getAttribute('src')}`)
   for (const m of document.querySelectorAll('.pmark')) if (m.tagName !== 'IMG') out.push(`letter placeholder instead of a mark: ${label(m)}`)
   for (const t of document.querySelectorAll('.pt')) if (!t.querySelector('.pm img')) out.push(`product without its mark: ${label(t)}`)
   // one page scroll only
   for (const e of document.querySelectorAll('body *')) {
-    if (!vis(e) || e.matches('textarea, select, .sheet .panel, dialog, dialog *')) continue
+    if (!vis(e) || e.matches('textarea, select, .gls-sheet .gls-sb, dialog, dialog *')) continue
     const oy = getComputedStyle(e).overflowY
     if ((oy === 'auto' || oy === 'scroll') && e.scrollHeight > e.clientHeight + 1) out.push(`inner scrollbar: ${e.className || e.tagName} (${e.scrollHeight}px in ${e.clientHeight}px)`)
   }
-  const rail = document.querySelector('.rail')
+  const rail = document.querySelector('.gls-side')
   if (rail && vis(rail) && innerHeight >= 460 && rail.scrollHeight > rail.clientHeight + 1) out.push(`rail does not fit: ${rail.scrollHeight}px in ${rail.clientHeight}px`)
   // chips and badges sized to their text: never stretched across a card
   for (const c of document.querySelectorAll('main .chip, main .n, dialog .chip')) {
@@ -109,7 +109,7 @@ const CHECKS = () => {
   const walls = [...document.querySelectorAll('main p, main .hint, main small, main .el, main li')].filter((e) => vis(e) && !e.closest('.terms, .post, pre, .tip-pop, .howto, table') && !e.querySelector('p, li') && e.textContent.trim().split(/\s+/).length > 25)
   if (walls.length > 1) out.push(`${walls.length} paragraphs over 25 words: ${walls.map((e) => label(e)).join(' / ')}`)
   // clipped or cut text in the frame and key labels
-  for (const box of [...document.querySelectorAll('.rail, .top, .tabbar')].filter(vis)) {
+  for (const box of [...document.querySelectorAll('.gls-side, .gls-top, .gls-ptabs')].filter(vis)) {
     const r = box.getBoundingClientRect()
     for (const e of box.querySelectorAll('a, span, b, small, img')) {
       if (!vis(e) || e.closest('.sr-only') || getComputedStyle(e).position === 'absolute') continue
@@ -117,7 +117,7 @@ const CHECKS = () => {
       if (b.right > r.right + 0.5 || b.left < r.left - 0.5 || b.bottom > r.bottom + 0.5) out.push(`cut off at the edge of ${box.className.split(' ')[0]}: ${label(e)}`)
     }
   }
-  for (const e of document.querySelectorAll('.nav .l, .brand span, .who b, .head h1, .card h2, .btn, .chip, .fl, .tile .k, .tabbar span, .cx .cl b, .pt .pn b')) {
+  for (const e of document.querySelectorAll('.gls-nav .l, .gls-surface, .gls-who .nm, .gls-page-h h1, .card h2, .btn, .chip, .fl, .tile .k, .gls-ptabs span, .cx .cl b, .pt .pn b')) {
     if (!vis(e)) continue
     if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') out.push(`text cut: ${label(e)}`)
   }
@@ -326,29 +326,32 @@ for (const [who, list] of Object.entries(SCREENS)) {
     await page.screenshot({ path: `${OUT}/${name}-${w}x${h}-${theme}.jpg`, type: 'jpeg', quality: 72, scale: 'css' })
     shots++
   }
-  // a folded group opens its flyout on screen, every link 44 px, Escape closes it and gives the focus back
-  await page.setViewportSize({ width: 1046, height: 626 })
-  cur = `${who} rail flyout 1046x626`
+  // (2026-12-24, v2 shell) the side menu shows from 1100 px wide; in a short window it folds its groups (kit fold-out
+  // group). A folded group opens in place with every link 44 px, Escape shuts it and gives the focus back.
+  await page.setViewportSize({ width: 1280, height: 585 })
+  cur = `${who} side menu fold 1280x585`
   await open('/')
-  const gb = await page.$('.ng.fold .gb')
-  if (who === 'owner' && !gb) fails.push(`${cur}: the owner rail at 626 px tall has no folded group`)
+  const gb = await page.$('.gls-side button.gls-g[aria-expanded="false"]')
+  if (who === 'owner' && !gb) fails.push(`${cur}: the owner side menu at 585 px tall has no folded group`)
   if (gb) {
-    await gb.click()
-    await page.waitForTimeout(250)
-    const fly = await page.evaluate(() => {
-      const f = document.querySelector('.fly')
-      if (!f) return null
-      const b = f.getBoundingClientRect()
-      return { on: b.top >= 0 && b.bottom <= innerHeight && b.right <= innerWidth, small: [...f.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().height < 44).length, focus: document.activeElement?.closest('.fly') != null }
+    await gb.focus()
+    await page.keyboard.press('Enter')
+    await page.waitForTimeout(450)
+    const sub = await page.evaluate(() => {
+      const b = document.activeElement
+      const s = b?.nextElementSibling
+      if (!b?.matches('button.gls-g') || !s) return null
+      const links = [...s.querySelectorAll('a')]
+      return { open: b.getAttribute('aria-expanded') === 'true' && !s.hasAttribute('inert') && getComputedStyle(s).visibility !== 'hidden', n: links.length, small: links.filter((a) => a.getBoundingClientRect().height < 43.5).length }
     })
-    if (!fly) fails.push(`${cur}: the folded group did not open`)
+    if (!sub || !sub.open || !sub.n) fails.push(`${cur}: the folded group did not open`)
     else {
-      if (!fly.on) fails.push(`${cur}: the flyout runs off the screen`)
-      if (fly.small) fails.push(`${cur}: ${fly.small} flyout links under 44 px`)
-      if (!fly.focus) fails.push(`${cur}: the flyout did not take the keyboard focus`)
-      await page.screenshot({ path: `${OUT}/${who}-rail-flyout-1046x626.jpg`, type: 'jpeg', quality: 72, scale: 'css' })
+      if (sub.small) fails.push(`${cur}: ${sub.small} links of the opened group under 44 px`)
+      await page.screenshot({ path: `${OUT}/${who}-side-fold-1280x585.jpg`, type: 'jpeg', quality: 72, scale: 'css' })
       await page.keyboard.press('Escape')
-      if (await page.$('.fly')) fails.push(`${cur}: Escape did not close the flyout`)
+      await page.waitForTimeout(120)
+      const shut = await page.evaluate(() => document.activeElement?.matches('button.gls-g[aria-expanded="false"]'))
+      if (!shut) fails.push(`${cur}: Escape did not shut the group and give the focus back`)
     }
   }
 }

@@ -45,9 +45,9 @@ for (const j of journeyPicks()) {
     await row.click()
     await page.locator('dialog[open]').waitFor({ timeout: 10_000 })
   }
-  // toasts live in the Gully Live UI shadow root (part="toast"); wait for the one this click makes
+  // toasts are the kit's (.gls-toast); wait for the one this click makes
   const clickToast = async (loc) => {
-    const toasts = page.locator('[part=toast]')
+    const toasts = page.locator('.gls-toast')
     const before = await toasts.count()
     await loc.click()
     for (let i = 0; i < 60 && (await toasts.count()) <= before; i++) await page.waitForTimeout(250)

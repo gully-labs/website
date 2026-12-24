@@ -1,7 +1,7 @@
 // The ambassador application (owner 2026-12-22): one short form, then a status page that says what happens next. No
 // framework, no build. What a person typed stays in this browser until it is sent, so a reload loses nothing.
 import { ICONS, createElement } from '/vendor/lucide.js'
-import { toast } from '/vendor/gully-live-ui/gl-actions.js'
+import { toast } from '/kit.js'
 import { signInIconHTML } from '/vendor/signin-icons/signin-icons.js'
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
