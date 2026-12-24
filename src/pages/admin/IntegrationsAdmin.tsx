@@ -250,7 +250,7 @@ function GroupCard({ g, token, unlocked, onSaved }: { g: Group; token: string; u
       )}
       {g.guide && (
         <details className="rounded-input border border-line px-3 py-2 text-[13px] text-muted" data-testid={`guide-${g.id}`}>
-          <summary className="cursor-pointer text-ink">How to get these</summary>
+          <summary className="min-h-11 cursor-pointer py-3 text-ink">How to get these</summary>
           <ol className="mt-2 mb-2 flex list-decimal flex-col gap-1 pl-5">
             {g.guide.steps.map((st) => (
               <li key={st}>{st}</li>

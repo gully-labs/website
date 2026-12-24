@@ -210,4 +210,5 @@ test('admin Integrations: every link of the page is a 44 px target', () => {
   const links = [...src.matchAll(/<a [\s\S]*?className="([^"]*)"/g)].map((m) => m[1]).filter((c) => !c.includes('break-all'))
   assert.ok(links.length >= 2)
   for (const c of links) assert.match(c, /min-h-11/)
+  for (const [x] of src.matchAll(/<summary[^>]*>/g)) assert.match(x, /min-h-11/, 'the fold is a 44 px target too')
 })
