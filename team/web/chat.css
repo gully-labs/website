@@ -49,9 +49,9 @@
 .mb { min-width: 0; }
 .mh { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .mh time { color: var(--muted); font-size: 12px; }
-.mt { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 22px; }
+.post.mt { max-height: none; overflow: visible; color: var(--ink); font-size: 15px; overflow-wrap: anywhere; line-height: 22px; }
 .mt small { color: var(--muted); font-size: 12px; }
-.mt.gone { color: var(--muted); font-style: italic; }
+.post.mt.gone { color: var(--muted); font-style: italic; }
 .at { color: var(--accent-ink); font-weight: 600; }
 .at.you { background: var(--accent-wash); border-radius: var(--r-4); padding: 1px 3px; }
 .q { display: flex; align-items: center; gap: 6px; margin: 2px 0; color: var(--muted); font-size: 13px; min-width: 0; }
@@ -100,7 +100,7 @@
 .nw-h h2 { margin: 0; overflow-wrap: anywhere; }
 .nw-h .s { color: var(--muted); font-size: 13px; }
 .nw-h > .ic, .nws > .ic { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--r-ctl); background: var(--accent-wash); color: var(--accent); }
-.post.nw-t { max-height: none; overflow-wrap: anywhere; font-size: 15px; line-height: 24px; }
+.post.nw-t { max-height: none; overflow: visible; overflow-wrap: anywhere; font-size: 15px; line-height: 24px; }
 .rds summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--ink-2); font-weight: 500; font-size: 13px; list-style: none; }
 .rds summary::-webkit-details-marker { display: none; }
 .rds summary:hover { color: var(--ink); }

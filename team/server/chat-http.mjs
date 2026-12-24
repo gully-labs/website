@@ -114,8 +114,7 @@ export function createChat({ db, now, limited, json }) {
       return true
     }
     if (p === '/api/chat/here') {
-      if (limited(req, 20, 'chat-here', me.id)) return (slow(res), true)
-      chat.here(db, t, me)
+      if (!limited(req, 20, 'chat-here', me.id)) chat.here(db, t, me) // more often than that changes nothing
       return done({ ok: true }, showOnline)
     }
     if (p === '/api/chat/choices') return done(chat.setChoices(db, me, body), showOnline)

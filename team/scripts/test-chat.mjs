@@ -32,7 +32,7 @@ function world(db = openDb()) {
   w.team = chat.listRooms(db, T0, owner)[0].id
   w.say = (who, room, text, more = {}, at = T0) => chat.send(db, at, who, room, { text, nonce: key(), ...more })
   w.linkTg = (m, id) => run(db, 'update members set tg_user_id = ? where id = ?', id, m.id)
-  w.outbox = (m) => all(db, 'select kind, ref, text, link from tg_outbox where member_id = ? order by id', m.id)
+  w.outbox = (m) => all(db, 'select kind, ref, text, link from tg_outbox where member_id = ? order by id', m.id).map((r) => ({ ...r }))
   w.task = (assignee, title = 'List Zayden on Futuretools') => c.createTask(db, T0, w.lead, { template: 'team_work', product: 'zayden', title, assigneeId: assignee?.id })
   return w
 }
@@ -270,7 +270,7 @@ test('one-to-one: one alert until it is read, no words in it, a page to open; no
   const dm = chat.openDirect(w.db, T0, w.ann, w.bob.id).id
   const first = w.say(w.ann, dm, 'The secret plan')
   w.say(w.ann, dm, 'and more of it')
-  assert.deepEqual(w.outbox(w.bob), [{ kind: 'chat_dm', ref: `${dm}:0`, text: 'Ann Able sent you a message.', link: `/messages/${dm}` }].map((o) => Object.assign(Object.create(null), o)))
+  assert.deepEqual(w.outbox(w.bob), [{ kind: 'chat_dm', ref: `${dm}:0`, text: 'Ann Able sent you a message.', link: `/messages/${dm}` }])
   chat.markRead(w.db, w.bob, dm, first.id + 1)
   w.say(w.ann, dm, 'later')
   assert.equal(w.outbox(w.bob).length, 2, 'read, then a new message: a new alert')

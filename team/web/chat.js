@@ -131,7 +131,8 @@ let loading = null
 const load = () =>
   (loading ??= api('/api/chat')
     .then((d) => {
-      Object.assign(S, { ready: true, rooms: d.rooms, team: d.team, canAnnounce: d.canAnnounce, max: d.limits.text, cursor: Math.max(S.cursor, d.cursor) })
+      // only the first load sets where the changes start: a later one must not jump over what is still on its way
+      Object.assign(S, { ready: true, rooms: d.rooms, team: d.team, canAnnounce: d.canAnnounce, max: d.limits.text, cursor: S.ready ? S.cursor : d.cursor })
       S.online = new Set(d.team.filter((m) => m.online).map((m) => m.id))
       setCounts(d.counts)
     })
@@ -188,7 +189,7 @@ function msgHtml(m, prev) {
   const line = conv?.marked === m.id ? '<div class="day new" role="separator"><span>New</span></div>' : ''
   const quote = m.replyTo ? `<div class="q">${ic('reply')}<span>${m.replyTo.id ? `<b>${esc(m.replyTo.author)}</b> ${esc(m.replyTo.text)}` : 'A message that is no longer here'}</span></div>` : ''
   const task = m.task ? (m.task.title ? `<a class="btn sm tl" href="/tasks/${m.task.id}" data-link>${ic('circle-check')}<span>${esc(m.task.title)}</span></a>` : `<span class="chip">${ic('lock')}A task you cannot open</span>`) : ''
-  return `${day}${line}<div class="msg ${cont ? 'cont' : ''} ${m.mine ? 'mine' : ''}" data-m="${m.id}" role="listitem">${cont ? '<span></span>' : x.avatar(m.author, m.mine)}<div class="mb">${cont ? '' : `<div class="mh"><b>${m.mine ? 'You' : esc(m.author)}</b><time datetime="${new Date(m.at).toISOString()}" title="${x.fmtTime(m.at)}">${clock(m.at)}</time></div>`}${quote}${m.deleted ? '<div class="mt gone">Message deleted</div>' : `<div class="mt">${rich(m.text, m.mentions)}${m.edited ? ' <small>(edited)</small>' : ''}</div>`}${task}<div class="ma" hidden></div></div>${m.deleted ? '' : `<button type="button" class="mo" data-mo aria-expanded="false" aria-label="Actions for the message from ${m.mine ? 'you' : esc(m.author)} at ${clock(m.at)}">${ic('ellipsis')}</button>`}</div>`
+  return `${day}${line}<div class="msg ${cont ? 'cont' : ''} ${m.mine ? 'mine' : ''}" data-m="${m.id}" role="listitem">${cont ? '<span></span>' : x.avatar(m.author, m.mine)}<div class="mb">${cont ? '' : `<div class="mh"><b>${m.mine ? 'You' : esc(m.author)}</b><time datetime="${new Date(m.at).toISOString()}" title="${x.fmtTime(m.at)}">${clock(m.at)}</time></div>`}${quote}${m.deleted ? '<p class="mt post gone">Message deleted</p>' : `<p class="mt post">${rich(m.text, m.mentions)}${m.edited ? ' <small>(edited)</small>' : ''}</p>`}${task}<div class="ma" hidden></div></div>${m.deleted ? '' : `<button type="button" class="mo" data-mo aria-expanded="false" aria-label="Actions for the message from ${m.mine ? 'you' : esc(m.author)} at ${clock(m.at)}">${ic('ellipsis')}</button>`}</div>`
 }
 function thread(d, none) {
   conv.list = d.messages
@@ -405,7 +406,7 @@ async function poll() {
 }
 /** Called once after sign-in. The stream opens when the first page has settled, so it never slows the first view. */
 export function start() {
-  load().catch(() => {})
+  if (!S.ready) load().catch(() => {})
   setTimeout(() => document.visibilityState !== 'prerender' && connect(), 2500)
   beat()
   setInterval(beat, 45_000)
@@ -420,7 +421,7 @@ function beat() {
 /* ---------------------------------------------------------- announcements --- */
 
 const newsCard = (a) => `<article class="card news ${a.read ? '' : 'new'}" data-news="${a.id}"><div class="nw-h"><span class="ic">${ic('megaphone')}</span><div class="grow"><h2>${esc(a.title)}</h2><p class="s">${a.mine ? 'You' : esc(a.author)}, ${x.fmtTime(a.at)}</p></div>${a.canDelete ? `<button type="button" class="icon-btn" data-newsdel="${a.id}" aria-label="Delete ${esc(a.title)}">${ic('trash-2')}</button>` : ''}</div>
-  <div class="post nw-t">${rich(a.text)}</div>${a.readers ? readers(a) : a.read ? '' : `<div class="row">${tick('Got it', 'check', `data-gotit="${a.id}"`, 'pri')}</div>`}</article>`
+  <p class="post nw-t">${rich(a.text)}</p>${a.readers ? readers(a) : a.read ? '' : `<div class="row">${tick('Got it', 'check', `data-gotit="${a.id}"`, 'pri')}</div>`}</article>`
 function readers(a) {
   const n = a.readers.filter((r) => r.read).length
   if (!a.readers.length) return `<p class="hint">Nobody else was on the team yet.</p>`
@@ -716,7 +717,7 @@ function wire() {
     if (at('[data-writenews]')) return (S.ready ? Promise.resolve() : load()).then(writeNews, () => {})
     if ((b = at('[data-readnews]'))) {
       const a = homeList.find((n) => n.id === Number(b.dataset.readnews))
-      if (a) x.dialog(esc(a.title), `<div class="stack"><p class="s muted">${esc(a.author)}, ${x.fmtTime(a.at)}</p><div class="post nw-t">${rich(a.text)}</div></div>`, `<button type="button" class="btn pri" data-gotit="${a.id}">${ic('check')}Got it</button>`)
+      if (a) x.dialog(esc(a.title), `<div class="stack"><p class="s muted">${esc(a.author)}, ${x.fmtTime(a.at)}</p><p class="post nw-t">${rich(a.text)}</p></div>`, `<button type="button" class="btn pri" data-gotit="${a.id}">${ic('check')}Got it</button>`)
       return
     }
     if ((b = at('[data-gotit]'))) {
