@@ -11,6 +11,7 @@ import path from 'node:path'
 import { chromium } from 'playwright'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
 import { blockedOutbound, bootServer, DIST } from './e2e-harness.mjs'
+import { STUDIO_URL } from '../server/hosts.mjs'
 import { guardTestRun, hostRequest, makeChecker, makeClient } from './test-helpers.mjs'
 
 const PORT = Number(process.env.TEST_PORT) || 9361
@@ -438,7 +439,7 @@ await step('layout at 390 px', async () => {
 
 const KNOWN_HOSTS = /dexscreener|geckoterminal|rpc\.|arbitrum|base|drpc|publicnode|ordofi|blastapi|robinhood|binance|bsc|llama|peddle|solana|xstocks|jup\.ag|gully|holdermaps|kre8\.fun|e2e\.invalid/i
 // Our own products answer the live figures: their hosts come from the registry copy, so a rename cannot make them strangers.
-const OWN = JSON.parse(fs.readFileSync(new URL('../.stack/snapshot.json', import.meta.url), 'utf8')).products.flatMap((p) => Object.values(p.domains ?? {}).flat()).filter((u) => /^https:/.test(u)).map((u) => new URL(u).hostname.split('.').slice(-2).join('.'))
+const OWN = JSON.parse(fs.readFileSync(new URL('../.stack/snapshot.json', import.meta.url), 'utf8')).products.flatMap((p) => Object.values(p.domains ?? {}).flat()).filter((u) => /^https:/.test(u)).map((u) => new URL(u).hostname.split('.').slice(-2).join('.')).concat(new URL(STUDIO_URL).hostname) // ICEKUT is Soon: the registry has no address for it yet
 const own = (u) => OWN.some((h) => new URL(u).hostname === h || new URL(u).hostname.endsWith(`.${h}`))
 const strangers = [...new Set(blockedOutbound.filter((u) => !/localhost|127\.0\.0\.1/.test(u) && !own(u) && !KNOWN_HOSTS.test(u)))]
 check('the server made no unexpected outbound calls', strangers.length === 0, strangers.slice(0, 5).join(' | '))
