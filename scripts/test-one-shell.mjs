@@ -162,7 +162,7 @@ test('light mode: every header label reads at 4.5:1 or better, and the menu draw
   }
 })
 
-test('All at 1024 px, beside a scroll bar: no label is cut', { skip: !built && 'dist/ is missing: npm run build' }, async () => {
+test('the All panel and the footer at 1024 px, beside a scroll bar: no label is cut', { skip: !built && 'dist/ is missing: npm run build' }, async () => {
   for (const p of ['/tracker', '/preview/corporate']) {
     const page = await open(p, 1024)
     await page.evaluate(() => { document.body.style.width = '1009px' }) // a classic scroll bar takes 15 px
@@ -171,6 +171,8 @@ test('All at 1024 px, beside a scroll bar: no label is cut', { skip: !built && '
     const cut = await page.locator('.gn-panel .tx').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1).map((e) => `${e.textContent}: ${e.scrollWidth} px in ${e.clientWidth} px`))
     if (shotDir) await page.screenshot({ path: path.join(shotDir, `all-1024${p.replace(/\W+/g, '-')}.png`) })
     assert.deepEqual(cut, [], p)
+    const foot = await page.locator('footer a, footer a .lbl').evaluateAll((els) => els.filter((e) => e.checkVisibility() && e.scrollWidth > e.clientWidth && getComputedStyle(e).display !== 'inline').map((e) => `${e.textContent}: ${e.scrollWidth} px in ${e.clientWidth} px`))
+    assert.deepEqual(foot, [], `${p}: footer`)
     await page.context().close()
   }
 })
