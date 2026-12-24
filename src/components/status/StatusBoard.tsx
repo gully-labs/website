@@ -114,7 +114,8 @@ function Overall({ data }: { data: StatusBody }) {
       <div className="size-[112px] shrink-0">
         <EChart option={option} height={112} label="Components by state right now" skeleton="ring" />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+      {/* 240 px floor: on a phone the words go under the ring, where "OPERATIONAL" has room (beside it the word was cut) */}
+      <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-2">
         <span className="inline-flex items-center gap-2 font-display text-[32px] leading-none font-bold uppercase" style={{ color }} role="status">
           <Icon aria-hidden size={26} strokeWidth={2} /> {OVERALL_WORDS[data.overall]}
         </span>

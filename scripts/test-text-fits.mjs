@@ -70,3 +70,8 @@ test('the deploy gate runs the text-fit check on every gated screen', () => {
   const src = fs.readFileSync(new URL('./design/gl-gate.mjs', import.meta.url), 'utf8')
   assert.match(src, /page\.evaluate\(textFits\)\) findings\.push\(\{ at, rule: 'text-fit'/)
 })
+
+test('status: the headline sits under the ring on a phone ("OPERATIONAL" was cut at 390 beside it, found by the gate rule on the branch build)', () => {
+  const src = fs.readFileSync(new URL('../src/components/status/StatusBoard.tsx', import.meta.url), 'utf8')
+  assert.match(src, /<div className="flex min-w-0 flex-\[1_1_240px\] flex-col gap-2">\s*<span className="[^"]*text-\[32px\]/)
+})
