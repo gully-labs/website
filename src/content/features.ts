@@ -820,7 +820,7 @@ export const features: Feature[] = [
     product: "Gully Chains",
     name: "Gully Chains sign-up (no waitlist)",
     status: "live",
-    summary: "Closed: Gully Chain is retired. Morion (morionhq.xyz) takes its place; its mainnet is not live yet. The old waitlist endpoints still answer for older clients and gate nothing.",
+    summary: "Closed. Morion (morionhq.xyz) is the chain to build on; its mainnet is not live yet. The old waitlist endpoints still answer for older clients and gate nothing.",
     facts: [
       "POST /api/developer/chains-waitlist and POST /api/chains/waitlist still save an email, for backward compatibility only.",
       "The app's old chain page opens morionhq.xyz."
@@ -1347,7 +1347,7 @@ export const features: Feature[] = [
     summary: "A token, its pool and locked liquidity created in one transaction, with a decaying anti-snipe fee at the open.",
     facts: [
       "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
-      "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe.",
+      "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullylabs.xyz and owned by that chain's Safe.",
       "LaunchpadKitV2 makes the token and its pool in one transaction; LaunchGuardHook runs the opening fee schedule (fair launch, anti-sniper, stealth, no tax or custom) and the launch liquidity is locked in the LP locker.",
       "Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%)."
     ],
@@ -1366,7 +1366,7 @@ export const features: Feature[] = [
     summary: "Builders open their own launchpad or DEX on Gully Core.",
     facts: [
       "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
-      "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe.",
+      "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullylabs.xyz and owned by that chain's Safe.",
       "A launchpad, DEX or stock market is a tenant on the shared core (GullyCorePadFactory, GullyCorePad): the builder publishes a site, deploys no contracts and sets its own fee share and launch presets.",
       "Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%)."
     ],
@@ -1385,7 +1385,7 @@ export const features: Feature[] = [
     summary: "Swaps routed across Gully Core pools and other venues.",
     facts: [
       "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
-      "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe.",
+      "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullylabs.xyz and owned by that chain's Safe.",
       "The UniversalRouter and the quoters (CL, Bin and mixed) route a swap across Gully Core pools on the same chain; the swap box (/embed) and the app's Swap screen use them.",
       "Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%)."
     ],
@@ -1404,7 +1404,7 @@ export const features: Feature[] = [
     summary: "Utility contracts for locking liquidity or tokens, distributing tokens and splitting revenue.",
     facts: [
       "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
-      "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe.",
+      "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullylabs.xyz and owned by that chain's Safe.",
       "GullyCoreTokenLock and GullyCorePositionLock lock tokens and liquidity until a date; GullyCoreDropFactory sends a token to a list of wallets; GullyCoreSplitFactory splits income; GullyCoreMultisend batches transfers."
     ],
     url: "https://gullycore.xyz/",
@@ -1423,7 +1423,7 @@ export const features: Feature[] = [
     summary: "On-chain range (limit) orders and dollar-cost averaging contracts.",
     facts: [
       "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
-      "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe.",
+      "The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullylabs.xyz and owned by that chain's Safe.",
       "GullyCoreRangeOrders places range (limit) orders as single-sided liquidity; GullyCoreDCA runs dollar-cost averaging schedules; both are on the Orders screen of the app."
     ],
     url: "https://gullycore.xyz/",
@@ -1442,7 +1442,7 @@ export const features: Feature[] = [
     facts: [
       "Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it).",
       "Every chain shows the same release (3.0.0) and the same addresses for the 45 release-3 contracts (Anubis adds createX, Multicall3 and Permit2; the testnet keeps older versions beside them); HyperEVM (999) is marked coming in the manifest and nothing is deployed there.",
-      "Each chain's contracts are handed to that chain's 2-of-3 Gully Safe; the Ops address 0x5aD50DdE058b2c41298D9C5A33527a7E2150CD78 can pause and curate but cannot move funds.",
+      "Each chain's contracts are handed to that chain's 2-of-3 Safe; the Ops address 0x5aD50DdE058b2c41298D9C5A33527a7E2150CD78 can pause and curate but cannot move funds.",
       "Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%)."
     ],
     url: "https://gullycore.xyz/",
@@ -1740,7 +1740,7 @@ export const features: Feature[] = [
     facts: [
       "Runs the open-source Safe stack on Gully infrastructure: Gully Labs' build of the Safe{Wallet} web app, a config service, a client gateway and one Safe transaction service per chain. It is run by Gully Labs, not by Safe.",
       "On Anubis Network (chain 6714, a mainnet) the contracts are the unmodified Safe 1.4.1 contracts at the canonical addresses, deployed through Safe's singleton factory.",
-      "The 16 Safe contracts on Anubis are an exact match on verify.gullychain.xyz, Gully's source verification service; on Kinetiq Elysium the Safe 1.4.1 set and the passkey signer contracts are deployed through Gully's own route at Gully Chain's addresses and verified there too.",
+      "The 16 Safe contracts on Anubis are an exact match on verify.gullylabs.xyz, Gully's source verification service; on Kinetiq Elysium the Safe 1.4.1 set and the passkey signer contracts are deployed through Gully's own route at Gully's own addresses and verified there too.",
       "An Oriden passkey wallet can be a Safe owner and sign (approveHash); a chain switcher in the header moves between the served chains.",
       "On Anubis gasDAI pays gas only and cannot be sent as a value: a Safe there holds and sends ERC-20 tokens.",
       "The hub shows Morion Safe as live while safe.morionhq.xyz answers (server/hub.mjs)."

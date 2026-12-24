@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/build-ask-index.mjs && node scripts/build-page-content.mjs && node --test scripts/test-integrate-names.mjs",
+    "prebuild": "node scripts/build-ask-index.mjs && node scripts/build-page-content.mjs && node --test scripts/test-integrate-names.mjs scripts/test-llms-names.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
@@ -118,6 +118,7 @@
     "test:holdermaps-listed": "node --test scripts/test-holdermaps-listed.mjs",
     "test:corp-nav": "node scripts/test-corp-nav.mjs",
     "test:no-retired-hosts": "node --test scripts/test-no-retired-hosts.mjs",
+    "test:llms-names": "node --test scripts/test-llms-names.mjs",
     "test:token-logos": "node --test scripts/test-token-logos.mjs",
     "test:chart-kit": "node --test scripts/test-chart-kit.mjs",
     "test:ecosystem": "node scripts/test-ecosystem.mjs",
