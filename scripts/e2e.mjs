@@ -121,8 +121,11 @@ async function bubbleLook(page, map, label, { kindRe = /^(pool|wallet|contract|l
 }
 
 /** A context with every off-localhost request routed: Gully's own hosts to fixtures, the rest aborted. */
+// Each context is its own visitor, as in life: the public API's limit (60 a minute per address) stays as it is and is not used up by the suite.
+let visitors = 0
+const visitorIp = () => `10.9.${++visitors >> 8}.${visitors & 255}`
 async function newContext({ width = 1440, height = 900, mobile = false, geo = { country: 'GB', allowed: true, reason: 'ok' }, cookie = null, announce = false } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height }, ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}), permissions: ['clipboard-read', 'clipboard-write'], serviceWorkers: 'block' })
+  const ctx = await browser.newContext({ viewport: { width, height }, ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}), permissions: ['clipboard-read', 'clipboard-write'], serviceWorkers: 'block', extraHTTPHeaders: { 'cf-connecting-ip': visitorIp() } })
   if (cookie) await ctx.addCookies([{ name: 'gl_dev', value: cookie, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }])
   // The Holder Map announcement bar is dismissed in every context except the ones that test it (announce: true).
   if (!announce) await ctx.addInitScript(() => { try { localStorage.setItem('gl-announce-holder-map', '1') } catch { /* no storage */ } })
@@ -2854,6 +2857,7 @@ await step('telegram mini app at 390', async () => {
 /* ------------------------------------------------------------- Cartel Family is gone --- */
 
 // The project count comes from the source list, so adding or removing a project never breaks the suite.
+const PRACTICES = (fs.readFileSync(path.join(ROOT, 'src/terminal/catalog.ts'), 'utf8').split('export const SERVICES')[1].match(/^\s{2}\{ key: '\w+', title: /gm) ?? []).length
 const INTEGRATIONS = (fs.readFileSync(path.join(ROOT, 'src/content/ecosystem.ts'), 'utf8').match(/^\s{2}\{ id: '/gm) ?? []).length
 const PROJECT_COUNT = (fs.readFileSync(path.join(ROOT, 'src/content/projects.ts'), 'utf8').match(/^\s{4}slug: /gm) ?? []).length
 
@@ -3241,7 +3245,7 @@ await step('design audit 3 group 3: narrow-width fixes (D5 D6 D7 D10 D15 D16 D19
     }
     await visit('/services')
     const h2s = await page.locator('.gt-sv h3').evaluateAll((els) => els.map((e) => e.scrollWidth <= e.clientWidth + 1))
-    check(`da3-g3 services ${width}: the card headings fit`, h2s.length >= 9 && h2s.every(Boolean))
+    check(`da3-g3 services ${width}: the card headings fit`, h2s.length === PRACTICES && h2s.every(Boolean), JSON.stringify(h2s))
     await visit('/pricing')
     const h1 = await page.locator('h1').first().evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= window.innerWidth)
     check(`da3-g3 pricing ${width}: the title stays inside the gutter`, h1)
@@ -3277,10 +3281,17 @@ await step('design audit 4', async () => {
     await page.locator('header nav[aria-label="Main"]').waitFor()
     const r = await page.evaluate(() => {
       const bar = document.querySelector('header > div')
-      const shown = [...bar.querySelectorAll('a, button')].filter((e) => e.getBoundingClientRect().width > 0)
+      const shown = [...bar.querySelectorAll('a, button')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 0)
       return { right: Math.round(Math.max(...shown.map((e) => e.getBoundingClientRect().right))), vw: document.documentElement.clientWidth, launch: shown.some((e) => /Open app/.test(e.textContent)) }
     })
     check(`da4 header ${width}: Launch app is shown and nothing in the bar runs off the screen (right ${r.right} of ${r.vw})`, r.launch && r.right <= r.vw, JSON.stringify(r))
+    // Each menu, once open, stays on the screen too.
+    for (const b of await page.locator('.gn-main ul.gn-nav > li > button').all()) {
+      await b.click()
+      const m = await page.locator('.gn-main .menu.open').first().evaluate((e) => { const x = e.getBoundingClientRect(); return { left: Math.round(x.left), right: Math.round(x.right), vw: document.documentElement.clientWidth } })
+      check(`da4 header ${width}: the open ${(await b.innerText()).trim()} menu stays on the screen`, m.left >= 0 && m.right <= m.vw, JSON.stringify(m))
+      await page.keyboard.press('Escape')
+    }
     // D4-7: no chart line is drawn with a pathLength dash on a non-scaling stroke (Chrome drew those lines only in part).
     if (width === 1280) {
       const bad = await page.evaluate(() => document.querySelectorAll('path[vector-effect="non-scaling-stroke"][pathLength]').length)
@@ -3359,7 +3370,11 @@ await step('preview pages: landing and product template', async () => {
     page.on('requestfailed', (r) => { if (r.resourceType() === 'image') badImages.push(`failed ${r.url()}`) })
     await page.goto(BASE + '/preview/landing')
     await page.locator('h1').waitFor()
-    check(`preview landing ${width}: a product opens its preview page`, (await page.locator('a[href^="/preview/products/"]').count()) > 5 && (await page.locator('a[href^="/products/"]').count()) === 0)
+    // Products open their own site or their page here; every local one answers.
+    const tiles = await page.locator('a.tile').evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    const dead = []
+    for (const h of tiles.filter((x) => x.startsWith('/'))) if ((await fetch(BASE + h, { redirect: 'manual' })).status >= 400) dead.push(h)
+    check(`preview landing ${width}: a product opens its own site or its page`, tiles.length > 5 && tiles.every((h) => /^(https:\/\/|\/products\/)/.test(h)) && dead.length === 0, JSON.stringify({ tiles, dead }))
     await noHorizontalScroll(page, `preview landing ${width}`)
     for (const p of ['/preview/products/gully-core', '/preview/products/safe', '/preview/products/rpc', '/preview/build/dex']) {
       await page.goto(BASE + p)
@@ -3383,7 +3398,7 @@ await step('preview pages: landing and product template', async () => {
   check('the home page is not the new landing', !home.includes('/landing/live.js'))
 })
 
-const unexpectedOutbound = blockedOutbound.filter((u) => !/dexscreener|geckoterminal|rpc\.|arbitrum\.io|mainnet\.base\.org|drpc|publicnode|ordofi|blastapi|robinhood|binance|bsc|llama|peddle|solana|xstocks|jup\.ag|gully|holdermaps|routerhouse\.xyz|kre8\.fun/i.test(u))
+const unexpectedOutbound = blockedOutbound.filter((u) => !/dexscreener|geckoterminal|rpc\.|arbitrum\.io|mainnet\.base\.org|drpc|publicnode|ordofi|blastapi|robinhood|binance|bsc|llama|peddle|solana|xstocks|jup\.ag|gully|holdermaps|routerhouse\.xyz|tendrahq\.xyz|cairnfeeds\.xyz|askzayden\.xyz|railhaus\.xyz|kre8\.fun/i.test(u))
 check('the server made no unexpected outbound calls', unexpectedOutbound.length === 0, (unexpectedOutbound.length ? unexpectedOutbound : blockedOutbound).slice(0, 5).join(' | '))
 await browser.close()
 const secs = Math.round((Date.now() - started) / 1000)
