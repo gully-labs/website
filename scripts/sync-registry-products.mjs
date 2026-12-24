@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import crypto from 'node:crypto'
 import { execFileSync } from 'node:child_process'
+import { statesTs } from '../server/product-state.mjs'
 const ops = process.argv[2] || '../gully-ops'
 const saved = /\.json$/.test(ops)
 if (!saved) execFileSync('git', ['-C', ops, 'fetch', '-q', 'origin'])
@@ -54,4 +55,6 @@ const out = {
   })),
 }
 fs.writeFileSync(new URL('../server/data/registry-products.json', import.meta.url), JSON.stringify(out, null, 1) + '\n')
+// the same states and words for the React pages
+fs.writeFileSync(new URL('../src/data/productStates.generated.ts', import.meta.url), statesTs(out))
 console.log(`registry-products.json: ${out.products.length} products, sha ${out.sha256.slice(0, 12)}`)

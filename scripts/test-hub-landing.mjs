@@ -52,7 +52,7 @@ test('readings from live sources: each product gets its own figure', () => {
   // ICEKUT (key studio) is a Coming soon page: no figure, never Live
   assert.equal(R.studio.kpi, null)
   assert.equal(R.studio.state, 'coming')
-  assert.match(R.studio.why, /^Coming soon/)
+  assert.match(R.studio.why, /^Soon/)
   assert.equal(H.productOf('studio').status, 'soon')
   assert.equal(H.productOf('studio').url, 'https://icekut.xyz')
 })

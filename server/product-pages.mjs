@@ -109,7 +109,7 @@ const PCSS = `.ph{padding:14px 0 18px;background:radial-gradient(ellipse at 66% 
 
 function slim({ hub: h, products: p, live: l, stats: s }) {
   return {
-    hub: h && { gateway: h.gateway, services: h.services?.map((x) => ({ key: x.key, name: x.name, state: x.state, ms: x.ms, history: x.history?.map((y) => ({ ms: y.ms })) })) },
+    hub: h && { gateway: h.gateway, services: h.services?.map((x) => ({ key: x.key, name: x.name, state: x.state, stage: x.stage, ms: x.ms, history: x.history?.map((y) => ({ ms: y.ms })) })) },
     products: p && { holders: { daily: p.holders?.daily?.map((x) => ({ maps: x.maps })) }, security: p.security && { total: p.security.total } },
     live: l && { id: l.id && { totals: { users: l.id.totals?.users } }, pay: l.pay && { services: l.pay.services } },
     stats: s && { venues: s.venues?.map((v) => ({ key: v.key, state: v.state, tvlUsd: v.tvlUsd })) },

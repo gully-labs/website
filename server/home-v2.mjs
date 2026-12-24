@@ -10,6 +10,7 @@
 
 import { AREAS } from './home-menu.mjs'
 import { siteNav } from './site-nav.mjs'
+import { STATE_WORD } from './product-state.mjs'
 
 export const V2 = '/gully-v2/'
 const M = '/corp/marks/'
@@ -27,7 +28,7 @@ export const CHAINS = {
   solana: { name: 'Solana', file: 'solana.svg' },
 }
 const ORDER = [8453, 56, 4663, 99901, 1, 42161, 6714, 'solana']
-export const WORD = { live: 'Live', launching: 'Launching', renaming: 'Renaming', paused: 'Paused', soon: 'Soon', stale: 'Stale', error: 'Not answering', held: 'Not shown yet' }
+export const WORD = { ...STATE_WORD, renaming: 'Renaming', paused: 'Paused', stale: 'Stale', error: 'Not answering', held: 'Not shown yet' }
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c')

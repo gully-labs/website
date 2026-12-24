@@ -66,7 +66,7 @@ function State({ s }: { s: HubService | undefined }) {
   return (
     <span className={`pill sm ${st === 'up' ? 'live' : st === 'coming' ? 'soon' : st === 'down' ? 'down' : ''}`}>
       <span className="dot" />
-      {st}
+      {st === 'coming' ? (s.stage ?? 'Soon').toLowerCase() : st}
     </span>
   )
 }
@@ -298,7 +298,7 @@ export function LabsBoard() {
                 <span className="rn">{r.name}</span>
                 <span className="ru">{host(r.url)}</span>
                 <State s={s} />
-                <span className="rm num">{s?.up && s.ms != null ? `${s.ms} ms` : hubState(s) === 'coming' ? 'soon' : '—'}</span>
+                <span className="rm num">{s?.up && s.ms != null ? `${s.ms} ms` : '—'}</span>
                 <span className="rs">
                   <Trend values={(s?.history ?? []).map((h) => h.ms)} color={hubState(s) === 'down' ? C.down : C.s[1]} h={20} />
                 </span>

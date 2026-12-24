@@ -30,7 +30,7 @@ export function blogProducts(reg = read('server/data/registry-products.json'), b
       label: r.name,
       href: (r.site ? `${r.site}/` : b.href),
       icon: ICON[r.id] ?? 'box',
-      desc: r.status === 'live' || /launch|soon/i.test(b.line) ? b.line : `${b.line} (${r.status === 'launching' ? 'launching' : 'coming soon'})`,
+      desc: r.status === 'live' || /launch|soon/i.test(b.line) ? b.line : `${b.line} (${r.status === 'launching' ? 'launching' : 'soon'})`,
       status: r.status,
     }))
 }

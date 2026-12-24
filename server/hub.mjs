@@ -21,6 +21,7 @@
 // Nothing is invented: a source that cannot be read is null (or `up: false` for a probe), never zero.
 
 import { payName } from './tendra-brand.mjs'
+import { stateWord } from './product-state.mjs'
 import { keccak_256 } from './vendor/noble.mjs'
 
 const TTL = 60_000
@@ -45,10 +46,11 @@ const STATUS_PAGE = () => env('GULLY_STATUS_PAGE_URL', 'https://status.gullylabs
 
 /** Every surface the hub shows, in display order. `probe` is the URL checked; `url` is where a person goes. `soon`
     marks a surface still being set up: it reads "coming" (never "down") until it answers 200, and only 200 counts as up.
-    `comingSoon` marks a product whose site is only a Coming soon page: it always reads "coming", even when the page answers. */
+    `comingSoon` marks a product that is not open yet: it always reads "coming", even when its page answers, and `stage` in
+    the answer is its registry word (Launching or Soon, server/product-state.mjs). */
 export const SURFACES = [
-  { key: 'chain-site', group: 'chain', name: 'Morion', url: 'https://morionhq.xyz', comingSoon: true },
-  { key: 'street', group: 'chain', name: 'kre8', url: 'https://kre8.fun', comingSoon: true },
+  { key: 'chain-site', group: 'chain', name: 'Morion', url: 'https://morionhq.xyz', comingSoon: true, product: 'morion' },
+  { key: 'street', group: 'chain', name: 'kre8', url: 'https://kre8.fun', comingSoon: true, product: 'kre8' },
   { key: 'docs', group: 'chain', name: 'Morion docs', url: 'https://docs.morionhq.xyz' },
   // Gully Street's social feed reads the indexer's /feed; copy trading has its own engine; Morion Safe counts as live only on a 200.
   { key: 'copy', group: 'chain', name: 'Copy trading engine', url: 'https://kre8.fun/copy', probe: 'https://copy.kre8.fun/health' },
@@ -74,7 +76,7 @@ export const SURFACES = [
   { key: 'swoop', group: 'labs', name: 'Swoop Ads', url: 'https://swoopads.xyz' },
   { key: 'cairn', group: 'labs', name: 'Cairn', url: 'https://cairnfeeds.xyz' },
   // ICEKUT (film, music and games) replaced Gully Studio on 2026-12-18; gullystudio.xyz and its portals 301 to icekut.xyz.
-  { key: 'studio', group: 'labs', name: 'ICEKUT', url: 'https://icekut.xyz', comingSoon: true },
+  { key: 'studio', group: 'labs', name: 'ICEKUT', url: 'https://icekut.xyz', comingSoon: true, product: 'icekut' },
   // The gateway serves only pinned content: the inline empty-directory CID answers without the network.
   { key: 'ipfs', group: 'labs', name: 'Gully IPFS', url: 'https://docs.gullylabs.xyz/ipfs', probe: 'https://ipfs.gullylabs.xyz/ipfs/bafyaabakaieac' },
   // The app's own services (owner, 2026-11-20: the landing promotes what the app offers, so each has a probe).
@@ -278,7 +280,7 @@ async function read() {
   const services = SURFACES.map((s, i) => {
     const p = probes[i]
     const up = s.soon ? p.code === 200 : p.up
-    return { key: s.key, group: s.group, name: s.name, url: s.url, up, state: s.comingSoon ? 'coming' : surfaceState(s, up), code: p.code, ms: up ? p.ms : null, history: remember(s.key, at, up ? p.ms : null) }
+    return { key: s.key, group: s.group, name: s.name, url: s.url, up, ...(s.product ? { stage: stateWord(s.product) } : {}), state: s.comingSoon ? 'coming' : surfaceState(s, up), code: p.code, ms: up ? p.ms : null, history: remember(s.key, at, up ? p.ms : null) }
   })
   const block = Number(head?.block)
   return {

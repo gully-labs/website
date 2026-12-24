@@ -9,6 +9,7 @@
 // page is only the map of the docs.
 import fs from 'node:fs'
 import { ANALYTICS } from './corporate.mjs'
+import { STATE_WORD } from './product-state.mjs'
 
 const read = (f) => JSON.parse(fs.readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8'))
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -30,7 +31,7 @@ const ICONS = {
 }
 const I = (n, c = 's16') => `<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`
 
-const WORD = { live: 'Live', launching: 'Launching', soon: 'Soon', beta: 'Beta', paused: 'Paused' }
+const WORD = STATE_WORD
 const GROUP = { trade: 'Trade', pay: 'Pay', identity: 'Identity', ai: 'AI', chain: 'Chain', data: 'Data', creators: 'Creators' }
 const GROUP_ORDER = Object.keys(GROUP)
 

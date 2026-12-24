@@ -29,7 +29,7 @@ const SHOW = [
   ['locks', 'Locks and vesting'],
   ['terminal', 'Orders and DCA'],
 ]
-const STATE = { live: 'Live', testnet: 'Testnet live', coming: 'Coming', partial: 'Partly live', planned: 'Planned', 'not-deployed': 'Coming' }
+const STATE = { live: 'Live', testnet: 'Testnet live', coming: 'Soon', partial: 'Partly live', planned: 'Soon', 'not-deployed': 'Soon' }
 const RANK = { live: 0, partial: 1, testnet: 2, coming: 3, 'not-deployed': 3, planned: 4 }
 
 /** "A, B and C" */

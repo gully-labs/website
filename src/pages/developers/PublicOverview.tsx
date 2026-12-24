@@ -21,7 +21,7 @@ import { Lit } from './kit'
 const hourMs = (t: string | number) => (typeof t === 'number' ? (t < 1e12 ? t * 1000 : t) : Date.parse(t))
 const fmt = (n: number) => n.toLocaleString('en-US')
 const DOT: Record<ReturnType<typeof hubState>, string> = { up: 'bg-green', down: 'bg-error', coming: 'bg-faint', reading: 'bg-line-strong' }
-const WORD: Record<ReturnType<typeof hubState>, string> = { up: 'answering', down: 'not answering', coming: 'coming online', reading: 'reading' }
+const WORD: Record<ReturnType<typeof hubState>, string> = { up: 'answering', down: 'not answering', coming: 'not open yet', reading: 'reading' }
 
 /** The services Gully Labs itself runs, in the hub's order (group "labs"), one row each with its live state. */
 function Services({ hub }: { hub: HubBody | null }) {
@@ -46,7 +46,7 @@ function Services({ hub }: { hub: HubBody | null }) {
                 <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-3 rounded-[10px] px-2 text-[14px] text-ink hover:bg-surface-hover">
                   <span className={`inline-block h-[8px] w-[8px] shrink-0 rounded-full ${DOT[st]}`} aria-hidden />
                   <span className="min-w-0 flex-1 truncate">{s.name}</span>
-                  <span className={`${mono} shrink-0`}>{st === 'up' && typeof s.ms === 'number' ? `${fmt(s.ms)} ms` : WORD[st]}</span>
+                  <span className={`${mono} shrink-0`}>{st === 'up' && typeof s.ms === 'number' ? `${fmt(s.ms)} ms` : st === 'coming' ? (s.stage ?? 'Soon') : WORD[st]}</span>
                   <ArrowUpRight size={14} className="shrink-0 text-faint" aria-hidden />
                   <span className="sr-only">(opens in a new tab)</span>
                 </a>
