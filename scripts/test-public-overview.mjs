@@ -31,7 +31,7 @@ test('the public Overview reads public endpoints only and shows no account data'
 
 test('it is live: Gully Live UI stat tiles and charts with honest empty lines, the Labs services with their state', () => {
   assert.ok(pub.includes('<LiveStat ') && (pub.match(/<LiveChart /g) || []).length >= 2)
-  assert.ok(/label="Surfaces answering"[^\n]*unit="percent"/.test(pub), 'the share of surfaces answering is a Live UI percent tile (1.0.4 unit="percent": 92.3%, no sign)')
+  assert.ok(/label="Services answering"[^\n]*unit="percent"/.test(pub), 'the share of services answering is a Live UI percent tile (1.0.4 unit="percent": 92.3%, no sign)')
   assert.ok(/empty=\{/.test(pub) && !/empty=""/.test(pub), 'every chart names what an empty series means')
   assert.ok(pub.includes("filter((s) => s.group === 'labs')"), 'the services Gully Labs runs')
   assert.ok(pub.includes('data-testid="public-overview"') && pub.includes('data-testid="public-kpis"') && pub.includes('data-testid="public-services"'))

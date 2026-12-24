@@ -92,7 +92,7 @@ export function PublicOverview() {
         <p className="m-0">Read live from the Gully Labs services. Sign in for your own keys, usage, billing and team.</p>
       </header>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="public-kpis">
-        <Tile icon={Radio} label="Surfaces answering" value={up !== null && svcs.length ? Math.round((up / svcs.length) * 1000) / 10 : null} unit="percent" note={hub.data ? `${up} of ${svcs.length} surfaces, checked each minute` : hub.error ? 'Status unreadable right now' : 'Reading…'} loading={loading.hub} />
+        <Tile icon={Radio} label="Services answering" value={up !== null && svcs.length ? Math.round((up / svcs.length) * 1000) / 10 : null} unit="percent" note={hub.data ? `${up} of ${svcs.length} services, checked each minute` : hub.error ? 'Status unreadable right now' : 'Reading…'} loading={loading.hub} />
         <Tile icon={Fingerprint} label="Oriden sign-ins" value={live.data?.id?.signins24h ?? null} note={live.data?.id ? 'last 24 hours, every app' : live.error ? 'Oriden stats unreadable right now' : 'Reading…'} spark={(live.data?.id?.hourly ?? []).slice(-12).map((h) => h.n)} loading={loading.live} />
         <Tile icon={MapIcon} label="Holder maps today" value={maps ? maps.today : null} note={maps ? `${fmt(maps.tokens)} tokens mapped today` : prod.error ? 'Map counter unreadable right now' : 'Reading…'} spark={maps?.daily.slice(-12).map((d) => d.maps)} loading={loading.prod} />
       </div>

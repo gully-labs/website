@@ -248,7 +248,7 @@ export function PlanUsage({ account, payments, periodDays }: { account: Account;
         <span className="flex flex-col gap-[2px]">
           <span className="text-[12px] text-faint">Keys</span>
           <span className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em]">
-            {liveKeys ? <AnimatedNumber value={liveKeys} countUp /> : <span className="font-mono text-[13px] font-normal text-faint">none yet</span>} <span className="font-mono text-[11px] font-normal text-faint">of {account.limits.maxKeys}</span>
+            {liveKeys ? <AnimatedNumber value={liveKeys} countUp /> : <span className="font-sans text-[13px] font-normal text-faint">none yet</span>} <span className="text-[12px] font-normal text-faint">of {account.limits.maxKeys}</span>
           </span>
         </span>
       </div>
@@ -257,15 +257,15 @@ export function PlanUsage({ account, payments, periodDays }: { account: Account;
         <span className="flex flex-col gap-[2px]">
           <span className="text-[12px] text-faint">{account.plan.name}, days left</span>
           <span className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em]">
-            {left === null ? <span className="font-mono text-[13px] font-normal text-faint">no end date</span> : <AnimatedNumber value={left} countUp />}{' '}
-            {left !== null && <span className="font-mono text-[11px] font-normal text-faint">of {periodDays} a period</span>}
+            {left === null ? <span className="font-sans text-[13px] font-normal text-faint">no end date</span> : <AnimatedNumber value={left} countUp />}{' '}
+            {left !== null && <span className="text-[12px] font-normal text-faint">of {periodDays} a period</span>}
           </span>
         </span>
       </div>
       <div className="flex flex-col justify-center gap-[2px]">
         <span className="text-[12px] text-faint">Paid · all time</span>
         <span className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em]">
-          {known.length ? <AnimatedNumber value={spent} prefix="$" format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} countUp /> : payments.length ? <span className="text-faint" title="not available right now" aria-label="not available right now" data-unknown>—</span> : <span className="font-mono text-[13px] font-normal text-faint">nothing yet</span>}
+          {known.length ? <AnimatedNumber value={spent} prefix="$" format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} countUp /> : payments.length ? <span className="text-faint" title="not available right now" aria-label="not available right now" data-unknown>—</span> : <span className="font-sans text-[13px] font-normal text-faint">nothing yet</span>}
         </span>
         <span className="text-[12px] text-faint tabular-nums">{payments.length ? `${payments.length} payment${payments.length === 1 ? '' : 's'}, in USD at the time${partial ? ` · partial: ${payments.length - known.length} without a USD value` : ''}` : 'Free costs nothing'}</span>
       </div>

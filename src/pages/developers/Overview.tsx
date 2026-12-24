@@ -74,7 +74,7 @@ function Delta({ cur, prev, upIsBad = false }: { cur: number | null; prev: numbe
   const up = pct >= 0
   const color = flat ? 'text-faint' : up === upIsBad ? 'text-error' : 'text-green'
   return (
-    <span className={`font-mono text-[11px] ${color}`} title={`Previous period: ${fmt(prev)}`}>
+    <span className={`text-[12px] tabular-nums ${color}`} title={`Previous period: ${fmt(prev)}`}>
       {flat ? '=' : up ? '▲' : '▼'} {Math.abs(pct) >= 999 ? '999+' : Math.abs(pct).toFixed(Math.abs(pct) < 10 ? 1 : 0)}% vs previous
     </span>
   )

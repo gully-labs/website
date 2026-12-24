@@ -164,7 +164,7 @@ export function Team() {
                 <span className="flex min-w-0 flex-[1_1_200px] flex-col">
                   <span className="flex flex-wrap items-center gap-2">
                     <b className="truncate text-[14px] font-semibold">{name ?? shortAddress(m.address)}</b>
-                    {m.you && <span className="rounded-btn bg-gold px-2 py-[1px] font-mono text-[11px] font-semibold text-bg">You</span>}
+                    {m.you && <span className="rounded-btn bg-gold px-2 py-[1px] text-[11px] font-semibold text-bg">You</span>}
                     {name && <span className="font-mono text-[12px] text-faint">{shortAddress(m.address)}</span>}
                   </span>
                   <span className="truncate text-[12px] text-dim tabular-nums">

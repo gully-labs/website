@@ -41,6 +41,16 @@ export interface GhostChartProps {
 export function GhostChart({ label, height, variant = 'line', colors = [C.gold, C.blue], badge = 'SHAPE ONLY · NOT DATA', framed = true, testId = 'ghost-chart', className = '', children }: GhostChartProps) {
   const id = useId().replace(/:/g, '')
   const fill = height === undefined
+  // The Gully Labs App (html.gl-hub, src/pages/developers/hub.css) draws no made-up curve: a quiet box with the line.
+  if (typeof document !== 'undefined' && document.documentElement.classList.contains('gl-hub'))
+    return (
+      <div className={`${fill ? 'absolute inset-0' : 'relative w-full'} grid place-items-center rounded-card border border-dashed border-line-strong px-4 text-center text-[13px] text-muted ${className}`} style={fill ? undefined : { minHeight: height }} data-testid={testId} data-ghost="">
+        <div className="flex max-w-full flex-col items-center gap-2 py-3">
+          <span className={children ? 'text-[15px] font-semibold text-ink' : undefined}>{label}</span>
+          {children}
+        </div>
+      </div>
+    )
   return (
     <div
       className={`${fill ? 'absolute inset-0' : 'relative w-full'} overflow-hidden rounded-[var(--card-radius)] ${framed ? 'border border-dashed border-line-strong' : ''} ${className}`}
@@ -107,16 +117,6 @@ export function GhostChart({ label, height, variant = 'line', colors = [C.gold, 
  * inside a positioned box, or pass `height` to give it its own.
  */
 export function ChartEmpty({ label = 'Not enough data for a chart yet', ...rest }: Partial<GhostChartProps>) {
-  // The Gully Labs App (html.gl-hub, src/pages/developers/hub.css) draws no made-up curve: a quiet box with the line.
-  if (typeof document !== 'undefined' && document.documentElement.classList.contains('gl-hub'))
-    return (
-      <div className={`${rest.height === undefined ? 'absolute inset-0' : 'relative w-full'} grid place-items-center rounded-card border border-dashed border-line-strong px-4 text-center text-[13px] text-muted`} style={rest.height === undefined ? undefined : { height: rest.height }} data-testid="chart-empty" data-ghost="">
-        <span>
-          {label}
-          {rest.children}
-        </span>
-      </div>
-    )
   return <GhostChart testId="chart-empty" label={label} {...rest} />
 }
 

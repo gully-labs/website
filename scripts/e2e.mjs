@@ -683,7 +683,7 @@ await step('app pages', async () => {
   await open('keys')
   check('keys: no Widget sub-tab (the widget builder is on the web)', (await page.getByRole('tab', { name: /Widget/ }).count()) === 0 && (await page.getByRole('tab', { name: /Quickstart/ }).count()) === 1)
   await open('settings')
-  check('settings: the Oriden card links gullyid.xyz in a new tab', (await page.getByTestId('gully-id-card').locator('a[href="https://gullyid.xyz"][target="_blank"]').count()) === 1)
+  check('settings: the Oriden card links oriden.xyz in a new tab', (await page.getByTestId('gully-id-card').locator('a[href="https://oriden.xyz"][target="_blank"]').count()) === 1)
   for (const id of APP_PAGES) {
     await open(id)
     const noise = await page.locator(`main[data-page="${id}"]`).evaluate((el) => /\[object Object\]|\bundefined\b|\bnull\b|DeepCore/.test(el.innerText))

@@ -49,7 +49,7 @@ html.gl-hub [data-pill] { font-family: var(--font); font-size: var(--f12); font-
 .gls-btn.hub-danger:hover { background: var(--bad-wash); border-color: var(--bad); filter: brightness(1.12); }
 .gls-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 /* The quiet empty state: the kit owl on its navy plate beside one line and the next step. */
-.hub-empty { display: flex; align-items: center; justify-content: center; gap: var(--s5); padding: var(--s5); border: 1px dashed var(--line-2); border-radius: var(--r-card); }
+.hub-empty { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: var(--s5); padding: var(--s5); border: 1px dashed var(--line-2); border-radius: var(--r-card); }
 .hub-empty .hub-owl { flex: none; width: 88px; height: 104px; border-radius: var(--r-12); background: var(--plate); overflow: hidden; }
 .hub-empty .hub-owl img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; animation: hub-owl 6s ease-in-out infinite; }
 .hub-empty .hub-say { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); min-width: 0; max-width: 46ch; font-size: var(--f13); line-height: 20px; color: var(--ink-2); }
@@ -63,6 +63,6 @@ html.gl-hub [data-pill] { font-family: var(--font); font-size: var(--f12); font-
 .hub-svc .hub-ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-10); background: var(--accent-wash); color: var(--accent); }
 .hub-legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s4); padding: var(--s3) var(--s4) calc(var(--s3) + 72px); border-top: 1px solid var(--line); font-size: var(--f12); color: var(--ink-3); }
 /* The assistant button sits bottom right: the last row stops short of it. */
-@media (min-width: 1100px) { .hub-legal { padding: var(--s4) 216px var(--s4) var(--s8); } .hub-svc { padding: var(--s5); } }
+@media (min-width: 1100px) { .hub-legal { padding: var(--s4) 256px var(--s4) var(--s8); } .hub-svc { padding: var(--s5); } }
 @media (max-width: 480px) { .hub-empty { flex-direction: column; align-items: flex-start; } .hub-empty.hub-small { flex-direction: row; align-items: center; } }
 @media (prefers-reduced-motion: reduce) { .hub-empty .hub-owl img, .hub-find { animation: none; } .hub-svc:hover { transform: none; } }

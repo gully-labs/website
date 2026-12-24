@@ -83,7 +83,7 @@ function Body() {
   const pending = s.error ? 'unreadable' : '…'
   const stateChip = (list: StatusComponent[]) => {
     const w = worst(list)
-    return <span className={`font-mono text-[11px] ${w ? STATE_TEXT[w] : 'text-faint'}`}>{w ? STATE_WORDS[w] : pending}</span>
+    return <span className={`text-[12px] ${w ? STATE_TEXT[w] : 'text-faint'}`}>{w ? STATE_WORDS[w] : pending}</span>
   }
   return (
     <div className="flex min-w-0 flex-col gap-5" data-testid="status-view">
@@ -96,7 +96,7 @@ function Body() {
         </ExtLink>
       </div>
 
-      <Section icon={<Activity size={15} aria-hidden />} title="API" state={<span className={`font-mono text-[11px] ${api ? STATE_TEXT[api.state] : 'text-faint'}`}>{api ? (api.state === 'up' ? 'API online' : STATE_WORDS[api.state]) : pending}</span>}>
+      <Section icon={<Activity size={15} aria-hidden />} title="API" state={<span className={`text-[12px] ${api ? STATE_TEXT[api.state] : 'text-faint'}`}>{api ? (api.state === 'up' ? 'API online' : STATE_WORDS[api.state]) : pending}</span>}>
         <div className="grid grid-cols-2 gap-2">
           <span className="flex flex-col">
             <span className="text-[12px] text-dim">Uptime · last 24 h</span>

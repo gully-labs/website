@@ -1,5 +1,5 @@
 import { dayPT, lastDaysPT } from '../../lib/time'
-import { Building2, ExternalLink, Fingerprint, Laptop, LogOut, Lock, Settings as SettingsIcon, ShieldCheck, UserRound } from 'lucide-react'
+import { Building2, Fingerprint, Laptop, LogOut, Lock, Settings as SettingsIcon, ShieldCheck, UserRound } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { usePoll } from './poll'
 import { useSubTab } from './subtab'
@@ -85,9 +85,9 @@ function GullyIdCard() {
           <span className={mono}>one sign-in for every Gully app</span>
         </div>
       </div>
-      <p className="m-0 text-[14px] leading-[1.6] text-ink-2">Passkeys, account recovery and the apps connected to your Oriden account are managed at gullyid.xyz. Signing in there with a passkey signs you in here too; the devices signed into this app are listed under Sessions.</p>
+      <p className="m-0 text-[14px] leading-[1.6] text-ink-2">Passkeys, account recovery and the apps connected to your Oriden account are managed in Oriden. Signing in there with a passkey signs you in here too; the devices signed into this app are listed under Sessions.</p>
       <ExtLink href={ORIDEN_URL} className={`${pillSm} self-start`}>
-        Manage Oriden <ExternalLink size={12} aria-hidden />
+        Manage Oriden
       </ExtLink>
     </section>
   )
@@ -110,7 +110,7 @@ function PrivacyCard() {
         The privacy policy lists what the app, Zayden, Gully Analytics, the Telegram bot and Tendra collect, who else sees it and how long it is kept. To see, export or delete your data, email team@gullylabs.xyz.
       </p>
       <ExtLink href={site('/privacy')} className={`${pillSm} self-start`}>
-        Privacy policy <ExternalLink size={12} aria-hidden />
+        Privacy policy
       </ExtLink>
     </section>
   )
@@ -362,7 +362,7 @@ function SessionsCard() {
               <span className="flex min-w-0 flex-[1_1_220px] flex-col">
                 <span className="flex items-center gap-2">
                   <b className="font-semibold">{s.device}</b>
-                  {s.current && <span className="rounded-btn bg-gold px-2 py-[1px] font-mono text-[11px] font-semibold text-bg">This browser</span>}
+                  {s.current && <span className="rounded-btn bg-gold px-2 py-[1px] text-[11px] font-semibold text-bg">This browser</span>}
                 </span>
                 <span className="text-[12px] text-dim tabular-nums">
                   signed in {fmtDateTime(s.createdAt)} · last seen {ago(s.lastSeenAt)} · ends {fmtDateTime(s.expiresAt)}

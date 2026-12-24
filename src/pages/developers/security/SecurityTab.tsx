@@ -197,7 +197,7 @@ function Credits({ ov, scans }: { ov: SecurityOverview; scans: ScanView[] | null
         </span>
       </div>
       <div className={stat}>
-        <span className={label}>RE-RUN CREDITS</span>
+        <span className={label}>Re-run credits</span>
         <b className={`${value} ${credits ? 'text-gold' : 'text-ink'}`} data-testid="credits-rerun">
           {credits}
         </b>
@@ -323,7 +323,7 @@ export function SecurityTab({ section }: { section: string | null }) {
               <Skeleton h={160} />
             ) : (
               <>
-                {scans.length > 0 ? <ScansPerDay scans={scans} /> : <GhostChart variant="bars" height={96} label="Your scans will draw here, per day" />}
+                {scans.length > 0 && <ScansPerDay scans={scans} />}
                 <ScanRows
                   scans={scans.slice(0, 50)}
                   open={open}

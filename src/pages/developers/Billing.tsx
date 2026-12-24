@@ -338,7 +338,7 @@ export function Billing({ account, reload, intent, onIntentDone }: { account: Ac
                             {isCur && <KitPill tone="warn">Current</KitPill>}
                           </span>
                           <span className="font-mono text-[26px] leading-none font-semibold tracking-[-0.02em]">
-                            {p.priceUsdc} <span className="font-mono text-[11px] font-normal text-faint">USD / {offer.periodDays} days</span>
+                            {p.priceUsdc} <span className="text-[12px] font-normal text-faint">USD / {offer.periodDays} days</span>
                           </span>
                         </div>
                         <Limits p={p} />

@@ -49,7 +49,7 @@ async function readSession(): Promise<Session> {
 
 /** The sign-in card: Oriden first, a wallet under it. It sits beside the public Overview (SignedOutHome). */
 function SignedOut({ connect, busy, gully, gullyBusy, gullyOn = true }: { connect: () => void; busy: boolean; gully: () => void; gullyBusy: boolean; gullyOn?: boolean }) {
-  const link = 'inline-flex min-h-11 items-center text-muted underline underline-offset-2 hover:text-gold'
+  const link = 'text-muted underline underline-offset-2 hover:text-gold'
   // "Create account" on gullylabs.xyz opens ?new=1, "Sign in" opens ?signin=1 (server/data/home-menu.json account).
   // Both use the same Oriden button: Oriden makes the account or signs in. Only the words change.
   const [isNew, setIsNew] = useState(() => new URLSearchParams(window.location.search).has('new'))
@@ -73,7 +73,7 @@ function SignedOut({ connect, busy, gully, gullyBusy, gullyOn = true }: { connec
           {busy ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <Wallet size={18} aria-hidden />}
           {busy ? 'Opening wallets…' : 'Connect wallet'}
         </button>
-        <button type="button" className={`${link} cursor-pointer border-0 bg-transparent p-0 text-[14px]`} data-testid="signin-switch" onClick={() => setIsNew(!isNew)}>
+        <button type="button" className={`${link} min-h-11 cursor-pointer border-0 bg-transparent px-2 text-[14px]`} data-testid="signin-switch" onClick={() => setIsNew(!isNew)}>
           {isNew ? 'Have an account? Sign in' : 'New here? Create account'}
         </button>
         <p className="m-0 text-center text-[12px] leading-[1.4] text-faint" data-testid="signin-terms">

@@ -39,12 +39,10 @@ export default function ToastHost() {
         closeButtonAriaLabel: 'Dismiss notification',
         classNames: {
           toast: base,
-          error: 'before:!bg-error',
-          success: 'before:!bg-green',
           icon: 'mt-[1px] flex-none',
           content: 'flex min-w-0 flex-col gap-1',
           title: 'text-[14px] font-semibold leading-[1.35]',
-          description: 'text-[13px] leading-[1.45] text-muted',
+          description: 'text-[13px] leading-[1.45] !text-muted',
           closeButton:
             '!absolute !top-0 !right-0 !left-auto !inline-flex !size-11 !items-center !justify-center !rounded-btn !border-0 !bg-transparent !text-faint !transform-none hover:!bg-surface-hover hover:!text-ink',
         },

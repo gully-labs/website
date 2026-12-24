@@ -438,13 +438,13 @@ function KeyKpis({ account, week }: { account: Account; week: Week }) {
   return (
     <KpiRow label="Keys summary">
       <KpiTile i={0} label="Live keys" icon={<KeyRound size={13} aria-hidden />} note={`of ${account.limits.maxKeys} allowed`}>
-        {live.length ? <AnimatedNumber value={live.length} countUp /> : <span className="font-mono text-[13px] font-normal text-faint">none yet</span>}
+        {live.length ? <AnimatedNumber value={live.length} countUp /> : <span className="font-sans text-[13px] font-normal text-faint">none yet</span>}
       </KpiTile>
       <KpiTile i={1} label="Requests · 7 days" icon={<Activity size={13} aria-hidden />} note="with your keys">
-        {total === null ? week.state === 'error' ? <Unknown /> : <span className="font-mono text-[13px] font-normal text-faint">…</span> : total ? <AnimatedNumber value={total} countUp /> : <span className="font-mono text-[13px] font-normal text-faint">none yet</span>}
+        {total === null ? week.state === 'error' ? <Unknown /> : <span className="font-sans text-[13px] font-normal text-faint">…</span> : total ? <AnimatedNumber value={total} countUp /> : <span className="font-sans text-[13px] font-normal text-faint">none yet</span>}
       </KpiTile>
       <KpiTile i={2} label="Last call" icon={<Clock size={13} aria-hidden />} note={last ? new Date(last).toLocaleString() : 'no call with a key yet'}>
-        {last ? <span className="text-[20px]">{ago(last)}</span> : <span className="font-mono text-[13px] font-normal text-faint">not yet</span>}
+        {last ? <span className="text-[20px]">{ago(last)}</span> : <span className="font-sans text-[13px] font-normal text-faint">not yet</span>}
       </KpiTile>
       <KpiTile i={3} label="Limit per key" icon={<Gauge size={13} aria-hidden />} note={`${fmt(account.limits.anonymousPerMin)}/min without a key`}>
         <AnimatedNumber value={account.limits.keyPerMin} countUp suffix="/min" />
@@ -653,7 +653,7 @@ function Quickstart({ account }: { account: Account }) {
       {endpoints.map((e) => (
         <div key={e.path} className="flex min-w-0 flex-col gap-2">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <KitPill tone="ok">Get</KitPill>
+            <KitPill tone="ok">GET</KitPill>
             <code className="font-mono text-[13px] break-all text-ink">{e.path}</code>
             <span className="text-[13px] text-faint">{e.note}</span>
           </div>
