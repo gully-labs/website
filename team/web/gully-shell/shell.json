@@ -1,0 +1,167 @@
+{
+  "version": "2.2.0",
+  "source": "gully-ops sites/_shared/gully-v2 (tokens.css + gl.css), built by tools/build-shell.mjs",
+  "desk": 1100,
+  "selectors": {
+    "ground": "body",
+    "text": ".gls-app",
+    "side": ".gls-side",
+    "brand": ".gls-side .gls-brand img",
+    "navItem": ".gls-nav a:not(.gls-on)",
+    "navActive": ".gls-nav a.gls-on",
+    "top": ".gls-top",
+    "title": ".gls-page-h h1",
+    "button": ".gls-btn",
+    "primary": ".gls-btn.gls-primary",
+    "card": ".gls-pane",
+    "tab": ".gls-vtabs a:not(.gls-on)",
+    "tabActive": ".gls-vtabs a.gls-on",
+    "figures": ".gls-num"
+  },
+  "required": [
+    "ground",
+    "text",
+    "side",
+    "brand",
+    "navItem",
+    "navActive",
+    "top",
+    "title"
+  ],
+  "dark": {
+    "ground": {
+      "background-color": "rgb(6, 8, 13)"
+    },
+    "text": {
+      "color": "rgb(255, 255, 255)",
+      "font-family": "Inter",
+      "font-size": "15px",
+      "font-weight": "400"
+    },
+    "figures": {
+      "font-family": "JetBrains Mono"
+    },
+    "side": {
+      "width": "248px",
+      "background-color": "rgb(6, 8, 13)",
+      "border-right-color": "rgb(30, 36, 49)"
+    },
+    "brand": {
+      "height": "26px",
+      "sha256": "db34f10cdf149859f31121b3b03c61f9064301a254d54fd0238d30c630ee13a6"
+    },
+    "navItem": {
+      "min-height": "44px",
+      "font-size": "15px",
+      "font-weight": "500",
+      "border-top-left-radius": "8px",
+      "color": "rgb(201, 210, 232)"
+    },
+    "navActive": {
+      "background-color": "rgb(17, 21, 30)",
+      "color": "rgb(255, 255, 255)",
+      "box-shadow-colour": "rgb(30, 36, 49)"
+    },
+    "top": {
+      "min-height": "48px",
+      "background-color": "rgb(6, 8, 13)"
+    },
+    "title": {
+      "font-size": "30px",
+      "font-weight": "600",
+      "letter-spacing": "-0.9px"
+    },
+    "button": {
+      "min-height": "44px",
+      "border-top-left-radius": "8px",
+      "font-size": "13px",
+      "font-weight": "600"
+    },
+    "primary": {
+      "background-color": "rgb(111, 141, 223)",
+      "color": "rgb(6, 8, 13)"
+    },
+    "card": {
+      "background-color": "rgb(12, 15, 22)",
+      "border-top-color": "rgb(30, 36, 49)",
+      "border-top-left-radius": "14px"
+    },
+    "tab": {
+      "min-height": "44px",
+      "font-size": "13px",
+      "font-weight": "500"
+    },
+    "tabActive": {
+      "color": "rgb(255, 255, 255)",
+      "border-bottom-color": "rgb(111, 141, 223)"
+    }
+  },
+  "light": {
+    "ground": {
+      "background-color": "rgb(241, 243, 248)"
+    },
+    "text": {
+      "color": "rgb(14, 28, 56)",
+      "font-family": "Inter",
+      "font-size": "15px",
+      "font-weight": "400"
+    },
+    "figures": {
+      "font-family": "JetBrains Mono"
+    },
+    "side": {
+      "width": "248px",
+      "background-color": "rgb(241, 243, 248)",
+      "border-right-color": "rgb(211, 218, 234)"
+    },
+    "brand": {
+      "height": "26px",
+      "sha256": "2f0cefcb06bf26e6683dcc532e369dbec6e315051f26a453132e0e71caf692c1"
+    },
+    "navItem": {
+      "min-height": "44px",
+      "font-size": "15px",
+      "font-weight": "500",
+      "border-top-left-radius": "8px",
+      "color": "rgb(51, 65, 95)"
+    },
+    "navActive": {
+      "background-color": "rgb(238, 241, 248)",
+      "color": "rgb(14, 28, 56)",
+      "box-shadow-colour": "rgb(211, 218, 234)"
+    },
+    "top": {
+      "min-height": "48px",
+      "background-color": "rgb(241, 243, 248)"
+    },
+    "title": {
+      "font-size": "30px",
+      "font-weight": "600",
+      "letter-spacing": "-0.9px"
+    },
+    "button": {
+      "min-height": "44px",
+      "border-top-left-radius": "8px",
+      "font-size": "13px",
+      "font-weight": "600"
+    },
+    "primary": {
+      "background-color": "rgb(55, 84, 160)",
+      "color": "rgb(255, 255, 255)"
+    },
+    "card": {
+      "background-color": "rgb(255, 255, 255)",
+      "border-top-color": "rgb(211, 218, 234)",
+      "border-top-left-radius": "14px"
+    },
+    "tab": {
+      "min-height": "44px",
+      "font-size": "13px",
+      "font-weight": "500"
+    },
+    "tabActive": {
+      "color": "rgb(14, 28, 56)",
+      "border-bottom-color": "rgb(55, 84, 160)"
+    }
+  }
+}
