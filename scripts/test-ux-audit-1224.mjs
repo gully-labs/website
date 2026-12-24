@@ -130,3 +130,17 @@ test('L31: below 1440 px the floating Ask button is the round face alone, so it 
   for (const c of ['max-[1439px]:w-11', 'max-[1439px]:px-0', '<span className="max-[1439px]:hidden">Ask Zayden</span>']) assert.ok(fab.includes(c), c)
   assert.ok(!fab.includes('max-[600px]'))
 })
+
+test('L18: the tracker list opens with 12 stocks and one button for the rest', async () => {
+  const { firstRows, FIRST_ROWS } = await import('../src/components/tracker/tableRows.ts')
+  const rows = Array.from({ length: 60 }, (_, i) => ({ chain: 'bnb', ticker: `T${i}` }))
+  assert.equal(FIRST_ROWS, 12)
+  assert.equal(firstRows(rows, false, null).length, 12)
+  assert.equal(firstRows(rows, true, null).length, 60)
+  assert.equal(firstRows(rows.slice(0, 5), false, null).length, 5)
+  // a stock the person picked (from a chart, or a link) is never hidden behind the button
+  assert.deepEqual(firstRows(rows, false, 'bnb:T40').map((r) => r.ticker).slice(-2), ['T11', 'T40'])
+  const src = fs.readFileSync(new URL('../src/components/tracker/TrackerTable.tsx', import.meta.url), 'utf8')
+  assert.equal((src.match(/\{visible\.map\(/g) ?? []).length, 2, 'the table and the phone cards')
+  assert.match(src, /Show all \{shown\.length\} stocks/)
+})
