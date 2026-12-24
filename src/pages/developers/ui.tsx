@@ -107,7 +107,7 @@ export function Stepper({ title, steps, children, testId = 'stepper', foldWhenDo
   const next = steps.find((s) => !s.done) ?? null
   if (!all && startFolded && !unfolded)
     return (
-      <section aria-label={title} className="gls-pane flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 rounded-[12px] border border-line bg-surface px-4 py-3" data-testid={testId} data-folded style={{ animation: 'gl-fade .3s ease both' }}>
+      <section aria-label={title} className="gls-pane flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 rounded-[12px] border border-line bg-surface px-4 py-2" data-testid={testId} data-folded style={{ animation: 'gl-fade .3s ease both' }}>
         <span className="text-[13px] font-semibold text-ink">{title}</span>
         <span className="text-[12px] tabular-nums text-faint">
           {done} of {steps.length}
