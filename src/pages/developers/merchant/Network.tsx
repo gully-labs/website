@@ -10,10 +10,10 @@ import { RefreshChip } from '../ui'
 import type { MerchantView } from './api'
 import { StatusPill as KitPill } from '../../../components/ui/StatusPill'
 
-/* The Payments tab's NETWORK · LIVE strip: what a Gully Pay payment costs in gas right now on each chain
+/* The Payments tab's NETWORK · LIVE strip: what a Tendra payment costs in gas right now on each chain
    (GET /api/pay/gas, cached by the server for a few minutes and re-read here every 3 minutes) and the chains
-   Gully Pay accepts on. This is network data, not the store's: no store figure is mixed in. A chain whose
-   gas or coin price could not be read is listed as unreadable, never drawn as $0. Gully Pay has no public
+   Tendra accepts on. This is network data, not the store's: no store figure is mixed in. A chain whose
+   gas or coin price could not be read is listed as unreadable, never drawn as $0. Tendra has no public
    all-stores volume figure, so none is shown. */
 
 const money = (v: number) => (v > 0 && v < 0.0001 ? '<$0.0001' : v < 0.01 ? `$${v.toFixed(4)}` : v < 1 ? `$${v.toFixed(3)}` : `$${v.toFixed(2)}`)
@@ -53,22 +53,22 @@ export function NetworkStrip({ view }: { view: MerchantView }) {
         <h3 id="m-net-h" className="m-0 flex items-center gap-2 text-[14px] font-semibold text-ink">
           <Fuel size={15} className="text-gold" aria-hidden /> Gas per payment, now
         </h3>
-        <KitPill tone="live">NETWORK · LIVE</KitPill>
-        <span className="font-mono text-[11px] text-faint">what your payer spends in gas, not your store&apos;s data</span>
+        <KitPill tone="live">Network · live</KitPill>
+        <span className="text-[12px] text-faint tabular-nums">what your payer spends in gas, not your store&apos;s data</span>
         <RefreshChip error={gas.stale ? gas.error : null} onRetry={() => void gas.reload()} className="ml-auto" />
       </div>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="min-w-0">
           {option ? (
-            <EChart option={option} height={Math.max(120, rows.length * 24 + 12)} label={`Gas cost of a Gully Pay payment per chain: ${rows.map((c) => `${c.name} ${money(c.payUsd!)}`).join(', ')}.`} />
+            <EChart option={option} height={Math.max(120, rows.length * 24 + 12)} label={`Gas cost of a Tendra payment per chain: ${rows.map((c) => `${c.name} ${money(c.payUsd!)}`).join(', ')}.`} />
           ) : (
             <ChartBox height={140} state={gas.data || gas.error || gas.timedOut ? 'error' : 'loading'} message={gas.data ? 'No chain answered with a price just now.' : 'Gas prices could not be read just now.'} onRetry={() => void gas.reload()} />
           )}
-          {unread.length > 0 && <p className="m-0 mt-1 font-mono text-[11px] text-faint">{unread.map((c) => `${c.name}: unreadable right now`).join(' · ')}</p>}
+          {unread.length > 0 && <p className="m-0 mt-1 text-[12px] text-faint tabular-nums">{unread.map((c) => `${c.name}: unreadable right now`).join(' · ')}</p>}
         </div>
         <div className="flex min-w-0 flex-col gap-2">
           <span className="text-[12px] text-dim" data-testid="accepting-chains">
-            Gully Pay accepts payments on {view.chains.length} chain{view.chains.length === 1 ? '' : 's'}
+            Tendra accepts payments on {view.chains.length} chain{view.chains.length === 1 ? '' : 's'}
           </span>
           <ul className="m-0 flex list-none flex-wrap gap-[6px] p-0">
             {view.chains.map((c, i) => {
@@ -81,7 +81,7 @@ export function NetworkStrip({ view }: { view: MerchantView }) {
               )
             })}
           </ul>
-          <span className="font-mono text-[11px] text-faint">green dot: your store receives there</span>
+          <span className="text-[12px] text-faint tabular-nums">green dot: your store receives there</span>
         </div>
       </div>
     </section>

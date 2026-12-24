@@ -256,7 +256,7 @@ await step('tracker', async () => {
   await link.waitFor()
   check('tracker: search finds NVDA', await link.isVisible())
   await search.fill('zzzzqq')
-  check('tracker: a search with no match says so', (await page.getByText('Nothing matches.').count()) > 0)
+  check('tracker: a search with no match says so', (await page.getByText('No stock here matches').count()) > 0)
   await search.fill('nvda')
   await link.click()
   await page.waitForURL(/\/tracker\/robinhood\/NVDA$/)
@@ -502,6 +502,11 @@ await step('portal', async () => {
   const secret = await page.locator('[data-testid="new-secret"]').textContent({ timeout: 10_000 })
   check('keys: a key is created and its secret shown once', /^gl_/.test(secret?.trim() ?? ''), secret?.slice(0, 12))
   await page.getByRole('button', { name: 'I have saved it' }).click()
+  // The key is real and saved: the kit's celebration names it once, and Escape closes it.
+  await page.getByTestId('cheer').waitFor()
+  check('keys: a new key is celebrated by name', /e2e key works from now on/.test((await page.getByTestId('cheer').textContent()) ?? ''))
+  await page.keyboard.press('Escape')
+  await page.getByTestId('cheer').waitFor({ state: 'detached' })
   // Every workspace tab has one compact live chart; with nothing counted yet it is the ghosted placeholder, never a flat zero.
   await page.locator('[data-testid="keys-traffic"] [data-testid="ghost-chart"]').waitFor({ timeout: 10_000 })
   check('keys: with no calls yet the traffic chart is the ghosted "Your traffic will draw here"', (await page.locator('[data-testid="keys-traffic"]').getByText('Your traffic will draw here').count()) === 1)
@@ -569,7 +574,7 @@ await step('portal', async () => {
   check('activity: the log shows the key and team changes', /key/i.test(actText) && /invite|member|role/i.test(actText), actText?.slice(0, 160))
   check('activity: events per day draw as stacked bars', await drawnIn(page, '[data-testid="activity-chart"]'))
   await page.getByRole('radiogroup', { name: 'Show' }).getByRole('radio', { name: /^Billing/ }).click()
-  check('activity: a filter with nothing in 14 days shows the ghosted curve, not zero bars', (await page.locator('[data-testid="activity-chart"] [data-testid="ghost-chart"]').count()) === 1)
+  check('activity: a filter with nothing in 14 days says so, no zero bars', (await page.locator('[data-testid="activity-chart"] [data-testid="ghost-chart"]').count()) === 1)
   await page.getByRole('radiogroup', { name: 'Show' }).getByRole('radio', { name: /^All/ }).click()
   // CSV downloads from Billing.
   await appNav.getByRole('link', { name: /^Billing/ }).click()
@@ -595,10 +600,10 @@ await step('portal', async () => {
 const APP_PAGES = ['overview', 'activity', 'chains', 'ipfs', 'analytics', 'services', 'keys', 'billing', 'team', 'settings']
 /** The hashes that left the app and where each goes (services/nav.ts REMOVED_TABS / HANDOFF_TABS). */
 const LEFT = [
-  ['projects', 'https://gullylabs.xyz/projects'],
-  ['alerts', 'https://holdermaps.xyz/'],
+  ['products', 'https://gullylabs.xyz/projects'],
+  ['alerts', 'https://askzayden.xyz/x/holders'],
   ['tracker', 'https://gullylabs.xyz/tracker'],
-  ['chain', 'https://kre8.fun'],
+  ['chain', 'https://morionhq.xyz'],
 ]
 await step('app pages', async () => {
   const api3 = makeClient(BASE)
@@ -606,7 +611,7 @@ await step('app pages', async () => {
   const ctx = await newContext({ cookie: cookieOf(api3) })
   // The destinations of the hashes that left: stubbed, so the browser can land there and the test read where it went.
   const stubbed = []
-  await ctx.route(/^https:\/\/(gullylabs\.xyz|holdermaps\.xyz|kre8\.fun)\//, (route) => {
+  await ctx.route(/^https:\/\/(gullylabs\.xyz|askzayden\.xyz|morionhq\.xyz)\//, (route) => {
     stubbed.push(route.request().url())
     return route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>stub</title>' })
   })
@@ -619,7 +624,7 @@ await step('app pages', async () => {
   check('sidebar: the ten Labs-services pages, in order, nothing else', JSON.stringify(navIds) === JSON.stringify(APP_PAGES), JSON.stringify(navIds))
   const iconless = await appNav.locator('a').evaluateAll((as) => as.filter((a) => !a.querySelector('svg')).map((a) => a.textContent))
   check('sidebar: every item has an icon', iconless.length === 0, iconless.join(', '))
-  check('sidebar: no other product and no HolderMaps / Security tool is listed', (await appNav.getByRole('link', { name: /Products|Merchant|Tracker|Zayden|Gully Score|Widgets|Telegram|Alerts|Gully Chain|Gully Pay|Railhaus|HolderMaps|Gully Security|ICEKUT/ }).count()) === 0)
+  check('sidebar: no other product and no HolderMaps / Security tool is listed', (await appNav.getByRole('link', { name: /Products|Merchant|Tracker|Zayden|Gully Score|Widgets|Telegram|Alerts|Gully Chain|Gully Pay|Tendra|Railhaus|HolderMaps|Gully Security|ICEKUT/ }).count()) === 0)
   const prod = page.getByTestId('app-sidebar').getByTestId('products-link')
   check('sidebar footer: one "All Gully projects" link to the web, in a new tab', (await prod.count()) === 1 && (await prod.getAttribute('href')) === 'https://gullylabs.xyz/projects' && (await prod.getAttribute('target')) === '_blank' && /noopener/.test((await prod.getAttribute('rel')) ?? ''))
   check('sidebar: a flat list, no group headings (no Trade / Build / Manage)', (await appNav.locator('[data-nav-group]').count()) === 0)
@@ -633,10 +638,10 @@ await step('app pages', async () => {
   await page.waitForFunction(() => document.querySelectorAll('[data-kpi] [data-none]').length === 4, null, { timeout: 15_000 }).catch(() => {})
   const kpis = await page.locator('[data-kpi] [data-none]').evaluateAll((els) => els.map((e) => e.textContent.trim()))
   check('overview: a new workspace reads "none yet" / "nothing yet", not 0', kpis.length === 4 && kpis.every((k) => /^(none|nothing)/.test(k)), JSON.stringify(kpis))
-  check('overview: the KPIs are requests, calls turned away, spend and keys', JSON.stringify(await page.locator('[data-kpi]').evaluateAll((es) => es.map((e) => e.getAttribute('data-kpi').split(' · ')[0]))) === JSON.stringify(['Requests', 'Calls turned away', 'Spent', 'Active keys']))
-  check('overview: the workspace band is labelled YOU', (await page.getByTestId('you-title').getByText('YOU', { exact: true }).count()) === 1)
+  check('overview: the KPIs are requests, calls turned away, spend and keys', JSON.stringify(await page.locator('[data-kpi]').evaluateAll((es) => es.map((e) => e.getAttribute('data-kpi').split(', ')[0]))) === JSON.stringify(['Requests', 'Calls turned away', 'Spent', 'Active keys']))
+  check('overview: it says the figures are this workspace only', (await page.getByTestId('you-title').getByText('Your workspace only', { exact: true }).count()) === 1)
   const ghost = page.getByTestId('ghost-chart')
-  check('overview: with no keys the requests chart is a ghosted "Your traffic will draw here"', (await ghost.count()) === 1 && (await ghost.getByText('Your traffic will draw here').count()) === 1 && (await ghost.locator('svg path').count()) >= 2)
+  check('overview: with no keys the requests chart says "Your traffic will draw here" and draws no made-up curve', (await ghost.count()) === 1 && (await ghost.getByText('Your traffic will draw here').count()) === 1 && (await ghost.locator('canvas, polyline, [data-chart]').count()) === 0 && (await ghost.locator('.hub-owl img').count()) === 1)
   const recent = page.getByTestId('recent-activity')
   await recent.getByText(/Nothing yet|ago/).first().waitFor({ timeout: 15_000 })
   check('overview: the recent-activity panel renders (empty, in words)', (await recent.count()) === 1 && /Recent activity/.test((await recent.textContent()) ?? ''))
@@ -678,7 +683,7 @@ await step('app pages', async () => {
   await open('keys')
   check('keys: no Widget sub-tab (the widget builder is on the web)', (await page.getByRole('tab', { name: /Widget/ }).count()) === 0 && (await page.getByRole('tab', { name: /Quickstart/ }).count()) === 1)
   await open('settings')
-  check('settings: the Oriden card links gullyid.xyz in a new tab', (await page.getByTestId('gully-id-card').locator('a[href="https://gullyid.xyz"][target="_blank"]').count()) === 1)
+  check('settings: the Oriden card links oriden.xyz in a new tab', (await page.getByTestId('gully-id-card').locator('a[href="https://oriden.xyz"][target="_blank"]').count()) === 1)
   for (const id of APP_PAGES) {
     await open(id)
     const noise = await page.locator(`main[data-page="${id}"]`).evaluate((el) => /\[object Object\]|\bundefined\b|\bnull\b|DeepCore/.test(el.innerText))
@@ -702,8 +707,8 @@ await step('app pages', async () => {
   await w.verify([/ERR_BLOCKED_BY_CLIENT/i])
   await ctx.close()
 
-  // The sidebar at 1440x840 and 1440x800: one full-height list with no inner scrollbar need, an icon rail with
-  // tooltips, and the Overview's rows with no orphan card at 1440, 1280 and 1024; "Get started" is a ring with the next step.
+  // The sidebar at 1440x840 and 1440x800: the ten pages in the kit's 44 px rows, all on screen, the live status in
+  // its foot, a page finder on "/", and the Overview's rows with no orphan card at 1440, 1280 and 1024; "Get started" is a ring with the next step.
   const sc = await newContext({ width: 1440, height: 840, cookie: cookieOf(api3) })
   const sp = await sc.newPage()
   const sw = watch(sp, 'app sidebar 1440x840')
@@ -712,15 +717,25 @@ await step('app pages', async () => {
   await sNav.waitFor()
   await sp.waitForTimeout(900)
   await shot(sp, 'app-1440x840-overview-new')
-  const fits = async () => sNav.evaluate((el) => getComputedStyle(el).overflowY === 'auto' && el.clientHeight > 300 && el.scrollHeight <= el.clientHeight + 1)
-  check('sidebar at 1440x840: the ten pages fit without an inner scrollbar', await fits(), await sNav.evaluate((el) => `${el.scrollHeight}/${el.clientHeight}`))
+  const fits = async () => sNav.locator('a').evaluateAll((as) => as.length === 10 && as.every((a) => { const r = a.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }))
+  check('sidebar at 1440x840: the ten pages are all on screen', await fits())
   await sp.setViewportSize({ width: 1440, height: 800 })
   await sp.waitForTimeout(200)
-  check('sidebar at 1440x800: the same', await fits(), await sNav.evaluate((el) => `${el.scrollHeight}/${el.clientHeight}`))
+  check('sidebar at 1440x800: the same', await fits())
   const rowH = await sNav.getByRole('link', { name: 'Keys' }).evaluate((a) => a.getBoundingClientRect().height)
-  check('sidebar: rows are 40 px', rowH >= 39 && rowH <= 41, String(rowH))
-  check('sidebar: Docs, Status and home sit in the header, not in a block under the list', (await sp.getByTestId('header-links').locator('a, button').count()) === 3 && (await sp.getByTestId('app-sidebar').getByTestId('status-link').count()) === 0)
-  await sp.getByTestId('header-links').getByTestId('status-link').click()
+  check('sidebar: rows are 44 px', rowH >= 43 && rowH <= 45, String(rowH))
+  const foot = sp.getByTestId('sidebar-footer')
+  check('sidebar foot: Docs, All Gully projects, Dark / Light / System and the live status', (await foot.getByTestId('docs-link').count()) === 1 && (await foot.getByTestId('products-link').count()) === 1 && (await foot.getByRole('group', { name: 'Theme' }).locator('button').count()) === 3 && (await foot.getByTestId('status-link').count()) === 1)
+  await foot.getByRole('button', { name: 'Light' }).click()
+  check('theme: Light is applied and remembered', (await sp.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem('gl-theme')].join())) === 'light,light')
+  await foot.getByRole('button', { name: 'Dark' }).click()
+  await sp.keyboard.press('/')
+  await sp.getByTestId('finder').getByRole('combobox').fill('team')
+  await sp.keyboard.press('Enter')
+  await sp.locator('main[data-page="team"]').waitFor()
+  check('search: "/" finds a page by name and Enter opens it', new URL(sp.url()).hash.startsWith('#team'))
+  await sNav.getByRole('link', { name: 'Overview', exact: true }).click()
+  await foot.getByTestId('status-link').click()
   const st = sp.getByRole('dialog', { name: 'Status' })
   await st.getByTestId('status-view').waitFor()
   await st.locator('[data-chart].opacity-100 svg').first().waitFor({ timeout: 20_000 }).catch(() => {})
@@ -739,16 +754,6 @@ await step('app pages', async () => {
   check('overview: "Get started" is a stepper whose current step shows one action button', (await gs.locator('[data-step]').count()) >= 2 && (await gs.locator('[data-state="current"]').count()) === 1 && (await sp.getByTestId('next-step').locator('button, a').count()) === 1)
   await sp.setViewportSize({ width: 1440, height: 840 })
   await shot(sp, 'app-1440x840-sidebar')
-  await sp.getByTestId('sidebar-toggle').click()
-  await sp.waitForTimeout(300)
-  const keysRow = sNav.getByRole('link', { name: 'Keys' })
-  await keysRow.hover()
-  await sp.waitForTimeout(300)
-  const tip = keysRow.locator('[data-tooltip]')
-  check('icon rail: hovering a row shows its name as a tooltip', (await tip.textContent())?.trim() === 'Keys' && Number(await tip.evaluate((el) => getComputedStyle(el).opacity)) > 0.9)
-  check('icon rail: the products link keeps its name for screen readers', (await sp.getByTestId('sidebar-footer').getByTestId('products-link').getAttribute('aria-label')) === 'All Gully projects (opens in a new tab)')
-  await shot(sp, 'app-1440x840-rail')
-  await sp.getByTestId('sidebar-toggle').click()
   const perRow = async (sel) =>
     sp.locator(sel).evaluateAll((els) => {
       const tops = els.map((e) => Math.round(e.getBoundingClientRect().top))
@@ -788,23 +793,17 @@ await step('app pages', async () => {
   await noHorizontalScroll(mp, 'app overview')
   await shot(mp, 'app-390-overview-new')
   const bar = mp.getByTestId('tab-bar')
-  check('app at 390: a bottom tab bar with Overview, Activity, Analytics, Billing and More', JSON.stringify(await bar.locator('a, button').evaluateAll((els) => els.map((e) => e.textContent.trim()))) === JSON.stringify(['Overview', 'Activity', 'Analytics', 'Billing', 'More']))
+  check('app at 390: a bottom tab bar with Overview, Activity, Analytics, Billing and Menu', JSON.stringify(await bar.locator('a, button').evaluateAll((els) => els.map((e) => e.textContent.trim()))) === JSON.stringify(['Overview', 'Activity', 'Analytics', 'Billing', 'Menu']))
   await bar.getByRole('link', { name: 'Analytics' }).tap()
   await mp.locator('main[data-page="analytics"]').waitFor({ timeout: 15_000 })
   check('app at 390: a tab opens its page', /^#analytics(\/|$)/.test(new URL(mp.url()).hash), new URL(mp.url()).hash)
   await bar.getByRole('link', { name: 'Overview' }).tap()
   await mp.getByTestId('tab-more').tap()
   await mp.getByTestId('app-sheet').waitFor()
-  check('app at 390: More opens the full menu sheet with the ten pages and the products link', (await mp.getByTestId('app-sheet').getByRole('navigation', { name: 'App pages' }).locator('a[href^="#"]').count()) === 10 && (await mp.getByTestId('app-sheet').getByTestId('products-link').count()) === 1)
+  check('app at 390: Menu opens the full menu sheet with the ten pages and the products link', (await mp.getByTestId('app-sheet').getByRole('navigation', { name: 'App pages' }).locator('a[href^="#"]').count()) === 10 && (await mp.getByTestId('app-sheet').getByTestId('products-link').count()) === 1)
   await shot(mp, 'app-390-more')
   await mp.keyboard.press('Escape')
   await mp.getByTestId('app-sheet').waitFor({ state: 'hidden' })
-  await mp.getByTestId('menu-button').tap()
-  const sheet = mp.getByTestId('app-sheet')
-  await sheet.waitFor()
-  check('app at 390: the menu sheet shows the ten pages', (await sheet.getByRole('navigation', { name: 'App pages' }).locator('a[href^="#"]').count()) === 10)
-  await shot(mp, 'app-390-menu')
-  await sheet.getByRole('link', { name: 'Overview', exact: true }).tap()
   for (const id of ['chains', 'ipfs', 'services']) {
     await mp.goto(`${BASE}/app#${id}`)
     await mp.locator(`main[data-page="${id}"] [data-testid="service-header"]`).waitFor({ timeout: 15_000 })
@@ -820,8 +819,8 @@ await step('app pages', async () => {
       await mp.locator(`main[data-page="${id}"]`).first().waitFor({ timeout: 15_000 })
       await mp.waitForTimeout(700)
       await noHorizontalScroll(mp, `app #${id} at ${w}`)
-      const crumb = await mp.locator('[data-testid="breadcrumb"] [aria-current="page"]').evaluate((e) => [e.scrollWidth, e.clientWidth, e.textContent])
-      check(`app #${id} at ${w}: the breadcrumb shows the page name in full`, crumb[0] <= crumb[1] + 1, JSON.stringify(crumb))
+      const crumb = await mp.locator('main h1').first().evaluate((e) => [e.scrollWidth, e.clientWidth, e.textContent])
+      check(`app #${id} at ${w}: the title shows the page name in full`, crumb[0] <= crumb[1] + 1, JSON.stringify(crumb))
       const clipped = await mp.evaluate(() => [...document.querySelectorAll('[data-kpi] > span, [data-tile] > span')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))
       check(`app #${id} at ${w}: no stat label or note is clipped`, clipped.length === 0, JSON.stringify(clipped))
       const tip = await mp.locator('[data-testid="info-tip"] > span:first-child').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === 'ellipsis').length)
@@ -2925,18 +2924,12 @@ await step('ecosystem and partners', async () => {
 
     const ctx2 = await newContext({ width, mobile: width < 600 })
     const p2 = await ctx2.newPage()
-    const w2 = watch(p2, `/partners ${width}`)
-    await p2.goto(BASE + '/partners')
-    await p2.locator('[data-benefit]').first().waitFor()
-    const wlText = await p2.locator('[data-benefit="whitelabel"]').innerText()
-    check(`/partners ${width}: seven benefits, white-label is live`, (await p2.locator('[data-benefit]').count()) === 7 && !/not live yet/i.test(wlText) && /\blive\b/i.test(wlText), wlText)
-    await p2.getByRole('group', { name: 'I run a' }).getByRole('button', { name: 'CHAINS' }).click()
-    check(`/partners ${width}: choosing chains puts Chain Kit or Gully Pay first`, /CHAIN KIT|GULLY PAY|HOLDER MAP/i.test((await p2.locator('[data-benefit]').first().innerText())))
-    await p2.getByRole('group', { name: 'Snippet' }).getByRole('button', { name: 'SDK' }).click()
-    check(`/partners ${width}: the SDK snippet shows the package`, (await p2.getByText('@gullylabs/tracker').count()) >= 1)
+    const w2 = watch(p2, `/ecosystem form ${width}`)
+    await p2.goto(BASE + '/ecosystem#list-your-launchpad')
+    await p2.locator('#f-name').waitFor()
     // Form A: nothing is sent while invalid; the honeypot is out of sight; a valid one is stored for review.
     await p2.getByRole('button', { name: 'Submit for review' }).click()
-    check(`/partners ${width}: an empty launchpad form shows errors and sends nothing`, (await p2.getByRole('alert').count()) >= 4)
+    check(`/ecosystem form ${width}: an empty launchpad form shows errors and sends nothing`, (await p2.getByRole('alert').count()) >= 4)
     await p2.locator('#f-name').fill(`E2E Pad ${width}`)
     await p2.locator('#f-url').fill('https://e2e-pad.xyz')
     await p2.locator('#f-contact').fill('@e2epad_bot')
@@ -2949,17 +2942,9 @@ await step('ecosystem and partners', async () => {
     await p2.getByRole('button', { name: 'Submit for review' }).click()
     await p2.getByText(/Received\. We read every submission/).waitFor()
     const listed = { data: await (await fetch(`${BASE}/api/admin/ecosystem/submissions`, { headers: { authorization: `Bearer ${admin}` } })).json() }
-    check(`/partners ${width}: the submission is stored pending and nothing is listed`, listed.data.submissions.some((s) => s.name === `E2E Pad ${width}` && s.status === 'pending'))
-    // Form B: the Holder Map route opens the map.
-    await p2.getByRole('group', { name: 'Chain of the token' }).getByRole('button', { name: 'Robinhood Chain' }).click()
-    await p2.locator('#f-token').fill(E2E_LAUNCH_TOKEN)
-    await p2.getByRole('button', { name: 'Open the Holder Map' }).click()
-    await p2.waitForURL(new RegExp(`/holders/robinhood/${E2E_LAUNCH_TOKEN}$`))
-    check(`/partners ${width}: the token form opens the Holder Map`, true)
-    await p2.goBack()
-    await p2.locator('[data-benefit]').first().waitFor()
-    await noHorizontalScroll(p2, `/partners ${width}`)
-    await designAudit(p2, `/partners ${width}`)
+    check(`/ecosystem form ${width}: the submission is stored pending and nothing is listed`, listed.data.submissions.some((s) => s.name === `E2E Pad ${width}` && s.status === 'pending'))
+    await noHorizontalScroll(p2, `/ecosystem form ${width}`)
+    await designAudit(p2, `/ecosystem form ${width}`)
     await w2.verify([/ERR_BLOCKED_BY_CLIENT/i])
     await ctx2.close()
   }
@@ -3238,7 +3223,7 @@ await step('design audit 3 group 3: narrow-width fixes (D5 D6 D7 D10 D15 D16 D19
     await noHorizontalScroll(page, 'da3-g3 /analytics')
     const srcBtn = page.locator('a[href*="gully-labs/umami"]')
     check(`da3-g3 analytics ${width}: the Source button stays inside the viewport`, (await srcBtn.count()) === 1 && (await srcBtn.evaluate((e) => e.getBoundingClientRect().right <= window.innerWidth && e.scrollWidth <= e.clientWidth + 1)))
-    for (const route of ['/services', '/pricing', '/partners', '/ecosystem', '/about', '/status', '/']) {
+    for (const route of ['/services', '/pricing', '/ecosystem', '/about', '/status', '/']) {
       await visit(route)
       await noHorizontalScroll(page, `da3-g3 ${route}`)
       const cut = await unclipped('h1, h2, h3, [data-project] dd, [data-project] dt, section[aria-label="Services"] li, section[aria-label="Services"] span, dl dd, dl dt')
@@ -3250,12 +3235,6 @@ await step('design audit 3 group 3: narrow-width fixes (D5 D6 D7 D10 D15 D16 D19
     await visit('/pricing')
     const h1 = await page.locator('h1').first().evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= window.innerWidth)
     check(`da3-g3 pricing ${width}: the title stays inside the gutter`, h1)
-    await visit('/partners')
-    const notLive = page.locator('[data-benefit="chainkit"]')
-    check(`da3-g3 partners ${width}: Chain Kit card no longer says Built on Blockscout (Chain Kit runs Gully Explorer)`, (await notLive.getByText(/Blockscout/).count()) === 0)
-    const tgP = page.locator('a[href="https://t.me/GullyLabsBot?start=partners"]')
-    check(`da3-g3 partners ${width}: a Chat on Telegram button`, (await tgP.count()) === 1 && (await tgP.evaluate((e) => e.getBoundingClientRect().height >= 44)))
-    check(`da3-g3 partners ${width}: chain chips carry logos`, (await page.locator('[aria-label="Chains on the Holder Map"] img').count()) >= 3)
     await visit('/about')
     check(`da3-g3 about ${width}: venue names are logo chips`, (await page.locator('section[aria-label="Gully Labs in numbers"] img').count()) >= 3)
     await visit('/status')
@@ -3345,7 +3324,7 @@ await step('design audit 4', async () => {
     await w.verify([/ERR_BLOCKED_BY_CLIENT/i])
     await ctx.close()
   }
-  // Phone tap targets and fits (D4-10 on /ecosystem, D4-18 on /partners).
+  // Phone tap targets and fits (D4-10 on /ecosystem).
   for (const width of [390, 320]) {
     const ctx = await newContext({ width, height: 844, mobile: true })
     const page = await ctx.newPage()
@@ -3354,11 +3333,7 @@ await step('design audit 4', async () => {
     const sum = page.locator('details summary').first()
     await sum.waitFor()
     check(`da4 /ecosystem ${width}: "How we verified this" is a 44 px target`, ((await sum.boundingBox())?.height ?? 0) >= 43.5)
-    await page.goto(BASE + '/partners')
-    const seg = page.locator('[role="group"][aria-label="I run a"]')
-    await seg.waitFor()
-    if (width === 390) check('da4 /partners 390: the audience switch fits without scrolling', await seg.evaluate((e) => e.scrollWidth <= e.clientWidth + 1))
-    await noHorizontalScroll(page, `da4 /partners ${width}`)
+    await noHorizontalScroll(page, `da4 /ecosystem ${width}`)
     await w.verify([/ERR_BLOCKED_BY_CLIENT/i])
     await ctx.close()
   }

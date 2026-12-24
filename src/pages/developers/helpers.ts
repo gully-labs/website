@@ -24,11 +24,11 @@ export function alertRule(a: GapAlert) {
 }
 
 export function alertState(a: GapAlert): { t: string; c: string } {
-  if (!a.coveredByPlan) return { t: 'not in your plan', c: '#ff8a7a' }
-  if (!a.enabled) return { t: 'paused', c: '#9398b5' }
-  if (a.mutedUntil) return { t: `muted until ${new Date(a.mutedUntil).toLocaleString('en-US', { timeZone: TZ, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`, c: '#9398b5' }
-  if (a.waitingToReArm.length) return { t: `fired ${ago(a.lastFiredAt)} · waits to re-arm`, c: '#6f8ddf' }
-  return { t: 'watching', c: '#3ddc97' }
+  if (!a.coveredByPlan) return { t: 'not in your plan', c: '#FF8A7A' }
+  if (!a.enabled) return { t: 'paused', c: '#9CA6BC' }
+  if (a.mutedUntil) return { t: `muted until ${new Date(a.mutedUntil).toLocaleString('en-US', { timeZone: TZ, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`, c: '#9CA6BC' }
+  if (a.waitingToReArm.length) return { t: `fired ${ago(a.lastFiredAt)} · waits to re-arm`, c: '#6F8DDF' }
+  return { t: 'watching', c: '#2FD39A' }
 }
 
 /** GET /api/developer/alerts, refreshed every minute. A failed refresh keeps the last good view (`refreshErr`

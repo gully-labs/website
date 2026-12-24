@@ -1,11 +1,12 @@
 import { track } from '../../lib/track'
-import { BookOpen, CheckCircle2, CreditCard, Download, FileText, History, LayoutDashboard, Receipt, Store, Users } from 'lucide-react'
+import { BookOpen, CheckCircle2, CreditCard, Download, FileText, History, LayoutDashboard, Store, Users } from 'lucide-react'
 import { usePortal, useWrite } from './portal'
 import { Can } from './RoleGate'
 import { ChainLogo } from '../../components/logos/ChainLogo'
 import { TokenLogo } from '../../components/logos/TokenLogo'
 import { LiveChart, type LivePoint } from '../../components/live/GlLive'
 import { GhostCurves } from './charts'
+import { Cheer } from './kit'
 import { PlanUsage } from './tabcharts'
 import { useCallback, useEffect, useState } from 'react'
 import { usePoll } from './poll'
@@ -43,7 +44,7 @@ function paidPerDay(rows: { at: string; usd: number }[], now = Date.now()): Live
 
 /* Billing, as sub-tabs that show one section at a time (#billing/plan, #billing/plans, #billing/history,
    remembered): the plan in force with its usage rings and the payments chart (and the CSV exports); the
-   plans on offer (from the server; no price is typed here) with Gully Pay checkout (chain and asset chips,
+   plans on offer (from the server; no price is typed here) with Tendra checkout (chain and asset chips,
    a 20-minute quote, pay from the connected wallet or check a hash) straight to the treasury wallet, and a
    pointer to the self-serve Merchant tab; and the payment history table. With no treasury configured the
    server says checkout is closed and the plans show as "Not on sale yet". A payment whose USD value is
@@ -75,6 +76,7 @@ function Limits({ p }: { p: Plan }) {
 
 function PlanCheckout({ plan, view, initialAsset, autoQuote, onPaid, onCancel }: { plan: Plan; view: BillingView; initialAsset: string | null; autoQuote: boolean; onPaid: () => void; onCancel: () => void }) {
   const [done, setDone] = useState<Payment | null>(null)
+  const [cheered, setCheered] = useState(false)
   const cur = view.plan
   const offer = view.offer
   const switching = cur.expiresAt && cur.id !== plan.id
@@ -90,7 +92,7 @@ function PlanCheckout({ plan, view, initialAsset, autoQuote, onPaid, onCancel }:
               {done.amount} {done.symbol} received on {done.chain}. {plan.name} runs until {fmtDate(done.expiresAt)}. Your keys have the new limit now.
             </span>
             {done.txUrl && (
-              <ExtLink href={done.txUrl} className="inline-flex min-h-11 items-center gap-1 font-mono text-[12px] text-ink-2 hover:text-gold">
+              <ExtLink href={done.txUrl} className="inline-flex min-h-11 items-center gap-1 text-[12px] text-ink-2 tabular-nums hover:text-gold">
                 {shortAddress(done.txHash)}
               </ExtLink>
             )}
@@ -101,6 +103,7 @@ function PlanCheckout({ plan, view, initialAsset, autoQuote, onPaid, onCancel }:
             Done
           </button>
         </div>
+        {!cheered && <Cheer title="Payment confirmed" text={`${plan.name} runs until ${fmtDate(done.expiresAt)}. Your keys have the new limit now.`} onClose={() => setCheered(true)} />}
       </section>
     )
 
@@ -115,12 +118,12 @@ function PlanCheckout({ plan, view, initialAsset, autoQuote, onPaid, onCancel }:
             {plan.priceUsdc} USD · quotes last 20 minutes · paying again adds {offer.periodDays} days
           </span>
         </div>
-        <button type="button" onClick={onCancel} className="inline-flex min-h-11 items-center rounded-full px-3 font-mono text-[12px] text-muted hover:text-ink">
+        <button type="button" onClick={onCancel} className="inline-flex min-h-11 items-center rounded-full px-3 text-[12px] text-muted tabular-nums hover:text-ink">
           Back to plans
         </button>
       </div>
       {switching && (
-        <p className="m-0 rounded-[10px] border border-gold-line bg-[rgba(0,210,255,.06)] px-4 py-3 text-[14px] text-ink-2">
+        <p className="m-0 rounded-[10px] border border-gold-line bg-[var(--color-wash)] px-4 py-3 text-[14px] text-ink-2">
           You are on {cur.name} until {fmtDate(cur.expiresAt)}. A different plan starts today; the days left on {cur.name} are not carried over.
         </p>
       )}
@@ -172,7 +175,7 @@ export function Billing({ account, reload, intent, onIntentDone }: { account: Ac
   if (err) return <ErrorLine onRetry={load}>Billing could not be read: {err}</ErrorLine>
   if (!view)
     return (
-      <div className="flex flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-5">
         <Skeleton h={44} />
         <Skeleton h={140} />
         <Skeleton h={200} />
@@ -189,7 +192,7 @@ export function Billing({ account, reload, intent, onIntentDone }: { account: Ac
   const known = view.payments.filter((p) => usdOf(p) !== null)
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-5">
       <ServiceHeader icon={CreditCard} title="Billing" desc="Your plan and what it includes, how to pay for it, and every payment to Gully Labs." status={{ tone: cur.id === 'free' ? 'idle' : 'live', text: `${cur.name} plan` }} docs={docsPage('gully-pay')} />
       <SubTabs
         label="Billing sections"
@@ -209,10 +212,10 @@ export function Billing({ account, reload, intent, onIntentDone }: { account: Ac
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex max-w-[560px] min-w-0 flex-col gap-1">
                   <span className="flex items-center gap-2 text-[12px] text-dim">
-                    <span className="size-2 rounded-full" style={{ background: cur.id === 'free' ? '#9398b5' : '#6f8ddf' }} aria-hidden /> Current plan
+                    <span className="size-2 rounded-full" style={{ background: cur.id === 'free' ? '#9CA6BC' : '#6F8DDF' }} aria-hidden /> Current plan
                     <RefreshChip error={poll.error} onRetry={load} />
                   </span>
-                  <h2 id="plan-title" className="m-0 font-display text-[30px] leading-none font-bold uppercase">
+                  <h2 id="plan-title" className="m-0 text-[18px] leading-tight font-semibold">
                     <span className={cur.id === 'free' ? 'text-ink' : 'text-gold'}>{cur.name}</span>
                     {left !== null && <span className="ml-3 font-mono text-[13px] font-normal text-muted normal-case">{left === 0 ? 'ends today' : `${left} day${left === 1 ? '' : 's'} left`}</span>}
                   </h2>
@@ -250,9 +253,9 @@ export function Billing({ account, reload, intent, onIntentDone }: { account: Ac
                     <Download size={14} aria-hidden /> Payments CSV
                   </a>
                   <span className="flex items-center gap-1 rounded-full border border-line px-1">
-                    <span className="pl-2 font-mono text-[11px] text-faint">Usage CSV</span>
+                    <span className="pl-2 text-[12px] text-faint tabular-nums">Usage CSV</span>
                     {(['24h', '7d', '30d'] as const).map((r) => (
-                      <a key={r} href={`/api/developer/export/usage.csv?range=${r}`} download className="inline-flex min-h-11 min-w-9 items-center justify-center rounded-full px-2 font-mono text-[12px] text-ink-2 hover:text-gold max-[600px]:min-h-11 max-[600px]:min-w-11" aria-label={`Download usage CSV, last ${r}`}>
+                      <a key={r} href={`/api/developer/export/usage.csv?range=${r}`} download className="inline-flex min-h-11 min-w-9 items-center justify-center rounded-full px-2 text-[12px] text-ink-2 tabular-nums hover:text-gold max-[600px]:min-h-11 max-[600px]:min-w-11" aria-label={`Download usage CSV, last ${r}`}>
                         {r}
                       </a>
                     ))}
@@ -278,7 +281,6 @@ export function Billing({ account, reload, intent, onIntentDone }: { account: Ac
                 </p>
               ) : (
                 <GhostCurves height={130} title="Your payments will draw here">
-                  <Receipt size={20} className="text-gold" aria-hidden />
                   <span className="max-w-[460px] text-[13px] text-muted">Payments you make for a plan chart here by date and amount.</span>
                   <button type="button" onClick={() => setSub('plans')} className={`${pillSm} min-h-11`}>
                     <CreditCard size={14} aria-hidden /> See the plans
@@ -316,7 +318,7 @@ export function Billing({ account, reload, intent, onIntentDone }: { account: Ac
                       Priced in USD · paid in {[...new Set(offer.assets.map((a) => a.symbol))].join(', ')} on {offer.chains.length} chains · {offer.periodDays} days per payment · nothing to cancel
                     </span>
                   </div>
-                  <ExtLink href={PRICING_URL} className="inline-flex min-h-11 items-center gap-1 font-mono text-[12px] text-muted hover:text-gold">
+                  <ExtLink href={PRICING_URL} className="inline-flex min-h-11 items-center gap-1 text-[12px] text-muted tabular-nums hover:text-gold">
                     Pricing page and FAQ
                   </ExtLink>
                 </div>
@@ -333,10 +335,10 @@ export function Billing({ account, reload, intent, onIntentDone }: { account: Ac
                         <div className="flex items-baseline justify-between gap-3">
                           <span className="flex items-center gap-2 text-[15px] font-semibold">
                             {p.name}
-                            {isCur && <KitPill tone="warn">CURRENT</KitPill>}
+                            {isCur && <KitPill tone="warn">Current</KitPill>}
                           </span>
-                          <span className="font-display text-[26px] leading-none font-bold">
-                            {p.priceUsdc} <span className="font-mono text-[11px] font-normal text-faint">USD / {offer.periodDays} days</span>
+                          <span className="font-mono text-[26px] leading-none font-semibold tracking-[-0.02em]">
+                            {p.priceUsdc} <span className="text-[12px] font-normal text-faint">USD / {offer.periodDays} days</span>
                           </span>
                         </div>
                         <Limits p={p} />
@@ -373,22 +375,22 @@ export function Billing({ account, reload, intent, onIntentDone }: { account: Ac
               <div className="-mx-4 overflow-x-auto px-4">
                 <table className="w-full min-w-[720px] border-collapse text-[13px]">
                   <thead>
-                    <tr className="border-b border-line text-left font-mono text-[11px] tracking-[1px] text-faint">
-                      <th className="py-2 pr-3 font-medium">DATE</th>
-                      <th className="py-2 pr-3 font-medium">PLAN</th>
-                      <th className="py-2 pr-3 font-medium">AMOUNT</th>
-                      <th className="py-2 pr-3 font-medium">CHAIN</th>
-                      <th className="py-2 pr-3 font-medium">FROM</th>
-                      <th className="py-2 pr-3 font-medium">PERIOD</th>
-                      <th className="py-2 pr-3 text-right font-medium">TRANSACTION</th>
-                      <th className="py-2 text-right font-medium">RECEIPT</th>
+                    <tr className="border-b border-line text-left text-[12px] text-faint">
+                      <th className="py-2 pr-3 font-medium">Date</th>
+                      <th className="py-2 pr-3 font-medium">Plan</th>
+                      <th className="py-2 pr-3 font-medium">Amount</th>
+                      <th className="py-2 pr-3 font-medium">Chain</th>
+                      <th className="py-2 pr-3 font-medium">From</th>
+                      <th className="py-2 pr-3 font-medium">Period</th>
+                      <th className="py-2 pr-3 text-right font-medium">Transaction</th>
+                      <th className="py-2 text-right font-medium">Receipt</th>
                     </tr>
                   </thead>
                   <tbody className="font-mono">
                     {view.payments.map((p) => (
                       <tr key={`${p.chainId}:${p.txHash}`} className="border-b border-line last:border-b-0">
                         <td className="py-2 pr-3 text-muted">{fmtDate(p.at)}</td>
-                        <td className="py-2 pr-3 text-ink uppercase">{p.plan}</td>
+                        <td className="py-2 pr-3 text-ink capitalize">{p.plan}</td>
                         <td className="py-2 pr-3 text-ink-2">
                           <TokenLogo symbol={p.symbol} size={14} decorative className="mr-1 align-[-2px]" />
                           {p.amount} {p.symbol}
@@ -431,7 +433,7 @@ export function Billing({ account, reload, intent, onIntentDone }: { account: Ac
   )
 }
 
-/** Taking payments yourself is Gully Pay's job now (gullypay.xyz, since 2026-10-26): a pointer there. */
+/** Taking payments yourself is Tendra's job now (gullypay.xyz, since 2026-10-26): a pointer there. */
 function SelfServePay() {
   return (
     <section className={`${panel} flex-row flex-wrap items-center gap-2 p-3`} style={rise(2)} aria-labelledby="pay-self">
@@ -440,10 +442,10 @@ function SelfServePay() {
         <h2 id="pay-self" className="m-0 text-[14px] font-semibold text-ink">
           Take crypto payments yourself
         </h2>
-        <span className="text-[13px] text-muted">x402, pay links, invoices, a hosted checkout and signed webhooks: Gully Pay runs on its own platform at gullypay.xyz.</span>
+        <span className="text-[13px] text-muted">x402, pay links, invoices, a hosted checkout and signed webhooks: Tendra runs on its own platform at tendrahq.xyz.</span>
       </span>
       <ExtLink href="https://tendrahq.xyz" className={`${pillGold} min-h-11`}>
-        <Store size={15} aria-hidden /> Open Gully Pay
+        <Store size={15} aria-hidden /> Open Tendra
       </ExtLink>
       <ExtLink href="https://tendrahq.xyz/docs" className={`${pillSm} min-h-11`}>
         <BookOpen size={14} aria-hidden /> How it works

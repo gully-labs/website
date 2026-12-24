@@ -1,11 +1,12 @@
 import { TZ } from '../../lib/time'
-import { Activity, ArrowUpRight, ChartNoAxesCombined, ChartPie, CreditCard, HardDrive, History, Info, KeyRound, LayoutDashboard, Network, Plus, Wrench, type LucideIcon } from 'lucide-react'
+import { Activity, ArrowUpRight, ChartNoAxesCombined, ChartPie, CircleSlash, CreditCard, HardDrive, History, Info, KeyRound, LayoutDashboard, Network, Plus, Wrench, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { describeEvent, KIND_COLOR, kindOf } from './Activity'
 import { EventsMeter } from './Analytics'
 import { GetStarted } from './GetStarted'
 import { defaultAsset, keyColors, priceText, siteMeta } from './helpers'
 import { ago, api, shortAddress, usdOf, type Account, type ActivityPage, type AnalyticsUsage, type AnalyticsView, type BillingView, type PlanId, type Range, type UsageV2 } from './api'
+import { Lit } from './kit'
 import { DoubleRing, GhostCurves, Meter } from './charts'
 import { ServiceHeader } from './services/ServiceHeader'
 import { docsPage } from './services/links'
@@ -25,7 +26,6 @@ import { Avatar } from './Avatar'
 import { Mascot } from '../../components/brand'
 import { BLUE, chip, LIMITED_COLOR, mono, panel, panelTitle, pillGold, pillGoldLine, rise } from './styles'
 import { bucketize, busiestKeyRate, group, RANGE_LABEL } from './usage'
-import { StatusPill as KitPill } from '../../components/ui/StatusPill'
 
 /* The Overview: the account's home (owner, 2026-11-08: only the services Gully Labs offers). Pending workspace
    invites, the "Get started" stepper, the four Gully Labs services as one row of cards (Chains, IPFS, Analytics,
@@ -63,37 +63,40 @@ export type OverviewGo = 'keys' | 'analytics' | 'billing' | 'activity' | 'chains
 function Delta({ cur, prev, upIsBad = false }: { cur: number | null; prev: number | null | undefined; upIsBad?: boolean }) {
   if (cur === null || prev === null || prev === undefined)
     return (
-      <span className="font-mono text-[11px] text-faint" title="The previous period is not fully counted yet">
+      <span className="text-[12px] text-faint tabular-nums" title="The previous period is not fully counted yet">
         — vs previous
       </span>
     )
-  if (prev === 0 && cur === 0) return <span className="font-mono text-[11px] text-faint">= vs previous</span>
-  if (prev === 0) return <span className="font-mono text-[11px] text-gold">new vs previous</span>
+  if (prev === 0 && cur === 0) return <span className="text-[12px] text-faint tabular-nums">= vs previous</span>
+  if (prev === 0) return <span className="text-[12px] text-gold tabular-nums">new vs previous</span>
   const pct = ((cur - prev) / prev) * 100
   const flat = Math.abs(pct) < 0.5
   const up = pct >= 0
   const color = flat ? 'text-faint' : up === upIsBad ? 'text-error' : 'text-green'
   return (
-    <span className={`font-mono text-[11px] ${color}`} title={`Previous period: ${fmt(prev)}`}>
+    <span className={`text-[12px] tabular-nums ${color}`} title={`Previous period: ${fmt(prev)}`}>
       {flat ? '=' : up ? '▲' : '▼'} {Math.abs(pct) >= 999 ? '999+' : Math.abs(pct).toFixed(Math.abs(pct) < 10 ? 1 : 0)}% vs previous
     </span>
   )
 }
 
 /** `none` is what a zero says in words ("none yet"): a workspace with nothing counted yet reads as that, never as a flat 0. */
-function Kpi({ label, value, note, spark, i, unreadable, delta, none, prefix, format = NF.int }: { label: string; value: number | null; note: ReactNode; spark?: number[]; color: string; i: number; unreadable?: string | null; delta?: ReactNode; none?: string; prefix?: string; format?: NumberFormat }) {
+function Kpi({ icon: Icon, label, value, note, spark, i, unreadable, delta, none, prefix, format = NF.int }: { icon: LucideIcon; label: string; value: number | null; note: ReactNode; spark?: number[]; i: number; unreadable?: string | null; delta?: ReactNode; none?: string; prefix?: string; format?: NumberFormat }) {
   return (
-    <div className="flex min-w-0 flex-col gap-[2px] rounded-[12px] border border-line bg-surface px-3 py-[10px]" style={{ animation: `gl-rise .5s ${i * 0.05}s cubic-bezier(.2,.8,.2,1) both` }} data-kpi={label}>
-      <span className="text-[12px] text-dim">{label}</span>
+    <div className="min-w-0" style={{ animation: `gl-rise .5s ${i * 0.05}s cubic-bezier(.2,.8,.2,1) both` }} data-kpi={label}>
+     <Lit value={value} className="gls-pane flex h-full min-w-0 flex-col gap-2 p-4">
+      <span className="flex items-center gap-2 text-[13px] font-medium text-muted">
+        <Icon size={16} className="shrink-0 text-gold" aria-hidden /> {label}
+      </span>
       <span className="flex min-h-[28px] min-w-0 flex-wrap items-end justify-between gap-x-2 gap-y-1">
         {unreadable ? (
-          <span className="font-display text-[28px] leading-none font-bold text-faint" title={unreadable}>
+          <span className="font-mono text-[26px] leading-none font-semibold tracking-[-0.02em] text-faint" title={unreadable}>
             —
           </span>
         ) : value === null ? (
           <Skeleton h={28} w="55%" />
         ) : value === 0 && none ? (
-          <span className="flex h-[28px] shrink-0 items-end font-mono text-[13px] whitespace-nowrap text-faint" data-none>
+          <span className="flex h-[28px] shrink-0 items-end text-[15px] font-medium whitespace-nowrap text-ink-2" data-none>
             {none}
           </span>
         ) : (
@@ -102,8 +105,9 @@ function Kpi({ label, value, note, spark, i, unreadable, delta, none, prefix, fo
           <LiveStat bare live value={value} unit={prefix === '$' || format === NF.usd ? 'usd' : 'plain'} spark={spark && spark.some((v) => v > 0) ? spark : undefined} className="w-full" />
         )}
       </span>
-      <span className={`font-mono text-[11px] [overflow-wrap:anywhere] ${unreadable ? 'text-error' : 'text-muted'}`}>{unreadable ? 'unreadable right now' : note}</span>
-      {delta && !unreadable && <span>{delta}</span>}
+      <span className={`text-[12px] leading-[1.45] tabular-nums [overflow-wrap:anywhere] ${unreadable ? 'text-error' : 'text-muted'}`}>{unreadable ? 'unreadable right now' : note}</span>
+      {delta && !unreadable && value !== null && !(value === 0 && none) && <span>{delta}</span>}
+     </Lit>
     </div>
   )
 }
@@ -121,7 +125,7 @@ function Periods({ value, onChange }: { value: Range; onChange: (r: Range) => vo
     ;(e.currentTarget.querySelector(`[data-v="${next}"]`) as HTMLElement | null)?.focus()
   }
   return (
-    <div role="radiogroup" aria-label="Period" onKeyDown={onKey} className="ml-auto flex gap-[2px] rounded-full border border-line p-[3px]">
+    <div role="radiogroup" aria-label="Period" onKeyDown={onKey} className="ml-auto flex gap-[2px] rounded-btn border border-line p-[3px]">
       {opts.map((o) => (
         <button key={o} data-v={o} type="button" role="radio" aria-checked={value === o} tabIndex={value === o ? 0 : -1} onClick={() => onChange(o)} className={`${chip(value === o, true)} min-h-[30px] relative after:absolute after:inset-x-0 after:-inset-y-[7px] border-0 px-3 text-[11px] max-[600px]:min-h-11`}>
           {o}
@@ -142,16 +146,16 @@ const SERVICES: { id: OverviewGo; label: string; icon: LucideIcon; line: string 
 ]
 function ServicesRow({ go }: { go: (t: OverviewGo) => void }) {
   return (
-    <section aria-labelledby="ov-services" data-testid="services-row" className="@container flex flex-col gap-2">
-      <h2 id="ov-services" className="m-0 px-1 text-[14px] font-semibold text-ink">Gully Labs services</h2>
-      <div className="grid grid-cols-1 gap-2 @min-[440px]:grid-cols-2 @min-[740px]:grid-cols-4">
+    <section aria-labelledby="ov-services" data-testid="services-row" className="@container flex flex-col gap-3">
+      <h2 id="ov-services" className="m-0 text-[15px] font-semibold text-ink">Gully Labs services</h2>
+      <div className="grid grid-cols-2 gap-3 @min-[740px]:grid-cols-4 @min-[740px]:gap-4">
         {SERVICES.map((s, i) => (
-          <button key={s.id} type="button" onClick={() => go(s.id)} className="group/sv flex min-h-[76px] flex-col justify-center gap-[4px] rounded-card border border-line bg-surface p-3 text-left transition-colors hover:border-gold" style={rise(i)} data-service-card={s.id}>
-            <span className="flex items-center gap-2 text-[14px] font-semibold text-ink">
-              <s.icon size={16} aria-hidden className="text-gold" /> {s.label}
-              <ArrowUpRight size={13} className="ml-auto text-faint transition-transform group-hover/sv:translate-x-[2px] group-hover/sv:text-gold" aria-hidden />
+          <button key={s.id} type="button" onClick={() => go(s.id)} className="gls-pane hub-svc" style={rise(i)} data-service-card={s.id}>
+            <span className="hub-ic">
+              <s.icon size={20} aria-hidden />
             </span>
-            <span className="text-[12px] leading-[1.4] text-muted">{s.line}</span>
+            <span className="text-[15px] font-semibold text-ink">{s.label}</span>
+            <span className="text-[13px] leading-[1.45] text-muted">{s.line}</span>
           </button>
         ))}
       </div>
@@ -199,7 +203,7 @@ function RecentActivity({ go }: { go: () => void }) {
                     <b className="font-semibold">{e.actor === user ? 'You' : e.actor === 'system' ? 'Gully Labs' : shortAddress(e.actor)}</b> <span className="text-ink-2">{what}</span>
                     {on && <span className="font-mono text-[12px] text-ink"> {on}</span>}
                   </span>
-                  <span className="font-mono text-[11px] text-faint">{ago(e.at)}</span>
+                  <span className="text-[12px] text-faint tabular-nums">{ago(e.at)}</span>
                 </span>
               </li>
             )
@@ -269,8 +273,8 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
   ]
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="-mb-2">
+    <div className="flex min-w-0 flex-col gap-5">
+      <div className="min-w-0">
         <ServiceHeader
           icon={LayoutDashboard}
           title="Overview"
@@ -278,8 +282,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
           docs={docsPage('api-keys')}
         >
           <span className="inline-flex items-center gap-2" data-testid="you-title">
-            <KitPill tone="warn" className="!h-[18px] !min-h-0 !py-0">YOU</KitPill>
-            <span className="font-mono text-[11px] text-faint">your plan, spend and traffic only</span>
+            <span className="text-[13px] text-faint">Your workspace only</span>
             <RefreshChip error={shown ? up.error : null} onRetry={reloadUsage} />
           </span>
         </ServiceHeader>
@@ -291,11 +294,11 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
       {/* ---------------------------------------------------------------- KPIs */}
       {/* 1, 2 or 4 cards a row by the content width (never 3 + 1). */}
       <div className="@container">
-        <section aria-label="Summary" className="grid grid-cols-1 gap-2 @min-[440px]:grid-cols-2 @min-[740px]:grid-cols-4">
+        <section aria-label="Summary" className="grid grid-cols-2 gap-3 @min-[740px]:grid-cols-4 @min-[740px]:gap-4">
           <Kpi
             i={0}
-            label={`Requests · ${range}`}
-            color="#6f8ddf"
+            icon={Activity}
+            label={`Requests, ${range}`}
             value={usage ? usage.rangeTotals.total : null}
             none={account.keys.length ? `none in ${range}` : 'none yet'}
             spark={usage ? grouped.map((g) => g.total) : undefined}
@@ -305,8 +308,8 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
           />
           <Kpi
             i={1}
+            icon={CircleSlash}
             label="Calls turned away"
-            color={LIMITED_COLOR}
             value={usage ? usage.rangeTotals.limited : null}
             none="none"
             delta={usage ? <Delta cur={usage.rangeTotals.limited} prev={usage.previous?.limited ?? null} upIsBad /> : null}
@@ -316,24 +319,24 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
           />
           <Kpi
             i={2}
-            label={`Spent · ${range}`}
-            color={BLUE}
+            icon={CreditCard}
+            label={`Spent, ${range}`}
             prefix="$"
             format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
             value={spent}
             none={payments?.length ? `nothing in ${range}` : 'nothing yet'}
             spark={inRange && grouped.length ? bucketize(inRange.map((p) => Date.parse(p.at)), grouped) : undefined}
             unreadable={spendErr}
-            note={payments ? (payments.length ? `${inRange!.length} payment${inRange!.length === 1 ? '' : 's'} in ${range}${inRange!.length > spentKnown!.length ? ` · ${inRange!.length - spentKnown!.length} without a USD value` : ''} · ${account.plan.name} plan` : `${account.plan.name} plan · paid through Gully Pay`) : 'reading billing…'}
+            note={payments ? (payments.length ? `${inRange!.length} payment${inRange!.length === 1 ? '' : 's'} in ${range}${inRange!.length > spentKnown!.length ? ` · ${inRange!.length - spentKnown!.length} without a USD value` : ''} · ${account.plan.name} plan` : `${account.plan.name} plan · paid through Tendra`) : 'reading billing…'}
           />
-          <Kpi i={3} label="Active keys" color="#8f94b0" value={live.length} none="none yet" note={`of ${account.limits.maxKeys} allowed${shown ? ` · ${usedInRange} used in ${range}` : ''}`} />
+          <Kpi i={3} icon={KeyRound} label="Active keys" value={live.length} none="none yet" note={`of ${account.limits.maxKeys} allowed${shown ? ` · ${usedInRange} used in ${range}` : ''}`} />
         </section>
       </div>
 
       <SubTabs items={tabs} value={sub} onChange={setSub} label="Overview sections" idBase="ov" />
       <SubPanel idBase="ov" value={sub}>
         {sub === 'requests' && (
-          <div className="flex flex-wrap items-stretch gap-2">
+          <div className="flex flex-wrap items-stretch gap-4">
             {/* ---------------------------------------------------------- requests */}
             <section aria-labelledby="ov-req" className={`${panel} flex-[999_1_520px]`} style={rise(1)}>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -363,7 +366,6 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
               </div>
               {!account.keys.length ? (
                 <GhostCurves height={170} title="Your traffic will draw here">
-                  <KeyRound size={22} className="text-gold" aria-hidden />
                   <span className="max-w-[440px] text-[13px] text-muted">
                     A key works the moment it is created: {fmt(account.limits.keyPerMin)} requests a minute instead of {fmt(account.limits.anonymousPerMin)}. Its traffic shows up here.
                   </span>
@@ -386,7 +388,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
               ) : (
                 <div data-testid="requests-chart">
                   <RequestsChart usage={shown} series={series} />
-                  <div className="mt-2 flex flex-wrap justify-between gap-2 font-mono text-[11px] text-faint">
+                  <div className="mt-2 flex flex-wrap justify-between gap-2 text-[12px] text-faint tabular-nums">
                     <span>
                       {RANGE_LABEL[shown.range]} · per {shown.range === '7d' ? '6 hours' : shown.bucket}
                     </span>
@@ -395,7 +397,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
                 </div>
               )}
               {!!account.keys.length && !live.length && (
-                <p className="m-0 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-gold-line bg-[rgba(0,210,255,.06)] px-3 py-2 text-[13px] text-ink-2">
+                <p className="m-0 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-gold-line bg-[var(--color-wash)] px-3 py-2 text-[13px] text-ink-2">
                   Every key is revoked. Create a new one to keep calling at the keyed limit.
                   <Can cat="keys" what="create keys">
                     <button type="button" onClick={createKey} className={pillGoldLine}>
@@ -406,7 +408,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
               )}
             </section>
 
-            <div className="flex flex-[1_1_360px] flex-col gap-2">
+            <div className="flex flex-[1_1_320px] flex-col gap-4">
               {/* ------------------------------------------------------------ limits */}
               <section aria-labelledby="ov-limits" className={`${panel} gap-2`} style={rise(2)}>
                 <h2 id="ov-limits" className={panelTitle}>
@@ -415,7 +417,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
                 <div className="flex flex-wrap items-center gap-3">
                   <DoubleRing size={104} outer={ringOuter} inner={ringInner} label={`Busiest key averaged ${busiest ? busiest.perMin.toFixed(1) : 'unknown'} calls a minute over one ${busiest?.over ?? 'bucket'}, against a limit of ${limit} per key; ${live.length} of ${account.limits.maxKeys} keys in use.`}>
                     <span className="flex flex-col">
-                      <span className="font-display text-[22px] leading-none font-bold">{ringOuter === null ? '—' : ringOuter > 0 && ringOuter < 1 ? '<1%' : `${Math.round(ringOuter)}%`}</span>
+                      <span className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em]">{ringOuter === null ? '—' : ringOuter > 0 && ringOuter < 1 ? '<1%' : `${Math.round(ringOuter)}%`}</span>
                       <span className="text-[11px] text-dim">of limit</span>
                     </span>
                   </DoubleRing>
@@ -455,7 +457,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
           </GhostCurves>
         )}
         {sub === 'answers' && !!account.keys.length && (
-          <div className="flex flex-wrap items-stretch gap-2">
+          <div className="flex flex-wrap items-stretch gap-4">
             <section aria-labelledby="ov-status" className={`${panel} min-h-[250px] flex-[1_1_380px]`} style={rise(2)} data-testid="status-donut">
               <h2 id="ov-status" className={panelTitle}>
                 Answers by status · {range}
@@ -591,7 +593,7 @@ function PayStrip({ s, account, checkout }: { s: Load<BillingView>; account: Acc
           {extending ? `Extend ${target.name} by ${o.periodDays} days` : `Upgrade to ${target.name} · ${o.periodDays} days`}
         </h2>
         <span className="text-[13px] leading-[1.5] text-muted">
-          {extending ? '' : `${fmt(target.perMin)} calls a minute per key, ${target.historyDays} days of history. `}Pay from your wallet to ours through Gully Pay. Confirmed on chain, no custody, nothing renews by itself.
+          {extending ? '' : `${fmt(target.perMin)} calls a minute per key, ${target.historyDays} days of history. `}Pay from your wallet to ours through Tendra. Confirmed on chain, no custody, nothing renews by itself.
         </span>
         {!o.checkout.enabled && (
           <span className="text-[12px] text-faint" role="status">
@@ -603,10 +605,10 @@ function PayStrip({ s, account, checkout }: { s: Load<BillingView>; account: Acc
         <ChainAssetChips assets={o.assets} value={assetId} onChange={setAsset} />
       </div>
       <div className="flex flex-[1_1_220px] flex-col items-end gap-2 max-[600px]:items-stretch">
-        <span className="font-display text-[32px] leading-none font-bold" aria-live="polite">
+        <span className="font-mono text-[26px] leading-none font-semibold tracking-[-0.02em]" aria-live="polite">
           {priceText(cur, target.priceUsdc)}
         </span>
-        {cur?.kind === 'native' && <span className="font-mono text-[11px] text-faint">priced from Chainlink when the quote opens</span>}
+        {cur?.kind === 'native' && <span className="text-[12px] text-faint tabular-nums">priced from Chainlink when the quote opens</span>}
         <Can cat="billing" what="pay for plans">
           <button type="button" disabled={!o.checkout.enabled || !cur} onClick={() => checkout(target.id, assetId)} className={`${pillGold} px-5`}>
             {o.checkout.enabled ? `Pay on ${cur?.chain ?? '…'}` : 'Not on sale yet'}

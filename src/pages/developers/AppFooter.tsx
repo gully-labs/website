@@ -9,8 +9,8 @@ import { ExtLink } from './ExtLink'
     signed-out visitor's rendered footer had none of the three links. */
 export function AppFooter({ className = '' }: { className?: string }) {
   return (
-    <footer className={`border-t border-line px-6 py-4 max-[480px]:px-4 print:hidden ${className}`} data-testid="app-footer">
-      <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4 font-mono text-[12px] text-muted" data-testid="footer-legal">
+    <footer className={`hub-legal print:hidden ${className}`} data-testid="app-footer">
+      <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4 text-[12px] text-muted" data-testid="footer-legal">
         <ExtLink href={`${SITE_URL}/terms`} arrow={false} className="inline-flex min-h-11 items-center hover:text-ink">
           Terms
         </ExtLink>

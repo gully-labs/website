@@ -23,6 +23,14 @@
         "tabActive": ".vtabs a.on",
         "figures": ".num"
       }
+    },
+    {
+      "id": "hub",
+      "base": "https://app.gullylabs.xyz",
+      "paths": ["/"],
+      "preview": ["/app"],
+      "themeKey": "gl-theme",
+      "selectors": {}
     }
   ]
 }

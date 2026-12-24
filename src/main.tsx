@@ -15,7 +15,7 @@ import '@fontsource/poppins/700.css'
 import './index.css'
 import { ToastRoot } from './components/ui/ToastRoot'
 import { applyDocumentBrand } from './brand/products'
-import { isAdminHost, isDocsHost, isEmbedHost, isHolderMapsHost, isPayHost, isSecurityHost } from './site-host'
+import { isAdminHost, isAppHost, isDocsHost, isEmbedHost, isHolderMapsHost, isPayHost, isSecurityHost } from './site-host'
 import { installExternalLinks } from './lib/externalLinks'
 import { reloadForNewBuild } from './lib/staleBuild'
 import { initPwa } from './pwa/pwa'
@@ -33,6 +33,9 @@ applyDocumentBrand(isHolderMapsHost() ? 'holdermaps' : isSecurityHost() || isPay
 // choice before the first paint). Gully Security and the app share the same tokens (2026-12-19); docs and admin keep the navy theme.
 // HolderMaps has its own light palette in src/holdermaps/hm.css.
 if (!isHolderMapsHost() && !isPayHost() && !isEmbedHost() && !isDocsHost() && !isAdminHost()) document.documentElement.classList.add('gl-main')
+
+// The Gully Labs App (and /app on localhost) is on the shared kit's shell (src/pages/developers/hub.css, public/gully-v2).
+if (isAppHost() ? !location.pathname.startsWith('/create-chain') : /^\/(app|developers)\/?$/.test(location.pathname)) document.documentElement.classList.add('gl-hub')
 
 // Owner rule: every link to another origin opens in a new tab (src/lib/externalLinks.ts), on every host.
 installExternalLinks()

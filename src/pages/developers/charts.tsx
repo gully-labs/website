@@ -1,12 +1,13 @@
 import { useMemo, type ReactNode } from 'react'
-import { C, alpha, ringPreset, sparklinePreset } from '../../components/charts/chartPresets'
+import { C, ringPreset, sparklinePreset } from '../../components/charts/chartPresets'
 import { EChart } from '../../components/charts/EChart'
+import { QuietEmpty } from './kit'
 
 /* The Overview's small charts on the shared ECharts kit (src/components/charts; ECharts loads lazily in its
    own chunk, the box keeps its size with a skeleton meanwhile, and reduced motion is handled by the kit):
-   a sparkline with a pulsing live dot, two concentric progress rings, a thin meter, and the ghosted
-   placeholders for a chart whose data does not exist yet. They draw only the numbers they are given: no
-   smoothing, no sample data. The ghosts carry no values, axes or tooltips and are labelled as shape only. */
+   a sparkline with a pulsing live dot, two concentric progress rings and a thin meter. They draw only the numbers they
+   are given: no smoothing, no sample data. With no data there is no curve at all: the kit's quiet empty state says what
+   will be counted. */
 
 export interface BarSeries {
   id: string
@@ -56,7 +57,7 @@ export function DoubleRing({ outer, inner, size = 132, children, label }: { oute
         ],
       }
     }
-    return { tooltip: { show: false }, series: [ring('outer', outer, C.gold, ['74%', '94%']), ring('inner', inner, '#6f8ddf', ['50%', '66%'])] }
+    return { tooltip: { show: false }, series: [ring('outer', outer, C.gold, ['74%', '94%']), ring('inner', inner, '#6F8DDF', ['50%', '66%'])] }
   }, [outer, inner])
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
@@ -88,57 +89,22 @@ export function Meter({ value, max, label, tone }: { value: number; max: number;
   )
 }
 
-/* ------------------------------------------------------------- ghosts --- */
+/* ---------------------------------------------------- nothing to draw yet --- */
 
-/* Placeholders for a chart whose data does not exist yet (a new workspace): ghosted curves that draw in
-   and breathe, clearly labelled, never read as data. Their shape is fixed (not sample numbers). */
-
-const GHOST_A = [70, 64, 48, 46, 34, 30, 22, 20, 12, 14]
-const GHOST_B = [84, 80, 68, 70, 58, 58, 48, 48, 42, 42]
-const ghostLine = (id: string, data: number[], color: string, { dashed = false, fill = 0 } = {}) => ({
-  id,
-  type: 'line',
-  data: data.map((v) => 100 - v),
-  smooth: 0.45,
-  symbol: 'none',
-  silent: true,
-  lineStyle: { color: alpha(color, 0.5), width: dashed ? 1.5 : 2, type: dashed ? [6, 6] : 'solid' },
-  areaStyle: fill ? { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: alpha(color, fill) }, { offset: 1, color: alpha(color, 0) }] } } : undefined,
-  animationDuration: 1600,
-  animationEasing: 'cubicOut',
-})
-const ghostAxes = (top: number) => ({
-  grid: { left: 0, right: 0, top, bottom: 0 },
-  xAxis: { type: 'category', show: false, boundaryGap: false, data: GHOST_A.map((_, i) => i) },
-  yAxis: { type: 'value', show: false, min: 0, max: 100 },
-  tooltip: { show: false },
-})
-
-/** A ghosted mini trend for a KPI with nothing to draw yet. */
-export function GhostSpark({ color, w = 80, h = 28 }: { color: string; w?: number; h?: number }) {
-  const option = useMemo(() => ({ ...ghostAxes(2), series: [ghostLine('g', GHOST_A, color, { dashed: true })] }), [color])
+/** A KPI with nothing to draw yet: a plain dashed base line, no curve (there is no data to have a shape). */
+export function GhostSpark({ w = 80, h = 28 }: { color?: string; w?: number; h?: number }) {
   return (
-    <span className="block shrink-0" style={{ width: w, animation: 'gl-skeleton 2.6s ease-in-out infinite' }} data-ghost>
-      <EChart option={option} height={h} skeleton="line" label="No data yet: shape only" onChart={(c) => c?.getDom().querySelector('svg')?.setAttribute('data-ghost', '')} />
+    <span className="flex shrink-0 items-end" style={{ width: w, height: h }} data-ghost title="No data yet">
+      <span className="mb-1 block w-full border-t border-dashed border-line-strong" aria-hidden />
     </span>
   )
 }
 
-/** A ghosted chart area: two curves drawing in, a scan line, and the label in the middle. */
-export function GhostCurves({ height, title, children, colors = ['#6f8ddf', '#6f8ddf'] }: { height: number; title: string; children?: ReactNode; colors?: [string, string] }) {
-  const [c0, c1] = colors
-  const option = useMemo(() => ({ ...ghostAxes(Math.round(height * 0.3)), series: [ghostLine('a', GHOST_A, c0, { fill: 0.16 }), ghostLine('b', GHOST_B, c1)] }), [height, c0, c1])
+/** A chart with nothing to draw yet: the kit's quiet empty state (kit.tsx), with what will be counted and the next step. */
+export function GhostCurves({ height, title, children }: { height: number; title: string; children?: ReactNode }) {
   return (
-    <div className="relative overflow-hidden rounded-[12px] border border-dashed border-line-strong" style={{ height }} data-testid="ghost-chart">
-      <div className="absolute inset-0" aria-hidden>
-        <EChart option={option} height={height} skeleton="line" label="Shape only, not your data" />
-      </div>
-      <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(0,210,255,.07),transparent)]" style={{ animation: 'gl-scan 4.5s linear infinite' }} />
-      <div className="relative flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
-        <span className="rounded-full border border-line-strong bg-surface px-2 py-[2px] font-mono text-[11px] tracking-[1px] text-faint">SHAPE ONLY · NOT YOUR DATA</span>
-        <b className="text-[15px] font-semibold text-ink">{title}</b>
-        {children}
-      </div>
-    </div>
+    <QuietEmpty title={title} minHeight={height}>
+      {children}
+    </QuietEmpty>
   )
 }

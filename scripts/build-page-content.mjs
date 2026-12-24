@@ -37,7 +37,6 @@ const JSX_PAGES = {
   '/links': 'src/pages/Links.tsx',
   '/score': 'src/pages/score/ScoreIndex.tsx',
   '/ecosystem': 'src/pages/Ecosystem.tsx',
-  '/partners': 'src/pages/Partners.tsx',
   '/gully-id': 'src/pages/GullyId.tsx',
   '/tracker': 'src/pages/Tracker.tsx',
   '/services': 'src/pages/Services.tsx',
@@ -74,6 +73,7 @@ export async function build() {
   const N = await load('src/content/nav.ts')
   const C = await load('src/terminal/catalog.ts')
   const H = await load('src/pages/hub/hubData.ts')
+  const PS = await load('src/data/productStates.generated.ts')
   const P = await load('src/content/projects.ts')
   const K = await load('src/content/stockCopy.ts')
   const GC = await load('src/content/gullyCore.generated.ts')
@@ -271,7 +271,7 @@ export async function build() {
     family: A.LANDING_FAMILY,
     faq: A.LANDING_FAQ,
     // Morion Safe and Gully Core: state and chains from the Gully Core manifest reading (src/content/gullyCore.generated.ts).
-    products: [...H.HUB_PRODUCTS.map(productCard), chainProduct('safe', 'multisig', 'Live', GC.GULLY_CORE.multisigChains.filter((n) => !/test\s?net/i.test(n)).map((n) => n.replace(/ (Network|Chain)$/, '')).join(' · ')), chainProduct('gully-core', 'core', GC.GULLY_CORE.liveMainnets.length ? 'Live' : 'Coming online', `${GC.GULLY_CORE.liveMainnets.length} mainnets · ${GC.GULLY_CORE.builderFeePct}% for builders`)],
+    products: [...H.HUB_PRODUCTS.map(productCard), chainProduct('safe', 'multisig', PS.stateWord('multisig'), GC.GULLY_CORE.multisigChains.filter((n) => !/test\s?net/i.test(n)).map((n) => n.replace(/ (Network|Chain)$/, '')).join(' · ')), chainProduct('gully-core', 'core', PS.stateWord('gully-core'), `${GC.GULLY_CORE.liveMainnets.length} mainnets · ${GC.GULLY_CORE.builderFeePct}% for builders`)],
     peddle: H.PEDDLE_FAMILY.map((p) => ({ key: p.key, name: p.name, line: p.line, icon: p.logo, kind: p.kind, fact: P.projects.find((x) => x.slug === p.page).chains.join(', '), href: `/projects/${p.page}` })),
   }
 

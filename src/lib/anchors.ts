@@ -66,3 +66,21 @@ export function scrollToAnchor(id: string, behavior: ScrollBehavior = 'instant')
   cancelPrevious = stop
   return true
 }
+
+/** scrollToAnchor for a page that may still be loading: goes to the top, then to the element as soon as it is there.
+    Any scroll, touch, key or click by the visitor ends the wait. Returns a stop function. */
+export function scrollToAnchorWhenReady(id: string, behavior: ScrollBehavior = 'instant', { every = 100, giveUp = 8_000 } = {}): () => void {
+  if (scrollToAnchor(id, behavior)) return () => {}
+  window.scrollTo({ top: 0, behavior: 'instant' })
+  const USER = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
+  const started = Date.now()
+  const timer = setInterval(() => {
+    if (scrollToAnchor(id, 'instant') || Date.now() - started > giveUp) stop()
+  }, every)
+  function stop() {
+    clearInterval(timer)
+    for (const t of USER) window.removeEventListener(t, stop, true)
+  }
+  for (const t of USER) window.addEventListener(t, stop, { capture: true, passive: true })
+  return stop
+}

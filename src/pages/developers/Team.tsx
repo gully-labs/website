@@ -10,10 +10,10 @@ import { ErrorLine, Skeleton } from './parts'
 import { MEMBER_ROLES, ROLE_TEXT, untilText, usePortal, useWrite } from './portal'
 import { Can } from './RoleGate'
 import { HBars, type HBar } from './vcharts'
-import { GhostChart } from '../../components/charts/GhostChart'
 import { ServiceHeader } from './services/ServiceHeader'
 import { docsPage } from './services/links'
 import { GhostCurves } from './charts'
+import { QuietEmpty } from './kit'
 import type { ActivityPage } from './api'
 import { chip, input, mono, panel, panelTitle, pillDanger, pillGold, pillLine, pillSm, rise } from './styles'
 import { pillClass } from '../../components/ui/pill'
@@ -107,12 +107,12 @@ export function Team() {
   const invitesFull = view.invites.length >= view.limits.maxOpenInvites
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-5">
       <ServiceHeader icon={Users} title="Team" desc="Who can use this workspace and what each role may change." status={{ tone: 'live', text: `${memberCount} member${memberCount === 1 ? '' : 's'}` }} docs={docsPage('teams')} />
       <section className={`${panel} gap-2 p-3`} style={rise(0)} aria-labelledby="ws-title">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-col gap-1">
-            <h2 id="ws-title" className="m-0 flex flex-wrap items-center gap-2 font-display text-[24px] leading-none font-bold uppercase">
+            <h2 id="ws-title" className="m-0 flex flex-wrap items-center gap-2 text-[18px] leading-tight font-semibold">
               <Users size={18} className="text-gold" aria-hidden />
               <span className="min-w-0 break-words">{ws.name}</span>
               <span className={roleBadge(role)}>you: {role}</span>
@@ -164,10 +164,10 @@ export function Team() {
                 <span className="flex min-w-0 flex-[1_1_200px] flex-col">
                   <span className="flex flex-wrap items-center gap-2">
                     <b className="truncate text-[14px] font-semibold">{name ?? shortAddress(m.address)}</b>
-                    {m.you && <span className="rounded-full bg-gold px-2 py-[1px] font-mono text-[11px] font-semibold text-bg">YOU</span>}
+                    {m.you && <span className="rounded-btn bg-gold px-2 py-[1px] text-[11px] font-semibold text-bg">You</span>}
                     {name && <span className="font-mono text-[12px] text-faint">{shortAddress(m.address)}</span>}
                   </span>
-                  <span className="truncate font-mono text-[11px] text-dim">
+                  <span className="truncate text-[12px] text-dim tabular-nums">
                     {m.role === 'owner' ? 'owner since' : 'joined'} {fmtDate(m.joinedAt)} · last seen {m.lastSeenAt ? ago(m.lastSeenAt) : 'not tracked yet'}
                     {m.invitedBy && ` · invited by ${shortAddress(m.invitedBy)}`}
                   </span>
@@ -220,7 +220,7 @@ export function Team() {
         {acts === null ? (
           <Skeleton h={96} />
         ) : acts === 'error' ? (
-          <GhostChart variant="bars" height={96} label="Activity counts: not available right now" badge={false} />
+          <QuietEmpty small title="Activity counts: not available right now" />
         ) : !Object.keys(acts).length ? (
           <GhostCurves height={120} title="Member activity will draw here">
             <span className="max-w-[460px] text-[13px] text-muted">Key, alert, billing and team changes count here per member.</span>
@@ -229,8 +229,8 @@ export function Team() {
           <HBars
             label={`Actions per member: ${Object.entries(acts).map(([a, n]) => `${shortAddress(a)} ${n}`).join(', ')}.`}
             rows={view.members
-              .map((m): HBar => ({ name: m.you ? `you (${shortAddress(m.address)})` : shortAddress(m.address), value: acts[m.address] ?? 0, color: m.role === 'owner' ? '#6f8ddf' : m.role === 'admin' ? '#9db4ee' : '#6f8ddf', note: m.role }))
-              .concat(Object.keys(acts).filter((a) => !view.members.some((m) => m.address === a)).map((a) => ({ name: `${shortAddress(a)} (former)`, value: acts[a], color: '#9398b5', note: 'no longer a member' })))
+              .map((m): HBar => ({ name: m.you ? `you (${shortAddress(m.address)})` : shortAddress(m.address), value: acts[m.address] ?? 0, color: m.role === 'owner' ? '#6F8DDF' : m.role === 'admin' ? '#9DB2EC' : '#6F8DDF', note: m.role }))
+              .concat(Object.keys(acts).filter((a) => !view.members.some((m) => m.address === a)).map((a) => ({ name: `${shortAddress(a)} (former)`, value: acts[a], color: '#9CA6BC', note: 'no longer a member' })))
               .sort((a, b) => b.value - a.value)}
           />
         )}
@@ -257,7 +257,7 @@ export function Team() {
                     <b className="text-[14px] font-semibold">{inv.kind === 'link' ? 'Invite link' : shortAddress(inv.address ?? '')}</b>
                     <span className={roleBadge(inv.role)}>{inv.role}</span>
                   </span>
-                  <span className="truncate font-mono text-[11px] text-dim">
+                  <span className="truncate text-[12px] text-dim tabular-nums">
                     by {inv.createdBy === user ? 'you' : shortAddress(inv.createdBy)} {ago(inv.createdAt)} · expires {untilText(inv.expiresAt)}
                   </span>
                 </span>
@@ -326,7 +326,7 @@ function Limit({ label, used, max }: { label: string; used: number; max: number 
           {used} <span className="text-faint">/ {max}</span>
         </span>
         <span className="block h-[5px] overflow-hidden rounded-[3px] bg-grid" role="meter" aria-label={`${label}: ${used} of ${max}`} aria-valuemin={0} aria-valuemax={max} aria-valuenow={used}>
-          <span className="block h-full rounded-[3px] transition-[width] duration-500" style={{ width: `${pct}%`, background: pct >= 100 ? '#ff8a7a' : '#6f8ddf' }} />
+          <span className="block h-full rounded-[3px] transition-[width] duration-500" style={{ width: `${pct}%`, background: pct >= 100 ? '#FF8A7A' : '#6F8DDF' }} />
         </span>
       </dd>
     </div>
@@ -412,8 +412,8 @@ function InviteDialog({ open, onClose, myRole, days, onCreated }: { open: boolea
           <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
             <legend className="mb-2 text-[14px] text-ink-2">Role</legend>
             {roles.map((r) => (
-              <label key={r} className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-[10px] border px-3 py-2 transition-colors ${role === r ? 'border-gold-line bg-[rgba(0,210,255,.06)]' : 'border-line hover:border-line-strong'}`}>
-                <input type="radio" name="invite-role" value={r} checked={role === r} onChange={() => setRole(r)} className="mt-[5px] accent-[#6f8ddf]" />
+              <label key={r} className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-[10px] border px-3 py-2 transition-colors ${role === r ? 'border-gold-line bg-[var(--color-wash)]' : 'border-line hover:border-line-strong'}`}>
+                <input type="radio" name="invite-role" value={r} checked={role === r} onChange={() => setRole(r)} className="mt-[5px] accent-[#6F8DDF]" />
                 <span className="flex flex-col">
                   <b className="text-[14px] font-semibold capitalize">{r}</b>
                   <span className="text-[12px] text-dim">{ROLE_TEXT[r]}</span>

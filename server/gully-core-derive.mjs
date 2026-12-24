@@ -29,7 +29,7 @@ const SHOW = [
   ['locks', 'Locks and vesting'],
   ['terminal', 'Orders and DCA'],
 ]
-const STATE = { live: 'Live', testnet: 'Testnet live', coming: 'Coming', partial: 'Partly live', planned: 'Planned', 'not-deployed': 'Coming' }
+const STATE = { live: 'Live', testnet: 'Testnet live', coming: 'Soon', partial: 'Partly live', planned: 'Soon', 'not-deployed': 'Soon' }
 const RANK = { live: 0, partial: 1, testnet: 2, coming: 3, 'not-deployed': 3, planned: 4 }
 
 /** "A, B and C" */
@@ -91,7 +91,7 @@ export function derive(m) {
     }
   })
   // Solana is not in chains[] (that list is EVM only): the manifest carries it as solana.mainnet. While it is not live
-  // there, it stands beside the other "Coming" chain with no cluster name and no figure (this site shows mainnets only).
+  // there, it stands beside the other chain that is not open with no cluster name and no figure (this site shows mainnets only).
   const sol = m.solana?.mainnet
   if (sol && sol.kind === 'mainnet' && sol.status !== 'live') {
     chains.push({

@@ -264,7 +264,7 @@
   function modal(id) { const m = document.getElementById(id); if (!m) return; m.hidden = false; const f = $("button, a, input", m); f && f.focus(); const close = () => { m.hidden = true; }; $$("[data-close]", m).forEach((b) => (b.onclick = close)); m.onclick = (e) => { if (e.target === m) close(); }; m.onkeydown = (e) => { if (e.key === "Escape") close(); }; }
   function palette(items) {
     let s = $("#gl-palette"); if (!s) { s = document.createElement("div"); s.id = "gl-palette"; s.className = "scrim"; s.hidden = true; document.body.appendChild(s); }
-    const render = (q = "") => { const f = items.filter((x) => x.label.toLowerCase().includes(q.toLowerCase())); let g = ""; const html = f.map((x, i) => { const head = x.group !== g ? `<div class="grp">${esc((g = x.group))}</div>` : ""; return head + `<li role="option" aria-selected="${i === 0}" data-href="${esc(x.href || "")}">${x.mark ? `<span class="mark sm"><img src="${x.mark}" alt=""></span>` : ic(x.icon || "arrow-right")}${esc(x.label)}<small>${esc(x.hint || "")}</small></li>`; }).join(""); $("ul", s).innerHTML = html || `<li aria-disabled="true">No match. Try a product name.</li>`; };
+    const render = (q = "") => { const f = items.filter((x) => (q || !x.deep) && x.label.toLowerCase().includes(q.trim().toLowerCase())); let g = ""; const html = f.map((x, i) => { const head = x.group !== g ? `<div class="grp">${esc((g = x.group))}</div>` : ""; return head + `<li role="option" aria-selected="${i === 0}" data-href="${esc(x.href || "")}">${x.mark ? `<span class="mark sm"><img src="${x.mark}" alt=""></span>` : ic(x.icon || "arrow-right")}${esc(x.label)}<small>${esc(x.hint || "")}</small></li>`; }).join(""); $("ul", s).innerHTML = html || `<li aria-disabled="true">No match. Try fewer words.</li>`; };
     s.innerHTML = `<div class="palette" role="dialog" aria-label="Command palette"><div class="pi">${ic("search")}<input type="text" placeholder="Search products, pages and actions" aria-label="Search"><kbd>Esc</kbd></div><ul role="listbox"></ul></div>`;
     render();
     const inp = $("input", s); inp.oninput = () => render(inp.value);
@@ -375,5 +375,5 @@
     matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (theme.mode() === "system") theme.apply("system", false); });
   }
 
-  window.GL = { version: "2.2.0", BASE, $, $$, ic, esc, usd, int, mark, cmark, css, theme, themeToggle, icons, tip, lit, cheer, mark3d, spark, bars, roll, kpi, stack, split, donut, ring, line, drill, timeline, table, toast, modal, palette, sidebar, phoneNav, shell, atlas, ill, hooks, boot, RM };
+  window.GL = { version: "2.2.1", BASE, $, $$, ic, esc, usd, int, mark, cmark, css, theme, themeToggle, icons, tip, lit, cheer, mark3d, spark, bars, roll, kpi, stack, split, donut, ring, line, drill, timeline, table, toast, modal, palette, sidebar, phoneNav, shell, atlas, ill, hooks, boot, RM };
 })();

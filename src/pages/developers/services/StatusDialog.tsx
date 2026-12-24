@@ -18,7 +18,7 @@ import { LineChart } from './LineChart'
    poller come first; every other part follows in one compact list. Nothing is guessed: a part the server
    could not read says "Not checked yet", one not set up on the server "Not configured". */
 
-const STATE_COLOR: Record<StatusState, string> = { up: '#3ddc97', degraded: '#6f8ddf', down: '#ff8a7a', off: '#8f94b0', unknown: '#8f94b0' }
+const STATE_COLOR: Record<StatusState, string> = { up: '#2FD39A', degraded: '#6F8DDF', down: '#FF8A7A', off: '#9CA6BC', unknown: '#9CA6BC' }
 const STATE_TEXT: Record<StatusState, string> = { up: 'text-green', degraded: 'text-gold', down: 'text-error', off: 'text-faint', unknown: 'text-faint' }
 const dot = (s: StatusState) => <span className="size-2 shrink-0 rounded-full" style={{ background: STATE_COLOR[s] }} aria-hidden />
 
@@ -28,9 +28,9 @@ function Row({ c, name }: { c: StatusComponent; name?: string }) {
     <li className="flex min-h-8 items-center gap-2 border-t border-line py-[6px] text-[13px] first:border-t-0" title={c.detail} data-status-component={c.id} data-state={c.state}>
       {dot(c.state)}
       <span className="min-w-0 flex-1 truncate text-ink">{name ?? c.name}</span>
-      <span className="min-w-0 max-w-[55%] truncate font-mono text-[11px] text-faint">
+      <span className="min-w-0 max-w-[55%] truncate text-[12px] text-faint tabular-nums">
         {STATE_WORDS[c.state]}
-        {c.uptime24h !== null ? ` · ${c.uptime24h.toFixed(c.uptime24h >= 99.95 ? 0 : 1)}% 24h` : ''}
+        {c.uptime24h !== null ? ` · ${Number((c.uptime24h * 100).toFixed(1))}% in 24 hours` : ''}
       </span>
     </li>
   )
@@ -83,10 +83,10 @@ function Body() {
   const pending = s.error ? 'unreadable' : '…'
   const stateChip = (list: StatusComponent[]) => {
     const w = worst(list)
-    return <span className={`font-mono text-[11px] ${w ? STATE_TEXT[w] : 'text-faint'}`}>{w ? STATE_WORDS[w] : pending}</span>
+    return <span className={`text-[12px] ${w ? STATE_TEXT[w] : 'text-faint'}`}>{w ? STATE_WORDS[w] : pending}</span>
   }
   return (
-    <div className="flex flex-col gap-2" data-testid="status-view">
+    <div className="flex min-w-0 flex-col gap-5" data-testid="status-view">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={`inline-flex items-center gap-2 text-[14px] font-semibold ${b ? (b.overall === 'operational' ? 'text-green' : b.overall === 'degraded' ? 'text-gold' : 'text-error') : 'text-faint'}`} data-testid="status-overall">
           {b ? OVERALL_WORDS[b.overall] : s.error ? 'The status could not be read just now' : 'Reading the status…'}
@@ -96,15 +96,15 @@ function Body() {
         </ExtLink>
       </div>
 
-      <Section icon={<Activity size={15} aria-hidden />} title="API" state={<span className={`font-mono text-[11px] ${api ? STATE_TEXT[api.state] : 'text-faint'}`}>{api ? (api.state === 'up' ? 'API online' : STATE_WORDS[api.state]) : pending}</span>}>
+      <Section icon={<Activity size={15} aria-hidden />} title="API" state={<span className={`text-[12px] ${api ? STATE_TEXT[api.state] : 'text-faint'}`}>{api ? (api.state === 'up' ? 'API online' : STATE_WORDS[api.state]) : pending}</span>}>
         <div className="grid grid-cols-2 gap-2">
           <span className="flex flex-col">
             <span className="text-[12px] text-dim">Uptime · last 24 h</span>
-            <span className="font-display text-[22px] leading-none font-bold">{api?.uptime24h == null ? <Unknown /> : <AnimatedNumber value={api.uptime24h} format={{ maximumFractionDigits: 1 }} suffix="%" />}</span>
+            <span className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em]">{api?.uptime24h == null ? <Unknown /> : <AnimatedNumber value={api.uptime24h * 100} format={{ maximumFractionDigits: 1 }} suffix="%" />}</span>
           </span>
           <span className="flex flex-col">
             <span className="text-[12px] text-dim">Latency · last check</span>
-            <span className="font-display text-[22px] leading-none font-bold">{api?.latencyMs == null ? <Unknown /> : <AnimatedNumber value={api.latencyMs} suffix=" ms" />}</span>
+            <span className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em]">{api?.latencyMs == null ? <Unknown /> : <AnimatedNumber value={api.latencyMs} suffix=" ms" />}</span>
           </span>
         </div>
         {latency.length >= 2 ? <LineChart points={latency} color={STATE_COLOR.up} fmt={(v) => `${Math.round(v)} ms`} label={`API latency per 30 minutes over the last ${latency.length} buckets.`} height={90} /> : <LiveMarker text={api?.detail ?? 'Collecting the API history…'} height={90} />}
@@ -118,7 +118,7 @@ function Body() {
         <GroupRows title="Everything else" list={others.flatMap((g) => of(g.id))} empty={s.error ? 'GET /api/status did not answer.' : 'Reading…'} />
       </Section>
 
-      <span className="font-mono text-[11px] text-faint">
+      <span className="text-[12px] text-faint tabular-nums">
         {s.reads} status checks this session, every 15 s{b ? ` · server checked ${ago(b.generatedAt)}` : ''}
         {s.error && b ? ' · the last read failed; showing the one before' : ''}
       </span>

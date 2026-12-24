@@ -42,10 +42,10 @@ export function SolanaPayDocs() {
       slug="solana-pay"
       eyebrow="PRODUCTS · SOLANA PAY"
       title="Solana Pay"
-      description="How Gully Pay takes SOL, USDC and USDT on Solana: the Solana Pay transfer request and its reference key, paying by QR, wallet or pasted signature, when a payment counts, the find endpoint and the refusals."
+      description="How Tendra takes SOL, USDC and USDT on Solana: the Solana Pay transfer request and its reference key, paying by QR, wallet or pasted signature, when a payment counts, the find endpoint and the refusals."
       lead={
         <>
-          <DocLink to="gully-pay">Gully Pay</DocLink> takes {TOK('SOL')}, {TOK('USDC')} and {TOK('USDT')} on {SOLANA} as Solana Pay transfer requests. Each quote has its own reference key, so a phone wallet that follows the spec pays from a QR code and the page finds the payment by itself.
+          <DocLink to="gully-pay">Tendra</DocLink> takes {TOK('SOL')}, {TOK('USDC')} and {TOK('USDT')} on {SOLANA} as Solana Pay transfer requests. Each quote has its own reference key, so a phone wallet that follows the spec pays from a QR code and the page finds the payment by itself.
         </>
       }
       sections={sections}

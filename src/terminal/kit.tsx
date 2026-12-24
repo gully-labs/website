@@ -112,7 +112,7 @@ export function Logo({ def, name, scale = 1, decorative = false }: { def: LogoDe
 
 /* ---------------------------------------------------------------- status ---- */
 export type St = 'up' | 'down' | 'coming' | 'reading'
-const WORD: Record<St, string> = { up: 'live', down: 'down', coming: 'coming', reading: 'checking' }
+const WORD: Record<St, string> = { up: 'live', down: 'down', coming: 'soon', reading: 'checking' }
 export function stateOf(hub: HubBody | null, keys: string[]): St {
   if (!hub) return 'reading'
   const st = keys.map((k) => hubState(hub.services.find((s) => s.key === k)))
@@ -315,10 +315,10 @@ export function UptimeGrid({ hub, keys, compact = false }: { hub: HubBody | null
             </span>
             <span className="cells" role="cell" aria-label={`${s.name}: ${st}${s.ms != null ? `, ${s.ms} ms` : ''}`}>
               {cells.map((c, i) => (
-                <i key={i} className={!c ? 'na' : c.ms == null ? (st === 'coming' ? 'co' : 'dn') : c.ms > 1500 ? 'sl' : 'ok'} title={c ? `${minLabel(c.t)} · ${c.ms == null ? (st === 'coming' ? 'coming' : 'no answer') : `${c.ms} ms`}` : ''} style={{ animationDelay: `${i * 12}ms` }} />
+                <i key={i} className={!c ? 'na' : c.ms == null ? (st === 'coming' ? 'co' : 'dn') : c.ms > 1500 ? 'sl' : 'ok'} title={c ? `${minLabel(c.t)} · ${c.ms == null ? (st === 'coming' ? 'not open yet' : 'no answer') : `${c.ms} ms`}` : ''} style={{ animationDelay: `${i * 12}ms` }} />
               ))}
             </span>
-            <span className="ms num">{s.ms != null ? `${s.ms} ms` : st === 'coming' ? 'coming' : '—'}</span>
+            <span className="ms num">{s.ms != null ? `${s.ms} ms` : st === 'coming' ? 'soon' : '—'}</span>
           </div>
         )
       })}

@@ -15,7 +15,7 @@ import { AskLauncher } from './ask/AskLauncher'
 import { PwaCards } from './pwa/PwaCards'
 import { FollowBar } from './FollowBar'
 import { SiteTape } from './SiteTape'
-import { scrollToAnchor } from '../lib/anchors'
+import { scrollToAnchorWhenReady } from '../lib/anchors'
 import { prefetchPath } from '../pages/routeChunks'
 
 // The contact modal (and the animation library it uses) loads the first time it is opened, so the
@@ -31,10 +31,15 @@ function useScrollOnNavigate() {
   useEffect(() => {
     if (navType === 'POP' && !location.hash) return
     const id = location.hash.slice(1)
+    let stop = () => {}
     const timer = setTimeout(() => {
-      if (!id || !scrollToAnchor(id, scrollBehavior())) window.scrollTo({ top: 0, behavior: 'instant' })
+      if (id) stop = scrollToAnchorWhenReady(id, scrollBehavior())
+      else window.scrollTo({ top: 0, behavior: 'instant' })
     }, 20)
-    return () => clearTimeout(timer)
+    return () => {
+      clearTimeout(timer)
+      stop()
+    }
   }, [location.key, location.hash, navType])
 }
 

@@ -45,6 +45,8 @@ export interface HubService {
   up: boolean
   /** 'coming' is a surface still being set up that has not answered 200 yet (never shown as down). Older answers lack it. */
   state?: 'up' | 'checking' | 'down' | 'coming'
+  /** The registry's word for a product that is not open yet: Launching or Soon (server/product-state.mjs). */
+  stage?: string
   code?: number | null
   ms: number | null
   history: { t: string; ms: number | null }[]

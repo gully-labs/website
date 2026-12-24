@@ -22,6 +22,16 @@
         "public/docs-v2/docs-v2.css",
         "public/docs-v2/docs-v2.js"
       ]
+    },
+    {
+      "id": "hub",
+      "host": "app.gullylabs.xyz (the frame and the colour map)",
+      "since": "2026-12-24",
+      "files": [
+        "src/pages/developers/hub.css",
+        "src/pages/developers/AppShell.tsx",
+        "src/pages/developers/kit.tsx"
+      ]
     }
   ]
 }

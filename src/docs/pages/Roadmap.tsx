@@ -7,18 +7,19 @@ import { Callout, DocLink, DocPage, Ext, H3, List, P, Section } from '../DocPage
 import { useApi } from '../useApi'
 import { SmartLink } from '../../components/SmartLink'
 import { useDocHref, type DocSlug } from '../nav'
+import { PRODUCT_STATE, STATE_WORD, type ProductState } from '../../data/productStates.generated'
 
 /* The general roadmap: every track with its status, so nothing planned reads as shipped and nothing live
-   reads as planned. Status words are fixed: LIVE (in production), TESTNET LIVE (open on a test network), ON REQUEST (quoted per project, people do
-   the work), IN PROGRESS (being built), PLANNED (not started). */
+   reads as planned. Status words are fixed: the four of server/product-state.mjs (a product's is the
+   registry's), and ON REQUEST for work quoted per project and done by people. */
 
-type Status = 'live' | 'testnet' | 'request' | 'progress' | 'planned'
+type Status = ProductState | 'request'
 const PILL: Record<Status, [string, string]> = {
-  live: ['LIVE', 'border-success-line text-green'],
-  testnet: ['TESTNET LIVE', 'border-success-line text-green'],
-  request: ['ON REQUEST', 'border-gold-line text-gold'],
-  progress: ['IN PROGRESS', 'border-gold-line text-gold'],
-  planned: ['PLANNED', 'border-line-strong text-dim'],
+  live: [STATE_WORD.live, 'border-success-line text-green'],
+  launching: [STATE_WORD.launching, 'border-gold-line text-gold'],
+  soon: [STATE_WORD.soon, 'border-line-strong text-dim'],
+  retired: [STATE_WORD.retired, 'border-line-strong text-dim'],
+  request: ['On request', 'border-gold-line text-gold'],
 }
 
 /** The Gully Score's live weights (GET /api/score), the roadmap's own live chart: stage 04 in production. */
@@ -96,15 +97,15 @@ export function Roadmap() {
       eyebrow="MORE · ROADMAP"
       title="Roadmap"
       description="What Gully Labs is building, with an honest status for each track: Morion, our own chain (testnet live, mainnet not live) and Gully Security (the Security Scan, Gully Score and monitors are live; Security Reviews are quoted on request; audits are not offered)."
-      lead="What we are building and where each track stands. LIVE means in production; PLANNED means nothing exists yet. The changelog says when something ships."
+      lead="What we are building and where each track stands. Live: you can use it today. Launching: part of it is open. Soon: only announced. The changelog says when something ships."
       sections={sections}
     >
       <Section id="status" title="Status">
         <div className="flex flex-col gap-2">
-          <Track icon={Layers} title="Morion" status="testnet" to="roadmap" href="https://docs.morionhq.xyz/">
+          <Track icon={Layers} title="Morion" status={PRODUCT_STATE.morion} to="roadmap" href="https://docs.morionhq.xyz/">
             Our own Arbitrum Orbit chain. The testnet is live, with an explorer, a faucet and a bridge. Mainnet is not live.
           </Track>
-          <Track icon={ShieldCheck} title="Gully Security" status="live" to="roadmap" hash="security">
+          <Track icon={ShieldCheck} title="Gully Security" status={PRODUCT_STATE['gully-security']} to="roadmap" hash="security">
             Live: the Security Scan, the Gully Score and contract monitors. Security Reviews are quoted on request. Full audits are planned and not offered.
           </Track>
         </div>
@@ -159,7 +160,7 @@ export function Roadmap() {
           report published with the client’s consent, pinned to the exact commit hash that was reviewed.
         </P>
         <H3>
-          <Stage n="03" status="planned">
+          <Stage n="03" status="soon">
             Smart-contract audits and code audits
           </Stage>
         </H3>
@@ -190,7 +191,7 @@ export function Roadmap() {
           </li>
         </List>
         <H3>
-          <Stage n="05" status="planned">
+          <Stage n="05" status="soon">
             Bug bounty hosting
           </Stage>
         </H3>

@@ -16,9 +16,9 @@ export function usePlans(): [PlansState, () => void] {
   useEffect(() => {
     let alive = true
     fetch('/api/plans')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`The server answered ${r.status}.`))))
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((offer: Offer) => alive && setState({ k: 'ok', offer }))
-      .catch((e: unknown) => alive && setState({ k: 'error', message: e instanceof Error ? e.message : 'The plans could not be read.' }))
+      .catch(() => alive && setState({ k: 'error', message: 'the price list did not load.' }))
     return () => {
       alive = false
     }

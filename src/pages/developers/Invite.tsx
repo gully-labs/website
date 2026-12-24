@@ -42,7 +42,7 @@ export function PendingInvites() {
   return (
     <section aria-label="Workspace invites" className="flex flex-col gap-2" data-testid="pending-invites">
       {list.map((inv) => (
-        <div key={inv.id} className="flex flex-wrap items-center gap-3 rounded-card border border-gold-line bg-[rgba(0,210,255,.06)] px-4 py-3">
+        <div key={inv.id} className="flex flex-wrap items-center gap-3 rounded-card border border-gold-line bg-[var(--color-wash)] px-4 py-3">
           <MailOpen size={18} className="shrink-0 text-gold" aria-hidden />
           <span className="flex min-w-0 flex-[1_1_260px] flex-col">
             <span className="text-[14px]">
@@ -120,7 +120,7 @@ export function InviteLanding({ token, signedIn, connect, connecting, onDone }: 
     <section className={`${panel} mx-auto w-full max-w-[560px] gap-4 border-gold-line p-6 max-[480px]:p-5`} aria-labelledby="invite-title" data-testid="invite-landing">
       <span className="flex items-center gap-2">
         <Users size={18} className="text-gold" aria-hidden />
-        <span className={mono}>WORKSPACE INVITE</span>
+        <span className={mono}>Workspace invite</span>
       </span>
       {s.k === 'loading' ? (
         <div className="flex flex-col gap-3" aria-busy>
@@ -136,7 +136,7 @@ export function InviteLanding({ token, signedIn, connect, connecting, onDone }: 
         <Problem title={s.p.state === 'open' ? 'This workspace is no longer available' : STATE_TEXT[s.p.state].title} text={s.p.state === 'open' ? 'Its owner can no longer use the app.' : STATE_TEXT[s.p.state].text} onClose={dismiss} />
       ) : (
         <>
-          <h2 id="invite-title" className="m-0 font-display text-[30px] leading-[1.05] font-bold uppercase">
+          <h2 id="invite-title" className="m-0 text-[18px] leading-tight font-semibold">
             Join <span className="text-gold">{s.p.workspace.name}</span>
           </h2>
           <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-[14px]">
@@ -155,7 +155,7 @@ export function InviteLanding({ token, signedIn, connect, connecting, onDone }: 
             </dd>
           </dl>
           {err && (
-            <p className="m-0 flex items-start gap-2 rounded-[10px] border border-error-line bg-[rgba(255,138,122,.06)] px-3 py-2 text-[14px] text-error" role="alert">
+            <p className="m-0 flex items-start gap-2 rounded-[10px] border border-error-line bg-error/10 px-3 py-2 text-[14px] text-error" role="alert">
               <AlertTriangle size={16} className="mt-[2px] shrink-0" aria-hidden />
               <span>
                 {err.text}
@@ -189,7 +189,7 @@ export function InviteLanding({ token, signedIn, connect, connecting, onDone }: 
 function Problem({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
   return (
     <>
-      <h2 id="invite-title" className="m-0 flex items-start gap-2 font-display text-[26px] leading-[1.05] font-bold uppercase" role="alert">
+      <h2 id="invite-title" className="m-0 flex items-start gap-2 text-[18px] leading-tight font-semibold" role="alert">
         <AlertTriangle size={22} className="mt-[2px] shrink-0 text-error" aria-hidden /> {title}
       </h2>
       <p className="m-0 text-[14px] leading-[1.6] text-muted">{text}</p>

@@ -109,11 +109,11 @@ export function AskLauncher({ variant = 'header', hideButton = false }: { varian
             data-testid="ask-fab"
             {...held}
             data-product-brand="gullyai"
-            className="pointer-events-auto inline-flex h-11 animate-[gl-fade_.3s_.2s_ease_both] items-center gap-2 rounded-full border border-gold-line bg-surface-deep pr-4 pl-[5px] text-[14px] font-medium text-gold shadow-[0_10px_28px_rgba(0,0,0,.45)] transition-colors hover:border-gold max-[600px]:w-11 max-[600px]:justify-center max-[600px]:px-0 print:hidden"
+            className="pointer-events-auto inline-flex h-11 animate-[gl-fade_.3s_.2s_ease_both] items-center gap-2 rounded-full border border-gold-line bg-surface-deep pr-4 pl-[5px] text-[14px] font-medium text-gold shadow-[0_10px_28px_rgba(0,0,0,.45)] transition-colors hover:border-gold max-[1439px]:w-11 max-[1439px]:justify-center max-[1439px]:px-0 print:hidden"
           >
             <ProductMark product="gullyai" size={32} decorative className="rounded-full" />
-            <span className="max-[600px]:hidden">Ask Zayden</span>
-            <kbd className="rounded-[4px] border border-line-strong px-[5px] font-mono text-[11px] leading-[18px] text-faint max-[600px]:hidden">{shortcut}</kbd>
+            <span className="max-[1439px]:hidden">Ask Zayden</span>
+            <kbd className="rounded-[4px] border border-line-strong px-[5px] font-mono text-[11px] leading-[18px] text-faint max-[1439px]:hidden">{shortcut}</kbd>
           </button>
         ) : (
           <button

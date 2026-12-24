@@ -5,7 +5,7 @@ import { NF, type NumberFormat } from '../../../components/charts/number-formats
 import { LiveStat, type LiveUnit } from '../../../components/live/GlLive'
 import { StatusPill as KitPill, type PillTone } from '../../../components/ui/StatusPill'
 import { ExtLink } from '../ExtLink'
-import { pageTitle, pillSm } from '../styles'
+import { pillSm } from '../styles'
 
 /* The compact header every service page opens with: icon, name, one line on what it is, a live status
    pill, "Docs ↗" and "Public page ↗" (new tabs), and a band of live KPI tiles. A tile whose figure could
@@ -50,18 +50,28 @@ function liveUnit(t: Tile): string | null {
   return t.suffix === ' GB' || t.suffix === ' ms' ? t.suffix.trim() : null
 }
 
+/** Tile labels were written in capitals; the kit writes sentence case. Short all-caps names (IPFS, USD, 429) stay. */
+export const sentence = (l: string) =>
+  /[a-z]/.test(l)
+    ? l
+    : l
+        .split(' ')
+        .map((w, i) => (KEEP.test(w) ? w : i ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase()))
+        .join(' ')
+const KEEP = /^(API|APIS|IPFS|CID|CIDS|USD|USDC|USDT|ETH|BNB|HYPE|GB|MB|TB|URL|DNS|SLA|ID|L2|L3|[\W\d].*)$/
+
 export function KpiTile({ t, i }: { t: Tile; i: number }) {
   const known = typeof t.value === 'number' && Number.isFinite(t.value)
   return (
-    <div className="group relative flex min-w-0 flex-col gap-1 bg-surface px-4 py-3 shadow-[1px_0_0_var(--color-line),0_1px_0_var(--color-line)]" style={{ animation: `gl-rise .4s ${i * 0.04}s ease both` }} data-tile={t.label} title={t.title} tabIndex={t.title ? 0 : undefined}>
-      <span className="font-mono text-[11px] tracking-[1px] [overflow-wrap:anywhere] text-faint">{t.label}</span>
+    <div className="group relative flex min-w-0 flex-col gap-2 bg-surface p-4 shadow-[1px_0_0_var(--color-line),0_1px_0_var(--color-line)]" style={{ animation: `gl-rise .4s ${i * 0.04}s ease both` }} data-tile={t.label} title={t.title} tabIndex={t.title ? 0 : undefined}>
+      <span className="text-[12px] [overflow-wrap:anywhere] text-faint">{sentence(t.label)}</span>
       {known && liveUnit(t) !== null ? (
         // Gully Live UI: the number counts up in the kit's live stat (units it prints itself: $, %, GB, ms, plain).
         <LiveStat bare small value={t.value as number} unit={liveUnit(t) as LiveUnit} />
       ) : known ? (
-        <AnimatedNumber className="font-display text-[26px] leading-none font-bold" style={{ color: t.tone }} value={t.value} format={t.format ?? NF.int} prefix={t.prefix} suffix={t.suffix} countUp />
+        <AnimatedNumber className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em]" style={{ color: t.tone }} value={t.value} format={t.format ?? NF.int} prefix={t.prefix} suffix={t.suffix} countUp />
       ) : (
-        <span className="flex h-[26px] items-center font-mono text-[12px] text-faint">{t.unknown ?? 'not tracked yet'}</span>
+        <span className="flex h-[26px] items-center text-[13px] text-faint">{t.unknown ?? 'not tracked yet'}</span>
       )}
       {t.note && <span className="text-[12px] [overflow-wrap:anywhere] text-muted">{t.note}</span>}
       <span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-gold transition-transform duration-300 group-hover:scale-x-100" />
@@ -69,47 +79,45 @@ export function KpiTile({ t, i }: { t: Tile; i: number }) {
   )
 }
 
-/** The one page header of every app page (G48/X8): icon (or a `logo`), a 20 px title, one line, a status pill,
-    Docs / Public page links and an optional band of live KPI tiles. Everything but icon, title and desc is
-    optional, so Merchant, Keys, Alerts, Billing and Security use the same header; `eyebrow` is a small caps line
-    above the title, `accent` a coloured top edge (a store's brand colour), `children` extra chips after the
-    status pill. */
+/** The one page header of every app page: the kit's page title (gls-page-h, 30 px, the page's own icon or a `logo`), one
+    line, a status chip, Docs / Public page links and an optional band of live KPI tiles. `eyebrow` is a quiet line over
+    the title, `accent` a coloured top edge (a store's own brand colour), `children` extra chips after the status. */
 export function ServiceHeader({ icon: Icon, logo, title, eyebrow, desc, status, tiles, docs, page, actions, accent, children }: { icon: LucideIcon; logo?: ReactNode; title: string; eyebrow?: string; desc?: ReactNode; status?: Status; tiles?: Tile[]; docs?: string; page?: { href: string; label?: string }; actions?: ReactNode; accent?: string | null; children?: ReactNode }) {
   return (
-    <header className="flex flex-col gap-4" data-testid="service-header" style={accent ? { borderTop: `3px solid ${accent}` } : undefined}>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        {logo ?? (
-          <span className="grid size-10 shrink-0 place-items-center rounded-[10px] border border-gold-line bg-[rgba(0,210,255,.06)] text-gold" aria-hidden>
-            <Icon size={18} />
-          </span>
-        )}
-        <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-[2px]">
-          {eyebrow && <span className="font-mono text-[11px] tracking-[1px] text-faint">{eyebrow}</span>}
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className={pageTitle}>{title}</h1>
-            {status && <StatusPill s={status} />}
-            {children}
-          </span>
-          {desc && <p className="m-0 text-[13px] leading-[1.45] text-muted">{desc}</p>}
+    <header className="flex min-w-0 flex-col gap-5" data-testid="service-header" style={accent ? { borderTop: `3px solid ${accent}`, paddingTop: 16 } : undefined}>
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
+        <div className="gls-page-h min-w-0 flex-[1_1_320px]">
+          {eyebrow && <span className="w-full text-[13px] text-faint">{eyebrow}</span>}
+          <h1 className="m-0">
+            {logo ?? <Icon className="gls-i" aria-hidden />}
+            {title}
+          </h1>
+          {(status || children) && (
+            <span className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1">
+              {status && <StatusPill s={status} />}
+              {children}
+            </span>
+          )}
+          {desc && <p className="m-0">{desc}</p>}
         </div>
         {(docs || page || actions) && (
-          <nav aria-label={`${title} links`} className="flex flex-wrap items-center gap-2 max-[600px]:w-full">
+          <nav aria-label={`${title} links`} className="flex flex-wrap items-center gap-2">
             {actions}
             {docs && (
-              <ExtLink href={docs} className={pillSm}>
-                <BookOpen size={14} aria-hidden /> Docs
+              <ExtLink href={docs} arrow={false} className={pillSm}>
+                <BookOpen size={16} aria-hidden /> Docs
               </ExtLink>
             )}
             {page && (
-              <ExtLink href={page.href} className={pillSm}>
-                <Globe size={14} aria-hidden /> {page.label ?? 'Public page'}
+              <ExtLink href={page.href} arrow={false} className={pillSm}>
+                <Globe size={16} aria-hidden /> {page.label ?? 'Public page'}
               </ExtLink>
             )}
           </nav>
         )}
       </div>
       {tiles && tiles.length > 0 && (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,150px),1fr))] overflow-hidden rounded-card border border-line bg-surface" aria-label={`${title}, live figures`} role="group">
+        <div className="gls-pane grid grid-cols-2 overflow-hidden rounded-card border border-line bg-surface min-[700px]:grid-cols-[repeat(auto-fit,minmax(160px,1fr))]" aria-label={`${title}, live figures`} role="group">
           {tiles.map((t, i) => (
             <KpiTile key={t.label} t={t} i={i} />
           ))}
@@ -122,11 +130,11 @@ export function ServiceHeader({ icon: Icon, logo, title, eyebrow, desc, status, 
 /** A titled panel for a service page's body. */
 export function Section({ title, sub, children, className = '', aside }: { title: string; sub?: string; children: ReactNode; className?: string; aside?: ReactNode }) {
   return (
-    <section className={`flex min-w-0 flex-col gap-3 rounded-card border border-line bg-surface p-4 ${className}`} aria-label={title}>
+    <section className={`gls-pane flex min-w-0 flex-col gap-4 rounded-card border border-line bg-surface p-4 ${className}`} aria-label={title}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <span className="flex min-w-0 flex-col gap-[2px]">
           <h2 className="m-0 text-[15px] leading-tight font-semibold text-ink">{title}</h2>
-          {sub && <span className="font-mono text-[11px] text-faint">{sub}</span>}
+          {sub && <span className="text-[12px] text-faint">{sub}</span>}
         </span>
         {aside}
       </div>

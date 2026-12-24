@@ -18,7 +18,7 @@ import { useScan } from './useSecurity'
 import { ExtLink } from '../ExtLink'
 import { StatusPill as KitPill, type PillTone } from '../../../components/ui/StatusPill'
 
-/* One scan in the app: its live progress while it runs (Server-Sent Events), the Gully Pay step while it
+/* One scan in the app: its live progress while it runs (Server-Sent Events), the Tendra step while it
    waits for payment, and the report once done (ReportBody: charts, tools, findings with the draft PoC).
    The header carries Export PDF (the browser's print dialog on a print-styled page), Cancel, and for owners
    and admins the Publish switch (a public, stable URL; indexing is a separate opt-in). */
@@ -56,9 +56,9 @@ export function PayStep({ scan, onPaid }: { scan: ScanView; onPaid: () => void }
     <div className="flex flex-col gap-3" data-testid="pay-step">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-[14px] text-ink-2">
-          {scan.title}: <b className="text-ink">${p.usd}</b> by Gully Pay. The scan starts by itself once the payment is confirmed on chain.
+          {scan.title}: <b className="text-ink">${p.usd}</b> by Tendra. The scan starts by itself once the payment is confirmed on chain.
         </span>
-        <ExtLink href={payHref(p.payUrl)} className="inline-flex min-h-11 items-center gap-1 font-mono text-[12px] text-gold underline-offset-4 hover:underline">
+        <ExtLink href={payHref(p.payUrl)} className="inline-flex min-h-11 items-center gap-1 text-[12px] text-gold tabular-nums underline-offset-4 hover:underline">
           Open the invoice page
         </ExtLink>
       </div>
@@ -159,7 +159,7 @@ export function ScanDetail({ id, canPublish, onBack, backLabel = 'All scans' }: 
                 )}
               </>
             ) : (
-              <span className="ml-auto font-mono text-[11px] text-faint">Only the owner or an admin can publish.</span>
+              <span className="ml-auto text-[12px] text-faint tabular-nums">Only the owner or an admin can publish.</span>
             )}
             {publicUrl && (
               <span className="flex w-full flex-wrap items-center gap-2">

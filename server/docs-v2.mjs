@@ -5,8 +5,10 @@
 // here so the first paint has the whole shell (no layout shift); public/docs-v2/docs-v2.js adds the phone tabs, the
 // palette, copy buttons and the guide's live example tile (RouterHouse volume per day from /api/labs/stats, real data).
 // Styles: public/gully-v2 (byte-identical package) + public/docs-v2/docs-v2.css (tokens only, v2-system check).
+import { readFileSync } from 'node:fs'
 import { docsMap } from './docs-home.mjs'
 import { ANALYTICS } from './corporate.mjs'
+import { STATE_WORD } from './product-state.mjs'
 
 const V2 = '/gully-v2/'
 const M = '/corp/marks/'
@@ -14,8 +16,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c')
 const host = (u) => String(u || '').replace(/^https?:\/\//, '').replace(/\/$/, '')
 const ic = (n, c = '') => `<i data-i="${n}"${c ? ` class="${c}"` : ''}></i>`
-const WORD = { live: 'Live', launching: 'Launching', soon: 'Soon', beta: 'Beta', paused: 'Paused' }
-const TONE = { live: 'good', beta: 'good', paused: 'warn' }
+const WORD = STATE_WORD
+const TONE = { live: 'good' }
 const GROUP = { trade: 'Trade', pay: 'Pay', identity: 'Identity', ai: 'AI', chain: 'Chain', data: 'Data', creators: 'Creators' }
 const markOf = (r, cls = 'sm') => `<span class="mark ${cls}"><img src="${M}${esc(r.mark?.dark ?? 'labs-mark-reversed.svg')}" alt="" width="20" height="20" loading="lazy"></span>`
 
@@ -24,6 +26,28 @@ export const GUIDES = [
   ['/api', 'code', 'API reference', 'The Gully Labs REST API'],
   ['/changelog', 'file-text', 'Changelog', 'What shipped, and when'],
 ]
+
+/** Every page of this docs site and the headings inside it, for the search: read from the index the build writes from the
+    pages themselves (scripts/build-ask-index.mjs), so a new page is found without a list to keep. Pages about retired
+    products, and headings that carry an old product name, are left out. */
+const DOCS_ORIGIN = 'https://docs.gullylabs.xyz'
+let pageItems = null
+export function docsPages() {
+  if (pageItems) return pageItems
+  const { chunks } = JSON.parse(readFileSync(new URL('./data/ask-index.json', import.meta.url), 'utf8'))
+  const old = /holder ?map|deepcore|gully pay|gully rpc|gully chain|\(retired\)/i
+  const at = new Map()
+  for (const c of chunks) {
+    if (c.source !== 'Docs' || !c.url.startsWith(`${DOCS_ORIGIN}/`)) continue
+    const href = c.url.slice(DOCS_ORIGIN.length)
+    const [page, hash] = href.split('#')
+    if (page === '/' || old.test(c.title)) continue
+    if (!at.has(page) && !hash) at.set(page, { group: 'Pages', label: c.title, icon: 'file-text', href: page, hint: '' })
+    if (hash && c.section && !old.test(c.section)) at.set(href, { group: 'On a page', label: c.section, icon: 'file-text', href, hint: c.title, deep: true })
+  }
+  const all = [...at.values()]
+  return (pageItems = [...all.filter((x) => !x.deep), ...all.filter((x) => x.deep)])
+}
 
 /** Sidebar items (the same list feeds the phone menu and the palette). */
 function items(map, on) {
@@ -70,8 +94,10 @@ const bootOf = (list, on) => ({
   on,
   tabs: [{ label: 'Start', icon: 'rocket', href: '/', on: on === 'home' }, { label: 'UI kit', icon: 'boxes', href: '/ui-kit', on: on === 'ui-kit' }, { label: 'Status', icon: 'activity', href: 'https://status.gullylabs.xyz/' }, { label: 'More', menu: true }],
   items: list,
-  palette: list.flatMap((x) => (x.group ? x.children.map((c) => ({ group: x.group, label: c.label, icon: c.icon, mark: c.mark, href: c.href, hint: c.ext ? host(c.href) : '' })) : [{ group: 'Docs', label: x.label, icon: x.icon, href: x.href }])),
+  palette: withPages(list.flatMap((x) => (x.group ? x.children.map((c) => ({ group: x.group, label: c.label, icon: c.icon, mark: c.mark, href: c.href, hint: c.ext ? host(c.href) : '' })) : [{ group: 'Docs', label: x.label, icon: x.icon, href: x.href }]))),
 })
+/** The menu's own rows first, then every page it does not already name. */
+const withPages = (rows) => [...rows, ...docsPages().filter((p) => !rows.some((r) => r.href === p.href))]
 
 /** docs.gullylabs.xyz home. `map` is injectable for tests. */
 export function renderDocsHomeV2(head, { map = docsMap(), analytics = true } = {}) {

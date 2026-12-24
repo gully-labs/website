@@ -58,7 +58,8 @@ export const SCREENS = [
   { key: 'ask', path: '/ask' },
   { key: 'terms', path: '/terms' },
   { key: 'downloads', path: '/downloads' },
-  { key: 'explain', path: '/explain' },
+  // The explainer moved to Zayden's own page (UX audit 2026-12-24, L30, #302): same rule as holders.
+  { key: 'explain', path: '/explain', moved: 'https://askzayden.xyz/explain' },
   { key: 'ai-tools', path: '/ai-tools' },
   // Gully Labs docs on Design System v2 (2026-12-21, #257): the docs.gullylabs.xyz home and the UI kit guide, drawn
   // through their /preview/ paths so the gate reaches them on the main host.

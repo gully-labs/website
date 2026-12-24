@@ -105,7 +105,7 @@ const service = (hub, key) => (hub?.services ?? []).find((s) => s.key === key)
      down      every probe is confirmed down by the status source (state "down")
      coming    the surface is still being set up
      reading   the status source could not be read, or a probe missed one round: neutral, never red            ---- */
-export const STATUS_WORD = { live: 'Live', degraded: 'Degraded', down: 'Down', coming: 'Coming online', reading: 'Checking' }
+export const STATUS_WORD = { live: 'Live', degraded: 'Degraded', down: 'Down', coming: 'Soon', reading: 'Checking' }
 /** One probe's state. Answers from before `state` existed carry only `up`. A state this code does not know is unknown. */
 export const probeState = (s) => {
   if (!s) return 'unknown'
@@ -120,7 +120,7 @@ export function chipOf(hub, keys) {
   if (!hub || !Array.isArray(hub.services)) return out('reading', 'status not available right now')
   const svcs = hub.services.filter((s) => keys.includes(s.key))
   const real = svcs.filter((s) => probeState(s) !== 'coming')
-  if (!real.length) return svcs.length ? out('coming', 'being set up') : out('reading', 'status not available right now')
+  if (!real.length) return svcs.length ? out('coming', 'not open yet', { word: svcs[0].stage ?? STATUS_WORD.coming }) : out('reading', 'status not available right now')
   const up = real.filter((s) => probeState(s) === 'up')
   const down = real.filter((s) => probeState(s) === 'down')
   const times = up.map((s) => num(s.ms)).filter((m) => m != null)
@@ -208,8 +208,8 @@ function curve(a, b, c, k = 18) {
   return `M${a[0]} ${a[1]} Q${(mx + (dx / d) * k).toFixed(1)} ${(my + (dy / d) * k).toFixed(1)} ${b[0]} ${b[1]}`
 }
 
-/** Tag and one-line metric per node, from the live sources. `stages`: each product's stage (Live, Testnet, Open beta,
-    Coming online); a service that is down says so whatever its stage. An unreadable source is a dash, never a zero.
+/** Tag and one-line metric per node, from the live sources. `stages`: each product's state word from the registry (Live,
+    Launching, Soon: server/product-state.mjs); a service that is down says so whatever its stage. An unreadable source is a dash, never a zero.
     A Testnet product has no metric: its stage word is all this site says. `facts`: fixed lines read by the server
     (Gully Core: how many mainnets the manifest lists as live). */
 export function mapNodes({ hub, products, live, stages = {}, facts = {} }) {
@@ -238,8 +238,9 @@ export function mapNodes({ hub, products, live, stages = {}, facts = {} }) {
   for (const k of Object.keys(metric)) {
     const st = stateOf(hub, keys[k])
     const stage = k === 'ai' && apiUp ? 'Live' : stages[k] ?? 'Live'
-    const down = st === 'down' && stage !== 'Coming online'
-    out[k] = { tag: down ? STATUS_WORD.down : stage, cls: down ? 'down' : /coming/i.test(stage) ? 'soon' : /live/i.test(stage) ? 'live' : 'beta', metric: /test\s?net/i.test(stage) ? '' : metric[k], up: st === 'live', soon: /coming/i.test(stage) }
+    const later = /^(soon|launching)$/i.test(stage)
+    const down = st === 'down' && !later
+    out[k] = { tag: down ? STATUS_WORD.down : stage, cls: down ? 'down' : later ? 'soon' : /live/i.test(stage) ? 'live' : 'beta', metric: /test\s?net/i.test(stage) ? '' : metric[k], up: st === 'live', soon: later }
   }
   return out
 }
@@ -265,7 +266,7 @@ export function constellation(layout, nodes, data) {
 }
 
 /** One cell of a board: filled when the surface answers, red only when the status source says it is down. */
-const CELL = { up: ['up', 'answering'], down: ['off', 'down'], coming: ['soon', 'coming online'], unknown: ['chk', 'being checked again'] }
+const CELL = { up: ['up', 'answering'], down: ['off', 'down'], coming: ['soon', 'not open yet'], unknown: ['chk', 'being checked again'] }
 const cell = (s) => `<i class="c ${CELL[probeState(s)][0]}" title="${s.name}: ${CELL[probeState(s)][1]}"></i>`
 
 /** The hero's board: one cell per public surface, and the figures across them. */

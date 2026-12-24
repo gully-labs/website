@@ -6,7 +6,7 @@ import { createConfig, http } from 'wagmi'
 import { arbitrum, arbitrumSepolia, avalanche, base, bsc, mainnet, optimism, polygon } from 'wagmi/chains'
 import { APP_URL } from '../../site-host'
 
-/* The wallet set-up shared by sign-in (WalletSignIn) and Gully Pay checkout (components/pay/PayWallet). Both are lazy chunks;
+/* The wallet set-up shared by sign-in (WalletSignIn) and Tendra checkout (components/pay/PayWallet). Both are lazy chunks;
    this module loads with whichever is needed first and never with the site or the dashboard itself.
    Injected wallets (any EIP-6963 browser wallet) and Coinbase Wallet need no configuration;
    WalletConnect wallets appear only when VITE_WALLETCONNECT_PROJECT_ID is set at build time. */
@@ -33,7 +33,7 @@ const connectors = connectorsForWallets(
 )
 
 export const wagmiConfig = createConfig({
-  // Every Gully Pay chain (server/payments.mjs CHAINS) plus Robinhood Chain for the tracker, and Arbitrum Sepolia for
+  // Every Tendra chain (server/payments.mjs CHAINS) plus Robinhood Chain for the tracker, and Arbitrum Sepolia for
   // the chain launch wizard (testnet only; no payment or sign-in uses it).
   chains: [mainnet, base, bsc, arbitrum, optimism, polygon, avalanche, robinhood, arbitrumSepolia],
   connectors,
@@ -44,10 +44,10 @@ export const wagmiConfig = createConfig({
 export const queryClient = new QueryClient()
 
 export const walletTheme: Theme = (() => {
-  const t = darkTheme({ accentColor: '#6f8ddf', accentColorForeground: '#0c0f16', borderRadius: 'small', overlayBlur: 'small' })
+  const t = darkTheme({ accentColor: '#6F8DDF', accentColorForeground: '#0c0f16', borderRadius: 'small', overlayBlur: 'small' })
   return {
     ...t,
-    colors: { ...t.colors, modalBackground: '#11151e', modalBorder: '#181630', profileForeground: '#0a0914', generalBorder: '#242140', actionButtonSecondaryBackground: '#110f22', menuItemBackground: '#110f22', modalText: '#ffffff', modalTextSecondary: '#a3a8c3', closeButtonBackground: '#110f22', closeButton: '#a3a8c3' },
+    colors: { ...t.colors, modalBackground: '#11151e', modalBorder: '#181630', profileForeground: '#0a0914', generalBorder: '#242140', actionButtonSecondaryBackground: '#110f22', menuItemBackground: '#110f22', modalText: '#ffffff', modalTextSecondary: '#9CA6BC', closeButtonBackground: '#110f22', closeButton: '#9CA6BC' },
     fonts: { body: "'Hanken Grotesk', sans-serif" },
   }
 })()

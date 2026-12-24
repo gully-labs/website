@@ -993,9 +993,9 @@ export const features: Feature[] = [
   {
     id: "ecosystem-page",
     product: "Ecosystem",
-    name: "Ecosystem and partners pages",
+    name: "Ecosystem page",
     status: "live",
-    summary: "Public pages that list the third-party data and infrastructure Gully Labs relies on, and what launchpads, wallets, explorers and chains get from a partnership.",
+    summary: "A public page that lists the third-party data and infrastructure Gully Labs relies on, and lets a launchpad ask to be listed.",
     facts: [
       "Every integration on /ecosystem names the file that proves it (src/content/ecosystem.ts); plans are not listed as integrations.",
       "GET /api/ecosystem returns the chains and the launchpad registry; POST /api/ecosystem/submissions stores a \"List your launchpad\" request, rate limited and with a honeypot.",
@@ -1006,7 +1006,7 @@ export const features: Feature[] = [
       "website:server/ecosystem.mjs",
       "website:src/content/ecosystem.ts",
       "website:src/pages/Ecosystem.tsx",
-      "website:src/pages/Partners.tsx"
+      "website:src/pages/ecosystem/Forms.tsx"
     ]
   },
   {

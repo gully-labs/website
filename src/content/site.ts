@@ -92,7 +92,7 @@ export const companyNav: NavGroup = {
     { label: 'Services', desc: 'Contracts to launch, built with you', to: '/services', icon: Layers, match: ['/services'] },
     { label: 'About', desc: 'Who we are and how we work', to: '/about', icon: Info, match: ['/about'] },
     { label: 'Ecosystem', desc: 'Our projects, live, and what we integrate with', to: '/ecosystem', icon: Globe, match: ['/ecosystem'] },
-    { label: 'Partners', desc: 'Holder Map, SDK and webhooks for launchpads, wallets and chains', to: '/partners', icon: Handshake, match: ['/partners'] },
+    { label: 'Partners', desc: 'For launchpads, wallets and chains', href: 'https://askzayden.xyz/partners', icon: Handshake, newTab: true },
     { label: 'Blog', desc: 'Releases and write-ups', href: 'https://blog.gullylabs.xyz', icon: Newspaper, newTab: true },
     { label: 'Contact', desc: 'Start a project with us', action: 'contact', icon: Mail },
   ],

@@ -7,7 +7,7 @@ import type { ProductKey } from '../../../console/ui'
    SIDEBAR       the ten pages the sidebar lists, each with a Lucide icon: Overview, Activity, Chains, IPFS, Analytics,
                  Services, Keys, Billing, Team, Settings. Nothing else is listed there: every one is a service Gully
                  Labs itself sells or runs from this account (Create a chain, Gully IPFS, Gully Analytics, development
-                 services, the Gully Labs API, billing through Gully Pay). The other Gully products live in their own
+                 services, the Gully Labs API, billing through Tendra). The other Gully products live in their own
                  apps and on gullylabs.xyz/products (PRODUCTS_URL, one link in the sidebar footer).
    REMOVED_TABS  pages this app used to have and does not any more: the Products launcher and the HolderMaps / Gully
                  Security tools (Tracker, Alerts, Gully Score, Widgets, Telegram). Their hashes keep working: the app
@@ -38,7 +38,7 @@ export const SIDEBAR: { id: SidebarTab; label: string; icon: LucideIcon }[] = [
 ]
 export const HUB_NAV_IDS = 'overview,activity,chains,ipfs,analytics,services,keys,billing,team,settings'
 
-/** The phone tab bar (under 860px): four pages and "More". */
+/** The phone tab bar (under 1100px): four pages and "Menu". */
 export const TAB_BAR_IDS: SidebarTab[] = ['overview', 'activity', 'analytics', 'billing']
 
 /** Every other Gully project, on the web (gullylabs.xyz/projects since 2026-11-20). The one link to them this app keeps (the sidebar footer). */
@@ -68,9 +68,9 @@ export const isRemovedTab = (id: string): id is RemovedTab => REMOVED_TABS.some(
 export type HandoffTab = 'chain' | 'pay' | 'rpc' | 'holders' | 'security' | 'studio'
 export const HANDOFF_TABS: { id: HandoffTab; label: string; icon: LucideIcon; product: ProductKey; href: string }[] = [
   { id: 'chain', label: 'Morion', icon: Network, product: 'chain', href: 'https://morionhq.xyz' },
-  { id: 'pay', label: 'Gully Pay', icon: CircleDollarSign, product: 'pay', href: 'https://tendrahq.xyz' },
+  { id: 'pay', label: 'Tendra', icon: CircleDollarSign, product: 'pay', href: 'https://tendrahq.xyz' },
   { id: 'rpc', label: 'Railhaus', icon: Server, product: 'rpc', href: 'https://app.railhaus.xyz' },
-  { id: 'holders', label: 'Holder Map', icon: ScanSearch, product: 'holders', href: 'https://askzayden.xyz/x/holders' },
+  { id: 'holders', label: 'Zayden holder maps', icon: ScanSearch, product: 'holders', href: 'https://askzayden.xyz/x/holders' },
   { id: 'security', label: 'Gully Security', icon: ShieldCheck, product: 'security', href: 'https://gullysecurity.xyz' },
   { id: 'studio', label: 'ICEKUT', icon: Gamepad2, product: 'studio', href: 'https://icekut.xyz' },
 ]

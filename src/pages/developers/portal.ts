@@ -30,7 +30,7 @@ export const ROLE_TEXT: Record<Role, string> = {
 export const APP_NAME = 'Gully Labs App'
 /** The app's home title; the server sends the same one (server/seo.mjs APP_TITLE). */
 export const APP_TITLE = `${APP_NAME} · chains, IPFS, analytics, keys, billing`
-export const APP_DESCRIPTION = 'Your Gully Labs account: order a chain, follow Gully IPFS, run Gully Analytics on your sites, request development work, create API keys and pay through Gully Pay, with your team in one workspace.'
+export const APP_DESCRIPTION = 'Your Gully Labs account: order a chain, follow Gully IPFS, run Gully Analytics on your sites, request development work, create API keys and pay through Tendra, with your team in one workspace.'
 
 export const MEMBER_ROLES: MemberRole[] = ['admin', 'developer', 'billing', 'viewer']
 

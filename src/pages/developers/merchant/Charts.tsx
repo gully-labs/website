@@ -1,13 +1,13 @@
 import { Activity, BadgeDollarSign, Percent, Receipt } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatedNumber } from '../../../components/charts/AnimatedNumber'
-import { GhostChart } from '../../../components/charts/GhostChart'
 import { ChartBox } from '../../../components/charts/ChartSkeleton'
 import { EChart } from '../../../components/charts/EChart'
 import { alpha, axisTooltip, barsPreset, C, itemTooltip, livePoint, PALETTE, ringPreset, tipHtml } from '../../../components/charts/chartPresets'
 import { NF } from '../../../components/charts/number-formats'
 import { ChainLogo } from '../../../components/logos/ChainLogo'
 import { TokenLogo } from '../../../components/logos/TokenLogo'
+import { QuietEmpty } from '../kit'
 import { usePoll } from '../poll'
 import { chip, label } from '../styles'
 import { KpiRow, KpiTile, RefreshChip, Unknown } from '../ui'
@@ -17,13 +17,13 @@ import { Section } from './parts'
 /* The store's payments dashboard: KPIs (volume, count, average ticket, conversion opened -> paid) in one row,
    volume per day stacked by chain with payments per day under it, the asset mix and the top links. Live from
    GET /api/developer/merchant/stats, re-read every 30 s (a failed refresh keeps the last figures and says so);
-   charts animate in on view and glide on refresh. With no payment yet the charts are ghosted placeholders
+   charts animate in on view and glide on refresh. With no payment yet one quiet line stands in for the charts
    ("Your payments will draw here"), never flat zeros or a $0 ring; a figure the server cannot give shows
    as "—" with a tooltip, never 0. */
 
 const RANGES = ['30d', '90d', '365d'] as const
 type Range = (typeof RANGES)[number]
-const CHAIN_COLOR: Record<string, string> = { Base: '#6f8ddf', Ethereum: '#9578e8', 'BNB Chain': '#6f8ddf', Arbitrum: '#20a0c4', 'OP Mainnet': '#ff8a7a', Polygon: '#9578e8', Avalanche: '#ff8a7a' }
+const CHAIN_COLOR: Record<string, string> = { Base: '#6F8DDF', Ethereum: '#E24D8B', 'BNB Chain': '#6F8DDF', Arbitrum: '#00A888', 'OP Mainnet': '#FF8A7A', Polygon: '#E24D8B', Avalanche: '#FF8A7A' }
 const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 
 export function PaymentsDashboard({ refreshKey, children }: { refreshKey: number; children?: React.ReactNode }) {
@@ -135,9 +135,9 @@ export function PaymentsDashboard({ refreshKey, children }: { refreshKey: number
         </KpiTile>
       </KpiRow>
       {none ? (
-        <GhostChart height={110} variant="bars" badge={false} label="Your payments will draw here">
+        <QuietEmpty title="Your payments will draw here">
           <span className="max-w-[440px] text-[13px] text-muted">Volume per day by chain, payments per day and the asset mix appear within seconds of your first confirmed payment.</span>
-        </GhostChart>
+        </QuietEmpty>
       ) : (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-1">
@@ -153,12 +153,12 @@ export function PaymentsDashboard({ refreshKey, children }: { refreshKey: number
                 <span className="pointer-events-none absolute inset-0 grid place-items-center text-center">
                   <span className="flex flex-col items-center">
                     <span className="font-display text-[20px] font-extrabold text-ink">{usd(t?.volumeUsd)}</span>
-                    <span className="font-mono text-[11px] text-faint">{data?.range}</span>
+                    <span className="text-[12px] text-faint tabular-nums">{data?.range}</span>
                   </span>
                 </span>
               </EChart>
             ) : data ? (
-              <GhostChart height={170} variant="ring" label="No volume in this range" />
+              <QuietEmpty small title="No volume in this range" />
             ) : (
               <ChartBox height={170} variant="ring" state={failed ? 'error' : 'loading'} />
             )}

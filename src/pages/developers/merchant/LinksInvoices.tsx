@@ -216,7 +216,7 @@ function NewInvoice({ view, onDone }: { view: MerchantView; onDone: () => void }
           <input className={input} value={number} onChange={(e) => setNumber(e.target.value)} maxLength={32} placeholder="INV-0001" />
         </Field>
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-5">
         <span className="text-[12px] text-dim">Line items</span>
         {items.map((it, i) => (
           <div key={i} className="grid grid-cols-[minmax(0,1fr)_72px_110px_44px] gap-2 max-[520px]:grid-cols-[minmax(0,1fr)_60px_90px_44px]">
@@ -294,7 +294,7 @@ export function InvoicesSection({ view, reload }: { view: MerchantView; reload: 
         {view.invoices.map((i) => (
           <li key={i.id} className="flex min-w-0 flex-col gap-2 rounded-[12px] border border-line bg-bg p-3 transition-colors hover:border-line-strong">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="font-mono text-[12px] text-faint">{i.number}</span>
+              <span className="text-[12px] text-faint tabular-nums">{i.number}</span>
               <b className="min-w-0 flex-1 truncate text-[15px] text-ink">{i.title}</b>
               <span className="font-mono text-[13px] text-gold">${i.usd}</span>
               <StatusPill state={i.overdue ? 'overdue' : i.status} />

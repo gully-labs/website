@@ -49,7 +49,7 @@ export function FeesSection({ view }: { view: MerchantView }) {
       </KpiRow>
       <div className="flex flex-col gap-1">
         <span className="h-[4px] overflow-hidden rounded-full bg-grid" role="meter" aria-valuemin={0} aria-valuemax={f.freeUsd} aria-valuenow={f.freeUsd - f.freeLeftUsd} aria-label="Free allowance used">
-          <span className="block h-full origin-left rounded-full bg-gold transition-[width] duration-700" style={{ width: `${Math.round(used * 100)}%`, animation: 'gl-grow-x .8s cubic-bezier(.2,.8,.2,1) both' }} />
+          <span className="block h-full origin-left rounded-btn bg-gold transition-[width] duration-700" style={{ width: `${Math.round(used * 100)}%`, animation: 'gl-grow-x .8s cubic-bezier(.2,.8,.2,1) both' }} />
         </span>
         <span className={mono}>
           How fees were taken: {usd(f.collectedUsd)} on chain at payment time ({f.collectedPayments} payment{f.collectedPayments === 1 ? '' : 's'}) · {usd(f.billedUsd)} on statements · {usd(f.unbilledUsd)} not billed yet
@@ -61,20 +61,20 @@ export function FeesSection({ view }: { view: MerchantView }) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[620px] border-collapse text-[13px]">
             <thead>
-              <tr className="border-b border-line text-left font-mono text-[11px] tracking-[1px] text-faint">
-                <th className="py-2 pr-3 font-medium">STATEMENT</th>
-                <th className="py-2 pr-3 font-medium">ISSUED</th>
-                <th className="py-2 pr-3 font-medium">DUE</th>
-                <th className="py-2 pr-3 font-medium">VOLUME</th>
-                <th className="py-2 pr-3 font-medium">FEE</th>
-                <th className="py-2 pr-3 font-medium">STATE</th>
+              <tr className="border-b border-line text-left text-[12px] text-faint">
+                <th className="py-2 pr-3 font-medium">Statement</th>
+                <th className="py-2 pr-3 font-medium">Issued</th>
+                <th className="py-2 pr-3 font-medium">Due</th>
+                <th className="py-2 pr-3 font-medium">Volume</th>
+                <th className="py-2 pr-3 font-medium">Fee</th>
+                <th className="py-2 pr-3 font-medium">State</th>
                 <th className="py-2 font-medium" />
               </tr>
             </thead>
             <tbody>
               {f.statements.map((s) => (
                 <tr key={s.id} className="border-b border-line last:border-0">
-                  <td className="py-2 pr-3 font-mono text-[12px] text-ink-2">{s.number}</td>
+                  <td className="py-2 pr-3 text-[12px] text-ink-2 tabular-nums">{s.number}</td>
                   <td className="py-2 pr-3 text-muted">{fmtDay(s.issuedAt)}</td>
                   <td className="py-2 pr-3 text-muted">{fmtDay(s.dueAt)}</td>
                   <td className="py-2 pr-3 font-mono text-ink-2">
@@ -153,7 +153,7 @@ export function WebhooksSection({ view, reload }: { view: MerchantView; reload: 
         )}
       </form>
       {secret && (
-        <div className="flex flex-wrap items-center gap-3 rounded-input border border-gold-line bg-[rgba(0,210,255,.06)] px-4 py-3" role="status">
+        <div className="flex flex-wrap items-center gap-3 rounded-input border border-gold-line bg-[var(--color-wash)] px-4 py-3" role="status">
           <span className="text-[13px] text-ink-2">Signing secret, shown once:</span>
           <code className="min-w-0 flex-1 font-mono text-[12px] break-all text-ink">{secret}</code>
           <button type="button" className={pillSm} onClick={() => copyWithToast(secret, 'Secret')}>
@@ -170,19 +170,19 @@ export function WebhooksSection({ view, reload }: { view: MerchantView; reload: 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[620px] border-collapse text-[13px]">
             <thead>
-              <tr className="border-b border-line text-left font-mono text-[11px] tracking-[1px] text-faint">
-                <th className="py-2 pr-3 font-medium">EVENT</th>
-                <th className="py-2 pr-3 font-medium">STATE</th>
-                <th className="py-2 pr-3 font-medium">ATTEMPTS</th>
-                <th className="py-2 pr-3 font-medium">LAST ANSWER</th>
-                <th className="py-2 pr-3 font-medium">WHEN</th>
+              <tr className="border-b border-line text-left text-[12px] text-faint">
+                <th className="py-2 pr-3 font-medium">Event</th>
+                <th className="py-2 pr-3 font-medium">State</th>
+                <th className="py-2 pr-3 font-medium">Attempts</th>
+                <th className="py-2 pr-3 font-medium">Last answer</th>
+                <th className="py-2 pr-3 font-medium">When</th>
                 <th className="py-2 font-medium" />
               </tr>
             </thead>
             <tbody>
               {view.deliveries.map((d) => (
                 <tr key={d.id} className="border-b border-line last:border-0">
-                  <td className="py-2 pr-3 font-mono text-[12px] text-ink-2">
+                  <td className="py-2 pr-3 text-[12px] text-ink-2 tabular-nums">
                     {d.type}
                     {d.redeliveryOf ? ' (redelivery)' : ''}
                   </td>
@@ -192,7 +192,7 @@ export function WebhooksSection({ view, reload }: { view: MerchantView; reload: 
                   <td className="py-2 pr-3 font-mono text-muted">
                     {d.attempts}/{d.maxAttempts}
                   </td>
-                  <td className="py-2 pr-3 font-mono text-[12px] text-muted">{d.last ? (d.last.status ?? d.last.error ?? '—') : '—'}</td>
+                  <td className="py-2 pr-3 text-[12px] text-muted tabular-nums">{d.last ? (d.last.status ?? d.last.error ?? '—') : '—'}</td>
                   <td className="py-2 pr-3 text-muted">{fmtWhen(d.createdAt)}</td>
                   <td className="py-2 text-right">
                     {can && !d.test && d.state !== 'pending' && (

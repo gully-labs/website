@@ -1,4 +1,4 @@
-import { Activity, ArrowUpRight } from 'lucide-react'
+import { Activity, ArrowUpRight, Fingerprint, LayoutDashboard, Map as MapIcon, Radio, type LucideIcon } from 'lucide-react'
 import { LiveChart, LiveStat, type LivePoint, type LiveUnit } from '../../components/live/GlLive'
 import { hubState, type HubBody } from '../../console/live'
 import { SITE_URL } from '../../site-host'
@@ -7,6 +7,7 @@ import type { HubLive } from '../hub/hubData'
 import { ExtLink } from './ExtLink'
 import { usePoll } from './poll'
 import { mono, panel, panelTitle } from './styles'
+import { Lit } from './kit'
 
 /* The public Overview of the Gully Labs App (owner, 2026-11-09: every Gully app is public by default; read views work
    signed out, the wallet or Oriden is asked at the action). Signed out, app.gullylabs.xyz shows what is public about
@@ -20,7 +21,7 @@ import { mono, panel, panelTitle } from './styles'
 const hourMs = (t: string | number) => (typeof t === 'number' ? (t < 1e12 ? t * 1000 : t) : Date.parse(t))
 const fmt = (n: number) => n.toLocaleString('en-US')
 const DOT: Record<ReturnType<typeof hubState>, string> = { up: 'bg-green', down: 'bg-error', coming: 'bg-faint', reading: 'bg-line-strong' }
-const WORD: Record<ReturnType<typeof hubState>, string> = { up: 'answering', down: 'not answering', coming: 'coming online', reading: 'reading' }
+const WORD: Record<ReturnType<typeof hubState>, string> = { up: 'answering', down: 'not answering', coming: 'not open yet', reading: 'reading' }
 
 /** The services Gully Labs itself runs, in the hub's order (group "labs"), one row each with its live state. */
 function Services({ hub }: { hub: HubBody | null }) {
@@ -32,7 +33,7 @@ function Services({ hub }: { hub: HubBody | null }) {
           Gully Labs services
         </h2>
         <ExtLink href={`${SITE_URL}/status`} className={`${mono} inline-flex min-h-11 items-center gap-1 text-faint hover:text-ink`}>
-          every surface
+          All of them
         </ExtLink>
       </div>
       {!hub && <p className={`m-0 ${mono}`}>Reading the live status…</p>}
@@ -45,7 +46,7 @@ function Services({ hub }: { hub: HubBody | null }) {
                 <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-3 rounded-[10px] px-2 text-[14px] text-ink hover:bg-surface-hover">
                   <span className={`inline-block h-[8px] w-[8px] shrink-0 rounded-full ${DOT[st]}`} aria-hidden />
                   <span className="min-w-0 flex-1 truncate">{s.name}</span>
-                  <span className={`${mono} shrink-0`}>{st === 'up' && typeof s.ms === 'number' ? `${fmt(s.ms)} ms` : WORD[st]}</span>
+                  <span className={`${mono} shrink-0`}>{st === 'up' && typeof s.ms === 'number' ? `${fmt(s.ms)} ms` : st === 'coming' ? (s.stage ?? 'Soon') : WORD[st]}</span>
                   <ArrowUpRight size={14} className="shrink-0 text-faint" aria-hidden />
                   <span className="sr-only">(opens in a new tab)</span>
                 </a>
@@ -58,13 +59,15 @@ function Services({ hub }: { hub: HubBody | null }) {
   )
 }
 
-function Tile({ label, value, note, spark, loading, unit = 'plain' }: { label: string; value: number | null; note: string; spark?: number[]; loading: boolean; unit?: LiveUnit }) {
+function Tile({ icon: Icon, label, value, note, spark, loading, unit = 'plain' }: { icon: LucideIcon; label: string; value: number | null; note: string; spark?: number[]; loading: boolean; unit?: LiveUnit }) {
   return (
-    <div className={`${panel} gap-1`}>
-      <span className={mono}>{label}</span>
+    <Lit value={value} className={`${panel} gap-2`}>
+      <span className="flex items-center gap-2 text-[13px] font-medium text-muted">
+        <Icon size={16} className="text-gold" aria-hidden /> {label}
+      </span>
       <LiveStat value={value} unit={unit} spark={spark} live loading={loading} bare />
       <span className="text-[12px] leading-[1.4] text-faint">{note}</span>
-    </div>
+    </Lit>
   )
 }
 
@@ -80,26 +83,26 @@ export function PublicOverview() {
   const scans = prod.data?.security ?? null
   const loading = { hub: !hub.data && !hub.error && !hub.timedOut, prod: !prod.data && !prod.error && !prod.timedOut, live: !live.data && !live.error && !live.timedOut }
   return (
-    <div className="flex min-w-0 flex-col gap-4" data-testid="public-overview">
-      <div>
-        <span className={mono}>GULLY LABS APP · PUBLIC OVERVIEW</span>
-        <h1 className="m-0 mt-1 text-[24px] leading-[1.15] font-bold text-ink">What is running right now</h1>
-        <p className="m-0 mt-1 max-w-[560px] text-[14px] leading-[1.5] text-muted">
-          Every figure is read live from the Gully Labs services; a source that cannot be read says so. Sign in to see your own keys, usage, billing and team.
-        </p>
+    <div className="flex min-w-0 flex-col gap-5" data-testid="public-overview">
+      <header className="gls-page-h">
+        <h1 className="m-0">
+          <LayoutDashboard className="gls-i" aria-hidden />
+          What is running right now
+        </h1>
+        <p className="m-0">Read live from the Gully Labs services. Sign in for your own keys, usage, billing and team.</p>
+      </header>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="public-kpis">
+        <Tile icon={Radio} label="Services answering" value={up !== null && svcs.length ? Math.round((up / svcs.length) * 1000) / 10 : null} unit="percent" note={hub.data ? `${up} of ${svcs.length} services, checked each minute` : hub.error ? 'Status unreadable right now' : 'Reading…'} loading={loading.hub} />
+        <Tile icon={Fingerprint} label="Oriden sign-ins" value={live.data?.id?.signins24h ?? null} note={live.data?.id ? 'last 24 hours, every app' : live.error ? 'Oriden stats unreadable right now' : 'Reading…'} spark={(live.data?.id?.hourly ?? []).slice(-12).map((h) => h.n)} loading={loading.live} />
+        <Tile icon={MapIcon} label="Holder maps today" value={maps ? maps.today : null} note={maps ? `${fmt(maps.tokens)} tokens mapped today` : prod.error ? 'Map counter unreadable right now' : 'Reading…'} spark={maps?.daily.slice(-12).map((d) => d.maps)} loading={loading.prod} />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="public-kpis">
-        <Tile label="SURFACES ANSWERING" value={up !== null && svcs.length ? Math.round((up / svcs.length) * 1000) / 10 : null} unit="percent" note={hub.data ? `${up} of ${svcs.length} surfaces, checked each minute` : hub.error ? 'Status unreadable right now' : 'Reading…'} loading={loading.hub} />
-        <Tile label="ORIDEN SIGN-INS" value={live.data?.id?.signins24h ?? null} note={live.data?.id ? 'last 24 hours, every app' : live.error ? 'Oriden stats unreadable right now' : 'Reading…'} spark={(live.data?.id?.hourly ?? []).slice(-12).map((h) => h.n)} loading={loading.live} />
-        <Tile label="HOLDER MAPS TODAY" value={maps ? maps.today : null} note={maps ? `${fmt(maps.tokens)} tokens mapped today` : prod.error ? 'Map counter unreadable right now' : 'Reading…'} spark={maps?.daily.slice(-12).map((d) => d.maps)} loading={loading.prod} />
-      </div>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <section className={panel} aria-labelledby="pub-maps">
           <h2 id="pub-maps" className={panelTitle}>
             Holder maps opened per day
           </h2>
           <LiveChart series={mapsDaily} kind="bars" unit="plain" height={160} empty={prod.error ? 'The map counter did not answer' : 'No maps opened yet'} loading={loading.prod} label="Holder maps opened per day" />
-          <span className={mono}>Holder Map public counter</span>
+          <span className={mono}>Zayden holder map counter</span>
         </section>
         <section className={panel} aria-labelledby="pub-id">
           <h2 id="pub-id" className={panelTitle}>
@@ -118,7 +121,7 @@ export function PublicOverview() {
       )}
       <p className="m-0 text-[13px] leading-[1.5] text-muted">
         The other Gully products live in their own apps:{' '}
-        <ExtLink href={`${SITE_URL}/products`} className="text-ink underline underline-offset-2 hover:text-gold">
+        <ExtLink href={`${SITE_URL}/products`} arrow={false} className="text-ink underline underline-offset-2 hover:text-gold">
           every product
         </ExtLink>
         .
