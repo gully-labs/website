@@ -266,7 +266,9 @@ test('the landing sells in order: promise, the app, free tools, Zayden, prices, 
   const tools = html.slice(html.indexOf('id="tools"'), html.indexOf('id="zayden"'))
   for (const t of [{ title: 'Stock token tracker', href: '/tracker' }, ...CONTENT.tools]) assert.ok(tools.includes(`<h3>${t.title}</h3>`) && tools.includes(`href="${t.href}"`), t.title)
   assert.deepEqual(CONTENT.tools.map((t) => t.href), ['/holders', '/score', '/explain'])
-  assert.ok(tools.includes('Coming soon') && !tools.includes('Testnet'), 'Explain a transaction is Coming soon (owner, 2026-12-02)')
+  // Explain a transaction opens the live explainer on askzayden.xyz since 2026-12-23 (mainnet chains only), so its card no
+  // longer says Coming soon; the rule of 2026-12-02 stands: no test network on this site.
+  assert.ok(!tools.includes('Coming soon') && !tools.includes('Testnet') && !/Opening soon|what is coming/i.test(tools), 'the tools cards say nothing is coming, and name no test network')
   // Zayden, by name, with a real reading or an honest neutral state.
   const z = html.slice(html.indexOf('id="zayden"'), html.indexOf('id="pricing"'))
   assert.ok(z.includes('Zayden') && z.includes('href="/ask"'))
