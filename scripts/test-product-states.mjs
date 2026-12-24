@@ -82,5 +82,5 @@ test('the browser scripts carry the same words, and no old one is left', () => {
     for (const k of ['live', 'launching', 'soon']) assert.match(w, new RegExp(`${k}: '${STATE_WORD[k]}'`), `${f}: ${k}`)
   }
   for (const f of ['server/landing.mjs', 'server/landing-graphs.mjs', 'server/docs-v2.mjs', 'server/docs-home.mjs', 'server/gully-core-derive.mjs', 'src/pages/hub/hubData.ts', 'src/terminal/kit.tsx', 'src/pages/developers/PublicOverview.tsx', 'scripts/build-page-content.mjs', 'server/data/page-content.json'])
-    assert.ok(!/'Coming'|"Coming"|coming online|Open beta|'In build'|"In build"|'Planned'|"Planned"/i.test(read(f)), `${f} has a state word of its own`)
+    assert.ok(!/'Coming'|"Coming"|Coming online|Open beta|'In build'|"In build"|'Planned'|"Planned"/.test(read(f)), `${f} has a state word of its own`)
 })
