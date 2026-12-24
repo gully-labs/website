@@ -809,6 +809,8 @@ await step('app pages', async () => {
   await mp.getByTestId('app-sheet').waitFor()
   check('app at 390: Menu opens the full menu sheet with the ten pages and the products link', (await mp.getByTestId('app-sheet').getByRole('navigation', { name: 'App pages' }).locator('a[href^="#"]').count()) === 10 && (await mp.getByTestId('app-sheet').getByTestId('products-link').count()) === 1)
   await shot(mp, 'app-390-more')
+  await mp.waitForTimeout(100)
+  await mp.evaluate(() => document.activeElement?.blur()) // a tap on an empty spot: Escape still closes the menu
   await mp.keyboard.press('Escape')
   await mp.getByTestId('app-sheet').waitFor({ state: 'hidden' })
   for (const id of ['chains', 'ipfs', 'services']) {
@@ -3282,9 +3284,9 @@ await step('design audit 4', async () => {
     const r = await page.evaluate(() => {
       const bar = document.querySelector('header > div')
       const shown = [...bar.querySelectorAll('a, button')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 0)
-      return { right: Math.round(Math.max(...shown.map((e) => e.getBoundingClientRect().right))), vw: document.documentElement.clientWidth, launch: shown.some((e) => /Open app/.test(e.textContent)) }
+      return { right: Math.round(Math.max(...shown.map((e) => e.getBoundingClientRect().right))), vw: document.documentElement.clientWidth, launch: shown.some((e) => /Create account/.test(e.textContent)) }
     })
-    check(`da4 header ${width}: Launch app is shown and nothing in the bar runs off the screen (right ${r.right} of ${r.vw})`, r.launch && r.right <= r.vw, JSON.stringify(r))
+    check(`da4 header ${width}: Create account is shown and nothing in the bar runs off the screen (right ${r.right} of ${r.vw})`, r.launch && r.right <= r.vw, JSON.stringify(r))
     // Each menu, once open, stays on the screen too.
     for (const b of await page.locator('.gn-main ul.gn-nav > li > button').all()) {
       await b.click()
@@ -3398,7 +3400,7 @@ await step('preview pages: landing and product template', async () => {
   check('the home page is not the new landing', !home.includes('/landing/live.js'))
 })
 
-const unexpectedOutbound = blockedOutbound.filter((u) => !/dexscreener|geckoterminal|rpc\.|arbitrum\.io|mainnet\.base\.org|drpc|publicnode|ordofi|blastapi|robinhood|binance|bsc|llama|peddle|solana|xstocks|jup\.ag|gully|holdermaps|routerhouse\.xyz|tendrahq\.xyz|cairnfeeds\.xyz|askzayden\.xyz|railhaus\.xyz|kre8\.fun/i.test(u))
+const unexpectedOutbound = blockedOutbound.filter((u) => !/dexscreener|geckoterminal|rpc\.|arbitrum\.io|mainnet\.base\.org|drpc|publicnode|ordofi|blastapi|robinhood|binance|bsc|llama|peddle|solana|xstocks|jup\.ag|gully|holdermaps|routerhouse\.xyz|tendrahq\.xyz|cairnfeeds\.xyz|askzayden\.xyz|railhaus\.xyz|oriden\.xyz|morionhq\.xyz|kre8\.fun/i.test(u))
 check('the server made no unexpected outbound calls', unexpectedOutbound.length === 0, (unexpectedOutbound.length ? unexpectedOutbound : blockedOutbound).slice(0, 5).join(' | '))
 await browser.close()
 const secs = Math.round((Date.now() - started) / 1000)

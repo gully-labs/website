@@ -36,12 +36,19 @@ export function Sheet({ open, onClose, children }: { open: boolean; onClose: () 
       if (document.activeElement !== prev) document.querySelector<HTMLElement>('[data-focus-fallback]')?.focus({ preventScroll: true })
     }
   }, [open])
+  // Escape closes it wherever the focus is: a tap on an empty spot leaves the focus outside the panel.
+  useEffect(() => {
+    if (!open) return
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      e.preventDefault()
+      onClose()
+    }
+    document.addEventListener('keydown', esc)
+    return () => document.removeEventListener('keydown', esc)
+  }, [open, onClose])
   if (!open) return null
   const onKey = (e: ReactKeyboardEvent) => {
-    if (e.key === 'Escape') {
-      e.preventDefault()
-      return onClose()
-    }
     if (e.key !== 'Tab') return
     const f = [...(panel.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? [])]
     if (!f.length) return
