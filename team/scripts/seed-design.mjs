@@ -195,6 +195,8 @@ export async function seed(dir, now = Date.now()) {
 /** Conversations, a task thread, announcements and who is online (sample people and words). Room 1 is the Team room, room 2 is the owner and Maya. */
 function seedChat(db, now, { owner, lead, staff, staff2, seo, amb, amb2 }) {
   const M = 60_000
+  // Jonas has linked his Telegram (no bot is connected in the sample, so nothing is ever sent)
+  run(db, "update members set tg_user_id = '7700100', tg_username = 'jonas_w', tg_linked_at = ? where id = ?", now - 20 * 86_400_000, staff.id)
   let n = 0
   const say = (room, who, minAgo, text, more = {}) => chat.send(db, now - minAgo * M, who, room, { text, nonce: `design-${++n}-xx`, ...more })
   const team = chat.listRooms(db, now - 9000 * M, owner)[0].id
