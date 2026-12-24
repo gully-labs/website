@@ -117,7 +117,7 @@ export const GULLY_CORE: GullyCoreView = {
       "name": "HyperEVM",
       "kind": "mainnet",
       "status": "coming",
-      "state": "Coming",
+      "state": "Soon",
       "multisig": false,
       "app": "https://app.gullycore.xyz/",
       "explorer": null,
@@ -129,7 +129,7 @@ export const GULLY_CORE: GullyCoreView = {
       "name": "Solana",
       "kind": "mainnet",
       "status": "coming",
-      "state": "Coming",
+      "state": "Soon",
       "multisig": false,
       "app": "https://app.gullycore.xyz",
       "explorer": null,
@@ -196,7 +196,7 @@ export const GULLY_CORE: GullyCoreView = {
       "id": "embed",
       "name": "Swap box",
       "group": "trade",
-      "status": "live"
+      "status": "planned"
     },
     {
       "id": "launch",
@@ -220,7 +220,7 @@ export const GULLY_CORE: GullyCoreView = {
       "id": "stocks",
       "name": "Stock market",
       "group": "build",
-      "status": "live"
+      "status": "planned"
     },
     {
       "id": "vaults",
@@ -316,7 +316,7 @@ export const GULLY_CORE: GullyCoreView = {
       "id": "mini",
       "name": "Mini App",
       "group": "developers",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "bot",

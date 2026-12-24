@@ -311,7 +311,7 @@ Answers questions about Gully Labs from its own docs and live data, cites its so
 - Live tools include get_plans, get_stock, get_top_gaps, get_holders, get_gully_score, get_published_reports, get_pay_chains, get_status and get_pay_gas; signed-in users also get get_my_store, get_my_usage and get_my_alerts.
 - Default answer model is claude-haiku-5-5 (ASK_MODEL); the log keeps a salted IP hash only, for 90 days.
 - Per-visitor limits default to 6 a minute and 60 a day; ASK_DAILY_LIMIT caps all surfaces at 2000 a day.
-- It runs on the site (/ask), the docs, the app, ⌘K and Telegram (/ask).
+- It runs on the site (/ask), the docs, the app, the search (Ctrl K) and Telegram (/ask).
 
 URL: https://gullylabs.xyz/ask
 
@@ -507,15 +507,28 @@ A daily post for the @GullyLabsNews channel naming the cleanest and the most con
 
 URL: https://t.me/GullyLabsNews
 
-### Ecosystem and partners pages (Ecosystem, live)
+### Ecosystem page (Ecosystem, live)
 
-Public pages that list the third-party data and infrastructure Gully Labs relies on, and what launchpads, wallets, explorers and chains get from a partnership.
+A public page that lists the third-party data and infrastructure Gully Labs relies on, and lets a launchpad ask to be listed.
 
 - Every integration on /ecosystem names the file that proves it (src/content/ecosystem.ts); plans are not listed as integrations.
 - GET /api/ecosystem returns the chains and the launchpad registry; POST /api/ecosystem/submissions stores a "List your launchpad" request, rate limited and with a honeypot.
 - A submission is only stored; nothing is listed automatically, and an admin approves by hand.
 
 URL: https://gullylabs.xyz/ecosystem
+
+### Peddles read on chain (Ecosystem, live)
+
+Peddles figures are read straight from its contracts, with an on-chain panel on its project page.
+
+- Chains read: Base 8453, Robinhood Chain 4663, Arc 5042 and BNB Chain 56.
+- Reads PoolRegistered, FeeAccrued, SniperFeeAccrued, CreatorSwept, HoldersSwept, LaunchFeePaid, FeeCollected, CollectionCreated, BuybackAndBurn (Base), and Uniswap v4 PoolManager Swap, ModifyLiquidity and Initialize events.
+- Backfills once from the fee hook's deploy block, then updates every 30 seconds (PEDDLES_LOOP=off disables it). Contracts are re-checked for code at runtime.
+- Endpoint GET /api/peddles/onchain (cache 20 s); also available as a Vercel function.
+- DefiLlama stays as a cross-check; if our all-time differs by more than 10% ours is shown with a footnote. An asset with no price feed is counted as unpriced, never as $0.
+- The Peddles project page has an on-chain panel listing each contract with a link to the explorer.
+
+URL: https://gullylabs.xyz/projects/peddles
 
 ### Token logos on tracker, swap, score and widget (Brand, live)
 
@@ -861,8 +874,6 @@ URL: https://safe.morionhq.xyz
 - Account abstraction and sponsored gas (building): An ERC-4337 bundler and EntryPoint with EIP-7702-ready smart accounts, plus a usage-billed paymaster so users can transact without holding gas. Both are coming with the testnet.
 - Pay gas in USDC (planned): Letting users pay fees in USDC instead of the chain token is planned as a monthly add-on. It is not built.
 - Gully Core built into client chains (planned): Putting the Gully Core launchpad on a client chain from the start, with a revenue share on launch fees, is planned. It is not built.
-- Peddles read on chain (building): Peddles figures would be read straight from its contracts instead of only from the venue's API, with a live ledger series and an on-chain panel on its project page.
-- Holder Map tab in the home console (building): The home page product console gains a Holder Map tab showing the live mini map of the newest launchpad launch with the latest launches under it.
 - Gully Explorer for your chain (building): Gully Explorer, our own MIT-licensed block explorer, branded for your EVM chain and run by Gully Labs. Per-chain deployments for Chain Kit are being built.
 - Verified contracts (building): Verified contracts show their source, ABI and compiler settings, with Read and Write tabs, from a self-hosted Sourcify server. A public explorer API is coming soon.
 - Chain launch interface (building): A rebranded Arbitrum Orbit deployment UI. It is not deployed and currently targets Arbitrum Sepolia only.

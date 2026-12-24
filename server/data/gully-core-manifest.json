@@ -443,12 +443,13 @@
    "name": "Swap box",
    "group": "trade",
    "line": "The swap box on any page with one line of HTML.",
-   "note": null,
+   "note": "Opens when other sites may show the box.",
    "motif": "embed",
-   "state": null,
-   "contracts": [
-    "universalRouter"
-   ],
+   "state": {
+    "kind": "soon",
+    "label": "Soon"
+   },
+   "contracts": [],
    "app": null,
    "docs": {
     "href": "https://docs.gullycore.xyz/router/",
@@ -457,13 +458,13 @@
     "external": false
    },
    "status": {
-    "56": "live",
+    "56": "soon",
     "999": "coming",
-    "4663": "live",
-    "6714": "live",
-    "8453": "live",
-    "99901": "live",
-    "7878787": "testnet"
+    "4663": "soon",
+    "6714": "soon",
+    "8453": "soon",
+    "99901": "soon",
+    "7878787": "soon"
    }
   },
   {
@@ -567,12 +568,13 @@
    "name": "Stock market",
    "group": "build",
    "line": "Tokenised stocks that trade in market hours.",
-   "note": "Contracts live. Trading opens with the price router.",
+   "note": "You can create the site now. Trading opens with the price router.",
    "motif": "stocks",
-   "state": null,
-   "contracts": [
-    "padFactory"
-   ],
+   "state": {
+    "kind": "soon",
+    "label": "Soon"
+   },
+   "contracts": [],
    "app": {
     "path": "pads/new?kind=stocks",
     "url": "https://app.gullycore.xyz/app/pads/new?kind=stocks",
@@ -585,13 +587,13 @@
     "external": false
    },
    "status": {
-    "56": "live",
+    "56": "soon",
     "999": "coming",
-    "4663": "live",
-    "6714": "live",
-    "8453": "live",
-    "99901": "live",
-    "7878787": "testnet"
+    "4663": "soon",
+    "6714": "soon",
+    "8453": "soon",
+    "99901": "soon",
+    "7878787": "soon"
    }
   },
   {
@@ -1057,12 +1059,12 @@
    "id": "mini",
    "name": "Mini App",
    "group": "developers",
-   "line": "A Gully Core mini app inside the Base App.",
-   "note": null,
+   "line": "Gully Core on your phone, in any browser or wallet.",
+   "note": "The Base App listing comes later.",
    "motif": "mini",
    "state": {
-    "kind": "planned",
-    "label": "Planned"
+    "kind": "live",
+    "label": "Live"
    },
    "contracts": [],
    "app": null,
@@ -1073,13 +1075,13 @@
     "external": false
    },
    "status": {
-    "56": "planned",
+    "56": "live",
     "999": "coming",
-    "4663": "planned",
-    "6714": "planned",
-    "8453": "planned",
-    "99901": "planned",
-    "7878787": "planned"
+    "4663": "live",
+    "6714": "live",
+    "8453": "live",
+    "99901": "live",
+    "7878787": "live"
    }
   },
   {
@@ -4532,7 +4534,7 @@
      "Uniswap v2"
     ],
     "route": "gully-core",
-    "note": "Quotes compare Gully Core pools with five other venues. Gully Core pools first; a fill at another venue goes through the FillRouter. Quotes read through Gully RPC."
+    "note": "Quotes compare Gully Core pools with five other venues. Gully Core pools first; a fill at another venue goes through the FillRouter. Quotes read through Railhaus."
    },
    {
     "chainId": 7878787,
@@ -4881,7 +4883,7 @@
     {
      "id": "stocks",
      "name": "Stock markets",
-     "evm": "live",
+     "evm": "soon",
      "evmFeature": "stocks",
      "evmNote": null,
      "solana": "soon",
@@ -4910,7 +4912,7 @@
      "name": "Demo dapps",
      "evm": "soon",
      "evmFeature": null,
-     "evmNote": "The five demo sites closed with Gully Chain Testnet.",
+     "evmNote": "The five demo sites closed with the old testnet.",
      "solana": "devnet",
      "solanaNote": "Skyline Pad, Pebble and Tidal Swap run on Solana Devnet; Keystone (vaults) and Meridian (stocks) show Solana as Soon."
     }
@@ -5866,7 +5868,7 @@
   "router": {
    "title": "Swap box and swaps from code",
    "nav": "Swap box and code",
-   "description": "Put a working swap on your page with one line of HTML, quote and swap from your own code, and see what a trade costs through the Gully Core router."
+   "description": "Quote and swap from your own code, and see what a trade costs through the Gully Core router. The one-line swap box for your page is not open yet."
   },
   "sdk": {
    "title": "SDK reference",
@@ -5962,6 +5964,6 @@
  ],
  "generated": {
   "by": "sites/_gullycore/tools/build-manifest.mjs",
-  "commit": "3dec1f94ab38b59d1075bfca6bed3269f19bc970"
+  "commit": null
  }
 }
