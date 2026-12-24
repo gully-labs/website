@@ -38,6 +38,7 @@ export const SECTIONS = [
   'Acceptable use',
   'Liability',
   'Law, notices and contact',
+  'Gully IPFS pinning and content policy',
 ] as const
 
 const GLANCE = [

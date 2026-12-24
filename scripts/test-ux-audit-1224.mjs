@@ -193,3 +193,22 @@ test('tracker: once a first answer exists, an expired or restarted cache answers
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+// 2026-12-24: section 21 of the Terms was on the page and missing from its contents list.
+test('legal pages: the contents list has every section, in order (a short name is fine on the checkout terms)', () => {
+  for (const f of ['Terms', 'MerchantTerms', 'ScanTerms', 'Privacy']) {
+    const src = fs.readFileSync(new URL(`../src/pages/legal/${f}.tsx`, import.meta.url), 'utf8')
+    const list = [...src.match(/const SECTIONS = \[([\s\S]*?)\](?: as const)?\r?\n/)[1].matchAll(/'([^']*)'|"([^"]*)"/g)].map((m) => m[1] ?? m[2])
+    const drawn = [...src.matchAll(/<S n=\{(\d+)\}/g)].map((m) => Number(m[1]))
+    assert.ok(list.length >= 5, `${f}: no list read`)
+    assert.deepEqual(drawn, list.map((_, i) => i + 1), `${f}: ${drawn.length} sections, ${list.length} in the contents list`)
+  }
+})
+
+test('admin Integrations: every link of the page is a 44 px target', () => {
+  const src = fs.readFileSync(new URL('../src/pages/admin/IntegrationsAdmin.tsx', import.meta.url), 'utf8')
+  const links = [...src.matchAll(/<a [\s\S]*?className="([^"]*)"/g)].map((m) => m[1]).filter((c) => !c.includes('break-all'))
+  assert.ok(links.length >= 2)
+  for (const c of links) assert.match(c, /min-h-11/)
+  for (const [x] of src.matchAll(/<summary[^>]*>/g)) assert.match(x, /min-h-11/, 'the fold is a 44 px target too')
+})

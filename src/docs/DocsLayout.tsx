@@ -1,351 +1,274 @@
-import { Activity, ArrowLeftRight, BadgeCheck, Rocket, BellRing, BookOpen, Bot, FileCheck, Network, Server, Gamepad2, CircleDollarSign, ChartCandlestick, ChartNoAxesCombined, Code2, Gauge, HardDrive, HeartPulse, History, Home, KeyRound, Lock, type LucideIcon, Menu, MessageCircleQuestion, Milestone, Newspaper, Orbit, Package, Plug, Puzzle, QrCode, Scale, ScanSearch, Search, Send, ShieldCheck, Smartphone, Tags, Users, X } from 'lucide-react'
-import { securityPrimary } from '../site-host'
-import { useContext, useEffect, useId, useMemo, useState } from 'react'
-import { NavLink, Outlet, ScrollRestoration, useNavigate, useResolvedPath } from 'react-router'
-import { NewTabMark } from '../components/LayoutLinks'
-import { newTab } from '../components/LayoutNav'
-import { Mascot, Wordmark } from '../components/brand'
+import { Activity, ArrowLeftRight, ArrowUpRight, Bell, BookOpen, Boxes, ChartLine, ChevronRight, Code, Download, ExternalLink, FileText, Gauge, HardDrive, KeyRound, Layers, LifeBuoy, Lock, Mail, Map as MapIcon, Megaphone, Menu as MenuIcon, MessageCircle, Package, Rocket, Scale, Search, Send, ShieldCheck, Sparkles, Users, Zap, type LucideIcon } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, Outlet, ScrollRestoration, useLocation, useNavigate, useResolvedPath } from 'react-router'
+import NAV from '../../server/data/docs-nav.json'
+import SITE_NAV from '../content/site-nav.json'
 import { AskLauncher } from '../components/ask/AskLauncher'
-import { FollowBar } from '../components/FollowBar'
-import { track } from '../lib/track'
-import { apiOrigin, DOC_KEYWORDS, DOC_PAGES, DocsBase, SITE, useDocHref, type DocSlug } from './nav'
 import { GullySpot } from '../components/GullySpot'
+import { newTab } from '../components/LayoutNav'
 import { PoweredByBadge } from '../components/PoweredByBadge'
+import { track } from '../lib/track'
+import { ensureHubKit } from '../pages/developers/hubKit'
+import { KitLogo, ThemeSeg } from '../pages/developers/kit'
+import '../pages/developers/hub.css'
+import { Finder, productEntries, useFinder, type Found } from '../shell/Finder'
+import { NARROW, Sheet, useMedia } from '../shell/Sheet'
+import { DOC_KEYWORDS, DocsBase, SITE, type DocSlug } from './nav'
 
-type Health = 'checking' | 'live' | 'down' | 'unknown'
+/* The docs in the one Gully Labs shell (UX audit Dec 24, L19): the same markup, classes and menu as the docs home, which
+   the server draws (server/docs-v2.mjs), and as the app (pages/developers/AppShell.tsx). public/gully-v2/shell.css draws
+   it. The menu is one list, server/data/docs-nav.json; the product docs come from the Gully registry (site-nav.json). */
+ensureHubKit()
 
-/** A small honest pill: does the public API answer right now? */
-function ApiPill() {
-  const [h, setH] = useState<Health>('checking')
-  useEffect(() => {
-    let alive = true
-    const check = () =>
-      fetch(`${apiOrigin()}/api/tracker`, { headers: { accept: 'application/json' } })
-        // Down only when the API itself answers with an error. A read that fails in this browser (offline, a
-        // filtered network) says nothing about the API: neutral, never red.
-        .then((r) => (r.ok ? r.json().then((d: { rows?: unknown }) => (Array.isArray(d.rows) ? 'live' : 'down') as Health) : r.status >= 500 ? ('down' as Health) : ('unknown' as Health)))
-        .then(
-          (s) => alive && setH(s),
-          () => alive && setH('unknown'),
-        )
-    check()
-    const id = setInterval(check, 120_000)
-    return () => {
-      alive = false
-      clearInterval(id)
-    }
-  }, [])
-  const label = h === 'live' ? 'API live' : h === 'down' ? 'API not answering' : h === 'unknown' ? 'API status not available' : 'API: checking'
-  return (
-    <span role="status" className="inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-[5px] font-mono text-[11px] whitespace-nowrap text-ink-2">
-      <span className={`size-[7px] rounded-full ${h === 'live' ? 'bg-green' : h === 'down' ? 'bg-error' : 'bg-faint'}`} style={h === 'live' ? { animation: 'gl-blink 1.6s ease-in-out infinite' } : undefined} />
-      {label}
-    </span>
+const ICONS: Record<string, LucideIcon> = { activity: Activity, 'arrow-left-right': ArrowLeftRight, bell: Bell, 'book-open': BookOpen, boxes: Boxes, 'chart-line': ChartLine, code: Code, download: Download, 'file-text': FileText, gauge: Gauge, 'hard-drive': HardDrive, 'key-round': KeyRound, layers: Layers, 'life-buoy': LifeBuoy, map: MapIcon, megaphone: Megaphone, 'message-circle': MessageCircle, package: Package, rocket: Rocket, send: Send, 'shield-check': ShieldCheck, sparkles: Sparkles, users: Users, zap: Zap }
+const Icon = ({ name, className = '' }: { name: string; className?: string }) => {
+  const I = ICONS[name] ?? FileText
+  return <I className={`gls-i ${className}`} aria-hidden />
+}
+
+type Page = { slug: string; label: string; icon: string; server?: boolean; hidden?: boolean }
+const GROUPS = NAV.groups as { title: string; icon: string; pages: Page[] }[]
+const PAGES: (Page & { group: string })[] = [{ ...NAV.start, server: true, group: 'Docs' }, ...GROUPS.flatMap((g) => g.pages.map((p) => ({ ...p, group: g.title })))]
+
+/** A page of these docs. The docs home and the UI kit guide are drawn by the server: a normal page load. */
+function PageLink({ page, base, current, onPick }: { page: Page; base: string; current: string; onPick?: () => void }) {
+  const on = page.slug === current
+  const props = { className: on ? 'gls-on' : '', 'aria-current': on ? ('page' as const) : undefined, onClick: onPick }
+  const body = (
+    <>
+      <Icon name={page.icon} />
+      <span>{page.label}</span>
+    </>
+  )
+  const href = `${base}/${page.slug}`
+  return page.server ? (
+    <a href={href} {...props}>
+      {body}
+    </a>
+  ) : (
+    <Link to={href} {...props}>
+      {body}
+    </Link>
   )
 }
 
-const DOC_ICON: Record<DocSlug, LucideIcon> = { '': Home, integrate: Rocket, methodology: BookOpen, api: Code2, widget: Puzzle, 'api-keys': KeyRound, 'plans-alerts': BellRing, sdk: Package, analytics: ChartNoAxesCombined, 'gully-security': ShieldCheck, 'gully-score': Gauge, teams: Users, roadmap: Milestone, changelog: History, 'holder-map': ScanSearch, 'gully-ai': Bot, telegram: Send, 'telegram-mini-app': Smartphone, 'news-gate': Newspaper, 'stock-pages': ChartCandlestick, 'solana-pay': QrCode, swaps: ArrowLeftRight, solana: Orbit, ipfs: HardDrive, status: HeartPulse, contracts: FileCheck, 'holder-map-integrate': Plug, badges: BadgeCheck }
-
-/** Links to the rest of Gully Labs: all on another host, so each opens in a new tab with the ↗ marker. */
-const GULLY_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
-  { label: 'Live tracker', href: `${SITE}/tracker`, icon: Activity },
-  { label: 'Products', href: `${SITE}/products`, icon: Package },
-  { label: 'Gully Score', href: `${SITE}/score`, icon: Gauge },
-  { label: 'Widget builder', href: `${SITE}/widget`, icon: Puzzle },
-  { label: 'Zayden', href: `${SITE}/ask`, icon: MessageCircleQuestion },
-  { label: 'Alerts', href: `${SITE}/#alerts`, icon: BellRing },
-  { label: 'Pricing', href: `${SITE}/pricing`, icon: Tags },
-  { label: 'Status', href: `${SITE}/status`, icon: HeartPulse },
-  { label: 'Telegram bot', href: 'https://t.me/GullyLabsBot', icon: Send },
-  { label: 'Blog', href: 'https://blog.gullylabs.xyz', icon: Newspaper },
-  { label: 'Privacy', href: `${SITE}/privacy`, icon: Lock },
-  { label: 'App dashboard', href: 'https://app.gullylabs.xyz', icon: KeyRound },
-]
-/** The products on their own domains, each with its own docs or home (2026-10-26). */
-const PRODUCT_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
-  { label: 'Morion docs', href: 'https://docs.morionhq.xyz/', icon: Network },
-  { label: 'Gully Pay docs', href: 'https://tendrahq.xyz/docs', icon: CircleDollarSign },
-  { label: 'Railhaus docs', href: 'https://railhaus.xyz/docs/', icon: Server },
-  { label: 'Holder Map', href: 'https://askzayden.xyz/x/holders', icon: ScanSearch },
-  { label: 'Gully Security', href: 'https://gullysecurity.xyz/', icon: ShieldCheck },
-  { label: 'ICEKUT (coming soon)', href: 'https://icekut.xyz/', icon: Gamepad2 },
-]
-
-type Hit = { slug: DocSlug; title: string; group: string }
-
-/** Pages whose title or keywords contain every word of the query; title matches first. */
-function searchDocs(query: string): Hit[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  if (!words.length) return []
-  const scored: { hit: Hit; score: number }[] = []
-  for (const p of DOC_PAGES) {
-    const title = p.title.toLowerCase()
-    const keys = DOC_KEYWORDS[p.slug] ?? []
-    let score = 0
-    let all = true
-    for (const w of words) {
-      if (title.includes(w)) score += title.startsWith(w) ? 3 : 2
-      else if (keys.some((k) => k.includes(w))) score += 1
-      else {
-        all = false
-        break
-      }
-    }
-    if (all) scored.push({ hit: { slug: p.slug, title: p.title, group: p.group }, score })
-  }
-  return scored.sort((a, b) => b.score - a.score).map((x) => x.hit)
-}
-
-/** The sidebar search: filters the pages by title and keywords; Enter opens the first match. */
-function DocSearch({ onPick }: { onPick: () => void }) {
-  const [q, setQ] = useState('')
-  const id = useId()
-  const navigate = useNavigate()
-  const base = useContext(DocsBase).replace(/\/+$/, '')
-  const hrefOf = (slug: DocSlug) => `${base}${slug ? `/${slug}` : ''}` || '/'
-  const query = q.trim()
-  const hits = useMemo(() => searchDocs(query), [query])
-
-  // Analytics: one event once typing has stopped for 800 ms, for queries of two characters or more.
-  useEffect(() => {
-    if (query.length < 2) return
-    const t = setTimeout(() => track('docs-search', { q: query, results: hits.length }), 800)
-    return () => clearTimeout(t)
-  }, [query, hits.length])
-
-  const open = (slug: DocSlug) => {
-    track('docs-search-open', { slug: slug || 'overview' })
-    setQ('')
-    onPick()
-  }
-
+function OutLink({ label, icon, mark, href }: { label: string; icon?: string; mark?: string; href: string }) {
   return (
-    <div className="flex flex-col gap-2" role="search">
-      <label htmlFor={`${id}-q`} className="sr-only">
-        Search the docs
-      </label>
-      <div className="relative">
-        <Search aria-hidden size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint" />
-        <input
-          id={`${id}-q`}
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && hits[0]) {
-              e.preventDefault()
-              const first = hits[0]
-              open(first.slug)
-              navigate(hrefOf(first.slug))
-            } else if (e.key === 'Escape' && q) {
-              e.stopPropagation()
-              setQ('')
-            }
-          }}
-          placeholder="Search the docs"
-          autoComplete="off"
-          spellCheck={false}
-          aria-controls={`${id}-results`}
-          aria-describedby={`${id}-count`}
-          className="min-h-11 w-full rounded-sm border border-line-strong bg-surface-deep pr-3 pl-9 text-[16px] text-ink placeholder:text-faint focus:border-gold focus:outline-none"
-        />
-      </div>
-      <span id={`${id}-count`} role="status" aria-live="polite" className={query ? 'px-1 font-mono text-[11px] text-faint' : 'sr-only'}>
-        {query ? (hits.length ? `${hits.length} page${hits.length === 1 ? '' : 's'} · Enter opens the first` : 'No page matches. Try Zayden (⌘K).') : ''}
-      </span>
-      {query && hits.length > 0 && (
-        <ul id={`${id}-results`} className="m-0 flex list-none flex-col gap-1 p-0" style={{ animation: 'gl-fade .15s ease both' }}>
-          {hits.map((h, i) => {
-            const Icon = DOC_ICON[h.slug]
-            return (
-              <li key={h.slug}>
-                <NavLink
-                  to={hrefOf(h.slug)}
-                  end
-                  onClick={() => open(h.slug)}
-                  className={`group flex min-h-11 items-center gap-3 rounded-sm px-3 text-[14px] transition-colors hover:bg-surface hover:text-ink ${i === 0 ? 'bg-surface text-ink' : 'text-muted'}`}
-                >
-                  <Icon aria-hidden size={16} strokeWidth={1.75} className="flex-none text-faint transition-colors group-hover:text-gold" />
-                  <span className="flex-1">{h.title}</span>
-                  <span className="font-mono text-[11px] text-faint">{h.group}</span>
-                </NavLink>
-              </li>
-            )
-          })}
-        </ul>
+    <a href={href} {...newTab}>
+      {mark ? (
+        <span className="gls-mark gls-sm">
+          <img src={mark} alt="" />
+        </span>
+      ) : (
+        <Icon name={icon ?? 'file-text'} />
       )}
-    </div>
+      <span>{label}</span>
+      <ExternalLink className="gls-i gls-ext" aria-hidden />
+    </a>
   )
 }
 
-function SideLink({ slug, title, onPick }: { slug: DocSlug; title: string; onPick: () => void }) {
-  const href = useDocHref(slug)
-  const Icon = DOC_ICON[slug]
+/** One group of the menu: closed until it is asked for, open on the page it holds. */
+function Group({ id, title, icon, open, children }: { id: string; title: string; icon: string; open: boolean; children: ReactNode }) {
+  const [wanted, setWanted] = useState<boolean | null>(null)
+  const shown = wanted ?? open
   return (
-    <NavLink
-      to={href}
-      end
-      onClick={onPick}
-      className={({ isActive }) =>
-        `group relative flex min-h-11 items-center gap-3 rounded-sm px-3 text-[14px] transition-colors ${isActive ? 'bg-surface text-ink before:absolute before:inset-y-2 before:left-0 before:w-[2px] before:rounded-full before:bg-gold [&_svg]:text-gold' : 'text-muted hover:bg-surface hover:text-ink'}`
-      }
-    >
-      <Icon aria-hidden size={16} strokeWidth={1.75} className="flex-none text-faint transition-colors group-hover:text-gold" />
-      {title}
-    </NavLink>
+    <>
+      <button type="button" className="gls-g" aria-expanded={shown} aria-controls={id} onClick={() => setWanted(!shown)}>
+        <Icon name={icon} />
+        <span>{title}</span>
+        <ChevronRight className="gls-i gls-chev gls-s16" aria-hidden />
+      </button>
+      <div className="gls-sub" id={id} inert={!shown}>
+        <div>{children}</div>
+      </div>
+    </>
   )
 }
 
-function Sidebar({ onPick }: { onPick: () => void }) {
-  const groups = [...new Set(DOC_PAGES.map((p) => p.group))]
+function DocsMenu({ base, current, prefix, onPick }: { base: string; current: string; prefix: string; onPick?: () => void }) {
   return (
-    <nav aria-label="Docs" className="flex flex-col gap-6">
-      <DocSearch onPick={onPick} />
-      {groups.map((g) => (
-        <div key={g} className="flex flex-col gap-1">
-          <span className="px-3 pb-1 font-mono text-[11px] tracking-[1px] text-faint">{g.toUpperCase()}</span>
-          {DOC_PAGES.filter((p) => p.group === g && !(p.slug === 'gully-security' && securityPrimary())).map((p) => (
-            <SideLink key={p.slug} slug={p.slug} title={p.title} onPick={onPick} />
-          ))}
-        </div>
+    <nav className="gls-nav" aria-label="Docs">
+      <PageLink page={{ ...NAV.start, server: true }} base={base} current={current} onPick={onPick} />
+      {GROUPS.map((g, i) => (
+        <Group key={`${g.title}-${g.pages.some((p) => p.slug === current)}`} id={`${prefix}-${i}`} title={g.title} icon={g.icon} open={g.pages.some((p) => p.slug === current)}>
+          {g.pages
+            .filter((p) => !p.hidden || p.slug === current)
+            .map((p) => (
+              <PageLink key={p.slug} page={p} base={base} current={current} onPick={onPick} />
+            ))}
+        </Group>
       ))}
-      <div className="flex flex-col gap-1 border-t border-line pt-5">
-        <span className="px-3 pb-1 font-mono text-[11px] tracking-[1px] text-faint">GULLY LABS</span>
-        {GULLY_LINKS.map((l) => (
-          <a key={l.href} href={l.href} {...newTab} className="group flex min-h-11 items-center gap-3 rounded-sm px-3 text-[14px] text-muted transition-colors hover:bg-surface hover:text-ink">
-            <l.icon aria-hidden size={16} strokeWidth={1.75} className="flex-none text-faint transition-colors group-hover:text-gold" />
-            <span className="flex-1">{l.label}</span>
-            <NewTabMark size={14} />
-          </a>
+      <Group id={`${prefix}-p`} title={NAV.products.title} icon={NAV.products.icon} open={false}>
+        {SITE_NAV.docs.map((p) => (
+          <OutLink key={p.id} label={p.name} mark={p.mark} href={p.href} />
         ))}
-      </div>
-      <div className="flex flex-col gap-1 border-t border-line pt-5">
-        <span className="px-3 pb-1 font-mono text-[11px] tracking-[1px] text-faint">GULLY PRODUCTS</span>
-        {PRODUCT_LINKS.map((l) => (
-          <a key={l.href} href={l.href} {...newTab} className="group flex min-h-11 items-center gap-3 rounded-sm px-3 text-[14px] text-muted transition-colors hover:bg-surface hover:text-ink">
-            <l.icon aria-hidden size={16} strokeWidth={1.75} className="flex-none text-faint transition-colors group-hover:text-gold" />
-            <span className="flex-1">{l.label}</span>
-            <NewTabMark size={14} />
-          </a>
-        ))}
-      </div>
+      </Group>
+      {NAV.end.map((l) => (
+        <OutLink key={l.href} {...l} />
+      ))}
     </nav>
   )
 }
 
-/* The docs chrome: its own top bar, sidebar (a sheet on phones) and content column. It is the same
-   bundle as the marketing site, mounted at the root of docs.gullylabs.xyz and under /docs in development. */
-export function DocsLayout() {
-  const base = useResolvedPath('.').pathname
-  const [open, setOpen] = useState(false)
-  const home = base.replace(/\/+$/, '') || '/'
+const HelpNav = () => (
+  <nav className="gls-nav" aria-label="Help">
+    {NAV.foot.map((l) => (
+      <OutLink key={l.href} {...l} />
+    ))}
+  </nav>
+)
 
+/** The foot of every docs page, the same links as on the docs home. */
+function DocsFooter() {
+  const links: { label: string; href: string; icon: LucideIcon }[] = [
+    { label: 'team@gullylabs.xyz', href: 'mailto:team@gullylabs.xyz', icon: Mail },
+    { label: 'All projects', href: `${SITE}/projects`, icon: Boxes },
+    { label: 'Report a problem', href: 'mailto:team@gullylabs.xyz?subject=Problem%20on%20docs.gullylabs.xyz', icon: MessageCircle },
+    { label: 'Terms', href: `${SITE}/terms`, icon: FileText },
+    { label: 'Privacy', href: `${SITE}/privacy`, icon: Lock },
+    { label: 'Legal', href: `${SITE}/legal`, icon: Scale },
+  ]
+  return (
+    <footer className="hub-docfoot print:hidden">
+      <KitLogo part="mark" width={21} height={20} />
+      <span>© 2026 Gully Labs</span>
+      <nav aria-label="Gully Labs">
+        {links.map((l) => (
+          <a key={l.href} href={l.href} {...(l.href.startsWith('http') ? newTab : {})}>
+            <l.icon className="gls-i gls-s16" aria-hidden />
+            {l.label}
+          </a>
+        ))}
+      </nav>
+      <PoweredByBadge />
+    </footer>
+  )
+}
+
+export function DocsLayout() {
+  const home = useResolvedPath('.').pathname.replace(/\/+$/, '')
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const current = pathname.replace(/\/+$/, '').slice(home.length + 1)
+  const page = PAGES.find((p) => p.slug === current)
+  const narrow = useMedia(NARROW)
+  const [sheetWanted, setSheet] = useState(false)
+  const sheet = sheetWanted && narrow
+  const [finding, setFinding] = useFinder()
+  const [stuck, setStuck] = useState(false)
   useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [open])
+    const on = () => setStuck(window.scrollY > 56)
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
+
+  const entries: Found[] = [
+    ...PAGES.filter((p) => !p.hidden).map((p) => ({
+      id: `d-${p.slug || 'home'}`,
+      label: p.label,
+      hint: p.group,
+      icon: ICONS[p.icon],
+      words: DOC_KEYWORDS[p.slug as DocSlug]?.join(' '),
+      run: () => {
+        track('docs-search-open', { slug: p.slug || 'overview' })
+        if (p.server) window.location.assign(`${home}/${p.slug}`)
+        else navigate(`${home}/${p.slug}`)
+      },
+    })),
+    ...SITE_NAV.docs.map((p) => ({ id: `pd-${p.id}`, label: `${p.name} docs`, hint: p.href.replace(/^https:\/\/|\/$/g, ''), mark: p.mark, run: () => void window.open(p.href, '_blank', 'noopener,noreferrer') })),
+    ...productEntries(),
+  ]
+  const tab = (slug: string, label: string, I: LucideIcon) => (
+    <a href={`${home}/${slug}`} className={current === slug ? 'gls-on' : ''} aria-current={current === slug ? 'page' : undefined}>
+      <I className="gls-i" aria-hidden />
+      <span>{label}</span>
+    </a>
+  )
 
   return (
-    <DocsBase.Provider value={home}>
+    <DocsBase.Provider value={home || '/'}>
       <ScrollRestoration />
       <a href="#docs-main" className="absolute top-2 left-2 z-50 inline-flex min-h-11 -translate-y-20 items-center rounded-sm bg-gold px-3 text-[14px] font-semibold text-bg focus:translate-y-0">
         Skip to content
       </a>
-      <FollowBar />
-      <header className="sticky top-0 z-40 border-b border-line bg-[rgba(6,5,13,.86)] backdrop-blur-md">
-        <div className="mx-auto flex h-[64px] max-w-[1440px] items-center justify-between gap-4 px-6 max-[600px]:gap-2 max-[600px]:px-4">
-          <div className="flex min-w-0 items-center gap-3 max-[600px]:gap-2">
-            <button
-              type="button"
-              aria-label={open ? 'Close the docs menu' : 'Open the docs menu'}
-              aria-expanded={open}
-              aria-controls="docs-sheet"
-              onClick={() => setOpen((o) => !o)}
-              className="hidden size-11 shrink-0 place-items-center rounded-sm border border-line text-ink-2 transition-colors hover:border-line-hover max-[899px]:grid"
-            >
-              {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
-            </button>
-            <NavLink to={home} end className="flex min-h-11 min-w-0 items-center gap-3 text-ink no-underline max-[419px]:min-w-11 max-[419px]:justify-center" aria-label="Gully Labs Docs, home">
-              {/* A smaller wordmark on narrow phones, so the menu, Zayden and site buttons fit at 390 px. */}
-              <span className="flex max-[479px]:hidden">
-                <Wordmark height={24} decorative />
-              </span>
-              <span className="hidden max-[479px]:flex max-[419px]:hidden">
-                <Wordmark height={20} decorative />
-              </span>
-              {/* Under 420px the wordmark would sit under the Zayden button: the round mark stands in. */}
-              <span className="hidden max-[419px]:flex" data-testid="docs-header-mark">
-                <Mascot size={32} decorative />
-              </span>
-              {/* Below 440px the header has no room for the pill beside the menu, Ask and site buttons. */}
-              <span className="shrink-0 rounded-full border border-gold-line px-[9px] py-[2px] font-mono text-[11px] tracking-[1px] text-gold max-[439px]:hidden">DOCS</span>
-            </NavLink>
+      <div className="gls-app" data-testid="docs-shell">
+        <aside aria-label="Docs menu" className="gls-side print:hidden">
+          <a className="gls-brand" href={`${SITE}/`} {...newTab} aria-label="Gully Labs home">
+            <KitLogo part="logotype" width={133} height={24} />
+          </a>
+          <div className="gls-surface">Docs</div>
+          <button type="button" className="gls-search" onClick={() => setFinding(true)} data-testid="search-button">
+            <Search className="gls-i gls-s16" aria-hidden />
+            Search
+            <kbd className="gls-kbd">Ctrl K</kbd>
+          </button>
+          {!narrow && <DocsMenu base={home} current={current} prefix="dg" />}
+          <div className="gls-side-foot">
+            <HelpNav />
+            <div className="gls-tgl">
+              <ThemeSeg />
+            </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <AskLauncher />
-            <span className="max-[520px]:hidden">
-              <ApiPill />
-            </span>
-            <a href={`${SITE}/tracker`} {...newTab} className="inline-flex min-h-11 items-center gap-1 rounded-sm px-3 text-[14px] text-muted transition-colors hover:text-ink max-[859px]:hidden">
-              <ChartCandlestick aria-hidden size={16} strokeWidth={1.75} className="flex-none text-faint" />
-              Tracker <NewTabMark size={14} className="flex-none" />
-            </a>
-            <a href={SITE} {...newTab} className="inline-flex min-h-11 items-center gap-1 rounded-sm border border-line-strong px-3 text-[14px] whitespace-nowrap text-ink transition-colors hover:border-gold hover:text-ink max-[479px]:px-2 max-[479px]:text-[13px]">
-              <Home aria-hidden size={16} strokeWidth={1.75} className="flex-none text-faint max-[359px]:hidden" />
-              gullylabs.xyz
-              <NewTabMark size={14} className="flex-none" />
-            </a>
-          </div>
-        </div>
-      </header>
-
-      {open && (
-        <div id="docs-sheet" className="fixed inset-x-0 top-[64px] bottom-0 z-30 overflow-y-auto bg-bg px-4 py-6 min-[900px]:hidden" style={{ animation: 'gl-fade .2s ease both' }}>
-          <div className="mb-6">
-            <ApiPill />
-          </div>
-          <Sidebar onPick={() => setOpen(false)} />
-        </div>
-      )}
-
-      <div className="mx-auto grid max-w-[1440px] grid-cols-[232px_minmax(0,1fr)] gap-12 px-6 max-[899px]:grid-cols-1 max-[600px]:px-4">
-        <aside className="sticky top-[64px] h-[calc(100dvh-64px)] overflow-y-auto py-10 max-[899px]:hidden">
-          <Sidebar onPick={() => undefined} />
-          <GullySpot unit="text" scope="docs" className="mt-6" />
         </aside>
-        <main id="docs-main" className="min-w-0 py-12 pb-24 max-[600px]:py-8">
-          <Outlet />
-        </main>
-      </div>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-6 py-6 font-mono text-[12px] text-faint max-[600px]:px-4">
-          <span>© Gully Labs · tracker data from Chainlink and DexScreener</span>
-          <nav aria-label="Gully Labs" className="flex flex-wrap items-center gap-x-5">
-            {[
-              { label: 'Status', href: `${SITE}/status`, icon: HeartPulse },
-              { label: 'Terms', href: `${SITE}/terms`, icon: FileCheck },
-              { label: 'Privacy', href: `${SITE}/privacy`, icon: Lock },
-              { label: 'Legal', href: `${SITE}/legal`, icon: Scale },
-              { label: 'Blog', href: 'https://blog.gullylabs.xyz', icon: Newspaper },
-              { label: 'gullylabs.xyz', href: SITE, icon: Home },
-            ].map((l) => (
-              <a key={l.href} href={l.href} {...newTab} className="inline-flex min-h-11 items-center gap-[6px] text-muted transition-colors hover:text-ink">
-                <l.icon aria-hidden size={13} strokeWidth={1.75} className="flex-none" />
-                {l.label}
-                <NewTabMark size={12} />
-              </a>
-            ))}
-          </nav>
-          <PoweredByBadge />
+        <div className="gls-main">
+          <header className={`gls-top print:hidden ${stuck ? 'gls-stuck' : ''}`}>
+            <a className="gls-phone-only gls-brand-sm min-h-11" href={`${home}/`} aria-label="Docs home">
+              <KitLogo part="mark" width={25} height={24} />
+              <b>Docs</b>
+            </a>
+            <nav aria-label="Breadcrumb" className="gls-crumb gls-desk-only">
+              <BookOpen className="gls-i gls-s16" aria-hidden />
+              Docs
+              <ChevronRight className="gls-i gls-s16" aria-hidden />
+              <b aria-current="page">{page?.label ?? 'Not found'}</b>
+            </nav>
+            <span className="gls-sp" />
+            <button type="button" className="gls-btn gls-icon gls-ghost gls-phone-only" onClick={() => setFinding(true)} aria-label="Search">
+              <Search className="gls-i" aria-hidden />
+            </button>
+            <a className="gls-btn gls-primary gls-desk-only" href="https://app.gullylabs.xyz/" {...newTab}>
+              <ArrowUpRight className="gls-i gls-s16" aria-hidden />
+              Open app
+            </a>
+          </header>
+          <main id="docs-main" className="gls-page hub-docs">
+            <Outlet />
+            <GullySpot unit="text" scope="docs" />
+          </main>
+          <DocsFooter />
         </div>
-      </footer>
+
+        {narrow && (
+          <nav className="gls-ptabs print:hidden" aria-label="Docs sections" data-testid="tab-bar">
+            {tab('', 'Start', Rocket)}
+            {tab('ui-kit', 'UI kit', Boxes)}
+            <a href="https://status.gullylabs.xyz/" {...newTab}>
+              <Activity className="gls-i" aria-hidden />
+              <span>Status</span>
+            </a>
+            <button type="button" onClick={() => setSheet(true)} aria-haspopup="dialog" aria-expanded={sheet} className={current && current !== 'ui-kit' ? 'gls-on' : ''} data-testid="tab-more">
+              <MenuIcon className="gls-i" aria-hidden />
+              <span>More</span>
+            </button>
+          </nav>
+        )}
+        <div className={`pointer-events-none fixed right-5 z-40 max-[600px]:right-4 print:hidden ${narrow ? 'bottom-[calc(76px+env(safe-area-inset-bottom))]' : 'bottom-5'}`}>
+          <AskLauncher variant="floating" />
+        </div>
+        {finding && <Finder entries={entries} onClose={() => setFinding(false)} onSearch={(q, results) => track('docs-search', { q, results })} />}
+        <Sheet open={sheet} onClose={() => setSheet(false)}>
+          <DocsMenu base={home} current={current} prefix="ds" onPick={() => setSheet(false)} />
+          <div className="mt-2">
+            <HelpNav />
+          </div>
+          <div className="mt-4 flex justify-center">
+            <ThemeSeg words />
+          </div>
+        </Sheet>
+      </div>
     </DocsBase.Provider>
   )
 }

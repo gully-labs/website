@@ -1,7 +1,8 @@
 /* Landing v3 sections shared by the landing, /services and /products: the product logo wall, services, case
    studies, process and the contact intake form. */
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowRight, ArrowUpRight, Check, Send } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Send } from 'lucide-react'
+import { useMedia } from '../shell/Sheet'
 import { useLive } from '../console/live'
 import { GULLY_CORE } from '../content/gullyCore.generated'
 import { BUDGETS, PRODUCTS, productBySlug, SERVICES, type ProductDef, type ServiceKey } from './catalog'
@@ -41,15 +42,27 @@ export function LogoWall({ items = PRODUCTS }: { items?: ProductDef[] }) {
 
 /* ---------------------------------------------------------------- services ---- */
 export function ServicesList({ compact = false }: { compact?: boolean }) {
+  // On a phone each practice is one row that opens (UX audit Dec 24, L18); a link to #service-<key> opens its row.
+  const fold = useMedia('(max-width: 759.98px)') && !compact
+  const [open, setOpen] = useState(() => (typeof location === 'undefined' ? '' : location.hash.replace('#service-', '')))
   return (
-    <ol className={`gt-services ${compact ? 'compact' : ''}`}>
+    <ol className={`gt-services ${compact ? 'compact' : ''} ${fold ? 'fold' : ''}`}>
       {SERVICES.map((s, i) => {
         const proof = productBySlug(s.proof)
         return (
-          <li key={s.key} className="rv" id={`service-${s.key}`}>
+          <li key={s.key} className="rv" id={`service-${s.key}`} data-open={!fold || open === s.key || undefined}>
             <span className="gt-n num">{String(i + 1).padStart(2, '0')}</span>
             <div className="gt-sv">
-              <h3>{s.title}</h3>
+              <h3>
+                {fold ? (
+                  <button type="button" aria-expanded={open === s.key} onClick={() => setOpen(open === s.key ? '' : s.key)}>
+                    <span>{s.title}</span>
+                    <ChevronDown className="gt-ic" aria-hidden />
+                  </button>
+                ) : (
+                  s.title
+                )}
+              </h3>
               <p>{s.desc}</p>
               {!compact && (
                 <ul className="gt-dl" aria-label="Deliverables">

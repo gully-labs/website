@@ -23,8 +23,8 @@
 [data-gn-frame="lc"] {
   --gn-bg: var(--gl-bg); --gn-surface: var(--gl-surface); --gn-raised: var(--gl-hover); --gn-line: var(--gl-line); --gn-line2: var(--gl-line-2);
   --gn-ink: var(--gl-text); --gn-ink2: var(--gl-text-muted); --gn-ink3: var(--gl-dim); --gn-accent: var(--gl-cyan); --gn-wash: var(--gl-hover);
-  --gn-act: var(--gl-text); --gn-on-act: var(--gl-bg); --gn-plate: var(--gl-ink); --gn-shadow: var(--gl-shadow, none); --gn-scrim: var(--gl-line);
-  --gn-warn: var(--gl-text-muted); --gn-font: var(--gl-font);
+  --gn-act: var(--gl-text); --gn-on-act: var(--gl-bg); --gn-plate: var(--gl-plate); --gn-shadow: var(--gl-shadow, none); --gn-scrim: var(--gl-line);
+  --gn-warn: var(--gl-text-muted); --gn-font: var(--gl-font); /* the plate is the kit's navy in both themes: the marks on it are drawn for a dark ground */
 }
 @supports (height: 1dvh) { [data-gn-frame] { --gn-max: 60dvh; } }
 
@@ -38,8 +38,11 @@
 
 /* ---- header items */
 .gn-wrap { position: relative; }
+/* one header on every page (UX audit Dec 24, L19): 64 px high, the logotype 26 px (22 on a small phone, as the kit) */
+[data-gn-frame] > header .gn-wrap.gn-wrap { min-height: 64px; height: auto; }
+[data-gn-frame] > header a[aria-label="Gully Labs home"] img:is(img) { height: 26px; width: auto; }
+@media (max-width: 420px) { [data-gn-frame] > header a[aria-label="Gully Labs home"] img:is(img) { height: 22px; } }
 .gn-sp { flex: 1; }
-[data-gn-frame] .top .thm { order: 0; }
 .gn-c { display: contents; }
 [data-gn-frame] header nav.gn-main { flex: none; margin: 0; padding: 0; }
 .gn-main { display: none; margin: 0; padding: 0; flex: none; position: static; }
@@ -60,6 +63,9 @@
 .gn-btn.burger[aria-expanded="true"] .b-close { display: block; }
 .gn-theme .gi { display: none; }
 html:not([data-mode]) .gn-theme .t-dark, html[data-mode="dark"] .gn-theme .t-dark, html[data-mode="light"] .gn-theme .t-light, html[data-mode="system"] .gn-theme .t-system { display: block; }
+/* the pages whose theme is kept by /landing/fx.js write the picked word in data-theme */
+html:not([data-mode])[data-theme="light"] .gn-theme .t-dark, html:not([data-mode])[data-theme="system"] .gn-theme .t-dark { display: none; }
+html:not([data-mode])[data-theme="light"] .gn-theme .t-light, html:not([data-mode])[data-theme="system"] .gn-theme .t-system { display: block; }
 .gn-act { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: var(--gn-r); background: var(--gn-act); color: var(--gn-on-act); font: 600 13px/1 var(--gn-font); text-decoration: none; white-space: nowrap; flex: none; transition: opacity 120ms; }
 .gn-act:hover { opacity: 0.88; }
 /* Sign in: beside the one filled action, plain in the header, outlined in the phone sheet */
@@ -107,12 +113,14 @@ html:not([data-mode]) .gn-theme .t-dark, html[data-mode="dark"] .gn-theme .t-dar
 .gn-find:focus-within { color: var(--gn-accent); box-shadow: inset 0 -2px 0 var(--gn-accent); }
 [data-gn-frame] .gn-find input:focus-visible { outline: none; }
 .gn-none { margin: 0; padding: 18px 14px; font: 400 13px/1.4 var(--gn-font); color: var(--gn-ink2); }
-.gn-none a { color: var(--gn-accent); text-decoration: underline; text-underline-offset: 2px; }
 .gn-cols { columns: 6 168px; column-gap: 4px; padding: 8px; overflow: auto; overscroll-behavior: contain; min-height: 0; }
 .gn-cols .grp { break-inside: avoid; padding: 0 0 6px; margin: 0; border: 0; }
 .gn-cols .grp h4 { all: unset; display: flex; align-items: center; gap: 6px; padding: 8px 10px 4px; font: 500 12px/1 var(--gn-font); color: var(--gn-ink3); }
 .gn-cols .grp h4 .gi { width: 14px; height: 14px; }
 [data-gn-frame] .gn-cols :is(a, button.mi, span.mi) { grid-template-columns: 24px minmax(0, 1fr) auto; min-height: 40px; padding: 4px 10px; font-weight: 500; }
+/* a long name takes a second line here, it is never cut */
+[data-gn-frame] .gn-cols .tx { white-space: normal; line-height: 1.25; }
+[data-gn-frame] .gn-cols .chip.warn { grid-area: 2 / 2; justify-self: start; }
 [data-gn-frame] .gn-cols .ib { width: 24px; height: 24px; border-radius: 6px; }
 [data-gn-frame] .gn-cols .ib .gi { width: 14px; height: 14px; }
 [data-gn-frame] .gn-cols .tx { white-space: normal; }

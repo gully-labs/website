@@ -1,7 +1,8 @@
 import { TZ } from '../lib/time'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, BookOpen, KeyRound, Puzzle } from 'lucide-react'
+import { ArrowRight, BookOpen, ChartColumn, Info, KeyRound, List, Puzzle } from 'lucide-react'
+import { flushSync } from 'react-dom'
 import { NewTabMark } from '../components/LayoutLinks'
 import { newTab } from '../components/LayoutNav'
 import { APP_URL, DOCS_URL } from '../site-host'
@@ -62,6 +63,14 @@ const BUILD = [
   { title: 'App dashboard', body: 'Sign in with a wallet and create API keys instantly: 600 calls a minute, with usage in one place.', href: APP_URL, icon: KeyRound, ext: true },
 ]
 
+type View = 'stocks' | 'charts' | 'about'
+const VIEWS: { id: View; label: string; icon: typeof List }[] = [
+  { id: 'stocks', label: 'Stocks', icon: List },
+  { id: 'charts', label: 'Charts', icon: ChartColumn },
+  { id: 'about', label: 'How it works', icon: Info },
+]
+const viewOf = (): View => VIEWS.find((v) => `#${v.id}` === window.location.hash)?.id ?? 'stocks'
+
 export function Tracker() {
   const st = useTracker()
   const [chain, setChain] = useState<string>('all')
@@ -96,8 +105,17 @@ export function Tracker() {
   // Default selection: the widest trusted gap, so the detail panel opens on something worth seeing.
   const pick = selected && rows.some((r) => idOf(r) === selected) ? selected : byAbs[0] ? idOf(byAbs[0]) : null
   const sel = rows.find((r) => idOf(r) === pick)
+  // On a phone the page is three views, each with its own address (UX audit Dec 24, L18); wider, all of it is one page.
+  const [view, setView] = useState<View>(viewOf)
+  useEffect(() => {
+    const on = () => setView(viewOf())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  const only = (v: View) => (view === v ? '' : 'max-[759px]:hidden')
   const select = (id: string) => {
     setSelected(id)
+    if (view !== 'stocks') flushSync(() => setView('stocks'))
     document.getElementById('tracker-detail')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
 
@@ -208,17 +226,31 @@ export function Tracker() {
             <Kpi label="VOLUME 24H" value={volume} nf={NF.compactUsd} note="all pools" />
           </div>
         )}
-        {data && <TopMovers chain={chain} />}
+        {data && (
+          <nav aria-label="Tracker views" className="grid grid-cols-3 gap-1 rounded-input border border-line bg-surface p-1 min-[760px]:hidden">
+            {VIEWS.map((v) => (
+              <a key={v.id} href={`#${v.id}`} aria-current={view === v.id ? 'true' : undefined} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-btn text-[13px] font-medium whitespace-nowrap ${view === v.id ? 'bg-gold text-bg' : 'text-muted'}`}>
+                <v.icon size={16} aria-hidden />
+                {v.label}
+              </a>
+            ))}
+          </nav>
+        )}
+        {data && (
+          <div className={only('charts')}>
+            <TopMovers chain={chain} />
+          </div>
+        )}
       </section>
 
       {data && (
         <>
           <section className="grid grid-cols-[1fr_1fr_1fr] gap-4 px-page pb-4 max-[1199px]:grid-cols-2 max-[759px]:grid-cols-1">
-            <Card i={0} title="Gap to fair price" sub="widest gaps · click a bar for its history" className="row-span-2 max-[1199px]:row-span-1">
+            <Card i={0} title="Gap to fair price" sub="widest gaps · click a bar for its history" className={`row-span-2 max-[1199px]:row-span-1 ${only('charts')}`}>
               <GapBars rows={rows} inLinePct={data.rules.inLinePct} selected={pick} onSelect={select} fill />
             </Card>
 
-            <section id="tracker-detail" className={`${card} col-span-2 scroll-mt-24 max-[1199px]:col-span-1`} style={rise(1)}>
+            <section id="tracker-detail" className={`${card} col-span-2 scroll-mt-24 max-[1199px]:col-span-1 ${only('stocks')}`} style={rise(1)}>
               {sel ? (
                 <>
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -276,15 +308,15 @@ export function Tracker() {
               )}
             </section>
 
-            <Card i={2} title="How far off" sub="stocks per gap band · trusted pools">
+            <Card i={2} title="How far off" sub="stocks per gap band · trusted pools" className={only('charts')}>
               <GapHistogram rows={rows} />
             </Card>
-            <Card i={3} title="Depth vs gap" sub="do thin pools drift further?">
+            <Card i={3} title="Depth vs gap" sub="do thin pools drift further?" className={only('charts')}>
               <LiquidityScatter rows={rows} inLinePct={data.rules.inLinePct} onSelect={select} />
             </Card>
           </section>
 
-          <section className="grid grid-cols-[1fr_1fr] gap-4 px-page pb-6 max-[759px]:grid-cols-1">
+          <section className={`grid grid-cols-[1fr_1fr] gap-4 px-page pb-6 max-[759px]:grid-cols-1 ${only('charts')}`}>
             <Card i={4} title="Gap heatmap" sub="every trusted stock · tile size = pool liquidity · colour = gap · click a tile for its page" className="col-span-2 max-[759px]:col-span-1">
               <GapHeatmap rows={rows} inLinePct={data.rules.inLinePct} />
             </Card>
@@ -296,11 +328,11 @@ export function Tracker() {
             </Card>
           </section>
 
-          <section className="px-page pb-12">
+          <section className={`px-page pb-12 ${only('stocks')}`}>
             <TrackerTable rows={rows} selected={pick} onSelect={select} now={now} />
           </section>
 
-          <section aria-label="Build with this data" className="px-page pb-12">
+          <section aria-label="Build with this data" className={`px-page pb-12 ${only('about')}`}>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-3">
               {BUILD.map((b) => (
                 <a key={b.title} href={b.href} {...(b.ext ? newTab : {})} className="group flex items-start gap-4 rounded-card border border-line bg-surface p-5 text-ink transition-colors hover:border-gold hover:text-ink">
@@ -319,7 +351,7 @@ export function Tracker() {
             </div>
           </section>
 
-          <section className="border-t border-line bg-bg-alt px-page py-10">
+          <section className={`border-t border-line bg-bg-alt px-page py-10 ${only('about')}`}>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-8">
               <div className="flex flex-col gap-2">
                 <span className={eyebrow}>HOW IT WORKS</span>

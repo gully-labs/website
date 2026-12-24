@@ -1,0 +1,52 @@
+{
+  "$comment": "The one menu of docs.gullylabs.xyz (UX audit Dec 24, L19): the docs home (server/docs-v2.mjs) and every other docs page (src/docs/DocsLayout.tsx) draw this list, then the product docs from the Gully registry. Every page of src/docs/nav.ts is here once (scripts/test-one-shell.mjs). `hidden`: pages about retired products; shown in the menu only while they are open. Icons are names of the kit's icon file.",
+  "start": { "label": "Start here", "icon": "rocket", "slug": "" },
+  "groups": [
+    { "title": "Design system", "icon": "layers", "pages": [{ "slug": "ui-kit", "label": "UI kit", "icon": "boxes", "server": true }] },
+    {
+      "title": "Guides",
+      "icon": "book-open",
+      "pages": [
+        { "slug": "integrate", "label": "Integrate in 5 minutes", "icon": "zap" },
+        { "slug": "api", "label": "API reference", "icon": "code" },
+        { "slug": "api-keys", "label": "API keys", "icon": "key-round" },
+        { "slug": "sdk", "label": "SDK", "icon": "package" },
+        { "slug": "widget", "label": "Widget guide", "icon": "layers" },
+        { "slug": "badges", "label": "Badges", "icon": "shield-check" },
+        { "slug": "plans-alerts", "label": "Plans and alerts", "icon": "bell" },
+        { "slug": "teams", "label": "Teams and workspaces", "icon": "users" },
+        { "slug": "methodology", "label": "Tracker methodology", "icon": "chart-line" },
+        { "slug": "changelog", "label": "Changelog", "icon": "file-text" }
+      ]
+    },
+    {
+      "title": "Features",
+      "icon": "sparkles",
+      "pages": [
+        { "slug": "gully-ai", "label": "Zayden", "icon": "sparkles" },
+        { "slug": "stock-pages", "label": "Stock pages", "icon": "chart-line" },
+        { "slug": "swaps", "label": "Swaps", "icon": "arrow-left-right" },
+        { "slug": "solana", "label": "Solana", "icon": "layers" },
+        { "slug": "solana-pay", "label": "Solana Pay", "icon": "send" },
+        { "slug": "gully-score", "label": "Gully Score", "icon": "gauge" },
+        { "slug": "analytics", "label": "Gully Analytics", "icon": "activity" },
+        { "slug": "telegram", "label": "Telegram bot", "icon": "send" },
+        { "slug": "telegram-mini-app", "label": "Telegram Mini App", "icon": "message-circle" },
+        { "slug": "news-gate", "label": "News channel gate", "icon": "megaphone" },
+        { "slug": "ipfs", "label": "Gully IPFS", "icon": "hard-drive" },
+        { "slug": "contracts", "label": "Contracts", "icon": "file-text" },
+        { "slug": "status", "label": "Status page and API", "icon": "activity" },
+        { "slug": "roadmap", "label": "Roadmap", "icon": "map" },
+        { "slug": "holder-map", "label": "Holder Map", "icon": "map", "hidden": true },
+        { "slug": "holder-map-integrate", "label": "Integrate the Holder Map", "icon": "map", "hidden": true },
+        { "slug": "gully-security", "label": "Gully Security", "icon": "shield-check", "hidden": true }
+      ]
+    }
+  ],
+  "products": { "title": "Product docs", "icon": "boxes" },
+  "end": [
+    { "label": "Brand files", "icon": "download", "href": "https://gullylabs.xyz/downloads" },
+    { "label": "Status", "icon": "activity", "href": "https://status.gullylabs.xyz/" }
+  ],
+  "foot": [{ "label": "Help", "icon": "life-buoy", "href": "https://gullylabs.xyz/ask" }]
+}

@@ -30,7 +30,10 @@
       "files": [
         "src/pages/developers/hub.css",
         "src/pages/developers/AppShell.tsx",
-        "src/pages/developers/kit.tsx"
+        "src/pages/developers/kit.tsx",
+        "src/shell/Finder.tsx",
+        "src/shell/Sheet.tsx",
+        "src/docs/DocsLayout.tsx"
       ]
     }
   ]

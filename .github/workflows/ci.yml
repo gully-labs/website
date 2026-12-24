@@ -54,6 +54,15 @@ jobs:
       - name: brand and wording rules
         if: ${{ !cancelled() }}
         run: node --test scripts/test-no-retired-hosts.mjs scripts/test-no-testnet.mjs scripts/test-audit-wording.mjs scripts/test-product-brands.mjs scripts/test-tendra-brand.mjs scripts/test-brand-kit.mjs scripts/test-retired-stable.mjs
+      - name: Chromium for the shell and search check
+        if: ${{ !cancelled() }}
+        run: npx playwright install --with-deps chromium
+      - name: one shell and one search on every page
+        if: ${{ !cancelled() }}
+        run: node --test --test-force-exit scripts/test-one-shell.mjs
+      - name: phone pages keep to their height
+        if: ${{ !cancelled() }}
+        run: node --test --test-force-exit scripts/test-phone-heights.mjs
       - name: unit tests
         if: ${{ !cancelled() }}
         run: node --test scripts/test-redact.mjs scripts/test-time.mjs scripts/test-swap-math.mjs scripts/test-gl-tokens.mjs scripts/test-token-logos.mjs scripts/test-chart-kit.mjs scripts/test-dockerfile-copies.mjs scripts/test-openapi.mjs scripts/test-ux-audit-1224.mjs scripts/test-product-states.mjs scripts/test-status-chip.mjs scripts/test-hub-landing.mjs scripts/test-retired-products.mjs

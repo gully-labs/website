@@ -179,7 +179,7 @@ test('in Chromium: no menu over 60 % of the window at 1440, 1280 and 1024; one f
           assert.equal(await page.evaluate(() => document.activeElement?.id), 'gn-q', 'Ctrl K puts the caret in the search field')
           await page.keyboard.type('tendra'); await page.waitForTimeout(80)
           const seen = await page.$$eval('.gn-panel a, .gn-panel button.mi', (els) => els.filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.querySelector('.tx').textContent.trim()))
-          assert.deepEqual(seen, ['Tendra'])
+          assert.deepEqual(seen, ['Tendra', 'Ask Zayden'], 'the product, then the Ask Zayden row')
           await page.keyboard.type('zzzz'); await page.waitForTimeout(80)
           assert.ok(await page.locator('.gn-panel .gn-none').isVisible(), 'no match says so')
           await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(120)
@@ -219,7 +219,7 @@ test('in Chromium: no menu over 60 % of the window at 1440, 1280 and 1024; one f
         }
         // search filters across groups; Escape closes the sheet and gives the focus back
         await page.locator('#drawer [data-gn-q]').fill('tendra'); await page.waitForTimeout(80)
-        assert.deepEqual(await page.$$eval('#drawer .gn-sheet-in a, #drawer .gn-sheet-in button.mi', (els) => els.filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.querySelector('.tx').textContent.trim())), ['Tendra'])
+        assert.deepEqual(await page.$$eval('#drawer .gn-sheet-in a, #drawer .gn-sheet-in button.mi', (els) => els.filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.querySelector('.tx').textContent.trim())).then((r) => r.sort()), ['Ask Zayden', 'Tendra'])
         await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(120)
         assert.equal(await page.evaluate(() => document.querySelector('[data-burger]').getAttribute('aria-expanded') === 'false' && document.activeElement?.hasAttribute('data-burger')), true, `${p} ${w}: Escape closes the sheet`)
         // the search button opens the sheet with the caret in the field

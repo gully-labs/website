@@ -13,14 +13,14 @@ import { render as renderDl, jsonLd } from './vendor/gully-downloads/downloads.m
 
 import { downloadsManifest } from './downloads.mjs'
 const DL_CSS = fs.readFileSync(new URL('./vendor/gully-downloads/downloads.css', import.meta.url), 'utf8')
-const DLX_CSS = `.dlj{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.dlj a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--blue);border-radius:999px;font-size:14px;font-weight:600;color:var(--soft);text-decoration:none}.dlj a:hover,.dlj a:focus-visible{color:var(--sky);border-color:var(--sky)}
-.dlx{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.dlx li{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;min-height:44px;padding:0 14px;border:1px solid var(--blue);border-radius:12px;font-size:14px;color:var(--soft)}.dlx .ic{width:16px;height:16px;flex:none}.dlx .k{font-weight:600;min-width:132px}.dlx code{font:500 13px/1.5 'IBM Plex Mono',ui-monospace,monospace;word-break:break-word}.dlx a{display:inline-flex;align-items:center;min-height:44px;color:var(--sky)}.dlg h2{scroll-margin-top:84px}`
+const DLX_CSS = `.dlg{border:1px solid var(--blue);border-radius:16px;padding:0 18px}.dlg+.dlg{margin-top:10px}.dlg>summary{display:flex;align-items:center;gap:12px;min-height:60px;cursor:pointer;list-style:none}.dlg>summary::-webkit-details-marker{display:none}.dlg>summary h2{font-size:20px}.dlg>summary>span{margin-left:auto;font-size:13px;color:var(--soft);text-align:right}.dlg>summary .ic{width:18px;height:18px;flex:none;color:var(--sky);transition:transform .2s}.dlg[open]>summary .ic{transform:rotate(180deg)}.dlb{padding-bottom:18px;scroll-margin-top:140px}`
+  + `.dlx{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.dlx li{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;min-height:44px;padding:0 14px;border:1px solid var(--blue);border-radius:12px;font-size:14px;color:var(--soft)}.dlx .ic{width:16px;height:16px;flex:none}.dlx .k{font-weight:600;min-width:132px}.dlx code{font:500 13px/1.5 'IBM Plex Mono',ui-monospace,monospace;word-break:break-word}.dlx a{display:inline-flex;align-items:center;min-height:44px;color:var(--sky)}`
 
 const PCSS = `.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ph{padding:22px 0 18px;background:radial-gradient(ellipse at 66% 45%,var(--hero1) 0,var(--hero2) 58%,var(--hero3) 100%)}
 .ph h1{margin-top:8px}.ph .lede{max-width:62ch}.sub{margin-top:6px;max-width:62ch;font-size:16px;color:var(--soft)}
 .gdl{--muted:var(--soft);--edge:var(--blue);--accent:var(--sky);--on-accent:var(--on-solid)}
-.gdl-grid{margin-top:12px}.dlg .gdl-grid{display:flex;flex-wrap:wrap}.dlg .gdl-card{flex:1 1 300px;min-width:0}.dlg .gdl-priv{display:none}.dlg{margin-top:28px}.dlg:first-child{margin-top:0}.gdl-card a{color:var(--sky)}
+.gdl-grid{margin-top:12px}.dlg .gdl-grid{display:flex;flex-wrap:wrap}.dlg .gdl-card{flex:1 1 300px;min-width:0}.dlg .gdl-priv{display:none}.gdl-card a{color:var(--sky)}
 .xnote{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--soft)}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.how .box h3{font-size:18px}.box h3 .chip{margin-left:8px;vertical-align:middle}
 .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.tools .box h3{font-size:20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -43,11 +43,13 @@ export function renderDownloads(head) {
   const DL = downloadsManifest()
   const items = DL.groups.flatMap((g) => g.items)
   const live = items.filter((i) => i.state !== 'soon').length
-  const jump = `<nav class="dlj" aria-label="Products on this page">${DL.groups.map((g) => `<a href="#dl-${esc(g.id)}">${esc(g.title)}</a>`).join('')}</nav>`
-  const groups = DL.groups.map((g) => `<div class="dlg"><h2 class="t" id="dl-${esc(g.id)}">${esc(g.title)}</h2>${g.items.length ? renderDl({ product: DL.product, title: g.title, items: g.items }) : ''}${g.extras.length ? `<ul class="dlx">${g.extras.map(extraRow).join('')}</ul>` : ''}</div>`).join('')
+  // One row per product; the first is open (UX audit Dec 24, L18: 19 phone screens with every card open). The address
+  // #dl-<product> is inside the row, so the browser opens the row it points at.
+  const count = (g) => { const n = g.items.length + g.extras.length, on = g.items.filter((i) => i.state !== 'soon').length + g.extras.filter((e) => e.state !== 'soon').length; return `${n} ${n === 1 ? 'download' : 'downloads'}, ${on} available` }
+  const groups = DL.groups.map((g, i) => `<details class="dlg"${i ? '' : ' open'}><summary><h2 class="t">${esc(g.title)}</h2><span>${count(g)}</span>${icon('chevron-down')}</summary><div class="dlb" id="dl-${esc(g.id)}">${g.items.length ? renderDl({ product: DL.product, title: g.title, items: g.items }) : ''}${g.extras.length ? `<ul class="dlx">${g.extras.map(extraRow).join('')}</ul>` : ''}</div></details>`).join('')
   const ld = JSON.stringify(jsonLd({ ...DL, items })).replace(/</g, '\\u003c')
   return page(head, `${hero('Downloads', 'Every download in one place.', `Packages, plugins and apps, read from the product registry. ${live} available today; the rest say Coming soon. No account needed.`)}
-<section class="s"><div class="w">${jump}${groups}<p class="sub" style="margin-top:20px">No app is in an app store yet. Package versions are the ones on npm. Checksums let you verify files.</p></div></section><script type="application/ld+json">${ld}</script>`, { extraCss: DL_CSS + DLX_CSS })
+<section class="s"><div class="w">${groups}<p class="sub" style="margin-top:20px">No app is in an app store yet. Package versions are the ones on npm. Checksums let you verify files.</p></div></section><script type="application/ld+json">${ld}</script>`, { extraCss: DL_CSS + DLX_CSS })
 }
 
 /** /explain: the explainer is live on askzayden.xyz (mainnet chains only), so this page says what it does and opens it.

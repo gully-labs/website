@@ -42,3 +42,5 @@
   .brand-sm, .nodocs a { min-height: 44px; display: inline-flex; align-items: center; }
   [data-theme-toggle] button { min-height: 44px; }
 }
+/* A long open group scrolls under Help and the theme buttons, which stay in view (the same on every docs page, src/pages/developers/hub.css). */
+.app .side .side-foot { position: sticky; bottom: calc(var(--s4) * -1); padding-bottom: var(--s4); margin-bottom: calc(var(--s4) * -1); background: var(--bg); }

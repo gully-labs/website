@@ -4,9 +4,11 @@
    it until Escape, a click outside, a choice, or another menu; the mouse resting on a button opens it unpinned; a click
    on a menu the mouse opened pins it. Arrow keys walk rows and menus; Home and End jump; Escape closes and gives the
    focus back. The All panel and the phone sheet have a search field: typing filters every row, Enter opens the first
-   match, Ctrl K (Cmd K) opens it from anywhere (options.hotkey false leaves that key to the page).
+   match, Ctrl K (Cmd K) opens it from anywhere, on every page. While searching, the Ask Zayden row stays whatever is typed; Enter with no
+   match opens it.
    options: onGoto(key) for [data-goto] rows, onArea(id) for [data-area] rows (return true when handled here),
-   theme: { mode(), set(mode) } for the one theme button, hotkey. Returns { closeAll, drawer, search, destroy }. */
+   theme: { mode(), set(mode) } for the one theme button, onAsk() for the Ask Zayden row (return true when handled here).
+   Returns { closeAll, drawer, search, destroy }. */
 (function () {
   function init(o) {
     o = o || {};
@@ -63,16 +65,18 @@
     });
 
     /* ---- search: one filter for the All panel and the sheet */
+    var isAsk = function (r) { return /\/ask$/.test(r.getAttribute("href") || ""); };
     function filter(input) {
       var box = input.closest(".menu, .drawer"), q = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean), hits = 0;
       $$("[data-gn-grp], .gn-one", box).forEach(function (g) {
         var head = (g.querySelector("h3,h4") || {}).textContent || "", n = 0;
         $$("a,button.mi,span.mi", g).forEach(function (r) {
           if (!r._k) r._k = (r.textContent + " " + (r.getAttribute("title") || "") + " " + head).toLowerCase();
-          var ok = q.every(function (w) { return r._k.indexOf(w) >= 0; });
-          r.hidden = !ok; if (ok) n++;
+          /* the menu's Ask Zayden row stays whatever is typed; it is not a match */
+          var ask = isAsk(r), ok = ask || q.every(function (w) { return r._k.indexOf(w) >= 0; });
+          r.hidden = !ok; if (ok) { n++; if (!ask) hits++; }
         });
-        g.hidden = !n; hits += n;
+        g.hidden = !n;
       });
       box.classList.toggle("gn-searching", q.length > 0);
       /* while searching every group shows its matches; after, each group is as its button says */
@@ -80,11 +84,11 @@
       var none = box.querySelector(".gn-none"); if (none) none.hidden = hits > 0;
       return hits;
     }
-    var first = function (input) { return $$("a,button.mi", input.closest(".menu, .drawer")).filter(function (r) { return shown(r) && !r.closest(".gn-none") && (input.value.trim() || !r.closest(".gn-body[hidden]")); })[0]; };
+    var first = function (input) { return $$("a,button.mi", input.closest(".menu, .drawer")).filter(function (r) { return shown(r) && !(input.value.trim() && isAsk(r)) && (input.value.trim() || !r.closest(".gn-body[hidden]")); })[0]; };
     $$("[data-gn-q]").forEach(function (input) {
       on(input, "input", function () { filter(input); });
       on(input, "keydown", function (e) {
-        if (e.key === "Enter") { var f = first(input); if (f && input.value.trim()) { e.preventDefault(); f.click(); } }
+        if (e.key === "Enter") { var f = first(input) || input.closest(".menu, .drawer").querySelector('a[href$="/ask"]'); if (f && input.value.trim()) { e.preventDefault(); f.click(); } }
         else if (e.key === "Escape" && input.value) { e.stopPropagation(); input.value = ""; filter(input); }
         else if (e.key === "ArrowDown" && input.closest(".drawer")) { var d = first(input); if (d) { e.preventDefault(); d.focus(); } }
       });
@@ -134,7 +138,7 @@
 
     /* ---- document: Escape, Ctrl K, a choice, a click outside */
     on(doc, "keydown", function (e) {
-      if (o.hotkey !== false && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); search(); return; }
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); search(); return; }
       if (e.key !== "Escape") return;
       closeAll(true); reset();
       if (drawerOpen()) { drawer(false); bg.focus(); }
@@ -144,6 +148,7 @@
       var row = t.closest(".menu a,.menu button.mi,.drawer a,.drawer button.mi");
       var area = t.closest("[data-area]");
       if (area && o.onArea && o.onArea(area.dataset.area)) e.preventDefault();
+      if (t.closest('.menu a[href$="/ask"], .drawer a[href$="/ask"]') && o.onAsk && o.onAsk()) e.preventDefault();
       if (row) { closeAll(true); if (drawerOpen()) drawer(false); reset(); }
       else if (!t.closest(".gn-nav > li") && !t.closest("[data-gn-search]")) closeAll(false);
       var gt = t.closest("[data-goto]");

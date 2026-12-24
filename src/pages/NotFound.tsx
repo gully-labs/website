@@ -2,9 +2,8 @@ import { BookOpen, Home, LayoutGrid, Search } from 'lucide-react'
 import { Seo } from '../components/Seo'
 import { MoversRow } from '../components/tracker/MoversRow'
 import { StockSearch } from '../components/tracker/StockSearch'
-import { productFigures } from '../console/figures'
-import { useLive } from '../console/live'
-import { Btn, ProductGrid, SectionHead } from '../console/ui'
+import { Btn, SectionHead } from '../console/ui'
+import SITE_NAV from '../content/site-nav.json'
 import { CHAIN_NAME } from '../lib/tracker'
 import { DOCS_URL } from '../site-host'
 
@@ -14,7 +13,6 @@ import { DOCS_URL } from '../site-host'
 export function NotFound({ ticker, chain }: { ticker?: string; chain?: string }) {
   const stock = !!ticker
   const chainName = chain ? (CHAIN_NAME[chain] ?? chain) : null
-  const figs = productFigures(useLive())
   return (
     <div className="lcp notfound">
       <Seo title={stock ? `${ticker} not found` : 'Page not found'} description="This page does not exist on gullylabs.xyz." noindex />
@@ -71,9 +69,23 @@ export function NotFound({ ticker, chain }: { ticker?: string; chain?: string })
           ) : (
             <>
               <SectionHead label="Products" title="Our products">
-                Each card opens the product on its own domain.
+                Each one opens its own site.
               </SectionHead>
-              <ProductGrid figs={figs} />
+              <ul className="nf-list">
+                {SITE_NAV.products.map((p) => (
+                  <li key={p.id}>
+                    <a href={p.href} target="_blank" rel="noopener noreferrer">
+                      <span className="mk">
+                        <img src={p.mark} alt="" width={24} height={24} />
+                      </span>
+                      <span>
+                        <b>{p.name}</b>
+                        <small>{p.host}</small>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </>
           )}
         </div>

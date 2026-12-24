@@ -104,7 +104,7 @@ export const navGroups: NavGroup[] = [productsNav, developersNav, companyNav]
 export const navLinks: NavEntry[] = [
   { label: 'Projects', desc: 'Everything else we build and run', to: '/projects', icon: FlaskConical, match: ['/projects'] },
   { label: 'Pricing', desc: 'API, alerts and analytics plans', to: '/pricing', icon: Tag, match: ['/pricing'] },
-  { label: 'Zayden', desc: 'Ask anything about Gully Labs, with sources (⌘K)', to: '/ask', icon: Sparkles, match: ['/ask'] },
+  { label: 'Zayden', desc: 'Ask anything about Gully Labs, with sources', to: '/ask', icon: Sparkles, match: ['/ask'] },
   { label: 'Holder Map', desc: 'Who really holds any token, on five chains', to: '/holders', icon: ScanSearch, match: ['/holders'], newDot: true },
 ]
 

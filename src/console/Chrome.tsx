@@ -10,6 +10,8 @@ import { FOOTER_COLUMNS, FOOTER_COPY, FOOTER_FIGURES, FOOTER_LEGAL, FOOTER_TAGLI
 import SITE_NAV from '../content/site-nav.json'
 import { ic } from './ui'
 import { ThemeToggle } from '../components/ThemeToggle'
+import { askStatusNow } from '../components/ask/askApi'
+import { openAsk } from '../components/ask/openAsk'
 
 type Icon = ComponentType<LucideProps>
 interface Item {
@@ -128,11 +130,11 @@ function ColumnHead({ c, id, onClick }: { c: FooterColumnDef; id: string; onClic
 /* The header (owner 2026-12-21, "all menus are too big or too long"): the shared site navigation, the same markup,
    styles and script as the server-drawn pages (server/site-nav.mjs -> src/content/site-nav.json, /corp/gnav.css,
    /corp/gnav.js): Products, Build, Company, Help and All, search, the theme button and ONE action. Below 1024 px the
-   menus become one full-screen sheet with search on top and collapsed groups. Ctrl K stays Ask Zayden's here. */
+   menus become one full-screen sheet with search on top and collapsed groups. Ctrl K opens the search here as on every other page, with Ask Zayden as one of its rows. */
 const html = (__html: string) => ({ dangerouslySetInnerHTML: { __html } })
 interface GLNavApi { destroy: () => void }
 declare global {
-  interface Window { GLNav?: { init: (o: { hotkey?: boolean }) => GLNavApi } }
+  interface Window { GLNav?: { init: (o: { onAsk?: () => boolean }) => GLNavApi } }
 }
 let navScript: Promise<void> | null = null
 const loadNav = () =>
@@ -145,12 +147,20 @@ const loadNav = () =>
     document.head.appendChild(el)
   }))
 
+/** The search's Ask Zayden row opens the panel of this page; where Zayden is not switched on it goes to /ask. */
+const askHere = () => {
+  const s = askStatusNow()
+  if (s === 'loading' || !s?.configured) return false
+  openAsk()
+  return true
+}
+
 export function ConsoleHeader() {
   const { pathname } = useLocation()
   useEffect(() => {
     let api: GLNavApi | null = null
     let gone = false
-    loadNav().then(() => { if (!gone && window.GLNav) api = window.GLNav.init({ hotkey: false }) }).catch(() => {})
+    loadNav().then(() => { if (!gone && window.GLNav) api = window.GLNav.init({ onAsk: askHere }) }).catch(() => {})
     return () => { gone = true; api?.destroy() }
     // a new page: the sheet closes and the current page's row is marked again
   }, [pathname])
@@ -160,13 +170,13 @@ export function ConsoleHeader() {
       <header className="nav gn-top">
         <div className="wrap gn-wrap">
           <Link className="brand" to="/" aria-label="Gully Labs home" data-brand="kit">
-            <img className="gl-on-dark" src="/brand/kit/logotype-reversed.svg" width={176} height={32} alt="Gully Labs" />
-            <img className="gl-on-light" src="/brand/kit/logotype-color.svg" width={176} height={32} alt="" aria-hidden="true" />
+            <img className="gl-on-dark" src="/brand/kit/logotype-reversed.svg" width={146} height={26} alt="Gully Labs" />
+            <img className="gl-on-light" src="/brand/kit/logotype-color.svg" width={146} height={26} alt="" aria-hidden="true" />
           </Link>
           <span className="gn-c" {...html(SITE_NAV.nav)} />
           <div className="navr">
             <span className="gn-c" {...html(SITE_NAV.search)} />
-            <ThemeToggle className="gid-chip" />
+            <ThemeToggle className="gn-btn gn-theme" iconOnly />
             <span className="gn-c" onClick={() => track('launch-app', { from: 'header' })} {...html(SITE_NAV.account)} />
             <span className="gn-c" {...html(SITE_NAV.burger)} />
           </div>
@@ -183,8 +193,8 @@ export function ConsoleFooter() {
     <footer>
       <div className="wrap">
         <div className="fbrand">
-          <img className="gl-on-dark" src="/brand/kit/wordmark-reversed.svg" width={122} height={22} alt="Gully Labs, Web3 and DeFi development" loading="lazy" />
-          <img className="gl-on-light" src="/brand/kit/wordmark-color.svg" width={122} height={22} alt="" aria-hidden="true" loading="lazy" />
+          <img className="gl-on-dark" src="/brand/kit/logotype-reversed.svg" width={146} height={26} alt="Gully Labs" loading="lazy" />
+          <img className="gl-on-light" src="/brand/kit/logotype-color.svg" width={146} height={26} alt="" aria-hidden="true" loading="lazy" />
           <span className="tagline">{FOOTER_TAGLINE}</span>
           <a className="gt-badge" href="/" aria-label="Powered by Gully Labs">
             <img className="gl-on-dark" src="/brand/kit/powered-by-clear-white.svg" width={105} height={36} alt="Powered by Gully Labs" loading="lazy" />
