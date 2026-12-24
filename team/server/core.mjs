@@ -992,12 +992,15 @@ function recentEvents(db, actor, onlyMemberId) {
   const rows = all(db, `select a.id, a.ts, a.action, a.target, a.actor_id from audit a where a.action in (${Object.keys(names).map(() => '?').join(',')}) order by a.id desc limit 200`, ...Object.keys(names))
   const out = []
   for (const r of rows) {
-    let mine = r.actor_id === actor.id
+    const byYou = r.actor_id === actor.id
+    let mine = byYou
+    let yours = false // the reader's own proof or payout, whoever acted on it
     let title = null
     if (r.action.startsWith('task.')) {
       const t = one(db, 'select title, assignee_id from tasks where id = ?', Number(r.target))
       if (!t) continue
-      mine = mine || t.assignee_id === actor.id
+      yours = t.assignee_id === actor.id
+      mine = mine || yours
       title = t.title
     } else if (r.action.startsWith('listing.')) {
       const l = one(db, 'select l.site_name, l.site, l.product, t.assignee_id from listings l left join tasks t on t.id = l.task_id where l.id = ?', Number(r.target))
@@ -1007,12 +1010,13 @@ function recentEvents(db, actor, onlyMemberId) {
     } else if (r.action.startsWith('payout.')) {
       const p = one(db, 'select member_id, cents from payouts where id = ?', Number(r.target))
       if (!p) continue
-      mine = mine || p.member_id === actor.id
+      yours = p.member_id === actor.id
+      mine = mine || yours
       if (!mine && !isOwner(actor)) continue
       title = `$${(p.cents / 100).toFixed(2)}`
     }
     if (onlyMemberId != null && !mine) continue
-    out.push({ id: r.id, ts: r.ts, kind: r.action, label: names[r.action], title })
+    out.push({ id: r.id, ts: r.ts, kind: r.action, label: names[r.action], title, yours, byYou })
     if (out.length >= 20) break
   }
   return out

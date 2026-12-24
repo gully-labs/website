@@ -45,6 +45,16 @@ test('the frame is the kit shell: no part of the old rail, top bar or tab bar is
   assert.ok(!read('apply.js').includes('gl-actions.js'), 'apply.js uses the kit toast')
 })
 
+test('what is hidden stays hidden: no display rule of the portal can bring back the rows behind "Show more"', () => {
+  assert.match(read('app.css'), /\[hidden\] \{ display: none !important; \}/)
+})
+
+test('the empty-state owl is the small official file, in the image and served', () => {
+  const root = fileURLToPath(new URL('../../', import.meta.url))
+  assert.match(read('app.js'), /src="\/brand\/owl\/owl-thumbs-up-800\.webp"/)
+  assert.ok(fs.existsSync(root + 'public/brand/kit/owl/owl-thumbs-up-800.webp'))
+})
+
 test('the server serves the shell files, signed out too', () => {
   assert.match(fs.readFileSync(fileURLToPath(new URL('../server/app.mjs', import.meta.url)), 'utf8'), /p\.startsWith\('\/gully-shell\/'\)/)
   for (const f of ['tokens.css', 'shell.css', 'assets/fonts/inter-latin-wght-normal.woff2', 'assets/kit/logotype-reversed.svg', 'assets/kit/owl-thumbs-up.png']) assert.ok(fs.existsSync(WEB + 'gully-shell/' + f), f)
