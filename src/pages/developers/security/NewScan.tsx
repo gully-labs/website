@@ -234,7 +234,7 @@ export function NewScan({ ov, onOpen }: { ov: SecurityOverview; onOpen: (id: str
                     </span>
                   ) : ov.engine.ai ? (
                     <span>
-                      <b className="text-gold">AI review only: static tools unavailable.</b> The static-analysis worker is not running on this server yet, so the report lists those tools as not run.
+                      <b className="text-gold">AI review only — static tools unavailable.</b> The static-analysis worker is not running on this server yet, so the report lists those tools as not run.
                     </span>
                   ) : (
                     <span>
