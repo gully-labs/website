@@ -21,7 +21,7 @@
    "rows": [
     {"id":"docs","host":"https://docs.gullylabs.xyz/","label":"Docs","line":"Guides and API pages","icon":"book-open"},
     {"id":"downloads","footer":"company/Downloads","line":"Packages, plugins and apps","icon":"download"},
-    {"id":"ai-tools","footer":"tools/AI tools","line":"MCP server, CLI, editor add-on","icon":"terminal"},
+    {"id":"ai-tools","footer":"tools/AI tools","line":"MCP server now, CLI and editor soon","icon":"terminal"},
     {"id":"widget","footer":"company/Widget","line":"The tracker on your page","icon":"box"},
     {"id":"partners","footer":"company/Partners","line":"Launchpads, wallets and chains","icon":"network"},
     {"id":"services","footer":"company/Services","line":"We build for other teams","icon":"hammer"},
