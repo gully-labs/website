@@ -54,7 +54,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DATA_DIR, json, readJson } from './http.mjs'
 import { channelBanner, linkedChat, linkedChatById, sendToChannel, telegramEnabled } from './telegram.mjs'
-import { readHistoryDays, readTracker } from './tracker.mjs'
+import { readHistoryDays, readTrackerFresh } from './tracker.mjs'
 import { chainName, esc, gapSentence, signed, SITE, trustedNow } from './telegram-ui.mjs'
 import { developers } from './store.mjs'
 import { gateFunnel } from './telegram-users.mjs'
@@ -622,7 +622,7 @@ function buildAuto(type, vars, link, media = null) {
 /* --- sources --- */
 
 let readRows = async () => {
-  const body = await readTracker()
+  const body = await readTrackerFresh()
   const chains = Object.fromEntries((body?.chains ?? []).map((c) => [c.key, c]))
   return (body?.rows ?? []).map((r) => ({ ...r, sessionOpen: chains[r.chain]?.sessionOpen ?? null }))
 }

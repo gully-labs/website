@@ -138,9 +138,6 @@ for (const theme of themes) {
         }
         if (AUDIT) await page.screenshot({ path: path.join(OUT, `${s.key}-${width}-${theme}-full.png`), fullPage: true, clip: undefined, timeout: 30_000 }).catch(() => {})
         if (PIXEL) {
-          // The references show the loaded page: a page still showing its own loading state (the tracker's first read after
-          // its cache runs out takes about 8 s) is given up to 20 s. One that never loads is shot as it is, and fails.
-          await page.waitForFunction(() => !document.querySelector('[role=status][aria-label^="Reading every feed"]'), null, { timeout: 20_000 }).catch(() => {})
           await page.addStyleTag({ content: MASK })
           await page.evaluate(() => window.scrollTo(0, 0))
           await page.waitForTimeout(300)
