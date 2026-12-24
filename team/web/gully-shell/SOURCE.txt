@@ -1,3 +1,3 @@
 Gully Labs Design System v2, version 2.2.0
-Copied byte-identical from gully-ops sites/_shared/gully-v2 at daa81590e by tools/sync.mjs (15 files, shell only).
+Copied byte-identical from gully-ops sites/_shared/gully-v2 at 86e7ece85 by tools/sync.mjs (15 files, shell only).
 Do not edit: change the package, bump its version, sync again. The deploy's drift check fails on any difference.
