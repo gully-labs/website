@@ -23,7 +23,7 @@
 [data-gn-frame="lc"] {
   --gn-bg: var(--gl-bg); --gn-surface: var(--gl-surface); --gn-raised: var(--gl-hover); --gn-line: var(--gl-line); --gn-line2: var(--gl-line-2);
   --gn-ink: var(--gl-text); --gn-ink2: var(--gl-text-muted); --gn-ink3: var(--gl-dim); --gn-accent: var(--gl-cyan); --gn-wash: var(--gl-hover);
-  --gn-act: var(--gl-text); --gn-on-act: var(--gl-bg); --gn-plate: #0E1C38; --gn-shadow: var(--gl-shadow, none); --gn-scrim: var(--gl-line);
+  --gn-act: var(--gl-text); --gn-on-act: var(--gl-bg); --gn-plate: var(--gl-plate); --gn-shadow: var(--gl-shadow, none); --gn-scrim: var(--gl-line);
   --gn-warn: var(--gl-text-muted); --gn-font: var(--gl-font); /* the plate is the kit's navy in both themes: the marks on it are drawn for a dark ground */
 }
 @supports (height: 1dvh) { [data-gn-frame] { --gn-max: 60dvh; } }
@@ -120,6 +120,7 @@ html:not([data-mode])[data-theme="light"] .gn-theme .t-light, html:not([data-mod
 [data-gn-frame] .gn-cols :is(a, button.mi, span.mi) { grid-template-columns: 24px minmax(0, 1fr) auto; min-height: 40px; padding: 4px 10px; font-weight: 500; }
 /* a long name takes a second line here, it is never cut */
 [data-gn-frame] .gn-cols .tx { white-space: normal; line-height: 1.25; }
+[data-gn-frame] .gn-cols .chip.warn { grid-area: 2 / 2; justify-self: start; }
 [data-gn-frame] .gn-cols .ib { width: 24px; height: 24px; border-radius: 6px; }
 [data-gn-frame] .gn-cols .ib .gi { width: 14px; height: 14px; }
 [data-gn-frame] .gn-cols .tx { white-space: normal; }

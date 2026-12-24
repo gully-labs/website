@@ -4,7 +4,7 @@
 
 :root{
   --gl-bg:#06050D;--gl-surface:#0B0A16;--gl-cyan:#00D2FF;--gl-blue:#248BFF;--gl-violet:#7B3BFF;--gl-magenta:#C02CFF;
-  --gl-text:#FFFFFF;--gl-text-muted:#A3A8C3;--gl-ink:#0B0A16;
+  --gl-text:#FFFFFF;--gl-text-muted:#A3A8C3;--gl-ink:#0B0A16;--gl-plate:#0E1C38;
   --gl-gradient:linear-gradient(90deg,#00D2FF 0%,#248BFF 33%,#7B3BFF 66%,#C02CFF 100%);
   --gl-font:'Poppins',system-ui,sans-serif;
   /* derived: hairlines and fills between bg and muted (not new hues) */
@@ -173,7 +173,7 @@
 @media (min-width:1100px){.lc .nf-list{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .lc .nf-list a{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 10px;border:1px solid var(--gl-line);border-radius:10px;color:var(--gl-text);text-decoration:none;transition:background .15s,border-color .15s}
 .lc .nf-list a:hover{background:var(--gl-hover);border-color:var(--gl-line-2)}
-.lc .nf-list .mk{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#0E1C38}
+.lc .nf-list .mk{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--gl-plate)}
 .lc .nf-list img{width:24px;height:24px;object-fit:contain}
 .lc .nf-list b{display:block;font-size:14px;line-height:1.25}
 .lc .nf-list small{display:block;font-size:12px;line-height:1.3;color:var(--gl-text-muted);overflow-wrap:anywhere}
