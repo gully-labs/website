@@ -1,0 +1,59 @@
+name: ci
+# Pull requests and main: this repository is public, so GitHub runs it for free. No secrets, no live host.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: true   # read-only; the scan fetches older file contents with it, then removes it
+          fetch-depth: 0
+          filter: blob:none
+      - name: secret scan of the added commits (redacted)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gl.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gl.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gl.tgz" -C "$RUNNER_TEMP" gitleaks
+          cfg=(); [ ! -f .gitleaks.toml ] || cfg=(--config .gitleaks.toml)
+          "$RUNNER_TEMP/gitleaks" git . "${cfg[@]}" --log-opts="$BASE..HEAD" --redact=100 --no-banner
+      - name: remove the token before any package code runs
+        run: git config --local --unset-all http.https://github.com/.extraheader || true
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+      - name: install
+        run: npm ci --no-audit --no-fund
+      - name: lint
+        run: npm run lint
+      - name: build
+        if: ${{ !cancelled() }}
+        run: npm run build
+      - name: names and links match the registry snapshot
+        if: ${{ !cancelled() }}
+        run: npm run test:stack
+      - name: brand and wording rules
+        if: ${{ !cancelled() }}
+        run: node --test scripts/test-no-retired-hosts.mjs scripts/test-no-testnet.mjs scripts/test-audit-wording.mjs scripts/test-product-brands.mjs scripts/test-tendra-brand.mjs scripts/test-brand-kit.mjs scripts/test-retired-stable.mjs
+      - name: unit tests
+        if: ${{ !cancelled() }}
+        run: node --test scripts/test-redact.mjs scripts/test-time.mjs scripts/test-swap-math.mjs scripts/test-gl-tokens.mjs scripts/test-token-logos.mjs scripts/test-chart-kit.mjs scripts/test-dockerfile-copies.mjs scripts/test-openapi.mjs
