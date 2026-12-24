@@ -315,6 +315,7 @@ export function computeScore(chainId, address, { now = Date.now() } = {}) {
 
 async function doCompute(chainId, address, now) {
   const chain = chainInfo(chainId)
+  if (!chain) return { error: 'This chain is not one the Gully Score reads.', status: 404 }
   let code
   try {
     code = await rpc(chainId, 'eth_getCode', [address, 'latest'])

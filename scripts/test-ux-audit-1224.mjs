@@ -146,9 +146,9 @@ test('L18: the tracker list opens with 12 stocks and one button for the rest', a
 })
 
 test('tracker: once a first answer exists, an expired or restarted cache answers in under 1 s with its real read time', async () => {
-  const os = await import('node:os')
+  const { tempDir } = await import('./_temp-dir.mjs')
   const path = await import('node:path')
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gl-tracker-'))
+  const dir = tempDir('gl-tracker-')
   process.env.TRACKER_LAST = path.join(dir, 'last.json')
   const { readTracker, readTrackerFresh, setTrackerBuildForTest } = await import('../server/tracker.mjs')
   const body = (generatedAt) => ({ generatedAt, chains: [{ key: 'robinhood', poolsStale: false }], rows: [{ chain: 'robinhood', ticker: 'ZZZT', gapPct: null, onchainAt: null, trusted: true, untrustedReason: null, poolStale: false }] })

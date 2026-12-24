@@ -409,6 +409,12 @@ try {
   ])
   check('re-rank: near neighbours are reordered by question coverage (title counts)', rr[0].chunk.id === '2' && rr[0].fused === 0.0161)
   check('expansion: plain words gain the docs\' words', /fee/.test(expandQuery('how much do you charge') ?? '') && /privacy/.test(expandQuery('do you track me') ?? '') && expandQuery('zzz') === null)
+  {
+    const { retrieve, withoutCompany } = await import('../server/ask.mjs')
+    check('search: our own company name does not decide the page', withoutCompany('What does the Gully Labs tracker do?').trim().replace(/\s+/g, ' ') === 'What does the tracker do?' && withoutCompany('Who is Gully Labs?') === 'Who is Gully Labs?' && withoutCompany('Is Gully Core live?') === 'Is Gully Core live?')
+    const top = (await retrieve('What does the Gully Labs tracker do?', { k: 6 })).results.map((r) => r.chunk.url)
+    check('search: a tracker question finds the tracker page', top.some((u) => /\/tracker|#tracker/.test(u)), top.join(' | '))
+  }
   check('expansion: words that are Object.prototype keys (constructor, toString) add nothing', expandQuery('what is the constructor of toString') === null)
 
   ask.addChunksForTest([{ id: 'quokka000001', source: 'Docs', title: 'Rottnest notes', url: 'https://docs.gullylabs.xyz/rottnest#quokka', section: 'Quokka', text: 'The quokka is a marsupial that lives on Rottnest Island and grins in photographs.', updatedAt: new Date().toISOString() }])

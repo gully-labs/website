@@ -1055,41 +1055,23 @@ export const features: Feature[] = [
     id: "peddles-onchain-ledger",
     product: "Ecosystem",
     name: "Peddles read on chain",
-    status: "building",
-    summary: "Peddles figures would be read straight from its contracts instead of only from the venue's API, with a live ledger series and an on-chain panel on its project page.",
+    status: "live",
+    summary: "Peddles figures are read straight from its contracts, with an on-chain panel on its project page.",
     facts: [
       "Chains read: Base 8453, Robinhood Chain 4663, Arc 5042 and BNB Chain 56.",
       "Reads PoolRegistered, FeeAccrued, SniperFeeAccrued, CreatorSwept, HoldersSwept, LaunchFeePaid, FeeCollected, CollectionCreated, BuybackAndBurn (Base), and Uniswap v4 PoolManager Swap, ModifyLiquidity and Initialize events.",
       "Backfills once from the fee hook's deploy block, then updates every 30 seconds (PEDDLES_LOOP=off disables it). Contracts are re-checked for code at runtime.",
       "Endpoint GET /api/peddles/onchain (cache 20 s); also available as a Vercel function.",
       "DefiLlama stays as a cross-check; if our all-time differs by more than 10% ours is shown with a footnote. An asset with no price feed is counted as unpriced, never as $0.",
-      "The home hero ledger gains a pulsing live dot and a LIVE swap counter; the Peddles project page gains an on-chain panel listing each contract with a link to the explorer."
+      "The Peddles project page has an on-chain panel listing each contract with a link to the explorer."
     ],
     url: "https://gullylabs.xyz/projects/peddles",
     source: [
-      "website:feat/peddles-onchain:server/peddles.mjs",
-      "website:feat/peddles-onchain:api/peddles/onchain.ts",
-      "website:feat/peddles-onchain:src/components/OnchainPanel.tsx",
-      "website:feat/peddles-onchain:src/components/landing/HeroLedger.tsx",
-      "website:feat/peddles-onchain:src/pages/ProjectDetail.tsx",
-      "website:feat/peddles-onchain:server/stats.mjs"
-    ]
-  },
-  {
-    id: "home-console-holder-map-tab",
-    product: "Holder Map",
-    name: "Holder Map tab in the home console",
-    status: "building",
-    summary: "The home page product console gains a Holder Map tab showing the live mini map of the newest launchpad launch with the latest launches under it.",
-    facts: [
-      "The launch feed source is being moved to Gully Core (the former partner feed, GET /api/deepcore/launches, was retired on 2026-11-08); a quiet feed is said to be quiet.",
-      "The Security tab also gains a ring chart of the Gully Score weights read from /api/score.",
-      "The tracker tab is renamed 'Stock tracker' with the button 'Open the Stock tracker'."
-    ],
-    url: "https://gullylabs.xyz/",
-    source: [
-      "website:fix/design-site:src/components/landing/HolderPane.tsx",
-      "website:fix/design-site:src/components/landing/ProductConsole.tsx"
+      "website:server/peddles.mjs",
+      "website:api/peddles/onchain.ts",
+      "website:src/components/OnchainPanel.tsx",
+      "website:src/pages/ProjectDetail.tsx",
+      "website:server/stats.mjs"
     ]
   },
   {
