@@ -9,6 +9,7 @@ import { NewTabMark } from '../LayoutLinks'
 import { newTab } from '../LayoutNav'
 import { HoldersChip } from '../holders/HoldersChip'
 import { btnOutline } from '../ui'
+import { FIRST_ROWS, firstRows } from './tableRows'
 
 type SortKey = 'ticker' | 'gap' | 'absgap' | 'onchain' | 'liquidity' | 'volume'
 type Filter = 'all' | 'flagged' | 'in-line' | 'thin'
@@ -69,6 +70,9 @@ export function TrackerTable({ rows, selected, onSelect, now }: { rows: TrackerR
         return sort.desc ? -c : c
       })
   }, [rows, q, filter, sort])
+
+  const [all, setAll] = useState(false)
+  const visible = firstRows(shown, all, selected)
 
   const head = (key: SortKey, label: string, align = 'text-right') => (
     <th className={`px-3 py-3 font-medium ${align}`} aria-sort={sort.key === key ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
@@ -136,7 +140,7 @@ export function TrackerTable({ rows, selected, onSelect, now }: { rows: TrackerR
             </tr>
           </thead>
           <tbody>
-            {shown.map((r, i) => {
+            {visible.map((r, i) => {
               const id = `${r.chain}:${r.ticker}`
               const on = selected === id
               return (
@@ -214,7 +218,7 @@ export function TrackerTable({ rows, selected, onSelect, now }: { rows: TrackerR
 
       {/* Phone cards */}
       <ul className="m-0 hidden list-none flex-col gap-2 p-0 max-[859px]:flex">
-        {shown.map((r) => {
+        {visible.map((r) => {
           const id = `${r.chain}:${r.ticker}`
           return (
             <li key={id} className="relative">
@@ -258,6 +262,11 @@ export function TrackerTable({ rows, selected, onSelect, now }: { rows: TrackerR
           )
         })}
       </ul>
+      {shown.length > FIRST_ROWS && (
+        <button type="button" className={`${btnOutline} min-h-11 self-center px-4 text-[14px]`} aria-expanded={all} onClick={() => setAll((v) => !v)}>
+          {all ? 'Show fewer' : <>Show all {shown.length} stocks</>}
+        </button>
+      )}
     </div>
   )
 }
