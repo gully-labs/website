@@ -282,7 +282,7 @@ export function IpfsTab() {
   ]
   return (
     <div className="flex min-w-0 flex-col gap-5" data-testid="ipfs-page">
-      <ServiceHeader icon={HardDrive} title="Gully IPFS" eyebrow="Run by Gully Labs" desc="Pin files to IPFS with your own keys, upload from here, and serve them at ipfs.gullylabs.xyz. You see only your own pins and usage." status={status} tiles={tiles} docs={docsPage('ipfs')} page={{ href: 'https://status.gullylabs.xyz', label: 'Status' }}>
+      <ServiceHeader icon={HardDrive} title="Gully IPFS" desc="Pin files to IPFS with your own keys, upload from here, and serve them at ipfs.gullylabs.xyz. You see only your own pins and usage." status={status} tiles={tiles} docs={docsPage('ipfs')} page={{ href: 'https://status.gullylabs.xyz', label: 'Status' }}>
         <RefreshChip error={a ? poll.error : null} onRetry={() => void poll.reload()} />
       </ServiceHeader>
       {err && !a ? (

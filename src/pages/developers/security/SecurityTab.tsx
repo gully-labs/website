@@ -277,7 +277,6 @@ export function SecurityTab({ section }: { section: string | null }) {
       <div className="print:hidden">
         <ServiceHeader
           icon={ShieldCheck}
-          eyebrow="GULLY SECURITY"
           title={o.offer.scan.name}
           status={engine}
           docs={`${DOCS_URL}/gully-security`}

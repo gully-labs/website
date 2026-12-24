@@ -83,7 +83,6 @@ export function MerchantTab() {
       <ServiceHeader
         icon={Store}
         logo={view.profile.logoUrl ? <img src={view.profile.logoUrl} alt="" className="size-10 rounded-[10px] object-contain" /> : undefined}
-        eyebrow="GULLY PAY FOR MERCHANTS"
         title={view.profile.displayName}
         accent={view.profile.accent}
         status={f.paused ? { tone: 'down', text: 'Checkout paused' } : view.ready ? { tone: 'live', text: 'Checkout live' } : { tone: 'idle', text: 'Not set up yet' }}

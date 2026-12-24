@@ -1,11 +1,12 @@
 import { TZ } from '../../lib/time'
-import { Activity, ArrowUpRight, ChartNoAxesCombined, ChartPie, CreditCard, HardDrive, History, Info, KeyRound, LayoutDashboard, Network, Plus, Wrench, type LucideIcon } from 'lucide-react'
+import { Activity, ArrowUpRight, ChartNoAxesCombined, ChartPie, CircleSlash, CreditCard, HardDrive, History, Info, KeyRound, LayoutDashboard, Network, Plus, Wrench, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { describeEvent, KIND_COLOR, kindOf } from './Activity'
 import { EventsMeter } from './Analytics'
 import { GetStarted } from './GetStarted'
 import { defaultAsset, keyColors, priceText, siteMeta } from './helpers'
 import { ago, api, shortAddress, usdOf, type Account, type ActivityPage, type AnalyticsUsage, type AnalyticsView, type BillingView, type PlanId, type Range, type UsageV2 } from './api'
+import { Lit } from './kit'
 import { DoubleRing, GhostCurves, Meter } from './charts'
 import { ServiceHeader } from './services/ServiceHeader'
 import { docsPage } from './services/links'
@@ -25,7 +26,6 @@ import { Avatar } from './Avatar'
 import { Mascot } from '../../components/brand'
 import { BLUE, chip, LIMITED_COLOR, mono, panel, panelTitle, pillGold, pillGoldLine, rise } from './styles'
 import { bucketize, busiestKeyRate, group, RANGE_LABEL } from './usage'
-import { StatusPill as KitPill } from '../../components/ui/StatusPill'
 
 /* The Overview: the account's home (owner, 2026-11-08: only the services Gully Labs offers). Pending workspace
    invites, the "Get started" stepper, the four Gully Labs services as one row of cards (Chains, IPFS, Analytics,
@@ -81,10 +81,13 @@ function Delta({ cur, prev, upIsBad = false }: { cur: number | null; prev: numbe
 }
 
 /** `none` is what a zero says in words ("none yet"): a workspace with nothing counted yet reads as that, never as a flat 0. */
-function Kpi({ label, value, note, spark, i, unreadable, delta, none, prefix, format = NF.int }: { label: string; value: number | null; note: ReactNode; spark?: number[]; color: string; i: number; unreadable?: string | null; delta?: ReactNode; none?: string; prefix?: string; format?: NumberFormat }) {
+function Kpi({ icon: Icon, label, value, note, spark, i, unreadable, delta, none, prefix, format = NF.int }: { icon: LucideIcon; label: string; value: number | null; note: ReactNode; spark?: number[]; i: number; unreadable?: string | null; delta?: ReactNode; none?: string; prefix?: string; format?: NumberFormat }) {
   return (
-    <div className="flex min-w-0 flex-col gap-[2px] rounded-[12px] border border-line bg-surface px-3 py-[10px]" style={{ animation: `gl-rise .5s ${i * 0.05}s cubic-bezier(.2,.8,.2,1) both` }} data-kpi={label}>
-      <span className="text-[12px] text-dim">{label}</span>
+    <div className="min-w-0" style={{ animation: `gl-rise .5s ${i * 0.05}s cubic-bezier(.2,.8,.2,1) both` }} data-kpi={label}>
+     <Lit value={value} className="gls-pane flex h-full min-w-0 flex-col gap-2 p-4">
+      <span className="flex items-center gap-2 text-[13px] font-medium text-muted">
+        <Icon size={16} className="shrink-0 text-gold" aria-hidden /> {label}
+      </span>
       <span className="flex min-h-[28px] min-w-0 flex-wrap items-end justify-between gap-x-2 gap-y-1">
         {unreadable ? (
           <span className="font-mono text-[26px] leading-none font-semibold tracking-[-0.02em] text-faint" title={unreadable}>
@@ -93,7 +96,7 @@ function Kpi({ label, value, note, spark, i, unreadable, delta, none, prefix, fo
         ) : value === null ? (
           <Skeleton h={28} w="55%" />
         ) : value === 0 && none ? (
-          <span className="flex h-[28px] shrink-0 items-end font-mono text-[13px] whitespace-nowrap text-faint" data-none>
+          <span className="flex h-[28px] shrink-0 items-end text-[15px] font-medium whitespace-nowrap text-ink-2" data-none>
             {none}
           </span>
         ) : (
@@ -102,8 +105,9 @@ function Kpi({ label, value, note, spark, i, unreadable, delta, none, prefix, fo
           <LiveStat bare live value={value} unit={prefix === '$' || format === NF.usd ? 'usd' : 'plain'} spark={spark && spark.some((v) => v > 0) ? spark : undefined} className="w-full" />
         )}
       </span>
-      <span className={`font-mono text-[11px] [overflow-wrap:anywhere] ${unreadable ? 'text-error' : 'text-muted'}`}>{unreadable ? 'unreadable right now' : note}</span>
-      {delta && !unreadable && <span>{delta}</span>}
+      <span className={`text-[12px] leading-[1.45] tabular-nums [overflow-wrap:anywhere] ${unreadable ? 'text-error' : 'text-muted'}`}>{unreadable ? 'unreadable right now' : note}</span>
+      {delta && !unreadable && value !== null && !(value === 0 && none) && <span>{delta}</span>}
+     </Lit>
     </div>
   )
 }
@@ -121,7 +125,7 @@ function Periods({ value, onChange }: { value: Range; onChange: (r: Range) => vo
     ;(e.currentTarget.querySelector(`[data-v="${next}"]`) as HTMLElement | null)?.focus()
   }
   return (
-    <div role="radiogroup" aria-label="Period" onKeyDown={onKey} className="ml-auto flex gap-[2px] rounded-full border border-line p-[3px]">
+    <div role="radiogroup" aria-label="Period" onKeyDown={onKey} className="ml-auto flex gap-[2px] rounded-btn border border-line p-[3px]">
       {opts.map((o) => (
         <button key={o} data-v={o} type="button" role="radio" aria-checked={value === o} tabIndex={value === o ? 0 : -1} onClick={() => onChange(o)} className={`${chip(value === o, true)} min-h-[30px] relative after:absolute after:inset-x-0 after:-inset-y-[7px] border-0 px-3 text-[11px] max-[600px]:min-h-11`}>
           {o}
@@ -142,16 +146,16 @@ const SERVICES: { id: OverviewGo; label: string; icon: LucideIcon; line: string 
 ]
 function ServicesRow({ go }: { go: (t: OverviewGo) => void }) {
   return (
-    <section aria-labelledby="ov-services" data-testid="services-row" className="@container flex flex-col gap-2">
-      <h2 id="ov-services" className="m-0 px-1 text-[14px] font-semibold text-ink">Gully Labs services</h2>
-      <div className="grid grid-cols-1 gap-2 @min-[440px]:grid-cols-2 @min-[740px]:grid-cols-4">
+    <section aria-labelledby="ov-services" data-testid="services-row" className="@container flex flex-col gap-3">
+      <h2 id="ov-services" className="m-0 text-[15px] font-semibold text-ink">Gully Labs services</h2>
+      <div className="grid grid-cols-2 gap-3 @min-[740px]:grid-cols-4 @min-[740px]:gap-4">
         {SERVICES.map((s, i) => (
-          <button key={s.id} type="button" onClick={() => go(s.id)} className="group/sv flex min-h-[76px] flex-col justify-center gap-[4px] rounded-card border border-line bg-surface p-3 text-left transition-colors hover:border-gold" style={rise(i)} data-service-card={s.id}>
-            <span className="flex items-center gap-2 text-[14px] font-semibold text-ink">
-              <s.icon size={16} aria-hidden className="text-gold" /> {s.label}
-              <ArrowUpRight size={13} className="ml-auto text-faint transition-transform group-hover/sv:translate-x-[2px] group-hover/sv:text-gold" aria-hidden />
+          <button key={s.id} type="button" onClick={() => go(s.id)} className="gls-pane hub-svc" style={rise(i)} data-service-card={s.id}>
+            <span className="hub-ic">
+              <s.icon size={20} aria-hidden />
             </span>
-            <span className="text-[12px] leading-[1.4] text-muted">{s.line}</span>
+            <span className="text-[15px] font-semibold text-ink">{s.label}</span>
+            <span className="text-[13px] leading-[1.45] text-muted">{s.line}</span>
           </button>
         ))}
       </div>
@@ -278,8 +282,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
           docs={docsPage('api-keys')}
         >
           <span className="inline-flex items-center gap-2" data-testid="you-title">
-            <KitPill tone="warn" className="!h-[18px] !min-h-0 !py-0">You</KitPill>
-            <span className="text-[12px] text-faint tabular-nums">your plan, spend and traffic only</span>
+            <span className="text-[13px] text-faint">Your workspace only</span>
             <RefreshChip error={shown ? up.error : null} onRetry={reloadUsage} />
           </span>
         </ServiceHeader>
@@ -291,11 +294,11 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
       {/* ---------------------------------------------------------------- KPIs */}
       {/* 1, 2 or 4 cards a row by the content width (never 3 + 1). */}
       <div className="@container">
-        <section aria-label="Summary" className="grid grid-cols-1 gap-2 @min-[440px]:grid-cols-2 @min-[740px]:grid-cols-4">
+        <section aria-label="Summary" className="grid grid-cols-2 gap-3 @min-[740px]:grid-cols-4 @min-[740px]:gap-4">
           <Kpi
             i={0}
-            label={`Requests · ${range}`}
-            color="#6F8DDF"
+            icon={Activity}
+            label={`Requests, ${range}`}
             value={usage ? usage.rangeTotals.total : null}
             none={account.keys.length ? `none in ${range}` : 'none yet'}
             spark={usage ? grouped.map((g) => g.total) : undefined}
@@ -305,8 +308,8 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
           />
           <Kpi
             i={1}
+            icon={CircleSlash}
             label="Calls turned away"
-            color={LIMITED_COLOR}
             value={usage ? usage.rangeTotals.limited : null}
             none="none"
             delta={usage ? <Delta cur={usage.rangeTotals.limited} prev={usage.previous?.limited ?? null} upIsBad /> : null}
@@ -316,8 +319,8 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
           />
           <Kpi
             i={2}
-            label={`Spent · ${range}`}
-            color={BLUE}
+            icon={CreditCard}
+            label={`Spent, ${range}`}
             prefix="$"
             format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
             value={spent}
@@ -326,7 +329,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
             unreadable={spendErr}
             note={payments ? (payments.length ? `${inRange!.length} payment${inRange!.length === 1 ? '' : 's'} in ${range}${inRange!.length > spentKnown!.length ? ` · ${inRange!.length - spentKnown!.length} without a USD value` : ''} · ${account.plan.name} plan` : `${account.plan.name} plan · paid through Tendra`) : 'reading billing…'}
           />
-          <Kpi i={3} label="Active keys" color="#9CA6BC" value={live.length} none="none yet" note={`of ${account.limits.maxKeys} allowed${shown ? ` · ${usedInRange} used in ${range}` : ''}`} />
+          <Kpi i={3} icon={KeyRound} label="Active keys" value={live.length} none="none yet" note={`of ${account.limits.maxKeys} allowed${shown ? ` · ${usedInRange} used in ${range}` : ''}`} />
         </section>
       </div>
 
@@ -363,7 +366,6 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
               </div>
               {!account.keys.length ? (
                 <GhostCurves height={170} title="Your traffic will draw here">
-                  <KeyRound size={22} className="text-gold" aria-hidden />
                   <span className="max-w-[440px] text-[13px] text-muted">
                     A key works the moment it is created: {fmt(account.limits.keyPerMin)} requests a minute instead of {fmt(account.limits.anonymousPerMin)}. Its traffic shows up here.
                   </span>
@@ -406,7 +408,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
               )}
             </section>
 
-            <div className="flex flex-[1_1_360px] flex-col gap-2">
+            <div className="flex flex-[1_1_320px] flex-col gap-4">
               {/* ------------------------------------------------------------ limits */}
               <section aria-labelledby="ov-limits" className={`${panel} gap-2`} style={rise(2)}>
                 <h2 id="ov-limits" className={panelTitle}>

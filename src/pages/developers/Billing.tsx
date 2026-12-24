@@ -1,11 +1,12 @@
 import { track } from '../../lib/track'
-import { BookOpen, CheckCircle2, CreditCard, Download, FileText, History, LayoutDashboard, Receipt, Store, Users } from 'lucide-react'
+import { BookOpen, CheckCircle2, CreditCard, Download, FileText, History, LayoutDashboard, Store, Users } from 'lucide-react'
 import { usePortal, useWrite } from './portal'
 import { Can } from './RoleGate'
 import { ChainLogo } from '../../components/logos/ChainLogo'
 import { TokenLogo } from '../../components/logos/TokenLogo'
 import { LiveChart, type LivePoint } from '../../components/live/GlLive'
 import { GhostCurves } from './charts'
+import { Cheer } from './kit'
 import { PlanUsage } from './tabcharts'
 import { useCallback, useEffect, useState } from 'react'
 import { usePoll } from './poll'
@@ -75,6 +76,7 @@ function Limits({ p }: { p: Plan }) {
 
 function PlanCheckout({ plan, view, initialAsset, autoQuote, onPaid, onCancel }: { plan: Plan; view: BillingView; initialAsset: string | null; autoQuote: boolean; onPaid: () => void; onCancel: () => void }) {
   const [done, setDone] = useState<Payment | null>(null)
+  const [cheered, setCheered] = useState(false)
   const cur = view.plan
   const offer = view.offer
   const switching = cur.expiresAt && cur.id !== plan.id
@@ -101,6 +103,7 @@ function PlanCheckout({ plan, view, initialAsset, autoQuote, onPaid, onCancel }:
             Done
           </button>
         </div>
+        {!cheered && <Cheer title="Payment confirmed" text={`${plan.name} runs until ${fmtDate(done.expiresAt)}. Your keys have the new limit now.`} onClose={() => setCheered(true)} />}
       </section>
     )
 
@@ -278,7 +281,6 @@ export function Billing({ account, reload, intent, onIntentDone }: { account: Ac
                 </p>
               ) : (
                 <GhostCurves height={130} title="Your payments will draw here">
-                  <Receipt size={20} className="text-gold" aria-hidden />
                   <span className="max-w-[460px] text-[13px] text-muted">Payments you make for a plan chart here by date and amount.</span>
                   <button type="button" onClick={() => setSub('plans')} className={`${pillSm} min-h-11`}>
                     <CreditCard size={14} aria-hidden /> See the plans

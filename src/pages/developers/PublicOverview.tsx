@@ -121,7 +121,7 @@ export function PublicOverview() {
       )}
       <p className="m-0 text-[13px] leading-[1.5] text-muted">
         The other Gully products live in their own apps:{' '}
-        <ExtLink href={`${SITE_URL}/products`} className="text-ink underline underline-offset-2 hover:text-gold">
+        <ExtLink href={`${SITE_URL}/products`} arrow={false} className="text-ink underline underline-offset-2 hover:text-gold">
           every product
         </ExtLink>
         .

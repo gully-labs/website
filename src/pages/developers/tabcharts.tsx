@@ -255,7 +255,7 @@ export function PlanUsage({ account, payments, periodDays }: { account: Account;
       <div className="flex items-center gap-3">
         <QuotaRing size={76} quota={Math.max(periodDays, left ?? 0, 1)} caption="days" slices={[{ name: 'days left', value: left ?? 0, color: BLUE }]} />
         <span className="flex flex-col gap-[2px]">
-          <span className="text-[12px] text-faint">{account.plan.name.toUpperCase()} · DAYS LEFT</span>
+          <span className="text-[12px] text-faint">{account.plan.name}, days left</span>
           <span className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em]">
             {left === null ? <span className="font-mono text-[13px] font-normal text-faint">no end date</span> : <AnimatedNumber value={left} countUp />}{' '}
             {left !== null && <span className="font-mono text-[11px] font-normal text-faint">of {periodDays} a period</span>}

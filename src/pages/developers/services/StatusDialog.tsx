@@ -30,7 +30,7 @@ function Row({ c, name }: { c: StatusComponent; name?: string }) {
       <span className="min-w-0 flex-1 truncate text-ink">{name ?? c.name}</span>
       <span className="min-w-0 max-w-[55%] truncate text-[12px] text-faint tabular-nums">
         {STATE_WORDS[c.state]}
-        {c.uptime24h !== null ? ` · ${c.uptime24h.toFixed(c.uptime24h >= 99.95 ? 0 : 1)}% 24h` : ''}
+        {c.uptime24h !== null ? ` · ${Number((c.uptime24h * 100).toFixed(1))}% in 24 hours` : ''}
       </span>
     </li>
   )
@@ -100,7 +100,7 @@ function Body() {
         <div className="grid grid-cols-2 gap-2">
           <span className="flex flex-col">
             <span className="text-[12px] text-dim">Uptime · last 24 h</span>
-            <span className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em]">{api?.uptime24h == null ? <Unknown /> : <AnimatedNumber value={api.uptime24h} format={{ maximumFractionDigits: 1 }} suffix="%" />}</span>
+            <span className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em]">{api?.uptime24h == null ? <Unknown /> : <AnimatedNumber value={api.uptime24h * 100} format={{ maximumFractionDigits: 1 }} suffix="%" />}</span>
           </span>
           <span className="flex flex-col">
             <span className="text-[12px] text-dim">Latency · last check</span>

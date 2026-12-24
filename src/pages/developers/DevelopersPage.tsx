@@ -277,7 +277,7 @@ export function DevelopersPage() {
           crumb="Overview"
           right={
             session.state === 'out' && !invite ? (
-              <button type="button" className="gls-btn gls-primary !min-h-9" onClick={() => askSignIn(null)} data-testid="header-sign-in">
+              <button type="button" className="gls-btn gls-primary" onClick={() => askSignIn(null)} data-testid="header-sign-in">
                 <LogIn className="gls-i gls-s16" aria-hidden /> Sign in
               </button>
             ) : null
@@ -298,7 +298,7 @@ export function DevelopersPage() {
             ) : (
               <main className="gls-page w-full max-w-[1480px] flex-1 grid-cols-[minmax(0,1fr)] min-[1000px]:grid-cols-[minmax(0,1fr)_340px]" data-testid="signed-out-home" aria-label="Gully Labs developer hub, signed out">
                 <PublicOverview />
-                <div ref={card} className="min-[1000px]:sticky min-[1000px]:top-16 min-[1000px]:self-start">
+                <div ref={card} className="order-first min-[1000px]:order-last min-[1000px]:sticky min-[1000px]:top-16 min-[1000px]:self-start">
                   <SignedOut connect={connect} busy={busy} gully={gully} gullyBusy={gullyBusy} gullyOn={session.gullyId !== false} />
                 </div>
               </main>

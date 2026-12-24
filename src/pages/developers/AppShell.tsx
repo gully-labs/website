@@ -65,7 +65,7 @@ function StatusBox({ onOpen }: { onOpen: () => void }) {
         {healthText[health]}
       </b>
       <span>
-        Up, last 24 hours <i>{api?.uptime24h == null ? 'not read' : `${api.uptime24h.toFixed(api.uptime24h >= 99.95 ? 0 : 1)}%`}</i>
+        Up, last 24 hours <i>{api?.uptime24h == null ? 'not read' : `${Number((api.uptime24h * 100).toFixed(1))}%`}</i>
       </span>
       <span>
         Answer time <i>{api?.latencyMs == null ? 'not read' : `${api.latencyMs} ms`}</i>

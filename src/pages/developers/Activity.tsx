@@ -218,7 +218,6 @@ export function ActivityTab() {
         </div>
       ) : !events.length ? (
         <GhostCurves height={140} title="Your activity will draw here">
-          <History size={22} className="text-gold" aria-hidden />
           <span className="max-w-[460px] text-[13px] text-muted">Key, billing, team and analytics changes made from now on are listed here with who made them, and counted per day.</span>
         </GhostCurves>
       ) : (

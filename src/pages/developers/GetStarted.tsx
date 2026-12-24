@@ -17,7 +17,7 @@ interface Step {
   action: ReactNode
 }
 
-const actionCls = 'inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-[13px] text-gold hover:text-gold-hover hover:underline'
+const actionCls = 'inline-flex min-h-11 shrink-0 items-center gap-1 rounded-btn px-3 text-[13px] text-gold hover:text-gold-hover hover:underline'
 
 export function GetStarted({ account, analytics, go, createKey }: { account: Account; analytics: AnalyticsView | null | 'error'; go: (tab: 'keys' | 'analytics' | 'billing') => void; createKey: () => void }) {
   const ga = analytics === 'error' ? null : analytics

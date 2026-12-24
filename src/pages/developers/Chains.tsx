@@ -140,7 +140,6 @@ export function ChainsTab() {
       <ServiceHeader
         icon={Network}
         title="Chains"
-        eyebrow="Create a chain · sold by Gully Labs"
         desc="Your own Arbitrum Orbit L2 or L3, ordered here and set up by a person at Gully Labs. Each order's status moves on a verified Tendra payment or a Gully admin, never from the browser."
         status={status}
         page={{ href: 'https://morionhq.xyz', label: 'Morion' }}

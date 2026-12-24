@@ -7,6 +7,7 @@ import { AnimatedNumber } from '../../components/charts/AnimatedNumber'
 import { CodeBlock } from '../../docs/CodeBlock'
 import { DOCS_URL } from '../../site-host'
 import { ago, api, fmtDate, type Account, type ApiKey, type RecentRequest, type Usage } from './api'
+import { Cheer } from './kit'
 import { usePoll } from './poll'
 import { useSubTab } from './subtab'
 import { InfoTip, KpiRow, KpiTile, RefreshChip, Stepper, SubPanel, SubTabs, Unknown } from './ui'
@@ -106,6 +107,8 @@ function useWeek() {
 
 function KeysPanel({ account, reload, creating, onCreateDone }: { account: Account; reload: () => Promise<void>; creating: boolean; onCreateDone: () => void }) {
   const [dialogState, setDialog] = useState<KeyDialog>(null)
+  // The key just made: said once its secret is saved.
+  const [made, setMade] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [ipfsScope, setIpfsScope] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -394,7 +397,7 @@ function KeysPanel({ account, reload, creating, onCreateDone }: { account: Accou
               Copy it now. This is the only time the full key is shown: we store only a hash, so it cannot be shown again. Lost it? Rotate the key.
             </p>
             <div className="flex flex-col gap-2">
-              <span className="text-[12px] text-faint">{dialog.key.name.toUpperCase()}</span>
+              <span className="text-[12px] text-faint">{dialog.key.name}</span>
               <div className="flex items-center gap-2 rounded-[10px] border border-gold-line bg-bg py-1 pr-1 pl-3">
                 <code className="min-w-0 flex-1 font-mono text-[13px] break-all text-gold" data-testid="new-secret">
                   {dialog.secret}
@@ -403,13 +406,23 @@ function KeysPanel({ account, reload, creating, onCreateDone }: { account: Accou
               </div>
             </div>
             <div className="flex justify-end">
-              <button type="button" data-autofocus onClick={close} className={pillGold}>
+              <button
+                type="button"
+                data-autofocus
+                onClick={() => {
+                  if (!dialog.rotated) setMade(dialog.key.name)
+                  close()
+                }}
+                className={pillGold}
+              >
                 <Check size={16} aria-hidden /> I have saved it
               </button>
             </div>
           </div>
         ) : null}
       </Dialog>
+
+      {made && <Cheer title="Your key is live" text={`${made} works from now on. Send it as Authorization: Bearer and its calls chart on this page.`} onClose={() => setMade(null)} />}
 
       <LinkDialog open={dialog?.kind === 'link'} onClose={close} reload={reload} />
     </section>

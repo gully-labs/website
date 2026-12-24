@@ -1,6 +1,6 @@
 /* The Gully Labs App on the shared kit (public/gully-v2 2.2.0, byte-identical): the one file that maps this app's older
    colour, type and radius names onto the kit's tokens, so every page, dialog and toast takes them. Only var() here: a
-   raw colour belongs in the kit (scripts v2-system check). html.gl-hub is set in main.tsx for the app host; the kit's
+   raw colour belongs in the kit (scripts v2-system check). html.gl-hub is set by hubKit.ts and main.tsx for the app host; the kit's
    tokens.css, shell.css and theme-boot.js are linked by server/seo.mjs (and by hubKit.ts in development). */
 html.gl-hub[data-theme] {
   --color-bg: var(--bg); --color-bg-alt: var(--bg); --color-bg-footer: var(--bg);
@@ -39,6 +39,10 @@ html.gl-hub gl-stat.gl-sm { --gl-font-num: 600 var(--f18)/1.2 var(--mono); }
 .hub-find li[aria-selected="true"] { background: var(--raised); color: var(--ink); }
 .hub-find li[aria-selected="true"] .gls-i { color: var(--accent); }
 .hub-find li small { margin-left: auto; font-size: var(--f12); color: var(--ink-3); }
+/* A short window (a 900 px laptop): the status keeps its one line, so the sidebar never cuts it. */
+@media (max-height: 1000px) { .gls-side .hub-status > span { display: none; } .gls-side .hub-status { padding-block: var(--s2); } }
+/* The status pill in the kit's own type. */
+html.gl-hub [data-pill] { font-family: var(--font); font-size: var(--f12); font-weight: 500; height: 24px; border-radius: 999px; }
 /* A choice chip: a kit button that stays pressed. */
 .gls-btn.hub-on { background: var(--accent-wash); border-color: var(--accent); color: var(--ink); }
 .gls-btn.hub-danger { background: var(--bad-wash); border-color: var(--bad); color: var(--bad); }
@@ -58,6 +62,7 @@ html.gl-hub gl-stat.gl-sm { --gl-font-num: 600 var(--f18)/1.2 var(--mono); }
 .hub-svc:hover { border-color: var(--accent); transform: translateY(-2px); }
 .hub-svc .hub-ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-10); background: var(--accent-wash); color: var(--accent); }
 .hub-legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s4); padding: var(--s3) var(--s4) calc(var(--s3) + 72px); border-top: 1px solid var(--line); font-size: var(--f12); color: var(--ink-3); }
-@media (min-width: 1100px) { .hub-legal { padding: var(--s3) var(--s8); } .hub-svc { padding: var(--s5); } }
+/* The assistant button sits bottom right: the last row stops short of it. */
+@media (min-width: 1100px) { .hub-legal { padding: var(--s4) 216px var(--s4) var(--s8); } .hub-svc { padding: var(--s5); } }
 @media (max-width: 480px) { .hub-empty { flex-direction: column; align-items: flex-start; } .hub-empty.hub-small { flex-direction: row; align-items: center; } }
 @media (prefers-reduced-motion: reduce) { .hub-empty .hub-owl img, .hub-find { animation: none; } .hub-svc:hover { transform: none; } }
