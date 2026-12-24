@@ -2,7 +2,7 @@
 // and toasts, Lucide for icons. Every page has its own URL; the server answers the same index.html for each.
 import { ICONS, createElement } from '/vendor/lucide.js'
 import uPlot from '/vendor/uplot/uPlot.esm.js'
-import { toast } from '/vendor/gully-live-ui/gl-actions.js'
+import { toast, cheer, lit, mark3d, gi } from '/kit.js'
 
 /* ------------------------------------------------------------------ basics */
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -69,21 +69,24 @@ const THEMES = [
   ['light', 'Light', 'sun'],
   ['system', 'System', 'monitor'],
 ]
+const themeNow = () => localStorage.getItem('team-theme') || 'dark'
 function applyTheme(t) {
   localStorage.setItem('team-theme', t)
   const sys = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
   document.documentElement.dataset.theme = t === 'system' ? sys : t
-  $$('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === t)))
+  $$('[data-t]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === t)))
   if (typeof redrawCharts === 'function') redrawCharts()
 }
-const themeSeg = () => `<div class="seg" role="group" aria-label="Theme">${THEMES.map(([t, l, i]) => `<button type="button" data-t="${t}" aria-pressed="${(localStorage.getItem('team-theme') || 'dark') === t}">${ic(i)}${l}</button>`).join('')}</div>`
+// Dark, Light, System. Icons only in the side menu (three words do not fit its width); words in the More sheet.
+const themeSeg = (words) => `<div class="gls-seg" role="group" aria-label="Theme">${THEMES.map(([t, l, i]) => `<button type="button" data-t="${t}" aria-pressed="${themeNow() === t}" ${words ? '' : `aria-label="${l}" title="${l}"`}>${gi(i)}${words ? l : ''}</button>`).join('')}</div>`
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('.seg button')
+  const b = e.target.closest('[data-t]')
   if (b) applyTheme(b.dataset.t)
 })
 
 /* --------------------------------------------------------------------- nav */
-// Grouped menu: Work, Pay, Admin (owner and leads only, by role), Help. Me, theme and sign-out sit in the rail footer.
+// The app frame is the Gully Labs v2 shell (/gully-shell/shell.css). Side menu: Work, Team and Pay as plain rows, Admin
+// (owner and leads only, by role) as the kit's fold-out group. Help, terms and sign-out sit in the top bar.
 const NAV = [
   ['Work', [['home', '/', 'Today', 'house'], ['tasks', '/tasks', 'Tasks', 'circle-check'], ['listings', '/listings', 'Listings', 'globe'], ['posts', '/posts', 'Forum posts', 'message-circle'], ['share', '/share', 'Share kit', 'share-2'], ['seo', '/seo', 'SEO', 'search']]],
   ['Team', [['week', '/week', 'Weekly', 'chart-bar'], ['brand', '/brand', 'Brand library', 'package']]],
@@ -91,138 +94,153 @@ const NAV = [
   ['Admin', [['people', '/people', 'People', 'users'], ['applications', '/applications', 'Applications', 'badge-check'], ['routines', '/routines', 'Routines', 'calendar'], ['payouts', '/payouts', 'Pay runs', 'wallet'], ['accounting', '/accounting', 'Accounting', 'receipt'], ['settings', '/settings', 'Settings', 'settings'], ['audit', '/audit', 'Audit log', 'shield-check']]],
   ['Help', [['terms', '/terms', 'Ambassador terms', 'book-open'], ['help', 'mailto:team@gullylabs.xyz', 'Help', 'mail']]],
 ]
-// Phone tabs: Today, Tasks, Points (pay for employees), Share, More. Everything else is in the More sheet.
-const TABS = () => [['/', 'Today', 'house'], ['/tasks', 'Tasks', 'circle-check'], state.areas.points ? ['/points', 'Points', 'coins'] : ['/me#wallet', 'Pay', 'wallet'], ['/share', 'Share', 'share-2']]
+const KIT = '/gully-shell/assets/kit'
+const GROUP_ICON = { Work: 'layout-dashboard', Team: 'users', Pay: 'coins', Admin: 'shield-check', Help: 'circle-help' }
 const ROLE = { owner: 'Owner', lead: 'Admin', staff: 'Employee', seo: 'SEO', ambassador: 'Ambassador' }
 const canSee = (n) => n[0] === 'help' || n[0] === 'terms' || state.areas[n[0]]
 const groups = () => NAV.map(([g, items]) => [g, items.filter(canSee)]).filter(([, items]) => items.length)
+const sideGroups = () => groups().filter(([g]) => g !== 'Help')
 const allowed = () => groups().flatMap(([, items]) => items)
 const isCurrent = (href) => (href === '/' ? location.pathname === '/' : location.pathname === href || location.pathname.startsWith(href + '/'))
-const navLink = ([, href, label, icon], badge) => `<a href="${href}" ${href.startsWith('mailto:') ? '' : 'data-link'} ${isCurrent(href) ? 'aria-current="page"' : ''} title="${label}">${ic(icon)}<span class="l">${label}</span>${badge ? `<span class="n">${badge}</span>` : ''}</a>`
+const isOn = (n) => !n[1].startsWith('mailto:') && isCurrent(n[1])
+const curItem = () => allowed().find(isOn)
+const curGroup = () => sideGroups().find(([, items]) => items.some(isOn))?.[0] ?? null
+// Phone tabs: Today, Tasks, Weekly, Pay, More. Everything else is in the More sheet.
+const TABS = () => [['/', 'Today', 'house'], ['/tasks', 'Tasks', 'circle-check'], state.areas.week ? ['/week', 'Weekly', 'chart-bar'] : ['/share', 'Share', 'share-2'], state.areas.points ? ['/points', 'Pay', 'coins'] : ['/me#wallet', 'Pay', 'wallet']]
+const navBadges = () => ({ tasks: state.badges.toReview, payouts: state.badges.payoutsWaiting, applications: state.badges.applications })
+const navLink = (n, badge, cls = '') => {
+  const [, href, label, icon] = n
+  const on = isOn(n)
+  return `<a href="${href}" ${href.startsWith('mailto:') ? '' : 'data-link'} class="${`${cls} ${on ? 'gls-on' : ''}`.trim()}" ${on ? 'aria-current="page"' : ''}>${gi(icon)}<span class="l">${label}</span>${badge ? `<span class="gls-cnt">${badge}</span>` : ''}</a>`
+}
 // Who is signed in: the Oriden display name, else the email, else a short id; never the role twice.
 const whoName = () => {
   const m = state.me
   const n = String(m.name ?? '').trim()
   return n && n !== ROLE[m.role] ? n : m.email && m.email !== 'owner@gullylabs.xyz' ? m.email : `Member ${String(m.id ?? '').padStart(3, '0')}`
 }
-const THEME_NEXT = { dark: 'light', light: 'system', system: 'dark' }
-const themeNow = () => localStorage.getItem('team-theme') || 'dark'
-const themeBtn = () => {
-  const t = themeNow()
-  const [, label, icon] = THEMES.find((x) => x[0] === t)
-  return `<button type="button" class="icon-btn" data-themecycle aria-label="Theme: ${label}. Switch to ${THEMES.find((x) => x[0] === THEME_NEXT[t])[1]}" title="Theme: ${label}">${ic(icon)}</button>`
-}
-// A group folds into one row with a flyout when the rail would not fit the window (short laptop screens): the rail
-// never gets its own scrollbar. The group holding the open page never folds.
-const GROUP_ICON = { Work: 'layout-dashboard', Team: 'users', Pay: 'coins', Admin: 'shield', Help: 'circle-help' }
-const navGroups = (badges, fold = false) =>
-  groups()
-    .map(([g, items]) => {
+// The side menu never gets its own scrollbar. When the window is too short for it, fitSide() first drops the status
+// box, then folds Pay, Team and Work into the same kit group as Admin (the group of the open page last), and in a
+// very short window shuts the open group too and marks its button. `st`: which groups are folded, which one is open.
+let sideSt = null
+const sideStart = () => ({ folded: new Set(['Admin']), open: curGroup() })
+function sideNav(st) {
+  const badges = navBadges()
+  return sideGroups()
+    .map(([g, items], i) => {
+      const gap = i ? 'gls-gap' : ''
+      if (!st.folded.has(g)) return items.map((it, k) => navLink(it, badges[it[0]], k ? '' : gap)).join('')
+      const open = st.open === g
       const n = items.reduce((a, it) => a + (Number(badges[it[0]]) || 0), 0)
-      const btn = fold ? `<button type="button" class="gb" data-gfold="${g}" aria-expanded="false" aria-haspopup="true" title="${g}">${ic(GROUP_ICON[g] ?? 'layers')}<span class="l">${g}</span>${n ? `<span class="n">${n}</span>` : ''}${ic('chevron-right', 'gc')}</button>` : ''
-      return `<div class="ng ${g === 'Help' ? 'ng-help' : ''}" role="group" aria-label="${g}" data-g="${g}"><span class="gh" aria-hidden="true">${g}</span>${btn}${items.map((it) => navLink(it, badges[it[0]])).join('')}</div>`
+      return `<button type="button" class="gls-g ${gap} ${!open && items.some(isOn) ? 'cur' : ''}" data-g="${g}" aria-expanded="${open}" aria-controls="sub-${g}">${gi(GROUP_ICON[g] ?? 'layers')}<span class="l">${g}</span>${n ? `<span class="gls-cnt">${n}</span>` : ''}${gi('chevron-right', 'gls-chev')}</button><div class="gls-sub" id="sub-${g}" ${open ? '' : 'inert'}><div>${items.map((it) => navLink(it, badges[it[0]])).join('')}</div></div>`
     })
     .join('')
-function fitRail() {
-  const rail = $('.rail')
-  closeFly()
-  if (!rail || getComputedStyle(rail).display === 'none') return
-  $$('.ng.fold', rail).forEach((g) => g.classList.remove('fold'))
-  const over = () => rail.scrollHeight > rail.clientHeight + 1
-  if (!over()) return
-  const cand = $$('.ng', rail).filter((g) => getComputedStyle(g).display !== 'none' && !g.querySelector('a[aria-current="page"]') && g.querySelectorAll('a').length > 1).reverse()
-  for (const g of cand) {
-    g.classList.add('fold')
-    if (!over()) break
-  }
-  // a very short window: the group of the open page folds as well, and its button is marked as the current one
-  if (over()) $('.ng:has(a[aria-current="page"])', rail)?.classList.add('fold')
 }
-function closeFly(focusBack) {
-  const f = $('.fly')
-  if (!f) return
-  const b = $(`.gb[data-gfold="${f.dataset.g}"]`)
-  b?.setAttribute('aria-expanded', 'false')
-  f.remove()
-  if (focusBack) b?.focus()
+function fitSide() {
+  const side = $('.gls-side')
+  if (!side || getComputedStyle(side).display === 'none') return
+  const nav = $('.gls-nav', side)
+  const sys = $('.gls-sys', side)
+  const cur = curGroup()
+  const st = (sideSt = sideStart())
+  const draw = () => (nav.innerHTML = sideNav(st))
+  const over = () => side.scrollHeight > side.clientHeight + 1
+  if (sys) sys.hidden = false
+  draw()
+  if (!over()) return
+  if (sys) sys.hidden = true
+  if (!over()) return
+  const have = new Set(sideGroups().map(([g]) => g))
+  for (const g of ['Pay', 'Team', 'Work']) {
+    if (g === cur || !have.has(g)) continue
+    st.folded.add(g)
+    draw()
+    if (!over()) return
+  }
+  if (cur && !st.folded.has(cur)) {
+    st.folded.add(cur)
+    draw()
+    if (!over()) return
+  }
+  st.open = null
+  draw()
+}
+// A folded group opens in place, one at a time. Escape shuts it and gives the focus back to its button.
+function openGroup(g) {
+  if (!sideSt) return
+  sideSt.open = g
+  for (const b of $$('.gls-side button.gls-g')) {
+    const on = b.dataset.g === g
+    b.setAttribute('aria-expanded', String(on))
+    b.nextElementSibling.toggleAttribute('inert', !on)
+    b.classList.toggle('cur', !on && !!$('.gls-on', b.nextElementSibling))
+  }
+  const side = $('.gls-side')
+  const sys = $('.gls-sys', side)
+  if (g && sys && !sys.hidden) setTimeout(() => side.scrollHeight > side.clientHeight + 1 && (sys.hidden = true), 360)
 }
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-gfold]')
-  if (!b) {
-    if (!e.target.closest('.fly')) closeFly()
-    return
-  }
-  const open = $('.fly')?.dataset.g === b.dataset.gfold
-  closeFly()
-  if (open) return
-  const g = b.closest('.ng')
-  const r = b.getBoundingClientRect()
-  const f = document.createElement('div')
-  f.className = 'fly'
-  f.dataset.g = b.dataset.gfold
-  f.setAttribute('role', 'menu')
-  f.setAttribute('aria-label', b.dataset.gfold)
-  f.innerHTML = `<span class="fh">${b.dataset.gfold}</span>${$$('a', g).map((a) => a.outerHTML.replace('<a ', '<a role="menuitem" ')).join('')}`
-  document.body.append(f)
-  const h = f.offsetHeight
-  f.style.left = `${Math.round(($('.rail')?.getBoundingClientRect().right ?? r.right) + 8)}px`
-  f.style.top = `${Math.round(Math.max(8, Math.min(r.top - 8, innerHeight - h - 8)))}px`
-  b.setAttribute('aria-expanded', 'true')
-  $('a', f)?.focus()
+  const b = e.target.closest('.gls-side button.gls-g')
+  if (b) openGroup(b.getAttribute('aria-expanded') === 'true' ? null : b.dataset.g)
 })
 document.addEventListener('keydown', (e) => {
-  const f = $('.fly')
-  if (!f) return
-  if (e.key === 'Escape') return closeFly(true)
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-    e.preventDefault()
-    const items = $$('a', f)
-    const i = items.indexOf(document.activeElement)
-    items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus()
-  }
+  if (e.key !== 'Escape') return
+  const more = $('#more')
+  if (more && !more.hidden) return closeMore(true)
+  const sub = document.activeElement?.closest?.('.gls-side .gls-sub, .gls-side button.gls-g[aria-expanded="true"]')
+  if (!sub) return
+  const b = sub.matches('button') ? sub : sub.previousElementSibling
+  openGroup(null)
+  b.focus()
 })
 let fitT = 0
 addEventListener('resize', () => {
   clearTimeout(fitT)
-  fitT = setTimeout(fitRail, 60)
+  fitT = setTimeout(fitSide, 60)
 })
+addEventListener('scroll', () => $('.gls-top')?.classList.toggle('gls-stuck', scrollY > 8), { passive: true })
 function frame(inner) {
-  const badges = { tasks: state.badges.toReview, payouts: state.badges.payoutsWaiting, applications: state.badges.applications }
-  const who = `<a class="who" href="/me" data-link ${isCurrent('/me') ? 'aria-current="page"' : ''} title="Me">${avatar(whoName(), true)}<span class="wn"><b>${esc(whoName())}</b><small>${ROLE[state.me.role]}</small></span></a>`
-  return `<div class="app">
-  <aside class="rail"><a class="brand" href="/" data-link aria-label="Gully Labs team, Today"><img src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" class="logo on-dark"><img src="/brand/marks/labs-logotype-color.svg" alt="" class="logo on-light"><img src="/brand/marks/labs-mark-reversed.svg" alt="" class="mark on-dark"><img src="/brand/marks/labs-mark-color.svg" alt="" class="mark on-light"><span>Team</span></a>
-    <nav class="nav" aria-label="Main">${navGroups(badges, true)}</nav>
-    <div class="rail-foot">${who}<div class="foot-row">${themeBtn()}<a class="icon-btn help-ic" href="/terms" data-link aria-label="Ambassador terms" title="Ambassador terms">${ic('book-open')}</a><a class="icon-btn help-ic" href="mailto:team@gullylabs.xyz" aria-label="Help" title="Help">${ic('mail')}</a><button type="button" class="icon-btn" data-railmini aria-label="${document.documentElement.dataset.rail === 'mini' ? 'Show the full menu' : 'Show icons only'}" title="${document.documentElement.dataset.rail === 'mini' ? 'Show the full menu' : 'Show icons only'}">${ic(document.documentElement.dataset.rail === 'mini' ? 'chevron-right' : 'chevron-left')}</button><button class="icon-btn" data-signout aria-label="Sign out" title="Sign out">${ic('log-out')}</button></div></div>
+  const badges = navBadges()
+  const cur = curItem()
+  const name = esc(whoName())
+  const role = ROLE[state.me.role]
+  const onMe = isCurrent('/me')
+  const crumb = onMe ? ['user', 'Me'] : cur ? [cur[3], cur[2]] : ['circle-help', 'Not here']
+  return `<div class="gls-app">
+  <aside class="gls-side"><a class="gls-brand" href="/" data-link aria-label="Gully Labs team, Today"><img class="gls-logo-d" src="${KIT}/logotype-reversed.svg" alt="Gully Labs"><img class="gls-logo-l" src="${KIT}/logotype-color.svg" alt="Gully Labs"></a>
+    <div class="gls-surface">Team</div>
+    <button type="button" class="gls-search" data-palette>${gi('search', 'gls-s16')}<span>Search</span><kbd class="gls-kbd">Ctrl K</kbd></button>
+    <nav class="gls-nav" aria-label="Main">${sideNav(sideStart())}</nav>
+    <div class="gls-side-foot"><div class="gls-tgl">${themeSeg(false)}</div><div class="gls-sys"><b><span class="gls-dot gls-live"></span>Signed in</b><span>Role <i>${role}</i></span></div></div>
   </aside>
-  <div class="page"><header class="top"><a href="/" data-link aria-label="Gully Labs team, Today"><img src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" class="logo on-dark"><img src="/brand/marks/labs-logotype-color.svg" alt="" class="logo on-light"></a><a class="top-who" href="/me" data-link aria-label="Me: ${esc(whoName())}, ${ROLE[state.me.role]}">${avatar(whoName(), true)}</a></header>
-  <main id="main">${inner}</main></div>
-  <nav class="tabbar" aria-label="Main">${TABS().map(([href, label, icon]) => `<a href="${href}" data-link ${isCurrent(href.split('#')[0]) ? 'aria-current="page"' : ''}>${ic(icon)}<span>${label}</span></a>`).join('')}<button type="button" data-more aria-haspopup="dialog">${ic('menu')}<span>More</span></button></nav>
-  <div class="sheet" id="more" role="dialog" aria-modal="true" aria-label="All pages"><div class="veil" data-close></div><div class="panel">${who}<nav class="nav" aria-label="All pages">${navGroups(badges)}</nav><div class="sheet-foot"><button class="btn" data-tour>${ic('play')}Take the tour</button>${themeSeg()}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div></div></div>
+  <div class="gls-main"><header class="gls-top${scrollY > 8 ? ' gls-stuck' : ''}"><a class="gls-brand-sm gls-phone-only" href="/" data-link aria-label="Gully Labs team, Today"><img class="gls-logo-d" src="${KIT}/mark-reversed.svg" alt="Gully Labs"><img class="gls-logo-l" src="${KIT}/mark-color.svg" alt="Gully Labs"></a>
+    <span class="gls-crumb gls-desk-only">${gi(crumb[0], 'gls-s16')}<b>${crumb[1]}</b></span><span class="gls-sp"></span>
+    <button type="button" class="gls-btn gls-ghost gls-icon gls-phone-only" data-palette aria-label="Search pages">${gi('search')}</button>
+    <a class="gls-btn gls-ghost gls-icon gls-desk-only" href="/terms" data-link aria-label="Ambassador terms" title="Ambassador terms">${gi('book-open')}</a>
+    <a class="gls-btn gls-ghost gls-icon gls-desk-only" href="mailto:team@gullylabs.xyz" aria-label="Help" title="Help">${gi('mail')}</a>
+    <button type="button" class="gls-btn gls-ghost gls-icon gls-desk-only" data-signout aria-label="Sign out" title="Sign out">${gi('log-out')}</button>
+    <a class="gls-who" href="/me" data-link aria-label="Me: ${name}, ${role}" title="Me" ${onMe ? 'aria-current="page"' : ''}><span class="gls-av in" aria-hidden="true">${esc(initials(whoName()))}</span><span class="nm gls-desk-only">${name}, ${role}</span></a></header>
+  <main id="main" class="gls-page">${inner}</main></div>
+  <nav class="gls-ptabs" aria-label="Main">${TABS().map(([href, label, icon]) => { const on = isCurrent(href.split('#')[0]); return `<a href="${href}" data-link ${on ? 'class="gls-on" aria-current="page"' : ''}>${gi(icon)}<span>${label}</span></a>` }).join('')}<button type="button" data-more aria-haspopup="dialog">${gi('menu')}<span>More</span></button></nav>
+  <div class="gls-sheet" id="more" role="dialog" aria-modal="true" aria-label="All pages" hidden><div class="gls-sh"><b>All pages</b><span class="gls-sp"></span><button type="button" class="gls-btn gls-ghost gls-icon" data-close aria-label="Close">${gi('x')}</button></div>
+    <div class="gls-sb"><nav class="gls-nav" aria-label="All pages">${groups().map(([g, items]) => `<div class="gls-lbl">${g}</div>${items.map((it) => navLink(it, badges[it[0]])).join('')}`).join('')}</nav>
+    <div class="sheet-foot">${themeSeg(true)}<div class="row"><button type="button" class="btn" data-tour>${ic('play')}Take the tour</button><button type="button" class="btn" data-signout>${ic('log-out')}Sign out</button></div></div></div></div>
 </div>`
 }
-document.addEventListener('click', (e) => {
-  if (e.target.closest('[data-themecycle]')) {
-    applyTheme(THEME_NEXT[themeNow()])
-    const b = $('[data-themecycle]')
-    if (b) b.outerHTML = themeBtn()
+function closeMore(focusBack) {
+  const m = $('#more')
+  if (!m || m.hidden) return
+  m.hidden = true
+  if (focusBack) $('[data-more]')?.focus()
+}
+document.addEventListener('click', async (e) => {
+  if (e.target.closest('[data-more]')) {
+    const m = $('#more')
+    if (m) (m.hidden = false), $('[data-close]', m)?.focus()
     return
   }
-  const m = e.target.closest('[data-railmini]')
-  if (m) {
-    const mini = document.documentElement.dataset.rail !== 'mini'
-    document.documentElement.dataset.rail = mini ? 'mini' : ''
-    localStorage.setItem('team-rail', mini ? 'mini' : '')
-    m.setAttribute('aria-label', mini ? 'Show the full menu' : 'Show icons only')
-    m.title = m.getAttribute('aria-label')
-    m.innerHTML = ic(mini ? 'chevron-right' : 'chevron-left')
-    requestAnimationFrame(redrawCharts)
-    fitRail()
-  }
-})
-document.documentElement.dataset.rail = localStorage.getItem('team-rail') === 'mini' ? 'mini' : ''
-document.addEventListener('click', async (e) => {
-  if (e.target.closest('[data-more]')) return $('#more')?.classList.add('on')
-  if (e.target.closest('[data-close]')) return $('#more')?.classList.remove('on')
+  if (e.target.closest('[data-close]')) return closeMore(true)
+  if (e.target.closest('[data-palette]')) return palette()
   if (e.target.closest('[data-signout]')) {
     await fetch('/auth/signout', { method: 'POST', headers: { 'x-csrf': state.csrf } })
     location.href = '/signin'
@@ -237,13 +255,43 @@ document.addEventListener('click', async (e) => {
 window.addEventListener('popstate', () => render())
 function go(path) {
   history.pushState(null, '', path)
-  $('#more')?.classList.remove('on')
+  closeMore()
   render().then(() => (location.hash ? document.getElementById(location.hash.slice(1))?.scrollIntoView() : window.scrollTo(0, 0)))
 }
+// Ctrl K (or the Search button): find a page by name. Lists only the pages this role can open.
+function palette() {
+  if (!state.me) return
+  closeMore()
+  const items = allowed().filter((n) => !n[1].startsWith('mailto:'))
+  const d = dialog(`${ic('search')}Search pages`, `<div class="pal"><input class="pal-in" type="search" name="q" aria-label="Page name" placeholder="Page name" autocomplete="off"><div class="list">${items.map(([, href, label, icon]) => `<a class="item" href="${href}" data-link data-pal="${label.toLowerCase()}"><span class="ic">${ic(icon)}</span><span class="t">${label}</span>${ic('arrow-right')}</a>`).join('')}</div><p class="hint" hidden>No page has that name.</p></div>`)
+  const q = $('.pal-in', d)
+  const rows = $$('[data-pal]', d)
+  q.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase()
+    let n = 0
+    for (const r of rows) n += (r.hidden = !r.dataset.pal.includes(v)) ? 0 : 1
+    $('.pal .hint', d).hidden = n > 0
+  })
+  q.addEventListener('keydown', (e) => e.key === 'Enter' && rows.find((r) => !r.hidden)?.click())
+  d.onclick = (e) => e.target.closest('[data-pal]') && d.close()
+  q.focus()
+}
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    palette()
+  }
+})
 
 /* -------------------------------------------------------------- components */
-const head = (title, intro, actions = '') => `<div class="head"><div><h1>${title}</h1>${intro ? `<p>${intro}</p>` : ''}</div><div class="row">${actions}</div></div>`
-const tabs = (list) => `<nav class="tabs" aria-label="Sections">${list.map(([href, label, icon]) => `<a href="${href}" data-link ${location.pathname === href ? 'aria-current="page"' : ''}>${ic(icon)}${label}</a>`).join('')}</nav>`
+// Page head: the kit's page title (30 px, with the page's own icon), the actions on its right, one short line under it.
+const head = (title, intro, actions = '') => {
+  const icon = /<img|<svg/.test(title) ? '' : gi(isCurrent('/me') ? 'user' : (curItem()?.[3] ?? 'circle-help'))
+  return `<div class="gls-page-h"><h1>${icon}${title}</h1>${actions ? `<span class="gls-sp"></span><div class="row">${actions}</div>` : ''}${intro ? `<p>${intro}</p>` : ''}</div>`
+}
+const tabs = (list) => `<nav class="gls-vtabs" aria-label="Sections">${list.map(([href, label, icon]) => `<a href="${href}" data-link ${location.pathname === href ? 'class="gls-on" aria-current="page"' : ''}>${gi(icon)}${label}</a>`).join('')}</nav>`
+// A titled part of a page (kit): a small heading row with its icon, then the panel.
+const part = (id, icon, title, right, body) => `<section class="gls-part" aria-labelledby="${id}"><div class="gls-part-h"><h2 id="${id}">${gi(icon)}${title}</h2><span class="gls-sp"></span>${right}</div>${body}</section>`
 const STATUS = {
   open: ['To do', '', 'clock'],
   submitted: ['In review', 'warn', 'eye'],
@@ -280,7 +328,10 @@ const CHAIN_T = new Set(['core_launch', 'rh_swap', 'core_liquidity', 'kre8_launc
 // Empty states: one line and a small moving drawing (a dotted path with a marker riding it), never a blank box.
 // One line, never a tall empty box: a small moving drawing (a dotted path with a marker riding it), the sentence, the action.
 const art = () => `<svg class="art" viewBox="0 0 56 28" fill="none" aria-hidden="true"><path class="d" d="M2 22c8-14 14 4 22-6s12-12 30-10" stroke="var(--line-2)" stroke-width="2" stroke-linecap="round"/><g class="b"><circle cx="26" cy="15" r="6" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="2"/><path d="m23.4 15 1.8 1.8 3.4-3.6" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`
-const empty = (line, action = '') => `<div class="empty">${art()}<span class="el">${line}</span>${action}</div>`
+// Nothing to show yet: the kit owl (the official file), the sentence, the action. A page that broke shows the alert mark.
+const owl = () => `<span class="owl" aria-hidden="true"><img src="/brand/owl/owl-thumbs-up-800.webp" alt="" width="312" height="800" loading="lazy" decoding="async"></span>`
+const alertPic = () => `<span class="ic warn">${ic('circle-alert')}</span>`
+const empty = (line, action = '', pic = owl()) => `<div class="empty">${pic}<span class="el">${line}</span>${action}</div>`
 // Tables show 12 rows, then "Show more".
 const body12 = (rows, n = 12) => `<tbody>${rows.slice(0, n).join('')}</tbody>${rows.length > n ? `<tbody hidden data-rest>${rows.slice(n).join('')}</tbody>` : ''}`
 const moreBtn = (count, n = 12) => (count > n ? `<div class="row" style="justify-content:center;padding-top:8px"><button class="btn sm" data-showmore>${ic('chevron-down')}Show ${count - n} more</button></div>` : '')
@@ -321,7 +372,7 @@ function drawChart(id, args) {
   const acc = cssVar('--accent') || '#3d7cff'
   const line = cssVar('--line') || '#223'
   const muted = cssVar('--muted') || '#889'
-  const font = '500 11px "IBM Plex Mono", ui-monospace, monospace'
+  const font = '500 11px "JetBrains Mono", ui-monospace, monospace'
   const tip = document.createElement('div')
   tip.className = 'uc-tip'
   const fx = (s) => (x === 'month' ? new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(s * 1000) : fmtDay(s * 1000))
@@ -332,16 +383,17 @@ function drawChart(id, args) {
       legend: { show: false },
       padding: [8, 12, 0, 0],
       cursor: { y: false, drag: { x: false, y: false }, points: { size: 8, fill: acc, stroke: acc } },
-      scales: { x: { time: true }, y: { range: (_u, _min, max) => [0, Math.max(1, Math.ceil(max * 1.15))] } },
+      scales: { x: { time: true, range: (_u, min, max) => (kind === 'bars' && series.length > 1 ? [min - (max - min) / (series.length - 1) / 2, max + (max - min) / (series.length - 1) / 2] : [min, max]) }, y: { range: (_u, _min, max) => [0, Math.max(1, Math.ceil(max * 1.15))] } },
       axes: [
+        // one label under every bar (or every second, third... when they would touch), on the day it belongs to
         // a label that would run past either edge of the plot is left out (the gate checks none is cut)
-        { stroke: muted, font, grid: { show: false }, ticks: { show: false }, space: 64, values: (uu, vals) => vals.map((v) => {
+        { stroke: muted, font, size: 28, grid: { show: false }, ticks: { show: false }, splits: (uu) => { const xs = uu.data[0]; const n = Math.max(1, Math.ceil(xs.length / Math.max(1, (uu.bbox.width / devicePixelRatio) / 64))); return xs.filter((_, i) => (xs.length - 1 - i) % n === 0) }, values: (uu, vals) => vals.map((v) => {
           const lab = fx(v)
           const px = uu.valToPos(v, 'x')
           const half = (lab.length * 6.6) / 2
           return px - half < -40 || px + half > uu.bbox.width / devicePixelRatio ? '' : lab
         }) },
-        { stroke: muted, font, size: 48, space: 32, grid: { stroke: line, width: 1 }, ticks: { show: false }, values: (_u, vals) => vals.map((v) => (Number.isInteger(v) ? fmtUnit(v, unit) : '')) },
+        { stroke: muted, font, size: 48, space: height < 130 ? 20 : 32, grid: { stroke: line, width: 1 }, ticks: { show: false }, values: (_u, vals) => vals.map((v) => (Number.isInteger(v) ? fmtUnit(v, unit) : '')) },
       ],
       series: [
         {},
@@ -520,23 +572,23 @@ function dayCard(home) {
   const d = home.day
   const rows = d.list.map((t) => (t.status === 'open' || t.status === 'rejected' ? taskRow(t) : `<button class="item isdone" data-task="${t.id}"><span class="ic ok">${ic('check')}</span><span><span class="t">${esc(t.title)}</span><span class="s">${pmark(t.product)}${esc(product(t.product).name)}</span></span>${chip(t.status)}</button>`))
   const left = d.total - d.done
-  return `<div class="card day" data-live><div class="sw-head">${ring(d.done, d.total)}<div class="grow"><h2>Your day</h2><p class="hint">${!d.total ? 'Tasks you take show here.' : left ? `${left} left${d.minutesLeft ? `, about ${d.minutesLeft} minutes` : ''}.` : 'All sent in.'}</p></div><span class="chip ${home.streak ? 'warn' : ''}">${ic('flame')}${home.streak ? `${home.streak} ${home.streak === 1 ? 'day' : 'days'} in a row` : 'No streak yet'}</span></div>
+  return part('day-p', 'calendar', 'Your day', `<span class="chip ${home.streak ? 'warn' : ''}">${ic('flame')}${home.streak ? `${home.streak} ${home.streak === 1 ? 'day' : 'days'} in a row` : 'No streak yet'}</span>`, `<div class="card day" data-live><div class="sw-head">${d.total ? ring(d.done, d.total) : owl()}<div class="grow"><h2>${!d.total ? 'Nothing taken yet' : left ? `${left} left` : 'All sent in'}</h2><p class="hint">${!d.total ? 'Tasks you take show here.' : left ? (d.minutesLeft ? `About ${d.minutesLeft} minutes.` : 'Due today.') : `${d.done} of ${d.total} done today.`}</p></div>${mark3d()}</div>
   ${rows.length ? `${left ? dayline(d.list) : ''}<div class="list">${rows.slice(0, 12).join('')}</div>` : ''}${d.week.length ? `<h3>${ic('calendar')}Later this week</h3><div class="list">${d.week.slice(0, 6).map(taskRow).join('')}</div>` : ''}
-  ${d.openToday + d.openWeek && !d.suggest.length ? `<a class="btn sm" href="/tasks/open" data-link>${ic('search')}${d.openToday} open today, ${d.openWeek} this week</a>` : ''}</div>`
+  ${d.openToday + d.openWeek && !d.suggest.length ? `<a class="btn sm" href="/tasks/open" data-link>${ic('search')}${d.openToday} open today, ${d.openWeek} this week</a>` : ''}</div>`)
 }
 function nextUp(next, home) {
   const d = home.day
   // Today's own work is done, or nothing taken yet: what to take next, right here, never an empty page.
   if (!next && d.suggest.length)
-    return `<section class="card next" aria-labelledby="nx-h"><div class="row"><h2 id="nx-h">${d.total ? 'Done for today. Want one more' : 'Pick your first task for today'}</h2><a class="btn sm sp" href="/tasks/open" data-link>${ic('arrow-right')}All ${d.openToday + d.openWeek} open</a></div><div class="list">${d.suggest.map(takeRow).join('')}</div></section>`
+    return part('nx-p', 'circle-check', 'Next up', '', `<section class="card next" aria-labelledby="nx-h"><div class="row"><h2 id="nx-h">${d.total ? 'Done for today. Want one more' : 'Pick your first task for today'}</h2><a class="btn sm sp" href="/tasks/open" data-link>${ic('arrow-right')}All ${d.openToday + d.openWeek} open</a></div><div class="list">${d.suggest.map(takeRow).join('')}</div></section>`)
   // Nothing due: one slim strip with the way to find work, never a tall empty card.
   if (!next)
-    return `<section class="card next slim" aria-labelledby="nx-h">${art()}<div class="grow"><h2 id="nx-h">${d.total ? 'Done for today' : 'Nothing waiting on you'}</h2><p class="hint">New tasks come at midnight Pacific. ${state.areas.listings ? 'A listing is always there to do.' : 'A forum answer is always there to do.'}</p></div>${alwaysOn('pri')}</section>`
+    return part('nx-p', 'circle-check', 'Next up', '', `<section class="card next slim" aria-labelledby="nx-h">${art()}<div class="grow"><h2 id="nx-h">${d.total ? 'Done for today' : 'Nothing waiting on you'}</h2><p class="hint">New tasks come at midnight Pacific. ${state.areas.listings ? 'A listing is always there to do.' : 'A forum answer is always there to do.'}</p></div>${alwaysOn('pri')}</section>`)
   const [tl, ti] = TEMPLATE[next.template] ?? [next.template, 'circle-check']
   const label = next.status === 'rejected' ? 'Fix and send again' : 'Send proof'
-  return `<section class="card next" aria-labelledby="nx-h"><div class="row"><span class="eyebrow">${ic('circle-check')}Next up</span>${next.dueAt ? `<span class="chip ${next.overdue ? 'bad' : 'acc'} sp">${ic('clock')}${next.overdue ? 'Overdue, ' : 'Due '}${fmtTime(next.dueAt)}</span>` : ''}</div>
+  return part('nx-p', 'circle-check', 'Next up', next.dueAt ? `<span class="chip ${next.overdue ? 'bad' : 'acc'}">${ic('clock')}${next.overdue ? 'Overdue, ' : 'Due '}${fmtTime(next.dueAt)}</span>` : '', `<section class="card next" aria-labelledby="nx-h">
   <h2 id="nx-h">${esc(next.title)}</h2><div class="s row">${pmark(next.product)}<span>${esc(product(next.product).name)}</span><span class="chip">${ic(ti)}${tl}</span></div>${stepper(next)}
-  <div class="row"><button class="btn pri grow" data-task="${next.id}">${ic('upload')}${label}</button>${home.tasks.open + home.tasks.rejected > 1 ? `<a class="btn" href="/tasks" data-link>${ic('arrow-right')}${home.tasks.open + home.tasks.rejected - 1} more</a>` : ''}</div></section>`
+  <div class="row"><button class="btn pri grow" data-task="${next.id}">${ic('upload')}${label}</button>${home.tasks.open + home.tasks.rejected > 1 ? `<a class="btn" href="/tasks" data-link>${ic('arrow-right')}${home.tasks.open + home.tasks.rejected - 1} more</a>` : ''}</div></section>`)
 }
 // The stat tile, same anatomy as the Command Center KPI tile: icon and label, the figure with a sparkline, one foot line.
 // The figure counts up once on first draw. A series with no data draws a slim dashed line, never an empty chart.
@@ -549,11 +601,17 @@ const tile = (icon, label, value, sub, series, cls = '', fmt = 'int') => {
 // gl-stat callers now draw the same tile (one family across the portal)
 const stat = (label, value, spark, attrs = '') => tile(STAT_ICON[label] ?? 'activity', esc(label), value, spark ? (total(spark) ? 'Last 30 days' : 'None in the last 30 days') : '', spark ? spark.slice(-14) : null, '', /unit="usd"/.test(attrs) ? 'usd' : 'int')
 const STAT_ICON = { 'Tasks approved': 'circle-check', 'Link clicks': 'link', 'Verified sign-ups': 'log-in', 'Paid out': 'wallet', Points: 'coins', Keywords: 'search', 'In the top 10': 'trending-up', 'Page fixes open': 'circle-check', 'Backlinks live': 'link', Employees: 'users', Ambassadors: 'megaphone', 'Unmatched transfers': 'circle-alert' }
+// A tile whose figure is not what it was at the last draw of this page lights up once (kit: gls-lit).
+const lastFig = new Map()
 function countUp() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   for (const el of $$('[data-count]')) {
     const to = Number(el.dataset.count)
-    if (!to) continue
+    const key = `${location.pathname}|${el.closest('.kpi')?.querySelector('.kl')?.textContent ?? ''}`
+    const was = lastFig.get(key)
+    lastFig.set(key, to)
+    if (was !== undefined && was !== to) lit(el.closest('.card') ?? el)
+    if (still || !to) continue
     const f = el.dataset.fmt === 'usd' ? (v) => usd(Math.round(v * 100)) : (v) => Math.round(v).toLocaleString('en-US')
     const t0 = performance.now()
     const step = (t) => {
@@ -600,7 +658,7 @@ function tour(i = 0) {
   const steps = TOUR()
   const [icon, title, text, href] = steps[i]
   $$('.tour-hi').forEach((x) => x.classList.remove('tour-hi'))
-  $$(`.rail .nav a[href="${href}"], .tabbar a[href="${href}"]`).forEach((x) => x.classList.add('tour-hi'))
+  $$(`.gls-side .gls-nav a[href="${href}"], .gls-ptabs a[href="${href}"]`).forEach((x) => x.classList.add('tour-hi'))
   const d = dialog(`${ic(icon)}${title}`, `<p class="tour-t">${text}</p><div class="tour-dots" aria-label="Step ${i + 1} of ${steps.length}">${steps.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`, `<button class="btn" data-tskip>Skip the tour</button><span class="sp"></span>${i ? `<button class="btn" data-tprev>${ic('arrow-left')}Back</button>` : ''}<button class="btn pri" data-tnext>${i === steps.length - 1 ? `${ic('check')}Done` : `${ic('arrow-right')}Next`}</button>`)
   d.classList.add('tour')
   $('[data-tnext]', d).focus()
@@ -622,7 +680,7 @@ function tour(i = 0) {
   }
 }
 document.addEventListener('click', (e) => {
-  if (e.target.closest('[data-tour]')) return ($('#more')?.classList.remove('on'), tour(0))
+  if (e.target.closest('[data-tour]')) return (closeMore(), tour(0))
   if (e.target.closest('[data-hidestarted]')) return act(() => api('/api/me/onboarding', { hideStarted: true }), 'Hidden. The tour stays in Help.', render)
 })
 async function pageHome() {
@@ -642,12 +700,12 @@ async function pageHome() {
   ${nextUp(todo[0], home)}
   ${dayCard(home)}
   ${started(home.started)}
-  <div class="grid g4 tiles">
+  ${part('wk-p', 'chart-bar', 'This week', '', `<div class="grid g4 tiles">
     ${tile('search', 'Open to take', home.day.openToday + home.day.openWeek, `${home.day.openToday} for today, ${home.day.openWeek} for the week`)}
     ${tile('eye', 'In review', home.tasks.submitted, home.tasks.submitted ? 'Waiting for a reviewer' : 'Nothing sent for review')}
     ${tile('circle-alert', 'Overdue', home.tasks.overdue, home.tasks.overdue ? 'Finish or send these first' : 'Nothing is late')}
     ${tile(amb ? 'coins' : 'circle-check', amb ? 'Points this week' : 'Approved this week', weekTotal, amb ? `${home.balance?.total ?? 0} points in total` : weekTotal ? 'Last 7 days' : 'None in the last 7 days', home.week)}
-  </div>
+  </div>`)}
   <div class="grid split today">
     <div class="stack">
       ${rest.length ? `<div class="card"><h2>${ic('circle-check')}Also on your list <a class="sp btn sm" href="/tasks" data-link>${ic('arrow-right')}All tasks</a></h2><div class="list">${rest.slice(0, 6).map(taskRow).join('')}</div></div>` : ''}
@@ -664,6 +722,20 @@ function feedRows(events, quiet, fresh = []) {
   if (!events.length) return empty('No activity yet. It shows here as it happens.')
   return events.slice(0, 7).map((e) => `<div class="item ${!quiet && fresh.includes(e.id) ? 'new' : ''}"><span class="ic">${ic(FEED_ICON[e.kind] ?? 'activity')}</span><span><span class="t">${esc(e.label)}</span><span class="s">${esc(e.title ?? '')}</span></span><span class="muted" style="font-size:12px">${ago(e.ts)}</span></div>`).join('')
 }
+// Your own proof was approved or your payout was paid since the last look: the owl, once per event, on this device.
+function cheerNew(events) {
+  const key = `team-cheered-${state.me.id}`
+  const top = Math.max(0, ...events.map((e) => e.id))
+  const last = localStorage.getItem(key)
+  if (last !== null && document.querySelector('dialog[open]')) return // the next look shows it, once the dialog is shut
+  if (last === null || top > Number(last)) localStorage.setItem(key, String(top))
+  if (last === null) return
+  const mine = events.filter((e) => e.yours && !e.byYou && e.id > Number(last))
+  const paid = mine.find((e) => e.kind === 'payout.paid')
+  const ok = mine.filter((e) => e.kind === 'task.approve')
+  if (paid) cheer(`Paid: ${paid.title}`, 'The payout is in your wallet, read on Base.')
+  else if (ok.length) cheer(ok.length === 1 ? 'Your proof is approved' : `${ok.length} proofs approved`, ok.length === 1 ? ok[0].title : 'Every one counts to your week.')
+}
 // Live events: poll every 20 s; anything new becomes a toast and lands at the top of the feed.
 async function pollFeed() {
   if (!state.me || document.hidden) return
@@ -673,6 +745,7 @@ async function pollFeed() {
     if (!state.firstFeed) for (const e of fresh.slice(0, 3).reverse()) toast(`${e.label}${e.title ? `: ${e.title}` : ''}`, { kind: e.kind === 'task.reject' ? 'warning' : e.kind === 'task.approve' || e.kind === 'payout.paid' ? 'good' : 'info' })
     const feed = $('#feed')
     if (feed && fresh.length && !state.firstFeed) feed.innerHTML = feedRows(home.events, false, fresh.map((e) => e.id))
+    cheerNew(home.events)
     home.events.forEach((e) => state.seen.add(e.id))
     state.firstFeed = false
   } catch {
@@ -745,7 +818,7 @@ async function openTask(id) {
     ${steps}${text}${xNote}
     ${verifyNote(t)}
     ${t.rejectReason ? `<div class="note warn">${ic('circle-alert')}<div><b>Sent back.</b> ${esc(t.rejectReason)}</div></div>` : ''}
-    ${isChain && t.onchain?.chains?.length ? `<p class="hint row" style="gap:6px;align-items:flex-start">${ic('link')}<span>Runs on ${t.onchain.chains.map((c) => esc(c.name)).join(', ')}. Use the wallet you proved on Me.</span></p>` : ''}
+    ${isChain && t.onchain?.chains?.length ? `<p class="hint row" style="gap:6px;align-items:flex-start;flex-wrap:nowrap">${ic('link')}<span>Runs on ${t.onchain.chains.map((c) => esc(c.name)).join(', ')}. Use the wallet you proved on Me.</span></p>` : ''}
     ${(t.proofUrl || t.proofNote || t.proofFile) && !isChain ? `<div><b>Proof</b>${t.proofUrl ? `<div class="copy"><a href="${esc(t.proofUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.proofUrl)}</a></div>` : ''}${t.proofNote ? `<p class="muted">${esc(t.proofNote)}</p>` : ''}${t.proofFile ? `<a href="${t.proofFile}" target="_blank" rel="noopener"><img src="${t.proofFile}" alt="Proof screenshot" style="max-width:100%;border-radius:var(--r-m);border:1px solid var(--line);margin-top:8px"></a>` : ''}</div>` : ''}
     ${canProof && isChain ? `<div class="form" id="proof"><label class="f">${esc(t.onchain?.proofHint ?? 'Transaction hash')}<input name="url" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…" required><span class="hint">Paste the hash or the explorer link. The portal reads the chain; screenshots do not count.</span></label><label class="f">Note<input name="note" maxlength="1000"></label></div>` : ''}
     ${canProof && !isChain && need !== 'link' ? `<div class="form" id="proof">${need === 'shot' ? `<label class="f">Screenshot<input name="file" type="file" accept="image/png,image/jpeg,image/webp" data-preview required><span class="hint">PNG, JPEG or WebP, 2 MB at most.</span></label><img class="preview" alt="Screenshot preview" hidden>` : ''}<label class="f">${need === 'shot' ? 'What you found' : 'What you did'}<textarea name="note" maxlength="1000" rows="4"></textarea></label><label class="f">Link, if there is one<input name="url" type="url" inputmode="url" placeholder="https://"></label>${tick}</div>` : ''}
@@ -780,7 +853,10 @@ async function openTask(id) {
     if (box && !box.reportValidity()) return
     b.disabled = true
     if (b.dataset.do === 'take') await act(() => api(`/api/tasks/${id}/assign`, { assigneeId: state.me.id }), 'Task is yours', doneReload)
-    if (b.dataset.do === 'approve') await act(() => api(`/api/tasks/${id}/decide`, { approve: true }), 'Approved', doneReload)
+    if (b.dataset.do === 'approve') {
+      const ok = await act(() => api(`/api/tasks/${id}/decide`, { approve: true }), 'Approved', doneReload)
+      if (ok) cheer('Proof approved', t.title)
+    }
     if (b.dataset.do === 'reject') {
       const reason = $('#why input', d).value.trim()
       if (!reason) toast('Write the reason first, so the person knows what to fix.', { kind: 'warning' })
@@ -879,7 +955,7 @@ async function pageListings() {
   return `${head('Listings', 'Pick a site, copy the kit, paste your listing link. The portal checks it and pays the points.', state.areas.manage ? `<button class="btn" data-addlistings>${ic('plus')}Add sites</button>` : '')}${howto('listings')}
   <div class="pgs">${prog.join('')}</div>
   <label class="f pgsel">Product<select data-lprod>${[['', `All products (${all.filter((l) => l.status === 'live').length}/${all.length} live)`], ...prods.map((p) => [p, `${product(p).name} (${all.filter((l) => l.product === p && l.status === 'live').length}/${all.filter((l) => l.product === p).length} live)`])].map(([v, t]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
-  <nav class="tabs" aria-label="Show">${tabsL.map(([href, label, icon, on]) => `<a href="${esc(href)}" data-link ${on ? 'aria-current="page"' : ''}>${ic(icon)}${label}</a>`).join('')}</nav>
+  <nav class="gls-vtabs" aria-label="Show">${tabsL.map(([href, label, icon, on]) => `<a href="${esc(href)}" data-link ${on ? 'class="gls-on" aria-current="page"' : ''}>${gi(icon)}${label}</a>`).join('')}</nav>
   <div class="card">${sel ? `<div class="row" style="margin-bottom:8px"><h2>${pmark(sel)}${esc(product(sel).name)}</h2><a class="btn sm sp" href="/listings?show=${show}" data-link>${ic('x')}All products</a></div>` : ''}${rows.length ? `<div class="lrows">${rows.slice(0, 12).join('')}${rows.length > 12 ? `<div data-rest hidden class="lrows">${rows.slice(12).join('')}</div>` : ''}</div>${moreBtn(rows.length)}` : empty(show === 'mine' ? 'You have no listings yet. Start one from Open to take.' : show === 'live' ? 'Nothing live here yet.' : 'Every site here is taken. Check Mine, or ask for more sites.', show === 'open' ? '' : `<a class="btn sm" href="/listings?show=open" data-link>${ic('search')}Open to take</a>`)}</div>`
 }
 // What the site asks for and where we read it (its own pages, with the date).
@@ -1068,9 +1144,7 @@ async function pageBrand(id) {
   if (!lib.ready) return `${head('Brand library', 'Official kits, banners and videos for every product.')}<div class="card">${empty('The library is being loaded onto the server. Check back soon.')}</div>`
   const cards = lib.products.map((p) => {
     const c = p.counts
-    // a mark made for dark grounds only sits on a dark plate in both themes, never on the wrong background
-    const cover = !p.cover ? pmark(p.id) : p.coverLight ? `<img class="on-dark" src="${libSrc({ file: p.cover })}" alt="" width="160" height="48"><img class="on-light" src="${libSrc({ file: p.coverLight })}" alt="" width="160" height="48">` : `<img src="${libSrc({ file: p.cover })}" alt="" width="160" height="48">`
-    return `<a class="card bcard" href="/brand/${esc(p.id)}" data-link><span class="bc-m ${p.cover && !p.coverLight ? 'plate' : ''}">${cover}</span><span class="bc-n"><b>${esc(p.name)}</b><small class="mono">${fsize(p.bytes)}</small></span><span class="bc-c">${Object.entries(LIBKIND).filter(([k]) => c[k]).map(([k, [l, i]]) => `<span class="chip">${ic(i)}${c[k]} ${l.toLowerCase()}</span>`).join('')}</span></a>`
+    return `<a class="card bcard" href="/brand/${esc(p.id)}" data-link><span class="bc-m">${pmark(p.id)}</span><span class="bc-n"><b>${esc(p.name)}</b><small class="mono">${fsize(p.bytes)}</small></span><span class="bc-c">${Object.entries(LIBKIND).filter(([k]) => c[k]).map(([k, [l, i]]) => `<span class="chip">${ic(i)}${c[k]} ${l.toLowerCase()}</span>`).join('')}</span></a>`
   })
   const sum = (k) => lib.products.reduce((a, p) => a + (p.counts[k] || 0), 0)
   return `${head('Brand library', 'Official kits, banners and videos for every product. Use the files as they are.')}
@@ -1089,13 +1163,13 @@ async function pageBrandProduct(id) {
   const sw = p.colours.map((c) => `<button class="swc" data-copy="${esc(c.hex)}" aria-label="Copy ${esc(c.name)} ${esc(c.hex)}"><i style="background:${esc(c.hex)}"></i><span><b>${esc(c.name)}</b><small class="mono">${esc(c.hex)}</small></span>${ic('copy')}</button>`)
   const r = p.rules ?? { do: [], dont: [] }
   const drafts = p.items.filter((i) => i.status === 'draft').length
-  const kindTabs = TAB_ORDER.filter((k) => counts[k]).map((k) => [k, LIBKIND[k]]).map(([k, [l, i]]) => `<a href="/brand/${esc(p.id)}?kind=${k}" data-link ${k === kind ? 'aria-current="page"' : ''}>${ic(i)}${l} <span class="mono">${counts[k]}</span></a>`)
+  const kindTabs = TAB_ORDER.filter((k) => counts[k]).map((k) => [k, LIBKIND[k]]).map(([k, [l, i]]) => `<a href="/brand/${esc(p.id)}?kind=${k}" data-link ${k === kind ? 'class="gls-on" aria-current="page"' : ''}>${gi(i)}${l} <span class="mono">${counts[k]}</span></a>`)
   return `<a href="/brand" data-link class="row muted back">${ic('arrow-left')}Brand library</a>${head(`<span class="hmark">${pmark(p.id)}${esc(p.name)}</span>`, drafts ? `${drafts} files are drafts: no approval is recorded, so they are not posted.` : 'Official files. Use them as they are.', p.zip?.bytes ? `<a class="btn pri" href="/files/library/zips/${esc(p.id)}.zip" download>${ic('download')}Download all, ${fsize(p.zip.bytes)}</a>` : '')}
   <div class="grid bk">
     <div class="card"><h2>${ic('droplet')}Colours and type</h2>${sw.length ? `<div class="sws">${sw.join('')}</div><p class="hint">From ${esc(p.coloursSource ?? 'the kit')}. Click a colour to copy it.</p>` : '<p class="hint">The kit names no colours.</p>'}<div class="fonts"><h3>${ic('hash')}Type</h3>${p.fonts.length ? p.fonts.map((f) => `<span class="chip">${esc(f.name)}, ${esc(f.use.toLowerCase())}</span>`).join('') : '<span class="hint">The kit names no typeface. Use the logo files; never type the name in another font.</span>'}</div></div>
     <div class="card"><h2>${ic('book-open')}Use it right</h2><div class="dd"><ul class="do">${[...r.do, ...(p.usage ?? [])].map((x) => `<li>${ic('check')}<span>${esc(x)}</span></li>`).join('')}</ul><ul class="dont">${r.dont.map((x) => `<li>${ic('x')}<span>${esc(x)}</span></li>`).join('')}</ul></div>${(p.notes ?? []).map((n) => `<p class="note warn">${ic('info')}<span>${esc(n)}</span></p>`).join('')}</div>
   </div>
-  <nav class="tabs" aria-label="Files">${kindTabs.join('')}</nav>
+  <nav class="gls-vtabs" aria-label="Files">${kindTabs.join('')}</nav>
   <div class="card"><div class="lgrid">${tiles.slice(0, 12).join('')}${tiles.length > 12 ? `<div data-rest hidden class="lgrid lrest">${tiles.slice(12).join('')}</div>` : ''}</div>${moreBtn(tiles.length)}</div>`
 }
 
@@ -1384,7 +1458,8 @@ async function pagePoints() {
       <section class="card pstat" aria-labelledby="ps-h"><div class="sw-head">${ring(done, sw.steps.length || 1)}<div class="grow"><h2 id="ps-h">${status[0]}</h2><p class="hint">${status[1]}</p></div>${status[2]}</div><ul class="ckl">${steps}</ul></section>
       ${walletCard(mine)}
     </div>
-    <section class="card pc" aria-labelledby="hl-h"><div class="ch"><h2 id="hl-h">${ic('clock')}When points free up</h2><span class="hint sp">${b.holdDays}-day hold</span></div>${releaseLine(b)}${b.releases.length ? `<ol class="rels">${b.releases.slice(0, 5).map((r) => `<li><span class="mono">${fmtDay(r.at)}</span><span class="rl-bar"><i style="--w:${Math.round((r.points / Math.max(...b.releases.map((x) => x.points))) * 100)}%"></i></span><b class="mono">+${r.points}</b><span class="muted mono">${rateSet ? usd(Math.floor(r.points * b.rate * 100)) : ''}</span></li>`).join('')}</ol>${b.releases.length > 5 ? `<p class="hint">${b.releases.length - 5} more days after that.</p>` : ''}` : empty('Nothing on hold. New points wait here for the hold, then count as ready.')}</section>
+    <section class="card pc" aria-labelledby="hl-h"><div class="ch"><h2 id="hl-h">${ic('clock')}When points free up</h2><span class="hint sp">${b.holdDays}-day hold</span></div>${releaseLine(b)}${b.releases.length ? `<ol class="rels">${b.releases.slice(0, 5).map((r) => `<li><span class="mono">${fmtDay(r.at)}</span><span class="rl-bar"><i style="--w:${Math.round((r.points / Math.max(...b.releases.map((x) => x.points))) * 100)}%"></i></span><b class="mono">+${r.points}</b><span class="muted mono">${rateSet ? usd(Math.floor(r.points * b.rate * 100)) : ''}</span></li>`).join('')}</ol>${b.releases.length > 5 ? `<p class="hint">${b.releases.length - 5} more ${b.releases.length - 5 === 1 ? 'day' : 'days'} after that.</p>` : ''}` : empty('Nothing on hold. New points wait here for the hold, then count as ready.')}</section>
+    <section class="card pe" aria-label="Points earned">${chart('c-pts', 'Points earned, last 30 days', d30, { height: 132, emptyLine: 'No points in the last 30 days.' })}</section>
     <section class="card ph" aria-labelledby="hi-h"><div class="ch"><h2 id="hi-h">${ic('receipt')}History</h2><div class="seg sm sp" role="tablist" aria-label="History"><button type="button" role="tab" data-hist="pts" aria-selected="true" aria-pressed="true">Points ${ledger.length}</button><button type="button" role="tab" data-hist="pay" aria-selected="false" aria-pressed="false">Payouts ${pays.length}</button></div></div>
       <div data-histp="pts">${ledger.length ? `<div class="scroll"><table><thead><tr><th>Day</th><th>For</th><th class="num">Points</th></tr></thead>${body12(ledger)}</table></div>${moreBtn(ledger.length)}` : empty('No points yet. Share your link or take a post task.', `<a class="btn sm" href="/share" data-link>${ic('share-2')}Share kit</a>`)}</div>
       <div data-histp="pay" hidden>${payTable(pays)}</div></section>
@@ -1408,7 +1483,7 @@ async function pageMe() {
   const emp = ['staff', 'seo', 'lead'].includes(m.role)
   const hist = w.history.map((h) => `<tr><td>${fmtTime(h.at)}</td><td><div class="copy"><code>${esc(h.address)}</code></div></td><td>${h.replaced ? `<span class="muted">replaced ${short(h.replaced)}</span>` : ''}</td><td>${chip('verified', 'Signed')}</td></tr>`)
   const links = allowed().filter((n) => n[0] !== 'me' && n[0] !== 'help' && n[0] !== 'terms').map((n) => `<a class="item" href="${n[1]}" data-link><span class="ic">${ic(n[3])}</span><span class="t">${n[2]}</span>${ic('arrow-right')}</a>`).join('')
-  return `${head(esc(m.name || m.email), `${ROLE[m.role]}. ${esc(m.email)}`)}
+  return `${head(esc(whoName()), `${ROLE[m.role]}${m.email && whoName() !== m.email ? `. ${esc(m.email)}` : ''}`)}
   <div class="grid split"><div class="stack">
     ${walletCard(w, { id: 'wallet' })}
 
@@ -1418,9 +1493,9 @@ async function pageMe() {
   </div><div class="stack">
 <section class="card" id="xhandle"><div class="wc-h"><img src="/brand/marks/x-white.png" alt="" width="20" height="20" class="pmark on-dark"><img src="/brand/marks/x-black.png" alt="" width="20" height="20" class="pmark on-light"><h2>Your X handle</h2>${tip('Only posts from this handle count for your X tasks. One handle per person; it cannot change while a post is held.', 'About the X handle')}${m.xHandle ? `<span class="chip good sp">${ic('check')}@${esc(m.xHandle)}</span>` : `<span class="chip warn sp">${ic('circle-alert')}Not linked</span>`}</div><div class="row xh"><label class="f grow">Handle<input name="xhandle" value="${esc(m.xHandle ?? '')}" placeholder="@yourname" autocomplete="off" spellcheck="false"></label><button class="btn" data-xsave>${ic('check')}Save</button></div></section>
     <div class="card"><h2>${ic('mail')}Help</h2><div class="list"><a class="item" href="mailto:team@gullylabs.xyz"><span class="ic">${ic('mail')}</span><span><span class="t">Ask the team</span><span class="s">team@gullylabs.xyz</span></span>${ic('arrow-right')}</a><button class="item" data-tour><span class="ic">${ic('play')}</span><span><span class="t">Take the tour</span><span class="s">Five steps over the menu</span></span>${ic('arrow-right')}</button><a class="item" href="mailto:team@gullylabs.xyz?subject=Team%20portal%3A%20problem"><span class="ic">${ic('circle-alert')}</span><span><span class="t">Report a problem</span><span class="s">Say what you did and what you saw</span></span>${ic('arrow-right')}</a></div></div>
-    <div class="card stack"><h2>${ic('settings')}Look</h2>${themeSeg()}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div>
+    <div class="card stack"><h2>${ic('settings')}Look</h2>${themeSeg(true)}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div>
   </div></div>
-  <div class="card" style="margin-top:12px"><h2>${ic('layers')}Everything here</h2><nav class="list navgrid" aria-label="All pages">${links}<a class="item" href="/terms" data-link><span class="ic">${ic('book-open')}</span><span class="t">Ambassador terms</span>${ic('arrow-right')}</a></nav></div>`
+  <div class="card"><h2>${ic('layers')}Everything here</h2><nav class="list navgrid" aria-label="All pages">${links}<a class="item" href="/terms" data-link><span class="ic">${ic('book-open')}</span><span class="t">Ambassador terms</span>${ic('arrow-right')}</a></nav></div>`
 }
 async function signWallet(address, signer) {
   const ch = await api('/api/wallet/challenge', { address })
@@ -1524,12 +1599,12 @@ async function pagePayouts(sub) {
     <div class="row" style="margin-top:12px"><button class="btn pri" data-buildrun="${esc(month)}" ${st.open && lineRows.length ? '' : 'disabled'}>${ic('check')}Build the run</button>${st.open ? '' : `<span class="hint">Payouts open soon: the switch is off.</span>`}</div></div>
     <div class="card"><h2>${ic('layers')}Runs</h2>${runRows.length ? `<div class="scroll"><table><thead><tr><th>Month</th><th>Status</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Lines</th><th>Built</th></tr></thead>${body12(runRows)}</table></div>${moreBtn(runRows.length)}` : empty('No runs yet. The first one shows here once payouts open.')}</div>
   </div><div class="stack">${switchCard(st)}
-    <div class="card"><h2>${ic('wallet')}Marketing Safe</h2>${st.safe ? `<div class="copy"><code>${esc(st.safe)}</code></div><p class="hint">USDC on Base: <b class="mono">${st.usdcUnits == null ? 'not read' : usd(Number(BigInt(st.usdcUnits) / 10_000n))}</b></p><a class="btn sm" href="https://app.safe.global/home?safe=base:${esc(st.safe)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}Open in Safe</a>` : '<p class="hint">Not set. Add it in Settings once it exists on Base.</p>'}</div>
+    <div class="card"><h2>${ic('wallet')}Marketing Safe</h2>${st.safe ? `<code class="wal">${esc(st.safe)}</code><div class="row"><p class="hint">USDC on Base: <b class="mono">${st.usdcUnits == null ? 'not read' : usd(Number(BigInt(st.usdcUnits) / 10_000n))}</b></p><a class="btn sm sp" href="https://app.safe.global/home?safe=base:${esc(st.safe)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}Open in Safe</a></div>` : '<p class="hint">Not set. Add it in Settings once it exists on Base.</p>'}</div>
   </div></div>`
 }
 async function pageRun(id) {
   const r = await api(`/api/runs/${id}`)
-  const rows = r.lines.map((l) => `<tr><td>${esc(l.member)}</td><td>${ROLE[l.role] ?? ''}</td><td>${l.kind === 'fixed' ? 'Monthly pay' : `${l.points} points`}</td><td><div class="copy"><code>${esc(l.wallet)}</code></div></td><td class="num">${usd(l.cents)}</td><td>${sendAmount(l)}</td><td>${chip(l.status === 'ready' ? 'sent' : l.status, l.status === 'ready' ? 'To sign' : undefined)}</td><td>${txLink(l.txHash)}</td></tr>`)
+  const rows = r.lines.map((l) => `<tr><td>${esc(l.member)}</td><td>${ROLE[l.role] ?? ''}</td><td>${l.kind === 'fixed' ? 'Monthly pay' : `${l.points} points`}</td><td><code class="wal">${esc(l.wallet)}</code></td><td class="num">${usd(l.cents)}</td><td>${sendAmount(l)}</td><td>${chip(l.status === 'ready' ? 'sent' : l.status, l.status === 'ready' ? 'To sign' : undefined)}</td><td>${txLink(l.txHash)}</td></tr>`)
   const S = r.summary
   // FUND FIRST: what the Safe still needs per asset, read on Base now; the file can still be downloaded
   const fund = S?.funding?.length
@@ -1611,7 +1686,7 @@ async function openRegister(id) {
   const p = (await api('/api/register')).find((x) => x.id === id)
   if (!p) return
   const h = p.walletHistory.map((w) => `<div class="item"><span class="ic">${ic('badge-check')}</span><span><span class="t mono">${esc(w.address)}</span><span class="s">${fmtTime(w.at)}${w.replaced ? `, replaced ${short(w.replaced)}` : ''}</span></span>${copyBtn(`${w.message}\n\nSignature: ${w.signature}`, 'Copy proof')}</div>`)
-  dialog(esc(p.name), `<div class="stack"><div class="row">${chip(p.status)}<span class="chip">${ROLE[p.role]}</span>${walletChip(p)}</div><p class="hint">Each proof is the signed message and its signature. Anyone can check it with any EIP-191 tool.</p><div class="list">${h.length ? h.join('') : '<p class="muted">No wallet signed yet.</p>'}</div></div>`, '')
+  dialog(esc(p.name), `<div class="stack"><div class="row">${chip(p.status)}<span class="chip">${ROLE[p.role]}</span>${walletChip(p)}</div><p class="hint">Each proof is the signed message and its signature. Anyone can check it with a wallet signature checker.</p><div class="list">${h.length ? h.join('') : '<p class="muted">No wallet signed yet.</p>'}</div></div>`, '')
 }
 document.addEventListener('click', (e) => {
   const r = e.target.closest('[data-reg]')
@@ -1940,9 +2015,13 @@ document.addEventListener('click', (e) => {
 })
 
 /* ------------------------------------------------------------ audit, terms */
+// The log's own codes in words: "routine.made" is "Routine made"; {"day":"2026-12-24","tasks":3} is "day 2026-12-24, tasks 3".
+const actWord = (a) => { const t = String(a).replace(/[._]/g, ' '); return t[0].toUpperCase() + t.slice(1) }
+const plainVal = (v) => (v === true ? 'yes' : v === false ? 'no' : v == null ? 'none' : Array.isArray(v) ? v.map(plainVal).join(' ') : typeof v === 'object' ? detailWord(v) : String(v))
+const detailWord = (d) => (!d ? '' : typeof d !== 'object' ? String(d) : Object.entries(d).map(([k, v]) => `${k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase()} ${plainVal(v)}`).join(', '))
 async function pageAudit() {
   const list = await api('/api/audit')
-  const rows = list.map((r) => `<tr><td class="mono" style="white-space:nowrap">${fmtTime(r.ts)}</td><td>${esc(r.actor)}</td><td><span class="chip">${esc(r.action)}</span></td><td class="mono">${esc(r.target ?? '')}</td><td class="muted" style="font-size:12px">${esc(r.detail ? JSON.stringify(r.detail) : '')}</td></tr>`)
+  const rows = list.map((r) => `<tr><td class="mono" style="white-space:nowrap">${fmtTime(r.ts)}</td><td>${esc(r.actor)}</td><td><span class="chip" title="${esc(r.action)}">${esc(actWord(r.action))}</span></td><td class="mono">${esc(r.target ?? '')}</td><td class="muted aud">${esc(detailWord(r.detail))}</td></tr>`)
   const byDay = {}
   for (const r of list) byDay[laDay(r.ts)] = (byDay[laDay(r.ts)] ?? 0) + 1
   return `${head('Audit log', 'Every change, who made it and when.')}<div class="card" data-live>${chart('c-audit', 'Changes, last 30 days', days30(byDay), { height: 96, emptyLine: 'No changes in the last 30 days.' })}</div><div class="card">${rows.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>On</th><th>Details</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('Nothing logged yet.')}</div>`
@@ -1989,7 +2068,7 @@ async function pageClaims() {
     return `${head('Claim payouts', intro, `<span class="chip warn">${ic('clock')}Soon</span>`)}
     <div class="grid split"><div class="stack"><div class="card"><h2>${ic('gift')}Your claims<span class="chip warn sp">Soon</span></h2><div class="note warn">${ic('clock')}<span><b>Claims open soon.</b> ${esc(d.why)}</span></div></div></div>
     <div class="stack"><div class="card">${chart('c-claimed', 'Claimed by you (USDC)', [], { unit: 'usd', x: 'month', emptyLine: 'Not connected: nothing is read until the claims contract is set.' }).replace(/<span class="n mono">[^<]*<\/span>/, '<span class="n mono" style="white-space:nowrap">Not read</span>')}</div></div></div>
-    ${owner ? `<div class="card"><h2>${ic('upload')}Claims rounds</h2>${empty('Rounds can be added once the contract is deployed and set on the server (TEAM_CLAIMS_CONTRACT).')}</div>` : ''}`
+    ${owner ? `<div class="card"><h2>${ic('upload')}Claims rounds</h2>${empty('Rounds open here once the claims contract is live.')}</div>` : ''}`
   }
   const rows = d.claims.map((c, i) => `<div class="item claimrow"><span class="ic">${ic(c.state === 'claimed' ? 'check' : 'gift')}</span><span class="grow"><span class="t">${amountText(c)} <span class="muted">· Round ${c.roundId}${c.label ? `, ${esc(c.label)}` : ''}</span></span><span class="s">To <code title="${esc(c.account)}">${short(c.account)}</code> · ${c.state === 'soon' && c.start ? 'opens ' + fmtTime(c.start * 1000) : 'ends ' + fmtTime(c.end * 1000)}</span></span><span class="row cact">${claimChip(c.state)}${c.state === 'open' ? `<button class="btn pri sm" data-claim="${i}">${ic('wallet')}Claim</button>` : c.state === 'not_read' ? `<a class="btn sm" href="/claims" data-link>${ic('refresh-cw')}Read again</a>` : ''}</span></div>`)
   const openN = d.claims.filter((c) => c.state === 'open').length
@@ -2010,7 +2089,7 @@ async function pageClaims() {
     ${owner ? `<div class="card"><h2>${ic('upload')}Claims rounds</h2>
       ${roundRows.length ? `<div class="scroll"><table><thead><tr><th>Round</th><th>People</th><th>Total</th><th>Claimed</th><th>State</th></tr></thead>${body12(roundRows)}</table></div>` : empty('No round added yet.')}
       <div class="form" style="margin-top:14px"><label class="f">Round file (team-claims-round-N.json from claims-round.mjs)<input type="file" name="roundfile" accept="application/json,.json"></label><button class="btn" data-claimsadd>${ic('upload')}Check and add</button>
-      <p class="hint">The portal rebuilds every line from the contract's leaf encoding and checks every proof before it stores the round. The Safe batch file is signed in the Marketing Safe, not here.</p></div></div>` : ''}
+      <p class="hint">The portal checks every line against the round's own proof before it stores it. The Safe batch file is signed in the Marketing Safe, not here.</p></div></div>` : ''}
   </div><div class="stack">
     <div class="card">${chart('c-claimed', 'Claimed by you (USDC)', series, { unit: 'usd', x: 'month', emptyLine: 'Nothing claimed yet. Each claim shows here once it is on chain.' })}</div>
     <div class="card"><h2>${ic('shield-check')}How a claim works</h2><div class="list">
@@ -2088,7 +2167,7 @@ async function claimFlow(c) {
       await new Promise((r) => setTimeout(r, 2000))
       const rc = await eth.request({ method: 'eth_getTransactionReceipt', params: [hash] }).catch(() => null)
       if (!rc) continue
-      if (rc.status === '0x1') toast(`Claimed ${amountText(c)}.`, { kind: 'good', ms: 7000 })
+      if (rc.status === '0x1') cheer(`Claimed ${amountText(c)}`, `Paid to your wallet on ${d.chain}. Transaction ${short(hash)}.`)
       else toast(`The claim failed on chain. Nothing was paid. Transaction ${short(hash)}.`, { kind: 'critical', ms: 9000 })
       return render()
     }
@@ -2137,22 +2216,22 @@ async function render() {
   const page = PAGES[seg]
   const root = $('#root')
   if (!page || !state.areas[page[0]]) {
-    root.innerHTML = frame(`${head('Not here', '')}<div class="card">${empty('This page does not exist, or your role does not open it.', `<a class="btn sm" href="/" data-link>${ic('house')}Home</a>`)}</div>`)
-    fitRail()
+    root.innerHTML = frame(`${head('Not here', '')}<div class="card">${empty('This page does not exist, or your role does not open it.', `<a class="btn sm" href="/" data-link>${ic('house')}Home</a>`, alertPic())}</div>`)
+    fitSide()
     return
   }
-  if (!root.firstChild || !$('main', root)) (root.innerHTML = frame(skeleton())), fitRail()
+  if (!root.firstChild || !$('main', root)) (root.innerHTML = frame(skeleton())), fitSide()
   else $('main', root).innerHTML = skeleton()
   let inner
   try {
     inner = await page[1](sub)
   } catch (e) {
     if (e.message === 'signed out') return
-    inner = `${head('Something broke', '')}<div class="card">${empty(esc(e.message), `<a class="btn sm" href="${esc(location.pathname)}">${ic('refresh-cw')}Try again</a>`)}</div>`
+    inner = `${head('Something broke', '')}<div class="card">${empty(esc(e.message), `<a class="btn sm" href="${esc(location.pathname)}">${ic('refresh-cw')}Try again</a>`, alertPic())}</div>`
   }
   if (seq !== renderSeq) return
   root.innerHTML = frame(inner)
-  fitRail()
+  fitSide()
   countUp()
   document.title = `${$('h1', root)?.textContent ?? 'Team'} | Gully Labs team`
 }

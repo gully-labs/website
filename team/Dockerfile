@@ -13,6 +13,8 @@ COPY server/data/registry-products.json ./server/data/registry-products.json
 COPY public/corp/marks ./public/corp/marks
 COPY public/corp/fonts ./public/corp/fonts
 COPY public/brand/oriden ./public/brand/oriden
+# The kit owl, small official file, for empty states (the celebration uses the shell's own copy).
+COPY public/brand/kit/owl/owl-thumbs-up-800.webp ./public/brand/kit/owl/owl-thumbs-up-800.webp
 RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 8080

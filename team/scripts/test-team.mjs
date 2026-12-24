@@ -114,6 +114,9 @@ test('no data leak across members: tasks, proof, points and home are per person'
   c.decideTask(w.db, T0 + 5, w.lead, t.id, { approve: true })
   assert.ok(!c.myHome(w.db, T0 + 10, w.staff2).events.some((e) => e.kind.startsWith('task.')), "another member's events never reach the feed")
   assert.ok(c.myHome(w.db, T0 + 10, w.staff).events.some((e) => e.title === 'Private to staff'))
+  // the owl celebrates only the reader's own proof: every task event says whose it is and who acted
+  for (const e of c.myHome(w.db, T0 + 10, w.staff).events.filter((x) => x.title === 'Private to staff')) assert.equal(e.yours, true)
+  assert.ok(c.myHome(w.db, T0 + 10, w.owner).events.filter((e) => e.title === 'Private to staff').every((e) => e.yours === false), 'never yours for a manager who only reviews')
   signups(w, w.amb, 2, T0)
   assert.equal(c.myPoints(w.db, T0 + D, w.amb).ledger.length, 2)
   assert.equal(c.myPoints(w.db, T0 + D, w.amb2).ledger.length, 0)
