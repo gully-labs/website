@@ -1,9 +1,7 @@
-// What the /ecosystem and /partners pages say about third parties and what partners get. Every entry here
+// What the /ecosystem page says about third parties. Every entry here
 // is confirmed in shipped code (the `where` field names the file that proves it); anything that is only a
 // plan is not listed (Hyperlane appears only in the Gully L3 spec, which is not shipped, so it is left out).
 // No figure lives here: numbers on those pages come from /api/stats and /api/holders/*.
-
-import { DOCS_URL } from '../site-host'
 
 export type IntegrationKind = 'Data' | 'Swaps & payments' | 'Security' | 'Wallets & infra' | 'Analytics'
 
@@ -42,85 +40,6 @@ export const integrations: Integration[] = [
 ]
 
 export const integrationKinds: IntegrationKind[] = ['Data', 'Swaps & payments', 'Security', 'Wallets & infra', 'Analytics']
-
-export type Audience = 'launchpads' | 'wallets' | 'explorers' | 'chains'
-
-export const audiences: { id: Audience; label: string; blurb: string }[] = [
-  { id: 'launchpads', label: 'Launchpads', blurb: 'Show buyers who holds a new token, and get alerted to every launch.' },
-  { id: 'wallets', label: 'Wallets', blurb: 'Put a token’s holder map and health score next to the swap or the token page.' },
-  { id: 'explorers', label: 'Explorers', blurb: 'Link or embed the map on the token page, and read holders over the API.' },
-  { id: 'chains', label: 'Chains', blurb: 'A branded explorer, payments and holder maps for your chain’s tokens.' },
-]
-
-export interface Benefit {
-  id: string
-  title: string
-  text: string
-  /** The honest state of it today. */
-  status: 'Live' | 'On request' | 'Mainnet soon'
-  docs?: { label: string; href: string }
-  /** Which audiences it matters most to, in order of importance. */
-  for: Audience[]
-}
-
-const DOCS = DOCS_URL
-
-export const benefits: Benefit[] = [
-  { id: 'map', title: 'Holder Map embed', text: 'The bubble map of a token’s holders with clusters and the launch health score, as one script tag on your page.', status: 'Live', docs: { label: 'Holder Map docs', href: `${DOCS}/holder-map` }, for: ['launchpads', 'wallets', 'explorers', 'chains'] },
-  { id: 'badge', title: 'Health badge', text: 'The Gully Score badge: an SVG with the score and the date it was read, linking to its evidence. Nobody can pay to change a score.', status: 'Live', docs: { label: 'Gully Score docs', href: `${DOCS}/gully-score` }, for: ['launchpads', 'explorers', 'wallets'] },
-  { id: 'sdk', title: 'SDK', text: 'Typed TypeScript clients: @gullylabs/tracker for the API and @gullylabs/widget (with a React component) for the embeds.', status: 'Live', docs: { label: 'SDK docs', href: `${DOCS}/sdk` }, for: ['wallets', 'explorers', 'launchpads'] },
-  { id: 'webhooks', title: 'Launch webhooks', text: 'A signed webhook (and optional Telegram message) for every new launchpad launch on a chain you choose.', status: 'Live', docs: { label: 'Plans and alerts docs', href: `${DOCS}/plans-alerts` }, for: ['launchpads', 'wallets'] },
-  { id: 'whitelabel', title: 'White-label', text: 'The embedded map without the “Powered by Gully Labs” credit, on the Business plan. Add your embed key to the widget; the server checks your plan on every load.', status: 'Live', docs: { label: 'API keys docs', href: `${DOCS}/api-keys` }, for: ['launchpads', 'wallets', 'explorers'] },
-  { id: 'pay', title: 'Gully Pay', text: 'Non-custodial crypto checkout: invoices, pay links and signed webhooks, paid to your own wallets. A transaction fee only.', status: 'Live', docs: { label: 'Gully Pay docs', href: `${DOCS}/gully-pay-merchants` }, for: ['chains', 'wallets', 'launchpads'] },
-  { id: 'chainkit', title: 'Morion', text: 'Our own chain. Explorer, faucet and docs are open to developers; mainnet is not open yet.', status: 'Mainnet soon', docs: { label: 'Morion docs', href: 'https://docs.morionhq.xyz/' }, for: ['chains', 'explorers'] },
-]
-
-export interface Snippet {
-  id: string
-  label: string
-  lang: 'html' | 'js' | 'bash' | 'json'
-  caption: string
-  code: string
-}
-
-// Copied from the docs pages (HolderMapDocs, GullyScore, Sdk, PlansAlerts, WidgetGuide, pay-button.js); change them there first.
-export const snippets: Snippet[] = [
-  {
-    id: 'map',
-    label: 'Holder Map',
-    lang: 'html',
-    caption: 'HTML · the map on your token page',
-    code: '<div data-gully-widget="holders" data-chain="base" data-token="0x…"></div>\n<script src="https://embed.gullylabs.xyz/widget.js" async></script>',
-  },
-  {
-    id: 'badge',
-    label: 'Health badge',
-    lang: 'html',
-    caption: 'HTML · the badge, and the live widget',
-    code: '<a href="https://gullylabs.xyz/score/base/0x…" target="_blank" rel="noopener noreferrer">\n  <img src="https://embed.gullylabs.xyz/score/base/0x…/badge.svg" alt="Gully Score" width="260" height="48">\n</a>\n\n<div data-gully-score data-chain="base" data-address="0x…"></div>\n<script src="https://embed.gullylabs.xyz/widget.js" async></script>',
-  },
-  {
-    id: 'sdk',
-    label: 'SDK',
-    lang: 'js',
-    caption: 'JavaScript · @gullylabs/tracker',
-    code: "// npm install @gullylabs/tracker @gullylabs/widget\nimport { createTrackerClient } from '@gullylabs/tracker'\n\nconst tracker = createTrackerClient({ apiKey: process.env.GULLY_API_KEY }) // key optional\nconst widest = await tracker.widestGaps(5)\n\n// React\nimport { GullyWidget } from '@gullylabs/widget/react'\n<GullyWidget type=\"badge\" ticker=\"NVDA\" chain=\"robinhood\" />",
-  },
-  {
-    id: 'webhook',
-    label: 'Gap webhook',
-    lang: 'json',
-    caption: 'JSON · POST /api/developer/alerts (signed in with your wallet)',
-    code: '{\n  "name": "NVDA premium",\n  "chain": "robinhood",\n  "ticker": "NVDA",\n  "condition": { "type": "gap", "pct": 2, "direction": "above" },\n  "webhookUrl": "https://…",\n  "telegram": true\n}',
-  },
-  {
-    id: 'pay',
-    label: 'Gully Pay',
-    lang: 'html',
-    caption: 'HTML · a pay link as a popup button',
-    code: '<a href="https://pay.gullylabs.xyz/pay/l/…" target="_blank" rel="noopener" data-gully-pay="popup">Pay with crypto</a>\n<script src="https://pay.gullylabs.xyz/pay-button.js" async></script>',
-  },
-]
 
 export interface Chain {
   key: string

@@ -13,12 +13,13 @@ import { Segmented } from '../components/ui/Segmented'
 import { btnGold, btnOutline, eyebrow } from '../components/ui'
 import { projectPath, projects, type Project } from '../content/projects'
 import { PRODUCTS_TOTAL } from '../content/stats'
-import { integrationKinds, integrations, type Integration, type IntegrationKind } from '../content/ecosystem'
+import { FALLBACK_CHAINS, integrationKinds, integrations, type Integration, type IntegrationKind } from '../content/ecosystem'
 import { fmtDate, fmtTime, fmtUsd, sourceHost, type Venue, type VenueOk } from '../lib/stats'
 import { getJson } from '../lib/holders'
 import { METRIC_LABEL, sparkPoints } from '../lib/ledgerSeries'
 import { useStats } from '../hooks/useStats'
 import { HoldersChip } from '../components/holders/HoldersChip'
+import { ListLaunchpadForm } from './ecosystem/Forms'
 
 /* /ecosystem: three honest lists.
    - Our projects: every project on the site is Gully Labs' own, one card each with the figures its own API
@@ -196,11 +197,13 @@ export function Ecosystem() {
   const [kind, setKind] = useState<IntegrationKind | 'All'>('All')
   const [pads, setPads] = useState<LaunchpadsDoc['launchpads']>(null)
   const [padsRead, setPadsRead] = useState(false)
+  const [chains, setChains] = useState(FALLBACK_CHAINS)
   useEffect(() => {
     let alive = true
     getJson<LaunchpadsDoc>('/api/ecosystem').then((d) => {
       if (!alive) return
       setPads(d?.launchpads ?? null)
+      if (d?.chains?.length) setChains(d.chains)
       setPadsRead(true)
     })
     return () => {
@@ -242,9 +245,9 @@ export function Ecosystem() {
               {l}
             </a>
           ))}
-          <Link to="/partners" className="inline-flex min-h-11 items-center rounded-full border border-gold-line px-4 font-mono text-[12px] text-gold transition-colors hover:border-gold">
-            Build with us →
-          </Link>
+          <a href="#list-your-launchpad" className="inline-flex min-h-11 items-center rounded-full border border-gold-line px-4 font-mono text-[12px] text-gold transition-colors hover:border-gold">
+            List your launchpad
+          </a>
         </nav>
       </div>
         {/* The hero's second column (design round 5): what this page lists, counted from the same lists below. */}
@@ -389,32 +392,19 @@ export function Ecosystem() {
               whileHover={{ y: -3 }}
               className="flex min-w-0"
             >
-              <Link to="/partners#list-your-launchpad" className="flex min-h-[150px] w-full flex-col items-start justify-center gap-2 rounded-lg border border-dashed border-line-strong p-4 transition-colors hover:border-gold hover:bg-surface">
+              <a href="#list-your-launchpad" className="flex min-h-[150px] w-full flex-col items-start justify-center gap-2 rounded-lg border border-dashed border-line-strong p-4 transition-colors hover:border-gold hover:bg-surface">
                 <span className="inline-flex size-12 items-center justify-center rounded-lg border border-dashed border-line-strong text-gold">
                   <Plus size={20} aria-hidden />
                 </span>
                 <span className="font-display text-[20px] leading-none font-bold text-ink uppercase">Your launchpad here →</span>
                 <span className="text-[13px] text-muted">Ask to be listed; a person reviews every request.</span>
-              </Link>
+              </a>
             </motion.li>
           </ul>
         </section>
       )}
 
-      <section className="card card-pad flex flex-wrap items-center justify-between gap-4">
-        <div className="flex max-w-[640px] flex-col gap-1">
-          <h2 className="heading-3">Run a launchpad, wallet, explorer or chain?</h2>
-          <p className="m-0 text-[14px] text-muted">See what you get, copy the setup, and ask to be listed.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link to="/partners" className={`${btnGold} inline-flex min-h-11 items-center px-5 text-[14px]`}>
-            See the partner page
-          </Link>
-          <Link to="/partners#list-your-launchpad" className={`${btnOutline} inline-flex min-h-11 items-center px-5 text-[14px]`}>
-            List your launchpad
-          </Link>
-        </div>
-      </section>
+      <ListLaunchpadForm chains={chains} />
     </div>
   )
 }

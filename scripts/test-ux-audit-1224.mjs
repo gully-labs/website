@@ -68,6 +68,7 @@ test('L12: a link to a form waits for a page that is still loading', async () =>
     await new Promise((r) => setTimeout(r, 40))
     assert.equal(tops[1], 1928, 'then the form, under the header')
     stop()
+    await new Promise((r) => setTimeout(r, 2_100)) // the settle watch of scrollToAnchor ends by itself after 2 s
   } finally {
     Object.assign(globalThis, saved)
   }

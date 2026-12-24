@@ -1,6 +1,6 @@
 // Tests for the ecosystem page's server side: GET /api/ecosystem, "List your launchpad" submissions
 // (validation, honeypot, size limit, rate limit, nothing listed automatically), the admin list / approve /
-// reject routes and their auth, and the SEO entries for /ecosystem and /partners.
+// reject routes and their auth, and the SEO entry for /ecosystem.
 //
 //   node scripts/test-ecosystem.mjs      (no build needed)
 //
@@ -153,7 +153,7 @@ try {
 
   /* -------------------------------------------------------------------- SEO --- */
   const { pageMeta, sitemapFor } = await import('../server/seo.mjs')
-  for (const p of ['/ecosystem', '/partners']) {
+  for (const p of ['/ecosystem']) {
     const m = pageMeta('gullylabs.xyz', p)
     check(`${p} has its own head tags`, m.found && m.canonical === `https://gullylabs.xyz${p}` && /Gully Labs/.test(m.title) && m.description.length > 60)
     check(`${p} is in the sitemap`, sitemapFor('gullylabs.xyz').includes(`<loc>https://gullylabs.xyz${p}</loc>`))

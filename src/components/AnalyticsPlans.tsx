@@ -16,7 +16,7 @@ export function AnalyticsPlanCards({ state, retry, delay = 0 }: { state: PlansSt
   if (state.k === 'error')
     return (
       <div className="flex flex-wrap items-center gap-4 rounded-card border border-error-line bg-error/6 px-6 py-5 text-[15px] text-error" role="alert">
-        The plans could not be read: {state.message}
+        The prices did not load. Check your connection and try again.
         <button type="button" onClick={retry} className={`${btnOutline} min-h-11 px-5 text-[14px]`}>
           Try again
         </button>

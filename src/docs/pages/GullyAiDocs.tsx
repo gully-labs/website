@@ -37,7 +37,7 @@ export function GullyAiDocs() {
       <Section id="what" title="What it answers">
         <GullyAiBanner>Answers from our own docs and live data, with every source linked.</GullyAiBanner>
         <P>
-          Zayden answers questions about Gully Labs and its products: the stock token tracker and its API, the widget, API keys, plans and alerts, the Holder Map, Gully Analytics, Gully Pay and merchant stores, Morion, Gully Core, kre8, Oriden, Railhaus, Gully IPFS,
+          Zayden answers questions about Gully Labs and its products: the stock token tracker and its API, the widget, API keys, plans and alerts, the Holder Map, Gully Analytics, Tendra and merchant stores, Morion, Gully Core, kre8, Oriden, Railhaus, Gully IPFS,
           Morion Safe, Swoop Ads, the roadmap, the Telegram bot, privacy and the services we offer. Only public docs and pages are indexed; see <DocLink to="gully-ai" hash="knows">What Zayden knows</DocLink> for the list, product by product.
         </P>
         <Details summary="What it answers: the details">
@@ -88,10 +88,10 @@ export function GullyAiDocs() {
             ['get_ledger', 'everyone', 'The live figures of the Gully Labs projects, as each venue publishes them'],
             ['get_holders', 'everyone', 'A token’s Holder Map in summary: top-10 share, clusters, the launch checks'],
             ['get_plans', 'everyone', 'Current plans, limits, payment chains and whether checkout is open'],
-            ['get_pay_chains', 'everyone', 'What Gully Pay accepts on which chain, and the confirmations needed'],
+            ['get_pay_chains', 'everyone', 'What Tendra accepts on which chain, and the confirmations needed'],
             ['get_alert_channels', 'everyone', 'Which alert delivery channels this server offers'],
             ['search_docs', 'everyone', 'Searches the docs, site and blog again in other words'],
-            ['get_my_store', 'signed in', 'Your own Gully Pay store, in your active workspace'],
+            ['get_my_store', 'signed in', 'Your own Tendra store, in your active workspace'],
             ['get_my_usage', 'signed in', 'Your own API usage and plan, in your active workspace'],
             ['get_my_alerts', 'signed in', 'Your own alerts, in your active workspace'],
           ]}

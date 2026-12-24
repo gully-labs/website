@@ -14,7 +14,7 @@ const retired = read('../server/data/registry-products.json').products.filter((p
 
 test('no product list of the site names a retired product', () => {
   assert.ok(retired.includes('HolderMaps') && retired.includes('Gully Chain'))
-  const lists = { product: content.product, hub: content.hub, landing: content.landing.products, services: content.services, projects: content.body['/projects'], servicesPage: content.body['/services'], partners: content.body['/partners'] }
+  const lists = { product: content.product, hub: content.hub, landing: content.landing.products, services: content.services, projects: content.body['/projects'], servicesPage: content.body['/services'] }
   for (const [where, v] of Object.entries(lists)) {
     assert.ok(v, `${where} is in the page content`)
     for (const name of retired) assert.ok(!JSON.stringify(v).includes(name), `${where} names ${name}`)
@@ -26,7 +26,7 @@ test('the old HolderMaps product page opens the holder map in Zayden; live produ
   assert.ok(!Object.hasOwn(TESTNET_PRODUCT_URLS, 'holders'))
 })
 test('Morion reads as open to developers with its mainnet closed, never as "not live"', () => {
-  const text = JSON.stringify([content.product, content.landing, content.body['/partners'], content.body['/ecosystem']])
+  const text = JSON.stringify([content.product, content.landing, content.body['/ecosystem']])
   assert.ok(!/network is not live|not live yet/i.test(text))
 })
 // Release review 2026-12-23: /services proved its work with Gully Quests (it ran on the retired test network), Zayden's page

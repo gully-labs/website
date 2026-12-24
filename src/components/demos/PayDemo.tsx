@@ -73,7 +73,7 @@ export default function PayDemo(): JSX.Element {
         <Checkout offer={plans.offer} />
       ) : (
         <div className="flex min-h-[320px] w-full flex-col items-center justify-center gap-3 p-6 text-center">
-          <span className="font-mono text-[11px] tracking-[1px] text-gold">GULLY PAY · TRY IT</span>
+          <span className="font-mono text-[11px] tracking-[1px] text-gold">TENDRA · TRY IT</span>
           {plans.k === 'loading' ? (
             <span role="status" className="text-muted">
               Reading the plans…
@@ -81,7 +81,7 @@ export default function PayDemo(): JSX.Element {
           ) : (
             <>
               <span role="alert" className="text-muted">
-                The plans could not be read: {plans.message}
+                The prices did not load. Check your connection and try again.
               </span>
               <button type="button" onClick={retry} className="min-h-11 rounded-[8px] border border-line-strong px-4 text-ink hover:border-gold">
                 Try again
@@ -180,7 +180,7 @@ function Checkout({ offer }: { offer: Offer }) {
       {/* Left: pickers */}
       <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-3 border-line p-4 max-lg:border-b lg:overflow-y-auto lg:border-r">
         <div className="flex flex-col gap-0.5">
-          <span className="font-mono text-[11px] tracking-[1px] text-gold">GULLY PAY · TRY IT</span>
+          <span className="font-mono text-[11px] tracking-[1px] text-gold">TENDRA · TRY IT</span>
           <b className="font-display text-[22px] leading-[1.05] font-bold uppercase">Wallet to wallet, no custody</b>
         </div>
         {group(

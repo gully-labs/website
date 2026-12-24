@@ -1,17 +1,12 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { useNavigate } from 'react-router'
 import { Check } from 'lucide-react'
 import { Segmented } from '../../components/ui/Segmented'
 import { btnGold } from '../../components/ui'
-import { SCAN_APP_URL } from '../security/shared'
 import type { Chain } from '../../content/ecosystem'
 
-/* The two forms on /partners.
-   A "List your launchpad" -> POST /api/ecosystem/submissions (server/ecosystem.mjs). It is stored for review:
-     nothing is ever listed automatically. The client checks the same formats the server does, so most
-     mistakes are caught before sending; the server's answer is still the one that counts.
-   B "Get your token mapped or scanned" -> the Holder Map page, the Security scan in the app, or a contact
-     request (POST /api/contact, the contact form's route). */
+/* "List your launchpad" on /ecosystem -> POST /api/ecosystem/submissions (server/ecosystem.mjs). It is stored for review:
+   nothing is ever listed automatically. The client checks the same formats the server does, so most mistakes are caught
+   before sending; the server's answer is still the one that counts. */
 
 const EMAIL_RE = /^[^@\s<>"']{1,64}@[^@\s<>"']{1,190}\.[^@\s<>"']{2,24}$/
 const TELEGRAM_RE = /^(@[A-Za-z][A-Za-z0-9_]{4,31}|https:\/\/t\.me\/[A-Za-z][A-Za-z0-9_]{4,31})$/
@@ -54,8 +49,8 @@ function Field({ name, title, error, hint, children }: { name: string; title: st
 
 const cls = (bad: boolean) => `${input} ${bad ? 'border-error' : 'border-line-strong'}`
 
-/** Chain chips (one or more); `multi` false makes it a single choice. */
-function ChainPicker({ chains, value, onChange, multi, label: aria }: { chains: Chain[]; value: string[]; onChange: (v: string[]) => void; multi: boolean; label: string }) {
+/** Chain chips, one or more. */
+function ChainPicker({ chains, value, onChange, label: aria }: { chains: Chain[]; value: string[]; onChange: (v: string[]) => void; label: string }) {
   return (
     <div role="group" aria-label={aria} className="flex flex-wrap gap-2">
       {chains.map((c) => {
@@ -65,7 +60,7 @@ function ChainPicker({ chains, value, onChange, multi, label: aria }: { chains: 
             key={c.key}
             type="button"
             aria-pressed={on}
-            onClick={() => onChange(multi ? (on ? value.filter((x) => x !== c.key) : [...value, c.key]) : [c.key])}
+            onClick={() => onChange(on ? value.filter((x) => x !== c.key) : [...value, c.key])}
             className={`min-h-11 rounded-full border px-4 font-mono text-[12px] transition-colors ${on ? 'border-gold bg-gold text-bg' : 'border-line-strong bg-transparent text-muted hover:border-gold hover:text-ink'}`}
           >
             {c.name}
@@ -75,8 +70,6 @@ function ChainPicker({ chains, value, onChange, multi, label: aria }: { chains: 
     </div>
   )
 }
-
-/* ------------------------------------------------------------------ Form A --- */
 
 type Errors = Partial<Record<'name' | 'url' | 'contact' | 'chains' | 'factory' | 'eventSignature' | 'lookupUrl' | 'note', string>>
 
@@ -151,7 +144,7 @@ export function ListLaunchpadForm({ chains }: { chains: Chain[] }) {
         <h3 id="fa-t" className="heading-3">
           List your launchpad
         </h3>
-        <p className="m-0 text-[14px] text-muted">So the Holder Map can find your new tokens. A person reviews it; there is no automatic listing.</p>
+        <p className="m-0 text-[14px] text-muted">So we can find your new tokens. A person reviews it; there is no automatic listing.</p>
       </div>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-4">
@@ -167,7 +160,7 @@ export function ListLaunchpadForm({ chains }: { chains: Chain[] }) {
         </div>
         <div className="flex flex-col gap-1.5">
           <span className={label}>CHAINS</span>
-          <ChainPicker chains={chains} value={picked} onChange={(c) => { setPicked(c); setErrors((p) => ({ ...p, chains: undefined })) }} multi label="Chains your launchpad is on" />
+          <ChainPicker chains={chains} value={picked} onChange={(c) => { setPicked(c); setErrors((p) => ({ ...p, chains: undefined })) }} label="Chains your launchpad is on" />
           {errors.chains && (
             <span role="alert" className="text-[12px] text-error">
               {errors.chains}
@@ -212,91 +205,6 @@ export function ListLaunchpadForm({ chains }: { chains: Chain[] }) {
           </button>
         </div>
       </form>
-    </section>
-  )
-}
-
-/* ------------------------------------------------------------------ Form B --- */
-
-type Route = 'map' | 'scan' | 'contact'
-
-export function MapTokenForm({ chains }: { chains: Chain[] }) {
-  const nav = useNavigate()
-  const [chain, setChain] = useState<string[]>([])
-  const [token, setToken] = useState('')
-  const [route, setRoute] = useState<Route>('map')
-  const [email, setEmail] = useState('')
-  const [err, setErr] = useState('')
-  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
-
-  async function go(ev: FormEvent) {
-    ev.preventDefault()
-    const t = token.trim()
-    const solana = chain[0] === 'solana'
-    if (!chain.length) return setErr('Pick a chain.')
-    if (!(solana ? SOL_RE : EVM_RE).test(t)) return setErr(solana ? 'A Solana token address (base58).' : 'A token address: 0x and 40 hex characters.')
-    if (route === 'map') return nav(`/holders/${chain[0]}/${t}`)
-    if (route === 'scan') {
-      window.open(SCAN_APP_URL, '_blank', 'noopener,noreferrer')
-      return setErr('')
-    }
-    if (!EMAIL_RE.test(email.trim())) return setErr('An email so we can reply.')
-    setState('sending')
-    try {
-      const name = chains.find((c) => c.key === chain[0])?.name ?? chain[0]
-      const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: '', email: email.trim(), types: ['Other'], budget: '', message: `Token mapping request. Chain: ${name}. Token: ${t}.` }) })
-      if (!r.ok) throw new Error(String(r.status))
-      setErr('')
-      setState('sent')
-    } catch {
-      setState('idle')
-      setErr('Something went wrong sending your request. Please try again.')
-    }
-  }
-
-  return (
-    <section id="map-your-token" aria-labelledby="fb-t" className={box}>
-      <div className="flex flex-col gap-1">
-        <h3 id="fb-t" className="heading-3">
-          Get your token mapped or scanned
-        </h3>
-        <p className="m-0 text-[14px] text-muted">Pick a chain and paste the token. The map opens straight away; a scan runs in the app.</p>
-      </div>
-      {state === 'sent' ? (
-        <p role="status" className="m-0 flex items-start gap-2 rounded-input border border-success-line bg-success-bg px-4 py-3 text-[14px] text-ink-2">
-          <Check size={18} aria-hidden className="mt-0.5 flex-none text-green" />
-          Request received. We will write to {email.trim()}.
-        </p>
-      ) : (
-        <form onSubmit={go} noValidate className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <span className={label}>CHAIN</span>
-            <ChainPicker chains={chains} value={chain} onChange={(c) => { setChain(c); setErr('') }} multi={false} label="Chain of the token" />
-          </div>
-          <Field name="token" title="TOKEN ADDRESS">
-            <input id="f-token" name="token" value={token} onChange={(e) => { setToken(e.target.value); setErr('') }} placeholder={chain[0] === 'solana' ? 'Mint address' : '0x…'} spellCheck={false} maxLength={64} className={`${cls(!!err && !token.trim())} font-mono`} />
-          </Field>
-          <div className="flex flex-col gap-1.5">
-            <span className={label}>WHAT DO YOU NEED?</span>
-            <Segmented<Route> label="What you need" value={route} onChange={(r) => { setRoute(r); setErr('') }} options={[{ id: 'map', label: 'HOLDER MAP' }, { id: 'scan', label: 'SECURITY SCAN' }, { id: 'contact', label: 'ASK US' }]} className="max-w-full overflow-x-auto" />
-          </div>
-          {route === 'contact' && (
-            <Field name="email" title="EMAIL">
-              <input id="f-email" name="email" type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setErr('') }} className={cls(false)} />
-            </Field>
-          )}
-          {err && (
-            <p role="alert" className="m-0 text-[13px] text-error">
-              {err}
-            </p>
-          )}
-          <div>
-            <button type="submit" disabled={state === 'sending'} className={`${btnGold} min-h-11 px-6 text-[14px] disabled:opacity-60`}>
-              {route === 'map' ? 'Open the Holder Map' : route === 'scan' ? 'Open the scan in the app' : state === 'sending' ? 'Sending…' : 'Send request'}
-            </button>
-          </div>
-        </form>
-      )}
     </section>
   )
 }
