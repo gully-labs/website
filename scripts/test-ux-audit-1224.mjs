@@ -123,3 +123,10 @@ test('L29: Railhaus is drawn with its own kit, not the retired orange mark', asy
   assert.ok(!JSON.stringify(PRODUCT_BRANDS.rpc).includes('GullyRPC'))
   assert.ok(!/hub\/icons\/rpc\.png|gullyrpc-logo/.test(content))
 })
+
+test('L31: below 1440 px the floating Ask button is the round face alone, so it covers less of the page', () => {
+  const src = fs.readFileSync(new URL('../src/components/ask/AskLauncher.tsx', import.meta.url), 'utf8')
+  const fab = src.slice(src.indexOf('data-testid="ask-fab"'), src.indexOf('data-testid="ask-launcher"'))
+  for (const c of ['max-[1439px]:w-11', 'max-[1439px]:px-0', '<span className="max-[1439px]:hidden">Ask Zayden</span>']) assert.ok(fab.includes(c), c)
+  assert.ok(!fab.includes('max-[600px]'))
+})
