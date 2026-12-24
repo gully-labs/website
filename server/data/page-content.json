@@ -761,11 +761,11 @@
   ],
   "/explain": [
    "Explain a transaction in plain words · Gully Labs",
-   "Coming soon: paste a transaction and Zayden, the Gully Labs assistant, explains what it did, who paid and what moved, with every figure read from the chain."
+   "Paste a transaction and Zayden, the Gully Labs assistant, explains what it did and what moved, read from the chain. Free on askzayden.xyz."
   ],
   "/ai-tools": [
-   "Use Gully with AI tools · Gully Labs",
-   "Zayden the Gully Labs assistant, the read-only Gully MCP server for Claude and Cursor, the Gully CLI and the editor add-on: what works today and what is next."
+   "Use Zayden with AI tools · Gully Labs",
+   "Zayden, the Gully Labs assistant, and its read-only MCP server for Claude, ChatGPT, Cursor and VS Code: what works today and what is next."
   ],
   "/tracker": [
    "Stock token tracker: price vs fair price · Gully Labs",
@@ -2370,8 +2370,8 @@
    "urlLabel": "gullycore.xyz",
    "cta": null,
    "cta2": [
-    "Launch on kre8.fun · Testnet",
-    "https://kre8.fun/launch"
+    "Coin launches on kre8.fun · Soon",
+    "https://kre8.fun"
    ],
    "docs": "https://docs.gullycore.xyz",
    "group": "chain",
@@ -2791,10 +2791,9 @@
     "key": "explain",
     "icon": "file-text",
     "title": "Explain a transaction",
-    "body": "Paste a transaction and read what it did in plain words: who paid, what moved and what it cost, with every figure read from the chain. Opening soon.",
-    "cta": "See what is coming",
-    "href": "/explain",
-    "stage": "Coming soon"
+    "body": "Paste a transaction and read what it did in plain words: what moved and what to check, read from the chain. It opens on askzayden.xyz.",
+    "cta": "Explain one",
+    "href": "/explain"
    }
   ],
   "zayden": {
@@ -5221,13 +5220,13 @@
      "h": "Explain a transaction",
      "level": 3,
      "p": [
-      "Paste a transaction and read what it did in plain words: who paid, what moved and what it cost, with every figure read from the chain. Opening soon."
+      "Paste a transaction and read what it did in plain words: what moved and what to check, read from the chain. It opens on askzayden.xyz."
      ],
      "list": [],
      "links": [
       [
        "/explain",
-       "See what is coming"
+       "Explain one"
       ]
      ],
      "qa": []
@@ -6557,8 +6556,8 @@
        "Open gullycore.xyz"
       ],
       [
-       "https://kre8.fun/launch",
-       "Launch on kre8.fun · Testnet"
+       "https://kre8.fun",
+       "Coin launches on kre8.fun · Soon"
       ],
       [
        "https://docs.gullycore.xyz",

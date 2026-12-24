@@ -28,7 +28,7 @@ const STAGE: Record<string, string> = {
   'tool:get_top_gaps': 'Reading HolderMaps…',
   'tool:get_ledger': 'Reading the live ledger…',
   'tool:get_alert_channels': 'Checking the alert channels…',
-  'tool:get_pay_chains': 'Reading the Gully Pay config…',
+  'tool:get_pay_chains': 'Reading the Tendra config…',
   'tool:get_holders': 'Reading the Holder Map…',
   'tool:search_docs': 'Searching again…',
   'tool:get_my_store': 'Reading your store…',
@@ -40,7 +40,7 @@ const STAGE: Record<string, string> = {
   'tool:get_gully_score': 'Reading the Gully Score…',
   'tool:get_published_reports': 'Reading published reports…',
 }
-const TOOL_LABEL: Record<string, string> = { get_plans: 'plans', get_stock: 'HolderMaps', get_top_gaps: 'HolderMaps', get_ledger: 'ledger', get_alert_channels: 'alert channels', get_pay_chains: 'Gully Pay config', get_holders: 'Holder Map', search_docs: 'a second search', get_my_store: 'your store', get_my_usage: 'your usage', get_my_alerts: 'your alerts', get_status: 'status', get_pay_gas: 'gas costs', get_security_offer: 'Gully Security', get_gully_score: 'Gully Score', get_published_reports: 'published reports' }
+const TOOL_LABEL: Record<string, string> = { get_plans: 'plans', get_stock: 'HolderMaps', get_top_gaps: 'HolderMaps', get_ledger: 'ledger', get_alert_channels: 'alert channels', get_pay_chains: 'Tendra config', get_holders: 'Holder Map', search_docs: 'a second search', get_my_store: 'your store', get_my_usage: 'your usage', get_my_alerts: 'your alerts', get_status: 'status', get_pay_gas: 'gas costs', get_security_offer: 'Gully Security', get_gully_score: 'Gully Score', get_published_reports: 'published reports' }
 
 /** Where Zayden was used, for the ask-asked event: the app, the docs side panel, the /ask page, the home console. */
 function askSurface(variant: 'page' | 'panel'): string {
@@ -55,7 +55,19 @@ function askSurface(variant: 'page' | 'panel'): string {
 
 type Exchange = { id: number; q: string; a: AskAnswer | null; error: string | null; rating?: 'up' | 'down' | null; down?: boolean }
 
-const PROVIDER_DOWN = "Zayden is unavailable right now. We're on it — try again later."
+/** This box cannot answer (its writing service is down): send people to the place that can, not to wait. */
+const ZAYDEN_CHAT = 'https://askzayden.xyz/chat'
+function DownNotice() {
+  return (
+    <span>
+      This box cannot answer right now. Zayden answers the same questions on{' '}
+      <a href={ZAYDEN_CHAT} target="_blank" rel="noopener noreferrer" className="text-gold underline decoration-gold-line underline-offset-2">
+        askzayden.xyz<span className="sr-only"> (opens in a new tab)</span>
+      </a>
+      .
+    </span>
+  )
+}
 
 /** The host this page is on: a link to it opens in place; any other host (the docs, the app, GitHub) opens in a new tab. */
 const isOwnHost = (u: string) => {
@@ -272,7 +284,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
       if ((e as Error)?.name === 'AbortError') return
       if (e instanceof AskFailure && e.code === 'provider-unavailable') {
         setProviderDown(true)
-        setLog((l) => l.map((x) => (x.id === id ? { ...x, error: PROVIDER_DOWN, down: true } : x)))
+        setLog((l) => l.map((x) => (x.id === id ? { ...x, error: 'down', down: true } : x)))
         return
       }
       const msg = e instanceof AskFailure ? e.message : 'Something went wrong. Try again.'
@@ -396,7 +408,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
               ) : e.down ? (
                 <p className="m-0 flex items-start gap-3 rounded-card border border-line bg-surface px-5 py-4 text-[14px] leading-[1.6] text-muted" data-testid="ask-unavailable">
                   <Clock size={16} aria-hidden className="mt-[3px] flex-none text-gold" />
-                  {e.error}
+                  <DownNotice />
                 </p>
               ) : e.error ? (
                 <div className="flex flex-wrap items-center gap-3 rounded-card border border-error/40 px-5 py-4">
@@ -420,9 +432,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
       {(providerDown || (status.provider === 'unavailable' && !log.some((x) => x.a))) && !log.some((x) => x.down) && (
         <p role="status" className="m-0 flex items-start gap-3 rounded-card border border-line bg-surface px-4 py-3 text-[14px] leading-[1.6] text-muted" data-testid="ask-unavailable">
           <Clock size={16} aria-hidden className="mt-[3px] flex-none text-gold" />
-          <span>
-            {PROVIDER_DOWN} The <a href="https://docs.gullylabs.xyz" {...newTab} className="text-gold underline decoration-gold-line underline-offset-2">docs<span className="sr-only"> (opens in a new tab)</span></a> have the answers meanwhile.
-          </span>
+          <DownNotice />
         </p>
       )}
       <HolderMapHit text={q} />

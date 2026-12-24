@@ -259,7 +259,7 @@ export const { up: UP, down: DOWN } = gapPair(lightTheme)
     faint for a thin pool, whose price is not trusted. */
 export function gapColor(r: { gapPct: number | null; status: TrackerStatus }): string | undefined {
   if (r.gapPct === null || r.status === 'in-line' || Math.round(r.gapPct * 100) === 0) return undefined
-  if (r.status === 'thin') return '#9398b5'
+  if (r.status === 'thin') return 'var(--color-faint)' // follows the theme: the fixed grey was 2.8:1 on the light page
   return r.gapPct > 0 ? UP : DOWN
 }
 

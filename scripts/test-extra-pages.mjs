@@ -25,13 +25,14 @@ test('/downloads: every group, coming soon items carry no store link or badge, l
   assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1)
   assert.ok(html.includes('application/ld+json'))
 })
-// Owner, 2026-12-02: the explainer reads a test network today, so the page is Coming soon whatever the server flag says.
-test('/explain: Coming soon, with no form and no script, flag on or off', () => {
+// The explainer is live on askzayden.xyz (mainnet chains); this page opens it and has no form of its own, whatever the
+// server flag of the older test network explainer says (owner 2026-12-02: no test network on this site).
+test('/explain: opens the live explainer, with no form and no script, flag on or off', () => {
   const old = process.env.AI_EXPLAIN_TX
   for (const flag of ['0', '1']) {
     process.env.AI_EXPLAIN_TX = flag
     const html = renderExplain(head)
-    assert.ok(html.includes('Coming soon') && html.includes('fixed template'), `flag ${flag}`)
+    assert.ok(html.includes('https://askzayden.xyz/explain') && !html.replace(/<header[\s\S]*<\/header>|<nav[\s\S]*?<\/nav>/g, '').includes('Coming soon'), `flag ${flag}`)
     // (the site footer's one labelled "Gully Chain · Testnet" link group is the same on every page; the page itself has none)
     assert.ok(!/id="xform"|<form|<input|\/gl-kit\/explain\.js|test\s?net/i.test(html.replace(/<footer[\s\S]*<\/footer>/, '').replace(/^[\s\S]*<main/, '<main')), `flag ${flag}: no form, script or test-network wording`)
   }
@@ -41,6 +42,7 @@ test('/ai-tools: every tool says Live or Coming soon; nothing unpublished is off
   const html = renderAiTools(head)
   assert.ok(html.includes('Coming soon') && html.includes('Live'))
   assert.ok(html.includes('Not on npm yet'))
+  assert.ok(html.includes('https://mcp.askzayden.xyz/mcp') && !/Gully MCP|Gully CLI|gully-mcp|Gully Dev Copilot/.test(html), 'the MCP server that is live, under its own name')
   assert.ok(!/admin\.|internal|e2e/i.test(html.slice(html.indexOf('<main>'), html.indexOf('</main>'))))
 })
 // Audit 2026-12-22: /downloads sold retired products' packages. Every npm item that can be installed is a published package of

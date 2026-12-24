@@ -35,11 +35,11 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
   },
   '/explain': {
     title: 'Explain a transaction in plain words',
-    description: 'Coming soon: paste a transaction and Zayden, the Gully Labs assistant, explains what it did, who paid and what moved, with every figure read from the chain.',
+    description: 'Paste a transaction and Zayden, the Gully Labs assistant, explains what it did and what moved, read from the chain. Free on askzayden.xyz.',
   },
   '/ai-tools': {
-    title: 'Use Gully with AI tools',
-    description: 'Zayden the Gully Labs assistant, the read-only Gully MCP server for Claude and Cursor, the Gully CLI and the editor add-on: what works today and what is next.',
+    title: 'Use Zayden with AI tools',
+    description: 'Zayden, the Gully Labs assistant, and its read-only MCP server for Claude, ChatGPT, Cursor and VS Code: what works today and what is next.',
   },
   '/tracker': {
     title: 'Stock token tracker: price vs fair price',

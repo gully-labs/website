@@ -3,8 +3,8 @@
 //               byte-identical in server/vendor/gully-downloads) from the registry (server/downloads.mjs: packages
 //               that are on npm, skill packs, MCP servers, bots, files with a checksum; no hand list).
 //               "Coming soon" items have no link, no store badge and no email capture (kit rules, enforced in code).
-//   /explain    Explain a transaction: Coming soon (owner, 2026-12-02: no testnet on this site). What it will do, no form.
-//   /ai-tools   Use Gully with AI tools: Zayden, the read-only Gully MCP server, the CLI and the editor extension,
+//   /explain    Explain a transaction: what it does, and the way to it on askzayden.xyz (no form here).
+//   /ai-tools   Use Gully with AI tools: Zayden, its read-only MCP server, the command line and the editor extension,
 //               each with its honest state.
 // The words for search engines live in src/content/seoPages.ts and scripts/build-page-content.mjs like every page.
 import fs from 'node:fs'
@@ -50,29 +50,27 @@ export function renderDownloads(head) {
 <section class="s"><div class="w">${jump}${groups}<p class="sub" style="margin-top:20px">No app is in an app store yet. Package versions are the ones on npm. Checksums let you verify files.</p></div></section><script type="application/ld+json">${ld}</script>`, { extraCss: DL_CSS + DLX_CSS })
 }
 
-/** /explain: Coming soon (owner, 2026-12-02). The explainer reads a test network today, and this site shows mainnet data
-    only, so the page says what it will do and shows no form, no example and no figure. The server flag and the API
-    (server/ai/explain-tx.mjs, POST /api/ai/explain-tx) are untouched. */
+/** /explain: the explainer is live on askzayden.xyz (mainnet chains only), so this page says what it does and opens it.
+    The older test network explainer of this server (server/ai/explain-tx.mjs) stays off and is not shown here. */
 export function renderExplain(head) {
-  return page(head, `${hero('Zayden', 'Explain a transaction in plain words.', 'Coming soon. Paste a transaction and read what it did, who paid, what moved and what it cost in USD, read from the chain itself. Every figure will come from the transaction; nothing is guessed.', `${cap('/ask', 'Ask Zayden', 'solid')}${cap('/ai-tools', 'Use Gully with AI tools')}`)}
-<section class="s"><div class="w"><div class="box" style="margin-top:14px"><h3>Coming soon <span class="chip">Coming soon</span></h3><p>The explainer is built and opens here when it reads mainnet transactions. Until then, Zayden answers questions about every Gully product from the docs.</p></div>
-<div class="how"><div class="box"><h3>1 · Read from the chain</h3><p>The receipt, the logs, the method from the verified source and the token moves, priced in USD.</p></div><div class="box"><h3>2 · Zayden writes it up</h3><p>Zayden, the Gully Labs assistant, turns those facts into a short explanation. A number that is not in the facts is refused.</p></div><div class="box"><h3>3 · When Zayden is busy</h3><p>If the model does not answer, you still get the explanation, written from the facts by a fixed template, and the page says so.</p></div></div>
-<p class="sub" style="margin-top:14px">Explanations are not advice.</p></div></section>`)
+  return page(head, `${hero('Zayden', 'Explain a transaction in plain words.', 'Paste a transaction on askzayden.xyz and read what it did, what moved and what to check. It is free and needs no account.', `${cap('https://askzayden.xyz/explain', 'Explain a transaction', 'solid')}${cap('/ai-tools', 'Use Zayden with AI tools')}`)}
+<section class="s"><div class="w"><div class="how"><div class="box"><h3>1 · Paste it</h3><p>A transaction hash, an address or call data, on any chain Zayden reads.</p></div><div class="box"><h3>2 · Zayden reads the chain</h3><p>It decodes the call and lists the tokens and coins that moved.</p></div><div class="box"><h3>3 · See the checks</h3><p>Each answer says what was found, and says so when something could not be read.</p></div></div>
+<p class="sub" style="margin-top:14px">Zayden is an AI and can be wrong. Explanations are not advice.</p></div></section>`)
 }
 
 const TOOLS = [
-  { state: 'live', name: 'Zayden on askzayden.xyz', body: 'Ask Zayden, the Gully Labs assistant, about any Gully product. Answers come from the public docs of every product, with the sources linked.', href: 'https://askzayden.xyz', cta: 'Ask Zayden' },
-  { state: 'live', name: 'Zayden in the docs and Telegram', body: 'The Ask box on every Gully docs site and the Gully Labs Telegram bot answer the same way, from the same docs.', href: 'https://docs.gullylabs.xyz', cta: 'Open the docs' },
-  { state: 'soon', name: 'Gully MCP server', body: 'An open-source, read-only Model Context Protocol server for Claude, Cursor and other AI assistants: chain info, balances, transactions, logs, Gully Core addresses, token holders, swap quotes and docs search. It never signs or sends anything.', code: '{\n  "mcpServers": {\n    "gully": { "command": "npx", "args": ["-y", "gully-mcp"] }\n  }\n}', note: 'Not on npm yet: this is how it will be added once it is published.' },
-  { state: 'soon', name: 'Gully CLI', body: 'One command line for Zayden (ask, explain), Gully Core, chain reads and docs. Telemetry is off.', code: 'npx @gullylabs/cli ai ask "How do I launch a token on Gully Core?"', note: 'Not on npm yet. For Gully Core today: npx @gullylabs/core-cli' },
-  { state: 'soon', name: 'Gully Dev Copilot for VS Code and Cursor', body: 'Explain code and contracts, draft Foundry tests and check an integration from your editor. Every request is shown to you before it is sent, and secrets are removed.' },
-  { state: 'soon', name: 'Explain a transaction', body: 'Paste a transaction and get what it did in plain words, with every figure from the chain.' },
+  { state: 'live', name: 'Zayden on askzayden.xyz', body: 'Ask about any Gully product. Answers come from the public docs, with the sources linked.', href: 'https://askzayden.xyz', cta: 'Ask Zayden' },
+  { state: 'live', name: 'Zayden in the docs and Telegram', body: 'The Ask box on every Gully docs site and the Gully Labs Telegram bot answer from the same docs.', href: 'https://docs.gullylabs.xyz', cta: 'Open the docs' },
+  { state: 'live', name: 'Zayden MCP server', body: 'For Claude, ChatGPT, Cursor and VS Code: docs answers, transaction explanations and chain reads. It only reads, needs no key and has nothing to install.', code: 'claude mcp add --transport http zayden https://mcp.askzayden.xyz/mcp', href: 'https://docs.askzayden.xyz/mcp/', cta: 'Set it up' },
+  { state: 'live', name: 'Explain a transaction', body: 'Paste a transaction and read what it did in plain words, from the chain.', href: 'https://askzayden.xyz/explain', cta: 'Explain one' },
+  { state: 'soon', name: 'Zayden command line', body: 'Ask, explain and read the docs from a terminal. Not on npm yet.', code: 'npx @gullylabs/core-cli', note: 'For Gully Core this one works today.' },
+  { state: 'soon', name: 'Zayden Dev Copilot for VS Code and Cursor', body: 'Explains code and contracts and drafts Foundry tests. You see every request before it is sent. Not in the editor stores yet.' },
 ]
 
 /** /ai-tools: what exists today and what is coming, never a promise dressed as a feature. */
 export function renderAiTools(head) {
   const cards = TOOLS.map((t) => `<div class="box"><h3>${esc(t.name)} <span class="chip" data-s="${t.state}">${t.state === 'live' ? 'Live' : 'Coming soon'}</span></h3><p>${esc(t.body)}</p>${t.code ? `<pre class="code"><code>${esc(t.code)}</code></pre>` : ''}${t.note ? `<p class="xnote">${icon('book-open')}<span>${esc(t.note)}</span></p>` : ''}${t.href ? cap(t.href, t.cta, 'solid') : ''}</div>`).join('')
-  return page(head, `${hero('Zayden', 'Use Gully with AI tools.', 'Zayden answers from the docs today. The MCP server, the CLI and the editor extension are built and open as they are published. Every tool here only reads: none of them can sign or send a transaction.', `${cap('https://askzayden.xyz', 'Ask Zayden', 'solid')}${cap('/downloads', 'All downloads')}`)}
+  return page(head, `${hero('Zayden', 'Use Zayden with AI tools.', 'Ask Zayden in the browser, or add it to Claude, ChatGPT, Cursor or VS Code. Every tool here only reads: none of them can sign or send a transaction.', `${cap('https://askzayden.xyz', 'Ask Zayden', 'solid')}${cap('/downloads', 'All downloads')}`)}
 <section class="s"><div class="w"><div class="tools">${cards}</div>
 <p class="sub" style="margin-top:14px">What leaves your machine: only the question you send. Addresses, keys and recovery phrases are removed before anything reaches a model, and a private key is refused outright.</p></div></section>`)
 }

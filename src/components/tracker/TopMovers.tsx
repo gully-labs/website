@@ -76,10 +76,11 @@ function MoverCard({ m, mode, win, max }: { m: Mover; mode: Mode; win: MoverWind
   const mainText = mode === 'gap' ? fmtPp(m.gapChangePp) : fmtPct(m.priceChangePct)
   const what = mode === 'gap' ? 'gap' : 'onchain price'
   return (
+    // 236 px wide: the line "Robinhood · gap -100.00%" (24 characters, 7 px each in the widest font) fits whole. At 212 it ended in dots when a gap had two digits or the fallback font drew wider (found by the text-fit rule on the live site from the box).
     <Link
       to={stockPath(m)}
       aria-label={`${m.ticker} on ${CHAIN_SHORT[m.chain] ?? m.chain}: ${what} ${mainText} over ${win}, gap now ${fmtGap(m.gapPct)}. Open its page.`}
-      className="group flex h-full w-[212px] flex-col gap-3 rounded-panel border border-line bg-surface-deep p-3 text-ink transition-[border-color,transform] duration-200 hover:-translate-y-[2px] hover:border-gold hover:text-ink"
+      className="group flex h-full w-[236px] flex-col gap-3 rounded-panel border border-line bg-surface-deep p-3 text-ink transition-[border-color,transform] duration-200 hover:-translate-y-[2px] hover:border-gold hover:text-ink"
     >
       <span className="flex items-center gap-[10px]">
         <StockLogo row={m} size={30} />
@@ -130,7 +131,7 @@ function useScrollEdges(ref: React.RefObject<HTMLUListElement | null>, count: nu
       ro.disconnect()
     }
   }, [ref, measure, count])
-  const page = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * Math.max(224, ref.current.clientWidth - 224), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+  const page = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * Math.max(248, ref.current.clientWidth - 248), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   return { edges, page }
 }
 
@@ -198,7 +199,7 @@ function TopMoversView({ chain, onRetry }: { chain: string; onRetry: () => void 
       {st.k === 'loading' && (
         <div aria-hidden className="flex gap-3 overflow-hidden">
           {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="h-[150px] w-[212px] flex-none gl-skeleton rounded-panel bg-surface-deep" />
+            <div key={i} className="h-[150px] w-[236px] flex-none gl-skeleton rounded-panel bg-surface-deep" />
           ))}
         </div>
       )}

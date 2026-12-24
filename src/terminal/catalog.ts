@@ -560,7 +560,7 @@ export const PRODUCTS: ProductDef[] = [
     logo: LOGO.core,
     url: 'https://gullycore.xyz',
     urlLabel: 'gullycore.xyz',
-    cta2: ['Launch on kre8.fun · Testnet', `${STREET}/launch`],
+    cta2: ['Coin launches on kre8.fun · Soon', STREET],
     docs: 'https://docs.gullycore.xyz',
     hub: ['core-site', 'core-app'],
     og: PRODUCT_BRANDS.core.og!.src,

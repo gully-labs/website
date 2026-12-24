@@ -292,7 +292,7 @@ export function DocsLayout() {
             <span className="max-[520px]:hidden">
               <ApiPill />
             </span>
-            <a href={`${SITE}/tracker`} {...newTab} className="inline-flex min-h-11 items-center gap-1 rounded-sm px-3 text-[14px] text-muted transition-colors hover:text-ink max-[700px]:hidden">
+            <a href={`${SITE}/tracker`} {...newTab} className="inline-flex min-h-11 items-center gap-1 rounded-sm px-3 text-[14px] text-muted transition-colors hover:text-ink max-[859px]:hidden">
               <ChartCandlestick aria-hidden size={16} strokeWidth={1.75} className="flex-none text-faint" />
               Tracker <NewTabMark size={14} className="flex-none" />
             </a>

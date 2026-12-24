@@ -233,7 +233,7 @@ export function checkAi() {
     if (!s.configured) return [r('ai', 'ai', 'Zayden', 'off', 'Zayden is not configured on this server.')]
     if (!s.indexSize) return [r('ai', 'ai', 'Zayden', 'degraded', 'Configured, but its search index is empty.')]
     // The model provider's account is failing (billing or key): every question fails until the owner fixes it.
-    if (s.provider === 'unavailable') return [r('ai', 'ai', 'Zayden', 'degraded', `Answers are unavailable right now${s.since ? ` (since ${s.since.slice(0, 16).replace('T', ' ')} UTC)` : ''}; we're on it. The docs still work.`)]
+    if (s.provider === 'unavailable') return [r('ai', 'ai', 'Zayden', 'degraded', `Answers are unavailable right now${s.since ? ` (since ${s.since.slice(0, 16).replace('T', ' ')} UTC)` : ''}; askzayden.xyz answers meanwhile.`)]
     // The answer service keeps failing (outage, rate limit): users get docs passages instead of written answers.
     if (s.provider === 'degraded') return [r('ai', 'ai', 'Zayden', 'degraded', `The answer service is failing${s.since ? ` (since ${s.since.slice(0, 16).replace('T', ' ')} UTC)` : ''}: Zayden shows the closest docs passages instead of written answers.`)]
     // The service-wide daily cap is used up: answers are docs passages only until the day turns over.

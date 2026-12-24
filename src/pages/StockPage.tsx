@@ -168,7 +168,7 @@ function Body({ data, row }: { data: Tracker; row: TrackerRow }) {
           ).map((m) => (
             <div key={m.k} className="flex min-w-0 flex-col gap-1 bg-surface px-5 py-4">
               <dt className="font-mono text-[11px] tracking-[1px] text-faint">{m.k}</dt>
-              <dd className="m-0 font-display text-[30px] leading-none font-bold" style={{ color: m.c }}>
+              <dd className="m-0 font-display text-[24px] leading-[30px] font-bold whitespace-nowrap" style={{ color: m.c }}>
                 {m.v === '—' ? (
                   <span data-testid="kpi-ghost" className="flex h-[30px] items-center">
                     <GhostSpark w="100%" h={26} />

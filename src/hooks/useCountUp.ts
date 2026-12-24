@@ -20,5 +20,7 @@ export function useCountUp(target: number, duration = 1800) {
     return () => cancelAnimationFrame(raf)
   }, [target, duration])
 
-  return value
+  // Reduced motion: no count, and the figure is always the real one. The state only holds the first target it saw (0 while
+  // the data loads), so returning it here showed "$0.00" for good on /about.
+  return prefersReducedMotion() ? target : value
 }

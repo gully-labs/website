@@ -725,7 +725,7 @@ class AskError extends Error {
 /* The model provider's account (not one question) is failing: no credit, billing, a disabled or invalid key.
    Every question fails the same way until the owner fixes it, so users get one calm line, not a retry loop.
    The provider's own message goes to the server log only (cut to 200 characters, the key scrubbed). */
-export const PROVIDER_UNAVAILABLE = "Zayden is unavailable right now. We're on it — try again later."
+export const PROVIDER_UNAVAILABLE = 'Zayden is unavailable right now. Ask on askzayden.xyz/chat instead.'
 const providerHealth = { ok: true, lastError: null, since: null }
 /* Calls that failed after every retry, in a row (a 5xx or rate-limit outage, not an account problem). Three in a row =
    the status page says the answer service is failing; one success clears it. */

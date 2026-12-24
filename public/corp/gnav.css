@@ -30,6 +30,8 @@
 
 .gn-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .sr-gn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* a closed menu keeps its place in the layout, so without this the page scrolled sideways at 1024 px */
+[data-gn-frame] { overflow-x: clip; }
 [data-gn-frame] .gi { width: 16px; height: 16px; flex: none; display: block; }
 [data-gn-frame] :is(a, button, input) { font-family: var(--gn-font); -webkit-tap-highlight-color: transparent; }
 [data-gn-frame] :is(a, button, input):focus-visible { outline: 2px solid var(--gn-accent); outline-offset: 2px; }
