@@ -3400,7 +3400,7 @@ await step('preview pages: landing and product template', async () => {
   check('the home page is not the new landing', !home.includes('/landing/live.js'))
 })
 
-const unexpectedOutbound = blockedOutbound.filter((u) => !/dexscreener|geckoterminal|rpc\.|arbitrum\.io|mainnet\.base\.org|drpc|publicnode|ordofi|blastapi|robinhood|binance|bsc|llama|peddle|solana|xstocks|jup\.ag|gully|holdermaps|routerhouse\.xyz|tendrahq\.xyz|cairnfeeds\.xyz|askzayden\.xyz|railhaus\.xyz|oriden\.xyz|morionhq\.xyz|kre8\.fun/i.test(u))
+const unexpectedOutbound = blockedOutbound.filter((u) => !/dexscreener|geckoterminal|rpc\.|arbitrum\.io|mainnet\.base\.org|drpc|publicnode|ordofi|blastapi|robinhood|binance|bsc|llama|peddle|solana|xstocks|jup\.ag|gully|holdermaps|routerhouse\.xyz|tendrahq\.xyz|cairnfeeds\.xyz|askzayden\.xyz|railhaus\.xyz|oriden\.xyz|morionhq\.xyz|swoopads\.xyz|icekut\.xyz|kre8\.fun/i.test(u))
 check('the server made no unexpected outbound calls', unexpectedOutbound.length === 0, (unexpectedOutbound.length ? unexpectedOutbound : blockedOutbound).slice(0, 5).join(' | '))
 await browser.close()
 const secs = Math.round((Date.now() - started) / 1000)

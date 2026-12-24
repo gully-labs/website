@@ -138,3 +138,52 @@ test('Ctrl K opens the search on every page, and Ask Zayden is one row of it', {
     await page.context().close()
   }
 })
+
+/* The three faults the shared layout check found on Dec 24. */
+test('light mode: every header label reads at 4.5:1 or better, and the menu draws its marks on the dark plate', { skip: !built && 'dist/ is missing: npm run build' }, async () => {
+  for (const p of ['/products/ipfs', '/services', '/tracker', '/no-such-page', '/preview/corporate']) {
+    const page = await open(p, 1440, 'light')
+    const r = await page.evaluate(() => {
+      const lum = (c) => c.match(/[\d.]+/g).slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0)
+      const ground = (e) => { for (let x = e; x; x = x.parentElement) { const b = getComputedStyle(x).backgroundColor; if (b !== 'transparent' && !/, 0\)$/.test(b)) return b } return 'rgb(255, 255, 255)' }
+      const low = []
+      for (const e of document.querySelectorAll('header .gn-nav > li > button, header .gn-in, header .gn-act')) {
+        if (!e.checkVisibility({ visibilityProperty: true })) continue
+        const [a, b] = [lum(getComputedStyle(e).color), lum(ground(e))]
+        const c = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+        if (c < 4.5) low.push(`${e.textContent.trim()} ${c.toFixed(2)}:1`)
+      }
+      const plates = [...document.querySelectorAll('.gn-panel .ib.mark')]
+      return { low, n: plates.length, pale: plates.filter((e) => lum(ground(e)) > 0.1).length }
+    })
+    assert.deepEqual(r.low, [], p)
+    assert.ok(r.n >= 10 && r.pale === 0, `${p}: ${r.pale} of ${r.n} marks on a pale plate`)
+    await page.context().close()
+  }
+})
+
+test('All at 1024 px, beside a scroll bar: no label is cut', { skip: !built && 'dist/ is missing: npm run build' }, async () => {
+  for (const p of ['/tracker', '/preview/corporate']) {
+    const page = await open(p, 1024)
+    await page.evaluate(() => { document.body.style.width = '1009px' }) // a classic scroll bar takes 15 px
+    await page.keyboard.press('Control+k')
+    await page.locator('.gn-panel.open').waitFor()
+    const cut = await page.locator('.gn-panel .tx').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1).map((e) => `${e.textContent}: ${e.scrollWidth} px in ${e.clientWidth} px`))
+    if (shotDir) await page.screenshot({ path: path.join(shotDir, `all-1024${p.replace(/\W+/g, '-')}.png`) })
+    assert.deepEqual(cut, [], p)
+    await page.context().close()
+  }
+})
+
+test('the 404 page lists the menu\'s products, with no chain panel, retired name or testnet figure', { skip: !built && 'dist/ is missing: npm run build' }, async () => {
+  for (const [width, theme] of [[390, 'light'], [768, 'dark'], [1440, 'light'], [1920, 'dark']]) {
+    const page = await open('/no-such-page', width, theme)
+    const main = page.locator('.notfound')
+    assert.doesNotMatch(await main.innerText(), /gully chain|testnet|latest block|holder ?map|gully (pay|rpc|id)\b/i)
+    const names = await main.locator('.nf-list b').allInnerTexts()
+    assert.deepEqual(names, JSON.parse(read('src/content/site-nav.json')).products.map((x) => x.name))
+    const bad = await main.locator('.nf-list a').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 44 || !e.querySelector('img').naturalWidth || e.scrollWidth > e.clientWidth).map((e) => e.textContent))
+    assert.deepEqual(bad, [])
+    await page.context().close()
+  }
+})
