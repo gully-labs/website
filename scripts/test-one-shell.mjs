@@ -80,7 +80,7 @@ for (const [width, theme] of [[1440, 'dark'], [390, 'dark'], [1440, 'light'], [3
         const th = seen('header .gn-theme')
         // the bar has the page's own ground: /services kept a dark bar on a light page, the logo unreadable on it
         const ground = getComputedStyle(head).backgroundColor.match(/[\d.]+/g).map(Number)
-        return { light: ground[3] === 0 ? null : ground[0] > 127, head: box(head)?.[1], logo: box(seen('[data-gn-frame] > header a[aria-label="Gully Labs home"] img')[0]), file: seen('[data-gn-frame] > header a[aria-label="Gully Labs home"] img')[0]?.getAttribute('src').split('/').pop(), theme: th.map(box), themeText: th.map((e) => e.innerText.trim()).join(''), themeIcons: th.flatMap((e) => [...e.querySelectorAll('svg')]).filter((e) => e.getBoundingClientRect().height > 0).length, foot: seen('footer img[alt="Gully Labs"]').map(box)[0], wide: document.documentElement.scrollWidth - innerWidth }
+        return { light: ground[3] === 0 ? null : ground[0] > 127, head: box(head)?.[1], logo: box(seen('[data-gn-frame] > header a[aria-label="Gully Labs home"] img')[0]), file: seen('[data-gn-frame] > header a[aria-label="Gully Labs home"] img')[0]?.getAttribute('src').split('/').pop(), theme: th.map(box), themeText: th.map((e) => e.innerText.trim()).join(''), themeIcons: th.flatMap((e) => [...e.querySelectorAll('svg')]).filter((e) => e.getBoundingClientRect().height > 0).length, foot: seen('footer img[src*="/logotype-"]').map(box)[0], wide: document.documentElement.scrollWidth - innerWidth }
       })
       const h = width < 421 ? 22 : 26
       assert.ok(m.head >= 64 && m.head <= 65, `${p}: the header is ${m.head} px`)

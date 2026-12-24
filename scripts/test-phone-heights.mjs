@@ -79,6 +79,7 @@ test('nothing folded away is lost: rows open, addresses open their row, views ha
   assert.ok(await tr.locator('#tracker-detail').isVisible())
   await views.getByRole('link', { name: 'Charts' }).tap()
   await tr.waitForURL(/#charts$/)
+  await tr.getByRole('heading', { name: 'How far off' }).waitFor()
   assert.ok(!(await tr.locator('#tracker-detail').isVisible()) && (await tr.getByRole('heading', { name: 'How far off' }).isVisible()))
   await tr.context().close()
 

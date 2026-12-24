@@ -59,7 +59,7 @@ test('docs home: every registry product with its own docs host, its status, noth
   assert.ok(!oldRe.test(html.replace(/https?:\/\/[^"\s]+/g, '')), `old name: ${html.match(oldRe)?.[0]}`)
   // a product's own registry note is its fact (Peddles pairs coins to tokenised stocks), not tracker copy
   const own = want.reduce((h, p) => (p.statusNote ? h.replaceAll(`title="${p.statusNote}"`, '').replaceAll(`>${p.statusNote}<`, '><') : h), html)
-  assert.ok(!/stock tracker|tokeni[sz]ed stock|fair price|chainlink|priced two ways/i.test(own), 'stock-tracker copy on the docs home')
+  assert.equal(own.match(/.{0,60}(?:stock tracker|tokeni[sz]ed stock|fair price|chainlink|priced two ways).{0,40}/i)?.[0], undefined, 'stock-tracker copy on the docs home')
 })
 
 test('docs home: dark by default, toggle, theme boot before paint, routed on the docs host', () => {
