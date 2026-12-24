@@ -41,6 +41,7 @@ export interface ProductBrand {
 
 const GCK = 'Downloads/Gully Core brand kit/Gully Core Graphics'
 const GLG = 'Desktop/GULLY LABS GRAPHICS'
+const RK = 'Desktop/PROJECTS/gully-rpc/branding/railhaus'
 
 /** Every product as it is branded today (Gully Pay under its own name): PRODUCT_BRANDS with TENDRA_BRAND off. */
 export const GULLY_PRODUCT_BRANDS: Record<BrandKey, ProductBrand> = {
@@ -101,11 +102,11 @@ export const GULLY_PRODUCT_BRANDS: Record<BrandKey, ProductBrand> = {
     extra: { mark: { src: '/brand/products/gullypay-mark.svg', source: `${GLG}/Gully Pay/brand-kit/logo/gullypay-mark.svg`, sha256: '995f377bf942a05c2711ee097847bcb7f396ed5ceea5c52c25bfacff6e666961' } },
   },
   rpc: {
-    name: 'Gully RPC',
-    kit: 'Gully RPC brand kit',
+    name: 'Railhaus',
+    kit: 'Railhaus kit (gully-rpc branding/railhaus, frozen): app icon and horizontal lockup for dark pages',
     ownKit: true,
-    icon: { src: '/brand/hub/icons/rpc.png', source: `${GLG}/GullyRPC/brand-kit/icon/gullyrpc-icon-192.png`, sha256: 'b683fff13eefbbbe7c58c8410b1767731cb2c079af8ab289f30499dabc2d11e4', w: 192, h: 192, ground: true },
-    logo: { src: '/brand/products/gullyrpc-logo-transparent.png', source: `${GLG}/GullyRPC/brand-kit/logo/gullyrpc-logo-transparent.png`, sha256: '3882a296f67b03a12f7dec614f7f67596173de41a527e69e3229b9275df8ee7f', w: 860, h: 247 },
+    icon: { src: '/brand/hub/icons/railhaus.svg', source: `${RK}/icon/app-icon.svg`, sha256: '291e84d928a443b9fab00133e87f0ffedda28694f826480b9b1d7d894abcd1cb', w: 1024, h: 1024, ground: true },
+    logo: { src: '/brand/products/railhaus-lockup-on-dark.svg', source: `${RK}/logo/lockup-horizontal-on-dark.svg`, sha256: 'acffb10a4045476a96c90b730f4bfe4be059d75ea2d02be94c53bd3c984e31b1', w: 888, h: 192 },
   },
   holdermaps: {
     name: 'HolderMaps',
