@@ -70,7 +70,7 @@ async function launcherWorks(page, label) {
     await find.waitFor({ state: 'hidden', timeout: 5_000 })
   }
   await page.keyboard.press('Control+k')
-  await page.locator('[data-ask], .gn-panel [data-gn-ask]').first().click()
+  await page.locator('[data-ask], .gn-panel a[href$="/ask"]').first().click()
   await dlg.waitFor({ timeout: 5_000 })
   check(`${label}: the Ask Zayden row of the search opens the panel`, await dlg.isVisible())
   await page.keyboard.press('Escape')

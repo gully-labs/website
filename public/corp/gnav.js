@@ -65,17 +65,18 @@
     });
 
     /* ---- search: one filter for the All panel and the sheet */
+    var isAsk = function (r) { return /\/ask$/.test(r.getAttribute("href") || ""); };
     function filter(input) {
       var box = input.closest(".menu, .drawer"), q = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean), hits = 0;
       $$("[data-gn-grp], .gn-one", box).forEach(function (g) {
         var head = (g.querySelector("h3,h4") || {}).textContent || "", n = 0;
         $$("a,button.mi,span.mi", g).forEach(function (r) {
           if (!r._k) r._k = (r.textContent + " " + (r.getAttribute("title") || "") + " " + head).toLowerCase();
-          /* while searching, Ask Zayden is the one row under the results, not a match as well */
-          var ok = q.every(function (w) { return r._k.indexOf(w) >= 0; }) && !(q.length && r.getAttribute("href") === "/ask");
-          r.hidden = !ok; if (ok) n++;
+          /* the menu's Ask Zayden row stays whatever is typed; it is not a match */
+          var ask = isAsk(r), ok = ask || q.every(function (w) { return r._k.indexOf(w) >= 0; });
+          r.hidden = !ok; if (ok) { n++; if (!ask) hits++; }
         });
-        g.hidden = !n; hits += n;
+        g.hidden = !n;
       });
       box.classList.toggle("gn-searching", q.length > 0);
       /* while searching every group shows its matches; after, each group is as its button says */
@@ -83,11 +84,11 @@
       var none = box.querySelector(".gn-none"); if (none) none.hidden = hits > 0;
       return hits;
     }
-    var first = function (input) { return $$("a,button.mi", input.closest(".menu, .drawer")).filter(function (r) { return shown(r) && !r.hasAttribute("data-gn-ask") && (input.value.trim() || !r.closest(".gn-body[hidden]")); })[0]; };
+    var first = function (input) { return $$("a,button.mi", input.closest(".menu, .drawer")).filter(function (r) { return shown(r) && !(input.value.trim() && isAsk(r)) && (input.value.trim() || !r.closest(".gn-body[hidden]")); })[0]; };
     $$("[data-gn-q]").forEach(function (input) {
       on(input, "input", function () { filter(input); });
       on(input, "keydown", function (e) {
-        if (e.key === "Enter") { var f = first(input) || input.closest(".menu, .drawer").querySelector("[data-gn-ask]"); if (f && input.value.trim()) { e.preventDefault(); f.click(); } }
+        if (e.key === "Enter") { var f = first(input) || input.closest(".menu, .drawer").querySelector('a[href$="/ask"]'); if (f && input.value.trim()) { e.preventDefault(); f.click(); } }
         else if (e.key === "Escape" && input.value) { e.stopPropagation(); input.value = ""; filter(input); }
         else if (e.key === "ArrowDown" && input.closest(".drawer")) { var d = first(input); if (d) { e.preventDefault(); d.focus(); } }
       });
@@ -147,7 +148,7 @@
       var row = t.closest(".menu a,.menu button.mi,.drawer a,.drawer button.mi");
       var area = t.closest("[data-area]");
       if (area && o.onArea && o.onArea(area.dataset.area)) e.preventDefault();
-      if (t.closest("[data-gn-ask]") && o.onAsk && o.onAsk()) e.preventDefault();
+      if (t.closest('.menu a[href$="/ask"], .drawer a[href$="/ask"]') && o.onAsk && o.onAsk()) e.preventDefault();
       if (row) { closeAll(true); if (drawerOpen()) drawer(false); reset(); }
       else if (!t.closest(".gn-nav > li") && !t.closest("[data-gn-search]")) closeAll(false);
       var gt = t.closest("[data-goto]");

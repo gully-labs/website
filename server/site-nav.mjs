@@ -65,7 +65,6 @@ export function siteNav({ products, home = false, marks = '/corp/marks/' }) {
   const groups = [...m.all.filter((g) => g.kind === 'products'), ...m.all.filter((g) => g.kind === 'pages')]
   const projects = m.productLinks.map((r) => pageRow(r, { compact: true, grp: 'products' })).join('')
   const find = (id) => `<div class="gn-find"><label class="sr-gn" for="${id}">Search products and pages</label>${navIcon('search')}<input id="${id}" type="search" placeholder="Search products and pages" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" data-gn-q>${kbd}</div><p class="gn-none" role="status" hidden>Nothing here by that name.</p>`
-  const ask = `<a class="gn-ask" href="/ask" data-gn-ask data-reach="ask-search">${navIcon('sparkles')}<span class="tx">Ask Zayden</span><small>Ask a question</small></a>`
 
   /* ---- desktop: the menus and the All panel */
   const menus = m.top.map((g, i) => {
@@ -73,14 +72,14 @@ export function siteNav({ products, home = false, marks = '/corp/marks/' }) {
     return `<li><button type="button" aria-expanded="false" aria-controls="${id}" data-menu="${id}">${navIcon(g.icon)}${esc(g.title)}${navIcon('chevron-down', 'chev')}</button><div class="menu" id="${id}" role="group" aria-label="${esc(g.title)}"><div class="gn-rows r${Math.ceil(g.rows.length / 2)}">${g.rows.map((r) => pageRow(r)).join('')}</div><button type="button" class="gn-more" data-gn-all>${navIcon('layout-grid')}<span>All products and pages</span>${kbd}</button></div></li>`
   }).join('')
   const allId = `m${m.top.length + 1}`
-  const all = `<li class="gn-li-all"><button type="button" aria-expanded="false" aria-controls="${allId}" data-menu="${allId}" data-gn-all-btn>${navIcon('layout-grid')}All${navIcon('chevron-down', 'chev')}</button><div class="menu gn-panel" id="${allId}" role="group" aria-label="Products and pages">${find('gn-q')}<div class="gn-cols">${groups.map((g) => `<div class="grp" data-gn-grp><h4>${navIcon(g.icon)}${esc(g.title)}</h4>${groupRows(g)}${g.id === groups.filter((x) => x.kind === 'products').at(-1)?.id ? projects : ''}</div>`).join('')}${home ? `<div class="grp" data-gn-grp><h4>${navIcon('chart-line')}Live figures</h4>${STATS.map(statRow).join('')}</div>` : ''}</div>${ask}</div></li>`
+  const all = `<li class="gn-li-all"><button type="button" aria-expanded="false" aria-controls="${allId}" data-menu="${allId}" data-gn-all-btn>${navIcon('layout-grid')}All${navIcon('chevron-down', 'chev')}</button><div class="menu gn-panel" id="${allId}" role="group" aria-label="Products and pages">${find('gn-q')}<div class="gn-cols">${groups.map((g) => `<div class="grp" data-gn-grp><h4>${navIcon(g.icon)}${esc(g.title)}</h4>${groupRows(g)}${g.id === groups.filter((x) => x.kind === 'products').at(-1)?.id ? projects : ''}</div>`).join('')}${home ? `<div class="grp" data-gn-grp><h4>${navIcon('chart-line')}Live figures</h4>${STATS.map(statRow).join('')}</div>` : ''}</div></div></li>`
   const nav = `<nav class="gn-main" aria-label="Main"><ul class="nav gn-nav">${menus}${all}</ul></nav>`
 
   /* ---- phone: one sheet, the two account actions on top, then search and collapsed groups */
   const acc = (id, icon, title, body) => `<section class="grp" data-gn-grp><h3><button type="button" class="gn-acc" aria-expanded="false" aria-controls="dg-${id}" data-gn-acc>${navIcon(icon)}<span>${esc(title)}</span>${navIcon('chevron-down', 'chev')}</button></h3><div class="gn-body" id="dg-${id}" hidden>${body}</div></section>`
   const lastProduct = groups.filter((g) => g.kind === 'products').length
   const parts = groups.map((g) => acc(g.id, g.icon, g.title, groupRows(g)))
-  const drawer = `<nav class="drawer gn-sheet" id="drawer" data-drawer aria-label="Menu"><div class="cta">${accountLinks()}</div><div class="gn-sheet-in">${find('gn-q2')}${ask}<p class="gn-lab">Products</p>${parts.slice(0, lastProduct).join('')}<div class="gn-one">${projects}</div><p class="gn-lab">Gully Labs</p>${parts.slice(lastProduct).join('')}${home ? acc('stats', 'chart-line', 'Live figures', STATS.map(statRow).join('')) : ''}</div></nav>`
+  const drawer = `<nav class="drawer gn-sheet" id="drawer" data-drawer aria-label="Menu"><div class="cta">${accountLinks()}</div><div class="gn-sheet-in">${find('gn-q2')}<p class="gn-lab">Products</p>${parts.slice(0, lastProduct).join('')}<div class="gn-one">${projects}</div><p class="gn-lab">Gully Labs</p>${parts.slice(lastProduct).join('')}${home ? acc('stats', 'chart-line', 'Live figures', STATS.map(statRow).join('')) : ''}</div></nav>`
 
   const search = `<button class="gn-btn gn-search" type="button" data-gn-search aria-label="Search products and pages" title="Search products and pages (Ctrl K)">${navIcon('search')}</button>`
   const theme = `<button class="gn-btn gn-theme" type="button" data-gn-theme aria-label="Theme: Dark. Change theme" title="Theme: Dark">${navIcon('moon', 't-dark')}${navIcon('sun', 't-light')}${navIcon('monitor', 't-system')}</button>`
