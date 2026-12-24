@@ -27,7 +27,7 @@ import { StatusPill as KitPill } from '../../components/ui/StatusPill'
 
 /* Gully Analytics, self-serve: start a free trial (the server creates a Gully Analytics login for this
    wallet and shows its password once), add websites, copy the install snippet (with data-web3), watch
-   this month's events against the plan, and buy or extend a plan with Gully Pay. Every plan figure comes
+   this month's events against the plan, and buy or extend a plan with Tendra. Every plan figure comes
    from the server (GET /api/developer/analytics, which reads server/plans.mjs); nothing is priced here. */
 
 const n = (v: number) => v.toLocaleString('en-US')
@@ -43,19 +43,19 @@ function PasswordDialog({ secret, loginUrl, onClose }: { secret: Secret; loginUr
     <Dialog open={!!secret} onClose={onClose} title={secret?.first ? 'Your Gully Analytics login' : 'Your new password'} dismissable={false}>
       {secret ? (
         <div className="flex flex-col gap-4">
-          <p className="m-0 flex items-start gap-3 rounded-[10px] border border-gold-line bg-[rgba(0,210,255,.06)] px-4 py-3 text-[14px] leading-[1.55] text-ink-2">
+          <p className="m-0 flex items-start gap-3 rounded-[10px] border border-gold-line bg-[var(--color-wash)] px-4 py-3 text-[14px] leading-[1.55] text-ink-2">
             <AlertTriangle size={18} className="mt-[2px] shrink-0 text-gold" aria-hidden />
             Copy the password now. It is shown this once and we do not keep it. Lost it? Reset it from this tab.
           </p>
           <div className="flex flex-col gap-2">
-            <span className="font-mono text-[11px] tracking-[1px] text-faint">USERNAME</span>
+            <span className="text-[12px] text-faint">Username</span>
             <div className="flex items-center gap-2 rounded-[10px] border border-line bg-bg py-1 pr-1 pl-3">
               <code className="min-w-0 flex-1 font-mono text-[13px] break-all text-ink">{secret.username}</code>
               <CopyButton text={secret.username} what="Username" />
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <span className="font-mono text-[11px] tracking-[1px] text-faint">PASSWORD</span>
+            <span className="text-[12px] text-faint">Password</span>
             <div className="flex items-center gap-2 rounded-[10px] border border-gold-line bg-bg py-1 pr-1 pl-3">
               <code className="min-w-0 flex-1 font-mono text-[13px] break-all text-gold" data-testid="analytics-password">
                 {secret.password}
@@ -63,7 +63,7 @@ function PasswordDialog({ secret, loginUrl, onClose }: { secret: Secret; loginUr
               <CopyButton text={secret.password} what="Password" />
             </div>
           </div>
-          <ExtLink href={loginUrl} className="inline-flex min-h-11 items-center gap-1 font-mono text-[12px] text-muted hover:text-gold">
+          <ExtLink href={loginUrl} className="inline-flex min-h-11 items-center gap-1 text-[12px] text-muted tabular-nums hover:text-gold">
             Sign in at {loginUrl.replace(/^https:\/\//, '')}
           </ExtLink>
           <div className="flex justify-end">
@@ -81,20 +81,20 @@ function PasswordDialog({ secret, loginUrl, onClose }: { secret: Secret; loginUr
 export function EventsMeter({ account }: { account: AnalyticsAccount }) {
   if (!account.plan)
     return (
-      <span className="font-mono text-[12px] text-muted">
+      <span className="text-[12px] text-muted tabular-nums">
         <b className="font-medium text-ink">{n(account.eventsThisMonth)}</b> events this month · no running plan
       </span>
     )
   const pct = (account.eventsThisMonth / Math.max(1, account.plan.eventsPerMonth)) * 100
   return (
-    <div className="flex flex-col gap-2">
-      <span className="flex flex-wrap items-baseline justify-between gap-2 font-mono text-[11px] text-dim">
+    <div className="flex min-w-0 flex-col gap-5">
+      <span className="flex flex-wrap items-baseline justify-between gap-2 text-[12px] text-dim tabular-nums">
         <span>
           <b className="font-medium text-ink">{n(account.eventsThisMonth)}</b> / {n(account.plan.eventsPerMonth)} events
         </span>
         <span className={pct >= 100 ? 'text-error' : ''}>{pct >= 100 ? 'limit reached' : `${pct < 1 && pct > 0 ? '<1' : Math.round(pct)}% · ${new Date(account.monthStart).toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' })} (UTC)`}</span>
       </span>
-      <Meter value={account.eventsThisMonth} max={account.plan.eventsPerMonth} label="Events this month against the plan" tone={pct >= 100 ? '#ff8a7a' : undefined} />
+      <Meter value={account.eventsThisMonth} max={account.plan.eventsPerMonth} label="Events this month against the plan" tone={pct >= 100 ? '#FF8A7A' : undefined} />
     </div>
   )
 }
@@ -116,7 +116,7 @@ function StartStep({ view, onStarted }: { view: AnalyticsView; onStarted: (s: Se
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         {view.trialAvailable && trial ? (
-          <ul className="m-0 flex min-w-0 flex-[1_1_320px] list-none flex-wrap gap-x-4 gap-y-1 p-0 font-mono text-[12px] text-muted">
+          <ul className="m-0 flex min-w-0 flex-[1_1_320px] list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[12px] text-muted tabular-nums">
             {[
               [`${view.offer.analytics.trialDays} days`, 'free, no payment'],
               [`${trial.sites} website${trial.sites === 1 ? '' : 's'}`, 'with Web3 tracking'],
@@ -162,9 +162,9 @@ function SiteRow({ site, origin, usage, share, onDelete }: { site: AnalyticsSite
             <span className="truncate text-[12px] text-faint">{site.name}</span>
           </span>
           <span className="text-[12px] text-dim">{siteMeta(site, usage)}</span>
-          {usage === 'loading' && <span className="font-mono text-[11px] text-faint">reading Gully Analytics…</span>}
-          {usage && usage !== 'loading' && !usage.ok && <span className="font-mono text-[11px] text-error">Gully Analytics figures unreadable: {usage.error}</span>}
-          {site.blocked && <span className="font-mono text-[11px] text-error">{BLOCK_TEXT[site.blocked]}</span>}
+          {usage === 'loading' && <span className="text-[12px] text-faint tabular-nums">reading Gully Analytics…</span>}
+          {usage && usage !== 'loading' && !usage.ok && <span className="text-[12px] text-error tabular-nums">Gully Analytics figures unreadable: {usage.error}</span>}
+          {site.blocked && <span className="text-[12px] text-error tabular-nums">{BLOCK_TEXT[site.blocked]}</span>}
         </span>
         <span className="w-[100px] shrink-0" title={`${Math.round(share * 100)}% of this month’s events`}>
           <Meter value={Math.round(share * 1000)} max={1000} label={`${site.domain}: share of this month’s events`} />
@@ -329,13 +329,13 @@ function PlanList({ view, account, onBuy }: { view: AnalyticsView; account: Anal
               <div className="flex items-baseline justify-between gap-3">
                 <span className="flex items-center gap-2 text-[15px] font-semibold">
                   {p.name}
-                  {isCur && <KitPill tone="warn">CURRENT</KitPill>}
+                  {isCur && <KitPill tone="warn">Current</KitPill>}
                 </span>
-                <span className="font-display text-[24px] leading-none font-bold">
+                <span className="font-mono text-[24px] leading-none font-semibold tracking-[-0.02em]">
                   {p.priceUsdc} <span className="font-mono text-[11px] font-normal text-faint">USD / {offer.analytics.periodDays} days</span>
                 </span>
               </div>
-              <span className="font-mono text-[12px] text-muted">
+              <span className="text-[12px] text-muted tabular-nums">
                 {p.sites} websites · {n(p.eventsPerMonth)} events a month · Web3 tracking
               </span>
               <Can cat="billing" what="pay for plans" block>
@@ -365,7 +365,7 @@ function Checkout({ plan, view, account, onPaid, onCancel }: { plan: AnalyticsPl
               {done.amount} {done.symbol} received on {done.chain}. {plan.name} runs until {fmtDate(done.expiresAt)}; your websites record again now.
             </span>
             {done.txUrl && (
-              <ExtLink href={done.txUrl} className="inline-flex min-h-11 items-center gap-1 font-mono text-[12px] text-ink-2 hover:text-gold">
+              <ExtLink href={done.txUrl} className="inline-flex min-h-11 items-center gap-1 text-[12px] text-ink-2 tabular-nums hover:text-gold">
                 {shortAddress(done.txHash)}
               </ExtLink>
             )}
@@ -387,11 +387,11 @@ function Checkout({ plan, view, account, onPaid, onCancel }: { plan: AnalyticsPl
           </h2>
           <span className={mono}>{plan.priceUsdc} USD · quotes last 20 minutes</span>
         </div>
-        <button type="button" onClick={onCancel} className="inline-flex min-h-11 items-center rounded-full px-3 font-mono text-[12px] text-muted hover:text-ink">
+        <button type="button" onClick={onCancel} className="inline-flex min-h-11 items-center rounded-full px-3 text-[12px] text-muted tabular-nums hover:text-ink">
           Back to plans
         </button>
       </div>
-      {switching && account.plan && <p className="m-0 rounded-[10px] border border-gold-line bg-[rgba(0,210,255,.06)] px-4 py-3 text-[14px] text-ink-2">You are on {account.plan.name} until {fmtDate(account.expiresAt)}. A different plan starts today; the days left on {account.plan.name} are not carried over.</p>}
+      {switching && account.plan && <p className="m-0 rounded-[10px] border border-gold-line bg-[var(--color-wash)] px-4 py-3 text-[14px] text-ink-2">You are on {account.plan.name} until {fmtDate(account.expiresAt)}. A different plan starts today; the days left on {account.plan.name} are not carried over.</p>}
       <PayFlow
         offer={view.offer}
         usd={plan.priceUsdc}
@@ -546,8 +546,8 @@ function AnalyticsSetup({ view, account, onStarted, goSites }: { view: Analytics
           <div className="flex flex-wrap items-center gap-2">
             <span className="flex min-w-0 flex-[1_1_260px] items-center gap-2 text-[13px] text-muted">
               <span className="relative grid size-2 place-items-center" aria-hidden>
-                <span className="absolute size-2 rounded-full bg-gold/50" style={{ animation: 'gl-live-pulse 2.4s ease-out infinite' }} />
-                <span className="size-[6px] rounded-full bg-gold" />
+                <span className="absolute size-2 rounded-btn bg-gold/50" style={{ animation: 'gl-live-pulse 2.4s ease-out infinite' }} />
+                <span className="size-[6px] rounded-btn bg-gold" />
               </span>
               Waiting for the first event: open your site once and it lands within a minute.
             </span>
@@ -606,7 +606,7 @@ export function AnalyticsPanel() {
   if (!view && (poll.error || poll.timedOut)) return <ErrorLine onRetry={load}>Gully Analytics could not be read: {poll.error ?? 'no answer in time'}</ErrorLine>
   if (!view)
     return (
-      <div className="flex flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-5">
         <Skeleton h={120} />
         <Skeleton h={200} />
       </div>
@@ -619,7 +619,7 @@ export function AnalyticsPanel() {
     load()
   }
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-5">
       <ServiceHeader
         icon={ChartNoAxesCombined}
         title="Gully Analytics"
@@ -637,7 +637,7 @@ export function AnalyticsPanel() {
         <RefreshChip error={poll.stale ? poll.error : null} onRetry={load} />
         {a && (
           <>
-            <span className="flex items-center gap-1 font-mono text-[12px] text-muted">
+            <span className="flex items-center gap-1 text-[12px] text-muted tabular-nums">
               <KeyRound size={14} className="text-gold" aria-hidden /> <code className="text-ink">{a.username}</code>
               <CopyButton text={a.username} what="Username" label="Copy" className="min-h-11 border-none !px-2 text-[11px]" />
             </span>

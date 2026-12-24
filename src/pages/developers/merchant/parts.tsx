@@ -96,7 +96,7 @@ export function ShareBox({ path, label }: { path: string; label: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <ExtLink href={url} className="min-w-0 flex-1 truncate font-mono text-[12px] text-ink-2 underline-offset-4 hover:text-gold hover:underline">
+        <ExtLink href={url} className="min-w-0 flex-1 truncate text-[12px] text-ink-2 tabular-nums underline-offset-4 hover:text-gold hover:underline">
           {url}
         </ExtLink>
         <button type="button" className={pillSm} onClick={() => copyWithToast(url, 'Checkout link')}>

@@ -23,7 +23,7 @@ import { Section } from './parts'
 
 const RANGES = ['30d', '90d', '365d'] as const
 type Range = (typeof RANGES)[number]
-const CHAIN_COLOR: Record<string, string> = { Base: '#6f8ddf', Ethereum: '#9578e8', 'BNB Chain': '#6f8ddf', Arbitrum: '#20a0c4', 'OP Mainnet': '#ff8a7a', Polygon: '#9578e8', Avalanche: '#ff8a7a' }
+const CHAIN_COLOR: Record<string, string> = { Base: '#6F8DDF', Ethereum: '#E24D8B', 'BNB Chain': '#6F8DDF', Arbitrum: '#00A888', 'OP Mainnet': '#FF8A7A', Polygon: '#E24D8B', Avalanche: '#FF8A7A' }
 const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 
 export function PaymentsDashboard({ refreshKey, children }: { refreshKey: number; children?: React.ReactNode }) {
@@ -153,7 +153,7 @@ export function PaymentsDashboard({ refreshKey, children }: { refreshKey: number
                 <span className="pointer-events-none absolute inset-0 grid place-items-center text-center">
                   <span className="flex flex-col items-center">
                     <span className="font-display text-[20px] font-extrabold text-ink">{usd(t?.volumeUsd)}</span>
-                    <span className="font-mono text-[11px] text-faint">{data?.range}</span>
+                    <span className="text-[12px] text-faint tabular-nums">{data?.range}</span>
                   </span>
                 </span>
               </EChart>

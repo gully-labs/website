@@ -11,7 +11,7 @@ import { input, mono, panel, panelTitle, pillGold, pillLine, pillSm, rise } from
 /* Development services (app.gullylabs.xyz/#services): Gully Labs is "Web3 & DeFi Development". This page is where
    an account asks for a build or a quote and, later, follows its projects.
      Your projects    there is no project backend yet: an honest empty state that says what will show here (scope,
-                      milestones, invoices through Gully Pay) and how a project starts. Not a waitlist.
+                      milestones, invoices through Tendra) and how a project starts. Not a waitlist.
      Request a build  the same intake the website's /services page uses (POST /api/contact: name, email, one
                       service type, budget, message; the operators' Telegram and the admin inbox get it), prefilled
                       from the profile, with a toast and a "sent" card. The honeypot field is never shown.
@@ -150,7 +150,7 @@ function Projects() {
             Your projects
           </h2>
         </span>
-        <p className="m-0 text-[14px] leading-[1.55] text-muted">No projects yet. When a request becomes a project, its scope, milestones and invoices (paid through Gully Pay) show here. Until then your Gully Labs contact keeps you posted by email.</p>
+        <p className="m-0 text-[14px] leading-[1.55] text-muted">No projects yet. When a request becomes a project, its scope, milestones and invoices (paid through Tendra) show here. Until then your Gully Labs contact keeps you posted by email.</p>
       </div>
     </section>
   )
@@ -165,8 +165,8 @@ export function ServicesTab({ account }: { account: Account }) {
     formRef.current?.querySelector<HTMLSelectElement>('select[name="type"]')?.focus({ preventScroll: true })
   }
   return (
-    <div className="flex flex-col gap-2" data-testid="services-page">
-      <ServiceHeader icon={Wrench} title="Development services" eyebrow="Web3 & DeFi Development" desc="Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs Gully Core, Gully Pay, Railhaus and Gully Security in production." status={{ tone: 'live', text: 'taking projects' }} page={{ href: SITE_SERVICES, label: 'Services page' }} />
+    <div className="flex min-w-0 flex-col gap-5" data-testid="services-page">
+      <ServiceHeader icon={Wrench} title="Development services" eyebrow="Web3 & DeFi Development" desc="Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs Gully Core, Tendra, Railhaus and Gully Security in production." status={{ tone: 'live', text: 'taking projects' }} page={{ href: SITE_SERVICES, label: 'Services page' }} />
       <Projects />
       <div ref={formRef} className="scroll-mt-20">
         <RequestForm account={account} type={type} setType={setType} />

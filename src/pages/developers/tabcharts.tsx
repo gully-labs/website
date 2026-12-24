@@ -18,8 +18,8 @@ import { AlertTimeline, LiveMarker, QuotaRing, StackedDays, type DayStack } from
      PlanUsage         keys in use against the plan, the plan period, and what the workspace has paid in USD */
 
 const fmt = (n: number) => n.toLocaleString('en-US')
-const OK = '#3ddc97'
-const ERR = '#ff6b81'
+const OK = '#2FD39A'
+const ERR = '#FF8A7A'
 
 /** The last `n` Los Angeles days as empty stacks, oldest first, with a lookup by day. */
 function emptyDays(n: number) {
@@ -40,7 +40,7 @@ function emptyDays(n: number) {
 /** The legend under a stacked chart: a swatch and a name per kind, with the kind's total. */
 function Legend({ kinds }: { kinds: { id: string; name: string; color: string; total?: number }[] }) {
   return (
-    <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 font-mono text-[11px] text-muted" aria-label="Legend">
+    <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[12px] text-muted tabular-nums" aria-label="Legend">
       {kinds.map((k) => (
         <li key={k.id} className="flex items-center gap-[6px]">
           <span className="size-[9px] rounded-[2px]" style={{ background: k.color }} aria-hidden />
@@ -73,7 +73,7 @@ export function KeysTraffic({ week, hasKeys }: { week: Week; hasKeys: boolean })
     return { days, total, kinds: [{ id: 'ok', name: 'ok', color: OK, total: sum('ok') }, { id: 'err', name: 'errors (4xx, 5xx)', color: ERR, total: sum('err') }, { id: 'lim', name: 'rate-limited (429)', color: LIMITED_COLOR, total: sum('lim') }] }
   }, [week])
   return (
-    <div className="flex flex-col gap-2" data-testid="keys-traffic">
+    <div className="flex min-w-0 flex-col gap-5" data-testid="keys-traffic">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-[13px] font-semibold text-ink">Requests · 7 days</span>
         <span className={mono}>{built ? `${fmt(built.total)} with your keys · per day, by answer` : 'with your keys · per day, by answer'}</span>
@@ -122,7 +122,7 @@ export function AlertFires({ alerts, nameOf }: { alerts: GapAlert[]; nameOf: (a:
   }, [alerts])
   if (!alerts.some((a) => a.deliveries.length))
     return (
-      <GhostCurves height={170} title="Alert firings will draw here" colors={[BLUE, OK]}>
+      <GhostCurves height={170} title="Alert firings will draw here">
         <span className="max-w-[460px] text-[13px] text-muted">When an alert fires, every delivery lands here by day and then by alert: green delivered, red failed, hollow test.</span>
       </GhostCurves>
     )
@@ -191,12 +191,12 @@ export function AnalyticsTraffic({ account }: { account: AnalyticsAccount }) {
         </div>
         <div className="ml-auto flex items-center gap-3">
           {pv !== null && readable && (
-            <span className="flex items-baseline gap-3 font-mono text-[11px] text-faint">
+            <span className="flex items-baseline gap-3 text-[12px] text-faint tabular-nums">
               <span>
-                <AnimatedNumber value={pv} className="font-display text-[20px] leading-none font-bold text-gold" countUp /> views
+                <AnimatedNumber value={pv} className="font-mono text-[20px] leading-none font-semibold tracking-[-0.02em] text-gold" countUp /> views
               </span>
               <span>
-                <AnimatedNumber value={vis} className="font-display text-[20px] leading-none font-bold" style={{ color: BLUE }} countUp /> visitors
+                <AnimatedNumber value={vis} className="font-mono text-[20px] leading-none font-semibold tracking-[-0.02em]" style={{ color: BLUE }} countUp /> visitors
               </span>
             </span>
           )}
@@ -246,8 +246,8 @@ export function PlanUsage({ account, payments, periodDays }: { account: Account;
       <div className="flex items-center gap-3">
         <QuotaRing size={76} quota={account.limits.maxKeys} caption="keys" slices={[{ name: 'live keys', value: liveKeys, color: C.gold }]} />
         <span className="flex flex-col gap-[2px]">
-          <span className="font-mono text-[11px] tracking-[1px] text-faint">KEYS</span>
-          <span className="font-display text-[22px] leading-none font-bold">
+          <span className="text-[12px] text-faint">Keys</span>
+          <span className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em]">
             {liveKeys ? <AnimatedNumber value={liveKeys} countUp /> : <span className="font-mono text-[13px] font-normal text-faint">none yet</span>} <span className="font-mono text-[11px] font-normal text-faint">of {account.limits.maxKeys}</span>
           </span>
         </span>
@@ -255,19 +255,19 @@ export function PlanUsage({ account, payments, periodDays }: { account: Account;
       <div className="flex items-center gap-3">
         <QuotaRing size={76} quota={Math.max(periodDays, left ?? 0, 1)} caption="days" slices={[{ name: 'days left', value: left ?? 0, color: BLUE }]} />
         <span className="flex flex-col gap-[2px]">
-          <span className="font-mono text-[11px] tracking-[1px] text-faint">{account.plan.name.toUpperCase()} · DAYS LEFT</span>
-          <span className="font-display text-[22px] leading-none font-bold">
+          <span className="text-[12px] text-faint">{account.plan.name.toUpperCase()} · DAYS LEFT</span>
+          <span className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em]">
             {left === null ? <span className="font-mono text-[13px] font-normal text-faint">no end date</span> : <AnimatedNumber value={left} countUp />}{' '}
             {left !== null && <span className="font-mono text-[11px] font-normal text-faint">of {periodDays} a period</span>}
           </span>
         </span>
       </div>
       <div className="flex flex-col justify-center gap-[2px]">
-        <span className="font-mono text-[11px] tracking-[1px] text-faint">PAID · ALL TIME</span>
-        <span className="font-display text-[22px] leading-none font-bold">
+        <span className="text-[12px] text-faint">Paid · all time</span>
+        <span className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em]">
           {known.length ? <AnimatedNumber value={spent} prefix="$" format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} countUp /> : payments.length ? <span className="text-faint" title="not available right now" aria-label="not available right now" data-unknown>—</span> : <span className="font-mono text-[13px] font-normal text-faint">nothing yet</span>}
         </span>
-        <span className="font-mono text-[11px] text-faint">{payments.length ? `${payments.length} payment${payments.length === 1 ? '' : 's'}, in USD at the time${partial ? ` · partial: ${payments.length - known.length} without a USD value` : ''}` : 'Free costs nothing'}</span>
+        <span className="text-[12px] text-faint tabular-nums">{payments.length ? `${payments.length} payment${payments.length === 1 ? '' : 's'}, in USD at the time${partial ? ` · partial: ${payments.length - known.length} without a USD value` : ''}` : 'Free costs nothing'}</span>
       </div>
     </div>
   )

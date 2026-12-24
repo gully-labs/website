@@ -63,12 +63,12 @@ export type OverviewGo = 'keys' | 'analytics' | 'billing' | 'activity' | 'chains
 function Delta({ cur, prev, upIsBad = false }: { cur: number | null; prev: number | null | undefined; upIsBad?: boolean }) {
   if (cur === null || prev === null || prev === undefined)
     return (
-      <span className="font-mono text-[11px] text-faint" title="The previous period is not fully counted yet">
+      <span className="text-[12px] text-faint tabular-nums" title="The previous period is not fully counted yet">
         — vs previous
       </span>
     )
-  if (prev === 0 && cur === 0) return <span className="font-mono text-[11px] text-faint">= vs previous</span>
-  if (prev === 0) return <span className="font-mono text-[11px] text-gold">new vs previous</span>
+  if (prev === 0 && cur === 0) return <span className="text-[12px] text-faint tabular-nums">= vs previous</span>
+  if (prev === 0) return <span className="text-[12px] text-gold tabular-nums">new vs previous</span>
   const pct = ((cur - prev) / prev) * 100
   const flat = Math.abs(pct) < 0.5
   const up = pct >= 0
@@ -87,7 +87,7 @@ function Kpi({ label, value, note, spark, i, unreadable, delta, none, prefix, fo
       <span className="text-[12px] text-dim">{label}</span>
       <span className="flex min-h-[28px] min-w-0 flex-wrap items-end justify-between gap-x-2 gap-y-1">
         {unreadable ? (
-          <span className="font-display text-[28px] leading-none font-bold text-faint" title={unreadable}>
+          <span className="font-mono text-[26px] leading-none font-semibold tracking-[-0.02em] text-faint" title={unreadable}>
             —
           </span>
         ) : value === null ? (
@@ -199,7 +199,7 @@ function RecentActivity({ go }: { go: () => void }) {
                     <b className="font-semibold">{e.actor === user ? 'You' : e.actor === 'system' ? 'Gully Labs' : shortAddress(e.actor)}</b> <span className="text-ink-2">{what}</span>
                     {on && <span className="font-mono text-[12px] text-ink"> {on}</span>}
                   </span>
-                  <span className="font-mono text-[11px] text-faint">{ago(e.at)}</span>
+                  <span className="text-[12px] text-faint tabular-nums">{ago(e.at)}</span>
                 </span>
               </li>
             )
@@ -269,8 +269,8 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
   ]
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="-mb-2">
+    <div className="flex min-w-0 flex-col gap-5">
+      <div className="min-w-0">
         <ServiceHeader
           icon={LayoutDashboard}
           title="Overview"
@@ -278,8 +278,8 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
           docs={docsPage('api-keys')}
         >
           <span className="inline-flex items-center gap-2" data-testid="you-title">
-            <KitPill tone="warn" className="!h-[18px] !min-h-0 !py-0">YOU</KitPill>
-            <span className="font-mono text-[11px] text-faint">your plan, spend and traffic only</span>
+            <KitPill tone="warn" className="!h-[18px] !min-h-0 !py-0">You</KitPill>
+            <span className="text-[12px] text-faint tabular-nums">your plan, spend and traffic only</span>
             <RefreshChip error={shown ? up.error : null} onRetry={reloadUsage} />
           </span>
         </ServiceHeader>
@@ -295,7 +295,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
           <Kpi
             i={0}
             label={`Requests · ${range}`}
-            color="#6f8ddf"
+            color="#6F8DDF"
             value={usage ? usage.rangeTotals.total : null}
             none={account.keys.length ? `none in ${range}` : 'none yet'}
             spark={usage ? grouped.map((g) => g.total) : undefined}
@@ -324,16 +324,16 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
             none={payments?.length ? `nothing in ${range}` : 'nothing yet'}
             spark={inRange && grouped.length ? bucketize(inRange.map((p) => Date.parse(p.at)), grouped) : undefined}
             unreadable={spendErr}
-            note={payments ? (payments.length ? `${inRange!.length} payment${inRange!.length === 1 ? '' : 's'} in ${range}${inRange!.length > spentKnown!.length ? ` · ${inRange!.length - spentKnown!.length} without a USD value` : ''} · ${account.plan.name} plan` : `${account.plan.name} plan · paid through Gully Pay`) : 'reading billing…'}
+            note={payments ? (payments.length ? `${inRange!.length} payment${inRange!.length === 1 ? '' : 's'} in ${range}${inRange!.length > spentKnown!.length ? ` · ${inRange!.length - spentKnown!.length} without a USD value` : ''} · ${account.plan.name} plan` : `${account.plan.name} plan · paid through Tendra`) : 'reading billing…'}
           />
-          <Kpi i={3} label="Active keys" color="#8f94b0" value={live.length} none="none yet" note={`of ${account.limits.maxKeys} allowed${shown ? ` · ${usedInRange} used in ${range}` : ''}`} />
+          <Kpi i={3} label="Active keys" color="#9CA6BC" value={live.length} none="none yet" note={`of ${account.limits.maxKeys} allowed${shown ? ` · ${usedInRange} used in ${range}` : ''}`} />
         </section>
       </div>
 
       <SubTabs items={tabs} value={sub} onChange={setSub} label="Overview sections" idBase="ov" />
       <SubPanel idBase="ov" value={sub}>
         {sub === 'requests' && (
-          <div className="flex flex-wrap items-stretch gap-2">
+          <div className="flex flex-wrap items-stretch gap-4">
             {/* ---------------------------------------------------------- requests */}
             <section aria-labelledby="ov-req" className={`${panel} flex-[999_1_520px]`} style={rise(1)}>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -386,7 +386,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
               ) : (
                 <div data-testid="requests-chart">
                   <RequestsChart usage={shown} series={series} />
-                  <div className="mt-2 flex flex-wrap justify-between gap-2 font-mono text-[11px] text-faint">
+                  <div className="mt-2 flex flex-wrap justify-between gap-2 text-[12px] text-faint tabular-nums">
                     <span>
                       {RANGE_LABEL[shown.range]} · per {shown.range === '7d' ? '6 hours' : shown.bucket}
                     </span>
@@ -395,7 +395,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
                 </div>
               )}
               {!!account.keys.length && !live.length && (
-                <p className="m-0 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-gold-line bg-[rgba(0,210,255,.06)] px-3 py-2 text-[13px] text-ink-2">
+                <p className="m-0 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-gold-line bg-[var(--color-wash)] px-3 py-2 text-[13px] text-ink-2">
                   Every key is revoked. Create a new one to keep calling at the keyed limit.
                   <Can cat="keys" what="create keys">
                     <button type="button" onClick={createKey} className={pillGoldLine}>
@@ -415,7 +415,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
                 <div className="flex flex-wrap items-center gap-3">
                   <DoubleRing size={104} outer={ringOuter} inner={ringInner} label={`Busiest key averaged ${busiest ? busiest.perMin.toFixed(1) : 'unknown'} calls a minute over one ${busiest?.over ?? 'bucket'}, against a limit of ${limit} per key; ${live.length} of ${account.limits.maxKeys} keys in use.`}>
                     <span className="flex flex-col">
-                      <span className="font-display text-[22px] leading-none font-bold">{ringOuter === null ? '—' : ringOuter > 0 && ringOuter < 1 ? '<1%' : `${Math.round(ringOuter)}%`}</span>
+                      <span className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em]">{ringOuter === null ? '—' : ringOuter > 0 && ringOuter < 1 ? '<1%' : `${Math.round(ringOuter)}%`}</span>
                       <span className="text-[11px] text-dim">of limit</span>
                     </span>
                   </DoubleRing>
@@ -455,7 +455,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
           </GhostCurves>
         )}
         {sub === 'answers' && !!account.keys.length && (
-          <div className="flex flex-wrap items-stretch gap-2">
+          <div className="flex flex-wrap items-stretch gap-4">
             <section aria-labelledby="ov-status" className={`${panel} min-h-[250px] flex-[1_1_380px]`} style={rise(2)} data-testid="status-donut">
               <h2 id="ov-status" className={panelTitle}>
                 Answers by status · {range}
@@ -591,7 +591,7 @@ function PayStrip({ s, account, checkout }: { s: Load<BillingView>; account: Acc
           {extending ? `Extend ${target.name} by ${o.periodDays} days` : `Upgrade to ${target.name} · ${o.periodDays} days`}
         </h2>
         <span className="text-[13px] leading-[1.5] text-muted">
-          {extending ? '' : `${fmt(target.perMin)} calls a minute per key, ${target.historyDays} days of history. `}Pay from your wallet to ours through Gully Pay. Confirmed on chain, no custody, nothing renews by itself.
+          {extending ? '' : `${fmt(target.perMin)} calls a minute per key, ${target.historyDays} days of history. `}Pay from your wallet to ours through Tendra. Confirmed on chain, no custody, nothing renews by itself.
         </span>
         {!o.checkout.enabled && (
           <span className="text-[12px] text-faint" role="status">
@@ -603,10 +603,10 @@ function PayStrip({ s, account, checkout }: { s: Load<BillingView>; account: Acc
         <ChainAssetChips assets={o.assets} value={assetId} onChange={setAsset} />
       </div>
       <div className="flex flex-[1_1_220px] flex-col items-end gap-2 max-[600px]:items-stretch">
-        <span className="font-display text-[32px] leading-none font-bold" aria-live="polite">
+        <span className="font-mono text-[26px] leading-none font-semibold tracking-[-0.02em]" aria-live="polite">
           {priceText(cur, target.priceUsdc)}
         </span>
-        {cur?.kind === 'native' && <span className="font-mono text-[11px] text-faint">priced from Chainlink when the quote opens</span>}
+        {cur?.kind === 'native' && <span className="text-[12px] text-faint tabular-nums">priced from Chainlink when the quote opens</span>}
         <Can cat="billing" what="pay for plans">
           <button type="button" disabled={!o.checkout.enabled || !cur} onClick={() => checkout(target.id, assetId)} className={`${pillGold} px-5`}>
             {o.checkout.enabled ? `Pay on ${cur?.chain ?? '…'}` : 'Not on sale yet'}

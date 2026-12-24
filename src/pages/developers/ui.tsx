@@ -18,10 +18,14 @@ const ICON = 15
 
 export type SubTabItem<T extends string> = { id: T; label: string; icon: ReactNode; count?: number | null; dot?: boolean; /** A quota indicator (used of allowed): shown even at 0. */ keepZero?: boolean }
 
-/** Sticky tabs under the app header (56px). Arrow keys move between tabs; on a phone the row scrolls sideways
+/** The kit's tabs (gls-vtabs), sticky under the app header (48px). Arrow keys move between tabs; on a phone the row scrolls sideways
     inside itself, never the page. */
 export function SubTabs<T extends string>({ items, value, onChange, label, idBase }: { items: SubTabItem<T>[]; value: T; onChange: (t: T) => void; label: string; idBase: string }) {
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === ' ') {
+      e.preventDefault()
+      return (e.target as HTMLElement).click()
+    }
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
     e.preventDefault()
     const i = items.findIndex((t) => t.id === value)
@@ -30,30 +34,34 @@ export function SubTabs<T extends string>({ items, value, onChange, label, idBas
     onChange(items[next].id)
     ;(e.currentTarget.querySelector(`[data-sub="${items[next].id}"]`) as HTMLElement | null)?.focus()
   }
+  const page = PAGE_OF[idBase] ?? idBase
   return (
-    <div className="gl-head sticky top-14 z-20 -mx-6 border-b border-line bg-[rgba(6,5,13,.92)] px-6 backdrop-blur-md max-[480px]:-mx-4 max-[480px]:px-4 print:static" data-testid="sub-tabs">
-      <div role="tablist" aria-label={label} onKeyDown={onKey} className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+    <div className="sticky top-12 z-20 bg-bg print:static" data-testid="sub-tabs">
+      <div role="tablist" aria-label={label} onKeyDown={onKey} className="gls-vtabs">
         {items.map((t) => {
           const on = t.id === value
           return (
-            <button
+            <a
               key={t.id}
-              type="button"
+              href={`#${page}/${t.id}`}
               role="tab"
               id={`${idBase}-tab-${t.id}`}
               aria-selected={on}
               aria-controls={`${idBase}-panel`}
               tabIndex={on ? 0 : -1}
               data-sub={t.id}
-              onClick={() => onChange(t.id)}
-              className={`relative inline-flex min-h-11 shrink-0 items-center gap-[7px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${on ? 'text-ink' : 'text-dim hover:text-ink'}`}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+                e.preventDefault()
+                onChange(t.id)
+              }}
+              className={on ? 'gls-on' : ''}
             >
-              <span className={on ? 'text-gold' : ''}>{t.icon}</span>
+              <span className={`shrink-0 ${on ? 'text-gold' : ''}`}>{t.icon}</span>
               {t.label}
-              {t.count !== undefined && t.count !== null && (t.count !== 0 || t.keepZero) && <span className={`rounded-full px-[6px] font-mono text-[11px] leading-[18px] ${on ? 'bg-[rgba(0,210,255,.14)] text-gold' : 'bg-surface-deep text-faint'}`}>{t.count}</span>}
-              {t.dot && <span className="size-[6px] rounded-full bg-gold" aria-label="needs attention" />}
-              {on && <span className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-gold" style={{ animation: 'gl-fade .2s ease both' }} aria-hidden />}
-            </button>
+              {t.count !== undefined && t.count !== null && (t.count !== 0 || t.keepZero) && <span className={`rounded-full px-[7px] font-mono text-[11px] leading-[20px] ${on ? 'bg-[var(--color-wash)] text-gold' : 'bg-surface-deep text-faint'}`}>{t.count}</span>}
+              {t.dot && <span className="size-[6px] rounded-btn bg-gold" aria-label="needs attention" />}
+            </a>
           )
         })}
       </div>
@@ -61,10 +69,13 @@ export function SubTabs<T extends string>({ items, value, onChange, label, idBas
   )
 }
 
+/** The page a tab bar belongs to, where its id is not the page's hash. */
+const PAGE_OF: Record<string, string> = { ov: 'overview', 'ga-sub': 'analytics', sec: 'scans' }
+
 /** The panel a SubTabs bar controls (fades in on each switch). */
 export function SubPanel({ idBase, value, children }: { idBase: string; value: string; children: ReactNode }) {
   return (
-    <div key={value} id={`${idBase}-panel`} role="tabpanel" aria-labelledby={`${idBase}-tab-${value}`} className="flex min-w-0 flex-col gap-2" style={{ animation: 'gl-fade .25s ease both' }} data-sub-panel={value}>
+    <div key={value} id={`${idBase}-panel`} role="tabpanel" aria-labelledby={`${idBase}-tab-${value}`} className="flex min-w-0 flex-col gap-4" style={{ animation: 'gl-fade .25s ease both' }} data-sub-panel={value}>
       {children}
     </div>
   )
@@ -96,33 +107,33 @@ export function Stepper({ title, steps, children, testId = 'stepper', foldWhenDo
   const next = steps.find((s) => !s.done) ?? null
   if (!all && startFolded && !unfolded)
     return (
-      <section aria-label={title} className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] border border-line bg-surface px-3 py-[6px]" data-testid={testId} data-folded style={{ animation: 'gl-fade .3s ease both' }}>
+      <section aria-label={title} className="gls-pane flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 rounded-[12px] border border-line bg-surface px-4 py-3" data-testid={testId} data-folded style={{ animation: 'gl-fade .3s ease both' }}>
         <span className="text-[13px] font-semibold text-ink">{title}</span>
-        <span className="font-mono text-[11px] text-faint">
-          {done}/{steps.length}
+        <span className="text-[12px] tabular-nums text-faint">
+          {done} of {steps.length}
         </span>
         <span className="h-[4px] min-w-[60px] flex-[1_1_80px] overflow-hidden rounded-full bg-surface-deep" role="progressbar" aria-label={`${title} progress`} aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done}>
-          <span className="block h-full origin-left rounded-full bg-gold transition-[width] duration-700" style={{ width: `${(done / steps.length) * 100}%`, animation: 'gl-grow-x .7s cubic-bezier(.2,.8,.2,1) both' }} />
+          <span className="block h-full origin-left rounded-btn bg-gold transition-[width] duration-700" style={{ width: `${(done / steps.length) * 100}%`, animation: 'gl-grow-x .7s cubic-bezier(.2,.8,.2,1) both' }} />
         </span>
         {next && (
           <span className="min-w-0 truncate text-[12px] text-dim" data-testid={`${testId}-next`}>
             Next: <b className="font-medium text-ink">{next.label}</b>
           </span>
         )}
-        <button type="button" onClick={() => setUnfolded(true)} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-gold px-3 text-[13px] font-semibold text-bg transition-colors hover:bg-gold-hover" aria-expanded={false} data-testid={`${testId}-continue`}>
+        <button type="button" onClick={() => setUnfolded(true)} className="gls-btn gls-primary inline-flex min-h-11 items-center gap-1 rounded-btn bg-gold px-3 text-[13px] font-semibold text-bg transition-colors hover:bg-gold-hover" aria-expanded={false} data-testid={`${testId}-continue`}>
           Continue <ChevronDown size={13} aria-hidden />
         </button>
       </section>
     )
   if (all && foldWhenDone && !unfolded)
     return (
-      <section aria-label={title} className="flex min-h-9 items-center gap-3 rounded-[12px] border border-line bg-surface px-3 py-[6px]" data-testid={testId} data-folded style={{ animation: 'gl-fade .3s ease both' }}>
+      <section aria-label={title} className="gls-pane flex min-h-9 items-center gap-3 rounded-[12px] border border-line bg-surface px-4 py-1" data-testid={testId} data-folded style={{ animation: 'gl-fade .3s ease both' }}>
         <span className="grid size-5 shrink-0 place-items-center rounded-full bg-green text-bg" aria-hidden>
           <Check size={12} strokeWidth={3} />
         </span>
         <span className="text-[13px] font-medium text-ink">{title}</span>
-        <span className="font-mono text-[11px] text-faint">
-          {done}/{steps.length} done
+        <span className="text-[12px] tabular-nums text-faint">
+          {done} of {steps.length} done
         </span>
         <span className="h-[3px] min-w-[40px] flex-1 overflow-hidden rounded-full bg-surface-deep" role="progressbar" aria-label={`${title} progress`} aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done}>
           <span className="block h-full w-full origin-left rounded-full bg-green" style={{ animation: 'gl-grow-x .6s cubic-bezier(.2,.8,.2,1) both' }} />
@@ -134,13 +145,13 @@ export function Stepper({ title, steps, children, testId = 'stepper', foldWhenDo
     )
 
   return (
-    <section aria-labelledby={`${id}-t`} className="flex min-w-0 flex-col gap-3 rounded-card border border-line bg-surface p-3" data-testid={testId} style={{ animation: 'gl-fade .3s ease both' }}>
+    <section aria-labelledby={`${id}-t`} className="gls-pane flex min-w-0 flex-col gap-4 rounded-card border border-line bg-surface p-4" data-testid={testId} style={{ animation: 'gl-fade .3s ease both' }}>
       <div className="flex items-center gap-2">
         <h2 id={`${id}-t`} className="m-0 text-[14px] font-semibold text-ink">
           {title}
         </h2>
-        <span className="font-mono text-[11px] text-faint">
-          {done}/{steps.length}
+        <span className="text-[12px] tabular-nums text-faint">
+          {done} of {steps.length}
         </span>
         {(all || startFolded) && (
           <button type="button" onClick={() => setUnfolded(false)} className="ml-auto inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[12px] text-muted hover:text-ink" aria-expanded>
@@ -156,7 +167,7 @@ export function Stepper({ title, steps, children, testId = 'stepper', foldWhenDo
               <button type="button" onClick={() => setPicked(s.id)} aria-current={on ? 'step' : undefined} className="group flex min-h-11 min-w-0 flex-1 flex-col items-center gap-[6px] rounded-[10px] px-1 py-1 text-center">
                 <span className="flex w-full items-center">
                   <span className={`h-[2px] flex-1 rounded-full ${i === 0 ? 'opacity-0' : steps[i - 1].done ? 'bg-gold' : 'bg-line-strong'}`} aria-hidden />
-                  <span className={`relative grid size-7 shrink-0 place-items-center rounded-full border font-mono text-[12px] transition-colors ${s.done ? 'border-gold bg-gold text-bg' : on ? 'border-gold text-gold shadow-[0_0_0_4px_rgba(0,210,255,.12)]' : 'border-line-strong text-faint group-hover:border-line-hover'}`}>
+                  <span className={`relative grid size-7 shrink-0 place-items-center rounded-full border font-mono text-[12px] transition-colors ${s.done ? 'border-gold bg-gold text-bg' : on ? 'border-gold text-gold shadow-[0_0_0_4px_var(--color-wash,transparent)]' : 'border-line-strong text-faint group-hover:border-line-hover'}`}>
                     {s.done ? <Check key="c" size={14} strokeWidth={3} style={{ animation: 'gl-check-pop .45s cubic-bezier(.2,1.4,.4,1) both' }} aria-hidden /> : (s.icon ?? i + 1)}
                   </span>
                   <span className={`h-[2px] flex-1 rounded-full ${i === steps.length - 1 ? 'opacity-0' : s.done ? 'bg-gold' : 'bg-line-strong'}`} aria-hidden />
@@ -196,7 +207,7 @@ export function ProgressSteps({ steps, label, testId = 'progress-steps' }: { ste
             <span className="relative flex size-7 shrink-0 items-center justify-center">
               {active && <span aria-hidden className="absolute inset-0 rounded-full border border-gold-line animate-[gl-pulse-ring_1.6s_ease-out_infinite]" />}
               <span className={`grid size-7 place-items-center rounded-full border text-bg transition-colors duration-500 ${done ? 'border-success-line bg-green' : failed ? 'border-error-line bg-error' : active ? 'border-gold bg-gold' : 'border-line-strong bg-transparent'}`}>
-                {done ? <Check size={14} aria-hidden style={{ animation: 'gl-check-pop .45s cubic-bezier(.2,1.4,.4,1) both' }} /> : failed ? <X size={14} aria-hidden /> : active ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <span className="font-mono text-[11px] text-faint">{s.icon ?? i + 1}</span>}
+                {done ? <Check size={14} aria-hidden style={{ animation: 'gl-check-pop .45s cubic-bezier(.2,1.4,.4,1) both' }} /> : failed ? <X size={14} aria-hidden /> : active ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <span className="text-[12px] text-faint tabular-nums">{s.icon ?? i + 1}</span>}
               </span>
             </span>
             <span className={`min-w-0 truncate text-[13px] ${done || active ? 'text-ink' : failed ? 'text-error' : 'text-faint'} ${s.skipped ? 'line-through' : ''}`}>
@@ -241,7 +252,7 @@ export function InfoTip({ summary, children, className = '' }: { summary: ReactN
         <Info size={ICON} aria-hidden />
       </button>
       {open && (
-        <span id={id} role="note" className="absolute top-full left-0 z-30 mt-1 block w-[min(420px,calc(100vw-32px))] rounded-[12px] border border-line-strong bg-surface-deep p-3 text-[12px] leading-[1.55] whitespace-normal text-ink-2 shadow-[0_12px_32px_rgba(0,0,0,.5)]" style={{ animation: 'gl-fade .15s ease both' }}>
+        <span id={id} role="note" className="absolute top-full left-0 z-30 mt-1 block w-[min(420px,calc(100vw-32px))] rounded-[12px] border border-line-strong bg-surface-deep p-3 text-[12px] leading-[1.55] whitespace-normal text-ink-2 shadow-[var(--shadow-sheet,0_12px_32px_rgba(0,0,0,.5))]" style={{ animation: 'gl-fade .15s ease both' }}>
           {children}
         </span>
       )}
@@ -255,20 +266,20 @@ export function InfoTip({ summary, children, className = '' }: { summary: ReactN
 export function KpiRow({ children, label }: { children: ReactNode; label: string }) {
   return (
     <section aria-label={label} className="@container">
-      <div className="grid grid-cols-2 gap-2 @min-[640px]:grid-cols-4">{children}</div>
+      <div className="grid grid-cols-2 gap-3 @min-[640px]:grid-cols-4">{children}</div>
     </section>
   )
 }
 
 export function KpiTile({ label, icon, children, note, i = 0 }: { label: string; icon?: ReactNode; children: ReactNode; note?: ReactNode; i?: number }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-[12px] border border-line bg-surface px-3 py-[10px]" style={{ animation: `gl-rise .45s ${i * 0.05}s cubic-bezier(.2,.8,.2,1) both` }} data-tile={label}>
+    <div className="gls-pane flex min-w-0 flex-col gap-2 rounded-[12px] border border-line bg-surface p-4" style={{ animation: `gl-rise .45s ${i * 0.05}s cubic-bezier(.2,.8,.2,1) both` }} data-tile={label}>
       <span className="flex items-center gap-[6px] text-[12px] text-dim">
         {icon && <span className="shrink-0 text-gold">{icon}</span>}
         <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
       </span>
-      <span className="font-display text-[24px] leading-none font-bold text-ink">{children}</span>
-      {note && <span className="font-mono text-[11px] [overflow-wrap:anywhere] text-faint">{note}</span>}
+      <span className="font-mono text-[22px] leading-none font-semibold tracking-[-0.02em] text-ink">{children}</span>
+      {note && <span className="text-[12px] [overflow-wrap:anywhere] text-faint">{note}</span>}
     </div>
   )
 }
@@ -279,8 +290,8 @@ export function KpiTile({ label, icon, children, note, i = 0 }: { label: string;
 export function RefreshChip({ error, onRetry, className = '' }: { error: string | null; onRetry: () => void; className?: string }) {
   if (!error) return null
   return (
-    <button type="button" onClick={onRetry} title={`The last refresh failed: ${error}. Retrying on its own; press to retry now.`} className={`inline-flex min-h-7 relative after:absolute after:inset-x-0 after:-inset-y-[8px] items-center gap-[6px] rounded-full border border-[rgba(255,138,122,.35)] bg-[rgba(255,138,122,.06)] px-[10px] font-mono text-[11px] text-error transition-colors hover:border-error ${className}`} data-testid="refresh-chip" style={{ animation: 'gl-fade .2s ease both' }}>
-      <RefreshCw size={12} aria-hidden /> couldn&apos;t refresh · retry
+    <button type="button" onClick={onRetry} title={`The last refresh failed: ${error}. Retrying on its own; press to retry now.`} className={`inline-flex min-h-7 relative after:absolute after:inset-x-0 after:-inset-y-[8px] items-center gap-[6px] rounded-full border border-error/40 bg-error/10 px-[10px] text-[12px] text-error transition-colors hover:border-error ${className}`} data-testid="refresh-chip" style={{ animation: 'gl-fade .2s ease both' }}>
+      <RefreshCw size={12} aria-hidden /> Could not refresh. Retry
     </button>
   )
 }

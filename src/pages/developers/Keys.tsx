@@ -76,7 +76,7 @@ function KeyMenu({ k, onRename, onRotate, onRevoke }: { k: ApiKey; onRename: () 
       </button>
       {open &&
         createPortal(
-        <div ref={menu} role="menu" style={{ position: 'fixed', ...pos }} className={`z-40 flex w-[190px] animate-[gl-rise_.18s_ease_both] flex-col rounded-[10px] border border-line-strong bg-surface-deep p-1 shadow-[0_12px_32px_rgba(0,0,0,.5)]`}>
+        <div ref={menu} role="menu" style={{ position: 'fixed', ...pos }} className={`z-40 flex w-[190px] animate-[gl-rise_.18s_ease_both] flex-col rounded-[10px] border border-line-strong bg-surface-deep p-1 shadow-[var(--shadow-sheet)]`}>
           <button role="menuitem" type="button" className={item} onClick={() => (setOpen(false), onRename())}>
             <Pencil size={15} aria-hidden /> Rename
           </button>
@@ -164,7 +164,7 @@ function KeysPanel({ account, reload, creating, onCreateDone }: { account: Accou
 
   const colors = keyColors(account.keys)
   const colorOf = (k: ApiKey) => colors[k.id]
-  const th = 'py-2 pr-3 text-left font-mono text-[11px] font-medium tracking-[1px] text-faint'
+  const th = 'py-2 pr-3 text-left text-[12px] font-medium text-faint'
 
   return (
     <>
@@ -215,12 +215,12 @@ function KeysPanel({ account, reload, creating, onCreateDone }: { account: Accou
           <table className="w-full min-w-[760px] border-collapse text-[14px]">
             <thead>
               <tr className="border-b border-line">
-                <th className={th}>NAME</th>
-                <th className={th}>KEY</th>
-                <th className={th}>CREATED</th>
-                <th className={th}>LAST USED</th>
-                <th className={th}>REQUESTS · 7D</th>
-                <th className={th}>LIMIT</th>
+                <th className={th}>Name</th>
+                <th className={th}>Key</th>
+                <th className={th}>Created</th>
+                <th className={th}>Last used</th>
+                <th className={th}>Requests, 7 days</th>
+                <th className={th}>Limit</th>
                 <th className="py-2">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -233,34 +233,34 @@ function KeysPanel({ account, reload, creating, onCreateDone }: { account: Accou
                     <span className="flex items-center gap-2 font-medium">
                       <i className="inline-block size-[10px] shrink-0 rounded-[3px]" style={{ background: colorOf(k) }} aria-hidden />
                       {k.name}
-                      {k.scopes?.includes('ipfs:pin') && <span className="rounded-full border border-line px-2 py-[1px] font-mono text-[11px] text-muted" data-testid="key-scope-ipfs">ipfs:pin</span>}
+                      {k.scopes?.includes('ipfs:pin') && <span className="rounded-full border border-line px-2 py-[1px] text-[12px] text-muted tabular-nums" data-testid="key-scope-ipfs">ipfs:pin</span>}
                     </span>
                   </td>
                   <td className="py-3 pr-3">
                     <code className="rounded-[6px] bg-surface-deep px-2 py-1 font-mono text-[12.5px] text-ink-2">{k.prefix}…</code>
                   </td>
-                  <td className="py-3 pr-3 font-mono text-[12px] text-muted">
+                  <td className="py-3 pr-3 text-[12px] text-muted tabular-nums">
                     {fmtDate(k.createdAt)}
                     {k.rotatedAt && <span className="block text-faint">rotated {ago(k.rotatedAt)}</span>}
                   </td>
-                  <td className="py-3 pr-3 font-mono text-[12px] text-muted" title={k.lastUsed ? new Date(k.lastUsed).toLocaleString() : 'No request with this key yet'}>
+                  <td className="py-3 pr-3 text-[12px] text-muted tabular-nums" title={k.lastUsed ? new Date(k.lastUsed).toLocaleString() : 'No request with this key yet'}>
                     {k.lastUsed ? ago(k.lastUsed) : 'not used yet'}
                   </td>
                   <td className="py-3 pr-3">
                     {perKey ? (
-                      <span className="flex items-center gap-3 font-mono text-[12px] text-ink-2" data-testid="key-spark">
+                      <span className="flex items-center gap-3 text-[12px] text-ink-2 tabular-nums" data-testid="key-spark">
                         {perKey[k.id]?.total ? <KeySpark values={perKey[k.id]?.spark ?? []} labels={perKey[k.id]?.labels} color={colorOf(k)} label={`${k.name}: ${fmt(perKey[k.id]?.total ?? 0)} requests in 7 days`} /> : <GhostSpark color={colorOf(k)} w={96} />}
                         {fmt(perKey[k.id]?.total ?? 0)}
                       </span>
                     ) : week.state === 'error' ? (
-                      <span className="font-mono text-[12px] text-error" title={week.message}>
+                      <span className="text-[12px] text-error tabular-nums" title={week.message}>
                         unreadable
                       </span>
                     ) : (
                       <Skeleton h={18} w={96} />
                     )}
                   </td>
-                  <td className="py-3 pr-3 font-mono text-[12px] text-muted">{fmt(k.limit)}/min</td>
+                  <td className="py-3 pr-3 text-[12px] text-muted tabular-nums">{fmt(k.limit)}/min</td>
                   <td className="py-3 text-right">
                     <Can cat="keys" what="change keys" hide>
                       <KeyMenu
@@ -286,7 +286,7 @@ function KeysPanel({ account, reload, creating, onCreateDone }: { account: Accou
           Never put a key in browser code: anyone can read it there. The full key is shown once when it is created or rotated; we keep only a hash of it.
         </InfoTip>
         <Can cat="keys" what="link keys" hide>
-          <button type="button" onClick={() => setDialog({ kind: 'link' })} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-mono text-[12px] text-muted hover:text-ink">
+          <button type="button" onClick={() => setDialog({ kind: 'link' })} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-[12px] text-muted tabular-nums hover:text-ink">
             <Link2 size={14} aria-hidden /> Have a key from the old request form? Link it
           </button>
         </Can>
@@ -297,7 +297,7 @@ function KeysPanel({ account, reload, creating, onCreateDone }: { account: Accou
         <div className="flex flex-col gap-2 border-t border-line pt-3">
           <button type="button" onClick={() => setShowRevoked((s) => !s)} aria-expanded={showRevoked} className="inline-flex min-h-11 items-center justify-between gap-3 text-left text-[14px] text-muted hover:text-ink">
             <span>Revoked keys ({revoked.length})</span>
-            <span className="font-mono text-[12px] text-faint">{showRevoked ? 'Hide' : 'Show'}</span>
+            <span className="text-[12px] text-faint tabular-nums">{showRevoked ? 'Hide' : 'Show'}</span>
           </button>
           {showRevoked && (
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -306,7 +306,7 @@ function KeysPanel({ account, reload, creating, onCreateDone }: { account: Accou
                   <span className="text-[14px]">
                     {k.name} <code className="ml-2 font-mono text-[12px] text-faint">{k.prefix}…</code>
                   </span>
-                  <span className="font-mono text-[12px] text-faint">revoked {fmtDate(k.revokedAt)}</span>
+                  <span className="text-[12px] text-faint tabular-nums">revoked {fmtDate(k.revokedAt)}</span>
                 </li>
               ))}
             </ul>
@@ -389,12 +389,12 @@ function KeysPanel({ account, reload, creating, onCreateDone }: { account: Accou
       <Dialog open={dialog?.kind === 'secret'} onClose={close} title={dialog?.kind === 'secret' && dialog.rotated ? 'Your new secret' : 'Your new key'} dismissable={false}>
         {dialog?.kind === 'secret' ? (
           <div className="flex flex-col gap-4">
-            <p className="m-0 flex items-start gap-3 rounded-[10px] border border-gold-line bg-[rgba(0,210,255,.06)] px-4 py-3 text-[14px] leading-[1.55] text-ink-2">
+            <p className="m-0 flex items-start gap-3 rounded-[10px] border border-gold-line bg-[var(--color-wash)] px-4 py-3 text-[14px] leading-[1.55] text-ink-2">
               <AlertTriangle size={18} className="mt-[2px] shrink-0 text-gold" aria-hidden />
               Copy it now. This is the only time the full key is shown: we store only a hash, so it cannot be shown again. Lost it? Rotate the key.
             </p>
             <div className="flex flex-col gap-2">
-              <span className="font-mono text-[11px] tracking-[1px] text-faint">{dialog.key.name.toUpperCase()}</span>
+              <span className="text-[12px] text-faint">{dialog.key.name.toUpperCase()}</span>
               <div className="flex items-center gap-2 rounded-[10px] border border-gold-line bg-bg py-1 pr-1 pl-3">
                 <code className="min-w-0 flex-1 font-mono text-[13px] break-all text-gold" data-testid="new-secret">
                   {dialog.secret}
@@ -500,7 +500,7 @@ function Requests({ account }: { account: Account }) {
     p.reload().then(() => setBusy(false))
   }
   const colors = keyColors(account.keys)
-  const colorOfId = (id: string) => colors[id] ?? '#9398b5'
+  const colorOfId = (id: string) => colors[id] ?? '#9CA6BC'
   return (
     <section id="requests" className={`${panel} scroll-mt-24`} style={rise(1)} aria-labelledby="req-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -531,12 +531,12 @@ function Requests({ account }: { account: Account }) {
         <div className="-mx-4 overflow-x-auto px-4">
           <table className="w-full min-w-[620px] border-collapse text-[13px]">
             <thead>
-              <tr className="border-b border-line text-left font-mono text-[11px] tracking-[1px] text-faint">
-                <th className="py-2 pr-3 font-medium">TIME</th>
-                <th className="py-2 pr-3 font-medium">REQUEST</th>
-                <th className="py-2 pr-3 font-medium">KEY</th>
-                <th className="py-2 pr-3 font-medium">STATUS</th>
-                <th className="py-2 text-right font-medium">LATENCY</th>
+              <tr className="border-b border-line text-left text-[12px] text-faint">
+                <th className="py-2 pr-3 font-medium">Time</th>
+                <th className="py-2 pr-3 font-medium">Request</th>
+                <th className="py-2 pr-3 font-medium">Key</th>
+                <th className="py-2 pr-3 font-medium">Status</th>
+                <th className="py-2 text-right font-medium">Latency</th>
               </tr>
             </thead>
             <tbody className="font-mono">
@@ -640,7 +640,7 @@ function Quickstart({ account }: { account: Account }) {
       {endpoints.map((e) => (
         <div key={e.path} className="flex min-w-0 flex-col gap-2">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <KitPill tone="ok">GET</KitPill>
+            <KitPill tone="ok">Get</KitPill>
             <code className="font-mono text-[13px] break-all text-ink">{e.path}</code>
             <span className="text-[13px] text-faint">{e.note}</span>
           </div>
@@ -681,7 +681,7 @@ export function KeysTab({ account, reload, creating, onCreateDone, section }: { 
   const called = account.keys.some((k) => !!k.lastUsed)
   const first = live[0]
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-5">
       <ServiceHeader icon={KeyRound} title="API keys" desc="Keys for the Gully Labs API, how much each one is used, and the quickstart to make a first call." status={{ tone: live.length ? 'live' : 'idle', text: live.length ? `${live.length} live key${live.length === 1 ? '' : 's'}` : 'no key yet' }} docs={docsPage('api-keys')} />
       <Stepper
         title="Set up the API"
@@ -719,7 +719,7 @@ export function KeysTab({ account, reload, creating, onCreateDone, section }: { 
               <button type="button" onClick={() => setSub('quickstart')} className={`${pillSm} min-h-11`}>
                 <Code2 size={14} aria-hidden /> Quickstart
               </button>
-              <span className="w-full font-mono text-[11px] text-faint">Done as soon as the server sees a request with one of your keys.</span>
+              <span className="w-full text-[12px] text-faint tabular-nums">Done as soon as the server sees a request with one of your keys.</span>
             </div>
           )
         }

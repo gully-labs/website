@@ -85,7 +85,7 @@ function EventDays({ monitors, now }: { monitors: Monitor[]; now: number }) {
   // The legend is HTML (token colours, 11 px text), not the chart's own.
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex justify-end gap-4 font-mono text-[11px] text-muted" aria-hidden>
+      <div className="flex justify-end gap-4 text-[12px] text-muted tabular-nums" aria-hidden>
         {[
           ['Privileged changes', C.gold],
           ['Outflows', PALETTE[1]],
@@ -256,7 +256,7 @@ function MonitorCard({ m, act, busy, i }: { m: Monitor; act: (m: Monitor, op: st
           </div>
         </dl>
       )}
-      <div className="flex flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-5">
         <span className={label}>Seen on it</span>
         {m.events.length === 0 ? (
           <span className="text-[13px] text-faint">Nothing yet. Owner, admin, role, upgrade, pause, Safe signer changes and large outflows show here and are sent to you.</span>
@@ -265,7 +265,7 @@ function MonitorCard({ m, act, busy, i }: { m: Monitor; act: (m: Monitor, op: st
             {m.events.slice(0, 20).map((e) => (
               <li key={e.key} className="flex flex-col gap-[2px] text-[13px]">
                 <span className="text-ink-2">{e.text.replace(/ · https?:\/\/\S+$/, '')}</span>
-                <span className="flex items-center gap-3 font-mono text-[11px] text-faint">
+                <span className="flex items-center gap-3 text-[12px] text-faint tabular-nums">
                   {ago(e.at)}
                   <ExtLink href={e.link} className="inline-flex items-center gap-1 text-gold">
                     {e.txHash ? 'Transaction' : 'Contract'}

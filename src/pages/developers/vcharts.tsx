@@ -25,13 +25,13 @@ export function EmptyChart({ height, title, children }: { height: number; title:
     <div className="relative flex flex-col items-center justify-center gap-1 overflow-hidden rounded-[10px] border border-dashed border-line-strong px-4 text-center" style={{ height }} data-testid="empty-chart">
       <span className="flex items-center gap-2">
         <span className="relative grid size-3 shrink-0 place-items-center" aria-hidden>
-          <span className="absolute size-3 rounded-full bg-gold/40" style={{ animation: 'gl-live-pulse 2.4s ease-out infinite' }} />
-          <span className="size-[7px] rounded-full bg-gold" />
+          <span className="absolute size-3 rounded-btn bg-gold/40" style={{ animation: 'gl-live-pulse 2.4s ease-out infinite' }} />
+          <span className="size-[7px] rounded-btn bg-gold" />
         </span>
-        <span className="font-mono text-[12px] text-faint">{title}</span>
+        <span className="text-[12px] text-faint tabular-nums">{title}</span>
       </span>
       {children && <span className="max-w-[320px] text-[12px] leading-[1.5] text-dim">{children}</span>}
-      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(0,210,255,.5),transparent)]" style={{ animation: 'gl-scan 3.2s linear infinite' }} />
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,var(--color-wash),transparent)]" style={{ animation: 'gl-scan 3.2s linear infinite' }} />
     </div>
   )
 }
@@ -100,7 +100,7 @@ export function RequestsChart({ usage, series, height = 260 }: { usage: UsageV2;
     <EChart option={option} height={height} skeleton="line" steps={{ count: grouped.length }} label={empty ? 'No requests in this range yet.' : `${fmt(sum)} requests in this range, stacked by key${usage.previous ? `; previous period ${fmt(usage.previous.total)}` : ''}. Focus and use the arrow keys to read each bucket.`}>
       {empty && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="rounded-[8px] border border-line bg-surface-deep px-3 py-2 font-mono text-[12px] text-faint">No requests in this range yet</span>
+          <span className="rounded-[8px] border border-line bg-surface-deep px-3 py-2 text-[12px] text-faint tabular-nums">No requests in this range yet</span>
         </div>
       )}
     </EChart>
@@ -110,10 +110,10 @@ export function RequestsChart({ usage, series, height = 260 }: { usage: UsageV2;
 /* -------------------------------------------------------- status donut --- */
 
 const STATUS = [
-  { k: 'ok', name: '2xx–3xx OK', color: '#3ddc97' },
-  { k: 'client', name: '4xx client', color: '#6f8ddf' },
+  { k: 'ok', name: '2xx–3xx OK', color: '#2FD39A' },
+  { k: 'client', name: '4xx client', color: '#6F8DDF' },
   { k: 'limited', name: '429 limited', color: LIMITED_COLOR },
-  { k: 'server', name: '5xx server', color: '#9578e8' },
+  { k: 'server', name: '5xx server', color: '#E24D8B' },
 ] as const
 
 export function StatusDonut({ byStatus, height = 180 }: { byStatus: UsageV2['byStatus']; height?: number }) {
@@ -137,7 +137,7 @@ export function StatusDonut({ byStatus, height = 180 }: { byStatus: UsageV2['byS
       <div className="relative" style={{ width: height, height }}>
         <EChart option={option} height={height} skeleton="ring" label={`Answers by status: ${STATUS.map((s) => `${s.name} ${fmt(byStatus[s.k])}`).join(', ')}.`}>
           <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            <AnimatedNumber value={total} format={NF.int} countUp className="font-display text-[26px] leading-none font-bold" />
+            <AnimatedNumber value={total} format={NF.int} countUp className="font-mono text-[26px] leading-none font-semibold tracking-[-0.02em]" />
             <span className="text-[11px] text-dim">answers</span>
           </span>
         </EChart>
@@ -223,7 +223,7 @@ export function AlertTimeline({ alerts, nameOf }: { alerts: GapAlert[]; nameOf: 
       })
     const tip = (p: { data: { d: GapAlert['deliveries'][number]; value: [number, number] } }) => {
       const d = p.data.d
-      return tipHtml({ title: new Date(d.at).toLocaleString('en-US', { timeZone: TZ, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }), rows: [{ name: names[p.data.value[1]] ?? '', value: d.test ? 'test' : d.ok ? 'delivered' : 'failed', valueColor: d.ok ? '#3ddc97' : LIMITED_COLOR }, { name: 'channel', value: `${d.channel}${d.status ? ` · ${d.status}` : ''}` }], note: d.error ?? (d.events.length ? d.events.map((e) => e.split(':')[1] ?? e).join(', ') : undefined) })
+      return tipHtml({ title: new Date(d.at).toLocaleString('en-US', { timeZone: TZ, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }), rows: [{ name: names[p.data.value[1]] ?? '', value: d.test ? 'test' : d.ok ? 'delivered' : 'failed', valueColor: d.ok ? '#2FD39A' : LIMITED_COLOR }, { name: 'channel', value: `${d.channel}${d.status ? ` · ${d.status}` : ''}` }], note: d.error ?? (d.events.length ? d.events.map((e) => e.split(':')[1] ?? e).join(', ') : undefined) })
     }
     const scatter = (id: string, name: string, color: string, data: unknown[], hollow = false) => ({
       id,
@@ -243,7 +243,7 @@ export function AlertTimeline({ alerts, nameOf }: { alerts: GapAlert[]; nameOf: 
       xAxis: { type: 'time', axisLabel: { hideOverlap: true }, splitLine: { show: true, lineStyle: { color: C.grid } } },
       yAxis: { type: 'category', data: names, inverse: true, axisLabel: { color: C.muted, width: 120, overflow: 'truncate' }, splitLine: { show: true, lineStyle: { color: C.grid } } },
       tooltip: itemTooltip(tip),
-      series: [scatter('ok', 'delivered', '#3ddc97', pts((d) => !d.test && d.ok)), scatter('fail', 'failed', LIMITED_COLOR, pts((d) => !d.test && !d.ok)), scatter('test', 'test', C.dim, pts((d) => d.test), true)],
+      series: [scatter('ok', 'delivered', '#2FD39A', pts((d) => !d.test && d.ok)), scatter('fail', 'failed', LIMITED_COLOR, pts((d) => !d.test && !d.ok)), scatter('test', 'test', C.dim, pts((d) => d.test), true)],
     }
   }, [withLog, nameOf])
   if (!withLog.length) return <EmptyChart height={140} title="No deliveries yet: firings and tests appear here as they happen" />
@@ -281,7 +281,7 @@ export function QuotaRing({ slices, quota, size = 150, caption }: { slices: Ring
       <div className="relative" style={{ width: size, height: size }}>
         <EChart option={option} height={size} skeleton="ring" label={`${caption}: ${fmt(used)} of ${fmt(quota)} events (${pct === null ? 'unknown' : `${pct.toFixed(1)}%`}).`}>
           <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            <AnimatedNumber value={pct === null ? null : Math.min(999, pct)} format={{ maximumFractionDigits: pct !== null && pct < 10 ? 1 : 0 }} suffix="%" countUp className={`font-display text-[24px] leading-none font-bold ${pct !== null && pct >= 100 ? 'text-error' : ''}`} />
+            <AnimatedNumber value={pct === null ? null : Math.min(999, pct)} format={{ maximumFractionDigits: pct !== null && pct < 10 ? 1 : 0 }} suffix="%" countUp className={`font-mono text-[24px] leading-none font-semibold tracking-[-0.02em] ${pct !== null && pct >= 100 ? 'text-error' : ''}`} />
             <span className="text-[11px] text-dim">of quota</span>
           </span>
         </EChart>
@@ -289,7 +289,7 @@ export function QuotaRing({ slices, quota, size = 150, caption }: { slices: Ring
       <span className="max-w-[160px] truncate text-center text-[12px] text-muted" title={caption}>
         {caption}
       </span>
-      <span className="font-mono text-[11px] text-faint">
+      <span className="text-[12px] text-faint tabular-nums">
         {compact(used)} / {compact(quota)}
       </span>
     </div>
@@ -363,11 +363,11 @@ export function LiveMarker({ text, height = 64 }: { text: string; height?: numbe
   return (
     <div className="relative flex items-center gap-3 overflow-hidden rounded-[10px] border border-dashed border-line-strong px-3" style={{ height }}>
       <span className="relative grid size-3 shrink-0 place-items-center" aria-hidden>
-        <span className="absolute size-3 rounded-full bg-gold/40" style={{ animation: 'gl-live-pulse 2.4s ease-out infinite' }} />
-        <span className="size-[7px] rounded-full bg-gold" />
+        <span className="absolute size-3 rounded-btn bg-gold/40" style={{ animation: 'gl-live-pulse 2.4s ease-out infinite' }} />
+        <span className="size-[7px] rounded-btn bg-gold" />
       </span>
-      <span className="font-mono text-[11px] text-faint">{text}</span>
-      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(0,210,255,.5),transparent)]" style={{ animation: 'gl-scan 3.2s linear infinite' }} />
+      <span className="text-[12px] text-faint tabular-nums">{text}</span>
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,var(--color-wash),transparent)]" style={{ animation: 'gl-scan 3.2s linear infinite' }} />
     </div>
   )
 }

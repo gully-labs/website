@@ -8,7 +8,7 @@ import type { Offer, PayAsset, Quote, Result } from './api'
 import { defaultAsset, priceText } from './helpers'
 import { chip, pillGold } from './styles'
 
-/* Gully Pay in the console's language: chain chips, asset chips and the price, then the live quote
+/* Tendra in the console's language: chain chips, asset chips and the price, then the live quote
    (components/pay/QuotePay: exact amount, treasury, pay with the connected wallet or paste the hash,
    confirmations). Chains and assets come from GET /api/plans; a stablecoin costs the plan's USD
    price, a chain's own coin is priced from Chainlink when the quote opens. */
@@ -114,7 +114,7 @@ export function PayFlow({
           <span className="text-[14px] text-muted">
             Paying with <b className="font-medium text-ink">{cur.symbol}</b> on <b className="font-medium text-ink">{cur.chain}</b>
           </span>
-          <button type="button" onClick={() => setQuoting(false)} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-mono text-[12px] text-muted hover:text-ink">
+          <button type="button" onClick={() => setQuoting(false)} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-[12px] text-muted tabular-nums hover:text-ink">
             <ArrowLeft size={14} aria-hidden /> Change chain or asset
           </button>
         </div>
@@ -128,10 +128,10 @@ export function PayFlow({
         <ChainAssetChips assets={offer.assets} value={asset} onChange={setAsset} />
       </div>
       <div className="flex flex-[1_1_220px] flex-col items-end gap-2 max-[600px]:items-stretch">
-        <span className="font-display text-[32px] leading-none font-bold" aria-live="polite">
+        <span className="font-mono text-[26px] leading-none font-semibold tracking-[-0.02em]" aria-live="polite">
           {priceText(cur, usd)}
         </span>
-        {cur?.kind === 'native' && <span className="text-right font-mono text-[11px] text-faint">priced from Chainlink when the quote opens</span>}
+        {cur?.kind === 'native' && <span className="text-right text-[12px] text-faint tabular-nums">priced from Chainlink when the quote opens</span>}
         <button type="button" disabled={!cur || !offer.checkout.enabled} onClick={() => setQuoting(true)} className={`${pillGold} px-5`}>
           {offer.checkout.enabled ? `Pay on ${cur?.chain ?? '…'}` : 'Not on sale yet'}
         </button>

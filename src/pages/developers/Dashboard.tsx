@@ -1,6 +1,6 @@
-import { ArrowUpRight, ShieldCheck, Store } from 'lucide-react'
+import { ArrowUpRight, ShieldCheck, Store, type LucideIcon } from 'lucide-react'
 import { securityPrimary } from '../../site-host'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ActivityTab } from './Activity'
 import { AnalyticsPanel } from './Analytics'
 import { type Account, type PlanId } from './api'
@@ -37,18 +37,17 @@ import { pillSm } from './styles'
    #score, #widgets, #telegram) go to the page on the web where the feature lives now; a product hash (#chain, #pay,
    #rpc, #holders, #security, #studio, and the old #chains/launch, #chain-kit, #deepcore) goes to the product's own
    app. What was built here before the products moved stays reachable by hash, without a sidebar entry: a merchant
-   store (#merchant, from Gully Pay; Billing points at it) and, once Gully Security is its own app
+   store (#merchant, from Tendra; Billing points at it) and, once Gully Security is its own app
    (SECURITY_PRIMARY), the scans and monitors made here (#scans). */
 
 export type Tab = SidebarTab | 'merchant' | 'scans'
 
-const ICON = 16
-const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
+const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   // The sidebar's ten pages, in order (services/nav.ts SIDEBAR) ...
-  ...SIDEBAR.map((s) => ({ id: s.id, label: s.label, icon: <s.icon size={ICON} aria-hidden /> })),
-  // ... and the two pages without a sidebar entry: what Gully Pay and Gully Security left behind.
-  { id: 'merchant', label: 'Merchant store', icon: <Store size={ICON} aria-hidden /> },
-  { id: 'scans', label: 'Security scans', icon: <ShieldCheck size={ICON} aria-hidden /> },
+  ...SIDEBAR.map((s) => ({ id: s.id, label: s.label, icon: s.icon })),
+  // ... and the two pages without a sidebar entry: what Tendra and Gully Security left behind.
+  { id: 'merchant', label: 'Merchant store', icon: Store },
+  { id: 'scans', label: 'Security scans', icon: ShieldCheck },
 ]
 const SIDEBAR_IDS = new Set<string>(SIDEBAR.map((s) => s.id))
 // Old hashes: Keys and Settings sections, Security's sections, and the Gully Chain features that moved to gullychain.xyz.
@@ -56,7 +55,7 @@ const LEGACY: Record<string, AppTab> = { quickstart: 'keys', requests: 'keys', w
 
 /** Every page: the tabs above plus the hashes that leave (services/nav.ts) and the old Zayden page. */
 type AppTab = Tab | RemovedTab | HandoffTab | typeof AI_TAB.id
-const ALL_TABS: { id: AppTab; label: string; icon: ReactNode }[] = [...TABS, ...[...REMOVED_TABS, AI_TAB, ...HANDOFF_TABS].map((s) => ({ id: s.id, label: s.label, icon: <s.icon size={ICON} aria-hidden /> }))]
+const ALL_TABS: { id: AppTab; label: string; icon: LucideIcon }[] = [...TABS, ...[...REMOVED_TABS, AI_TAB, ...HANDOFF_TABS].map((s) => ({ id: s.id, label: s.label, icon: s.icon }))]
 
 type View = { tab: AppTab; section: string | null; receipt: string | null; invite: string | null }
 
@@ -147,7 +146,7 @@ export function Dashboard({ account, reload, onSignOut }: { account: Account; re
   const liveKeys = account.keys.filter((k) => !k.revokedAt).length
   // The sidebar: the ten pages as one flat list (Keys carries its live-key count).
   const items: NavItem<AppTab>[] = useMemo(
-    () => ALL_TABS.filter((t) => SIDEBAR_IDS.has(t.id)).map((t) => (t.id === 'keys' && liveKeys > 0 ? { ...t, badge: <span className="rounded-full bg-surface-deep px-[6px] font-mono text-[11px] text-faint">{liveKeys}</span> } : t)),
+    () => ALL_TABS.filter((t) => SIDEBAR_IDS.has(t.id)).map((t) => (t.id === 'keys' ? { ...t, count: liveKeys } : t)),
     [liveKeys],
   )
   const page = ALL_TABS.find((t) => t.id === tab)?.label ?? 'Overview'
@@ -164,14 +163,27 @@ export function Dashboard({ account, reload, onSignOut }: { account: Account; re
   const leaving = (isRemovedTab(tab) || (isHandoffTab(tab) && !(tab === 'security' && !securityPrimary()))) && redirectFor(tab) !== null
   const wsKey = me?.active.id ?? account.address
   return (
-    <AppShell items={items} current={tab} go={goTab} account={account} pageLabel={page} wallet={wallet} onSignOut={onSignOut}>
+    <AppShell
+      items={items}
+      current={tab}
+      go={goTab}
+      account={account}
+      pageLabel={page}
+      wallet={wallet}
+      onSignOut={onSignOut}
+      onPlan={() => go('billing')}
+      onNewKey={() => {
+        setNewKey(true)
+        go('keys')
+      }}
+    >
       {view.invite && (
-        <div className="mx-auto w-full max-w-[1240px] px-6 pt-5 max-[480px]:px-4">
+        <div className="px-4 pt-4 min-[1100px]:px-8">
           <InviteLanding token={view.invite} signedIn onDone={reread} />
         </div>
       )}
 
-      <main key={`${wsKey}:${tab}`} id={`panel-${tab}`} aria-label={page} tabIndex={-1} data-focus-fallback data-testid="app-page" data-page={tab} className="mx-auto min-h-[60vh] w-full max-w-[1240px] animate-[gl-rise_.3s_cubic-bezier(.2,.8,.2,1)_both] px-6 pt-3 pb-6 outline-none max-[480px]:px-4">
+      <main key={`${wsKey}:${tab}`} id={`panel-${tab}`} aria-label={page} tabIndex={-1} data-focus-fallback data-testid="app-page" data-page={tab} className="gls-page min-h-[60vh] w-full max-w-[1480px] flex-1 grid-cols-[minmax(0,1fr)] animate-[gl-rise_.3s_cubic-bezier(.2,.8,.2,1)_both] outline-none">
         {tab === 'overview' && (
           <Overview
             account={account}

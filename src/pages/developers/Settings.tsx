@@ -107,7 +107,7 @@ function PrivacyCard() {
         </div>
       </div>
       <p className="m-0 text-[14px] leading-[1.6] text-ink-2">
-        The privacy policy lists what the app, Zayden, Gully Analytics, the Telegram bot and Gully Pay collect, who else sees it and how long it is kept. To see, export or delete your data, email team@gullylabs.xyz.
+        The privacy policy lists what the app, Zayden, Gully Analytics, the Telegram bot and Tendra collect, who else sees it and how long it is kept. To see, export or delete your data, email team@gullylabs.xyz.
       </p>
       <ExtLink href={site('/privacy')} className={`${pillSm} self-start`}>
         Privacy policy <ExternalLink size={12} aria-hidden />
@@ -343,8 +343,8 @@ function SessionsCard() {
               height={110}
               label={`Sign-ins per day over the last 30 days: ${list.length} live sessions.`}
               kinds={[
-                { id: 'in', name: 'signed in', color: '#6f8ddf' },
-                { id: 'seen', name: 'last seen', color: '#6f8ddf' },
+                { id: 'in', name: 'signed in', color: '#6F8DDF' },
+                { id: 'seen', name: 'last seen', color: '#6F8DDF' },
               ]}
               days={lastDaysPT(30).map(({ key, label }) => {
                 return {
@@ -362,9 +362,9 @@ function SessionsCard() {
               <span className="flex min-w-0 flex-[1_1_220px] flex-col">
                 <span className="flex items-center gap-2">
                   <b className="font-semibold">{s.device}</b>
-                  {s.current && <span className="rounded-full bg-gold px-2 py-[1px] font-mono text-[11px] font-semibold text-bg">THIS BROWSER</span>}
+                  {s.current && <span className="rounded-btn bg-gold px-2 py-[1px] font-mono text-[11px] font-semibold text-bg">This browser</span>}
                 </span>
-                <span className="font-mono text-[11px] text-dim">
+                <span className="text-[12px] text-dim tabular-nums">
                   signed in {fmtDateTime(s.createdAt)} · last seen {ago(s.lastSeenAt)} · ends {fmtDateTime(s.expiresAt)}
                 </span>
               </span>

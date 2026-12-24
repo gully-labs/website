@@ -6,7 +6,7 @@ import { api, type BillingView, type Payment } from './api'
 import { fmtDateTime, usePortal } from './portal'
 import { ExtLink } from './ExtLink'
 
-/* A printable receipt for one plan payment (#receipt=<chainId>:<txHash>), in the style of the Gully Pay
+/* A printable receipt for one plan payment (#receipt=<chainId>:<txHash>), in the style of the Tendra
    receipt (src/pages/pay/Receipt.tsx): black on white, one page, no console chrome when printed. The
    payment comes from GET /api/developer/billing (verified on chain by the server); the "billed to"
    block is the active workspace and its company details (Settings → Company). */
@@ -85,14 +85,14 @@ export function PortalReceipt({ id, onBack }: { id: string; onBack: () => void }
             </header>
             <div className="grid grid-cols-2 gap-6 max-[600px]:grid-cols-1">
               <div className="flex flex-col gap-1">
-                <span className="font-mono text-[11px] tracking-[1px] text-[#6b7090]">BILLED TO</span>
+                <span className="font-mono text-[11px] tracking-[1px] text-[#6b7090]">Billed to</span>
                 <span className="text-[16px] font-semibold">{c?.name ?? me?.active.name ?? 'Workspace'}</span>
                 {c?.address && <span className="text-[14px] whitespace-pre-line text-[#34305a]">{c.address}</span>}
                 {c?.taxId && <span className="font-mono text-[13px] text-[#34305a]">Tax ID {c.taxId}</span>}
                 <span className="font-mono text-[12px] break-all text-[#6b7090]">workspace {me?.active.name} · owner {me?.active.owner}</span>
               </div>
               <div className="flex flex-col gap-1">
-                <span className="font-mono text-[11px] tracking-[1px] text-[#6b7090]">FROM</span>
+                <span className="font-mono text-[11px] tracking-[1px] text-[#6b7090]">From</span>
                 <span className="text-[16px] font-semibold">Gully Labs</span>
                 <span className="inline-flex items-center gap-2 text-[13px] text-[#34305a]">
                   <ChainLogo chain={s.p.chain} size={16} decorative /> paid on {s.p.chain}
@@ -102,14 +102,14 @@ export function PortalReceipt({ id, onBack }: { id: string; onBack: () => void }
             </div>
             <div className="flex flex-wrap items-end justify-between gap-4 border-y border-[#0c0f16] py-5">
               <div className="flex min-w-0 flex-col gap-1">
-                <span className="font-mono text-[11px] tracking-[1px] text-[#6b7090]">FOR</span>
+                <span className="font-mono text-[11px] tracking-[1px] text-[#6b7090]">For</span>
                 <span className="text-[20px] font-semibold break-words capitalize">{s.p.plan ?? s.p.kind} plan</span>
                 <span className="text-[14px] text-[#34305a]">
                   {fmtDateTime(s.p.periodStart)} – {fmtDateTime(s.p.expiresAt)}
                 </span>
               </div>
               <div className="flex flex-col items-end gap-1 max-[600px]:items-start">
-                <span className="rounded-full border-2 border-[#1f6b4f] px-3 py-[2px] font-mono text-[12px] font-semibold tracking-[1px] text-[#1f6b4f]">PAID IN FULL</span>
+                <span className="rounded-full border-2 border-[#1f6b4f] px-3 py-[2px] font-mono text-[12px] font-semibold tracking-[1px] text-[#1f6b4f]">Paid in full</span>
                 <span className="font-display text-[36px] leading-none font-extrabold">{s.p.usd ? `${s.p.usd} USD` : `${s.p.amount} ${s.p.symbol}`}</span>
               </div>
             </div>

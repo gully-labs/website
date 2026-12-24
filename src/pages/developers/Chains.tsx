@@ -12,7 +12,7 @@ import { hasGullySession, TALK_TO_US, usd, type Offer, type Order, type OrderSta
 import { api } from './api'
 
 /* Chains (app.gullylabs.xyz/#chains): the chains this account ordered from Gully Labs (Create a chain, /create-chain:
-   an Arbitrum Orbit L2/L3 set up by a person at Gully Labs, paid through Gully Pay), each with its status, and the
+   an Arbitrum Orbit L2/L3 set up by a person at Gully Labs, paid through Tendra), each with its status, and the
    offer as the server states it (GET /api/chain-orders/offer: free testnet days, add-ons, whether mainnet is open).
    Orders belong to an Oriden sign-in (server/chain-orders.mjs): a workspace signed in with a wallet alone sees that
    said plainly, with the way to the order flow (which signs in with Oriden itself). Nothing here is priced or
@@ -25,7 +25,7 @@ function stages(o: Order): ProgressStep[] {
   const at = RANK[o.status]
   const first = o.quote.dueCents === 0 ? 'Received' : 'Paid'
   const def: [string, string][] = [['paid', first], ['setting_up', 'Setting up'], ['live', 'Live']]
-  if (o.status === 'cancelled') return def.map(([id, label], i) => ({ id, label, state: i === 0 ? 'failed' : 'todo', after: i === 0 ? <span className="ml-2 font-mono text-[11px] text-error">cancelled</span> : undefined }))
+  if (o.status === 'cancelled') return def.map(([id, label], i) => ({ id, label, state: i === 0 ? 'failed' : 'todo', after: i === 0 ? <span className="ml-2 text-[12px] text-error tabular-nums">cancelled</span> : undefined }))
   if (o.status === 'awaiting_payment') return def.map(([id, label], i) => ({ id, label: i === 0 ? 'Payment' : label, state: i === 0 ? 'active' : 'todo' }))
   return def.map(([id, label], i) => ({ id, label, state: i < at ? 'done' : i === at ? (i === 2 ? 'done' : 'active') : 'todo' }))
 }
@@ -42,7 +42,7 @@ function OrderRow({ o, i }: { o: Order; i: number }) {
           </span>
         </span>
         <KitPill tone={TIER_TONE[o.tier]}>{o.tier}</KitPill>
-        <span className="font-mono text-[12px] text-muted" title={fmtDate(o.createdAt)}>
+        <span className="text-[12px] text-muted tabular-nums" title={fmtDate(o.createdAt)}>
           ordered {ago(o.createdAt)}
         </span>
       </div>
@@ -136,12 +136,12 @@ export function ChainsTab() {
   const err = list ? null : (orders.error ?? (orders.timedOut ? 'no answer in time' : null))
 
   return (
-    <div className="flex flex-col gap-2" data-testid="chains-page">
+    <div className="flex min-w-0 flex-col gap-5" data-testid="chains-page">
       <ServiceHeader
         icon={Network}
         title="Chains"
         eyebrow="Create a chain · sold by Gully Labs"
-        desc="Your own Arbitrum Orbit L2 or L3, ordered here and set up by a person at Gully Labs. Each order's status moves on a verified Gully Pay payment or a Gully admin, never from the browser."
+        desc="Your own Arbitrum Orbit L2 or L3, ordered here and set up by a person at Gully Labs. Each order's status moves on a verified Tendra payment or a Gully admin, never from the browser."
         status={status}
         page={{ href: 'https://morionhq.xyz', label: 'Morion' }}
         actions={
@@ -174,7 +174,7 @@ export function ChainsTab() {
         </ul>
       )}
       <p className={`${mono} flex items-center gap-2`}>
-        <CreditCard size={12} aria-hidden /> Paid through Gully Pay · receipts and invoices under Billing
+        <CreditCard size={12} aria-hidden /> Paid through Tendra · receipts and invoices under Billing
       </p>
     </div>
   )

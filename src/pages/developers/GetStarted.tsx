@@ -77,7 +77,7 @@ export function GetStarted({ account, analytics, go, createKey }: { account: Acc
                 <span className="text-[12px] text-dim">{s.state === 'loading' ? 'checking…' : s.note}</span>
               </span>
               {s.state === 'done' ? (
-                <span className="font-mono text-[11px] text-green">done</span>
+                <span className="text-[12px] text-green tabular-nums">done</span>
               ) : (
                 s.action && <span className="shrink-0 [&>*]:min-h-11 [&>*]:bg-gold [&>*]:px-4 [&>*]:font-semibold [&>*]:text-bg [&>*]:hover:bg-gold-hover [&>*]:hover:text-bg [&>*]:hover:no-underline">{s.action}</span>
               )}

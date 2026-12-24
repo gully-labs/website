@@ -1,0 +1,63 @@
+/* The Gully Labs App on the shared kit (public/gully-v2 2.2.0, byte-identical): the one file that maps this app's older
+   colour, type and radius names onto the kit's tokens, so every page, dialog and toast takes them. Only var() here: a
+   raw colour belongs in the kit (scripts v2-system check). html.gl-hub is set in main.tsx for the app host; the kit's
+   tokens.css, shell.css and theme-boot.js are linked by server/seo.mjs (and by hubKit.ts in development). */
+html.gl-hub[data-theme] {
+  --color-bg: var(--bg); --color-bg-alt: var(--bg); --color-bg-footer: var(--bg);
+  --color-surface: var(--surface); --color-surface-deep: var(--raised); --color-surface-hover: var(--hover);
+  --color-line: var(--line); --color-line-strong: var(--line-2); --color-line-hover: var(--accent); --color-grid: var(--line); --color-axis: var(--ink-3);
+  --color-ink: var(--ink); --color-ink-2: var(--ink-2); --color-muted: var(--ink-2); --color-dim: var(--ink-3); --color-faint: var(--ink-3);
+  --color-gold: var(--accent); --color-gold-hover: var(--accent-ink); --color-gold-line: var(--line-2); --color-wash: var(--accent-wash);
+  --color-green: var(--good); --color-success-bg: var(--good-wash); --color-success-line: var(--good);
+  --color-error: var(--bad); --color-error-line: var(--bad); --color-bar: var(--accent); --color-mascot-bg: var(--plate);
+  --font-display: var(--font); --font-sans: var(--font); --font-mono: var(--mono);
+  --radius-sm: var(--r-ctl); --radius-md: var(--r-ctl); --radius-lg: var(--r-card); --radius-xl: var(--r-sheet);
+  --radius-input: var(--r-ctl); --radius-tile: var(--r-ctl); --radius-card: var(--r-card); --radius-btn: var(--r-ctl); --radius-panel: var(--r-card); --radius-modal: var(--r-sheet);
+  --gl-bg: var(--bg); --gl-surface: var(--surface); --gl-cyan: var(--accent); --gl-violet: var(--accent); --gl-text: var(--ink); --gl-text-muted: var(--ink-2);
+  --gl-line: var(--line); --gl-line-2: var(--line-2); --gl-hover: var(--hover); --gl-grid: var(--line); --gl-dim: var(--ink-3); --gl-head-bg: var(--bg);
+}
+html.gl-hub[data-theme] body { background: var(--bg); color: var(--ink); font-family: var(--font); font-feature-settings: "cv11", "ss01"; }
+html.gl-hub[data-theme] .gl-live {
+  --gl-font: 500 13px/1.4 var(--font); --gl-font-num: 600 var(--f22)/1.1 var(--mono);
+  --gl-ink: var(--ink); --gl-ink-2: var(--ink-2); --gl-muted: var(--ink-3); --gl-surface: var(--surface); --gl-surface-2: var(--raised); --gl-line: var(--line);
+  --gl-accent: var(--accent); --gl-series-1: var(--c1); --gl-series-2: var(--c2); --gl-series-3: var(--c3); --gl-up: var(--good); --gl-down: var(--bad); --gl-warn: var(--warn); --gl-radius: var(--r-card);
+}
+html.gl-hub gl-stat.gl-sm { --gl-font-num: 600 var(--f18)/1.2 var(--mono); }
+/* Signed in, "Dark / Light / System" and the search box use kit parts; these are the few pieces the shell has no part for. */
+.hub-rows { display: grid; gap: 2px; }
+.hub-ws { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: var(--tap); padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); color: var(--ink); font-size: var(--f13); font-weight: 500; text-align: left; transition: border-color var(--t-fast); }
+.hub-ws:hover { border-color: var(--accent); }
+.hub-status { width: 100%; text-align: left; transition: border-color var(--t-fast); }
+.hub-status:hover { border-color: var(--accent); }
+.hub-status b[data-health="down"] { color: var(--bad); }
+.hub-status b[data-health="checking"] { color: var(--ink-3); }
+.hub-find { width: min(560px, 100%); align-self: start; margin-top: 12vh; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-sheet); box-shadow: var(--shadow-sheet); overflow: hidden; animation: gls-pop var(--t-slow) var(--ease); }
+.hub-find label { display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s4); border-bottom: 1px solid var(--line); color: var(--ink-3); }
+.hub-find input { flex: 1; min-width: 0; min-height: 56px; background: transparent; border: 0; outline: none; color: var(--ink); font: 400 var(--f15) var(--font); }
+.hub-find ul { list-style: none; margin: 0; padding: var(--s2); max-height: min(420px, 60vh); overflow: auto; }
+.hub-find li { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: 0 var(--s3); border-radius: var(--r-ctl); font-size: var(--f15); color: var(--ink-2); cursor: pointer; }
+.hub-find li[aria-selected="true"] { background: var(--raised); color: var(--ink); }
+.hub-find li[aria-selected="true"] .gls-i { color: var(--accent); }
+.hub-find li small { margin-left: auto; font-size: var(--f12); color: var(--ink-3); }
+/* A choice chip: a kit button that stays pressed. */
+.gls-btn.hub-on { background: var(--accent-wash); border-color: var(--accent); color: var(--ink); }
+.gls-btn.hub-danger { background: var(--bad-wash); border-color: var(--bad); color: var(--bad); }
+.gls-btn.hub-danger:hover { background: var(--bad-wash); border-color: var(--bad); filter: brightness(1.12); }
+.gls-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+/* The quiet empty state: the kit owl on its navy plate beside one line and the next step. */
+.hub-empty { display: flex; align-items: center; justify-content: center; gap: var(--s5); padding: var(--s5); border: 1px dashed var(--line-2); border-radius: var(--r-card); }
+.hub-empty .hub-owl { flex: none; width: 88px; height: 104px; border-radius: var(--r-12); background: var(--plate); overflow: hidden; }
+.hub-empty .hub-owl img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; animation: hub-owl 6s ease-in-out infinite; }
+.hub-empty .hub-say { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); min-width: 0; max-width: 46ch; font-size: var(--f13); line-height: 20px; color: var(--ink-2); }
+.hub-empty .hub-say > b { font-size: var(--f15); font-weight: 600; color: var(--ink); }
+.hub-empty.hub-small { justify-content: flex-start; padding: var(--s3) var(--s4); gap: var(--s4); }
+.hub-empty.hub-small .hub-owl { width: 48px; height: 56px; border-radius: var(--r-10); }
+@keyframes hub-owl { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+/* The four services on the Overview. */
+.hub-svc { display: flex; flex-direction: column; gap: var(--s2); align-items: flex-start; text-align: left; padding: var(--s4); transition: border-color var(--t-fast), transform var(--t) var(--ease); }
+.hub-svc:hover { border-color: var(--accent); transform: translateY(-2px); }
+.hub-svc .hub-ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-10); background: var(--accent-wash); color: var(--accent); }
+.hub-legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s4); padding: var(--s3) var(--s4) calc(var(--s3) + 72px); border-top: 1px solid var(--line); font-size: var(--f12); color: var(--ink-3); }
+@media (min-width: 1100px) { .hub-legal { padding: var(--s3) var(--s8); } .hub-svc { padding: var(--s5); } }
+@media (max-width: 480px) { .hub-empty { flex-direction: column; align-items: flex-start; } .hub-empty.hub-small { flex-direction: row; align-items: center; } }
+@media (prefers-reduced-motion: reduce) { .hub-empty .hub-owl img, .hub-find { animation: none; } .hub-svc:hover { transform: none; } }
