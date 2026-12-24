@@ -88,7 +88,9 @@ export function Logo({ def, name, scale = 1, decorative = false }: { def: LogoDe
     return (
       <span className="gt-logo gt-logo-mark" style={{ height: Math.round(40 * scale), fontSize: Math.round(19 * scale) }} role={decorative ? undefined : 'img'} aria-label={decorative ? undefined : name} aria-hidden={decorative || undefined}>
         {/* The product's own kit mark from the brand registry (src/data/productBrands.ts), byte-identical. */}
-        <img src={PRODUCT_BRANDS[def.mark].icon.src} width={Math.round((h * (PRODUCT_BRANDS[def.mark].icon.w ?? 1)) / (PRODUCT_BRANDS[def.mark].icon.h ?? 1))} height={h} alt="" decoding="async" draggable={false} data-brand={def.mark} />
+        <img className={def.mark === 'labs' ? 'gl-on-dark' : undefined} src={PRODUCT_BRANDS[def.mark].icon.src} width={Math.round((h * (PRODUCT_BRANDS[def.mark].icon.w ?? 1)) / (PRODUCT_BRANDS[def.mark].icon.h ?? 1))} height={h} alt="" decoding="async" draggable={false} data-brand={def.mark} />
+        {/* Our own mark has a kit file for light grounds; the theme shows one of the two. */}
+        {def.mark === 'labs' && <img className="gl-on-light" src="/brand/kit/mark-color.svg" width={Math.round((h * (PRODUCT_BRANDS[def.mark].icon.w ?? 1)) / (PRODUCT_BRANDS[def.mark].icon.h ?? 1))} height={h} alt="" decoding="async" draggable={false} data-brand={def.mark} />}
         <span aria-hidden>{def.label}</span>
       </span>
     )

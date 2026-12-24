@@ -836,7 +836,7 @@
   font-family: var(--gt-head);
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: var(--gl-text, #fff);
   white-space: nowrap;
 }
 

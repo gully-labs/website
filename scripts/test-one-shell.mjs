@@ -147,7 +147,7 @@ test('light mode: every header label reads at 4.5:1 or better, and the menu draw
       const lum = (c) => c.match(/[\d.]+/g).slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0)
       const ground = (e) => { for (let x = e; x; x = x.parentElement) { const b = getComputedStyle(x).backgroundColor; if (b !== 'transparent' && !/, 0\)$/.test(b)) return b } return 'rgb(255, 255, 255)' }
       const low = []
-      for (const e of document.querySelectorAll('header .gn-nav > li > button, header .gn-in, header .gn-act')) {
+      for (const e of document.querySelectorAll('header .gn-nav > li > button, header .gn-in, header .gn-act, main .gt-logo-mark > span')) {
         if (!e.checkVisibility({ visibilityProperty: true })) continue
         const [a, b] = [lum(getComputedStyle(e).color), lum(ground(e))]
         const c = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
