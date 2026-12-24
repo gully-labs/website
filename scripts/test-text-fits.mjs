@@ -62,7 +62,7 @@ test('docs header: the Tracker link leaves before the row is full (the DOCS mark
 
 test('tracker: the four figures of the picked stock sit two across until the card has room for "LIQUIDITY" (cut at 768 and 1280)', () => {
   const src = fs.readFileSync(new URL('../src/pages/Tracker.tsx', import.meta.url), 'utf8')
-  assert.match(src, /<div className="@container">\s*<dl className="[^"]*\bgrid-cols-2\b[^"]*@min-\[410px\]:grid-cols-4/)
+  assert.match(src, /<div className="@container">\s*<dl className="[^"]*\bgrid-cols-2\b[^"]*@min-\[440px\]:grid-cols-4/)
   assert.ok(!/<dl className="[^"]*(?<![:\w-])grid-cols-4/.test(src))
 })
 
@@ -74,4 +74,12 @@ test('the deploy gate runs the text-fit check on every gated screen', () => {
 test('status: the headline sits under the ring on a phone ("OPERATIONAL" was cut at 390 beside it, found by the gate rule on the branch build)', () => {
   const src = fs.readFileSync(new URL('../src/components/status/StatusBoard.tsx', import.meta.url), 'utf8')
   assert.match(src, /<div className="flex min-w-0 flex-\[1_1_240px\] flex-col gap-2">\s*<span className="[^"]*text-\[32px\]/)
+})
+
+test('tracker movers: the card is wide enough for its longest caption ("Robinhood · gap -0.78%" ended in dots at 212 px in the box browser)', () => {
+  const src = fs.readFileSync(new URL('../src/components/tracker/TopMovers.tsx', import.meta.url), 'utf8')
+  const widths = [...src.matchAll(/w-\[(\d+)px\] (?:flex-col|flex-none)/g)].map((m) => Number(m[1]))
+  assert.equal(widths.length, 2, 'the card and its loading placeholder')
+  // room for the caption = card - 2 px border - 24 px padding - 30 px logo - 10 px gap; 24 characters at 7 px
+  for (const w of widths) assert.ok(w - 66 >= 24 * 7, `${w} px`)
 })

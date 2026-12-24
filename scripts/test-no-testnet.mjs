@@ -199,13 +199,15 @@ test('a test-network product is one labelled link to its own site: no page, no f
   assert.match(projects, /<b>Where it runs<\/b> · live on \d+ mainnets/)
 })
 
-test('/explain is Coming soon: no form, no example, and no script, whatever the server flag says', () => {
+// 2026-12-23: the explainer is live on askzayden.xyz (mainnet chains only); this page opens it and still has no form,
+// example or script of its own, so the older test network explainer of this server stays out of reach.
+test('/explain opens the live explainer on askzayden.xyz: no form, no example, and no script, whatever the server flag says', () => {
   const html = pages.find(([, p]) => p === '/explain')[2]
-  assert.match(html, /Coming soon/)
+  assert.match(html.replace(/^[\s\S]*<main/, '<main'), /href="https:\/\/askzayden\.xyz\/explain"/)
   assert.ok(!/<form|<input|explain\.js/.test(html.replace(/^[\s\S]*<main/, '<main')), 'no form, example or script on the page (the header\'s menu search is not the page)')
   const tools = pages.find(([, p]) => p === '/ai-tools')[2]
   // the footer catalog lists Explain on every page (#225, nothing buried); the card itself has no button
-  assert.ok(tools.includes('<footer') && !tools.split('<footer')[0].replace(/^[\s\S]*<main/, '<main').includes('href="/explain"'), 'the AI tools card is Coming soon, with no button')
+  assert.ok(tools.includes('<footer') && !tools.split('<footer')[0].replace(/^[\s\S]*<main/, '<main').includes('href="/explain"'), 'the AI tools card opens askzayden.xyz, never this server\'s own page')
   const home = pages.find(([, p]) => p === '/')[2]
-  assert.match(home, /<span class="sv-l">[\s\S]{0,400}?Coming soon<\/span><\/div><h3>Explain a transaction<\/h3>/)
+  assert.match(home, /<span class="sv-l">[\s\S]{0,400}?Free<\/span><\/div><h3>Explain a transaction<\/h3>/)
 })

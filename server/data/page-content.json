@@ -2791,10 +2791,9 @@
     "key": "explain",
     "icon": "file-text",
     "title": "Explain a transaction",
-    "body": "Paste a transaction and read what it did in plain words: who paid, what moved and what it cost, with every figure read from the chain. Opening soon.",
-    "cta": "See what is coming",
-    "href": "/explain",
-    "stage": "Coming soon"
+    "body": "Paste a transaction and read what it did in plain words: what moved and what to check, read from the chain. It opens on askzayden.xyz.",
+    "cta": "Explain one",
+    "href": "/explain"
    }
   ],
   "zayden": {
@@ -5221,13 +5220,13 @@
      "h": "Explain a transaction",
      "level": 3,
      "p": [
-      "Paste a transaction and read what it did in plain words: who paid, what moved and what it cost, with every figure read from the chain. Opening soon."
+      "Paste a transaction and read what it did in plain words: what moved and what to check, read from the chain. It opens on askzayden.xyz."
      ],
      "list": [],
      "links": [
       [
        "/explain",
-       "See what is coming"
+       "Explain one"
       ]
      ],
      "qa": []

@@ -154,7 +154,7 @@ export interface LandingTool {
 export const LANDING_TOOLS: LandingTool[] = [
   { key: 'holders', icon: 'radar', title: 'Holder Map', body: 'See who holds any token: the biggest wallets as bubbles, linked when they trade with each other, with bundled buyers and the deployer marked.', cta: 'Map a token', href: '/holders' },
   { key: 'score', icon: 'shield-check', title: 'Security scan', body: 'Check a contract before you trust it: a score from 0 to 100 built from public evidence, such as verified code, who controls it and locked liquidity.', cta: 'Check a contract', href: '/score' },
-  { key: 'explain', icon: 'file-text', title: 'Explain a transaction', body: 'Paste a transaction and read what it did in plain words: who paid, what moved and what it cost, with every figure read from the chain. Opening soon.', cta: 'See what is coming', href: '/explain', stage: 'Coming soon' },
+  { key: 'explain', icon: 'file-text', title: 'Explain a transaction', body: 'Paste a transaction and read what it did in plain words: what moved and what to check, read from the chain. It opens on askzayden.xyz.', cta: 'Explain one', href: '/explain' },
 ]
 
 /** Zayden, the Gully Labs assistant. */

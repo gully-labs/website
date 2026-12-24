@@ -249,7 +249,7 @@ export function Tracker() {
                   </div>
                   {/* four across only when the card has room for the longest label ("LIQUIDITY" was cut at 768 and at 1280) */}
                   <div className="@container">
-                  <dl className="m-0 grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line @min-[410px]:grid-cols-4">
+                  <dl className="m-0 grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line @min-[440px]:grid-cols-4">
                     {[
                       { k: 'ONCHAIN', v: fmtPrice(sel.onchain) },
                       { k: 'FAIR', v: fmtPrice(sel.fair) },

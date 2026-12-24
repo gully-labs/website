@@ -38,7 +38,7 @@
     {"id":"app","host":"https://app.gullylabs.xyz/","label":"Open app","line":"Keys, usage, billing and alerts","icon":"layout-dashboard"},
     {"id":"tracker","footer":"tools/Stock tracker","line":"Stock tokens against share price","icon":"chart-candlestick"},
     {"id":"score","footer":"tools/Gully Score","line":"Contract score, 0 to 100","icon":"gauge"},
-    {"id":"explain","footer":"tools/Explain a transaction","line":"What a transaction did","icon":"receipt","chip":"soon"},
+    {"id":"explain","footer":"tools/Explain a transaction","line":"What a transaction did","icon":"receipt"},
     {"id":"ipfs","footer":"tools/Gully IPFS","line":"Our IPFS node and gateway","icon":"hard-drive"},
     {"id":"analytics","footer":"tools/Analytics","line":"Page views plus wallets","icon":"chart-line"}
    ]
