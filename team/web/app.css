@@ -777,7 +777,7 @@ details.card[open] > summary::after { transform: rotate(-135deg); }
 .lt-m > img { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); object-fit: scale-down; }
 .navgrid .item .t { white-space: normal; }
 dialog { border-radius: var(--r-sheet); box-shadow: var(--shadow-sheet); }
-dialog[open] { animation: gls-pop var(--t-slow) var(--ease); }
+dialog[open] { animation: kin var(--t-slow) var(--ease); }
 dialog .dh h2 { font-size: var(--f18); }
 @media (max-width: 1080px) { .bk { grid-template-columns: minmax(0, 1fr); } }
 td.aud { min-width: 26ch; }
@@ -792,7 +792,17 @@ td:first-child { min-width: 9ch; }
   main .gls-page-h:has(.row > :nth-child(2)) > .row { order: 2; }
   .pstep .kstepper li.on span { display: inline; }
 }
-.stack, .form, .list, .kpane { grid-template-columns: minmax(0, 1fr); }
+:where(.stack, .form, .list, .kpane) { grid-template-columns: minmax(0, 1fr); }
 dialog .db { overflow-wrap: anywhere; }
 .gls-sheet .gls-sh .gls-sp { flex: 1; }
 .empty .ic.warn { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: var(--r-round); background: var(--warn-wash); color: var(--warn); }
+/* on the navy tile the mark made for dark grounds shows in both themes */
+:root[data-theme='light'] :is(.next .s, .gls-page-h h1, .bc-m) .pmark.on-dark { display: block !important; }
+:root[data-theme='light'] :is(.next .s, .gls-page-h h1, .bc-m) .pmark.on-light { display: none !important; }
+td.mono:first-child { white-space: nowrap; }
+@media (max-width: 560px) {
+  /* a bar belongs to the name above it */
+  .dm li { padding-bottom: 8px; }
+  .started .sw-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .started .sw-head > .btn:not(:last-child) { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+}
