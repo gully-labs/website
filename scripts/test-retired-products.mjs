@@ -56,5 +56,5 @@ test('/projects: Cairn has the registry status, as on the home page', () => {
   const st = read('../server/data/registry-products.json').products.find((p) => p.id === 'cairn').status
   const card = content.landing.newAndComing?.find((x) => x.key === 'cairn') ?? JSON.parse(/\{"key":"cairn","name":"Cairn price feeds"[^}]*\}/.exec(JSON.stringify(content))[0])
   assert.equal(card.state.toLowerCase(), st)
-  assert.match(fs.readFileSync(new URL('../server/landing.mjs', import.meta.url), 'utf8'), /key: 'cairn'[^}]*label: 'Live'/)
+  assert.match(fs.readFileSync(new URL('../server/landing.mjs', import.meta.url), 'utf8'), /key: 'cairn'[^}]*label: stateWord\('cairn'\)/)
 })

@@ -16,6 +16,7 @@ import { ICONS } from './landing-icons.mjs'
 import { gullyCore } from './gully-core.mjs'
 import { TOKEN_CSS, THEME_BOOT } from './gl-tokens.mjs'
 import { siteNav } from './site-nav.mjs'
+import { stateWord } from './product-state.mjs'
 import { PRODUCTS } from './labs-stats.mjs'
 
 const CONTENT = tendraContent(JSON.parse(fs.readFileSync(new URL('./data/page-content.json', import.meta.url), 'utf8')))
@@ -47,9 +48,9 @@ export const BUILD = [
 const SITE_NAV = siteNav({ products: PRODUCTS })
 /** Product tiles: the landing's list, kre8 beside its chain, the Gully Core emblem from its own kit. */
 /** Features with their own host and a real probe, so their status is read like any product's. */
-const KRE8 = { key: 'kre8', name: 'kre8', icon: BR.kre8.icon.src, href: 'https://kre8.fun', label: 'Coming' }
+const KRE8 = { key: 'kre8', name: 'kre8', icon: BR.kre8.icon.src, href: 'https://kre8.fun', label: stateWord('kre8') }
 /** Products with their own site and kit that are not among the eight hub products. */
-const MORE = [{ key: 'swoop', name: 'Swoop Ads', icon: BR.swoop.icon.src, href: 'https://swoopads.xyz', label: 'Live' }, { key: 'cairn', name: 'Cairn', icon: BR.cairn.icon.src, href: 'https://cairnfeeds.xyz', label: 'Live' }]
+const MORE = [{ key: 'swoop', name: 'Swoop Ads', icon: BR.swoop.icon.src, href: 'https://swoopads.xyz', label: stateWord('swoop') }, { key: 'cairn', name: 'Cairn', icon: BR.cairn.icon.src, href: 'https://cairnfeeds.xyz', label: stateWord('cairn') }]
 /* No testnet on this site (owner, 2026-12-01: "take testnet off our production sites"): a product that runs only on a
    test network is one labelled link to its own site (TESTNET), with no figure, chart or chain row here. */
 export const isTestnet = (p) => /test\s?net/i.test(p?.label ?? '')
@@ -122,7 +123,7 @@ footer{margin-top:36px;padding:18px 0 16px;border-top:1px solid var(--blue)}foot
 @media (prefers-reduced-motion:reduce){.spark{display:none}.nd2 .ping{opacity:.4}*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}`
 
 /** What is new across Gully Labs, each with its honest state (src/pages/hub/hubData.ts LATEST via page-content.json). */
-const STATE_KEY = { Live: 'live', Beta: 'test', Testnet: 'test', Coming: 'build', 'In build': 'build', Planned: 'plan' }
+const STATE_KEY = { Live: 'live', Launching: 'build', Soon: 'plan' }
 export const latest = (title = 'New across Gully Labs', line = 'The newest products and features, with where each one stands today.') => `<section class="s" id="new"><div class="w"><h2 class="t">${esc(title)}</h2><p class="sub">${esc(line)}</p><ul class="nw">${(L.latest ?? []).map((n) => `<li><a href="${esc(n.href)}"${ext(n.href) ? ' target="_blank" rel="noopener noreferrer"' : ''}><img src="${esc(n.icon)}" alt="" width="36" height="36" loading="lazy"><span class="nw-t"><b>${esc(n.name)}</b><span>${esc(n.line)}</span></span><span class="chip" data-s="${STATE_KEY[n.state] ?? 'plan'}">${esc(n.state)}</span></a></li>`).join('')}</ul></div></section>`
 const tile = (p, v) => `<a class="tile" data-p="${p.key}" data-state="${v.state}" href="${esc(p.href)}"${ext(p.href) ? ' target="_blank" rel="noopener noreferrer"' : ''}><img${insetIcon(p) ? ' class="pad"' : ''} src="${esc(iconOf(p))}" alt="" width="40" height="40" loading="lazy"><span><b>${esc(p.name)}</b><span class="st" data-fb="${esc(p.kind ?? p.label)}" data-u>${esc(v.value && !isTestnet(p) ? `${v.value} ${v.unit}` : p.kind ?? p.label)}</span></span></a>`
 const byKey = Object.fromEntries(L.products.map((p) => [p.key, p]))
@@ -132,7 +133,7 @@ export const GROUPS = [
   { key: 'chain', title: 'Launch and trade', line: 'The launchpad and DEX core, the consumer app, the multisig and our own chain.', keys: ['core', 'kre8', 'multisig', 'chain'] },
   { key: 'pay', title: 'Payments, identity and RPC', line: 'Checkout, sign-in, one API key for every network, and ads that pay creators.', keys: ['pay', 'id', 'rpc', 'swoop'] },
   { key: 'data', title: 'Data and security', line: 'Contract scans and prices on chain.', keys: ['security', 'cairn'] },
-  { key: 'play', title: 'Film, games and AI', line: 'ICEKUT (film, music and games, coming soon) and Zayden, the Gully Labs assistant.', keys: ['studio', 'ai'] },
+  { key: 'play', title: 'Film, games and AI', line: 'ICEKUT (film, music and games) and Zayden, the Gully Labs assistant.', keys: ['studio', 'ai'] },
   { key: 'peddle', title: 'Peddle family', line: 'Gully Labs projects for trading and DeFi, each on its own site.', keys: ['peddleswap', 'peddles'] },
 ]
 
@@ -147,7 +148,7 @@ const STAGES = Object.fromEntries(TILES.map((p) => [p.key, p.label]))
 function slim({ hub: h, products: p, live: l, stats: s, tracker: t }) {
   return {
     tracker: t && { rows: (t.rows ?? []).map((r) => ({ chain: r.chain, ticker: r.ticker, gapPct: r.gapPct, status: r.status, pool: { totalLiquidityUsd: r.pool?.totalLiquidityUsd } })) },
-    hub: h && { gateway: h.gateway, services: h.services?.map((x) => ({ key: x.key, name: x.name, state: x.state, ms: x.ms, history: x.history?.map((y) => ({ ms: y.ms })) })) },
+    hub: h && { gateway: h.gateway, services: h.services?.map((x) => ({ key: x.key, name: x.name, state: x.state, stage: x.stage, ms: x.ms, history: x.history?.map((y) => ({ ms: y.ms })) })) },
     products: p && { holders: { today: p.holders?.today, daily: p.holders?.daily?.map((x) => ({ maps: x.maps })) }, security: p.security && { daily: p.security.daily?.map((x) => ({ scans: x.scans })), total: p.security.total } },
     live: l && { id: l.id && { signins24h: l.id.signins24h, totals: { users: l.id.totals?.users }, dailySignins: l.id.dailySignins?.map((x) => ({ n: x.n })) }, pay: l.pay && { services: l.pay.services } },
     stats: s && { totals: { tvlUsd: s.totals?.tvlUsd, volumeAllUsd: s.totals?.volumeAllUsd }, venues: s.venues?.map((v) => ({ key: v.key, state: v.state, tvlUsd: v.tvlUsd, daily: (v.daily ?? []).slice(-30).map((d) => ({ v: d.v })) })) },
@@ -186,7 +187,7 @@ ${pageTop()}
 <section class="s" id="build"><div class="w"><div class="hd"><img src="${esc(BR.core.icon.src)}" alt="" width="34" height="34" data-brand="core"><h2 class="t">Build on Gully Core</h2></div><div class="tabs" role="tablist" aria-label="What to build">${BUILD.map((t, i) => `<button type="button" class="tb" role="tab" id="t-${t.key}" aria-controls="p-${t.key}" aria-selected="${i === 0}" data-tab="${t.key}">${icon(t.icon)}${esc(t.label)}</button>`).join('')}</div><div class="two" data-anim><div class="box">${BUILD.map((t, i) => `<div role="tabpanel" id="p-${t.key}" aria-labelledby="t-${t.key}"${i ? ' hidden' : ''}><h3>${esc(t.title)}</h3><p>${esc(t.body)}</p><ol class="steps">${t.steps.map((x, n) => `<li><i>0${n + 1}</i>${esc(x)}</li>`).join('')}</ol>${cap(t.href, t.cta, 'solid')}</div>`).join('')}</div><div class="box"><span class="capt"><b>Where it runs</b> · ${RUNS.length ? `live on ${esc(coreFact)}, one fee on each` : 'the chain list could not be read right now'}</span><ul class="runs">${RUNS.map((c) => `<li data-state="live">${c.logo ? `<img src="${esc(c.logo)}" alt="" width="28" height="28" loading="lazy">` : ''}<span><b>${esc(c.name)}</b><span class="st">${esc(c.state)}</span></span></li>`).join('')}</ul>${a(gullyCore().links.site, `${icon('arrow-up-right')}<span>Open gullycore.xyz</span>`, 'bar-l')}</div></div></div></section>
 <section class="s" id="chains"><div class="w"><h2 class="t" style="margin-bottom:12px">Chains</h2><div class="pick" data-anim><ul>${CHAINS.map((c, i) => `<li><button type="button" class="ch" data-chain="${c.key}" aria-pressed="${i === 0}"><span>${c.logo ? `<img src="${esc(c.logo)}" alt="" width="24" height="24" loading="lazy">` : ''}${esc(c.name)}</span><span>${esc(c.state)}</span></button></li>`).join('')}</ul>
 <svg class="orbit" viewBox="0 0 460 460" role="img" aria-label="Chains orbiting Gully Core" style="max-height:400px"><circle class="ring" cx="230" cy="230" r="190"/><circle class="ring" cx="230" cy="230" r="110"/><defs><clipPath id="corec"><rect x="182" y="182" width="96" height="96" rx="26"/></clipPath></defs><rect x="182" y="182" width="96" height="96" rx="26" style="fill:var(--disc)"/><image href="${esc(BR.core.icon.src)}" x="182" y="182" width="96" height="96" clip-path="url(#corec)" data-brand="core"/><rect x="182" y="182" width="96" height="96" rx="26" class="tileb" style="fill:none"/>${['spin', 'spin-r'].map((cls, ring) => `<g class="${cls}">${CHAINS.map((c, i) => { if (i % 2 !== ring) return ''; const r = ring ? 110 : 190; const t = (i / CHAINS.length) * Math.PI * 2; return `<g class="nd${i === 0 ? ' on' : ''}" data-node="${c.key}" transform="translate(${(230 + r * Math.cos(t)).toFixed(1)} ${(230 + r * Math.sin(t)).toFixed(1)})"><g class="node"><circle class="bd" r="26"/>${c.logo ? `<image href="${esc(c.logo)}" x="-19" y="-19" width="38" height="38"/>` : `<text class="bt" y="5">${esc(c.short)}</text>`}</g></g>` }).join('')}</g>`).join('')}</svg>
-<div class="box">${CHAINS.map((c, i) => `<div data-detail="${c.key}"${i ? ' hidden' : ''}><h3 style="font-size:22px">${esc(c.name)}</h3><p>${esc(c.note)}</p><ul class="feats">${c.live.map((f) => `<li>${esc(f)}</li>`).join('')}${c.planned.map((f) => `<li class="soon">${esc(f)} <small>coming</small></li>`).join('')}</ul>${c.cta ? cap(c.cta.href, c.cta.label, 'solid') : ''}</div>`).join('')}</div></div>
+<div class="box">${CHAINS.map((c, i) => `<div data-detail="${c.key}"${i ? ' hidden' : ''}><h3 style="font-size:22px">${esc(c.name)}</h3><p>${esc(c.note)}</p><ul class="feats">${c.live.map((f) => `<li>${esc(f)}</li>`).join('')}${c.planned.map((f) => `<li class="soon">${esc(f)} <small>soon</small></li>`).join('')}</ul>${c.cta ? cap(c.cta.href, c.cta.label, 'solid') : ''}</div>`).join('')}</div></div>
 <div class="box fee"><img src="/brand/kit/owl/owl-presenting.png" alt="The Gully Labs owl presenting" width="96" height="144" decoding="async" loading="lazy"><div><h2>One simple fee</h2><p>Builders pay 0.30% of every trade. Nothing else.</p></div><b>0.30%</b></div></div></section>
 ${latest('New and coming', 'What shipped lately and what is being built, with its state today.')}
 <section class="s" id="groups"><div class="w">${GROUPS.map((g) => `<div class="grp"><h2 class="t" id="g-${g.key}">${esc(g.title)}</h2><p class="gl">${esc(g.line)}</p><div class="tiles">${g.keys.map((k) => TILES.find((p) => p.key === k)).filter(Boolean).map((p) => tile(p, c[p.key])).join('')}</div></div>`).join('')}</div></section>
@@ -223,7 +224,7 @@ export const zaydenView = (ask) => {
   return ask.provider && ask.provider !== 'ok' ? { state: 'reading', word: 'Answering from the docs', line } : { state: 'live', word: STATUS_WORD.live, line }
 }
 const FAMILY = (L.family ?? []).map((k) => TILES.find((t) => t.key === k)).filter(Boolean)
-/** One product of the family row: its mark, its name and where it stands (Live, Testnet, Open beta). Compact: no figure.
+/** One product of the family row: its mark, its name and where it stands (Live, Launching, Soon). Compact: no figure.
     A testnet product's tile is a link to its own site (see TESTNET above). */
 const famTile = (p, v) => `<a class="tile" data-state="${v?.state ?? ''}" href="${esc(p.href)}"${ext(p.href) ? ' target="_blank" rel="noopener noreferrer"' : ''}><img${insetIcon(p) ? ' class="pad"' : ''} src="${esc(iconOf(p))}" alt="" width="40" height="40" loading="lazy"><span><b>${esc(p.name)}</b><span class="st">${esc(v?.state === 'down' ? STATUS_WORD.down : p.kind ?? p.label)}</span></span></a>`
 const LCSS = `.tk{margin:12px 0 4px}.tk b{font-size:20px}@media (max-width:520px){.tk{grid-template-columns:repeat(2,minmax(0,1fr))}.tk>div:nth-child(n+3){border-top:1px solid var(--blue)}}.hb{display:flex;flex-direction:column;gap:6px;min-width:0}.hb .big{display:block;font-size:44px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}.hb .g{height:110px}.hb .g svg{height:110px}.hb .cells{margin-top:8px}

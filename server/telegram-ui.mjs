@@ -32,6 +32,7 @@
 
 import { TZ, dayLA, timeLA } from './time-la.mjs'
 import { holderHomeUrl, holderPageUrl, securityUrl } from './hosts.mjs'
+import { stateWord } from './product-state.mjs'
 
 // The payment product is Tendra in every bot text (owner 2026-12-18 rename; the bot does not wait for the site's TENDRA_BRAND switch).
 const payName = () => 'Tendra'
@@ -309,7 +310,7 @@ export const moreView = () => ({
     `${plink('HolderMaps', 'holdermaps')}: who holds a token, as a map.`,
     `${plink('Gully Security', 'security')}: contract scans and scores.`,
     `${plink('kre8', 'kre8')}: the creator app.`,
-    `Coming soon: ${plink('Morion', 'chain')} (our chain) and ${plink('ICEKUT', 'studio')} (film, music and games).`,
+    `${stateWord('morion')}: ${plink('Morion', 'chain')} (our chain). ${stateWord('icekut')}: ${plink('ICEKUT', 'studio')} (film, music and games).`,
   ].join('\n'),
   keyboard: [
     [ubtn('💳 Plans and prices', `${SITE}/pricing`), ubtn('📚 Docs', 'https://docs.gullylabs.xyz')],

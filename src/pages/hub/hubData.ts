@@ -11,10 +11,12 @@ import type { HubBody } from '../../console/live'
 import type { HubProducts } from '../../terminal/kit'
 import { SEO_PAGES } from '../../content/seoPages.ts'
 import { PAY_NAME, PRODUCT_BRANDS, payText } from '../../data/productBrands.ts'
+import { PRODUCT_STATE, stateWord, type ProductState } from '../../data/productStates.generated.ts'
 
 export type LayerKey = 'identity' | 'payments' | 'chain' | 'data' | 'play'
 export type ProductKey = 'id' | 'pay' | 'chain' | 'rpc' | 'security' | 'studio' | 'ai'
-export type Status = 'live' | 'testnet' | 'beta' | 'soon' | 'docs'
+/** Where a product stands: the registry's state, in the registry's words (server/product-state.mjs). */
+export type Status = ProductState
 
 export interface HubProduct {
   key: ProductKey
@@ -44,13 +46,13 @@ export const LAYERS: { key: LayerKey; n: string; name: string }[] = [
   { key: 'data', n: '04', name: 'Data & security' },
   { key: 'play', n: '05', name: 'Games & AI' },
 ]
-export const STATUS_LABEL: Record<Status, string> = { live: 'Live', testnet: 'Testnet', beta: 'Open beta', soon: 'Coming online', docs: 'Docs answers' }
+export { STATE_WORD as STATUS_LABEL } from '../../data/productStates.generated.ts'
 
 /** Each product's mark comes from the brand registry (src/data/productBrands.ts), never a path written here. */
 const I = (k: keyof typeof PRODUCT_BRANDS) => PRODUCT_BRANDS[k].icon.src
 export const HUB_PRODUCTS: HubProduct[] = [
   {
-    key: 'id', name: 'Oriden', domain: 'oriden.xyz', url: 'https://oriden.xyz', page: 'gully-id', layer: 'identity', status: 'live', color: '#00D2FF',
+    key: 'id', name: 'Oriden', domain: 'oriden.xyz', url: 'https://oriden.xyz', page: 'gully-id', layer: 'identity', status: PRODUCT_STATE['gully-id'], color: '#00D2FF',
     icon: I('id'),
     line: 'Passwordless sign-in for any app.',
     about: 'One account for kre8, Swoop, Gully Pay and more: sign in with an email code, a wallet, Solana or a passkey over standard OpenID Connect, with per-app consent, slow visible recovery and a wallet with one address on every Gully Core EVM chain. Free up to 1,000 monthly active users.',
@@ -59,7 +61,7 @@ export const HUB_PRODUCTS: HubProduct[] = [
     links: [['Developers', 'https://oriden.xyz/developers'], ['Console', 'https://oriden.xyz/developers/console']],
   },
   {
-    key: 'pay', name: PAY_NAME, domain: 'tendrahq.xyz', url: 'https://tendrahq.xyz', page: 'pay', layer: 'payments', status: 'live', color: '#3479FD',
+    key: 'pay', name: PAY_NAME, domain: 'tendrahq.xyz', url: 'https://tendrahq.xyz', page: 'pay', layer: 'payments', status: PRODUCT_STATE['gully-pay'], color: '#3479FD',
     icon: I('pay'),
     line: 'Checkout, payment links and x402 for merchants and AI agents.',
     about: 'Accept cards, Apple Pay and USDC on Base, Ethereum, BNB Chain and Solana, and let AI agents pay your API over x402.',
@@ -68,7 +70,7 @@ export const HUB_PRODUCTS: HubProduct[] = [
     links: [['Docs', 'https://tendrahq.xyz/docs'], ['Merchant setup', 'https://tendrahq.xyz/setup']],
   },
   {
-    key: 'chain', name: 'Morion', domain: 'morionhq.xyz', url: 'https://morionhq.xyz', page: 'chain', layer: 'chain', status: 'soon', color: '#00B2FA',
+    key: 'chain', name: 'Morion', domain: 'morionhq.xyz', url: 'https://morionhq.xyz', page: 'chain', layer: 'chain', status: PRODUCT_STATE.morion, color: '#00B2FA',
     icon: I('chain'),
     line: 'Our own chain. Mainnet is not open yet.',
     about: 'An Arbitrum Orbit L3 of our own. Explorer, faucet and docs are open to developers; mainnet is not open yet.',
@@ -77,7 +79,7 @@ export const HUB_PRODUCTS: HubProduct[] = [
     links: [['Docs', 'https://docs.morionhq.xyz']],
   },
   {
-    key: 'rpc', name: 'Railhaus', domain: 'railhaus.xyz', url: 'https://railhaus.xyz', page: 'rpc', layer: 'chain', status: 'live', color: '#FF7300',
+    key: 'rpc', name: 'Railhaus', domain: 'railhaus.xyz', url: 'https://railhaus.xyz', page: 'rpc', layer: 'chain', status: PRODUCT_STATE['gully-rpc'], color: '#FF7300',
     icon: I('rpc'),
     line: 'One API key for Ethereum, Base, BNB Chain and more.',
     about: 'Multi-chain RPC with failover, live usage per key and a free tier.',
@@ -86,7 +88,7 @@ export const HUB_PRODUCTS: HubProduct[] = [
     links: [['Portal', 'https://app.railhaus.xyz'], ['Status', 'https://railhaus.xyz/status']],
   },
   {
-    key: 'security', name: 'Gully Security', domain: 'gullysecurity.xyz', url: 'https://gullysecurity.xyz', page: 'security', layer: 'data', status: 'live', color: '#F2B232',
+    key: 'security', name: 'Gully Security', domain: 'gullysecurity.xyz', url: 'https://gullysecurity.xyz', page: 'security', layer: 'data', status: PRODUCT_STATE['gully-security'], color: '#F2B232',
     icon: I('security'),
     line: 'Check a smart contract before you trust it.',
     about: 'Automated security scans of any smart contract on seven mainnets, reports you can publish at a public link, the Gully Score and contract monitors, and human Security Reviews quoted on request. A scan is not an audit.',
@@ -96,7 +98,7 @@ export const HUB_PRODUCTS: HubProduct[] = [
   },
   {
     // ICEKUT replaced the old game studio on 2026-12-18 (its domains 301 to icekut.xyz); the key stays 'studio'.
-    key: 'studio', name: 'ICEKUT', domain: 'icekut.xyz', url: 'https://icekut.xyz', page: 'studio', layer: 'play', status: 'soon', color: '#99DFFD',
+    key: 'studio', name: 'ICEKUT', domain: 'icekut.xyz', url: 'https://icekut.xyz', page: 'studio', layer: 'play', status: PRODUCT_STATE.icekut, color: '#99DFFD',
     icon: I('studio'),
     line: 'Film, music and games from one studio. Coming soon.',
     about: 'ICEKUT makes film, music and games from one studio. Its first title is in development, with no release date yet.',
@@ -105,7 +107,7 @@ export const HUB_PRODUCTS: HubProduct[] = [
     links: [['Coming soon page', 'https://icekut.xyz']],
   },
   {
-    key: 'ai', name: 'Zayden', domain: 'askzayden.xyz', url: 'https://askzayden.xyz', page: 'ai', layer: 'play', status: 'live', color: '#00F0F2',
+    key: 'ai', name: 'Zayden', domain: 'askzayden.xyz', url: 'https://askzayden.xyz', page: 'ai', layer: 'play', status: PRODUCT_STATE['gully-ai'], color: '#00F0F2',
     icon: I('ai'),
     line: 'Explains anything on chain in plain words before you sign.',
     about: 'Zayden is the Gully Labs assistant. It explains transactions, contracts and tokens in plain words, shows who holds a token, and names its sources, on askzayden.xyz and in Telegram. The paid API is not open yet.',
@@ -147,21 +149,21 @@ export function curve(a: [number, number], b: [number, number], c: [number, numb
 /** No testnet on gullylabs.xyz (owner, 2026-12-01): a feature that runs only on a test network is one labelled link
  *  ('Testnet') to its own site, with no figure; nothing else on this site names a test network.
  *  What is new across Gully Labs (owner, 2026-11-26: every surface lists the newest features and projects), each with
- *  its state today as the stack registry and the live checks read it. 'In build' = built or building, not open yet. */
-export type LatestState = 'Live' | 'Beta' | 'Testnet' | 'Coming' | 'In build' | 'Planned'
-export const LATEST: { key: string; name: string; line: string; state: LatestState; href: string; icon: string }[] = [
-  { key: 'swoop', name: 'Swoop Ads', line: 'Ads that pay creators, paid in USDC on Base: spots, video, sponsored quests and a public market for coins, creators and briefs.', state: 'Live', href: 'https://swoopads.xyz', icon: I('swoop') },
+ *  its state today as the stack registry and the live checks read it. A whole product reads its word from the
+ *  registry; a feature that is not open yet is 'Soon'. The same words everywhere (server/product-state.mjs). */
+export const LATEST: { key: string; name: string; line: string; state: string; href: string; icon: string }[] = [
+  { key: 'swoop', name: 'Swoop Ads', line: 'Ads that pay creators, paid in USDC on Base: spots, video, sponsored quests and a public market for coins, creators and briefs.', state: stateWord('swoop'), href: 'https://swoopads.xyz', icon: I('swoop') },
   { key: 'pay-with-gully', name: 'Pay with Gully', line: 'One-tap checkout from an Oriden wallet, open on Base, BNB Chain and Robinhood Chain. The buyer pays a small network fee.', state: 'Live', href: 'https://tendrahq.xyz/docs/checkout/pay-with-gully', icon: I('pay') },
   { key: 'core-router', name: 'Swap on RouterHouse', line: 'Swap on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium and Solana. RouterHouse by Gully Core compares every venue for each trade, and you sign with your own wallet.', state: 'Live', href: 'https://app.routerhouse.xyz', icon: I('core') },
   { key: 'gid', name: 'Oriden sign-in and wallet', line: 'Email, wallet, Solana or passkey sign-in. One wallet address on Ethereum, Base, BNB Chain, Robinhood Chain and Kinetiq Elysium, with Solana balances from a linked wallet.', state: 'Live', href: 'https://oriden.xyz', icon: I('id') },
-  { key: 'cairn', name: 'Cairn price feeds', line: 'Price feeds on Kinetiq Elysium, with stock feeds read from perpetual markets. Signers run by Gully Labs.', state: 'Live', href: 'https://cairnfeeds.xyz', icon: I('cairn') },
+  { key: 'cairn', name: 'Cairn price feeds', line: 'Price feeds on Kinetiq Elysium, with stock feeds read from perpetual markets. Signers run by Gully Labs.', state: stateWord('cairn'), href: 'https://cairnfeeds.xyz', icon: I('cairn') },
   { key: 'pay', name: payText('Gully Pay at 0.85%'), line: 'Stablecoin and x402 payments cost 0.85% per payment.', state: 'Live', href: 'https://tendrahq.xyz/pricing', icon: I('pay') },
-  { key: 'zayden', name: 'Zayden', line: 'Explains transactions, contracts and tokens in plain words before you sign, with its sources.', state: 'Live', href: 'https://askzayden.xyz', icon: I('ai') },
-  { key: 'mirrors', name: 'kre8 coin mirrors', line: 'Every new kre8 coin gets a mirror on other chains automatically, at its own address there.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
-  { key: 'core-solana', name: 'Gully Core on Solana', line: 'The same launch types and fees, coming to Solana. Builders can try it today.', state: 'Coming', href: 'https://docs.gullycore.xyz/solana/', icon: I('core') },
-  { key: 'kre8-apps', name: 'kre8, kre8 Radio and kre8 Films apps', line: 'Phone apps for kre8, creator radio and premieres.', state: 'In build', href: 'https://kre8.fun', icon: I('kre8') },
-  { key: 'studio', name: 'ICEKUT', line: 'Film, music and games from one studio. The first title is in development, no date yet.', state: 'Coming', href: 'https://icekut.xyz', icon: I('studio') },
-  { key: 'multichain', name: 'Multichain launches', line: 'One kre8 coin on Base, BNB Chain and Robinhood Chain at one price, rehearsed on mainnet copies first.', state: 'Planned', href: 'https://kre8.fun', icon: I('kre8') },
+  { key: 'zayden', name: 'Zayden', line: 'Explains transactions, contracts and tokens in plain words before you sign, with its sources.', state: stateWord('gully-ai'), href: 'https://askzayden.xyz', icon: I('ai') },
+  { key: 'mirrors', name: 'kre8 coin mirrors', line: 'Every new kre8 coin gets a mirror on other chains automatically, at its own address there.', state: 'Soon', href: 'https://kre8.fun', icon: I('kre8') },
+  { key: 'core-solana', name: 'Gully Core on Solana', line: 'The same launch types and fees, coming to Solana. Builders can try it today.', state: stateWord('gully-core-solana'), href: 'https://docs.gullycore.xyz/solana/', icon: I('core') },
+  { key: 'kre8-apps', name: 'kre8, kre8 Radio and kre8 Films apps', line: 'Phone apps for kre8, creator radio and premieres.', state: 'Soon', href: 'https://kre8.fun', icon: I('kre8') },
+  { key: 'studio', name: 'ICEKUT', line: 'Film, music and games from one studio. The first title is in development, no date yet.', state: stateWord('icekut'), href: 'https://icekut.xyz', icon: I('studio') },
+  { key: 'multichain', name: 'Multichain launches', line: 'One kre8 coin on Base, BNB Chain and Robinhood Chain at one price, rehearsed on mainnet copies first.', state: 'Soon', href: 'https://kre8.fun', icon: I('kre8') },
 ]
 export type NewsState = 'live' | 'new' | 'testnet' | 'beta' | 'rolling out' | 'coming soon'
 export const NEWS: { d: string; p: ProductKey; t: string; s: NewsState; href: string }[] = [
@@ -343,7 +345,7 @@ export function reading(src: Sources, key: ProductKey): Reading {
     // ICEKUT: a Coming soon page, nothing to count yet.
     r.source = 'icekut.xyz'
     r.state = 'coming'
-    r.why = r.note = 'Coming soon: first title in development'
+    r.why = r.note = 'Soon: first title in development'
     r.series = { name: 'icekut.xyz response time', unit: 'ms', kind: 'line', rows: latency(hub, 'studio') }
   } else if (key === 'ai') {
     r.source = 'gullylabs.xyz/api/hub'
@@ -435,8 +437,8 @@ export interface PeddleProduct {
   line: string
 }
 export const PEDDLE_FAMILY: PeddleProduct[] = [
-  { key: 'peddleswap', name: 'PeddleSwap', kind: 'DEX', domain: 'peddleswap.xyz', url: 'https://peddleswap.xyz/', page: 'peddleswap', status: 'live', color: '#C4F44A', logo: '/venues/peddleswap.png', line: 'Swap, earn fees from liquidity, lock tokens or LP.' },
-  { key: 'peddles', name: 'Peddles', kind: 'Launchpad', domain: 'peddles.xyz', url: 'https://peddles.xyz/', page: 'peddles', status: 'live', color: '#27B6FF', logo: '/venues/peddles.svg', line: 'Launch memecoins paired to tokenised stocks; holders are paid in that stock.' },
+  { key: 'peddleswap', name: 'PeddleSwap', kind: 'DEX', domain: 'peddleswap.xyz', url: 'https://peddleswap.xyz/', page: 'peddleswap', status: PRODUCT_STATE.peddleswap, color: '#C4F44A', logo: '/venues/peddleswap.png', line: 'Swap, earn fees from liquidity, lock tokens or LP.' },
+  { key: 'peddles', name: 'Peddles', kind: 'Launchpad', domain: 'peddles.xyz', url: 'https://peddles.xyz/', page: 'peddles', status: PRODUCT_STATE.peddles, color: '#27B6FF', logo: '/venues/peddles.svg', line: 'Launch memecoins paired to tokenised stocks; holders are paid in that stock.' },
 ]
 /** Every product the landing presents: the Gully-named ones and the Peddle family. */
 export const PRODUCT_COUNT = HUB_PRODUCTS.length + PEDDLE_FAMILY.length

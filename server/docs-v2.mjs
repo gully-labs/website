@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { docsMap } from './docs-home.mjs'
 import { ANALYTICS } from './corporate.mjs'
+import { STATE_WORD } from './product-state.mjs'
 
 const V2 = '/gully-v2/'
 const M = '/corp/marks/'
@@ -15,8 +16,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c')
 const host = (u) => String(u || '').replace(/^https?:\/\//, '').replace(/\/$/, '')
 const ic = (n, c = '') => `<i data-i="${n}"${c ? ` class="${c}"` : ''}></i>`
-const WORD = { live: 'Live', launching: 'Launching', soon: 'Soon', beta: 'Beta', paused: 'Paused' }
-const TONE = { live: 'good', beta: 'good', paused: 'warn' }
+const WORD = STATE_WORD
+const TONE = { live: 'good' }
 const GROUP = { trade: 'Trade', pay: 'Pay', identity: 'Identity', ai: 'AI', chain: 'Chain', data: 'Data', creators: 'Creators' }
 const markOf = (r, cls = 'sm') => `<span class="mark ${cls}"><img src="${M}${esc(r.mark?.dark ?? 'labs-mark-reversed.svg')}" alt="" width="20" height="20" loading="lazy"></span>`
 

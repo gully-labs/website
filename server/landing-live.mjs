@@ -173,7 +173,7 @@ document.querySelectorAll('[data-chain]').forEach((btn) => btn.addEventListener(
   document.querySelectorAll('[data-node]').forEach((n) => n.classList.toggle('on', n.dataset.node === key))
   document.querySelectorAll('[data-detail]').forEach((d) => (d.hidden = d.dataset.detail !== key))
   const [name, state] = [...btn.children].map((x) => x.textContent)
-  if (state === 'Coming') toast(name, 'Gully Core is not on this chain yet.', null, true)
+  if (state === 'Soon') toast(name, 'Gully Core is not on this chain yet.', null, true)
 }))
 
 /* ---- motion stops off-screen ---- */

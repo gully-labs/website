@@ -11,6 +11,7 @@
 // [data-menu], [data-burger], #drawer, .grp h3|h4, [data-reach], .chip.soon, button[data-pick], [data-goto].
 import fs from 'node:fs'
 import { siteMenu } from './home-menu.mjs'
+import { STATE_WORD } from './product-state.mjs'
 
 const ICONS = JSON.parse(fs.readFileSync(new URL('./data/nav-icons.json', import.meta.url), 'utf8')).icons
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -25,7 +26,7 @@ export const NAV_SPRITE = `<svg class="gn-sprite" width="0" height="0" aria-hidd
 /** The X mark (the official glyph, one path, drawn in the text colour so it is right in both themes). */
 const X_MARK = '<svg class="gi gx" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.9 2h6.4l4.4 5.9zm-1.1 18h1.7L7.3 3.9H5.5z"/></svg>'
 const STATS = [['volume', 'chart-line', 'Volume', 'Swaps and payments'], ['locked', 'lock', 'Value locked', 'Pools on mainnets'], ['fees', 'scale', 'Fees', 'What the products earn'], ['stack', 'activity', 'Live across chains', 'RouterHouse volume and chains']]
-const WORD = { live: 'Live', launching: 'Launching', renaming: 'Renaming', paused: 'Paused', soon: 'Soon', stale: 'Stale', error: 'Not answering', held: 'Not shown yet' }
+const WORD = { ...STATE_WORD, renaming: 'Renaming', paused: 'Paused', stale: 'Stale', error: 'Not answering', held: 'Not shown yet' }
 const statusOf = (p) => (p.state === 'error' ? 'error' : p.state === 'stale' ? 'stale' : p.paused ? 'paused' : p.status)
 const tone = (s) => (s === 'live' ? 'good' : s === 'error' || s === 'stale' || s === 'paused' ? 'warn' : 'soon')
 const chip = (s, word) => `<span class="chip ${tone(s)}">${navIcon(s === 'soon' || s === 'launching' ? 'clock' : 'info')}${esc(word ?? WORD[s] ?? s)}</span>`
