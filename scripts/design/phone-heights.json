@@ -1,0 +1,18 @@
+{
+  "$comment": "UX audit Dec 24, L18: how tall a page may be on a phone (390x844), in screens, per page type. These numbers may only go down: scripts/test-phone-heights.mjs compares them with the copy on main.",
+  "screen": 844,
+  "types": { "home": 9, "list": 7, "tool": 7, "info": 6 },
+  "pages": {
+    "/preview/corporate": "home",
+    "/projects": "list",
+    "/downloads": "list",
+    "/ecosystem": "list",
+    "/links": "list",
+    "/services": "info",
+    "/pricing": "info",
+    "/about": "info",
+    "/tracker": "tool",
+    "/tracker#charts": "tool",
+    "/tracker#about": "tool"
+  }
+}
