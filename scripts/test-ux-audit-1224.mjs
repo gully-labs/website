@@ -113,3 +113,13 @@ test('L34: a price list that did not load is told in plain words; a search with 
   assert.ok(!/>Nothing matches\.</.test(t))
   assert.match(t, /Clear search/)
 })
+
+test('L29: Railhaus is drawn with its own kit, not the retired orange mark', async () => {
+  const { PRODUCT_BRANDS } = await import('../src/data/productBrands.ts')
+  const content = fs.readFileSync(new URL('../server/data/page-content.json', import.meta.url), 'utf8')
+  assert.equal(PRODUCT_BRANDS.rpc.name, 'Railhaus')
+  // branding/railhaus/icon/app-icon.svg in the gully-rpc repo, the file the menu already uses
+  assert.equal(PRODUCT_BRANDS.rpc.icon.sha256, '291e84d928a443b9fab00133e87f0ffedda28694f826480b9b1d7d894abcd1cb')
+  assert.ok(!JSON.stringify(PRODUCT_BRANDS.rpc).includes('GullyRPC'))
+  assert.ok(!/hub\/icons\/rpc\.png|gullyrpc-logo/.test(content))
+})
