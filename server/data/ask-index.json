@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-24T22:30:19.996Z",
+ "updatedAt": "2026-12-24T23:34:56.353Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -2552,119 +2552,119 @@
   {
    "id": "b33b0edf6fb3",
    "source": "Legal",
-   "title": "Gully Pay merchant terms",
+   "title": "Tendra merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms",
    "section": null,
    "text": "These terms are an agreement between Gully Labs LLC, Oregon, USA (“Gully Labs”, “we”) and the business that runs a store with Tendra (“Merchant”, “you”). You accept them when you tick “I agree” in the Merchant tab of the Gully Labs App, which records the version and the wallet that accepted.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "updatedAt": "2026-12-24T23:34:56.353Z"
   },
   {
    "id": "e7bebac9a227",
    "source": "Legal",
-   "title": "Gully Pay merchant terms",
+   "title": "Tendra merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms#s1",
    "section": "The service",
    "text": "1.1 Access and use. While these terms are in force, you may use Tendra (the hosted checkout, pay links, invoices, the payments dashboard, webhooks and the related APIs and documentation, together the “Service”) to take payments for your own business. 1.2 Non-custodial. Payments go directly to your wallet. Gully Labs never holds your funds: each payment is a transfer from your customer’s wallet to the receiving wallet you set, in your customer’s own transaction. We never have your keys and cannot move, freeze, hold, reverse or refund a payment. The Service shows a checkout, gives a quote and reads the payment back from a public node of the chain. 1.3 Ownership. We keep all rights in the Service. You keep all rights in your store’s name, logo and content, and let us show them on your checkouts.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "updatedAt": "2026-12-24T23:34:56.353Z"
   },
   {
    "id": "652c8edc5500",
    "source": "Legal",
-   "title": "Gully Pay merchant terms",
+   "title": "Tendra merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms#s2",
    "section": "Accounts and wallets",
    "text": "2.1 Your workspace. You are responsible for everything done through your workspace and by its members, and for their compliance with these terms. Keep your wallets and sign-in secure, and tell us at at once if you suspect misuse. 2.2 Receiving wallets. You choose the receiving address on each chain and you are responsible for controlling it. We check the address’s checksum and, for a contract wallet, that it is deployed on that chain before the chain can take payments; we cannot check that you hold its keys. A payment sent to the address you set is final.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "updatedAt": "2026-12-24T23:34:56.353Z"
   },
   {
    "id": "c14829a82d6d",
    "source": "Legal",
-   "title": "Gully Pay merchant terms",
+   "title": "Tendra merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms#s3",
    "section": "Restrictions and prohibited businesses",
    "text": "3.1 You will not, and will not let anyone else: (i) reverse engineer or try to discover the source of the Service, except where the law forbids this restriction; (ii) resell or give others access to the Service apart from your customers paying you; (iii) test the security of, interfere with, overload or get around the limits of the Service; (iv) access accounts or data you are not authorised to access; (v) use the Service for any activity prohibited by law; or (vi) present a payment to an address other than your receiving wallet as a payment to you. 3.2 Prohibited businesses. You will not use the Service to sell or take payments for: anything illegal where you or your customer is; weapons, explosives or their parts; illegal drugs or drug paraphernalia; gambling, lotteries or betting without the licences the law requires; adult content involving minors or anyone without consent; counterfeit or stolen goods, or goods that infringe others’ rights; investment schemes, securities or financial products offered without the authorisations the law requires; money transmission or exchange services for others; mixers or other services meant to hide the source of funds; anything for or on behalf of a person or country under sanctions; or fraud, deceptive offers, pyramid schemes or ransoms.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "updatedAt": "2026-12-24T23:34:56.353Z"
   },
   {
    "id": "bbc8a1a75101",
    "source": "Legal",
-   "title": "Gully Pay merchant terms",
+   "title": "Tendra merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms#s4",
    "section": "Payments from your customers",
    "text": "Final on chain. Blockchain payments cannot be charged back. There is no card-style dispute process, and we cannot reverse a payment for you or for your customer. Refunds are yours. You decide your refund policy and make any refund from your own wallet. Questions about an order, a delivery or a refund go to you; your checkout shows your support email for this. You are the seller. Your goods and services, prices, receipts, delivery, warranties and any consumer-law duties are yours alone. What counts. A payment counts only when it sends your receiving wallet exactly the quoted amount, in the quoted asset, on the quoted chain, within the quote’s time, with the chain’s confirmations, and its transaction was never used before. A transfer to any other address never counts.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "updatedAt": "2026-12-24T23:34:56.353Z"
   },
   {
    "id": "6a6f437b9eb9",
    "source": "Legal",
-   "title": "Gully Pay merchant terms",
+   "title": "Tendra merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms#s5",
    "section": "Fees, statements and taxes",
    "text": "5.1 Fees. You pay a transaction fee only: of each confirmed payment, at the payment’s quoted value in US dollars. There is no monthly fee and no set-up fee. Your workspace’s first of lifetime payment volume is fee-free; a payment that crosses it pays only on the part above it. Fees are in US dollars, exclude taxes and are not refundable once a statement is paid. We may change the fee or the allowance with at least 30 days’ notice in the Gully Labs App; a change applies only to payments confirmed after it takes effect. 5.2 Statements. Every Monday at 00:00 UTC we issue a statement for fees accrued and not yet billed, once they reach; smaller amounts roll into the next week. A statement is a Gully Labs invoice, payable in crypto through the Tendra checkout, and is due within days of issue. When a customer pays in a stablecoin from a connected wallet, the fee on that payment may instead be deducted at payment time, in the same transaction, through Request Network’s open-source fee contract (ERC20FeeProxy), which sends it straight to Gully Labs; a statement then bills only the fees not collected that way. 5.3 Disputes. If you disagree in good faith with a statement, tell us at before it is due and pay any undisputed part on time. We will work with you to resolve it within 15 days. 5.4 Taxes. You are responsible for all taxes on your sales, on the payments you receive and on our fees (including sales, use, VAT, GST and withholding), except for Gully Labs’ own income taxes. We do not collect, report or remit taxes for you.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "updatedAt": "2026-12-24T23:34:56.353Z"
   },
   {
    "id": "4589cf81248e",
    "source": "Legal",
-   "title": "Gully Pay merchant terms",
+   "title": "Tendra merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms#s6",
    "section": "Suspension",
    "text": "6.1 Unpaid statements. If a statement is unpaid days after it is issued, your store’s checkouts pause: payers see that the checkout is paused and no new payment can start. We tell you when the statement is issued, on day five and on day, in your activity log and on Telegram if your workspace linked a chat. Paying the statement resumes checkout at once. Payments already sent to your wallet are not affected. 6.2 Other grounds. We may also suspend your store or workspace, with or without notice, if you breach Section 3, use the Service in breach of these terms or in a way that materially harms the Service or others, or if the law or a sanctions rule requires it. We will try to tell you first when practical, and will reinstate access once you resolve the underlying issue.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "updatedAt": "2026-12-24T23:34:56.353Z"
   },
   {
    "id": "1f452bcc4117",
    "source": "Legal",
-   "title": "Gully Pay merchant terms",
+   "title": "Tendra merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms#s7",
    "section": "Webhooks and API",
    "text": "Webhooks, the API, the “Pay with crypto” button and the dashboard’s figures are provided as is. A delivery can arrive late, more than once or not at all, and can be redelivered. Verify each delivery’s signature, drop duplicates by event id, and check a payment yourself before acting on something of high value. You are responsible for keeping your signing secret private and for what your systems do with events.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "updatedAt": "2026-12-24T23:34:56.353Z"
   },
   {
    "id": "828f3f6f143b",
    "source": "Legal",
-   "title": "Gully Pay merchant terms",
+   "title": "Tendra merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms#s8",
    "section": "Term and termination",
    "text": "8.1 These terms start when you accept them and continue until either party ends them. You may stop at any time by removing your receiving wallets. Either party may end these terms if the other fails to cure a material breach within 30 days of notice, and at once on notice if the other materially breaches them in a way that cannot be cured, stops doing business, or becomes insolvent. We may end them at once if you breach Section 3.2. 8.2 Effect. On termination your checkouts close and you can no longer use the Service. Fees accrued before termination stay payable and we will issue a final statement. Funds already in your wallet are yours and are not affected. Sections 1.3, 3, 4, 5 (for fees accrued), 8.2 and 9 to 12 survive.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "updatedAt": "2026-12-24T23:34:56.353Z"
   },
   {
    "id": "d7444fc44bef",
    "source": "Legal",
-   "title": "Gully Pay merchant terms",
+   "title": "Tendra merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms#s9",
    "section": "Disclaimer of warranties",
    "text": "We make no guarantee that the Service will always be safe, secure or error-free, or that it will work without disruptions, delays or imperfections. Blockchains, their nodes, price feeds, wallets and networks are run by others and can fail, fork, congest, be delayed or give wrong answers; quotes can expire; a token issuer can freeze or change its token. Except as these terms say, we disclaim all other warranties and conditions, express or implied, including merchantability, fitness for a particular purpose, title and non-infringement, to the maximum extent the law allows.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "updatedAt": "2026-12-24T23:34:56.353Z"
   },
   {
    "id": "e2d8e5eb221e",
    "source": "Legal",
-   "title": "Gully Pay merchant terms",
+   "title": "Tendra merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms#s10",
    "section": "Limitation of liability",
    "text": "10.1 Cap. Each party’s total liability for all claims arising out of or relating to these terms will not be more than the fees you paid us in the 12 months before the claim. 10.2 Damages waiver. Neither party will be liable to the other for lost profits or revenues, or for consequential, special, indirect, exemplary, punitive or incidental damages relating to these terms, even if told of the possibility in advance. We are not liable for any loss of funds sent on chain, including to a wrong or uncontrolled address. 10.3 Applicability and exceptions. These limits apply to all liability, whether in tort (including negligence), contract, breach of statutory duty or otherwise. They do not apply to your obligations under Sections 5 and 11, and nothing here limits liability where the law forbids it.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "updatedAt": "2026-12-24T23:34:56.353Z"
   },
   {
    "id": "4d1f8b079a7d",
    "source": "Legal",
-   "title": "Gully Pay merchant terms",
+   "title": "Tendra merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms#s11",
    "section": "Indemnification",
    "text": "You will indemnify, defend and hold Gully Labs harmless from claims by others, and the resulting damages, settlements, costs and reasonable legal fees, arising from your goods or services, your dealings with your customers (including refunds and taxes), or your breach of Section 3. We will promptly tell you of the claim, give you reasonable help at your expense and let you control its defence; you may not settle in a way that admits fault for us without our written consent.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "updatedAt": "2026-12-24T23:34:56.353Z"
   },
   {
    "id": "93d4dca0fdc0",
    "source": "Legal",
-   "title": "Gully Pay merchant terms",
+   "title": "Tendra merchant terms",
    "url": "https://gullylabs.xyz/legal/merchant-terms#s12",
    "section": "General",
    "text": "Entire agreement. These terms are the whole agreement between us about the Service and replace any earlier statements about it. Changes. We may update these terms with at least 30 days’ notice in the Gully Labs App; continuing to use the Service after that accepts the new version. Fee changes follow Section 5.1. Severability and waiver. If a term is invalid, the rest stays in force. Not enforcing a term is not a waiver of it. Assignment. Neither party may assign these terms without the other’s written consent, except on notice in a merger, change of control or sale of the business they relate to. Notices. We send notices in the Gully Labs App, to your workspace’s activity log, and to your linked Telegram chat or email when set. You send notices to. Force majeure. Neither party is liable for a delay or failure caused by events beyond its reasonable control, including blockchain or network failures; this does not excuse paying fees already due. Independent parties. We are independent contractors, not agents, partners or joint venturers, and there are no third-party beneficiaries. Governing law. These terms are governed by the laws of the State of Oregon, USA, without regard to its conflict-of-laws rules, and any dispute goes to the state and federal courts located in Oregon. Eligibility. You must be at least 18 years old, and able to bind the business you accept these terms for. Interpretation. Headings are for convenience; “including” means “including without limitation”.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "updatedAt": "2026-12-24T23:34:56.353Z"
   },
   {
    "id": "179f420a0076",
@@ -4308,8 +4308,8 @@
    "title": "Gully Chains sign-up (no waitlist) (Gully Chains)",
    "url": "https://gullylabs.xyz/",
    "section": "Gully Chains sign-up (no waitlist)",
-   "text": "Gully Chains sign-up (no waitlist) is part of Gully Chains. Status: live now. Closed: Gully Chain is retired. Morion (morionhq.xyz) takes its place; its mainnet is not live yet. The old waitlist endpoints still answer for older clients and gate nothing. POST /api/developer/chains-waitlist and POST /api/chains/waitlist still save an email, for backward compatibility only. The app's old chain page opens morionhq.xyz.",
-   "updatedAt": "2026-12-22T23:54:03.162Z",
+   "text": "Gully Chains sign-up (no waitlist) is part of Gully Chains. Status: live now. Closed. Morion (morionhq.xyz) is the chain to build on; its mainnet is not live yet. The old waitlist endpoints still answer for older clients and gate nothing. POST /api/developer/chains-waitlist and POST /api/chains/waitlist still save an email, for backward compatibility only. The app's old chain page opens morionhq.xyz.",
+   "updatedAt": "2026-12-24T23:34:56.353Z",
    "feature": "chains-devnet-waitlist",
    "status": "live"
   },
@@ -4616,8 +4616,8 @@
    "title": "Launchpad (Gully Core)",
    "url": "https://gullycore.xyz/",
    "section": "Launchpad",
-   "text": "Launchpad is part of Gully Core. Status: live now. A token, its pool and locked liquidity created in one transaction, with a decaying anti-snipe fee at the open. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. LaunchpadKitV2 makes the token and its pool in one transaction; LaunchGuardHook runs the opening fee schedule (fair launch, anti-sniper, stealth, no tax or custom) and the launch liquidity is locked in the LP locker. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
-   "updatedAt": "2026-12-19T09:51:07.833Z",
+   "text": "Launchpad is part of Gully Core. Status: live now. A token, its pool and locked liquidity created in one transaction, with a decaying anti-snipe fee at the open. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullylabs.xyz and owned by that chain's Safe. LaunchpadKitV2 makes the token and its pool in one transaction; LaunchGuardHook runs the opening fee schedule (fair launch, anti-sniper, stealth, no tax or custom) and the launch liquidity is locked in the LP locker. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
+   "updatedAt": "2026-12-24T23:34:56.353Z",
    "feature": "deepcore-launchpad",
    "status": "live"
   },
@@ -4627,8 +4627,8 @@
    "title": "Hosted Launchpads and DEXes (Gully Core)",
    "url": "https://gullycore.xyz/",
    "section": "Hosted Launchpads and DEXes",
-   "text": "Hosted Launchpads and DEXes is part of Gully Core. Status: live now. Builders open their own launchpad or DEX on Gully Core. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. A launchpad, DEX or stock market is a tenant on the shared core (GullyCorePadFactory, GullyCorePad): the builder publishes a site, deploys no contracts and sets its own fee share and launch presets. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
-   "updatedAt": "2026-12-19T09:51:07.833Z",
+   "text": "Hosted Launchpads and DEXes is part of Gully Core. Status: live now. Builders open their own launchpad or DEX on Gully Core. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullylabs.xyz and owned by that chain's Safe. A launchpad, DEX or stock market is a tenant on the shared core (GullyCorePadFactory, GullyCorePad): the builder publishes a site, deploys no contracts and sets its own fee share and launch presets. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
+   "updatedAt": "2026-12-24T23:34:56.353Z",
    "feature": "deepcore-hosted-pads",
    "status": "live"
   },
@@ -4638,8 +4638,8 @@
    "title": "Best-price router (Gully Core)",
    "url": "https://gullycore.xyz/",
    "section": "Best-price router",
-   "text": "Best-price router is part of Gully Core. Status: live now. Swaps routed across Gully Core pools and other venues. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. The UniversalRouter and the quoters (CL, Bin and mixed) route a swap across Gully Core pools on the same chain; the swap box (/embed) and the app's Swap screen use them. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
-   "updatedAt": "2026-12-19T09:51:07.833Z",
+   "text": "Best-price router is part of Gully Core. Status: live now. Swaps routed across Gully Core pools and other venues. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullylabs.xyz and owned by that chain's Safe. The UniversalRouter and the quoters (CL, Bin and mixed) route a swap across Gully Core pools on the same chain; the swap box (/embed) and the app's Swap screen use them. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
+   "updatedAt": "2026-12-24T23:34:56.353Z",
    "feature": "deepcore-router",
    "status": "live"
   },
@@ -4649,8 +4649,8 @@
    "title": "Locks, vesting, airdrops, splits and multisend (Gully Core)",
    "url": "https://gullycore.xyz/",
    "section": "Locks, vesting, airdrops, splits and multisend",
-   "text": "Locks, vesting, airdrops, splits and multisend is part of Gully Core. Status: live now. Utility contracts for locking liquidity or tokens, distributing tokens and splitting revenue. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. GullyCoreTokenLock and GullyCorePositionLock lock tokens and liquidity until a date; GullyCoreDropFactory sends a token to a list of wallets; GullyCoreSplitFactory splits income; GullyCoreMultisend batches transfers.",
-   "updatedAt": "2026-12-19T09:51:07.833Z",
+   "text": "Locks, vesting, airdrops, splits and multisend is part of Gully Core. Status: live now. Utility contracts for locking liquidity or tokens, distributing tokens and splitting revenue. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullylabs.xyz and owned by that chain's Safe. GullyCoreTokenLock and GullyCorePositionLock lock tokens and liquidity until a date; GullyCoreDropFactory sends a token to a list of wallets; GullyCoreSplitFactory splits income; GullyCoreMultisend batches transfers.",
+   "updatedAt": "2026-12-24T23:34:56.353Z",
    "feature": "deepcore-locks-airdrops-splits",
    "status": "live"
   },
@@ -4660,8 +4660,8 @@
    "title": "Limit orders and DCA (Gully Core)",
    "url": "https://gullycore.xyz/",
    "section": "Limit orders and DCA",
-   "text": "Limit orders and DCA is part of Gully Core. Status: live now. On-chain range (limit) orders and dollar-cost averaging contracts. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullychain.xyz and owned by that chain's Gully Safe. GullyCoreRangeOrders places range (limit) orders as single-sided liquidity; GullyCoreDCA runs dollar-cost averaging schedules; both are on the Orders screen of the app.",
-   "updatedAt": "2026-12-19T09:51:07.833Z",
+   "text": "Limit orders and DCA is part of Gully Core. Status: live now. On-chain range (limit) orders and dollar-cost averaging contracts. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). The app is app.gullycore.xyz (mainnets) and testnet.gullycore.xyz (testnet); every contract is source-verified on verify.gullylabs.xyz and owned by that chain's Safe. GullyCoreRangeOrders places range (limit) orders as single-sided liquidity; GullyCoreDCA runs dollar-cost averaging schedules; both are on the Orders screen of the app.",
+   "updatedAt": "2026-12-24T23:34:56.353Z",
    "feature": "deepcore-limit-orders-dca",
    "status": "live"
   },
@@ -4671,8 +4671,8 @@
    "title": "Gully Core on five mainnets (Gully Core)",
    "url": "https://gullycore.xyz/",
    "section": "Gully Core on five mainnets",
-   "text": "Gully Core on five mainnets is part of Gully Core. Status: live now. Gully Core on five mainnets (Anubis Network, Robinhood Chain, Base, BNB Chain, Kinetiq Elysium), as a service for builders: the same contracts and the same flat fee on each. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). Every chain shows the same release (3.0.0) and the same addresses for the 45 release-3 contracts (Anubis adds createX, Multicall3 and Permit2; the testnet keeps older versions beside them); HyperEVM (999) is marked coming in the manifest and nothing is deployed there. Each chain's contracts are handed to that chain's 2-of-3 Gully Safe; the Ops address 0x5aD5…CD78 can pause and curate but cannot move funds. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
-   "updatedAt": "2026-12-19T09:51:07.833Z",
+   "text": "Gully Core on five mainnets is part of Gully Core. Status: live now. Gully Core on five mainnets (Anubis Network, Robinhood Chain, Base, BNB Chain, Kinetiq Elysium), as a service for builders: the same contracts and the same flat fee on each. Live on the Anubis Network, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium mainnets (the chain list is the Gully Core manifest, gullycore.xyz/manifest.json; scripts/test-core-sync.mjs fails when this sentence lags it). Every chain shows the same release (3.0.0) and the same addresses for the 45 release-3 contracts (Anubis adds createX, Multicall3 and Permit2; the testnet keeps older versions beside them); HyperEVM (999) is marked coming in the manifest and nothing is deployed there. Each chain's contracts are handed to that chain's 2-of-3 Safe; the Ops address 0x5aD5…CD78 can pause and curate but cannot move funds. Outside builders pay a flat 0.30% of every trade on the pools they create and nothing else (FeeControllerV5 on each chain, cap 0.40%).",
+   "updatedAt": "2026-12-24T23:34:56.353Z",
    "feature": "deepcore-four-chains",
    "status": "live"
   },
@@ -4836,8 +4836,8 @@
    "title": "Morion Safe (Gully Chain)",
    "url": "https://safe.morionhq.xyz",
    "section": "Morion Safe",
-   "text": "Morion Safe is part of Gully Chain. Status: live now. Multisig wallets for teams and treasuries at safe.morionhq.xyz: several owners, a confirmation threshold and batched transactions, on Anubis Network (chain 6714), Robinhood Chain (chain 4663) and Kinetiq Elysium (chain 99901). Runs the open-source Safe stack on Gully infrastructure: Gully Labs' build of the Safe{Wallet} web app, a config service, a client gateway and one Safe transaction service per chain. It is run by Gully Labs, not by Safe. On Anubis Network (chain 6714, a mainnet) the contracts are the unmodified Safe 1.4.1 contracts at the canonical addresses, deployed through Safe's singleton factory. The 16 Safe contracts on Anubis are an exact match on verify.gullychain.xyz, Gully's source verification service; on Kinetiq Elysium the Safe 1.4.1 set and the passkey signer contracts are deployed through Gully's own route at Gully Chain's addresses and verified there too. An Oriden passkey wallet can be a Safe owner and sign (approveHash); a chain switcher in the header moves between the served chains. On Anubis gasDAI pays gas only and cannot be sent as a value: a Safe there holds and sends ERC-20 tokens. The hub shows Morion Safe as live while safe.morionhq.xyz answers (server/hub.mjs).",
-   "updatedAt": "2026-12-19T12:03:57.042Z",
+   "text": "Morion Safe is part of Gully Chain. Status: live now. Multisig wallets for teams and treasuries at safe.morionhq.xyz: several owners, a confirmation threshold and batched transactions, on Anubis Network (chain 6714), Robinhood Chain (chain 4663) and Kinetiq Elysium (chain 99901). Runs the open-source Safe stack on Gully infrastructure: Gully Labs' build of the Safe{Wallet} web app, a config service, a client gateway and one Safe transaction service per chain. It is run by Gully Labs, not by Safe. On Anubis Network (chain 6714, a mainnet) the contracts are the unmodified Safe 1.4.1 contracts at the canonical addresses, deployed through Safe's singleton factory. The 16 Safe contracts on Anubis are an exact match on verify.gullylabs.xyz, Gully's source verification service; on Kinetiq Elysium the Safe 1.4.1 set and the passkey signer contracts are deployed through Gully's own route at Gully's own addresses and verified there too. An Oriden passkey wallet can be a Safe owner and sign (approveHash); a chain switcher in the header moves between the served chains. On Anubis gasDAI pays gas only and cannot be sent as a value: a Safe there holds and sends ERC-20 tokens. The hub shows Morion Safe as live while safe.morionhq.xyz answers (server/hub.mjs).",
+   "updatedAt": "2026-12-24T23:34:56.353Z",
    "feature": "gully-safe-multisig",
    "status": "live"
   },

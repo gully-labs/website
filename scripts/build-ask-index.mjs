@@ -397,7 +397,7 @@ function siteChunks() {
 /* ----------------------------------------------------------------- legal --- */
 
 const LEGAL_PAGES = [
-  { file: 'src/pages/legal/MerchantTerms.tsx', url: '/legal/merchant-terms', title: 'Gully Pay merchant terms' },
+  { file: 'src/pages/legal/MerchantTerms.tsx', url: '/legal/merchant-terms', title: 'Tendra merchant terms' },
   { file: 'src/pages/legal/Privacy.tsx', url: '/privacy', title: 'Privacy Policy', table: { name: 'RETENTION', section: 11 } },
   { file: 'src/pages/legal/ScanTerms.tsx', url: '/legal/scan-terms', title: 'AI Security Scan terms' },
   { file: 'src/pages/legal/Terms.tsx', url: '/terms', title: 'Terms of Service' },
