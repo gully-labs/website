@@ -114,7 +114,7 @@ function setCounts(c) {
   const more = $('.gls-ptabs [data-more]')
   if (more) {
     $('.tabdot', more)?.remove()
-    if (c.messages + c.announcements) more.insertAdjacentHTML('beforeend', '<i class="tabdot"></i><span class="sr-only">New messages</span>')
+    if (c.messages + c.announcements) more.insertAdjacentHTML('beforeend', '<i class="tabdot" role="img" aria-label="New messages"></i>')
   }
 }
 /** The button in the top bar, on every page and every width. */
@@ -123,7 +123,7 @@ export const topLink = () => {
   const on = location.pathname.startsWith('/messages')
   return `<a class="gls-btn gls-ghost gls-icon chatlink" href="/messages" data-link data-chatlink ${on ? 'aria-current="page"' : ''} aria-label="Messages${n ? `, ${n} unread` : ''}" title="Messages">${x.gi('messages-square')}${n ? `<span class="cnt">${badge(n)}</span>` : ''}</a>`
 }
-export const tabDot = () => (S.counts.messages + S.counts.announcements ? '<i class="tabdot"></i><span class="sr-only">New messages</span>' : '')
+export const tabDot = () => (S.counts.messages + S.counts.announcements ? '<i class="tabdot" role="img" aria-label="New messages"></i>' : '')
 
 /* --------------------------------------------------------- the first load --- */
 
@@ -144,7 +144,7 @@ const ROOM_ICON = { team: 'users', task: 'circle-check' }
 function roomRow(r) {
   const open = location.pathname === `/messages/${r.id}`
   const pic = r.kind === 'direct' ? face(r.title, r.closed ? null : r.withId) : `<span class="ic">${ic(ROOM_ICON[r.kind])}</span>`
-  const line = r.last ? `${esc(r.last.author)}: ${esc(r.last.text)}` : 'No messages yet'
+  const line = r.last ? `${r.kind === 'direct' && r.last.author === r.title ? '' : `${esc(r.last.author)}: `}${esc(r.last.text)}` : 'No messages yet'
   return `<a class="item rm ${open ? 'on' : ''}" href="${r.kind === 'task' ? `/tasks/${r.taskId}` : `/messages/${r.id}`}" data-link ${open ? 'aria-current="page"' : ''}>${pic}<span class="rm-b"><span class="t">${esc(r.title)}</span><span class="ln">${line}</span></span><span class="rm-r">${r.last ? `<time>${when(r.last.at)}</time>` : ''}<span class="rm-m">${r.muted ? `${ic('bell-off')}<span class="sr-only">Muted</span>` : ''}${r.unread ? `<b class="un ${r.muted && !r.named ? 'q' : ''}">${badge(r.unread)}<span class="sr-only"> unread</span></b>` : ''}</span></span></a>`
 }
 const roomList = (n = 8) => {
