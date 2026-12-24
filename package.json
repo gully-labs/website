@@ -26,6 +26,7 @@
     "test:chain-orders": "node scripts/test-chain-orders.mjs",
     "test:chain-flow": "node scripts/e2e-chain-flow.mjs",
     "test:team": "npm test --prefix team",
+    "test:team-fit-check": "node --test scripts/test-team-fit-check.mjs",
     "test:dockerfile": "node --test scripts/test-dockerfile-copies.mjs",
     "test:surfaces": "node --test --test-force-exit scripts/test-surfaces.mjs",
     "test:telegram": "node scripts/test-telegram.mjs",

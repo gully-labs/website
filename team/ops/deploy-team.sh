@@ -68,6 +68,17 @@ live_checks() {
   else say "live: no edge block for $HOST yet (container checks only)"; fi
 }
 
+# The shared fit check on the public page of the portal (cut text, anything off the edge or overlapping, two scroll bars, empty boxes, small targets, low contrast, 360 to 1920 px, dark + light).
+# The signed-in screens are measured by ui-gate.mjs and shell-uniform on the seeded candidate above. A finding (seen twice) = rollback.
+FITKIT=$HOME_DIR/fit-kit
+fits() {
+  edge_block || { say "fit check: no edge block for $HOST yet, nothing to open"; return 0; }
+  local rc=0
+  SLOT_PRIORITY=deploy FIT_TRIES=60 FIT_OUT="$RUN/fit-check" bash "$FITKIT/sites/_shared/fit-check/box.sh" gully-labs --only "$HOST" > "$RUN/fit-check.log" 2>&1 || rc=$?
+  grep -E '^(NEW|once|fixed|FIT CHECK)' "$RUN/fit-check.log" | tail -30 || true
+  [ "$rc" = 0 ] || { say "fit check red (rc $rc; $RUN/fit-check.log, pictures $RUN/fit-check/shots)"; return 1; }
+}
+
 PREV=$(prev_tag)
 if [ "$RB" = 1 ]; then
   OLD=$(cat "$HOME_DIR/.prev-tag" 2>/dev/null || true)
@@ -87,6 +98,10 @@ grep -Eq '^TEAM_BASE_RPC=.*(gullyrpc|gullychain)\.xyz' .env && { say "PREFLIGHT 
 docker network inspect edge >/dev/null 2>&1 || { say "PREFLIGHT FAIL: no edge network"; finish 1; }
 GATEKIT=$HOME_DIR/signin-kit
 [ -f "$GATEKIT/tools/box-signin-gate.sh" ] || { say "PREFLIGHT FAIL: sign-in gate kit missing in $GATEKIT"; finish 1; }
+# the fit check comes from gully-ops main, shipped for each release (its list of known findings only shrinks), from the laptop:
+#   OPS=<gully-ops checkout>; git -C "$OPS" fetch origin main; git -C "$OPS" show origin/main:sites/_shared/fit-check/pack.sh | bash -s -- "$OPS" origin/main \
+#     | ssh <gully box> "mkdir -p /srv/gullylabs-team/fit-kit && tar -xf - -C /srv/gullylabs-team/fit-kit && touch /srv/gullylabs-team/fit-kit/.shipped"
+[ -f "$FITKIT/sites/_shared/fit-check/box.sh" ] && [ -n "$(find "$FITKIT/.shipped" -mmin -1440 2>/dev/null)" ] || { say "PREFLIGHT FAIL: ship today's fit check to $FITKIT first (command: comment above this line in deploy-team.sh)"; finish 1; }
 
 say "build $REPO:$SHA"
 SLOT=""; [ -x /srv/tmp/agent-slot.sh ] && SLOT="env SLOT_PRIORITY=deploy /srv/tmp/agent-slot.sh"
@@ -205,7 +220,7 @@ fi
 [ -n "$PREV" ] && echo "$PREV" > "$HOME_DIR/.prev-tag"
 cp "$SRC/team/ops/compose.yaml" "$HOME_DIR/compose.yaml"
 up "$SHA"
-if healthy "$NAME" && live_checks; then
+if healthy "$NAME" && live_checks && fits; then
   echo "$SHA" > "$HOME_DIR/DEPLOYED_SHA"
   docker image ls "$REPO" --format '{{.Tag}}' | grep -vx -e "$SHA" -e "${PREV:-none}" | tail -n +2 | while read -r t; do docker image rm "$REPO:$t" >/dev/null 2>&1 || true; done
   say "live: $REPO:$SHA"; finish 0
