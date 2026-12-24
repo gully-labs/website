@@ -3,11 +3,11 @@
    radius or font here. */
 .skip { position: absolute; left: var(--s4); top: var(--s2); z-index: 90; }
 .skip:focus { width: auto; height: auto; clip: auto; padding: var(--s2) var(--s3); background: var(--surface); border: 1px solid var(--accent); border-radius: var(--r-ctl); }
-.side-surface { font-size: var(--f12); padding: 0 var(--s2) var(--s1); }
 .dwrap { display: grid; gap: var(--s10); max-width: 1120px; width: 100%; }
 .intro .kick { display: flex; align-items: center; gap: var(--s2); font-size: var(--f13); margin-bottom: var(--s3); }
-.intro h1 { font-size: var(--f40); letter-spacing: -0.03em; line-height: 1.1; max-width: 22ch; }
-.intro .lede { margin-top: var(--s3); color: var(--ink-2); max-width: 60ch; }
+/* Page titles are the kit title (.page-h h1, 30 px) on every docs page, the guide included (kit 2.2.0, one shell). */
+.doc .page-h { margin-top: var(--s4); }
+.doc .page-h h1 { font-size: var(--f30); letter-spacing: -0.03em; margin-top: 0; }
 .dwrap .sec-h h2 { font-size: var(--f22); }
 .dwrap .pgrid, .dwrap .bgrid { margin-top: var(--s4); }
 .dwrap .pcard { grid-template-columns: 44px minmax(0, 1fr); }
@@ -23,7 +23,7 @@
 .dfoot a:hover { color: var(--ink); }
 @media (min-width: 1024px) { .dfoot { padding: var(--s5) var(--s8); } }
 .app .main > .page { padding-bottom: var(--s8); }
-@media (max-width: 767px) { .intro h1 { font-size: var(--f30); } .dwrap { gap: var(--s8); } }
+@media (max-width: 767px) { .dwrap { gap: var(--s8); } }
 /* Docs home: the intro and a status summary side by side on wide screens (gl-gate blank rule, 2026-12-21). */
 .intro-row { display: grid; gap: var(--s6); align-items: start; }
 .isum { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); padding: var(--s4); display: grid; gap: var(--s3); }

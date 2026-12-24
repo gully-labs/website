@@ -237,6 +237,29 @@
     setTimeout(kill, o.ms || 6000); return t;
   }
 
+  /* ---------- change highlight, celebration, the mark in depth ---------- */
+  function lit(el) { if (!el) return; el.classList.remove("lit"); void el.offsetWidth; el.classList.add("lit"); }
+  /* cheer({ title, text, action, onAction }): for a real completion (task reviewed, payout claimed, release green). The kit owl, never stock confetti. */
+  function cheer(o) {
+    const s = document.createElement("div"); s.className = "scrim"; s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); s.setAttribute("aria-label", o.title);
+    s.innerHTML = `<div class="modal"><div class="cheer"><div class="stage"><svg viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="70"/></svg><img src="${BASE}assets/kit/owl-thumbs-up.png" alt="" width="116" height="116">${[0, 45, 90, 135, 180, 225, 270, 315].map(() => "<i></i>").join("")}</div><h2>${esc(o.title)}</h2>${o.text ? `<p>${esc(o.text)}</p>` : ""}</div><div class="mf"><button type="button" class="btn ghost" data-x>Close</button>${o.action ? `<button type="button" class="btn primary" data-a>${esc(o.action)}</button>` : ""}</div></div>`;
+    const back = document.activeElement; document.body.appendChild(s); $$(".stage i", s).forEach((d, k) => d.style.rotate = k * 45 + "deg");
+    const close = () => { s.remove(); back && back.focus && back.focus(); };
+    s.addEventListener("click", (e) => { if (e.target === s || e.target.closest("[data-x]")) close(); else if (e.target.closest("[data-a]")) { close(); o.onAction && o.onAction(); } });
+    s.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); if (e.key === "Tab") { const f = $$("button", s); const i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } });
+    $("button:last-child", s).focus(); return { close };
+  }
+  /* mark3d(el): the kit mark file stacked on itself in 3D (no library). Follows the pointer; still when motion is reduced. */
+  function mark3d(el) {
+    const n = 7; el.classList.add("mark3d");
+    el.innerHTML = `<div class="turn">${Array.from({ length: n }, (_, k) => ["logo-d", "logo-l"].map((c) => `<img class="${c}${k < n - 1 ? " dp" : ""}" src="${BASE}assets/kit/${c === "logo-d" ? "mark-reversed" : "mark-color"}.svg" alt="" data-z="${(k - n + 1) * 3}">`).join("")).join("")}</div>`;
+    $$("img", el).forEach((m) => { m.style.transform = `translateZ(${m.dataset.z}px)`; });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = $(".turn", el);
+    el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(); el.classList.add("held"); t.style.setProperty("--ry", ((e.clientX - r.left) / r.width - 0.5) * 56 + "deg"); t.style.setProperty("--rx", (0.5 - (e.clientY - r.top) / r.height) * 40 + "deg"); });
+    el.addEventListener("pointerleave", () => el.classList.remove("held"));
+  }
+
   /* ---------- modal + palette ---------- */
   function modal(id) { const m = document.getElementById(id); if (!m) return; m.hidden = false; const f = $("button, a, input", m); f && f.focus(); const close = () => { m.hidden = true; }; $$("[data-close]", m).forEach((b) => (b.onclick = close)); m.onclick = (e) => { if (e.target === m) close(); }; m.onkeydown = (e) => { if (e.key === "Escape") close(); }; }
   function palette(items) {
@@ -256,9 +279,10 @@
 
   /* ---------- sidebar with fold-out groups ---------- */
   function sidebar(el, o) {
-    const item = (x) => `<a href="${x.go ? "#" + x.go : x.href || "#"}" ${x.go ? `data-go="${x.go}"` : ""} class="${x.on ? "on" : ""}" ${x.on ? 'aria-current="page"' : ""}>${x.mark ? `<span class="mark sm"><img src="${x.mark}" alt=""></span>` : ic(x.icon)}<span>${esc(x.label)}</span>${x.cnt ? `<span class="cnt">${x.cnt}</span>` : ""}</a>`;
-    el.innerHTML = (o.brand ? `<a class="brand" href="${o.brandHref || "#"}" aria-label="${esc(o.brandLabel || "Gully Labs")}"><img src="${BASE}assets/kit/logotype-reversed.svg" alt="Gully Labs" class="logo-d" width="133" height="24"><img src="${BASE}assets/kit/logotype-color.svg" alt="Gully Labs" class="logo-l" width="133" height="24"></a>${o.surface ? `<div class="ink3" style="font-size:12px;padding:0 8px 4px">${esc(o.surface)}</div>` : ""}` : "") +
-      `<nav class="nav" aria-label="${esc(o.aria || "Menu")}">` + o.items.map((x, gi) => x.lbl ? `<div class="lbl">${esc(x.lbl)}</div>` : x.group ? `<button type="button" class="g" aria-expanded="${!!x.open}" aria-controls="sg-${gi}">${ic(x.icon)}<span>${esc(x.group)}</span>${ic("chevron-right", "chev s16")}</button><div class="sub" id="sg-${gi}"><div>${x.children.map(item).join("")}</div></div>` : item(x)).join("") + `</nav>` + (o.sys ? `<div class="sys">${o.sys}</div>` : "");
+    const item = (x) => `<a href="${x.go ? "#" + x.go : x.href || "#"}" ${x.go ? `data-go="${x.go}"` : ""} ${x.ext ? 'target="_blank" rel="noopener"' : ""} class="${x.on ? "on" : ""}${x.gap ? " gap" : ""}" ${x.on ? 'aria-current="page"' : ""}>${x.mark ? `<span class="mark sm"><img src="${x.mark}" alt=""></span>` : ic(x.icon)}<span>${esc(x.label)}</span>${x.cnt ? `<span class="cnt${x.bad ? " bad" : ""}">${x.cnt}</span>` : ""}${x.ext ? ic("external-link", "ext") : ""}</a>`;
+    el.innerHTML = (o.brand ? `<a class="brand" href="${o.brandHref || "#"}" aria-label="${esc(o.brandLabel || "Gully Labs")}"><img src="${BASE}assets/kit/logotype-reversed.svg" alt="Gully Labs" class="logo-d" width="133" height="24"><img src="${BASE}assets/kit/logotype-color.svg" alt="Gully Labs" class="logo-l" width="133" height="24"></a>${o.surface ? `<div class="surface">${esc(o.surface)}</div>` : ""}` : "") + (o.search ? `<button type="button" class="search" data-palette>${ic("search", "s16")}Search<kbd>Ctrl K</kbd></button>` : "") +
+      `<nav class="nav" aria-label="${esc(o.aria || "Menu")}">` + o.items.map((x, gi) => x.lbl ? `<div class="lbl">${esc(x.lbl)}</div>` : x.group ? `<button type="button" class="g${x.gap ? " gap" : ""}" aria-expanded="${!!x.open}" aria-controls="sg-${gi}">${ic(x.icon)}<span>${esc(x.group)}</span>${ic("chevron-right", "chev s16")}</button><div class="sub" id="sg-${gi}"><div>${x.children.map(item).join("")}</div></div>` : item(x)).join("") + `</nav>` + (o.foot ? `<div class="side-foot">${o.help ? `<nav class="nav" aria-label="Help">${item(Object.assign({ label: "Help", icon: "life-buoy" }, o.help))}</nav>` : ""}<div class="tgl" data-theme-toggle data-compact></div>${o.sys ? `<div class="sys">${o.sys}</div>` : ""}</div>` : o.sys ? `<div class="sys">${o.sys}</div>` : "");
+    $$("[data-theme-toggle]", el).forEach((t) => { themeToggle(t); $$("button", t).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === theme.mode()))); });
     $$("button.g", el).forEach((b) => b.addEventListener("click", () => b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"))));
   }
 
@@ -287,10 +311,12 @@
   function shell(o) {
     const page = o.page || $("#page");
     const app = document.createElement("div"); app.className = "app";
-    app.innerHTML = `<aside class="side" id="side"></aside><div class="main"><header class="top"><a class="phone-only brand-sm" href="${esc(o.home || "/")}" aria-label="${esc(o.surface)} home"><img class="logo-d" src="${BASE}assets/kit/mark-reversed.svg" alt="" width="25" height="24"><img class="logo-l" src="${BASE}assets/kit/mark-color.svg" alt="" width="25" height="24"><b>${esc(o.surface)}</b></a><span class="crumb desk-only">${ic(o.icon || "book-open", "s16")}${esc(o.surface)}${o.crumb ? `${ic("chevron-right", "s16")}<b>${esc(o.crumb)}</b>` : ""}</span><span class="sp"></span>${o.palette ? `<button type="button" class="search" data-palette>${ic("search", "s16")}Search<kbd>Ctrl K</kbd></button><button type="button" class="btn icon ghost phone-only" data-palette aria-label="Search">${ic("search")}</button>` : ""}<div class="desk-only" data-theme-toggle data-compact></div>${o.account ? `<a class="btn ghost desk-only" href="${esc(o.account.href)}">${ic("user", "s16")}${esc(o.account.label)}</a>` : ""}</header><main class="page" id="main"></main></div>`;
+    app.innerHTML = `<aside class="side" id="side"></aside><div class="main"><header class="top"><a class="phone-only brand-sm" href="${esc(o.home || "/")}" aria-label="${esc(o.surface)} home"><img class="logo-d" src="${BASE}assets/kit/mark-reversed.svg" alt="" width="25" height="24"><img class="logo-l" src="${BASE}assets/kit/mark-color.svg" alt="" width="25" height="24"><b>${esc(o.surface)}</b></a><span class="crumb desk-only">${ic(o.icon || "book-open", "s16")}${esc(o.surface)}${o.crumb ? `${ic("chevron-right", "s16")}<b>${esc(o.crumb)}</b>` : ""}</span><span class="sp"></span>${o.tools || ""}${o.palette ? `<button type="button" class="btn icon ghost phone-only" data-palette aria-label="Search">${ic("search")}</button>` : ""}${o.account ? `<a class="who" href="${esc(o.account.href)}"><span class="av">${ic("user")}</span><span class="desk-only">${esc(o.account.label)}</span></a>` : ""}</header><main class="page" id="main"></main></div>`;
     document.body.insertBefore(app, document.body.firstChild);
     if (page) $("#main", app).appendChild(page);
-    sidebar($("#side", app), { brand: true, brandHref: o.home || "/", surface: o.surface, items: o.items, sys: o.sys });
+    sidebar($("#side", app), { brand: true, brandHref: o.home || "/", surface: o.surface, items: o.items, sys: o.sys, search: !!o.palette, foot: true, help: o.help });
+    const top = $(".top", app); const stick = () => { const h = $(".page-h h1", app); top.classList.toggle("stuck", h ? h.getBoundingClientRect().bottom < 52 : scrollY > 8); };
+    addEventListener("scroll", stick, { passive: true }); stick(); app.stick = stick;
     if (o.tabs) phoneNav({ tabs: o.tabs, menu: { items: o.items } });
     if (o.palette) palette(o.palette);
     return app;
@@ -349,5 +375,5 @@
     matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (theme.mode() === "system") theme.apply("system", false); });
   }
 
-  window.GL = { version: "2.1.0", BASE, $, $$, ic, esc, usd, int, mark, cmark, css, theme, themeToggle, icons, tip, spark, bars, roll, kpi, stack, split, donut, ring, line, drill, timeline, table, toast, modal, palette, sidebar, phoneNav, shell, atlas, ill, hooks, boot, RM };
+  window.GL = { version: "2.2.0", BASE, $, $$, ic, esc, usd, int, mark, cmark, css, theme, themeToggle, icons, tip, lit, cheer, mark3d, spark, bars, roll, kpi, stack, split, donut, ring, line, drill, timeline, table, toast, modal, palette, sidebar, phoneNav, shell, atlas, ill, hooks, boot, RM };
 })();

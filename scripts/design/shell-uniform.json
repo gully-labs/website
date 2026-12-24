@@ -1,0 +1,28 @@
+{
+  "$comment": "The one Gully Labs app shell (kit 2.2.0, owner 2026-12-24). BLOCKING in the deploy (gully-ops deploy-gully-web-v2.sh): for every surface below, public/gully-v2/shell.json is the spec and gully-ops sites/_shared/gully-v2/tools/shell-uniform.mjs measures the served pages at 1440, dark and light. `base` is the live host the gate opens; `selectors` maps the spec's parts to this surface's classes (a surface drawn with gl.css uses the un-prefixed names; a surface that draws the gls- markup needs only its own content parts). `themeKey` is the localStorage key the surface keeps the theme in. Add a surface here in the release that moves it to the shell. The byte-identical copy check for public/gully-v2 is the v2 drift check (scripts/design/v2-surfaces.json).",
+  "spec": "public/gully-v2/shell.json",
+  "surfaces": [
+    {
+      "id": "docs",
+      "base": "https://docs.gullylabs.xyz",
+      "paths": ["/", "/ui-kit"],
+      "preview": ["/preview/docs-home", "/preview/docs-ui-kit"],
+      "themeKey": "gl-theme",
+      "selectors": {
+        "text": ".app",
+        "side": ".side",
+        "brand": ".side .brand img",
+        "navItem": ".nav > a:not(.on)",
+        "navActive": ".nav a.on",
+        "top": ".top",
+        "title": ".page-h h1",
+        "button": ".btn",
+        "primary": ".btn.primary",
+        "card": ".pane",
+        "tab": ".vtabs a:not(.on)",
+        "tabActive": ".vtabs a.on",
+        "figures": ".num"
+      }
+    }
+  ]
+}
