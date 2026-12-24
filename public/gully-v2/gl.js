@@ -375,5 +375,5 @@
     matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (theme.mode() === "system") theme.apply("system", false); });
   }
 
-  window.GL = { version: "2.2.0", BASE, $, $$, ic, esc, usd, int, mark, cmark, css, theme, themeToggle, icons, tip, lit, cheer, mark3d, spark, bars, roll, kpi, stack, split, donut, ring, line, drill, timeline, table, toast, modal, palette, sidebar, phoneNav, shell, atlas, ill, hooks, boot, RM };
+  window.GL = { version: "2.2.1", BASE, $, $$, ic, esc, usd, int, mark, cmark, css, theme, themeToggle, icons, tip, lit, cheer, mark3d, spark, bars, roll, kpi, stack, split, donut, ring, line, drill, timeline, table, toast, modal, palette, sidebar, phoneNav, shell, atlas, ill, hooks, boot, RM };
 })();
