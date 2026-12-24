@@ -4,7 +4,7 @@
    it until Escape, a click outside, a choice, or another menu; the mouse resting on a button opens it unpinned; a click
    on a menu the mouse opened pins it. Arrow keys walk rows and menus; Home and End jump; Escape closes and gives the
    focus back. The All panel and the phone sheet have a search field: typing filters every row, Enter opens the first
-   match, Ctrl K (Cmd K) opens it from anywhere, on every page. The Ask Zayden row stays whatever is typed; Enter with no
+   match, Ctrl K (Cmd K) opens it from anywhere, on every page. While searching, the Ask Zayden row stays whatever is typed; Enter with no
    match opens it.
    options: onGoto(key) for [data-goto] rows, onArea(id) for [data-area] rows (return true when handled here),
    theme: { mode(), set(mode) } for the one theme button, onAsk() for the Ask Zayden row (return true when handled here).
@@ -71,7 +71,8 @@
         var head = (g.querySelector("h3,h4") || {}).textContent || "", n = 0;
         $$("a,button.mi,span.mi", g).forEach(function (r) {
           if (!r._k) r._k = (r.textContent + " " + (r.getAttribute("title") || "") + " " + head).toLowerCase();
-          var ok = q.every(function (w) { return r._k.indexOf(w) >= 0; });
+          /* while searching, Ask Zayden is the one row under the results, not a match as well */
+          var ok = q.every(function (w) { return r._k.indexOf(w) >= 0; }) && !(q.length && r.getAttribute("href") === "/ask");
           r.hidden = !ok; if (ok) n++;
         });
         g.hidden = !n; hits += n;

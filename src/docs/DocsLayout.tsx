@@ -1,4 +1,4 @@
-import { Activity, ArrowLeftRight, ArrowUpRight, Bell, BookOpen, Boxes, ChartLine, ChevronRight, Code, Download, FileText, Gauge, HardDrive, KeyRound, Layers, LifeBuoy, Lock, Mail, Map as MapIcon, Megaphone, Menu as MenuIcon, MessageCircle, Package, Rocket, Scale, Search, Send, ShieldCheck, Sparkles, Users, Zap, type LucideIcon } from 'lucide-react'
+import { Activity, ArrowLeftRight, ArrowUpRight, Bell, BookOpen, Boxes, ChartLine, ChevronRight, Code, Download, ExternalLink, FileText, Gauge, HardDrive, KeyRound, Layers, LifeBuoy, Lock, Mail, Map as MapIcon, Megaphone, Menu as MenuIcon, MessageCircle, Package, Rocket, Scale, Search, Send, ShieldCheck, Sparkles, Users, Zap, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate, useResolvedPath } from 'react-router'
 import NAV from '../../server/data/docs-nav.json'
@@ -63,7 +63,7 @@ function OutLink({ label, icon, mark, href }: { label: string; icon?: string; ma
         <Icon name={icon ?? 'file-text'} />
       )}
       <span>{label}</span>
-      <ArrowUpRight className="gls-i gls-ext" aria-hidden />
+      <ExternalLink className="gls-i gls-ext" aria-hidden />
     </a>
   )
 }

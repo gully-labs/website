@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-24T19:33:12.283Z",
+ "updatedAt": "2026-12-24T19:41:46.271Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -630,7 +630,7 @@
    "url": "https://docs.gullylabs.xyz/api-keys#get",
    "section": "Getting a key",
    "text": "Keys are free and issued instantly at app.gullylabs.xyz. There is no form and no approval: Press Connect wallet and pick any browser wallet or Coinbase Wallet, or press Sign in with Oriden (passkey, wallet, email or social sign-in). Your wallet address is your account (with Oriden, your Oriden wallet); there is no email or password. Sign the message your wallet shows. It is Sign-In with Ethereum (EIP-4361): a signature, not a transaction, so it costs nothing and moves nothing. It names app.gullylabs.xyz, expires after ten minutes and can be used once. Open API keys, press Create key and name it. The key works at once. Copy it then: it is shown in full only once, because we store only a hash of it. Smart-contract wallets (EIP-1271, including ones not deployed yet, ERC-6492) are accepted on Ethereum, Base, BNB Chain and Robinhood Chain. A sign-in lasts 30 days on that browser.",
-   "updatedAt": "2026-12-24T19:33:12.283Z"
+   "updatedAt": "2026-12-24T19:41:46.271Z"
   },
   {
    "id": "a0300b79df15",
@@ -1304,8 +1304,8 @@
    "title": "Zayden",
    "url": "https://docs.gullylabs.xyz/gully-ai",
    "section": null,
-   "text": "An assistant that answers questions about Gully Labs from our own docs and live data, cites where every fact came from, and says “I don’t know” when it does not. How Zayden answers questions about Gully Labs: its sources and citations, the live tools it reads, where it runs (site, ⌘K, docs, app, Telegram), its limits and what it logs.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "text": "An assistant that answers questions about Gully Labs from our own docs and live data, cites where every fact came from, and says “I don’t know” when it does not. How Zayden answers questions about Gully Labs: its sources and citations, the live tools it reads, where it runs (site, docs, app, Telegram), its limits and what it logs.",
+   "updatedAt": "2026-12-24T19:41:46.271Z"
   },
   {
    "id": "6a673a1cb48b",
@@ -1314,7 +1314,7 @@
    "url": "https://docs.gullylabs.xyz/gully-ai#what",
    "section": "What it answers",
    "text": "Answers from our own docs and live data, with every source linked. Zayden answers questions about Gully Labs and its products: the stock token tracker and its API, the widget, API keys, plans and alerts, the Holder Map, Gully Analytics, Tendra and merchant stores, Morion, Gully Core, kre8, Oriden, Railhaus, Gully IPFS, Morion Safe, Swoop Ads, the roadmap, the Telegram bot, privacy and the services we offer. Only public docs and pages are indexed; see What Zayden knows for the list, product by product. It describes; it never advises. It does not predict prices or gaps, and never says whether to buy, sell or hold anything. It never invents a price, fee, limit, date, address or link. A figure that is not in a source or a tool result is not given. When the sources do not cover a question it searches once more in other words, then says plainly that it does not know and points to these docs or the contact form. Answers are short: a few plain sentences or a short list. Live figures appear as a card under the answer.",
-   "updatedAt": "2026-12-24T19:33:12.283Z"
+   "updatedAt": "2026-12-24T19:41:46.271Z"
   },
   {
    "id": "57ddd5b9b74b",
@@ -1350,7 +1350,7 @@
    "url": "https://docs.gullylabs.xyz/gully-ai#tools",
    "section": "Live tools",
    "text": "For anything that changes, Zayden reads live data first, even when a page seems to cover it. At most three rounds of tool calls happen per answer. get_stock (everyone): One stock token’s latest tracker reading: onchain and fair price, gap, status, pool liquidity, feed session get_top_gaps (everyone): The widest trusted gaps right now get_ledger (everyone): The live figures of the Gully Labs projects, as each venue publishes them get_holders (everyone): A token’s Holder Map in summary: top-10 share, clusters, the launch checks get_plans (everyone): Current plans, limits, payment chains and whether checkout is open get_pay_chains (everyone): What Tendra accepts on which chain, and the confirmations needed get_alert_channels (everyone): Which alert delivery channels this server offers search_docs (everyone): Searches the docs, site and blog again in other words get_my_store (signed in): Your own Tendra store, in your active workspace get_my_usage (signed in): Your own API usage and plan, in your active workspace get_my_alerts (signed in): Your own alerts, in your active workspace The “my” tools take no workspace from the question: the workspace comes from your signed-in session in the app, never from the model. Signed out, they refuse, and the answer says to sign in to the app.",
-   "updatedAt": "2026-12-24T19:33:12.283Z"
+   "updatedAt": "2026-12-24T19:41:46.271Z"
   },
   {
    "id": "fa803e66bcf6",
@@ -1358,8 +1358,8 @@
    "title": "Zayden",
    "url": "https://docs.gullylabs.xyz/gully-ai#where",
    "section": "Where it runs",
-   "text": "gullylabs.xyz/ask, the full page. The launcher on the site and in these docs: the “Ask” button in the top bar, or ⌘K (Ctrl+K on Windows and Linux). The app dashboard at app.gullylabs.xyz, where a signed-in session unlocks the “my” tools for your active workspace. The Telegram bot: /ask <question> or the Zayden button in @GullyLabsBot. A private chat linked to a wallet gets that wallet’s workspace; a group never does. See the Telegram bot page.",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "text": "gullylabs.xyz/ask, the full page. The Ask Zayden button at the bottom right of the site, the app and these docs, or the Ask Zayden row in the search (Ctrl K, ⌘K on a Mac). The app dashboard at app.gullylabs.xyz, where a signed-in session unlocks the “my” tools for your active workspace. The Telegram bot: /ask <question> or the Zayden button in @GullyLabsBot. A private chat linked to a wallet gets that wallet’s workspace; a group never does. See the Telegram bot page.",
+   "updatedAt": "2026-12-24T19:41:46.271Z"
   },
   {
    "id": "c5c89a275090",
@@ -1764,7 +1764,7 @@
    "url": "https://docs.gullylabs.xyz/solana",
    "section": null,
    "text": "Solana is the tracker’s third chain, beside Robinhood Chain and BNB Chain: xStocks are priced two ways like every other token, and Tendra accepts SOL, USDC and USDT. Gully Labs on Solana: xStocks in the tracker, fair prices from Chainlink or the issuer's quote, the Holder Map on Solana, Solana Pay in Tendra, and RouterHouse swaps on stock pages.",
-   "updatedAt": "2026-12-24T19:33:12.283Z"
+   "updatedAt": "2026-12-24T19:41:46.271Z"
   },
   {
    "id": "6429c40b7466",
@@ -1773,7 +1773,7 @@
    "url": "https://docs.gullylabs.xyz/solana#coverage",
    "section": "What we cover on Solana",
    "text": "Tracker: xStocks, Backed Finance’s tokenised stocks (SPL Token-2022), in the same row shape as the EVM chains, so history, movers, the heatmap, the bot’s /gap and /top, and gap alerts all work unchanged. Holder Map: the largest holders of each tracked xStock. Tendra: SOL, USDC and USDT through Solana Pay. Swaps: buy or sell an xStock with SOL or USDC on its stock page, routed by RouterHouse.",
-   "updatedAt": "2026-12-24T19:33:12.283Z"
+   "updatedAt": "2026-12-24T19:41:46.271Z"
   },
   {
    "id": "9e8ef919dd71",
@@ -1818,7 +1818,7 @@
    "url": "https://docs.gullylabs.xyz/solana#pay",
    "section": "Solana Pay in Tendra",
    "text": "Tendra accepts SOL, USDC and USDT on Solana, with the same quotes, ledger and reuse rule as the EVM chains. Each quote is a Solana Pay transfer request with its own reference key, so a wallet that follows the spec lets us find the payment without you pasting a signature. A payment counts once its transaction is finalized and did not fail. SOL: the treasury’s own balance rose by the amount. USDC or USDT: the treasury’s associated token account for that mint rose by the amount, in that mint. SOL is priced by Chainlink’s SOL / USD feed (read on Arbitrum); an answer older than two hours gives no SOL quote. A signature can be used for one payment only, across every chain. Solana checkout is on only when the Solana treasury wallet is set. Unset, Solana assets are not offered and every page says so. There is never a fallback address. The full flow is on the Solana Pay page.",
-   "updatedAt": "2026-12-24T19:33:12.283Z"
+   "updatedAt": "2026-12-24T19:41:46.271Z"
   },
   {
    "id": "5b228662e483",
@@ -1845,7 +1845,7 @@
    "url": "https://docs.gullylabs.xyz/solana-pay",
    "section": null,
    "text": "Tendra takes, and on as Solana Pay transfer requests. Each quote has its own reference key, so a phone wallet that follows the spec pays from a QR code and the page finds the payment by itself. How Tendra takes SOL, USDC and USDT on Solana: the Solana Pay transfer request and its reference key, paying by QR, wallet or pasted signature, when a payment counts, the find endpoint and the refusals.",
-   "updatedAt": "2026-12-24T19:33:12.283Z"
+   "updatedAt": "2026-12-24T19:41:46.271Z"
   },
   {
    "id": "63c9c9542eae",
@@ -2142,7 +2142,7 @@
    "url": "https://docs.gullylabs.xyz/roadmap",
    "section": null,
    "text": "What we are building and where each track stands. Live: you can use it today. Launching: part of it is open. Soon: only announced. The changelog says when something ships. What Gully Labs is building, with an honest status for each track: Morion, our own chain (testnet live, mainnet not live) and Gully Security (the Security Scan, Gully Score and monitors are live; Security Reviews are quoted on request; audits are not offered).",
-   "updatedAt": "2026-12-24T19:33:12.283Z"
+   "updatedAt": "2026-12-24T19:41:46.271Z"
   },
   {
    "id": "3a969a52ee54",
@@ -2547,7 +2547,7 @@
    "url": "https://gullylabs.xyz/",
    "section": null,
    "text": "Where to find Gully Labs. X: https://x.com/Gully_Labs. GitHub: https://github.com/gully-labs. Telegram: https://t.me/GullyLabsNews. TelegramBot: https://t.me/GullyLabsBot. YouTube: https://www.youtube.com/@Gully_Labs. TikTok: https://www.tiktok.com/@gully_labs. Facebook: https://www.facebook.com/gullylabsllc. Medium: https://medium.com/@labsgully. Stock tracker: https://gullylabs.xyz/tracker. Holder maps in Zayden: https://askzayden.xyz/x/holders. Swap: https://gullylabs.xyz/tracker/robinhood/NVDA#swap. Alerts: https://gullylabs.xyz/#alerts. Gully Analytics: https://gullylabs.xyz/analytics. Morion: https://morionhq.xyz/. Gully Security: https://gullysecurity.xyz/. Railhaus: https://railhaus.xyz/. Gully Pay: https://tendrahq.xyz/. All projects: https://gullylabs.xyz/projects. Docs: https://docs.gullylabs.xyz. API docs: (live value)/api. SDK: https://github.com/gully-labs/sdk. Widget: https://gullylabs.xyz/widget. Changelog: (live value)/changelog. Status: https://gullylabs.xyz/status. Services: https://gullylabs.xyz/services. About: https://gullylabs.xyz/about. Ecosystem: https://gullylabs.xyz/ecosystem. Partners: https://askzayden.xyz/partners. Blog: https://blog.gullylabs.xyz. Pricing: https://gullylabs.xyz/pricing. Zayden: https://gullylabs.xyz/ask. Holder Map: https://gullylabs.xyz/holders. Gully Labs App: https://app.gullylabs.xyz/. Gully Score: https://gullylabs.xyz/score. Roadmap: https://docs.gullylabs.xyz/roadmap. L3 roadmap: https://docs.gullylabs.xyz/roadmap-l3. Every link in one place: https://gullylabs.xyz/links. For project enquiries use the contact form on https://gullylabs.xyz/services.",
-   "updatedAt": "2026-12-24T19:33:12.283Z"
+   "updatedAt": "2026-12-24T19:41:46.271Z"
   },
   {
    "id": "b33b0edf6fb3",
@@ -4154,8 +4154,8 @@
    "title": "Zayden assistant (Zayden)",
    "url": "https://gullylabs.xyz/ask",
    "section": "Zayden assistant",
-   "text": "Zayden assistant is part of Zayden. Status: live now. Answers questions about Gully Labs from its own docs and live data, cites its sources and says it does not know when it does not. Retrieval is hybrid: BM25, a synonym-expanded BM25 and, when VOYAGE_API_KEY is set, embeddings, fused by reciprocal-rank fusion. Live tools include get_plans, get_stock, get_top_gaps, get_holders, get_gully_score, get_published_reports, get_pay_chains, get_status and get_pay_gas; signed-in users also get get_my_store, get_my_usage and get_my_alerts. Default answer model is claude-haiku-5-5 (ASK_MODEL); the log keeps a salted IP hash only, for 90 days. Per-visitor limits default to 6 a minute and 60 a day; ASK_DAILY_LIMIT caps all surfaces at 2000 a day. It runs on the site (/ask), the docs, the app, ⌘K and Telegram (/ask).",
-   "updatedAt": "2026-12-19T09:51:07.833Z",
+   "text": "Zayden assistant is part of Zayden. Status: live now. Answers questions about Gully Labs from its own docs and live data, cites its sources and says it does not know when it does not. Retrieval is hybrid: BM25, a synonym-expanded BM25 and, when VOYAGE_API_KEY is set, embeddings, fused by reciprocal-rank fusion. Live tools include get_plans, get_stock, get_top_gaps, get_holders, get_gully_score, get_published_reports, get_pay_chains, get_status and get_pay_gas; signed-in users also get get_my_store, get_my_usage and get_my_alerts. Default answer model is claude-haiku-5-5 (ASK_MODEL); the log keeps a salted IP hash only, for 90 days. Per-visitor limits default to 6 a minute and 60 a day; ASK_DAILY_LIMIT caps all surfaces at 2000 a day. It runs on the site (/ask), the docs, the app, the search (Ctrl K) and Telegram (/ask).",
+   "updatedAt": "2026-12-24T19:41:46.271Z",
    "feature": "ai-ask",
    "status": "live"
   },
@@ -4419,7 +4419,7 @@
    "url": "https://gullylabs.xyz/ecosystem",
    "section": "Ecosystem page",
    "text": "Ecosystem page is part of Ecosystem. Status: live now. A public page that lists the third-party data and infrastructure Gully Labs relies on, and lets a launchpad ask to be listed. Every integration on /ecosystem names the file that proves it (src/content/ecosystem.ts); plans are not listed as integrations. GET /api/ecosystem returns the chains and the launchpad registry; POST /api/ecosystem/submissions stores a \"List your launchpad\" request, rate limited and with a honeypot. A submission is only stored; nothing is listed automatically, and an admin approves by hand.",
-   "updatedAt": "2026-12-24T19:33:12.283Z",
+   "updatedAt": "2026-12-24T19:41:46.271Z",
    "feature": "ecosystem-page",
    "status": "live"
   },

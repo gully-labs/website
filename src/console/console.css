@@ -337,9 +337,6 @@
 .lc .lab .ic{display:inline;vertical-align:baseline}
 /* React port parity: the header and sheet sit outside .lcp; images keep the static page's box model */
 .lc .nav,.lc .sheet,.lc .toasts,.lc .gl-tip{font-family:var(--gl-font);font-weight:500;line-height:1.5;-webkit-font-smoothing:antialiased}
-.lc .brand img:first-child{height:33px}
-.lc .brand img:last-child{height:17px}
-@media (max-width:639px){.lc .brand img:last-child{height:13px}}
 .lc .steps .si{display:inline;vertical-align:baseline}
 
 /* product pages and lists */

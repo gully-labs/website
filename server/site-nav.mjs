@@ -34,7 +34,7 @@ const chip = (s, word) => `<span class="chip ${tone(s)}">${navIcon(s === 'soon' 
 /**
  * The parts of a header. `products`: the product list (PRODUCTS, or the board's products on the home page).
  * home: the page has the live figures (adds the "Live figures" rows that scroll to them). Ctrl K opens the search on every page
- * and Ask Zayden is its last row, whatever is typed (UX audit Dec 24, L33). marks: where the product marks are served.
+ * and Ask Zayden is its last row while searching, whatever is typed (UX audit Dec 24, L33). marks: where the product marks are served.
  */
 export function siteNav({ products, home = false, marks = '/corp/marks/' }) {
   const m = siteMenu(products)

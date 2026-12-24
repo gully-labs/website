@@ -65,6 +65,8 @@ html.gl-hub [data-pill] { font-family: var(--font); font-size: var(--f12); font-
 .hub-svc:hover { border-color: var(--accent); transform: translateY(-2px); }
 .hub-svc .hub-ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-10); background: var(--accent-wash); color: var(--accent); }
 /* The docs in the same shell: the reading column and the foot of the docs home (public/docs-v2/docs-v2.css .dfoot). */
+/* a long open group scrolls under Help and the theme buttons, which stay in view */
+[data-testid="docs-shell"] .gls-side-foot { position: sticky; bottom: calc(var(--s4) * -1); padding-bottom: var(--s4); margin-bottom: calc(var(--s4) * -1); background: var(--bg); }
 .hub-docs { grid-template-columns: minmax(0, 1fr); }
 .hub-docfoot { display: flex; align-items: center; gap: var(--s3) var(--s5); flex-wrap: wrap; padding: var(--s5) var(--s4) calc(var(--s5) + 72px); border-top: 1px solid var(--line); font-size: var(--f13); color: var(--ink-3); }
 .hub-docfoot nav { display: contents; }
