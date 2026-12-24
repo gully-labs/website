@@ -185,7 +185,7 @@ export function ServicesTab({ account }: { account: Account }) {
               <span className="flex-1 text-[13px] leading-[1.45] text-muted">{s.desc}</span>
               <span className={mono}>{s.timeline}</span>
               <button type="button" onClick={() => pick(s.title)} className={`${pillSm} self-start`}>
-                Request this
+                <Send size={16} aria-hidden /> Request this
               </button>
             </li>
           ))}

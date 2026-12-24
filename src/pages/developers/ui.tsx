@@ -172,7 +172,7 @@ export function Stepper({ title, steps, children, testId = 'stepper', foldWhenDo
                   </span>
                   <span className={`h-[2px] flex-1 rounded-full ${i === steps.length - 1 ? 'opacity-0' : s.done ? 'bg-gold' : 'bg-line-strong'}`} aria-hidden />
                 </span>
-                <span className={`max-w-full truncate text-[12px] leading-tight ${on ? '' : 'max-[600px]:hidden'} ${on ? 'font-semibold text-ink' : s.done ? 'text-muted' : 'text-dim'}`}>
+                <span className={`max-w-full truncate text-[12px] leading-tight ${on ? 'max-[600px]:whitespace-normal' : 'max-[600px]:hidden'} ${on ? 'font-semibold text-ink' : s.done ? 'text-muted' : 'text-dim'}`}>
                   {s.label}
                   <span className="sr-only"> · {s.done ? 'done' : on ? 'current step' : 'to do'}</span>
                 </span>

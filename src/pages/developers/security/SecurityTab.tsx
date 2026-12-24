@@ -1,7 +1,6 @@
 import { FileText, Gauge, List, Plus, Radar, RotateCcw, ScanSearch, ShieldCheck, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { axisTooltip, barsPreset, C, PALETTE, tipHtml } from '../../../components/charts/chartPresets'
-import { GhostChart } from '../../../components/charts/GhostChart'
 import { EChart } from '../../../components/charts/EChart'
 import { ReviewRequestForm } from '../../../components/security/ReviewRequestForm'
 import { fmtWhen, isActive, KIND_LABEL, SEV_COLOR, SEV_LABEL, SEVERITIES, type ScanView, type SecurityOverview, type Severity } from '../../../components/security/types'
@@ -181,7 +180,7 @@ function Credits({ ov, scans }: { ov: SecurityOverview; scans: ScanView[] | null
   const label = 'text-[12px] leading-none text-faint'
   const value = 'font-display text-[20px] leading-none'
   return (
-    <div aria-label="Scan credits" role="group" data-testid="scan-credits" className="grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.6fr)] gap-2 max-[1100px]:grid-cols-4 max-[600px]:grid-cols-2">
+    <div aria-label="Scan credits" role="group" data-testid="scan-credits" className={`grid gap-2 max-[1100px]:grid-cols-4 max-[600px]:grid-cols-2 ${scans?.length === 0 ? 'grid-cols-4' : 'grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.6fr)]'}`}>
       <div className={stat}>
         <span className={label}>Free this month</span>
         <span className="flex items-baseline gap-1.5">
@@ -217,9 +216,7 @@ function Credits({ ov, scans }: { ov: SecurityOverview; scans: ScanView[] | null
         <b className={`${value} text-ink`}>{resets}</b>
         <span className="text-[12px] leading-none text-muted">{q.used} used this month</span>
       </div>
-      <div className="min-w-0 max-[1100px]:col-span-4 max-[600px]:col-span-2">
-        {scans === null ? <Skeleton h={76} /> : scans.length ? <ScansPerMonth scans={scans} /> : <GhostChart variant="bars" height={76} badge={false} label="Scans per month will draw here" />}
-      </div>
+      {scans?.length !== 0 && <div className="min-w-0 max-[1100px]:col-span-4 max-[600px]:col-span-2">{scans === null ? <Skeleton h={76} /> : <ScansPerMonth scans={scans} />}</div>}
     </div>
   )
 }

@@ -10,10 +10,10 @@ import { ErrorLine, Skeleton } from './parts'
 import { MEMBER_ROLES, ROLE_TEXT, untilText, usePortal, useWrite } from './portal'
 import { Can } from './RoleGate'
 import { HBars, type HBar } from './vcharts'
-import { GhostChart } from '../../components/charts/GhostChart'
 import { ServiceHeader } from './services/ServiceHeader'
 import { docsPage } from './services/links'
 import { GhostCurves } from './charts'
+import { QuietEmpty } from './kit'
 import type { ActivityPage } from './api'
 import { chip, input, mono, panel, panelTitle, pillDanger, pillGold, pillLine, pillSm, rise } from './styles'
 import { pillClass } from '../../components/ui/pill'
@@ -220,7 +220,7 @@ export function Team() {
         {acts === null ? (
           <Skeleton h={96} />
         ) : acts === 'error' ? (
-          <GhostChart variant="bars" height={96} label="Activity counts: not available right now" badge={false} />
+          <QuietEmpty small title="Activity counts: not available right now" />
         ) : !Object.keys(acts).length ? (
           <GhostCurves height={120} title="Member activity will draw here">
             <span className="max-w-[460px] text-[13px] text-muted">Key, alert, billing and team changes count here per member.</span>

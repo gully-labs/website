@@ -628,8 +628,8 @@ export function AnalyticsPanel() {
         docs={`${DOCS_URL}/analytics`}
       />
       <div className="flex flex-wrap items-center gap-2">
-        <InfoTip className="flex-[1_1_240px]" summary="Page views plus wallet connects, chains and transactions, on a dashboard of your own">
-          Cookie-free, one script tag with data-web3. Starting creates a Gully Analytics login for this wallet; you add websites here and read them there. Every tracker call counts against the plan&apos;s monthly events: page views, custom events and Web3 events. At the limit the server stops recording until the month turns or you upgrade. Plans are separate from the API plans.{' '}
+        <InfoTip className="flex-[1_1_240px]" summary="One script tag on your site; every tracker call counts toward the plan's monthly events">
+          The tag carries data-web3. Starting creates a Gully Analytics login for this wallet; you add websites here and read them there. Every tracker call counts against the plan&apos;s monthly events: page views, custom events and Web3 events. At the limit the server stops recording until the month turns or you upgrade. Plans are separate from the API plans.{' '}
           <ExtLink href={`${DOCS_URL}/analytics`} className="text-gold underline-offset-4 hover:underline">
             How it works
           </ExtLink>
