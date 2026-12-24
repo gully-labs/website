@@ -31,7 +31,7 @@ function items(map, on) {
     { label: 'Start here', icon: 'rocket', href: '/', on: on === 'home' },
     { group: 'Design system', icon: 'layers', open: on === 'ui-kit', children: [{ label: 'UI kit', icon: 'boxes', href: '/ui-kit', on: on === 'ui-kit' }] },
     { group: 'Guides', icon: 'book-open', open: false, children: GUIDES.map(([href, icon, label]) => ({ label, icon, href })) },
-    { group: 'Product docs', icon: 'boxes', open: on === 'home', children: map.withDocs.map((r) => ({ label: r.name, mark: `${M}${r.mark?.dark ?? 'labs-mark-reversed.svg'}`, href: `${r.docs}/`, ext: true })) },
+    { group: 'Product docs', icon: 'boxes', open: false, children: map.withDocs.map((r) => ({ label: r.name, mark: `${M}${r.mark?.dark ?? 'labs-mark-reversed.svg'}`, href: `${r.docs}/`, ext: true })) },
     { label: 'Brand files', icon: 'download', href: 'https://gullylabs.xyz/downloads' },
     { label: 'Status', icon: 'activity', href: 'https://status.gullylabs.xyz/', ext: true },
     { label: 'Help', icon: 'life-buoy', href: 'https://gullylabs.xyz/ask', foot: true },
