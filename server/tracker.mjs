@@ -691,6 +691,49 @@ async function build() {
 let cache = null
 let lastSnapshot = 0
 let inflight = null
+let buildFn = build
+
+/* The last good answer, also on disk next to the history: a restart answers from it instead of making the first
+   visitor wait for a full read (about 8 s). Its generatedAt is the real time of the read. */
+const lastFile = () => process.env.TRACKER_LAST ?? path.join(path.dirname(DATA_FILE), '.tracker-history-last.json')
+/** Older than this, the loop's refreshes have been failing: the answer is still served, but no gap in it is trusted. */
+const TRUST_AGE_MS = 900_000
+let lastLoaded = false
+function loadLast() {
+  if (lastLoaded) return
+  lastLoaded = true
+  try {
+    const p = JSON.parse(fs.readFileSync(lastFile(), 'utf8'))
+    if (Number.isFinite(p?.at) && p.at <= Date.now() && Array.isArray(p.body?.rows) && p.body.rows.length) cache = { at: p.at, body: p.body }
+  } catch {
+    /* no saved answer yet */
+  }
+}
+function saveLast() {
+  try {
+    const f = lastFile()
+    fs.mkdirSync(path.dirname(f), { recursive: true })
+    fs.writeFileSync(f + '.tmp', JSON.stringify(cache))
+    fs.renameSync(f + '.tmp', f)
+  } catch (e) {
+    console.error('tracker last answer:', e?.message ?? e)
+  }
+}
+const OLD_READ = 'This is the last good read; the next one has not succeeded yet.'
+const untrusted = (body) => ({
+  ...body,
+  chains: body.chains.map((c) => ({ ...c, poolsStale: true })),
+  rows: body.rows.map((r) => ({ ...r, poolStale: true, trusted: false, untrustedReason: r.untrustedReason ?? OLD_READ })),
+})
+/** Tests: another build, and an empty memory (the saved file stays, as after a restart). */
+export function setTrackerBuildForTest(fn, ageMs = null) {
+  buildFn = fn ?? build
+  inflight = null
+  if (ageMs === null) {
+    cache = null
+    lastLoaded = false
+  } else if (cache) cache = { ...cache, at: Date.now() - ageMs }
+}
 
 /* When each chain's prices were last read on chain (the newest row onchainAt), and how many of its tokens the
    last build priced. This is the tracker's freshness; lastPools[].at is only the hourly pool discovery. A build
@@ -714,10 +757,21 @@ export const resetPriceReadsForTest = () => {
   for (const k of Object.keys(lastPriceRead)) delete lastPriceRead[k]
 }
 
+/** For visitors: the last good answer at once, with its own read time; once CACHE_MS has passed it also starts a new
+ *  read in the background. Only a server that has never read anything makes the caller wait. */
 export async function readTracker() {
+  if (!cache) loadLast()
+  if (!cache) return readTrackerFresh()
+  const age = Date.now() - cache.at
+  if (age >= CACHE_MS) readTrackerFresh().catch((e) => console.error('tracker refresh:', e?.message ?? e))
+  return age >= TRUST_AGE_MS ? untrusted(cache.body) : cache.body
+}
+
+/** For the snapshot loop and channel posts: never an answer older than CACHE_MS; waits for the read, throws if it fails. */
+export async function readTrackerFresh() {
   if (cache && Date.now() - cache.at < CACHE_MS) return cache.body
   // One build at a time: concurrent requests during a refresh share it instead of each reading upstream.
-  inflight ??= build()
+  inflight ??= buildFn()
     .then((body) => {
       if (Date.now() - lastSnapshot >= SNAPSHOT_MS) {
         lastSnapshot = Date.now()
@@ -726,6 +780,7 @@ export async function readTracker() {
       }
       notePriceReads(body.rows)
       cache = { at: Date.now(), body }
+      saveLast()
       return body
     })
     .finally(() => {
@@ -827,7 +882,8 @@ export function readHistoryDays(chainKey, ticker, days) {
 
 /** Keep snapshots coming when nobody is looking, so the history has no holes. */
 export function startTrackerLoop() {
-  const tick = () => readTracker().catch(() => undefined)
+  loadLast()
+  const tick = () => readTrackerFresh().catch(() => undefined)
   tick()
   return setInterval(tick, SNAPSHOT_MS).unref?.()
 }

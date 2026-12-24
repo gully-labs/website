@@ -144,3 +144,52 @@ test('L18: the tracker list opens with 12 stocks and one button for the rest', a
   assert.equal((src.match(/\{visible\.map\(/g) ?? []).length, 2, 'the table and the phone cards')
   assert.match(src, /Show all \{shown\.length\} stocks/)
 })
+
+test('tracker: once a first answer exists, an expired or restarted cache answers in under 1 s with its real read time', async () => {
+  const os = await import('node:os')
+  const path = await import('node:path')
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gl-tracker-'))
+  process.env.TRACKER_LAST = path.join(dir, 'last.json')
+  const { readTracker, readTrackerFresh, setTrackerBuildForTest } = await import('../server/tracker.mjs')
+  const body = (generatedAt) => ({ generatedAt, chains: [{ key: 'robinhood', poolsStale: false }], rows: [{ chain: 'robinhood', ticker: 'ZZZT', gapPct: null, onchainAt: null, trusted: true, untrustedReason: null, poolStale: false }] })
+  const first = body('2026-12-24T10:00:00.000Z')
+  const second = body('2026-12-24T10:10:00.000Z')
+  let builds = 0
+  let finish
+  const slow = () => { builds++; return new Promise((r) => { finish = r }) }
+  const timed = async () => { const t = performance.now(); const b = await Promise.race([readTracker(), new Promise((_, no) => setTimeout(() => no(new Error('waited 1 s for the tracker')), 1000).unref())]); return [b, performance.now() - t] }
+  try {
+    setTrackerBuildForTest(async () => first)
+    assert.equal((await readTracker()).generatedAt, first.generatedAt)
+
+    // expired: the last answer at once, one background read, however many visitors ask
+    setTrackerBuildForTest(slow, 130_000)
+    const [a, ms] = await timed()
+    await timed()
+    assert.ok(ms < 1000, `${ms} ms`)
+    assert.equal(a.generatedAt, first.generatedAt, 'the real read time, not now')
+    assert.equal(a.rows[0].trusted, true)
+    assert.equal(builds, 1)
+    // a channel post waits for the new read instead
+    const fresh = readTrackerFresh()
+    finish(second)
+    assert.equal((await fresh).generatedAt, second.generatedAt)
+    assert.equal((await readTracker()).generatedAt, second.generatedAt, 'the next visitor gets the new read')
+
+    // restarted: memory empty, the saved answer is served
+    setTrackerBuildForTest(slow)
+    assert.equal((await timed())[0].generatedAt, second.generatedAt)
+
+    // refreshes failing for 15 minutes: still answered, but no gap is trusted
+    setTrackerBuildForTest(async () => { throw new Error('source down') }, 900_001)
+    const [old] = await timed()
+    assert.equal(old.generatedAt, second.generatedAt)
+    assert.equal(old.rows[0].trusted, false)
+    assert.equal(old.rows[0].poolStale, true)
+    await assert.rejects(readTrackerFresh(), /source down/)
+  } finally {
+    setTrackerBuildForTest(null)
+    delete process.env.TRACKER_LAST
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
