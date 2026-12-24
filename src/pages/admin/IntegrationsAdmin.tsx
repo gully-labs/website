@@ -258,7 +258,7 @@ function GroupCard({ g, token, unlocked, onSaved }: { g: Group; token: string; u
           </ol>
           <div className="flex flex-wrap gap-3">
             {g.guide.links.map((l) => (
-              <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ink underline">
+              <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 min-w-11 items-center gap-1 text-ink underline">
                 {l.label} <ExternalLink size={13} aria-hidden />
               </a>
             ))}
@@ -271,7 +271,7 @@ function GroupCard({ g, token, unlocked, onSaved }: { g: Group; token: string; u
           <span className="text-[14px] font-medium text-ink">{n.title}</span>
           <span className="text-[13px] text-muted">{n.text}</span>
           {n.links.map((l) => (
-            <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[13px] text-ink underline">
+            <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-fit min-w-11 items-center gap-1 text-[13px] text-ink underline">
               {l.label} <ExternalLink size={13} aria-hidden />
             </a>
           ))}

@@ -193,3 +193,22 @@ test('tracker: once a first answer exists, an expired or restarted cache answers
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+// 2026-12-24: section 21 of the Terms was on the page and missing from its contents list.
+test('legal pages: the contents list names every section, in order, by its own title', () => {
+  for (const f of ['Terms', 'MerchantTerms', 'ScanTerms', 'Privacy']) {
+    const src = fs.readFileSync(new URL(`../src/pages/legal/${f}.tsx`, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+    const list = [...(src.match(/SECTIONS = \[([\s\S]*?)\n\] as const/)?.[1] ?? '').matchAll(/^ {2}(['"])(.*)\1,$/gm)].map((m) => m[2])
+    const drawn = [...src.matchAll(/<S n=\{(\d+)\} title=(?:"([^"]*)"|\{'([^']*)'\})/g)].map((m) => [Number(m[1]), m[2] ?? m[3]])
+    if (!list.length && !drawn.length) continue
+    assert.deepEqual(drawn.map((d) => d[1]), list, `${f}: contents list`)
+    assert.deepEqual(drawn.map((d) => d[0]), list.map((_, i) => i + 1), `${f}: numbers`)
+  }
+})
+
+test('admin Integrations: every link of the page is a 44 px target', () => {
+  const src = fs.readFileSync(new URL('../src/pages/admin/IntegrationsAdmin.tsx', import.meta.url), 'utf8')
+  const links = [...src.matchAll(/<a [\s\S]*?className="([^"]*)"/g)].map((m) => m[1]).filter((c) => !c.includes('break-all'))
+  assert.ok(links.length >= 2)
+  for (const c of links) assert.match(c, /min-h-11/)
+})

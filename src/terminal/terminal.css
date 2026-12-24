@@ -1458,7 +1458,7 @@
 
 /* ---------------------------------------------------------------- site chrome in the terminal style */
 .lc .nav {
-  background: rgba(6, 5, 13, 0.9);
+  background: var(--gl-head-bg, rgba(6, 5, 13, 0.9));
   border-bottom: 1px solid var(--gt-rule);
 }
 .lc .nav ul a {

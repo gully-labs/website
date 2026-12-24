@@ -69,21 +69,24 @@ async function open(path_, width, theme = 'dark') {
   return page
 }
 
-for (const width of [1440, 390]) {
-  test(`site pages at ${width}: one header, one logo size, one theme button, one foot logo`, { skip: !built && 'dist/ is missing: npm run build' }, async () => {
+for (const [width, theme] of [[1440, 'dark'], [390, 'dark'], [1440, 'light'], [390, 'light']]) {
+  test(`site pages at ${width}, ${theme}: one header, one logo size, one theme button, one foot logo`, { skip: !built && 'dist/ is missing: npm run build' }, async () => {
     for (const p of SITE) {
-      const page = await open(p, width)
+      const page = await open(p, width, theme)
       const m = await page.evaluate(() => {
         const box = (e) => { const r = e?.getBoundingClientRect(); return r ? [Math.round(r.width), Math.round(r.height)] : null }
         const seen = (s) => [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().height > 0)
         const head = document.querySelector('[data-gn-frame] > header')
         const th = seen('header .gn-theme')
-        return { head: box(head)?.[1], logo: box(seen('[data-gn-frame] > header a[aria-label="Gully Labs home"] img')[0]), file: seen('[data-gn-frame] > header a[aria-label="Gully Labs home"] img')[0]?.getAttribute('src').split('/').pop(), theme: th.map(box), themeText: th.map((e) => e.innerText.trim()).join(''), themeIcons: th.flatMap((e) => [...e.querySelectorAll('svg')]).filter((e) => e.getBoundingClientRect().height > 0).length, foot: seen('footer img[alt="Gully Labs"]').map(box)[0], wide: document.documentElement.scrollWidth - innerWidth }
+        // the bar has the page's own ground: /services kept a dark bar on a light page, the logo unreadable on it
+        const ground = getComputedStyle(head).backgroundColor.match(/[\d.]+/g).map(Number)
+        return { light: ground[3] === 0 ? null : ground[0] > 127, head: box(head)?.[1], logo: box(seen('[data-gn-frame] > header a[aria-label="Gully Labs home"] img')[0]), file: seen('[data-gn-frame] > header a[aria-label="Gully Labs home"] img')[0]?.getAttribute('src').split('/').pop(), theme: th.map(box), themeText: th.map((e) => e.innerText.trim()).join(''), themeIcons: th.flatMap((e) => [...e.querySelectorAll('svg')]).filter((e) => e.getBoundingClientRect().height > 0).length, foot: seen('footer img[alt="Gully Labs"]').map(box)[0], wide: document.documentElement.scrollWidth - innerWidth }
       })
       const h = width < 421 ? 22 : 26
       assert.ok(m.head >= 64 && m.head <= 65, `${p}: the header is ${m.head} px`)
       assert.equal(m.logo?.[1], h, `${p}: the logo is ${m.logo} px`)
-      assert.equal(m.file, 'logotype-reversed.svg', `${p}: the logotype`)
+      assert.equal(m.file, theme === 'dark' ? 'logotype-reversed.svg' : 'logotype-color.svg', `${p}: the logotype`)
+      if (m.light !== null) assert.equal(m.light, theme === 'light', `${p}: the bar is ${m.light ? 'light' : 'dark'} on a ${theme} page`)
       assert.deepEqual([m.theme, m.themeText, m.themeIcons], [[[44, 44]], '', 1], `${p}: the theme is one 44 px icon button`)
       assert.equal(m.foot?.[1], 26, `${p}: the foot logo is ${m.foot} px`)
       assert.ok(m.wide <= 0, `${p}: ${m.wide} px wider than the window`)
