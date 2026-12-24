@@ -9,7 +9,17 @@
   G.boot()
   $$('#side button.g').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'))))
   if (B.tabs) G.phoneNav({ tabs: B.tabs, menu: { items: B.items } })
-  if (B.palette) G.palette(B.palette)
+  if (B.palette) {
+    G.palette(B.palette)
+    /* Ask Zayden is the last row of the search, whatever is typed (UX audit Dec 24, L33); alone, Enter opens it */
+    const ask = B.palette.find((x) => x.always), inp = $('#gl-palette input'), ul = $('#gl-palette ul')
+    if (ask && inp && ul) inp.addEventListener('input', () => {
+      if ($(`li[data-href="${ask.href}"]`, ul)) return
+      if (!$('li[data-href]', ul)) ul.innerHTML = ''
+      ul.insertAdjacentHTML('beforeend', `<li role="option" aria-selected="${!$('li[data-href]', ul)}" data-href="${G.esc(ask.href)}">${G.ic(ask.icon)}<span>${G.esc(ask.label)}</span><small>${G.esc(ask.hint)}</small></li>`)
+      G.icons(ul)
+    })
+  }
   /* kit 2.2.0: the top bar takes its line once the page title has scrolled under it (as GL.shell does) */
   const top = $('.app .top'), h1 = $('.page-h h1')
   if (top) { const stick = () => top.classList.toggle('stuck', h1 ? h1.getBoundingClientRect().bottom < 52 : scrollY > 8); addEventListener('scroll', stick, { passive: true }); stick() }

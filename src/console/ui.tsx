@@ -2,8 +2,8 @@
    live numbers and sparklines, ticker, stat tiles, product cards, stepper, trust band, toasts. */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Activity, ArrowUpRight, Blocks, Check, CircleDollarSign, Coins, Gamepad2, HardDrive, KeyRound, LayoutGrid, Network, Rocket, ScanSearch, Server, ShieldCheck, Wallet, X, Zap, type LucideProps } from 'lucide-react'
-import { MarkLogo, ProductLogo as KitProductLogo } from '../components/ProductLogo'
+import { Activity, Blocks, Check, CircleDollarSign, Coins, Gamepad2, HardDrive, KeyRound, LayoutGrid, Network, Rocket, ScanSearch, Server, ShieldCheck, Wallet, X, Zap, type LucideProps } from 'lucide-react'
+import { ProductLogo as KitProductLogo } from '../components/ProductLogo'
 import { countUp, fmtInt, fmtTime, fmtTimeUtc, spark } from './charts'
 import { dismissToast, toastStore, type ToastIcon } from './toast'
 import { tapeItems, useLive, type TapeItem } from './live'
@@ -241,67 +241,6 @@ export interface ProductFigure {
   spark: (number | null)[]
   color: string
 }
-export function ProductCard({ p, f, href }: { p: ProductDef; f: ProductFigure; href?: string }) {
-  return (
-    <a className="prod card" href={href ?? p.url} target="_blank" rel="noopener noreferrer">
-      <span className="go">{ic(ArrowUpRight)}</span>
-      <span className="logo">
-        <ProductLogo p={p} />
-      </span>
-      <p>{p.blurb}</p>
-      <div className="v">
-        <Count value={f.value} fmt={f.fmt} />
-        <small>{f.label}</small>
-      </div>
-      <Spark values={f.spark} color={f.color} />
-    </a>
-  )
-}
-
-/** The eighth card beside the seven products: Gully Labs' own status page, with its live count of services up. */
-export function StatusCard({ href = '/status' }: { href?: string }) {
-  const { status } = useLive()
-  const on = status ? status.components.filter((c) => c.state !== 'off') : []
-  const up = status ? on.filter((c) => c.state === 'up').length : null
-  const api = status?.components.find((c) => c.id === 'api')
-  const body = (
-    <>
-      <span className="go">{ic(ArrowUpRight)}</span>
-      <span className="logo">
-        <MarkLogo label="Gully Status" />
-      </span>
-      <p>Every Gully Labs service checked each minute: 24 h uptime and incidents.</p>
-      <div className="v">
-        <Count value={up} fmt={(v) => `${v}/${on.length}`} />
-        <small>services up · Gully Labs</small>
-      </div>
-      <Spark values={(api?.history ?? []).map((h) => (h.up == null ? null : Math.round(h.up * 1000) / 10))} color={C_STATUS} />
-    </>
-  )
-  return ext(href) ? (
-    <a className="prod card" href={href} target="_blank" rel="noopener noreferrer">
-      {body}
-    </a>
-  ) : (
-    <Link className="prod card" to={href}>
-      {body}
-    </Link>
-  )
-}
-const C_STATUS = '#3DDC97'
-
-/** The products grid: every product card (live figure, opens its own domain) and the status card. */
-export function ProductGrid({ figs, hrefOf, statusHref }: { figs: Record<ProductKey, ProductFigure>; hrefOf?: (p: ProductDef) => string; statusHref?: string }) {
-  return (
-    <div className="prods" data-testid="product-grid">
-      {PRODUCTS.map((p) => (
-        <ProductCard key={p.key} p={p} f={figs[p.key]} href={hrefOf?.(p)} />
-      ))}
-      <StatusCard href={statusHref} />
-    </div>
-  )
-}
-
 /* ---------- trust band ---------- */
 export function TrustBand({ mascot = true }: { mascot?: boolean }) {
   const { stats, status } = useLive()

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUpRight, Code2, Info, Plus } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, Code2, Info, Plus } from 'lucide-react'
 import { Seo } from '../components/Seo'
 import { AnimatedNumber } from '../components/charts/AnimatedNumber'
 import { MiniSpark } from '../components/charts/MiniSpark'
@@ -18,6 +18,7 @@ import { fmtDate, fmtTime, fmtUsd, sourceHost, type Venue, type VenueOk } from '
 import { getJson } from '../lib/holders'
 import { METRIC_LABEL, sparkPoints } from '../lib/ledgerSeries'
 import { useStats } from '../hooks/useStats'
+import { useMedia } from '../shell/Sheet'
 import { HoldersChip } from '../components/holders/HoldersChip'
 import { ListLaunchpadForm } from './ecosystem/Forms'
 
@@ -217,6 +218,11 @@ export function Ecosystem() {
   }, [stats])
   // Grouped by category in the order of integrationKinds; one group when a kind is chosen.
   const groups = useMemo(() => integrationKinds.filter((k) => kind === 'All' || k === kind).map((k) => ({ kind: k, items: integrations.filter((i) => i.kind === k) })), [kind])
+  // On a phone the first two kinds, the others behind one button (UX audit Dec 24, L18); a chosen kind is shown in full.
+  const phone = useMedia('(max-width: 699.98px)')
+  const [allKinds, setAllKinds] = useState(false)
+  const folded = phone && kind === 'All' && !allKinds
+  const shown = folded ? groups.slice(0, 2) : groups
   const padChains = useMemo(() => new Set((pads ?? []).flatMap((l) => l.chains)).size, [pads])
 
   return (
@@ -318,7 +324,7 @@ export function Ecosystem() {
           </p>
         </details>
         <div className="flex flex-col gap-7">
-          {groups.map((g) => (
+          {shown.map((g) => (
             <div key={g.kind} className="flex flex-col gap-3" data-kind={g.kind}>
               <h3 className="m-0 flex items-center gap-2 font-mono text-[12px] tracking-[1px] text-faint">
                 {g.kind.toUpperCase()}
@@ -332,6 +338,12 @@ export function Ecosystem() {
               </ul>
             </div>
           ))}
+          {folded && (
+            <button type="button" onClick={() => setAllKinds(true)} className={`${btnOutline} inline-flex min-h-11 w-full items-center justify-center gap-2 text-[14px]`}>
+              <ChevronDown size={16} aria-hidden />
+              Show all {integrations.length} services
+            </button>
+          )}
         </div>
       </section>
 

@@ -3813,16 +3813,6 @@
    "h1": "Web3 development, shipped.",
    "sections": [
     {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Chains, contracts, apps, payments, infrastructure, AI and games, built by the team that runs Gully Core, Gully Pay, Railhaus and Gully Security in production."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
      "h": "Tell us what you are building",
      "level": 2,
      "p": [

@@ -1,7 +1,8 @@
-import { Activity, ArrowUpRight, BookOpen, Boxes, Building2, Check, ChevronRight, ChevronsUpDown, Copy, CreditCard, History, House, LogOut, Mail, Menu as MenuIcon, Plus, Search, ShieldCheck, UserRound, Users, X, type LucideIcon } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import { Activity, ArrowUpRight, BookOpen, Boxes, Building2, Check, ChevronRight, ChevronsUpDown, Copy, CreditCard, History, House, LogOut, Mail, Menu as MenuIcon, Plus, Search, ShieldCheck, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { AskLauncher } from '../../components/ask/AskLauncher'
+import { Finder, productEntries, useFinder, type Found } from '../../shell/Finder'
+import { NARROW, Sheet, useMedia } from '../../shell/Sheet'
 import { PwaCards } from '../../components/pwa/PwaCards'
 import { copyWithToast } from '../../components/ui/toast'
 import { StatusPill as KitPill, type PillTone } from '../../components/ui/StatusPill'
@@ -12,7 +13,7 @@ import { Avatar } from './Avatar'
 import { ExtLink } from './ExtLink'
 import { KitLogo, ThemeSeg } from './kit'
 import { Menu, menuItem } from './Menu'
-import { declinedInvites, restoreFocus, usePortal } from './portal'
+import { declinedInvites, usePortal } from './portal'
 import { healthOfStatus, useAppStatus, type Health } from './services/health'
 import { HUB_NAV_IDS, PRODUCTS_URL, TAB_BAR_IDS } from './services/nav'
 import { StatusDialog } from './services/StatusDialog'
@@ -21,30 +22,16 @@ import { StatusDialog } from './services/StatusDialog'
    and the Team app (gully-ops sites/_shared/gully-v2 README "One app shell"; public/gully-v2/shell.css draws it, the
    deploy's shell-uniform gate measures it).
 
-   Sidebar (from 1100 px), top to bottom: the logotype, the workspace switcher, search ("/"), the ten pages
+   Sidebar (from 1100 px), top to bottom: the logotype, the workspace switcher, search (Ctrl K or "/"), the ten pages
    (services/nav.ts SIDEBAR) in 44 px rows, then Docs, All Gully projects, Dark / Light / System and the live status.
    Header: where you are (it appears once the page title has scrolled away), the plan (opens Billing) and the wallet menu.
    Under 1100 px: four tabs and Menu, a full-screen sheet with every page, the workspaces and the same foot.
-   Zayden is the floating assistant at the bottom right of every page (Ctrl+K). */
+   Zayden is the floating assistant at the bottom right of every page and one row of the search (Ctrl K). */
 
 /** One sidebar page; `href` leaves the app (or signs in first), `count` is a real count. */
 export type NavItem<T extends string> = { id: T; label: string; icon: LucideIcon; count?: number; href?: string }
 
 const ICON = 16
-const NARROW = '(max-width: 1099.98px)'
-
-/** A media query as React state. */
-function useMedia(query: string): boolean {
-  return useSyncExternalStore(
-    (cb) => {
-      const m = window.matchMedia(query)
-      m.addEventListener('change', cb)
-      return () => m.removeEventListener('change', cb)
-    },
-    () => window.matchMedia(query).matches,
-    () => false,
-  )
-}
 
 const roleTone = (r: Role): PillTone => (r === 'owner' || r === 'admin' ? 'warn' : 'neutral')
 
@@ -305,125 +292,6 @@ function OutLinks() {
   )
 }
 
-/* ------------------------------------------------------------------ search --- */
-
-type Found = { id: string; label: string; hint: string; icon: LucideIcon; run: () => void }
-
-/** Find a page or an action by name: "/" or the search box. Arrow keys, Enter, Escape. */
-function Finder({ entries, onClose }: { entries: Found[]; onClose: () => void }) {
-  const [q, setQ] = useState('')
-  const [at, setAt] = useState(0)
-  const input = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    const back = document.activeElement as HTMLElement | null
-    input.current?.focus()
-    return () => back?.focus?.()
-  }, [])
-  const hits = entries.filter((e) => `${e.label} ${e.hint}`.toLowerCase().includes(q.trim().toLowerCase()))
-  const i = Math.min(at, Math.max(0, hits.length - 1))
-  const pick = (f: Found) => {
-    onClose()
-    f.run()
-  }
-  const onKey = (e: ReactKeyboardEvent) => {
-    if (e.key === 'Escape') return onClose()
-    if (e.key === 'Tab') return e.preventDefault()
-    if (e.key === 'Enter' && hits[i]) {
-      e.preventDefault()
-      return pick(hits[i])
-    }
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
-    e.preventDefault()
-    setAt((i + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % Math.max(1, hits.length))
-  }
-  return createPortal(
-    <div className="gls-scrim" style={{ zIndex: 100 }} onClick={(e) => e.target === e.currentTarget && onClose()} onKeyDown={onKey}>
-      <div className="hub-find" role="dialog" aria-modal="true" aria-label="Search" data-testid="finder">
-        <label>
-          <Search className="gls-i" aria-hidden />
-          <input
-            ref={input}
-            type="text"
-            value={q}
-            placeholder="Search pages and actions"
-            aria-label="Search pages and actions"
-            role="combobox"
-            aria-expanded="true"
-            aria-controls="hub-find-list"
-            aria-activedescendant={hits[i] ? `hub-find-${hits[i].id}` : undefined}
-            onChange={(e) => {
-              setQ(e.target.value)
-              setAt(0)
-            }}
-          />
-          <kbd className="gls-kbd">Esc</kbd>
-        </label>
-        <ul id="hub-find-list" role="listbox" aria-label="Results">
-          {hits.map((f, n) => (
-            <li key={f.id} id={`hub-find-${f.id}`} role="option" aria-selected={n === i} onMouseMove={() => n !== i && setAt(n)} onClick={() => pick(f)}>
-              <f.icon className="gls-i" aria-hidden />
-              {f.label}
-              <small>{f.hint}</small>
-            </li>
-          ))}
-          {!hits.length && <li aria-disabled="true">Nothing by that name here.</li>}
-        </ul>
-      </div>
-    </div>,
-    document.body,
-  )
-}
-
-/* -------------------------------------------------------------- phone menu --- */
-
-function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
-  const panel = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const prev = document.activeElement as HTMLElement | null
-    const overflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    const id = requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>('[aria-current="page"], a, button')?.focus())
-    return () => {
-      cancelAnimationFrame(id)
-      document.body.style.overflow = overflow
-      restoreFocus(prev)
-    }
-  }, [open])
-  if (!open) return null
-  const onKey = (e: ReactKeyboardEvent) => {
-    if (e.key === 'Escape') {
-      e.preventDefault()
-      return onClose()
-    }
-    if (e.key !== 'Tab') return
-    const f = [...(panel.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? [])]
-    if (!f.length) return
-    const first = f[0]
-    const last = f[f.length - 1]
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault()
-      last.focus()
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault()
-      first.focus()
-    }
-  }
-  return (
-    <div ref={panel} className="gls-sheet print:hidden" role="dialog" aria-modal="true" aria-label="Menu" data-testid="app-sheet" onKeyDown={onKey}>
-      <div className="gls-sh">
-        <KitLogo part="mark" width={25} height={24} />
-        <b className="text-[15px]">Menu</b>
-        <span className="flex-1" />
-        <button type="button" onClick={onClose} className="gls-btn gls-icon gls-ghost" aria-label="Close menu">
-          <X className="gls-i" aria-hidden />
-        </button>
-      </div>
-      <div className="gls-sb">{children}</div>
-    </div>
-  )
-}
-
 /* ------------------------------------------------------------------- frame --- */
 
 /** The kit's shell around a page (README "One app shell"): the sidebar from 1100 px, the header, and five phone tabs with
@@ -456,23 +324,13 @@ export function Frame<T extends string>({
   // The sheet exists only in the narrow layout: widening the window closes it.
   const sheet = sheetWanted && narrow
   const [statusOpen, setStatusOpen] = useState(false)
-  const [finding, setFinding] = useState(false)
+  const [finding, setFinding] = useFinder()
   const [stuck, setStuck] = useState(false)
   useEffect(() => {
     const on = () => setStuck(window.scrollY > 56)
     on()
     window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)
-  }, [])
-  useEffect(() => {
-    const on = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null
-      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable], [role="dialog"]')) return
-      e.preventDefault()
-      setFinding(true)
-    }
-    document.addEventListener('keydown', on)
-    return () => document.removeEventListener('keydown', on)
   }, [])
   const pick = useCallback(
     (t: T) => {
@@ -492,6 +350,7 @@ export function Frame<T extends string>({
     { id: 'x-status', label: 'Status', hint: 'What is up right now', icon: Activity, run: status },
     { id: 'x-docs', label: 'Docs', hint: 'New tab', icon: BookOpen, run: out(`${DOCS_URL}/api`) },
     { id: 'x-projects', label: 'All Gully projects', hint: 'New tab', icon: Boxes, run: out(PRODUCTS_URL) },
+    ...productEntries(),
   ]
   const phoneTabs = tabs.map((id) => items.find((i) => i.id === id)).filter((x): x is NavItem<T> => !!x)
   const inMore = current !== null && !phoneTabs.some((t) => t.id === current)
@@ -507,7 +366,7 @@ export function Frame<T extends string>({
         <button type="button" className="gls-search" onClick={() => setFinding(true)} data-testid="search-button">
           <Search className="gls-i gls-s16" aria-hidden />
           Search
-          <kbd className="gls-kbd">/</kbd>
+          <kbd className="gls-kbd">Ctrl K</kbd>
         </button>
         {!narrow && (
           <nav className="gls-nav" aria-label="App pages" data-testid="app-nav" data-nav-ids={HUB_NAV_IDS}>
@@ -570,7 +429,7 @@ export function Frame<T extends string>({
         </nav>
       )}
 
-      {/* Zayden everywhere in the app: the floating assistant button (bottom right, opens the drawer) and Ctrl+K. */}
+      {/* Zayden everywhere in the app: the floating assistant button (bottom right, opens the drawer). Ctrl K is the search. */}
       <div className={`pointer-events-none fixed right-5 z-40 max-[600px]:right-4 print:hidden ${narrow ? 'bottom-[calc(76px+env(safe-area-inset-bottom))]' : 'bottom-5'}`} data-testid="corner-dock">
         <AskLauncher variant="floating" />
       </div>

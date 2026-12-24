@@ -50,7 +50,7 @@ const SHOTS = process.env.E2E_SHOTS || null
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true })
 const shot = async (page, name) => SHOTS && page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: false })
 
-/** Zayden's launcher: the floating button opens the panel, Escape closes it, Ctrl+K toggles it. */
+/** Zayden's launcher: the floating button opens the panel, Escape closes it; Ctrl+K opens the search, with Zayden as one row. */
 async function launcherWorks(page, label) {
   const fab = page.getByTestId('ask-fab')
   await fab.waitFor({ timeout: 10_000 })
@@ -61,15 +61,18 @@ async function launcherWorks(page, label) {
   await dlg.getByPlaceholder('How do gap alerts work?').waitFor({ timeout: 10_000 })
   await page.keyboard.press('Escape')
   await dlg.waitFor({ state: 'hidden' })
+  for (const key of ['Control+k', 'Meta+k']) {
+    await page.keyboard.press(key)
+    const find = page.locator('[data-testid="finder"], .gn-panel.open')
+    await find.waitFor({ timeout: 5_000 })
+    check(`${label}: ${key} opens the search, not Zayden`, (await find.isVisible()) && !(await dlg.isVisible()))
+    await page.keyboard.press('Escape')
+    await find.waitFor({ state: 'hidden', timeout: 5_000 })
+  }
   await page.keyboard.press('Control+k')
+  await page.locator('[data-ask], .gn-panel a[href$="/ask"]').first().click()
   await dlg.waitFor({ timeout: 5_000 })
-  check(`${label}: Ctrl+K opens Zayden`, await dlg.isVisible())
-  await page.keyboard.press('Control+k')
-  await dlg.waitFor({ state: 'hidden', timeout: 5_000 })
-  check(`${label}: Ctrl+K again closes it`, true)
-  await page.keyboard.press('Meta+k')
-  await dlg.waitFor({ timeout: 5_000 })
-  check(`${label}: ⌘K opens Zayden`, await dlg.isVisible())
+  check(`${label}: the Ask Zayden row of the search opens the panel`, await dlg.isVisible())
   await page.keyboard.press('Escape')
   await dlg.waitFor({ state: 'hidden', timeout: 5_000 })
 }
@@ -118,8 +121,11 @@ async function bubbleLook(page, map, label, { kindRe = /^(pool|wallet|contract|l
 }
 
 /** A context with every off-localhost request routed: Gully's own hosts to fixtures, the rest aborted. */
+// Each context is its own visitor, as in life: the public API's limit (60 a minute per address) stays as it is and is not used up by the suite.
+let visitors = 0
+const visitorIp = () => `10.9.${++visitors >> 8}.${visitors & 255}`
 async function newContext({ width = 1440, height = 900, mobile = false, geo = { country: 'GB', allowed: true, reason: 'ok' }, cookie = null, announce = false } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height }, ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}), permissions: ['clipboard-read', 'clipboard-write'], serviceWorkers: 'block' })
+  const ctx = await browser.newContext({ viewport: { width, height }, ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}), permissions: ['clipboard-read', 'clipboard-write'], serviceWorkers: 'block', extraHTTPHeaders: { 'cf-connecting-ip': visitorIp() } })
   if (cookie) await ctx.addCookies([{ name: 'gl_dev', value: cookie, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }])
   // The Holder Map announcement bar is dismissed in every context except the ones that test it (announce: true).
   if (!announce) await ctx.addInitScript(() => { try { localStorage.setItem('gl-announce-holder-map', '1') } catch { /* no storage */ } })
@@ -435,7 +441,7 @@ await step('terms of service', async () => {
     await page.getByRole('heading', { level: 1, name: 'Terms of Service' }).waitFor()
     if (width === 1440) {
       const ids = await page.evaluate(() => [...document.querySelectorAll('article section[id^="s"]')].map((x) => x.id))
-      check('terms: twenty numbered sections, s1 to s20, each linked from the contents', ids.join() === Array.from({ length: 20 }, (_, i) => `s${i + 1}`).join() && (await page.getByTestId('legal-toc').getByRole('link').count()) === 20, ids.join())
+      check('terms: twenty-one numbered sections, s1 to s21, each linked from the contents', ids.join() === Array.from({ length: 21 }, (_, i) => `s${i + 1}`).join() && (await page.getByTestId('legal-toc').getByRole('link').count()) === 21, ids.join())
       const glance = await page.getByTestId('legal-glance').locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
       check('terms: six at-a-glance cards, each linking to its section', glance.length === 6 && glance.every((h) => /^#s\d+$/.test(h)), glance.join())
       check('terms: no draft marker anywhere in the page', !/review by counsel|pending legal review|Draft:/i.test(await page.content()))
@@ -468,7 +474,8 @@ await step('terms of service', async () => {
   check('terms: the footer link opens the page in place', page.url().endsWith('/terms'))
   await page.goto(BASE + '/privacy')
   await page.getByRole('heading', { level: 1, name: 'Privacy Policy' }).waitFor()
-  check('privacy: last updated November 3, 2026, and it links the terms', (await page.getByText('Last updated November 3, 2026').count()) === 1 && (await page.locator('article a[href="/terms"]').count()) > 0)
+  const updated = fs.readFileSync(path.join(ROOT, 'src/pages/legal/kit.tsx'), 'utf8').match(/updated: '([^']+)'/)[1] // one date for every legal page
+  check(`privacy: last updated ${updated}, and it links the terms`, (await page.getByText(`Last updated ${updated}`).count()) === 1 && (await page.locator('article a[href="/terms"]').count()) > 0)
   check('privacy: covers the Deep check, the /contact relay and the service hosts', (await page.getByText('Deep checks.', { exact: false }).count()) > 0 && (await page.getByText('Writing to the team (/contact).', { exact: false }).count()) > 0 && (await page.getByText('embed.gullylabs.xyz set no cookies', { exact: false }).count()) > 0)
   check('privacy: the retention table lists the Gully Chains waitlist', await page.getByRole('table').getByRole('rowheader', { name: 'Gully Chains waitlist' }).isVisible())
   await page.goto(BASE + '/app')
@@ -696,7 +703,7 @@ await step('app pages', async () => {
     await page.waitForURL((u) => u.href.startsWith(href), { timeout: 15_000 }).catch(() => {})
     check(`app #${id}: leaves for ${href}`, page.url().startsWith(href) || stubbed.some((u) => u.startsWith(href)), `${page.url()} ${stubbed.slice(0, 2).join(' ')}`)
   }
-  // Zayden in the app: floating button and Ctrl+K; #ai opens the drawer over the Overview.
+  // Zayden in the app: floating button and the search; #ai opens the drawer over the Overview.
   await page.goto(BASE + '/app')
   await appNav.waitFor()
   await launcherWorks(page, 'app')
@@ -802,6 +809,8 @@ await step('app pages', async () => {
   await mp.getByTestId('app-sheet').waitFor()
   check('app at 390: Menu opens the full menu sheet with the ten pages and the products link', (await mp.getByTestId('app-sheet').getByRole('navigation', { name: 'App pages' }).locator('a[href^="#"]').count()) === 10 && (await mp.getByTestId('app-sheet').getByTestId('products-link').count()) === 1)
   await shot(mp, 'app-390-more')
+  await mp.waitForTimeout(100)
+  await mp.evaluate(() => document.activeElement?.blur()) // a tap on an empty spot: Escape still closes the menu
   await mp.keyboard.press('Escape')
   await mp.getByTestId('app-sheet').waitFor({ state: 'hidden' })
   for (const id of ['chains', 'ipfs', 'services']) {
@@ -1822,7 +1831,7 @@ await step('docs design audit 3 g1', async () => {
     await page.goto(`${BASE}/docs/badges`)
     await page.locator('#docs-main h1').waitFor()
     const hdr = await page.evaluate(() => {
-      const hd = document.querySelector('header')
+      const hd = document.querySelector('header.gls-top')
       const ask = [...hd.querySelectorAll('button')].find((b) => /gully ai/i.test(b.textContent + (b.getAttribute('aria-label') ?? '')))
       const logo = [...hd.querySelectorAll('a img, a svg')].filter((e) => e.getBoundingClientRect().width > 0)
       const a = ask?.getBoundingClientRect()
@@ -2381,7 +2390,7 @@ await step('da3-g6 empty states, fills, logos and prose', async () => {
   }
   const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) }
   // D17: the movers' "needs 24h" note sits on a ghost chart in muted ink, not faint text on a shimmer.
-  for (const [url, width, mobile] of [['/tracker', 1440, false], ['/tracker', 390, true], ['/links', 390, true], ['/links', 320, true], ['/tracker/robinhood/ZZZZ', 390, true]]) {
+  for (const [url, width, mobile] of [['/tracker', 1440, false], ['/tracker#charts', 390, true], ['/links', 390, true], ['/links', 320, true], ['/tracker/robinhood/ZZZZ', 390, true]]) {
     const ctx = await newContext({ width, height: mobile ? 844 : 900, mobile })
     await ctx.route('**/api/tracker/movers*', (route) => json(route, EMPTY_MOVERS))
     const page = await ctx.newPage()
@@ -2508,7 +2517,7 @@ await step('da3-g6 empty states, fills, logos and prose', async () => {
       for (const f of ['/brand/mascots/mascot-3-coding-feathered.png', '/assets/peddles.webp', '/assets/peddlequest.webp', '/tokens/logos/SLV.png', '/tokens/logos/EWY.png']) out[f] = await load(f)
       return out
     })
-    check('da3-g6 hero art: kit mascot 560+ px, Peddles 1200+ px, PeddleQuest 1100+ px wide', dims['/brand/mascots/mascot-3-coding-feathered.png'][0] >= 560 && dims['/assets/peddles.webp'][0] >= 1200 && dims['/assets/peddlequest.webp'][0] >= 1100, JSON.stringify(dims))
+    check('da3-g6 hero art: kit mascot 560+ px, Peddles 1200+ px, and the retired PeddleQuest art is gone', dims['/brand/mascots/mascot-3-coding-feathered.png'][0] >= 560 && dims['/assets/peddles.webp'][0] >= 1200 && dims['/assets/peddlequest.webp'][0] === 0, JSON.stringify(dims))
     check('da3-g6 token logos: SLV and EWY are 128+ px PNGs', dims['/tokens/logos/SLV.png'][0] >= 128 && dims['/tokens/logos/EWY.png'][0] >= 128, JSON.stringify(dims))
     await ctx.close()
   }
@@ -2690,6 +2699,9 @@ await step('analytics events', async () => {
     await ctx.route(`${BASE}/api/tracker`, (route) => json(route, { ...TRACKER, chains: [...TRACKER.chains, { key: 'solana', id: 'solana', name: 'Solana', sessionOpen: true, sessionName: 'NYSE hours', poolsAsOf: TRACKER.generatedAt, poolsStale: false, poolSource: 'on chain', fairMethod: 'Chainlink feed or issuer quote' }], rows: [...TRACKER.rows, solRow] }))
     await ctx.route(new RegExp(`^${BASE}/api/solana/jupiter/quote`), (route) => json(route, { quote: { id: 'q_e2e', side: 'buy', inSymbol: 'USDC', outSymbol: 'TSLAx', inAmount: '10', outAmount: '0.0231', minOut: '0.0229', priceImpactPct: 0.02, route: [{ label: 'Raydium', percent: 100 }], platformFee: null, feeNote: null, slippageBps: 50, expiresAt: new Date(Date.now() + 60_000).toISOString() } }))
     await ctx.route(`${BASE}/api/security/review-requests`, (route) => json(route, { request: { id: 'rr_e2e' } }))
+    // Swaps are quoted by RouterHouse (docs/swaps): raw amounts, USDC 6 decimals, the xStock 8.
+    await ctx.route(/^https:\/\/api\.routerhouse\.xyz\/v1\/quote/, (route) => route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ inAmount: '10000000', outAmount: '2310000', minOutAmount: '2290000', priceImpactBps: 2, slippageBps: 50, routePlan: [{ venue: 'RAYDIUM' }] }) }))
+    await ctx.route(`${BASE}/api/solana/rpc`, (route) => (/getTokenSupply/.test(route.request().postData() ?? '') ? json(route, { jsonrpc: '2.0', id: 1, result: { value: { amount: '100000000000', decimals: 8 } } }) : route.fallback()))
     const page = await ctx.newPage()
     const w = watch(page, 'product events')
     const pev = []
@@ -2728,7 +2740,7 @@ await step('analytics events', async () => {
     check('analytics: review-requested on the public /security form, with the tier', JSON.stringify(by('review-requested')) === '[{"tier":"review"}]', JSON.stringify(by('review-requested')))
     check('analytics: score-viewed with the chain only', JSON.stringify(by('score-viewed')) === '[{"chain":"base"}]', JSON.stringify(by('score-viewed')))
     check('analytics: holder-map-opened with chain, kind and surface', JSON.stringify(by('holder-map-opened')) === '[{"chain":"robinhood","kind":"token","from":"holders-page"}]', JSON.stringify(by('holder-map-opened')))
-    check('analytics: swap-quoted once for the Jupiter quote', JSON.stringify(by('swap-quoted')) === '[{"venue":"jupiter","chain":"solana","ticker":"TSLA"}]', JSON.stringify(by('swap-quoted')))
+    check('analytics: swap-quoted once for the RouterHouse quote', JSON.stringify(by('swap-quoted')) === '[{"venue":"routerhouse","chain":"solana","ticker":"TSLA"}]', JSON.stringify(by('swap-quoted')))
     check('analytics: no wallet, token address, email or URL in the product events', !/0x[0-9a-fA-F]{20,}|So1ana|@|https?:\/\//i.test(JSON.stringify(pev)), JSON.stringify(pev))
     await w.verify([/ERR_BLOCKED_BY_CLIENT|Failed to load resource|\/api\/solana\/rpc/i])
     await ctx.close()
@@ -2804,6 +2816,7 @@ await step('telegram mini app at 390', async () => {
   })
   const page = await ctx.newPage()
   const w = watch(page, '/tg at 390')
+  w.expect(/\/api\/tg\/ask\/chip/) // 404 = the Zayden tab is off on this server (TgApp.tsx)
   await page.goto(BASE + '/tg')
   await page.getByRole('radiogroup', { name: 'Section' }).waitFor()
   check('mini app: loads the SDK from the exact telegram.org URL', sdkUrl === 'https://telegram.org/js/telegram-web-app.js?59', sdkUrl)
@@ -2846,6 +2859,8 @@ await step('telegram mini app at 390', async () => {
 /* ------------------------------------------------------------- Cartel Family is gone --- */
 
 // The project count comes from the source list, so adding or removing a project never breaks the suite.
+const PRACTICES = (fs.readFileSync(path.join(ROOT, 'src/terminal/catalog.ts'), 'utf8').split('export const SERVICES')[1].match(/^\s{2}\{ key: '\w+', title: /gm) ?? []).length
+const INTEGRATIONS = (fs.readFileSync(path.join(ROOT, 'src/content/ecosystem.ts'), 'utf8').match(/^\s{2}\{ id: '/gm) ?? []).length
 const PROJECT_COUNT = (fs.readFileSync(path.join(ROOT, 'src/content/projects.ts'), 'utf8').match(/^\s{4}slug: /gm) ?? []).length
 
 await step('no Cartel Family anywhere', async () => {
@@ -2890,11 +2905,12 @@ await step('ecosystem and partners', async () => {
     await page.locator('[data-project]').first().waitFor()
     check(`/ecosystem ${width}: every project has its own card, none combined`, (await page.locator('[data-project]').count()) === PROJECT_COUNT)
     await page.getByText(/Source: /).first().waitFor()
-    check(`/ecosystem ${width}: integrations are listed and labelled as what we use`, (await page.getByRole('heading', { name: 'Integrates with' }).count()) === 1 && (await page.getByText('Chainlink').count()) >= 1 && (await page.getByText(/partner/i).count()) <= 3)
+    check(`/ecosystem ${width}: integrations are listed and labelled as what we use`, (await page.getByRole('heading', { name: 'Integrates with' }).count()) === 1 && (await page.getByText('Chainlink').count()) >= 1 && (await page.locator('main').getByText(/partner/i).count()) <= 3)
+    if (width < 700) await page.getByRole('button', { name: /^Show all \d+ services$/ }).click() // a phone starts with two kinds
     // Logo-led tiles: every one shows a loaded logo (naturalWidth > 0) or the lettermark, never "[object Object]".
     const tiles = page.locator('#integrates [data-integration]')
     const nTiles = await tiles.count()
-    check(`/ecosystem ${width}: 20 integration tiles, grouped by category`, nTiles === 20 && (await page.locator('#integrates [data-kind]').count()) === 5)
+    check(`/ecosystem ${width}: ${INTEGRATIONS} integration tiles, grouped by category`, nTiles === INTEGRATIONS && (await page.locator('#integrates [data-kind]').count()) === 5)
     for (const t of await tiles.all()) await t.scrollIntoViewIfNeeded()
     await page.waitForTimeout(400)
     const logos = await page.evaluate(() =>
@@ -3223,7 +3239,7 @@ await step('design audit 3 group 3: narrow-width fixes (D5 D6 D7 D10 D15 D16 D19
     await noHorizontalScroll(page, 'da3-g3 /analytics')
     const srcBtn = page.locator('a[href*="gully-labs/umami"]')
     check(`da3-g3 analytics ${width}: the Source button stays inside the viewport`, (await srcBtn.count()) === 1 && (await srcBtn.evaluate((e) => e.getBoundingClientRect().right <= window.innerWidth && e.scrollWidth <= e.clientWidth + 1)))
-    for (const route of ['/services', '/pricing', '/ecosystem', '/about', '/status', '/']) {
+    for (const route of ['/services', '/pricing', '/ecosystem', '/about', '/status', '/preview/corporate']) {
       await visit(route)
       await noHorizontalScroll(page, `da3-g3 ${route}`)
       const cut = await unclipped('h1, h2, h3, [data-project] dd, [data-project] dt, section[aria-label="Services"] li, section[aria-label="Services"] span, dl dd, dl dt')
@@ -3231,7 +3247,7 @@ await step('design audit 3 group 3: narrow-width fixes (D5 D6 D7 D10 D15 D16 D19
     }
     await visit('/services')
     const h2s = await page.locator('.gt-sv h3').evaluateAll((els) => els.map((e) => e.scrollWidth <= e.clientWidth + 1))
-    check(`da3-g3 services ${width}: the card headings fit`, h2s.length >= 9 && h2s.every(Boolean))
+    check(`da3-g3 services ${width}: the card headings fit`, h2s.length === PRACTICES && h2s.every(Boolean), JSON.stringify(h2s))
     await visit('/pricing')
     const h1 = await page.locator('h1').first().evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= window.innerWidth)
     check(`da3-g3 pricing ${width}: the title stays inside the gutter`, h1)
@@ -3239,7 +3255,7 @@ await step('design audit 3 group 3: narrow-width fixes (D5 D6 D7 D10 D15 D16 D19
     check(`da3-g3 about ${width}: venue names are logo chips`, (await page.locator('section[aria-label="Gully Labs in numbers"] img').count()) >= 3)
     await visit('/status')
     check(`da3-g3 status ${width}: chains are logo chips`, (await page.locator('[aria-label="Chains the Holder Map covers"] img').count()) >= 3)
-    for (const route of ['/', '/ecosystem']) {
+    for (const route of ['/preview/corporate', '/ecosystem']) {
       await visit(route)
       check(`da3-g3 ${route} at ${width}: no red "unreadable" text in a figure`, (await page.locator('dd .text-error').count()) === 0)
     }
@@ -3267,10 +3283,17 @@ await step('design audit 4', async () => {
     await page.locator('header nav[aria-label="Main"]').waitFor()
     const r = await page.evaluate(() => {
       const bar = document.querySelector('header > div')
-      const shown = [...bar.querySelectorAll('a, button')].filter((e) => e.getBoundingClientRect().width > 0)
-      return { right: Math.round(Math.max(...shown.map((e) => e.getBoundingClientRect().right))), vw: document.documentElement.clientWidth, launch: shown.some((e) => /Open app/.test(e.textContent)) }
+      const shown = [...bar.querySelectorAll('a, button')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 0)
+      return { right: Math.round(Math.max(...shown.map((e) => e.getBoundingClientRect().right))), vw: document.documentElement.clientWidth, launch: shown.some((e) => /Create account/.test(e.textContent)) }
     })
-    check(`da4 header ${width}: Launch app is shown and nothing in the bar runs off the screen (right ${r.right} of ${r.vw})`, r.launch && r.right <= r.vw, JSON.stringify(r))
+    check(`da4 header ${width}: Create account is shown and nothing in the bar runs off the screen (right ${r.right} of ${r.vw})`, r.launch && r.right <= r.vw, JSON.stringify(r))
+    // Each menu, once open, stays on the screen too.
+    for (const b of await page.locator('.gn-main ul.gn-nav > li > button').all()) {
+      await b.click()
+      const m = await page.locator('.gn-main .menu.open').first().evaluate((e) => { const x = e.getBoundingClientRect(); return { left: Math.round(x.left), right: Math.round(x.right), vw: document.documentElement.clientWidth } })
+      check(`da4 header ${width}: the open ${(await b.innerText()).trim()} menu stays on the screen`, m.left >= 0 && m.right <= m.vw, JSON.stringify(m))
+      await page.keyboard.press('Escape')
+    }
     // D4-7: no chart line is drawn with a pathLength dash on a non-scaling stroke (Chrome drew those lines only in part).
     if (width === 1280) {
       const bad = await page.evaluate(() => document.querySelectorAll('path[vector-effect="non-scaling-stroke"][pathLength]').length)
@@ -3288,7 +3311,7 @@ await step('design audit 4', async () => {
     const eco = page.getByTestId('eco-projects')
     await eco.waitFor()
     const cards = await eco.evaluate((g) => [...g.children].map((c) => c.getBoundingClientRect().toJSON()))
-    check(`da4 /ecosystem 1440: the ${cards.length} project cards share one row`, cards.length === 4 && sameTop(cards), JSON.stringify(cards.map((c) => Math.round(c.top))))
+    check(`da4 /ecosystem 1440: the ${cards.length} project cards share one row`, cards.length === PROJECT_COUNT && sameTop(cards), JSON.stringify(cards.map((c) => Math.round(c.top))))
     // D4-1, D4-2: a token map that cannot be read names its chain in the breadcrumb (never a launchpad name); the five guide cards share one row.
     w.expect(/\/api\/holders\//)
     await page.goto(BASE + '/holders/base/0x00000000000000000000000000000000000dead1')
@@ -3349,9 +3372,13 @@ await step('preview pages: landing and product template', async () => {
     page.on('requestfailed', (r) => { if (r.resourceType() === 'image') badImages.push(`failed ${r.url()}`) })
     await page.goto(BASE + '/preview/landing')
     await page.locator('h1').waitFor()
-    check(`preview landing ${width}: a product opens its preview page`, (await page.locator('a[href^="/preview/products/"]').count()) > 5 && (await page.locator('a[href^="/products/"]').count()) === 0)
+    // Products open their own site or their page here; every local one answers.
+    const tiles = await page.locator('a.tile').evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    const dead = []
+    for (const h of tiles.filter((x) => x.startsWith('/'))) if ((await fetch(BASE + h, { redirect: 'manual' })).status >= 400) dead.push(h)
+    check(`preview landing ${width}: a product opens its own site or its page`, tiles.length > 5 && tiles.every((h) => /^(https:\/\/|\/products\/)/.test(h)) && dead.length === 0, JSON.stringify({ tiles, dead }))
     await noHorizontalScroll(page, `preview landing ${width}`)
-    for (const p of ['/preview/products/gully-core', '/preview/products/chain', '/preview/products/quests', '/preview/build/dex']) {
+    for (const p of ['/preview/products/gully-core', '/preview/products/safe', '/preview/products/rpc', '/preview/build/dex']) {
       await page.goto(BASE + p)
       await page.locator('h1').waitFor()
       check(`${p} ${width}: live figures, steps and footer`, (await page.locator('[data-v="latency"]').count()) === 1 && (await page.locator('.steps li').count()) >= 3 && (await page.locator('footer').count()) === 1)
@@ -3373,7 +3400,7 @@ await step('preview pages: landing and product template', async () => {
   check('the home page is not the new landing', !home.includes('/landing/live.js'))
 })
 
-const unexpectedOutbound = blockedOutbound.filter((u) => !/dexscreener|geckoterminal|rpc\.|arbitrum\.io|mainnet\.base\.org|drpc|publicnode|ordofi|blastapi|robinhood|binance|bsc|llama|peddle|solana|xstocks|jup\.ag|gully|holdermaps|kre8\.fun/i.test(u))
+const unexpectedOutbound = blockedOutbound.filter((u) => !/dexscreener|geckoterminal|rpc\.|arbitrum\.io|mainnet\.base\.org|drpc|publicnode|ordofi|blastapi|robinhood|binance|bsc|llama|peddle|solana|xstocks|jup\.ag|gully|holdermaps|routerhouse\.xyz|tendrahq\.xyz|cairnfeeds\.xyz|askzayden\.xyz|railhaus\.xyz|oriden\.xyz|morionhq\.xyz|swoopads\.xyz|icekut\.xyz|kre8\.fun/i.test(u))
 check('the server made no unexpected outbound calls', unexpectedOutbound.length === 0, (unexpectedOutbound.length ? unexpectedOutbound : blockedOutbound).slice(0, 5).join(' | '))
 await browser.close()
 const secs = Math.round((Date.now() - started) / 1000)

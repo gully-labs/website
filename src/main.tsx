@@ -30,12 +30,12 @@ window.addEventListener('vite:preloadError', (e) => {
 // Everything else that is Gully Labs' own wears the parent kit; Gully Security and the checkouts keep their own look.
 applyDocumentBrand(isHolderMapsHost() ? 'holdermaps' : isSecurityHost() || isPayHost() || isEmbedHost() ? null : 'gullylabs')
 // The main site (gullylabs.xyz) also takes Light / Dark / System (src/index.css html.gl-main; /landing/fx.js applies a saved
-// choice before the first paint). Gully Security and the app share the same tokens (2026-12-19); docs and admin keep the navy theme.
+// choice before the first paint). Gully Security and the app share the same tokens (2026-12-19), and so do the docs (2026-12-24); admin keeps the navy theme.
 // HolderMaps has its own light palette in src/holdermaps/hm.css.
-if (!isHolderMapsHost() && !isPayHost() && !isEmbedHost() && !isDocsHost() && !isAdminHost()) document.documentElement.classList.add('gl-main')
+if (!isHolderMapsHost() && !isPayHost() && !isEmbedHost() && !isAdminHost()) document.documentElement.classList.add('gl-main')
 
-// The Gully Labs App (and /app on localhost) is on the shared kit's shell (src/pages/developers/hub.css, public/gully-v2).
-if (isAppHost() ? !location.pathname.startsWith('/create-chain') : /^\/(app|developers)\/?$/.test(location.pathname)) document.documentElement.classList.add('gl-hub')
+// The Gully Labs App and the docs (/app and /docs on localhost) are on the shared kit's shell (src/pages/developers/hub.css, public/gully-v2).
+if (isAppHost() ? !location.pathname.startsWith('/create-chain') : isDocsHost() || /^\/((app|developers)\/?$|docs(\/|$))/.test(location.pathname)) document.documentElement.classList.add('gl-hub')
 
 // Owner rule: every link to another origin opens in a new tab (src/lib/externalLinks.ts), on every host.
 installExternalLinks()

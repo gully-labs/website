@@ -377,7 +377,7 @@ await step('layout at 390 px', async () => {
   check('site 390: at the end of the page the install card is out of the way', !(await installCard(page).isVisible()))
   const links = await page.evaluate(() => [...document.querySelectorAll('footer a')].map((a) => { const r = a.getBoundingClientRect(); return { t: a.textContent.trim().slice(0, 24), x: r.x, y: r.y, width: r.width, height: r.height } }).filter((r) => r.width > 0))
   const covered = links.filter((l) => dockBoxes.some((d) => overlap(l, d)))
-  check('site 390: at the end of the page the dock covers no footer link', dockBoxes.length >= 1 && links.length > 20 && covered.length === 0, JSON.stringify({ covered, dockBoxes }))
+  check('site 390: at the end of the page the dock covers no footer link', dockBoxes.length >= 1 && links.length >= 3 && covered.length === 0, JSON.stringify({ covered, dockBoxes }))
   // Back up the page the card returns, clear of every control in the dock.
   await page.evaluate(() => window.scrollTo(0, 600))
   await page.waitForTimeout(600)

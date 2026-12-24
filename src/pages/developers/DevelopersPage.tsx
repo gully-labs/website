@@ -12,7 +12,7 @@ import { Frame, type NavItem } from './AppShell'
 import { SIDEBAR, TAB_BAR_IDS, type SidebarTab } from './services/nav'
 import { ensureHubKit } from './hubKit'
 import './hub.css'
-import { GullyIdButton, gullyIdAccessToken, gullyIdRedirectToken, isGullyIdReturn } from './gullyId'
+import { GullyIdButton, OridenCreateButton, gullyIdAccessToken, gullyIdRedirectToken, isGullyIdReturn } from './gullyId'
 import { PublicOverview } from './PublicOverview'
 import { Mark3d } from './kit'
 
@@ -48,10 +48,10 @@ async function readSession(): Promise<Session> {
 }
 
 /** The sign-in card: Oriden first, a wallet under it. It sits beside the public Overview (SignedOutHome). */
-function SignedOut({ connect, busy, gully, gullyBusy, gullyOn = true }: { connect: () => void; busy: boolean; gully: () => void; gullyBusy: boolean; gullyOn?: boolean }) {
+function SignedOut({ connect, busy, gully, gullyBusy, gullyOn = true }: { connect: () => void; busy: boolean; gully: (create?: boolean) => void; gullyBusy: boolean; gullyOn?: boolean }) {
   const link = 'text-muted underline underline-offset-2 hover:text-gold'
   // "Create account" on gullylabs.xyz opens ?new=1, "Sign in" opens ?signin=1 (server/data/home-menu.json account).
-  // Both use the same Oriden button: Oriden makes the account or signs in. Only the words change.
+  // The first opens Oriden's create step, the second its sign-in page.
   const [isNew, setIsNew] = useState(() => new URLSearchParams(window.location.search).has('new'))
   return (
     <section className="flex justify-center" data-testid="signed-out" aria-label={isNew ? 'Create account' : 'Sign in'}>
@@ -60,10 +60,15 @@ function SignedOut({ connect, busy, gully, gullyBusy, gullyOn = true }: { connec
         <h2 className="m-0 text-[22px] leading-[1.2] font-semibold tracking-[-0.02em] text-ink">{isNew ? 'Create your account' : 'Sign in'}</h2>
         {isNew && (
           <p className="m-0 text-center text-[14px] leading-[1.45] text-muted" data-testid="signup-how">
-            Free. Oriden opens next: choose “Create my Oriden account”, then you land back here signed in.
+            Free. Oriden opens on “Create your account”, then you land back here signed in.
           </p>
         )}
-        {gullyOn && <GullyIdButton onClick={gully} busy={gullyBusy} disabled={busy} />}
+        {gullyOn &&
+          (isNew ? (
+            <OridenCreateButton onClick={() => gully(true)} busy={gullyBusy} disabled={busy} className={`${pillGold} min-h-12 w-full text-[15px] disabled:opacity-70`} />
+          ) : (
+            <GullyIdButton onClick={() => gully()} busy={gullyBusy} disabled={busy} />
+          ))}
         {gullyOn && gullyBusy && (
           <p className="m-0 text-center text-[12px] text-faint" role="status">
             Waiting for Oriden…
@@ -148,11 +153,11 @@ export function DevelopersPage() {
     },
     [loadAccount],
   )
-  const gully = async () => {
+  const gully = async (create = false) => {
     setError(null)
     setGullyBusy(true)
     try {
-      await gullyExchange(await gullyIdAccessToken())
+      await gullyExchange(await gullyIdAccessToken(create))
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : 'Oriden sign-in failed. Try again.')
     } finally {

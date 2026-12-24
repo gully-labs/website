@@ -25,6 +25,14 @@
       }
     },
     {
+      "id": "docs-pages",
+      "base": "https://docs.gullylabs.xyz",
+      "paths": ["/integrate", "/api"],
+      "preview": ["/docs/integrate", "/docs/api"],
+      "themeKey": "gl-theme",
+      "selectors": {}
+    },
+    {
       "id": "hub",
       "base": "https://app.gullylabs.xyz",
       "paths": ["/"],

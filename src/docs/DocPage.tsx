@@ -3,7 +3,6 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ChainLogo } from '../components/logos/ChainLogo'
 import { TokenLogo } from '../components/logos/TokenLogo'
-import { eyebrow as eyebrowCls } from '../components/ui'
 import { canonical, DOC_PAGES, MOVED_DOCS, useDocHref, type DocSlug, type MovedDocSlug } from './nav'
 
 export interface DocSection {
@@ -108,10 +107,9 @@ export function DocPage({ slug, eyebrow, title, description, lead, sections, chi
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_200px] gap-12 max-[1199px]:grid-cols-1">
       <article className="flex max-w-[780px] min-w-0 flex-col gap-10" style={{ animation: 'gl-rise .45s ease both' }}>
-        <header className="flex flex-col gap-4">
-          <span className={eyebrowCls}>{eyebrow}</span>
-          <h1 className="heading-1">{title}</h1>
-          <p className="m-0 text-[17px] leading-[1.6] text-muted">{lead}</p>
+        <header className="gls-page-h" data-group={eyebrow}>
+          <h1 className="m-0">{title}</h1>
+          <p className="m-0">{lead}</p>
         </header>
         {children}
         <PrevNext slug={slug} />
