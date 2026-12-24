@@ -1,4 +1,5 @@
 import { createElement, type ReactElement } from 'react'
+import { PRODUCT_BRANDS } from '../../data/productBrands'
 
 /* Sign in with Oriden on the Gully Labs App, next to Connect wallet. The Oriden SDK (https://gullyid.xyz/sdk/v1.js,
    latest 1.x; /sdk.js while gully-id #50 is not live) loads only when the button is pressed; it runs the sign-in in a popup on gullyid.xyz (client gully-labs,
@@ -101,7 +102,7 @@ export function OridenCreateButton({ onClick, busy = false, disabled = false, cl
   return createElement(
     'button',
     { type: 'button', onClick, disabled: busy || disabled, 'aria-busy': busy || undefined, 'data-testid': 'oriden-create', className },
-    createElement('img', { src: '/brand/oriden/oriden-icon-square-light.svg', width: 20, height: 20, alt: '', draggable: false }),
+    createElement('img', { src: PRODUCT_BRANDS.id.icon.src, width: 20, height: 20, alt: '', draggable: false }),
     'Create account with Oriden',
   )
 }

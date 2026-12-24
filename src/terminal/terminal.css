@@ -1069,7 +1069,7 @@
 .gt-services.fold h3 button[aria-expanded='true'] .gt-ic { transform: rotate(180deg); }
 .gt-services.fold > li:not([data-open]) :is(p, .gt-dl), .gt-services.fold > li:not([data-open]) > :is(.gt-svm, .gt-btn) { display: none; }
 /* the hero's list of practices is the list right below it on a phone */
-@media (max-width: 759.98px) { .gt-hero-aside { display: none; } }
+@media (max-width: 759.98px) { aside.gt-hero-aside { display: none; } }
 @media (prefers-reduced-motion: reduce) { .gt-services.fold h3 .gt-ic { transition: none; } }
 
 /* ---------------------------------------------------------------- case studies */

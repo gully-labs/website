@@ -52,7 +52,7 @@ test('the hub (app) has no HolderMaps product, edge or handoff tab; the Holder M
   const hub = code('src/pages/hub/hubData.ts')
   assert.ok(!/key: 'holdermaps'/.test(hub) && !/\['chain', 'holdermaps'/.test(hub), 'hubData still has the HolderMaps node or its edge')
   assert.ok(hub.includes(ZAYDEN_MAP), 'the Zayden node links the Holder Map')
-  assert.ok(code('src/pages/developers/services/nav.ts').includes(`{ id: 'holders', label: 'Holder Map', icon: ScanSearch, product: 'holders', href: '${ZAYDEN_MAP}' }`), 'the app\'s old #holders address opens the Holder Map in Zayden')
+  assert.ok(code('src/pages/developers/services/nav.ts').includes(`{ id: 'holders', label: 'Zayden holder maps', icon: ScanSearch, product: 'holders', href: '${ZAYDEN_MAP}' }`), 'the app\'s old #holders address opens the Holder Map in Zayden')
   for (const f of ['src/content/site.ts', 'src/console/Launcher.tsx', 'src/pages/Links.tsx']) assert.ok(code(f).includes(ZAYDEN_MAP), `${f}: the Holder Map link is ${ZAYDEN_MAP}`)
   // the docs menu (2026-12-24) lists the retired map's pages only while one is open
   for (const p of JSON.parse(read('server/data/docs-nav.json')).groups.flatMap((g) => g.pages)) assert.equal(!!p.hidden, /Holder Map|Gully Security/.test(p.label), p.label)

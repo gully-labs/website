@@ -36,6 +36,7 @@ async function open(p, { width = 390, theme = 'dark' } = {}) {
   await page.waitForTimeout(1200)
   if (process.env.SHOTS) {
     fs.mkdirSync(process.env.SHOTS, { recursive: true })
+    await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)) } window.scrollTo(0, 0) })
     await page.screenshot({ path: path.join(process.env.SHOTS, `${p.replace(/\W+/g, '-').slice(1)}-${width}-${theme}.png`), fullPage: true })
   }
   return page
