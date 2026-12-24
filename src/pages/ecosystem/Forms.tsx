@@ -188,7 +188,7 @@ export function ListLaunchpadForm({ chains }: { chains: Chain[] }) {
           <textarea id="f-note" name="note" rows={2} value={v.note} onChange={(e) => set('note', e.target.value)} maxLength={500} className={`${cls(!!errors.note)} resize-y`} />
         </Field>
         {/* Honeypot: invisible to people and to assistive tech; a bot that fills it is silently dropped. */}
-        <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <div aria-hidden className="invisible absolute -left-[9999px] h-0 w-0 overflow-hidden">
           <label>
             Company
             <input name="company" tabIndex={-1} autoComplete="off" value={v.company} onChange={(e) => set('company', e.target.value)} />
