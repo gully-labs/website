@@ -107,6 +107,7 @@
     "test:tape": "node --test --test-force-exit scripts/test-tape.mjs",
     "test:zayden-price": "node --test scripts/test-zayden-price-source.mjs",
     "test:corporate": "node --test scripts/test-corporate.mjs",
+    "test:landing-truth": "node --test scripts/test-landing-truth.mjs",
     "test:reach": "node --test --test-force-exit scripts/test-reach.mjs",
     "test:menu-fit": "node --test scripts/test-menu-fit.mjs",
     "test:menu-limits": "node --test scripts/test-menu-limits.mjs",
