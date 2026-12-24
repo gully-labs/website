@@ -1,5 +1,5 @@
 {
-  "version": "2.2.0",
+  "version": "2.2.1",
   "source": "gully-ops sites/_shared/gully-v2 (tokens.css + gl.css), built by tools/build-shell.mjs",
   "desk": 1100,
   "selectors": {
