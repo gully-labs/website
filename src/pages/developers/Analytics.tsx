@@ -483,7 +483,7 @@ function Payments({ payments }: { payments: Payment[] }) {
           {payments.map((p) => (
             <li key={`${p.chainId}:${p.txHash}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[10px] border border-line px-3 py-2">
               <span className="text-muted">{fmtDate(p.at)}</span>
-              <span className="text-ink uppercase">{p.plan}</span>
+              <span className="text-ink capitalize">{p.plan}</span>
               <span className="inline-flex items-center gap-[6px] text-ink-2">
                 <ChainLogo chain={p.chain} size={14} decorative /> {p.amount} {p.symbol} · {p.chain}
               </span>
@@ -565,7 +565,7 @@ function AnalyticsKpis({ account }: { account: AnalyticsAccount }) {
   return (
     <KpiRow label="Gully Analytics at a glance">
       <KpiTile i={0} label="Plan" icon={<ChartNoAxesCombined size={13} aria-hidden />} note={lapsed ? `ended ${fmtDate(account.lapsedAt)}` : account.state === 'trial' ? 'free trial' : account.source === 'admin' ? 'granted by Gully Labs' : 'paid'}>
-        <span className={`text-[20px] uppercase ${lapsed ? 'text-error' : account.state === 'active' ? 'text-gold' : ''}`}>{lapsed ? 'Ended' : (account.plan?.name ?? '—')}</span>
+        <span className={`text-[20px] capitalize ${lapsed ? 'text-error' : account.state === 'active' ? 'text-gold' : ''}`}>{lapsed ? 'Ended' : (account.plan?.name ?? '—')}</span>
       </KpiTile>
       <KpiTile i={1} label="Events this month" icon={<Code2 size={13} aria-hidden />} note={account.plan ? `of ${n(account.plan.eventsPerMonth)}` : 'no running plan'}>
         <LiveStat bare small live value={account.eventsThisMonth} />

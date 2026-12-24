@@ -12,8 +12,8 @@ const KIT = '/gully-v2/assets/kit/'
 export function KitLogo({ part, height, width }: { part: 'logotype' | 'mark'; height: number; width: number }) {
   return (
     <>
-      <img src={`${KIT}${part}-reversed.svg`} alt={part === 'logotype' ? 'Gully Labs' : ''} className="gls-logo-d" width={width} height={height} />
-      <img src={`${KIT}${part}-color.svg`} alt={part === 'logotype' ? 'Gully Labs' : ''} className="gls-logo-l" width={width} height={height} />
+      <img src={`${KIT}${part}-reversed.svg`} alt={part === 'logotype' ? 'Gully Labs' : ''} className="gls-logo-d" width={width} height={height} data-brand="kit" />
+      <img src={`${KIT}${part}-color.svg`} alt={part === 'logotype' ? 'Gully Labs' : ''} className="gls-logo-l" width={width} height={height} data-brand="kit" />
     </>
   )
 }

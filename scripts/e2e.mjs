@@ -600,10 +600,10 @@ await step('portal', async () => {
 const APP_PAGES = ['overview', 'activity', 'chains', 'ipfs', 'analytics', 'services', 'keys', 'billing', 'team', 'settings']
 /** The hashes that left the app and where each goes (services/nav.ts REMOVED_TABS / HANDOFF_TABS). */
 const LEFT = [
-  ['projects', 'https://gullylabs.xyz/projects'],
-  ['alerts', 'https://holdermaps.xyz/'],
+  ['products', 'https://gullylabs.xyz/projects'],
+  ['alerts', 'https://askzayden.xyz/x/holders'],
   ['tracker', 'https://gullylabs.xyz/tracker'],
-  ['chain', 'https://kre8.fun'],
+  ['chain', 'https://morionhq.xyz'],
 ]
 await step('app pages', async () => {
   const api3 = makeClient(BASE)
@@ -611,7 +611,7 @@ await step('app pages', async () => {
   const ctx = await newContext({ cookie: cookieOf(api3) })
   // The destinations of the hashes that left: stubbed, so the browser can land there and the test read where it went.
   const stubbed = []
-  await ctx.route(/^https:\/\/(gullylabs\.xyz|holdermaps\.xyz|kre8\.fun)\//, (route) => {
+  await ctx.route(/^https:\/\/(gullylabs\.xyz|askzayden\.xyz|morionhq\.xyz)\//, (route) => {
     stubbed.push(route.request().url())
     return route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>stub</title>' })
   })

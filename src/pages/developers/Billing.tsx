@@ -390,7 +390,7 @@ export function Billing({ account, reload, intent, onIntentDone }: { account: Ac
                     {view.payments.map((p) => (
                       <tr key={`${p.chainId}:${p.txHash}`} className="border-b border-line last:border-b-0">
                         <td className="py-2 pr-3 text-muted">{fmtDate(p.at)}</td>
-                        <td className="py-2 pr-3 text-ink uppercase">{p.plan}</td>
+                        <td className="py-2 pr-3 text-ink capitalize">{p.plan}</td>
                         <td className="py-2 pr-3 text-ink-2">
                           <TokenLogo symbol={p.symbol} size={14} decorative className="mr-1 align-[-2px]" />
                           {p.amount} {p.symbol}

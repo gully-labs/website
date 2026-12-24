@@ -114,13 +114,13 @@ export function PortalReceipt({ id, onBack }: { id: string; onBack: () => void }
               </div>
             </div>
             <dl className="m-0 flex flex-col">
-              <Row k="PAID" v={`${s.p.amount} ${s.p.symbol} on ${s.p.chain} (chain ${s.p.chainId})`} />
-              {s.p.price && <Row k="PRICE USED" v={`1 ${s.p.symbol} = ${s.p.price.answer} USD (Chainlink ${s.p.price.description}, round ${s.p.price.roundId})`} />}
-              <Row k="CONFIRMED" v={fmtDateTime(s.p.at)} />
-              <Row k="FROM WALLET" v={s.p.from} mono />
-              <Row k="TO (TREASURY)" v={s.p.to ?? '—'} mono />
-              <Row k="TRANSACTION" v={s.p.txHash} mono href={s.p.txUrl} />
-              <Row k="BLOCK" v={String(s.p.blockNumber)} mono />
+              <Row k="Paid" v={`${s.p.amount} ${s.p.symbol} on ${s.p.chain} (chain ${s.p.chainId})`} />
+              {s.p.price && <Row k="Price used" v={`1 ${s.p.symbol} = ${s.p.price.answer} USD (Chainlink ${s.p.price.description}, round ${s.p.price.roundId})`} />}
+              <Row k="Confirmed" v={fmtDateTime(s.p.at)} />
+              <Row k="From wallet" v={s.p.from} mono />
+              <Row k="To (treasury)" v={s.p.to ?? '—'} mono />
+              <Row k="Transaction" v={s.p.txHash} mono href={s.p.txUrl} />
+              <Row k="Block" v={String(s.p.blockNumber)} mono />
             </dl>
             <p className="m-0 text-[12px] leading-[1.6] text-[#6b7090]">This receipt records a payment checked on chain by Gully Labs: the transaction succeeded, paid the Gully Labs treasury the amount quoted for this plan, and had the chain’s required confirmations. Anyone can check it on the chain’s explorer with the transaction hash above. It is not a tax invoice.</p>
           </article>
