@@ -154,12 +154,14 @@ say "shell-uniform gate"
 mkdir -p "$RUN/shell"; chmod 777 "$RUN/shell"
 docker run --rm --network none --memory 256m --cpus 1 "$REPO:$SHA" node team/web/gully-shell/tools/shell-uniform.mjs copy team/web/gully-shell > "$RUN/shell-copy.log" 2>&1 \
   || { tail -20 "$RUN/shell-copy.log"; say "shell-uniform: the copy of the shell is not the package"; finish 1; }
+# The browser joins the candidate's network and opens 127.0.0.1: a page may hash the logo bytes it is served only on a
+# secure origin (https or loopback), so by container name the brand file would read as "not read".
 SHCK=$(docker exec "$UICAND" node -e 'fetch("http://127.0.0.1:8080/auth/dev?as=owner@gullylabs.xyz",{redirect:"manual"}).then(r=>console.log((r.headers.get("set-cookie")||"").split(";")[0]),()=>console.log(""))')
 [ -n "$SHCK" ] || { say "shell-uniform: no test sign-in on the UI candidate"; finish 1; }
 printf '%s' '{"button":".btn","primary":".btn.pri","card":".card","figures":".mono"}' > "$RUN/shell/selectors.json"
-timeout -k 30 600 docker run --rm --init --memory 2g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT=/usr/lib/node_modules/playwright/index.mjs \
+timeout -k 30 600 docker run --rm --init --memory 2g --cpus 2 --network "container:$UICAND" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT=/usr/lib/node_modules/playwright/index.mjs \
   -v "$SRC/team/web/gully-shell:/shell:ro" -v "$RUN/shell:/out" "$IMG" node /shell/tools/shell-uniform.mjs measure --spec /shell/shell.json \
-  --url "http://$UICAND:8080/" --url "http://$UICAND:8080/tasks" --selectors /out/selectors.json --theme-key team-theme --cookie "$SHCK" --wait ".gls-page-h h1" --report /out/shell-uniform.json > "$RUN/shell-uniform.log" 2>&1 \
+  --url "http://127.0.0.1:8080/" --url "http://127.0.0.1:8080/tasks" --selectors /out/selectors.json --theme-key team-theme --cookie "$SHCK" --wait ".gls-page-h h1" --report /out/shell-uniform.json > "$RUN/shell-uniform.log" 2>&1 \
   || { tail -40 "$RUN/shell-uniform.log"; say "shell-uniform gate red"; finish 1; }
 say "$(tail -1 "$RUN/shell-uniform.log")"
 docker rm -f "$UICAND" >/dev/null 2>&1 || true
