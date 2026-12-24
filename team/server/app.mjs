@@ -326,7 +326,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     // Any other /auth/ path (the test sign-in when it is off, typos) is a plain 404, never the sign-in redirect.
     if (p.startsWith('/auth/') && p !== '/auth/signout') return send(res, 404, 'Not found', { 'Content-Type': TYPES.txt })
     const token = cookies(req)[SESSION_COOKIE] ?? (devLogin ? cookies(req)[devCookie] : undefined)
-    const sess = core.sessionMember(db, t, token)
+    // the live stream and its slower stand-in are asked for by the page itself: they never extend a session
+    const sess = core.sessionMember(db, t, token, { touch: p !== '/api/chat/stream' && p !== '/api/chat/changes' })
 
     if (p === '/auth/signout' && req.method === 'POST') {
       if (sess && req.headers['x-csrf'] === sess.csrf) (core.endSession(db, token), chat.sweep())

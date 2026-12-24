@@ -5,6 +5,7 @@
 // a browser that reconnects (Last-Event-ID) gets exactly what it missed. A browser that cannot hold a stream asks
 // /api/chat/changes?after=N every few seconds and gets the same answer.
 import * as chat from './chat.mjs'
+import { sessionOver } from './core.mjs'
 import { one } from './db.mjs'
 
 const BEAT_MS = 20_000 // under the edge's idle limit; also how often each stream checks that its session still stands
@@ -17,7 +18,10 @@ export function createChat({ db, now, limited, json }) {
   const slow = (res) => json(res, 429, { code: 'slow_down', message: 'That is a lot at once. Wait a minute and try again.' })
 
   /** The member behind an open stream, or null once they are removed, signed out or their session is over. Never extends it. */
-  const standing = (s) => one(db, "select m.* from sessions x join members m on m.id = x.member_id where x.id = ? and m.id = ? and m.status = 'active'", s.sid, s.memberId) ?? null
+  const standing = (s) => {
+    const x = one(db, 'select created, seen from sessions where id = ? and member_id = ?', s.sid, s.memberId)
+    return x && !sessionOver(now(), x) ? (one(db, "select * from members where id = ? and status = 'active'", s.memberId) ?? null) : null
+  }
   const write = (s, name, data, id) => {
     s.res.write(`${id == null ? '' : `id: ${id}\n`}event: ${name}\ndata: ${JSON.stringify(data)}\n\n`)
     // a reader that stopped reading is let go instead of filling the server's memory; it catches up when it returns

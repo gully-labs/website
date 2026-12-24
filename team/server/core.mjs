@@ -209,12 +209,15 @@ export function createSession(db, now, memberId) {
 }
 const SESSION_MS = 12 * 3_600_000
 const IDLE_MS = 2 * 3_600_000
-export function sessionMember(db, now, token) {
+/** Over: 12 hours after sign-in, or 2 hours without use. */
+export const sessionOver = (now, s) => now - s.created > SESSION_MS || now - s.seen > IDLE_MS
+/** touch: false for what a page asks by itself: a page nobody is using must not keep its own session alive. */
+export function sessionMember(db, now, token, { touch = true } = {}) {
   if (typeof token !== 'string' || token.length < 20 || token.length > 100) return null
   const id = sha(token)
   const s = one(db, 'select * from sessions where id = ?', id)
   if (!s) return null
-  if (now - s.created > SESSION_MS || now - s.seen > IDLE_MS) {
+  if (sessionOver(now, s)) {
     run(db, 'delete from sessions where id = ?', id)
     return null
   }
@@ -223,7 +226,7 @@ export function sessionMember(db, now, token) {
     run(db, 'delete from sessions where member_id = ?', s.member_id)
     return null
   }
-  if (now - s.seen > 60_000) run(db, 'update sessions set seen = ? where id = ?', now, id)
+  if (touch && now - s.seen > 60_000) run(db, 'update sessions set seen = ? where id = ?', now, id)
   return { member: m, csrf: s.csrf }
 }
 export function endSession(db, token) {

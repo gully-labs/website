@@ -516,6 +516,25 @@ test('live: a removed member is cut off at once, a signed-out tab too, and a one
   }
 })
 
+test('a page left open does not keep its session alive, and its stream ends with the session', async () => {
+  const w = await serve()
+  try {
+    const b = w.as(w.bob)
+    const s = await b.stream()
+    for (let i = 0; i < 4; i++) {
+      w.tick(29 * MIN)
+      assert.equal((await b.call('/api/chat/changes?after=0')).status, 200)
+    }
+    w.tick(5 * MIN)
+    await w.as(w.ann).call(`/api/chat/rooms/${w.team}/send`, { text: 'after two hours', nonce: key() })
+    await s.until(() => s.ended)
+    assert.ok(!texts(s).includes('after two hours'))
+    assert.equal((await b.call('/api/chat/changes?after=0')).status, 401)
+  } finally {
+    w.stop()
+  }
+})
+
 test('HTTP: signed out, no CSRF token, too fast and too long are refused; no message text is ever logged', async () => {
   const w = await serve()
   const logged = []

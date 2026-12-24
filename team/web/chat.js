@@ -246,7 +246,9 @@ async function submit(form) {
     const out = d.edit ? await api(`/api/chat/messages/${d.edit}/edit`, { text, mentions }) : await api(`${c.path}/send`, { text, mentions, nonce: d.nonce, replyTo: d.reply?.id, taskId: d.task?.id })
     drafts.delete(c.key)
     if (conv !== c) return
-    t.value = ''
+    // what was typed while it was on its way stays
+    if (t.value.trim() === text) t.value = ''
+    else draft().text = t.value
     grow(t)
     drawCtx()
     warn(null)
