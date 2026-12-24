@@ -1686,7 +1686,7 @@ async function openRegister(id) {
   const p = (await api('/api/register')).find((x) => x.id === id)
   if (!p) return
   const h = p.walletHistory.map((w) => `<div class="item"><span class="ic">${ic('badge-check')}</span><span><span class="t mono">${esc(w.address)}</span><span class="s">${fmtTime(w.at)}${w.replaced ? `, replaced ${short(w.replaced)}` : ''}</span></span>${copyBtn(`${w.message}\n\nSignature: ${w.signature}`, 'Copy proof')}</div>`)
-  dialog(esc(p.name), `<div class="stack"><div class="row">${chip(p.status)}<span class="chip">${ROLE[p.role]}</span>${walletChip(p)}</div><p class="hint">Each proof is the signed message and its signature. Anyone can check it with any EIP-191 tool.</p><div class="list">${h.length ? h.join('') : '<p class="muted">No wallet signed yet.</p>'}</div></div>`, '')
+  dialog(esc(p.name), `<div class="stack"><div class="row">${chip(p.status)}<span class="chip">${ROLE[p.role]}</span>${walletChip(p)}</div><p class="hint">Each proof is the signed message and its signature. Anyone can check it with a wallet signature checker.</p><div class="list">${h.length ? h.join('') : '<p class="muted">No wallet signed yet.</p>'}</div></div>`, '')
 }
 document.addEventListener('click', (e) => {
   const r = e.target.closest('[data-reg]')
@@ -2089,7 +2089,7 @@ async function pageClaims() {
     ${owner ? `<div class="card"><h2>${ic('upload')}Claims rounds</h2>
       ${roundRows.length ? `<div class="scroll"><table><thead><tr><th>Round</th><th>People</th><th>Total</th><th>Claimed</th><th>State</th></tr></thead>${body12(roundRows)}</table></div>` : empty('No round added yet.')}
       <div class="form" style="margin-top:14px"><label class="f">Round file (team-claims-round-N.json from claims-round.mjs)<input type="file" name="roundfile" accept="application/json,.json"></label><button class="btn" data-claimsadd>${ic('upload')}Check and add</button>
-      <p class="hint">The portal rebuilds every line from the contract's leaf encoding and checks every proof before it stores the round. The Safe batch file is signed in the Marketing Safe, not here.</p></div></div>` : ''}
+      <p class="hint">The portal checks every line against the round's own proof before it stores it. The Safe batch file is signed in the Marketing Safe, not here.</p></div></div>` : ''}
   </div><div class="stack">
     <div class="card">${chart('c-claimed', 'Claimed by you (USDC)', series, { unit: 'usd', x: 'month', emptyLine: 'Nothing claimed yet. Each claim shows here once it is on chain.' })}</div>
     <div class="card"><h2>${ic('shield-check')}How a claim works</h2><div class="list">
