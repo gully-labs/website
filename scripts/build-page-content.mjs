@@ -37,7 +37,6 @@ const JSX_PAGES = {
   '/links': 'src/pages/Links.tsx',
   '/score': 'src/pages/score/ScoreIndex.tsx',
   '/ecosystem': 'src/pages/Ecosystem.tsx',
-  '/partners': 'src/pages/Partners.tsx',
   '/gully-id': 'src/pages/GullyId.tsx',
   '/tracker': 'src/pages/Tracker.tsx',
   '/services': 'src/pages/Services.tsx',

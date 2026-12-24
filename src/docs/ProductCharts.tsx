@@ -14,6 +14,7 @@ import { GhostChart } from '../components/charts/GhostChart'
 import { EChart } from '../components/charts/EChart'
 import { areaPreset, axisTooltip, barsPreset, C, CHART_H, linePreset, livePoint, PALETTE, sparklinePreset, tipHtml } from '../components/charts/chartPresets'
 import { NF } from '../components/charts/number-formats'
+import { askNow } from './askNow'
 import { apiOrigin } from './nav'
 
 /* ------------------------------------------------------------- probes --- */
@@ -162,13 +163,13 @@ interface AskStatus {
 /** GET /api/ask/status: whether Zayden answers here, its model, index size and retrieval, plus latency. */
 export function AskStatusPanel() {
   const { data, probes, failed } = useJson<AskStatus>('/api/ask/status', { everyMs: 15_000, sameHost: true })
-  const chip = data ? (data.configured ? ['up', 'answering on this server'] : ['off', 'not configured on this server']) : failed ? ['off', 'could not be read just now'] : ['off', 'checking…']
+  const chip = askNow(data, failed)
   return (
     <Panel
       title="ZAYDEN NOW · LIVE FROM /api/ask/status"
       aside={
         <>
-          <Dot tone={chip[0] as 'up' | 'off' | 'down'} /> {chip[1]}
+          <Dot tone={chip[0]} /> {chip[1]}
         </>
       }
     >

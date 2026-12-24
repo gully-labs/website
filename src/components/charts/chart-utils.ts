@@ -1,10 +1,13 @@
 import { useSyncExternalStore } from 'react'
+import { withTimeout } from '../../lib/withTimeout'
 
 type Lib = typeof import('./echarts-setup')
 let loader: Promise<Lib> | null = null
 /** Start loading ECharts (and wait for the brand fonts so canvas text is right the first time). */
 export function loadECharts(): Promise<Lib> {
-  loader ??= Promise.all([import('./echarts-setup'), document.fonts?.ready.catch(() => undefined)]).then(([m]) => m)
+  // The fonts get 3 s, the library 15 s; after that the chart's box says it could not load, with a retry.
+  const fonts = withTimeout(Promise.resolve(document.fonts?.ready), 3_000).catch(() => undefined)
+  loader ??= withTimeout(Promise.all([import('./echarts-setup'), fonts]).then(([m]) => m), 15_000)
   loader.catch(() => (loader = null))
   return loader
 }

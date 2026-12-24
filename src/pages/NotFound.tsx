@@ -1,4 +1,4 @@
-import { BookOpen, Home, LayoutGrid } from 'lucide-react'
+import { BookOpen, Home, LayoutGrid, Search } from 'lucide-react'
 import { Seo } from '../components/Seo'
 import { MoversRow } from '../components/tracker/MoversRow'
 import { StockSearch } from '../components/tracker/StockSearch'
@@ -7,10 +7,9 @@ import { useLive } from '../console/live'
 import { Btn, ProductGrid, SectionHead } from '../console/ui'
 import { CHAIN_NAME } from '../lib/tracker'
 import { DOCS_URL } from '../site-host'
-import { NetworkCard } from '../console/NetworkCard'
 
 /* A path no page owns (the server answers it with status 404), or a stock the tracker does not follow. In the
-   lab-console language: the plain message and the ways on beside the live network card, then the six products
+   lab-console language: the plain message, the ways on and the site search, then the products
    (or, for a stock, a search and the live movers). */
 export function NotFound({ ticker, chain }: { ticker?: string; chain?: string }) {
   const stock = !!ticker
@@ -37,8 +36,14 @@ export function NotFound({ ticker, chain }: { ticker?: string; chain?: string })
             <p className="promise">
               {stock
                 ? `There is no stock token ${ticker}${chainName ? ` on ${chainName}` : ''} in the live tracker. Search for it below, or open the tracker to see every token we follow.`
-                : 'The link may be old or mistyped. The network is still live: here are the ways on.'}
+                : 'The link may be old or mistyped. Search for what you need, or pick a product below.'}
             </p>
+            {!stock && (
+              /* Opens the header's own search (public/corp/gnav.js), so there is one search on the site. */
+              <button type="button" className="btn sec" onClick={(e) => { e.stopPropagation(); document.querySelector<HTMLButtonElement>('.gn-top [data-gn-search]')?.click() }}>
+                <Search size={18} aria-hidden /> Search the site
+              </button>
+            )}
             <div className="ctas">
               <Btn icon={Home} href="/" arrow>
                 Home
@@ -51,7 +56,6 @@ export function NotFound({ ticker, chain }: { ticker?: string; chain?: string })
               </Btn>
             </div>
           </div>
-          <NetworkCard />
         </div>
       </section>
       <section>
@@ -66,7 +70,7 @@ export function NotFound({ ticker, chain }: { ticker?: string; chain?: string })
             </div>
           ) : (
             <>
-              <SectionHead label="Products" title="Seven products, one lab">
+              <SectionHead label="Products" title="Our products">
                 Each card opens the product on its own domain.
               </SectionHead>
               <ProductGrid figs={figs} />

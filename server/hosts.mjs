@@ -367,6 +367,12 @@ export function movedPageUrl(pathname) {
   if (p === '/products/deepcore' || p === '/projects/deepcore') return 'https://gullylabs.xyz/products/gully-core'
   // The product list moved to /projects (owner, 2026-11-20); each product keeps its own page at /products/<slug>.
   if (p === '/products') return 'https://gullylabs.xyz/projects'
+  // The partner page sold the retired Holder Map; the partner programme is Zayden's. (UX audit 2026-12-24, L08)
+  if (p === '/partners') return `${ZAYDEN_URL}/partners`
+  // The explainer's field is on Zayden's own page. (L30)
+  if (p === '/explain') return `${ZAYDEN_URL}/explain`
+  // The project form. (L12)
+  if (p === '/contact') return 'https://gullylabs.xyz/services#contact'
   // Gully Chain has its own site: old links to /projects/gullychain land there in one hop.
   if (p === '/projects/gullychain') return `${CHAIN_URL}/`
   // Gully Chain: the L3 offer, its launch flow and Chain Kit.

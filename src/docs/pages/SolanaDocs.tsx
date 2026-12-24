@@ -8,7 +8,7 @@ const sections = [
   { id: 'fair', title: 'Fair price sources' },
   { id: 'onchain', title: 'Onchain price' },
   { id: 'holders', title: 'Holder Map on Solana' },
-  { id: 'pay', title: 'Solana Pay in Gully Pay' },
+  { id: 'pay', title: 'Solana Pay in Tendra' },
   { id: 'swaps', title: 'Swaps' },
   { id: 'rpc', title: 'The RPC proxy' },
 ]
@@ -21,8 +21,8 @@ export function SolanaDocs() {
       slug="solana"
       eyebrow="PRODUCTS · SOLANA"
       title="Solana"
-      description="Gully Labs on Solana: xStocks in the tracker, fair prices from Chainlink or the issuer's quote, the Holder Map on Solana, Solana Pay in Gully Pay, and RouterHouse swaps on stock pages."
-      lead="Solana is the tracker’s third chain, beside Robinhood Chain and BNB Chain: xStocks are priced two ways like every other token, and Gully Pay accepts SOL, USDC and USDT."
+      description="Gully Labs on Solana: xStocks in the tracker, fair prices from Chainlink or the issuer's quote, the Holder Map on Solana, Solana Pay in Tendra, and RouterHouse swaps on stock pages."
+      lead="Solana is the tracker’s third chain, beside Robinhood Chain and BNB Chain: xStocks are priced two ways like every other token, and Tendra accepts SOL, USDC and USDT."
       sections={sections}
     >
       <Section id="coverage" title="What we cover on Solana">
@@ -35,7 +35,7 @@ export function SolanaDocs() {
             <strong className="text-ink">Holder Map</strong>: the largest holders of each tracked xStock.
           </li>
           <li>
-            <strong className="text-ink">Gully Pay</strong>: SOL, USDC and USDT through Solana Pay.
+            <strong className="text-ink">Tendra</strong>: SOL, USDC and USDT through Solana Pay.
           </li>
           <li>
             <strong className="text-ink">Swaps</strong>: buy or sell an xStock with SOL or USDC on its stock page, routed by RouterHouse.
@@ -86,9 +86,9 @@ export function SolanaDocs() {
         </P>
       </Section>
 
-      <Section id="pay" title="Solana Pay in Gully Pay">
+      <Section id="pay" title="Solana Pay in Tendra">
         <P>
-          <DocLink to="gully-pay">Gully Pay</DocLink> accepts SOL, USDC and USDT on Solana, with the same quotes, ledger and reuse rule as the EVM chains. Each quote is a Solana Pay transfer request with its own <C>reference</C> key, so a wallet that
+          <DocLink to="gully-pay">Tendra</DocLink> accepts SOL, USDC and USDT on Solana, with the same quotes, ledger and reuse rule as the EVM chains. Each quote is a Solana Pay transfer request with its own <C>reference</C> key, so a wallet that
           follows the spec lets us find the payment without you pasting a signature.
         </P>
         <List>
