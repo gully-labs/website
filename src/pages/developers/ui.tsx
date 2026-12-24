@@ -196,21 +196,26 @@ export function Stepper({ title, steps, children, testId = 'stepper', foldWhenDo
     label (a link to the transaction). SafeDeploy and the Security flows use it, so there is one stepper look. */
 export type ProgressStep = { id: string; label: string; state: 'done' | 'active' | 'failed' | 'todo'; after?: ReactNode; /** Shown in the circle while the step is still to do (the number otherwise). */ icon?: ReactNode; /** A step that does not apply this time: struck through, with `after` as the reason. */ skipped?: boolean }
 export function ProgressSteps({ steps, label, testId = 'progress-steps' }: { steps: ProgressStep[]; label: string; testId?: string }) {
+  // More than three steps do not fit a phone with their names: the circles stay, the current step is named under them.
+  const long = steps.length > 3
+  const at = Math.max(0, steps.findIndex((s) => s.state === 'active' || s.state === 'failed'))
+  const now = steps.every((s) => s.state === 'done') ? steps.length - 1 : at
   return (
+    <>
     <ol className="m-0 flex list-none items-stretch gap-0 p-0" aria-label={label} data-testid={testId}>
       {steps.map((s, i) => {
         const done = s.state === 'done'
         const active = s.state === 'active'
         const failed = s.state === 'failed'
         return (
-          <li key={s.id} className="flex min-w-0 flex-1 items-center gap-2" aria-current={active ? 'step' : undefined} data-step={s.id} data-state={s.state}>
+          <li key={s.id} className={`flex min-w-0 flex-1 items-center gap-2 ${long ? 'max-[600px]:gap-1 max-[600px]:last:flex-none' : ''}`} aria-current={active ? 'step' : undefined} data-step={s.id} data-state={s.state}>
             <span className="relative flex size-7 shrink-0 items-center justify-center">
               {active && <span aria-hidden className="absolute inset-0 rounded-full border border-gold-line animate-[gl-pulse-ring_1.6s_ease-out_infinite]" />}
               <span className={`grid size-7 place-items-center rounded-full border text-bg transition-colors duration-500 ${done ? 'border-success-line bg-green' : failed ? 'border-error-line bg-error' : active ? 'border-gold bg-gold' : 'border-line-strong bg-transparent'}`}>
                 {done ? <Check size={14} aria-hidden style={{ animation: 'gl-check-pop .45s cubic-bezier(.2,1.4,.4,1) both' }} /> : failed ? <X size={14} aria-hidden /> : active ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <span className="text-[12px] text-faint tabular-nums">{s.icon ?? i + 1}</span>}
               </span>
             </span>
-            <span className={`min-w-0 truncate text-[13px] ${done || active ? 'text-ink' : failed ? 'text-error' : 'text-faint'} ${s.skipped ? 'line-through' : ''}`}>
+            <span className={`min-w-0 truncate text-[13px] ${done || active ? 'text-ink' : failed ? 'text-error' : 'text-faint'} ${s.skipped ? 'line-through' : ''} ${long ? 'max-[600px]:sr-only' : ''}`}>
               {s.label}
               <span className="sr-only"> · {done ? 'done' : failed ? 'failed' : active ? 'current step' : 'to do'}</span>
               {s.after}
@@ -224,6 +229,15 @@ export function ProgressSteps({ steps, label, testId = 'progress-steps' }: { ste
         )
       })}
     </ol>
+    {long && (
+      <p className="m-0 mt-2 hidden text-[13px] text-ink max-[600px]:block" aria-hidden>
+        <span className="text-faint tabular-nums">
+          {now + 1} of {steps.length}
+        </span>{' '}
+        {steps[now].label}
+      </p>
+    )}
+    </>
   )
 }
 
