@@ -6,7 +6,7 @@ import { api, type BillingView, type Payment } from './api'
 import { fmtDateTime, usePortal } from './portal'
 import { ExtLink } from './ExtLink'
 
-/* A printable receipt for one plan payment (#receipt=<chainId>:<txHash>), in the style of the Gully Pay
+/* A printable receipt for one plan payment (#receipt=<chainId>:<txHash>), in the style of the Tendra
    receipt (src/pages/pay/Receipt.tsx): black on white, one page, no console chrome when printed. The
    payment comes from GET /api/developer/billing (verified on chain by the server); the "billed to"
    block is the active workspace and its company details (Settings → Company). */
@@ -14,7 +14,7 @@ import { ExtLink } from './ExtLink'
 function Row({ k, v, mono = false, href }: { k: string; v: string; mono?: boolean; href?: string | null }) {
   return (
     <div className="grid grid-cols-[180px_minmax(0,1fr)] gap-4 border-b border-[#d6d8e6] py-[10px] last:border-b-0 max-[600px]:grid-cols-1 max-[600px]:gap-1 print:break-inside-avoid">
-      <dt className="font-mono text-[11px] tracking-[1px] text-[#6b7090]">{k}</dt>
+      <dt className="text-[12px] text-[#6b7090]">{k}</dt>
       <dd className={`m-0 break-all text-[#0c0f16] ${mono ? 'font-mono text-[13px]' : 'text-[15px]'}`}>
         {href ? (
           <ExtLink href={href} arrow={false} className="underline decoration-[#8f94b0] underline-offset-2 print:no-underline">
@@ -59,7 +59,7 @@ export function PortalReceipt({ id, onBack }: { id: string; onBack: () => void }
     <div className="min-h-screen bg-[#fff] px-4 py-10 text-[#0c0f16] print:min-h-0 print:p-0" data-testid="portal-receipt">
       <div className="mx-auto flex max-w-[760px] flex-col gap-8">
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 font-mono text-[13px] text-[#34305a] hover:underline">
+          <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 text-[13px] text-[#34305a] hover:underline">
             <ArrowLeft size={14} aria-hidden /> Back to billing
           </button>
           {s.k === 'ok' && (
@@ -68,7 +68,7 @@ export function PortalReceipt({ id, onBack }: { id: string; onBack: () => void }
             </button>
           )}
         </div>
-        {s.k === 'loading' && <p className="m-0 font-mono text-[13px] text-[#6b7090]">Reading the receipt…</p>}
+        {s.k === 'loading' && <p className="m-0 text-[13px] text-[#6b7090]">Reading the receipt…</p>}
         {s.k === 'missing' && <p className="m-0 text-[16px]">No payment of this workspace matches this receipt.</p>}
         {s.k === 'error' && <p className="m-0 text-[16px]">The receipt could not be read: {s.message}</p>}
         {s.k === 'ok' && (
@@ -76,23 +76,23 @@ export function PortalReceipt({ id, onBack }: { id: string; onBack: () => void }
             <header className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex flex-col gap-2">
                 <Wordmark height={28} theme="light" />
-                <span className="font-mono text-[12px] text-[#6b7090]">gullylabs.xyz · team@gullylabs.xyz</span>
+                <span className="text-[12px] text-[#6b7090]">gullylabs.xyz · team@gullylabs.xyz</span>
               </div>
               <div className="flex flex-col items-end gap-1 text-right max-[600px]:items-start max-[600px]:text-left">
-                <h1 className="m-0 font-display text-[34px] leading-none font-extrabold uppercase">Receipt</h1>
-                <span className="font-mono text-[12px] text-[#6b7090]">{s.p.id ?? s.p.txHash.slice(0, 18)}</span>
+                <h1 className="m-0 text-[30px] leading-none font-semibold tracking-[-0.02em]">Receipt</h1>
+                <span className="text-[12px] text-[#6b7090]">{s.p.id ?? s.p.txHash.slice(0, 18)}</span>
               </div>
             </header>
             <div className="grid grid-cols-2 gap-6 max-[600px]:grid-cols-1">
               <div className="flex flex-col gap-1">
-                <span className="font-mono text-[11px] tracking-[1px] text-[#6b7090]">BILLED TO</span>
+                <span className="text-[12px] text-[#6b7090]">Billed to</span>
                 <span className="text-[16px] font-semibold">{c?.name ?? me?.active.name ?? 'Workspace'}</span>
                 {c?.address && <span className="text-[14px] whitespace-pre-line text-[#34305a]">{c.address}</span>}
-                {c?.taxId && <span className="font-mono text-[13px] text-[#34305a]">Tax ID {c.taxId}</span>}
+                {c?.taxId && <span className="text-[13px] text-[#34305a]">Tax ID {c.taxId}</span>}
                 <span className="font-mono text-[12px] break-all text-[#6b7090]">workspace {me?.active.name} · owner {me?.active.owner}</span>
               </div>
               <div className="flex flex-col gap-1">
-                <span className="font-mono text-[11px] tracking-[1px] text-[#6b7090]">FROM</span>
+                <span className="text-[12px] text-[#6b7090]">From</span>
                 <span className="text-[16px] font-semibold">Gully Labs</span>
                 <span className="inline-flex items-center gap-2 text-[13px] text-[#34305a]">
                   <ChainLogo chain={s.p.chain} size={16} decorative /> paid on {s.p.chain}
@@ -102,25 +102,25 @@ export function PortalReceipt({ id, onBack }: { id: string; onBack: () => void }
             </div>
             <div className="flex flex-wrap items-end justify-between gap-4 border-y border-[#0c0f16] py-5">
               <div className="flex min-w-0 flex-col gap-1">
-                <span className="font-mono text-[11px] tracking-[1px] text-[#6b7090]">FOR</span>
+                <span className="text-[12px] text-[#6b7090]">For</span>
                 <span className="text-[20px] font-semibold break-words capitalize">{s.p.plan ?? s.p.kind} plan</span>
                 <span className="text-[14px] text-[#34305a]">
                   {fmtDateTime(s.p.periodStart)} – {fmtDateTime(s.p.expiresAt)}
                 </span>
               </div>
               <div className="flex flex-col items-end gap-1 max-[600px]:items-start">
-                <span className="rounded-full border-2 border-[#1f6b4f] px-3 py-[2px] font-mono text-[12px] font-semibold tracking-[1px] text-[#1f6b4f]">PAID IN FULL</span>
+                <span className="rounded-full border-2 border-[#1f6b4f] px-3 py-[2px] text-[12px] font-semibold text-[#1f6b4f]">Paid in full</span>
                 <span className="font-display text-[36px] leading-none font-extrabold">{s.p.usd ? `${s.p.usd} USD` : `${s.p.amount} ${s.p.symbol}`}</span>
               </div>
             </div>
             <dl className="m-0 flex flex-col">
-              <Row k="PAID" v={`${s.p.amount} ${s.p.symbol} on ${s.p.chain} (chain ${s.p.chainId})`} />
-              {s.p.price && <Row k="PRICE USED" v={`1 ${s.p.symbol} = ${s.p.price.answer} USD (Chainlink ${s.p.price.description}, round ${s.p.price.roundId})`} />}
-              <Row k="CONFIRMED" v={fmtDateTime(s.p.at)} />
-              <Row k="FROM WALLET" v={s.p.from} mono />
-              <Row k="TO (TREASURY)" v={s.p.to ?? '—'} mono />
-              <Row k="TRANSACTION" v={s.p.txHash} mono href={s.p.txUrl} />
-              <Row k="BLOCK" v={String(s.p.blockNumber)} mono />
+              <Row k="Paid" v={`${s.p.amount} ${s.p.symbol} on ${s.p.chain} (chain ${s.p.chainId})`} />
+              {s.p.price && <Row k="Price used" v={`1 ${s.p.symbol} = ${s.p.price.answer} USD (Chainlink ${s.p.price.description}, round ${s.p.price.roundId})`} />}
+              <Row k="Confirmed" v={fmtDateTime(s.p.at)} />
+              <Row k="From wallet" v={s.p.from} mono />
+              <Row k="To (treasury)" v={s.p.to ?? '—'} mono />
+              <Row k="Transaction" v={s.p.txHash} mono href={s.p.txUrl} />
+              <Row k="Block" v={String(s.p.blockNumber)} mono />
             </dl>
             <p className="m-0 text-[12px] leading-[1.6] text-[#6b7090]">This receipt records a payment checked on chain by Gully Labs: the transaction succeeded, paid the Gully Labs treasury the amount quoted for this plan, and had the chain’s required confirmations. Anyone can check it on the chain’s explorer with the transaction hash above. It is not a tax invoice.</p>
           </article>

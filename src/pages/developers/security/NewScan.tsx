@@ -21,7 +21,7 @@ import { ConsentLine } from '../../../components/legal/ConsentLine'
                  repo on GitHub (+ commit), an upload (.zip of Solidity files or one .sol), or a web2 repo
      2 Scope     what will be scanned, what the engine can run now (static tools + AI, or AI only), what it
                  cannot check, free scans left, the price
-     3 Pay       Gully Pay, only when the free quota is used up (skipped otherwise)
+     3 Pay       Tendra, only when the free quota is used up (skipped otherwise)
      4 Running   live progress per engine step, with an estimate of the time left
      5 Report    the report viewer (ScanDetail)
    The server re-checks everything (security-routes.mjs) and refuses a price that changed since step 2. */
@@ -50,7 +50,7 @@ const COMMIT_RE = /^[0-9a-fA-F]{7,40}$/
 function ScanSteps({ step, free }: { step: Step; free: boolean | null }) {
   const steps: ProgressStep[] = STEPS.map((s) => {
     const skipped = s.n === 3 && free === true
-    return { id: String(s.n), label: s.label, icon: s.icon, skipped, state: s.n < step || (s.n === 5 && step === 5) ? 'done' : s.n === step ? 'active' : 'todo', after: skipped ? <span className="ml-2 font-mono text-[11px] text-green">free</span> : undefined }
+    return { id: String(s.n), label: s.label, icon: s.icon, skipped, state: s.n < step || (s.n === 5 && step === 5) ? 'done' : s.n === step ? 'active' : 'todo', after: skipped ? <span className="ml-2 text-[12px] text-green tabular-nums">free</span> : undefined }
   })
   return (
     <div className="w-full min-w-0 max-w-full overflow-x-auto rounded-card border border-line bg-surface p-3 [scrollbar-width:none]">
@@ -251,17 +251,17 @@ export function NewScan({ ov, onOpen }: { ov: SecurityOverview; onOpen: (id: str
               </ul>
             </div>
             <div className="flex flex-col gap-2 rounded-card border border-line bg-surface-deep p-4" data-testid="cost">
-              <span className="font-mono text-[11px] tracking-[1px] text-faint">{q.plan.name.toUpperCase()} PLAN · THIS MONTH</span>
+              <span className="text-[12px] text-faint">{q.plan.name.toUpperCase()} PLAN · THIS MONTH</span>
               <span className="text-[13px] text-ink-2">
                 {q.left} of {q.freePerMonth} free scan{q.freePerMonth === 1 ? '' : 's'} left · resets {fmtWhen(q.resetsAt).replace(/,\s*\d{1,2}:\d{2}.*$/, '')}
               </span>
               <span className="text-[13px] text-ink-2" data-testid="cost-credits">
                 {credits} re-run credit{credits === 1 ? '' : 's'}
               </span>
-              <span className="font-display text-[36px] leading-none font-bold" data-testid="price">
+              <span className="font-mono text-[26px] leading-none font-semibold tracking-[-0.02em]" data-testid="price">
                 {free ? 'Free' : viaCredit ? 'Credit' : `$${price}`}
               </span>
-              <span className="text-[12px] text-faint">{free ? 'Uses one free scan.' : viaCredit ? 'Uses one re-run credit, earned when a paid scan failed. Nothing to pay.' : 'Paid with Gully Pay in USDC, USDT or the chain’s coin, straight to the treasury. The scan starts once the payment confirms. A paid scan that fails earns a free re-run.'}</span>
+              <span className="text-[12px] text-faint">{free ? 'Uses one free scan.' : viaCredit ? 'Uses one re-run credit, earned when a paid scan failed. Nothing to pay.' : 'Paid with Tendra in USDC, USDT or the chain’s coin, straight to the treasury. The scan starts once the payment confirms. A paid scan that fails earns a free re-run.'}</span>
               {!free && !viaCredit && !ov.checkout.enabled && <span className="text-[12px] text-error">Paid scans cannot be bought yet: checkout is off on this server.</span>}
               {q.active >= q.maxActive && <span className="text-[12px] text-error">{q.active} scans are already running; wait for one to finish.</span>}
             </div>

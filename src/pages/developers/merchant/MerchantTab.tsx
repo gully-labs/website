@@ -16,7 +16,7 @@ import { ProfileForm, ProfileSection, WalletForm, WalletsSection } from './Setup
 import { ExtLink } from '../ExtLink'
 import { ServiceHeader } from '../services/ServiceHeader'
 
-/* The portal's Merchant tab (#merchant): Gully Pay for other businesses. A workspace sets its receiving
+/* The portal's Merchant tab (#merchant): Tendra for other businesses. A workspace sets its receiving
    wallets and store profile, makes pay links and invoices, watches its payments, pays its fee statements
    and sets a webhook. Everything is the workspace's (server/merchants.mjs); the role decides who may
    change what (owners, admins and billing run the store; developers make links and webhooks; viewers read).
@@ -79,11 +79,10 @@ export function MerchantTab() {
   ]
 
   return (
-    <div className="flex flex-col gap-2" data-testid="merchant-tab">
+    <div className="flex min-w-0 flex-col gap-5" data-testid="merchant-tab">
       <ServiceHeader
         icon={Store}
         logo={view.profile.logoUrl ? <img src={view.profile.logoUrl} alt="" className="size-10 rounded-[10px] object-contain" /> : undefined}
-        eyebrow="GULLY PAY FOR MERCHANTS"
         title={view.profile.displayName}
         accent={view.profile.accent}
         status={f.paused ? { tone: 'down', text: 'Checkout paused' } : view.ready ? { tone: 'live', text: 'Checkout live' } : { tone: 'idle', text: 'Not set up yet' }}
@@ -109,7 +108,7 @@ export function MerchantTab() {
         </InfoTip>
 
       {f.paused && (
-        <div className="flex flex-wrap items-center gap-3 rounded-card border border-error-line bg-[rgba(255,138,122,.06)] px-4 py-3" role="alert">
+        <div className="flex flex-wrap items-center gap-3 rounded-card border border-error-line bg-error/10 px-4 py-3" role="alert">
           <PauseCircle size={20} className="shrink-0 text-error" aria-hidden />
           <span className="min-w-0 flex-[1_1_240px] text-[13px] leading-[1.5] text-ink">
             <b>Your checkout is paused.</b> Fee statement {overdue?.number} (${overdue?.usd}) is more than {f.pauseAfterDays} days unpaid, so no new payment can start. Paying it resumes checkout at once.
@@ -122,7 +121,7 @@ export function MerchantTab() {
         </div>
       )}
       {!f.paused && f.outstandingUsd > 0 && (
-        <button type="button" onClick={() => setSub('fees')} className="m-0 rounded-[12px] border border-gold-line bg-[rgba(0,210,255,.06)] px-4 py-2 text-left text-[13px] text-ink-2" role="status">
+        <button type="button" onClick={() => setSub('fees')} className="m-0 rounded-[12px] border border-gold-line bg-[var(--color-wash)] px-4 py-2 text-left text-[13px] text-ink-2" role="status">
           A fee statement of {usd(f.outstandingUsd)} is open. Pay it within {f.pauseAfterDays} days of issue to keep checkout running. <span className="text-gold">Open Fees</span>
         </button>
       )}
@@ -138,7 +137,7 @@ export function MerchantTab() {
           ) : firstLink ? (
             <div className="flex flex-col gap-2">
               <span className="flex items-center gap-2 text-[13px] text-muted">
-                <span aria-hidden className="size-2 animate-[gl-blink_1.6s_ease-in-out_infinite] rounded-full bg-gold" />
+                <span aria-hidden className="size-2 animate-[gl-blink_1.6s_ease-in-out_infinite] rounded-btn bg-gold" />
                 Share <b className="font-semibold text-ink">{firstLink.title}</b>: the first confirmed payment ticks this step.
               </span>
               <ShareBox path={firstLink.path} label={firstLink.title} />

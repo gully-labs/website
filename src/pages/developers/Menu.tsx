@@ -60,7 +60,7 @@ export function Menu({ label, button, buttonClass, children, align = 'right', pl
         {button}
       </button>
       {open && (
-        <div ref={panel} role="menu" aria-label={label} className={`absolute ${placement === 'up' ? 'bottom-12' : 'top-12'} z-40 flex max-w-[calc(100vw-32px)] animate-[gl-rise_.18s_ease_both] flex-col rounded-[12px] border border-line-strong bg-surface-deep p-1 shadow-[0_12px_32px_rgba(0,0,0,.5)] ${align === 'right' ? 'right-0' : 'left-0'}`} style={{ width }}>
+        <div ref={panel} role="menu" aria-label={label} className={`absolute ${placement === 'up' ? 'bottom-12' : 'top-12'} z-40 flex max-w-[calc(100vw-32px)] animate-[gl-rise_.18s_ease_both] flex-col rounded-[12px] border border-line-strong bg-surface-deep p-1 shadow-[var(--shadow-sheet)] ${align === 'right' ? 'right-0' : 'left-0'}`} style={{ width }}>
           {children(() => close())}
         </div>
       )}

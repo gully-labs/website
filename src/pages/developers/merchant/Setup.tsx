@@ -43,7 +43,7 @@ const Loading = () => (
 
 export function ProfileSection({ view, onChange }: { view: MerchantView; onChange: (v: MerchantView) => void }) {
   return (
-    <Section id="m-profile" title="Store profile" sub="Shown on every checkout of this store, with a “Powered by Gully Pay” footer.">
+    <Section id="m-profile" title="Store profile" sub="Shown on every checkout of this store, with a “Powered by Tendra” footer.">
       <ProfileForm view={view} onChange={onChange} />
     </Section>
   )
@@ -54,7 +54,7 @@ export function ProfileForm({ view, onChange }: { view: MerchantView; onChange: 
   const p = view.profile
   const [name, setName] = useState(p.name ?? '')
   const [logo, setLogo] = useState(p.logoSource ?? '')
-  const [accent, setAccent] = useState(p.accent ?? '#6f8ddf')
+  const [accent, setAccent] = useState(p.accent ?? '#6F8DDF')
   const [email, setEmail] = useState(p.supportEmail ?? '')
   const [site, setSite] = useState(p.website ?? '')
   const [busy, setBusy] = useState(false)
@@ -89,7 +89,7 @@ export function ProfileForm({ view, onChange }: { view: MerchantView; onChange: 
         </Field>
         <Field label="Accent colour">
           <span className="flex items-center gap-2">
-            <input type="color" value={hexOk(accent) ? accent : '#6f8ddf'} onChange={(e) => setAccent(e.target.value)} className="h-11 w-14 cursor-pointer rounded-input border border-line-strong bg-bg p-1" aria-label="Pick the accent colour" />
+            <input type="color" value={hexOk(accent) ? accent : '#6F8DDF'} onChange={(e) => setAccent(e.target.value)} className="h-11 w-14 cursor-pointer rounded-input border border-line-strong bg-bg p-1" aria-label="Pick the accent colour" />
             <input className={input} value={accent} onChange={(e) => setAccent(e.target.value)} maxLength={7} aria-label="Accent colour, hex" />
           </span>
         </Field>
@@ -108,7 +108,7 @@ export function ProfileForm({ view, onChange }: { view: MerchantView; onChange: 
       {/* Live preview of the checkout header. */}
       <div className="flex flex-col gap-2" aria-label="Checkout preview">
         <span className="text-[12px] text-dim">Checkout preview</span>
-        <div className="flex flex-col gap-2 rounded-[12px] border border-line bg-bg p-3" style={{ borderTop: `3px solid ${hexOk(accent) ? accent : '#6f8ddf'}` }}>
+        <div className="flex flex-col gap-2 rounded-[12px] border border-line bg-bg p-3" style={{ borderTop: `3px solid ${hexOk(accent) ? accent : '#6F8DDF'}` }}>
           <span className="flex items-center gap-3">
             {/* The checkout's own marks: the logo, else the neutral store glyph (never a letter tile). */}
             {view.profile.logoUrl ? (
@@ -122,7 +122,7 @@ export function ProfileForm({ view, onChange }: { view: MerchantView; onChange: 
             {!name.trim() && <KitPill tone="neutral" className="shrink-0">your wallet</KitPill>}
           </span>
           <span className="text-[12px] text-muted">{view.nonCustodial}</span>
-          <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[1px] text-faint">
+          <span className="inline-flex items-center gap-2 text-[12px] text-faint">
             POWERED BY <img src={GULLY_MARK_SRC} alt="" width={16} height={16} className="shrink-0" style={{ width: 16, height: 16 }} /> GULLY PAY
           </span>
         </div>
@@ -310,7 +310,7 @@ export function WalletsSection({ view, onChange }: { view: MerchantView; onChang
         </ul>
       ) : (
         <p className="m-0 flex items-center gap-2 rounded-input border border-dashed border-line-strong px-3 py-3 text-[13px] text-muted">
-          <span aria-hidden className="size-2 animate-[gl-blink_1.6s_ease-in-out_infinite] rounded-full bg-gold" /> No wallet yet. Add the address that should receive payments.
+          <span aria-hidden className="size-2 animate-[gl-blink_1.6s_ease-in-out_infinite] rounded-btn bg-gold" /> No wallet yet. Add the address that should receive payments.
         </p>
       )}
       {view.can.manage && (
@@ -379,7 +379,7 @@ export function WalletForm({ view, onChange }: { view: MerchantView; onChange: (
         {view.chains.map((c) => {
           const on = chains.includes(c.id)
           return (
-            <button key={c.id} type="button" aria-pressed={on} className={chip(on)} title={c.feeSplit ? `${c.name}: the Gully Pay fee is collected inside each stablecoin payment (one transaction).` : `${c.name}: the Gully Pay fee is invoiced on your weekly statement.`} onClick={() => setChains(on ? chains.filter((x) => x !== c.id) : [...chains, c.id])}>
+            <button key={c.id} type="button" aria-pressed={on} className={chip(on)} title={c.feeSplit ? `${c.name}: the Tendra fee is collected inside each stablecoin payment (one transaction).` : `${c.name}: the Tendra fee is invoiced on your weekly statement.`} onClick={() => setChains(on ? chains.filter((x) => x !== c.id) : [...chains, c.id])}>
               <ChainLogo chain={c.key} size={16} decorative /> {c.name}
             </button>
           )
@@ -387,22 +387,22 @@ export function WalletForm({ view, onChange }: { view: MerchantView; onChange: (
       </div>
       <InfoTip className="lg:col-span-2" summary="We check each chain: a contract must be deployed there before it takes payments.">
         We read each chain: a contract must be deployed on that chain before it can take payments there (a payment to an undeployed Safe address can be lost). The same address on every chain is fine; a Safe missing on one chain gets a “Deploy Safe on that chain” button, signed by your own wallet.{' '}
-        {splitOn.length ? `On ${splitOn.join(', ')} the Gully Pay fee on a stablecoin payment is collected in the same transaction (Request Network's fee proxy; the payer still pays exactly the quoted amount). ` : ''}
+        {splitOn.length ? `On ${splitOn.join(', ')} the Tendra fee on a stablecoin payment is collected in the same transaction (Request Network's fee proxy; the payer still pays exactly the quoted amount). ` : ''}
         {splitOff.length ? `On ${splitOff.join(', ')} and for coin payments, the fee is invoiced on your weekly statement.` : ''}
       </InfoTip>
       {needTerms ? (
-        <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-input border border-gold-line bg-[rgba(0,210,255,.06)] px-3 py-2 text-[13px] leading-[1.5] text-ink-2 lg:col-span-2">
-          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-[3px] size-4 shrink-0 accent-[#6f8ddf]" required />
+        <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-input border border-gold-line bg-[var(--color-wash)] px-3 py-2 text-[13px] leading-[1.5] text-ink-2 lg:col-span-2">
+          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-[3px] size-4 shrink-0 accent-[#6F8DDF]" required />
           <span>
             I agree to the{' '}
             <ExtLink href={`${siteOrigin()}${view.terms.path}`} className="text-gold underline underline-offset-4 hover:text-gold-hover">
-              Gully Pay merchant terms ↗
+              Tendra merchant terms ↗
             </ExtLink>{' '}
             for this workspace: a fee per payment only, payments go straight to our wallet, and refunds and taxes are ours.
           </span>
         </label>
       ) : (
-        <span className="font-mono text-[11px] text-faint lg:col-span-2">
+        <span className="text-[12px] text-faint tabular-nums lg:col-span-2">
           Merchant terms {view.terms.accepted?.version} accepted {new Date(view.terms.accepted!.acceptedAt).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric', year: 'numeric' })} ·{' '}
           <ExtLink href={`${siteOrigin()}${view.terms.path}`} className="underline underline-offset-4 hover:text-gold">
             read them ↗

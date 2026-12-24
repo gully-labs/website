@@ -566,7 +566,7 @@ export interface RoleError {
   code: 'forbidden-role'
 }
 
-/* ---- GET /api/pay/gas (server/gas.mjs): gas cost of a Gully Pay payment per chain, cached by the server. ---- */
+/* ---- GET /api/pay/gas (server/gas.mjs): gas cost of a Tendra payment per chain, cached by the server. ---- */
 
 export interface GasChain {
   chainId: number

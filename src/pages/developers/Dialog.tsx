@@ -57,20 +57,20 @@ export function Dialog({ open, onClose, title, children, dismissable = true }: {
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} data-portal-dialog>
-          <div className="fixed inset-0 bg-[rgba(4,6,12,.72)] backdrop-blur-[3px]" onClick={dismissable ? () => close.current() : undefined} aria-hidden />
+          <div className="fixed inset-0 bg-[var(--scrim,rgba(4,6,12,.72))]" onClick={dismissable ? () => close.current() : undefined} aria-hidden />
           <motion.div
             ref={panel}
             role="dialog"
             aria-modal="true"
             aria-labelledby={id}
-            className="relative my-auto flex max-h-[calc(100dvh-32px)] w-full max-w-[520px] flex-col gap-5 overflow-y-auto rounded-modal border border-line-strong bg-surface p-6 shadow-[0_24px_64px_rgba(0,0,0,.55)] max-[480px]:p-5"
+            className="relative my-auto flex max-h-[calc(100dvh-32px)] w-full max-w-[520px] flex-col gap-5 overflow-y-auto rounded-modal border border-line-strong bg-surface p-6 shadow-[var(--shadow-sheet,0_24px_64px_rgba(0,0,0,.55))] max-[480px]:p-5"
             initial={{ y: 16, scale: 0.98 }}
             animate={{ y: 0, scale: 1 }}
             exit={{ y: 8, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
           >
             <div className="flex items-start justify-between gap-4">
-              <h2 id={id} className="m-0 font-display text-[26px] leading-none font-bold uppercase">
+              <h2 id={id} className="m-0 text-[18px] leading-[1.3] font-semibold tracking-[-0.01em]">
                 {title}
               </h2>
               {dismissable && (
@@ -101,7 +101,7 @@ export function CopyButton({ text, label = 'Copy', what = 'Text', className = ''
           setTimeout(() => setDone(false), 1600)
         })
       }
-      className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-btn border px-3 font-mono text-[12px] transition-colors ${done ? 'border-success-line text-green' : 'border-line-strong text-ink-2 hover:border-gold hover:text-ink'} ${className}`}
+      className={`gls-btn inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-btn border px-3 text-[13px] transition-colors ${done ? 'border-success-line text-green' : 'border-line-strong text-ink-2 hover:border-gold hover:text-ink'} ${className}`}
       aria-label={done ? `${what} copied` : `Copy ${what.toLowerCase()}`}
     >
       {done ? 'Copied' : label}

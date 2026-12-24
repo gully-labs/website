@@ -34,7 +34,7 @@ const KINDS: { id: Kind | 'all'; label: string; icon: LucideIcon }[] = [
   { id: 'usage', label: 'Usage', icon: Gauge },
   { id: 'account', label: 'Account', icon: UserRound },
 ]
-export const KIND_COLOR: Record<Kind, string> = { keys: '#6f8ddf', alerts: '#6f8ddf', billing: '#3ddc97', team: '#9578e8', telegram: '#6f8ddf', analytics: '#20a0c4', usage: '#ff8a7a', account: '#8f94b0' }
+export const KIND_COLOR: Record<Kind, string> = { keys: '#6F8DDF', alerts: '#6F8DDF', billing: '#2FD39A', team: '#E24D8B', telegram: '#6F8DDF', analytics: '#00A888', usage: '#FF8A7A', account: '#9CA6BC' }
 
 export function kindOf(action: string): Kind {
   const head = action.split('.')[0]
@@ -191,7 +191,7 @@ export function ActivityTab() {
   const actorName = (a: string) => (a === user ? 'You' : a === 'system' ? 'Gully Labs' : shortAddress(a))
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-5">
     <ServiceHeader icon={History} title="Activity" desc="Who changed what in this workspace · kept 180 days" status={events ? { tone: 'live', text: `${events.length} event${events.length === 1 ? '' : 's'} loaded` } : { tone: 'checking', text: 'reading' }} docs={docsPage('api-keys')}>
       <RefreshChip error={first.data ? first.error : null} onRetry={() => void first.reload()} />
     </ServiceHeader>
@@ -218,7 +218,6 @@ export function ActivityTab() {
         </div>
       ) : !events.length ? (
         <GhostCurves height={140} title="Your activity will draw here">
-          <History size={22} className="text-gold" aria-hidden />
           <span className="max-w-[460px] text-[13px] text-muted">Key, billing, team and analytics changes made from now on are listed here with who made them, and counted per day.</span>
         </GhostCurves>
       ) : (
@@ -242,7 +241,7 @@ export function ActivityTab() {
               const [what, on] = describeEvent(e)
               return (
                 <li key={e.id} className="flex flex-col" style={{ animation: `gl-rise .35s ${Math.min(i, 12) * 0.03}s ease both` }}>
-                  {head && <span className={`${i === 0 ? '' : 'pt-2'} pb-1 font-mono text-[11px] tracking-[1px] text-faint uppercase`}>{day}</span>}
+                  {head && <span className={`${i === 0 ? '' : 'pt-2'} pb-1 text-[12px] text-faint`}>{day}</span>}
                   <div className="flex items-start gap-2 border-l-2 py-[6px] pl-3" style={{ borderColor: KIND_COLOR[k] }}>
                     {e.actor === 'system' ? <Mascot size={24} label="Gully Labs" /> : <Avatar address={e.actor} src={e.actor === user ? me?.profile.avatar : null} size={24} />}
                     <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
@@ -258,7 +257,7 @@ export function ActivityTab() {
                           </>
                         )}
                       </span>
-                      <span className="font-mono text-[11px] text-faint">
+                      <span className="text-[12px] text-faint tabular-nums">
                         <time dateTime={e.at} title={fmtDateTime(e.at)}>
                           {ago(e.at)}
                         </time>{' '}
@@ -275,7 +274,7 @@ export function ActivityTab() {
               {more && <Loader2 size={15} className="animate-spin" aria-hidden />} Load more
             </button>
           ) : (
-            <span className="self-center font-mono text-[11px] text-faint">That is everything kept for this workspace.</span>
+            <span className="self-center text-[12px] text-faint tabular-nums">That is everything kept for this workspace.</span>
           )}
           {moreErr && cursor && <ErrorLine onRetry={() => void loadMore(cursor)}>{moreErr}</ErrorLine>}
           </div>

@@ -1,7 +1,6 @@
 import { FileText, Gauge, List, Plus, Radar, RotateCcw, ScanSearch, ShieldCheck, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { axisTooltip, barsPreset, C, PALETTE, tipHtml } from '../../../components/charts/chartPresets'
-import { GhostChart } from '../../../components/charts/GhostChart'
 import { EChart } from '../../../components/charts/EChart'
 import { ReviewRequestForm } from '../../../components/security/ReviewRequestForm'
 import { fmtWhen, isActive, KIND_LABEL, SEV_COLOR, SEV_LABEL, SEVERITIES, type ScanView, type SecurityOverview, type Severity } from '../../../components/security/types'
@@ -63,9 +62,9 @@ function ScansPerDay({ scans }: { scans: ScanView[] }) {
 }
 
 function MiniCounts({ s }: { s: ScanView }) {
-  if (!s.counts) return <span className="font-mono text-[11px] text-faint">{s.status === 'done' ? 'no counts' : '—'}</span>
+  if (!s.counts) return <span className="text-[12px] text-faint tabular-nums">{s.status === 'done' ? 'no counts' : '—'}</span>
   const total = SEVERITIES.reduce((a, k) => a + (s.counts?.[k] ?? 0), 0)
-  if (!total) return <span className="font-mono text-[11px] text-green">no findings</span>
+  if (!total) return <span className="text-[12px] text-green tabular-nums">no findings</span>
   return (
     <span className="flex h-[8px] w-[120px] overflow-hidden rounded-full bg-line" title={SEVERITIES.map((k) => `${s.counts?.[k]} ${SEV_LABEL[k].toLowerCase()}`).join(', ')}>
       {SEVERITIES.map((k, i) => (s.counts?.[k] ? <span key={k} style={{ width: `${((s.counts?.[k] ?? 0) / total) * 100}%`, background: SEV_COLOR[k], transformOrigin: 'left', animation: `gl-grow-x .6s ${i * 0.06}s cubic-bezier(.2,.8,.2,1) both` }} /> : null))}
@@ -84,7 +83,7 @@ function ScanRows({ scans, open, empty }: { scans: ScanView[]; open: (id: string
               <TargetMark scan={s} size={16} />
               <span className="flex min-w-0 flex-col">
                 <span className="truncate font-mono text-[13px] text-ink">{s.title}</span>
-                <span className="font-mono text-[11px] text-faint">
+                <span className="text-[12px] text-faint tabular-nums">
                   {KIND_LABEL[s.input.kind]} · {fmtWhen(s.createdAt)}
                   {s.published ? ' · published' : ''}
                 </span>
@@ -93,7 +92,7 @@ function ScanRows({ scans, open, empty }: { scans: ScanView[]; open: (id: string
             <span className="max-[700px]:hidden">
               <MiniCounts s={s} />
             </span>
-            <span className="font-mono text-[11px] text-faint max-[700px]:hidden">{s.credit?.usedForThis ? 'credit' : s.free ? 'free' : `$${s.priceUsd}`}</span>
+            <span className="text-[12px] text-faint tabular-nums max-[700px]:hidden">{s.credit?.usedForThis ? 'credit' : s.free ? 'free' : `$${s.priceUsd}`}</span>
             <StatusChip s={s.status} />
           </button>
         </li>
@@ -108,7 +107,7 @@ function MonitorLimits() {
   const list = plans.k === 'ok' ? plans.offer.plans.filter((p) => typeof p.monitors === 'number') : []
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line px-4 py-3 text-[13px] text-muted" data-testid="monitor-limits">
-      <span className="font-mono text-[11px] tracking-[1px] text-faint">CONTRACTS WATCHED BY PLAN</span>
+      <span className="text-[12px] text-faint">Contracts watched by plan</span>
       {plans.k === 'loading' && <span className="text-faint">reading…</span>}
       {plans.k === 'error' && <span className="text-error">unreadable right now</span>}
       {list.map((p) => (
@@ -178,12 +177,12 @@ function Credits({ ov, scans }: { ov: SecurityOverview; scans: ScanView[] | null
   const next = q.left > 0 ? 'Free' : credits > 0 ? 'Credit' : `$${ov.offer.scan.priceUsd}`
   const resets = new Date(q.resetsAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
   const stat = 'flex min-w-0 flex-col justify-center gap-1 rounded-input border border-line px-3 py-1.5'
-  const label = 'font-mono text-[11px] leading-none tracking-[1px] text-faint'
+  const label = 'text-[12px] leading-none text-faint'
   const value = 'font-display text-[20px] leading-none'
   return (
-    <div aria-label="Scan credits" role="group" data-testid="scan-credits" className="grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.6fr)] gap-2 max-[1100px]:grid-cols-4 max-[600px]:grid-cols-2">
+    <div aria-label="Scan credits" role="group" data-testid="scan-credits" className={`grid gap-2 max-[1100px]:grid-cols-4 max-[600px]:grid-cols-2 ${scans?.length === 0 ? 'grid-cols-4' : 'grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.6fr)]'}`}>
       <div className={stat}>
-        <span className={label}>FREE THIS MONTH</span>
+        <span className={label}>Free this month</span>
         <span className="flex items-baseline gap-1.5">
           <b className={`${value} text-ink`} data-testid="credits-free">
             {q.left}
@@ -197,7 +196,7 @@ function Credits({ ov, scans }: { ov: SecurityOverview; scans: ScanView[] | null
         </span>
       </div>
       <div className={stat}>
-        <span className={label}>RE-RUN CREDITS</span>
+        <span className={label}>Re-run credits</span>
         <b className={`${value} ${credits ? 'text-gold' : 'text-ink'}`} data-testid="credits-rerun">
           {credits}
         </b>
@@ -206,20 +205,18 @@ function Credits({ ov, scans }: { ov: SecurityOverview; scans: ScanView[] | null
         </ExtLink>
       </div>
       <div className={stat}>
-        <span className={label}>NEXT SCAN</span>
+        <span className={label}>Next scan</span>
         <b className={`${value} text-ink`} data-testid="credits-next">
           {next}
         </b>
         <span className="text-[12px] leading-none text-muted">{q.plan.name} plan</span>
       </div>
       <div className={stat}>
-        <span className={label}>RESETS</span>
+        <span className={label}>Resets</span>
         <b className={`${value} text-ink`}>{resets}</b>
         <span className="text-[12px] leading-none text-muted">{q.used} used this month</span>
       </div>
-      <div className="min-w-0 max-[1100px]:col-span-4 max-[600px]:col-span-2">
-        {scans === null ? <Skeleton h={76} /> : scans.length ? <ScansPerMonth scans={scans} /> : <GhostChart variant="bars" height={76} badge={false} label="Scans per month will draw here" />}
-      </div>
+      {scans?.length !== 0 && <div className="min-w-0 max-[1100px]:col-span-4 max-[600px]:col-span-2">{scans === null ? <Skeleton h={76} /> : <ScansPerMonth scans={scans} />}</div>}
     </div>
   )
 }
@@ -277,7 +274,6 @@ export function SecurityTab({ section }: { section: string | null }) {
       <div className="print:hidden">
         <ServiceHeader
           icon={ShieldCheck}
-          eyebrow="GULLY SECURITY"
           title={o.offer.scan.name}
           status={engine}
           docs={`${DOCS_URL}/gully-security`}
@@ -324,7 +320,7 @@ export function SecurityTab({ section }: { section: string | null }) {
               <Skeleton h={160} />
             ) : (
               <>
-                {scans.length > 0 ? <ScansPerDay scans={scans} /> : <GhostChart variant="bars" height={96} label="Your scans will draw here, per day" />}
+                {scans.length > 0 && <ScansPerDay scans={scans} />}
                 <ScanRows
                   scans={scans.slice(0, 50)}
                   open={open}

@@ -1,6 +1,5 @@
-import { AlertTriangle, Loader2, Wallet } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { Wordmark } from '../../components/brand'
+import { AlertTriangle, Loader2, LogIn, Wallet } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SITE_URL } from '../../site-host'
 import { api, ROLE_REFUSED, SESSION_ENDED, type Account, type Me, type WorkspaceRef } from './api'
 import { ExtLink } from './ExtLink'
@@ -8,11 +7,14 @@ import { toastError, toastInfo, toastSuccess } from '../../components/ui/toast'
 import { Dashboard } from './Dashboard'
 import { InviteLanding } from './Invite'
 import { APP_DESCRIPTION, APP_TITLE, inviteTokenFromHash, PortalContext, restoreFocusSoon, type Portal } from './portal'
-import { mono, pillGold, pillLine } from './styles'
-import { AppFooter } from './AppFooter'
+import { pillGold, pillLine } from './styles'
+import { Frame, type NavItem } from './AppShell'
+import { SIDEBAR, TAB_BAR_IDS, type SidebarTab } from './services/nav'
+import { ensureHubKit } from './hubKit'
+import './hub.css'
 import { GullyIdButton, gullyIdAccessToken, gullyIdRedirectToken, isGullyIdReturn } from './gullyId'
 import { PublicOverview } from './PublicOverview'
-import { ThemeToggle } from '../../components/ThemeToggle'
+import { Mark3d } from './kit'
 
 /* The Gully Labs App, the app dashboard (app.gullylabs.xyz; /app and /developers on localhost). Signed out: the public
    Overview (PublicOverview.tsx: live status and charts of the services Gully Labs runs, no account data; owner
@@ -20,6 +22,11 @@ import { ThemeToggle } from '../../components/ThemeToggle'
    wallet signs a message (no transaction, no gas) and the server sets an HttpOnly session cookie. Oriden signs in
    on gullyid.xyz in a popup and the account is the Oriden's wallet (gullyId.ts, server/gully-id.mjs). The wallet libraries
    load only when that button is pressed; the signed-in dashboard itself never needs them. */
+
+ensureHubKit()
+
+/** Signed out, the sidebar lists the same ten pages; picking one asks to sign in and opens it after. */
+const PUBLIC_ITEMS: NavItem<SidebarTab>[] = SIDEBAR.map((s) => ({ id: s.id, label: s.label, icon: s.icon }))
 
 const loadWallet = () => import('./WalletSignIn')
 const WalletSignIn = lazy(loadWallet)
@@ -42,16 +49,15 @@ async function readSession(): Promise<Session> {
 
 /** The sign-in card: Oriden first, a wallet under it. It sits beside the public Overview (SignedOutHome). */
 function SignedOut({ connect, busy, gully, gullyBusy, gullyOn = true }: { connect: () => void; busy: boolean; gully: () => void; gullyBusy: boolean; gullyOn?: boolean }) {
-  const link = 'inline-flex min-h-11 items-center text-muted underline underline-offset-2 hover:text-gold'
+  const link = 'text-muted underline underline-offset-2 hover:text-gold'
   // "Create account" on gullylabs.xyz opens ?new=1, "Sign in" opens ?signin=1 (server/data/home-menu.json account).
   // Both use the same Oriden button: Oriden makes the account or signs in. Only the words change.
   const [isNew, setIsNew] = useState(() => new URLSearchParams(window.location.search).has('new'))
   return (
     <section className="flex justify-center" data-testid="signed-out" aria-label={isNew ? 'Create account' : 'Sign in'}>
-      <div className="flex w-full max-w-[360px] flex-col items-center gap-3 rounded-card border border-line bg-surface p-6">
-        <Wordmark height={28} />
-        <img src="/brand/kit/owl/owl-thumbs-up-400.webp" alt="" width={46} height={120} decoding="async" className="block h-[120px] w-auto" />
-        <h1 className="m-0 text-[22px] leading-[1.2] font-bold text-ink">{isNew ? 'Create your account' : 'Sign in'}</h1>
+      <div className="gls-pane flex w-full flex-col items-center gap-3 p-6">
+        <Mark3d />
+        <h2 className="m-0 text-[22px] leading-[1.2] font-semibold tracking-[-0.02em] text-ink">{isNew ? 'Create your account' : 'Sign in'}</h2>
         {isNew && (
           <p className="m-0 text-center text-[14px] leading-[1.45] text-muted" data-testid="signup-how">
             Free. Oriden opens next: choose “Create my Oriden account”, then you land back here signed in.
@@ -59,7 +65,7 @@ function SignedOut({ connect, busy, gully, gullyBusy, gullyOn = true }: { connec
         )}
         {gullyOn && <GullyIdButton onClick={gully} busy={gullyBusy} disabled={busy} />}
         {gullyOn && gullyBusy && (
-          <p className="m-0 text-center font-mono text-[12px] text-faint" role="status">
+          <p className="m-0 text-center text-[12px] text-faint" role="status">
             Waiting for Oriden…
           </p>
         )}
@@ -67,7 +73,7 @@ function SignedOut({ connect, busy, gully, gullyBusy, gullyOn = true }: { connec
           {busy ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <Wallet size={18} aria-hidden />}
           {busy ? 'Opening wallets…' : 'Connect wallet'}
         </button>
-        <button type="button" className={`${link} cursor-pointer border-0 bg-transparent p-0 text-[14px]`} data-testid="signin-switch" onClick={() => setIsNew(!isNew)}>
+        <button type="button" className={`${link} min-h-11 cursor-pointer border-0 bg-transparent px-2 text-[14px]`} data-testid="signin-switch" onClick={() => setIsNew(!isNew)}>
           {isNew ? 'Have an account? Sign in' : 'New here? Create account'}
         </button>
         <p className="m-0 text-center text-[12px] leading-[1.4] text-faint" data-testid="signin-terms">
@@ -87,6 +93,11 @@ function SignedOut({ connect, busy, gully, gullyBusy, gullyOn = true }: { connec
 }
 
 export function DevelopersPage() {
+  // The kit's class belongs to this app only: another page of this bundle (/create-chain) wears the site's own look.
+  useLayoutEffect(() => {
+    ensureHubKit()
+    return () => document.documentElement.classList.remove('gl-hub')
+  }, [])
   const [session, setSession] = useState<Session>({ state: 'loading' })
   const [wallet, setWallet] = useState({ mounted: false, trigger: 0, signedOut: 0 })
   const [busy, setBusy] = useState(false)
@@ -239,55 +250,81 @@ export function DevelopersPage() {
     restoreFocusSoon()
   }
 
+  // Signed out: a page that needs an account asks to sign in, and is the page that opens after (its hash is kept).
+  const card = useRef<HTMLDivElement>(null)
+  const askSignIn = (t: SidebarTab | null) => {
+    if (t) history.replaceState(null, '', t === 'overview' ? window.location.pathname + window.location.search : `#${t}`)
+    if (t === 'overview') return window.scrollTo({ top: 0, behavior: 'smooth' })
+    const n = card.current
+    if (!n) return
+    n.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    const pane = n.querySelector('.gls-pane')
+    pane?.classList.remove('gls-lit')
+    void n.offsetWidth
+    pane?.classList.add('gls-lit')
+    n.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
+    if (t) toastInfo(`Sign in to open ${SIDEBAR.find((x) => x.id === t)?.label ?? 'this page'}`, { detail: 'It opens as soon as you are in.', id: 'sign-in-first' })
+  }
+
   return (
-    <div className={session.state === 'in' ? 'contents' : 'flex min-h-[calc(100dvh-1px)] flex-col'}>
-      {session.state === 'loading' && (
-        <section className="flex min-h-[50vh] items-center justify-center px-4">
-          <span className="inline-flex items-center gap-3 font-mono text-[13px] text-faint">
-            <Loader2 size={16} className="animate-spin" aria-hidden /> Checking your session…
-          </span>
-        </section>
-      )}
-      {session.state === 'out' &&
-        (invite ? (
-          <section className="flex min-h-[calc(100vh-200px)] items-center justify-center px-4 py-16">
-            <InviteLanding token={invite} signedIn={false} connect={connect} connecting={busy} onDone={() => setInvite(null)} />
-          </section>
-        ) : (
-          <section className="mx-auto grid w-full max-w-[1200px] flex-1 gap-6 px-4 py-6 max-[480px]:px-3 lg:grid-cols-[minmax(0,1fr)_360px]" data-testid="signed-out-home" aria-label="Gully Labs App, signed out">
-            <div className="order-first lg:order-last lg:sticky lg:top-6 lg:self-start">
-              <div className="mb-3 flex justify-end">
-                <ThemeToggle />
+    <div className="contents">
+      {session.state !== 'in' && (
+        <Frame
+          items={PUBLIC_ITEMS}
+          current={session.state === 'out' && !invite ? 'overview' : null}
+          go={askSignIn}
+          tabs={TAB_BAR_IDS}
+          crumb="Overview"
+          right={
+            session.state === 'out' && !invite ? (
+              <button type="button" className="gls-btn gls-primary" onClick={() => askSignIn(null)} data-testid="header-sign-in">
+                <LogIn className="gls-i gls-s16" aria-hidden /> Sign in
+              </button>
+            ) : null
+          }
+        >
+          {session.state === 'loading' && (
+            <main className="gls-page min-h-[60vh] flex-1 place-content-center">
+              <span className="inline-flex items-center gap-2 text-[13px] text-faint" role="status">
+                <Loader2 size={16} className="animate-spin" aria-hidden /> Checking your session
+              </span>
+            </main>
+          )}
+          {session.state === 'out' &&
+            (invite ? (
+              <main className="gls-page min-h-[60vh] flex-1 place-content-center">
+                <InviteLanding token={invite} signedIn={false} connect={connect} connecting={busy} onDone={() => setInvite(null)} />
+              </main>
+            ) : (
+              <main className="gls-page w-full max-w-[1480px] flex-1 grid-cols-[minmax(0,1fr)] min-[1000px]:grid-cols-[minmax(0,1fr)_340px]" data-testid="signed-out-home" aria-label="Gully Labs developer hub, signed out">
+                <PublicOverview />
+                <div ref={card} className="order-first min-[1000px]:order-last min-[1000px]:sticky min-[1000px]:top-16 min-[1000px]:self-start">
+                  <SignedOut connect={connect} busy={busy} gully={gully} gullyBusy={gullyBusy} gullyOn={session.gullyId !== false} />
+                </div>
+              </main>
+            ))}
+          {(session.state === 'error' || session.state === 'blocked') && (
+            <main className="gls-page min-h-[60vh] flex-1 place-content-center">
+              <div className="gls-pane flex max-w-[560px] flex-col items-start gap-4 p-6">
+                <p className="m-0 flex items-start gap-3 text-[15px] leading-[1.55] text-error" role="alert">
+                  <AlertTriangle size={20} className="mt-[3px] shrink-0" aria-hidden />
+                  {session.state === 'blocked' ? session.message : `The dashboard could not be loaded: ${session.message}`}
+                </p>
+                {session.state === 'error' && (
+                  <button type="button" onClick={loadAccount} className={pillGold}>
+                    Try again
+                  </button>
+                )}
+                {session.state === 'blocked' && (
+                  <button type="button" onClick={signOut} className={pillLine}>
+                    Sign out
+                  </button>
+                )}
               </div>
-              <SignedOut connect={connect} busy={busy} gully={gully} gullyBusy={gullyBusy} gullyOn={session.gullyId !== false} />
-            </div>
-            <PublicOverview />
-          </section>
-        ))}
-      {(session.state === 'error' || session.state === 'blocked') && (
-        <section className="mx-auto flex min-h-[50vh] w-full max-w-[640px] flex-col items-start justify-center gap-4 px-4 py-16">
-          <span className={mono}>APP DASHBOARD</span>
-          <p className="m-0 flex max-w-[640px] items-start gap-3 text-[17px] leading-[1.55] text-error" role="alert">
-            <AlertTriangle size={20} className="mt-[3px] shrink-0" aria-hidden />
-            {session.state === 'blocked' ? session.message : `The dashboard could not be loaded: ${session.message}`}
-          </p>
-          <div className="flex gap-3">
-            {session.state === 'error' && (
-              <button type="button" onClick={loadAccount} className={pillGold}>
-                Try again
-              </button>
-            )}
-            {session.state === 'blocked' && (
-              <button type="button" onClick={signOut} className={pillLine}>
-                Sign out
-              </button>
-            )}
-          </div>
-        </section>
+            </main>
+          )}
+        </Frame>
       )}
-      {/* Signed out (and while loading or on an error) the page has no app shell: the same footer the shell renders
-          (AppFooter: Terms, Privacy, Legal and the badge), so the rendered page always carries the legal links. */}
-      {session.state !== 'in' && <AppFooter />}
       {session.state === 'in' && (
         <PortalContext.Provider value={portal}>
           <Dashboard account={session.account} reload={loadAccount} onSignOut={signOut} />

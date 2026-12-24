@@ -12,7 +12,6 @@ import { useWrite } from './portal'
 import { ServiceHeader, type Status, type Tile } from './services/ServiceHeader'
 import { docsPage } from './services/links'
 import { RefreshChip } from './ui'
-import { payText } from '../../data/productBrands.ts'
 import { PAY_WITH_TENDRA_ON, PAY_WITH_TENDRA_WRAP, PayWithTendraArt } from '../../components/pay/PayWithTendra'
 import { input, mono, panel, panelTitle, pillGold, pillLine, pillSm, rise } from './styles'
 
@@ -118,7 +117,7 @@ function UploadArea({ a, onDone }: { a: IpfsAccount; onDone: () => void }) {
     if (f && can && !busy) void send(f)
   }
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-5">
       <div
         onDragOver={(e) => (e.preventDefault(), setOver(true))}
         onDragLeave={() => setOver(false)}
@@ -159,7 +158,7 @@ function PinsList({ a, onDone }: { a: IpfsAccount; onDone: () => void }) {
         <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-line px-3 py-2" data-pin={p.cid}>
           <span className="flex min-w-0 flex-col gap-1">
             <span className="truncate text-[14px] font-medium text-ink">{p.name ?? 'Unnamed'}</span>
-            <span className="flex flex-wrap items-center gap-2 font-mono text-[12px] text-faint">
+            <span className="flex flex-wrap items-center gap-2 text-[12px] text-faint tabular-nums">
               {p.status === 'pinned' ? (
                 <ExtLink href={`${GATEWAY}/ipfs/${p.cid}`} className="underline decoration-dotted">
                   {shortCid(p.cid)}
@@ -198,8 +197,8 @@ function PlansPanel({ a }: { a: IpfsAccount }) {
   }
   const gb = (b: number) => `${+(b / 1024 ** 3).toFixed(1)} GB`
   return (
-    <div className="flex flex-col gap-2">
-      <p className="m-0 text-[13px] text-muted">{payText('One month at a time, paid through Gully Pay. ')}{a.billing?.paidUntil ? `Your plan runs until ${new Date(a.billing.paidUntil).toISOString().slice(0, 10)}.` : 'Nothing renews by itself.'}</p>
+    <div className="flex min-w-0 flex-col gap-5">
+      <p className="m-0 text-[13px] text-muted">One month at a time, paid through Tendra. {a.billing?.paidUntil ? `Your plan runs until ${new Date(a.billing.paidUntil).toISOString().slice(0, 10)}.` : 'Nothing renews by itself.'}</p>
       <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-2 p-0">
         {a.billing?.plans.map((p) => (
           <li key={p.id} className="flex flex-col gap-1 rounded-[10px] border border-line p-3" data-plan={p.id}>
@@ -214,7 +213,7 @@ function PlansPanel({ a }: { a: IpfsAccount }) {
               </button>
             ) : (
             <button type="button" className={`${pillGold} min-h-11 self-start`} disabled={!can || busy === p.id || a.plan.id === p.id} onClick={() => void buy(p)}>
-              <CreditCard size={15} aria-hidden /> {a.plan.id === p.id ? 'Your plan' : busy === p.id ? 'Opening…' : 'Pay with Gully Pay'}
+              <CreditCard size={15} aria-hidden /> {a.plan.id === p.id ? 'Your plan' : busy === p.id ? 'Opening…' : 'Pay with Tendra'}
             </button>
             )}
           </li>
@@ -282,14 +281,14 @@ export function IpfsTab() {
     { label: 'COPIES PER PIN', value: a ? (a.replica.inSync ? 2 : 1) : null, unknown: 'reading…', note: a?.replica.inSync ? 'two nodes on two servers' : 'second copy syncing' },
   ]
   return (
-    <div className="flex flex-col gap-2" data-testid="ipfs-page">
-      <ServiceHeader icon={HardDrive} title="Gully IPFS" eyebrow="Run by Gully Labs" desc="Pin files to IPFS with your own keys, upload from here, and serve them at ipfs.gullylabs.xyz. You see only your own pins and usage." status={status} tiles={tiles} docs={docsPage('ipfs')} page={{ href: 'https://status.gullylabs.xyz', label: 'Status' }}>
+    <div className="flex min-w-0 flex-col gap-5" data-testid="ipfs-page">
+      <ServiceHeader icon={HardDrive} title="Gully IPFS" desc="Pin files to IPFS with your own keys, upload from here, and serve them at ipfs.gullylabs.xyz. You see only your own pins and usage." status={status} tiles={tiles} docs={docsPage('ipfs')} page={{ href: 'https://status.gullylabs.xyz', label: 'Status' }}>
         <RefreshChip error={a ? poll.error : null} onRetry={() => void poll.reload()} />
       </ServiceHeader>
       {err && !a ? (
         <ErrorLine onRetry={() => void poll.reload()}>Your pins could not be read: {err}</ErrorLine>
       ) : (
-        <div className="flex flex-wrap items-stretch gap-2">
+        <div className="flex flex-wrap items-stretch gap-4">
           {a && (
             <section aria-label="Early access" className={`${panel} w-full flex-[1_1_100%] gap-1`} style={rise(0)} data-testid="ipfs-early-access">
               <p className="m-0 text-[14px] leading-[1.55] text-ink-2">

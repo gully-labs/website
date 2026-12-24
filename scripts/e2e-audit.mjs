@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 /** Files whose 6-digit hex values are, by definition, the token set. Anything else on a page is off-token. */
-const TOKEN_FILES = ['src/pages/hub/hubData.ts', 'src/index.css', 'src/terminal/tokens.css', 'src/console/console.css', 'src/components/charts/chartPresets.ts', 'src/content/projects.ts', 'src/lib/tracker.ts', 'src/components/brand/kit.generated.ts', 'src/components/logos/registry.ts']
+// public/gully-v2/tokens.css is the Gully Labs kit itself (the developer hub's frame and pages).
+const TOKEN_FILES = ['public/gully-v2/tokens.css', 'src/pages/hub/hubData.ts', 'src/index.css', 'src/terminal/tokens.css', 'src/console/console.css', 'src/components/charts/chartPresets.ts', 'src/content/projects.ts', 'src/lib/tracker.ts', 'src/components/brand/kit.generated.ts', 'src/components/logos/registry.ts']
 
 /** Every token colour, lower-case `#rrggbb`. */
 export function tokenColors() {

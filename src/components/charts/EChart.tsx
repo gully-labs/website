@@ -6,7 +6,7 @@ import { ChartError, ChartSkeleton, type SkeletonVariant } from './ChartSkeleton
 import { ChartEmpty } from './GhostChart'
 import { hasLiveArea, liveDefaults, liveMarkers } from './liveMotion'
 import { useInView } from './useMiniChart'
-import { C } from './chartTheme'
+import { C, CHART_THEME_EVENT } from './chartTheme'
 
 /* The one wrapper every chart on the site goes through. ECharts loads on demand (its own chunk),
    so the page paints first and the chart's box holds its size with a skeleton meanwhile. The
@@ -74,6 +74,13 @@ export function EChart({ option, height, label, renderer = 'svg', replaceMerge =
   const [lib, setLib] = useState<Awaited<ReturnType<typeof loadECharts>> | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  // Dark to light with the chart on the page: a new instance, on the colours as they are now.
+  const [ground, setGround] = useState(0)
+  useEffect(() => {
+    const on = () => setGround((n) => n + 1)
+    window.addEventListener(CHART_THEME_EVENT, on)
+    return () => window.removeEventListener(CHART_THEME_EVENT, on)
+  }, [])
   const reduced = useReducedMotion()
   const [, inView] = useInView(box)
   const [marks, setMarks] = useState<Mark[]>([])
@@ -144,7 +151,7 @@ export function EChart({ option, height, label, renderer = 'svg', replaceMerge =
       }
       chart.current = null
     }
-  }, [lib, renderer])
+  }, [lib, renderer, ground])
 
   // The "now" marker: an HTML dot over the newest point of each plain line, placed from the chart's own
   // axes right after each update (so it glides with the line) and after a resize. Pure CSS pulse.
@@ -176,7 +183,7 @@ export function EChart({ option, height, label, renderer = 'svg', replaceMerge =
     return () => {
       c.off('finished', f)
     }
-  }, [lib, renderer])
+  }, [lib, renderer, ground])
 
   // Every new option merges into the live chart: an update animates from the old values.
   useEffect(() => {
@@ -186,7 +193,7 @@ export function EChart({ option, height, label, renderer = 'svg', replaceMerge =
     syncMarks()
     // replaceMerge is a stable literal per call site
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [option, reduced, lib, renderer, seen, isEmpty, live])
+  }, [option, reduced, lib, renderer, ground, seen, isEmpty, live])
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     const c = chart.current
