@@ -1,5 +1,5 @@
 // docs.gullylabs.xyz on the Gully Labs Design System v2 (owner approval 2026-12-21; approved screen gully-protocol
-// design/gullylabs-v2-2026-12-21/screen-docs.html): the app shell (sidebar, top bar with search and theme, phone tabs and
+// design/gullylabs-v2-2026-12-21/screen-docs.html): the one app shell of kit 2.2.0 (sidebar with search, Help and theme; top bar; phone tabs and
 // menu, Ctrl K palette) around two server pages: the docs home (every product's own docs host and status from the Gully
 // registry, server/docs-home.mjs docsMap) and the guide "Use the Gully Labs UI kit" (/ui-kit). Pure: the HTML is drawn
 // here so the first paint has the whole shell (no layout shift); public/docs-v2/docs-v2.js adds the phone tabs, the
@@ -34,15 +34,16 @@ function items(map, on) {
     { group: 'Product docs', icon: 'boxes', open: on === 'home', children: map.withDocs.map((r) => ({ label: r.name, mark: `${M}${r.mark?.dark ?? 'labs-mark-reversed.svg'}`, href: `${r.docs}/`, ext: true })) },
     { label: 'Brand files', icon: 'download', href: 'https://gullylabs.xyz/downloads' },
     { label: 'Status', icon: 'activity', href: 'https://status.gullylabs.xyz/', ext: true },
-    { label: 'Help', icon: 'life-buoy', href: 'https://gullylabs.xyz/ask' },
+    { label: 'Help', icon: 'life-buoy', href: 'https://gullylabs.xyz/ask', foot: true },
   ]
 }
 
 /** Server port of GL.sidebar (same markup, so gl.css styles it and nothing moves when the script runs). */
 function sidebar(list) {
-  const item = (x) => `<a href="${esc(x.href)}"${x.ext ? ' target="_blank" rel="noopener"' : ''} class="${x.on ? 'on' : ''}"${x.on ? ' aria-current="page"' : ''}>${x.mark ? `<span class="mark sm"><img src="${esc(x.mark)}" alt=""></span>` : ic(x.icon)}<span>${esc(x.label)}</span></a>`
-  return `<a class="brand" href="https://gullylabs.xyz/" aria-label="Gully Labs home"><img src="${V2}assets/kit/logotype-reversed.svg" alt="Gully Labs" class="logo-d" width="133" height="24"><img src="${V2}assets/kit/logotype-color.svg" alt="Gully Labs" class="logo-l" width="133" height="24"></a><div class="ink3 side-surface">Docs</div>
-<nav class="nav" aria-label="Docs">${list.map((x, gi) => (x.group ? `<button type="button" class="g" aria-expanded="${!!x.open}" aria-controls="sg-${gi}">${ic(x.icon)}<span>${esc(x.group)}</span>${ic('chevron-right', 'chev s16')}</button><div class="sub" id="sg-${gi}"><div>${x.children.map(item).join('')}</div></div>` : item(x))).join('')}</nav>`
+  const item = (x) => `<a href="${esc(x.href)}"${x.ext ? ' target="_blank" rel="noopener"' : ''} class="${x.on ? 'on' : ''}"${x.on ? ' aria-current="page"' : ''}>${x.mark ? `<span class="mark sm"><img src="${esc(x.mark)}" alt=""></span>` : ic(x.icon)}<span>${esc(x.label)}</span>${x.ext ? ic('external-link', 'ext') : ''}</a>`
+  const main = list.filter((x) => !x.foot), foot = list.filter((x) => x.foot)
+  return `<a class="brand" href="https://gullylabs.xyz/" aria-label="Gully Labs home"><img src="${V2}assets/kit/logotype-reversed.svg" alt="Gully Labs" class="logo-d" width="133" height="24"><img src="${V2}assets/kit/logotype-color.svg" alt="Gully Labs" class="logo-l" width="133" height="24"></a><div class="surface">Docs</div><button type="button" class="search" data-palette>${ic('search', 's16')}Search<kbd>Ctrl K</kbd></button>
+<nav class="nav" aria-label="Docs">${main.map((x, gi) => (x.group ? `<button type="button" class="g" aria-expanded="${!!x.open}" aria-controls="sg-${gi}">${ic(x.icon)}<span>${esc(x.group)}</span>${ic('chevron-right', 'chev s16')}</button><div class="sub" id="sg-${gi}"><div>${x.children.map(item).join('')}</div></div>` : item(x))).join('')}</nav><div class="side-foot"><nav class="nav" aria-label="Help">${foot.map(item).join('')}</nav><div class="tgl" data-theme-toggle data-compact></div></div>`
 }
 
 function shell(head, { on, crumb, list, body, analytics, boot }) {
@@ -55,8 +56,7 @@ function shell(head, { on, crumb, list, body, analytics, boot }) {
 <div class="app"><aside class="side" id="side">${sidebar(list)}</aside><div class="main"><header class="top">
   <a class="phone-only brand-sm" href="/" aria-label="Docs home"><img class="logo-d" src="${V2}assets/kit/mark-reversed.svg" alt="" width="25" height="24"><img class="logo-l" src="${V2}assets/kit/mark-color.svg" alt="" width="25" height="24"><b>Docs</b></a>
   <span class="crumb desk-only">${ic('book-open', 's16')}Docs${crumb ? `${ic('chevron-right', 's16')}<b>${esc(crumb)}</b>` : ''}</span><span class="sp"></span>
-  <button type="button" class="search" data-palette>${ic('search', 's16')}Search<kbd>Ctrl K</kbd></button><button type="button" class="btn icon ghost phone-only" data-palette aria-label="Search">${ic('search')}</button>
-  <div class="desk-only" data-theme-toggle data-compact></div>
+  <button type="button" class="btn icon ghost phone-only" data-palette aria-label="Search">${ic('search')}</button>
   <a class="btn primary desk-only" href="https://app.gullylabs.xyz/" target="_blank" rel="noopener">${ic('arrow-up-right', 's16')}Open app</a>
 </header><main class="page" id="main">${body}</main>
 <footer class="dfoot"><img class="logo-d" src="${V2}assets/kit/mark-reversed.svg" alt="" width="21" height="20"><img class="logo-l" src="${V2}assets/kit/mark-color.svg" alt="" width="21" height="20"><span>© 2026 Gully Labs</span><a href="mailto:team@gullylabs.xyz">${ic('mail', 's16')}team@gullylabs.xyz</a><a href="https://gullylabs.xyz/projects">${ic('boxes', 's16')}All projects</a><a href="mailto:team@gullylabs.xyz?subject=Problem%20on%20docs.gullylabs.xyz">${ic('message-circle', 's16')}Report a problem</a><a href="https://gullylabs.xyz/terms">${ic('file-text', 's16')}Terms</a><a href="https://gullylabs.xyz/privacy">${ic('lock', 's16')}Privacy</a></footer>
@@ -88,7 +88,7 @@ export function renderDocsHomeV2(head, { map = docsMap(), analytics = true } = {
   const summary = `<aside class="isum" aria-label="Docs sites by status"><p class="ink3">${ic('layers', 's16')}Docs sites</p><ul>${sumRows.join('')}</ul><small class="ink3">Gully registry${map.sha ? ` · ${esc(String(map.sha).slice(0, 7))}` : ''}</small></aside>`
   const body = `<div class="dwrap">
   <div class="intro-row">
-  <section class="intro"><p class="kick ink3">${ic('book-open', 's16')}Gully Labs docs</p><h1>Docs for every Gully Labs product</h1><p class="lede">Each product keeps its docs on its own site. The status is the product's own, from the Gully registry.</p></section>${summary}</div>
+  <section class="intro"><p class="kick ink3">${ic('book-open', 's16')}Gully Labs docs</p><div class="page-h"><h1>Docs for every Gully Labs product</h1><p>Each product keeps its docs on its own site. The status is the product's own, from the Gully registry.</p></div></section>${summary}</div>
   <section aria-labelledby="g-docs"><div class="sec-h"><h2 id="g-docs">Product docs</h2><span class="chip">${map.withDocs.length} sites</span></div>
     <div class="pgrid">${map.withDocs.map(card).join('')}</div>
     ${map.noDocs.length ? `<p class="nodocs ink3">${ic('info', 's16')}No docs site yet: ${map.noDocs.map((r) => `<a href="${esc(r.site)}/" target="_blank" rel="noopener">${esc(r.name)}</a>`).join(', ')}.</p>` : ''}</section>
@@ -106,8 +106,7 @@ export function renderUiKitGuide(head, { map = docsMap(), analytics = true, vers
   const body = `<div class="doc">
   <article class="doc-main">
     <div class="crumbs ink3">${ic('book-open', 's16')}Design system${ic('chevron-right', 's16')}<b>UI kit</b></div>
-    <h1>Use the Gully Labs UI kit</h1>
-    <p class="lede">Add the kit to a page, then build with its parts. Every Gully Labs surface uses the same files.</p>
+    <div class="page-h"><h1>Use the Gully Labs UI kit</h1><p>Add the kit to a page, then build with its parts. Every Gully Labs surface uses the same files.</p></div>
     <div class="meta"><span class="chip">${ic('clock')}4 min read</span><span class="chip">${ic('package')}Version ${esc(version)}</span></div>
     <h2 id="s1"><span class="stepn">1</span>Add the files</h2>
     <p>Link the stylesheets and the scripts. They work offline, with no build step.</p>

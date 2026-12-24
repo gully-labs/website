@@ -10,6 +10,9 @@
   $$('#side button.g').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'))))
   if (B.tabs) G.phoneNav({ tabs: B.tabs, menu: { items: B.items } })
   if (B.palette) G.palette(B.palette)
+  /* kit 2.2.0: the top bar takes its line once the page title has scrolled under it (as GL.shell does) */
+  const top = $('.app .top'), h1 = $('.page-h h1')
+  if (top) { const stick = () => top.classList.toggle('stuck', h1 ? h1.getBoundingClientRect().bottom < 52 : scrollY > 8); addEventListener('scroll', stick, { passive: true }); stick() }
 
   $$('.cp').forEach((b) => b.addEventListener('click', () => {
     const t = b.closest('.code').querySelector('code').textContent
