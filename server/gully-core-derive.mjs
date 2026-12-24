@@ -91,7 +91,7 @@ export function derive(m) {
     }
   })
   // Solana is not in chains[] (that list is EVM only): the manifest carries it as solana.mainnet. While it is not live
-  // there, it stands beside the other "Coming" chain with no cluster name and no figure (this site shows mainnets only).
+  // there, it stands beside the other chain that is not open with no cluster name and no figure (this site shows mainnets only).
   const sol = m.solana?.mainnet
   if (sol && sol.kind === 'mainnet' && sol.status !== 'live') {
     chains.push({

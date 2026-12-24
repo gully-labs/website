@@ -2582,7 +2582,7 @@
     "key": "mirrors",
     "name": "kre8 coin mirrors",
     "line": "Every new kre8 coin gets a mirror on other chains automatically, at its own address there.",
-    "state": "In build",
+    "state": "Soon",
     "href": "https://kre8.fun",
     "icon": "/brand/products/kre8-k2-icon-192.png"
    },
@@ -2590,7 +2590,7 @@
     "key": "core-solana",
     "name": "Gully Core on Solana",
     "line": "The same launch types and fees, coming to Solana. Builders can try it today.",
-    "state": "Coming",
+    "state": "Soon",
     "href": "https://docs.gullycore.xyz/solana/",
     "icon": "/brand/products/gully-core-icon-ink.svg"
    },
@@ -2598,7 +2598,7 @@
     "key": "kre8-apps",
     "name": "kre8, kre8 Radio and kre8 Films apps",
     "line": "Phone apps for kre8, creator radio and premieres.",
-    "state": "In build",
+    "state": "Soon",
     "href": "https://kre8.fun",
     "icon": "/brand/products/kre8-k2-icon-192.png"
    },
@@ -2606,7 +2606,7 @@
     "key": "studio",
     "name": "ICEKUT",
     "line": "Film, music and games from one studio. The first title is in development, no date yet.",
-    "state": "Coming",
+    "state": "Soon",
     "href": "https://icekut.xyz",
     "icon": "/brand/products/icekut-cold-seal-emblem-small-dark.svg"
    },
@@ -2614,7 +2614,7 @@
     "key": "multichain",
     "name": "Multichain launches",
     "line": "One kre8 coin on Base, BNB Chain and Robinhood Chain at one price, rehearsed on mainnet copies first.",
-    "state": "Planned",
+    "state": "Soon",
     "href": "https://kre8.fun",
     "icon": "/brand/products/kre8-k2-icon-192.png"
    }
@@ -2863,7 +2863,7 @@
     "name": "Morion",
     "line": "Our own chain. Mainnet is not open yet.",
     "icon": "/brand/products/morion-mark-on-dark.svg",
-    "label": "Coming online",
+    "label": "Launching",
     "fact": "Arbitrum Orbit L3",
     "href": "https://morionhq.xyz"
    },
@@ -2890,7 +2890,7 @@
     "name": "ICEKUT",
     "line": "Film, music and games from one studio. Coming soon.",
     "icon": "/brand/products/icekut-cold-seal-emblem-small-dark.svg",
-    "label": "Coming online",
+    "label": "Soon",
     "fact": "Web and phone",
     "href": "/products/studio"
    },
@@ -3246,12 +3246,7 @@
       "PeddleSwap and Peddles are Gully Labs projects for trading and DeFi. Each shows what its own API reports, on its own line, never added together. The services further down are ones our code calls today; none of them is a partner."
      ],
      "list": [],
-     "links": [
-      [
-       "/partners",
-       "Build with us →"
-      ]
-     ],
+     "links": [],
      "qa": []
     },
     {
@@ -3263,21 +3258,6 @@
      ],
      "list": [],
      "links": [],
-     "qa": []
-    },
-    {
-     "h": "Run a launchpad, wallet, explorer or chain?",
-     "level": 2,
-     "p": [
-      "See what you get, copy the setup, and ask to be listed."
-     ],
-     "list": [],
-     "links": [
-      [
-       "/partners#list-your-launchpad",
-       "List your launchpad"
-      ]
-     ],
      "qa": []
     },
     {

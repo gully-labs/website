@@ -40,10 +40,10 @@ test('one product, one word: home, /projects (tiles and map), both docs homes an
   // the header menus are inside the home page: only a product that is not live shows a chip there
   const home = await renderCorporate('<title>t</title>', { doc: { generatedAt: new Date().toISOString(), products: PRODUCTS.map((p) => ({ figures: [], ...p })), totals: [], events: [], issues: [] }, analytics: false })
   for (const p of PRODUCTS) {
-    const cards = [...home.matchAll(/<(a|button|div|li|article)\b[^>]*class="[^"]*pcard[^"]*"[\s\S]*?<\/\1>/g)].map((m) => m[0]).filter((c) => text(c).startsWith(p.name + ' '))
+    const cards = [...home.matchAll(/<(a|button|div|li|article)\b[^>]*class="[^"]*pcard[^"]*"[\s\S]*?<\/\1>/g)].map((m) => m[0]).filter((c) => c.includes(`<b>${p.name}</b>`))
     // the chip only: a product's own line may use the word "live" for something else
     for (const c of cards) say(p.registry, 'home', WORDS.find((w) => text(c.slice(c.indexOf('class="pc-f"') - 6)).startsWith(w)))
-    const row = [...home.matchAll(/<a href="[^"]*"[^>]*title="[^"]*"><span class="ib mark">[\s\S]*?<\/a>/g)].map((m) => text(m[0])).find((t) => t === p.name || t.startsWith(p.name + ' '))
+    const row = [...home.matchAll(/<a href="[^"]*"[^>]*title="[^"]*"><span class="ib mark">[\s\S]*?<\/a>/g)].map((m) => text(m[0])).find((t) => t === p.name || WORDS.some((w) => t === `${p.name} ${w}`))
     if (row) say(p.registry, 'menu', row.slice(p.name.length).trim() || 'Live')
   }
 
