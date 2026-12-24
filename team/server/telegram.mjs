@@ -9,6 +9,7 @@
 //   alerts    collected from the portal's own tables (cursor per kind, one row per member, kind and ref, so nothing is
 //             sent twice) into tg_outbox, then sent by the Bot API. No token = nothing is sent and Settings says
 //             "Not connected". A member can switch alerts off.
+//             The button opens the Mini App page (/tg?to=<page>), which signs the person in when needed and goes there.
 //   token     TEAM_TG_BOT_TOKEN (box .env), or the owner pastes it in Settings: written to DATA_DIR/secrets/tg-bot.key
 //             (mode 600), never shown or sent back again. The file wins.
 import crypto from 'node:crypto'
@@ -192,7 +193,7 @@ export async function send(db, now, token, base, fetchImpl = fetch) {
   let sent = 0
   let failed = 0
   for (const r of all(db, 'select o.*, m.tg_user_id from tg_outbox o join members m on m.id = o.member_id where o.sent_at is null and m.tg_user_id is not null and o.tries < 5 order by o.id limit 25')) {
-    const body = { chat_id: r.tg_user_id, text: r.text, disable_web_page_preview: true, ...(r.link ? { reply_markup: { inline_keyboard: [[{ text: 'Open in the team portal', web_app: { url: `${base}${r.link}` } }]] } } : {}) }
+    const body = { chat_id: r.tg_user_id, text: r.text, disable_web_page_preview: true, ...(r.link ? { reply_markup: { inline_keyboard: [[{ text: 'Open in the team portal', web_app: { url: `${base}/tg?to=${encodeURIComponent(r.link)}` } }]] } } : {}) }
     try {
       const res = await fetchImpl(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(8000) })
       const j = await res.json().catch(() => ({}))

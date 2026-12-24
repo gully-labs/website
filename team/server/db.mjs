@@ -287,6 +287,50 @@ create table if not exists settings (key text primary key, value text not null);
 create table if not exists event_keys (product text primary key, key_hash text not null, created_at integer not null);
 `
 
+// Team communication (chat.mjs, 2026-12-24). New tables only, with no foreign keys into the older ones, so the release
+// before this one runs on the same file unchanged (rollback). A member row that is ever deleted takes its words with it.
+const CHAT_SCHEMA = `
+create table if not exists chat_rooms (
+  id integer primary key,
+  kind text not null check (kind in ('team','direct','task')),
+  ref text not null,
+  a_id integer,
+  b_id integer,
+  task_id integer,
+  created_at integer not null,
+  unique (kind, ref)
+);
+create index if not exists chat_rooms_a on chat_rooms(a_id) where a_id is not null;
+create index if not exists chat_rooms_b on chat_rooms(b_id) where b_id is not null;
+create table if not exists chat_messages (
+  id integer primary key autoincrement,
+  room_id integer not null,
+  author_id integer not null,
+  nonce text not null,
+  reply_to integer,
+  task_id integer,
+  body text not null,
+  created_at integer not null,
+  edited_at integer,
+  deleted_at integer,
+  unique (author_id, nonce)
+);
+create index if not exists chat_messages_room on chat_messages(room_id, id);
+create index if not exists chat_messages_age on chat_messages(created_at);
+create table if not exists chat_mentions (message_id integer not null, member_id integer not null, primary key (message_id, member_id));
+create table if not exists chat_reads (member_id integer not null, room_id integer not null, last_read integer not null default 0, muted integer not null default 0, primary key (member_id, room_id));
+create table if not exists chat_events (id integer primary key autoincrement, at integer not null, kind text not null, room_id integer, message_id integer);
+create table if not exists announcements (id integer primary key autoincrement, author_id integer not null, title text not null, body text not null, created_at integer not null, deleted_at integer);
+create table if not exists announcement_reads (announcement_id integer not null, member_id integer not null, read_at integer not null, primary key (announcement_id, member_id));
+create trigger if not exists members_chat_delete after delete on members begin
+  delete from chat_mentions where member_id = old.id or message_id in (select id from chat_messages where author_id = old.id);
+  delete from chat_messages where author_id = old.id;
+  delete from chat_reads where member_id = old.id;
+  delete from announcement_reads where member_id = old.id or announcement_id in (select id from announcements where author_id = old.id);
+  delete from announcements where author_id = old.id;
+end;
+`
+
 export function openDb(file = ':memory:') {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true })
   const db = new DatabaseSync(file)
@@ -310,6 +354,7 @@ export function openDb(file = ':memory:') {
     // what proof it needs, and when an unfinished one closes. closed_as: 'missed' | 'off'; a closed task stays on record.
     ['tasks', 'routine_id', 'integer'], ['tasks', 'routine_key', 'text'], ['tasks', 'routine_day', 'text'], ['tasks', 'period', 'text'], ['tasks', 'close_at', 'integer'], ['tasks', 'closed_at', 'integer'], ['tasks', 'closed_as', 'text'],
     ['tasks', 'minutes', 'integer'], ['tasks', 'for_roles', 'text'], ['tasks', 'proof_need', 'text'], ['tasks', 'posts', 'integer not null default 0'], ['tasks', 'connection_at', 'integer'],
+    ['members', 'here_at', 'integer'], ['members', 'hide_online', 'integer not null default 0'], ['members', 'chat_alerts_off', 'text'],
     ['members', 'tg_user_id', 'text'], ['members', 'tg_username', 'text'], ['members', 'tg_linked_at', 'integer'], ['members', 'tg_alerts', 'integer not null default 1'],
   ]
   // 2026-12-21: points for on-chain tasks ('onchain'). SQLite cannot change a CHECK in place, so a database made
@@ -466,6 +511,7 @@ create table if not exists routines (
 create unique index if not exists tasks_routine_key on tasks(routine_key) where routine_key is not null;
 create index if not exists tasks_routine_day on tasks(routine_id, routine_day);
 create table if not exists x_spend (day text primary key, micros integer not null default 0, reads integer not null default 0, alerted integer not null default 0);`)
+  db.exec(CHAT_SCHEMA)
   // a database made before the short form (2026-12-22) has the table without its column
   if (!db.prepare('pragma table_info(applications)').all().some((r) => r.name === 'form')) db.exec('alter table applications add column form text')
   return db
