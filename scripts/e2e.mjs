@@ -50,7 +50,7 @@ const SHOTS = process.env.E2E_SHOTS || null
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true })
 const shot = async (page, name) => SHOTS && page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: false })
 
-/** Zayden's launcher: the floating button opens the panel, Escape closes it, Ctrl+K toggles it. */
+/** Zayden's launcher: the floating button opens the panel, Escape closes it; Ctrl+K opens the search, with Zayden as one row. */
 async function launcherWorks(page, label) {
   const fab = page.getByTestId('ask-fab')
   await fab.waitFor({ timeout: 10_000 })
@@ -61,15 +61,18 @@ async function launcherWorks(page, label) {
   await dlg.getByPlaceholder('How do gap alerts work?').waitFor({ timeout: 10_000 })
   await page.keyboard.press('Escape')
   await dlg.waitFor({ state: 'hidden' })
+  for (const key of ['Control+k', 'Meta+k']) {
+    await page.keyboard.press(key)
+    const find = page.locator('[data-testid="finder"], .gn-panel.open')
+    await find.waitFor({ timeout: 5_000 })
+    check(`${label}: ${key} opens the search, not Zayden`, (await find.isVisible()) && !(await dlg.isVisible()))
+    await page.keyboard.press('Escape')
+    await find.waitFor({ state: 'hidden', timeout: 5_000 })
+  }
   await page.keyboard.press('Control+k')
+  await page.locator('[data-ask], .gn-panel [data-gn-ask]').first().click()
   await dlg.waitFor({ timeout: 5_000 })
-  check(`${label}: Ctrl+K opens Zayden`, await dlg.isVisible())
-  await page.keyboard.press('Control+k')
-  await dlg.waitFor({ state: 'hidden', timeout: 5_000 })
-  check(`${label}: Ctrl+K again closes it`, true)
-  await page.keyboard.press('Meta+k')
-  await dlg.waitFor({ timeout: 5_000 })
-  check(`${label}: ⌘K opens Zayden`, await dlg.isVisible())
+  check(`${label}: the Ask Zayden row of the search opens the panel`, await dlg.isVisible())
   await page.keyboard.press('Escape')
   await dlg.waitFor({ state: 'hidden', timeout: 5_000 })
 }
@@ -696,7 +699,7 @@ await step('app pages', async () => {
     await page.waitForURL((u) => u.href.startsWith(href), { timeout: 15_000 }).catch(() => {})
     check(`app #${id}: leaves for ${href}`, page.url().startsWith(href) || stubbed.some((u) => u.startsWith(href)), `${page.url()} ${stubbed.slice(0, 2).join(' ')}`)
   }
-  // Zayden in the app: floating button and Ctrl+K; #ai opens the drawer over the Overview.
+  // Zayden in the app: floating button and the search; #ai opens the drawer over the Overview.
   await page.goto(BASE + '/app')
   await appNav.waitFor()
   await launcherWorks(page, 'app')
@@ -1822,7 +1825,7 @@ await step('docs design audit 3 g1', async () => {
     await page.goto(`${BASE}/docs/badges`)
     await page.locator('#docs-main h1').waitFor()
     const hdr = await page.evaluate(() => {
-      const hd = document.querySelector('header')
+      const hd = document.querySelector('header.gls-top')
       const ask = [...hd.querySelectorAll('button')].find((b) => /gully ai/i.test(b.textContent + (b.getAttribute('aria-label') ?? '')))
       const logo = [...hd.querySelectorAll('a img, a svg')].filter((e) => e.getBoundingClientRect().width > 0)
       const a = ask?.getBoundingClientRect()

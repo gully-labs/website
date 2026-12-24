@@ -30,7 +30,7 @@ export function GullyAiDocs() {
       slug="gully-ai"
       eyebrow="PRODUCTS · ZAYDEN"
       title="Zayden"
-      description="How Zayden answers questions about Gully Labs: its sources and citations, the live tools it reads, where it runs (site, ⌘K, docs, app, Telegram), its limits and what it logs."
+      description="How Zayden answers questions about Gully Labs: its sources and citations, the live tools it reads, where it runs (site, docs, app, Telegram), its limits and what it logs."
       lead="An assistant that answers questions about Gully Labs from our own docs and live data, cites where every fact came from, and says “I don’t know” when it does not."
       sections={sections}
     >
@@ -108,7 +108,7 @@ export function GullyAiDocs() {
               <Ext href="https://gullylabs.xyz/ask">gullylabs.xyz/ask</Ext>, the full page.
             </li>
             <li>
-              The launcher on the site and in these docs: the “Ask” button in the top bar, or <C>⌘K</C> (<C>Ctrl+K</C> on Windows and Linux).
+              The Ask Zayden button at the bottom right of the site, the app and these docs, or the Ask Zayden row in the search (<C>Ctrl K</C>, <C>⌘K</C> on a Mac).
             </li>
             <li>
               The app dashboard at <Ext href="https://app.gullylabs.xyz">app.gullylabs.xyz</Ext>, where a signed-in session unlocks the “my” tools for your active workspace.

@@ -49,16 +49,17 @@ export function docsPages() {
   return (pageItems = [...all.filter((x) => !x.deep), ...all.filter((x) => x.deep)])
 }
 
-/** Sidebar items (the same list feeds the phone menu and the palette). */
+/** Sidebar items (the same list feeds the phone menu and the palette): server/data/docs-nav.json, the one menu of the
+    docs home and of every other docs page (src/docs/DocsLayout.tsx), with the product docs from the registry. */
+const NAV = JSON.parse(readFileSync(new URL('./data/docs-nav.json', import.meta.url), 'utf8'))
 function items(map, on) {
+  const page = (p) => ({ label: p.label, icon: p.icon, href: `/${p.slug}`, on: on === (p.slug || 'home') })
   return [
-    { label: 'Start here', icon: 'rocket', href: '/', on: on === 'home' },
-    { group: 'Design system', icon: 'layers', open: on === 'ui-kit', children: [{ label: 'UI kit', icon: 'boxes', href: '/ui-kit', on: on === 'ui-kit' }] },
-    { group: 'Guides', icon: 'book-open', open: false, children: GUIDES.map(([href, icon, label]) => ({ label, icon, href })) },
-    { group: 'Product docs', icon: 'boxes', open: false, children: map.withDocs.map((r) => ({ label: r.name, mark: `${M}${r.mark?.dark ?? 'labs-mark-reversed.svg'}`, href: `${r.docs}/`, ext: true })) },
-    { label: 'Brand files', icon: 'download', href: 'https://gullylabs.xyz/downloads' },
-    { label: 'Status', icon: 'activity', href: 'https://status.gullylabs.xyz/', ext: true },
-    { label: 'Help', icon: 'life-buoy', href: 'https://gullylabs.xyz/ask', foot: true },
+    page(NAV.start),
+    ...NAV.groups.map((g) => ({ group: g.title, icon: g.icon, open: g.pages.some((p) => p.slug === on), children: g.pages.filter((p) => !p.hidden).map(page) })),
+    { group: NAV.products.title, icon: NAV.products.icon, open: false, children: map.withDocs.map((r) => ({ label: r.name, mark: `${M}${r.mark?.dark ?? 'labs-mark-reversed.svg'}`, href: `${r.docs}/`, ext: true })) },
+    ...NAV.end.map((l) => ({ ...l, ext: true })),
+    ...NAV.foot.map((l) => ({ ...l, ext: true, foot: true })),
   ]
 }
 
@@ -83,7 +84,7 @@ function shell(head, { on, crumb, list, body, analytics, boot }) {
   <button type="button" class="btn icon ghost phone-only" data-palette aria-label="Search">${ic('search')}</button>
   <a class="btn primary desk-only" href="https://app.gullylabs.xyz/" target="_blank" rel="noopener">${ic('arrow-up-right', 's16')}Open app</a>
 </header><main class="page" id="main">${body}</main>
-<footer class="dfoot"><img class="logo-d" src="${V2}assets/kit/mark-reversed.svg" alt="" width="21" height="20"><img class="logo-l" src="${V2}assets/kit/mark-color.svg" alt="" width="21" height="20"><span>© 2026 Gully Labs</span><a href="mailto:team@gullylabs.xyz">${ic('mail', 's16')}team@gullylabs.xyz</a><a href="https://gullylabs.xyz/projects">${ic('boxes', 's16')}All projects</a><a href="mailto:team@gullylabs.xyz?subject=Problem%20on%20docs.gullylabs.xyz">${ic('message-circle', 's16')}Report a problem</a><a href="https://gullylabs.xyz/terms">${ic('file-text', 's16')}Terms</a><a href="https://gullylabs.xyz/privacy">${ic('lock', 's16')}Privacy</a></footer>
+<footer class="dfoot"><img class="logo-d" src="${V2}assets/kit/mark-reversed.svg" alt="" width="21" height="20"><img class="logo-l" src="${V2}assets/kit/mark-color.svg" alt="" width="21" height="20"><span>© 2026 Gully Labs</span><a href="mailto:team@gullylabs.xyz">${ic('mail', 's16')}team@gullylabs.xyz</a><a href="https://gullylabs.xyz/projects">${ic('boxes', 's16')}All projects</a><a href="mailto:team@gullylabs.xyz?subject=Problem%20on%20docs.gullylabs.xyz">${ic('message-circle', 's16')}Report a problem</a><a href="https://gullylabs.xyz/terms">${ic('file-text', 's16')}Terms</a><a href="https://gullylabs.xyz/privacy">${ic('lock', 's16')}Privacy</a><a href="https://gullylabs.xyz/legal">${ic('scale', 's16')}Legal</a><a href="https://gullylabs.xyz/" aria-label="Powered by Gully Labs"><img class="logo-d" src="/brand/kit/powered-by-clear-white.svg" alt="Powered by Gully Labs" width="119" height="30"><img class="logo-l" src="/brand/kit/powered-by-clear-navy.svg" alt="" width="119" height="30"></a></footer>
 </div></div>
 <script type="application/json" id="docs-boot">${json(boot)}</script>
 <script src="${V2}assets/vendor/lucide-icons.js"></script><script src="${V2}gl.js"></script><script src="/docs-v2/docs-v2.js"></script>
@@ -94,7 +95,7 @@ const bootOf = (list, on) => ({
   on,
   tabs: [{ label: 'Start', icon: 'rocket', href: '/', on: on === 'home' }, { label: 'UI kit', icon: 'boxes', href: '/ui-kit', on: on === 'ui-kit' }, { label: 'Status', icon: 'activity', href: 'https://status.gullylabs.xyz/' }, { label: 'More', menu: true }],
   items: list,
-  palette: withPages(list.flatMap((x) => (x.group ? x.children.map((c) => ({ group: x.group, label: c.label, icon: c.icon, mark: c.mark, href: c.href, hint: c.ext ? host(c.href) : '' })) : [{ group: 'Docs', label: x.label, icon: x.icon, href: x.href }]))),
+  palette: withPages(list.flatMap((x) => (x.group ? x.children.map((c) => ({ group: x.group, label: c.label, icon: c.icon, mark: c.mark, href: c.href, hint: c.ext ? host(c.href) : '' })) : [{ group: 'Docs', label: x.label, icon: x.icon, href: x.href }]))).concat({ group: 'Ask', label: 'Ask Zayden', icon: 'sparkles', href: 'https://gullylabs.xyz/ask', hint: 'Ask a question', always: true }),
 })
 /** The menu's own rows first, then every page it does not already name. */
 const withPages = (rows) => [...rows, ...docsPages().filter((p) => !rows.some((r) => r.href === p.href))]

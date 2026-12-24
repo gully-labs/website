@@ -1,4 +1,4 @@
-/* Product brands that are not Gully Labs: HolderMaps (holdermaps.xyz) and Zayden (/ask, the ⌘K panel, the docs
+/* Product brands that are not Gully Labs: HolderMaps (holdermaps.xyz) and Zayden (/ask, the panel, the docs
    page, the app's AI view). The server half is server/product-brand.mjs. Keep the two in step.
 
    HolderMaps: its brand kit (Desktop/GULLY LABS GRAPHICS/HolderMaps/brand-kit), files copied byte-exact to

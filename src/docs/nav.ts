@@ -52,7 +52,7 @@ export const DOC_KEYWORDS: Partial<Record<DocSlug, string[]>> = {
   analytics: ['umami', 'web3', 'wallets', 'funnel', 'events'],
   'gully-security': ['scan', 'audit', 'contract', 'monitor', 'vulnerability'],
   'gully-score': ['score', 'rating', 'token score'],
-  'gully-ai': ['ask', 'assistant', 'chat', 'ai', 'claude', 'citations', 'search', 'cmd k'],
+  'gully-ai': ['ask', 'assistant', 'chat', 'ai', 'claude', 'citations'],
   telegram: ['bot', 'gullylabsbot', 'mini app', 'alerts', 'mute', 'news channel', 'commands', 'groups'],
   'telegram-mini-app': ['mini app', 'webapp', 'initdata', 'tma', 'api/tg', 'gullylabsbot', 'theme', 'holders'],
   'news-gate': ['gullylabsnews', 'news channel', 'follow', 'join', 'gate', 'mute', 'membership'],

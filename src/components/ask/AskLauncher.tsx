@@ -9,16 +9,14 @@ import { ASK_CLOSE_EVENT, ASK_OPEN_EVENT } from './openAsk'
 // The panel (and its code) loads the first time it is opened.
 const AskPanel = lazy(() => import('./AskPanel').then((m) => ({ default: m.AskPanel })))
 
-const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
-
 /* "Zayden": opens Ask as a side panel on wide screens and a sheet on phones.
      variant "header"   a button in a header (the docs).
      variant "floating" a pill fixed at the bottom right (the main site, in its dock beside Back to top;
                         the app shell). It sits under the toasts (offset 76 px, 72 px on phones) and
                         fades in, no movement, so it reads the same under reduced motion.
-   Every variant also opens on ⌘K / Ctrl+K (pressed again, or Escape, it closes) and on openAsk() (a
-   window event, for links elsewhere on the page). `hideButton` keeps the shortcut but draws no button
-   (a page that already is the chat). Hidden entirely while the server says Ask is not configured. */
+   Every variant also opens on openAsk() (a window event: the Ask Zayden row of the search, links elsewhere on the
+   page); Escape closes it. Ctrl K is the search on every page, never this panel (UX audit Dec 24, L33). `hideButton`
+   keeps openAsk() but draws no button (a page that already is the chat). Hidden entirely while the server says Ask is not configured. */
 export function AskLauncher({ variant = 'header', hideButton = false }: { variant?: 'header' | 'floating'; hideButton?: boolean }) {
   // null while Zayden's status is read: the button then holds its place unseen, so the dock and the header never
   // shift when it appears (CLS, 2026-12-06). False = not switched on here: nothing is drawn.
@@ -38,22 +36,14 @@ export function AskLauncher({ variant = 'header', hideButton = false }: { varian
     }
   }, [])
 
-  // ⌘K / Ctrl+K toggles the panel from anywhere on the page; openAsk() opens it.
+  // openAsk() opens the panel from anywhere on the page.
   useEffect(() => {
     if (!on) return
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        setOpen((o) => !o)
-      }
-    }
     const onOpen = () => setOpen(true)
     const onClose = () => setOpen(false)
-    document.addEventListener('keydown', onKey)
     window.addEventListener(ASK_OPEN_EVENT, onOpen)
     window.addEventListener(ASK_CLOSE_EVENT, onClose)
     return () => {
-      document.removeEventListener('keydown', onKey)
       window.removeEventListener(ASK_OPEN_EVENT, onOpen)
       window.removeEventListener(ASK_CLOSE_EVENT, onClose)
     }
@@ -92,7 +82,6 @@ export function AskLauncher({ variant = 'header', hideButton = false }: { varian
   if (on === false) return null
   const hold = on === null
   const held = hold ? { 'aria-hidden': true, tabIndex: -1, style: { visibility: 'hidden' as const } } : {}
-  const shortcut = isMac() ? '⌘K' : 'Ctrl+K'
   return (
     <>
       {!hideButton &&
@@ -103,9 +92,8 @@ export function AskLauncher({ variant = 'header', hideButton = false }: { varian
             onClick={() => setOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={open}
-            aria-keyshortcuts="Meta+K Control+K"
-            aria-label={`Ask Zayden (${shortcut})`}
-            title={`Ask Zayden · ${shortcut}`}
+            aria-label="Ask Zayden"
+            title="Ask Zayden"
             data-testid="ask-fab"
             {...held}
             data-product-brand="gullyai"
@@ -113,7 +101,6 @@ export function AskLauncher({ variant = 'header', hideButton = false }: { varian
           >
             <ProductMark product="gullyai" size={32} decorative className="rounded-full" />
             <span className="max-[1439px]:hidden">Ask Zayden</span>
-            <kbd className="rounded-[4px] border border-line-strong px-[5px] font-mono text-[11px] leading-[18px] text-faint max-[1439px]:hidden">{shortcut}</kbd>
           </button>
         ) : (
           <button
@@ -122,9 +109,8 @@ export function AskLauncher({ variant = 'header', hideButton = false }: { varian
             onClick={() => setOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={open}
-            aria-keyshortcuts="Meta+K Control+K"
-            title={`Ask Zayden · ${shortcut}`}
-            aria-label={`Ask Zayden (${shortcut})`}
+            title="Ask Zayden"
+            aria-label="Ask Zayden"
             data-testid="ask-launcher"
             {...held}
             data-product-brand="gullyai"
@@ -151,7 +137,6 @@ export function AskLauncher({ variant = 'header', hideButton = false }: { varian
               <div className="flex items-center justify-between gap-3">
                 <h2 id="ask-gully-title" className="m-0 flex items-center gap-2 text-[16px] leading-none font-bold">
                   <GullyAiLogo height={40} className="-ml-2" />
-                  <kbd className="ml-1 rounded-[4px] border border-line-strong px-[5px] font-mono text-[11px] leading-[18px] font-normal text-faint normal-case max-[699px]:hidden">{shortcut}</kbd>
                 </h2>
                 <button type="button" onClick={() => setOpen(false)} aria-label="Close Zayden" className="grid size-11 place-items-center rounded-btn border border-line text-ink-2 transition-colors hover:border-line-hover">
                   <X size={18} aria-hidden />

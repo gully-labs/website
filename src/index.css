@@ -146,7 +146,7 @@
 
 /* Product brands (src/brand/products.ts, server/product-brand.mjs). holdermaps.xyz sets [data-product-brand] on <html>
    so the page behind the layout (overscroll, the body) is the HolderMaps kit ink; its palette proper is
-   src/holdermaps/hm.css (.hm on the layout). Zayden sets it on its own surfaces (the /ask page, the ⌘K panel, the
+   src/holdermaps/hm.css (.hm on the layout). Zayden sets it on its own surfaces (the /ask page, the panel, the
    docs page, the app's AI view): inside that scope the page tokens above and the console tokens (src/console/console.css
    --gl-*) take its kit colours, sampled from its logo; the rest are tints between those samples. Contrast: dim and
    faint are >= 4.5:1 on every surface of their scope. */

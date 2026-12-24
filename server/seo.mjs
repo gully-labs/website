@@ -198,7 +198,7 @@ const DOCS_PAGES = {
   '/holder-map': ['Holder Map · Gully Labs docs', 'How the Holder Map works: data sources per chain, clusters and hidden links, the launch health score part by part, live mode, alerts, the API and the honesty rules.'],
   '/holder-map-integrate': ['Integrate the Holder Map · Gully Labs docs', 'Put the Holder Map on a launchpad or any site: the one-tag embed, the framed page, the public JSON API and share card, and how to get a launchpad listed.'],
   '/gully-score': ['Gully Score methodology · Gully Labs docs', 'How the Gully Score is worked out: every component, its weight and source, what happens when data is missing, the badge and widget, and why nobody can pay to change a score.'],
-  '/gully-ai': ['Zayden · Gully Labs docs', 'How Zayden answers questions about Gully Labs: its sources and citations, the live tools it reads, where it runs (site, ⌘K, docs, app, Telegram), its limits and what it logs.'],
+  '/gully-ai': ['Zayden · Gully Labs docs', 'How Zayden answers questions about Gully Labs: its sources and citations, the live tools it reads, where it runs (site, docs, app, Telegram), its limits and what it logs.'],
   '/telegram': ['Telegram bot and Mini App · Gully Labs docs', 'The @GullyLabsBot Telegram bot and its Mini App: commands, menus, gap and launch alerts with Mute, connecting a chat from the app, the @GullyLabsNews channel requirement, groups and announcements.'],
   '/chain-kit': ['Chain Kit · Gully Labs docs', 'Chain Kit: a branded block explorer for your EVM chain, built on our own Gully Explorer and operated by Gully Labs. What is planned, how to join the waitlist, and its status.'],
   '/swaps': ['Swaps · Gully Labs docs', 'How swaps work on Gully Labs stock pages: every swap is routed by RouterHouse on Robinhood Chain, BNB Chain and Solana, with its fair-price check, the region check (GET /api/geo), fees, and why your wallet signs everything.'],
@@ -408,8 +408,8 @@ function pageMetaFor(host, pathname) {
   }
   if (host.startsWith('docs.')) {
     const m = DOCS_PAGES[p]
-    if (m) return { title: m[0], description: m[1], canonical: DOCS + (p === '/' ? '/' : p), found: true, image: p === '/gully-ai' ? GULLYAI_OG : `${SITE}/social/og-docs.png`, ...(p === '/gully-ai' ? { brand: GULLYAI_BRAND } : {}) }
-    return { title: 'Not found · Gully Labs docs', description: DOCS_PAGES['/'][1], canonical: null, found: false }
+    if (m) return { title: m[0], description: m[1], canonical: DOCS + (p === '/' ? '/' : p), hub: true, found: true, image: p === '/gully-ai' ? GULLYAI_OG : `${SITE}/social/og-docs.png`, ...(p === '/gully-ai' ? { brand: GULLYAI_BRAND } : {}) }
+    return { title: 'Not found · Gully Labs docs', description: DOCS_PAGES['/'][1], canonical: null, hub: true, found: false }
   }
   // The Gully Labs App.
   if (isAppHost(host) && /^\/create-chain\/orders(\/|$)/.test(p)) return { title: 'Your chain order · Gully Labs', description: 'The status of your chain order.', canonical: null, noindex: true, found: true, image: `${SITE}/social/og-developers.png` }
@@ -552,7 +552,7 @@ export function headTags(meta) {
   return `<title>${t}</title><meta name="description" content="${d}">${meta.noindex ? '<meta name="robots" content="noindex">' : ''}${meta.canonical ? `<link rel="canonical" href="${esc(meta.canonical)}"><meta property="og:url" content="${esc(meta.canonical)}">` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="Gully Labs"><meta property="og:title" content="${t}"><meta property="og:description" content="${d}"><meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@Gully_Labs"><meta name="twitter:image" content="${img}"><meta name="twitter:title" content="${t}"><meta name="twitter:description" content="${d}"><meta name="theme-color" content="#06080D"><link rel="icon" type="image/svg+xml" href="/brand/kit/mark-color.svg"><link rel="icon" type="image/png" sizes="32x32" href="/brand/kit/icon/icon-32.png"><link rel="apple-touch-icon" href="/brand/kit/icon/icon-180.png"><link rel="manifest" href="/manifest.json">${[meta.ld ?? []].flat().map((ld) => `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`).join('')}`
 }
 
-/* The Gully Labs App on the shared kit (public/gully-v2, byte-identical): its tokens, its fonts and its theme before the
+/* The Gully Labs App and the docs on the shared kit (public/gully-v2, byte-identical): its tokens, its fonts and its theme before the
    first paint, and its shell after the app's own CSS. The older faces the other hosts preload are not fetched there. */
 const KIT_FONTS = ['inter-latin-wght-normal', 'jetbrains-mono-latin-wght-normal'].map((f) => `<link rel="preload" href="/gully-v2/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin />`).join('')
 function hubHead(html) {
