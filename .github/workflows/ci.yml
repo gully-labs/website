@@ -46,10 +46,14 @@ jobs:
       - name: lint
         run: npm run lint
       - name: build
+        if: ${{ !cancelled() }}
         run: npm run build
       - name: names and links match the registry snapshot
+        if: ${{ !cancelled() }}
         run: npm run test:stack
       - name: brand and wording rules
+        if: ${{ !cancelled() }}
         run: node --test scripts/test-no-retired-hosts.mjs scripts/test-no-testnet.mjs scripts/test-audit-wording.mjs scripts/test-product-brands.mjs scripts/test-tendra-brand.mjs scripts/test-brand-kit.mjs scripts/test-retired-stable.mjs
       - name: unit tests
+        if: ${{ !cancelled() }}
         run: node --test scripts/test-redact.mjs scripts/test-time.mjs scripts/test-swap-math.mjs scripts/test-gl-tokens.mjs scripts/test-token-logos.mjs scripts/test-chart-kit.mjs scripts/test-dockerfile-copies.mjs scripts/test-openapi.mjs
