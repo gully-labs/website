@@ -303,6 +303,7 @@ export function ChainOrderPage() {
 
   useEffect(() => {
     document.title = 'Your chain order · Gully Labs'
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- load() sets state only after the server answered
     void load()
   }, [load])
   const awaiting = order?.status === 'awaiting_payment'

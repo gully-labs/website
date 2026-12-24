@@ -117,7 +117,7 @@ export function useHistory(chain: string | null, ticker: string | null): Load<Hi
     // Re-read every minute so the chart picks up each new five-minute reading; the state only
     // changes when a reading was added, and a failed re-read keeps the last good one.
     const tick = () =>
-      fetch(`/api/tracker/history?chain=${encodeURIComponent(chain)}&ticker=${encodeURIComponent(ticker)}`)
+      fetch(`/api/tracker/history?chain=${encodeURIComponent(chain)}&ticker=${encodeURIComponent(ticker)}`, { signal: AbortSignal.timeout(12_000) })
         .then((r) => (r.ok ? (r.json() as Promise<{ points: HistoryPoint[] }>) : Promise.reject(new Error(String(r.status)))))
         .then(
           (d) =>

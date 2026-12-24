@@ -513,6 +513,7 @@ export function CreateChainPage() {
   }, [d.tier, d.addons])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the field shows "checking" while the server is asked
     if (!d.chainId) return setId({ state: '' })
     setId({ state: 'checking' })
     const t = setTimeout(() => {

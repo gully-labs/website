@@ -103,11 +103,11 @@ export function EChart({ option, height, label, renderer = 'svg', replaceMerge =
     }
   }, [attempt])
 
-  // Draw once the box is (mostly) on screen; after that it stays drawn and live.
+  // Draw as soon as any of the box is on screen (a chart peeking in at the bottom must not say "Loading" for ever); after that it stays drawn and live.
   useEffect(() => {
     const node = box.current
     if (seen || !node) return
-    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setSeen(true), { threshold: 0.2 })
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setSeen(true), { threshold: 0.01 })
     io.observe(node)
     return () => io.disconnect()
   }, [seen])

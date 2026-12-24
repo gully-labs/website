@@ -88,10 +88,12 @@ const mainRoutes = [
       // The product list moved to /projects (owner, 2026-11-20); the server answers /products with a 301 first.
       { path: '/products', element: <GoTo url="/projects" /> },
       { path: '/products/:key', lazy: () => import('./pages/products/ProductPage').then((m) => ({ Component: m.ProductPage })) },
-      // Our own projects with live numbers, what the code integrates with, and the partner page with its two forms.
+      // Our own projects with live numbers, what the code integrates with, and the partner programme on Zayden's site.
       { path: '/ecosystem', lazy: () => import('./pages/Ecosystem').then((m) => ({ Component: m.Ecosystem })) },
       { path: '/gully-id', lazy: () => import('./pages/GullyId').then((m) => ({ Component: m.GullyId })) },
-      { path: '/partners', lazy: () => import('./pages/Partners').then((m) => ({ Component: m.Partners })) },
+      // The server answers both with a 301 first (server/hosts.mjs movedPageUrl); these are for clicks inside the app.
+      { path: '/partners', element: <GoTo url="https://askzayden.xyz/partners" /> },
+      { path: '/contact', element: <Navigate to="/services#contact" replace /> },
       // Gully Security: the product page, the published reports and one report (noindex unless its owner opts in).
       // Once gullysecurity.xyz is Security's home (SECURITY_PRIMARY), MainSecurityPage leaves for it.
       { path: '/security', element: <MainSecurityPage><SecurityRoute /></MainSecurityPage> },

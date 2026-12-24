@@ -152,23 +152,23 @@
    }
   },
   "rpc": {
-   "name": "Gully RPC",
-   "kit": "Gully RPC brand kit",
+   "name": "Railhaus",
+   "kit": "Railhaus kit (gully-rpc branding/railhaus, frozen): app icon and horizontal lockup for dark pages",
    "ownKit": true,
    "icon": {
-    "src": "/brand/hub/icons/rpc.png",
-    "source": "Desktop/GULLY LABS GRAPHICS/GullyRPC/brand-kit/icon/gullyrpc-icon-192.png",
-    "sha256": "b683fff13eefbbbe7c58c8410b1767731cb2c079af8ab289f30499dabc2d11e4",
-    "w": 192,
-    "h": 192,
+    "src": "/brand/hub/icons/railhaus.svg",
+    "source": "Desktop/PROJECTS/gully-rpc/branding/railhaus/icon/app-icon.svg",
+    "sha256": "291e84d928a443b9fab00133e87f0ffedda28694f826480b9b1d7d894abcd1cb",
+    "w": 1024,
+    "h": 1024,
     "ground": true
    },
    "logo": {
-    "src": "/brand/products/gullyrpc-logo-transparent.png",
-    "source": "Desktop/GULLY LABS GRAPHICS/GullyRPC/brand-kit/logo/gullyrpc-logo-transparent.png",
-    "sha256": "3882a296f67b03a12f7dec614f7f67596173de41a527e69e3229b9275df8ee7f",
-    "w": 860,
-    "h": 247
+    "src": "/brand/products/railhaus-lockup-on-dark.svg",
+    "source": "Desktop/PROJECTS/gully-rpc/branding/railhaus/logo/lockup-horizontal-on-dark.svg",
+    "sha256": "acffb10a4045476a96c90b730f4bfe4be059d75ea2d02be94c53bd3c984e31b1",
+    "w": 888,
+    "h": 192
    }
   },
   "holdermaps": {
@@ -826,10 +826,6 @@
   "/ecosystem": [
    "Ecosystem: projects and integrations · Gully Labs",
    "Every Gully Labs project with its own live numbers, the third-party services the code integrates with, and the launchpads on the Holder Map."
-  ],
-  "/partners": [
-   "Partners: Holder Map, SDK and webhooks · Gully Labs",
-   "What launchpads, wallets, explorers and chains get from Gully Labs: the embeddable Holder Map, the Gully Score badge, the SDK and launch webhooks."
   ],
   "/gully-id": [
    "Oriden: the Gully Labs sign-in service · Gully Labs",
@@ -2875,7 +2871,7 @@
     "key": "rpc",
     "name": "Railhaus",
     "line": "One API key for Ethereum, Base, BNB Chain and more.",
-    "icon": "/brand/hub/icons/rpc.png",
+    "icon": "/brand/hub/icons/railhaus.svg",
     "label": "Live",
     "fact": "One key, every network",
     "href": "/products/rpc"
@@ -3365,44 +3361,6 @@
       [
        "https://umami.is/",
        "Umami (Analytics): The open-source engine under Gully Analytics (our fork)."
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/partners": {
-   "h1": "Build on the Holder Map",
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "For launchpads, wallets, explorers and chains: show who holds a token and check every new launch. Items not open yet are marked Soon."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Set up in minutes",
-     "level": 2,
-     "p": [
-      "Copy, replace the 0x… with your token, done. These are the snippets from the docs."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Get listed, get mapped",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "https://t.me/GullyLabsBot?start=partners",
-       "Chat on Telegram (opens in a new tab)"
       ]
      ],
      "qa": []

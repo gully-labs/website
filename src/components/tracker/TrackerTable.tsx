@@ -8,6 +8,7 @@ import { C, alpha } from '../charts/chartPresets'
 import { NewTabMark } from '../LayoutLinks'
 import { newTab } from '../LayoutNav'
 import { HoldersChip } from '../holders/HoldersChip'
+import { btnOutline } from '../ui'
 
 type SortKey = 'ticker' | 'gap' | 'absgap' | 'onchain' | 'liquidity' | 'volume'
 type Filter = 'all' | 'flagged' | 'in-line' | 'thin'
@@ -201,8 +202,15 @@ export function TrackerTable({ rows, selected, onSelect, now }: { rows: TrackerR
             })}
           </tbody>
         </table>
-        {!shown.length && <p className="m-0 px-5 py-8 text-center font-mono text-[12px] text-faint">Nothing matches.</p>}
       </div>
+      {!shown.length && (
+        <div className="flex flex-wrap items-center justify-center gap-3 px-5 py-6 text-[14px] text-muted" role="status">
+          <span>{q.trim() ? `No stock here matches “${q.trim()}”.` : 'No stock is in this group right now.'}</span>
+          <button type="button" className={`${btnOutline} min-h-11 px-4 text-[14px]`} onClick={() => { setQ(''); setFilter('all') }}>
+            {q.trim() ? 'Clear search' : 'Show all'}
+          </button>
+        </div>
+      )}
 
       {/* Phone cards */}
       <ul className="m-0 hidden list-none flex-col gap-2 p-0 max-[859px]:flex">

@@ -256,7 +256,7 @@ await step('tracker', async () => {
   await link.waitFor()
   check('tracker: search finds NVDA', await link.isVisible())
   await search.fill('zzzzqq')
-  check('tracker: a search with no match says so', (await page.getByText('Nothing matches.').count()) > 0)
+  check('tracker: a search with no match says so', (await page.getByText('No stock here matches').count()) > 0)
   await search.fill('nvda')
   await link.click()
   await page.waitForURL(/\/tracker\/robinhood\/NVDA$/)
@@ -2924,18 +2924,12 @@ await step('ecosystem and partners', async () => {
 
     const ctx2 = await newContext({ width, mobile: width < 600 })
     const p2 = await ctx2.newPage()
-    const w2 = watch(p2, `/partners ${width}`)
-    await p2.goto(BASE + '/partners')
-    await p2.locator('[data-benefit]').first().waitFor()
-    const wlText = await p2.locator('[data-benefit="whitelabel"]').innerText()
-    check(`/partners ${width}: seven benefits, white-label is live`, (await p2.locator('[data-benefit]').count()) === 7 && !/not live yet/i.test(wlText) && /\blive\b/i.test(wlText), wlText)
-    await p2.getByRole('group', { name: 'I run a' }).getByRole('button', { name: 'CHAINS' }).click()
-    check(`/partners ${width}: choosing chains puts Chain Kit or Gully Pay first`, /CHAIN KIT|GULLY PAY|HOLDER MAP/i.test((await p2.locator('[data-benefit]').first().innerText())))
-    await p2.getByRole('group', { name: 'Snippet' }).getByRole('button', { name: 'SDK' }).click()
-    check(`/partners ${width}: the SDK snippet shows the package`, (await p2.getByText('@gullylabs/tracker').count()) >= 1)
+    const w2 = watch(p2, `/ecosystem form ${width}`)
+    await p2.goto(BASE + '/ecosystem#list-your-launchpad')
+    await p2.locator('#f-name').waitFor()
     // Form A: nothing is sent while invalid; the honeypot is out of sight; a valid one is stored for review.
     await p2.getByRole('button', { name: 'Submit for review' }).click()
-    check(`/partners ${width}: an empty launchpad form shows errors and sends nothing`, (await p2.getByRole('alert').count()) >= 4)
+    check(`/ecosystem form ${width}: an empty launchpad form shows errors and sends nothing`, (await p2.getByRole('alert').count()) >= 4)
     await p2.locator('#f-name').fill(`E2E Pad ${width}`)
     await p2.locator('#f-url').fill('https://e2e-pad.xyz')
     await p2.locator('#f-contact').fill('@e2epad_bot')
@@ -2948,17 +2942,9 @@ await step('ecosystem and partners', async () => {
     await p2.getByRole('button', { name: 'Submit for review' }).click()
     await p2.getByText(/Received\. We read every submission/).waitFor()
     const listed = { data: await (await fetch(`${BASE}/api/admin/ecosystem/submissions`, { headers: { authorization: `Bearer ${admin}` } })).json() }
-    check(`/partners ${width}: the submission is stored pending and nothing is listed`, listed.data.submissions.some((s) => s.name === `E2E Pad ${width}` && s.status === 'pending'))
-    // Form B: the Holder Map route opens the map.
-    await p2.getByRole('group', { name: 'Chain of the token' }).getByRole('button', { name: 'Robinhood Chain' }).click()
-    await p2.locator('#f-token').fill(E2E_LAUNCH_TOKEN)
-    await p2.getByRole('button', { name: 'Open the Holder Map' }).click()
-    await p2.waitForURL(new RegExp(`/holders/robinhood/${E2E_LAUNCH_TOKEN}$`))
-    check(`/partners ${width}: the token form opens the Holder Map`, true)
-    await p2.goBack()
-    await p2.locator('[data-benefit]').first().waitFor()
-    await noHorizontalScroll(p2, `/partners ${width}`)
-    await designAudit(p2, `/partners ${width}`)
+    check(`/ecosystem form ${width}: the submission is stored pending and nothing is listed`, listed.data.submissions.some((s) => s.name === `E2E Pad ${width}` && s.status === 'pending'))
+    await noHorizontalScroll(p2, `/ecosystem form ${width}`)
+    await designAudit(p2, `/ecosystem form ${width}`)
     await w2.verify([/ERR_BLOCKED_BY_CLIENT/i])
     await ctx2.close()
   }
@@ -3237,7 +3223,7 @@ await step('design audit 3 group 3: narrow-width fixes (D5 D6 D7 D10 D15 D16 D19
     await noHorizontalScroll(page, 'da3-g3 /analytics')
     const srcBtn = page.locator('a[href*="gully-labs/umami"]')
     check(`da3-g3 analytics ${width}: the Source button stays inside the viewport`, (await srcBtn.count()) === 1 && (await srcBtn.evaluate((e) => e.getBoundingClientRect().right <= window.innerWidth && e.scrollWidth <= e.clientWidth + 1)))
-    for (const route of ['/services', '/pricing', '/partners', '/ecosystem', '/about', '/status', '/']) {
+    for (const route of ['/services', '/pricing', '/ecosystem', '/about', '/status', '/']) {
       await visit(route)
       await noHorizontalScroll(page, `da3-g3 ${route}`)
       const cut = await unclipped('h1, h2, h3, [data-project] dd, [data-project] dt, section[aria-label="Services"] li, section[aria-label="Services"] span, dl dd, dl dt')
@@ -3249,12 +3235,6 @@ await step('design audit 3 group 3: narrow-width fixes (D5 D6 D7 D10 D15 D16 D19
     await visit('/pricing')
     const h1 = await page.locator('h1').first().evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= window.innerWidth)
     check(`da3-g3 pricing ${width}: the title stays inside the gutter`, h1)
-    await visit('/partners')
-    const notLive = page.locator('[data-benefit="chainkit"]')
-    check(`da3-g3 partners ${width}: Chain Kit card no longer says Built on Blockscout (Chain Kit runs Gully Explorer)`, (await notLive.getByText(/Blockscout/).count()) === 0)
-    const tgP = page.locator('a[href="https://t.me/GullyLabsBot?start=partners"]')
-    check(`da3-g3 partners ${width}: a Chat on Telegram button`, (await tgP.count()) === 1 && (await tgP.evaluate((e) => e.getBoundingClientRect().height >= 44)))
-    check(`da3-g3 partners ${width}: chain chips carry logos`, (await page.locator('[aria-label="Chains on the Holder Map"] img').count()) >= 3)
     await visit('/about')
     check(`da3-g3 about ${width}: venue names are logo chips`, (await page.locator('section[aria-label="Gully Labs in numbers"] img').count()) >= 3)
     await visit('/status')
@@ -3344,7 +3324,7 @@ await step('design audit 4', async () => {
     await w.verify([/ERR_BLOCKED_BY_CLIENT/i])
     await ctx.close()
   }
-  // Phone tap targets and fits (D4-10 on /ecosystem, D4-18 on /partners).
+  // Phone tap targets and fits (D4-10 on /ecosystem).
   for (const width of [390, 320]) {
     const ctx = await newContext({ width, height: 844, mobile: true })
     const page = await ctx.newPage()
@@ -3353,11 +3333,7 @@ await step('design audit 4', async () => {
     const sum = page.locator('details summary').first()
     await sum.waitFor()
     check(`da4 /ecosystem ${width}: "How we verified this" is a 44 px target`, ((await sum.boundingBox())?.height ?? 0) >= 43.5)
-    await page.goto(BASE + '/partners')
-    const seg = page.locator('[role="group"][aria-label="I run a"]')
-    await seg.waitFor()
-    if (width === 390) check('da4 /partners 390: the audience switch fits without scrolling', await seg.evaluate((e) => e.scrollWidth <= e.clientWidth + 1))
-    await noHorizontalScroll(page, `da4 /partners ${width}`)
+    await noHorizontalScroll(page, `da4 /ecosystem ${width}`)
     await w.verify([/ERR_BLOCKED_BY_CLIENT/i])
     await ctx.close()
   }

@@ -183,7 +183,7 @@ export function PricingSwitch({ plans }: { plans: PlansState }) {
               ) : (
                 <div className="flex min-h-[200px] items-center justify-center rounded-card border border-line bg-surface px-4 font-mono text-[12px] text-faint">
                   {plans.k === 'error' ? (
-                    <span className="text-error">The plans could not be read: {plans.message}</span>
+                    <span className="text-error">The prices did not load. Check your connection and try again.</span>
                   ) : (
                     <span className="inline-flex items-center gap-2">
                       <Loader2 aria-hidden size={14} className="animate-spin" /> Reading the plans…

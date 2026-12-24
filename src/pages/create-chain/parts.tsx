@@ -37,6 +37,7 @@ export function GullyIdChip() {
   const [busy, setBusy] = useState(false)
   const [host, setHost] = useState<Element | null>(null)
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the header exists only after the first paint
     setHost(document.querySelector('header.nav .navr'))
   }, [])
   if (!host || state === null) return null
