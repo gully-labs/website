@@ -17,7 +17,7 @@ test('signed out, the app renders the public Overview beside the sign-in card (O
   const out = dev.slice(dev.indexOf("session.state === 'out' &&"), dev.indexOf("session.state === 'error'"))
   assert.ok(out.includes('<PublicOverview />') && out.includes('<SignedOut '), 'both on the signed-out page')
   assert.ok(out.includes('data-testid="signed-out-home"'))
-  assert.ok(dev.includes('data-testid="signed-out"') && dev.includes('data-testid="connect-wallet"') && dev.includes('<GullyIdButton onClick={gully}'), 'the sign-in card keeps its ids')
+  assert.ok(dev.includes('data-testid="signed-out"') && dev.includes('data-testid="connect-wallet"') && dev.includes('<GullyIdButton onClick={() => gully()}'), 'the sign-in card keeps its ids')
   assert.ok(dev.includes('order-first min-[1000px]:order-last'), 'phones: the sign-in card first; wide screens: the overview first, the card at the side')
 })
 

@@ -12,23 +12,33 @@ export const ORIDEN_URL = 'https://oriden.xyz'
 export const GULLY_ID_CLIENT_ID = 'gully-labs'
 /** SDK channel (gully-id spec: /sdk/v1.js), then the legacy URL. */
 export const GULLY_ID_SDK_PATHS = ['/sdk/v1.js', '/sdk.js']
+/** Create account: the first version with signIn({ create: true }) (gully-id #350). Where it is not served yet the paths
+    above load, which open the sign-in page: it has the create button too. */
+export const GULLY_ID_CREATE_SDK_PATHS = ['/sdk/v1.17.0.js', ...GULLY_ID_SDK_PATHS]
 /** The official buttons, byte-identical to the Oriden kit: white on the dark theme, purple on the light one. `?v=` = the
     file's hash, so a new kit is seen at once. */
 export const GULLY_ID_BUTTON_SRC = { dark: '/brand/oriden/sign-in-with-oriden-light-m.svg?v=5f133615fff4', light: '/brand/oriden/sign-in-with-oriden-dark-m.svg?v=78ad706d206f' }
 
 type GullyClient = {
-  signIn(o?: { mode?: 'popup' | 'redirect' | 'passkey' }): Promise<{ accessToken: string }>
+  signIn(o?: { mode?: 'popup' | 'redirect' | 'passkey'; create?: boolean }): Promise<{ accessToken: string }>
   handleRedirect(): Promise<{ accessToken: string } | null>
 }
 type GullySdk = { init(o: { clientId: string; issuer?: string }): GullyClient; version?: string }
 
-let client: Promise<GullyClient> | null = null
+const clients: { signIn?: Promise<GullyClient>; create?: Promise<GullyClient> } = {}
 
-function gullyClient(): Promise<GullyClient> {
-  if (client) return client
-  client = new Promise<GullyClient>((resolve, reject) => {
+/** signIn({ create: true }) came with 1.17.0. */
+export const hasCreate = (version = '') => Number(version.split('.')[0]) > 1 || Number(version.split('.')[1]) >= 17
+
+function gullyClient(create = false): Promise<GullyClient> {
+  const kind = create ? 'create' : 'signIn'
+  const known = clients[kind]
+  if (known) return known
+  const made = new Promise<GullyClient>((resolve, reject) => {
     const w = window as unknown as { GullyID?: GullySdk }
     const ready = () => (w.GullyID ? resolve(w.GullyID.init({ clientId: GULLY_ID_CLIENT_ID, issuer: GULLY_ID_URL })) : reject(new Error('Oriden did not load. Try again.')))
+    // Someone pressed Sign in first, then Create account: the older SDK on the page does not know `create`, so it makes room.
+    if (create && w.GullyID && !hasCreate(w.GullyID.version)) delete w.GullyID
     if (w.GullyID) return ready()
     // The stable 1.x channel first, then the legacy /sdk.js (1.2.0).
     const load = (paths: string[]) => {
@@ -39,18 +49,20 @@ function gullyClient(): Promise<GullyClient> {
       s.onerror = () => (paths.length > 1 ? load(paths.slice(1)) : reject(new Error('Oriden is unreachable right now. Try again, or connect a wallet.')))
       document.head.appendChild(s)
     }
-    load(GULLY_ID_SDK_PATHS)
+    load(create ? GULLY_ID_CREATE_SDK_PATHS : GULLY_ID_SDK_PATHS)
   }).catch((e) => {
-    client = null
+    delete clients[kind]
     throw e
   })
-  return client
+  clients[kind] = made
+  return made
 }
 
-/** Popup sign-in on gullyid.xyz; resolves the access token (only this goes to our server). */
-export async function gullyIdAccessToken(): Promise<string> {
-  const c = await gullyClient()
-  const s = await c.signIn({ mode: 'popup' })
+/** Popup sign-in on gullyid.xyz; resolves the access token (only this goes to our server). `create` opens Oriden on its
+    "Create your account" step instead of the sign-in page. */
+export async function gullyIdAccessToken(create = false): Promise<string> {
+  const c = await gullyClient(create)
+  const s = await c.signIn(create ? { mode: 'popup', create: true } : { mode: 'popup' })
   if (!s?.accessToken) throw new Error('Oriden sign-in was cancelled.')
   return s.accessToken
 }
@@ -80,5 +92,16 @@ export function GullyIdButton({ onClick, busy = false, disabled = false }: { onC
       style: busy ? { opacity: 0.6 } : undefined,
     },
     ...(['dark', 'light'] as const).map((t) => createElement('img', { key: t, src: GULLY_ID_BUTTON_SRC[t], width: 216, height: 56, alt: 'Sign in with Oriden', draggable: false, className: `gl-on-${t} block h-14 w-auto` })),
+  )
+}
+
+/** "Create account": the app's own main button with the official Oriden mark. The kit has no "create" button, and its
+    "Sign in with Oriden" one would say the wrong thing here. */
+export function OridenCreateButton({ onClick, busy = false, disabled = false, className = '' }: { onClick: () => void; busy?: boolean; disabled?: boolean; className?: string }): ReactElement {
+  return createElement(
+    'button',
+    { type: 'button', onClick, disabled: busy || disabled, 'aria-busy': busy || undefined, 'data-testid': 'oriden-create', className },
+    createElement('img', { src: '/brand/oriden/oriden-icon-square-light.svg', width: 20, height: 20, alt: '', draggable: false }),
+    'Create account with Oriden',
   )
 }

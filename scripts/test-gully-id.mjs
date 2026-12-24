@@ -36,7 +36,7 @@ registerHooks({
   },
 })
 const { renderToStaticMarkup } = await import('react-dom/server')
-const { GullyIdButton, GULLY_ID_BUTTON_SRC, GULLY_ID_URL, GULLY_ID_CLIENT_ID, GULLY_ID_SDK_PATHS, isGullyIdReturn } = await import('../src/pages/developers/gullyId.ts')
+const { GullyIdButton, OridenCreateButton, GULLY_ID_CREATE_SDK_PATHS, gullyIdAccessToken, hasCreate, GULLY_ID_BUTTON_SRC, GULLY_ID_URL, GULLY_ID_CLIENT_ID, GULLY_ID_SDK_PATHS, isGullyIdReturn } = await import('../src/pages/developers/gullyId.ts')
 
 const html = renderToStaticMarkup(GullyIdButton({ onClick: () => {} }))
 // React 19 may hoist a <link rel="preload"> for the image ahead of the button.
@@ -50,7 +50,29 @@ check('SDK from /sdk/v1.js, then the legacy /sdk.js', GULLY_ID_SDK_PATHS.join(' 
 check('redirect return detected only with code + state', isGullyIdReturn('?code=a&state=b') && !isGullyIdReturn('?code=a') && !isGullyIdReturn(''))
 
 const page = fs.readFileSync(path.join(root, 'src/pages/developers/DevelopersPage.tsx'), 'utf8')
-check('the signed-out app page renders the Oriden account option first, Connect wallet under it', /<GullyIdButton onClick=\{gully\}/.test(page) && page.includes('gullyOn={session.gullyId !== false}') && page.indexOf('<GullyIdButton') < page.indexOf("'Connect wallet'"))
+check('the signed-out app page renders the Oriden account option first, Connect wallet under it', /<GullyIdButton onClick=\{\(\) => gully\(\)\}/.test(page) && page.includes('gullyOn={session.gullyId !== false}') && page.indexOf('<GullyIdButton') < page.indexOf("'Connect wallet'"))
+
+// Create account opens Oriden's create step (UX audit L21): its own button, SDK 1.17.0's signIn({ create: true }).
+const createHtml = renderToStaticMarkup(OridenCreateButton({ onClick: () => {} }))
+check('?new=1 shows "Create account with Oriden", never "Sign in with Oriden"', createHtml.includes('Create account with Oriden') && !/Sign in/.test(createHtml))
+check('the create button opens the create step', /isNew \? \(\s*<OridenCreateButton onClick=\{\(\) => gully\(true\)\}/.test(page) && page.includes('gullyIdAccessToken(create)'))
+check('the create step needs SDK 1.17.0 and falls back to the sign-in SDK', GULLY_ID_CREATE_SDK_PATHS.join(' ') === '/sdk/v1.17.0.js /sdk/v1.js /sdk.js' && hasCreate('1.17.0') && hasCreate('2.0.0') && !hasCreate('1.12.0') && !hasCreate())
+{
+  // A fake page: Sign in first (1.12.0), then Create account. Each call must reach an SDK that knows it, sign-in unchanged.
+  const calls = []
+  const w = {}
+  globalThis.window = w
+  globalThis.document = {
+    createElement: () => ({}),
+    head: { appendChild: (s) => { const version = s.src.includes('1.17.0') ? '1.17.0' : '1.12.0'; w.GullyID ??= { version, init: () => ({ signIn: async (o) => (calls.push([version, o]), { accessToken: 't' }) }) }; s.onload() } },
+  }
+  await gullyIdAccessToken()
+  await gullyIdAccessToken(true)
+  await gullyIdAccessToken()
+  check('sign-in still asks 1.12.0 for { mode } only; create asks 1.17.0 for the create step', JSON.stringify(calls) === JSON.stringify([['1.12.0', { mode: 'popup' }], ['1.17.0', { mode: 'popup', create: true }], ['1.12.0', { mode: 'popup' }]]), JSON.stringify(calls))
+  delete globalThis.window
+  delete globalThis.document
+}
 
 // Oriden kit, buttons/sign-in-with-oriden-{light,dark}-m.svg: never redraw or re-export, copy byte-identically.
 const KIT_SHA = { dark: '5f133615fff46d558b0d3d759516749d7ae55711a50a2c93a93186a2144e3ca2', light: '78ad706d206f1b9169380da0d8879aaaae3ceea4c08ddfaaf1fada7673701c31' }
