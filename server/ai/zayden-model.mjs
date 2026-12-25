@@ -75,12 +75,13 @@ export function fromChat(j) {
   if (!c?.message) return null
   const text = typeof c.message.content === 'string' ? c.message.content.trim() : ''
   const calls = (c.message.tool_calls ?? []).filter((t) => t?.function?.name)
+  const cached = j.usage?.prompt_tokens_details?.cached_tokens ?? 0 // counted inside prompt_tokens there, apart from it here
   return {
     content: [...(text ? [{ type: 'text', text }] : []), ...calls.map((t, i) => ({ type: 'tool_use', id: t.id || `call_${i + 1}`, name: t.function.name, input: args(t.function.arguments) }))],
     // Some servers end a tool turn with "stop": the calls decide, except where the reply was cut off.
     stop_reason: calls.length && c.finish_reason !== 'length' ? 'tool_use' : (STOP[c.finish_reason] ?? 'end_turn'),
     model: j.model ?? null,
-    usage: { input_tokens: j.usage?.prompt_tokens ?? 0, output_tokens: j.usage?.completion_tokens ?? 0 },
+    usage: { input_tokens: Math.max(0, (j.usage?.prompt_tokens ?? 0) - cached), output_tokens: j.usage?.completion_tokens ?? 0, cache_read_input_tokens: cached },
   }
 }
 

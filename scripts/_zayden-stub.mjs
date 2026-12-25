@@ -26,7 +26,7 @@ export function toChatReply(j) {
   return {
     id: 'chatcmpl-x', object: 'chat.completion', model: 'zayden',
     choices: [{ index: 0, finish_reason: FINISH[j.stop_reason] ?? 'stop', message: { role: 'assistant', content: text || null, ...(calls.length ? { tool_calls: calls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: JSON.stringify(c.input ?? {}) } })) } : {}) } }],
-    usage: { prompt_tokens: j.usage?.input_tokens ?? 0, completion_tokens: j.usage?.output_tokens ?? 0 },
+    usage: { prompt_tokens: (j.usage?.input_tokens ?? 0) + (j.usage?.cache_read_input_tokens ?? 0), completion_tokens: j.usage?.output_tokens ?? 0, prompt_tokens_details: { cached_tokens: j.usage?.cache_read_input_tokens ?? 0 } },
   }
 }
 

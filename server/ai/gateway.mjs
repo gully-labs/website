@@ -51,7 +51,7 @@ export const zaydenProvider = {
   async call(req, model) {
     const { r, j } = await postChat({ model, max_tokens: req.maxTokens ?? 1024, system: req.system, messages: req.messages, temperature: req.temperature }, { key: zaydenKey(), timeoutMs: Number(process.env.AI_TIMEOUT_MS) || 30_000 })
     if (!r.ok || !j) throw new GatewayError(`zayden HTTP ${r.status}`, { status: r.status, retryable: r.status >= 500 || r.status === 429 || r.status === 408 })
-    return { text: j.content.filter((b) => b.type === 'text').map((b) => b.text).join('').trim(), usage: { input: j.usage.input_tokens, output: j.usage.output_tokens, cacheRead: 0, cacheWrite: 0 }, stop: j.stop_reason }
+    return { text: j.content.filter((b) => b.type === 'text').map((b) => b.text).join('').trim(), usage: { input: j.usage.input_tokens, output: j.usage.output_tokens, cacheRead: j.usage.cache_read_input_tokens, cacheWrite: 0 }, stop: j.stop_reason }
   },
 }
 
