@@ -188,9 +188,9 @@ function GasCost({ offer }: { offer: Offer }) {
 
 /** One plan's Holder Map line, from GET /api/plans (holderMap). While the map is not gated every plan has all of it. */
 function holderMapLine(hm: NonNullable<Offer['holderMap']>, id: string) {
-  if (!hm.gated) return 'Holder Map: every holder view, the replay, CSV and cluster alerts'
+  if (!hm.gated) return 'Zayden holder map: every holder view, the replay, CSV and cluster alerts'
   const t = hm.tiers[id as 'free' | 'pro' | 'business'] ?? hm.tiers.free
-  return `Holder Map: top ${t.holders} holders${t.replay ? ', the replay' : ''}${t.csv ? ', CSV' : ''}${t.alerts ? ', cluster alerts' : ''}`
+  return `Zayden holder map: top ${t.holders} holders${t.replay ? ', the replay' : ''}${t.csv ? ', CSV' : ''}${t.alerts ? ', cluster alerts' : ''}`
 }
 
 export function Pricing() {

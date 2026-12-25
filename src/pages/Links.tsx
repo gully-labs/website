@@ -69,7 +69,7 @@ function groups(pay: PayCfg | null): Group[] {
           icon: CircleDollarSign,
         },
         { label: 'Morion', desc: 'Our own chain. Mainnet is not open yet', href: utm('https://morionhq.xyz/'), icon: Boxes },
-        { label: 'Railhaus', desc: 'One RPC key for every Gully chain', href: utm('https://railhaus.xyz/'), icon: Boxes },
+        { label: 'Railhaus', desc: 'One RPC key for every chain we serve', href: utm('https://railhaus.xyz/'), icon: Boxes },
         { label: 'Pricing', desc: 'API, alerts and analytics plans', href: utm('https://gullylabs.xyz/pricing'), icon: Tag },
       ],
     },

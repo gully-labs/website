@@ -18,7 +18,7 @@ export function HoldersChip({ chain, token, symbol, iconOnly = false, className 
       arrow={false}
       data-holders-chip
       aria-label={`Holder Map of ${symbol ?? 'this token'}${isExternalHref(href) ? ' (opens in a new tab)' : ''}`}
-      title="Who holds it? Open the Holder Map"
+      title="Who holds it? Open the Zayden holder map"
       className={`inline-flex h-8 flex-none items-center justify-center gap-1 rounded-btn border border-gold-line px-2 text-[12px] whitespace-nowrap text-gold transition-colors hover:border-gold hover:text-gold max-[599px]:min-h-11 max-[599px]:min-w-11 ${className}`}
     >
       <ScanSearch aria-hidden size={14} />

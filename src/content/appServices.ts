@@ -152,7 +152,7 @@ export interface LandingTool {
 
 /** Tools anyone can open without signing in. The tracker has its own live card; these are the cards beside it. */
 export const LANDING_TOOLS: LandingTool[] = [
-  { key: 'holders', icon: 'radar', title: 'Holder Map', body: 'See who holds any token: the biggest wallets as bubbles, linked when they trade with each other, with bundled buyers and the deployer marked.', cta: 'Map a token', href: '/holders' },
+  { key: 'holders', icon: 'radar', title: 'Zayden holder map', body: 'See who holds any token: the biggest wallets as bubbles, linked when they trade with each other, with bundled buyers and the deployer marked.', cta: 'Map a token', href: '/holders' },
   { key: 'score', icon: 'shield-check', title: 'Security scan', body: 'Check a contract before you trust it: a score from 0 to 100 built from public evidence, such as verified code, who controls it and locked liquidity.', cta: 'Check a contract', href: '/score' },
   { key: 'explain', icon: 'file-text', title: 'Explain a transaction', body: 'Paste a transaction and read what it did in plain words: what moved and what to check, read from the chain. It opens on askzayden.xyz.', cta: 'Explain one', href: '/explain' },
 ]
@@ -172,7 +172,7 @@ export const LANDING_FAMILY = ['chain', 'core', 'kre8', 'swoop', 'pay', 'id', 'r
 /** Questions a first-time visitor asks. Answers hold no prices: the pricing section above the list shows them live. */
 export const LANDING_FAQ: { q: string; a: string }[] = [
   { q: 'What is the Gully Labs app?', a: 'One place to order your own chain, pin files to IPFS, track your sites, create API keys and request a build from the Gully Labs team. You sign in once and every service is in the same sidebar.' },
-  { q: 'Do I need an account?', a: 'Not for the free tools: the stock token tracker, Holder Map and the contract score open without signing in. The app needs a sign-in with a wallet or Oriden. There is no form and no password.' },
+  { q: 'Do I need an account?', a: 'Not for the free tools: the stock token tracker, the Zayden holder map and the contract score open without signing in. The app needs a sign-in with a wallet or Oriden. There is no form and no password.' },
   { q: 'How do I pay?', a: 'In the coin you hold, sent straight to the Gully Labs treasury, with a receipt for every payment. Plans run for 30 days and we never hold your funds.' },
   { q: 'Can I start for free?', a: 'Yes. The Free plan gives you API keys with no card and no payment. You move to a paid plan only when you need more.' },
   { q: 'Who sets up my chain?', a: 'A person at Gully Labs. You tell us what you need in the app, we set up the chain with its explorer, bridge, faucet and RPC, and you follow the order until it is live.' },

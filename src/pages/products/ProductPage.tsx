@@ -102,7 +102,7 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
         state: idSt,
         empty: 'Oriden stats unreadable right now · retrying',
         head: id?.signins24h != null ? fmtInt(id.signins24h) : '—',
-        sub: 'sign-ins in the last 24 h · gullyid.xyz/v1/stats/public',
+        sub: 'sign-ins in the last 24 h · Oriden public stats',
       }
       const m = id?.methods30d ?? null
       const ML: Record<string, string> = { passkey: 'Passkey', wallet: 'Wallet (SIWE)', email: 'Email code', social: 'Google / X', other: 'Other' }
@@ -288,7 +288,7 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
       const pay = live.products?.pay
       return {
         kpis: [
-          { label: 'Services operational', value: pay?.up ?? null, fmt: pay ? (v) => `${v}/${pay.total}` : undefined, spark: (pay?.history ?? []).map((h) => h.v), sub: pay ? 'gullypay.xyz/api/status' : 'reading status' },
+          { label: 'Services operational', value: pay?.up ?? null, fmt: pay ? (v) => `${v}/${pay.total}` : undefined, spark: (pay?.history ?? []).map((h) => h.v), sub: pay ? 'Tendra public status' : 'reading status' },
           { label: 'x402 networks', value: x ? x.networks.filter((n) => !n.testnet).length : null, sub: x ? 'mainnets on the facilitator' : 'reading the facilitator' },
           { label: 'Assets', text: x ? x.assets.join(', ') || '—' : '—', sub: 'settled to your own wallet' },
           { label: 'Payments processed', text: <span className="gt-zero">no payments yet</span>, sub: 'sign-up is open · no volume to show' },
@@ -329,9 +329,9 @@ function liveFor(p: ProductDef, live: Live, hp: HubProducts | null, hpState: str
       const r = live.products?.rpc
       return {
         kpis: [
-          { label: 'Gateway networks OK', value: g?.ok ?? null, fmt: g ? (v) => `${v}/${g.total}` : undefined, sub: 'rpc.gullyrpc.xyz, read now' },
-          { label: 'Networks served', value: r?.served ?? null, fmt: r ? (v) => `${v}/${r.total}` : undefined, spark: (r?.history ?? []).map((h) => h.v), sub: 'live or beta · gullyrpc.xyz' },
-          { label: 'Portal response', value: hub?.services.find((s) => s.key === 'rpc-app')?.ms ?? null, fmt: (v) => fmtMs(v), spark: (hub?.services.find((s) => s.key === 'rpc-app')?.history ?? []).map((h) => h.ms), sub: 'app.gullyrpc.xyz' },
+          { label: 'Gateway networks OK', value: g?.ok ?? null, fmt: g ? (v) => `${v}/${g.total}` : undefined, sub: 'Railhaus gateway, read now' },
+          { label: 'Networks served', value: r?.served ?? null, fmt: r ? (v) => `${v}/${r.total}` : undefined, spark: (r?.history ?? []).map((h) => h.v), sub: 'live or beta · railhaus.xyz' },
+          { label: 'Portal response', value: hub?.services.find((s) => s.key === 'rpc-app')?.ms ?? null, fmt: (v) => fmtMs(v), spark: (hub?.services.find((s) => s.key === 'rpc-app')?.history ?? []).map((h) => h.ms), sub: 'app.railhaus.xyz' },
           { label: 'Gateway response', value: hub?.services.find((s) => s.key === 'rpc-gateway')?.ms ?? null, fmt: (v) => fmtMs(v), spark: (hub?.services.find((s) => s.key === 'rpc-gateway')?.history ?? []).map((h) => h.ms), sub: 'checked every minute' },
         ],
         main: <TChart label="Railhaus · response time" tabs={[latencyTab(live, ['rpc-gateway', 'rpc-site', 'rpc-app'])]} />,
@@ -693,7 +693,7 @@ export function ProductView({ p }: { p: ProductDef }) {
         <div className="gt-wrap">
           <div className="gt-hero-copy rise">
             <nav className="gt-crumb gt-k" aria-label="Breadcrumb">
-              <Link to="/">gully labs</Link> / <Link to="/projects">projects</Link> / <span aria-current="page">{p.slug}</span>
+              <Link to="/">gully labs</Link> / <Link to="/projects">projects</Link> / <span aria-current="page">{p.name}</span>
             </nav>
             <Logo def={p.logo} name={p.name} scale={1.35} />
             <h1 id="p-h" className="gt-sr-h">

@@ -99,7 +99,7 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
   },
   '/ecosystem': {
     title: 'Ecosystem: projects and integrations',
-    description: 'Every Gully Labs project with its own live numbers, the third-party services the code integrates with, and the launchpads on the Holder Map.',
+    description: 'Every Gully Labs project with its own live numbers, the third-party services the code integrates with, and the launchpads on the Zayden holder map.',
   },
   '/gully-id': {
     title: 'Oriden: the Gully Labs sign-in service',

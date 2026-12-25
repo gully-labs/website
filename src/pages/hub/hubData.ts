@@ -298,7 +298,7 @@ export function reading(src: Sources, key: ProductKey): Reading {
   const wait = src.liveState === 'loading' && !live
   const r: Reading = { state: upState(hub, key), kpi: null, why: null, series: null, extra: [], source: '' }
   if (key === 'id') {
-    r.source = 'gullyid.xyz/v1/stats/public'
+    r.source = 'Oriden public stats'
     const d = live?.id
     if (!d) r.why = wait ? 'Loading…' : 'Oriden stats unreadable right now'
     else {
@@ -307,13 +307,13 @@ export function reading(src: Sources, key: ProductKey): Reading {
       r.extra = [['Accounts', d.totals.users], ['Passkeys', d.totals.passkeys], ['Apps signed into, 30 d', d.appsActive30d]]
     }
   } else if (key === 'pay') {
-    r.source = 'gullypay.xyz/api/status'
+    r.source = 'Tendra public status'
     const p = live?.pay
     if (p) {
       const names = Object.keys(p.services)
       r.kpi = { v: names.filter((n) => p.services[n] === 'operational').length, of: names.length, label: 'services operational', short: 'services ok' }
     } else r.why = wait ? 'Loading…' : 'Gully Pay status unreadable right now'
-    r.series = { name: 'gullypay.xyz response time', unit: 'ms', kind: 'line', rows: latency(hub, 'pay') }
+    r.series = { name: 'Tendra response time', unit: 'ms', kind: 'line', rows: latency(hub, 'pay') }
     if (hub?.x402) r.extra.push(['x402 networks', hub.x402.networks.length], ['x402 assets', hub.x402.assets.join(' · ')])
   } else if (key === 'chain') {
     r.source = 'indexer.gullychain.xyz + /api/hub/products'
@@ -331,7 +331,7 @@ export function reading(src: Sources, key: ProductKey): Reading {
     r.source = 'gullylabs.xyz/api/hub (RPC gateway)'
     if (hub?.gateway) r.kpi = { v: hub.gateway.ok, of: hub.gateway.total, label: 'gateway networks OK', short: 'networks ok' }
     else r.why = hub ? 'Gateway unreadable right now' : 'Loading…'
-    r.series = { name: 'rpc.gullyrpc.xyz response time', unit: 'ms', kind: 'line', rows: latency(hub, 'rpc-gateway') }
+    r.series = { name: 'Railhaus gateway response time', unit: 'ms', kind: 'line', rows: latency(hub, 'rpc-gateway') }
     if (live?.rpc) r.extra.push(['Live features', live.rpc.features.filter((f) => f.status === 'live').map((f) => f.name).join(', ') || '–'])
   } else if (key === 'security') {
     r.source = 'gullylabs.xyz/api/hub/products'

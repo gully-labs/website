@@ -14,7 +14,7 @@ export const retiredRules = (reg = REG) => {
   const names = Object.entries(reg.oldNames).map(([old, now]) => ({ old, say: now, re: nameRe(old) }))
   for (const p of reg.products) {
     if (p.status !== 'retired' || reg.oldNames[p.name]) continue
-    // part of another product now: the words may stay where the line names that product or its link opens it
+    // part of another product now: the words may stay where the text names that product beside them or its link opens it
     const home = byId.get(p.replacedBy)
     names.push({ old: p.name, say: home ? `${home.name} (${p.redirect})` : 'leave it out', re: nameRe(p.name), ...(home ? { home: { name: home.name, host: host(p.redirect) } } : {}) })
   }
@@ -26,12 +26,15 @@ export const retiredRules = (reg = REG) => {
   return [...names, ...domains]
 }
 
+/** The new home named right beside the old words ("Zayden holder map", "Holder maps: Zayden maps who..."), not elsewhere in a long paragraph. */
+const near = (line, r) => [...line.matchAll(new RegExp(r.re.source, 'gi'))].every((m) => line.slice(Math.max(0, m.index - 20), m.index + m[0].length + 20).toLowerCase().includes(r.home.name.toLowerCase()))
+
 /** items: { text, line (the paragraph, row or button around it), href (of the link it is in, or '') }. Returns one string per finding. */
 export function findRetired(items, rules = retiredRules()) {
   const out = new Set()
   for (const { text, line = text, href = '' } of items) for (const r of rules) {
     if (!r.re.test(text)) continue
-    if (r.home && (line.includes(r.home.name) || (/^https?:/.test(href) && host(href) === r.home.host))) continue
+    if (r.home && (near(line, r) || (/^https?:/.test(href) && host(href) === r.home.host))) continue
     out.add(`"${text.replace(/\s+/g, ' ').trim().slice(0, 140)}" shows ${r.old}; the registry says ${r.say}`)
   }
   return [...out]

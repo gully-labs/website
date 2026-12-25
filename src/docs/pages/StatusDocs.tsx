@@ -92,7 +92,7 @@ export function StatusDocs() {
             ['Zayden', 'ai', 'Configured, with a non-empty search index, and the AI provider answering for our account (a billing or key problem is degraded until an answer succeeds again)'],
             ['Security scan engine', 'security', 'The AI scan is configured. The detail says whether the static-analysis tools are running and what is queued'],
             ['Contract monitors', 'security', 'Watched contracts are read without errors; a chain failing in the last 10 minutes is degraded'],
-            ['Holder Map sources, per chain', 'holders', 'The chain has a holder data source configured on this server'],
+            ['Zayden holder map sources, per chain', 'holders', 'The chain has a holder data source configured on this server'],
           ]}
         />
         <P>

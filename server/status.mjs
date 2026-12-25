@@ -306,7 +306,7 @@ function checkHolders() {
   // (No row for the test network: this page lists production services. Owner, 2026-12-01.)
   const out = []
   for (const [key, label] of [['robinhood', 'Robinhood Chain'], ['bsc', 'BNB Chain'], ['solana', 'Solana']]) {
-    out.push(holderChainAvailable(key) ? r(`holders-${key}`, 'holders', `Holder Map: ${label} stock tokens`, 'up', 'Holder data source configured.') : r(`holders-${key}`, 'holders', `Holder Map: ${label} stock tokens`, 'off', `Holder data is not available on ${label} yet.`))
+    out.push(holderChainAvailable(key) ? r(`holders-${key}`, 'holders', `Zayden holder map: ${label} stock tokens`, 'up', 'Holder data source configured.') : r(`holders-${key}`, 'holders', `Zayden holder map: ${label} stock tokens`, 'off', `Holder data is not available on ${label} yet.`))
   }
   return out
 }

@@ -131,7 +131,7 @@ const SOURCE_WORDS: Record<string, string> = {
   upgradeability: 'Read from the contract’s upgrade settings on the chain',
   changes: 'Read from Gully Security monitoring of the last 30 days',
   liquidity: 'Read from the launchpad’s launch records (launchpad launches only)',
-  holders: 'Read from the Gully Holder Map',
+  holders: 'Read from the Zayden holder map',
   review: 'Read from published Gully Security reports',
   age: 'Read from the contract’s deployment on the chain',
 }

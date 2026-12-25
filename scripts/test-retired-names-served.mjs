@@ -14,14 +14,14 @@ const ROOT = path.resolve(import.meta.dirname, '..')
 // Legal texts keep the names they were agreed under until counsel renames them (server/tendra-brand.mjs).
 const skipPage = isLegalPath
 // Sign-in itself stays on gullyid.xyz (passkeys are tied to it), so the page that tells people how to spot a fake sign-in names the
-// address they see in the address bar. Exactly these texts, nothing else.
-const ALLOWED = { '/gully-id': ['gullyid.xyz'] }
+// address they see in the address bar. This one sentence, nothing else.
+const ALLOWED = { '/gully-id': 'The sign-in window opens on gullyid.xyz, the address your passkeys are tied to' }
 
 test('the rules come from the registry and match names the way people write them', () => {
   const rules = retiredRules()
   for (const n of ['HolderMaps', 'Gully Studio', 'Gully Pay', 'Gully ID', 'Gully RPC', 'gullyid.xyz', 'gullychain.xyz', 'holdermaps.xyz']) assert.ok(rules.some((r) => r.old === n), n)
   const hit = (text, line, href) => findRetired([{ text, line, href }], rules).length
-  for (const bad of ['Holder Map: BNB Chain stock tokens', 'Launchpads on the Holder Map', 'HolderMaps', 'holder maps', 'Open gullyid.xyz', 'app.gullyrpc.xyz', 'Every Gully chain']) assert.equal(hit(bad), 1, bad)
+  for (const bad of ['Holder Map: BNB Chain stock tokens', 'Launchpads on the Holder Map', 'HolderMaps', 'holder maps', 'Open gullyid.xyz', 'app.gullyrpc.xyz', 'Every Gully chain', 'the payment RPCs, Zayden, the security scan engine, contract monitors and the Holder Map sources']) assert.equal(hit(bad), 1, bad)
   for (const good of ['Zayden holder map: Solana', 'Gully Labs', 'Gully Core', 'Oriden', 'top holders', 'oriden.xyz']) assert.equal(hit(good), 0, good)
   assert.equal(hit('Holder Map', 'Holder Map', 'https://askzayden.xyz/x/holders'), 0, 'a link to its new home')
   assert.equal(hit('Holder Map', 'Holder Map', 'https://gullylabs.xyz/holders'), 1, 'a link to its old home')
@@ -51,6 +51,8 @@ test('every page of the sitemap, as sent and as drawn', { skip: !built && 'dist/
   const { bootServer } = await import('./e2e-harness.mjs')
   const { base } = await bootServer({ port: Number(process.env.TEST_PORT) || 8791 })
   env = { browser: await launch() }
+  // as production runs it: the old holder map pages redirect to Zayden and are not in the sitemap
+  process.env.HOLDERMAPS_RETIRED = '1'
   const { sitemapFor } = await import('../server/seo.mjs')
   const all = [...sitemapFor('gullylabs.xyz').matchAll(/<loc>https:\/\/gullylabs\.xyz([^<]*)<\/loc>/g)].map((m) => m[1] || '/')
   // the stock pages are one template: two of them stand for the rest
@@ -67,7 +69,7 @@ test('every page of the sitemap, as sent and as drawn', { skip: !built && 'dist/
     await page.waitForTimeout(1500)
     // production builds with VITE_TENDRA_BRAND on and runs with TENDRA_BRAND on; this build has both off (scripts/test-tendra-brand.mjs
     // owns that switch), so the payment product reads here as it does live
-    const live = (items) => items.map((i) => ({ ...i, text: tendraText(i.text), line: tendraText(i.line) })).filter((i) => !(ALLOWED[p] ?? []).includes(i.text.trim()))
+    const live = (items) => items.map((i) => ({ ...i, text: tendraText(i.text), line: tendraText(i.line) })).filter((i) => !(ALLOWED[p] && i.line.replace(/\s+/g, ' ').includes(ALLOWED[p])))
     for (const [how, html] of [['sent', sent], ['drawn', null]]) for (const f of findRetired(live(await page.evaluate(read, html)))) bad.push(`${p} (${how}): ${f}`)
     await page.close()
   }

@@ -139,7 +139,7 @@ export interface HolderMapProps {
 export function HolderMap({ chain, token, compact = false, embed = false, tradeHref, onTrade, page = false }: HolderMapProps) {
   const load = useHolderMap(chain, token)
   if (load.k === 'loading') return <MapSkeleton compact={compact} page={page} />
-  if (load.k === 'error') return <MapEmpty title="The Holder Map could not be read" text="The map did not answer just now. It retries every few minutes." />
+  if (load.k === 'error') return <MapEmpty title="The Zayden holder map could not be read" text="The map did not answer just now. It retries every few minutes." />
   const m = load.data
   if (m.state !== 'ok') {
     const chainName = m.chain?.name ?? 'this chain'
@@ -155,8 +155,8 @@ export function HolderMap({ chain, token, compact = false, embed = false, tradeH
                   ? 'Reading this token’s history'
                   : 'This token cannot be mapped right now'
               : m.state === 'error'
-                ? 'The Holder Map could not check this token'
-                : 'The Holder Map is busy'
+                ? 'The Zayden holder map could not check this token'
+                : 'The Zayden holder map is busy'
         }
         text={m.comingSoon ? `Maps for tokens on ${chainName} are on the way. Launchpad launches already have live maps you can open now.` : m.reason}
         action={
@@ -255,7 +255,7 @@ function MapEmpty({ title, text, action }: { title: string; text: string; action
 function BrandFoot() {
   return (
     <span className="flex items-center gap-2 font-mono text-[11px] tracking-[1px] text-faint">
-      <ProductMark product="holdermaps" size={18} decorative /> HOLDERMAPS · BY GULLY LABS
+      <ProductMark product="gullyai" size={18} decorative /> ZAYDEN HOLDER MAP · BY GULLY LABS
     </span>
   )
 }

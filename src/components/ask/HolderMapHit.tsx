@@ -8,7 +8,7 @@ import { newTab } from '../LayoutNav'
 import { ASK_CLOSE_EVENT } from './openAsk'
 
 /* The first result in Zayden: when the typed text is a 0x address, a Solana mint or a ticker the Holder
-   Map follows, "Open Holder Map for …" comes before asking the AI. It uses the same GET /api/holders/resolve as
+   Map follows, "Open the Zayden holder map for …" comes before asking the AI. It uses the same GET /api/holders/resolve as
    the /holders search (debounced, so it asks only once typing pauses). Anything else shows nothing. */
 
 const TICKER = /^\$?[A-Za-z][A-Za-z0-9]{1,9}$/
@@ -40,14 +40,14 @@ export function HolderMapHit({ text }: { text: string }) {
   const inRouter = useInRouterContext()
   if (!matches.length) return null
   return (
-    <ul className="m-0 flex list-none flex-col gap-1 p-0" aria-label="Open the Holder Map" data-holder-hit>
+    <ul className="m-0 flex list-none flex-col gap-1 p-0" aria-label="Open the Zayden holder map" data-holder-hit>
       {matches.map((m) => {
         const cls = 'flex min-h-11 items-center gap-2 rounded-card border border-gold-line bg-gold/8 px-3 text-[14px] text-ink transition-colors hover:border-gold hover:text-ink'
         const body = (
           <>
             <ScanSearch aria-hidden size={16} className="flex-none text-gold" />
             <span className="min-w-0 truncate">
-              Open Holder Map for <b className="font-semibold">{m.symbol ? `$${m.symbol}` : `${m.token.slice(0, 6)}…${m.token.slice(-4)}`}</b> on {m.chainName}
+              Open the Zayden holder map for <b className="font-semibold">{m.symbol ? `$${m.symbol}` : `${m.token.slice(0, 6)}…${m.token.slice(-4)}`}</b> on {m.chainName}
             </span>
             <span aria-hidden className="ml-auto flex-none text-gold">
               →

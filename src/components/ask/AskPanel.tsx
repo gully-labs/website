@@ -24,12 +24,12 @@ const STAGE: Record<string, string> = {
   thinking: 'Reading the sources…',
   writing: 'Writing the answer…',
   'tool:get_plans': 'Reading the live plans…',
-  'tool:get_stock': 'Reading HolderMaps…',
-  'tool:get_top_gaps': 'Reading HolderMaps…',
+  'tool:get_stock': 'Reading the stock tracker…',
+  'tool:get_top_gaps': 'Reading the stock tracker…',
   'tool:get_ledger': 'Reading the live ledger…',
   'tool:get_alert_channels': 'Checking the alert channels…',
   'tool:get_pay_chains': 'Reading the Tendra config…',
-  'tool:get_holders': 'Reading the Holder Map…',
+  'tool:get_holders': 'Reading the Zayden holder map…',
   'tool:search_docs': 'Searching again…',
   'tool:get_my_store': 'Reading your store…',
   'tool:get_my_usage': 'Reading your API usage…',
@@ -40,7 +40,7 @@ const STAGE: Record<string, string> = {
   'tool:get_gully_score': 'Reading the Gully Score…',
   'tool:get_published_reports': 'Reading published reports…',
 }
-const TOOL_LABEL: Record<string, string> = { get_plans: 'plans', get_stock: 'HolderMaps', get_top_gaps: 'HolderMaps', get_ledger: 'ledger', get_alert_channels: 'alert channels', get_pay_chains: 'Tendra config', get_holders: 'Holder Map', search_docs: 'a second search', get_my_store: 'your store', get_my_usage: 'your usage', get_my_alerts: 'your alerts', get_status: 'status', get_pay_gas: 'gas costs', get_security_offer: 'Gully Security', get_gully_score: 'Gully Score', get_published_reports: 'published reports' }
+const TOOL_LABEL: Record<string, string> = { get_plans: 'plans', get_stock: 'stock tracker', get_top_gaps: 'stock tracker', get_ledger: 'ledger', get_alert_channels: 'alert channels', get_pay_chains: 'Tendra config', get_holders: 'Holder Map', search_docs: 'a second search', get_my_store: 'your store', get_my_usage: 'your usage', get_my_alerts: 'your alerts', get_status: 'status', get_pay_gas: 'gas costs', get_security_offer: 'Gully Security', get_gully_score: 'Gully Score', get_published_reports: 'published reports' }
 
 /** Where Zayden was used, for the ask-asked event: the app, the docs side panel, the /ask page, the home console. */
 function askSurface(variant: 'page' | 'panel'): string {

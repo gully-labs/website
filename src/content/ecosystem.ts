@@ -23,7 +23,7 @@ export const integrations: Integration[] = [
   { id: 'dexscreener', name: 'DexScreener', kind: 'Data', use: 'On-chain price and pool depth of each stock token.', where: 'server/tracker.mjs', href: 'https://dexscreener.com/' },
   { id: 'geckoterminal', name: 'GeckoTerminal', kind: 'Data', use: 'The second pool-price source, used when DexScreener refuses.', where: 'server/tracker.mjs', href: 'https://www.geckoterminal.com/' },
   { id: 'coingecko', name: 'CoinGecko', kind: 'Data', use: 'Token logos, by contract address.', where: 'server/token-logos.mjs', href: 'https://www.coingecko.com/' },
-  { id: 'blockscout', name: 'Blockscout', kind: 'Data', use: 'Top holders and address name tags for the Holder Map.', where: 'server/holders.mjs', href: 'https://www.blockscout.com/' },
+  { id: 'blockscout', name: 'Blockscout', kind: 'Data', use: 'Top holders and address name tags for the Zayden holder map.', where: 'server/holders.mjs', href: 'https://www.blockscout.com/' },
   { id: 'moralis', name: 'Moralis', kind: 'Data', use: 'Top holders and latest transfers for tokens on BNB Chain.', where: 'server/holders.mjs', href: 'https://moralis.com/' },
   { id: 'routerhouse', name: 'RouterHouse', kind: 'Swaps & payments', use: 'Routes every swap on the stock pages (Robinhood Chain, BNB Chain, Solana), with its fair-price check. A Gully Labs product.', where: 'src/components/swap/routerhouse.ts', href: 'https://routerhouse.xyz/' },
   { id: 'request-network', name: 'Request Network', kind: 'Swaps & payments', use: 'Its fee-proxy contract pays a merchant and the Gully Pay fee in one transaction.', where: 'server/payments.mjs', href: 'https://request.network/' },
