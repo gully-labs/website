@@ -1,0 +1,38 @@
+{
+  "$comment": "Zayden on /ask as the design gate draws it (gl-gate.mjs): the status answer while it works, and one real answer to 'What is Railhaus?' recorded from gullylabs.xyz on 2026-12-25. Test data only: no page and no server reads it.",
+  "status": {
+    "configured": true,
+    "model": "zayden",
+    "indexSize": 1406,
+    "updatedAt": "2026-12-25T09:24:25.990Z",
+    "retrieval": "hybrid",
+    "provider": "ok",
+    "since": null,
+    "cap": null
+  },
+  "answer": {
+    "id": "a_recorded",
+    "answer": "Railhaus is a JSON-RPC gateway that lets you reach multiple blockchains using a single API key, so you do not need to run your own nodes [5]. It is the renamed version of Gully RPC, and existing accounts, keys and plans carry over [5]. The service includes the website railhaus.xyz, the portal at app.railhaus.xyz and the RPC gateway at rpc.railhaus.xyz [5][6]. It currently serves several EVM chains like Ethereum, Base and BNB Chain, but it does not yet have an RPC endpoint for Solana [6].",
+    "citations": [
+      {
+        "n": 5,
+        "title": "Terms of Service",
+        "url": "https://gullyrpc.xyz/terms/",
+        "source": "Railhaus docs"
+      },
+      {
+        "n": 6,
+        "title": "Docs",
+        "url": "https://gullyrpc.xyz/docs/",
+        "source": "Railhaus docs"
+      }
+    ],
+    "live": [],
+    "cards": [],
+    "actions": [],
+    "usedTools": [],
+    "model": "zayden",
+    "retrieval": "bm25",
+    "signedIn": false
+  }
+}
