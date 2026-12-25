@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-24T23:34:56.353Z",
+ "updatedAt": "2026-12-25T04:33:59.924Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -2105,8 +2105,8 @@
    "title": "Status",
    "url": "https://docs.gullylabs.xyz/status#checks",
    "section": "What each check means",
-   "text": "says whether the static-analysis tools are running and what is queued Contract monitors (security): Watched contracts are read without errors; a chain failing in the last 10 minutes is degraded Holder Map sources, per chain (holders): The chain has a holder data source configured on this server off means the part is not configured on this server (for example the bot without its token): it is shown, but it is not an outage. unknown means the check could not tell, for example before the first read after a restart. “Security scan engine: up” means the AI scan can run. It is not an audit, and a clean scan is not a guarantee. See Gully Security.",
-   "updatedAt": "2026-11-09T01:22:22.638Z"
+   "text": "says whether the static-analysis tools are running and what is queued Contract monitors (security): Watched contracts are read without errors; a chain failing in the last 10 minutes is degraded Zayden holder map sources, per chain (holders): The chain has a holder data source configured on this server off means the part is not configured on this server (for example the bot without its token): it is shown, but it is not an outage. unknown means the check could not tell, for example before the first read after a restart. “Security scan engine: up” means the AI scan can run. It is not an audit, and a clean scan is not a guarantee. See Gully Security.",
+   "updatedAt": "2026-12-25T04:33:59.924Z"
   },
   {
    "id": "47cabdcd093b",
@@ -2411,8 +2411,8 @@
    "title": "Status",
    "url": "https://gullylabs.xyz/status",
    "section": "System status",
-   "text": "Every part of the stack we can check from our own server, checked once a minute: the API, how fresh the tracker is on each chain, the launch poller, the Telegram bot, the payment RPCs, Zayden, the security scan engine, contract monitors and the Holder Map sources. Not configured means the feature is switched off on this server, not broken. What each check means GET /api/status",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "text": "Every part of the stack we can check from our own server, checked once a minute: the API, how fresh the tracker is on each chain, the launch poller, the Telegram bot, the payment RPCs, Zayden, the security scan engine, contract monitors and the sources of the Zayden holder map. Not configured means the feature is switched off on this server, not broken. What each check means GET /api/status",
+   "updatedAt": "2026-12-25T04:33:59.924Z"
   },
   {
    "id": "e386696a4751",
@@ -2474,8 +2474,8 @@
    "title": "Gully Id",
    "url": "https://gullylabs.xyz/gully-id",
    "section": "Oriden is our sign-in service",
-   "text": "Oriden runs at gullyid.xyz. It is built and operated by Gully Labs, the company behind this site. Every Gully product sends you there to sign in with an email code, a wallet, Sign in with Solana or a passkey, then brings you back. It is the only official Oriden address. Money actions always ask for your passkey or wallet. No phone-number sign-in.",
-   "updatedAt": "2026-12-19T06:38:20.330Z"
+   "text": "Oriden is at oriden.xyz. It is built and operated by Gully Labs, the company behind this site. Every Gully product opens its sign-in window for an email code, a wallet, Sign in with Solana or a passkey, then brings you back. Money actions always ask for your passkey or wallet. No phone-number sign-in.",
+   "updatedAt": "2026-12-25T04:33:59.924Z"
   },
   {
    "id": "83cad5d0b4e0",
@@ -2492,8 +2492,8 @@
    "title": "Gully Id",
    "url": "https://gullylabs.xyz/gully-id",
    "section": "How to recognise it",
-   "text": "Oriden never asks for your seed phrase, recovery phrase or private key. Anyone who does is not Oriden. Sign in only when the address bar shows gullyid.xyz. Report a fake site or a vulnerability to team@gullylabs.xyz .",
-   "updatedAt": "2026-12-19T06:38:20.330Z"
+   "text": "Oriden never asks for your seed phrase, recovery phrase or private key. Anyone who does is not Oriden. The sign-in window opens on gullyid.xyz, the address your passkeys are tied to: sign in only when the address bar shows it. Report a fake site or a vulnerability to team@gullylabs.xyz .",
+   "updatedAt": "2026-12-25T04:33:59.924Z"
   },
   {
    "id": "fd84560354cb",

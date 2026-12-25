@@ -8,11 +8,14 @@ import path from 'node:path'
 import test, { after } from 'node:test'
 import { launch } from './design/launch.mjs'
 import { findRetired, retiredRules } from './lib/retired-names.mjs'
+import { zaydenMovedUrl } from '../server/hosts.mjs'
 import { isLegalPath, tendraText } from '../server/tendra-brand.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 // Legal texts keep the names they were agreed under until counsel renames them (server/tendra-brand.mjs).
 const skipPage = isLegalPath
+// /holders is a 301 to Zayden on the live host (server/hosts.mjs, scripts/test-holdermaps-retired.mjs); localhost still draws it.
+const movesToZayden = (p) => zaydenMovedUrl(p, false) !== null
 // Sign-in itself stays on gullyid.xyz (passkeys are tied to it), so the page that tells people how to spot a fake sign-in names the
 // address they see in the address bar. This one sentence, nothing else.
 const ALLOWED = { '/gully-id': 'The sign-in window opens on gullyid.xyz, the address your passkeys are tied to' }
@@ -51,13 +54,11 @@ test('every page of the sitemap, as sent and as drawn', { skip: !built && 'dist/
   const { bootServer } = await import('./e2e-harness.mjs')
   const { base } = await bootServer({ port: Number(process.env.TEST_PORT) || 8791 })
   env = { browser: await launch() }
-  // as production runs it: the old holder map pages redirect to Zayden and are not in the sitemap
-  process.env.HOLDERMAPS_RETIRED = '1'
   const { sitemapFor } = await import('../server/seo.mjs')
   const all = [...sitemapFor('gullylabs.xyz').matchAll(/<loc>https:\/\/gullylabs\.xyz([^<]*)<\/loc>/g)].map((m) => m[1] || '/')
   // the stock pages are one template: two of them stand for the rest
   const stock = all.filter((p) => /^\/tracker\/.+\/.+/.test(p))
-  const pages = [...new Set([...all.filter((p) => !stock.includes(p)), ...stock.slice(0, 2), '/status', '/pricing', '/ecosystem', '/gully-id'])].filter((p) => !skipPage(p))
+  const pages = [...new Set([...all.filter((p) => !stock.includes(p)), ...stock.slice(0, 2), '/status', '/pricing', '/ecosystem', '/gully-id'])].filter((p) => !skipPage(p) && !movesToZayden(p))
   assert.ok(pages.length > 25, `${pages.length} pages`)
   const ctx = await env.browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   await ctx.route((u) => u.origin !== new URL(base).origin, (r) => r.abort())
