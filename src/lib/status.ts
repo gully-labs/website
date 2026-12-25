@@ -57,7 +57,7 @@ export const STATUS_GROUPS: { id: StatusGroup; label: string }[] = [
   { id: 'payments', label: 'Gully Pay RPC' },
   { id: 'ai', label: 'Zayden' },
   { id: 'security', label: 'Gully Security' },
-  { id: 'holders', label: 'Holder Map sources' },
+  { id: 'holders', label: 'Zayden holder map sources' },
   { id: 'chains', label: 'Chain and launch' },
 ]
 

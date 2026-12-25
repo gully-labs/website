@@ -11,6 +11,10 @@ export interface AskStatus {
   /** 'unavailable' while the AI provider refuses our account (billing or key): answers fail until it is fixed. */
   provider?: 'ok' | 'degraded' | 'unavailable'
   since?: string | null
+  /** False when Zayden's service could not be reached at all (no reply): the chat says "not connected". */
+  connected?: boolean
+  /** The service's own free limits, read from its status, never typed here: answers without an account, and per day with one. */
+  free?: { noAccount: number; accountPerDay: number } | null
 }
 
 /** A live read the answer cites as [L1], [L2]…: the endpoint (or app page) and when it was read. */
@@ -70,6 +74,8 @@ export interface AskAnswer {
   signedIn?: boolean
   /** Set when the answer is the closest docs passages, not written text: the answer service is down or busy, or today's cap is used up. */
   degraded?: NoAnswer | 'cap' | 'docs'
+  /** Free answers left in this browser without an account, as the service counted them. Absent when it did not say. */
+  freeLeft?: number
 }
 
 export interface Turn {
@@ -83,7 +89,9 @@ const ZAYDEN = 'https://api.askzayden.xyz'
 let statusPromise: Promise<AskStatus | null> | null = null
 let statusValue: AskStatus | null | undefined
 
-interface ServiceStatus { state?: string; ask?: { ready?: boolean; chunks?: number; builtAt?: string | null } }
+interface ServiceStatus { state?: string; ask?: { ready?: boolean; chunks?: number; builtAt?: string | null }; free?: { noAccountTotal?: number; accountPerDay?: number } }
+
+const whole = (n: unknown) => (Number.isInteger(n) && (n as number) > 0 ? (n as number) : null)
 
 /** The service's status, read once per page load. When it cannot be read the chat stays, says so, and shows docs passages. */
 export function askStatus(): Promise<AskStatus | null> {
@@ -96,6 +104,8 @@ export function askStatus(): Promise<AskStatus | null> {
       indexSize: Number(s?.ask?.chunks) || 0,
       updatedAt: s?.ask?.builtAt ?? null,
       provider: s && s.ask?.ready !== false && (s.state === 'up' || s.state === 'waking') ? 'ok' : 'unavailable',
+      connected: !!s,
+      free: whole(s?.free?.noAccountTotal) && whole(s?.free?.accountPerDay) ? { noAccount: s!.free!.noAccountTotal!, accountPerDay: s!.free!.accountPerDay! } : null,
     } satisfies AskStatus))
   return statusPromise
 }
@@ -121,8 +131,9 @@ export class AskFailure extends Error {
   }
 }
 
-/** Why a question got docs passages instead of an answer. 'signin': the free answers are used up. */
-export type NoAnswer = 'provider' | 'busy' | 'signin'
+/** Why a question got docs passages instead of an answer. 'signin': the free answers are used up. 'offline': the service
+    could not be reached at all. */
+export type NoAnswer = 'provider' | 'busy' | 'signin' | 'offline'
 
 /** A random id kept in this browser, so the free answers are counted per browser and not per shared network. */
 function deviceId(): string | null {
@@ -135,7 +146,7 @@ function deviceId(): string | null {
   }
 }
 
-interface ServiceAnswer { mode?: string; state?: string; answer?: string; citations?: { n?: number; title?: string; section?: string; url?: string; product?: string }[] }
+interface ServiceAnswer { mode?: string; state?: string; answer?: string; quota?: { kind?: string; left?: number | null } | null; citations?: { n?: number; title?: string; section?: string; url?: string; product?: string }[] }
 
 /** One question to Zayden's service. A reason instead of an answer when it refuses or is down; never throws except on abort. */
 async function askService(question: string, history: Turn[], signal?: AbortSignal): Promise<AskAnswer | NoAnswer> {
@@ -153,7 +164,8 @@ async function askService(question: string, history: Turn[], signal?: AbortSigna
     d = (await r.json().catch(() => null)) as ServiceAnswer | null
   } catch (e) {
     if (signal?.aborted) throw e
-    return 'provider'
+    // No reply at all (offline, blocked, DNS): "not connected". A reply that took too long is the service's trouble.
+    return limit.aborted ? 'provider' : 'offline'
   }
   if (r.status === 429) return 'busy'
   if (!r.ok || !d || typeof d.answer !== 'string' || !d.answer.trim()) return 'provider'
@@ -161,7 +173,8 @@ async function askService(question: string, history: Turn[], signal?: AbortSigna
   const citations = (d.citations ?? [])
     .filter((c) => Number.isInteger(c.n) && typeof c.url === 'string' && c.url.startsWith('https://'))
     .map((c) => ({ n: c.n!, title: String(c.section || c.title || c.url), url: c.url!, source: String(c.product || c.title || 'Docs') }))
-  return { answer: d.answer, citations, usedTools: [], model: 'zayden' }
+  const left = d.quota?.kind === 'signed_out' && Number.isInteger(d.quota.left) && d.quota.left! >= 0 ? d.quota.left! : undefined
+  return { answer: d.answer, citations, usedTools: [], model: 'zayden', ...(left === undefined ? {} : { freeLeft: left }) }
 }
 
 /** The closest passages of our docs from this site's own server: keyword search only, no outside model. */

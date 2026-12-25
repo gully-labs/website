@@ -24,12 +24,12 @@ const STAGE: Record<string, string> = {
   thinking: 'Reading the sources…',
   writing: 'Writing the answer…',
   'tool:get_plans': 'Reading the live plans…',
-  'tool:get_stock': 'Reading HolderMaps…',
-  'tool:get_top_gaps': 'Reading HolderMaps…',
+  'tool:get_stock': 'Reading the stock tracker…',
+  'tool:get_top_gaps': 'Reading the stock tracker…',
   'tool:get_ledger': 'Reading the live ledger…',
   'tool:get_alert_channels': 'Checking the alert channels…',
   'tool:get_pay_chains': 'Reading the Tendra config…',
-  'tool:get_holders': 'Reading the Holder Map…',
+  'tool:get_holders': 'Reading the Zayden holder map…',
   'tool:search_docs': 'Searching again…',
   'tool:get_my_store': 'Reading your store…',
   'tool:get_my_usage': 'Reading your API usage…',
@@ -40,7 +40,7 @@ const STAGE: Record<string, string> = {
   'tool:get_gully_score': 'Reading the Gully Score…',
   'tool:get_published_reports': 'Reading published reports…',
 }
-const TOOL_LABEL: Record<string, string> = { get_plans: 'plans', get_stock: 'HolderMaps', get_top_gaps: 'HolderMaps', get_ledger: 'ledger', get_alert_channels: 'alert channels', get_pay_chains: 'Tendra config', get_holders: 'Holder Map', search_docs: 'a second search', get_my_store: 'your store', get_my_usage: 'your usage', get_my_alerts: 'your alerts', get_status: 'status', get_pay_gas: 'gas costs', get_security_offer: 'Gully Security', get_gully_score: 'Gully Score', get_published_reports: 'published reports' }
+const TOOL_LABEL: Record<string, string> = { get_plans: 'plans', get_stock: 'stock tracker', get_top_gaps: 'stock tracker', get_ledger: 'ledger', get_alert_channels: 'alert channels', get_pay_chains: 'Tendra config', get_holders: 'Holder Map', search_docs: 'a second search', get_my_store: 'your store', get_my_usage: 'your usage', get_my_alerts: 'your alerts', get_status: 'status', get_pay_gas: 'gas costs', get_security_offer: 'Gully Security', get_gully_score: 'Gully Score', get_published_reports: 'published reports' }
 
 /** Where Zayden was used, for the ask-asked event: the app, the docs side panel, the /ask page, the home console. */
 function askSurface(variant: 'page' | 'panel'): string {
@@ -67,6 +67,32 @@ function DownNotice() {
     <span>
       Zayden cannot answer here right now. It answers the same questions on <ZaydenChatLink />.
     </span>
+  )
+}
+/** Why there is no written answer, in plain words. `free`: the service's own limits, when its status was read. */
+function NoAnswerNote({ why, free }: { why: string; free: { noAccount: number; accountPerDay: number } | null }) {
+  if (why === 'signin')
+    return (
+      <>
+        You have used your {free ? `${free.noAccount} ` : ''}free answers. Sign in on <ZaydenChatLink /> (free) to keep asking{free ? `, up to ${free.accountPerDay} a day` : ''}. These are the closest passages from our docs.
+      </>
+    )
+  if (why === 'offline')
+    return (
+      <>
+        Zayden is not connected right now. Check your connection, or ask on <ZaydenChatLink />. These are the closest passages from our docs.
+      </>
+    )
+  if (why === 'busy')
+    return (
+      <>
+        Zayden is very busy right now. Try again in a minute, or ask on <ZaydenChatLink />. These are the closest passages from our docs.
+      </>
+    )
+  return (
+    <>
+      Zayden cannot answer here right now. Ask on <ZaydenChatLink />, or read the closest passages from our docs below.
+    </>
   )
 }
 
@@ -359,7 +385,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
               <p role="status" className="m-0 flex items-start gap-3 rounded-card border border-gold-line bg-surface px-4 py-3 text-[15px] leading-[1.6] text-ink" data-testid="ask-unavailable">
                 <Clock size={16} aria-hidden className="mt-[4px] flex-none text-gold" />
                 <span>
-                  Zayden cannot answer here right now. Ask on <ZaydenChatLink />, or pick a question below to see the matching pages from our docs.
+                  {status.connected === false ? 'Zayden is not connected right now.' : 'Zayden cannot answer here right now.'} Ask on <ZaydenChatLink />, or pick a question below to see the matching pages from our docs.
                 </span>
               </p>
             ) : (
@@ -388,11 +414,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
                   <span className="font-mono text-[11px] tracking-[1px] text-faint">{e.a.degraded ? 'FROM OUR DOCS' : 'ZAYDEN'}</span>
                   {e.a.degraded && (
                     <p role="note" data-testid="ask-degraded" className="m-0 rounded-input border border-gold-line px-3 py-2 text-[13px] text-gold">
-                      {e.a.degraded === 'signin' ? (
-                        <>You have used your free answers. Sign in on <ZaydenChatLink /> to keep asking. These are the closest passages from our docs.</>
-                      ) : (
-                        <>Zayden cannot answer here right now. Ask on <ZaydenChatLink />, or read the closest passages from our docs below.</>
-                      )}
+                      <NoAnswerNote why={e.a.degraded} free={status.free ?? null} />
                     </p>
                   )}
                   <AnswerText text={e.a.answer} cites={e.a.citations} live={e.a.live ?? []} />
@@ -402,6 +424,11 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
                   {e.a.usedTools.length > 0 && <span className="font-mono text-[11px] text-faint">Read for this answer: {[...new Set(e.a.usedTools.map((t) => TOOL_LABEL[t] ?? t))].join(', ')}</span>}
                   <Actions actions={e.a.actions ?? []} />
                   <Sources cites={e.a.citations} live={e.a.live ?? []} />
+                  {typeof e.a.freeLeft === 'number' && (
+                    <p data-testid="ask-free-left" className="m-0 font-mono text-[11px] leading-[1.5] text-faint">
+                      {e.a.freeLeft === 0 ? 'That was your last free answer here.' : `${e.a.freeLeft} free ${e.a.freeLeft === 1 ? 'answer' : 'answers'} left here.`} With a free account on <ZaydenChatLink />{status.free ? ` you get ${status.free.accountPerDay} a day` : ' you get more'}.
+                    </p>
+                  )}
                   {e.a.id && (
                     <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3" role="group" aria-label="Rate this answer">
                       <span className="font-mono text-[11px] text-faint">{e.rating ? 'Thanks: this helps us decide which docs to write.' : 'Was this useful?'}</span>

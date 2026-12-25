@@ -56,6 +56,12 @@ export const SCREENS = [
   // page that stops redirecting, or redirects elsewhere, fails this screen.
   { key: 'holders', path: '/holders', moved: 'https://askzayden.xyz/x/holders' },
   { key: 'ask', path: '/ask' },
+  // Zayden's page looks different while it works, while it cannot answer and with an answer on it, and only one of them is
+  // live at a time (2026-12-25: the working page had an empty field no check had seen). Drawn from a recorded answer
+  // (ask-fixture.json) that never leaves the browser, so no question is asked.
+  { key: 'ask-ready', path: '/ask', ask: 'ready' },
+  { key: 'ask-down', path: '/ask', ask: 'down' },
+  { key: 'ask-answered', path: '/ask', ask: 'answered' },
   { key: 'terms', path: '/terms' },
   { key: 'downloads', path: '/downloads' },
   // The explainer moved to Zayden's own page (UX audit 2026-12-24, L30, #302): same rule as holders.
@@ -115,12 +121,14 @@ for (const theme of themes) {
       page.on('console', (m) => { if (m.type() === 'error' && !(IGNORE_NET && /net::ERR_/.test(m.text()))) errs.push(m.text().slice(0, 200)) })
       page.on('response', (r) => { try { const u = new URL(r.url()); if (OWN.test(u.hostname) && r.status() >= 400 && !u.pathname.startsWith('/api/auth')) errs.push(`${r.status()} ${u.pathname}`) } catch {} })
       const at = `${s.key} ${width} ${theme}`
+      if (s.ask) await askState(page, s.ask)
       try {
         await page.goto(BASE + (s.path === '/' ? HOME : s.path), { waitUntil: 'load', timeout: 45_000 })
         await page.waitForTimeout(2500)
         const shifts = await page.evaluate(() => window.__glCls || [])
         const cls = shifts.reduce((a, e) => a + e.v, 0)
         if (cls > CLS_LIMIT) { const top = [...shifts].sort((a, b) => b.v - a.v)[0]; findings.push({ at, rule: 'cls', note: `page layout shift ${cls.toFixed(4)} (limit ${CLS_LIMIT}); largest ${top.v.toFixed(4)} from ${top.src || '?'}` }) }
+        if (s.ask) await askShown(page, s.ask)
         const r = await page.evaluate(checkLayout, { phone: width <= 430 })
         for (const f of r) findings.push({ at, ...f })
         // text-fit (owner 2026-12-23): no control narrower than its text, no text cut by its box (text-fits.mjs)
@@ -180,6 +188,27 @@ for (const f of findings) console.log(`${blocks(f, { blocking: BLOCKING, pixelRe
 for (const p of pixels) console.log(`PIXEL ${p.at}: ${p.pct == null ? p.note : `${p.pct}%`}`)
 console.log(`${blocking.length ? 'GATE FAIL' : 'GATE PASS'}: ${screens.length} screens x ${widths.length} widths x ${themes.length} themes, ${blocking.length} blocking findings, ${findings.length - blocking.length} report-only`)
 process.exit(blocking.length && !AUDIT ? 1 : 0)
+
+/** One state of /ask: its status and its answer come from the recorded file, inside this browser. */
+async function askState(page, state) {
+  const rec = JSON.parse(fs.readFileSync(new URL('./ask-fixture.json', import.meta.url), 'utf8'))
+  // The chat reads Zayden's own service from the browser (api.askzayden.xyz): the recorded status and answer, in its shape.
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
+  await page.route('https://api.askzayden.xyz/**', (r) => {
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors })
+    if (new URL(r.request().url()).pathname === '/v1/status') return r.fulfill({ headers: cors, json: { state: state === 'down' ? 'down' : 'up', ask: { ready: true, chunks: rec.status.indexSize, builtAt: rec.status.updatedAt }, free: { noAccountTotal: 3, accountPerDay: 20 } } })
+    return r.fulfill({ headers: cors, json: { mode: 'answer', state: 'up', answer: rec.answer.answer, citations: rec.answer.citations.map((c) => ({ n: c.n, section: c.title, url: c.url, product: c.source })), quota: { kind: 'signed_out', period: 'total', used: 1, limit: 3, left: 2, signin: false } } })
+  })
+}
+/** Asks the first ready question for the answered state; throws when the page does not show the state it was given. */
+async function askShown(page, state) {
+  const body = page.getByTestId('ask-page')
+  if ((await body.getByTestId('ask-unavailable').count() > 0) !== (state === 'down')) throw new Error(`the page does not show the state "${state}"`)
+  if (state !== 'answered') return
+  await body.getByRole('group').getByRole('button').first().click()
+  await body.getByText('JSON-RPC gateway').first().waitFor({ timeout: 15_000 })
+  await page.waitForTimeout(1500)
+}
 
 /** Runs in the page. Returns [{ rule, note }]. */
 function checkLayout({ phone }) {

@@ -1,7 +1,7 @@
 {
  "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, status, site and docs hosts, renames, old names, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
  "source": "gully-ops origin/main:stack/registry/products.json",
- "sha256": "222ebfe5a45eb3829a36f65fe3127a357c0a6ba4cade848b1e0cd33677b57b84",
+ "sha256": "125260d8cd9353c9f654865b0e5d13d86440e77321d54e2c26720a46812709d2",
  "oldNames": {
   "Gully ID": "Oriden",
   "Gully Pay": "Tendra",
@@ -11,6 +11,24 @@
   "Gully AI": "Zayden",
   "Gully Studio": "ICEKUT"
  },
+ "retiredDomains": [
+  {
+   "domain": "gullychain.xyz",
+   "say": "Morion (morionhq.xyz), or leave it out"
+  },
+  {
+   "domain": "gullyscan.xyz",
+   "say": "Morion (morionhq.xyz), or leave it out"
+  },
+  {
+   "domain": "gullyai.xyz",
+   "say": "askzayden.xyz"
+  },
+  {
+   "domain": "gullystudio.xyz",
+   "say": "icekut.xyz"
+  }
+ ],
  "labs": {
   "hosts": [
    {
@@ -250,6 +268,12 @@
    "statusNote": "Live as Oriden on oriden.xyz since 2026-12-19; sign-in stays on gullyid.xyz",
    "site": "https://oriden.xyz",
    "docs": "https://docs.oriden.xyz",
+   "legacyDomains": [
+    {
+     "domain": "gullyid.xyz",
+     "say": "oriden.xyz (docs.oriden.xyz for guides, oriden.xyz/sdk and /wallet-sdk for hosted files)"
+    }
+   ],
    "rename": "Oriden",
    "renameDomain": "oriden.xyz",
    "chains": [
@@ -323,6 +347,12 @@
    "statusNote": "Live as Tendra on tendrahq.xyz; API on tendrahq.xyz/api (gullypay.xyz/api keeps answering); new checkouts are on tendrahq.xyz/checkout and payment links on tendrahq.xyz/pay since 2026-12-23; earlier links keep working",
    "site": "https://tendrahq.xyz",
    "docs": "https://docs.tendrahq.xyz",
+   "legacyDomains": [
+    {
+     "domain": "gullypay.xyz",
+     "say": "tendrahq.xyz for pages and docs"
+    }
+   ],
    "rename": "Tendra",
    "renameDomain": "tendrahq.xyz",
    "chains": [
@@ -360,6 +390,12 @@
    "statusNote": "Live as Railhaus on railhaus.xyz; rpc.gullyrpc.xyz keeps answering",
    "site": "https://railhaus.xyz",
    "docs": "https://docs.railhaus.xyz",
+   "legacyDomains": [
+    {
+     "domain": "gullyrpc.xyz",
+     "say": "railhaus.xyz (rpc.railhaus.xyz, api.railhaus.xyz are aliases)"
+    }
+   ],
    "rename": "Railhaus",
    "renameDomain": "railhaus.xyz",
    "chains": [
@@ -426,6 +462,12 @@
    "statusNote": "Live as Morion Safe on safe.morionhq.xyz; gullymultisig.xyz keeps working",
    "site": "https://safe.morionhq.xyz",
    "docs": "https://docs.morionhq.xyz",
+   "legacyDomains": [
+    {
+     "domain": "gullymultisig.xyz",
+     "say": "safe.morionhq.xyz"
+    }
+   ],
    "rename": "Morion Safe",
    "renameDomain": "safe.morionhq.xyz",
    "chains": [
@@ -453,6 +495,12 @@
    "statusNote": "Zayden answers on askzayden.xyz and @zaydenaibot; the paid API is not open yet",
    "site": "https://askzayden.xyz",
    "docs": "https://docs.askzayden.xyz",
+   "legacyDomains": [
+    {
+     "domain": "api.gullyai.xyz",
+     "say": "api.askzayden.xyz"
+    }
+   ],
    "chains": [],
    "liveChains": [],
    "links": {
@@ -584,6 +632,8 @@
    "status": "retired",
    "statusNote": "Retired 2026-12-20: now part of Zayden (Holder Map on askzayden.xyz/x/holders)",
    "site": "https://holdermaps.xyz",
+   "replacedBy": "gully-ai",
+   "redirect": "https://askzayden.xyz/x/holders",
    "chains": [],
    "liveChains": [],
    "links": {},
@@ -596,6 +646,8 @@
    "name": "Gully Studio",
    "status": "retired",
    "statusNote": "Retired 2026-12-18; ICEKUT replaces it",
+   "replacedBy": "icekut",
+   "redirect": "https://icekut.xyz/",
    "chains": [],
    "liveChains": [],
    "links": {},

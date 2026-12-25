@@ -221,7 +221,7 @@ export function adminCharts(daysIn) {
     accounts: accounts(keys),
     api: api(keys),
     alerts: alerts(keys, alertList),
-    ask: askSeries ?? { byChannel: null, unanswered: null, note: 'Zayden is not switched on on this server (no ANTHROPIC_API_KEY), so no questions are recorded.' },
+    ask: askSeries ?? { byChannel: null, unanswered: null, note: 'Zayden is not switched on on this server (no ZAYDEN_API_KEY), so no questions are recorded.' },
     payLinks: payLinks(keys),
     webhooks: webhooks(keys, alertList),
   }

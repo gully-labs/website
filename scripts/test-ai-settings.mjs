@@ -8,14 +8,15 @@ import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 import test, { after } from 'node:test'
+import { toChatReply } from './_zayden-stub.mjs'
 
 const tmp = tempDir('gully-ai-settings-')
 const DIR = path.join(tmp, 'integrations')
 fs.mkdirSync(DIR)
-const tail = (s) => 'Kp4-'.repeat(23) + s
-const ENVKEY = `sk-ant-api03-${tail('envEnvAA')}`
-const FILEKEY = `sk-ant-api03-${tail('fileFiAA')}`
-const FILEKEY2 = `sk-ant-api03-${tail('file2FAA')}`
+const tail = (s) => '4c4d'.repeat(10) + s
+const ENVKEY = `gai_${tail('aaaa0001')}`
+const FILEKEY = `gai_${tail('bbbb0002')}`
+const FILEKEY2 = `gai_${tail('cccc0003')}`
 
 // the stub provider: records the key each call came with; FILEKEY2 is "revoked"
 const calls = []
@@ -23,18 +24,18 @@ const stub = http.createServer((req, res) => {
   let body = ''
   req.on('data', (c) => (body += c))
   req.on('end', () => {
-    const key = req.headers['x-api-key']
+    const key = String(req.headers.authorization).replace('Bearer ', '')
     calls.push({ method: req.method, url: req.url, key })
     res.setHeader('content-type', 'application/json')
-    if (key === FILEKEY2) return res.writeHead(401).end(JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }))
+    if (key === FILEKEY2) return res.writeHead(401).end(JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'Invalid API key.' } }))
     if (req.url.startsWith('/v1/models')) return res.writeHead(200).end(JSON.stringify({ data: [] }))
-    res.writeHead(200).end(JSON.stringify({ content: [{ type: 'text', text: 'hi' }], usage: { input_tokens: 1, output_tokens: 1 }, stop_reason: 'end_turn' }))
+    res.writeHead(200).end(JSON.stringify(toChatReply({ content: [{ type: 'text', text: 'hi' }], usage: { input_tokens: 1, output_tokens: 1 }, stop_reason: 'end_turn' })))
   })
 })
 await new Promise((r) => stub.listen(0, '127.0.0.1', r))
 
-Object.assign(process.env, { DATA_DIR: tmp, CHAINKIT_INTEGRATIONS_DIR: DIR, ANTHROPIC_API_URL: `http://127.0.0.1:${stub.address().port}`, ASK_REMOTE: 'off', ASK_STARTUP_PROBE: '0', ASK_RETRY_BASE_MS: '1', ASK_EMBED: 'off' })
-for (const k of ['ANTHROPIC_API_KEY', 'VOYAGE_API_KEY', 'ASK_DAILY_CAP', 'ASK_DAILY_LIMIT', 'ASK_FALLBACK_MODEL', 'ASK_PRICE_INPUT_PER_MTOK', 'ASK_PRICE_OUTPUT_PER_MTOK']) delete process.env[k]
+Object.assign(process.env, { DATA_DIR: tmp, CHAINKIT_INTEGRATIONS_DIR: DIR, ZAYDEN_API_URL: `http://127.0.0.1:${stub.address().port}`, ASK_REMOTE: 'off', ASK_STARTUP_PROBE: '0', ASK_RETRY_BASE_MS: '1', ASK_EMBED: 'off' })
+for (const k of ['ZAYDEN_API_KEY', 'VOYAGE_API_KEY', 'ASK_DAILY_CAP', 'ASK_DAILY_LIMIT', 'ASK_FALLBACK_MODEL', 'ASK_PRICE_INPUT_PER_MTOK', 'ASK_PRICE_OUTPUT_PER_MTOK']) delete process.env[k]
 
 const logs = []
 const real = { log: console.log, error: console.error, warn: console.warn }
@@ -45,7 +46,7 @@ const ask = await import('../server/ask.mjs')
 const gw = await import('../server/ai/gateway.mjs')
 const save = (name, value) => (fs.writeFileSync(path.join(DIR, name), value), st.aiSettingsChanged(name))
 const clear = (name) => (fs.rmSync(path.join(DIR, name), { force: true }), st.aiSettingsChanged(name))
-const body = { model: 'claude-test', max_tokens: 8, messages: [{ role: 'user', content: 'hi' }] }
+const body = { model: 'test-test', max_tokens: 8, messages: [{ role: 'user', content: 'hi' }] }
 
 after(() => {
   for (const k of Object.keys(real)) console[k] = real[k]
@@ -54,18 +55,18 @@ after(() => {
 })
 
 test('precedence: nothing, then the environment, then the saved file over it', () => {
-  assert.equal(st.aiSetting('ANTHROPIC_API_KEY'), '')
-  assert.equal(st.aiSettingSource('ANTHROPIC_API_KEY'), null)
+  assert.equal(st.aiSetting('ZAYDEN_API_KEY'), '')
+  assert.equal(st.aiSettingSource('ZAYDEN_API_KEY'), null)
   assert.equal(ask.askConfigured(), false)
-  process.env.ANTHROPIC_API_KEY = `  ${ENVKEY}  `
-  assert.equal(st.aiSetting('ANTHROPIC_API_KEY'), ENVKEY)
-  assert.equal(st.aiSettingSource('ANTHROPIC_API_KEY'), 'server')
+  process.env.ZAYDEN_API_KEY = `  ${ENVKEY}  `
+  assert.equal(st.aiSetting('ZAYDEN_API_KEY'), ENVKEY)
+  assert.equal(st.aiSettingSource('ZAYDEN_API_KEY'), 'server')
   assert.equal(ask.askConfigured(), true)
-  save('ANTHROPIC_API_KEY', `${FILEKEY}\n`)
-  assert.equal(st.aiSetting('ANTHROPIC_API_KEY'), FILEKEY)
-  assert.equal(st.aiSettingSource('ANTHROPIC_API_KEY'), 'saved')
-  clear('ANTHROPIC_API_KEY')
-  assert.equal(st.aiSetting('ANTHROPIC_API_KEY'), ENVKEY)
+  save('ZAYDEN_API_KEY', `${FILEKEY}\n`)
+  assert.equal(st.aiSetting('ZAYDEN_API_KEY'), FILEKEY)
+  assert.equal(st.aiSettingSource('ZAYDEN_API_KEY'), 'saved')
+  clear('ZAYDEN_API_KEY')
+  assert.equal(st.aiSetting('ZAYDEN_API_KEY'), ENVKEY)
 })
 
 test('only the listed names are read from a file', () => {
@@ -77,49 +78,49 @@ test('only the listed names are read from a file', () => {
 })
 
 test('hot reload: a saved key is used by the next model call, with no restart; the old state is cleared and the new key probed once', async () => {
-  await ask.callClaude(body)
+  await ask.callModel(body)
   assert.equal(calls.at(-1).key, ENVKEY)
-  assert.equal(calls.at(-1).url, '/v1/messages')
+  assert.equal(calls.at(-1).url, '/v1/chat/completions')
 
   // the provider starts refusing: Zayden reads unavailable
-  save('ANTHROPIC_API_KEY', FILEKEY2)
+  save('ZAYDEN_API_KEY', FILEKEY2)
   assert.equal((await ask.providerRecheck()).result, 'unavailable')
   assert.equal(ask.askStatus().provider, 'unavailable')
-  await assert.rejects(ask.callClaude(body), (e) => e.code === 'provider-unavailable')
+  await assert.rejects(ask.callModel(body), (e) => e.code === 'provider-unavailable')
   assert.equal(calls.at(-1).key, FILEKEY2)
 
   // the owner saves a working key
   const before = calls.length
-  save('ANTHROPIC_API_KEY', FILEKEY)
+  save('ZAYDEN_API_KEY', FILEKEY)
   assert.equal(ask.askStatus().provider, 'ok', 'cleared at once, before the probe answers')
   assert.deepEqual(await ask.providerRecheck(), { result: 'ok', status: 200 })
   assert.deepEqual(calls.slice(before).map((c) => [c.method, c.url, c.key]), [['GET', '/v1/models?limit=1', FILEKEY]])
   assert.equal(JSON.parse(fs.readFileSync(path.join(tmp, 'ask-health.json'), 'utf8')).ok, true)
-  await ask.callClaude(body)
+  await ask.callModel(body)
   assert.equal(calls.at(-1).key, FILEKEY)
   assert.equal(ask.askStatus().provider, 'ok')
 
   // the gateway reads the same value
-  assert.equal(gw.anthropicProvider.configured(), true)
-  await gw.anthropicProvider.call({ messages: body.messages, maxTokens: 8 }, 'claude-test')
+  assert.equal(gw.zaydenProvider.configured(), true)
+  await gw.zaydenProvider.call({ messages: body.messages, maxTokens: 8 }, 'test-test')
   assert.equal(calls.at(-1).key, FILEKEY)
 })
 
 test('a file changed outside the admin page is noticed within a few seconds, and listeners hear it', async () => {
   const heard = []
   const off = st.onAiSettingsChanged((n) => heard.push(n))
-  assert.equal(st.aiSetting('ANTHROPIC_API_KEY'), FILEKEY)
-  fs.writeFileSync(path.join(DIR, 'ANTHROPIC_API_KEY'), FILEKEY2)
-  assert.equal(st.aiSetting('ANTHROPIC_API_KEY'), FILEKEY, 'inside the re-check window the cached value stands')
+  assert.equal(st.aiSetting('ZAYDEN_API_KEY'), FILEKEY)
+  fs.writeFileSync(path.join(DIR, 'ZAYDEN_API_KEY'), FILEKEY2)
+  assert.equal(st.aiSetting('ZAYDEN_API_KEY'), FILEKEY, 'inside the re-check window the cached value stands')
   await new Promise((r) => setTimeout(r, 2_200))
-  assert.equal(st.aiSetting('ANTHROPIC_API_KEY'), FILEKEY2)
+  assert.equal(st.aiSetting('ZAYDEN_API_KEY'), FILEKEY2)
   await new Promise((r) => setTimeout(r, 50))
-  assert.deepEqual(heard, ['ANTHROPIC_API_KEY'])
+  assert.deepEqual(heard, ['ZAYDEN_API_KEY'])
   assert.equal((await ask.providerRecheck()).result, 'unavailable')
   off()
-  save('ANTHROPIC_API_KEY', FILEKEY)
+  save('ZAYDEN_API_KEY', FILEKEY)
   assert.equal((await ask.providerRecheck()).result, 'ok')
-  assert.deepEqual(heard, ['ANTHROPIC_API_KEY'])
+  assert.deepEqual(heard, ['ZAYDEN_API_KEY'])
 })
 
 test('settings: the cap, the prices and the fallback model follow the saved value at once', () => {
@@ -133,14 +134,14 @@ test('settings: the cap, the prices and the fallback model follow the saved valu
   clear('ASK_DAILY_CAP')
   assert.equal(ask.dailyCap(), 900)
   delete process.env.ASK_DAILY_CAP
-  save('ASK_FALLBACK_MODEL', 'claude-fallback-test')
+  save('ASK_FALLBACK_MODEL', 'test-fallback-test')
   save('ASK_PRICE_INPUT_PER_MTOK', '2')
   save('ASK_PRICE_OUTPUT_PER_MTOK', '8.5')
   const env = st.aiSettingsEnv()
   assert.equal(env.ASK_PRICE_INPUT_PER_MTOK, '2')
   assert.equal(env.ASK_PRICE_OUTPUT_PER_MTOK, '8.5')
   assert.equal(env.ASK_PRICE_CACHE_READ_PER_MTOK, undefined)
-  assert.equal(ask.opsSummary(1).fallbackModel, 'claude-fallback-test')
+  assert.equal(ask.opsSummary(1).fallbackModel, 'test-fallback-test')
 })
 
 test('checkProvider: a refused key marks it, an accepted key clears a key problem, an unreachable provider changes nothing', async () => {
@@ -155,8 +156,8 @@ test('checkProvider: a refused key marks it, an accepted key clears a key proble
   assert.equal((await ask.checkProvider({ fetchImpl: f(503) })).result, 'unknown')
   assert.equal((await ask.checkProvider({ fetchImpl: f(200) })).result, 'ok')
   assert.equal(ask.askStatus().provider, 'ok')
-  clear('ANTHROPIC_API_KEY')
-  delete process.env.ANTHROPIC_API_KEY
+  clear('ZAYDEN_API_KEY')
+  delete process.env.ZAYDEN_API_KEY
   assert.deepEqual(await ask.checkProvider({ fetchImpl: f(200) }), { result: 'none', status: null })
 })
 
@@ -164,5 +165,5 @@ test('no key, and no part of one, in anything logged or stored outside its own f
   const stored = fs.readdirSync(tmp).filter((x) => fs.statSync(path.join(tmp, x)).isFile()).map((x) => fs.readFileSync(path.join(tmp, x), 'utf8'))
   const all = [...logs, ...stored, JSON.stringify(ask.askStatus()), JSON.stringify(ask.askProviderHealth())].join('\n')
   assert.ok(logs.some((l) => /provider account problem/.test(l)), 'the refusal was logged')
-  for (const v of [ENVKEY, FILEKEY, FILEKEY2, 'sk-ant-', 'Kp4-Kp4-']) assert.ok(!all.includes(v))
+  for (const v of [ENVKEY, FILEKEY, FILEKEY2, 'gai_', '4c4d4c4d']) assert.ok(!all.includes(v))
 })

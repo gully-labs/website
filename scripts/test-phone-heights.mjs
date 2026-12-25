@@ -22,13 +22,15 @@ test('the budgets only shrink, and no page leaves the list', (t) => {
 const built = fs.existsSync(path.join(ROOT, 'dist/index.html'))
 const skip = !built && 'dist/ is missing: npm run build'
 let env = null
-async function open(p, { width = 390, theme = 'dark' } = {}) {
+async function open(p, { width = 390, theme = 'dark', tracker = (d) => d } = {}) {
   const H = await import('./e2e-harness.mjs')
   env ??= { base: (await H.bootServer({ port: Number(process.env.TEST_PORT) || 8797 })).base, browser: await launch() }
   const small = width < 700
   const ctx = await env.browser.newContext({ viewport: { width, height: small ? 844 : 900 }, isMobile: small, hasTouch: small, reducedMotion: 'reduce' })
   await ctx.route((u) => u.origin !== new URL(env.base).origin, (r) => r.abort())
-  await ctx.route(`${env.base}/api/tracker`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(H.trackerFixture()) }))
+  // Zayden's own service, which the chat reads from the browser: up, with its limits (no question is asked in this file).
+  await ctx.route('https://api.askzayden.xyz/v1/status', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { state: 'up', ask: { ready: true, chunks: 1685, builtAt: '2026-12-25T15:12:58.981Z' }, free: { noAccountTotal: 3, accountPerDay: 20 } } }))
+  await ctx.route(`${env.base}/api/tracker`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(tracker(H.trackerFixture())) }))
   await ctx.addInitScript((t) => localStorage.setItem('gl-theme', t), theme)
   const page = await ctx.newPage()
   await page.goto(env.base + p, { waitUntil: 'load' })
@@ -87,4 +89,35 @@ test('nothing folded away is lost: rows open, addresses open their row, views ha
   assert.ok((await wide.locator('#tracker-detail').isVisible()) && (await wide.getByRole('heading', { name: 'How far off' }).isVisible()), 'a wide screen shows all of it')
   assert.ok(!(await wide.getByRole('navigation', { name: 'Tracker views' }).isVisible()))
   await wide.context().close()
+})
+
+// Dec 25: the X button of the picked stock stood 3 px off a 360 px phone, but only while a stock with a long row was the widest gap.
+test('tracker: the picked stock fits a 360 px phone with the longest ticker, name, price and every badge', { skip }, async () => {
+  const long = (rows, k) => rows.map((r) => r[k]).sort((a, b) => b.length - a.length)[0]
+  const { rows } = (await import('./e2e-harness.mjs')).trackerFixture(), ticker = long(rows, 'ticker').padEnd(6, 'W'), id = `${rows[0].chain}:${ticker}`
+  const off = []
+  for (const status of ['premium', 'discount', 'drifting', 'in-line', 'thin', 'unverified', 'no-pool', 'pool-unreadable', 'feed-unreadable']) {
+    const worst = (d) => ({ ...d, rows: [{ ...d.rows[0], ticker, name: long(d.rows, 'name'), fair: 88_888.88, onchain: 99_999.99, gapPct: -14.99, rawGapPct: -14.99, trusted: true, status, pool: { ...d.rows[0].pool, liquidityUsd: 888_888_888 } }] })
+    const page = await open(`/tracker?stock=${encodeURIComponent(id)}`, { width: 360, tracker: worst })
+    const bad = await page.locator('#tracker-detail').evaluate((el) => {
+      const seen = [...el.querySelectorAll('a,button,h2,dd,span')].filter((e) => e.checkVisibility())
+      return { links: el.querySelectorAll('a').length, out: seen.map((e) => [e.getAttribute('aria-label') || e.textContent.trim(), e.getBoundingClientRect()]).filter(([, r]) => r.width && (r.right > innerWidth - 16 || r.left < 16)).map(([t, r]) => `${t.slice(0, 40)} ${Math.round(r.left)} to ${Math.round(r.right)}`) }
+    })
+    assert.ok(bad.links >= 3, `${status}: the page, pool and X links are there`)
+    if (bad.out.length) off.push(`${status}: ${bad.out.join(' | ')}`)
+    await page.context().close()
+  }
+  assert.deepEqual(off, [])
+})
+
+// Dec 25: with Zayden answering, the "cannot answer" box is gone and the side column ran 288 px past the question box at 1920.
+test('ask: the side column does not leave an empty field beside it on a wide screen', { skip }, async () => {
+  for (const width of [1440, 1920]) {
+    const page = await open('/ask', { width })
+    assert.equal(await page.getByTestId('ask-unavailable').count(), 0, 'Zayden answers in this test')
+    const gap = await page.evaluate(() => document.querySelector('aside[aria-label="What Zayden reads"]').getBoundingClientRect().bottom - document.querySelector('[data-testid="ask-page"] form').getBoundingClientRect().bottom)
+    console.log(`ask ${width}: side column ends ${Math.round(gap)} px below the question box`)
+    assert.ok(gap < 230, `${width}: ${Math.round(gap)} px`)
+    await page.context().close()
+  }
 })

@@ -11,6 +11,7 @@
 //   startEngine        startSecurity(), from server.mjs startLoops() (never in standby)
 
 import * as engine from './security/index.mjs'
+import { keyRefused } from './security/claude.mjs'
 import { validateInput } from './security/inputs.mjs'
 
 export { renderReportHtml } from './security/index.mjs'
@@ -33,13 +34,10 @@ let statusCache = { at: 0, value: null }
 export async function status() {
   if (statusCache.value && Date.now() - statusCache.at < 30_000) return statusCache.value
   const value = await engine.engineStatus()
-  // The review uses the same key as Zayden (ai-settings.mjs), whose provider check runs at start and on every save: a
-  // key or account the provider refuses cannot review code, so nothing here may say it can. Loaded lazily: ask.mjs
-  // imports the security modules.
-  const { askProviderHealth } = await import('./ask.mjs')
+  // A key or account the provider refuses cannot review code, so nothing here may say it can.
   const h = value.aiHealth ?? {}
   const refused = h.lastFailCode === 'ai-unavailable' && (!h.lastOkAt || String(h.lastOkAt) < String(h.lastFailAt))
-  if (refused || !askProviderHealth().ok) value.ai = false
+  if (refused || (value.ai && (await keyRefused()))) value.ai = false
   statusCache = { at: Date.now(), value }
   return value
 }

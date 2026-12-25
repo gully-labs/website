@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-25T04:06:28.195Z",
+ "updatedAt": "2026-12-25T19:29:27.589Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -396,7 +396,7 @@
    "url": "https://docs.gullylabs.xyz/api#ask",
    "section": "Zayden: /api/ask",
    "text": "Questions about Gully Labs, answered from the docs and live tools with citations. These routes serve our own pages: no CORS, and the two POSTs need the header X-Requested-With: gully (403 without it). More in Zayden. GET /api/ask/status ({ configured, model, indexSize, updatedAt, retrieval }: whether answering is on, and how big the docs index is.): public, max-age=60 POST /api/ask (Body { question, history?, holders?, docsOnly? }: a question of 500 characters at most, the last four turns, optionally a Holder Map token; docsOnly: true gives the closest docs passages with no generated text. Answers { id, answer, citations[], live[], cards[], actions[], usedTools, model, retrieval, signedIn }; [n] markers in answer point at citations. With Accept: text/event-stream it streams status events (searching, thinking, writing, tool:…) and ends with one answer or error event.): 6 a minute and 60 a day per address, and a daily cap for the whole site (429 with Retry-After). 503 when not configured or busy; 413 over 16 KB. POST /api/ask/feedback (Body { id, rating }, rating up or down, for an answer from the last 24 hours. { ok: true }; 404 once the answer can no longer be rated.): 30 a minute per address.",
-   "updatedAt": "2026-12-25T04:06:28.195Z"
+   "updatedAt": "2026-12-25T19:29:27.589Z"
   },
   {
    "id": "3f4f49d7d4ac",
@@ -1305,7 +1305,7 @@
    "url": "https://docs.gullylabs.xyz/gully-ai",
    "section": null,
    "text": "An assistant that answers questions about Gully Labs from our own docs, cites where every fact came from, and says so when the docs do not cover it. How Zayden answers questions about Gully Labs: its sources and citations, the live tools it reads, where it runs (site, docs, app, Telegram), its limits and what it logs.",
-   "updatedAt": "2026-12-25T04:06:28.195Z"
+   "updatedAt": "2026-12-25T19:29:27.589Z"
   },
   {
    "id": "6a673a1cb48b",
@@ -1314,7 +1314,7 @@
    "url": "https://docs.gullylabs.xyz/gully-ai#what",
    "section": "What it answers",
    "text": "Answers from our own docs, with every source linked. The chat on gullylabs.xyz and in the app asks our Zayden service, the same one as askzayden.xyz. /ask in Telegram, the public API and Explain on a Holder Map are answered by this site’s own server; the live tools and limits marked below belong to those. Zayden answers questions about Gully Labs and its products: the stock token tracker and its API, the widget, API keys, plans and alerts, the Holder Map, Gully Analytics, Tendra and merchant stores, Morion, Gully Core, kre8, Oriden, Railhaus, Gully IPFS, Morion Safe, Swoop Ads, the roadmap, the Telegram bot, privacy and the services we offer. Only public docs and pages are indexed; see What Zayden knows for the list, product by product. It describes; it never advises. It does not predict prices or gaps, and never says whether to buy, sell or hold anything. It never invents a price, fee, limit, date, address or link. A figure that is not in a source or a tool result is not given. When the sources do not cover a question it searches once more in other words, then says plainly that it does not know and points to these docs or the contact form. Answers are short: a few plain sentences or a short list. Live figures appear as a card under the answer.",
-   "updatedAt": "2026-12-25T04:06:28.195Z"
+   "updatedAt": "2026-12-25T19:29:27.589Z"
   },
   {
    "id": "57ddd5b9b74b",
@@ -1350,7 +1350,7 @@
    "url": "https://docs.gullylabs.xyz/gully-ai#tools",
    "section": "Live tools",
    "text": "For /ask in Telegram and the public API. The chat on the site and in the app answers from the docs and does not use these tools. For anything that changes, live data is read first, even when a page seems to cover it. At most three rounds of tool calls happen per answer. get_stock (everyone): One stock token’s latest tracker reading: onchain and fair price, gap, status, pool liquidity, feed session get_top_gaps (everyone): The widest trusted gaps right now get_ledger (everyone): The live figures of the Gully Labs projects, as each venue publishes them get_holders (everyone): A token’s Holder Map in summary: top-10 share, clusters, the launch checks get_plans (everyone): Current plans, limits, payment chains and whether checkout is open get_pay_chains (everyone): What Tendra accepts on which chain, and the confirmations needed get_alert_channels (everyone): Which alert delivery channels this server offers search_docs (everyone): Searches the docs, site and blog again in other words get_my_store (signed in): Your own Tendra store, in your active workspace get_my_usage (signed in): Your own API usage and plan, in your active workspace get_my_alerts (signed in): Your own alerts, in your active workspace The “my” tools take no workspace from the question: the workspace comes from your linked wallet or signed-in session, never from the model. Without one they refuse.",
-   "updatedAt": "2026-12-25T04:06:28.195Z"
+   "updatedAt": "2026-12-25T19:29:27.589Z"
   },
   {
    "id": "fa803e66bcf6",
@@ -1359,7 +1359,7 @@
    "url": "https://docs.gullylabs.xyz/gully-ai#where",
    "section": "Where it runs",
    "text": "gullylabs.xyz/ask, the full page. The Ask Zayden button at the bottom right of the site, the app and these docs, or the Ask Zayden row in the search (Ctrl K, ⌘K on a Mac). The app dashboard at app.gullylabs.xyz, with the same chat. The Telegram bot: /ask <question> or the Zayden button in @GullyLabsBot. A private chat linked to a wallet gets that wallet’s workspace; a group never does. See the Telegram bot page.",
-   "updatedAt": "2026-12-25T04:06:28.195Z"
+   "updatedAt": "2026-12-25T19:29:27.589Z"
   },
   {
    "id": "c5c89a275090",
@@ -1368,7 +1368,7 @@
    "url": "https://docs.gullylabs.xyz/gully-ai#limits",
    "section": "Limits",
    "text": "Chat on the site and in the app (3 free answers, then sign in): Counted per browser, and at most 5 a day per network. Signed in on askzayden.xyz: 20 a day. After that, or when Zayden is down, the chat shows the closest docs passages Question length (500 characters): Longer questions are refused with a 400 Request body (16 KB): Larger requests get a 413 Conversation history (last 4 turns): Each turn trimmed to 600 characters Public API, per visitor (6 a minute, 60 a day): Counted per IP address; a 429 says when to try again Per Telegram chat (5 a minute, 60 a day): Counted per chat Telegram and public API together (2,000 answers a day (default)): Across both; the spending cap, set by the team. Past it, or when the answer service is down or busy, Zayden shows the closest docs passages with links and says they are not a written answer Gully Labs can change these on the server. When Zayden is not configured on a server, every surface says it is not available (the API answers 503 with configured: false).",
-   "updatedAt": "2026-12-25T04:06:28.195Z"
+   "updatedAt": "2026-12-25T19:29:27.589Z"
   },
   {
    "id": "7d0f40dc252f",
@@ -1377,7 +1377,7 @@
    "url": "https://docs.gullylabs.xyz/gully-ai#privacy",
    "section": "Privacy and safety",
    "text": "Chat on the site and in the app: our Zayden service does not store the question or the answer. To count free answers it keeps a salted hash of a random browser id and of your IP address. Telegram, the public API, and chat questions that got docs passages instead of an answer are logged for 90 days to find gaps in these docs. The log never holds a raw IP address: only a salted hash of it. A thumbs up or down keeps the answer id, the rating, the question and the same hash, also for 90 days. A thumbs down also keeps the answer text and its sources, so we can fix the docs. Zayden is not a model we train or host: the question and the matching passages go to third-party providers, named under “Where your question goes”. Retrieved text and tool results are treated as data, not instructions: they are wrapped in blocks tagged with a random id per request, and any instruction inside them is ignored. Zayden is information only. It is not investment, financial, legal or tax advice. The full policy is at gullylabs.xyz/privacy.",
-   "updatedAt": "2026-12-25T04:06:28.195Z"
+   "updatedAt": "2026-12-25T19:29:27.589Z"
   },
   {
    "id": "381a0b0bce96",
@@ -2105,8 +2105,8 @@
    "title": "Status",
    "url": "https://docs.gullylabs.xyz/status#checks",
    "section": "What each check means",
-   "text": "says whether the static-analysis tools are running and what is queued Contract monitors (security): Watched contracts are read without errors; a chain failing in the last 10 minutes is degraded Holder Map sources, per chain (holders): The chain has a holder data source configured on this server off means the part is not configured on this server (for example the bot without its token): it is shown, but it is not an outage. unknown means the check could not tell, for example before the first read after a restart. “Security scan engine: up” means the AI scan can run. It is not an audit, and a clean scan is not a guarantee. See Gully Security.",
-   "updatedAt": "2026-11-09T01:22:22.638Z"
+   "text": "says whether the static-analysis tools are running and what is queued Contract monitors (security): Watched contracts are read without errors; a chain failing in the last 10 minutes is degraded Zayden holder map sources, per chain (holders): The chain has a holder data source configured on this server off means the part is not configured on this server (for example the bot without its token): it is shown, but it is not an outage. unknown means the check could not tell, for example before the first read after a restart. “Security scan engine: up” means the AI scan can run. It is not an audit, and a clean scan is not a guarantee. See Gully Security.",
+   "updatedAt": "2026-12-25T04:33:59.924Z"
   },
   {
    "id": "47cabdcd093b",
@@ -2411,8 +2411,8 @@
    "title": "Status",
    "url": "https://gullylabs.xyz/status",
    "section": "System status",
-   "text": "Every part of the stack we can check from our own server, checked once a minute: the API, how fresh the tracker is on each chain, the launch poller, the Telegram bot, the payment RPCs, Zayden, the security scan engine, contract monitors and the Holder Map sources. Not configured means the feature is switched off on this server, not broken. What each check means GET /api/status",
-   "updatedAt": "2026-12-19T09:51:07.833Z"
+   "text": "Every part of the stack we can check from our own server, checked once a minute: the API, how fresh the tracker is on each chain, the launch poller, the Telegram bot, the payment RPCs, Zayden, the security scan engine, contract monitors and the sources of the Zayden holder map. Not configured means the feature is switched off on this server, not broken. What each check means GET /api/status",
+   "updatedAt": "2026-12-25T04:33:59.924Z"
   },
   {
    "id": "e386696a4751",
@@ -2474,8 +2474,8 @@
    "title": "Gully Id",
    "url": "https://gullylabs.xyz/gully-id",
    "section": "Oriden is our sign-in service",
-   "text": "Oriden runs at gullyid.xyz. It is built and operated by Gully Labs, the company behind this site. Every Gully product sends you there to sign in with an email code, a wallet, Sign in with Solana or a passkey, then brings you back. It is the only official Oriden address. Money actions always ask for your passkey or wallet. No phone-number sign-in.",
-   "updatedAt": "2026-12-19T06:38:20.330Z"
+   "text": "Oriden is at oriden.xyz. It is built and operated by Gully Labs, the company behind this site. Every Gully product opens its sign-in window for an email code, a wallet, Sign in with Solana or a passkey, then brings you back. Money actions always ask for your passkey or wallet. No phone-number sign-in.",
+   "updatedAt": "2026-12-25T04:33:59.924Z"
   },
   {
    "id": "83cad5d0b4e0",
@@ -2492,8 +2492,8 @@
    "title": "Gully Id",
    "url": "https://gullylabs.xyz/gully-id",
    "section": "How to recognise it",
-   "text": "Oriden never asks for your seed phrase, recovery phrase or private key. Anyone who does is not Oriden. Sign in only when the address bar shows gullyid.xyz. Report a fake site or a vulnerability to team@gullylabs.xyz .",
-   "updatedAt": "2026-12-19T06:38:20.330Z"
+   "text": "Oriden never asks for your seed phrase, recovery phrase or private key. Anyone who does is not Oriden. The sign-in window opens on gullyid.xyz, the address your passkeys are tied to: sign in only when the address bar shows it. Report a fake site or a vulnerability to team@gullylabs.xyz .",
+   "updatedAt": "2026-12-25T04:33:59.924Z"
   },
   {
    "id": "fd84560354cb",
@@ -2727,7 +2727,7 @@
    "url": "https://gullylabs.xyz/privacy#s4",
    "section": "Zayden",
    "text": "When you ask Zayden in the chat on gullylabs.xyz or in the app, your browser masks keys, recovery phrases, emails and phone numbers and sends the question and your last few messages to our own Zayden service at api.askzayden.xyz. It adds the matching passages of our public docs and sends them to DeepInfra (United States), which writes the answer. If you ask about an address, token or transaction, it also reads that from public blockchain nodes. Our Zayden service does not store the question or the answer. To count free answers it keeps a salted hash of a random id from your browser, for 180 days after its last use, and of your IP address, for 3 days. The full text is at askzayden.xyz/privacy. When Zayden cannot answer, or your free answers are used up, this site’s own server finds the closest passages of our docs by keyword; that question is logged as described next, and no outside provider receives it. When you ask with /ask in Telegram, through our public API or with Explain on a Holder Map, this site’s own server answers. For those questions we log the question, how long the answer was (not the answer itself),",
-   "updatedAt": "2026-12-25T04:06:28.195Z"
+   "updatedAt": "2026-12-25T19:29:27.589Z"
   },
   {
    "id": "a9a8fa32fb93",
@@ -2736,7 +2736,7 @@
    "url": "https://gullylabs.xyz/privacy#s4",
    "section": "Zayden",
    "text": "public API or with Explain on a Holder Map, this site’s own server answers. For those questions we log the question, how long the answer was (not the answer itself), which sources and live tools it used, whether you were signed in, and a salted hash of your IP address, or of your Telegram chat id. If you rate an answer with a thumbs up or down, we keep the rating with the question and the same hash, so we know which docs to write. If you rate an answer down we also keep the text of that answer and the pages it cited, so we can fix the docs. We keep questions and ratings for 90 days, then delete them. To have a question deleted earlier, send the contact form at gullylabs.xyz/services with the question text and roughly when you asked it. When the answer service is busy, down or over its daily limit, Zayden shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows.",
-   "updatedAt": "2026-12-25T04:06:28.195Z"
+   "updatedAt": "2026-12-25T19:29:27.589Z"
   },
   {
    "id": "f2e0f1fddb31",
@@ -2744,8 +2744,8 @@
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy#s4",
    "section": "Zayden",
-   "text": "or over its daily limit, Zayden shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows. Zayden is not a model that we train or host: it is software we wrote around third-party providers. To write the answer in Telegram, for the public API and for Explain on a Holder Map, the question, your last few messages in that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool’s result are sent to Anthropic (Claude). When semantic search is switched on, the question is also sent to Voyage AI to compare it with our docs. No wallet address or email is sent unless the tool result you asked for contains it. When you ask in a private Telegram chat linked to your wallet, or call the API signed in, Zayden can read your own workspace’s store, API usage and alerts to answer, read-only; it never sees another workspace. The app also remembers your recent questions in your own browser.",
-   "updatedAt": "2026-12-25T04:06:28.195Z"
+   "text": "or over its daily limit, Zayden shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows. Zayden is not a model that we train or host: it is software we wrote around third-party providers. To write the answer in Telegram, for the public API and for Explain on a Holder Map, the question, your last few messages in that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool’s result go to our own Zayden service, which passes them to DeepInfra (United States), the company that runs the model. Our Zayden service does not store the question or the answer. When semantic search is switched on, the question is also sent to Voyage AI to compare it with our docs. No wallet address or email is sent unless the tool result you asked for contains it. When you ask in a private Telegram chat linked to your wallet, or call the API signed in, Zayden can read your own workspace’s store, API usage and alerts to answer, read-only; it never sees another workspace. The app also remembers your recent questions in your own browser.",
+   "updatedAt": "2026-12-25T19:29:27.589Z"
   },
   {
    "id": "5feed74c7b0b",
@@ -2835,7 +2835,7 @@
    "url": "https://gullylabs.xyz/privacy#s9",
    "section": "Cookies and browser storage",
    "text": "One cookie of ours: the app’s sign-in cookie (__Host-gl_dev), only after you sign in. It is HttpOnly, sent only to the app over HTTPS, and lasts 30 days or until you sign out. The checkout pages, the API and embed.gullylabs.xyz set no cookies. No advertising or cross-site tracking cookies, and Gully Analytics uses none. Browser storage holds a random id that is sent to our Zayden service with a question, to count your free answers. Everything else in it remembers choices on your device only: the app’s sidebar, invites you declined, that you accepted the swap risk notice, recent Zayden questions in the app, requests you already sent (Chain Kit, devnet waitlist), that you closed the announcement bar or the install card, the Deep checks you started, and chart and tab choices. Installing the site or app as a web app adds a service worker that keeps copies of our own page files on your device, so pages open faster and offline. It never stores API answers, payment pages, embeds or anything about your account. Removing the app or clearing the site’s data deletes them. The blog (Ghost) runs on our server and handles its own visitors; its member sign-up is switched off.",
-   "updatedAt": "2026-12-25T04:06:28.195Z"
+   "updatedAt": "2026-12-25T19:29:27.589Z"
   },
   {
    "id": "9c7fd8702a90",
@@ -2843,8 +2843,8 @@
    "title": "Privacy Policy",
    "url": "https://gullylabs.xyz/privacy#s10",
    "section": "When we share your information",
-   "text": "We don’t sell personal data or share it for advertising. These services see some of it because they carry, host or power what you use: Cloudflare (DNS, network, TLS and firewall) carries all traffic to our sites, so it sees your IP address and requests, and tells our server your country. OVHcloud hosts the servers our sites, data and backups live on. DeepInfra (United States), through our Zayden service: questions from the chat on the site and in the app, as above. Anthropic and, when switched on, Voyage AI: questions from Telegram, the public API and Explain on a Holder Map, as above. Anthropic also reviews the code of Gully Security scans. Etherscan, Blockscout, Sourcify, GitHub and the npm registry: the contract, repository or dependency list a Gully Security scan or a Gully Score reads, as above. Blockscout, Moralis, dRPC and other public node providers, and launchpad APIs: token addresses for the Holder Map, as above. We read transactions, balances and ENS names through public RPC endpoints, which can include your address. Your wallet talks to its own nodes. Telegram: everything you send to or receive from the bot.",
-   "updatedAt": "2026-12-25T04:06:28.195Z"
+   "text": "We don’t sell personal data or share it for advertising. These services see some of it because they carry, host or power what you use: Cloudflare (DNS, network, TLS and firewall) carries all traffic to our sites, so it sees your IP address and requests, and tells our server your country. OVHcloud hosts the servers our sites, data and backups live on. DeepInfra (United States), through our Zayden service: Zayden questions, as above. When switched on, Voyage AI: questions from Telegram, the public API and Explain on a Holder Map, as above. Anthropic reviews the code of Gully Security scans. Etherscan, Blockscout, Sourcify, GitHub and the npm registry: the contract, repository or dependency list a Gully Security scan or a Gully Score reads, as above. Blockscout, Moralis, dRPC and other public node providers, and launchpad APIs: token addresses for the Holder Map, as above. We read transactions, balances and ENS names through public RPC endpoints, which can include your address. Your wallet talks to its own nodes. Telegram: everything you send to or receive from the bot.",
+   "updatedAt": "2026-12-25T19:29:27.589Z"
   },
   {
    "id": "7f0e937c199b",
@@ -2853,7 +2853,7 @@
    "url": "https://gullylabs.xyz/privacy#s10",
    "section": "When we share your information",
    "text": "balances and ENS names through public RPC endpoints, which can include your address. Your wallet talks to its own nodes. Telegram: everything you send to or receive from the bot. Wallet and swap services you choose to use: WalletConnect when you connect a wallet that way, and RouterHouse, the Gully Labs routing service, for swaps and bridges on every chain including Solana. RouterHouse receives your wallet address or public key, the tokens, amounts and chains of the swap you ask for, so it can quote and build the transaction. Where RouterHouse routes a swap or bridge through Relay, Relay receives the transaction details it needs to carry it out. Addresses you give us: alert, store and partner launch webhooks are sent to the URLs you set. Where we publish: our pages link to Gully Labs on X, YouTube, TikTok, Facebook, Medium, GitHub and Telegram. They are plain links: nothing from those platforms loads on our pages, and their own policies apply once you visit them. We access or disclose data only to provide what you asked for, to help with a support case you raise, to investigate or stop abuse of the services, when the law requires it (we tell you before we answer a request about you unless the law forbids it), or to a buyer if Gully Labs is sold, under this policy. We may use aggregated, de-identified figures (such as visit counts) for any purpose.",
-   "updatedAt": "2026-12-25T04:06:28.195Z"
+   "updatedAt": "2026-12-25T19:29:27.589Z"
   },
   {
    "id": "a5f830ea694a",
@@ -4163,8 +4163,8 @@
    "title": "Zayden assistant (Zayden)",
    "url": "https://gullylabs.xyz/ask",
    "section": "Zayden assistant",
-   "text": "Zayden assistant is part of Zayden. Status: live now. Answers questions about Gully Labs from its own docs and live data, cites its sources and says it does not know when it does not. Retrieval is hybrid: BM25, a synonym-expanded BM25 and, when VOYAGE_API_KEY is set, embeddings, fused by reciprocal-rank fusion. Live tools include get_plans, get_stock, get_top_gaps, get_holders, get_gully_score, get_published_reports, get_pay_chains, get_status and get_pay_gas; signed-in users also get get_my_store, get_my_usage and get_my_alerts. Default answer model is claude-haiku-5-5 (ASK_MODEL); the log keeps a salted IP hash only, for 90 days. Per-visitor limits default to 6 a minute and 60 a day; ASK_DAILY_LIMIT caps all surfaces at 2000 a day. It runs on the site (/ask), the docs, the app, the search (Ctrl K) and Telegram (/ask).",
-   "updatedAt": "2026-12-24T19:41:46.271Z",
+   "text": "Zayden assistant is part of Zayden. Status: live now. Answers questions about Gully Labs from its own docs and live data, cites its sources and says it does not know when it does not. Retrieval is hybrid: BM25, a synonym-expanded BM25 and, when VOYAGE_API_KEY is set, embeddings, fused by reciprocal-rank fusion. Live tools include get_plans, get_stock, get_top_gaps, get_holders, get_gully_score, get_published_reports, get_pay_chains, get_status and get_pay_gas; signed-in users also get get_my_store, get_my_usage and get_my_alerts. Answers come from our own Zayden model service; the log keeps a salted IP hash only, for 90 days. Per-visitor limits default to 6 a minute and 60 a day; ASK_DAILY_LIMIT caps all surfaces at 2000 a day. It runs on the site (/ask), the docs, the app, the search (Ctrl K) and Telegram (/ask).",
+   "updatedAt": "2026-12-25T07:52:32.414Z",
    "feature": "ai-ask",
    "status": "live"
   },

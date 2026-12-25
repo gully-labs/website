@@ -6,11 +6,14 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { features } from '../src/content/features.ts'
 import { knowledgeView } from '../server/ask-knowledge.mjs'
+import { findRetired } from './lib/retired-names.mjs'
 import { TESTNET_PRODUCT_URLS, movedPageUrl } from '../server/hosts.mjs'
 
 const read = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url), 'utf8'))
 const content = read('../server/data/page-content.json')
 const retired = read('../server/data/registry-products.json').products.filter((p) => p.status === 'retired').map((p) => p.name)
+
+const strings = (v) => (typeof v === 'string' ? [{ text: v }] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [])
 
 test('no product list of the site names a retired product', () => {
   assert.ok(retired.includes('HolderMaps') && retired.includes('Gully Chain'))
@@ -18,6 +21,8 @@ test('no product list of the site names a retired product', () => {
   for (const [where, v] of Object.entries(lists)) {
     assert.ok(v, `${where} is in the page content`)
     for (const name of retired) assert.ok(!JSON.stringify(v).includes(name), `${where} names ${name}`)
+    // and as people write them: HolderMaps is also "Holder Map" (2026-12-25)
+    assert.deepEqual(findRetired(strings(v)).filter((x) => / shows HolderMaps;/.test(x)), [], where)
   }
 })
 test('the old HolderMaps product page opens the holder map in Zayden; live product pages stay', () => {

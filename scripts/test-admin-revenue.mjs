@@ -155,7 +155,7 @@ Object.assign(process.env, {
   GULLY_ID_ISSUER: ISSUER, ADMIN_GULLY_SUBS: OWNER, ADMIN_PASSWORD_LOGIN: 'on',
   GULLY_INDEXER: `http://127.0.0.1:${indexer.address().port}`, GULLY_ID_URL: ISSUER, GULLY_RPC_485590: `http://127.0.0.1:${rpcServer.address().port}`,
 })
-for (const k of ['TELEGRAM_BOT_TOKEN', 'GULLY_TREASURY_ADDRESS', 'ANTHROPIC_API_KEY', 'ADMIN_GULLY_ID', 'ADMIN_GULLY_ID_CLIENT_ID', 'GULLY_ID_ADMIN_TOKEN', 'REVENUE_MAINNET_INDEXER', 'GULLY_ID_REVENUE_NETWORK']) delete process.env[k]
+for (const k of ['TELEGRAM_BOT_TOKEN', 'GULLY_TREASURY_ADDRESS', 'ZAYDEN_API_KEY', 'ADMIN_GULLY_ID', 'ADMIN_GULLY_ID_CLIENT_ID', 'GULLY_ID_ADMIN_TOKEN', 'REVENUE_MAINNET_INDEXER', 'GULLY_ID_REVENUE_NETWORK']) delete process.env[k]
 
 await import('../server/server.mjs')
 const auth = await import('../server/admin-auth.mjs')

@@ -41,7 +41,7 @@ async function service(page, reply) {
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
   await page.route('https://api.askzayden.xyz/**', async (route) => {
     const u = new URL(route.request().url())
-    if (u.pathname === '/v1/status') return route.fulfill({ headers: cors, json: { state: provider === 'ok' ? 'up' : 'down', ask: { ready: true, chunks: 1671, builtAt: '2026-12-24T14:57:31.841Z' } } })
+    if (u.pathname === '/v1/status') return provider === 'gone' ? route.abort() : route.fulfill({ headers: cors, json: { state: provider === 'ok' ? 'up' : 'down', ask: { ready: true, chunks: 1671, builtAt: '2026-12-24T14:57:31.841Z' }, free: { noAccountTotal: 3, accountPerDay: 20 } } })
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
     sent.push({ body: route.request().postDataJSON(), headers: route.request().headers() })
     return reply(route, cors)
@@ -76,6 +76,21 @@ try {
     if (shots) await page.screenshot({ path: path.join(shots, `ask-down-${width}-${theme}.png`) })
     await page.close()
   }
+  // The service cannot be reached at all (no reply to its status): "not connected", at phone and desktop, dark and light.
+  for (const [width, height] of [[390, 844], [1440, 900]]) for (const theme of ['dark', 'light']) {
+    provider = 'gone'
+    const pg = await browser.newPage({ viewport: { width, height }, colorScheme: theme, reducedMotion: 'reduce' })
+    await pg.addInitScript((t) => localStorage.setItem('gl-theme', t), theme)
+    await service(pg, (r) => r.abort())
+    await pg.goto(`${base}/ask`)
+    const note = pg.getByTestId('ask-unavailable')
+    await note.first().waitFor({ timeout: 15000 })
+    const text = (await note.first().innerText()).replace(/\s+/g, ' ')
+    check(`${width} ${theme}: unreachable service says "not connected", once, with the link`, /not connected/i.test(text) && (await note.count()) === 1 && (await note.first().locator('a[href="https://askzayden.xyz/chat"]').count()) === 1, text)
+    check(`${width} ${theme}: unreachable service: no greeting that promises answers, the box still works`, (await pg.getByText('I answer from our public docs').count()) === 0 && (await pg.locator('textarea').isEnabled()))
+    if (shots) await pg.screenshot({ path: path.join(shots, `ask-offline-${width}-${theme}.png`) })
+    await pg.close()
+  }
   provider = 'ok'
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   await service(page, (r) => r.abort())
@@ -108,17 +123,42 @@ try {
   check('service answers: a browser id goes along, no sign-in and no cookie', /^[\w-]{16,64}$/.test(ok.sent[0]?.headers['x-zayden-device'] ?? '') && !ok.sent[0]?.headers.authorization && !ok.sent[0]?.headers.cookie)
   const cases = {
     refused: [(r, headers) => r.fulfill({ status: 403, headers, json: { error: { code: 'origin_not_allowed' } } }), /cannot answer here right now/],
-    blocked: [(r) => r.abort(), /cannot answer here right now/],
+    blocked: [(r) => r.abort(), /not connected right now/],
     error: [(r, headers) => r.fulfill({ status: 502, headers, body: 'bad gateway' }), /cannot answer here right now/],
-    limited: [(r, headers) => r.fulfill({ status: 429, headers, json: { error: { code: 'rate_limited' } } }), /cannot answer here right now/],
+    limited: [(r, headers) => r.fulfill({ status: 429, headers, json: { error: { code: 'rate_limited' } } }), /very busy right now/],
     down: [(r, headers) => r.fulfill({ headers, json: { mode: 'retrieval_only', state: 'down', answer: 'x', citations: [] } }), /cannot answer here right now/],
-    signin: [(r, headers) => r.fulfill({ headers, json: { mode: 'retrieval_only', state: 'signin_required', answer: 'x', citations: [] } }), /used your free answers/],
+    signin: [(r, headers) => r.fulfill({ headers, json: { mode: 'retrieval_only', state: 'signin_required', answer: 'x', citations: [] } }), /used your 3 free answers\. Sign in on askzayden\.xyz.*up to 20 a day/],
   }
   for (const [name, [reply, words]] of Object.entries(cases)) {
     const x = await ask(name, reply)
     check(`${name}: says why, links to askzayden.xyz and shows docs passages`, words.test(x.text) && x.link >= 1 && /PASSAGE/.test(x.text), x.text)
     check(`${name}: the passages are asked for with docsOnly, no model`, x.local.length === 1 && x.local[0].docsOnly === true, JSON.stringify(x.local))
   }
+  // The limit: the service counts; the chat shows what is left, then the sign-in step. Numbers come from its status.
+  let n = 0
+  const pg = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  asked.length = 0
+  await service(pg, (r, headers) => (++n <= 3
+    ? r.fulfill({ headers, json: { mode: 'answer', answer: `WRITTEN ${n}`, citations: [], quota: { kind: 'signed_out', period: 'total', used: n, limit: 3, left: 3 - n, signin: n === 3 } } })
+    : r.fulfill({ headers, json: { mode: 'retrieval_only', state: 'signin_required', answer: 'x', citations: [], quota: { kind: 'signed_out', left: 0, signin: true } } })))
+  await pg.goto(`${base}/ask`)
+  await pg.getByText('I answer from our public docs').waitFor({ timeout: 15000 })
+  const seen = []
+  for (let i = 1; i <= 4; i++) {
+    await pg.locator('textarea').fill(`Question ${i}?`)
+    await pg.locator('textarea').press('Enter') // keyboard only
+    const art = pg.locator('article').nth(i - 1)
+    await art.locator('text=/WRITTEN|PASSAGE/').first().waitFor({ timeout: 15000 })
+    seen.push((await art.innerText()).replace(/\s+/g, ' '))
+  }
+  check('limit: answers 1 and 2 say how many free answers are left', /2 free answers left here/.test(seen[0]) && /1 free answer left here/.test(seen[1]) && /you get 20 a day/.test(seen[0]), seen.slice(0, 2).join(' | '))
+  check('limit: answer 3 says it was the last free one', /WRITTEN 3/.test(seen[2]) && /last free answer here/.test(seen[2]), seen[2])
+  check('limit: question 4 gets no written answer: the sign-in step and docs passages', /used your 3 free answers/.test(seen[3]) && /PASSAGE/.test(seen[3]) && !/WRITTEN/.test(seen[3]), seen[3])
+  check('limit: only question 4 reached this site (docsOnly)', asked.length === 1 && asked[0].docsOnly === true, JSON.stringify(asked))
+  check('limit: the box is still usable and keeps the keyboard', await pg.locator('textarea').evaluate((el) => !el.disabled && document.activeElement === el))
+  if (shots) await pg.screenshot({ path: path.join(shots, 'ask-limit.png'), fullPage: true })
+  await pg.close()
+
   const key = await ask('key', (r) => r.abort(), `my private key is ${'ab'.repeat(32)}`)
   check('a private key never leaves the browser', key.sent.length === 0 && key.local.length === 0 && /private key or recovery phrase/.test(key.text), key.text)
   check('a long question without spaces stays on the screen at 390', !key.off)

@@ -34,7 +34,7 @@ Object.assign(process.env, {
   HOLDER_DEEP_RETRY_MS: '50',
   ...Object.fromEntries([1, 56, 8453, 42161, 10, 137, 43114, 4663, 999].map((id) => [`GULLY_RPC_${id}`, 'http://127.0.0.1:9'])),
 })
-for (const k of ['TELEGRAM_BOT_TOKEN', 'ANTHROPIC_API_KEY', 'TELEGRAM_ADMIN_CHAT_ID', 'BLOCKSCOUT_API_KEY', 'GULLY_RPC_SOLANA']) delete process.env[k]
+for (const k of ['TELEGRAM_BOT_TOKEN', 'ZAYDEN_API_KEY', 'TELEGRAM_ADMIN_CHAT_ID', 'BLOCKSCOUT_API_KEY', 'GULLY_RPC_SOLANA']) delete process.env[k]
 
 const engine = await import('../server/holders-deep.mjs')
 const { HOLDER_DEEP, holderDeepPriceCents } = await import('../server/plans.mjs')

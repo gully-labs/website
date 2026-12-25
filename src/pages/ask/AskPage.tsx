@@ -61,7 +61,7 @@ export function AskPage() {
                 ) : st?.indexSize ? (
                   <AnimatedNumber className="font-display text-[34px] leading-none font-bold" value={st.indexSize} format={NF.int} countUp />
                 ) : (
-                  <span className="font-display text-[22px] leading-none font-bold text-dim">not tracked yet</span>
+                  <span className="font-display text-[22px] leading-none font-bold text-dim">{st?.connected === false ? 'not connected' : 'not tracked yet'}</span>
                 )}
                 <span className="text-[12px] text-muted">passages from our public docs</span>
               </span>
@@ -73,15 +73,15 @@ export function AskPage() {
                   ? `Index built ${new Date(st.updatedAt).toLocaleString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })} PT`
                   : status === 'loading'
                     ? 'Reading the index…'
-                    : 'Index time not published'}
+                    : st?.connected === false ? 'Zayden could not be reached' : 'Index time not published'}
               </span>
             </div>
             <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5">
               <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[1px] text-faint">
                 <Activity aria-hidden size={14} className="text-gold" /> WIDEST GAPS NOW · LIVE
               </span>
-              <LiveBreathe depth={0.82} className="min-h-[222px]">
-                <LiveTopGaps count={8} />
+              <LiveBreathe depth={0.82} className="min-h-[150px]">
+                <LiveTopGaps count={5} />
               </LiveBreathe>
               <span className="text-[12px] leading-[1.5] text-muted">Live from the stock tracker. Press a bar to open its page.</span>
               <div className="flex flex-wrap gap-x-4">
