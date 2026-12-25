@@ -11,6 +11,7 @@ import path from 'node:path'
 import { chromium } from 'playwright'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
 import { blockedOutbound, bootServer, DIST } from './e2e-harness.mjs'
+import { STUDIO_URL } from '../server/hosts.mjs'
 import { guardTestRun, hostRequest, makeChecker, makeClient } from './test-helpers.mjs'
 
 const PORT = Number(process.env.TEST_PORT) || 9361
@@ -235,11 +236,14 @@ const fireInstallPrompt = (page) =>
   })
 const installCard = (page) => page.getByTestId('pwa-install-card')
 
+// A long page of the site: the card steps aside while the footer is in view, and locally "/" is a short stand-in whose
+// footer always is.
+const HOME = '/terms'
 await step('install card on the site', async () => {
   const ctx = await ctxFor()
   const page = await ctx.newPage()
   const errs = errorsOf(page)
-  await page.goto(BASE + '/')
+  await page.goto(BASE + HOME)
   await page.waitForTimeout(3600)
   check('no install card without a browser prompt (and not on a desktop browser that never offered one)', (await installCard(page).count()) === 0)
   await fireInstallPrompt(page)
@@ -269,7 +273,7 @@ await step('install card on the site', async () => {
     window.matchMedia = (q) => (/display-mode:\s*standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false } : real(q))
   })
   const sp = await sctx.newPage()
-  await sp.goto(BASE + '/')
+  await sp.goto(BASE + HOME)
   await fireInstallPrompt(sp)
   await sp.waitForTimeout(3600)
   check('installed (display-mode: standalone): no install card', (await installCard(sp).count()) === 0)
@@ -292,7 +296,8 @@ await step('install card on iOS Safari', async () => {
   const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1'
   const ctx = await ctxFor({ width: 390, height: 844, mobile: true, userAgent: UA })
   const page = await ctx.newPage()
-  await page.goto(BASE + '/')
+  await page.goto(BASE + HOME)
+  await page.waitForFunction(() => document.documentElement.scrollHeight > 3000)
   await page.evaluate(() => window.scrollTo(0, 400))
   await installCard(page).waitFor({ timeout: 8000 })
   const steps = page.getByTestId('pwa-ios-steps')
@@ -303,7 +308,7 @@ await step('install card on iOS Safari', async () => {
   // Chrome on iOS cannot add to the Home Screen the Safari way: no card.
   const cctx = await ctxFor({ width: 390, height: 844, mobile: true, userAgent: UA.replace('Version/17.5 Mobile/15E148 Safari/604.1', 'CriOS/126.0 Mobile/15E148 Safari/604.1') })
   const cp = await cctx.newPage()
-  await cp.goto(BASE + '/')
+  await cp.goto(BASE + HOME)
   await cp.waitForTimeout(3600)
   check('iOS Chrome: no card', (await installCard(cp).count()) === 0)
   await cctx.close()
@@ -432,7 +437,12 @@ await step('layout at 390 px', async () => {
   }
 })
 
-check('the server made no unexpected outbound calls', blockedOutbound.filter((u) => !/localhost|127\.0\.0\.1/.test(u)).every((u) => /dexscreener|geckoterminal|rpc\.|arbitrum|base|drpc|publicnode|ordofi|blastapi|robinhood|binance|bsc|llama|peddle|solana|xstocks|jup\.ag|gully|holdermaps|kre8\.fun|e2e\.invalid/i.test(u)), blockedOutbound.slice(0, 3).join(' | '))
+const KNOWN_HOSTS = /dexscreener|geckoterminal|rpc\.|arbitrum|base|drpc|publicnode|ordofi|blastapi|robinhood|binance|bsc|llama|peddle|solana|xstocks|jup\.ag|gully|holdermaps|kre8\.fun|e2e\.invalid/i
+// Our own products answer the live figures: their hosts come from the registry copy, so a rename cannot make them strangers.
+const OWN = JSON.parse(fs.readFileSync(new URL('../.stack/snapshot.json', import.meta.url), 'utf8')).products.flatMap((p) => Object.values(p.domains ?? {}).flat()).filter((u) => /^https:/.test(u)).map((u) => new URL(u).hostname.split('.').slice(-2).join('.')).concat(new URL(STUDIO_URL).hostname) // ICEKUT is Soon: the registry has no address for it yet
+const own = (u) => OWN.some((h) => new URL(u).hostname === h || new URL(u).hostname.endsWith(`.${h}`))
+const strangers = [...new Set(blockedOutbound.filter((u) => !/localhost|127\.0\.0\.1/.test(u) && !own(u) && !KNOWN_HOSTS.test(u)))]
+check('the server made no unexpected outbound calls', strangers.length === 0, strangers.slice(0, 5).join(' | '))
 await browser.close()
 const secs = Math.round((Date.now() - started) / 1000)
 console.log(`\n${t.passed} passed, ${t.failed} failed (${secs} s)`)

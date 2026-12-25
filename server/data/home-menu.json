@@ -50,7 +50,7 @@
    "top": true,
    "rows": [
     {"id":"about","page":"/about","label":"About","line":"Who we are","icon":"briefcase"},
-    {"id":"ambassador","host":"https://team.gullylabs.xyz/","path":"signin","label":"Join as ambassador","line":"Apply, the owner approves","icon":"user-plus"},
+    {"id":"ambassador","host":"https://team.gullylabs.xyz/","path":"signin","label":"Join as ambassador","line":"Apply, we review every request","icon":"user-plus"},
     {"id":"teams","host":"https://team.gullylabs.xyz/","label":"Teams","line":"Staff and ambassador portal","icon":"users"},
     {"id":"ecosystem","footer":"company/Ecosystem","line":"Projects and services they use","icon":"globe"},
     {"id":"blog","host":"https://blog.gullylabs.xyz/","label":"Blog","line":"News and releases","icon":"file-text"},

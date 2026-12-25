@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 14 * * *'   # once a day: main is tested even when nobody pushed
   workflow_dispatch:
 
 permissions:
@@ -66,3 +68,29 @@ jobs:
       - name: unit tests
         if: ${{ !cancelled() }}
         run: node --test scripts/test-redact.mjs scripts/test-time.mjs scripts/test-swap-math.mjs scripts/test-gl-tokens.mjs scripts/test-token-logos.mjs scripts/test-chart-kit.mjs scripts/test-dockerfile-copies.mjs scripts/test-openapi.mjs scripts/test-ux-audit-1224.mjs scripts/test-product-states.mjs scripts/test-status-chip.mjs scripts/test-hub-landing.mjs scripts/test-retired-products.mjs
+
+  # Every scripts/test-*.mjs, so a file nobody lists by hand cannot stay red unseen on main.
+  all-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: install
+        run: npm ci --no-audit --no-fund
+      - name: build
+        run: npm run build
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+      - name: every test file
+        run: npm run test:all
+      # Reads the public manifest, so it runs on main and daily: a chain switched on elsewhere must not block a pull request.
+      - name: the Gully Core copy is the live manifest
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        run: npm run test:core-sync

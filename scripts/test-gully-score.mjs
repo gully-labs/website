@@ -51,6 +51,7 @@ Object.assign(process.env, {
   TRACKER_LOOP: 'off',
   DEEPCORE_LOOP: 'off',
   ASK_REMOTE: 'off',
+  GULLY_INDEXER: 'https://indexer.gullychain.xyz', // answered by the stub below; the real one is retired
   GULLY_ALLOW_LOOPBACK_WEBHOOKS: '1',
   ...Object.fromEntries([1, 8453, 56, 42161, 10, 137, 43114].map((id) => [`GULLY_RPC_${id}`, 'http://127.0.0.1:9'])),
 })
@@ -217,6 +218,12 @@ try {
   /* ------------------------------------------ Gully Chain Testnet (read only) --- */
   {
     const pay = await import('../server/payments.mjs')
+    // Retired (data deleted 2026-12-17): no read list names it, so nothing of it is scored, sold or watched.
+    const gone = await score.computeScore(485590, H)
+    check('the retired Gully Chain Testnet is refused in words (404), not a crash', gone.status === 404 && /not one the Gully Score reads/.test(gone.error ?? ''), JSON.stringify(gone))
+    check('the retired chain has no score address', (await fetch(`${BASE}/api/score/gully/${H}`)).status === 404 && mon.scoreChainOf('gully') === null)
+    // The launchpad scoring stays in the code: it is checked with the chain on the read list for this block only.
+    pay.READ_CHAINS[485590] = { id: 485590, key: 'gully', name: 'Gully Chain Testnet', testnet: true, readOnly: true, explorer: 'https://testnet.gullyscan.xyz', explorerName: 'Gullyscan', confirmations: 1, rpcs: ['http://127.0.0.1:9'] }
     const before = fetched.length
     const gc = await get(485590, H)
     check('Gully Chain Testnet: scored from chain reads only (no Sourcify or Etherscan call)', gc?.chainKey === 'gully' && fetched.slice(before).every((u) => !/sourcify|etherscan/.test(u)), JSON.stringify(fetched.slice(before)))
@@ -237,6 +244,7 @@ try {
     check('Gully Launchpad token: the result carries the launch block with the creator’s record', gl.launch?.venue === 'gully-launchpad' && gl.launch.creator?.name === 'gullytester.gully' && gl.launch.creator.launches === 2 && gl.launch.curve.progressPct === 2.88, JSON.stringify(gl.launch))
     check('Gully Launchpad token: a score exists (enough coverage for the app to use it)', typeof gl.score === 'number' && gl.coverage.weight >= score.MIN_COVERAGE, JSON.stringify(gl.coverage))
     check('a non-launch on Gully Chain: liquidity not available, said plainly', !part(gc, 'liquidity').available && /not launched there/.test(part(gc, 'liquidity').reason), part(gc, 'liquidity').reason)
+    delete pay.READ_CHAINS[485590]
   }
 
   /* ------------------------------------------------------ other setups --- */

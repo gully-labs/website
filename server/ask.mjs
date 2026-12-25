@@ -63,7 +63,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { clientIp, DATA_DIR, json, rateKey } from './http.mjs'
-import { capPerPage, cosine, expandQuery, makeIndex, rerank, rrf } from './ask-index.mjs'
+import { capPerPage, cosine, expandQuery, makeIndex, rerank, rrf, tokenize } from './ask-index.mjs'
 import { fuseV2, PER_URL_V2, retrieveVersion } from './ai/retrieve-v2.mjs'
 import { embedConfigured, embedQuery, embedStatus, syncEmbeddings, vectorFor } from './ask-embed.mjs'
 import { readRemote, remoteChunks, startRemoteLoop } from './ask-remote.mjs'
@@ -174,6 +174,16 @@ const RERANK_TOP = 20
 const MIN_COSINE = 0.2
 
 /**
+ * The question without our own company name, for the word search. "Gully Labs" is on nearly every page, so in
+ * "What does the Gully Labs tracker do?" it pulled up pages titled Gully Labs ahead of the tracker's own page.
+ * A question about the company itself keeps its words.
+ */
+export function withoutCompany(question) {
+  const rest = String(question ?? '').replace(/\bgully\s+labs(?:['’]s?)?(?![\w.])/gi, ' ')
+  return tokenize(rest).length ? rest : String(question ?? '')
+}
+
+/**
  * Hybrid retrieval: candidate lists (BM25 on the question, BM25 on the synonym-expanded question, and the
  * nearest chunks by embedding when vectors exist), fused by reciprocal-rank fusion, the top RERANK_TOP
  * re-ranked by question coverage, then at most `perUrl` per page. Returns { results, mode, lists }.
@@ -184,7 +194,8 @@ const MIN_COSINE = 0.2
  */
 export async function retrieve(question, { k = 6, perUrl } = {}) {
   ensureEmbeddings()
-  const lists = [{ name: 'bm25', items: index.search(question, { k: CANDIDATES, perUrl: Infinity }) }]
+  const words = withoutCompany(question)
+  const lists = [{ name: 'bm25', items: index.search(words, { k: CANDIDATES, perUrl: Infinity }) }]
   const ex = expandQuery(question)
   if (ex) lists.push({ name: 'expanded', items: index.search(ex, { k: CANDIDATES, perUrl: Infinity }), weight: 0.8 })
   let mode = 'bm25'
@@ -206,7 +217,7 @@ export async function retrieve(question, { k = 6, perUrl } = {}) {
     const by = Object.fromEntries(lists.map((l) => [l.name, l.items]))
     return { results: capPerPage(fuseV2(question, { bm25: by.bm25, expanded: by.expanded, vector: by.vector }), { k, perUrl: perUrl ?? PER_URL_V2 }), mode, lists: counts, version: 'v2' }
   }
-  const fused = rerank(question, rrf(lists).slice(0, RERANK_TOP))
+  const fused = rerank(words, rrf(lists).slice(0, RERANK_TOP))
   return { results: capPerPage(fused, { k, perUrl: perUrl ?? 2 }), mode, lists: counts, version: 'v1' }
 }
 

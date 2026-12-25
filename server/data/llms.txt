@@ -48,7 +48,7 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Engineering services](https://gullylabs.xyz/services) (live): Gully Labs takes on smart contract, dApp, chain infrastructure and security work on request.
 - [Blog](https://blog.gullylabs.xyz/) (live): A self-hosted Ghost blog at blog.gullylabs.xyz with generated share images.
 - [Token logo service](https://gullylabs.xyz/) (live): Serves token logos by chain and address for the whole stack, from the first source that returns a valid image.
-- [Gully Chains sign-up (no waitlist)](https://gullylabs.xyz/) (live): Closed: Gully Chain is retired. Morion (morionhq.xyz) takes its place; its mainnet is not live yet. The old waitlist endpoints still answer for older clients and gate nothing.
+- [Gully Chains sign-up (no waitlist)](https://gullylabs.xyz/) (live): Closed. Morion (morionhq.xyz) is the chain to build on; its mainnet is not live yet. The old waitlist endpoints still answer for older clients and gate nothing.
 - [Map any token](https://gullylabs.xyz/holders) (live): The Holder Map accepts any ERC-20 on four EVM chains and any SPL token on Solana, not only launchpad launches and stock tokens. A pasted address is checked to be a token first.
 - [Launchpad registry (Peddles, PeddleSwap)](https://docs.gullylabs.xyz/holder-map-integrate) (live): A registry of launchpads lets the Holder Map recognise a token as a launch from a known launchpad. Peddles and PeddleSwap are the first two entries.
 - [Integrate the Holder Map](https://docs.gullylabs.xyz/holder-map-integrate) (live): A docs page and a partner guide that explain the embed, the iframe, the public API and the share card, and invite launchpads to be listed.
@@ -56,7 +56,8 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Gully Labs badges](https://docs.gullylabs.xyz/badges) (live): One family of embeddable SVG badges for README files and project sites: Gully Score, Holder Map, Gully Security and Built by Gully Labs.
 - [Inline Holder Map in any chat](https://docs.gullylabs.xyz/telegram) (live): Typing @GullyLabsBot followed by a token address or ticker in any Telegram chat answers with the Holder Map share card, a short caption of measured facts and buttons.
 - [Daily Launch radar post](https://t.me/GullyLabsNews) (live): A daily post for the @GullyLabsNews channel naming the cleanest and the most concentrated new launches, from maps the Holder Map has already built.
-- [Ecosystem and partners pages](https://gullylabs.xyz/ecosystem) (live): Public pages that list the third-party data and infrastructure Gully Labs relies on, and what launchpads, wallets, explorers and chains get from a partnership.
+- [Ecosystem page](https://gullylabs.xyz/ecosystem) (live): A public page that lists the third-party data and infrastructure Gully Labs relies on, and lets a launchpad ask to be listed.
+- [Peddles read on chain](https://gullylabs.xyz/projects/peddles) (live): Peddles figures are read straight from its contracts, with an on-chain panel on its project page.
 - [Token logos on tracker, swap, score and widget](https://gullylabs.xyz/tracker) (live): Stock rows, stock pages, the swap and the widget show token logos from the logo service instead of a generic building icon, and the stock page keeps the Holder Map.
 - [Tracker API client](https://docs.gullylabs.xyz/api) (beta): @gullylabs/tracker is a typed client for the stock token tracker API, with no dependencies. It runs anywhere fetch exists.
 - [Embeddable tracker widget](https://gullylabs.xyz/tracker) (beta): @gullylabs/widget puts the tracker on any page as a ticker, a one-stock badge or a sortable table. It ships a loader script and a React component.
