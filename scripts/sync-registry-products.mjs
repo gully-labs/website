@@ -16,6 +16,9 @@ const out = {
   sha256: crypto.createHash('sha256').update(raw).digest('hex'),
   // old product names -> current names (registry domainRules.oldNames): no Gully Labs surface may show the old one
   oldNames: d.domainRules?.oldNames ?? {},
+  // domains no reader may be shown any more (scripts/lib/retired-names.mjs): the retired ones, and per product the old
+  // host that only code still calls (registry domains.legacy)
+  retiredDomains: (d.domainRules?.retired ?? []).map((x) => ({ domain: x.domain, say: x.say })),
   // Gully Labs' own hosts and bots (server/home-menu.mjs): a host marked planned shows as "Soon", never as a link
   // (owner 2026-12-20: Teams on team.gullylabs.xyz, contract verification on verify.gullylabs.xyz).
   // safes = the Gully Labs Marketing Safe per chain (ambassador payouts, team.gullylabs.xyz reads it and checks it on
@@ -35,6 +38,9 @@ const out = {
     ...(p.statusNote ? { statusNote: p.statusNote } : {}),
     ...(p.domains?.site ? { site: p.domains.site } : {}),
     ...(p.domains?.docs ? { docs: p.domains.docs } : {}),
+    ...(p.domains?.legacy?.length ? { legacyDomains: p.domains.legacy.map((x) => ({ domain: x.domain, say: x.say })) } : {}),
+    // where a retired product went
+    ...(p.retired?.replacedBy ? { replacedBy: p.retired.replacedBy, redirect: p.retired.redirect } : {}),
     ...(p.rename ? { rename: p.rename.name, renameDomain: p.rename.domain } : {}),
     // chain states as the registry has them (live | beta | testnet | devnet | soon | off): the page's status chip is
     // checked against them (a product is not called Live when no chain of it is live).
