@@ -40,3 +40,8 @@ Made on the gully box from the live site with the same gate (--update-ref), run 
 Reference update 2026-12-20 (later the same day): the 8 holders files removed. /holders is a 301 to Zayden's page, so the
 gate no longer draws it (Zayden's page belongs to Zayden's own gate); gl-gate.mjs checks the redirect itself (`moved`),
 blocking: anything but a 301 to https://askzayden.xyz/x/holders fails the holders screen.
+
+Reference update 2026-12-25 (one shell on every page, deliberate, PR #310; pixel report-only run 20261225T004159Z, live
+d5fa8852): all 120 files are that run's pictures. Over 8 % in it: pricing, status, ask, terms, services, downloads, ai-tools at 390,
+services at 768, 1440 and 1920. The old light services pictures showed a dark header by mistake. On phones the status ring
+now stands above its words, so its first screen ends in an empty panel (the ring is masked).
