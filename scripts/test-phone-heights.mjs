@@ -92,10 +92,11 @@ test('nothing folded away is lost: rows open, addresses open their row, views ha
 // Dec 25: the X button of the picked stock stood 3 px off a 360 px phone, but only while a stock with a long row was the widest gap.
 test('tracker: the picked stock fits a 360 px phone with the longest ticker, name, price and every badge', { skip }, async () => {
   const long = (rows, k) => rows.map((r) => r[k]).sort((a, b) => b.length - a.length)[0]
+  const { rows } = (await import('./e2e-harness.mjs')).trackerFixture(), ticker = long(rows, 'ticker').padEnd(6, 'W'), id = `${rows[0].chain}:${ticker}`
   const off = []
   for (const status of ['premium', 'discount', 'drifting', 'in-line', 'thin', 'unverified', 'no-pool', 'pool-unreadable', 'feed-unreadable']) {
-    const worst = (d) => ({ ...d, rows: [{ ...d.rows[0], ticker: long(d.rows, 'ticker').padEnd(6, 'W'), name: long(d.rows, 'name'), fair: 88_888.88, onchain: 99_999.99, gapPct: -14.99, rawGapPct: -14.99, trusted: true, status, pool: { ...d.rows[0].pool, liquidityUsd: 888_888_888 } }] })
-    const page = await open('/tracker', { width: 360, tracker: worst })
+    const worst = (d) => ({ ...d, rows: [{ ...d.rows[0], ticker, name: long(d.rows, 'name'), fair: 88_888.88, onchain: 99_999.99, gapPct: -14.99, rawGapPct: -14.99, trusted: true, status, pool: { ...d.rows[0].pool, liquidityUsd: 888_888_888 } }] })
+    const page = await open(`/tracker?stock=${encodeURIComponent(id)}`, { width: 360, tracker: worst })
     const bad = await page.locator('#tracker-detail').evaluate((el) => {
       const seen = [...el.querySelectorAll('a,button,h2,dd,span')].filter((e) => e.checkVisibility())
       return { links: el.querySelectorAll('a').length, out: seen.map((e) => [e.getAttribute('aria-label') || e.textContent.trim(), e.getBoundingClientRect()]).filter(([, r]) => r.width && (r.right > innerWidth - 16 || r.left < 16)).map(([t, r]) => `${t.slice(0, 40)} ${Math.round(r.left)} to ${Math.round(r.right)}`) }
