@@ -245,10 +245,16 @@ const fmtUsdPlain = (v) => `$${Number(v).toLocaleString('en-US', { maximumFracti
 // The day each chain's fee hook was created (DefiLlama's adapter `start`, the hook's deploy block).
 const PEDDLES_START = { 8453: '2026-09-27', 4663: '2026-09-29', 5042: '2026-10-01', 56: '2026-10-01' }
 
+// Chains Peddles runs on that server/peddles.mjs does not read (yet).
+const CHAIN_NAMES = { 1: 'Ethereum', 6714: 'Anubis', 99901: 'Elysium' }
+const LATE_S = 3600
+
 /** The on-chain picture of Peddles' contracts (server/peddles.mjs), without the per-day arrays. */
 function onchainOf(snap) {
   const chains = snap.chains.map(({ daily: _daily, ...c }) => c)
-  const live = snap.chains.every((c) => c.started && c.caughtUp)
+  // Complete once = ours for good. Asking for "at the head right now" made the all-time figures jump to DefiLlama's (which
+  // count other chains and prices) and back whenever one of the chains ended a pass a few blocks short ($7,509 to $7,168).
+  const live = snap.chains.every((c) => c.started && c.complete)
   const progress = snap.chains.reduce((a, c) => a + c.progress, 0) / snap.chains.length
   return { live, progress, chains, readAt: snap.at, label: `on chain · ${chainList(snap.chains)}` }
 }
@@ -328,9 +334,14 @@ export function peddlesFrom({ api, feesNative, dex, fees, snap, notes = [], sour
   if (oc.live) {
     volumeAllUsd = sum('volumeAllUsd')
     volumeAllSince = new Date(Math.min(...snap.chains.map((c) => Date.parse(`${PEDDLES_START[c.chainId] ?? '2026-09-27'}T00:00:00Z`)))).toISOString()
-    volume24hUsd = sum('volume24hUsd')
     feesAllUsd = sum('feesAllUsd')
-    fees24hUsd = sum('fees24hUsd')
+    // The last 24 h are ours only while every chain is read up to now; the all-time figures then stop at the same moment.
+    const late = snap.chains.filter((c) => !c.caughtUp && !(Date.parse(c.coveredUntil) / 1000 > nowSec - LATE_S))
+    volume24hUsd = late.length ? sumKnown((api?.chains ?? []).map((c) => c.volume24hUsd)) : sum('volume24hUsd')
+    fees24hUsd = late.length ? (fees?.total24h ?? null) : sum('fees24hUsd')
+    if (late.length) notes.push(`${chainList(late)} could not be read up to now; the all-time figures count it up to the last block read.`)
+    const uncounted = (api?.chains ?? []).filter((c) => !snap.chains.some((x) => x.chainId === c.chainId)).map((c) => CHAIN_NAMES[c.chainId] ?? `chain ${c.chainId}`)
+    if (uncounted.length) notes.push(`Not counted here: Peddles on ${uncounted.join(', ')}.`)
     // Value locked stays Peddles' own figure: launch pools hold mostly the launched token, and valuing that side at
     // its own thin pool price would overstate it. The chain scan's paired-asset side is on the project page.
     tvlUsd = apiTvl

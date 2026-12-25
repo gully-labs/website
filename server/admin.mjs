@@ -89,6 +89,7 @@ import { handleIntegrationsAdmin } from './admin-integrations.mjs'
 import { readStats } from './stats.mjs'
 import { handleRevenueAdmin } from './revenue.mjs'
 import { statsWatchdogHealth } from './stats-watchdog.mjs'
+import { labsWatchdogHealth } from './labs-stats.mjs'
 import { umamiConfigured } from './umami.mjs'
 import { linkedChat, telegramStats } from './telegram.mjs'
 import { handleChannelAdmin } from './telegram-channel.mjs'
@@ -251,7 +252,7 @@ function embeddingsPart() {
 async function healthNow() {
   const now = Date.now()
   const engine = await enginePart()
-  return { at: new Date(now).toISOString(), holders: holderSources(), monitors: monitorPart(now), bot: botPart(now), engine, embeddings: embeddingsPart(), stats: safe(() => statsWatchdogHealth(), null) }
+  return { at: new Date(now).toISOString(), holders: holderSources(), monitors: monitorPart(now), bot: botPart(now), engine, embeddings: embeddingsPart(), stats: safe(() => statsWatchdogHealth(), null), board: safe(() => labsWatchdogHealth(), null) }
 }
 
 /** One history point per minute: what each sparkline draws (null = not known, never 0). */

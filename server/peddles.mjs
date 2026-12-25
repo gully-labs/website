@@ -693,7 +693,10 @@ export async function scanChain(st, chain, { rpc, price, budget = 60, deadline =
       /* keep the last known */
     }
   }
-  if (st.cursor >= head) st.cursorAt = Math.floor(now() / 1000)
+  if (st.cursor >= head) {
+    st.cursorAt = Math.floor(now() / 1000)
+    st.completeAt ??= st.cursorAt // the whole history is counted from here on, even when a later pass ends a few blocks short
+  }
   // Hourly buckets older than 49 hours are only needed as days.
   const cut = Math.floor(now() / 1000) - 49 * HOUR
   for (const k of Object.keys(st.hours)) if (Number(k) < cut) delete st.hours[k]
@@ -758,6 +761,8 @@ export function chainSummary(st, chain, nowSec, tvl = null) {
     name: chain.name,
     explorer: chain.explorer,
     caughtUp: st.head !== null && st.cursor >= st.head,
+    // The history was read to the head at least once: the all-time figures are ours from then on.
+    complete: !!st.completeAt || (st.head !== null && st.cursor >= st.head),
     progress,
     cursorBlock: st.cursor,
     headBlock: st.head,
@@ -954,7 +959,7 @@ export async function handlePeddlesOnchain() {
   const snap = onchainSnapshot()
   return {
     at: snap.at,
-    live: snap.chains.every((c) => c.started && c.caughtUp),
+    live: snap.chains.every((c) => c.started && c.complete),
     chains: snap.chains,
     contracts: Object.fromEntries(CHAINS.map((c) => [c.id, verified.byChain[c.id] ?? Object.entries(DOC_CONTRACTS[c.id]).map(([name, address]) => ({ name, address, verified: null, codeBytes: null, reads: READS[name] ?? [] }))])),
   }

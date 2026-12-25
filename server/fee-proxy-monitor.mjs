@@ -5,8 +5,8 @@
 // it visible: every hour it reads, through payments.rpc (the same RPC failover as everything else), the USDC/USDT
 // and native balance of every known proxy (fee-proxy-guard.mjs FEE_PROXY_REGISTRY, plus any testnet proxy in
 // payments.FEE_PROXIES) on every Gully Pay EVM chain. A non-zero (or grown) balance raises an admin alert: the
-// banner and "Fee proxy balances" card in the admin panel (GET /api/admin/overview -> feeProxy), and a Telegram
-// message to TELEGRAM_ADMIN_CHAT_ID when one is set.
+// banner and "Fee proxy balances" card in the admin panel (GET /api/admin/overview -> feeProxy), and one line in the
+// owner's daily summary (owner-line.mjs).
 //
 // Reads are cached for CACHE_MS, so a manual check or a restart inside the hour reuses them (no RPC spam): about
 // 25 eth_call/eth_getBalance per hour in all. Started from server.mjs startLoops(), so it never runs in standby.
@@ -20,6 +20,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { FEE_PROXY_REGISTRY, isFeeProxy } from './fee-proxy-guard.mjs'
 import { DATA_DIR } from './http.mjs'
+import { ownerLine } from './owner-line.mjs'
 import { ASSETS, CHAIN_LIST, FEE_PROXIES, fmtUnits, rpc } from './payments.mjs'
 
 const FILE = path.join(DATA_DIR, 'fee-proxy-monitor.json')
@@ -85,11 +86,12 @@ async function balanceOf(asset, holder, now) {
 
 /* ------------------------------------------------------------- notify --- */
 
-let notifier = async (text) => {
-  const { sendAdminTelegram } = await import('./telegram.mjs')
-  return sendAdminTelegram(text)
+// Nobody can act on it (MIS_SEND_TEXT), so it is a line in the owner's daily summary; the addresses are in the admin.
+let notifier = async () => {
+  ownerLine('fee-proxy', 'Tendra: someone sent money to a payment contract by mistake. Nobody can get it back')
+  return { ok: true }
 }
-/** Tests: replace the Telegram send. fn(text) -> { ok, error }. */
+/** Tests: replace the default. fn(text) -> { ok, error }. */
 export const setFeeProxyNotifierForTest = (fn) => (notifier = fn)
 /** Tests: forget cached reads, or reset everything. */
 export const clearFeeProxyCacheForTest = () => cache.clear()

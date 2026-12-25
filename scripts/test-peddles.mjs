@@ -230,7 +230,7 @@ test('a node that refuses the range makes the scan ask for smaller ranges', asyn
 })
 
 const snapOf = (chains) => ({ at: new Date().toISOString(), chains, contracts: {} })
-const summary = (over = {}) => ({ ...P.chainSummary(P.emptyChainState(chain), chain, 0), started: true, caughtUp: true, progress: 1, coveredUntil: new Date().toISOString(), ...over })
+const summary = (over = {}) => ({ ...P.chainSummary(P.emptyChainState(chain), chain, 0), started: true, caughtUp: true, complete: true, progress: 1, coveredUntil: new Date().toISOString(), ...over })
 const llamaDex = { url: 'https://api.llama.fi/summary/dexs/peddles', totalAllTime: 6372.78, total7d: 1000, total24h: 10, points: [{ t: 1_790_000_000 - (1_790_000_000 % 86400) - 86400, v: 111 }] }
 const llamaFees = { url: 'https://api.llama.fi/summary/fees/peddles', totalAllTime: 427.72, total24h: 1 }
 
@@ -252,7 +252,7 @@ test('the chain’s own log nodes go first, the app-wide GULLY_RPC list after th
 
 test('while the scan is incomplete, all-time figures and the daily history are DefiLlama’s, named as such', () => {
   const nowSec = 1_790_000_000
-  const snap = snapOf([summary({ caughtUp: false, progress: 0.4, coveredUntil: null, volumeAllUsd: 50 })])
+  const snap = snapOf([summary({ caughtUp: false, complete: false, progress: 0.4, coveredUntil: null, volumeAllUsd: 50 })])
   const v = peddlesFrom({ api: { chains: [{ chainId: 4663, tvlUsd: 900, volume24hUsd: 12 }] }, feesNative: null, dex: llamaDex, fees: llamaFees, snap, nowSec })
   assert.equal(v.volumeAllUsd, 6372.78)
   assert.equal(v.feesAllUsd, 427.72)
@@ -280,6 +280,36 @@ test('once every chain is caught up, ours is shown; more than 10% off DefiLlama 
   assert.match(far.onchain.divergence, /more than 10%/)
   assert.ok(far.notes.includes(far.onchain.divergence))
   assert.equal(warned.length, 1, 'the divergence is logged')
+})
+
+test('a chain that ends a pass a few blocks short never moves the all-time figures to DefiLlama and back', () => {
+  // Owner alert of 2026-12-25: "all-time volume moved ($7509 to $7168)": DefiLlama's total, then ours, minutes apart.
+  const nowSec = Math.floor(Date.now() / 1000)
+  const api = { chains: [{ chainId: 8453, tvlUsd: 1, volume24hUsd: 3 }, { chainId: 99901, tvlUsd: 5, volume24hUsd: 4 }] }
+  const at = (over) => peddlesFrom({ api, feesNative: null, dex: { ...llamaDex, totalAllTime: 7509.06 }, fees: { ...llamaFees, totalAllTime: 475.48 }, snap: snapOf([summary({ complete: true, volumeAllUsd: 7167.53, feesAllUsd: 509.88, volume24hUsd: 1, ...over })]), nowSec })
+  for (const v of [at({}), at({ caughtUp: false, progress: 0.9999 })]) {
+    assert.equal(v.volumeAllUsd, 7167.53)
+    assert.equal(v.feesAllUsd, 509.88)
+    assert.equal(v.volume24hUsd, 1)
+    assert.ok(v.notes.includes('Not counted here: Peddles on Elysium.'), 'a chain we do not read is named')
+  }
+  const late = at({ caughtUp: false, coveredUntil: new Date((nowSec - 7200) * 1000).toISOString() })
+  assert.equal(late.volumeAllUsd, 7167.53, 'hours behind: still ours')
+  assert.equal(late.volume24hUsd, 7, 'the last 24 h are the API\'s until the chain is read again')
+  assert.ok(late.notes.some((n) => /could not be read up to now/.test(n)))
+})
+
+test('a chain read to its head once stays complete', async () => {
+  const world = makeChain()
+  world.registered(1010, POOL_B, USDC)
+  const { rpc } = makeRpc(world)
+  const st = fresh()
+  await scanAll(st, rpc)
+  st.head += 500
+  const s = P.chainSummary(st, chain, timeOf(1400))
+  assert.equal(s.caughtUp, false)
+  assert.equal(s.complete, true)
+  assert.equal(P.chainSummary(P.emptyChainState(chain), chain, 0).complete, false)
 })
 
 test('divergence() and mergeDaily() edges', () => {
