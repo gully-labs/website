@@ -107,3 +107,15 @@ test('tracker: the picked stock fits a 360 px phone with the longest ticker, nam
   }
   assert.deepEqual(off, [])
 })
+
+// Dec 25: with Zayden answering, the "cannot answer" box is gone and the side column ran 288 px past the question box at 1920.
+test('ask: the side column does not leave an empty field beside it on a wide screen', { skip }, async () => {
+  for (const width of [1440, 1920]) {
+    const page = await open('/ask', { width })
+    assert.equal(await page.getByTestId('ask-unavailable').count(), 0, 'Zayden answers in this test')
+    const gap = await page.evaluate(() => document.querySelector('aside[aria-label="What Zayden reads"]').getBoundingClientRect().bottom - document.querySelector('[data-testid="ask-page"] form').getBoundingClientRect().bottom)
+    console.log(`ask ${width}: side column ends ${Math.round(gap)} px below the question box`)
+    assert.ok(gap < 230, `${width}: ${Math.round(gap)} px`)
+    await page.context().close()
+  }
+})
