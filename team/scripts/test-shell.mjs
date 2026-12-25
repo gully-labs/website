@@ -25,7 +25,7 @@ test('every page loads the kit tokens first, its own CSS next, the shell last', 
 })
 
 test('the portal holds no colour of its own: every colour is a kit token', () => {
-  for (const f of ['app.css', 'apply.css']) {
+  for (const f of ['app.css', 'apply.css', 'chat.css']) {
     const css = read(f).replace(/\/\*[\s\S]*?\*\//g, '')
     assert.deepEqual(css.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(/g) ?? [], [], `${f}: raw colours`)
     assert.ok(!/@font-face/.test(css), `${f}: fonts come from the kit`)

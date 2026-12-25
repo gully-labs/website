@@ -5,6 +5,7 @@ import path from 'node:path'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as c from '../server/core.mjs'
+import * as chat from '../server/chat.mjs'
 import { all, openDb, run, one } from '../server/db.mjs'
 import { closeMissed, generate, seedStarter } from '../server/routines.mjs'
 
@@ -187,7 +188,48 @@ export async function seed(dir, now = Date.now()) {
       run(db, "update tasks set status = ?, submitted_at = ?, proof_note = 'Did every step. One link on the page was old, now fixed.', verify_kind = 'hand', verify_state = 'needs_review', decided_by = ?, decided_at = ? where id = ?", d ? 'approved' : 'submitted', sent, d ? lead.id : null, d ? sent : null, t.id)
     })
   }
+  seedChat(db, now, { owner, lead, staff, staff2, seo, amb, amb2 })
   return db
+}
+
+/** Conversations, a task thread, announcements and who is online (sample people and words). Room 1 is the Team room, room 2 is the owner and Maya. */
+function seedChat(db, now, { owner, lead, staff, staff2, seo, amb, amb2 }) {
+  const M = 60_000
+  // Jonas has linked his Telegram (no bot is connected in the sample, so nothing is ever sent)
+  run(db, "update members set tg_user_id = '7700100', tg_username = 'jonas_w', tg_linked_at = ? where id = ?", now - 20 * 86_400_000, staff.id)
+  let n = 0
+  const say = (room, who, minAgo, text, more = {}) => chat.send(db, now - minAgo * M, who, room, { text, nonce: `design-${++n}-xx`, ...more })
+  const team = chat.listRooms(db, now - 9000 * M, owner)[0].id
+  say(team, lead, 1530, 'Listings for RouterHouse are open again. Take one from the board and paste the link when it is live.')
+  say(team, seo, 1522, 'I have DefiLlama. They ask for the contract addresses, I will use the ones in the docs.')
+  const q = say(team, amb, 1490, 'Which banner should we use for the Base posts this week?')
+  say(team, staff2, 1484, 'The route view one, 1200 x 675. It is in the Share kit.', { replyTo: q.id })
+  say(team, amb, 1482, 'Got it, thank you.')
+  say(team, staff, 190, `@${amb2.name} can you check the link in your last post? It opens the old docs page.`, { mentions: [amb2.id] })
+  say(team, amb2, 171, 'Fixed, it was https://docs.routerhouse.xyz without the page.')
+  say(team, lead, 34, `@${amb.name} @${staff.name} two forum posts are still open for today.`, { mentions: [amb.id, staff.id] })
+  say(team, staff, 31, 'I take the one on r/ethdev.')
+  const dm = chat.openDirect(db, now - 400 * M, owner, lead.id).id
+  say(dm, owner, 390, 'How far are we with the listings?')
+  say(dm, lead, 372, 'Eleven live, four sent and waiting for the sites. Product Hunt needs your OK on the date.')
+  const mine = one(db, "select id, title from tasks where assignee_id = ? and status in ('open','submitted') order by id desc limit 1", staff.id)
+  say(dm, owner, 368, 'Tuesday works.')
+  say(dm, lead, 21, 'Good. Jonas is on it, here is his task.', { taskId: mine?.id })
+  say(dm, lead, 20, 'I will tell you when it is up.')
+  chat.markRead(db, owner, team, q.id + 4)
+  for (const m of [staff, staff2, seo]) chat.markRead(db, m, team, 1e9)
+  const dm2 = chat.openDirect(db, now - 300 * M, amb, lead.id).id
+  say(dm2, amb, 260, 'My post on X was sent back. What should I change?')
+  say(dm2, lead, 244, 'Say in the text that you are a Gully Labs ambassador, then send it again.')
+  if (mine) {
+    chat.comment(db, now - 95 * M, staff, mine.id, { text: 'The site wants a square logo. Which file do I use?', nonce: 'design-task-1' })
+    chat.comment(db, now - 88 * M, lead, mine.id, { text: 'The mark in the Brand library, 512 px, dark version.', nonce: 'design-task-2' })
+  }
+  const old = chat.announce(db, now - 4300 * M, owner, { title: 'New proof rule for posts', text: 'Every post must say in its own text that you work with Gully Labs.\n\nPosts without it are sent back. The rule is on each task as a tick box.' })
+  for (const m of [lead, staff, staff2, seo, amb]) chat.readNews(db, now - 4000 * M, m, old.id)
+  const fresh = chat.announce(db, now - 130 * M, lead, { title: 'Weekly call moves to Thursday', text: 'From this week the team call is on Thursday at 9:00 AM Pacific.\n\nThe link stays the same: https://gullylabs.xyz' })
+  for (const m of [staff2, seo]) chat.readNews(db, now - 100 * M, m, fresh.id)
+  for (const [m, min] of [[lead, 0], [staff2, 0], [amb, 0], [staff, 14], [seo, 190], [amb2, 1700]]) chat.here(db, now - min * M, m)
 }
 
 // run as a script only (seed-journeys.mjs imports seed() without running it)

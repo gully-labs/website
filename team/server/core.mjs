@@ -73,6 +73,8 @@ const isManager = (m) => m.role === 'owner' || m.role === 'lead'
 // Which areas each role opens. The server checks this on every call; the menu reads the same table.
 export const AREAS = Object.freeze({
   home: ROLES,
+  messages: ROLES,
+  announcements: ROLES,
   tasks: ROLES,
   listings: ['owner', 'lead', 'staff', 'seo'],
   posts: ['owner', 'lead', 'staff', 'ambassador'],
@@ -207,12 +209,15 @@ export function createSession(db, now, memberId) {
 }
 const SESSION_MS = 12 * 3_600_000
 const IDLE_MS = 2 * 3_600_000
-export function sessionMember(db, now, token) {
+/** Over: 12 hours after sign-in, or 2 hours without use. */
+export const sessionOver = (now, s) => now - s.created > SESSION_MS || now - s.seen > IDLE_MS
+/** touch: false for what a page asks by itself: a page nobody is using must not keep its own session alive. */
+export function sessionMember(db, now, token, { touch = true } = {}) {
   if (typeof token !== 'string' || token.length < 20 || token.length > 100) return null
   const id = sha(token)
   const s = one(db, 'select * from sessions where id = ?', id)
   if (!s) return null
-  if (now - s.created > SESSION_MS || now - s.seen > IDLE_MS) {
+  if (sessionOver(now, s)) {
     run(db, 'delete from sessions where id = ?', id)
     return null
   }
@@ -221,7 +226,7 @@ export function sessionMember(db, now, token) {
     run(db, 'delete from sessions where member_id = ?', s.member_id)
     return null
   }
-  if (now - s.seen > 60_000) run(db, 'update sessions set seen = ? where id = ?', now, id)
+  if (touch && now - s.seen > 60_000) run(db, 'update sessions set seen = ? where id = ?', now, id)
   return { member: m, csrf: s.csrf }
 }
 export function endSession(db, token) {
@@ -320,7 +325,7 @@ function rawTask(db, id) {
   return one(db, `select ${TASK_COLS} from tasks t left join members m on m.id = t.assignee_id where t.id = ?`, Number(id))
 }
 /** A member sees a task only when it is theirs or unassigned (to pick up); leads and the owner see all. */
-const seesTask = (m, t) => isManager(m) || t.assignee_id === m.id || (t.assignee_id == null && t.status === 'open' && !t.closed_at && roleFits(m, t))
+export const seesTask = (m, t) => isManager(m) || t.assignee_id === m.id || (t.assignee_id == null && t.status === 'open' && !t.closed_at && roleFits(m, t))
 // Unassigned work is offered only to roles that do that kind of work.
 const roleFits = (m, t) => (t.for_roles ? t.for_roles.split(',').includes(m.role) : m.role === 'ambassador' ? t.template === 'social_share' || t.template === 'forum_post' || isChainTemplate(t.template) : m.role === 'seo' ? t.template === 'seo_fix' || t.template === 'listing' || t.template === 'submission' : true)
 export function getTask(db, now, actor, id) {
