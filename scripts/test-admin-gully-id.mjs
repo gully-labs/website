@@ -64,7 +64,7 @@ Object.assign(process.env, {
   IPFS_API: 'http://127.0.0.1:9', IPFS_GATEWAY: 'http://127.0.0.1:9', GULLYPAY_STATUS_URL: 'http://127.0.0.1:9', GULLYRPC_STATUS_URL: 'http://127.0.0.1:9',
   GULLY_ID_ISSUER: ISSUER, ADMIN_GULLY_SUBS: `${OWNER}, other-admin-2`, ADMIN_PASSWORD_LOGIN: 'on',
 })
-for (const k of ['TELEGRAM_BOT_TOKEN', 'GULLY_TREASURY_ADDRESS', 'ANTHROPIC_API_KEY', 'ADMIN_GULLY_ID', 'ADMIN_GULLY_ID_CLIENT_ID']) delete process.env[k]
+for (const k of ['TELEGRAM_BOT_TOKEN', 'GULLY_TREASURY_ADDRESS', 'ZAYDEN_API_KEY', 'ADMIN_GULLY_ID', 'ADMIN_GULLY_ID_CLIENT_ID']) delete process.env[k]
 
 await import('../server/server.mjs')
 const auth = await import('../server/admin-auth.mjs')

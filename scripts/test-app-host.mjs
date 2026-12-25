@@ -48,7 +48,7 @@ Object.assign(process.env, {
 })
 delete process.env.TELEGRAM_BOT_TOKEN
 delete process.env.GULLY_TREASURY_ADDRESS
-delete process.env.ANTHROPIC_API_KEY
+delete process.env.ZAYDEN_API_KEY
 
 await import('../server/server.mjs')
 const { INVITE_LINK } = await import('../server/workspaces.mjs')

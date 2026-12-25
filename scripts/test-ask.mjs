@@ -1,10 +1,10 @@
 // End-to-end test of Gully Ask (server/ask.mjs, ask-index.mjs, ask-remote.mjs) against a local stub of the
-// Anthropic Messages API.
+// Zayden model service (_zayden-stub.mjs).
 //
 //   node scripts/test-ask.mjs        (no build needed; reads the committed server/data/ask-index.json)
 //
 // The real server runs IN THIS PROCESS on port 8796 (TEST_PORT overrides) with a fresh temporary DATA_DIR,
-// the tracker loop and the remote refresh off. ANTHROPIC_API_URL points at a stub that records every
+// the tracker loop and the remote refresh off. ZAYDEN_API_URL points at a stub that records every
 // request and answers from a per-test script. The API key is a made-up one. Nothing upstream is read (the former
 // partner launchpad's tools were retired on 2026-11-08).
 
@@ -17,12 +17,12 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { makeChecker, guardTestRun } from './test-helpers.mjs'
+import { ZAYDEN_TEST_KEY as KEY, zaydenStub } from './_zayden-stub.mjs'
 
 const PORT = Number(process.env.TEST_PORT) || 8796
 await guardTestRun(PORT)
 const BASE = `http://localhost:${PORT}`
 const tmp = tempDir('gully-ask-')
-const KEY = `sk-ant-test-${crypto.randomBytes(16).toString('hex')}`
 const ADMIN = crypto.randomBytes(24).toString('hex')
 
 const t = makeChecker()
@@ -69,23 +69,15 @@ const embedStub = http.createServer((req, res) => {
 await new Promise((r) => embedStub.listen(0, '127.0.0.1', r))
 
 
-/* ------------------------------------------------------- Anthropic stub --- */
+/* -------------------------------------------------- Zayden service stub --- */
 
 const calls = [] // { body, headers }
 let reply = null // (body) => { status, json }
 const textReply = (text, usage = {}) => ({ status: 200, json: { id: 'msg_x', type: 'message', role: 'assistant', model: 'stub', content: [{ type: 'text', text }], stop_reason: 'end_turn', usage: { input_tokens: 900, output_tokens: 60, cache_read_input_tokens: 700, cache_creation_input_tokens: 0, ...usage } } })
-const stub = http.createServer((req, res) => {
-  let raw = ''
-  req.on('data', (c) => (raw += c))
-  req.on('end', () => {
-    const body = raw ? JSON.parse(raw) : {}
-    calls.push({ body, headers: req.headers, url: req.url })
-    const r = (reply ?? (() => textReply('Gap alerts can go to a linked Telegram chat [1].')))(body)
-    res.writeHead(r.status, { 'content-type': 'application/json' })
-    res.end(JSON.stringify(r.json))
-  })
+const stub = await zaydenStub((body, req) => {
+  calls.push({ body, headers: req.headers, url: req.url })
+  return (reply ?? (() => textReply('Gap alerts can go to a linked Telegram chat [1].')))(body)
 })
-await new Promise((r) => stub.listen(0, '127.0.0.1', r))
 
 /* ------------------------------------------------------------ start server --- */
 
@@ -99,7 +91,7 @@ Object.assign(process.env, {
   TRACKER_SKIP_APIS: '1',
   ASK_REMOTE: 'off',
   ASK_STARTUP_PROBE: '0',
-  ANTHROPIC_API_URL: `http://127.0.0.1:${stub.address().port}`,
+  ZAYDEN_API_URL: stub.url,
   ASK_INDEX_FILE: INDEX,
   ASK_EMBED_URL: `http://127.0.0.1:${embedStub.address().port}`,
   GULLY_RPC_1: 'http://127.0.0.1:9',
@@ -110,7 +102,7 @@ Object.assign(process.env, {
   GULLY_RPC_137: 'http://127.0.0.1:9',
   GULLY_RPC_43114: 'http://127.0.0.1:9',
 })
-for (const k of ['VOYAGE_API_KEY', 'ASK_EMBED', 'ASK_SELF_URL', 'DEEPCORE_LOOP', 'ANTHROPIC_API_KEY', 'TELEGRAM_BOT_TOKEN', 'GHOST_CONTENT_KEY', 'ASK_DAILY_LIMIT', 'ASK_IP_PER_MIN', 'ASK_IP_PER_DAY', 'ASK_MODEL', 'ASK_DRAFT_MODEL', 'GULLY_TREASURY_ADDRESS']) delete process.env[k]
+for (const k of ['VOYAGE_API_KEY', 'ASK_EMBED', 'ASK_SELF_URL', 'DEEPCORE_LOOP', 'ZAYDEN_API_KEY', 'TELEGRAM_BOT_TOKEN', 'GHOST_CONTENT_KEY', 'ASK_DAILY_LIMIT', 'ASK_IP_PER_MIN', 'ASK_IP_PER_DAY', 'ASK_MODEL', 'ASK_DRAFT_MODEL', 'GULLY_TREASURY_ADDRESS']) delete process.env[k]
 await import('../server/server.mjs')
 const ask = await import('../server/ask.mjs')
 const { makeIndex, markdownSections, rrf, rerank, expandQuery } = await import('../server/ask-index.mjs')
@@ -184,14 +176,14 @@ try {
 
   /* ------------------------------------------------------- not configured --- */
   const st0 = await call('/api/ask/status')
-  check('status without a key: configured false, with the index size', st0.status === 200 && st0.data.configured === false && st0.data.indexSize === local.chunks.length && st0.data.model === 'claude-haiku-5-5' && !!st0.data.updatedAt, JSON.stringify(st0.data))
+  check('status without a key: configured false, with the index size', st0.status === 200 && st0.data.configured === false && st0.data.indexSize === local.chunks.length && st0.data.model === 'zayden' && !!st0.data.updatedAt, JSON.stringify(st0.data))
   const nc = await askPost({ question: 'How do alerts work?' })
   check('POST /api/ask without a key is 503 { configured: false }', nc.status === 503 && nc.data.configured === false && !!nc.data.error)
-  check('no request reached the Claude API', calls.length === 0)
+  check('no request reached the Zayden service', calls.length === 0)
   const ncDraft = await call('/api/admin/ask/draft', { method: 'POST', body: { kind: 'blog_post', topic: 'x' }, auth: ADMIN })
   check('a draft without a key is 503', ncDraft.status === 503)
 
-  process.env.ANTHROPIC_API_KEY = KEY
+  process.env.ZAYDEN_API_KEY = KEY
   check('status with a key: configured true', (await call('/api/ask/status')).data.configured === true)
 
   /* ------------------------------------------------------- request checks --- */
@@ -204,18 +196,18 @@ try {
   check('a question over 500 characters is refused (400)', long.status === 400 && /500/.test(long.data.error))
   check('an empty question is refused (400)', (await askPost({ question: '   ' })).status === 400)
   check('bad JSON is refused (400)', (await askPost(undefined, { raw: '{nope' })).status === 400)
-  check('none of those reached the Claude API', calls.length === 0)
+  check('none of those reached the Zayden service', calls.length === 0)
 
   /* ------------------------------------------------------------- answers --- */
   reply = () => textReply('Alerts can message a Telegram chat [1]. Not a real source [9].')
   const a1 = await askPost({ question: 'How do Telegram alerts work?' })
   const sent1 = sourcesSent(calls.at(-1).body)
-  check('an answer comes back (200) with answer, citations, usedTools, model', a1.status === 200 && typeof a1.data.answer === 'string' && Array.isArray(a1.data.citations) && Array.isArray(a1.data.usedTools) && a1.data.model === 'claude-haiku-5-5', JSON.stringify(a1.data))
+  check('an answer comes back (200) with answer, citations, usedTools, model', a1.status === 200 && typeof a1.data.answer === 'string' && Array.isArray(a1.data.citations) && Array.isArray(a1.data.usedTools) && a1.data.model === 'zayden', JSON.stringify(a1.data))
   check('citation [1] maps to the URL of source 1 that was sent', a1.data.citations.length === 1 && a1.data.citations[0].n === 1 && a1.data.citations[0].url === sent1.urls[1] && TG_DOCS.test(a1.data.citations[0].url), JSON.stringify(a1.data.citations))
   check('a citation number with no source is removed from the answer', !a1.data.answer.includes('[9]') && a1.data.answer.includes('[1]'))
   const req1 = calls.at(-1)
-  check('the request carries x-api-key and anthropic-version 2023-06-01', req1.headers['x-api-key'] === KEY && req1.headers['anthropic-version'] === '2023-06-01' && req1.url === '/v1/messages')
-  check('the system prompt is cached (cache_control on the static block)', Array.isArray(req1.body.system) && req1.body.system[0].cache_control?.type === 'ephemeral' && /Answer|sources/i.test(req1.body.system[0].text))
+  check('the request goes to /v1/chat/completions with the key as a bearer token', req1.headers.authorization === `Bearer ${KEY}` && req1.url === '/v1/chat/completions')
+  check('the system prompt is the one system message, thinking off so the answer gets max_tokens', req1.body.system.length === 1 && req1.body.chat_template_kwargs?.enable_thinking === false && /Answer|sources/i.test(req1.body.system[0].text))
   check('the system prompt forbids advice and invented figures', /investment/.test(req1.body.system[0].text) && /Never invent/.test(req1.body.system[0].text))
   check('max_tokens is modest (≤ 1000) and the core tools are offered', req1.body.max_tokens <= 1000 && ['get_plans', 'get_stock', 'get_top_gaps', 'get_ledger', 'get_alert_channels'].every((n) => req1.body.tools.some((x) => x.name === n)))
   check('the system prompt offers no DeepCore tools (retired 2026-11-08)', !/deepcore_launches|deepcore_pool/.test(req1.body.system[0].text) && !req1.body.tools.some((x) => /^deepcore_/.test(x.name)))
@@ -327,7 +319,7 @@ try {
   check('global: ASK_DAILY_LIMIT caps model answers across every visitor; past it, docs passages only (degraded: cap)', g1.status === 200 && !g1.data.degraded && g2.status === 200 && g2.data.degraded === 'cap' && /today/.test(g2.data.answer) && g2.data.citations.length > 0, `${g1.status} ${g2.status}`)
   const callsBefore = calls.length
   await askPost({ question: 'Global three?' })
-  check('global: a capped request never reaches the Claude API', calls.length === callsBefore)
+  check('global: a capped request never reaches the Zayden service', calls.length === callsBefore)
   delete process.env.ASK_DAILY_LIMIT
 
   /* ---------------------------------------------------------------- log --- */
@@ -351,8 +343,8 @@ try {
   reply = (body) => textReply(`# Telegram alerts\n\nGap alerts can now message a Telegram chat [1].\n\nSources: [1]\n\n(${body.model})`)
   const dOk = await call('/api/admin/ask/draft', { method: 'POST', body: { kind: 'blog_post', topic: 'Telegram gap alerts', notes: 'for developers' }, auth: ADMIN })
   const dReq = calls.at(-1).body
-  check('admin draft with the token: markdown, sources, model', dOk.status === 200 && dOk.data.markdown.startsWith('# Telegram alerts') && dOk.data.sources.length > 0 && dOk.data.sources[0].cited === true && dOk.data.model === 'claude-sonnet-5-5', JSON.stringify(dOk.data).slice(0, 200))
-  check('admin draft uses ASK_DRAFT_MODEL, a cached system prompt and about 2000 max_tokens', dReq.model === 'claude-sonnet-5-5' && dReq.system[0].cache_control?.type === 'ephemeral' && dReq.max_tokens >= 1500 && dReq.max_tokens <= 2500)
+  check('admin draft with the token: markdown, sources, model', dOk.status === 200 && dOk.data.markdown.startsWith('# Telegram alerts') && dOk.data.sources.length > 0 && dOk.data.sources[0].cited === true && dOk.data.model === 'zayden', JSON.stringify(dOk.data).slice(0, 200))
+  check('admin draft uses the service model, a system prompt and about 2000 max_tokens', dReq.model === 'zayden' && dReq.system.length === 1 && dReq.max_tokens >= 1500 && dReq.max_tokens <= 2500)
   check('admin draft: an unknown kind is 400', (await call('/api/admin/ask/draft', { method: 'POST', body: { kind: 'tweetstorm', topic: 'x' }, auth: ADMIN })).status === 400)
   reply = () => textReply(`1/ Short first post.\n\n2/ ${'long '.repeat(70)}\n\n3/ Last.`)
   const xt = await call('/api/admin/ask/draft', { method: 'POST', body: { kind: 'x_thread', topic: 'The tracker' }, auth: ADMIN })
@@ -552,7 +544,7 @@ try {
   }
   const myA = await askPost({ question: 'Is my store paused?' }, { headers: { cookie: cookieA } })
   check('HTTP signed in: get_my_store reads the session\'s workspace, cited [L1] with its read time', myA.status === 200 && myA.data.signedIn === true && /Alpha Store is open \[L1\]/.test(myA.data.answer) && myA.data.live?.[0]?.n === 'L1' && myA.data.live[0].tool === 'get_my_store' && !!myA.data.live[0].asOf && !sentToModel.includes('Bravo'), JSON.stringify(myA.data).slice(0, 400))
-  check('HTTP signed in: the system turn says who is signed in (role), uncached', calls.at(-1).body.system.length === 2 && /signed in/.test(calls.at(-1).body.system[1].text) && !calls.at(-1).body.system[1].cache_control)
+  check('HTTP signed in: the system turn says who is signed in (role), after the fixed rules', calls.at(-1).body.system.length === 1 && calls.at(-1).body.system[0].text.startsWith(req1.body.system[0].text) && /signed in/.test(calls.at(-1).body.system[0].text.slice(req1.body.system[0].text.length)))
   check('HTTP signed in: a store card (checkout open, fee bars) and an app action', myA.data.cards?.[0]?.kind === 'store' && myA.data.cards[0].stats.some((s) => s.label === 'Checkout' && s.value === 'open') && myA.data.cards[0].chart?.type === 'bars' && myA.data.actions?.some((a) => a.url === 'https://app.gullylabs.xyz/#merchant'), JSON.stringify(myA.data.cards))
   const myOut = await askPost({ question: 'Is my store paused?' })
   check('HTTP signed out: the tool refuses, nothing about any store reaches the model or the answer, and a sign-in action is offered', myOut.status === 200 && myOut.data.signedIn === false && /sign in/.test(myOut.data.answer) && !sentToModel.includes('Store') && /signed-out/.test(sentToModel) && (myOut.data.cards ?? []).length === 0 && myOut.data.actions?.some((a) => a.label === 'Sign in to the app'), JSON.stringify(myOut.data).slice(0, 300))
@@ -626,23 +618,23 @@ try {
     const origError = console.error
     console.error = (...a) => logged.push(a.map(String).join(' '))
     try {
-      reply = () => ({ status: 400, json: { type: 'error', error: { type: 'invalid_request_error', message: `Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (key ${KEY})` } } })
+      reply = () => ({ status: 400, json: { type: 'error', error: { type: 'invalid_request_error', message: `Your credit balance is too low to access the model API. Please go to Plans & Billing to upgrade or purchase credits. (key ${KEY})` } } })
       const before = calls.length
       const down = await askPost({ question: 'How do gap alerts work?' })
       check('provider down: 200 degraded answer (docs passages with links, no generated text) instead of a bare 503', down.status === 200 && down.data?.degraded === 'provider' && down.data?.citations?.length > 0 && /not a written answer/.test(down.data.answer) && down.data.model === null, JSON.stringify(down.data).slice(0, 300))
-      check('provider down: no provider internals reach the user', !/credit|billing|anthropic|invalid_request/i.test(down.text))
+      check('provider down: no provider internals reach the user', !/credit|billing|deepinfra|zayden service|invalid_request/i.test(down.text))
       check('provider down: the provider is called once, not retried', calls.length - before === 1, `${calls.length - before} calls`)
       const st = await call('/api/ask/status')
       check('provider down: /api/ask/status says provider unavailable with a since, and no message text', st.data?.provider === 'unavailable' && typeof st.data?.since === 'string' && !/credit|billing/i.test(st.text), st.text)
       const { checkAi } = await import('../server/status.mjs')
       const aiPart = checkAi()[0]
-      check('provider down: /status shows Zayden degraded, without provider text', aiPart.state === 'degraded' && /unavailable right now/.test(aiPart.detail) && !/credit|billing|anthropic/i.test(aiPart.detail), JSON.stringify(aiPart))
+      check('provider down: /status shows Zayden degraded, without provider text', aiPart.state === 'degraded' && /unavailable right now/.test(aiPart.detail) && !/credit|billing|deepinfra/i.test(aiPart.detail), JSON.stringify(aiPart))
       const line = logged.find((l) => /provider account problem/.test(l)) ?? ''
       check('provider down: the server log says why (the provider message, at most 200 characters) without the key', /credit balance is too low/.test(line) && !line.includes(KEY) && line.length < 320, line)
       const sse = await fetch(`${BASE}/api/ask`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'gully', accept: 'text/event-stream', 'cf-connecting-ip': freshIp() }, body: JSON.stringify({ question: 'Do I need an API key?' }) })
       const sseText = await sse.text()
       check('provider down: the stream ends with the same degraded answer', /"degraded":"provider"/.test(sseText) && !/credit/i.test(sseText), sseText.slice(0, 200))
-      const st401 = (reply = () => ({ status: 401, json: { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } } }), await askPost({ question: 'What does Pro cost?' }))
+      const st401 = (reply = () => ({ status: 401, json: { type: 'error', error: { type: 'authentication_error', message: 'Invalid API key.' } } }), await askPost({ question: 'What does Pro cost?' }))
       check('provider down: a 401 is the same state', st401.status === 200 && st401.data?.degraded === 'provider')
       reply = () => ({ status: 400, json: { type: 'error', error: { type: 'invalid_request_error', message: 'messages: text content blocks must be non-empty' } } })
       const plain400 = await askPost({ question: 'What does Pro cost?' })
@@ -670,11 +662,11 @@ try {
     const rt = await askPost({ question: 'How do Telegram gap alerts reach me?' })
     check('retry: a provider 429 is retried with backoff and the answer is a normal one', rt.status === 200 && !rt.data.degraded && calls.length - before === 2, `${rt.status} ${calls.length - before} calls`)
     // Fallback model: the first model fails with 500 three times, the fallback answers.
-    process.env.ASK_FALLBACK_MODEL = 'claude-test-fallback'
-    reply = (b) => (b.model === 'claude-test-fallback' ? textReply('Gap alerts can go to a linked Telegram chat [1].') : { status: 500, json: { type: 'error', error: { type: 'api_error', message: 'boom' } } })
+    process.env.ASK_FALLBACK_MODEL = 'test-fallback'
+    reply = (b) => (b.model === 'test-fallback' ? textReply('Gap alerts can go to a linked Telegram chat [1].') : { status: 500, json: { type: 'error', error: { type: 'api_error', message: 'boom' } } })
     const b2 = calls.length
     const fb = await askPost({ question: 'Which chats can receive gap alerts?' })
-    check('fallback: ASK_FALLBACK_MODEL answers once the first model has failed its tries', fb.status === 200 && !fb.data.degraded && calls.slice(b2).some((c) => c.body.model === 'claude-test-fallback') && calls.slice(b2).filter((c) => c.body.model !== 'claude-test-fallback').length === 3, `${fb.status} ${calls.slice(b2).map((c) => c.body.model).join(',')}`)
+    check('fallback: ASK_FALLBACK_MODEL answers once the first model has failed its tries', fb.status === 200 && !fb.data.degraded && calls.slice(b2).some((c) => c.body.model === 'test-fallback') && calls.slice(b2).filter((c) => c.body.model !== 'test-fallback').length === 3, `${fb.status} ${calls.slice(b2).map((c) => c.body.model).join(',')}`)
     delete process.env.ASK_FALLBACK_MODEL
     reply = null
 
@@ -742,7 +734,7 @@ try {
     check('admin knowledge: Tracker is Covered, a product with no passages is Missing', byId.tracker?.status === 'Covered' && Object.values(byId).some((p) => p.passages === 0 && p.status === 'Missing'))
     check('admin knowledge: totals add up', kn.data.totals.passages === kn.data.products.reduce((n, p) => n + p.passages, 0) + kn.data.general.passages)
     const pk = await call('/api/ask/knowledge')
-    check('public knowledge: sources by product with links and dates, the providers, what is sent, retention and the deletion path, no operator state', pk.status === 200 && pk.data.products.length > 10 && pk.data.providers?.some((p) => /Anthropic/.test(p.name) && p.sends) && pk.data.owned === false && pk.data.retention?.logDays === 90 && /services/.test(pk.data.deletion?.url) && !/rejected|lastGoodAt|embeddings/.test(pk.text), pk.text.slice(0, 200))
+    check('public knowledge: sources by product with links and dates, the providers, what is sent, retention and the deletion path, no operator state', pk.status === 200 && pk.data.products.length > 10 && pk.data.providers?.some((p) => /DeepInfra/.test(p.name) && p.sends) && pk.data.owned === false && pk.data.retention?.logDays === 90 && /services/.test(pk.data.deletion?.url) && !/rejected|lastGoodAt|embeddings/.test(pk.text), pk.text.slice(0, 200))
     const vs = await call('/api/admin/ask/versions', { auth: ADMIN })
     check('admin versions: the baseline is recorded at start', vs.status === 200 && vs.data.versions.length >= 1 && vs.data.versions.at(-1).reason === 'baseline', vs.text.slice(0, 200))
     const ops = await call('/api/admin/ask/ops', { auth: ADMIN })
@@ -779,7 +771,7 @@ try {
   {
     const healthFile = path.join(tmp, 'ask-health.json')
     // Path 1: the stored state. The key is refused, the server "restarts" (memory cleared), the state comes back from disk.
-    reply = () => ({ status: 401, json: { type: 'error', error: { type: 'authentication_error', message: `invalid x-api-key ${KEY}` } } })
+    reply = () => ({ status: 401, json: { type: 'error', error: { type: 'authentication_error', message: `Invalid API key. ${KEY}` } } })
     await askPost({ question: 'How do Telegram alerts work?' })
     const stored = JSON.parse(fs.readFileSync(healthFile, 'utf8'))
     check('health: a provider account failure is written to DATA_DIR/ask-health.json, without the key', stored.ok === false && typeof stored.since === 'string' && !JSON.stringify(stored).includes(KEY), JSON.stringify(stored))
@@ -794,13 +786,13 @@ try {
     ask.resetAskProviderForTest()
     const used = ask.usedToday()
     const probes = []
-    const refuse = async (u, o) => (probes.push({ u: String(u), method: o.method, key: o.headers['x-api-key'] }), { status: 401 })
+    const refuse = async (u, o) => (probes.push({ u: String(u), method: o.method, key: o.headers.authorization }), { status: 401 })
     const r2 = await ask.restoreProviderHealth({ probe: true, fetchImpl: refuse })
-    check('health restart path 2: with no stored state a refused key marks the provider unavailable; one GET /v1/models, no model call, the cap is untouched', !r2.restored && r2.probe === 'unavailable' && probes.length === 1 && probes[0].method === 'GET' && /\/v1\/models\?limit=1$/.test(probes[0].u) && probes[0].key === KEY && (await call('/api/ask/status')).data.provider === 'unavailable' && ask.usedToday() === used, JSON.stringify({ r2, probes: probes.length }))
+    check('health restart path 2: with no stored state a refused key marks the provider unavailable; one GET /v1/models, no model call, the cap is untouched', !r2.restored && r2.probe === 'unavailable' && probes.length === 1 && probes[0].method === 'GET' && /\/v1\/models\?limit=1$/.test(probes[0].u) && probes[0].key === `Bearer ${KEY}` && (await call('/api/ask/status')).data.provider === 'unavailable' && ask.usedToday() === used, JSON.stringify({ r2, probes: probes.length }))
     const r3 = await ask.restoreProviderHealth({ probe: true, fetchImpl: async () => ({ status: 200 }) })
     check('health: a working key at start clears a stored key problem', r3.probe === 'ok' && (await call('/api/ask/status')).data.provider === 'ok', JSON.stringify(r3))
     // A stored billing problem is not cleared by the probe (the probe cannot see billing); a network error leaves the state alone.
-    reply = () => ({ status: 400, json: { type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' } } })
+    reply = () => ({ status: 400, json: { type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the model API.' } } })
     await askPost({ question: 'What does Pro cost?' })
     ask.resetAskProviderForTest()
     await ask.restoreProviderHealth({ probe: true, fetchImpl: async () => ({ status: 200 }) })

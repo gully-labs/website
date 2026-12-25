@@ -102,7 +102,7 @@ const PORT = Number(process.env.TEST_PORT) || 8806
 await guardTestRun(PORT)
 const tmp = tempDir('gully-gid-')
 Object.assign(process.env, { PORT: String(PORT), DATA_DIR: tmp, TRACKER_DATA: path.join(tmp, 'tracker-history.json'), DIST_DIR: path.join(tmp, 'no-dist'), ADMIN_TOKEN: crypto.randomBytes(24).toString('hex'), TRACKER_LOOP: 'off', DEEPCORE_LOOP: 'off', TRACKER_SKIP_APIS: '1', ASK_REMOTE: 'off', GULLY_ID_URL: MOCK })
-for (const k of ['TELEGRAM_BOT_TOKEN', 'ANTHROPIC_API_KEY', 'GULLY_TREASURY_ADDRESS', 'GULLY_ID_SIGNIN', 'GULLY_ID_CLIENT_ID', 'GULLY_ID_ISSUER']) delete process.env[k]
+for (const k of ['TELEGRAM_BOT_TOKEN', 'ZAYDEN_API_KEY', 'GULLY_TREASURY_ADDRESS', 'GULLY_ID_SIGNIN', 'GULLY_ID_CLIENT_ID', 'GULLY_ID_ISSUER']) delete process.env[k]
 process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }))
 await import('../server/server.mjs')
 await new Promise((r) => setTimeout(r, 300))

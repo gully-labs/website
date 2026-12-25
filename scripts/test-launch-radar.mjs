@@ -79,7 +79,7 @@ Object.assign(process.env, {
   TELEGRAM_REQUIRED_CHANNEL: 'off',
   ASK_REMOTE: 'off',
 })
-for (const k of ['TELEGRAM_RADAR_AUTOPOST', 'TELEGRAM_RADAR_TIME', 'TELEGRAM_RADAR_DRAFTS', 'TELEGRAM_WEBHOOK_SECRET', 'ANTHROPIC_API_KEY']) delete process.env[k]
+for (const k of ['TELEGRAM_RADAR_AUTOPOST', 'TELEGRAM_RADAR_TIME', 'TELEGRAM_RADAR_DRAFTS', 'TELEGRAM_WEBHOOK_SECRET', 'ZAYDEN_API_KEY']) delete process.env[k]
 await import('../server/server.mjs')
 const ch = await import('../server/telegram-channel.mjs')
 const radar = await import('../server/launch-radar.mjs')

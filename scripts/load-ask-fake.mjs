@@ -12,6 +12,7 @@ import fs from 'node:fs'
 import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
+import { toChatReply, ZAYDEN_TEST_KEY } from './_zayden-stub.mjs'
 
 const FAKE_MS = Number(process.env.FAKE_MS) || 400
 const FAIL = Number(process.env.FAKE_FAIL) || 0
@@ -31,12 +32,12 @@ const stub = http.createServer((req, res) => {
       inflight--
       const fail = Math.random() < FAIL
       res.writeHead(fail ? 500 : 200, { 'content-type': 'application/json' })
-      res.end(JSON.stringify(fail ? { type: 'error', error: { type: 'api_error', message: 'fake' } } : { id: 'm', type: 'message', role: 'assistant', model: 'fake', content: [{ type: 'text', text: 'The tracker compares tokenised stocks with their fair price [1].' }], stop_reason: 'end_turn', usage: { input_tokens: 900, output_tokens: 60, cache_read_input_tokens: 700 } }))
+      res.end(JSON.stringify(fail ? { type: 'error', error: { type: 'api_error', message: 'fake' } } : toChatReply({ id: 'm', type: 'message', role: 'assistant', model: 'fake', content: [{ type: 'text', text: 'The tracker compares tokenised stocks with their fair price [1].' }], stop_reason: 'end_turn', usage: { input_tokens: 900, output_tokens: 60, cache_read_input_tokens: 700 } })))
     }, ms)
   })
 })
 await new Promise((r) => stub.listen(0, '127.0.0.1', r))
-Object.assign(process.env, { DATA_DIR: tmp, ASK_REMOTE: 'off', ANTHROPIC_API_KEY: 'sk-ant-load-test-0000000000000000', ANTHROPIC_API_URL: `http://127.0.0.1:${stub.address().port}`, ASK_DAILY_CAP: '10000000', ASK_RETRY_BASE_MS: '50', TRACKER_LOOP: 'off' })
+Object.assign(process.env, { DATA_DIR: tmp, ASK_REMOTE: 'off', ZAYDEN_API_KEY: ZAYDEN_TEST_KEY, ZAYDEN_API_URL: `http://127.0.0.1:${stub.address().port}`, ASK_DAILY_CAP: '10000000', ASK_RETRY_BASE_MS: '50', TRACKER_LOOP: 'off' })
 const ask = await import('../server/ask.mjs')
 const QUESTIONS = ['How do Telegram alerts work?', 'What does the tracker show?', 'Is there an API?', 'What does Gully Pay cost?', 'What is the Holder Map?', 'How long are questions kept?']
 

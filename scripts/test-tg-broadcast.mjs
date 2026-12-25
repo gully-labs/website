@@ -100,7 +100,7 @@ Object.assign(process.env, {
   TELEGRAM_ADMIN_CHAT_ID: ADMIN_CHAT,
   ASK_REMOTE: 'off',
 })
-for (const k of ['ANTHROPIC_API_KEY', 'GHOST_CONTENT_KEY', 'TELEGRAM_WEBHOOK_SECRET', 'GULLY_TREASURY_ADDRESS']) delete process.env[k]
+for (const k of ['ZAYDEN_API_KEY', 'GHOST_CONTENT_KEY', 'TELEGRAM_WEBHOOK_SECRET', 'GULLY_TREASURY_ADDRESS']) delete process.env[k]
 await import('../server/server.mjs')
 const tg = await import('../server/telegram.mjs')
 const ch = await import('../server/telegram-channel.mjs')

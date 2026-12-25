@@ -1,5 +1,5 @@
 // Real-browser check of the Zayden knowledge console (admin) and the public "What Zayden knows" docs section, at
-// 390 and 1440 px: runs the vite dev server (which mounts the real /api handlers), a fake Anthropic provider, seeds some
+// 390 and 1440 px: runs the vite dev server (which mounts the real /api handlers), a fake Zayden service, seeds some
 // questions, ratings and one degraded answer, then drives Chrome and fails on console errors, sideways scroll, or a
 // missing part. Screenshots go to SHOTS_DIR (default a temp folder).
 //
@@ -13,6 +13,7 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
+import { toChatReply, ZAYDEN_TEST_KEY } from './_zayden-stub.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PORT = Number(process.env.TEST_PORT) || 5199
@@ -36,12 +37,12 @@ const stub = http.createServer((req, res) => {
       return res.end('{"type":"error","error":{"type":"api_error","message":"down"}}')
     }
     res.writeHead(200, { 'content-type': 'application/json' })
-    res.end(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'fake', content: [{ type: 'text', text: 'The tracker compares tokenised stocks with their fair price [1].' }], stop_reason: 'end_turn', usage: { input_tokens: 900, output_tokens: 60, cache_read_input_tokens: 700 } }))
+    res.end(JSON.stringify(toChatReply({ id: 'm', type: 'message', role: 'assistant', model: 'fake', content: [{ type: 'text', text: 'The tracker compares tokenised stocks with their fair price [1].' }], stop_reason: 'end_turn', usage: { input_tokens: 900, output_tokens: 60, cache_read_input_tokens: 700 } })))
   })
 })
 await new Promise((r) => stub.listen(0, '127.0.0.1', r))
 
-const env = { ...process.env, DATA_DIR: tmp, ADMIN_TOKEN: ADMIN, ANTHROPIC_API_KEY: 'sk-ant-shot-test-0000000000000000', ANTHROPIC_API_URL: `http://127.0.0.1:${stub.address().port}`, ASK_REMOTE: 'off', ASK_RETRY_BASE_MS: '5', TRACKER_LOOP: 'off', TRACKER_SKIP_APIS: '1', ASK_PRICE_INPUT_PER_MTOK: '1', ASK_PRICE_OUTPUT_PER_MTOK: '5' }
+const env = { ...process.env, DATA_DIR: tmp, ADMIN_TOKEN: ADMIN, ZAYDEN_API_KEY: ZAYDEN_TEST_KEY, ZAYDEN_API_URL: `http://127.0.0.1:${stub.address().port}`, ASK_REMOTE: 'off', ASK_RETRY_BASE_MS: '5', TRACKER_LOOP: 'off', TRACKER_SKIP_APIS: '1', ASK_PRICE_INPUT_PER_MTOK: '1', ASK_PRICE_OUTPUT_PER_MTOK: '5' }
 const vite = spawn(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), '--port', String(PORT), '--strictPort'], { cwd: ROOT, env, stdio: 'pipe' })
 let viteLog = ''
 vite.stdout.on('data', (d) => (viteLog += d))
@@ -103,7 +104,7 @@ try {
     await dp.waitForSelector('[data-testid="ask-knowledge-public"] details', { timeout: 30_000 })
     await dp.waitForSelector('[data-testid="ask-dataflow"] ol li', { timeout: 30_000 })
     const txt = await dp.locator('[data-testid="ask-dataflow"]').innerText()
-    check(`docs ${w}: providers, retention and the deletion path are on the page`, /Anthropic/.test(txt) && /90 days/.test(txt) && /Delete a question/.test(txt))
+    check(`docs ${w}: providers, retention and the deletion path are on the page`, /DeepInfra/.test(txt) && /90 days/.test(txt) && /Delete a question/.test(txt))
     await dp.locator('[data-testid="ask-knowledge-public"] details').first().click()
     const o2 = await dp.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     check(`docs ${w}: no sideways scroll`, o2 <= 1, `${o2}px`)

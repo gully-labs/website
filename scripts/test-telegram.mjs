@@ -19,6 +19,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
 import { makeChecker, makeClient, guardTestRun } from './test-helpers.mjs'
+import { ZAYDEN_TEST_KEY, zaydenStub } from './_zayden-stub.mjs'
 
 const PORT = Number(process.env.TEST_PORT) || 8795
 await guardTestRun(PORT)
@@ -112,19 +113,13 @@ const stub = http.createServer((req, res) => {
 })
 await new Promise((r) => stub.listen(0, '127.0.0.1', r))
 
-// A stub of the Anthropic Messages API for /ask (Gully Ask). Every answer cites source 1 and carries HTML
+// A stub of the Zayden model service for /ask (Gully Ask). Every answer cites source 1 and carries HTML
 // that must arrive escaped.
-const claudeCalls = []
-const claude = http.createServer((req, res) => {
-  let raw = ''
-  req.on('data', (c) => (raw += c))
-  req.on('end', () => {
-    claudeCalls.push(JSON.parse(raw || '{}'))
-    res.writeHead(200, { 'content-type': 'application/json' })
-    res.end(JSON.stringify({ content: [{ type: 'text', text: 'Alerts can go to **Telegram** <b>now</b> [1].' }], stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 5 } }))
-  })
+const modelCalls = []
+const zayden = await zaydenStub((body) => {
+  modelCalls.push(body)
+  return { json: { content: [{ type: 'text', text: 'Alerts can go to **Telegram** <b>now</b> [1].' }], stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 5 } } }
 })
-await new Promise((r) => claude.listen(0, '127.0.0.1', r))
 
 /* ------------------------------------------------------------ start server --- */
 
@@ -144,10 +139,10 @@ Object.assign(process.env, {
   GULLY_RPC_137: 'http://127.0.0.1:9',
   GULLY_RPC_43114: 'http://127.0.0.1:9',
   TELEGRAM_API: `http://127.0.0.1:${stub.address().port}`,
-  ANTHROPIC_API_URL: `http://127.0.0.1:${claude.address().port}`,
+  ZAYDEN_API_URL: zayden.url,
   ASK_REMOTE: 'off',
 })
-delete process.env.ANTHROPIC_API_KEY
+delete process.env.ZAYDEN_API_KEY
 // A file_id cached for an older banner file (the GIF): the first /start must upload the current file instead.
 fs.writeFileSync(path.join(tmp, 'telegram.json'), JSON.stringify({ banner: { fileId: 'STALE_GIF_FILE_ID', sha: '0123456789abcdef' } }))
 const BANNER_MP4 = fs.readFileSync(path.join(import.meta.dirname, '../public/brand/telegram/banner.mp4'))
@@ -410,11 +405,11 @@ try {
 
   /* ---------------------------------------------------------------- /ask --- */
   await say(privateChat(600), '/ask how do alerts work?')
-  check('/ask without ANTHROPIC_API_KEY says Zayden is not available yet', /not available yet/.test(lastText(600)) && claudeCalls.length === 0)
-  process.env.ANTHROPIC_API_KEY = `sk-ant-test-${crypto.randomBytes(12).toString('hex')}`
+  check('/ask without ZAYDEN_API_KEY says Zayden is not available yet', /not available yet/.test(lastText(600)) && modelCalls.length === 0)
+  process.env.ZAYDEN_API_KEY = ZAYDEN_TEST_KEY
   await say(privateChat(601), '/ask how do Telegram alerts work?')
   const askView = view(601)
-  check('/ask in an unlinked chat answers through Gully Ask', claudeCalls.length === 1 && /Alerts can go to Telegram/.test(askView.text), askView.text)
+  check('/ask in an unlinked chat answers through Gully Ask', modelCalls.length === 1 && /Alerts can go to Telegram/.test(askView.text), askView.text)
   check('/ask escapes the answer’s HTML and keeps the citation', askView.text.includes('&lt;b&gt;now&lt;/b&gt; [1]') && !askView.text.includes('<b>now</b>'))
   check('/ask lists its sources, as url buttons, and says it is not advice', /<b>Sources<\/b>\n\[1\] /.test(askView.text) && /^https:\/\/docs\.gullylabs\.xyz\/(plans-alerts|telegram)/.test(button(askView.kb, /^📄 \[1\]/)?.url ?? '') && /not investment advice/.test(askView.text))
   check('/ask answer: Ask another and Menu open new messages (the answer stays)', data(askView.kb).includes('ai!') && data(askView.kb).includes('m!'))
@@ -425,15 +420,15 @@ try {
   check('/ask with no question asks for one (force_reply)', lastText(602).startsWith('🤖 Ask Zayden:') && sent(602).at(-1).body.reply_markup?.force_reply === true)
   await say(privateChat(602), `/ask ${'x'.repeat(501)}`)
   check('/ask with a question over 500 characters is refused', /at most 500 characters/.test(lastText(602)))
-  const before602 = claudeCalls.length
+  const before602 = modelCalls.length
   for (let i = 0; i < 6; i++) await say(privateChat(603), `/ask question ${i}?`)
   await new Promise((r) => setTimeout(r, 6_500))
-  check('/ask: at most 5 a minute per chat', claudeCalls.length - before602 === 5 && /At most 5 questions a minute/.test(lastText(603)), `${claudeCalls.length - before602} answered; ${lastText(603)}`)
+  check('/ask: at most 5 a minute per chat', modelCalls.length - before602 === 5 && /At most 5 questions a minute/.test(lastText(603)), `${modelCalls.length - before602} answered; ${lastText(603)}`)
   process.env.ASK_DAILY_LIMIT = '1'
   await say(privateChat(604), '/ask one more?')
   check('/ask shares Ask’s daily cap', /as many questions as it can today/.test(lastText(604)))
   delete process.env.ASK_DAILY_LIMIT
-  check('/ask: the Claude API never sees the chat id', !JSON.stringify(claudeCalls).includes('603'))
+  check('/ask: the Zayden service never sees the chat id', !JSON.stringify(modelCalls).includes('603'))
 
   /* -------------------------------------------------- unknown chats --- */
   const apiCalls = () => calls.filter((c) => c.method !== 'getChatMember').length // the News channel gate adds membership checks

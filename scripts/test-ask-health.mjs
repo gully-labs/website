@@ -29,7 +29,7 @@ test('probe: one GET with the key, no body; 200 ok, 401/403 unavailable, anythin
   assert.equal(seen[0].u, 'https://api.example/v1/models?limit=1')
   assert.equal(seen[0].o.method, 'GET')
   assert.equal(seen[0].o.body, undefined)
-  assert.equal(seen[0].o.headers['x-api-key'], 'k'.repeat(24))
+  assert.equal(seen[0].o.headers.authorization, `Bearer ${'k'.repeat(24)}`)
   assert.equal(await probeProvider({ base: 'b', key: 'k', fetchImpl: f(401) }), 'unavailable')
   assert.equal(await probeProvider({ base: 'b', key: 'k', fetchImpl: f(403) }), 'unavailable')
   for (const s of [429, 500, 529, 404]) assert.equal(await probeProvider({ base: 'b', key: 'k', fetchImpl: f(s) }), 'unknown')
@@ -41,7 +41,7 @@ test('probe: one GET with the key, no body; 200 ok, 401/403 unavailable, anythin
 })
 
 test('a key problem is told apart from a billing problem', () => {
-  assert.ok(KEY_ERROR.test('invalid x-api-key'))
+  assert.ok(KEY_ERROR.test('Invalid or missing API key.'))
   assert.ok(KEY_ERROR.test('startup probe: the provider refused the key'))
-  assert.ok(!KEY_ERROR.test('Your credit balance is too low to access the Anthropic API.'))
+  assert.ok(!KEY_ERROR.test('Your credit balance is too low to access the model API.'))
 })

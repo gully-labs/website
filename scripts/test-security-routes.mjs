@@ -40,7 +40,7 @@ Object.assign(process.env, {
   GULLY_TREASURY_ADDRESS: TREASURY,
   ...Object.fromEntries([1, 56, 8453, 42161, 10, 137, 43114].map((id) => [`GULLY_RPC_${id}`, 'http://127.0.0.1:9'])),
 })
-for (const k of ['TELEGRAM_BOT_TOKEN', 'ANTHROPIC_API_KEY', 'TELEGRAM_ADMIN_CHAT_ID']) delete process.env[k]
+for (const k of ['TELEGRAM_BOT_TOKEN', 'ZAYDEN_API_KEY', 'ANTHROPIC_API_KEY', 'TELEGRAM_ADMIN_CHAT_ID']) delete process.env[k]
 
 const stubs = await installEngineStubs()
 await import('../server/server.mjs')
@@ -130,18 +130,18 @@ try {
   /* ---------------------------------------------------------- engine state --- */
   {
     // Found live 2026-12-19: the provider refused the key, the engine still said "the AI review runs now" and took scans.
-    const ask = await import('../server/ask.mjs')
+    const claude = await import('../server/security/claude.mjs')
     process.env.ANTHROPIC_API_KEY = 'test-key-0123456789abcdef'
-    ask.setProviderProbeFetch(async () => ({ status: 401 }))
-    await ask.checkProvider()
+    stubs.setAi(false)
+    claude.setKeyProbeForTest(async () => ({ status: 401 }))
     engineAdapter.resetStatusCacheForTest()
     const pe = await pub('/api/security/engine')
     check('a refused AI key: the public engine says offline, not "runs now"', pe.data.engines.find((e) => e.id === 'ai').status === 'offline' && pe.data.state === 'offline', JSON.stringify(pe.data.engines))
     const rk = await create(D, { kind: 'github', repo: stubs.REPO })
     check('a refused AI key: a code scan is 503 and nothing is stored or charged', rk.status === 503 && rk.data.code === 'engine-unavailable')
     delete process.env.ANTHROPIC_API_KEY
-    ask.setProviderProbeFetch(null)
-    ask.resetAskProviderForTest()
+    claude.setKeyProbeForTest(null)
+    stubs.setAi(true)
     engineAdapter.resetStatusCacheForTest()
     const g = await O.call('/api/developer/security')
     check('overview: engine state (AI on, static-tools worker off), quota, chains with logo keys', g.status === 200 && g.data.engine.ai === true && g.data.engine.worker === false && g.data.quota.freePerMonth === SECURITY.scan.freePerMonth.free && g.data.chains.some((c) => c.key === 'bnb' && c.logo === 'bsc'), JSON.stringify(g.data?.engine))

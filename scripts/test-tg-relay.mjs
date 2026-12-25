@@ -74,7 +74,7 @@ Object.assign(process.env, {
   TELEGRAM_GATE_FREE_ACTIONS: '0', // a hard wall: non-members get nothing but the join screen
   ASK_REMOTE: 'off',
 })
-for (const k of ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_WEBHOOK_SECRET', 'ANTHROPIC_API_KEY']) delete process.env[k]
+for (const k of ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_WEBHOOK_SECRET', 'ZAYDEN_API_KEY']) delete process.env[k]
 for (const k of ['GULLY_RPC_1', 'GULLY_RPC_56', 'GULLY_RPC_8453', 'GULLY_RPC_42161']) process.env[k] = 'http://127.0.0.1:9'
 await import('../server/server.mjs')
 const tg = await import('../server/telegram.mjs')

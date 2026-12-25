@@ -290,9 +290,9 @@ export async function handleIntegrationsAdmin(req, res, url) {
   }
   if (AI_FIELD_NAMES.has(name)) {
     // In use from the next request: no restart. A new provider key is probed once, now (free: no text, no tokens).
-    if (name === 'ANTHROPIC_API_KEY') forgetAiCheck()
+    if (name === 'ZAYDEN_API_KEY') forgetAiCheck()
     aiSettingsChanged(name)
-    if (name === 'ANTHROPIC_API_KEY' && action === 'set') {
+    if (name === 'ZAYDEN_API_KEY' && action === 'set') {
       const r = await runAiCheck(providerRecheck)
       audit(s.sub, 'ai_provider', 'check', r.result)
       check = { ok: r.ok, result: r.result, detail: r.detail }

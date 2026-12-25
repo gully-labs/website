@@ -106,7 +106,7 @@ last finished stage.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | — | Same key as Gully Ask. Without it: no AI (static-only or refused). |
+| `ANTHROPIC_API_KEY` | — | Its own key (Zayden does not use it). Without it: no AI (static-only or refused). |
 | `ETHERSCAN_API_KEY` | — | Etherscan V2 multichain key (one key, all chains), the fallback after Sourcify. Without it: Sourcify, then Blockscout. |
 | `GITHUB_TOKEN` | — | Raises GitHub's API rate limit (public repos only; read-only scope is enough). |
 | `SCANNER_URL`, `SCANNER_TOKEN` | — | The worker (`http://gully-scanner:8090`) and its shared token (24+ chars). |

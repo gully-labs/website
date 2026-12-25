@@ -26,7 +26,7 @@ process.env.ASK_INDEX_FILE = INDEX
 process.env.ASK_REMOTE = 'off'
 process.env.DATA_DIR = tmp
 delete process.env.VOYAGE_API_KEY
-delete process.env.ANTHROPIC_API_KEY
+delete process.env.ZAYDEN_API_KEY
 const { retrieve } = await import('../server/ask.mjs')
 
 const t = makeChecker()
