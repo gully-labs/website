@@ -32,6 +32,7 @@
   { "id": "explain", "name": "Explain a transaction", "href": "^https://gullylabs\\.xyz/explain$" },
   { "id": "ipfs", "name": "Gully IPFS", "href": "^https://gullylabs\\.xyz/products/ipfs$" },
   { "id": "analytics", "name": "Analytics", "href": "^https://gullylabs\\.xyz/analytics$" },
+  { "id": "links", "name": "All our links", "href": "^https://gullylabs\\.xyz/links$", "in": "page" },
   { "id": "terms", "name": "Terms", "href": "^https://gullylabs\\.xyz/terms$", "in": "page" },
   { "id": "privacy", "name": "Privacy", "href": "^https://gullylabs\\.xyz/privacy$", "in": "page" },
   { "id": "legal", "name": "Legal", "href": "^https://gullylabs\\.xyz/legal$", "in": "page" }

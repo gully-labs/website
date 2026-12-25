@@ -65,7 +65,8 @@
       "links": [
         { "label": "X", "href": "https://x.com/Gully_Labs", "icon": "arrow-up-right" },
         { "label": "Telegram", "href": "https://t.me/GullyLabsNews", "icon": "send" },
-        { "label": "GitHub", "href": "https://github.com/gully-labs", "icon": "box" }
+        { "label": "GitHub", "href": "https://github.com/gully-labs", "icon": "box" },
+        { "label": "All our links", "href": "/links", "icon": "link" }
       ]
     }
   ],
