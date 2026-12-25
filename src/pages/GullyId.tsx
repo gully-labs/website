@@ -55,12 +55,12 @@ export function GullyId() {
           Oriden is <span className="text-gold">our</span> sign-in service
         </h1>
         <p className="m-0 text-[17px] leading-[1.6] text-dim">
-          Oriden runs at <b className="font-mono text-ink">gullyid.xyz</b>. It is built and operated by Gully Labs, the company behind this site. Every Gully product sends you
-          there to sign in with an email code, a wallet, Sign in with Solana or a passkey, then brings you back. It is the only official Oriden address.
+          Oriden is at <b className="font-mono text-ink">oriden.xyz</b>. It is built and operated by Gully Labs, the company behind this site. Every Gully product opens
+          its sign-in window for an email code, a wallet, Sign in with Solana or a passkey, then brings you back.
         </p>
         <div className="flex flex-wrap gap-3">
           <a href={GULLY_ID_HOME} {...newTab} className={`${btnOutline} inline-flex min-h-11 items-center gap-1 px-5 text-[14px]`}>
-            Open gullyid.xyz
+            Open oriden.xyz
             <ArrowUpRight aria-hidden size={16} />
           </a>
         </div>
@@ -94,8 +94,8 @@ export function GullyId() {
           <ShieldCheck aria-hidden size={22} className="text-gold" />
           <h2 className={h2}>How to recognise it</h2>
           <p className="m-0 text-[15px] leading-[1.6] text-dim">
-            <b className="text-ink">Oriden never asks for your seed phrase, recovery phrase or private key.</b> Anyone who does is not Oriden. Sign in only when the
-            address bar shows <span className="font-mono text-ink">gullyid.xyz</span>. Report a fake site or a vulnerability to{' '}
+            <b className="text-ink">Oriden never asks for your seed phrase, recovery phrase or private key.</b> Anyone who does is not Oriden. The sign-in window opens on{' '}
+            <span className="font-mono text-ink">gullyid.xyz</span>, the address your passkeys are tied to: sign in only when the address bar shows it. Report a fake site or a vulnerability to{' '}
             <a href="mailto:team@gullylabs.xyz" className="text-ink underline underline-offset-4 hover:text-gold">
               team@gullylabs.xyz
             </a>

@@ -17,6 +17,10 @@ const fmtTime = (ts) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/Lo
 
 // initData: from the hash on first open, then from this tab's storage (the sign-in round trip drops the hash)
 const hash = new URLSearchParams(location.hash.slice(1))
+// A button under an alert names the page it is about (/tg?to=/messages/3). Only pages of the portal, never another address.
+const PAGES = /^\/(messages|announcements|tasks|points|claims|payouts|applications|routines|me)?(\/(\d{1,12}|open|review))?$/
+const to = new URLSearchParams(location.search).get('to')
+if (to && PAGES.test(to)) sessionStorage.setItem('tg-to', to)
 if (hash.get('tgWebAppData')) {
   sessionStorage.setItem('tg-init', hash.get('tgWebAppData'))
   history.replaceState(null, '', location.pathname)
@@ -60,10 +64,13 @@ const KINDS = [
   ['layers', 'Pay run ready', 'When your payout is in a run'],
   ['badge-check', 'Paid', 'Read back from Base'],
   ['gift', 'Claim open', 'When a claim round with your wallet opens'],
+  ['mail', 'Messages and mentions', 'When you are not in the app'],
+  ['megaphone', 'Announcements and comments', 'Switch each one on or off on Me'],
 ]
 
 async function signedIn(me) {
   let t = await api('/api/tg')
+  const next = sessionStorage.getItem('tg-to')
   let linkNote = ''
   if (t.bot && !t.linked && initData) {
     try {
@@ -73,13 +80,17 @@ async function signedIn(me) {
       linkNote = `<p class="note warn">${ic('circle-alert')}<span>${esc(e.message)}</span></p>`
     }
   }
+  if (next) {
+    sessionStorage.removeItem('tg-to')
+    return location.replace(next)
+  }
   const status = !t.bot
     ? `<p class="note warn">${ic('clock')}<span><b>Alerts start soon.</b> @${esc(t.botName)} is not connected yet. Everything below works now.</span></p>`
     : t.linked
       ? `<div class="item"><span class="ic ok">${ic('check')}</span><span><span class="t">Linked${t.username ? ` to @${esc(t.username)}` : ''}</span><span class="s">Since ${fmtTime(t.linkedAt)}</span></span>
          <label class="switch"><input type="checkbox" data-alerts ${t.alerts ? 'checked' : ''}><span>Alerts</span></label></div>`
       : `<p class="note warn">${ic('send')}<span>Open this page from @${esc(t.botName)} in Telegram to link it for alerts.</span></p>`
-  const links = [['/', 'Today', 'house'], ['/tasks', 'Tasks', 'circle-check'], me.areas?.points ? ['/points', 'Points', 'coins'] : null, me.areas?.claims ? ['/claims', 'Claims', 'gift'] : null, me.member?.role === 'owner' ? ['/payouts', 'Pay runs', 'layers'] : null, ['/me', 'Me', 'user']].filter(Boolean)
+  const links = [['/', 'Today', 'house'], ['/tasks', 'Tasks', 'circle-check'], ['/messages', 'Messages', 'mail'], ['/announcements', 'Announcements', 'megaphone'], me.areas?.points ? ['/points', 'Points', 'coins'] : null, me.areas?.claims ? ['/claims', 'Claims', 'gift'] : null, me.member?.role === 'owner' ? ['/payouts', 'Pay runs', 'layers'] : null, ['/me', 'Me', 'user']].filter(Boolean)
   root.innerHTML = `${logos}
     <div><h1>Hi${me.member?.name ? ` ${esc(me.member.name.split(' ')[0])}` : ''}</h1><p class="muted" style="margin-top:6px">The team portal, inside Telegram.</p></div>
     <nav class="tglinks" aria-label="Portal">${links.map(([h, l, i]) => `<a class="btn" href="${h}">${ic(i)}${l}</a>`).join('')}</nav>

@@ -825,7 +825,7 @@
   ],
   "/ecosystem": [
    "Ecosystem: projects and integrations · Gully Labs",
-   "Every Gully Labs project with its own live numbers, the third-party services the code integrates with, and the launchpads on the Holder Map."
+   "Every Gully Labs project with its own live numbers, the third-party services the code integrates with, and the launchpads on the Zayden holder map."
   ],
   "/gully-id": [
    "Oriden: the Gully Labs sign-in service · Gully Labs",
@@ -849,7 +849,7 @@
   ],
   "/products/rpc": [
    "Railhaus · Gully Labs",
-   "One key for every network: the node control plane and RPC gateway behind every Gully chain. Live charts, features, pricing and FAQ on this page."
+   "One key for every network: the node control plane and RPC gateway behind every chain we run. Live charts, features, pricing and FAQ on this page."
   ],
   "/products/security": [
    "Gully Security · Gully Labs",
@@ -2080,7 +2080,7 @@
   },
   "rpc": {
    "name": "Railhaus",
-   "line": "One key for every network: the node control plane and RPC gateway behind every Gully chain.",
+   "line": "One key for every network: the node control plane and RPC gateway behind every chain we run.",
    "url": "https://railhaus.xyz",
    "urlLabel": "railhaus.xyz",
    "cta": null,
@@ -2100,8 +2100,8 @@
      "d": "rpc.railhaus.xyz/<project>/evm/<chainId> for every network we serve."
     },
     {
-     "t": "Every Gully chain",
-     "d": "Every chain Gully runs is served through Railhaus, with the same key."
+     "t": "Every chain we run",
+     "d": "Every chain Gully Labs runs is served through Railhaus, with the same key."
     },
     {
      "t": "Usage per project",
@@ -2387,7 +2387,7 @@
      "d": "Launchpads, DEXes and stock markets on the shared core, with no contracts to deploy."
     },
     {
-     "t": "Holder maps",
+     "t": "Zayden holder maps",
      "d": "Zayden maps who holds a token and checks its launch."
     },
     {
@@ -2770,7 +2770,7 @@
    {
     "key": "holders",
     "icon": "radar",
-    "title": "Holder Map",
+    "title": "Zayden holder map",
     "body": "See who holds any token: the biggest wallets as bubbles, linked when they trade with each other, with bundled buyers and the deployer marked.",
     "cta": "Map a token",
     "href": "/holders"
@@ -2820,7 +2820,7 @@
    },
    {
     "q": "Do I need an account?",
-    "a": "Not for the free tools: the stock token tracker, Holder Map and the contract score open without signing in. The app needs a sign-in with a wallet or Oriden. There is no form and no password."
+    "a": "Not for the free tools: the stock token tracker, the Zayden holder map and the contract score open without signing in. The app needs a sign-in with a wallet or Oriden. There is no form and no password."
    },
    {
     "q": "How do I pay?",
@@ -3003,7 +3003,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Every part of the stack we can check from our own server, checked once a minute: the API, how fresh the tracker is on each chain, the launch poller, the Telegram bot, the payment RPCs, Zayden, the security scan engine, contract monitors and the Holder Map sources. Not configured means the feature is switched off on this server, not broken."
+      "Every part of the stack we can check from our own server, checked once a minute: the API, how fresh the tracker is on each chain, the launch poller, the Telegram bot, the payment RPCs, Zayden, the security scan engine, contract monitors and the sources of the Zayden holder map. Not configured means the feature is switched off on this server, not broken."
      ],
      "list": [],
      "links": [],
@@ -3182,7 +3182,7 @@
       ],
       [
        "https://railhaus.xyz/",
-       "Railhaus: One RPC key for every Gully chain"
+       "Railhaus: One RPC key for every chain we serve"
       ],
       [
        "https://gullylabs.xyz/pricing",
@@ -3288,7 +3288,7 @@
       ],
       [
        "https://www.blockscout.com/",
-       "Blockscout (Data): Top holders and address name tags for the Holder Map."
+       "Blockscout (Data): Top holders and address name tags for the Zayden holder map."
       ],
       [
        "https://moralis.com/",
@@ -3354,7 +3354,7 @@
      "h": null,
      "level": 2,
      "p": [
-      "Oriden runs at gullyid.xyz. It is built and operated by Gully Labs, the company behind this site. Every Gully product sends you there to sign in with an email code, a wallet, Sign in with Solana or a passkey, then brings you back. It is the only official Oriden address.",
+      "Oriden is at oriden.xyz. It is built and operated by Gully Labs, the company behind this site. Every Gully product opens its sign-in window for an email code, a wallet, Sign in with Solana or a passkey, then brings you back.",
       "Money actions always ask for your passkey or wallet. No phone-number sign-in."
      ],
      "list": [],
@@ -3375,7 +3375,7 @@
      "h": "How to recognise it",
      "level": 2,
      "p": [
-      "Oriden never asks for your seed phrase, recovery phrase or private key. Anyone who does is not Oriden. Sign in only when the address bar shows gullyid.xyz. Report a fake site or a vulnerability to team@gullylabs.xyz."
+      "Oriden never asks for your seed phrase, recovery phrase or private key. Anyone who does is not Oriden. The sign-in window opens on gullyid.xyz, the address your passkeys are tied to: sign in only when the address bar shows it. Report a fake site or a vulnerability to team@gullylabs.xyz."
      ],
      "list": [],
      "links": [],
@@ -4342,7 +4342,7 @@
      "level": 2,
      "p": [
       "When you ask Zayden a question (on the site, in the app or with /ask in Telegram), we log the question, how long the answer was (not the answer itself), which sources and live tools it used, whether you were signed in, and a salted hash of your IP address, or of your Telegram chat id. If you rate an answer with a thumbs up or down, we keep the rating with the question and the same hash, so we know which docs to write. If you rate an answer down we also keep the text of that answer and the pages it cited, so we can fix the docs. We keep questions and ratings for 90 days, then delete them. To have a question deleted earlier, send the contact form at gullylabs.xyz/services with the question text and roughly when you asked it. When the answer service is busy, down or over its daily limit, Zayden shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows.",
-      "Zayden is not a model that we train or host: it is software we wrote around third-party providers. To write the answer, the question, your last few messages in that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool’s result are sent to Anthropic (Claude). When semantic search is switched on, the question is also sent to Voyage AI to compare it with our docs. No wallet address or email is sent unless the tool result you asked for contains it. When you are signed in to the app (or ask in a private Telegram chat linked to your wallet), Zayden can read your own workspace’s store, API usage and alerts to answer, read-only; it never sees another workspace. The app also remembers your recent questions in your own browser."
+      "Zayden is not a model that we train or host: it is software we wrote around third-party providers. To write the answer, the question, your last few messages in that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool’s result go to our own Zayden service, which passes them to DeepInfra (United States), the company that runs the model. Our Zayden service does not store the question or the answer. When semantic search is switched on, the question is also sent to Voyage AI to compare it with our docs. No wallet address or email is sent unless the tool result you asked for contains it. When you are signed in to the app (or ask in a private Telegram chat linked to your wallet), Zayden can read your own workspace’s store, API usage and alerts to answer, read-only; it never sees another workspace. The app also remembers your recent questions in your own browser."
      ],
      "list": [],
      "links": [],
@@ -4423,7 +4423,7 @@
       "We don’t sell personal data or share it for advertising. These services see some of it because they carry, host or power what you use:",
       "Cloudflare (DNS, network, TLS and firewall) carries all traffic to our sites, so it sees your IP address and requests, and tells our server your country.",
       "OVHcloud hosts the servers our sites, data and backups live on.",
-      "Anthropic and, when switched on, Voyage AI: Zayden questions, as above. Anthropic also reviews the code of Gully Security scans.",
+      "DeepInfra (United States), through our Zayden service, and, when switched on, Voyage AI: Zayden questions, as above. Anthropic reviews the code of Gully Security scans.",
       "Etherscan, Blockscout, Sourcify, GitHub and the npm registry: the contract, repository or dependency list a Gully Security scan or a Gully Score reads, as above.",
       "Blockscout, Moralis, dRPC and other public node providers, and launchpad APIs: token addresses for the Holder Map, as above. We read transactions, balances and ENS names through public RPC endpoints, which can include your address. Your wallet talks to its own nodes.",
       "Telegram: everything you send to or receive from the bot.",
@@ -5115,7 +5115,7 @@
      "qa": []
     },
     {
-     "h": "Holder Map",
+     "h": "Zayden holder map",
      "level": 3,
      "p": [
       "See who holds any token: the biggest wallets as bubbles, linked when they trade with each other, with bundled buyers and the deployer marked."
@@ -5188,7 +5188,7 @@
      "h": "Do I need an account?",
      "level": 3,
      "p": [
-      "Not for the free tools: the stock token tracker, Holder Map and the contract score open without signing in. The app needs a sign-in with a wallet or Oriden. There is no form and no password."
+      "Not for the free tools: the stock token tracker, the Zayden holder map and the contract score open without signing in. The app needs a sign-in with a wallet or Oriden. There is no form and no password."
      ],
      "list": [],
      "links": [],
@@ -5290,7 +5290,7 @@
       ],
       [
        "/products/rpc",
-       "Railhaus: One key for every network: the node control plane and RPC gateway behind every Gully chain."
+       "Railhaus: One key for every network: the node control plane and RPC gateway behind every chain we run."
       ],
       [
        "/products/security",
@@ -5962,7 +5962,7 @@
      "p": [],
      "list": [
       "One URL shape: rpc.railhaus.xyz/<project>/evm/<chainId> for every network we serve.",
-      "Every Gully chain: Every chain Gully runs is served through Railhaus, with the same key.",
+      "Every chain we run: Every chain Gully Labs runs is served through Railhaus, with the same key.",
       "Usage per project: Requests, errors and latency per key, in the portal.",
       "Billed through Gully Pay: Plans paid on chain; no cards on file."
      ],
@@ -6501,7 +6501,7 @@
      "list": [
       "One-step launch: A token and its pool in a single transaction, with a fee that opens high and falls to 1%.",
       "Your own site: Launchpads, DEXes and stock markets on the shared core, with no contracts to deploy.",
-      "Holder maps: Zayden maps who holds a token and checks its launch.",
+      "Zayden holder maps: Zayden maps who holds a token and checks its launch.",
       "For outside builders: A flat 0.30% of every trade on pools you create, and nothing else.",
       "Its lineage: Built on PancakeSwap Infinity’s audited core."
      ],

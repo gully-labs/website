@@ -140,6 +140,7 @@
     "test:extra-pages": "node --test scripts/test-extra-pages.mjs",
     "test:gap-colours": "node --test scripts/test-gap-colours.mjs",
     "test:retired-products": "node --test scripts/test-retired-products.mjs",
+    "test:retired-names": "node --test --test-force-exit scripts/test-retired-names-served.mjs",
     "test:no-testnet": "node --test scripts/test-no-testnet.mjs",
     "test:audit-wording": "node --test scripts/test-audit-wording.mjs",
     "test:integrate-names": "node --test scripts/test-integrate-names.mjs"

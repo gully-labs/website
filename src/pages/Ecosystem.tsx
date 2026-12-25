@@ -240,7 +240,7 @@ export function Ecosystem() {
             ['#projects', 'Peddle family'],
             ['#integrates', 'Integrates with'],
             // While /api/ecosystem is read the chip keeps its place, unseen, so the row never wraps late (CLS).
-            ...(pads?.length || !padsRead ? [['#launchpads', 'Launchpads on the Holder Map']] : []),
+            ...(pads?.length || !padsRead ? [['#launchpads', 'Launchpads on the Zayden holder map']] : []),
           ].map(([h, l]) => (
             <a
               key={h}
@@ -351,7 +351,7 @@ export function Ecosystem() {
         <section id="launchpads" aria-labelledby="eco-pads" className="flex scroll-mt-24 flex-col gap-5">
           <div className="flex flex-col gap-2">
             <h2 id="eco-pads" className="heading-2">
-              Launchpads on the Holder Map
+              Launchpads on the Zayden holder map
             </h2>
             <p className="m-0 max-w-[680px] text-[14px] text-muted">Launchpads whose new tokens get a map and a launch check. Listed by an admin after review; there is no automatic listing.</p>
             <p className="m-0 font-mono text-[12px] text-faint" data-pads-count="">

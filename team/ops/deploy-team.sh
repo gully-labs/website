@@ -133,7 +133,7 @@ if [ "$c_ok" = 1 ]; then
   [ "$(status_of "$CAND" '/auth/dev/apply?sub=abc')" = 404 ] || { say "cand: the test applicant sign-in answers"; c_ok=0; }
   [ "$(status_of "$CAND" /auth/dev/x-authorize)" = 404 ] || { say "cand: the X stand-in answers in a production-like candidate"; c_ok=0; }
   grep -q 'not on the team' "$RUN/signin.html" && { say "cand: the old invite-only wording is on the sign-in page"; c_ok=0; }
-  for pth in / /tasks /people /payouts /accounting /me /settings /apply /applications /routines; do [ "$(status_of "$CAND" "$pth")" = 302 ] || { say "cand: $pth signed out is not sent to sign-in"; c_ok=0; }; done
+  for pth in / /messages /messages/1 /announcements /tasks /people /payouts /accounting /me /settings /apply /applications /routines; do [ "$(status_of "$CAND" "$pth")" = 302 ] || { say "cand: $pth signed out is not sent to sign-in"; c_ok=0; }; done
 fi
 if [ "$c_ok" = 1 ]; then
   say "sign-in icon gate"
@@ -161,6 +161,15 @@ timeout -k 30 1500 docker run --rm --init --memory 3g --cpus 2 --network "$GNET"
   -v "$SRC/team/ops:/gate:ro" -v "$SRC/server/data:/reg:ro" -v "$RUN/ui:/out" "$IMG" node /gate/ui-gate.mjs --base "http://$UICAND:8080" --out /out > "$RUN/ui-gate.log" 2>&1 \
   || { tail -40 "$RUN/ui-gate.log"; say "UI candidate: $(docker inspect -f 'running={{.State.Running}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}}' "$UICAND" 2>&1)"; docker logs --tail 40 "$UICAND" > "$RUN/uicand.log" 2>&1; tail -15 "$RUN/uicand.log"; say "UI gate red"; finish 1; }
 say "$(tail -1 "$RUN/ui-gate.log")"
+
+# Messages (ops/chat-journey.mjs): two people in two browsers on the same seeded candidate. Live, unread, answers,
+# recovery words refused, a dropped connection, polling, announcements, comments, one Telegram alert, removal.
+say "messages journey gate"
+mkdir -p "$RUN/chat"; chmod 777 "$RUN/chat"
+timeout -k 30 900 docker run --rm --init --memory 3g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
+  -v "$SRC/team/ops:/gate:ro" -v "$RUN/chat:/out" "$IMG" node /gate/chat-journey.mjs --base "http://$UICAND:8080" --out /out > "$RUN/chat-journey.log" 2>&1 \
+  || { tail -40 "$RUN/chat-journey.log"; docker logs --tail 15 "$UICAND" 2>&1 | sed 's/^/  uicand| /'; say "messages journey gate red"; finish 1; }
+say "$(tail -1 "$RUN/chat-journey.log")"
 
 # shell-uniform (blocking): the portal wears the ONE Gully Labs app shell. The copy in team/web/gully-shell is the
 # package byte for byte, and a real browser reads the shell as drawn on the seeded candidate (dark and light) against

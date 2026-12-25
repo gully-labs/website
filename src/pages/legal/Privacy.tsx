@@ -203,7 +203,7 @@ export function PrivacyPage() {
             When you ask Zayden a question (on the site, in the app or with /ask in Telegram), we log the question, how long the answer was (not the answer itself), which sources and live tools it used, whether you were signed in, and a salted hash of your IP address, or of your Telegram chat id. If you rate an answer with a thumbs up or down, we keep the rating with the question and the same hash, so we know which docs to write. If you rate an answer down we also keep the text of that answer and the pages it cited, so we can fix the docs. We keep questions and ratings for 90 days, then delete them. To have a question deleted earlier, send the contact form at gullylabs.xyz/services with the question text and roughly when you asked it. When the answer service is busy, down or over its daily limit, Zayden shows the closest passages of our docs instead of a written answer. What it reads and how a question travels is listed at docs.gullylabs.xyz/gully-ai#knows.
           </P>
           <P>
-            Zayden is not a model that we train or host: it is software we wrote around third-party providers. To write the answer, the question, your last few messages in that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool’s result are sent to Anthropic (Claude). When semantic search is switched on, the question is also sent to Voyage AI to compare it with our docs. No wallet address or email is sent unless the tool result you asked for contains it. When you are signed in to the app (or ask in a private Telegram chat linked to your wallet), Zayden can read your own workspace’s store, API usage and alerts to answer, read-only; it never sees another workspace. The app also remembers your recent questions in your own browser.
+            Zayden is not a model that we train or host: it is software we wrote around third-party providers. To write the answer, the question, your last few messages in that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool’s result go to our own Zayden service, which passes them to DeepInfra (United States), the company that runs the model. Our Zayden service does not store the question or the answer. When semantic search is switched on, the question is also sent to Voyage AI to compare it with our docs. No wallet address or email is sent unless the tool result you asked for contains it. When you are signed in to the app (or ask in a private Telegram chat linked to your wallet), Zayden can read your own workspace’s store, API usage and alerts to answer, read-only; it never sees another workspace. The app also remembers your recent questions in your own browser.
           </P>
         </S>
 
@@ -297,7 +297,7 @@ export function PrivacyPage() {
               <b>OVHcloud</b> hosts the servers our sites, data and backups live on.
             </li>
             <li>
-              <b>Anthropic</b> and, when switched on, <b>Voyage AI</b>: Zayden questions, as above. Anthropic also reviews the code of Gully Security scans.
+              <b>DeepInfra</b> (United States), through our Zayden service, and, when switched on, <b>Voyage AI</b>: Zayden questions, as above. <b>Anthropic</b> reviews the code of Gully Security scans.
             </li>
             <li>
               <b>Etherscan, Blockscout, Sourcify, GitHub and the npm registry</b>: the contract, repository or dependency list a Gully Security scan or a Gully Score reads, as above.

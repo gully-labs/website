@@ -1,4 +1,4 @@
-// Real-browser gate for the admin Integrations page: the Developer tools group and the Zayden model provider group
+// Real-browser gate for the admin Integrations page: the Developer tools group and the Zayden model service group
 // (fixtures only, no real values; the provider address is a closed local port, so Check never leaves this machine).
 //
 //   npm run build && node scripts/gate-admin-integrations.mjs      (needs playwright's chromium)
@@ -23,14 +23,14 @@ const ADMIN = 'g'.repeat(48)
 const SECRET = 'FixtureSecretNeverShown1234567890abcdef'
 fs.writeFileSync(path.join(DIR, 'VSCE_PUBLISHER_ID'), 'gully-labs')
 fs.writeFileSync(path.join(DIR, 'VSCE_PAT'), SECRET)
-const AIKEY = 'sk-ant-api03-' + 'Gt5_'.repeat(23) + 'fixtureA'
-fs.writeFileSync(path.join(DIR, 'ANTHROPIC_API_KEY'), AIKEY)
+const AIKEY = 'gai_' + '7c5e'.repeat(12)
+fs.writeFileSync(path.join(DIR, 'ZAYDEN_API_KEY'), AIKEY)
 fs.writeFileSync(path.join(DIR, 'ASK_DAILY_CAP'), '750')
 Object.assign(process.env, {
   PORT: String(PORT), DATA_DIR: tmp, TRACKER_DATA: path.join(tmp, 't.json'), DIST_DIR: dist, ADMIN_TOKEN: ADMIN,
   TRACKER_LOOP: 'off', TRACKER_SKIP_APIS: '1', DEEPCORE_LOOP: 'off', ASK_REMOTE: 'off', ADMIN_PASSWORD_LOGIN: 'on',
   IPFS_API: 'http://127.0.0.1:9', IPFS_GATEWAY: 'http://127.0.0.1:9', GULLYPAY_STATUS_URL: 'http://127.0.0.1:9', GULLYRPC_STATUS_URL: 'http://127.0.0.1:9',
-  CHAINKIT_INTEGRATIONS_DIR: DIR, ANTHROPIC_API_URL: 'http://127.0.0.1:9', ASK_STARTUP_PROBE: '0', ASK_EMBED: 'off',
+  CHAINKIT_INTEGRATIONS_DIR: DIR, ZAYDEN_API_URL: 'http://127.0.0.1:9', ASK_STARTUP_PROBE: '0', ASK_EMBED: 'off',
 })
 const realLog = console.log
 console.log = () => {}
@@ -84,18 +84,18 @@ try {
       check(`${tag}: no sideways scroll`, over <= 1, String(over))
       const small = await page.evaluate(() => [...document.querySelectorAll('[data-testid="integrations-devtools"] button, [data-testid="integrations-devtools"] input')].filter((e) => e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().height < 36).length)
       check(`${tag}: buttons and inputs at least 36 px tall`, small === 0, String(small))
-      // Zayden: model provider
+      // Zayden: model service
       const ai = page.getByTestId('integrations-ai')
-      check(`${tag}: Zayden model provider group renders with its title`, (await ai.isVisible().catch(() => false)) && (await ai.innerText()).includes('Zayden: model provider'))
+      check(`${tag}: Zayden model service group renders with its title`, (await ai.isVisible().catch(() => false)) && (await ai.innerText()).includes('Zayden: model service'))
       const stRow = page.getByTestId('status-ai_provider')
       check(`${tag}: status line says configured, with the last check or that there is none yet`, (await stRow.getAttribute('data-state')) === 'configured' && /Not checked yet|Last check/.test(await stRow.innerText()))
-      check(`${tag}: the key fields are password inputs, the cap shows its value, the key is nowhere on the page`, (await page.locator('input#int-ANTHROPIC_API_KEY[type=password]').count()) === 1 && (await page.locator('input#int-VOYAGE_API_KEY[type=password]').count()) === 1 && (await page.getByTestId('int-ASK_DAILY_CAP-value').innerText().catch(() => '')).includes('750') && !(await page.content()).includes('Gt5_'))
+      check(`${tag}: the key fields are password inputs, the cap shows its value, the key is nowhere on the page`, (await page.locator('input#int-ZAYDEN_API_KEY[type=password]').count()) === 1 && (await page.locator('input#int-VOYAGE_API_KEY[type=password]').count()) === 1 && (await page.getByTestId('int-ASK_DAILY_CAP-value').innerText().catch(() => '')).includes('750') && !(await page.content()).includes('7c5e7c5e'))
       const ag = page.getByTestId('guide-ai_provider')
       await ag.locator('summary').click()
-      check(`${tag}: the guide opens: Console link, spend limit step`, (await ag.locator('a[href^="https://console.anthropic.com/"]').count()) >= 1 && /spend limit/i.test(await ag.innerText()))
+      check(`${tag}: the guide opens: pricing link, spend limit step`, (await ag.locator('a[href^="https://deepinfra.com/"]').count()) >= 1 && /spend limit/i.test(await ag.innerText()))
       await page.getByTestId('check-ai_provider').click()
       await ai.getByText(/Could not reach|answered/).first().waitFor({ timeout: 15000 }).catch(() => {})
-      check(`${tag}: Check answers in plain words (could not reach here), never the key`, /Could not reach|answered/.test(await ai.innerText()) && !(await page.content()).includes('Gt5_'))
+      check(`${tag}: Check answers in plain words (could not reach here), never the key`, /Could not reach|answered/.test(await ai.innerText()) && !(await page.content()).includes('7c5e7c5e'))
       await page.waitForTimeout(400)
       check(`${tag}: the status line then shows the last check`, /Last check: unreachable/.test(await stRow.innerText()))
       const aiSmall = await page.evaluate(() => [...document.querySelectorAll('[data-testid="integrations-ai"] button, [data-testid="integrations-ai"] input')].filter((e) => e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().height < 36).length)

@@ -28,6 +28,8 @@ import * as claims from './claims.mjs'
 import * as prices from './prices.mjs'
 import * as readback from './readback.mjs'
 import * as tg from './telegram.mjs'
+import { createChat } from './chat-http.mjs'
+import * as chatRules from './chat.mjs'
 import * as apply from './apply.mjs'
 import * as routines from './routines.mjs'
 
@@ -41,7 +43,7 @@ const chainTaskTypes = () =>
     const p = productById(c.product)
     return { template, label: c.label, product: p?.id ?? c.product, productName: p?.name ?? c.product, proof: c.proof, chains: chainsFor(template), open: chainsFor(template).length > 0 }
   })
-const PAGE = /^\/(tasks|applications|routines|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
+const PAGE = /^\/(messages|announcements|tasks|applications|routines|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
 const NEXT_COOKIE = 'team_next'
 const APPLY_COOKIE = '__Host-team_apply'
 const NEXTS = new Set(['/tg'])
@@ -191,6 +193,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const applyView = (a) => apply.view(db, now(), a, { xOn: xl.configured, autoOn: !!xl.tokenFor(a.id) && apply.budgetFor(db, now(), apply.RULES.timelinePosts * apply.RULES.postReadMicros), env })
   const areasFor = (m) => ({ ...Object.fromEntries(Object.keys(core.AREAS).map((a) => [a, core.canOpen(m, a)])), manage: m.role === 'owner' || m.role === 'lead' })
 
+  const chat = createChat({ db, now, limited, json })
+
   async function handle(req, res) {
     const url = new URL(req.url, 'http://x')
     const p = url.pathname
@@ -322,10 +326,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     // Any other /auth/ path (the test sign-in when it is off, typos) is a plain 404, never the sign-in redirect.
     if (p.startsWith('/auth/') && p !== '/auth/signout') return send(res, 404, 'Not found', { 'Content-Type': TYPES.txt })
     const token = cookies(req)[SESSION_COOKIE] ?? (devLogin ? cookies(req)[devCookie] : undefined)
-    const sess = core.sessionMember(db, t, token)
+    // the live stream and its slower stand-in are asked for by the page itself: they never extend a session
+    const sess = core.sessionMember(db, t, token, { touch: p !== '/api/chat/stream' && p !== '/api/chat/changes' })
 
     if (p === '/auth/signout' && req.method === 'POST') {
-      if (sess && req.headers['x-csrf'] === sess.csrf) core.endSession(db, token)
+      if (sess && req.headers['x-csrf'] === sess.csrf) (core.endSession(db, token), chat.sweep())
       return send(res, 204, '', { 'Set-Cookie': sessionCookie('', 0) })
     }
 
@@ -337,7 +342,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (p.startsWith('/brand/owl/')) return file(res, OWL, p.slice('/brand/owl/'.length), 'public, max-age=86400')
       if (p.startsWith('/brand/oriden/')) return file(res, SIGNIN, p.slice('/brand/oriden/'.length), 'public, max-age=86400')
       if (p.startsWith('/fonts/')) return file(res, FONTS, p.slice('/fonts/'.length), 'public, max-age=31536000, immutable')
-      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|apply\.js|apply\.css|kit\.js|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
+      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|secrets\.js|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
       if (p.startsWith('/gully-shell/')) return file(res, WEB, p.slice(1), 'public, max-age=3600')
     }
 
@@ -524,6 +529,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         return fs.createReadStream(full).pipe(res)
       }
       const q = Object.fromEntries(url.searchParams)
+      if (chat.get(req, res, p, q, me, core.sha(token))) return
       const owner = () => me.role === 'owner' || (() => { throw new Fail(403, 'forbidden', 'Only the owner can do this.') })()
       const rf = /^\/api\/runs\/(\d+)\/safe\.json$/.exec(p)
       if (rf && owner()) return sendRunFile(res, rf[1])
@@ -554,7 +560,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const task = /^\/api\/tasks\/(\d+)$/.exec(p)
       const get = {
         '/api/me': () => ({ member: core.me(me), csrf: sess.csrf, areas: areasFor(me), products: publicProducts(), chainTasks: chainTaskTypes() }),
-        '/api/home': () => ({ ...core.myHome(db, t, me), day: routines.dayView(db, t, me), ...(me.role === 'owner' || me.role === 'lead' ? { alerts: core.alerts(db, t).reduce((a, x) => a + x.items.length, 0) } : {}), ...(me.role === 'owner' ? { applicationsWaiting: apply.waiting(db) } : {}) }),
+        '/api/home': () => ({ ...core.myHome(db, t, me), day: routines.dayView(db, t, me), news: chatRules.homeNews(db, me), ...(me.role === 'owner' || me.role === 'lead' ? { alerts: core.alerts(db, t).reduce((a, x) => a + x.items.length, 0) } : {}), ...(me.role === 'owner' ? { applicationsWaiting: apply.waiting(db) } : {}) }),
         '/api/applications': () => (owner(), { ...apply.list(db, t), xOn: xl.configured, mail: mailConfigured(), told: { telegram: !!tgToken() && !!one(db, 'select tg_user_id from members where id = ?', me.id)?.tg_user_id, email: mailConfigured() && me.email !== 'owner@gullylabs.xyz' } }),
         '/api/tasks': () => core.listTasks(db, t, me, { scope: q.scope }),
         '/api/assignable': () => core.assignable(db, me),
@@ -595,6 +601,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     if (body === undefined) return json(res, 413, { code: 'too_large', message: isProof ? 'The screenshot is over 2 MB. Crop it or save it smaller.' : 'That is too much to send at once.' })
     if (body === null || typeof body !== 'object') return json(res, 400, { code: 'bad_body', message: 'That did not come through. Try again.' })
     const id = Number(/\/(\d+)(?:\/|$)/.exec(p)?.[1])
+
+    if (chat.post(req, res, p, body, me)) return
 
     if (isProof) {
       let name = null
@@ -781,7 +789,16 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       'listings/claim': () => core.claimListing(db, t, me, id),
       'listings/cost': () => core.setListingPaidOk(db, t, me, id, body.ok !== false),
       'people/role': () => (core.setRole(db, t, me, id, body.role), { ok: true }),
-      'people/remove': () => core.removeMember(db, t, me, id),
+      'people/remove': () => {
+        const out = core.removeMember(db, t, me, id)
+        chat.sweep() // their open page stops receiving at once
+        return out
+      },
+      'people/forget': () => {
+        const out = chatRules.forgetMember(db, t, me, id)
+        chat.wake()
+        return out
+      },
       'people/pay': () => pay.setMonthlyPay(db, t, me, id, body.monthlyUsd),
       'runs/cancel': () => (pay.cancelRun(db, t, me, id), { ok: true }),
     }
@@ -896,14 +913,16 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const rounds = await claims.listRounds(db, now(), claimsCfg, claimsReader()).catch(() => null)
       if (rounds) queued += tg.collectClaims(db, now(), rounds)
     }
+    chatRules.trimAlerts(db, now())
     const out = await tg.send(db, now(), token, BASE, fetchImpl)
     return { connected: true, queued, ...out }
   }
-  return { server, db, xl, routineTick, connections, syncLedger, checkListings, readGates, dueChecks, alerts, setMenu: () => tg.setMenuButton(tgToken(), BASE, fetchImpl), seed: () => lst.seedCatalog(db, now()) }
+  server.on('close', chat.stop)
+  return { server, db, chat, chatCleanup: () => chatRules.cleanup(db, now()), xl, routineTick, connections, syncLedger, checkListings, readGates, dueChecks, alerts, setMenu: () => tg.setMenuButton(tgToken(), BASE, fetchImpl), seed: () => lst.seedCatalog(db, now()) }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { server, db, syncLedger, checkListings, readGates, dueChecks, alerts, setMenu, seed, routineTick } = createApp()
+  const { server, db, syncLedger, checkListings, readGates, dueChecks, alerts, setMenu, seed, routineTick, chatCleanup } = createApp()
   // Routines every minute: new tasks at midnight Pacific, unfinished ones closed, the 8 AM list when it is switched on
   setInterval(() => {
     try {
@@ -915,6 +934,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // Telegram alerts every minute (nothing without a bot token); the bot's menu button points at /tg
   setInterval(() => alerts().catch((e) => console.error('[team] telegram alerts', e.message)), 60_000).unref()
   setTimeout(() => setMenu().catch(() => {}), 30_000).unref()
+  // messages, comments and announcements are kept 12 months: once a day, and once soon after a start
+  const tidy = () => {
+    try {
+      chatCleanup()
+    } catch (e) {
+      console.error('[team] message cleanup', e.message)
+    }
+  }
+  setTimeout(tidy, 45_000).unref()
+  setInterval(tidy, 86_400_000).unref()
   // task checks: X posts read again after 7 days, checks that could not read their source retried (every 30 minutes)
   setInterval(() => dueChecks().catch((e) => console.error('[team] task checks', e.message)), 1_800_000).unref()
   setTimeout(() => dueChecks().catch(() => {}), 90_000).unref()

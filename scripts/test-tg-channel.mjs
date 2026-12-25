@@ -4,7 +4,7 @@
 //
 // The real server runs IN THIS PROCESS on port 8801 (TEST_PORT overrides) with a fresh temporary DATA_DIR
 // and the tracker loop off. Nothing real is ever called: TELEGRAM_API points at a local Bot API stub that
-// records every call and can be told to fail one; GHOST_URL at a Ghost Content API stub; ANTHROPIC_API_URL at a
+// records every call and can be told to fail one; GHOST_URL at a Ghost Content API stub; ZAYDEN_API_URL at a
 // Messages API stub for the Zayden draft. The token is a made-up one; the channel is a made-up one too.
 
 import { tempDir } from './_temp-dir.mjs'
@@ -15,6 +15,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
 import { guardTestRun, makeChecker, makeClient } from './test-helpers.mjs'
+import { ZAYDEN_TEST_KEY, zaydenStub } from './_zayden-stub.mjs'
 
 const PORT = Number(process.env.TEST_PORT) || 8801
 await guardTestRun(PORT, { watchdogMs: 6 * 60_000 })
@@ -87,19 +88,13 @@ const ghost = http.createServer((req, res) => {
 })
 await new Promise((r) => ghost.listen(0, '127.0.0.1', r))
 
-/* ------------------------------------------------------------- Anthropic stub --- */
+/* ------------------------------------------------------------- Zayden service stub --- */
 
-const claudeCalls = []
-const claude = http.createServer((req, res) => {
-  let raw = ''
-  req.on('data', (c) => (raw += c))
-  req.on('end', () => {
-    claudeCalls.push(JSON.parse(raw || '{}'))
-    res.writeHead(200, { 'content-type': 'application/json' })
-    res.end(JSON.stringify({ content: [{ type: 'text', text: '<b>Gap alerts on Telegram</b>\nGet a message when a gap opens.\n<a href="https://gullylabs.xyz/developers">Set one up</a>\n\nSources: [1]' }], stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 5 } }))
-  })
+const modelCalls = []
+const zayden = await zaydenStub((body) => {
+  modelCalls.push(body)
+  return { json: { content: [{ type: 'text', text: '<b>Gap alerts on Telegram</b>\nGet a message when a gap opens.\n<a href="https://gullylabs.xyz/developers">Set one up</a>\n\nSources: [1]' }], stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 5 } } }
 })
-await new Promise((r) => claude.listen(0, '127.0.0.1', r))
 
 /* ------------------------------------------------------------ start server --- */
 
@@ -123,10 +118,10 @@ Object.assign(process.env, {
   TELEGRAM_NEWS_CHANNEL: CHANNEL,
   TELEGRAM_REQUIRED_CHANNEL: 'off',
   GHOST_URL: `http://127.0.0.1:${ghost.address().port}`,
-  ANTHROPIC_API_URL: `http://127.0.0.1:${claude.address().port}`,
+  ZAYDEN_API_URL: zayden.url,
   ASK_REMOTE: 'off',
 })
-for (const k of ['ANTHROPIC_API_KEY', 'GHOST_CONTENT_KEY', 'ASK_DAILY_LIMIT', 'TELEGRAM_WEBHOOK_SECRET', 'GULLY_TREASURY_ADDRESS']) delete process.env[k]
+for (const k of ['ZAYDEN_API_KEY', 'GHOST_CONTENT_KEY', 'ASK_DAILY_LIMIT', 'TELEGRAM_WEBHOOK_SECRET', 'GULLY_TREASURY_ADDRESS']) delete process.env[k]
 await import('../server/server.mjs')
 const tg = await import('../server/telegram.mjs')
 const ch = await import('../server/telegram-channel.mjs')
@@ -450,15 +445,15 @@ try {
   /* --------------------------------------------------------------- AI draft --- */
   const dOff = await A('/api/admin/ask/draft', { kind: 'telegram_post', topic: 'Telegram alerts' })
   check('AI draft: telegram_post is a known kind (503 without a key, not 400)', dOff.status === 503, JSON.stringify(dOff.data))
-  process.env.ANTHROPIC_API_KEY = 'sk-test-' + 'x'.repeat(20)
+  process.env.ZAYDEN_API_KEY = ZAYDEN_TEST_KEY
   const sendsBefore = calls.filter((c) => /^send/.test(c.method)).length
   const d = await A('/api/admin/ask/draft', { kind: 'telegram_post', topic: 'Telegram gap alerts' })
-  const req = claudeCalls.at(-1)
+  const req = modelCalls.at(-1)
   check('AI draft: returns editable Telegram HTML', d.status === 200 && d.data.markdown.startsWith('<b>Gap alerts on Telegram</b>') && d.data.kinds.includes('telegram_post'), JSON.stringify(d.data).slice(0, 200))
   check('AI draft: the prompt asks for ≤ 900 characters, the HTML subset, one CTA, no advice', /900 characters/.test(JSON.stringify(req)) && /Telegram HTML/.test(JSON.stringify(req)) && /call to action/.test(JSON.stringify(req)) && /No investment advice/.test(JSON.stringify(req)))
   check('AI draft: never posts by itself', calls.filter((c) => /^send/.test(c.method)).length === sendsBefore)
   check('AI draft: an unknown kind is still refused', (await A('/api/admin/ask/draft', { kind: 'tiktok', topic: 'x' })).status === 400)
-  delete process.env.ANTHROPIC_API_KEY
+  delete process.env.ZAYDEN_API_KEY
 
   /* ----------------------------------------------- Start here post and the gate funnel --- */
   check('welcome: no token, 401', (await admin.call('/api/admin/channel/welcome', { method: 'POST', body: {}, auth: 'x'.repeat(48) })).status === 401)

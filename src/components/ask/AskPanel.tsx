@@ -24,12 +24,12 @@ const STAGE: Record<string, string> = {
   thinking: 'Reading the sources…',
   writing: 'Writing the answer…',
   'tool:get_plans': 'Reading the live plans…',
-  'tool:get_stock': 'Reading HolderMaps…',
-  'tool:get_top_gaps': 'Reading HolderMaps…',
+  'tool:get_stock': 'Reading the stock tracker…',
+  'tool:get_top_gaps': 'Reading the stock tracker…',
   'tool:get_ledger': 'Reading the live ledger…',
   'tool:get_alert_channels': 'Checking the alert channels…',
   'tool:get_pay_chains': 'Reading the Tendra config…',
-  'tool:get_holders': 'Reading the Holder Map…',
+  'tool:get_holders': 'Reading the Zayden holder map…',
   'tool:search_docs': 'Searching again…',
   'tool:get_my_store': 'Reading your store…',
   'tool:get_my_usage': 'Reading your API usage…',
@@ -40,7 +40,7 @@ const STAGE: Record<string, string> = {
   'tool:get_gully_score': 'Reading the Gully Score…',
   'tool:get_published_reports': 'Reading published reports…',
 }
-const TOOL_LABEL: Record<string, string> = { get_plans: 'plans', get_stock: 'HolderMaps', get_top_gaps: 'HolderMaps', get_ledger: 'ledger', get_alert_channels: 'alert channels', get_pay_chains: 'Tendra config', get_holders: 'Holder Map', search_docs: 'a second search', get_my_store: 'your store', get_my_usage: 'your usage', get_my_alerts: 'your alerts', get_status: 'status', get_pay_gas: 'gas costs', get_security_offer: 'Gully Security', get_gully_score: 'Gully Score', get_published_reports: 'published reports' }
+const TOOL_LABEL: Record<string, string> = { get_plans: 'plans', get_stock: 'stock tracker', get_top_gaps: 'stock tracker', get_ledger: 'ledger', get_alert_channels: 'alert channels', get_pay_chains: 'Tendra config', get_holders: 'Holder Map', search_docs: 'a second search', get_my_store: 'your store', get_my_usage: 'your usage', get_my_alerts: 'your alerts', get_status: 'status', get_pay_gas: 'gas costs', get_security_offer: 'Gully Security', get_gully_score: 'Gully Score', get_published_reports: 'published reports' }
 
 /** Where Zayden was used, for the ask-asked event: the app, the docs side panel, the /ask page, the home console. */
 function askSurface(variant: 'page' | 'panel'): string {
@@ -57,14 +57,15 @@ type Exchange = { id: number; q: string; a: AskAnswer | null; error: string | nu
 
 /** This box cannot answer (its writing service is down): send people to the place that can, not to wait. */
 const ZAYDEN_CHAT = 'https://askzayden.xyz/chat'
+const ZaydenChatLink = () => (
+  <a href={ZAYDEN_CHAT} target="_blank" rel="noopener noreferrer" className="text-gold underline decoration-gold-line underline-offset-2">
+    askzayden.xyz<span className="sr-only"> (opens in a new tab)</span>
+  </a>
+)
 function DownNotice() {
   return (
     <span>
-      This box cannot answer right now. Zayden answers the same questions on{' '}
-      <a href={ZAYDEN_CHAT} target="_blank" rel="noopener noreferrer" className="text-gold underline decoration-gold-line underline-offset-2">
-        askzayden.xyz<span className="sr-only"> (opens in a new tab)</span>
-      </a>
-      .
+      Zayden cannot answer here right now. It answers the same questions on <ZaydenChatLink />.
     </span>
   )
 }
@@ -303,6 +304,8 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
     }
   }
 
+  const down = providerDown || (status !== 'loading' && status?.provider === 'unavailable')
+
   if (status === 'loading')
     return (
       <div role="status" aria-label="Loading Zayden" className="flex flex-col gap-3">
@@ -352,9 +355,18 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
       <div className={`flex min-h-0 flex-col gap-6 ${page ? '' : 'flex-1 overflow-y-auto pr-1'}`} aria-busy={busy}>
         {!log.length && (
           <div className="flex flex-col gap-3">
-            <p className="m-0 text-[15px] leading-[1.5] text-ink-2">Hi, I'm Zayden. I answer from the Gully Labs docs and live data, with sources. I'm an AI, so check anything important.</p>
+            {down ? (
+              <p role="status" className="m-0 flex items-start gap-3 rounded-card border border-gold-line bg-surface px-4 py-3 text-[15px] leading-[1.6] text-ink" data-testid="ask-unavailable">
+                <Clock size={16} aria-hidden className="mt-[4px] flex-none text-gold" />
+                <span>
+                  Zayden cannot answer here right now. Ask on <ZaydenChatLink />, or pick a question below to see the matching pages from our docs.
+                </span>
+              </p>
+            ) : (
+              <p className="m-0 text-[15px] leading-[1.5] text-ink-2">Hi, I'm Zayden. I answer from the Gully Labs docs and live data, with sources. I'm an AI, so check anything important.</p>
+            )}
             <span id={`${ids}-starters`} className="font-mono text-[11px] tracking-[1px] text-faint">
-              TRY ONE OF THESE
+              {down ? 'SEE WHAT OUR DOCS SAY' : 'TRY ONE OF THESE'}
             </span>
             <div role="group" aria-labelledby={`${ids}-starters`} className="flex flex-wrap gap-2">
               {STARTERS.map((s) => (
@@ -373,7 +385,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
               <p className="m-0 self-end rounded-card rounded-br-btn border border-line-strong bg-surface-hover px-4 py-2 text-[15px] text-ink">{e.q}</p>
               {e.a ? (
                 <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
-                  <span className="font-mono text-[11px] tracking-[1px] text-faint">ZAYDEN · ZAYDEN</span>
+                  <span className="font-mono text-[11px] tracking-[1px] text-faint">{e.a.degraded ? 'FROM OUR DOCS' : 'ZAYDEN'}</span>
                   {e.a.degraded && (
                     <p role="note" data-testid="ask-degraded" className="m-0 rounded-input border border-gold-line px-3 py-2 text-[13px] text-gold">
                       Zayden is answering from the docs only right now. Not a written answer: {e.a.degraded === 'cap' ? 'Zayden has reached its limit for today' : e.a.degraded === 'busy' ? 'Zayden is very busy' : 'the writing service is not answering'}, so these are the closest passages from our docs.
@@ -429,7 +441,8 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
         )}
       </div>
 
-      {(providerDown || (status.provider === 'unavailable' && !log.some((x) => x.a))) && !log.some((x) => x.down) && (
+      {/* With an empty log the notice stands first, in place of the greeting. */}
+      {providerDown && log.length > 0 && !log.some((x) => x.down) && (
         <p role="status" className="m-0 flex items-start gap-3 rounded-card border border-line bg-surface px-4 py-3 text-[14px] leading-[1.6] text-muted" data-testid="ask-unavailable">
           <Clock size={16} aria-hidden className="mt-[3px] flex-none text-gold" />
           <DownNotice />

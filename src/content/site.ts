@@ -62,7 +62,7 @@ export const productsNav: NavGroup = {
     { label: 'Morion', desc: 'Our own chain. Mainnet is not open yet', href: 'https://morionhq.xyz/', newTab: true, icon: Boxes },
     { label: 'Gully Security', desc: 'Security scans and code reviews', href: 'https://gullysecurity.xyz/', newTab: true, icon: ShieldCheck },
     scoreNavEntry,
-    { label: 'Railhaus', desc: 'One RPC key for every Gully chain', href: 'https://railhaus.xyz/', newTab: true, icon: Network },
+    { label: 'Railhaus', desc: 'One RPC key for every chain we serve', href: 'https://railhaus.xyz/', newTab: true, icon: Network },
     { label: 'Gully Pay', desc: 'x402, checkout and merchants', href: 'https://tendrahq.xyz/', newTab: true, icon: CircleDollarSign },
     { label: 'All projects', desc: 'Every Gully project, each on its own domain', to: '/projects', icon: LayoutGrid, match: ['/projects'] },
   ],

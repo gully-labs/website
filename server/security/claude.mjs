@@ -1,14 +1,12 @@
-// The Claude call used by the scan engine. Same account and settings as Gully Ask (server/ask.mjs):
+// The Claude call used by the scan engine. Its own key, not Zayden's:
 // ANTHROPIC_API_KEY, ANTHROPIC_API_URL (tests), anthropic-version 2023-06-01, a raw fetch to /v1/messages
-// with no SDK (the site's server has no npm dependencies at runtime). ask.mjs does not export its
-// callClaude, so this mirrors it, adding structured output (JSON schema) and the server-side refusal
-// fallback. The key is only ever put in the x-api-key header; it is never logged or put in a prompt.
+// with no SDK (the site's server has no npm dependencies at runtime), with structured output (JSON
+// schema) and the server-side refusal fallback. The key is only ever put in the x-api-key header; it is never logged or put in a prompt.
 
-import { aiSetting } from '../ai-settings.mjs'
 import { config } from './config.mjs'
 
 const apiKey = () => {
-  const k = aiSetting('ANTHROPIC_API_KEY')
+  const k = String(process.env.ANTHROPIC_API_KEY ?? '').trim()
   return k.length >= 20 ? k : null
 }
 export const aiConfigured = () => !!apiKey() || !!impl
@@ -45,6 +43,28 @@ let health = { lastOkAt: null, lastFailAt: null, lastFailCode: null }
 export const aiHealth = () => ({ ...health })
 /** Test hook: forget the outcomes. */
 export const resetAiHealthForTest = () => (health = { lastOkAt: null, lastFailAt: null, lastFailCode: null })
+
+/* One free read (GET /v1/models: no text, no tokens) says whether the account refuses the key, before the first scan
+   finds out. Asked again after 10 minutes, or at once for another key. */
+let probe = { key: null, at: 0, refused: false }
+let probeFetch = null
+/** Test hook: the probe's fetch; null = the real one. Forgets the last answer. */
+export const setKeyProbeForTest = (fn) => ((probeFetch = fn), (probe = { key: null, at: 0, refused: false }))
+export async function keyRefused(now = Date.now()) {
+  const key = apiKey()
+  if (!key) return false
+  if (probe.key === key && now - probe.at < 600_000) return probe.refused
+  let status = null
+  try {
+    status = (await (probeFetch ?? fetch)(`${apiBase()}/v1/models?limit=1`, { method: 'GET', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' }, redirect: 'manual', signal: AbortSignal.timeout(8_000) })).status
+  } catch {
+    /* not reached: says nothing about the key */
+  }
+  // Only an answer changes what is known; an unreachable provider keeps the last one for this key.
+  const refused = status === 401 || status === 403 || (status !== 200 && probe.key === key && probe.refused)
+  probe = { key, at: now, refused }
+  return refused
+}
 
 async function post(body) {
   try {

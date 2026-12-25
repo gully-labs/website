@@ -48,9 +48,9 @@ const PRICES = { [WETH]: { usd: 2000, liquidityUsd: 1e6 }, [TOKEN_IN]: { usd: 2,
 const SWAP_ABI = [{ type: 'function', name: 'swapExactIn', inputs: [{ name: 'p', type: 'tuple', components: [{ name: 'a', type: 'address' }, { name: 'b', type: 'uint256' }] }] }]
 const swapSig = 'swapExactIn((address,uint256))'
 const D = (extra = {}) => ({ chainId: CHAIN_ID, txHash: H('1'), ...extra })
-const model = (text) => makeGateway({ providers: [fakeProvider(() => text, 'anthropic')] })
+const model = (text) => makeGateway({ providers: [fakeProvider(() => text, 'zayden')] })
 
-process.env.AI_PROVIDERS = 'anthropic'
+process.env.AI_PROVIDERS = 'zayden'
 delete process.env.AI_GATEWAY
 
 // 1 ERC-20 transfer, priced
@@ -122,7 +122,7 @@ delete process.env.AI_GATEWAY
 // 5 empty facts never reach the model; wrong chain; bad hash
 {
   const d = deps({ txs: {} })
-  const p = fakeProvider(() => 'x', 'anthropic')
+  const p = fakeProvider(() => 'x', 'zayden')
   const r = await explainTx(D(), { deps: d, gw: makeGateway({ providers: [p] }) })
   assert.equal(r.ok, false); assert.equal(r.status, 404); assert.equal(p.calls.length, 0)
   assert.equal((await explainTx({ chainId: 8453, txHash: H('1') }, { deps: d })).code, 'wrong_chain')
@@ -149,7 +149,7 @@ delete process.env.AI_GATEWAY
     assert.ok(checkGrounded(e.text, facts).ok, 'the template itself must pass the same check: ' + e.text)
   }
   assert.equal((await explain(facts, { gw: model(good) })).source, 'model')
-  const down = makeGateway({ providers: [fakeProvider(() => { throw new Error('down') }, 'anthropic')] })
+  const down = makeGateway({ providers: [fakeProvider(() => { throw new Error('down') }, 'zayden')] })
   assert.equal((await explain(facts, { gw: down })).source, 'template')
   process.env.AI_GATEWAY = 'off'
   assert.equal((await explain(facts, { gw: model(good) })).source, 'template')
@@ -161,7 +161,7 @@ delete process.env.AI_GATEWAY
 // 7 the model never sees the graph or allowedNumbers, and the facts it sees carry the figures
 {
   const t = { [H('1')]: { tx: { from: USER, to: TOKEN_IN, input: sel('transfer(address,uint256)') + '00', value: '0x0' }, rcpt: rcpt({ logs: [logT(TOKEN_IN, USER, POOL, 10n ** 18n, 0)] }) } }
-  const p = fakeProvider(() => 'x', 'anthropic')
+  const p = fakeProvider(() => 'x', 'zayden')
   await explainTx(D(), { deps: deps({ txs: t, prices: PRICES }), gw: makeGateway({ providers: [p] }) })
   const sent = JSON.parse(p.calls[0].req.messages[0].content)
   assert.equal(sent.graph, undefined); assert.equal(sent.allowedNumbers, undefined); assert.equal(sent.transfers[0].usd, '$2.00')
@@ -186,7 +186,7 @@ delete process.env.AI_GATEWAY
   res = mkRes(); await handleExplainTx({ ...req, headers: {} }, res, url, inj); assert.equal(res.code, 403)
   res = mkRes(); await handleExplainTx(req, res, url, { ...inj, takeAllowance: () => ({ ok: false, status: 429, error: 'cap' }) }); assert.equal(res.code, 429)
   setExplainCreditsHook(async () => ({ ok: false, status: 402, error: 'no credits', code: 'credits' }))
-  const p = fakeProvider(() => 'x', 'anthropic')
+  const p = fakeProvider(() => 'x', 'zayden')
   res = mkRes(); await handleExplainTx(req, res, url, { ...inj, gw: makeGateway({ providers: [p] }) }); assert.equal(res.code, 402); assert.equal(p.calls.length, 0)
   setExplainCreditsHook(null)
   delete process.env.AI_EXPLAIN_TX

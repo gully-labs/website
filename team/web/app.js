@@ -3,6 +3,7 @@
 import { ICONS, createElement } from '/vendor/lucide.js'
 import uPlot from '/vendor/uplot/uPlot.esm.js'
 import { toast, cheer, lit, mark3d, gi } from '/kit.js'
+import * as chat from '/chat.js'
 
 /* ------------------------------------------------------------------ basics */
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -89,7 +90,7 @@ document.addEventListener('click', (e) => {
 // (owner and leads only, by role) as the kit's fold-out group. Help, terms and sign-out sit in the top bar.
 const NAV = [
   ['Work', [['home', '/', 'Today', 'house'], ['tasks', '/tasks', 'Tasks', 'circle-check'], ['listings', '/listings', 'Listings', 'globe'], ['posts', '/posts', 'Forum posts', 'message-circle'], ['share', '/share', 'Share kit', 'share-2'], ['seo', '/seo', 'SEO', 'search']]],
-  ['Team', [['week', '/week', 'Weekly', 'chart-bar'], ['brand', '/brand', 'Brand library', 'package']]],
+  ['Team', [['messages', '/messages', 'Messages', 'messages-square'], ['announcements', '/announcements', 'Announcements', 'megaphone'], ['week', '/week', 'Weekly', 'chart-bar'], ['brand', '/brand', 'Brand library', 'package']]],
   ['Pay', [['points', '/points', 'Points and pay', 'coins'], ['claims', '/claims', 'Claim payouts', 'gift'], ['pay', '/pay', 'Pay settings', 'sliders-horizontal']]],
   ['Admin', [['people', '/people', 'People', 'users'], ['applications', '/applications', 'Applications', 'badge-check'], ['routines', '/routines', 'Routines', 'calendar'], ['payouts', '/payouts', 'Pay runs', 'wallet'], ['accounting', '/accounting', 'Accounting', 'receipt'], ['settings', '/settings', 'Settings', 'settings'], ['audit', '/audit', 'Audit log', 'shield-check']]],
   ['Help', [['terms', '/terms', 'Ambassador terms', 'book-open'], ['help', 'mailto:team@gullylabs.xyz', 'Help', 'mail']]],
@@ -107,7 +108,7 @@ const curItem = () => allowed().find(isOn)
 const curGroup = () => sideGroups().find(([, items]) => items.some(isOn))?.[0] ?? null
 // Phone tabs: Today, Tasks, Weekly, Pay, More. Everything else is in the More sheet.
 const TABS = () => [['/', 'Today', 'house'], ['/tasks', 'Tasks', 'circle-check'], state.areas.week ? ['/week', 'Weekly', 'chart-bar'] : ['/share', 'Share', 'share-2'], state.areas.points ? ['/points', 'Pay', 'coins'] : ['/me#wallet', 'Pay', 'wallet']]
-const navBadges = () => ({ tasks: state.badges.toReview, payouts: state.badges.payoutsWaiting, applications: state.badges.applications })
+const navBadges = () => ({ messages: chat.counts().messages, announcements: chat.counts().announcements, tasks: state.badges.toReview, payouts: state.badges.payoutsWaiting, applications: state.badges.applications })
 const navLink = (n, badge, cls = '') => {
   const [, href, label, icon] = n
   const on = isOn(n)
@@ -215,13 +216,14 @@ function frame(inner) {
   </aside>
   <div class="gls-main"><header class="gls-top${scrollY > 8 ? ' gls-stuck' : ''}"><a class="gls-brand-sm gls-phone-only" href="/" data-link aria-label="Gully Labs team, Today"><img class="gls-logo-d" src="${KIT}/mark-reversed.svg" alt="Gully Labs"><img class="gls-logo-l" src="${KIT}/mark-color.svg" alt="Gully Labs"></a>
     <span class="gls-crumb gls-desk-only">${gi(crumb[0], 'gls-s16')}<b>${crumb[1]}</b></span><span class="gls-sp"></span>
+    ${chat.topLink()}
     <button type="button" class="gls-btn gls-ghost gls-icon gls-phone-only" data-palette aria-label="Search pages">${gi('search')}</button>
     <a class="gls-btn gls-ghost gls-icon gls-desk-only" href="/terms" data-link aria-label="Ambassador terms" title="Ambassador terms">${gi('book-open')}</a>
     <a class="gls-btn gls-ghost gls-icon gls-desk-only" href="mailto:team@gullylabs.xyz" aria-label="Help" title="Help">${gi('mail')}</a>
     <button type="button" class="gls-btn gls-ghost gls-icon gls-desk-only" data-signout aria-label="Sign out" title="Sign out">${gi('log-out')}</button>
     <a class="gls-who" href="/me" data-link aria-label="Me: ${name}, ${role}" title="Me" ${onMe ? 'aria-current="page"' : ''}><span class="gls-av in" aria-hidden="true">${esc(initials(whoName()))}</span><span class="nm gls-desk-only">${name}, ${role}</span></a></header>
   <main id="main" class="gls-page">${inner}</main></div>
-  <nav class="gls-ptabs" aria-label="Main">${TABS().map(([href, label, icon]) => { const on = isCurrent(href.split('#')[0]); return `<a href="${href}" data-link ${on ? 'class="gls-on" aria-current="page"' : ''}>${gi(icon)}<span>${label}</span></a>` }).join('')}<button type="button" data-more aria-haspopup="dialog">${gi('menu')}<span>More</span></button></nav>
+  <nav class="gls-ptabs" aria-label="Main">${TABS().map(([href, label, icon]) => { const on = isCurrent(href.split('#')[0]); return `<a href="${href}" data-link ${on ? 'class="gls-on" aria-current="page"' : ''}>${gi(icon)}<span>${label}</span></a>` }).join('')}<button type="button" data-more aria-haspopup="dialog">${gi('menu')}<span>More</span>${chat.tabDot()}</button></nav>
   <div class="gls-sheet" id="more" role="dialog" aria-modal="true" aria-label="All pages" hidden><div class="gls-sh"><b>All pages</b><span class="gls-sp"></span><button type="button" class="gls-btn gls-ghost gls-icon" data-close aria-label="Close">${gi('x')}</button></div>
     <div class="gls-sb"><nav class="gls-nav" aria-label="All pages">${groups().map(([g, items]) => `<div class="gls-lbl">${g}</div>${items.map((it) => navLink(it, badges[it[0]])).join('')}`).join('')}</nav>
     <div class="sheet-foot">${themeSeg(true)}<div class="row"><button type="button" class="btn" data-tour>${ic('play')}Take the tour</button><button type="button" class="btn" data-signout>${ic('log-out')}Sign out</button></div></div></div></div>
@@ -256,7 +258,7 @@ window.addEventListener('popstate', () => render())
 function go(path) {
   history.pushState(null, '', path)
   closeMore()
-  render().then(() => (location.hash ? document.getElementById(location.hash.slice(1))?.scrollIntoView() : window.scrollTo(0, 0)))
+  render().then(() => (location.hash ? document.getElementById(location.hash.slice(1))?.scrollIntoView() : chat.placed() || window.scrollTo(0, 0)))
 }
 // Ctrl K (or the Search button): find a page by name. Lists only the pages this role can open.
 function palette() {
@@ -697,6 +699,7 @@ async function pageHome() {
     ? `<ol class="board">${home.board.map((r, i) => `<li class="${r.me ? 'me' : ''}"><span class="rank mono">${i + 1}</span>${avatar(r.name, r.me)}<span class="nm">${esc(r.name)}${r.me ? ' <span class="muted">(you)</span>' : ''}<small>${ROLE[r.role]}</small></span><b class="mono">${r.n}</b></li>`).join('')}</ol>`
     : empty('No approved work this week yet.')
   return `${head('Today', `${home.tasks.overdue ? `${home.tasks.overdue} overdue. ` : ''}Times are Pacific.`, state.areas.manage ? `<button class="btn" data-newtask>${ic('plus')}New task</button>` : '')}
+  ${chat.homeStrip(home.news)}
   ${nextUp(todo[0], home)}
   ${dayCard(home)}
   ${started(home.started)}
@@ -825,9 +828,11 @@ async function openTask(id) {
     ${canProof && !isChain && need === 'link' ? `<div class="form" id="proof"><label class="f">${isPost ? 'Posted at' : 'Proof link'}<input name="url" type="url" inputmode="url" placeholder="https://" required></label><label class="f">Screenshot, if it helps<input name="file" type="file" accept="image/png,image/jpeg,image/webp" data-preview><span class="hint">PNG, JPEG or WebP, 2 MB at most.</span></label><img class="preview" alt="Screenshot preview" hidden><label class="f">Note<input name="note" maxlength="1000"></label>${tick}</div>` : ''}
     ${canReview ? `<label class="f" id="why">Reason, if you send it back<input name="reason" maxlength="500"></label>` : ''}
     ${!t.assigneeId && t.status === 'open' ? `<p class="muted">Nobody has this task yet.</p>` : ''}
+    <section data-thread aria-label="Comments"></section>
   </div>`
   const foot = [t.listingId && mine && canProof ? `<button class="btn" data-do="kit">${ic('globe')}Open the listing kit</button>` : '', !t.assigneeId && t.status === 'open' ? `<button class="btn pri" data-do="take">${ic('plus')}Take it</button>` : '', canProof ? `<button class="btn pri" data-do="proof">${ic('send')}Send for review</button>` : '', canReview ? `<button class="btn danger" data-do="reject">${ic('x')}Send back</button>${canApprove ? `<button class="btn pri" data-do="approve">${ic('check')}Approve</button>` : ''}` : ''].join('')
   const d = dialog(esc(t.title), body, foot)
+  chat.taskThread(id, $('[data-thread]', d))
   d.onkeydown = (e) => {
     if (!canReview || e.target.matches('input, textarea, select')) return
     if (e.key === 'a' || e.key === 'A') $('[data-do=approve]', d)?.click()
@@ -1478,7 +1483,7 @@ document.addEventListener('click', (e) => {
 // paid USDC per month, last 6 months (paid lines only, on the month they were paid)
 const months6 = (pays) => Array.from({ length: 6 }, (_, i) => { const d = new Date(); d.setUTCDate(15); d.setUTCMonth(d.getUTCMonth() - (5 - i)); return d.toISOString().slice(0, 7) }).map((m) => [m, pays.filter((x) => x.status === 'paid' && x.paidAt && laDay(x.paidAt).slice(0, 7) === m).reduce((a, x) => a + x.cents, 0) / 100])
 async function pageMe() {
-  const w = await api('/api/me/pay')
+  const [w, talk] = await Promise.all([api('/api/me/pay'), chat.choicesCard()])
   const m = state.me
   const emp = ['staff', 'seo', 'lead'].includes(m.role)
   const hist = w.history.map((h) => `<tr><td>${fmtTime(h.at)}</td><td><div class="copy"><code>${esc(h.address)}</code></div></td><td>${h.replaced ? `<span class="muted">replaced ${short(h.replaced)}</span>` : ''}</td><td>${chip('verified', 'Signed')}</td></tr>`)
@@ -1492,6 +1497,7 @@ async function pageMe() {
     <div class="card"><h2>${ic('shield-check')}Wallet history</h2>${hist.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>Wallet</th><th></th><th>Proof</th></tr></thead>${body12(hist)}</table></div>${moreBtn(hist.length)}` : empty('No wallet signed yet.')}</div>
   </div><div class="stack">
 <section class="card" id="xhandle"><div class="wc-h"><img src="/brand/marks/x-white.png" alt="" width="20" height="20" class="pmark on-dark"><img src="/brand/marks/x-black.png" alt="" width="20" height="20" class="pmark on-light"><h2>Your X handle</h2>${tip('Only posts from this handle count for your X tasks. One handle per person; it cannot change while a post is held.', 'About the X handle')}${m.xHandle ? `<span class="chip good sp">${ic('check')}@${esc(m.xHandle)}</span>` : `<span class="chip warn sp">${ic('circle-alert')}Not linked</span>`}</div><div class="row xh"><label class="f grow">Handle<input name="xhandle" value="${esc(m.xHandle ?? '')}" placeholder="@yourname" autocomplete="off" spellcheck="false"></label><button class="btn" data-xsave>${ic('check')}Save</button></div></section>
+    ${talk}
     <div class="card"><h2>${ic('mail')}Help</h2><div class="list"><a class="item" href="mailto:team@gullylabs.xyz"><span class="ic">${ic('mail')}</span><span><span class="t">Ask the team</span><span class="s">team@gullylabs.xyz</span></span>${ic('arrow-right')}</a><button class="item" data-tour><span class="ic">${ic('play')}</span><span><span class="t">Take the tour</span><span class="s">Five steps over the menu</span></span>${ic('arrow-right')}</button><a class="item" href="mailto:team@gullylabs.xyz?subject=Team%20portal%3A%20problem"><span class="ic">${ic('circle-alert')}</span><span><span class="t">Report a problem</span><span class="s">Say what you did and what you saw</span></span>${ic('arrow-right')}</a></div></div>
     <div class="card stack"><h2>${ic('settings')}Look</h2>${themeSeg(true)}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div>
   </div></div>
@@ -1827,7 +1833,7 @@ async function pagePerson(id) {
   const signs = d.signups.map((s) => `<tr><td>${fmtDay(s.ts)}</td><td>${pchip(s.product)}</td><td>${s.status === 'rejected' ? chip('failed', 'Not counted') : chip(s.status)}</td><td class="muted">${esc(s.reason ?? '')}</td></tr>`)
   const pays = payRows(d.payouts)
   const emp = ['staff', 'seo', 'lead'].includes(p.role)
-  const actions = p.role === 'owner' ? '' : `<select data-role="${p.id}" aria-label="Role" style="width:auto">${['staff', 'seo', 'ambassador', 'lead'].map((r) => `<option value="${r}" ${p.role === r ? 'selected' : ''}>${ROLE[r]}</option>`).join('')}</select>${p.status === 'removed' ? '' : `<button class="btn danger" data-remove="${p.id}">${ic('x')}Remove and sign out</button>`}`
+  const actions = p.role === 'owner' ? '' : `<select data-role="${p.id}" aria-label="Role" style="width:auto">${['staff', 'seo', 'ambassador', 'lead'].map((r) => `<option value="${r}" ${p.role === r ? 'selected' : ''}>${ROLE[r]}</option>`).join('')}</select>${p.status === 'removed' ? `<button class="btn danger" data-forget="${p.id}">${ic('trash-2')}Delete their messages</button>` : `<button class="btn danger" data-remove="${p.id}">${ic('x')}Remove and sign out</button>`}`
   return `<a href="/people" data-link class="row muted" style="text-decoration:none;margin-bottom:8px;min-height:44px">${ic('arrow-left')}People</a>${head(esc(p.name || p.email), `${esc(p.email)}. ${ROLE[p.role]}. ${d.sessions} open ${d.sessions === 1 ? 'session' : 'sessions'}.`, actions)}
   <div class="stack"><div class="row">${chip(p.status)}${walletChip({ wallet: p.payoutWallet, coolingOff: p.payoutWalletAt && Date.now() < p.payoutWalletAt + 48 * 3_600_000, payableFrom: p.payoutWalletAt + 48 * 3_600_000 })}<span class="chip">${ic('calendar')}Added ${fmtDay(p.invitedAt)}</span></div>
   <div class="grid g4 kpis">${stat('Tasks approved', total(d.done30), d.done30, 'full')}${stat('Link clicks', total(d.clicks30), d.clicks30, 'full')}${stat('Verified sign-ups', total(d.signups30), d.signups30, 'full')}${stat('Points', d.balance.total, d.points30, 'full')}</div>
@@ -2208,7 +2214,7 @@ document.addEventListener('keydown', (e) => {
   const i = rows.indexOf(document.activeElement)
   rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === 'j' ? 1 : -1)))].focus()
 })
-const PAGES = { '': ['home', pageHome], tasks: ['tasks', pageTasks], listings: ['listings', pageListings], posts: ['posts', pagePosts], share: ['share', pageShare], brand: ['brand', pageBrand], week: ['week', pageWeek], pay: ['pay', pagePay], points: ['points', pagePoints], claims: ['claims', pageClaims], seo: ['seo', pageSeo], people: ['people', pagePeople], applications: ['applications', pageApplications], routines: ['routines', pageRoutines], me: ['me', pageMe], payouts: ['payouts', pagePayouts], accounting: ['accounting', pageAccounting], settings: ['settings', pageSettings], audit: ['audit', pageAudit], terms: ['home', pageTerms] }
+const PAGES = { '': ['home', pageHome], messages: ['messages', chat.pageMessages], announcements: ['announcements', chat.pageNews], tasks: ['tasks', pageTasks], listings: ['listings', pageListings], posts: ['posts', pagePosts], share: ['share', pageShare], brand: ['brand', pageBrand], week: ['week', pageWeek], pay: ['pay', pagePay], points: ['points', pagePoints], claims: ['claims', pageClaims], seo: ['seo', pageSeo], people: ['people', pagePeople], applications: ['applications', pageApplications], routines: ['routines', pageRoutines], me: ['me', pageMe], payouts: ['payouts', pagePayouts], accounting: ['accounting', pageAccounting], settings: ['settings', pageSettings], audit: ['audit', pageAudit], terms: ['home', pageTerms] }
 let renderSeq = 0
 async function render() {
   const seq = ++renderSeq
@@ -2234,8 +2240,10 @@ async function render() {
   fitSide()
   countUp()
   document.title = `${$('h1', root)?.textContent ?? 'Team'} | Gully Labs team`
+  chat.mounted()
 }
 
+chat.setup({ state, esc, ic, gi, api, act, toast, $, $$, laDay, ago, fmtTime, avatar, ROLE, head, empty, moreBtn, dialog, go: (p) => go(p), render: () => render(), openTask: (id) => openTask(id) })
 async function boot() {
   if (location.pathname === '/signin') return
   try {
@@ -2246,6 +2254,7 @@ async function boot() {
   }
   await render()
   pollFeed()
+  chat.start()
   if (!state.me.tourDone && !$('#dlg')?.open) tour(0)
 }
 boot()
