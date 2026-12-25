@@ -200,8 +200,8 @@ function Item({
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' })
 
 /** What the shared sender has open, from every server: what needs the owner first, then the small things. */
-function OpenProblems({ list }: { list: NonNullable<Health['owner']> }) {
-  const old = Date.now() - Date.parse(list.at) > 30 * 60_000
+function OpenProblems({ list, now }: { list: NonNullable<Health['owner']>; now: string }) {
+  const old = Date.parse(now) - Date.parse(list.at) > 30 * 60_000
   const rows = (items: Problem[], tone: Tone) =>
     items.map((p) => (
       <li key={p.what + p.since} className="flex min-w-0 items-baseline gap-2 text-[14px]">
@@ -302,7 +302,7 @@ export function HealthCard({ token }: { token: string }) {
       </div>
       {err && <p className="m-0 font-mono text-[12px] text-error">Last refresh failed: {errText(err)}. Showing the previous read.</p>}
 
-      {h.owner && <OpenProblems list={h.owner} />}
+      {h.owner && <OpenProblems list={h.owner} now={h.at} />}
 
       <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-3 p-0">
         <Item icon={Network} title="Holder Map data" tone={holdersTone} status={`${holdersOn} of ${h.holders.length} chains`} rows={[]} testId="health-holders">
