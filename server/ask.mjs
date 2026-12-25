@@ -25,13 +25,13 @@
 // that wallet's own workspace for the "my" tools; a group never does).
 //
 // Env
-//   ANTHROPIC_API_KEY   required; without it every surface says Ask is not available (503 / configured: false)
-//                       The owner saves it on admin Integrations ("Zayden: model provider"): that saved value wins
+//   ZAYDEN_API_KEY      required: this site's key on our Zayden model service (ai/zayden-model.mjs); without it every surface says Ask is not available (503 / configured: false)
+//                       The owner saves it on admin Integrations ("Zayden: model service"): that saved value wins
 //                       over this variable and is used at once, no restart (ai-settings.mjs). Same for VOYAGE_API_KEY,
 //                       ASK_DAILY_CAP, ASK_PRICE_INPUT/OUTPUT_PER_MTOK and ASK_FALLBACK_MODEL.
-//   ANTHROPIC_API_URL   optional, tests: the API base (default https://api.anthropic.com)
-//   ASK_MODEL           answers (default claude-haiku-5-5)
-//   ASK_DRAFT_MODEL     admin drafts (default claude-sonnet-5-5)
+//   ZAYDEN_API_URL      optional: the service's address (default https://api.askzayden.xyz)
+//   ASK_MODEL           answers (default zayden, the service's own model)
+//   ASK_DRAFT_MODEL     admin drafts (default zayden)
 //   ASK_DAILY_CAP      answers + drafts a UTC day, across every surface (default 2000): the spending cap. ASK_DAILY_LIMIT is the
 //                       old name and still read. At 80 % and at 100 % one alert goes to the operators' Telegram chat and the
 //                       status page shows a row; at 100 % answers fall back to docs passages only (degraded mode).
@@ -56,6 +56,7 @@
 // (DATA_DIR/ask-feedback.jsonl, 90 days) holds the answer id, the rating, the question and the same hash.
 // The "my" tools take no workspace argument: the workspace comes only from the session, never from the model.
 
+import { postChat, ZAYDEN_MODEL, zaydenBase, zaydenKey } from './ai/zayden-model.mjs'
 import { redact, redactEntry, scrubForModel } from './redact.mjs'
 import { dayLA, nextDayStartLA } from './time-la.mjs'
 import crypto from 'node:crypto'
@@ -100,25 +101,11 @@ const envInt = (k, d) => {
   const n = Number(aiSetting(k) || undefined)
   return Number.isInteger(n) && n > 0 ? n : d
 }
-export const askModel = () => String(process.env.ASK_MODEL ?? '').trim() || 'claude-haiku-5-5'
-export const draftModel = () => String(process.env.ASK_DRAFT_MODEL ?? '').trim() || 'claude-sonnet-5-5'
+export const askModel = () => String(process.env.ASK_MODEL ?? '').trim() || ZAYDEN_MODEL
+export const draftModel = () => String(process.env.ASK_DRAFT_MODEL ?? '').trim() || ZAYDEN_MODEL
 /* The key saved on the admin Integrations page when there is one, else the environment variable (ai-settings.mjs). */
-const apiKey = () => {
-  const k = aiSetting('ANTHROPIC_API_KEY')
-  return k.length >= 20 ? k : null
-}
+const apiKey = zaydenKey
 export const askConfigured = () => !!apiKey()
-function apiBase() {
-  const raw = String(process.env.ANTHROPIC_API_URL ?? '').trim()
-  if (!raw) return 'https://api.anthropic.com'
-  try {
-    const u = new URL(raw)
-    if (u.protocol === 'https:' || u.protocol === 'http:') return u.origin + u.pathname.replace(/\/+$/, '')
-  } catch {
-    /* fall through */
-  }
-  return 'https://api.anthropic.com'
-}
 
 /* ------------------------------------------------------------------ index --- */
 
@@ -723,7 +710,7 @@ function sanitiseHistory(history) {
   return merged
 }
 
-/* ------------------------------------------------------------- Claude API --- */
+/* ------------------------------------------------------ the model service --- */
 
 class AskError extends Error {
   constructor(message, status = 502, code = null) {
@@ -766,7 +753,7 @@ export async function restoreProviderHealth({ probe = process.env.ASK_STARTUP_PR
   }
   let result = 'skipped'
   if (probe && apiKey()) {
-    result = await probeProvider({ base: apiBase(), key: apiKey(), fetchImpl })
+    result = await probeProvider({ base: zaydenBase(), key: apiKey(), fetchImpl })
     if (result === 'unavailable') markProvider(false, 'startup probe: the provider refused the key')
     else if (result === 'ok' && !providerHealth.ok && KEY_ERROR.test(providerHealth.lastError ?? '')) markProvider(true)
   }
@@ -783,7 +770,7 @@ export const setProviderProbeFetch = (fn) => (probeFetch = fn)
 export async function checkProvider({ fetchImpl = probeFetch ?? fetch } = {}) {
   const key = apiKey()
   if (!key) return { result: 'none', status: null }
-  const p = await probeStatus({ base: apiBase(), key, fetchImpl })
+  const p = await probeStatus({ base: zaydenBase(), key, fetchImpl })
   if (apiKey() !== key) return p // the key changed while we asked: that change runs its own check
   if (p.result === 'unavailable') markProvider(false, 'probe: the provider refused the key')
   else if (p.result === 'ok' && !providerHealth.ok && KEY_ERROR.test(providerHealth.lastError ?? '')) markProvider(true)
@@ -803,17 +790,17 @@ async function providerKeyChanged() {
   return p
 }
 onAiSettingsChanged((name) => {
-  if (name === 'ANTHROPIC_API_KEY') lastRecheck = providerKeyChanged().catch(() => ({ result: 'unknown', status: null }))
+  if (name === 'ZAYDEN_API_KEY') lastRecheck = providerKeyChanged().catch(() => ({ result: 'unknown', status: null }))
   else if (name === 'VOYAGE_API_KEY') queueMicrotask(() => askConfigured() && ((embedTriedAt = 0), ensureEmbeddings()))
 })
 /** Resolves when the check started by the last key change is done (its result), at once when there was none. */
 export const providerRecheck = () => lastRecheck ?? Promise.resolve(null)
 const PROVIDER_ACCOUNT = /credit balance|billing|plan.*(upgrade|purchase)|disabled|deactivated|suspended|invalid (x-)?api[- ]?key|api[- ]?key.*(invalid|disabled|revoked)|authentication|permission/i
-const isProviderAccountError = (status, message) => status === 401 || ((status === 400 || status === 403) && PROVIDER_ACCOUNT.test(message))
+const isProviderAccountError = (status, message) => status === 401 || status === 402 || ((status === 400 || status === 403) && PROVIDER_ACCOUNT.test(message))
 function scrub(text, key) {
   let s = String(text ?? '')
   if (key) s = s.split(key).join('[key]')
-  return s.replace(/sk-ant-[A-Za-z0-9_-]+/g, '[key]').replace(/\s+/g, ' ').slice(0, 200)
+  return s.replace(/gai_[A-Za-z0-9_-]+/g, '[key]').replace(/\s+/g, ' ').slice(0, 200)
 }
 function markProvider(ok, message = null) {
   if (ok === providerHealth.ok && (ok || providerHealth.lastError === message)) return
@@ -832,10 +819,10 @@ export const providerQueue = () => gate.stats()
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms))
 
 /** One call with the concurrency gate, up to 3 tries with backoff, then once on ASK_FALLBACK_MODEL (if set). */
-export async function callClaude(body) {
+export async function callModel(body) {
   let first
   try {
-    const out = await gate.run(() => callClaudeTries(body))
+    const out = await gate.run(() => callModelTries(body))
     noteCallResult(true)
     return out
   } catch (e) {
@@ -848,7 +835,7 @@ export async function callClaude(body) {
     throw first
   }
   try {
-    const out = await gate.run(() => callClaudeTries({ ...body, model: fb }, 1))
+    const out = await gate.run(() => callModelTries({ ...body, model: fb }, 1))
     noteCallResult(true)
     return out
   } catch {
@@ -857,43 +844,38 @@ export async function callClaude(body) {
   }
 }
 
-async function callClaudeTries(body, tries = 3) {
+async function callModelTries(body, tries = 3) {
   const key = apiKey()
   if (!key) throw new AskError('Ask is not configured.', 503)
   const base = envInt('ASK_RETRY_BASE_MS', 800)
   let last
   for (let attempt = 0; attempt < tries; attempt++) {
     let r
+    let j
     try {
-      r = await fetch(`${apiBase()}/v1/messages`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify(body),
-        redirect: 'manual',
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      })
+      ;({ r, j } = await postChat(body, { key, timeoutMs: TIMEOUT_MS }))
     } catch (e) {
       last = new AskError(e?.name === 'TimeoutError' ? 'The answer took too long. Try again.' : 'The answer service could not be reached. Try again.')
       last.retriable = true
       if (attempt < tries - 1) await sleep(base * 2 ** attempt + Math.random() * base)
       continue
     }
-    const j = await r.json().catch(() => null)
-    if (r.ok && j && Array.isArray(j.content)) {
+    if (r.ok && j) {
       markProvider(true)
       return j
     }
     const type = j?.error?.type ?? `HTTP ${r.status}`
     const message = scrub(j?.error?.message, key)
     if (isProviderAccountError(r.status, message)) {
-      console.error(`ask: Claude API ${r.status} ${String(type).slice(0, 60)}: provider account problem: ${message || '(no message)'}`)
+      console.error(`ask: Zayden service ${r.status} ${String(type).slice(0, 60)}: provider account problem: ${message || '(no message)'}`)
       markProvider(false, message || String(type).slice(0, 60))
       throw new AskError(PROVIDER_UNAVAILABLE, 503, 'provider-unavailable')
     }
-    console.error(`ask: Claude API ${r.status} ${String(type).slice(0, 60)}${message ? `: ${message}` : ''}`)
+    console.error(`ask: Zayden service ${r.status} ${String(type).slice(0, 60)}${message ? `: ${message}` : ''}`)
     last = new AskError(r.status === 429 || r.status === 529 ? 'Ask is busy just now. Try again in a minute.' : 'The answer could not be written just now. Try again.', r.status === 429 || r.status === 529 ? 503 : 502)
     last.retriable = r.status === 429 || r.status >= 500
-    if (!last.retriable) break
+    // The service's budget for today is used up: it opens again at 00:00 UTC, so trying again now cannot help.
+    if (!last.retriable || j?.error?.code === 'daily_budget_reached') break
     if (attempt < tries - 1) {
       const ra = Number(r.headers.get('retry-after'))
       await sleep(Number.isFinite(ra) && ra > 0 ? Math.min(ra, 5) * 1000 : base * 2 ** attempt + Math.random() * base)
@@ -921,7 +903,7 @@ async function searchDocs(input, results) {
  * (null: signed out), `extraSystem` an uncached second system block (the channel and session).
  * Every successful tool result (search_docs aside) is labelled L1, L2… in call order: `runs` keeps them for
  * the live citations, the cards and the actions.
- * Other lanes pass their own tool set: `tools` (Anthropic tool definitions; default this module's TOOLS), `runToolFn(name, input, ctx)`
+ * Other lanes pass their own tool set: `tools` ({ name, description, input_schema }; default this module's TOOLS), `runToolFn(name, input, ctx)`
  * (default runTool) and `searchFn(input, results)` for a tool named search_docs (default: this index). A tool result
  * with `error` or `available: false` is not labelled L<n>. With `tools: []` the model gets no tools.
  * Returns { text, results, usedTools, runs, model, usage, stop }.
@@ -935,7 +917,7 @@ export async function generate({ model, system, extraSystem = null, userText, hi
   let resp
   for (;;) {
     onStage(rounds ? 'writing' : 'thinking')
-    resp = await callClaude({
+    resp = await callModel({
       model,
       max_tokens: maxTokens,
       system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }, ...(extraSystem ? [{ type: 'text', text: extraSystem }] : [])],
@@ -952,7 +934,7 @@ export async function generate({ model, system, extraSystem = null, userText, hi
     const calls = resp.content.filter((b) => b.type === 'tool_use')
     if (resp.stop_reason !== 'tool_use' || !calls.length || rounds >= MAX_TOOL_ROUNDS) break
     rounds++
-    // The assistant turn goes back unchanged (thinking blocks included), then every result in one user turn.
+    // The assistant turn goes back unchanged, then every result in one user turn.
     messages.push({ role: 'assistant', content: resp.content })
     const done = await Promise.all(
       calls.map(async (c) => {
@@ -1612,7 +1594,7 @@ async function draft(body) {
     stock = await runTool('get_stock', { ticker, chain })
     if (stock.error) return { ok: false, status: 400, error: stock.error }
   }
-  if (!askConfigured()) return { ok: false, status: 503, error: 'Ask is not configured: ANTHROPIC_API_KEY is not set.', configured: false }
+  if (!askConfigured()) return { ok: false, status: 503, error: 'Ask is not configured: ZAYDEN_API_KEY is not set.', configured: false }
   const gate = takeAllowance('admin:drafts', { perMin: 10, perDay: 200 })
   if (!gate.ok) return gate
   const found = searchIndex(`${topic} ${notes} ${stock ? `${stock.rows[0].ticker} ${stock.rows[0].name ?? ''} tracker fair price gap` : ''}`, { k: 8, perUrl: 3 })
@@ -1740,7 +1722,7 @@ export function dataFlow() {
     owned: false,
     note: 'Zayden is not a model we train or host. It is software we wrote around third-party model providers: they receive the text listed below, and nothing else.',
     providers: [
-      { name: 'Anthropic (Claude)', purpose: 'writes the answer (and, for the team, content drafts)', model: askModel(), active: askConfigured(), sends: 'your question, the last few messages of that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool\'s result. Only for a signed-in user, and only when they ask about their own store, usage or alerts, that read-only data of their own workspace. No wallet address or email is sent unless that tool result contains it.' },
+      { name: 'DeepInfra (United States), through our own Zayden service', purpose: 'writes the answer (and, for the team, content drafts)', model: askModel(), active: askConfigured(), sends: 'your question, the last few messages of that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool\'s result. Only for a signed-in user, and only when they ask about their own store, usage or alerts, that read-only data of their own workspace. No wallet address or email is sent unless that tool result contains it.' },
       { name: 'Voyage AI', purpose: 'semantic search: turns text into vectors to find the nearest passages', model: null, active: embedConfigured(), sends: 'the question text, and our public docs passages when the index is built. No account data.' },
     ],
     retention: { logDays: LOG_KEEP_DAYS, logHolds: 'the question, the length of the answer (not the answer), the sources and live tools used, whether you were signed in, latency and token counts, and a salted hash of your IP address or Telegram chat id', ratingsHold: 'the rating, the question and the same hash; a thumbs-down also keeps the answer text and its sources so we can fix the docs', rawIp: false },

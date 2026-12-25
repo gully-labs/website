@@ -81,7 +81,7 @@ function Studio({ token, configured, features }: { token: string; configured: bo
         </h2>
         <span className={small}>drafts from the docs, the site and live data · never posted anywhere</span>
       </div>
-      {!configured && <p className="m-0 rounded-input border border-gold-line px-4 py-3 text-[13px] text-gold">Ask is not configured: set ANTHROPIC_API_KEY on the server to write drafts.</p>}
+      {!configured && <p className="m-0 rounded-input border border-gold-line px-4 py-3 text-[13px] text-gold">Zayden has no key on this server, so it cannot write drafts. Add it under Integrations.</p>}
       <form
         className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 max-[899px]:grid-cols-1"
         onSubmit={(e) => {

@@ -2,7 +2,7 @@
 // DATA_DIR, with every outbound call the SERVER makes stubbed (globalThis.fetch is replaced before the
 // server loads), and gives the browser side fixtures and page checks.
 //
-// Server-side stubs (no network): Anthropic (Zayden), Telegram Bot API, JSON-RPC for every payment chain
+// Server-side stubs (no network): the Zayden model service, Telegram Bot API, JSON-RPC for every payment chain
 // (Chainlink feeds, blocks), the venue stats APIs and DexScreener/GeckoTerminal (refused, so the
 // tracker's own build fails fast; the browser gets fixtures for /api/tracker*). Anything else outbound is
 // refused and recorded in `blockedOutbound`, and the suite fails if any were made.
@@ -11,6 +11,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { toChatReply, ZAYDEN_TEST_KEY } from './_zayden-stub.mjs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -300,7 +301,7 @@ export async function seedTrackerHistory(body) {
 /* ------------------------------------------------------------- server-side stubs --- */
 
 export const blockedOutbound = []
-export const anthropicCalls = []
+export const modelCalls = []
 export const telegramCalls = []
 
 const FEEDS = { 8453: 2_400_00000000n, 1: 2_500_00000000n, 56: 700_00000000n, 42161: 2_450_00000000n, 10: 2_400_00000000n, 137: 9_000000n, 43114: 10_00000000n }
@@ -424,9 +425,9 @@ export function stubServerFetch() {
       const one = (q) => (isProbe(q) ? { jsonrpc: '2.0', id: q.id, error: { code: -32000, message: 'Archive requests require a personal token' } } : { jsonrpc: '2.0', id: q.id, result: rpcAnswer(Number(m[1]), q) })
       return jsonResponse(Array.isArray(body) ? body.map(one) : one(body))
     }
-    if (u.hostname === 'api.anthropic.com') {
-      anthropicCalls.push(JSON.parse(String(init.body ?? '{}')))
-      return jsonResponse({ id: 'msg_e2e', type: 'message', role: 'assistant', model: 'stub', content: [{ type: 'text', text: 'Gap alerts fire when a stock’s gap crosses the threshold you set [1]. You can get them by webhook or Telegram [2].' }], stop_reason: 'end_turn', usage: { input_tokens: 900, output_tokens: 40 } })
+    if (u.hostname === 'api.askzayden.xyz') {
+      modelCalls.push(JSON.parse(String(init.body ?? '{}')))
+      return jsonResponse(toChatReply({ content: [{ type: 'text', text: 'Gap alerts fire when a stock’s gap crosses the threshold you set [1]. You can get them by webhook or Telegram [2].' }], stop_reason: 'end_turn', usage: { input_tokens: 900, output_tokens: 40 } }))
     }
     if (u.hostname === 'api.telegram.org') {
       const method = u.pathname.split('/').pop()
@@ -523,12 +524,12 @@ export async function bootServer({ port }) {
     ASK_REMOTE: 'off',
     CHAINLIST_URL: 'off',
     GULLY_TREASURY_ADDRESS: treasury,
-    ANTHROPIC_API_KEY: 'sk-ant-e2e-' + 'x'.repeat(30),
+    ZAYDEN_API_KEY: ZAYDEN_TEST_KEY,
     TELEGRAM_BOT_TOKEN: E2E_BOT_TOKEN,
     // Every payment chain (FEEDS has one per chain).
     ...Object.fromEntries(Object.keys(FEEDS).map((id) => [`GULLY_RPC_${id}`, `https://rpc-${id}.e2e.invalid`])),
   })
-  for (const k of ['GULLY_TREASURY_KIND', 'GULLY_TREASURY_CHECK_MS', 'GULLY_TESTNET_CHAINS', 'GULLY_BASE_RPC', 'GULLY_MIN_CONFIRMATIONS', 'ANALYTICS_ADMIN_PASSWORD', 'ANTHROPIC_API_URL', 'TELEGRAM_API']) delete process.env[k]
+  for (const k of ['GULLY_TREASURY_KIND', 'GULLY_TREASURY_CHECK_MS', 'GULLY_TESTNET_CHAINS', 'GULLY_BASE_RPC', 'GULLY_MIN_CONFIRMATIONS', 'ANALYTICS_ADMIN_PASSWORD', 'ZAYDEN_API_URL', 'TELEGRAM_API']) delete process.env[k]
   stubServerFetch()
   await import(pathToFileURL(path.join(ROOT, 'server/server.mjs')).href)
   await new Promise((r) => setTimeout(r, 300))

@@ -69,7 +69,7 @@ for (const name of names) {
   // the template must pass the same grounding check the model has to pass
   assert.ok(checkGrounded(templateExplanation(f), f).ok, `${name} template grounded: ${templateExplanation(f)}`)
   // a model that repeats the template is accepted as grounded
-  const e = await explain(f, { gw: makeGateway({ providers: [fakeProvider(() => templateExplanation(f), 'anthropic')] }) })
+  const e = await explain(f, { gw: makeGateway({ providers: [fakeProvider(() => templateExplanation(f), 'zayden')] }) })
   assert.equal(e.source, 'model', name)
 
   // account abstraction: the account is the actor, the bundler is the relayer the indexer records (gully-ops #659)

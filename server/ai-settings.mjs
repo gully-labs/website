@@ -1,6 +1,6 @@
 // Zayden: where the model provider's keys and a few settings come from.
 //
-// The owner enters them on admin.gullylabs.xyz > Integrations ("Zayden: model provider", admin-integrations-ai.mjs),
+// The owner enters them on admin.gullylabs.xyz > Integrations ("Zayden: model service", admin-integrations-ai.mjs),
 // which writes one file per name into the integrations folder (admin-integrations.mjs STORAGE). This module is the
 // reader every Zayden module uses:
 //
@@ -17,7 +17,7 @@ import path from 'node:path'
 
 export const integrationsDir = () => process.env.CHAINKIT_INTEGRATIONS_DIR || '/srv/chainkit/integrations'
 
-export const AI_SECRET_NAMES = ['ANTHROPIC_API_KEY', 'VOYAGE_API_KEY']
+export const AI_SECRET_NAMES = ['ZAYDEN_API_KEY', 'VOYAGE_API_KEY']
 export const AI_PLAIN_NAMES = ['ASK_DAILY_CAP', 'ASK_PRICE_INPUT_PER_MTOK', 'ASK_PRICE_OUTPUT_PER_MTOK', 'ASK_FALLBACK_MODEL']
 const NAMES = new Set([...AI_SECRET_NAMES, ...AI_PLAIN_NAMES])
 const RECHECK_MS = 2_000

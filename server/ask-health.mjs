@@ -39,7 +39,7 @@ export function writeHealth(file, state, now = new Date().toISOString()) {
 export async function probeStatus({ base, key, fetchImpl = fetch, timeoutMs = 8_000 }) {
   if (!key) return { result: 'unknown', status: null }
   try {
-    const r = await fetchImpl(`${base}/v1/models?limit=1`, { method: 'GET', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' }, redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) })
+    const r = await fetchImpl(`${base}/v1/models?limit=1`, { method: 'GET', headers: { authorization: `Bearer ${key}` }, redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) })
     const status = Number.isInteger(r?.status) ? r.status : null
     return { result: status === 200 ? 'ok' : status === 401 || status === 403 ? 'unavailable' : 'unknown', status }
   } catch {

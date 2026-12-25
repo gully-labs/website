@@ -61,7 +61,7 @@ Object.assign(process.env, {
   GULLYPAY_WEBHOOK_SIGNING_KEY: SIGNING_KEY,
   ...Object.fromEntries([1, 56, 8453, 42161, 10, 137, 43114, 4663, 999, 485590].map((id) => [`GULLY_RPC_${id}`, 'http://127.0.0.1:9'])),
 })
-for (const k of ['TELEGRAM_BOT_TOKEN', 'ANTHROPIC_API_KEY', 'TELEGRAM_ADMIN_CHAT_ID', 'BLOCKSCOUT_API_KEY', 'GULLY_RPC_SOLANA', 'GULLY_TREASURY_ADDRESS', 'HOLDER_DEEP_ACCEPT_CARDS', 'GULLYPAY_CONFIG_FILE']) delete process.env[k]
+for (const k of ['TELEGRAM_BOT_TOKEN', 'ZAYDEN_API_KEY', 'TELEGRAM_ADMIN_CHAT_ID', 'BLOCKSCOUT_API_KEY', 'GULLY_RPC_SOLANA', 'GULLY_TREASURY_ADDRESS', 'HOLDER_DEEP_ACCEPT_CARDS', 'GULLYPAY_CONFIG_FILE']) delete process.env[k]
 
 const { HOLDER_CHAINS } = await import('../server/holders.mjs')
 const { HOLDER_DEEP } = await import('../server/plans.mjs')

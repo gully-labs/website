@@ -785,7 +785,7 @@ function startLoops() {
   startTelegram().catch((e) => console.error('telegram start:', e?.message ?? e))
   startChannel() // @GullyLabsNews: scheduled posts and auto posts (telegram-channel.mjs)
   startBroadcasts() // bot DMs: scheduled broadcasts, and resuming one a restart interrupted (telegram-broadcast.mjs)
-  // Gully Ask: log pruning, and the remote corpus refresh when ANTHROPIC_API_KEY is set.
+  // Gully Ask: log pruning, and the remote corpus refresh when ZAYDEN_API_KEY is set.
   startAsk()
   // Hourly balance check of every fee-proxy contract (fee-proxy-monitor.mjs): non-zero = a third-party mis-send.
   startFeeProxyMonitor()

@@ -96,7 +96,7 @@ Object.assign(process.env, {
   TELEGRAM_BOT_TOKEN: TOKEN,
   TELEGRAM_API: `http://127.0.0.1:${stub.address().port}`,
 })
-for (const k of ['TELEGRAM_WEBHOOK_SECRET', 'TELEGRAM_REQUIRED_CHANNEL', 'TELEGRAM_MINIAPP_URL', 'ANTHROPIC_API_KEY', 'GULLY_TREASURY_ADDRESS']) delete process.env[k]
+for (const k of ['TELEGRAM_WEBHOOK_SECRET', 'TELEGRAM_REQUIRED_CHANNEL', 'TELEGRAM_MINIAPP_URL', 'ZAYDEN_API_KEY', 'GULLY_TREASURY_ADDRESS']) delete process.env[k]
 fs.mkdirSync(path.join(tmp, 'no-dist'), { recursive: true })
 fs.writeFileSync(path.join(tmp, 'no-dist', 'index.html'), '<!doctype html><html><head><title>x</title><meta name="robots" content="index"></head><body><div id="root"></div></body></html>')
 await import('../server/server.mjs')

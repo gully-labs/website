@@ -309,7 +309,7 @@ Answers questions about Gully Labs from its own docs and live data, cites its so
 
 - Retrieval is hybrid: BM25, a synonym-expanded BM25 and, when VOYAGE_API_KEY is set, embeddings, fused by reciprocal-rank fusion.
 - Live tools include get_plans, get_stock, get_top_gaps, get_holders, get_gully_score, get_published_reports, get_pay_chains, get_status and get_pay_gas; signed-in users also get get_my_store, get_my_usage and get_my_alerts.
-- Default answer model is claude-haiku-5-5 (ASK_MODEL); the log keeps a salted IP hash only, for 90 days.
+- Answers come from our own Zayden model service; the log keeps a salted IP hash only, for 90 days.
 - Per-visitor limits default to 6 a minute and 60 a day; ASK_DAILY_LIMIT caps all surfaces at 2000 a day.
 - It runs on the site (/ask), the docs, the app, the search (Ctrl K) and Telegram (/ask).
 

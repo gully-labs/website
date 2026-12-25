@@ -2,20 +2,20 @@
 // per-provider metrics and a kill switch. Flag-off by default: nothing in ask.mjs imports this yet (ASK_GATEWAY=1
 // wiring is a separate, coordinated change); today it is used by the evals and the other server/ai modules.
 //
-// Request shape (provider-neutral, a subset of Anthropic's): { system, messages:[{role,content:string}], maxTokens, temperature, json }
+// Request shape (provider-neutral, text only): { system, messages:[{role,content:string}], maxTokens, temperature, json }
 // Response shape: { text, usage:{input,output,cacheRead,cacheWrite}, model, provider, stop, fellBack }
 //
 // Config is env only (keys live in admin Integrations, write-only; no price is hard-coded):
 //   AI_GATEWAY=off                kill switch: every call throws GatewayOff (callers fall back to their old path)
-//   AI_PROVIDERS=anthropic,openai_compat   enabled providers (default: anthropic)
-//   AI_ROUTES={"classify":["openai_compat","anthropic"]}   JSON; task -> provider order
-//   ANTHROPIC_API_KEY, ANTHROPIC_API_URL, AI_MODEL_<TASK>_ANTHROPIC (model per task and provider)
+//   AI_PROVIDERS=zayden,openai_compat   enabled providers (default: zayden)
+//   AI_ROUTES={"classify":["openai_compat","zayden"]}   JSON; task -> provider order
+//   ZAYDEN_API_KEY, ZAYDEN_API_URL, AI_MODEL_<TASK>_ZAYDEN (model per task and provider)
 //   AI_OPENAI_URL (base of an OpenAI-compatible server: vLLM, llama.cpp, Ollama, ends in /v1), AI_OPENAI_KEY (optional)
 //   AI_MODEL_<TASK>_OPENAI_COMPAT
-//   AI_COST_JSON={"anthropic":{"in":x,"out":y}}   USD per 1M tokens, owner-entered, optional (cost tile only)
+//   AI_COST_JSON={"zayden":{"in":x,"out":y}}   USD per 1M tokens, owner-entered, optional (cost tile only)
 // Tasks: answer, tools, classify, rewrite, moderate, summarize.
 
-import { aiSetting } from '../ai-settings.mjs'
+import { postChat, ZAYDEN_MODEL, zaydenKey } from './zayden-model.mjs'
 
 export class GatewayOff extends Error {}
 export class GatewayError extends Error {
@@ -27,8 +27,8 @@ export class GatewayError extends Error {
 }
 
 export const TASKS = ['answer', 'tools', 'classify', 'rewrite', 'moderate', 'summarize']
-// Cheap tasks try a self-hosted open model first when one is configured, then Claude; answers and tool use stay on Claude.
-const DEFAULT_ROUTES = { answer: ['anthropic'], tools: ['anthropic'], classify: ['openai_compat', 'anthropic'], rewrite: ['openai_compat', 'anthropic'], moderate: ['openai_compat', 'anthropic'], summarize: ['openai_compat', 'anthropic'] }
+// Cheap tasks try a self-hosted open model first when one is configured, then Zayden; answers and tool use stay on Zayden.
+const DEFAULT_ROUTES = { answer: ['zayden'], tools: ['zayden'], classify: ['openai_compat', 'zayden'], rewrite: ['openai_compat', 'zayden'], moderate: ['openai_compat', 'zayden'], summarize: ['openai_compat', 'zayden'] }
 const envJson = (name, fallback) => {
   try {
     const v = JSON.parse(process.env[name] ?? '')
@@ -43,25 +43,15 @@ const modelFor = (task, provider) => String(process.env[`AI_MODEL_${task.toUpper
 
 const timeout = (ms) => AbortSignal.timeout(Number(process.env.AI_TIMEOUT_MS) || ms)
 
-export const anthropicProvider = {
-  name: 'anthropic',
-  configured: () => aiSetting('ANTHROPIC_API_KEY').length >= 16,
-  caching: true,
+// Our own Zayden model service (zayden-model.mjs): the same key, address and model as Ask.
+export const zaydenProvider = {
+  name: 'zayden',
+  configured: () => !!zaydenKey(),
+  caching: false,
   async call(req, model) {
-    const base = String(process.env.ANTHROPIC_API_URL ?? 'https://api.anthropic.com').replace(/\/+$/, '')
-    const body = {
-      model,
-      max_tokens: req.maxTokens ?? 1024,
-      // cache_control on the system prompt: the provider reuses it across calls (prompt caching).
-      system: req.system ? [{ type: 'text', text: req.system, ...(req.cache !== false ? { cache_control: { type: 'ephemeral' } } : {}) }] : undefined,
-      messages: req.messages,
-      ...(req.temperature != null ? { temperature: req.temperature } : {}),
-    }
-    const r = await fetch(`${base}/v1/messages`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': aiSetting('ANTHROPIC_API_KEY'), 'anthropic-version': '2023-06-01' }, body: JSON.stringify(body), redirect: 'manual', signal: timeout(30_000) })
-    const j = await r.json().catch(() => null)
-    if (!r.ok || !Array.isArray(j?.content)) throw new GatewayError(`anthropic HTTP ${r.status}`, { status: r.status, retryable: r.status >= 500 || r.status === 429 || r.status === 408 })
-    const u = j.usage ?? {}
-    return { text: j.content.filter((b) => b.type === 'text').map((b) => b.text).join('').trim(), usage: { input: u.input_tokens ?? 0, output: u.output_tokens ?? 0, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0 }, stop: j.stop_reason }
+    const { r, j } = await postChat({ model, max_tokens: req.maxTokens ?? 1024, system: req.system, messages: req.messages, temperature: req.temperature }, { key: zaydenKey(), timeoutMs: Number(process.env.AI_TIMEOUT_MS) || 30_000 })
+    if (!r.ok || !j) throw new GatewayError(`zayden HTTP ${r.status}`, { status: r.status, retryable: r.status >= 500 || r.status === 429 || r.status === 408 })
+    return { text: j.content.filter((b) => b.type === 'text').map((b) => b.text).join('').trim(), usage: { input: j.usage.input_tokens, output: j.usage.output_tokens, cacheRead: j.usage.cache_read_input_tokens, cacheWrite: 0 }, stop: j.stop_reason }
   },
 }
 
@@ -102,7 +92,7 @@ export function fakeProvider(script = () => 'ok', name = 'fake') {
 
 /* ------------------------------------------------------------- gateway --- */
 
-export function makeGateway({ providers = [anthropicProvider, openaiCompatProvider], now = Date.now } = {}) {
+export function makeGateway({ providers = [zaydenProvider, openaiCompatProvider], now = Date.now } = {}) {
   const byName = new Map(providers.map((p) => [p.name, p]))
   const metrics = new Map()
   const breaker = new Map() // provider -> { fails, openUntil }
@@ -110,10 +100,10 @@ export function makeGateway({ providers = [anthropicProvider, openaiCompatProvid
     if (!metrics.has(n)) metrics.set(n, { calls: 0, errors: 0, ms: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, lastError: null, lastErrorAt: null })
     return metrics.get(n)
   }
-  const enabled = () => String(process.env.AI_PROVIDERS ?? 'anthropic').split(',').map((s) => s.trim()).filter(Boolean)
+  const enabled = () => String(process.env.AI_PROVIDERS ?? 'zayden').split(',').map((s) => s.trim()).filter(Boolean)
   const routeFor = (task) => {
     const r = envJson('AI_ROUTES', {})[task]
-    return (Array.isArray(r) && r.length ? r : DEFAULT_ROUTES[task] ?? ['anthropic']).filter((n) => enabled().includes(n) && byName.has(n))
+    return (Array.isArray(r) && r.length ? r : DEFAULT_ROUTES[task] ?? ['zayden']).filter((n) => enabled().includes(n) && byName.has(n))
   }
   const killed = () => String(process.env.AI_GATEWAY ?? '').toLowerCase() === 'off'
 
@@ -129,8 +119,8 @@ export function makeGateway({ providers = [anthropicProvider, openaiCompatProvid
       const b = breaker.get(name)
       if (b && b.openUntil > now()) continue // circuit open: skip without waiting
       const p = byName.get(name)
-      // The model per task/provider comes from env; Claude defaults to the model Zayden answers with today.
-      const model = modelFor(task, name) ?? (name === 'anthropic' ? 'claude-haiku-5-5' : 'default')
+      // The model per task/provider comes from env; Zayden defaults to the model Ask answers with.
+      const model = modelFor(task, name) ?? (name === 'zayden' ? ZAYDEN_MODEL : 'default')
       const s = stat(name)
       const t0 = now()
       tried++

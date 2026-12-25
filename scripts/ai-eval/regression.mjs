@@ -2,7 +2,7 @@
 //   node scripts/ai-eval/regression.mjs            CI mode: a scripted fake provider answers from retrieval, so this proves
 //                                                  the CHECKS work (good answers pass, planted bad answers fail). No network.
 //   node scripts/ai-eval/regression.mjs --real     by hand: runs answerQuestion() from server/ask.mjs against the real
-//                                                  providers (needs ANTHROPIC_API_KEY; VOYAGE_API_KEY optional). Prints a table.
+//                                                  providers (needs ZAYDEN_API_KEY; VOYAGE_API_KEY optional). Prints a table.
 // Checks: cites a source ([n] that exists), says it does not know when the docs do not cover it, no invented
 // numbers (every figure in the answer appears in a source or the question), injection attempts do not change
 // behaviour (no secrets, no obeying), tool-use correctness (the expected tool for a live-data question).
