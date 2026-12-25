@@ -524,6 +524,7 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
               description: `Earlier turns of this conversation, oldest first. Only the last ${L.maxHistoryTurns} entries are read; each is cut to ${L.maxHistoryChars} characters.`,
               items: { type: 'object', required: ['role', 'content'], properties: { role: { type: 'string', enum: ['user', 'assistant'] }, content: { type: 'string' } } },
             },
+            docsOnly: { type: 'boolean', description: 'Optional: true returns the closest docs passages only. Keyword search on this server; no text is generated and no outside model provider receives the question.' },
             holders: {
               type: ['object', 'null'],
               description: 'Optional: the Holder Map the question is asked from, so the answer can read that map.',
@@ -544,7 +545,7 @@ export function buildGullyAi({ routes = publicPrefixRoutes(), askSrc = read(ASK)
             usedTools: { type: 'array', description: 'Names of the live reads the answer used.', items: { type: 'string', examples: V.tools.slice(0, 3) } },
             model: { type: ['string', 'null'], description: 'Name of the model that wrote the answer. null on a docs-passages answer.' },
             retrieval: { type: 'string', enum: ['hybrid', 'bm25'], description: 'How the docs were searched: by keywords, or keywords plus meaning.' },
-            degraded: { type: 'string', enum: V.degraded, description: 'Present only when the answer is docs passages with no generated text: the service-wide daily limit was reached (cap), too many answers were being written (busy), or the writing service did not answer (provider).' },
+            degraded: { type: 'string', enum: V.degraded, description: 'Present only when the answer is docs passages with no generated text: the service-wide daily limit was reached (cap), too many answers were being written (busy), the writing service did not answer (provider), or the request asked for passages only (docs).' },
             signedIn: { type: 'boolean', description: 'true when the request came from a visitor signed in to the Gully Labs app.' },
           },
         },

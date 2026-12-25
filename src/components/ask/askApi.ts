@@ -1,5 +1,5 @@
-/* Zayden client: GET /api/ask/status and POST /api/ask (server-sent events when the browser can read a
-   stream, plain JSON otherwise). Same origin on every host, so the CSP's connect-src 'self' is enough. */
+/* Zayden client. Questions go from the browser to Zayden's own service (api.askzayden.xyz, POST /v1/ask, no key). When it
+   refuses or is down, this site's server gives the closest docs passages (POST /api/ask with docsOnly: no outside model). */
 
 export interface AskStatus {
   configured: boolean
@@ -69,7 +69,7 @@ export interface AskAnswer {
   model: string
   signedIn?: boolean
   /** Set when the answer is the closest docs passages, not written text: the answer service is down or busy, or today's cap is used up. */
-  degraded?: 'provider' | 'busy' | 'cap'
+  degraded?: NoAnswer | 'cap' | 'docs'
 }
 
 export interface Turn {
@@ -77,15 +77,26 @@ export interface Turn {
   content: string
 }
 
+/** Zayden's own service. The visitor's browser asks it directly; it lets gullylabs.xyz and app.gullylabs.xyz call /v1/ask. */
+const ZAYDEN = 'https://api.askzayden.xyz'
+
 let statusPromise: Promise<AskStatus | null> | null = null
 let statusValue: AskStatus | null | undefined
 
-/** The status, read once per page load. Null when it could not be read. */
+interface ServiceStatus { state?: string; ask?: { ready?: boolean; chunks?: number; builtAt?: string | null } }
+
+/** The service's status, read once per page load. When it cannot be read the chat stays, says so, and shows docs passages. */
 export function askStatus(): Promise<AskStatus | null> {
-  statusPromise ??= fetch('/api/ask/status', { headers: { accept: 'application/json' } })
-    .then((r) => (r.ok ? (r.json() as Promise<AskStatus>) : null))
+  statusPromise ??= fetch(`${ZAYDEN}/v1/status`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(6000) })
+    .then((r) => (r.ok ? (r.json() as Promise<ServiceStatus>) : null))
     .catch(() => null)
-    .then((v) => (statusValue = v))
+    .then((s) => (statusValue = {
+      configured: true,
+      model: 'zayden',
+      indexSize: Number(s?.ask?.chunks) || 0,
+      updatedAt: s?.ask?.builtAt ?? null,
+      provider: s && s.ask?.ready !== false && (s.state === 'up' || s.state === 'waking') ? 'ok' : 'unavailable',
+    } satisfies AskStatus))
   return statusPromise
 }
 
@@ -110,51 +121,77 @@ export class AskFailure extends Error {
   }
 }
 
-/** Asks one question. `onStage` hears progress ('searching', 'thinking', 'tool:get_plans', 'writing'). */
-export async function postAsk(question: string, history: Turn[], onStage: (stage: string) => void, signal?: AbortSignal): Promise<AskAnswer> {
+/** Why a question got docs passages instead of an answer. 'signin': the free answers are used up. */
+export type NoAnswer = 'provider' | 'busy' | 'signin'
+
+/** A random id kept in this browser, so the free answers are counted per browser and not per shared network. */
+function deviceId(): string | null {
+  try {
+    let id = localStorage.getItem('gl-zayden-device')
+    if (!id || !/^[A-Za-z0-9_-]{16,64}$/.test(id)) localStorage.setItem('gl-zayden-device', (id = crypto.randomUUID()))
+    return id
+  } catch {
+    return null
+  }
+}
+
+interface ServiceAnswer { mode?: string; state?: string; answer?: string; citations?: { n?: number; title?: string; section?: string; url?: string; product?: string }[] }
+
+/** One question to Zayden's service. A reason instead of an answer when it refuses or is down; never throws except on abort. */
+async function askService(question: string, history: Turn[], signal?: AbortSignal): Promise<AskAnswer | NoAnswer> {
+  const id = deviceId()
+  const limit = AbortSignal.timeout(45_000)
+  let r: Response
+  let d: ServiceAnswer | null
+  try {
+    r = await fetch(`${ZAYDEN}/v1/ask`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...(id ? { 'x-zayden-device': id } : {}) },
+      body: JSON.stringify({ question, history, stream: false }),
+      signal: signal ? AbortSignal.any([signal, limit]) : limit,
+    })
+    d = (await r.json().catch(() => null)) as ServiceAnswer | null
+  } catch (e) {
+    if (signal?.aborted) throw e
+    return 'provider'
+  }
+  if (r.status === 429) return 'busy'
+  if (!r.ok || !d || typeof d.answer !== 'string' || !d.answer.trim()) return 'provider'
+  if (d.mode === 'retrieval_only') return d.state === 'signin_required' ? 'signin' : d.state === 'busy' ? 'busy' : 'provider'
+  const citations = (d.citations ?? [])
+    .filter((c) => Number.isInteger(c.n) && typeof c.url === 'string' && c.url.startsWith('https://'))
+    .map((c) => ({ n: c.n!, title: String(c.section || c.title || c.url), url: c.url!, source: String(c.product || c.title || 'Docs') }))
+  return { answer: d.answer, citations, usedTools: [], model: 'zayden' }
+}
+
+/** The closest passages of our docs from this site's own server: keyword search only, no outside model. */
+async function docsPassages(question: string, signal?: AbortSignal): Promise<AskAnswer> {
   const r = await fetch('/api/ask', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-requested-with': 'gully', accept: 'text/event-stream' },
-    body: JSON.stringify({ question, history }),
+    headers: { 'content-type': 'application/json', 'x-requested-with': 'gully' },
+    body: JSON.stringify({ question, docsOnly: true }),
     signal,
-  }).catch(() => null)
+  }).catch((e) => {
+    if (signal?.aborted) throw e
+    return null
+  })
   if (!r) throw new AskFailure('The server could not be reached. Check your connection and try again.', 0)
-  const type = r.headers.get('content-type') ?? ''
-  if (!type.includes('text/event-stream')) {
-    const d = await r.json().catch(() => null)
-    if (!r.ok) throw new AskFailure(d?.error ?? `Something went wrong (${r.status}).`, r.status, typeof d?.code === 'string' ? d.code : null)
-    return d as AskAnswer
-  }
-  const reader = r.body?.getReader()
-  if (!reader) throw new AskFailure('The answer could not be read.', 0)
-  const dec = new TextDecoder()
-  let buf = ''
-  for (;;) {
-    const { value, done } = await reader.read()
-    if (done) break
-    buf += dec.decode(value, { stream: true })
-    let i
-    while ((i = buf.indexOf('\n\n')) >= 0) {
-      const block = buf.slice(0, i)
-      buf = buf.slice(i + 2)
-      const event = block.match(/^event: (.+)$/m)?.[1]
-      const data = block.match(/^data: (.+)$/m)?.[1]
-      if (!event || !data) continue
-      let d: unknown
-      try {
-        d = JSON.parse(data)
-      } catch {
-        continue
-      }
-      if (event === 'status') onStage(String((d as { stage?: string }).stage ?? ''))
-      else if (event === 'answer') return d as AskAnswer
-      else if (event === 'error') {
-        const e = d as { error?: string; status?: number; code?: string }
-        throw new AskFailure(String(e.error ?? 'The answer could not be written.'), Number(e.status ?? 502), typeof e.code === 'string' ? e.code : null)
-      }
-    }
-  }
-  throw new AskFailure('The answer was cut off. Try again.', 0)
+  const d = await r.json().catch(() => null)
+  if (!r.ok) throw new AskFailure(d?.error ?? `Something went wrong (${r.status}).`, r.status, r.status >= 500 ? 'provider-unavailable' : null)
+  return d as AskAnswer
+}
+
+/** Asks one question: Zayden's service first; when it refuses or is down, the closest passages of our docs. */
+export async function postAsk(question: string, history: Turn[], onStage: (stage: string) => void, signal?: AbortSignal): Promise<AskAnswer> {
+  // Keys, recovery phrases, emails and phone numbers never leave the browser (the same rules the server uses).
+  const { scrubForModel } = await import('../../../server/redact.mjs')
+  const q = scrubForModel(question)
+  if (q.blocked) throw new AskFailure('That looks like a private key or recovery phrase. Never share one with anyone, including Zayden. Remove it and ask again.', 400)
+  onStage('thinking')
+  const a = await askService(q.text, history.map((t) => ({ role: t.role, content: scrubForModel(t.content).text })), signal)
+  if (typeof a !== 'string') return a
+  onStage('searching')
+  return { ...(await docsPassages(q.text, signal)), degraded: a }
 }
 
 /** Rates one answer (thumbs up or down). Resolves true when the server stored it. */

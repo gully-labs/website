@@ -84,9 +84,10 @@ export function AskDataFlow() {
   if (!d) return <p className="m-0 font-mono text-[12px] text-faint">Reading…</p>
   const steps: { t: string; s: string; out?: boolean }[] = [
     { t: 'You', s: 'type a question' },
-    { t: 'Gully Labs server', s: 'checks the limits and finds the matching passages of our public docs' },
-    ...d.providers.filter((p) => p.active).map((p) => ({ t: p.name, s: p.purpose, out: true })),
-    { t: 'Answer', s: 'with its sources, and a log line without your IP' },
+    { t: 'Your browser', s: 'masks keys, emails and phone numbers' },
+    { t: 'Our Zayden service', s: 'counts your free answers and finds the matching passages of our public docs' },
+    { t: 'DeepInfra', s: 'writes the answer', out: true },
+    { t: 'Answer', s: 'with its sources; the question is not stored' },
   ]
   return (
     <div className="flex flex-col gap-4" data-testid="ask-dataflow">
@@ -115,7 +116,7 @@ export function AskDataFlow() {
         ))}
       </ul>
       <p className="m-0 text-[14px] leading-[1.6] text-ink-2">
-        <strong className="text-ink">What we keep, for {d.retention.logDays} days:</strong> {d.retention.logHolds}. Ratings: {d.retention.ratingsHold}. No raw IP address is stored.
+        <strong className="text-ink">What this site’s own server keeps, for {d.retention.logDays} days:</strong> (Telegram, the public API, Explain on a Holder Map, and a chat question when Zayden cannot answer and you get docs passages) {d.retention.logHolds}. Ratings: {d.retention.ratingsHold}. No raw IP address is stored.
       </p>
       <p className="m-0 text-[14px] leading-[1.6] text-ink-2">
         <strong className="text-ink">Delete a question:</strong> {d.deletion.how}
