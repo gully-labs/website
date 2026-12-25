@@ -1098,9 +1098,9 @@ export const features: Feature[] = [
     product: "SDK",
     name: "Tracker API client",
     status: "beta",
-    summary: "@gullylabs/tracker is a typed client for the stock token tracker API, with no dependencies. It runs anywhere fetch exists.",
+    summary: "@gullylabs/widgets/tracker is a typed client for the stock token tracker API, with no dependencies. It runs anywhere fetch exists. Install: npm i @gullylabs/widgets.",
     facts: [
-      "Package @gullylabs/tracker, version 0.1.0 in package.json",
+      "Entry @gullylabs/widgets/tracker of the package @gullylabs/widgets, installed with: npm i @gullylabs/widgets",
       "Methods include getTracker, getStock, getRows, widestGaps, getHistory and watch",
       "Covers tokenised stocks on Robinhood Chain and BNB Chain (chain keys 'robinhood' and 'bsc')",
       "Anonymous calls are limited to 60 a minute per IP; an API key raises that to 600",
@@ -1112,9 +1112,9 @@ export const features: Feature[] = [
     url: "https://docs.gullylabs.xyz/api",
     source: [
       "gully-sdk:README.md",
-      "gully-sdk:packages/tracker/README.md",
-      "gully-sdk:packages/tracker/src/index.ts",
-      "gully-sdk:packages/tracker/package.json"
+      "gully-sdk:packages/widgets/README.md",
+      "gully-sdk:packages/widgets/src/tracker.ts",
+      "gully-sdk:packages/widgets/package.json"
     ]
   },
   {
@@ -1122,23 +1122,23 @@ export const features: Feature[] = [
     product: "SDK",
     name: "Embeddable tracker widget",
     status: "beta",
-    summary: "@gullylabs/widget puts the tracker on any page as a ticker, a one-stock badge or a sortable table. It ships a loader script and a React component.",
+    summary: "@gullylabs/widgets/widget puts the tracker on any page as a ticker, a one-stock badge or a sortable table. It ships a loader script and a React component. Install: npm i @gullylabs/widgets.",
     facts: [
-      "Package @gullylabs/widget, version 0.1.0",
+      "Entry @gullylabs/widgets/widget of the package @gullylabs/widgets, installed with: npm i @gullylabs/widgets",
       "Widget types are ticker, badge and table",
       "Drawn in its own shadow root so it does not clash with page styles",
       "Script-tag install via https://embed.gullylabs.xyz/widget.js and a data-gully-widget attribute",
-      "React component GullyWidget is exported from @gullylabs/widget/react",
+      "React component GullyWidget is exported from @gullylabs/widgets/widget/react",
       "Badge shows a 24-hour gap chart for one stock; table and ticker take a limit option",
       "Supports a light theme option"
     ],
     url: "https://gullylabs.xyz/tracker",
     source: [
       "gully-sdk:README.md",
-      "gully-sdk:packages/widget/README.md",
-      "gully-sdk:packages/widget/src/index.ts",
-      "gully-sdk:packages/widget/src/react.tsx",
-      "gully-sdk:packages/widget/package.json"
+      "gully-sdk:packages/widgets/README.md",
+      "gully-sdk:packages/widgets/src/widget.ts",
+      "gully-sdk:packages/widgets/src/widget-react.tsx",
+      "gully-sdk:packages/widgets/package.json"
     ]
   },
   {
@@ -1146,9 +1146,9 @@ export const features: Feature[] = [
     product: "SDK",
     name: "Holder Map client and component",
     status: "beta",
-    summary: "@gullylabs/holders is a typed client for the Holder Map API plus a React component that frames the live map.",
+    summary: "@gullylabs/widgets/holders is a typed client for the Holder Map API plus a React component that frames the live map. Install: npm i @gullylabs/widgets.",
     facts: [
-      "Package @gullylabs/holders, version 0.1.0",
+      "Entry @gullylabs/widgets/holders of the package @gullylabs/widgets, installed with: npm i @gullylabs/widgets",
       "createHoldersClient().getMap(chain, tokenOrTicker) returns the map or a state of unavailable, not-found, busy or error",
       "Chains supported: robinhood, bsc, base, hyperevm, solana",
       "cardUrl() builds a 1200 x 630 share card image URL",
@@ -1158,10 +1158,10 @@ export const features: Feature[] = [
     ],
     url: "https://gullylabs.xyz/holders",
     source: [
-      "gully-sdk:packages/holders/README.md",
-      "gully-sdk:packages/holders/src/index.ts",
-      "gully-sdk:packages/holders/src/react.tsx",
-      "gully-sdk:packages/holders/package.json"
+      "gully-sdk:packages/widgets/README.md",
+      "gully-sdk:packages/widgets/src/holders.ts",
+      "gully-sdk:packages/widgets/src/holders-react.tsx",
+      "gully-sdk:packages/widgets/package.json"
     ]
   },
   {
@@ -1179,7 +1179,7 @@ export const features: Feature[] = [
     source: [
       "gully-sdk:README.md",
       "gully-sdk:LICENSE",
-      "gully-sdk:packages/tracker/src/index.ts"
+      "gully-sdk:packages/widgets/src/tracker.ts"
     ]
   },
   {

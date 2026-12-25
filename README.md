@@ -52,7 +52,7 @@ Status follows `src/content/features.ts`, the single source of truth (also publi
 | Gully AI | Live |
 | Telegram bot (@GullyLabsBot) and Mini App | Live |
 | Gully Analytics (Umami fork) | Live |
-| SDK (`@gullylabs/tracker`, `@gullylabs/widget`, `@gullylabs/holders`) | Beta |
+| SDK (`@gullylabs/widgets`: `/tracker`, `/widget`, `/holders`) | Beta |
 | Gully Chains | Waitlist; no chain is running yet |
 | Chain Kit | Waitlist; explorer licence being finalised |
 
@@ -100,7 +100,7 @@ npm run test:features     # check features.ts against the code
 
 ## Related
 
-- [gully-labs/sdk](https://github.com/gully-labs/sdk): `@gullylabs/tracker`, `@gullylabs/widget` and `@gullylabs/holders`
+- [gully-labs/sdk](https://github.com/gully-labs/sdk): `@gullylabs/widgets` (`/tracker`, `/widget`, `/holders`) and `@gullylabs/security`
 - [gully-labs/umami](https://github.com/gully-labs/umami/tree/gully/analytics): Gully Analytics
 - Contact: [team@gullylabs.xyz](mailto:team@gullylabs.xyz)
 

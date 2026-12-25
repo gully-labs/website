@@ -2,8 +2,8 @@ import { CodeBlock } from '../CodeBlock'
 import { C, Callout, DocLink, DocPage, Ext, Fields, List, P, Section } from '../DocPage'
 
 /* "Integrate in 5 minutes": every way to put a Gully product in your own site or app, as it is TODAY. Only what is
-   published is given as an install command (checked against the npm registry and the public repos: @gullylabs/tracker,
-   @gullylabs/widget and @gullylabs/holders 0.1.0, source github.com/gully-labs/sdk); everything else integrates through a
+   published is given as an install command (checked against the npm registry and the public repos: @gullylabs/widgets with
+   its /tracker, /widget and /holders entries, source github.com/gully-labs/sdk); everything else integrates through a
    hosted script or a public HTTP API, with its own docs linked. Packages that are not on npm yet are named as coming,
    never as an install line. Links go only to public pages (no private repositories). */
 
@@ -18,13 +18,14 @@ const sections = [
   { id: 'versions', title: 'Versions and support' },
 ]
 
-const INSTALL = `npm install @gullylabs/tracker   # typed client for the stock token tracker API
-npm install @gullylabs/widget    # the embeddable widget, with a React component
-npm install @gullylabs/holders   # Holder Map client and <HolderMap> React component`
+const INSTALL = `npm i @gullylabs/widgets
+# @gullylabs/widgets/tracker   typed client for the stock token tracker API
+# @gullylabs/widgets/widget    the embeddable widget, React: @gullylabs/widgets/widget/react
+# @gullylabs/widgets/holders   Holder Map client, React <HolderMap>: @gullylabs/widgets/holders/react`
 
-const WIDGETS = `import { createTrackerClient } from '@gullylabs/tracker'
-import { createHoldersClient, isMapOk } from '@gullylabs/holders'
-import { HolderMap } from '@gullylabs/holders/react'
+const WIDGETS = `import { createTrackerClient } from '@gullylabs/widgets/tracker'
+import { createHoldersClient, isMapOk } from '@gullylabs/widgets/holders'
+import { HolderMap } from '@gullylabs/widgets/holders/react'
 
 const widest = await createTrackerClient().widestGaps(5) // stock tokens vs their Chainlink fair price, no key needed
 
@@ -62,8 +63,8 @@ export function IntegrateDocs() {
       slug="integrate"
       eyebrow="START · INTEGRATE"
       title="Integrate in 5 minutes"
-      description="Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for the Holder Map, the tracker, Oriden, Tendra and Gully Security."
-      lead="Every Gully product can be used from your own site or app today: three small packages on npm, hosted scripts that need no build step, and public HTTP APIs. This page lists what integrates how, with a quickstart each. Only what is published is given as an install line; what is still coming to npm says so."
+      description="Put a Gully product in your own site or app in five minutes: npm i @gullylabs/widgets, the hosted scripts and the public APIs for the Holder Map, the tracker, Oriden, Tendra and Gully Security."
+      lead="Every Gully product can be used from your own site or app today: one package on npm, hosted scripts that need no build step, and public HTTP APIs. This page lists what integrates how, with a quickstart each. Only what is published is given as an install line; what is still coming to npm says so."
       sections={sections}
     >
       <Section id="map" title="What integrates how">
@@ -71,8 +72,8 @@ export function IntegrateDocs() {
           head={['Product', 'Integrate through', 'Docs']}
           variant="routes"
           rows={[
-            ['Holder Map', <><C>@gullylabs/holders</C> on npm, or the <C>embed.gullylabs.xyz</C> script</>, <DocLink to="holder-map-integrate">Integrate the Holder Map</DocLink>],
-            ['Stock token tracker', <><C>@gullylabs/tracker</C> and <C>@gullylabs/widget</C> on npm, the script, or the REST API</>, <DocLink to="sdk">SDK</DocLink>],
+            ['Holder Map', <><C>@gullylabs/widgets/holders</C> on npm, or the <C>embed.gullylabs.xyz</C> script</>, <DocLink to="holder-map-integrate">Integrate the Holder Map</DocLink>],
+            ['Stock token tracker', <><C>@gullylabs/widgets/tracker</C> and <C>@gullylabs/widgets/widget</C> on npm, the script, or the REST API</>, <DocLink to="sdk">SDK</DocLink>],
             ['Gully Score badge', 'An SVG badge and a widget, no package', <DocLink to="badges">Badges</DocLink>],
             ['Oriden', 'Hosted sign-in script or plain OIDC + PKCE', <Ext href="https://oriden.xyz/developers">Oriden sign-in</Ext>],
             ['Tendra', 'Public HTTP API: checkout, pay links, x402, webhooks', <Ext href="https://tendrahq.xyz/docs">tendrahq.xyz/docs</Ext>],
@@ -81,7 +82,7 @@ export function IntegrateDocs() {
           ]}
         />
         <Callout label="Published today">
-          On npm under the <C>@gullylabs</C> scope: <C>tracker</C>, <C>widget</C> and <C>holders</C> (0.1.x, MIT, ESM and CommonJS with types, source{' '}
+          On npm: <C>@gullylabs/widgets</C>, with the entries <C>/tracker</C>, <C>/widget</C> and <C>/holders</C> (MIT, ESM and CommonJS with types, source{' '}
           <Ext href="https://github.com/gully-labs/sdk">github.com/gully-labs/sdk</Ext>). Every other integration below is a hosted script or an HTTP API, so nothing on this page needs a package that does not exist yet.
         </Callout>
       </Section>
@@ -145,7 +146,7 @@ export function IntegrateDocs() {
             The Tendra SDK: x402 client, Agent Wallets, on-chain payment verification. Today: the HTTP API above.
           </li>
           <li>
-            <C>@gullylabs/security</C>, <C>@gullylabs/kre8-embed</C> and <C>@gullylabs/ads</C>: the security badge element, kre8.fun coin cards and the Swoop Ads publisher slots. Not published.
+            <C>@gullylabs/security</C>, <C>@kre8fun/embed</C> and <C>@swoopads/sdk</C> are on npm: the security badge element and score client, kre8 coin cards and the Swoop Ads units. Each has its own docs.
           </li>
         </List>
       </Section>

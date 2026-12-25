@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-25T19:29:27.589Z",
+ "updatedAt": "2026-12-25T23:43:59.542Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -62,8 +62,8 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate",
    "section": null,
-   "text": "Every Gully product can be used from your own site or app today: three small packages on npm, hosted scripts that need no build step, and public HTTP APIs. This page lists what integrates how, with a quickstart each. Only what is published is given as an install line; what is still coming to npm says so. Put a Gully product in your own site or app in five minutes: the published @gullylabs packages, the hosted scripts and the public APIs for the Holder Map, the tracker, Oriden, Tendra and Gully Security.",
-   "updatedAt": "2026-12-23T10:33:54.741Z"
+   "text": "Every Gully product can be used from your own site or app today: one package on npm, hosted scripts that need no build step, and public HTTP APIs. This page lists what integrates how, with a quickstart each. Only what is published is given as an install line; what is still coming to npm says so. Put a Gully product in your own site or app in five minutes: npm i @gullylabs/widgets, the hosted scripts and the public APIs for the Holder Map, the tracker, Oriden, Tendra and Gully Security.",
+   "updatedAt": "2026-12-25T23:40:20.055Z"
   },
   {
    "id": "262668087c20",
@@ -71,8 +71,8 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#map",
    "section": "What integrates how",
-   "text": "Holder Map (@gullylabs/holders on npm, or the embed.gullylabs.xyz script): Integrate the Holder Map Stock token tracker (@gullylabs/tracker and @gullylabs/widget on npm, the script, or the REST API): SDK Gully Score badge (An SVG badge and a widget, no package): Badges Oriden (Hosted sign-in script or plain OIDC + PKCE): Oriden sign-in Tendra (Public HTTP API: checkout, pay links, x402, webhooks): tendrahq.xyz/docs Gully Core (Contracts, addresses and SDK from its own docs): docs.gullycore.xyz Gully Security (Public reports and scans on gullysecurity.xyz; the website API for scores): Gully Security On npm under the @gullylabs scope: tracker, widget and holders (0.1.x, MIT, ESM and CommonJS with types, source github.com/gully-labs/sdk). Every other integration below is a hosted script or an HTTP API, so nothing on this page needs a package that does not exist yet.",
-   "updatedAt": "2026-12-23T10:33:54.741Z"
+   "text": "Holder Map (@gullylabs/widgets/holders on npm, or the embed.gullylabs.xyz script): Integrate the Holder Map Stock token tracker (@gullylabs/widgets/tracker and @gullylabs/widgets/widget on npm, the script, or the REST API): SDK Gully Score badge (An SVG badge and a widget, no package): Badges Oriden (Hosted sign-in script or plain OIDC + PKCE): Oriden sign-in Tendra (Public HTTP API: checkout, pay links, x402, webhooks): tendrahq.xyz/docs Gully Core (Contracts, addresses and SDK from its own docs): docs.gullycore.xyz Gully Security (Public reports and scans on gullysecurity.xyz; the website API for scores): Gully Security On npm: @gullylabs/widgets, with the entries /tracker, /widget and /holders (MIT, ESM and CommonJS with types, source github.com/gully-labs/sdk). Every other integration below is a hosted script or an HTTP API, so nothing on this page needs a package that does not exist yet.",
+   "updatedAt": "2026-12-25T23:40:20.055Z"
   },
   {
    "id": "f532c4eda6c7",
@@ -125,8 +125,8 @@
    "title": "Integrate in 5 minutes",
    "url": "https://docs.gullylabs.xyz/integrate#coming",
    "section": "Coming to npm",
-   "text": "These SDKs exist in the products' own repositories and are published to npm when each product's npm organisation is set up; until then this page gives no install line for them, and their products integrate through the hosted scripts and APIs above. Gully Core for viem (chain objects, every address and ABI, launchpad, swap). Today: docs.gullycore.xyz. The Oriden SDK: the OIDC + PKCE client, passkey and email sign-in, the account directory. Today: the hosted script above. The Tendra SDK: x402 client, Agent Wallets, on-chain payment verification. Today: the HTTP API above. @gullylabs/security, @gullylabs/kre8-embed and @gullylabs/ads: the security badge element, kre8.fun coin cards and the Swoop Ads publisher slots. Not published.",
-   "updatedAt": "2026-12-23T10:33:54.741Z"
+   "text": "These SDKs exist in the products' own repositories and are published to npm when each product's npm organisation is set up; until then this page gives no install line for them, and their products integrate through the hosted scripts and APIs above. Gully Core for viem (chain objects, every address and ABI, launchpad, swap). Today: docs.gullycore.xyz. The Oriden SDK: the OIDC + PKCE client, passkey and email sign-in, the account directory. Today: the hosted script above. The Tendra SDK: x402 client, Agent Wallets, on-chain payment verification. Today: the HTTP API above. @gullylabs/security, @kre8fun/embed and @swoopads/sdk are on npm: the security badge element and score client, kre8 coin cards and the Swoop Ads units. Each has its own docs.",
+   "updatedAt": "2026-12-25T23:40:20.055Z"
   },
   {
    "id": "7e22799ac225",
@@ -575,8 +575,8 @@
    "title": "SDK",
    "url": "https://docs.gullylabs.xyz/sdk#packages",
    "section": "Packages",
-   "text": "The public API now has its own host, api.gullylabs.xyz (same /api/… paths). The packages still default to https://gullylabs.xyz, which keeps serving the API without redirects, so nothing needs to change. Calls made without the packages can use the new host today, and the widget script now loads from embed.gullylabs.xyz (the old script address still works). @gullylabs/tracker: a typed client with no dependencies. Runs in browsers, Node 18+, Bun, Deno and edge runtimes. @gullylabs/widget: loads widget.js once and mounts widgets, with @gullylabs/widget/react for React. @gullylabs/holders: a typed Holder Map client and a React component that frames the map. See Integrate the Holder Map. Source: github.com/gully-labs/sdk.",
-   "updatedAt": "2026-10-22T00:47:24.677Z"
+   "text": "The public API now has its own host, api.gullylabs.xyz (same /api/… paths). The packages still default to https://gullylabs.xyz, which keeps serving the API without redirects, so nothing needs to change. Calls made without the packages can use the new host today, and the widget script now loads from embed.gullylabs.xyz (the old script address still works). @gullylabs/widgets/tracker: a typed client with no dependencies. Runs in browsers, Node 18+, Bun, Deno and edge runtimes. @gullylabs/widgets/widget: loads widget.js once and mounts widgets, with @gullylabs/widgets/widget/react for React. @gullylabs/widgets/holders: a typed Holder Map client and a React component that frames the map. See Integrate the Holder Map. Source: github.com/gully-labs/sdk.",
+   "updatedAt": "2026-12-25T23:40:20.055Z"
   },
   {
    "id": "4392c5b4a649",
@@ -593,8 +593,8 @@
    "title": "SDK",
    "url": "https://docs.gullylabs.xyz/sdk#widget",
    "section": "Widget",
-   "text": "Every option of the widget guide is a prop. To self-host the script, copy @gullylabs/widget/widget.js to your site and pass its URL as scriptSrc.",
-   "updatedAt": "2026-10-17T16:09:52.545Z"
+   "text": "Every option of the widget guide is a prop. To self-host the script, copy @gullylabs/widgets/widget.js to your site and pass its URL as scriptSrc.",
+   "updatedAt": "2026-12-25T23:40:20.055Z"
   },
   {
    "id": "f7ecb62fa4e8",
@@ -1052,8 +1052,8 @@
    "title": "Integrate the Holder Map",
    "url": "https://docs.gullylabs.xyz/holder-map-integrate#sdk",
    "section": "The SDK",
-   "text": "npm install @gullylabs/holders gives you a typed client and a React component: createHoldersClient() with getMap() and cardUrl(), and a <HolderMap chain token height /> component that frames the embed above. The tracker client and widget are in the same SDK.",
-   "updatedAt": "2026-10-22T00:47:24.677Z"
+   "text": "npm i @gullylabs/widgets gives you a typed client and a React component from @gullylabs/widgets/holders: createHoldersClient() with getMap() and cardUrl(), and a <HolderMap chain token height /> component that frames the embed above. The tracker client and widget are in the same SDK.",
+   "updatedAt": "2026-12-25T23:40:20.055Z"
   },
   {
    "id": "d3386bc1a4a6",
@@ -3554,8 +3554,8 @@
    "title": "Launchpad integration: Holder Map on launchpads",
    "url": "https://github.com/gully-labs/website/blob/main/ops/LAUNCHPAD-INTEGRATION.md#what-you-get",
    "section": "What you get",
-   "text": "The embed: one tag shows the Holder Map on any page of yours. It frames https://gullylabs.xyz/embed/holders/:chain/:token, which can also be framed directly. data-chain is one of robinhood|bsc|base|hyperevm|solana; data-height is 360 to 2000 (default 760). A \"Powered by Gully Labs\" credit shows on the free embed. The badge: GET https://gullylabs.xyz/api/holders/:chain/:token/card.png is a 1200 x 630 share card that shows a token's holder picture; use it as an image link or as og:image. It leads to https://gullylabs.xyz/holders/:chain/:token. The API: GET https://gullylabs.xyz/api/holders/:chain/:token returns the whole map as JSON (CORS open). No key needed; a key raises the rate limit. The SDK: @gullylabs/holders (in the gully-sdk repo; not published yet) has a typed client (createHoldersClient({ baseUrl, apiKey? }) with getMap(chain, token) and cardUrl(chain, token)) and a React component that frames the embed. Recognition: once your entry is in the registry, knownLaunch(chain, token) recognises your launches by chain and token and returns the creator, creation block and pool for the Holder Map to use.",
-   "updatedAt": "2026-10-19T01:11:03.920Z"
+   "text": "The embed: one tag shows the Holder Map on any page of yours. It frames https://gullylabs.xyz/embed/holders/:chain/:token, which can also be framed directly. data-chain is one of robinhood|bsc|base|hyperevm|solana; data-height is 360 to 2000 (default 760). A \"Powered by Gully Labs\" credit shows on the free embed. The badge: GET https://gullylabs.xyz/api/holders/:chain/:token/card.png is a 1200 x 630 share card that shows a token's holder picture; use it as an image link or as og:image. It leads to https://gullylabs.xyz/holders/:chain/:token. The API: GET https://gullylabs.xyz/api/holders/:chain/:token returns the whole map as JSON (CORS open). No key needed; a key raises the rate limit. The SDK: @gullylabs/widgets/holders (npm i @gullylabs/widgets, source in the gully-sdk repo) has a typed client (createHoldersClient({ baseUrl, apiKey? }) with getMap(chain, token) and cardUrl(chain, token)) and a React component that frames the embed. Recognition: once your entry is in the registry, knownLaunch(chain, token) recognises your launches by chain and token and returns the creator, creation block and pool for the Holder Map to use.",
+   "updatedAt": "2026-12-25T23:40:20.055Z"
   },
   {
    "id": "677409ed3758",
@@ -3599,8 +3599,8 @@
    "title": "Gully SDK (gully-labs/sdk README)",
    "url": "https://github.com/gully-labs/sdk/blob/main/README.md",
    "section": null,
-   "text": "You Think It, We Ship It. Typed clients and embeds for Gully Labs products: tracker, Holder Map, Gully Security, kre8.fun and Gully Ads. MIT. Built and run by Gully Labs. You Think It, We Ship It.",
-   "updatedAt": "2026-11-22T13:55:05.464Z"
+   "text": "You Think It, We Ship It. Typed clients and embeds for Gully Labs products: tracker, Holder Map, Gully Security, kre8 and Swoop Ads. MIT. Built and run by Gully Labs. You Think It, We Ship It.",
+   "updatedAt": "2026-12-25T23:43:59.542Z"
   },
   {
    "id": "ed6affe04077",
@@ -3608,8 +3608,17 @@
    "title": "Gully SDK (gully-labs/sdk README)",
    "url": "https://github.com/gully-labs/sdk/blob/main/README.md#gully-labs-sdks",
    "section": "Gully Labs SDKs",
-   "text": "The Gully Labs packages on npm, all under the @gullylabs scope. Every package: ESM + CommonJS builds with TypeScript types, MIT, semver 0.x, a 5-minute quickstart in its README, a CHANGELOG, and a files allowlist (no tests, no secrets). Package — What it is @gullylabs/widgets — Stock token tracker client, Holder Map client + (Gully Chain included), the tracker widget + . Replaces @gullylabs/tracker, @gullylabs/holders, @gullylabs/widget. @gullylabs/security — Gully Security scan-a-token API client and the \"Secured by Gully Security\" badge web component. @gullylabs/kre8-embed — kre8.fun embeds: coin card, Drop / track player and \"Back this\" button as sandboxed-iframe web components with a React wrapper. @gullylabs/ads — Gully Ads publisher SDK (beta): ad slot component, signed serve requests, impression and click reporting. Integrate in 5 minutes: https://docs.gullylabs.xyz/integrate (Gully Labs) and https://docs.gullychain.xyz/sdks/ (Gully Chain builders).",
-   "updatedAt": "2026-11-22T13:55:05.464Z"
+   "text": "The Gully Labs packages on npm, under the @gullylabs, @kre8fun and @swoopads scopes. Every package: ESM + CommonJS builds with TypeScript types, MIT, semver 0.x, a 5-minute quickstart in its README, a CHANGELOG, and a files allowlist (no tests, no secrets). Package — What it is @gullylabs/widgets — Stock token tracker client, Holder Map client + , the tracker widget + , and the Morion chain definition with stealth and post-quantum account helpers (/morion, Morion: Soon). Replaces @gullylabs/tracker, @gullylabs/holders, @gullylabs/widget. @gullylabs/security — Gully Security scan-a-token API client and the \"Secured by Gully Security\" badge web component. @kre8fun/embed — kre8 embeds: coin card, player and \"Back this\" button as sandboxed-iframe web components, with a React wrapper and a read-only data client. The framed pages are Soon. The old name @gullylabs/kre8-embed (packages/kre8-embed) re-exports it. @swoopads/sdk — Swoop Ads units for a site: banner, text and native units labelled Sponsored, with a React component. The old name @gullylabs/ads (packages/ads) re-exports it. Integrate in 5 minutes: https://docs.gullylabs.xyz/integrate",
+   "updatedAt": "2026-12-25T23:43:59.542Z"
+  },
+  {
+   "id": "d3e938f74d5c",
+   "source": "GitHub README",
+   "title": "Gully SDK (gully-labs/sdk README)",
+   "url": "https://github.com/gully-labs/sdk/blob/main/README.md#morion-soon",
+   "section": "Morion (Soon)",
+   "text": "Morion testnet (chain 7878787) answers on its public RPC since 2026-12-19; its explorer, faucet and bridge are not open yet. Its viem chain definition, a live check and the stealth / post-quantum helpers ship in @gullylabs/widgets/morion; see packages/widgets and the docs draft docs/morion/add-morion-to-your-app.md.",
+   "updatedAt": "2026-12-25T23:40:39.678Z"
   },
   {
    "id": "1b2914900317",
@@ -3653,8 +3662,8 @@
    "title": "gullylabs.xyz website (gully-labs/website README)",
    "url": "https://github.com/gully-labs/website/blob/main/README.md#products",
    "section": "Products",
-   "text": "Status follows src/content/features.ts, the single source of truth (also published at gullylabs.xyz/llms.txt). Product — Status Stock tracker (Robinhood Chain, BNB Chain, Solana), API, alerts, widget — Live Holder Map, Launch Health score, Deep check, badges — Live Gully Security (AI scan, monitors, reports, security review) — Live Gully Score — Live Gully Pay (invoices, pay links, merchant checkout, Solana Pay) — Live Gully AI — Live Telegram bot (@GullyLabsBot) and Mini App — Live Gully Analytics (Umami fork) — Live SDK (@gullylabs/tracker, @gullylabs/widget, @gullylabs/holders) — Beta Gully Chains — Waitlist; no chain is running yet Chain Kit — Waitlist; explorer licence being finalised",
-   "updatedAt": "2026-10-19T21:53:13.391Z"
+   "text": "Status follows src/content/features.ts, the single source of truth (also published at gullylabs.xyz/llms.txt). Product — Status Stock tracker (Robinhood Chain, BNB Chain, Solana), API, alerts, widget — Live Holder Map, Launch Health score, Deep check, badges — Live Gully Security (AI scan, monitors, reports, security review) — Live Gully Score — Live Gully Pay (invoices, pay links, merchant checkout, Solana Pay) — Live Gully AI — Live Telegram bot (@GullyLabsBot) and Mini App — Live Gully Analytics (Umami fork) — Live SDK (@gullylabs/widgets: /tracker, /widget, /holders) — Beta Gully Chains — Waitlist; no chain is running yet Chain Kit — Waitlist; explorer licence being finalised",
+   "updatedAt": "2026-12-25T23:40:20.055Z"
   },
   {
    "id": "91f910ef9131",
@@ -3680,8 +3689,8 @@
    "title": "gullylabs.xyz website (gully-labs/website README)",
    "url": "https://github.com/gully-labs/website/blob/main/README.md#related",
    "section": "Related",
-   "text": "gully-labs/sdk: @gullylabs/tracker, @gullylabs/widget and @gullylabs/holders gully-labs/umami: Gully Analytics Contact: team@gullylabs.xyz Information on these sites is not investment advice.",
-   "updatedAt": "2026-10-19T21:53:13.391Z"
+   "text": "gully-labs/sdk: @gullylabs/widgets (/tracker, /widget, /holders) and @gullylabs/security gully-labs/umami: Gully Analytics Contact: team@gullylabs.xyz Information on these sites is not investment advice.",
+   "updatedAt": "2026-12-25T23:40:20.055Z"
   },
   {
    "id": "172cdae62148",
@@ -4493,8 +4502,8 @@
    "title": "Tracker API client (SDK)",
    "url": "https://docs.gullylabs.xyz/api",
    "section": "Tracker API client",
-   "text": "Tracker API client is part of SDK. Status: in beta (usable, and still changing). @gullylabs/tracker is a typed client for the stock token tracker API, with no dependencies. It runs anywhere fetch exists. Package @gullylabs/tracker, version 0.1.0 in package.json Methods include getTracker, getStock, getRows, widestGaps, getHistory and watch Covers tokenised stocks on Robinhood Chain and BNB Chain (chain keys 'robinhood' and 'bsc') Anonymous calls are limited to 60 a minute per IP; an API key raises that to 600 watch() polls every 60 seconds by default, matching the tracker refresh isTrusted(row) keeps rows with a readable gap and status in-line, drifting, premium or discount A price that cannot be read is null, never zero Failures raise GullyApiError with a status (0 for network error or timeout) and retryAfter on a 429",
-   "updatedAt": "2026-10-19T01:11:03.920Z",
+   "text": "Tracker API client is part of SDK. Status: in beta (usable, and still changing). @gullylabs/widgets/tracker is a typed client for the stock token tracker API, with no dependencies. It runs anywhere fetch exists. Install: npm i @gullylabs/widgets. Entry @gullylabs/widgets/tracker of the package @gullylabs/widgets, installed with: npm i @gullylabs/widgets Methods include getTracker, getStock, getRows, widestGaps, getHistory and watch Covers tokenised stocks on Robinhood Chain and BNB Chain (chain keys 'robinhood' and 'bsc') Anonymous calls are limited to 60 a minute per IP; an API key raises that to 600 watch() polls every 60 seconds by default, matching the tracker refresh isTrusted(row) keeps rows with a readable gap and status in-line, drifting, premium or discount A price that cannot be read is null, never zero Failures raise GullyApiError with a status (0 for network error or timeout) and retryAfter on a 429",
+   "updatedAt": "2026-12-25T23:43:59.542Z",
    "feature": "sdk-tracker-client",
    "status": "beta"
   },
@@ -4504,8 +4513,8 @@
    "title": "Embeddable tracker widget (SDK)",
    "url": "https://gullylabs.xyz/tracker",
    "section": "Embeddable tracker widget",
-   "text": "Embeddable tracker widget is part of SDK. Status: in beta (usable, and still changing). @gullylabs/widget puts the tracker on any page as a ticker, a one-stock badge or a sortable table. It ships a loader script and a React component. Package @gullylabs/widget, version 0.1.0 Widget types are ticker, badge and table Drawn in its own shadow root so it does not clash with page styles Script-tag install via https://embed.gullylabs.xyz/widget.js and a data-gully-widget attribute React component GullyWidget is exported from @gullylabs/widget/react Badge shows a 24-hour gap chart for one stock; table and ticker take a limit option Supports a light theme option",
-   "updatedAt": "2026-10-21T01:30:05.761Z",
+   "text": "Embeddable tracker widget is part of SDK. Status: in beta (usable, and still changing). @gullylabs/widgets/widget puts the tracker on any page as a ticker, a one-stock badge or a sortable table. It ships a loader script and a React component. Install: npm i @gullylabs/widgets. Entry @gullylabs/widgets/widget of the package @gullylabs/widgets, installed with: npm i @gullylabs/widgets Widget types are ticker, badge and table Drawn in its own shadow root so it does not clash with page styles Script-tag install via https://embed.gullylabs.xyz/widget.js and a data-gully-widget attribute React component GullyWidget is exported from @gullylabs/widgets/widget/react Badge shows a 24-hour gap chart for one stock; table and ticker take a limit option Supports a light theme option",
+   "updatedAt": "2026-12-25T23:43:59.542Z",
    "feature": "sdk-widget",
    "status": "beta"
   },
@@ -4515,8 +4524,8 @@
    "title": "Holder Map client and component (SDK)",
    "url": "https://gullylabs.xyz/holders",
    "section": "Holder Map client and component",
-   "text": "Holder Map client and component is part of SDK. Status: in beta (usable, and still changing). @gullylabs/holders is a typed client for the Holder Map API plus a React component that frames the live map. Package @gullylabs/holders, version 0.1.0 createHoldersClient().getMap(chain, tokenOrTicker) returns the map or a state of unavailable, not-found, busy or error Chains supported: robinhood, bsc, base, hyperevm, solana cardUrl() builds a 1200 x 630 share card image URL getCsv needs a plan that includes CSV export React HolderMap component frames embed.gullylabs.xyz/embed/holders/:chain/:token; height is 360 to 2000, default 760 A 'Powered by Gully Labs' credit always shows in the frame",
-   "updatedAt": "2026-10-21T01:30:05.761Z",
+   "text": "Holder Map client and component is part of SDK. Status: in beta (usable, and still changing). @gullylabs/widgets/holders is a typed client for the Holder Map API plus a React component that frames the live map. Install: npm i @gullylabs/widgets. Entry @gullylabs/widgets/holders of the package @gullylabs/widgets, installed with: npm i @gullylabs/widgets createHoldersClient().getMap(chain, tokenOrTicker) returns the map or a state of unavailable, not-found, busy or error Chains supported: robinhood, bsc, base, hyperevm, solana cardUrl() builds a 1200 x 630 share card image URL getCsv needs a plan that includes CSV export React HolderMap component frames embed.gullylabs.xyz/embed/holders/:chain/:token; height is 360 to 2000, default 760 A 'Powered by Gully Labs' credit always shows in the frame",
+   "updatedAt": "2026-12-25T23:43:59.542Z",
    "feature": "sdk-holders",
    "status": "beta"
   },

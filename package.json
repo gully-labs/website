@@ -143,7 +143,8 @@
     "test:retired-names": "node --test --test-force-exit scripts/test-retired-names-served.mjs",
     "test:no-testnet": "node --test scripts/test-no-testnet.mjs",
     "test:audit-wording": "node --test scripts/test-audit-wording.mjs",
-    "test:integrate-names": "node --test scripts/test-integrate-names.mjs"
+    "test:integrate-names": "node --test scripts/test-integrate-names.mjs",
+    "test:sdk-packages": "node --test scripts/test-sdk-packages.mjs"
   },
   "dependencies": {
     "@arbitrum/chain-sdk": "0.28.0",

@@ -59,9 +59,9 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Ecosystem page](https://gullylabs.xyz/ecosystem) (live): A public page that lists the third-party data and infrastructure Gully Labs relies on, and lets a launchpad ask to be listed.
 - [Peddles read on chain](https://gullylabs.xyz/projects/peddles) (live): Peddles figures are read straight from its contracts, with an on-chain panel on its project page.
 - [Token logos on tracker, swap, score and widget](https://gullylabs.xyz/tracker) (live): Stock rows, stock pages, the swap and the widget show token logos from the logo service instead of a generic building icon, and the stock page keeps the Holder Map.
-- [Tracker API client](https://docs.gullylabs.xyz/api) (beta): @gullylabs/tracker is a typed client for the stock token tracker API, with no dependencies. It runs anywhere fetch exists.
-- [Embeddable tracker widget](https://gullylabs.xyz/tracker) (beta): @gullylabs/widget puts the tracker on any page as a ticker, a one-stock badge or a sortable table. It ships a loader script and a React component.
-- [Holder Map client and component](https://gullylabs.xyz/holders) (beta): @gullylabs/holders is a typed client for the Holder Map API plus a React component that frames the live map.
+- [Tracker API client](https://docs.gullylabs.xyz/api) (beta): @gullylabs/widgets/tracker is a typed client for the stock token tracker API, with no dependencies. It runs anywhere fetch exists. Install: npm i @gullylabs/widgets.
+- [Embeddable tracker widget](https://gullylabs.xyz/tracker) (beta): @gullylabs/widgets/widget puts the tracker on any page as a ticker, a one-stock badge or a sortable table. It ships a loader script and a React component. Install: npm i @gullylabs/widgets.
+- [Holder Map client and component](https://gullylabs.xyz/holders) (beta): @gullylabs/widgets/holders is a typed client for the Holder Map API plus a React component that frames the live map. Install: npm i @gullylabs/widgets.
 - [API keys and licence](https://docs.gullylabs.xyz/api-keys) (beta): The SDK is MIT licensed. Keys come from the Gully Labs app and raise the rate limit tenfold.
 - [Web3 tracking](https://gullylabs.xyz/analytics) (live): An opt-in tracker mode that records wallet connects, chain switches and transactions on top of normal Umami analytics.
 - [Wallet address privacy modes](https://gullylabs.xyz) (live): The site owner chooses how wallet addresses are stored: hashed, in full, or not at all.
