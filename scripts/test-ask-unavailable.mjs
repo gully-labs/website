@@ -114,10 +114,14 @@ try {
     if (shots) await pg.screenshot({ path: path.join(shots, `ask-${name}.png`), fullPage: true })
     const off = await art.locator('p').first().evaluate((el) => { const b = el.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth || el.scrollWidth > el.clientWidth + 1 })
     const link = await art.locator('a[href="https://askzayden.xyz/chat"]').count()
+    // Design gate, release 20261225T201444Z: a source line was cut at 390 and the source numbers in the sentence counted as small buttons.
+    const cut = await art.locator('ol a span:not(.sr-only)').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent.slice(0, 40)))
+    const chips = await art.locator('p a[title]').evaluateAll((els) => els.map((el) => getComputedStyle(el).display))
     await pg.close()
-    return { text, sent, off, link, local: [...asked] }
+    return { text, sent, off, link, cut, chips, local: [...asked] }
   }
-  const ok = await ask('answer', (r, headers) => r.fulfill({ headers, json: { mode: 'answer', state: 'up', answer: 'WRITTEN answer [1]', citations: [{ n: 1, title: 'Plans', section: 'Alerts', url: 'https://docs.gullylabs.xyz/plans-alerts', product: 'Gully Labs' }] } }))
+  const ok = await ask('answer', (r, headers) => r.fulfill({ headers, json: { mode: 'answer', state: 'up', answer: 'WRITTEN answer [1]', citations: [{ n: 1, title: 'Plans', section: 'Alerts', url: 'https://docs.gullylabs.xyz/plans-alerts/a-long-page-name-that-does-not-fit-on-one-line-of-a-phone', product: 'Holder Map and Gully Labs services' }] } }))
+  check('service answers at 390: no source line is cut, and a source number in the sentence is a word of it (the 44 px row is under the answer)', ok.cut.length === 0 && ok.chips.length >= 1 && ok.chips.every((d) => d === 'inline'), JSON.stringify([ok.cut, ok.chips]))
   check('service answers: its answer and source are shown', /WRITTEN answer/.test(ok.text) && /docs\.gullylabs\.xyz\/plans-alerts/.test(ok.text), ok.text)
   check('service answers: this site is not asked, so nobody else gets the question', ok.sent.length === 1 && ok.local.length === 0)
   check('service answers: a browser id goes along, no sign-in and no cookie', /^[\w-]{16,64}$/.test(ok.sent[0]?.headers['x-zayden-device'] ?? '') && !ok.sent[0]?.headers.authorization && !ok.sent[0]?.headers.cookie)
