@@ -264,7 +264,7 @@ export function Tracker() {
                         </h2>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge r={sel} />
                       <Link to={stockPath(sel)} className="inline-flex min-h-8 items-center gap-1 rounded-btn whitespace-nowrap max-[859px]:min-h-11 border border-gold-line px-3 text-[12px] text-gold hover:border-gold hover:text-gold">
                         {sel.ticker} page →
