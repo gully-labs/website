@@ -1,7 +1,7 @@
 import { TZ } from '../../lib/time'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { Bot, BrainCircuit, Network, Radar, ScanSearch } from 'lucide-react'
+import { Bot, BrainCircuit, ChartLine, Network, Radar, ScanSearch } from 'lucide-react'
 import { EChart } from '../../components/charts/EChart'
 import { C, CHART_H, sparklinePreset } from '../../components/charts/chartPresets'
 import { ChartSkeleton } from '../../components/charts/ChartSkeleton'
@@ -77,7 +77,9 @@ interface Health {
     } | null
   }
   /** The home ledger's data watchdog (server/stats-watchdog.mjs); absent on an older server. */
-  stats?: { at: string | null; issues: { venue: string; kind: string; detail: string }[]; alerted: string[] }
+  stats?: { at: string | null; issues: { venue: string; kind: string; detail: string }[] } | null
+  /** The product board's check (server/labs-stats.mjs); absent on an older server. */
+  board?: { at: string | null; issues: { product: string; kind: string; detail: string }[] } | null
   history: Record<string, number | string | null>[]
 }
 
@@ -228,7 +230,12 @@ export function HealthCard({ token }: { token: string }) {
   const em = h.embeddings
   const embTone: Tone = em.configured === false ? 'down' : em.retrieval === 'hybrid' ? 'ok' : 'warn'
 
-  const tones = [holdersTone, monTone, botTone, engTone, embTone]
+  // Two checks read every public figure; one that was not read yet (or an older server) says so.
+  const figRead = [h.stats, h.board].filter((x) => x?.at)
+  const figIssues = [...(h.stats?.issues ?? []).map((i) => ({ who: i.venue, ...i })), ...(h.board?.issues ?? []).map((i) => ({ who: i.product, ...i }))]
+  const figTone: Tone = !figRead.length ? 'off' : figIssues.length ? 'warn' : 'ok'
+
+  const tones = [holdersTone, monTone, botTone, engTone, embTone, figTone]
   const worst: Tone = tones.includes('down') ? 'down' : tones.includes('warn') ? 'warn' : 'ok'
 
   return (
@@ -335,6 +342,26 @@ export function HealthCard({ token }: { token: string }) {
           testId="health-embeddings"
         >
           <Spark history={h.history} field="embedReady" tone={embTone} fmt={count} label="Embedded index chunks ready, per minute" />
+        </Item>
+
+        <Item
+          icon={ChartLine}
+          title="Live figures on the site"
+          tone={figTone}
+          status={!figRead.length ? 'not checked yet' : figIssues.length ? `${figIssues.length} to look at` : TONE.ok.word}
+          rows={[['last check', ago(figRead.map((x) => x!.at!).sort().at(-1) ?? null)]]}
+          testId="health-figures"
+        >
+          {figIssues.length > 0 && (
+            <ul className="m-0 flex list-none flex-col gap-1 p-0 font-mono text-[12px]">
+              {figIssues.slice(0, 12).map((i) => (
+                <li key={`${i.who}:${i.kind}:${i.detail}`} className="text-ink-2">
+                  <span className="text-gold">{i.who}</span> {i.detail}
+                </li>
+              ))}
+              {figIssues.length > 12 && <li className="text-faint">and {figIssues.length - 12} more</li>}
+            </ul>
+          )}
         </Item>
       </ul>
     </section>

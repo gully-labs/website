@@ -1194,8 +1194,8 @@ export const usedToday = () => (daily.day === day() ? daily.n : 0)
 const capAlerter = new CapAlerter(async (text) => {
   console.error('ask cap:', text)
   try {
-    const { sendAdminTelegram } = await import('./telegram.mjs')
-    await sendAdminTelegram(text)
+    const { ownerLine } = await import('./owner-line.mjs')
+    ownerLine('ask-cap', text.replace(/\.$/, ''))
   } catch {
     /* the status row still shows it */
   }

@@ -791,7 +791,7 @@ function startLoops() {
   startFeeProxyMonitor()
   // Daily intake digest to the operators' Telegram chat at INTAKE_DIGEST_TIME (UTC, default 09:00; intake-notify.mjs).
   startIntakeDigest()
-  // Every 15 min: are the home ledger's venue feeds and series sane? One Telegram admin alert per venue per day (stats-watchdog.mjs).
+  // Every 15 min: are the home ledger's venue feeds and series sane? The verdict is on the admin Health card, no message (stats-watchdog.mjs).
   if (process.env.STATS_WATCHDOG !== 'off' && process.env.TRACKER_LOOP !== 'off') startStatsWatchdog()
   if (process.env.STATS_WATCHDOG !== 'off' && process.env.TRACKER_LOOP !== 'off') startLabsStatsWatchdog()
   // Gully Security's scan queue (server/security): requeues interrupted scans and starts the runner.

@@ -4,7 +4,7 @@
 //   - lastActivity (the last non-zero volume day), a flat venue series replaced by DefiLlama's when that shows activity;
 //   - graceful degradation (DefiLlama down, an unknown slug), the cache, and Cartel Family never coming back;
 //   - the pure window logic the chart uses (src/lib/ledgerSeries.ts);
-//   - the watchdog: error / empty / flat, one Telegram alert per venue per day, the daily cap, the retry pause.
+//   - the watchdog: error / empty / flat, never a message, one line for the owner's daily summary after an hour.
 //   npm run test:stats      (no build, no network, no real Telegram)
 
 import './_retired-env.mjs'
@@ -82,7 +82,7 @@ registerHooks({
 const S = await import('../server/stats.mjs')
 const W = await import('../server/stats-watchdog.mjs')
 const G = await import('../server/gully-chain.mjs')
-const N = await import('../server/intake-notify.mjs')
+const O = await import('../server/owner-line.mjs')
 const L = await import('../src/lib/ledgerSeries.ts')
 
 const venue = (doc, key) => doc.venues.find((v) => v.key === key)
@@ -332,9 +332,6 @@ test('sparklines use the column asked for, else the first metric that has activi
 
 /* ---- the watchdog ---- */
 
-const sent = []
-let sendOk = true
-N.setIntakeNotifyForTest({ retryMs: 0, send: { admin: async (html) => (sent.push(html), sendOk ? { ok: true } : { ok: false, error: 'boom' }), chat: async () => ({ ok: true }) } })
 const good = (key, extra = {}) => ({ key, state: 'ok', series: { volume: pts([1, 2, 3, 4]), tvl: pts([5, 6, 7, 8]), fees: pts([1, 1, 1, 1]) }, volume24hUsd: 4, volumeAllUsd: 100, feesAllUsd: 10, ...extra })
 const docOf = (...venues) => ({ venues })
 const NOW = Date.parse('2026-10-19T10:00:00Z')
@@ -356,70 +353,52 @@ test('findIssues: unreadable, missing series, and a flat series over a moving ve
   assert.deepEqual(W.findIssues(docOf({ key: 'somequest', state: 'ok', series: { volume: [], tvl: pts([1, 2]), fees: pts([1, 2]) }, volume24hUsd: null })), [], 'a venue the watchdog has no expectations for raises nothing')
 })
 
-test('watchdog: ONE alert per venue per day, however many passes', async () => {
-  const bad = docOf({ key: 'peddles', state: 'error', error: 'HTTP 502' }, good('peddleswap'))
-  sent.length = 0
-  let r = await W.watchdogTick({ now: NOW, doc: bad })
-  assert.deepEqual(r.alerted, ['peddles'])
-  assert.equal(sent.length, 1)
-  assert.match(sent[0], /Live ledger data: Peddles/)
-  assert.match(sent[0], /HTTP 502/)
-  assert.match(sent[0], /admin\.gullylabs\.xyz\/#health/)
-  for (let i = 1; i <= 5; i++) await W.watchdogTick({ now: NOW + i * 15 * 60_000, doc: bad })
-  assert.equal(sent.length, 1, 'five more passes the same day: still one')
-  assert.equal(W.statsWatchdogHealth().issues.length, 1, 'the Health card still shows it')
-  r = await W.watchdogTick({ now: NOW + 86_400_000, doc: bad })
-  assert.equal(sent.length, 1, 'the next UTC day, the same problem: no repeat')
-  assert.match(sent[0], /when this changes, or in 7 days/)
-  const worse = docOf({ key: 'peddles', state: 'error', error: 'HTTP 503' }, good('peddleswap'))
-  await W.watchdogTick({ now: NOW + 86_400_000 + 60_000, doc: worse })
-  assert.equal(sent.length, 2, 'the problem changed: one more')
-  await W.watchdogTick({ now: NOW + 8 * 86_400_000 + 60_000, doc: worse })
-  assert.equal(sent.length, 3, 'still the same after 7 days: a reminder')
-  await W.watchdogTick({ now: NOW + 9 * 86_400_000, doc: docOf(good('peddles'), good('peddleswap')) })
-  await W.watchdogTick({ now: NOW + 9 * 86_400_000 + 60_000, doc: worse })
-  assert.equal(sent.length, 4, 'fine, then broken again: a relapse alerts at once')
+const ownerFile = () => JSON.parse(fs.readFileSync(path.join(tmp, 'owner-alerts.json'), 'utf8'))
+const MIN = 60_000
+
+test('watchdog: a problem is on the Health card at once, never a message, and one line for the summary after an hour', async () => {
+  const bad = docOf({ key: 'peddles', state: 'error', error: 'HTTP 502' }, { key: 'peddleswap', state: 'error', error: 'down' })
+  calls.length = 0
+  for (let m = 0; m <= 45; m += 15) await W.watchdogTick({ now: NOW + m * MIN, doc: bad })
+  assert.equal(W.statsWatchdogHealth().issues.length, 2, 'the Health card shows it')
+  assert.deepEqual(ownerFile().problems, [], 'under an hour: no line')
+  await W.watchdogTick({ now: NOW + 60 * MIN, doc: bad })
+  const { problems } = ownerFile()
+  assert.equal(problems.length, 1, 'two venues, one line')
+  assert.equal(problems[0].level, 'daily')
+  assert.match(problems[0].what, /\(PeddleSwap, Peddles\)/)
+  // Another watchdog shares the line; a source that is fine again leaves it.
+  O.reportFigures('board', ['Peddles', 'Zayden'], NOW + 60 * MIN)
+  assert.equal(O.reportFigures('board', ['Peddles', 'Zayden'], NOW + 120 * MIN).length, 1)
+  assert.match(ownerFile().problems[0].what, /\(PeddleSwap, Peddles, Zayden\)/)
+  O.reportFigures('board', [], NOW + 125 * MIN)
+  await W.watchdogTick({ now: NOW + 130 * MIN, doc: docOf(good('peddles'), good('peddleswap')) })
+  assert.deepEqual(ownerFile().problems, [], 'fine again: the line is gone')
+  assert.ok(!calls.some((u) => /telegram/.test(u)), 'nothing was sent')
 })
 
-test('watchdog: another venue is its own alert; the daily total is capped; a failed send waits an hour', async () => {
-  sent.length = 0
-  const day = NOW + 13 * 86_400_000
-  const many = docOf(...['peddleswap', 'peddles', 'x0', 'x1', 'x2', 'x3', 'x4', 'x5'].map((key) => ({ key, state: 'error', error: 'down' })))
-  await W.watchdogTick({ now: day, doc: many })
-  assert.equal(sent.length, W.MAX_PER_DAY, `capped at ${W.MAX_PER_DAY}`)
-  await W.watchdogTick({ now: day + 20 * 60_000, doc: many })
-  assert.equal(sent.length, W.MAX_PER_DAY, 'and not past it later the same day')
-
-  sent.length = 0
-  sendOk = false
-  const day2 = NOW + 15 * 86_400_000
-  const one = docOf({ key: 'peddles', state: 'error', error: 'down, a new reason' })
-  const origErr = console.error
-  console.error = () => undefined
-  try {
-    await W.watchdogTick({ now: day2, doc: one })
-    const afterFirst = sent.length
-    await W.watchdogTick({ now: day2 + 15 * 60_000, doc: one })
-    assert.equal(sent.length, afterFirst, 'a failed send is not retried within the hour')
-    sendOk = true
-    await W.watchdogTick({ now: day2 + 61 * 60_000, doc: one })
-    assert.equal(sent.length > afterFirst, true, 'it is retried after the hour')
-    assert.deepEqual(W.statsWatchdogHealth().alerted, ['peddles'])
-  } finally {
-    console.error = origErr
-    sendOk = true
-  }
+test('a single event is a line for one day', () => {
+  O.ownerLine('ask-cap', 'Zayden hit its daily cap', NOW)
+  assert.deepEqual(ownerFile().problems, [{ key: 'ask-cap', level: 'daily', what: 'Zayden hit its daily cap' }])
+  assert.equal(O.reportFigures('board', [], NOW + 23 * 60 * MIN).length, 1)
+  assert.deepEqual(O.reportFigures('board', [], NOW + 24 * 60 * MIN), [])
 })
 
-test('watchdog: totals are remembered only for venues that read fine, and a flat series with moving totals is caught on the next pass', async () => {
-  sent.length = 0
-  const day = NOW + 20 * 86_400_000
+test('watchdog: a flat series with moving totals is caught on the next pass', async () => {
   const flatDoc = (all) => docOf(good('peddles', { series: { volume: pts([0, 0, 0, 0]), tvl: pts([1, 2]), fees: pts([1, 2]) }, volume24hUsd: 0, volumeAllUsd: all }))
-  await W.watchdogTick({ now: day, doc: flatDoc(100) })
-  assert.equal(sent.length, 0, 'first sight of a flat series with nothing to compare against: quiet')
-  await W.watchdogTick({ now: day + 15 * 60_000, doc: flatDoc(180) })
-  assert.equal(sent.length, 1)
-  assert.match(sent[0], /flat/)
+  await W.watchdogTick({ now: NOW, doc: flatDoc(100) })
+  assert.deepEqual(W.statsWatchdogHealth().issues, [], 'first sight of a flat series with nothing to compare against: quiet')
+  await W.watchdogTick({ now: NOW + 15 * MIN, doc: flatDoc(180) })
+  assert.deepEqual(W.statsWatchdogHealth().issues.map((i) => i.kind), ['flat'])
+})
+
+// The owner's chat is for what he must act on now (owner, 2026-12-25). Only these files may send to it.
+test('only new contacts, the relay and an admin\'s own test send reach the operators\' chat', () => {
+  const dir = new URL('../server/', import.meta.url)
+  const may = ['bot-settings.mjs', 'admin-integrations-bots.mjs', 'intake-notify.mjs', 'telegram-broadcast.mjs', 'telegram-relay.mjs', 'telegram.mjs']
+  const uses = fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith('.mjs'))
+    .filter((f) => /sendAdmin\w*|adminChatId|['"]TELEGRAM_ADMIN_CHAT_ID/.test(fs.readFileSync(new URL(f.replaceAll('\\', '/'), dir), 'utf8').replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')))
+  assert.deepEqual(uses.filter((f) => !may.includes(f)), [], 'use server/owner-line.mjs instead')
 })
 
 test.after(() => {
