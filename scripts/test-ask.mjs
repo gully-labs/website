@@ -179,12 +179,19 @@ try {
   check('status without a key: configured false, with the index size', st0.status === 200 && st0.data.configured === false && st0.data.indexSize === local.chunks.length && st0.data.model === 'zayden' && !!st0.data.updatedAt, JSON.stringify(st0.data))
   const nc = await askPost({ question: 'How do alerts work?' })
   check('POST /api/ask without a key is 503 { configured: false }', nc.status === 503 && nc.data.configured === false && !!nc.data.error)
+  const po = await askPost({ question: 'How do alerts work?', docsOnly: true })
+  check('docsOnly works without a key: docs passages with links, no model named', po.status === 200 && po.data.degraded === 'docs' && po.data.citations.length > 0 && !po.data.model && /closest passages from our docs/.test(po.data.answer), JSON.stringify(po.data).slice(0, 200))
+  const pk = await askPost({ question: `my private key is ${'ab'.repeat(32)}`, docsOnly: true })
+  check('docsOnly refuses a private key like any other question', pk.status === 400)
   check('no request reached the Zayden service', calls.length === 0)
   const ncDraft = await call('/api/admin/ask/draft', { method: 'POST', body: { kind: 'blog_post', topic: 'x' }, auth: ADMIN })
   check('a draft without a key is 503', ncDraft.status === 503)
 
   process.env.ZAYDEN_API_KEY = KEY
   check('status with a key: configured true', (await call('/api/ask/status')).data.configured === true)
+  const before = calls.length
+  const pk2 = await askPost({ question: 'How do alerts work?', docsOnly: true })
+  check('docsOnly with a key set: keyword search only, and still nothing reaches the Zayden service', pk2.status === 200 && pk2.data.degraded === 'docs' && pk2.data.retrieval !== 'hybrid' && calls.length === before)
 
   /* ------------------------------------------------------- request checks --- */
   check('GET /api/ask is 405', (await call('/api/ask')).status === 405)
@@ -312,7 +319,7 @@ try {
   delete process.env.ASK_IP_PER_DAY
   delete process.env.ASK_IP_PER_MIN
   const used = ask.takeAllowance('probe:x', { perMin: 99, perDay: 99 }).ok ? 1 : 0
-  const logged = fs.readFileSync(path.join(tmp, 'ask-log.jsonl'), 'utf8').split('\n').filter(Boolean).length
+  const logged = fs.readFileSync(path.join(tmp, 'ask-log.jsonl'), 'utf8').split('\n').filter((l) => l && JSON.parse(l).degraded !== 'docs').length // docsOnly lines use no model answer
   process.env.ASK_DAILY_LIMIT = String(logged + used + 1)
   const g1 = await askPost({ question: 'Global one?' })
   const g2 = await askPost({ question: 'Global two?' })

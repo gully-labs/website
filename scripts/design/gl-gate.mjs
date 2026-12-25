@@ -192,8 +192,13 @@ process.exit(blocking.length && !AUDIT ? 1 : 0)
 /** One state of /ask: its status and its answer come from the recorded file, inside this browser. */
 async function askState(page, state) {
   const rec = JSON.parse(fs.readFileSync(new URL('./ask-fixture.json', import.meta.url), 'utf8'))
-  await page.route('**/api/ask/status', (r) => r.fulfill({ json: { ...rec.status, provider: state === 'down' ? 'unavailable' : 'ok' } }))
-  await page.route((u) => u.pathname === '/api/ask', (r) => r.fulfill({ json: rec.answer }))
+  // The chat reads Zayden's own service from the browser (api.askzayden.xyz): the recorded status and answer, in its shape.
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
+  await page.route('https://api.askzayden.xyz/**', (r) => {
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors })
+    if (new URL(r.request().url()).pathname === '/v1/status') return r.fulfill({ headers: cors, json: { state: state === 'down' ? 'down' : 'up', ask: { ready: true, chunks: rec.status.indexSize, builtAt: rec.status.updatedAt }, free: { noAccountTotal: 3, accountPerDay: 20 } } })
+    return r.fulfill({ headers: cors, json: { mode: 'answer', state: 'up', answer: rec.answer.answer, citations: rec.answer.citations.map((c) => ({ n: c.n, section: c.title, url: c.url, product: c.source })), quota: { kind: 'signed_out', period: 'total', used: 1, limit: 3, left: 2, signin: false } } })
+  })
 }
 /** Asks the first ready question for the answered state; throws when the page does not show the state it was given. */
 async function askShown(page, state) {

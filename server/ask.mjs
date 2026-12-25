@@ -179,14 +179,15 @@ export function withoutCompany(question) {
  * vectors took part; ASK_RETRIEVE=v1 goes back to the v1 re-rank. With no vectors the v1 path runs as before.
  * `version` in the answer says which ran.
  */
-export async function retrieve(question, { k = 6, perUrl } = {}) {
-  ensureEmbeddings()
+/** `keywordOnly`: nothing leaves this server (no embedding call). */
+export async function retrieve(question, { k = 6, perUrl, keywordOnly = false } = {}) {
+  if (!keywordOnly) ensureEmbeddings()
   const words = withoutCompany(question)
   const lists = [{ name: 'bm25', items: index.search(words, { k: CANDIDATES, perUrl: Infinity }) }]
   const ex = expandQuery(question)
   if (ex) lists.push({ name: 'expanded', items: index.search(ex, { k: CANDIDATES, perUrl: Infinity }), weight: 0.8 })
   let mode = 'bm25'
-  const qv = await embedQuery(question)
+  const qv = keywordOnly ? null : await embedQuery(question)
   if (qv) {
     const near = []
     for (const c of index.chunks) {
@@ -1357,6 +1358,7 @@ export function recordFeedback({ id, rating, key }) {
 const DEGRADED_INTRO = {
   provider: "Zayden is answering from the docs only right now: Zayden's writing service is not answering, so this is not a written answer. These are the closest passages from our docs (no generated text):",
   busy: "Zayden is answering from the docs only right now: Zayden is very busy, so this is not a written answer. These are the closest passages from our docs (no generated text):",
+  docs: 'These are the closest passages from our docs, not a written answer:',
   cap: "Zayden is answering from the docs only right now: Zayden has answered as many questions as it can today, so this is not a written answer. These are the closest passages from our docs (no generated text):",
 }
 const excerpt = (t, n = 260) => {
@@ -1381,8 +1383,9 @@ async function degradedAnswer({ q, id, who, t0, why, history, error = null }) {
   try {
     const hist = sanitiseHistory(history)
     const lastUser = [...hist].reverse().find((h) => h.role === 'user')?.content ?? ''
-    let r = await retrieve(q, { k: 4 })
-    if (r.results.length < 2 && lastUser) r = await retrieve(`${q} ${lastUser}`, { k: 4 })
+    const opt = { k: 4, keywordOnly: why === 'docs' }
+    let r = await retrieve(q, opt)
+    if (r.results.length < 2 && lastUser) r = await retrieve(`${q} ${lastUser}`, opt)
     const d = degradedText(r.results, why)
     writeLog({ id, channel: who.channel, who: hashId(who.key), question: q, answerChars: d.answer.length, answered: false, degraded: why, citations: d.citations.map((c) => c.url), usedTools: [], retrieval: r.mode, latencyMs: Date.now() - t0, tokens: null, model: null, ...(error ? { error: String(error.message).slice(0, 120) } : {}) })
     rememberAnswer(id, { question: q, who: hashId(who.key), channel: who.channel })
@@ -1399,8 +1402,10 @@ async function degradedAnswer({ q, id, who, t0, why, history, error = null }) {
  * `ctx` the signed-in session ({ user, workspace, role }) or null.
  * Returns { ok: true, id, ...answer } or { ok: false, status, error, retryAfter? }.
  */
-export async function ask({ question, history, who, onStage, ctx = null, holders = null }) {
-  if (!askConfigured()) return { ok: false, status: 503, error: 'Ask is not available yet.', configured: false }
+/* docsOnly (the site's chat when Zayden's service refuses or is down): docs passages, no model and no embedding call, so it
+   works without a model key. */
+export async function ask({ question, history, who, onStage, ctx = null, holders = null, docsOnly = false }) {
+  if (!docsOnly && !askConfigured()) return { ok: false, status: 503, error: 'Ask is not available yet.', configured: false }
   const qRaw = typeof question === 'string' ? question.replace(/\s+/g, ' ').trim() : ''
   if (!qRaw) return { ok: false, status: 400, error: 'Ask a question.' }
   if (qRaw.length > MAX_QUESTION) return { ok: false, status: 400, error: `A question can be at most ${MAX_QUESTION} characters.` }
@@ -1408,9 +1413,13 @@ export async function ask({ question, history, who, onStage, ctx = null, holders
   const scrubbed = scrubForModel(qRaw)
   if (scrubbed.blocked) return { ok: false, status: 400, error: 'That looks like a private key or recovery phrase. Never share one with anyone, including Zayden. Remove it and ask again.' }
   const q = scrubbed.text
-  const gate = takeAllowance(`${who.channel}:${who.key}`, who)
   const t0 = Date.now()
   const id = `a_${crypto.randomBytes(12).toString('base64url')}`
+  if (docsOnly) {
+    const own = takeAllowance(`degraded:${who.channel}:${who.key}`, { perMin: 20, perDay: 200, noCap: true })
+    return own.ok ? degradedAnswer({ q, id, who, t0, why: 'docs', history }) : own
+  }
+  const gate = takeAllowance(`${who.channel}:${who.key}`, who)
   if (!gate.ok) {
     // The service-wide cap: docs passages, no model call, with its own small per-visitor allowance.
     if (gate.code !== 'cap') return gate
@@ -1510,18 +1519,19 @@ export async function handleAsk(req, res, url) {
   if (p !== '/api/ask') return false
   if (req.method !== 'POST') return json(res, 405, { error: 'POST only' }, { Allow: 'POST' }), true
   if (req.headers['x-requested-with'] !== 'gully') return json(res, 403, { error: 'Cross-site request refused.' }), true
-  if (!askConfigured()) return json(res, 503, { error: 'Ask is not available yet.', configured: false }), true
   const body = await readBody(req, MAX_BODY)
   if (body.tooLarge) return json(res, 413, { error: `The request is larger than ${MAX_BODY / 1024} KB.` }), true
   if (body.bad || !body.value || typeof body.value !== 'object') return json(res, 400, { error: 'Send JSON: { question, history? }.' }), true
+  const docsOnly = body.value.docsOnly === true
+  if (!docsOnly && !askConfigured()) return json(res, 503, { error: 'Ask is not available yet.', configured: false }), true
   const { sessionContext } = await import('./developer.mjs')
   const { isAppHost } = await import('./hosts.mjs')
   const ctx = sessionContext(req)
   const channel = isAppHost(String(req.headers.host ?? '').toLowerCase()) ? 'app' : 'web'
   const who = { channel, key: rateKey(clientIp(req)), perMin: envInt('ASK_IP_PER_MIN', 6), perDay: envInt('ASK_IP_PER_DAY', 60) }
   const stream = String(req.headers.accept ?? '').includes('text/event-stream')
-  if (!stream) {
-    const r = await ask({ question: body.value.question, history: body.value.history, who, ctx, holders: body.value.holders ?? null })
+  if (!stream || docsOnly) {
+    const r = await ask({ question: body.value.question, history: body.value.history, who, ctx, holders: body.value.holders ?? null, docsOnly })
     if (!r.ok) return json(res, r.status, { error: r.error, ...(r.code ? { code: r.code } : {}), ...(r.configured === false ? { configured: false } : {}) }, r.retryAfter ? { 'Retry-After': String(r.retryAfter) } : {}), true
     return json(res, 200, { ...publicAnswer(r), signedIn: !!ctx }, { 'Cache-Control': 'no-store', ...(r.degraded ? { 'X-Ask-Degraded': r.degraded } : {}) }), true
   }
@@ -1720,10 +1730,11 @@ const EVAL_FILE = () => path.join(dataDir(), 'ask-eval.jsonl')
 export function dataFlow() {
   return {
     owned: false,
-    note: 'Zayden is not a model we train or host. It is software we wrote around third-party model providers: they receive the text listed below, and nothing else.',
+    note: 'On gullylabs.xyz and in the app, your browser sends the question to our own Zayden service (api.askzayden.xyz). /ask in Telegram, the public API and Explain on a Holder Map are answered by this server instead. Neither is a model we train or host: the providers below receive the text listed, and nothing else.',
     providers: [
-      { name: 'DeepInfra (United States), through our own Zayden service', purpose: 'writes the answer (and, for the team, content drafts)', model: askModel(), active: askConfigured(), sends: 'your question, the last few messages of that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool\'s result. Only for a signed-in user, and only when they ask about their own store, usage or alerts, that read-only data of their own workspace. No wallet address or email is sent unless that tool result contains it.' },
-      { name: 'Voyage AI', purpose: 'semantic search: turns text into vectors to find the nearest passages', model: null, active: embedConfigured(), sends: 'the question text, and our public docs passages when the index is built. No account data.' },
+      { name: 'DeepInfra (United States), through our own Zayden service: the chat', purpose: 'writes the answers of the chat on gullylabs.xyz and in the app', model: null, active: true, sends: 'your question, the last few messages of that conversation and the matching passages of our public docs. No name, account or IP address. Our Zayden service does not store the question or the answer.' },
+      { name: 'DeepInfra (United States), through our own Zayden service: this server', purpose: 'writes the answers for /ask in Telegram, the public API and Explain on a Holder Map (and, for the team, content drafts)', model: askModel(), active: askConfigured(), sends: 'your question, the last few messages of that conversation (each trimmed), the matching passages of our public docs and, when a live tool is used, that tool\'s result. Only for a signed-in user, and only when they ask about their own store, usage or alerts, that read-only data of their own workspace. No wallet address or email is sent unless that tool result contains it.' },
+      { name: 'Voyage AI', purpose: 'semantic search for /ask in Telegram, the public API and Explain on a Holder Map: turns text into vectors to find the nearest passages', model: null, active: embedConfigured(), sends: 'the question text, and our public docs passages when the index is built. No account data.' },
     ],
     retention: { logDays: LOG_KEEP_DAYS, logHolds: 'the question, the length of the answer (not the answer), the sources and live tools used, whether you were signed in, latency and token counts, and a salted hash of your IP address or Telegram chat id', ratingsHold: 'the rating, the question and the same hash; a thumbs-down also keeps the answer text and its sources so we can fix the docs', rawIp: false },
     deletion: { how: 'Send the contact form at https://gullylabs.xyz/services and say which question you want removed (the time you asked and the question text are enough); we delete it from the log and the ratings.', url: 'https://gullylabs.xyz/services' },

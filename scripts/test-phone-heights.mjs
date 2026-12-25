@@ -28,6 +28,8 @@ async function open(p, { width = 390, theme = 'dark', tracker = (d) => d } = {})
   const small = width < 700
   const ctx = await env.browser.newContext({ viewport: { width, height: small ? 844 : 900 }, isMobile: small, hasTouch: small, reducedMotion: 'reduce' })
   await ctx.route((u) => u.origin !== new URL(env.base).origin, (r) => r.abort())
+  // Zayden's own service, which the chat reads from the browser: up, with its limits (no question is asked in this file).
+  await ctx.route('https://api.askzayden.xyz/v1/status', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { state: 'up', ask: { ready: true, chunks: 1685, builtAt: '2026-12-25T15:12:58.981Z' }, free: { noAccountTotal: 3, accountPerDay: 20 } } }))
   await ctx.route(`${env.base}/api/tracker`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(tracker(H.trackerFixture())) }))
   await ctx.addInitScript((t) => localStorage.setItem('gl-theme', t), theme)
   const page = await ctx.newPage()

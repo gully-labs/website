@@ -17,7 +17,7 @@ import { track } from '../../lib/track'
    Lazy-loaded everywhere: neither the landing nor the docs pages pay for it until it is opened. */
 
 const MAX = 500
-const STARTERS = ['How much do you charge?', 'What chains can I pay on?', 'Is my store paused?', 'What is the L3?', 'Do you track me?', 'How do Telegram gap alerts work?']
+const STARTERS = ['How much do you charge?', 'What chains can I pay on?', 'What is the L3?', 'Do you track me?', 'How do Telegram gap alerts work?']
 
 const STAGE: Record<string, string> = {
   searching: 'Searching the docs and the site…',
@@ -67,6 +67,32 @@ function DownNotice() {
     <span>
       Zayden cannot answer here right now. It answers the same questions on <ZaydenChatLink />.
     </span>
+  )
+}
+/** Why there is no written answer, in plain words. `free`: the service's own limits, when its status was read. */
+function NoAnswerNote({ why, free }: { why: string; free: { noAccount: number; accountPerDay: number } | null }) {
+  if (why === 'signin')
+    return (
+      <>
+        You have used your {free ? `${free.noAccount} ` : ''}free answers. Sign in on <ZaydenChatLink /> (free) to keep asking{free ? `, up to ${free.accountPerDay} a day` : ''}. These are the closest passages from our docs.
+      </>
+    )
+  if (why === 'offline')
+    return (
+      <>
+        Zayden is not connected right now. Check your connection, or ask on <ZaydenChatLink />. These are the closest passages from our docs.
+      </>
+    )
+  if (why === 'busy')
+    return (
+      <>
+        Zayden is very busy right now. Try again in a minute, or ask on <ZaydenChatLink />. These are the closest passages from our docs.
+      </>
+    )
+  return (
+    <>
+      Zayden cannot answer here right now. Ask on <ZaydenChatLink />, or read the closest passages from our docs below.
+    </>
   )
 }
 
@@ -359,11 +385,11 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
               <p role="status" className="m-0 flex items-start gap-3 rounded-card border border-gold-line bg-surface px-4 py-3 text-[15px] leading-[1.6] text-ink" data-testid="ask-unavailable">
                 <Clock size={16} aria-hidden className="mt-[4px] flex-none text-gold" />
                 <span>
-                  Zayden cannot answer here right now. Ask on <ZaydenChatLink />, or pick a question below to see the matching pages from our docs.
+                  {status.connected === false ? 'Zayden is not connected right now.' : 'Zayden cannot answer here right now.'} Ask on <ZaydenChatLink />, or pick a question below to see the matching pages from our docs.
                 </span>
               </p>
             ) : (
-              <p className="m-0 text-[15px] leading-[1.5] text-ink-2">Hi, I'm Zayden. I answer from the Gully Labs docs and live data, with sources. I'm an AI, so check anything important.</p>
+              <p className="m-0 text-[15px] leading-[1.5] text-ink-2">Hi, I'm Zayden. I answer from our public docs, with sources. I'm an AI, so check anything important.</p>
             )}
             <span id={`${ids}-starters`} className="font-mono text-[11px] tracking-[1px] text-faint">
               {down ? 'SEE WHAT OUR DOCS SAY' : 'TRY ONE OF THESE'}
@@ -382,13 +408,13 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
         <div role="log" aria-live="polite" aria-relevant="additions" aria-label="Answers" className="flex flex-col gap-6">
           {log.map((e, i) => (
             <article key={e.id} ref={i === log.length - 1 ? lastRef : undefined} aria-label={`Question: ${e.q}`} className="flex flex-col gap-3">
-              <p className="m-0 self-end rounded-card rounded-br-btn border border-line-strong bg-surface-hover px-4 py-2 text-[15px] text-ink">{e.q}</p>
+              <p className="m-0 max-w-full self-end rounded-card rounded-br-btn border border-line-strong bg-surface-hover px-4 py-2 text-[15px] text-ink [overflow-wrap:anywhere]">{e.q}</p>
               {e.a ? (
                 <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
                   <span className="font-mono text-[11px] tracking-[1px] text-faint">{e.a.degraded ? 'FROM OUR DOCS' : 'ZAYDEN'}</span>
                   {e.a.degraded && (
                     <p role="note" data-testid="ask-degraded" className="m-0 rounded-input border border-gold-line px-3 py-2 text-[13px] text-gold">
-                      Zayden is answering from the docs only right now. Not a written answer: {e.a.degraded === 'cap' ? 'Zayden has reached its limit for today' : e.a.degraded === 'busy' ? 'Zayden is very busy' : 'the writing service is not answering'}, so these are the closest passages from our docs.
+                      <NoAnswerNote why={e.a.degraded} free={status.free ?? null} />
                     </p>
                   )}
                   <AnswerText text={e.a.answer} cites={e.a.citations} live={e.a.live ?? []} />
@@ -398,6 +424,11 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
                   {e.a.usedTools.length > 0 && <span className="font-mono text-[11px] text-faint">Read for this answer: {[...new Set(e.a.usedTools.map((t) => TOOL_LABEL[t] ?? t))].join(', ')}</span>}
                   <Actions actions={e.a.actions ?? []} />
                   <Sources cites={e.a.citations} live={e.a.live ?? []} />
+                  {typeof e.a.freeLeft === 'number' && (
+                    <p data-testid="ask-free-left" className="m-0 font-mono text-[11px] leading-[1.5] text-faint">
+                      {e.a.freeLeft === 0 ? 'That was your last free answer here.' : `${e.a.freeLeft} free ${e.a.freeLeft === 1 ? 'answer' : 'answers'} left here.`} With a free account on <ZaydenChatLink />{status.free ? ` you get ${status.free.accountPerDay} a day` : ' you get more'}.
+                    </p>
+                  )}
                   {e.a.id && (
                     <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3" role="group" aria-label="Rate this answer">
                       <span className="font-mono text-[11px] text-faint">{e.rating ? 'Thanks: this helps us decide which docs to write.' : 'Was this useful?'}</span>
@@ -484,7 +515,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
         </div>
         <div id={`${ids}-hint`} className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-faint">
           <span className="min-w-0 flex-1 basis-[240px] leading-[1.5]">
-            <Sparkles size={12} aria-hidden className="mr-1 inline align-[-1px] text-gold" /> Answers from the Gully Labs docs, site and live data, with sources. Information only, not advice. Questions are kept 90 days (<a href={isLocalHost() ? '/privacy#s4' : `${SITE_URL}/privacy#s4`} {...linkProps(isLocalHost() ? '/privacy' : `${SITE_URL}/privacy`)} className="relative inline-flex min-h-11 items-center underline underline-offset-2 hover:text-gold">privacy</a>).
+            <Sparkles size={12} aria-hidden className="mr-1 inline align-[-1px] text-gold" /> Answers from our public docs, with sources. Information only, not advice. Your question goes to our Zayden service. <a href={isLocalHost() ? '/privacy#s4' : `${SITE_URL}/privacy#s4`} {...linkProps(isLocalHost() ? '/privacy' : `${SITE_URL}/privacy`)} className="relative inline-flex min-h-11 items-center underline underline-offset-2 hover:text-gold">Privacy</a>
           </span>
           <span className={tooLong ? 'text-error' : undefined}>
             {q.length}/{MAX}
