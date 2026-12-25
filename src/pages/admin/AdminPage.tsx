@@ -30,6 +30,7 @@ import { useAdminSection } from './useAdminSection'
 import { pillCls } from './ui'
 import { sectionCls } from './adminSections'
 import { HealthCard } from './HealthCard'
+import { NeedsYou, type Need } from './NeedsYou'
 import { AlertsAdmin, ChainKitAdmin, WorkspacesAdmin } from './OpsAdmin'
 import { ChainsWaitlist } from './ChainsWaitlist'
 import { ChainOrdersAdmin } from './ChainOrdersAdmin'
@@ -49,6 +50,7 @@ const IntegrationsAdmin = lazy(() => import('./IntegrationsAdmin'))
 
 interface Overview {
   generatedAt: string
+  needs?: Need[]
   tracker: {
     cacheAgeSeconds: number | null
     lastSnapshot: string | null
@@ -919,6 +921,7 @@ export function AdminPage() {
         ) : (
           <>
             <Sec id="overview" at={sec}>
+            <NeedsYou items={o.needs} />
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,170px),1fr))] gap-px overflow-hidden rounded-card border border-line bg-line">
               <Tile k="API REQUESTS TODAY" v={((o.api.days.at(-1)?.anonymous ?? 0) + (o.api.days.at(-1)?.keyed ?? 0)).toLocaleString('en-US')} note={`${o.api.days.at(-1)?.limited ?? 0} rate-limited`} />
               <Tile k="ACCOUNTS" v={String(o.developers.accounts ?? 0)} note={`wallets · ${o.developers.liveKeys} live keys${o.developers.pending ? ` · ${o.developers.pending} legacy pending` : ''}`} tone={o.developers.pending ? '#6f8ddf' : undefined} />
