@@ -14,7 +14,7 @@ import { GullyAiLogo, GullyAiScope } from '../../brand/GullyAiBrand'
 import { PRODUCT_BRANDS } from '../../brand/products'
 
 /* /ask on the main site: Zayden on its own page, with what it can read beside it: the size of its
-   index (GET /api/ask/status) and the tracker's widest gaps right now, live, which it can also quote.
+   index (Zayden's /v1/status) and, from the tracker, the widest gaps right now.
    Lazy route; the landing never loads it. */
 
 function useStatus() {
@@ -45,7 +45,7 @@ export function AskPage() {
               <h1 className={h1}>
                 Ask Zayden about <span className="text-gold">Gully Labs</span>
               </h1>
-              <p className="m-0 max-w-[620px] text-[17px] leading-[1.6] text-muted">The tracker, its API and widget, plans and alerts, Gully Analytics, Gully Pay, Chain Kit, Morion, Gully Core, kre8, Oriden, Railhaus, Gully IPFS, Swoop Ads and our other projects. Answers come from our public docs and site, with the sources linked, and live figures where they matter.</p>
+              <p className="m-0 max-w-[620px] text-[17px] leading-[1.6] text-muted">The tracker, its API and widget, plans and alerts, Gully Analytics, Gully Pay, Chain Kit, Morion, Gully Core, kre8, Oriden, Railhaus, Gully IPFS, Swoop Ads and our other projects. Answers come from our public docs, with the sources linked.</p>
             </header>
             <AskPanel variant="page" />
           </div>
@@ -63,7 +63,7 @@ export function AskPage() {
                 ) : (
                   <span className="font-display text-[22px] leading-none font-bold text-dim">not tracked yet</span>
                 )}
-                <span className="text-[12px] text-muted">passages from our public docs, the site and the changelog</span>
+                <span className="text-[12px] text-muted">passages from our public docs</span>
               </span>
               <a href="https://docs.gullylabs.xyz/gully-ai#knows" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[13px] text-gold hover:text-gold-hover">
                 See every source, product by product
@@ -83,7 +83,7 @@ export function AskPage() {
               <LiveBreathe depth={0.82} className="min-h-[222px]">
                 <LiveTopGaps count={8} />
               </LiveBreathe>
-              <span className="text-[12px] leading-[1.5] text-muted">Zayden reads these live when you ask about a stock. Press a bar to open its page.</span>
+              <span className="text-[12px] leading-[1.5] text-muted">Live from the stock tracker. Press a bar to open its page.</span>
               <div className="flex flex-wrap gap-x-4">
                 <Link to="/tracker" className="inline-flex min-h-11 items-center gap-1 text-[13px] text-gold hover:text-gold-hover">
                   <Activity aria-hidden size={14} /> Stock tracker

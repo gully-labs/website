@@ -17,7 +17,7 @@ import { track } from '../../lib/track'
    Lazy-loaded everywhere: neither the landing nor the docs pages pay for it until it is opened. */
 
 const MAX = 500
-const STARTERS = ['How much do you charge?', 'What chains can I pay on?', 'Is my store paused?', 'What is the L3?', 'Do you track me?', 'How do Telegram gap alerts work?']
+const STARTERS = ['How much do you charge?', 'What chains can I pay on?', 'What is the L3?', 'Do you track me?', 'How do Telegram gap alerts work?']
 
 const STAGE: Record<string, string> = {
   searching: 'Searching the docs and the site…',
@@ -363,7 +363,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
                 </span>
               </p>
             ) : (
-              <p className="m-0 text-[15px] leading-[1.5] text-ink-2">Hi, I'm Zayden. I answer from the Gully Labs docs and live data, with sources. I'm an AI, so check anything important.</p>
+              <p className="m-0 text-[15px] leading-[1.5] text-ink-2">Hi, I'm Zayden. I answer from our public docs, with sources. I'm an AI, so check anything important.</p>
             )}
             <span id={`${ids}-starters`} className="font-mono text-[11px] tracking-[1px] text-faint">
               {down ? 'SEE WHAT OUR DOCS SAY' : 'TRY ONE OF THESE'}
@@ -382,13 +382,17 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
         <div role="log" aria-live="polite" aria-relevant="additions" aria-label="Answers" className="flex flex-col gap-6">
           {log.map((e, i) => (
             <article key={e.id} ref={i === log.length - 1 ? lastRef : undefined} aria-label={`Question: ${e.q}`} className="flex flex-col gap-3">
-              <p className="m-0 self-end rounded-card rounded-br-btn border border-line-strong bg-surface-hover px-4 py-2 text-[15px] text-ink">{e.q}</p>
+              <p className="m-0 max-w-full self-end rounded-card rounded-br-btn border border-line-strong bg-surface-hover px-4 py-2 text-[15px] text-ink [overflow-wrap:anywhere]">{e.q}</p>
               {e.a ? (
                 <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
                   <span className="font-mono text-[11px] tracking-[1px] text-faint">{e.a.degraded ? 'FROM OUR DOCS' : 'ZAYDEN'}</span>
                   {e.a.degraded && (
                     <p role="note" data-testid="ask-degraded" className="m-0 rounded-input border border-gold-line px-3 py-2 text-[13px] text-gold">
-                      Zayden is answering from the docs only right now. Not a written answer: {e.a.degraded === 'cap' ? 'Zayden has reached its limit for today' : e.a.degraded === 'busy' ? 'Zayden is very busy' : 'the writing service is not answering'}, so these are the closest passages from our docs.
+                      {e.a.degraded === 'signin' ? (
+                        <>You have used your free answers. Sign in on <ZaydenChatLink /> to keep asking. These are the closest passages from our docs.</>
+                      ) : (
+                        <>Zayden cannot answer here right now. Ask on <ZaydenChatLink />, or read the closest passages from our docs below.</>
+                      )}
                     </p>
                   )}
                   <AnswerText text={e.a.answer} cites={e.a.citations} live={e.a.live ?? []} />
@@ -484,7 +488,7 @@ export function AskPanel({ variant = 'page', autoFocus = false }: { variant?: 'p
         </div>
         <div id={`${ids}-hint`} className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-faint">
           <span className="min-w-0 flex-1 basis-[240px] leading-[1.5]">
-            <Sparkles size={12} aria-hidden className="mr-1 inline align-[-1px] text-gold" /> Answers from the Gully Labs docs, site and live data, with sources. Information only, not advice. Questions are kept 90 days (<a href={isLocalHost() ? '/privacy#s4' : `${SITE_URL}/privacy#s4`} {...linkProps(isLocalHost() ? '/privacy' : `${SITE_URL}/privacy`)} className="relative inline-flex min-h-11 items-center underline underline-offset-2 hover:text-gold">privacy</a>).
+            <Sparkles size={12} aria-hidden className="mr-1 inline align-[-1px] text-gold" /> Answers from our public docs, with sources. Information only, not advice. Your question goes to our Zayden service. <a href={isLocalHost() ? '/privacy#s4' : `${SITE_URL}/privacy#s4`} {...linkProps(isLocalHost() ? '/privacy' : `${SITE_URL}/privacy`)} className="relative inline-flex min-h-11 items-center underline underline-offset-2 hover:text-gold">Privacy</a>
           </span>
           <span className={tooLong ? 'text-error' : undefined}>
             {q.length}/{MAX}

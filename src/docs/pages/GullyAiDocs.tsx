@@ -31,11 +31,14 @@ export function GullyAiDocs() {
       eyebrow="PRODUCTS · ZAYDEN"
       title="Zayden"
       description="How Zayden answers questions about Gully Labs: its sources and citations, the live tools it reads, where it runs (site, docs, app, Telegram), its limits and what it logs."
-      lead="An assistant that answers questions about Gully Labs from our own docs and live data, cites where every fact came from, and says “I don’t know” when it does not."
+      lead="An assistant that answers questions about Gully Labs from our own docs, cites where every fact came from, and says so when the docs do not cover it."
       sections={sections}
     >
       <Section id="what" title="What it answers">
-        <GullyAiBanner>Answers from our own docs and live data, with every source linked.</GullyAiBanner>
+        <GullyAiBanner>Answers from our own docs, with every source linked.</GullyAiBanner>
+        <P>
+          The chat on gullylabs.xyz and in the app asks our Zayden service, the same one as <Ext href="https://askzayden.xyz/chat">askzayden.xyz</Ext>. <C>/ask</C> in Telegram, the public API and Explain on a Holder Map are answered by this site’s own server; the live tools and limits marked below belong to those.
+        </P>
         <P>
           Zayden answers questions about Gully Labs and its products: the stock token tracker and its API, the widget, API keys, plans and alerts, the Holder Map, Gully Analytics, Tendra and merchant stores, Morion, Gully Core, kre8, Oriden, Railhaus, Gully IPFS,
           Morion Safe, Swoop Ads, the roadmap, the Telegram bot, privacy and the services we offer. Only public docs and pages are indexed; see <DocLink to="gully-ai" hash="knows">What Zayden knows</DocLink> for the list, product by product.
@@ -79,7 +82,7 @@ export function GullyAiDocs() {
       </Section>
 
       <Section id="tools" title="Live tools">
-        <P>For anything that changes, Zayden reads live data first, even when a page seems to cover it. At most three rounds of tool calls happen per answer.</P>
+        <P>For <C>/ask</C> in Telegram and the public API. The chat on the site and in the app answers from the docs and does not use these tools. For anything that changes, live data is read first, even when a page seems to cover it. At most three rounds of tool calls happen per answer.</P>
         <Fields
           head={['Tool', 'Who', 'What it reads']}
           rows={[
@@ -97,7 +100,7 @@ export function GullyAiDocs() {
           ]}
         />
         <Callout label="YOUR WORKSPACE ONLY">
-          The “my” tools take no workspace from the question: the workspace comes from your signed-in session in the app, never from the model. Signed out, they refuse, and the answer says to sign in to the app.
+          The “my” tools take no workspace from the question: the workspace comes from your linked wallet or signed-in session, never from the model. Without one they refuse.
         </Callout>
       </Section>
 
@@ -111,7 +114,7 @@ export function GullyAiDocs() {
               The Ask Zayden button at the bottom right of the site, the app and these docs, or the Ask Zayden row in the search (<C>Ctrl K</C>, <C>⌘K</C> on a Mac).
             </li>
             <li>
-              The app dashboard at <Ext href="https://app.gullylabs.xyz">app.gullylabs.xyz</Ext>, where a signed-in session unlocks the “my” tools for your active workspace.
+              The app dashboard at <Ext href="https://app.gullylabs.xyz">app.gullylabs.xyz</Ext>, with the same chat.
             </li>
             <li>
               The Telegram bot: <C>/ask &lt;question&gt;</C> or the Zayden button in <Ext href="https://t.me/GullyLabsBot">@GullyLabsBot</Ext>. A private chat linked to a wallet gets that wallet’s workspace; a group never does. See the{' '}
@@ -125,12 +128,13 @@ export function GullyAiDocs() {
         <Fields
           head={['Limit', 'Default', 'Notes']}
           rows={[
+            ['Chat on the site and in the app', '3 free answers, then sign in', 'Counted per browser, and at most 5 a day per network. Signed in on askzayden.xyz: 20 a day. After that, or when Zayden is down, the chat shows the closest docs passages'],
             ['Question length', '500 characters', 'Longer questions are refused with a 400'],
             ['Request body', '16 KB', 'Larger requests get a 413'],
             ['Conversation history', 'last 4 turns', 'Each turn trimmed to 600 characters'],
-            ['Per visitor', '6 a minute, 60 a day', 'Counted per IP address; a 429 says when to try again'],
+            ['Public API, per visitor', '6 a minute, 60 a day', 'Counted per IP address; a 429 says when to try again'],
             ['Per Telegram chat', '5 a minute, 60 a day', 'Counted per chat'],
-            ['Whole service', '2,000 answers a day (default)', 'Across every surface; the spending cap, set by the team. Past it, or when the answer service is down or busy, Zayden shows the closest docs passages with links and says they are not a written answer'],
+            ['Telegram and public API together', '2,000 answers a day (default)', 'Across both; the spending cap, set by the team. Past it, or when the answer service is down or busy, Zayden shows the closest docs passages with links and says they are not a written answer'],
           ]}
         />
         <P>
@@ -141,7 +145,8 @@ export function GullyAiDocs() {
       <Section id="privacy" title="Privacy and safety">
         <Details summary="Privacy and safety: the details">
           <List>
-            <li>Questions are logged for 90 days to find gaps in these docs. The log never holds a raw IP address: only a salted hash of it.</li>
+            <li>Chat on the site and in the app: our Zayden service does not store the question or the answer. To count free answers it keeps a salted hash of a random browser id and of your IP address.</li>
+            <li>Telegram, the public API, and chat questions that got docs passages instead of an answer are logged for 90 days to find gaps in these docs. The log never holds a raw IP address: only a salted hash of it.</li>
             <li>A thumbs up or down keeps the answer id, the rating, the question and the same hash, also for 90 days. A thumbs down also keeps the answer text and its sources, so we can fix the docs.</li>
             <li>Zayden is not a model we train or host: the question and the matching passages go to third-party providers, named under “Where your question goes”.</li>
             <li>
