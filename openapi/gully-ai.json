@@ -105,12 +105,13 @@
                 }
               },
               "X-Ask-Degraded": {
-                "description": "Present only on a docs-passages answer (not sent on a stream): busy, cap, provider.",
+                "description": "Present only on a docs-passages answer (not sent on a stream): busy, cap, docs, provider.",
                 "schema": {
                   "type": "string",
                   "enum": [
                     "busy",
                     "cap",
+                    "docs",
                     "provider"
                   ]
                 }
@@ -943,6 +944,10 @@
               }
             }
           },
+          "docsOnly": {
+            "type": "boolean",
+            "description": "Optional: true returns the closest docs passages only. Keyword search on this server; no text is generated and no outside model provider receives the question."
+          },
           "holders": {
             "type": [
               "object",
@@ -1050,9 +1055,10 @@
             "enum": [
               "busy",
               "cap",
+              "docs",
               "provider"
             ],
-            "description": "Present only when the answer is docs passages with no generated text: the service-wide daily limit was reached (cap), too many answers were being written (busy), or the writing service did not answer (provider)."
+            "description": "Present only when the answer is docs passages with no generated text: the service-wide daily limit was reached (cap), too many answers were being written (busy), the writing service did not answer (provider), or the request asked for passages only (docs)."
           },
           "signedIn": {
             "type": "boolean",
