@@ -11,8 +11,8 @@ export interface Need {
 /** What only the owner can do, each with the page where it is done (server/owner-needs.mjs). First on the Overview. */
 export function NeedsYou({ items }: { items?: Need[] }) {
   return (
-    <section aria-labelledby="needs-you" className="flex min-w-0 flex-col gap-3 rounded-card border border-line bg-surface p-5">
-      <h2 id="needs-you" className="m-0 font-display text-[18px] font-bold">Needs you</h2>
+    <section aria-labelledby="needs-you" className="flex min-w-0 flex-col gap-3 rounded-card border border-line bg-surface p-6">
+      <h2 id="needs-you" className="m-0 font-display text-[22px] font-bold uppercase">Needs you</h2>
       {!items ? (
         <p className="m-0 text-[14px] text-muted">Not read.</p>
       ) : items.length === 0 ? (
