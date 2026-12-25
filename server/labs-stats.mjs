@@ -7,7 +7,7 @@
 //   - a figure is shown only when its reconciliation check passes; a failed check holds the figure back
 //     (state 'held', with the reason), it never shows a number nobody can stand behind;
 //   - a source that cannot be read is 'error' and one that answers with old data is 'stale' (with its age): neither is
-//     ever shown as zero, and both raise an admin alert (watchdog below);
+//     ever shown as zero, and both show on the admin Health card (watchdog below);
 //   - a product with nothing measurable yet is 'soon': the page says Soon, never 0;
 //   - testnet figures never enter a money total; money is USD only, a token without a price is never valued.
 //
@@ -30,7 +30,7 @@
 //   Products with no public figures yet are listed with their status, never with zeros.
 
 import fs from 'node:fs'
-import { notifyAdminAlert } from './intake-notify.mjs'
+import { reportFigures } from './owner-line.mjs'
 import { readStats } from './stats.mjs'
 import { tendraBoardProducts } from './tendra-brand.mjs'
 import { historyStore, range, dailySum, bucketAvg } from './labs-history.mjs'
@@ -498,7 +498,7 @@ function venue(raw, id, now) {
   const v30 = vol.length >= 2 ? +sum(last30(vol).map((x) => x.v)).toFixed(2) : null
   const vCheck = { ok: v30 !== null && near(sum((v.daily ?? []).slice(-30).map((x) => x.v)), v30, 0.05), detail: '30 d volume = sum of the daily series' }
   const figures = [fig('volume30d', '30 d volume', v30, 'usd', '30 d', src('volume'), vCheck), fig('tvl', 'Value locked', num(v.tvlUsd), 'usd', 'now', src('tvl'), tvlCheck)]
-  if (num(v.volumeAllUsd) !== null) figures.push(fig('volumeAll', 'All-time volume', num(v.volumeAllUsd), 'usd', v.volumeAllSince ? `since ${v.volumeAllSince.slice(0, 10)}` : 'all time', src('volume'), { ok: num(v.volumeAllUsd) + 0.05 >= sum(finished.map((x) => x.v)), detail: 'all-time volume is at least the sum of the finished days (UTC)' }))
+  if (num(v.volumeAllUsd) !== null) figures.push(fig('volumeAll', 'All-time volume', num(v.volumeAllUsd), 'usd', v.volumeAllSince ? `since ${v.volumeAllSince.slice(0, 10)}${v.onchain?.live ? `, on ${v.onchain.chains.map((c) => c.name).join(', ')}` : ''}` : 'all time', src('volume'), { ok: num(v.volumeAllUsd) + 0.05 >= sum(finished.map((x) => x.v)), detail: 'all-time volume is at least the sum of the finished days (UTC)' }))
   if (fees.length) {
     const f30 = +sum(last30(fees).map((x) => x.v)).toFixed(2)
     figures.push(fig('fees30d', 'Fees', f30, 'usd', '30 d', src('fees'), { ok: num(v.feesAllUsd) === null || f30 <= num(v.feesAllUsd) + 0.05, detail: '30 d fees never exceed all-time fees' }))
@@ -772,24 +772,18 @@ export async function handleLabsStats(req, res, url, send) {
 
 /* ------------------------------------------------------------------------------------------- watchdog --- */
 
-const alerted = new Map() // product -> { day, sig }
-export async function labsWatchdogTick({ now = Date.now(), doc, notify = notifyAdminAlert } = {}) {
+let lastCheck = null // { at, issues }
+/** One pass over the board. Sends nothing: the admin Health card shows the verdict, and what lasts an hour is part of the
+    one figures line in the owner's daily summary (owner-line.mjs). */
+export async function labsWatchdogTick({ now = Date.now(), doc } = {}) {
   const d = doc ?? (await labsStats({ fresh: true }))
-  const day = new Date(now).toISOString().slice(0, 10)
-  const sent = []
-  for (const product of [...new Set(d.issues.map((i) => i.product))]) {
-    const mine = d.issues.filter((i) => i.product === product)
-    const sig = mine.map((i) => `${i.kind}: ${i.detail}`).join(' | ')
-    const prev = alerted.get(product)
-    if (prev && prev.day === day && prev.sig === sig) continue
-    const r = await notify({ emoji: '📉', title: `Gully Labs stats board: ${product}`, fields: [['Problem', sig], ['Effect', 'the figure is held back or marked stale on gullylabs.xyz, never shown as zero']], adminUrl: 'https://admin.gullylabs.xyz/#health' })
-    if (r?.sent) {
-      alerted.set(product, { day, sig })
-      sent.push(product)
-    }
-  }
-  return { issues: d.issues, sent }
+  lastCheck = { at: new Date(now).toISOString(), issues: d.issues }
+  reportFigures('board', d.issues.map((i) => META[i.product]?.name ?? i.product), now)
+  return { issues: d.issues }
 }
+
+/** For the admin Health card: the latest verdict, or { at: null } before the first pass. */
+export const labsWatchdogHealth = () => lastCheck ?? { at: null, issues: [] }
 
 let timer = null
 export function startLabsStatsWatchdog(everyMs = 15 * 60_000) {

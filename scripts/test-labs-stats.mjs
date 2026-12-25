@@ -4,7 +4,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { collect, shapeDoc, labsWatchdogTick, SOURCES, decodeSymbol, withRanges, rhHourly, derivedEvents, zaydenApiPrice, usdPrice } from '../server/labs-stats.mjs'
+import { collect, shapeDoc, labsWatchdogHealth, labsWatchdogTick, SOURCES, decodeSymbol, withRanges, rhHourly, derivedEvents, zaydenApiPrice, usdPrice } from '../server/labs-stats.mjs'
 import { historyStore, range } from '../server/labs-history.mjs'
 
 const dir = new URL('./fixtures/labs-stats/', import.meta.url)
@@ -187,15 +187,11 @@ test('collect: a source that throws becomes __error; chain check reads receipts'
   assert.ok(r.rhChain.every((x) => x.ok))
 })
 
-test('watchdog: one alert per product per day per problem', async () => {
+test('watchdog: the verdict goes to the Health card, nothing is sent', async () => {
   const d = shapeDoc(raw(), NOW)
-  const sent = []
-  const notify = async (m) => (sent.push(m.title), { sent: true })
-  await labsWatchdogTick({ now: NOW, doc: d, notify })
-  const n = sent.length
-  assert.ok(n > 0)
-  await labsWatchdogTick({ now: NOW, doc: d, notify })
-  assert.equal(sent.length, n)
+  assert.ok(d.issues.length > 0)
+  await labsWatchdogTick({ now: NOW, doc: d })
+  assert.deepEqual(labsWatchdogHealth().issues, d.issues)
 })
 
 test('Gully Core: feed trades must add up to the 24 h volume (rolling window vs hourly buckets)', () => {
