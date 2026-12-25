@@ -153,7 +153,7 @@ function inline(text: string, cites: Citation[], key: string, live: LiveCite[] =
       const c = cites.find((x) => x.n === Number(m![2]))
       out.push(
         c ? (
-          <a key={k} href={c.url} {...linkProps(c.url)} title={c.title} className="mx-[1px] inline-flex min-w-[20px] items-center justify-center rounded-btn border border-gold-line px-[4px] align-[2px] font-mono text-[11px] leading-[16px] text-gold no-underline hover:bg-gold hover:text-bg">
+          <a key={k} href={c.url} {...linkProps(c.url)} title={c.title} className="mx-[1px] inline rounded-btn border border-gold-line px-[4px] align-[2px] font-mono text-[11px] leading-[16px] text-gold no-underline hover:bg-gold hover:text-bg">
             {c.n}
           </a>
         ) : null,
@@ -217,8 +217,8 @@ function Sources({ cites, live }: { cites: Citation[]; live: LiveCite[] }) {
             <a href={l.url} {...linkProps(l.url)} className="group flex min-h-11 items-center gap-3 rounded-btn border border-line px-3 py-2 text-ink no-underline transition-colors hover:border-success-line hover:bg-surface-hover">
               <span className="grid h-6 shrink-0 place-items-center rounded-[5px] border border-success-line px-1 font-mono text-[11px] text-green">LIVE</span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-[14px]">{l.label}</span>
-                <span className="truncate font-mono text-[11px] text-faint">
+                <span className="text-[14px] [overflow-wrap:anywhere]">{l.label}</span>
+                <span className="font-mono text-[11px] text-faint [overflow-wrap:anywhere]">
                   {asOfLabel(l.asOf) ? `as of ${asOfLabel(l.asOf)} · ` : ''}
                   {l.url.replace(/^https:\/\//, '')}
                 </span>
@@ -232,8 +232,8 @@ function Sources({ cites, live }: { cites: Citation[]; live: LiveCite[] }) {
             <a href={c.url} {...linkProps(c.url)} className="group flex min-h-11 items-center gap-3 rounded-btn border border-line px-3 py-2 text-ink no-underline transition-colors hover:border-gold-line hover:bg-surface-hover">
               <span className="grid size-6 shrink-0 place-items-center rounded-btn border border-gold-line font-mono text-[11px] text-gold">{c.n}</span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-[14px]">{c.title}</span>
-                <span className="truncate font-mono text-[11px] text-faint">
+                <span className="text-[14px] [overflow-wrap:anywhere]">{c.title}</span>
+                <span className="font-mono text-[11px] text-faint [overflow-wrap:anywhere]">
                   {c.source} · {c.url.replace(/^https:\/\//, '')}
                 </span>
               </span>
