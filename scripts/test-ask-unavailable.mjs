@@ -6,6 +6,7 @@ import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import { THEME_BOOT } from '../server/gl-tokens.mjs'
 
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist')
 if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('dist/ is missing: run npm run build first'); process.exit(1) }
@@ -18,7 +19,8 @@ const server = http.createServer((req, res) => {
   let f = path.join(DIST, path.normalize(p))
   if (!f.startsWith(DIST) || !fs.existsSync(f) || !fs.statSync(f).isFile()) f = path.join(DIST, 'index.html')
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] ?? 'application/octet-stream' })
-  res.end(fs.readFileSync(f))
+  // the real server puts the theme script in the head
+  res.end(f.endsWith('index.html') ? fs.readFileSync(f, 'utf8').replace('<head>', `<head><script>${THEME_BOOT}</script>`) : fs.readFileSync(f))
 })
 await new Promise((r) => server.listen(0, '127.0.0.1', r))
 const base = `http://127.0.0.1:${server.address().port}`
@@ -31,7 +33,7 @@ try {
   for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [1920, 1080]]) for (const theme of ['dark', 'light']) {
     provider = 'unavailable'
     const page = await browser.newPage({ viewport: { width, height }, colorScheme: theme, reducedMotion: 'reduce' })
-    await page.addInitScript((t) => { for (const k of ['gl-theme', 'gully-theme', 'theme']) localStorage.setItem(k, t) }, theme)
+    await page.addInitScript((t) => localStorage.setItem('gl-theme', t), theme)
     await page.goto(`${base}/ask`)
     const note = page.getByTestId('ask-unavailable')
     await note.first().waitFor({ timeout: 15000 })
@@ -44,6 +46,9 @@ try {
     const [n, s, box] = [await note.first().boundingBox(), await page.getByRole('group', { name: /./ }).first().boundingBox(), await page.locator('textarea').first().boundingBox()]
     check(`${at}: the notice stands above the suggestions and the box`, n && s && box && n.y < s.y && n.y < box.y, JSON.stringify({ n: n?.y, s: s?.y, box: box?.y }))
     check(`${at}: the notice is on the first screen`, n && n.y + n.height <= height, `${n && Math.round(n.y + n.height)} of ${height}`)
+    // Zayden's own block is dark in both themes (its kit); the site header follows the visitor's choice.
+    const ink = await page.locator('header button, header a').last().evaluate((e) => getComputedStyle(e.closest('header')).color.match(/\d+/g).slice(0, 3).reduce((x, y) => x + Number(y), 0) / 3)
+    check(`${at}: the site header is drawn in the ${theme} theme`, theme === 'dark' ? ink > 128 : ink < 128, `text brightness ${Math.round(ink)}`)
     if (shots) await page.screenshot({ path: path.join(shots, `ask-down-${width}-${theme}.png`) })
     await page.close()
   }
