@@ -42,12 +42,17 @@ export function createLibrary(dir) {
     const p = product(id)
     return p && { ...p, kitSource: undefined, rules: load()?.rules ?? null, builtAt: load()?.builtAt ?? null, items: p.items.map(({ source, ...i }) => i) }
   }
-  /** Banners, videos and social images for the Share kit (approved first, drafts labelled). */
+  /**
+   * Banners, videos and social images for the Share kit, dealt out one product at a time so the first cards show a mix
+   * of products (owner 2026-12-26). In each round the products with an approved file come first; drafts are labelled.
+   */
   const shareItems = (limit = 4) => {
     const lib = load()
     if (!lib) return []
+    const rank = (i) => (i.status === 'approved' ? 0 : 1)
+    const hands = lib.products.map((p) => ['banner', 'video', 'social'].flatMap((k) => p.items.filter((i) => i.kind === k).sort((a, b) => rank(a) - rank(b)).slice(0, limit).map(({ source, ...i }) => ({ ...i, product: p.id })))).filter((h) => h.length)
     const out = []
-    for (const p of lib.products) for (const k of ['banner', 'video', 'social']) out.push(...p.items.filter((i) => i.kind === k).sort((a, b) => (a.status === 'approved' ? 0 : 1) - (b.status === 'approved' ? 0 : 1)).slice(0, limit).map(({ source, ...i }) => ({ ...i, product: p.id })))
+    for (let n = 0; hands.some((h) => h[n]); n++) out.push(...hands.map((h) => h[n]).filter(Boolean).sort((a, b) => rank(a) - rank(b)))
     return out
   }
   /** Streams one listed file; video and big files answer HTTP range requests (206). */
