@@ -117,7 +117,8 @@ test('daylight saving: one task a day and the right clock time through both chan
       assert.equal(r.due_at, pacificAt(r.routine_day, '08:45'))
       assert.equal(laDay(r.close_at), addDays(r.routine_day, 1))
     }
-    assert.equal(rows.filter((r) => r.closed_as === 'missed').length, days - 1)
+    // nobody took them: each closes at its own due time (2026-12-25), the last day's too, also on the day of the change
+    for (const r of rows) assert.deepEqual([r.closed_as, r.closed_at >= r.due_at && r.closed_at < r.due_at + H / 2], ['missed', true])
   }
   // the week holding a change is 7 calendar days, not 7 x 24 hours
   assert.equal(c.weekOf(Date.parse('2027-11-05T20:00:00Z')).end, startOfDay('2027-11-08'))
