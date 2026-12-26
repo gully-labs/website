@@ -279,7 +279,7 @@ export function previewRun(db, now, actor, period, { prices = new Map() } = {}) 
       // per task: every approved task not paid yet, decided before the hold ends, at the person's rate. A routine task
       // proved by an X post is never a paid one (taskrules.mjs earnsNothing says the same for points).
       const cut = Math.min(now - plan.holdDays * DAY, win.end)
-      taskIds = all(db, "select t.id from tasks t where t.assignee_id = ? and t.status = 'approved' and t.decided_at < ? and not (t.routine_id is not null and (coalesce(t.verify_kind, '') = 'x' or t.proof_url like 'https://x.com/%' or t.proof_url like 'https://www.x.com/%' or t.proof_url like 'https://twitter.com/%' or t.proof_url like 'https://www.twitter.com/%' or t.proof_url like 'https://mobile.%')) and not exists (select 1 from payout_tasks pt join payouts p on p.id = pt.payout_id where pt.task_id = t.id and p.status != 'cancelled') order by t.decided_at", m.id, cut).map((r) => r.id)
+      taskIds = all(db, "select t.id from tasks t where t.assignee_id = ? and t.status = 'approved' and t.decided_at < ? and coalesce(t.period, '') != 'practice' and not (t.routine_id is not null and (coalesce(t.verify_kind, '') = 'x' or t.proof_url like 'https://x.com/%' or t.proof_url like 'https://www.x.com/%' or t.proof_url like 'https://twitter.com/%' or t.proof_url like 'https://www.twitter.com/%' or t.proof_url like 'https://mobile.%')) and not exists (select 1 from payout_tasks pt join payouts p on p.id = pt.payout_id where pt.task_id = t.id and p.status != 'cancelled') order by t.decided_at", m.id, cut).map((r) => r.id)
       if (!taskIds.length) continue
       cents = taskIds.length * plan.amountCents
       if (plan.capCents && cents > plan.capCents) {

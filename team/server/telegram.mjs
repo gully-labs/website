@@ -1,5 +1,5 @@
-// The team portal in Telegram (owner "2 yes", 2026-12-21): @GullyLabsBot opens the portal as a Mini App (its menu
-// button points at /tg) and sends each member short alerts: task approved, points, pay run ready, paid, claim open.
+// The team portal in Telegram (owner "2 yes", 2026-12-21): @GullyLabsBot opens the portal as a Mini App
+// (t.me/GullyLabsBot/team, made once in BotFather) and sends each member short alerts: task approved, points, pay run ready, paid, claim open.
 //
 //   sign-in   Oriden passkey sign-in works inside the Mini App now. "Sign in with Telegram" stays Soon until the
 //             @OridenBot token exists (Oriden owns sign-in; the portal never signs anyone in from Telegram data alone).
@@ -12,11 +12,18 @@
 //             The button opens the Mini App page (/tg?to=<page>), which signs the person in when needed and goes there.
 //   token     TEAM_TG_BOT_TOKEN (box .env), or the owner pastes it in Settings: written to DATA_DIR/secrets/tg-bot.key
 //             (mode 600), never shown or sent back again. The file wins.
+//   shared    the hub (website/server/telegram.mjs) runs the same bot: it answers people through a webhook and owns the
+//             bot's menu button, commands and texts. The portal only calls the methods in ALLOWED below, and only with
+//             the chat of a linked member. It never reads updates and never sets anything for the whole bot, so the two
+//             cannot break each other. test-telegram.mjs fails on any other method.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { all, one, run } from './db.mjs'
 
+/** Everything the portal may ask of the shared bot. getMe reads the bot's own name (Settings, app.mjs). */
+export const ALLOWED = Object.freeze(['getMe', 'sendMessage'])
+export const APP_LINK = 'https://t.me/GullyLabsBot/team'
 export const TOKEN_RE = /^\d{5,16}:[A-Za-z0-9_-]{30,64}$/
 const keyFile = (dataDir) => path.join(dataDir ?? process.env.DATA_DIR ?? '.data', 'secrets', 'tg-bot.key')
 export function botToken(dataDir, env = process.env) {
@@ -116,10 +123,10 @@ const cursor = (db, key, init) => {
 const setCursor = (db, key, v) => run(db, 'insert into alert_cursors (key, value) values (?, ?) on conflict(key) do update set value = excluded.value', key, String(v))
 const usd = (cents) => `$${(cents / 100).toFixed(2)}`
 /** Queues one alert for a linked member with alerts on. Same member, kind and ref twice = once. */
-export function queue(db, now, memberId, kind, ref, text, link = null) {
+export function queue(db, now, memberId, kind, ref, text, link = null, max = 900) {
   const m = one(db, 'select tg_user_id, tg_alerts, status from members where id = ?', memberId)
   if (!m?.tg_user_id || m.tg_alerts === 0 || m.status !== 'active') return false
-  return Number(run(db, 'insert or ignore into tg_outbox (member_id, kind, ref, text, link, created_at) values (?,?,?,?,?,?)', memberId, kind, ref, text.slice(0, 900), link, now).changes) > 0
+  return Number(run(db, 'insert or ignore into tg_outbox (member_id, kind, ref, text, link, created_at) values (?,?,?,?,?,?)', memberId, kind, ref, text.slice(0, max), link, now).changes) > 0
 }
 const POINT_WORDS = { signup: 'a verified sign-up', listing: 'a listing found live', post: 'an approved post', onchain: 'an on-chain action', adjust: 'an adjustment by Gully Labs' }
 
@@ -216,13 +223,5 @@ export async function send(db, now, token, base, fetchImpl = fetch) {
   return { sent, failed, connected: true }
 }
 
-/** Points the bot's menu button at the Mini App (once a token is set). */
-export async function setMenuButton(token, base, fetchImpl = fetch) {
-  if (!token) return false
-  try {
-    const r = await fetchImpl(`https://api.telegram.org/bot${token}/setChatMenuButton`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ menu_button: { type: 'web_app', text: 'Team', web_app: { url: `${base}/tg` } } }), signal: AbortSignal.timeout(8000) })
-    return r.ok
-  } catch {
-    return false
-  }
-}
+/** For Settings: how many people have linked their Telegram, out of everyone active. */
+export const reach = (db) => ({ linked: Number(one(db, "select count(*) n from members where status = 'active' and tg_user_id is not null").n), people: Number(one(db, "select count(*) n from members where status = 'active'").n) })

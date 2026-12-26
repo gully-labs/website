@@ -12,7 +12,7 @@ const BEAT_MS = 20_000 // under the edge's idle limit; also how often each strea
 const MAX_STREAMS = 400
 const MAX_PER_MEMBER = 6
 
-export function createChat({ db, now, limited, json }) {
+export function createChat({ db, now, limited, json, bot = () => false }) {
   const streams = new Set() // { res, memberId, sid, cursor }
   let online = ''
   const slow = (res) => json(res, 429, { code: 'slow_down', message: 'That is a lot at once. Wait a minute and try again.' })
@@ -102,7 +102,7 @@ export function createChat({ db, now, limited, json }) {
     if (p === '/api/chat') json(res, 200, start(me))
     else if (p === '/api/chat/changes') json(res, 200, { ...chat.changes(db, me, q.after), counts: chat.counts(db, now(), me), online: chat.onlineIds(db, now()).filter((i) => i !== me.id) })
     else if (p === '/api/chat/choices') json(res, 200, chat.choices(db, me.id))
-    else if (p === '/api/announcements') json(res, 200, chat.news(db, me))
+    else if (p === '/api/announcements') json(res, 200, chat.news(db, me, { bot: bot() }))
     else if (room) json(res, 200, chat.readRoom(db, me, room[1], q))
     else if (task) json(res, 200, chat.readTaskThread(db, now(), me, task[1], q))
     else return false
@@ -123,7 +123,7 @@ export function createChat({ db, now, limited, json }) {
     }
     if (p === '/api/chat/choices') return done(chat.setChoices(db, me, body), showOnline)
     if (p === '/api/chat/direct') return limited(req, 30, 'chat-open', me.id) ? (slow(res), true) : done(chat.openDirect(db, t, me, body.memberId))
-    if (p === '/api/announcements') return limited(req, 10, 'news', me.id, 3_600_000) ? (slow(res), true) : done(chat.announce(db, t, me, body), wake)
+    if (p === '/api/announcements') return limited(req, 10, 'news', me.id, 3_600_000) ? (slow(res), true) : done(chat.announce(db, t, me, body, { bot: bot() }), wake)
     const m = /^\/api\/(chat\/rooms|chat\/task|chat\/messages|announcements)\/(\d+)\/([a-z]+)$/.exec(p)
     if (!m) return false
     const id = Number(m[2])

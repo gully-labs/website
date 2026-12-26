@@ -212,7 +212,7 @@ for (const width of WIDTHS) {
         if (me.member?.role !== 'ambassador') fails.push(`${where()}: approved as ${me.member?.role}, not ambassador`)
         if (me.areas?.people || me.areas?.settings || me.areas?.applications) fails.push(`${where()}: a new ambassador opens admin pages`)
         await expect(page.getByRole('heading', { name: 'Your first day' }), 'the first-day list')
-        if ((await page.locator('.gsi').count()) !== 3) fails.push(`${where()}: the first day is not three tasks`)
+        if ((await page.locator('.gsi').count()) !== 4) fails.push(`${where()}: the first day is not four steps`)
         const mine = await (await page.request.get(`${BASE}/api/tasks?scope=mine`)).json()
         if (mine.length !== 1) fails.push(`${where()}: a new ambassador has ${mine.length} tasks, not one`)
         await shot('11-approved-portal')

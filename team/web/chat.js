@@ -3,8 +3,9 @@
 import { ICONS } from '/vendor/lucide.js'
 import { looksSecret, needsWords } from '/secrets.js'
 
-// Four Lucide icons (ISC, lucide 1.96.0) that the portal's vendored set does not carry.
+// Lucide icons (ISC, lucide 1.80.0 and 1.96.0) that the portal's vendored set does not carry.
 ICONS['messages-square'] ??= [['path', { d: 'M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z' }], ['path', { d: 'M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1' }]]
+ICONS['graduation-cap'] ??= [['path', { d: 'M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z' }], ['path', { d: 'M22 10v6' }], ['path', { d: 'M6 12.5V16a6 3 0 0 0 12 0v-3.5' }]]
 ICONS.reply ??= [['path', { d: 'M20 18v-2a4 4 0 0 0-4-4H4' }], ['path', { d: 'm9 17-5-5 5-5' }]]
 ICONS['bell-off'] ??= [['path', { d: 'M10.268 21a2 2 0 0 0 3.464 0' }], ['path', { d: 'M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742' }], ['path', { d: 'm2 2 20 20' }], ['path', { d: 'M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05' }]]
 ICONS['at-sign'] ??= [['circle', { cx: '12', cy: '12', r: '4' }], ['path', { d: 'M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8' }]]
@@ -422,8 +423,12 @@ function beat() {
 
 /* ---------------------------------------------------------- announcements --- */
 
-const newsCard = (a) => `<article class="card news ${a.read ? '' : 'new'}" data-news="${a.id}"><div class="nw-h"><span class="ic">${ic('megaphone')}</span><div class="grow"><h2>${esc(a.title)}</h2><p class="s">${a.mine ? 'You' : esc(a.author)}, ${x.fmtTime(a.at)}</p></div>${a.canDelete ? `<button type="button" class="icon-btn" data-newsdel="${a.id}" aria-label="Delete ${esc(a.title)}">${ic('trash-2')}</button>` : ''}</div>
-  <p class="post nw-t">${rich(a.text)}</p>${a.readers ? readers(a) : a.read ? '' : `<div class="row">${tick('Got it', 'check', `data-gotit="${a.id}"`, 'pri')}</div>`}</article>`
+const newsCard = (a) => `<article class="card news ${a.read ? '' : 'new'}" data-news="${a.id}"><div class="nw-h"><span class="ic">${ic('megaphone')}</span><div class="grow"><h2>${esc(a.title)}</h2><p class="s">${a.mine ? 'You' : esc(a.author)}, ${x.fmtTime(a.at)}${a.roles ? `, to ${esc(rolesOf(a.roles))}` : ''}</p></div>${a.canDelete ? `<button type="button" class="icon-btn" data-newsdel="${a.id}" aria-label="Delete ${esc(a.title)}">${ic('trash-2')}</button>` : ''}</div>
+  <p class="post nw-t">${rich(a.text)}</p>${a.readers ? readers(a) : `<div class="row">${a.read ? '' : tick('Got it', 'check', `data-gotit="${a.id}"`, 'pri')}<button type="button" class="btn sm" data-dm="${a.authorId}">${ic('reply')}Answer ${esc(a.author)}</button></div>`}${a.telegram ? tgLine(a.telegram) : ''}</article>`
+const ROLES_PL = { owner: 'the owner', lead: 'admins', staff: 'employees', seo: 'SEO', ambassador: 'ambassadors' }
+const rolesOf = (l) => l.map((r) => ROLES_PL[r]).join(', ')
+// how the Telegram copy of it is doing, for the writer
+const tgLine = (t) => `<p class="hint nw-tg">${ic('send')}<span>Telegram: ${t.total ? `${t.sent} of ${t.total} delivered${t.failed ? `, ${t.failed} refused (they have to press Connect Telegram again)` : t.sent < t.total ? ', the rest within a minute' : ''}` : 'nobody it is for has linked Telegram'}.</span></p>`
 function readers(a) {
   const n = a.readers.filter((r) => r.read).length
   if (!a.readers.length) return `<p class="hint">Nobody else was on the team yet.</p>`
@@ -434,13 +439,41 @@ export async function pageNews() {
   const none = x.empty(d.canWrite ? 'No announcements yet. Write one and everyone sees it at the top of Today.' : 'No announcements yet. New ones show at the top of Today.')
   return `${x.head('Announcements', '', d.canWrite ? `<button type="button" class="btn pri" data-writenews>${ic('plus')}New announcement</button>` : '')}<div class="stack newsl">${d.list.length ? d.list.slice(0, 12).map(newsCard).join('') : `<div class="card">${none}</div>`}${d.list.length > 12 ? `<div data-rest hidden class="stack">${d.list.slice(12).map(newsCard).join('')}</div>` : ''}</div>`
 }
-function writeNews() {
-  const d = x.dialog(`${ic('megaphone')}New announcement`, `<div class="form" id="nw"><label class="f">Title<input name="title" maxlength="120" required autocomplete="off"></label><label class="f">Text<textarea name="text" rows="6" maxlength="4000" required></textarea></label><p class="hint">Goes to ${S.team.length} ${S.team.length === 1 ? 'person' : 'people'}. You see who has read it.</p><p class="note bad" data-nwarn role="alert" hidden></p></div>`, `<button type="button" class="btn pri" data-do="news">${ic('send')}Send to everyone</button>`)
-  $('input', d).focus()
+async function writeNews() {
+  const a = await act(() => api('/api/announcements'))
+  if (!a) return
+  const all = a.reach
+  const box = (r) => `<label class="tickbox"><input type="checkbox" name="role" value="${r.role}"><span>${x.ROLE[r.role]}${r.role === 'seo' ? '' : 's'} <small class="muted">${r.people}</small></span></label>`
+  const d = x.dialog(`${ic('megaphone')}New announcement`, `<div class="form" id="nw">
+    <fieldset class="nw-to"><legend>Who gets it</legend><label class="tickbox"><input type="checkbox" name="everyone" checked><span>Everyone</span></label>${all.length > 1 ? all.map(box).join('') : ''}</fieldset>
+    <label class="f">Title<input name="title" maxlength="120" required autocomplete="off"></label><label class="f">Text<textarea name="text" rows="6" maxlength="4000" required></textarea></label>
+    <label class="tickbox"><input type="checkbox" name="telegram" ${a.bot ? '' : 'disabled'}><span>Also send it on Telegram, with these words</span></label>
+    <p class="${a.bot ? 'hint' : 'note warn'}" data-nreach role="status"></p><p class="note bad" data-nwarn role="alert" hidden></p></div>`, `<button type="button" class="btn pri" data-do="news">${ic('send')}<span data-nsend>Send</span></button>`)
+  const el = (q) => $(`#nw ${q}`, d)
+  const picked = () => (el('[name=everyone]').checked ? null : [...d.querySelectorAll('#nw [name=role]:checked')].map((b) => b.value))
+  const show = () => {
+    const roles = picked()
+    const to = all.filter((r) => !roles || roles.includes(r.role))
+    const n = to.reduce((s, r) => s + r.people, 0)
+    const t = to.reduce((s, r) => s + r.telegram, 0)
+    const ppl = `${n} ${n === 1 ? 'person' : 'people'}`
+    $('[data-nreach]', d).innerHTML = a.bot
+      ? `Goes to ${ppl}. ${t} of them linked Telegram. Answers come to your Messages here.`
+      : `${ic('circle-alert')}<span><b>Telegram: Not connected.</b> It shows in the portal to ${ppl}.${x.state.me.role === 'owner' ? ' <a href="/settings#telegram" data-link>Connect the bot</a>' : ' The owner connects the bot in Settings.'}</span>`
+    $('[data-nsend]', d).textContent = n ? `Send to ${ppl}` : 'Pick who gets it'
+    $('[data-do=news]', d).disabled = !n
+  }
+  d.onchange = (e) => {
+    if (e.target.name === 'everyone' && e.target.checked) for (const b of d.querySelectorAll('#nw [name=role]')) b.checked = false
+    if (e.target.name === 'role') el('[name=everyone]').checked = !d.querySelector('#nw [name=role]:checked')
+    show()
+  }
+  show()
+  el('[name=title]').focus()
   d.onclick = async (e) => {
     const b = e.target.closest('[data-do=news]')
     if (!b) return
-    const f = { title: $('#nw [name=title]', d).value, text: $('#nw [name=text]', d).value }
+    const f = { title: el('[name=title]').value, text: el('[name=text]').value, roles: picked(), telegram: el('[name=telegram]').checked }
     const w = $('[data-nwarn]', d)
     const bad = await checkSecret(`${f.title}\n${f.text}`)
     w.hidden = !bad
@@ -497,8 +530,14 @@ export async function taskThread(id, box) {
 export async function choicesCard() {
   const [c, t] = await Promise.all([api('/api/chat/choices'), api('/api/tg')])
   const row = (attr, label, on, off) => `<label class="tickbox"><input type="checkbox" ${attr} ${on ? 'checked' : ''} ${off ? 'disabled' : ''}><span>${label}</span></label>`
-  const state = !t.bot ? `<p class="note warn">${ic('clock')}<span><b>Telegram: Not connected.</b> No alerts are sent yet. Your choices are kept for when it is.</span></p>` : t.linked ? `<p class="hint">Sent to ${t.username ? `@${esc(t.username)}` : 'your Telegram'} when you are not in the app.${t.alerts ? '' : ' All alerts are off in the bot page.'}</p>` : `<p class="note">${ic('send')}<span>Open @${esc(t.botName)} in Telegram once to link it to your account.</span></p>`
-  return `<section class="card stack" id="alerts" aria-labelledby="al-h"><h2 id="al-h">${ic('messages-square')}Messages and status</h2>${row('data-hide', 'Show me as offline', c.hideOnline)}<h3 class="sub">${ic('bell')}Telegram alerts</h3>${state}<div class="als">${c.alerts.map((a) => row(`data-alert="${a.kind}"`, a.label, a.on)).join('')}</div></section>`
+  const chipT = !t.bot ? `<span class="chip warn sp">${ic('circle-alert')}Not connected</span>` : t.linked ? `<span class="chip good sp">${ic('check')}Linked${t.username ? ` to @${esc(t.username)}` : ''}</span>` : `<span class="chip warn sp">${ic('circle-alert')}Not linked</span>`
+  const body = !t.bot
+    ? `<p>The team bot is not connected yet, so nothing reaches you in Telegram. ${x.state.me.role === 'owner' ? '<a href="/settings#telegram" data-link>Connect it in Settings</a>.' : 'The owner connects it. Your button shows here then.'}</p>`
+    : t.linked
+      ? `<p class="hint">Announcements and messages reach you there when you are not in the app.${t.alerts ? '' : ' All alerts are off.'}</p><div class="row"><button type="button" class="btn sm" data-tgoff>${ic('x')}Unlink Telegram</button></div>`
+      : `<ol class="todo"><li>Press the button. It opens @${esc(t.botName)} in the Telegram app.</li><li>Sign in there and allow messages when Telegram asks.</li><li>This card then says Linked.</li></ol><div class="row"><a class="btn pri" href="${esc(t.appLink)}" target="_blank" rel="noopener noreferrer">${ic('send')}Connect Telegram</a><button type="button" class="btn" data-tgcheck>${ic('refresh-cw')}I did it</button></div>`
+  return `<section class="card stack" id="telegram" aria-labelledby="tl-h"><h2 id="tl-h">${ic('send')}Telegram${chipT}</h2>${body}<h3 class="sub">${ic('bell')}What to send me</h3><div class="als">${c.alerts.map((a) => row(`data-alert="${a.kind}"`, a.label, a.on)).join('')}</div></section>
+  <section class="card stack" id="alerts" aria-labelledby="al-h"><h2 id="al-h">${ic('messages-square')}Status</h2>${row('data-hide', 'Show me as offline', c.hideOnline)}</section>`
 }
 
 /* ---------------------------------------------------------------- events --- */
@@ -717,6 +756,8 @@ function wire() {
         refreshRooms()
       })
     }
+    if (at('[data-tgcheck]')) return x.render()
+    if (at('[data-tgoff]')) return act(() => api('/api/tg/unlink', {}), 'Telegram unlinked', () => x.render())
     if (at('[data-writenews]')) return (S.ready ? Promise.resolve() : load()).then(writeNews, () => {})
     if ((b = at('[data-readnews]'))) {
       const a = homeList.find((n) => n.id === Number(b.dataset.readnews))
