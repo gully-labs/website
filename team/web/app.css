@@ -550,8 +550,8 @@ b.mono, .mono b, .sbar-l b, .rels b, .kpi .big { font-weight: 500; }
 .dd li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
 .dd .do svg { color: var(--good); } .dd .dont svg { color: var(--bad); }
 /* weekly */
-.pws { display: grid; gap: 10px; }
-.pw { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--bg-2); }
+.pws { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+.pw { display: grid; align-content: start; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--bg-2); }
 .pw-h { display: flex; gap: 8px; align-items: center; }
 .pw-n { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .pw-n > span { display: grid; } .pw-n small { color: var(--muted); font-size: 11px; line-height: 1.2; }
@@ -864,9 +864,10 @@ button.gsi { background: transparent; font: inherit; text-align: left; color: in
 .wp li { display: grid; grid-template-columns: minmax(0, 170px) 92px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 44px; border-top: 1px solid var(--line); font-size: 13px; }
 .wp:first-of-type li:first-child { border-top: 0; }
 .wp .dl { min-width: 0; overflow: hidden; }
-.wk { display: flex; align-items: flex-end; gap: 4px; height: 24px; }
-.wk i { width: 8px; border-radius: 2px; background: var(--line-2); }
-.wk i.d { background: var(--accent); }
+.wdays { display: flex; align-items: flex-end; gap: 4px; height: 24px; }
+.wdays i { width: 8px; border-radius: 2px; background: var(--line-2); }
+.wdays i.d { background: var(--accent); }
+@media (min-width: 1100px) { #work .wp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } #work .wp:first-of-type li:nth-child(2) { border-top: 0; } }
 @media (max-width: 560px) { .wp li { grid-template-columns: minmax(0, 1fr) 92px; padding: 8px 0; } .wp .wn { grid-column: 1 / -1; } }
 /* learn: guides with pictures of the real screens */
 .lsg { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr)); gap: 12px; }
