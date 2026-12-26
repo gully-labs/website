@@ -16,7 +16,7 @@ pct=$(df -P "$LIB" | awk 'NR==2{print $5+0}'); [ "$pct" -le 89 ] || { echo "REFU
 cur=$(readlink current); V=v-$(date -u +%Y%m%dT%H%M%SZ)
 trap '[ "$(readlink current)" = "$V" ] || echo "NOT switched; the unused folder $LIB/$V can be deleted by hand" >&2' EXIT
 cp -al "$cur" "$V"
-docker run --rm --name gullylabs-team-banners --network none --memory 1g --cpus 1 --user "$(id -u):$(id -g)" -v "$SRC:/src:ro" -v "$BAN:/banners:ro" -v "$LIB/$V:/lib" node:24-alpine node /src/team/scripts/add-banners.mjs --library /lib --banners /banners
+docker run --rm --name gullylabs-team-banners --network none --memory 1g --cpus 1 --user "$(id -u):$(id -g)" -v "$SRC:/src:ro" -v "$BAN:/banners:ro" -v "$LIB/$V:/library" node:24-alpine node /src/team/scripts/add-banners.mjs --library /library --banners /banners
 chmod -R a+rX "$V"; echo "$cur" > before.txt
 ln -sfn "$V" current.tmp && mv -T current.tmp current
 echo "library $V in place (before: $cur); roll back: $0 --rollback"
