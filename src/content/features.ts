@@ -598,9 +598,9 @@ export const features: Feature[] = [
     product: "Telegram bot",
     name: "@GullyLabsBot commands and alerts",
     status: "live",
-    summary: "A Telegram bot with a menu for gaps, movers, Holder Map, contract scans, Gully Score and Zayden, plus alert delivery.",
+    summary: "A Telegram bot with every Gully Labs product and its status, the team page, help, stock token gaps, Holder Map, contract scans, Gully Score and Zayden, plus alert delivery.",
     facts: [
-      "Private-chat commands: start, app, gap, top, movers, launches, holders, alerts, security, score, ask, help, stop. Groups get gap, top, launches and help.",
+      "Private-chat commands: start, products, status, team, contact, ask, app, gap, top, movers, alerts, holders, security, score, help, stop. Groups get gap, top and help.",
       "Alerts can be paused, muted for 24 hours, tested or deleted from the chat.",
       "A chat is connected to a wallet account from the app dashboard."
     ],

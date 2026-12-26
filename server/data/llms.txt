@@ -36,7 +36,7 @@ Site: https://gullylabs.xyz. X: https://x.com/Gully_Labs. GitHub: https://github
 - [Gully Score](https://gullylabs.xyz/score) (live): A 0 to 100 reading of how a contract is controlled and how it has behaved, from public evidence only, with every component, weight and source shown.
 - [Score badge](https://docs.gullylabs.xyz/gully-score) (live): An SVG badge of a contract's score that a project can embed on its own site.
 - [Zayden assistant](https://gullylabs.xyz/ask) (live): Answers questions about Gully Labs from its own docs and live data, cites its sources and says it does not know when it does not.
-- [@GullyLabsBot commands and alerts](https://docs.gullylabs.xyz/telegram) (live): A Telegram bot with a menu for gaps, movers, Holder Map, contract scans, Gully Score and Zayden, plus alert delivery.
+- [@GullyLabsBot commands and alerts](https://docs.gullylabs.xyz/telegram) (live): A Telegram bot with every Gully Labs product and its status, the team page, help, stock token gaps, Holder Map, contract scans, Gully Score and Zayden, plus alert delivery.
 - [News channel gate](https://docs.gullylabs.xyz/news-gate) (live): Asks users to follow @GullyLabsNews to use the bot's features, while leaving alerts, mute, pause, delete and unlink open.
 - [Telegram Mini App](https://gullylabs.xyz/tg) (live): The Gully app inside Telegram, with stock gaps and alerts for the account linked to your chat.
 - [Gully Analytics](https://gullylabs.xyz/analytics) (live): Privacy-friendly web analytics with Web3 events, a fork of Umami, that a wallet signs up for in the app and pays for with Gully Pay.
