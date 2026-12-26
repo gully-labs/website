@@ -59,3 +59,14 @@ test('the server serves the shell files, signed out too', () => {
   assert.match(fs.readFileSync(fileURLToPath(new URL('../server/app.mjs', import.meta.url)), 'utf8'), /p\.startsWith\('\/gully-shell\/'\)/)
   for (const f of ['tokens.css', 'shell.css', 'assets/fonts/inter-latin-wght-normal.woff2', 'assets/kit/logotype-reversed.svg', 'assets/kit/owl-thumbs-up.png']) assert.ok(fs.existsSync(WEB + 'gully-shell/' + f), f)
 })
+
+// Release ad001983 went back because of this: a line that is only a link was 16 px high on phones, and the fit check
+// only opens the live page. The same rule here, before a release starts.
+test('public pages: a line that is only a link is a full finger target', () => {
+  const web = new URL('../web/', import.meta.url)
+  assert.match(fs.readFileSync(new URL('app.css', web), 'utf8'), /\.tapline \{[^}]*min-height: 44px/)
+  for (const f of ['signin.html', 'apply.html']) {
+    const html = fs.readFileSync(new URL(f, web), 'utf8')
+    for (const [, attrs] of html.matchAll(/<p class="hint">\s*<a([^>]*)>[^<]*<\/a>\s*<\/p>/g)) assert.match(attrs, /class="tapline"/, `${f}: ${attrs}`)
+  }
+})
