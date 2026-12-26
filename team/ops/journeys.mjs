@@ -19,6 +19,12 @@ fs.mkdirSync(OUT, { recursive: true })
 const { journeyPicks, windowRuns } = await import(`${SRC}/team/scripts/journey-picks.mjs`)
 const HEIGHT = { 390: 844, 1440: 900 }
 const fails = []
+// a long list shows 12 rows; the rest is behind Show more, which a person presses
+const reveal = async (page, row) => {
+  await row.waitFor({ state: 'attached', timeout: 15_000 })
+  if (!(await row.isVisible())) await page.locator('[data-showmore]').locator('visible=true').first().click()
+  return row
+}
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
 
 for (const j of journeyPicks()) {
@@ -30,7 +36,18 @@ for (const j of journeyPicks()) {
   const where = () => `${j.run} ${step}`
   page.on('pageerror', (e) => fails.push(`${where()}: page error ${e.message}`))
   page.on('console', (m) => m.type() === 'error' && !/status of 4\d\d/.test(m.text()) && fails.push(`${where()}: console ${m.text()}`))
-  page.on('requestfailed', (r) => fails.push(`${where()}: request failed ${r.url()}`))
+  // after a press the page loads its list and window again: wait for those answers before moving on
+  const busy = new Set()
+  page.on('request', (r) => /\/api\//.test(r.url()) && !/\/api\/chat\/stream/.test(r.url()) && busy.add(r))
+  for (const ev of ['requestfinished', 'requestfailed']) page.on(ev, (r) => busy.delete(r))
+  const settle = async () => {
+    for (let calm = 0, i = 0; calm < 3 && i < 60; i++) {
+      calm = busy.size ? 0 : calm + 1
+      await page.waitForTimeout(200)
+    }
+  }
+  // leaving a page always cuts its open live connection; every other failed request counts, that one too when it fails by itself
+  page.on('requestfailed', (r) => !(/\/api\/chat\/stream/.test(r.url()) && r.failure()?.errorText === 'net::ERR_ABORTED') && fails.push(`${where()}: request failed ${r.url()}`))
   page.on('response', (r) => r.status() >= 500 && fails.push(`${where()}: ${r.status()} ${r.url()}`))
   const shot = (name) => page.screenshot({ path: `${OUT}/journey-${j.run}-${name}.jpg`, type: 'jpeg', quality: 70, fullPage: false })
   const sideways = async () => {
@@ -40,12 +57,12 @@ for (const j of journeyPicks()) {
   const as = async (email, to) => {
     await page.goto(`${BASE}/auth/dev?as=${encodeURIComponent(email)}&to=${encodeURIComponent(to)}`)
     await page.waitForLoadState('networkidle')
+    await settle()
   }
   const openTask = async (list) => {
     await as(...list)
     const row = page.locator('button.item, .item .tk', { hasText: j.title }).first()
-    await row.waitFor({ timeout: 15_000 })
-    await row.click()
+    await (await reveal(page, row)).click()
     await page.locator('dialog[open]').waitFor({ timeout: 10_000 })
   }
   // toasts are the kit's (.gls-toast); wait for the one this click makes
@@ -68,6 +85,7 @@ for (const j of journeyPicks()) {
     const d = page.locator('dialog[open]')
     await d.locator('[data-do=take]').click()
     await page.waitForLoadState('networkidle')
+    await settle()
 
     step = 'proof'
     await openTask([j.email, '/tasks'])
@@ -77,12 +95,14 @@ for (const j of journeyPicks()) {
     const nf = await clickToast(d.locator('[data-do=proof]'))
     if (!/Not accepted|No transaction/i.test(nf)) fails.push(`${where()}: a hash no chain knows was not refused (toast: ${nf.slice(0, 120)})`)
     await page.waitForLoadState('networkidle')
+    await settle()
     await openTask([j.email, '/tasks'])
     await d.locator('input[name=url]').fill(f.tx.hash)
     await shot('2-proof')
     const ok = await clickToast(d.locator('[data-do=proof]'))
     if (!/Verified on chain/i.test(ok)) fails.push(`${where()}: the real transaction was not verified (toast: ${ok.slice(0, 160)})`)
     await page.waitForLoadState('networkidle')
+    await settle()
 
     step = 'verified'
     await openTask([j.email, '/tasks'])
@@ -103,6 +123,7 @@ for (const j of journeyPicks()) {
     const ap = await clickToast(d.locator('[data-do=approve]'))
     if (!/Approved/i.test(ap)) fails.push(`${where()}: approve did not go through (toast: ${ap.slice(0, 120)})`)
     await page.waitForLoadState('networkidle')
+    await settle()
 
     step = 'points'
     await as(j.email, '/points')
@@ -131,7 +152,7 @@ for (const j of windowRuns()) {
   const d = page.locator('dialog.task[open]')
   const open = async (email, to) => {
     await page.goto(`${BASE}/auth/dev?as=${encodeURIComponent(email)}&to=${encodeURIComponent(to)}`)
-    await page.locator('button.item, .item .tk', { hasText: j.title }).first().click()
+    await (await reveal(page, page.locator('button.item, .item .tk', { hasText: j.title }).first())).click()
     await d.waitFor()
   }
   // the state on screen: the main button by its words, the marked step, and what the window must never do
@@ -219,7 +240,15 @@ for (const j of windowRuns()) {
     await open(j.reviewer, '/tasks/review')
     await d.locator('[data-do=approve]').click()
     await d.waitFor({ state: 'hidden' })
-    await open(j.email, '/tasks')
+    // the person is told once, by name of the task, and presses Done
+    await page.goto(`${BASE}/auth/dev?as=${encodeURIComponent(j.email)}&to=/tasks`)
+    const cheer = page.locator('[data-cheer]')
+    await cheer.waitFor()
+    if (!(await cheer.textContent()).includes(j.title)) bad('the approval message does not name the task')
+    await cheer.locator('[data-cheer-ok]').click()
+    await cheer.waitFor({ state: 'detached' })
+    await (await reveal(page, page.locator('button.item', { hasText: j.title }).first())).click()
+    await d.waitFor()
     await see('7-done', 'Done', 'Done')
     if (!/Approved by/.test(await d.locator('.say').textContent())) bad('it does not say who approved it')
   } catch (e) {

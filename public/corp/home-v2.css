@@ -81,3 +81,13 @@ button.tchip:hover, button.tchip:focus-visible { border-color: var(--accent); }
   .v2 .sec-h .seg[data-pf] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; overflow: visible; }
   .v2 .sec-h .seg[data-pf] button { min-width: 0; padding: 0 4px; justify-content: center; }
 }
+/* Join the team (owner 2026-12-26): one link into the open jobs, beside the jobs that come back */
+.join { display: grid; gap: var(--s8); align-items: center; }
+.join h2 { font-size: var(--f30); letter-spacing: -0.03em; }
+.join .lead { color: var(--ink-2); margin-top: var(--s2); max-width: 46ch; }
+.join .cta { margin-top: var(--s5); }
+.join-now { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 24px; margin: var(--s4) 0 0; font-size: var(--f13); color: var(--ink-2); }
+.join-jobs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.join-jobs li { display: flex; align-items: center; gap: var(--s4); min-height: 60px; padding: var(--s2) 0; border-bottom: 1px solid var(--line); font-size: var(--f15); }
+.join-jobs .ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-10); background: var(--accent-wash); color: var(--accent); }
+@media (min-width: 768px) { .join { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s16); } }
