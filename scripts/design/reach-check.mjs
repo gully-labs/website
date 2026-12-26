@@ -6,7 +6,19 @@
 // through scripts/design/reach-gate.mjs) and in the repo (scripts/test-reach.mjs). Removing a place needs the owner.
 import fs from 'node:fs'
 
-export const REACH = JSON.parse(fs.readFileSync(new URL('./reach.json', import.meta.url), 'utf8')).required
+const LIST = JSON.parse(fs.readFileSync(new URL('./reach.json', import.meta.url), 'utf8'))
+export const REACH = LIST.required
+export const FILES = LIST.files
+/** Every file of reach.json answers 200 with its own image type (the team email signature loads them). */
+export async function filesCheck(base, files = FILES, fetchImpl = fetch) {
+  const out = []
+  for (const f of files) {
+    const r = await fetchImpl(base + f.path, { signal: AbortSignal.timeout(20_000) }).catch((e) => ({ status: 0, headers: new Headers(), why: e.message }))
+    const type = String(r.headers.get('content-type') ?? '').split(';')[0]
+    if (r.status !== 200 || type !== f.type) out.push({ at: `file ${f.path}`, rule: 'reach', note: `answers ${r.status || r.why} ${type || 'no type'}, not 200 ${f.type}` })
+  }
+  return out
+}
 export const SITE = 'https://gullylabs.xyz'
 export const VIEWS = { desktop: [1440, 900, false], phone: [390, 844, true] }
 

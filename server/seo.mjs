@@ -219,7 +219,7 @@ const ORG = {
   name: 'Gully Labs',
   url: SITE,
   logo: `${SITE}/brand/kit/icon/icon-512.png`,
-  sameAs: ['https://x.com/Gully_Labs', 'https://github.com/gully-labs', 'https://t.me/GullyLabsNews', 'https://t.me/GullyLabsBot', 'https://www.youtube.com/@Gully_Labs', 'https://www.tiktok.com/@gully_labs', 'https://www.facebook.com/gullylabsllc', 'https://medium.com/@labsgully'],
+  sameAs: ['https://x.com/Gully_Labs', 'https://github.com/gully-labs', 'https://t.me/GullyLabsNews', 'https://t.me/GullyLabsBot', 'https://www.youtube.com/@Gully_Labs', 'https://www.tiktok.com/@gully_labs', 'https://www.facebook.com/gullylabsllc', 'https://medium.com/@gullylabs'],
 }
 /** The site itself, for search engines' site name. */
 const WEBSITE_LD = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Gully Labs', url: `${SITE}/`, description: MAIN['/'][1], inLanguage: 'en', publisher: PUBLISHER }
