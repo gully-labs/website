@@ -536,8 +536,7 @@ export async function choicesCard() {
     : t.linked
       ? `<p class="hint">Announcements and messages reach you there when you are not in the app.${t.alerts ? '' : ' All alerts are off.'}</p><div class="row"><button type="button" class="btn sm" data-tgoff>${ic('x')}Unlink Telegram</button></div>`
       : `<ol class="todo"><li>Press the button. It opens @${esc(t.botName)} in the Telegram app.</li><li>Sign in there and allow messages when Telegram asks.</li><li>This card then says Linked.</li></ol><div class="row"><a class="btn pri" href="${esc(t.appLink)}" target="_blank" rel="noopener noreferrer">${ic('send')}Connect Telegram</a><button type="button" class="btn" data-tgcheck>${ic('refresh-cw')}I did it</button></div>`
-  return `<section class="card stack" id="telegram" aria-labelledby="tl-h"><h2 id="tl-h">${ic('send')}Telegram${chipT}</h2>${body}<h3 class="sub">${ic('bell')}What to send me</h3><div class="als">${c.alerts.map((a) => row(`data-alert="${a.kind}"`, a.label, a.on)).join('')}</div></section>
-  <section class="card stack" id="alerts" aria-labelledby="al-h"><h2 id="al-h">${ic('messages-square')}Status</h2>${row('data-hide', 'Show me as offline', c.hideOnline)}</section>`
+  return `<section class="card stack" id="telegram" aria-labelledby="tl-h"><h2 id="tl-h">${ic('send')}Telegram${chipT}</h2>${body}<h3 class="sub" id="alerts">${ic('bell')}What to send me</h3><div class="als">${c.alerts.map((a) => row(`data-alert="${a.kind}"`, a.label, a.on)).join('')}</div><h3 class="sub">${ic('messages-square')}In Messages</h3><div class="als">${row('data-hide', 'Show me as offline', c.hideOnline)}</div></section>`
 }
 
 /* ---------------------------------------------------------------- events --- */
