@@ -6,8 +6,9 @@
 //               week while they are not due yet.
 //   products    from products.mjs (the registry), never typed here. A rotating routine goes round every product; one
 //               that is not open yet gets the routine's "soon" words and nothing public to post.
-//   missed      an unfinished task nobody took closes when its day or week ends. One a person took stays with them for
-//               one more day, then closes as missed on them. Sent-in and sent-back work never closes by itself.
+//   missed      a daily task nobody took closes at its due time (2026-12-25: it was still offered 12 hours later), a
+//               weekly one when its week ends. One a person took stays with them until a day after its day or week, then
+//               closes as missed on them. Sent-in and sent-back work never closes by itself. A closed task stays on record.
 //   listings    a listing task holds one real row of the Listings table: free sites first, best rank first. A paid site
 //               is never handed out before the owner approves its cost, and a row held by any task is never given again.
 import { all, getSettings, one, run, TEMPLATES, tx } from './db.mjs'
@@ -17,6 +18,7 @@ import { gateOf, siteCost, siteInfo } from './listings.mjs'
 import { PRODUCTS, productById } from './products.mjs'
 import { STARTER } from './starter.mjs'
 import { BRAND_LINE, CONNECTION, CONNECTION_LINE, wordHits } from './taskrules.mjs'
+import { stepLines } from './steplinks.mjs'
 import { queue } from './telegram.mjs'
 import { addDays, dayNo, laDay, mondayOf, pacificAt, startOfDay, weekday } from './time.mjs'
 
@@ -30,10 +32,30 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
 
 /** Adds the starter routines that are not there yet. Never changes one that is. -> number added */
 export function seedStarter(db, now, list = STARTER) {
-  const n = tx(db, () => list.reduce((sum, r) => sum + Number(run(db, 'insert or ignore into routines (key, title, steps, soon_title, soon_steps, template, product, who, days, weekday, due_time, copies, minutes, proof, posts, strict, active, created_at, updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)',
-      r.key, r.title, r.steps, r.soon_title, r.soon_steps, r.template, r.product, r.who, r.days, r.weekday, r.due_time, r.copies, r.minutes, r.proof, r.posts, r.strict, now, now).changes), 0))
+  const n = tx(db, () => list.reduce((sum, r) => sum + Number(run(db, 'insert or ignore into routines (key, title, steps, soon_title, soon_steps, template, product, who, days, weekday, due_time, copies, minutes, proof, posts, strict, links, soon_links, active, created_at, updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)',
+      r.key, r.title, r.steps, r.soon_title, r.soon_steps, r.template, r.product, r.who, r.days, r.weekday, r.due_time, r.copies, r.minutes, r.proof, r.posts, r.strict, JSON.stringify(r.links ?? []), JSON.stringify(r.soon_links ?? []), now, now).changes), 0))
+  fillLinks(db, list)
   if (n) audit(db, now, null, 'routine.starter', null, { added: n })
   return n
+}
+
+/**
+ * The page buttons for routines and open tasks made before the buttons existed. A routine gets them only while its
+ * words are still the starter's own, and a task only while its words are what its routine makes: a step the owner
+ * rewrote never gets the button of another one.
+ */
+function fillLinks(db, list) {
+  for (const r of list) {
+    run(db, 'update routines set links = ? where key = ? and links is null and steps = ?', JSON.stringify(r.links ?? []), r.key, r.steps)
+    run(db, 'update routines set soon_links = ? where key = ? and soon_links is null and soon_steps = ?', JSON.stringify(r.soon_links ?? []), r.key, r.soon_steps)
+  }
+  for (const t of all(db, "select id, product, details, routine_id from tasks where routine_id is not null and step_links is null and closed_at is null and status in ('open','rejected')")) {
+    const r = one(db, 'select * from routines where id = ?', t.routine_id)
+    const p = productById(t.product)
+    if (!r || !p) continue
+    const w = taskFor(r, p)
+    if (t.details === w.steps || t.details.startsWith(`${w.steps}\n`)) run(db, 'update tasks set step_links = ? where id = ?', w.links, t.id)
+  }
 }
 
 /* --------------------------------------------------------------- when and what --- */
@@ -72,36 +94,45 @@ function rotation(routines) {
   }
   return (r, slot, n) => PRODUCTS[(n + (lanes.get(`${r.id}:${slot}`) ?? 0)) % PRODUCTS.length]
 }
-const activeRoutines = (db, day) => all(db, 'select * from routines where active = 1 order by id').filter((r) => isOn(r, day))
+// the launch backlog (backlog.mjs) has a row of its own so its tasks follow the same rules, but it never repeats
+const BACKLOG = 'launch-backlog'
+const activeRoutines = (db, day) => all(db, 'select * from routines where active = 1 and coalesce(key, \'\') != ? order by id', BACKLOG).filter((r) => isOn(r, day))
 
-/** The free row with the best value: free sites first, then the catalog's rank. One site and one product a day if possible. */
-function nextListing(db, now, r, usedSites, usedProducts) {
+/**
+ * The next free row: free sites first, then the product with the fewest listing tasks so far, then that product's best
+ * site by the catalog's rank. So every open product gets its turn, best site first. One site a day if possible.
+ */
+export function nextListing(db, now, r, usedSites, usedProducts) {
+  const had = new Map(all(db, "select product p, count(*) n from tasks where listing_id is not null and coalesce(closed_as, '') != 'off' group by product").map((x) => [productById(x.p)?.id, Number(x.n)]))
   const rows = all(db, "select * from listings where status = 'todo' and live_url is null and not exists (select 1 from tasks t where t.listing_id = listings.id and t.closed_at is null and t.status != 'approved')")
     .filter((l) => productById(l.product) && isLive(productById(l.product)) && ( // a product that is not open yet is not listed anywhere
       r.product === '*' || productById(l.product).id === productById(r.product)?.id))
     .filter((l) => gateOf(db, now, l)?.open !== false) // waits for something the product does not do yet
     .map((l) => ({ l, info: siteInfo(l), cost: siteCost(siteInfo(l)) }))
     .filter((x) => !x.cost?.paidOnly || x.l.paid_ok_at)
-    .map((x) => ({ ...x, order: [x.cost?.paidOnly ? 2 : x.cost?.type === 'free+paid' ? 1 : 0, x.info?.rank ?? 999, x.l.id] }))
-    .sort((a, b) => a.order[0] - b.order[0] || a.order[1] - b.order[1] || a.order[2] - b.order[2])
+    .map((x) => ({ ...x, order: [x.cost?.paidOnly ? 2 : x.cost?.type === 'free+paid' ? 1 : 0, had.get(productById(x.l.product).id) ?? 0, x.info?.rank ?? 999, x.l.id] }))
+    .sort((a, b) => a.order[0] - b.order[0] || a.order[1] - b.order[1] || a.order[2] - b.order[2] || a.order[3] - b.order[3])
   return (rows.find((x) => !usedSites.has(x.l.site) && !usedProducts.has(x.l.product)) ?? rows.find((x) => !usedSites.has(x.l.site)) ?? rows[0])?.l ?? null
 }
 
 /** The words, type and proof one slot gets for one product. */
-function taskFor(r, p) {
+export function taskFor(r, p) {
   const open = isLive(p)
   const soon = !open && !LISTING_TYPES.has(r.template)
   const template = soon ? 'team_work' : r.template
   const title = soon ? r.soon_title || 'Check what {product} says while it is not open yet' : r.title
   let steps = soon ? r.soon_steps || 'Open {site}.\nCheck that everything not open yet is marked Soon and that every link works.\nNote here what is wrong and the right words.' : r.steps
   const posts = soon ? 0 : POST_TYPES.has(template) ? 1 : r.posts
+  const links = soon && !r.soon_steps ? ['site'] : JSON.parse((soon ? r.soon_links : r.links) ?? '[]')
   if (posts) {
     // who is speaking comes before the closing "Note here" step
     const lines = steps.split('\n')
-    lines.splice(lines.at(-1).startsWith('Note here') ? -1 : lines.length, 0, posts === 2 ? BRAND_LINE : CONNECTION_LINE)
+    const at = lines.at(-1).startsWith('Note here') ? lines.length - 1 : lines.length
+    lines.splice(at, 0, posts === 2 ? BRAND_LINE : CONNECTION_LINE)
+    if (links.length > at) links.splice(at, 0, null)
     steps = lines.join('\n')
   }
-  return { template, title: fill(title, p).slice(0, 140), steps: fill(steps, p), posts, proof: soon ? (r.proof === 'shot' ? 'shot' : 'note') : r.proof }
+  return { template, title: fill(title, p).slice(0, 140), steps: fill(steps, p), posts, links: JSON.stringify(links), proof: soon ? (r.proof === 'shot' ? 'shot' : 'note') : r.proof }
 }
 
 /* ------------------------------------------------------------------- the tick --- */
@@ -145,8 +176,8 @@ export function generate(db, now) {
         const steps = l ? `${t.steps}${l.submit_url ? `\nSubmit here: ${l.submit_url}` : ''}` : t.steps
         const mid = memberOf(r.who)
         const person = mid ? one(db, "select id from members where id = ? and status = 'active'", mid) : null
-        const id = Number(run(db, 'insert into tasks (template, title, product, site, details, assignee_id, created_by, created_at, due_at, listing_id, require_text, routine_id, routine_key, routine_day, period, close_at, minutes, for_roles, proof_need, posts) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-          t.template, title, p.id, site, steps, person?.id ?? null, owner.id, now, per.due, l?.id ?? null, POST_TYPES.has(t.template) ? CONNECTION : null, r.id, key, per.day, per.kind, per.close, r.minutes, mid ? 'owner,lead' : r.who, t.proof, t.posts).lastInsertRowid)
+        const id = Number(run(db, 'insert into tasks (template, title, product, site, details, assignee_id, created_by, created_at, due_at, listing_id, require_text, routine_id, routine_key, routine_day, period, close_at, minutes, for_roles, proof_need, posts, step_links) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+          t.template, title, p.id, site, steps, person?.id ?? null, owner.id, now, per.due, l?.id ?? null, POST_TYPES.has(t.template) ? CONNECTION : null, r.id, key, per.day, per.kind, per.close, r.minutes, mid ? 'owner,lead' : r.who, t.proof, t.posts, t.links).lastInsertRowid)
         if (l) run(db, "update listings set status = 'assigned', task_id = ? where id = ?", id, l.id)
         n++
       }
@@ -162,7 +193,7 @@ export function closeMissed(db, now) {
   return tx(db, () => {
     const today = laDay(now)
     let n = 0
-    for (const t of all(db, "select t.id, t.assignee_id, t.close_at, t.listing_id, r.active, r.paused_until from tasks t join routines r on r.id = t.routine_id where t.status = 'open' and t.closed_at is null and t.close_at <= ?", now)) {
+    for (const t of all(db, "select t.id, t.assignee_id, t.close_at, t.listing_id, r.active, r.paused_until from tasks t join routines r on r.id = t.routine_id where t.status = 'open' and t.closed_at is null and (t.close_at <= ? or (t.period = 'day' and t.assignee_id is null and t.due_at <= ?))", now, now)) {
       if (t.assignee_id && startOfDay(addDays(laDay(t.close_at), 1)) > now) continue
       run(db, 'update tasks set closed_at = ?, closed_as = ? where id = ?', now, isOn(t, today) || t.assignee_id ? 'missed' : 'off', t.id)
       // nobody worked on the listing: the row goes back on the Listings page
@@ -200,6 +231,7 @@ export function tick(db, now) {
 
 /* ---------------------------------------------------------------- what people see --- */
 
+const SOON = { day: 0, week: 1, launch: 2 }
 /** Today for one member: their tasks for today, what is left of their week, and what is open to take. */
 export function dayView(db, now, actor) {
   const today = laDay(now)
@@ -210,7 +242,7 @@ export function dayView(db, now, actor) {
   const isToday = (t) => (todo(t) ? t.routine?.day === today || (t.dueAt != null && t.dueAt < end) || t.status === 'rejected' : t.submittedAt >= start && t.submittedAt < end)
   const order = (a, b) => (todo(b) - todo(a)) || (a.dueAt ?? 9e15) - (b.dueAt ?? 9e15) || a.id - b.id
   const list = mine.filter(isToday).sort(order)
-  const week = mine.filter((t) => !isToday(t) && todo(t) && t.routine?.period === 'week').sort(order)
+  const week = mine.filter((t) => !isToday(t) && todo(t) && (t.routine?.period === 'week' || t.routine?.period === 'launch')).sort(order)
   const open = listTasks(db, now, actor, { scope: 'open' })
   const left = list.filter(todo)
   return {
@@ -222,8 +254,9 @@ export function dayView(db, now, actor) {
     minutesLeft: left.reduce((a, t) => a + (t.routine?.minutes ?? 0), 0),
     openToday: open.filter((t) => t.routine?.period === 'day').length,
     openWeek: open.filter((t) => t.routine?.period === 'week').length,
+    openLaunch: open.filter((t) => t.routine?.period === 'launch').length,
     // three to start with, so a person with nothing yet has a button and not an empty page
-    suggest: left.length ? [] : open.filter((t) => t.routine).sort((a, b) => (a.routine.period === 'week') - (b.routine.period === 'week') || a.overdue - b.overdue || a.dueAt - b.dueAt).slice(0, 3),
+    suggest: left.length ? [] : open.filter((t) => t.routine).sort((a, b) => SOON[a.routine.period] - SOON[b.routine.period] || a.overdue - b.overdue || a.dueAt - b.dueAt).slice(0, 3),
     nextAt: end,
   }
 }
@@ -233,7 +266,7 @@ export function weekStats(db, now, actor, week) {
   const w = weekByKey(week, now)
   const mgr = actor.role === 'owner' || actor.role === 'lead'
   const days = Array.from({ length: 7 }, (_, i) => addDays(w.monday, i))
-  const rows = all(db, `select t.product, t.assignee_id, t.status, t.closed_as, t.routine_day, t.period, t.submitted_at, coalesce(nullif(m.name, ''), m.email) as name from tasks t left join members m on m.id = t.assignee_id where t.routine_id is not null and t.routine_day >= ? and t.routine_day <= ? and coalesce(t.closed_as, '') != 'off'${mgr ? '' : ' and t.assignee_id = ?'}`, days[0], days[6], ...(mgr ? [] : [actor.id]))
+  const rows = all(db, `select t.product, t.assignee_id, t.status, t.closed_as, t.routine_day, t.period, t.submitted_at, coalesce(nullif(m.name, ''), m.email) as name from tasks t left join members m on m.id = t.assignee_id where t.routine_id is not null and t.period != 'launch' and t.routine_day >= ? and t.routine_day <= ? and coalesce(t.closed_as, '') != 'off'${mgr ? '' : ' and t.assignee_id = ?'}`, days[0], days[6], ...(mgr ? [] : [actor.id]))
   const state = (r) => (r.closed_as === 'missed' ? 'missed' : r.status === 'submitted' || r.status === 'approved' ? 'done' : 'open')
   const group = (keyOf, make) => {
     const g = new Map()
@@ -259,6 +292,31 @@ export function weekStats(db, now, actor, week) {
     products: group((r) => r.product, (r) => ({ product: r.product })),
     people: group((r) => r.assignee_id ?? 0, (r) => ({ id: r.assignee_id ?? null, name: r.name ? String(r.name).split('@')[0] : null })),
   }
+}
+
+/**
+ * Work per product, for the owner: every product of the registry with its last 7 days, and a warning for one that had
+ * none. A plan that is younger than 7 days warns nobody yet: it says when the first task comes.
+ */
+export function workPerProduct(db, now) {
+  const today = laDay(now)
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
+  const rows = all(db, "select product, created_at, status, closed_as, period from tasks where coalesce(closed_as, '') != 'off' and coalesce(period, '') != 'practice' and created_at >= ?", startOfDay(addDays(today, -60)))
+  const began = one(db, 'select min(created_at) t from routines').t
+  const young = began == null || laDay(began) > addDays(today, -6)
+  const next = young ? coverage(db, now).covered : []
+  return PRODUCTS.map((p) => {
+    const mine = rows.filter((r) => (productById(r.product)?.id ?? r.product) === p.id)
+    const week = mine.filter((r) => laDay(r.created_at) >= days[0])
+    const last = mine.reduce((a, r) => Math.max(a, r.created_at), 0)
+    const state = week.length ? 'ok' : !young || !next.includes(p.id) ? 'none' : 'soon'
+    return {
+      product: p.id, state, made: week.length, last: last ? laDay(last) : null,
+      done: week.filter((r) => r.status === 'submitted' || r.status === 'approved').length,
+      missed: week.filter((r) => r.closed_as === 'missed').length,
+      days: days.map((d) => week.filter((r) => laDay(r.created_at) === d).length),
+    }
+  }).sort((a, b) => (a.state === 'ok') - (b.state === 'ok') || b.made - a.made)
 }
 
 /* -------------------------------------------------------------- the owner's page --- */
@@ -300,12 +358,12 @@ function view(db, now, r) {
 }
 export function listRoutines(db, now, actor) {
   needOwner(actor)
-  const rows = all(db, 'select * from routines order by days = \'weekly\', case when days = \'weekly\' then weekday else 0 end, due_time, id')
+  const rows = all(db, 'select * from routines where coalesce(key, \'\') != ? order by days = \'weekly\', case when days = \'weekly\' then weekday else 0 end, due_time, id', BACKLOG)
   const on = rows.filter((r) => isOn(r, laDay(now)))
   const sum = (weekly) => on.filter((r) => (r.days === 'weekly') === weekly).reduce((a, r) => ({ tasks: a.tasks + r.copies, minutes: a.minutes + r.copies * r.minutes }), { tasks: 0, minutes: 0 })
   return { routines: rows.map((r) => view(db, now, r)), daily: sum(false), weekly: sum(true), coverage: coverage(db, now), products: PRODUCTS.length, reminders: getSettings(db).routine_reminders === 1, today: laDay(now) }
 }
-const rawRoutine = (db, id) => one(db, 'select * from routines where id = ?', Number(id)) ?? fail(404, 'not_found', 'No such routine.')
+const rawRoutine = (db, id) => one(db, 'select * from routines where id = ? and coalesce(key, \'\') != ?', Number(id), BACKLOG) ?? fail(404, 'not_found', 'No such routine.')
 
 /** Saves a routine (new without an id). Every rule about what a task may ask is checked here. */
 export function saveRoutine(db, now, actor, id, b) {
@@ -352,10 +410,18 @@ export function saveRoutine(db, now, actor, id, b) {
   // a public post, a listing or an SEO page is proved by its link
   const proof = LISTING_TYPES.has(template) || POST_TYPES.has(template) || isChainTemplate(template) ? 'link' : ['link', 'shot', 'note'].includes(b.proof) ? b.proof : fail(400, 'bad_proof', 'Pick the proof.')
   const posts = LISTING_TYPES.has(template) || isChainTemplate(template) ? 0 : POST_TYPES.has(template) ? 1 : int(b.posts ?? 0, 0, 2, 'Posting')
+  // a button stays with its step while the words of that step stay the same
+  const keep = (text, was, links) => {
+    const old = stepLines(was)
+    const have = JSON.parse(links ?? '[]')
+    return JSON.stringify(stepLines(text).map((x) => have[old.indexOf(x)] ?? null))
+  }
+  const links = [keep(steps, old?.steps, old?.links), keep(soonSteps, old?.soon_steps, old?.soon_links)]
   const vals = [title, steps, soonTitle, soonSteps, template, product, who, days, wd, due, copies, minutes, proof, posts, b.strict ? 1 : 0, now, actor.id]
   let rid = old?.id
   if (old) run(db, 'update routines set title = ?, steps = ?, soon_title = ?, soon_steps = ?, template = ?, product = ?, who = ?, days = ?, weekday = ?, due_time = ?, copies = ?, minutes = ?, proof = ?, posts = ?, strict = ?, updated_at = ?, updated_by = ? where id = ?', ...vals, old.id)
   else rid = Number(run(db, 'insert into routines (title, steps, soon_title, soon_steps, template, product, who, days, weekday, due_time, copies, minutes, proof, posts, strict, updated_at, updated_by, created_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', ...vals, now).lastInsertRowid)
+  run(db, 'update routines set links = ?, soon_links = ? where id = ?', ...links, rid)
   audit(db, now, actor.id, old ? 'routine.edit' : 'routine.new', rid, { title })
   return view(db, now, rawRoutine(db, rid))
 }

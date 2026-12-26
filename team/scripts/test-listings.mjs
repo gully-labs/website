@@ -323,3 +323,25 @@ test('HTTP: a closed site is on the board, taking it answers why, the kit shows 
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('first 50: free places only, best first, each fits a live product; every site looked at again', () => {
+  const sites = lst.CATALOG.sites
+  const first = sites.filter((s) => s.first50)
+  assert.equal(first.length, 50)
+  assert.deepEqual(first.map((s) => s.rank), Array.from({ length: 50 }, (_, i) => i + 1))
+  const live = PRODUCTS.filter((p) => p.status === 'live')
+  for (const s of first) {
+    assert.notEqual(s.cost?.type, 'paid', s.id)
+    assert.equal(s.recheck.accepting, 'open', s.id)
+    assert.notEqual(s.promo?.rule, 'no-ads', s.id)
+    assert.ok(!s.gate && live.some((p) => lst.fits(s, p)), `${s.id} fits no live product`)
+  }
+  for (const s of sites) {
+    assert.match(s.recheck.at, /^\d{4}-\d{2}-\d{2}$/)
+    assert.ok(['answers', 'blocked', 'missing'].includes(s.recheck.page) && ['open', 'unknown'].includes(s.recheck.accepting), s.id)
+    if (s.recheck.accepting === 'unknown') assert.ok(s.recheck.note, `${s.id} does not say what to look for`)
+    if (s.kind === 'forum') assert.equal(s.promo?.rule, 'no-ads', `${s.id} is a forum and is not marked`)
+  }
+  // every live product has a place to start
+  for (const p of live) assert.ok(first.some((s) => lst.fits(s, p)), `${p.name} fits none of the first 50`)
+})

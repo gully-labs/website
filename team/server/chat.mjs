@@ -8,8 +8,9 @@
 //   text             stored as typed, plain text only. The browser escapes it. Anything that looks like a key or
 //                    recovery words is refused before it is written (web/secrets.js) and never logged.
 //   kept             12 months (cleanup() runs once a day). A member's messages go with their account (forgetMember).
-//   Telegram         alerts say who and where, never what was written.
-import { all, one, run, tx } from './db.mjs'
+//   Telegram         alerts say who and where, never what was written. The one exception is an announcement whose writer
+//                    ticked "Also send it on Telegram": then its words go to the people it is for. Answers come back here.
+import { all, one, ROLES, run, tx } from './db.mjs'
 import { audit, DAY, fail, needOwner, seesTask } from './core.mjs'
 import { queue } from './telegram.mjs'
 import { looksSecret } from '../web/secrets.js'
@@ -20,6 +21,7 @@ export const LIMITS = Object.freeze({ text: 4000, title: 120, announcement: 4000
 /** Telegram alert kinds a member can switch on and off one by one. */
 export const ALERTS = Object.freeze({ chat_dm: 'Direct messages', chat_mention: 'Mentions', chat_news: 'Announcements', chat_comment: 'Task comments' })
 const KINDS = Object.keys(ALERTS)
+const SENT = [...KINDS, 'news'] // 'news' = an announcement sent in full, see announce()
 const isManager = (m) => m.role === 'owner' || m.role === 'lead'
 const named = (m) => String(m?.name ?? '').trim() || String(m?.email ?? '').split('@')[0] || 'Someone'
 const memberRow = (db, id) => one(db, 'select * from members where id = ?', Number(id))
@@ -339,41 +341,68 @@ export function setChoices(db, me, body) {
 /* ---------------------------------------------------------- announcements --- */
 
 // "Everyone" is the team as it was when it was written: a person who joins later finds it on the page, not on Home.
-const audience = (db, a) => activeMembers(db).filter((m) => m.id !== a.author_id && Number(m.joined_at ?? 0) <= a.created_at)
-const unreadNews = (db, me) => all(db, 'select a.* from announcements a where a.deleted_at is null and a.author_id != ? and a.created_at >= ? and not exists (select 1 from announcement_reads r where r.announcement_id = a.id and r.member_id = ?) order by a.id desc', me.id, Number(me.joined_at ?? 0), me.id)
+const forRole = (a, role) => !a.roles || a.roles.split(',').includes(role)
+const audience = (db, a) => activeMembers(db).filter((m) => m.id !== a.author_id && Number(m.joined_at ?? 0) <= a.created_at && forRole(a, m.role))
+const maySeeNews = (me, a) => a.author_id === me.id || me.role === 'owner' || forRole(a, me.role)
+const unreadNews = (db, me) => all(db, 'select a.* from announcements a where a.deleted_at is null and a.author_id != ? and a.created_at >= ? and not exists (select 1 from announcement_reads r where r.announcement_id = a.id and r.member_id = ?) order by a.id desc', me.id, Number(me.joined_at ?? 0), me.id).filter((a) => forRole(a, me.role))
 function newsView(db, me, a) {
   const mine = a.author_id === me.id
-  const out = { id: a.id, title: a.title, text: a.body, author: named(memberRow(db, a.author_id)), mine, at: a.created_at, read: mine || !!one(db, 'select 1 from announcement_reads where announcement_id = ? and member_id = ?', a.id, me.id), canDelete: mine || me.role === 'owner' }
+  const out = { id: a.id, title: a.title, text: a.body, author: named(memberRow(db, a.author_id)), authorId: a.author_id, mine, at: a.created_at, roles: a.roles ? a.roles.split(',') : null, read: mine || !!one(db, 'select 1 from announcement_reads where announcement_id = ? and member_id = ?', a.id, me.id), canDelete: mine || me.role === 'owner' }
   if (mine) {
     // who has read it, for the writer only; names, never times
     const read = new Set(all(db, 'select member_id from announcement_reads where announcement_id = ?', a.id).map((r) => r.member_id))
     out.readers = audience(db, a).map((m) => ({ id: m.id, name: named(m), read: read.has(m.id) }))
+    if (a.telegram) {
+      const t = all(db, "select sent_at, error from tg_outbox where kind = 'news' and ref = ?", String(a.id))
+      out.telegram = { total: t.length, sent: t.filter((r) => r.sent_at && !r.error).length, failed: t.filter((r) => r.sent_at && r.error).length }
+    }
   }
   return out
 }
 export const canAnnounce = isManager
-export function news(db, me) {
-  return { canWrite: isManager(me), list: all(db, 'select * from announcements where deleted_at is null order by id desc limit 100').map((a) => newsView(db, me, a)) }
+const reachable = (m) => !!m.tg_user_id && m.tg_alerts !== 0 && !offKinds(m).has('chat_news')
+/** For the form: how many people each role has, and how many of them Telegram reaches. Numbers only, no names. */
+const reach = (db, me) => ROLES.map((role) => { const l = activeMembers(db).filter((m) => m.role === role && m.id !== me.id); return { role, people: l.length, telegram: l.filter(reachable).length } }).filter((r) => r.people)
+export function news(db, me, { bot = false } = {}) {
+  const list = all(db, 'select * from announcements where deleted_at is null order by id desc limit 100').filter((a) => maySeeNews(me, a)).map((a) => newsView(db, me, a))
+  return { canWrite: isManager(me), ...(isManager(me) ? { reach: reach(db, me), bot, tgMax: TG_TEXT } : {}), list }
 }
 export const homeNews = (db, me) => unreadNews(db, me).slice(0, 3).map((a) => newsView(db, me, a))
-export function announce(db, now, me, body) {
+export const TG_TEXT = 3400 // Telegram takes 4,096 characters a message; the title and the last line need the rest
+/** The message as Telegram shows it: the writer's own words, and where to answer. */
+export const telegramText = (from, title, text) => `${title}\n\n${text.length > TG_TEXT ? `${text.slice(0, TG_TEXT).trimEnd()}…\nThe rest is in the team portal.` : text}\n\n${from}, Gully Labs. Answer in the team portal: nobody reads what you write to this bot.`
+export function announce(db, now, me, body, { bot = false } = {}) {
   if (!isManager(me)) fail(403, 'forbidden', 'Only a lead or the owner can write an announcement.')
   const title = cleanText(body.title, LIMITS.title, 'The title').replace(/\n+/g, ' ')
   const text = cleanText(body.text, LIMITS.announcement, 'The announcement')
+  let roles = null
+  if (body.roles != null) {
+    if (!Array.isArray(body.roles) || !body.roles.length || body.roles.some((r) => !ROLES.includes(r))) fail(400, 'bad_roles', 'Pick at least one role, or Everyone.')
+    roles = ROLES.filter((r) => body.roles.includes(r)).join(',')
+  }
+  const telegram = body.telegram === true
+  if (telegram && !bot) fail(409, 'tg_not_connected', 'Telegram is not connected, so nothing was sent. Untick it, or connect the bot in Settings.')
+  const to = audience(db, { author_id: me.id, created_at: now, roles })
+  if (roles && !to.length) fail(409, 'nobody', 'Nobody on the team has that role yet.')
   const id = tx(db, () => {
-    const n = Number(run(db, 'insert into announcements (author_id, title, body, created_at) values (?,?,?,?)', me.id, title, text, now).lastInsertRowid)
-    for (const m of audience(db, { author_id: me.id, created_at: now })) tell(db, now, me, m, 'chat_news', String(n), `New announcement from ${named(me)}.`, '/announcements')
+    const n = Number(run(db, 'insert into announcements (author_id, title, body, created_at, roles, telegram) values (?,?,?,?,?,?)', me.id, title, text, now, roles, telegram ? 1 : 0).lastInsertRowid)
+    for (const m of to) {
+      // its own kind: sent also to someone who has the portal open, and never dropped for being an hour old
+      if (telegram) reachable(m) && queue(db, now, m.id, 'news', String(n), telegramText(named(me), title, text), '/announcements', 4000)
+      else tell(db, now, me, m, 'chat_news', String(n), `New announcement from ${named(me)}.`, '/announcements')
+    }
     event(db, now, 'news', null, null)
     return n
   })
-  audit(db, now, me.id, 'announcement.write', id)
+  audit(db, now, me.id, 'announcement.write', id, { roles: roles ?? 'everyone', telegram })
   return newsView(db, me, one(db, 'select * from announcements where id = ?', id))
 }
 export function readNews(db, now, me, id) {
   const a = one(db, 'select * from announcements where id = ? and deleted_at is null', Number(id) || 0) ?? fail(404, 'not_found', 'No such announcement.')
+  if (!maySeeNews(me, a)) fail(404, 'not_found', 'No such announcement.')
   if (a.author_id === me.id) return { ok: true }
   run(db, 'insert or ignore into announcement_reads (announcement_id, member_id, read_at) values (?,?,?)', a.id, me.id, now)
-  run(db, "delete from tg_outbox where member_id = ? and kind = 'chat_news' and ref = ? and sent_at is null", me.id, String(a.id))
+  run(db, "delete from tg_outbox where member_id = ? and kind in ('chat_news','news') and ref = ? and sent_at is null", me.id, String(a.id))
   return { ok: true }
 }
 export function removeNews(db, now, me, id) {
@@ -381,7 +410,7 @@ export function removeNews(db, now, me, id) {
   if (a.author_id !== me.id && me.role !== 'owner') fail(403, 'forbidden', 'Only the writer or the owner can delete an announcement.')
   tx(db, () => {
     run(db, "update announcements set title = '', body = '', deleted_at = ? where id = ?", now, a.id)
-    run(db, "delete from tg_outbox where kind = 'chat_news' and ref = ? and sent_at is null", String(a.id))
+    run(db, "delete from tg_outbox where kind in ('chat_news','news') and ref = ? and sent_at is null", String(a.id))
     event(db, now, 'news', null, null)
   })
   audit(db, now, me.id, 'announcement.delete', a.id)
@@ -452,7 +481,7 @@ export function cleanup(db, now) {
     run(db, 'delete from announcement_reads where announcement_id in (select id from announcements where created_at < ?)', old)
     const announcements = Number(run(db, 'delete from announcements where created_at < ?', old).changes)
     const events = Number(run(db, 'delete from chat_events where at < ? and id < (select max(id) from chat_events)', now - LIMITS.eventDays * DAY).changes)
-    run(db, `delete from tg_outbox where kind in (${KINDS.map(() => '?').join(',')}) and (created_at < ? or (sent_at is null and created_at < ?))`, ...KINDS, old, now - DAY)
+    run(db, `delete from tg_outbox where kind in (${SENT.map(() => '?').join(',')}) and (created_at < ? or (sent_at is null and created_at < ?))`, ...SENT, old, now - DAY)
     return { messages, announcements, events }
   })
 }
@@ -468,7 +497,7 @@ export function forgetMember(db, now, actor, id) {
     run(db, 'delete from chat_reads where member_id = ?', m.id)
     run(db, 'delete from announcement_reads where member_id = ? or announcement_id in (select id from announcements where author_id = ?)', m.id, m.id)
     run(db, 'delete from announcements where author_id = ?', m.id)
-    run(db, `delete from tg_outbox where member_id = ? and kind in (${KINDS.map(() => '?').join(',')})`, m.id, ...KINDS)
+    run(db, `delete from tg_outbox where member_id = ? and kind in (${SENT.map(() => '?').join(',')})`, m.id, ...SENT)
     run(db, 'update members set here_at = null where id = ?', m.id)
     event(db, now, 'reset', null, null)
     return n

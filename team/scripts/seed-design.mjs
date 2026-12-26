@@ -7,15 +7,18 @@ import { fileURLToPath } from 'node:url'
 import * as c from '../server/core.mjs'
 import * as chat from '../server/chat.mjs'
 import { all, openDb, run, one } from '../server/db.mjs'
+import { setBacklog } from '../server/backlog.mjs'
 import { closeMissed, generate, seedStarter } from '../server/routines.mjs'
 
-export async function seed(dir, now = Date.now()) {
+/** `names`: other names for the same six people (the Learn pictures show nobody by name). */
+export async function seed(dir, now = Date.now(), names = {}) {
   fs.rmSync(path.join(dir, 'team.sqlite'), { force: true })
   const db = openDb(path.join(dir, 'team.sqlite'))
   const D = 86_400_000
   const ownerId = c.ensureOwner(db, now - 40 * D, { sub: 'design-owner', email: 'owner@gullylabs.xyz', name: '' })
   const owner = one(db, 'select * from members where id = ?', ownerId)
   const mk = (email, name, role, daysAgo) => {
+    name = names[name] ?? name
     const m = c.invite(db, now - daysAgo * D, owner, { email, name, role })
     c.memberForSignIn(db, now - daysAgo * D + 3_600_000, { sub: `design-${m.id}`, email, emailVerified: true, name })
     return one(db, 'select * from members where id = ?', m.id)
@@ -188,6 +191,12 @@ export async function seed(dir, now = Date.now()) {
       run(db, "update tasks set status = ?, submitted_at = ?, proof_note = 'Did every step. One link on the page was old, now fixed.', verify_kind = 'hand', verify_state = 'needs_review', decided_by = ?, decided_at = ? where id = ?", d ? 'approved' : 'submitted', sent, d ? lead.id : null, d ? sent : null, t.id)
     })
   }
+  setBacklog(db, now - 3 * D, owner, true)
+  all(db, "select id from tasks where period = 'launch' and listing_id is null order by id").forEach((t, i) => {
+    if (i % 4 > 1) return
+    const m = crew[1 + (i % 6)]
+    run(db, "update tasks set assignee_id = ?, status = ?, submitted_at = ?, proof_note = 'Went through every page. Three wrong lines, listed here.', verify_kind = 'hand', verify_state = 'needs_review', decided_by = ?, decided_at = ? where id = ?", m.id, i % 8 === 1 ? 'submitted' : 'approved', now - D, i % 8 === 1 ? null : owner.id, i % 8 === 1 ? null : now - D / 2, t.id)
+  })
   seedChat(db, now, { owner, lead, staff, staff2, seo, amb, amb2 })
   return db
 }

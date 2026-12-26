@@ -4,6 +4,8 @@
 import { ICONS, createElement } from '/vendor/lucide.js'
 import { signInIcon } from '/vendor/signin-icons/signin-icons.js'
 
+ICONS.unlink ??= [['path', { d: 'm18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71' }], ['path', { d: 'm5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71' }], ['line', { x1: '8', x2: '8', y1: '2', y2: '5' }], ['line', { x1: '2', x2: '5', y1: '8', y2: '8' }], ['line', { x1: '16', x2: '16', y1: '19', y2: '22' }], ['line', { x1: '19', x2: '22', y1: '16', y2: '16' }]]
+ICONS.history ??= [['path', { d: 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8' }], ['path', { d: 'M3 3v5h5' }], ['path', { d: 'M12 7v5l4 2' }]]
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const ic = (name) => {
   const el = createElement(ICONS[name] ?? ICONS['circle-help'])
@@ -18,7 +20,7 @@ const fmtTime = (ts) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/Lo
 // initData: from the hash on first open, then from this tab's storage (the sign-in round trip drops the hash)
 const hash = new URLSearchParams(location.hash.slice(1))
 // A button under an alert names the page it is about (/tg?to=/messages/3). Only pages of the portal, never another address.
-const PAGES = /^\/(messages|announcements|tasks|points|claims|payouts|applications|routines|me)?(\/(\d{1,12}|open|review))?$/
+const PAGES = /^\/(messages|announcements|learn|tasks|points|claims|payouts|applications|routines|me)?(\/(\d{1,12}|open|review))?$/
 const to = new URLSearchParams(location.search).get('to')
 if (to && PAGES.test(to)) sessionStorage.setItem('tg-to', to)
 if (hash.get('tgWebAppData')) {
@@ -75,7 +77,9 @@ async function signedIn(me) {
   if (t.bot && !t.linked && initData) {
     try {
       t = { ...t, ...(await api('/api/tg/link', { initData })) }
-      linkNote = `<p class="note good">${ic('check')}<span>Telegram linked. Alerts come from @${esc(t.botName)}.</span></p>`
+      // Telegram asks the person here whether the bot may write to them; without it no alert can arrive
+      tgPost('web_app_request_write_access')
+      linkNote = `<p class="note good">${ic('check')}<span>Telegram linked. Press Allow when Telegram asks if @${esc(t.botName)} may message you.</span></p>`
     } catch (e) {
       linkNote = `<p class="note warn">${ic('circle-alert')}<span>${esc(e.message)}</span></p>`
     }
@@ -85,11 +89,11 @@ async function signedIn(me) {
     return location.replace(next)
   }
   const status = !t.bot
-    ? `<p class="note warn">${ic('clock')}<span><b>Alerts start soon.</b> @${esc(t.botName)} is not connected yet. Everything below works now.</span></p>`
+    ? `<p class="note warn">${ic('clock')}<span><b>Not connected.</b> @${esc(t.botName)} sends nothing yet. The pages above work now.</span></p>`
     : t.linked
       ? `<div class="item"><span class="ic ok">${ic('check')}</span><span><span class="t">Linked${t.username ? ` to @${esc(t.username)}` : ''}</span><span class="s">Since ${fmtTime(t.linkedAt)}</span></span>
          <label class="switch"><input type="checkbox" data-alerts ${t.alerts ? 'checked' : ''}><span>Alerts</span></label></div>`
-      : `<p class="note warn">${ic('send')}<span>Open this page from @${esc(t.botName)} in Telegram to link it for alerts.</span></p>`
+      : `<p class="note warn">${ic('send')}<span>Open this page in the Telegram app to link it: <a href="${esc(t.appLink)}">${esc(t.appLink.replace('https://', ''))}</a></span></p>`
   const links = [['/', 'Today', 'house'], ['/tasks', 'Tasks', 'circle-check'], ['/messages', 'Messages', 'mail'], ['/announcements', 'Announcements', 'megaphone'], me.areas?.points ? ['/points', 'Points', 'coins'] : null, me.areas?.claims ? ['/claims', 'Claims', 'gift'] : null, me.member?.role === 'owner' ? ['/payouts', 'Pay runs', 'layers'] : null, ['/me', 'Me', 'user']].filter(Boolean)
   root.innerHTML = `${logos}
     <div><h1>Hi${me.member?.name ? ` ${esc(me.member.name.split(' ')[0])}` : ''}</h1><p class="muted" style="margin-top:6px">The team portal, inside Telegram.</p></div>
