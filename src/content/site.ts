@@ -20,7 +20,7 @@ export const socialLinks = [
   { label: 'YouTube', href: 'https://www.youtube.com/@Gully_Labs', name: 'Gully Labs on YouTube' },
   { label: 'TikTok', href: 'https://www.tiktok.com/@gully_labs', name: 'Gully Labs on TikTok' },
   { label: 'Facebook', href: 'https://www.facebook.com/gullylabsllc', name: 'Gully Labs on Facebook' },
-  { label: 'Medium', href: 'https://medium.com/@labsgully', name: 'Gully Labs on Medium' },
+  { label: 'Medium', href: 'https://medium.com/@gullylabs', name: 'Gully Labs on Medium' },
 ] as const
 
 export type SocialLabel = (typeof socialLinks)[number]['label']

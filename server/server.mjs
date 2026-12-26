@@ -93,6 +93,8 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
   '.woff': 'font/woff',
@@ -160,7 +162,10 @@ function serveFile(res, file, method) {
     ? 'public, max-age=31536000, immutable'
     : /[\\/](tokens|chains|social)[\\/]/.test(file)
       ? 'public, max-age=86400'
-      : 'no-cache'
+      // the team email signature's pictures: their names and bytes stay (scripts/test-reach.mjs)
+      : /[\\/]brand[\\/]email[\\/]/.test(file)
+        ? 'public, max-age=2592000'
+        : 'no-cache'
   res.writeHead(200, { 'Content-Type': TYPES[ext] ?? 'application/octet-stream', 'Cache-Control': cache })
   if (method === 'HEAD') return res.end()
   fs.createReadStream(file).pipe(res)

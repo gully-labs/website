@@ -35,5 +35,18 @@
   { "id": "terms", "name": "Terms", "href": "^https://gullylabs\\.xyz/terms$", "in": "page" },
   { "id": "privacy", "name": "Privacy", "href": "^https://gullylabs\\.xyz/privacy$", "in": "page" },
   { "id": "legal", "name": "Legal", "href": "^https://gullylabs\\.xyz/legal$", "in": "page" }
+ ],
+ "$files": "The pictures of the team email signature (owner 2026-12-26; made from the official kit). Sent emails point at these addresses, so they stay: scripts/design/reach-gate.mjs reads each one on the live site and a missing one puts the previous release back.",
+ "files": [
+  { "path": "/brand/email/gully-labs-header.jpg", "type": "image/jpeg", "sha256": "d823096a455b37c9bbaa9fa16b95b03b410d30de614c3b443abedfdcc8ce411a" },
+  { "path": "/brand/email/gully-labs-logotype.png", "type": "image/png", "sha256": "49f7ff92dadbb0427bd4419ac669ae86a2e7a71c288e8d05309832d5d19fe830" },
+  { "path": "/brand/email/gully-labs-mark.gif", "type": "image/gif", "sha256": "db2bdaaa3720c759cf2c26d3066b67513187bc9f7d1d1987dc4edfd7eb52c70d" },
+  { "path": "/brand/email/icon-facebook.png", "type": "image/png", "sha256": "834e72e02e6d828a7d87cb921756a8fbc717c876d17870a42452a616b78b8d23" },
+  { "path": "/brand/email/icon-github.png", "type": "image/png", "sha256": "a365e57369f5f6bfaf63b80124102b847b871472e1e94177f70854d6c34f2263" },
+  { "path": "/brand/email/icon-medium.png", "type": "image/png", "sha256": "b734fed59d13a778280ca647ae6ff9f83bdc6249c8e5cd7ac73bf68ba502b51e" },
+  { "path": "/brand/email/icon-telegram.png", "type": "image/png", "sha256": "9a11213d2258358b7630a49fa91ed75da93d2c4b7b5c35daa78e166bcf7db3b3" },
+  { "path": "/brand/email/icon-tiktok.png", "type": "image/png", "sha256": "a81c5fea2a344847a84d1f44f6a50a5d534334125f403f4c46a683be974914ff" },
+  { "path": "/brand/email/icon-x.png", "type": "image/png", "sha256": "8fd5c3e6f70fcddf630f8f269254c135b438b62760e3e3a913d541264c486fba" },
+  { "path": "/brand/email/icon-youtube.png", "type": "image/png", "sha256": "f7196fba2f5c74f5c0439f99644a379406ae62c3d903420309d6ae4ea7aef7ce" }
  ]
 }

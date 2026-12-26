@@ -13,7 +13,8 @@ import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { resolveMenu, HOME_MENU } from '../server/home-menu.mjs'
-import { REACH, judge, reachCheck } from './design/reach-check.mjs'
+import { createHash } from 'node:crypto'
+import { FILES, REACH, filesCheck, judge, reachCheck } from './design/reach-check.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'))
@@ -116,4 +117,15 @@ test('the home page in a real browser passes the reach gate (desktop 1440 and ph
     const teams = r.table.find((x) => x.id === 'teams')
     assert.ok(teams.desktop && teams.phone, 'Teams is in the desktop Company menu and the phone menu')
   } finally { await browser.close(); server.close() }
+})
+
+test('email signature pictures: the listed files, byte for byte, and the live check says which one is missing', async () => {
+  assert.deepEqual(fs.readdirSync(path.join(ROOT, 'public/brand/email')).sort(), FILES.map((f) => path.basename(f.path)).sort())
+  for (const f of FILES) assert.equal(createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'public', f.path))).digest('hex'), f.sha256, f.path)
+  const served = fs.readFileSync(path.join(ROOT, 'server/server.mjs'), 'utf8')
+  for (const f of FILES) assert.ok(served.includes(`'${path.extname(f.path)}': '${f.type}'`), `the server has no type for ${f.path}`)
+  const answer = (status, type) => async () => new Response(null, { status, headers: { 'content-type': type } })
+  assert.deepEqual(await filesCheck('https://x.test', FILES, async (u) => new Response(null, { headers: { 'content-type': FILES.find((f) => u.endsWith(f.path)).type } })), [])
+  assert.equal((await filesCheck('https://x.test', FILES, answer(404, 'image/png'))).length, FILES.length)
+  assert.equal((await filesCheck('https://x.test', FILES, answer(200, 'text/html'))).length, FILES.length) // the app shell is not a picture
 })
