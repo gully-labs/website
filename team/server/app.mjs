@@ -34,6 +34,9 @@ import * as chatRules from './chat.mjs'
 import * as apply from './apply.mjs'
 import { createJoin, renderJoin } from './join.mjs'
 import * as routines from './routines.mjs'
+import * as backlog from './backlog.mjs'
+import { guideOf, guides, practiceTask } from './guides.mjs'
+import * as learn from './learn.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
@@ -45,11 +48,14 @@ const chainTaskTypes = () =>
     const p = productById(c.product)
     return { template, label: c.label, product: p?.id ?? c.product, productName: p?.name ?? c.product, proof: c.proof, chains: chainsFor(template), open: chainsFor(template).length > 0 }
   })
-const PAGE = /^\/(messages|announcements|tasks|applications|routines|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
+const PAGE = /^\/(messages|announcements|learn|tasks|applications|routines|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
 const NEXT_COOKIE = 'team_next'
 const APPLY_COOKIE = '__Host-team_apply'
 const NEXTS = new Set(['/tg'])
 const AS_COOKIE = '__Host-team_as'
+
+// One row is read for whoever holds its task (needListing checked it first); the whole list stays with the roles that open Listings.
+const rowReader = (me) => (core.AREAS.listings.includes(me.role) ? me : { ...me, role: 'staff' })
 
 export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (...a) => fetch(...a), lookup } = {}) {
   const prod = env.NODE_ENV === 'production'
@@ -195,7 +201,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const applyView = (a) => apply.view(db, now(), a, { xOn: xl.configured, autoOn: !!xl.tokenFor(a.id) && apply.budgetFor(db, now(), apply.RULES.timelinePosts * apply.RULES.postReadMicros), env })
   const areasFor = (m) => ({ ...Object.fromEntries(Object.keys(core.AREAS).map((a) => [a, core.canOpen(m, a)])), manage: m.role === 'owner' || m.role === 'lead' })
 
-  const chat = createChat({ db, now, limited, json })
+  const chat = createChat({ db, now, limited, json, bot: () => !!tgToken() })
   const join = createJoin(db, { now, fetchImpl, url: env.TEAM_BOARD_URL || undefined })
 
   async function handle(req, res) {
@@ -346,6 +352,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (p.startsWith('/brand/oriden/')) return file(res, SIGNIN, p.slice('/brand/oriden/'.length), 'public, max-age=86400')
       if (p.startsWith('/fonts/')) return file(res, FONTS, p.slice('/fonts/'.length), 'public, max-age=31536000, immutable')
       if (/^\/(app\.css|app\.js|boot\.js|signin\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|secrets\.js|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
+      if (/^\/learn\/[a-z0-9-]+\.webp$/.test(p)) return file(res, WEB, p.slice(1), 'public, max-age=3600')
       if (p.startsWith('/gully-shell/')) return file(res, WEB, p.slice(1), 'public, max-age=3600')
     }
 
@@ -507,7 +514,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       }
       const sm = /^\/sitemark\/([a-z0-9.-]+(?:\/[a-z0-9._-]+)*)$/i.exec(p)
       if (sm) {
-        core.need(me, 'listings')
+        if (!one(db, 'select 1 from tasks where listing_id is not null and assignee_id = ? and closed_at is null', me.id)) core.need(me, 'listings')
         // Only sites on the list: the server never fetches a domain a person typed into this path.
         const d = sm[1].toLowerCase().split('/')[0]
         if (!one(db, "select 1 from listings where site = ? or site like ? || '/%'", d, d)) return json(res, 404, { code: 'not_found', message: 'Not on the list.' })
@@ -528,11 +535,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       }
       const lk = /^\/api\/listings\/(\d+)\/kit$/.exec(p)
       if (lk) {
-        core.need(me, 'listings')
+        core.needListing(db, me, lk[1])
         const l = one(db, 'select * from listings where id = ?', Number(lk[1]))
         if (!l) return json(res, 404, { code: 'not_found', message: 'No such listing.' })
         const k = await lst.kit(db, t, l.product, { fetchImpl, lookup }, lst.siteInfo(l))
-        return json(res, 200, { ...k, texts: lst.siteTexts(lst.siteInfo(l), lst.gateOf(db, t, l)), site: lst.siteInfo(l), listing: core.listListings(db, me, { product: l.product, now: t }).find((x) => x.id === l.id) })
+        return json(res, 200, { ...k, texts: lst.siteTexts(lst.siteInfo(l), lst.gateOf(db, t, l)), site: lst.siteInfo(l), listing: core.listListings(db, rowReader(me), { product: l.product, now: t }).find((x) => x.id === l.id) })
       }
       const pf = /^\/api\/proof\/(\d+)$/.exec(p)
       if (pf) {
@@ -583,11 +590,12 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/texts': () => core.listTexts(db, me, q),
         '/api/share': () => ({ links: core.myLinks(db, me, BASE), assets: core.listAssets(db, me, q), clicks30: core.myHome(db, t, me).clicks30, library: library.shareItems() }),
         '/api/library': () => (core.need(me, 'share'), library.summary()),
-        '/api/week': () => ({ ...core.weekly(db, t, me, { week: q.week }), routines: routines.weekStats(db, t, me, q.week) }),
-        '/api/routines': () => ({ ...routines.listRoutines(db, t, me), telegram: !!tgToken() }),
+        '/api/week': () => ({ ...core.weekly(db, t, me, { week: q.week }), routines: routines.weekStats(db, t, me, q.week), work: me.role === 'owner' ? routines.workPerProduct(db, t) : null }),
+        '/api/learn': () => ({ ...learn.learn(db, me), ...guides() }),
+        '/api/routines': () => ({ ...routines.listRoutines(db, t, me), backlog: backlog.backlogView(db, t), telegram: !!tgToken() }),
         '/api/payplans': () => (owner(), { people: pay.listPlans(db, me), totals: pay.planTotals(db, t), dates: Object.fromEntries(pay.SCHEDULES.map((k) => [k, pay.nextDates(k, t)])), settings: { rate: getSettings(db).rate_usd_per_point, holdDays: getSettings(db).hold_days, capMonthUsd: getSettings(db).cap_payout_month_usd, minUsd: getSettings(db).min_payout_usd } }),
         '/api/points': () => ({ ...core.myPoints(db, t, me), switch: publicSwitch() }),
-        '/api/tg': () => ({ bot: !!tgToken(), botName: 'GullyLabsBot', telegramSignIn: 'soon', ...tg.view(db, me.id) }),
+        '/api/tg': () => ({ bot: !!tgToken(), botName: 'GullyLabsBot', appLink: tg.APP_LINK, telegramSignIn: 'soon', ...tg.view(db, me.id) }),
         '/api/claims': () => (core.need(me, 'claims'), claims.myClaims(db, t, me, claimsCfg, claimsReader())),
         '/api/claims/rounds': () => (owner(), claims.listRounds(db, t, claimsCfg, claimsReader())),
         '/api/runs': () => (owner(), { runs: pay.listRuns(db), settings: payoutState() }),
@@ -597,7 +605,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/people': () => core.peopleDashboard(db, t, me),
         '/api/settings': () => {
           if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
-          return { settings: getSettings(db), connections: connections(), eventKeys: all(db, 'select product from event_keys').map((r) => r.product), registry: { marketing: REG.marketing, master: REG.master, sha: REG.sha }, insights: core.settingsInsights(db, t) }
+          return { settings: getSettings(db), telegram: tg.reach(db), connections: connections(), eventKeys: all(db, 'select product from event_keys').map((r) => r.product), registry: { marketing: REG.marketing, master: REG.master, sha: REG.sha }, insights: core.settingsInsights(db, t) }
         },
         '/api/seo': () => core.seoData(db, me, q),
         '/api/seo/report': () => core.seoReport(db, t, me, q.month),
@@ -605,7 +613,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       }
       if (get[p]) return json(res, 200, await get[p]())
       if (person) return json(res, 200, core.personDashboard(db, t, me, person[1]))
-      if (task) return json(res, 200, core.getTask(db, t, me, task[1]))
+      if (task) return json(res, 200, { ...core.getTask(db, t, me, task[1]), guide: guideOf(db, one(db, 'select * from tasks where id = ?', Number(task[1]))) })
       return p.startsWith('/api/') ? json(res, 404, { code: 'not_found', message: 'Not found.' }) : file(res, WEB, 'index.html', 'no-store')
     }
 
@@ -670,7 +678,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     const lu = /^\/api\/listings\/(\d+)\/(url|check)$/.exec(p)
     if (lu) {
       // The person who has the listing pastes its link: it is sent in as proof and read at once.
-      core.need(me, 'listings')
+      core.needListing(db, me, lu[1])
       const l = one(db, 'select * from listings where id = ?', Number(lu[1])) ?? (() => { throw new Fail(404, 'not_found', 'No such listing.') })()
       const task = l.task_id && one(db, 'select * from tasks where id = ?', l.task_id)
       const managerOk = me.role === 'owner' || me.role === 'lead'
@@ -678,7 +686,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (lu[2] === 'url') core.submitProof(db, t, me, task.id, { url: String(body.url ?? '').trim(), note: 'Listing link' })
       else if (!one(db, 'select live_url from listings where id = ?', l.id)?.live_url) throw new Fail(400, 'no_url', 'Paste the listing link first.')
       const [r] = await checkListings([l.id])
-      return json(res, 200, { check: r ?? null, listing: core.listListings(db, me, { product: l.product, now: t }).find((x) => x.id === l.id) })
+      return json(res, 200, { check: r ?? null, listing: core.listListings(db, rowReader(me), { product: l.product, now: t }).find((x) => x.id === l.id) })
     }
     if (p === '/api/me/xhandle') return json(res, 200, core.setXHandle(db, t, me, body.handle))
     if (p === '/api/claims/rounds') {
@@ -731,6 +739,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (!chk.ok) throw new Fail(tgToken() ? 400 : 409, tgToken() ? 'bad_init_data' : 'tg_not_connected', chk.why)
       return json(res, 200, await asFail(() => tg.link(db, t, me, chk.user)))
     }
+    if (p === '/api/learn') return json(res, 200, learn.seen(db, t, me, body))
     if (p === '/api/tg/unlink') return json(res, 200, tg.unlink(db, t, me))
     if (p === '/api/tg/alerts') return json(res, 200, tg.setAlerts(db, me, body.on === true))
     if (p === '/api/settings/tg-key') {
@@ -742,7 +751,6 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         throw new Fail(400, 'bad_key', 'That does not look like a bot token from BotFather (digits, a colon, then letters).')
       }
       core.audit(db, t, me.id, body.clear === true ? 'settings.tg_key_clear' : 'settings.tg_key_set', null, null)
-      if (set) tg.setMenuButton(tgToken(), BASE, fetchImpl).catch(() => false)
       return json(res, 200, { set })
     }
     const ad = /^\/api\/applications\/(\d+)\/decide$/.exec(p)
@@ -781,6 +789,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     }
     const post = {
       '/api/routines': () => routines.saveRoutine(db, t, me, null, body),
+      '/api/practice': () => practiceTask(db, t, me),
+      '/api/routines/backlog': () => backlog.setBacklog(db, t, me, body.on === true),
       '/api/routines/run': () => routines.makeNow(db, t, me),
       '/api/tasks': () => core.createTask(db, t, me, body),
       '/api/listings': () => core.addListings(db, t, me, body.rows),
@@ -797,6 +807,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     const sub = /^\/api\/([a-z]+(?:\/[a-z]+)?)\/\d+\/([a-z]+)$/.exec(p)
     const byId = {
       'tasks/assign': () => core.assignTask(db, t, me, id, body.assigneeId),
+      'tasks/tick': () => core.tickStep(db, t, me, id, body),
       'tasks/decide': () => core.decideTask(db, t, me, id, body),
       'routines/save': () => routines.saveRoutine(db, t, me, id, body),
       'routines/on': () => routines.setRoutineOn(db, t, me, id, body.on === true),
@@ -933,11 +944,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     return { connected: true, queued, ...out }
   }
   server.on('close', chat.stop)
-  return { server, db, chat, chatCleanup: () => chatRules.cleanup(db, now()), xl, routineTick, connections, syncLedger, checkListings, readGates, dueChecks, alerts, setMenu: () => tg.setMenuButton(tgToken(), BASE, fetchImpl), seed: () => lst.seedCatalog(db, now()) }
+  return { server, db, chat, chatCleanup: () => chatRules.cleanup(db, now()), xl, routineTick, connections, syncLedger, checkListings, readGates, dueChecks, alerts, seed: () => lst.seedCatalog(db, now()) }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { server, db, syncLedger, checkListings, readGates, dueChecks, alerts, setMenu, seed, routineTick, chatCleanup } = createApp()
+  const { server, db, syncLedger, checkListings, readGates, dueChecks, alerts, seed, routineTick, chatCleanup } = createApp()
   // Routines every minute: new tasks at midnight Pacific, unfinished ones closed, the 8 AM list when it is switched on
   setInterval(() => {
     try {
@@ -946,9 +957,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       console.error('[team] routines', e.message)
     }
   }, 60_000).unref()
-  // Telegram alerts every minute (nothing without a bot token); the bot's menu button points at /tg
+  // Telegram alerts every minute (nothing without a bot token)
   setInterval(() => alerts().catch((e) => console.error('[team] telegram alerts', e.message)), 60_000).unref()
-  setTimeout(() => setMenu().catch(() => {}), 30_000).unref()
   // messages, comments and announcements are kept 12 months: once a day, and once soon after a start
   const tidy = () => {
     try {

@@ -7,7 +7,9 @@
 import * as c from '../server/core.mjs'
 import { one, run } from '../server/db.mjs'
 import { journeyPicks } from './journey-picks.mjs'
+import { saveRoutine, generate } from '../server/routines.mjs'
 import { seed } from './seed-design.mjs'
+import { windowRuns } from './journey-picks.mjs'
 
 export async function seedJourneys(dir, now = Date.now()) {
   const db = await seed(dir, now)
@@ -21,6 +23,9 @@ export async function seedJourneys(dir, now = Date.now()) {
     // set before the real transaction, so the transaction counts for it
     c.createTask(db, Number(f.block.timestamp) * 1000 - 3_600_000, owner, { template: f.action, title: j.title, details: 'Do it from the wallet you proved on Me, then paste the transaction hash.' })
   }
+  // one daily task per role and width for the task window journey, offered to that role only
+  for (const w of windowRuns()) saveRoutine(db, now, owner, null, { title: w.title, steps: 'Open {site} on your phone.\nRead the first screen out loud.\nNote here what you would change and why.', template: 'team_work', product: 'gullylabs', who: w.role, days: 'daily', dueTime: '23:58', copies: 1, minutes: 10, proof: 'note' })
+  generate(db, now)
   // the journeys meet the work, not the first-visit tour
   run(db, 'update members set tour_done_at = ?', now)
   return { db, runs }

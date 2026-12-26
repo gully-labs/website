@@ -139,3 +139,60 @@ test('HTTP: /tg is public and framed by nobody; linking needs a session, the CSR
     app.server.close()
   }
 })
+
+/* ------------------------------------------- announcements on Telegram, 2026-12-26 --- */
+
+test('the shared bot: the portal only reads its name and writes to linked members; nothing is set for the whole bot', () => {
+  const dir = new URL('../server/', import.meta.url)
+  const used = new Set()
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.mjs'))) {
+    const src = fs.readFileSync(new URL(f, dir), 'utf8')
+    for (const m of src.matchAll(/api\.telegram\.org\/[^`'"\s]*?\/([A-Za-z]+)[`'"]/g)) used.add(m[1])
+    assert.doesNotMatch(src.replace(/\/\/.*$/gm, ''), /getUpdates|setWebhook|deleteWebhook|setChatMenuButton|setMyCommands|setMyDescription|logOut/, f)
+  }
+  assert.deepEqual([...used].sort(), [...tg.ALLOWED].sort())
+})
+
+test('announcement to roles, also on Telegram: only those people, whole words, no copy without a bot', async () => {
+  const chat = await import('../server/chat.mjs')
+  const w = world()
+  tg.link(w.db, T0, w.amb, { id: '4242', username: 'amb_tg' })
+  tg.link(w.db, T0, w.emp, { id: '5151', username: 'emp_tg' })
+  const f = { title: 'Call at 9', text: 'Same link as always.', roles: ['ambassador'], telegram: true }
+  assert.throws(() => chat.announce(w.db, T0, w.owner, f), (e) => e.code === 'tg_not_connected')
+  assert.equal(all(w.db, 'select 1 from announcements').length, 0, 'refused means nothing was written')
+  assert.throws(() => chat.announce(w.db, T0, w.owner, { ...f, roles: ['boss'] }, { bot: true }), (e) => e.code === 'bad_roles')
+  assert.throws(() => chat.announce(w.db, T0, w.owner, { ...f, roles: [] }, { bot: true }), (e) => e.code === 'bad_roles')
+  assert.throws(() => chat.announce(w.db, T0, w.owner, { ...f, roles: ['seo'] }, { bot: true }), (e) => e.code === 'nobody')
+  assert.throws(() => chat.announce(w.db, T0, w.amb, f, { bot: true }), (e) => e.code === 'forbidden')
+  chat.here(w.db, T0, w.amb) // has the portal open: still gets it
+  const a = chat.announce(w.db, T0, w.owner, f, { bot: true })
+  assert.deepEqual(a.telegram, { total: 1, sent: 0, failed: 0 })
+  const rows = all(w.db, 'select member_id, kind, text, link from tg_outbox')
+  assert.deepEqual(rows.map((r) => [r.member_id, r.kind, r.link]), [[w.amb.id, 'news', '/announcements']])
+  assert.match(rows[0].text, /^Call at 9\n\nSame link as always\.\n\n[\s\S]*Answer in the team portal: nobody reads what you write to this bot\.$/)
+  // the page: only the people it is for, and the owner
+  assert.equal(chat.news(w.db, w.get(w.emp.id)).list.length, 0)
+  assert.equal(chat.homeNews(w.db, w.get(w.emp.id)).length, 0)
+  assert.throws(() => chat.readNews(w.db, T0, w.get(w.emp.id), a.id), (e) => e.status === 404)
+  assert.equal(chat.news(w.db, w.get(w.amb.id)).list.length, 1)
+  assert.equal(chat.news(w.db, w.get(w.amb.id)).reach, undefined, 'counts are for writers')
+  chat.trimAlerts(w.db, T0 + 2 * H)
+  let n = 0
+  const ok = async () => (n++, { ok: true, status: 200, json: async () => ({ ok: true }) })
+  assert.equal((await tg.send(w.db, T0 + 2 * H, TOKEN, 'https://team.test', ok)).sent, 1, 'a late minute does not drop it')
+  assert.deepEqual(chat.news(w.db, w.owner, { bot: true }).list[0].telegram, { total: 1, sent: 1, failed: 0 })
+  assert.equal(n, 1)
+  // the longest announcement still fits one Telegram message
+  assert.ok(chat.telegramText('N'.repeat(60), 'T'.repeat(120), 'x'.repeat(4000)).length <= 4000)
+  // switched off by the person, or all alerts off: not sent
+  chat.setChoices(w.db, w.get(w.amb.id), { alerts: { chat_news: false } })
+  assert.equal(chat.announce(w.db, T0 + 3 * H, w.owner, f, { bot: true }).telegram.total, 0)
+  const reach = chat.news(w.db, w.owner, { bot: true }).reach
+  assert.deepEqual(reach, [{ role: 'staff', people: 1, telegram: 1 }, { role: 'ambassador', people: 1, telegram: 0 }])
+  // deleted before it went out: not sent any more
+  const b = chat.announce(w.db, T0 + 4 * H, w.owner, { ...f, roles: null }, { bot: true })
+  assert.equal(b.telegram.total, 1)
+  chat.removeNews(w.db, T0 + 4 * H, w.owner, b.id)
+  assert.equal(all(w.db, "select 1 from tg_outbox where kind = 'news' and sent_at is null").length, 0)
+})
