@@ -2,7 +2,7 @@
 // candidate with the test sign-in on, where X is the stand-in from scripts/fixture-x.mjs (never the real X). The
 // candidate starts WITHOUT X keys, as production does. All data is made up.
 // The whole journey of a person who is not on the team, at 390, 768 and 1440, dark and light:
-//   sign-in page with two equal choices -> the form -> sent empty (each wrong field is named and focused) -> filled in,
+//   the public jobs page, signed out (team/server/join.mjs) -> sign-in page with two equal choices -> the form -> sent empty (each wrong field is named and focused) -> filled in,
 //   reloaded (nothing is lost) -> on one run the owner saves the X keys and the person connects X (denied, then linked)
 //   -> rules not ticked -> "We got it" with what happens next -> back later: the same page -> the owner sees it in
 //   Applications and approves in one tap (dark runs) or rejects (light runs) -> the applicant opens the portal as an
@@ -79,6 +79,28 @@ for (const width of WIDTHS) {
       return o
     }
     try {
+      step = 'public'
+      await page.goto(`${BASE}/apply`)
+      await page.waitForLoadState('networkidle')
+      await expect(page.getByRole('heading', { name: 'Open to ambassadors' }), 'the open jobs, signed out')
+      const apply = page.locator('[data-cta] a[href="/auth/start"]')
+      const cta = await apply.boundingBox()
+      if (!cta || cta.y + cta.height > HEIGHT[width]) fails.push(`${where()}: the apply button is not in the first view`)
+      const shown = Number((await page.locator('[data-total]').textContent()).replace(/\D/g, ''))
+      const served = await (await page.request.get(`${BASE}/api/public/join`)).json()
+      if (shown !== served.jobs.forYou) fails.push(`${where()}: the page says ${shown} jobs, the server ${served.jobs.forYou}`)
+      // the seed's own names, addresses and task words are nowhere on it
+      const said = `${await page.content()}${JSON.stringify(served)}`
+      for (const m of said.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/g) ?? []) if (m !== 'team@gullylabs.xyz') fails.push(`${where()}: ${m} is public`)
+      for (const w of ['Journey ', 'Tag 60 forum threads', 'launch walk-through']) if (said.includes(w)) fails.push(`${where()}: task words are public ("${w}")`)
+      await rules()
+      if (await page.evaluate(() => { scrollTo(0, document.body.scrollHeight); return new Promise((r) => setTimeout(() => r(document.querySelector('[data-late]').hidden), 400)) })) fails.push(`${where()}: no apply button in the header after scrolling`)
+      await rules()
+      await shot('0-public')
+      if (width === 1440) {
+        await page.focus('.j-plot svg').then(() => page.keyboard.press('ArrowLeft')).then(() => expect(page.locator('.j-tip b'), 'the day under the arrow keys')).catch((e) => served.activity && fails.push(`${where()}: chart ${e.message}`))
+      }
+
       step = 'signin'
       await page.goto(`${BASE}/signin`)
       await page.waitForLoadState('networkidle')

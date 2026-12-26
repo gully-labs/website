@@ -1,0 +1,131 @@
+/* The public /apply page. Colours, type, radii and controls come from the kit tokens and app.css: nothing raw here.
+   The board of open jobs is the page: on a desktop it stands beside the headline, on a phone right under the button. */
+.join { overflow-x: clip; }
+.j-wrap { width: min(1120px, 100%); margin: 0 auto; padding: 0 var(--s4); }
+.j-skip { position: absolute; left: var(--s4); top: -60px; z-index: 30; padding: 12px var(--s4); background: var(--surface); border: 1px solid var(--accent); border-radius: var(--r-ctl); }
+.j-skip:focus { top: var(--s2); }
+.ji { display: inline-grid; place-items: center; width: 16px; height: 16px; flex: none; }
+.join .on-light, .join .on-dark { max-width: none; }
+
+.j-top { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+.j-top .icon-btn, .j-top .btn { flex: none; }
+.j-top .j-wrap { display: flex; align-items: center; gap: var(--s2); min-height: 64px; }
+.j-logo { display: inline-flex; align-items: center; min-height: 44px; }
+.j-logo img { height: 28px; width: auto; }
+
+.j-hero { display: grid; gap: var(--s8); padding-top: var(--s8); }
+.j-lead { display: grid; gap: var(--s4); align-content: start; }
+.j-lead h1 { font-size: var(--f40); line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; }
+.j-lead > p:first-of-type { font-size: 17px; line-height: 1.5; color: var(--ink-2); max-width: 44ch; }
+.j-act { display: grid; gap: var(--s2); justify-items: start; margin-top: var(--s2); }
+.j-act p, .j-inv, .j-people { color: var(--ink-3); font-size: 14px; }
+.j-inv a { display: inline-block; padding: 12px 0; }
+.btn.j-big { min-height: 52px; padding: 0 var(--s6); font-size: 16px; }
+.j-people { display: flex; align-items: center; gap: var(--s2); padding-top: var(--s4); border-top: 1px solid var(--line); }
+
+.j-board { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); min-width: 0; align-self: start; }
+.j-bh { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); padding: var(--s5) var(--s5) var(--s4); }
+.j-bh h2, .j-sec h2 { font-size: var(--f22); letter-spacing: -.02em; }
+.j-count { color: var(--ink-2); border-radius: var(--r-ctl); white-space: nowrap; }
+.j-count b { font-size: var(--f22); color: var(--ink); font-weight: 600; }
+.j-rows { list-style: none; margin: 0; padding: 0; }
+.j-rows li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--s3); align-items: center; padding: var(--s3) var(--s5); border-top: 1px solid var(--line); }
+.j-rows li:focus { outline: none; }
+.j-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-10); background: var(--plate); }
+.j-mark img { width: 24px; height: 24px; object-fit: contain; }
+:root[data-theme='light'] .j-mark { background: var(--raised); }
+.j-mark.s { width: 24px; height: 24px; border-radius: var(--r-6); }
+.j-mark.s img { width: 16px; height: 16px; }
+.j-what { display: grid; gap: 2px; min-width: 0; }
+.j-what b { display: flex; align-items: center; gap: var(--s2); font-weight: 600; }
+.j-what > span { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.j-what .ji { margin-top: 2px; color: var(--accent); }
+.j-n { display: grid; justify-items: end; line-height: 1.15; }
+.j-n b { font-size: var(--f18); font-weight: 600; }
+.j-n small { font-size: var(--f12); color: var(--ink-3); }
+.j-more { margin: var(--s3) var(--s5); }
+.j-bf { padding: var(--s3) var(--s5) var(--s4); border-top: 1px solid var(--line); font-size: var(--f13); color: var(--ink-3); }
+.j-none { display: flex; gap: var(--s3); padding: var(--s6) var(--s5); border-top: 1px solid var(--line); color: var(--ink-2); }
+.j-none .ji { margin-top: 4px; }
+
+.j-sec { margin-top: var(--s16); }
+.j-two { display: grid; gap: var(--s12); }
+.j-sub { color: var(--ink-3); margin-top: var(--s1); }
+.j-work, .j-roles { list-style: none; margin: var(--s4) 0 0; padding: 0; }
+.j-work li, .j-roles li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--s3); padding: 14px 0; border-top: 1px solid var(--line); }
+.j-work .ji, .j-roles .ji { height: 24px; width: 24px; color: var(--accent); }
+.j-work .ji svg.i, .j-roles .ji svg.i { width: 20px; height: 20px; }
+.j-work b, .j-roles b { display: block; font-weight: 600; }
+.j-work span, .j-roles div span { color: var(--ink-3); font-size: 14px; }
+.j-state { display: flex; gap: var(--s3); margin-top: var(--s4); padding: var(--s4); border-radius: var(--r-ctl); background: var(--warn-wash); color: var(--ink-2); }
+.j-state b { color: var(--ink); }
+.j-state .ji { margin-top: 4px; color: var(--warn); }
+.j-state.good { background: var(--good-wash); }
+.j-state.good .ji { color: var(--good); }
+.j-pts { margin-top: var(--s4); font-size: 15px; }
+.j-pts th, .j-pts td { padding-left: 0; padding-right: 0; }
+.j-pts td:first-child { display: flex; gap: var(--s3); }
+.j-pts td .ji { margin-top: 4px; color: var(--accent); }
+.j-pts td b { display: block; font-weight: 600; }
+.j-pts small { color: var(--ink-3); font-size: 14px; }
+.j-pts :is(td, th):last-child { text-align: right; }
+.j-pts td:last-child { font-size: var(--f22); }
+.j-fine { margin: var(--s3) 0 0; padding-left: 18px; color: var(--ink-3); font-size: 14px; display: grid; gap: var(--s1); }
+.j-steps { list-style: none; counter-reset: s; margin: var(--s4) 0 0; padding: 0; }
+.j-steps li { counter-increment: s; position: relative; display: grid; gap: 2px; padding: 0 0 var(--s5) 44px; }
+.j-steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--r-round); background: var(--accent-wash); color: var(--accent-ink); font: 600 14px var(--mono); }
+.j-steps li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 30px; bottom: 6px; width: 2px; background: var(--line-2); }
+.j-steps b { font-weight: 600; }
+.j-steps span { color: var(--ink-3); font-size: 14px; }
+.j-never { display: flex; gap: var(--s3); color: var(--ink-2); font-size: 14px; padding-top: var(--s4); border-top: 1px solid var(--line); }
+.j-never .ji { margin-top: 2px; color: var(--good); }
+
+.j-ah { display: grid; gap: var(--s3); }
+.j-ah .j-sub { max-width: 60ch; }
+.j-sum { color: var(--ink-2); }
+.j-sum b { font-size: var(--f22); font-weight: 600; color: var(--ink); }
+.j-sum small { color: var(--ink-3); font-size: var(--f13); }
+.j-chart { margin-top: var(--s5); min-height: 240px; }
+.j-wait { display: grid; place-items: center; min-height: 200px; padding: var(--s5); border: 1px solid var(--line); border-radius: var(--r-card); color: var(--ink-3); text-align: center; }
+.j-plot { position: relative; }
+.j-plot svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.j-plot line { stroke: var(--line); }
+.j-plot text { fill: var(--ink-3); font: 500 12px var(--font); }
+.j-bar { transition: opacity var(--t-fast); transform-box: view-box; transform-origin: 0 90%; }
+.j-bar.off { opacity: .4; }
+.j-plot.go .j-bar { animation: j-grow 480ms var(--ease) backwards; }
+@keyframes j-grow { from { transform: scaleY(0); } }
+.j-tip { position: absolute; top: 0; transform: translateX(-50%); display: grid; gap: var(--s1); min-width: 168px; padding: var(--s3); background: var(--raised); border: 1px solid var(--line-2); border-radius: var(--r-ctl); box-shadow: var(--shadow-sheet); font-size: var(--f13); pointer-events: none; }
+.j-tip span { display: flex; align-items: center; gap: var(--s2); color: var(--ink-2); white-space: nowrap; }
+.j-tip em { margin-left: auto; padding-left: var(--s3); font-style: normal; color: var(--ink); }
+.j-tip i, .j-leg i { width: 10px; height: 10px; border-radius: var(--r-3); flex: none; }
+.j-leg { list-style: none; margin: var(--s4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); font-size: 14px; color: var(--ink-2); }
+.j-leg li { display: flex; align-items: center; gap: var(--s2); }
+.j-leg b { color: var(--ink); font-weight: 500; }
+.j-table summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 14px; cursor: pointer; }
+.j-table .scroll { max-height: 320px; overflow: auto; }
+.j-foot { margin-top: var(--s16); border-top: 1px solid var(--line); }
+.j-foot .j-wrap { display: flex; flex-wrap: wrap; gap: 0 var(--s6); padding-top: var(--s3); padding-bottom: var(--s6); }
+.j-foot a { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; font-size: 14px; color: var(--ink-2); }
+
+@media (max-width: 479px) {
+  .j-top .btn { padding: 0 var(--s3); }
+  .j-top .j-wide { display: none; }
+  .j-late:not([hidden]) ~ a.btn { display: none; }
+  .btn.j-big { width: 100%; }
+  .j-act { justify-items: stretch; }
+  .j-rows li, .j-bh, .j-bf { padding-left: var(--s4); padding-right: var(--s4); }
+}
+@media (min-width: 768px) {
+  .j-wrap { padding: 0 var(--s6); }
+  .j-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s10); }
+  .j-ah { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .j-sum { text-align: right; }
+}
+@media (min-width: 960px) {
+  .j-hero { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s16); padding-top: var(--s16); }
+  .j-lead { position: sticky; top: 104px; align-self: start; }
+  .j-lead h1 { font-size: var(--f56); }
+  .j-sec { margin-top: 88px; }
+  .j-two { gap: var(--s16); }
+}

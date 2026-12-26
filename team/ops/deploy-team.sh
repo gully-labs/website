@@ -10,7 +10,7 @@
 # Detached (setsid + nohup; log and rc in the run folder): a dropped SSH session never kills it.
 # Order: preflight (disk <= 89 %, no release waiting, .env complete) -> build (CPU and memory capped) -> tests in the
 # image -> candidate on an empty data folder (health, sign-in, noindex, signed-out API refused, no test sign-in, no
-# internal data on the public sign-in page, every page sends a signed-out visitor to sign-in) -> sign-in icon gate (the
+# internal data on the public sign-in and apply pages, every other page sends a signed-out visitor to sign-in) -> sign-in icon gate (the
 # kit's own gate, from gully-ops sites/_shared/signin-icons, in /srv/gullylabs-team/signin-kit) -> UI gate on a seeded
 # candidate (ui-gate.mjs: 6 widths x 2 themes, layout rules) -> shell-uniform gate (the one Gully Labs app shell: copy
 # check and the shell as drawn, dark and light) -> journey gate on a seeded candidate whose chain reads are
@@ -52,11 +52,18 @@ up() { TEAM_TAG=$1 docker compose -f "$HOME_DIR/compose.yaml" up -d --no-build; 
 healthy() { for _ in $(seq 1 30); do docker exec "$1" wget -qO- -T 3 http://127.0.0.1:8080/healthz >/dev/null 2>&1 && return 0; sleep 2; done; return 1; }
 status_of() { docker exec "$1" node -e 'fetch("http://127.0.0.1:8080"+process.argv[1],{redirect:"manual"}).then(r=>console.log(r.status),()=>console.log(0))' "$2" 2>/dev/null; }
 edge_block() { docker exec caddy grep -q "^team.gullylabs.xyz" /etc/caddy/Caddyfile 2>/dev/null; }
+# The public apply page and its counts, read signed out: they answer, and hold no email but the contact and no wallet address.
+public_clean() {
+  docker exec "$1" wget -qO- -T 8 http://127.0.0.1:8080/apply > "$2.html" && docker exec "$1" wget -qO- -T 8 http://127.0.0.1:8080/api/public/join > "$2.json" || { say "public: /apply or its counts do not answer"; return 1; }
+  grep -q 'href="/auth/start?as=team"' "$2.html" && grep -q '"jobs":{' "$2.json" || { say "public: /apply is not the jobs page"; return 1; }
+  if cat "$2.html" "$2.json" | grep -oE '0x[0-9a-fA-F]{40}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' | grep -vx 'team@gullylabs.xyz' | grep -q .; then say "public: internal data on /apply"; return 1; fi
+}
 live_checks() {
   docker exec "$NAME" wget -qO- -T 5 http://127.0.0.1:8080/signin | grep -q 'Sign in with Oriden' || { say "live: sign-in page"; return 1; }
   [ "$(status_of "$NAME" /api/people)" = 401 ] || { say "live: signed-out API is not refused"; return 1; }
   [ "$(status_of "$NAME" '/auth/dev?as=owner@gullylabs.xyz')" = 404 ] || { say "live: the test sign-in answers in production"; return 1; }
-  [ "$(status_of "$NAME" /apply)" = 302 ] || { say "live: /apply signed out is not sent to sign-in"; return 1; }
+  # /apply is public since 2026-12-26 (team/server/join.mjs); the release before it sent /apply to sign-in, so a rollback skips this
+  [ "$RB" = 1 ] || public_clean "$NAME" "$RUN/live-apply" || { say "live: the public apply page"; return 1; }
   [ "$(status_of "$NAME" /api/apply)" = 401 ] || { say "live: the apply API answers signed out"; return 1; }
   [ "$(status_of "$NAME" '/auth/dev/apply?sub=abc')" = 404 ] || { say "live: the test applicant sign-in answers in production"; return 1; }
   if edge_block; then
@@ -127,13 +134,14 @@ if [ "$c_ok" = 1 ]; then
   docker exec "$CAND" wget -qO- -T 5 http://127.0.0.1:8080/robots.txt | grep -q 'Disallow: /' || { say "cand: robots"; c_ok=0; }
   [ "$(status_of "$CAND" /api/people)" = 401 ] || { say "cand: signed-out API answers"; c_ok=0; }
   [ "$(status_of "$CAND" '/auth/dev?as=x')" = 404 ] || { say "cand: test sign-in answers"; c_ok=0; }
-  # no internal data on the only public page: no wallet addresses, no emails but the public contact
+  # no internal data on the sign-in page: no wallet addresses, no emails but the public contact
   if grep -oE '0x[0-9a-fA-F]{40}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' "$RUN/signin.html" | grep -vx 'team@gullylabs.xyz' | grep -q .; then say "cand: internal data on the sign-in page"; c_ok=0; fi
+  public_clean "$CAND" "$RUN/apply-public" || c_ok=0
   [ "$(status_of "$CAND" /api/apply)" = 401 ] || { say "cand: the apply API answers signed out"; c_ok=0; }
   [ "$(status_of "$CAND" '/auth/dev/apply?sub=abc')" = 404 ] || { say "cand: the test applicant sign-in answers"; c_ok=0; }
   [ "$(status_of "$CAND" /auth/dev/x-authorize)" = 404 ] || { say "cand: the X stand-in answers in a production-like candidate"; c_ok=0; }
   grep -q 'not on the team' "$RUN/signin.html" && { say "cand: the old invite-only wording is on the sign-in page"; c_ok=0; }
-  for pth in / /messages /messages/1 /announcements /tasks /people /payouts /accounting /me /settings /apply /applications /routines; do [ "$(status_of "$CAND" "$pth")" = 302 ] || { say "cand: $pth signed out is not sent to sign-in"; c_ok=0; }; done
+  for pth in / /messages /messages/1 /announcements /tasks /people /payouts /accounting /me /settings /applications /routines; do [ "$(status_of "$CAND" "$pth")" = 302 ] || { say "cand: $pth signed out is not sent to sign-in"; c_ok=0; }; done
 fi
 if [ "$c_ok" = 1 ]; then
   say "sign-in icon gate"

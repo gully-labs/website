@@ -8,12 +8,21 @@
 // header .nav .menu, header .acts, #drawer, [data-menu], [data-burger], #labs-boot.
 // Styles: public/gully-v2 (the shared package, byte-identical) + public/corp/home-v2.css (tokens only, v2-system check).
 
-import { AREAS } from './home-menu.mjs'
+import { AREAS, HOME_MENU } from './home-menu.mjs'
 import { siteNav } from './site-nav.mjs'
 import { STATE_WORD } from './product-state.mjs'
 
 export const V2 = '/gully-v2/'
 const M = '/corp/marks/'
+// The public jobs page of the team portal, and the repeating jobs an ambassador takes: the same words as team/server/join.mjs
+// (scripts/test-landing-truth.mjs compares them). How many are open now is read live by home-v2.js, never typed here.
+export const JOIN_URL = HOME_MENU.flatMap((g) => g.rows).find((r) => r.id === 'ambassador').href
+export const JOIN_JOBS = [
+  ['search', 'Try a product on your phone and report what is broken'],
+  ['message-circle', 'Answer one question on a forum you use'],
+  ['book-open', 'Draft one short tutorial'],
+  ['film', 'Record one short clip of a product'],
+]
 const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty']
 export const GROUPS = AREAS.filter((a) => a.id !== 'more')
 /** Chain marks (official files in the v2 package, sha256 in its SHA256SUMS). onlight = a dark mark on the white disc. */
@@ -146,6 +155,13 @@ ${nav.drawer}</div>
       <a href="/downloads" class="bcard"><span class="ic">${icon('download')}</span><b>Downloads</b><small>Packages, plugins and apps</small></a>
       <a href="/partners" class="bcard"><span class="ic">${icon('mail')}</span><b>Partner with us</b><small>For launchpads, wallets and chains</small></a>
     </div>
+  </div></section>
+
+  <section class="sec" id="join"><div class="wrap join">
+    <div><h2>Join the team</h2><p class="lead">Small jobs on real products. See what is open, how points work, and apply.</p>
+      <div class="cta"><a class="btn primary" href="${JOIN_URL}">${icon('user-plus', 's16')}See open jobs</a></div>
+      <p class="join-now" data-join-now aria-live="polite"></p></div>
+    <ul class="join-jobs">${JOIN_JOBS.map(([ic, t]) => `<li><span class="ic">${icon(ic)}</span>${esc(t)}</li>`).join('')}</ul>
   </div></section>
 
   <section class="sec" id="contact"><div class="wrap contact">

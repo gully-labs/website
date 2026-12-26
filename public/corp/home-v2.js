@@ -200,6 +200,20 @@
     } catch {}
   }
   figures(); cards(); charts()
+  /* Join the team: how many jobs are open now and for which products, counts from the team portal's public page. Read
+     once, when the section comes near; when it cannot be read the line stays empty. */
+  const joinNow = $('[data-join-now]')
+  if (joinNow) new IntersectionObserver((es, o) => {
+    if (!es.some((e) => e.isIntersecting)) return
+    o.disconnect()
+    fetch('https://team.gullylabs.xyz/api/public/join').then((r) => (r.ok ? r.json() : null)).then((j) => {
+      const n = j?.jobs?.forYou
+      if (!Number.isInteger(n) || n < 1) return
+      const ps = (DOC?.products ?? []).filter((p) => p.mark && j.jobs.products.some((x) => x.name === p.name)).slice(0, 6)
+      joinNow.innerHTML = `<b class="num">${n}</b> ${n === 1 ? 'job' : 'jobs'} open to ambassadors now${ps.map((p) => `<span class="mark sm" title="${G.esc(p.name)}"><img src="/corp/marks/${G.esc(p.mark.dark)}" alt="${G.esc(p.name)}" width="16" height="16"></span>`).join('')}`
+    }, () => {})
+  }, { rootMargin: '300px' }).observe(joinNow)
+
   if (!DOC) refresh()
   setInterval(() => { if (!document.hidden) refresh() }, 60_000)
 })()
