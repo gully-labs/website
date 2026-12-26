@@ -447,7 +447,10 @@ function dialog(title, body, footer) {
     })
   }
   d.onclick = d.onchange = d.oninput = d.onkeydown = null
+  const toasts = $('.gls-toasts', d) // the answer to the last press stays on screen when the window is drawn again
+  toasts?.remove()
   d.innerHTML = `<div class="dh"><h2>${title}</h2><button class="icon-btn" data-x aria-label="Close">${ic('x')}</button></div><div class="db">${body}</div>${footer ? `<div class="df">${footer}</div>` : ''}`
+  if (toasts) d.append(toasts)
   if (!d.open) d.showModal()
   return d
 }
