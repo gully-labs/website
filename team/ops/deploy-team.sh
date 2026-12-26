@@ -61,6 +61,8 @@ public_clean() {
 live_checks() {
   docker exec "$NAME" wget -qO- -T 5 http://127.0.0.1:8080/signin | grep -q 'Sign in with Oriden' || { say "live: sign-in page"; return 1; }
   [ "$(status_of "$NAME" /api/people)" = 401 ] || { say "live: signed-out API is not refused"; return 1; }
+  [ "$(status_of "$NAME" /api/cc/summary)" = 401 ] || { say "live: the Command Center summary answers without its token"; return 1; }
+  [ "$(status_of "$NAME" /internal/team)" = 200 ] || { say "live: the team counts for the business feed do not answer"; return 1; }
   [ "$(status_of "$NAME" '/auth/dev?as=owner@gullylabs.xyz')" = 404 ] || { say "live: the test sign-in answers in production"; return 1; }
   # /apply is public since 2026-12-26 (team/server/join.mjs); the release before it sent /apply to sign-in, so a rollback skips this
   [ "$RB" = 1 ] || public_clean "$NAME" "$RUN/live-apply" || { say "live: the public apply page"; return 1; }
@@ -133,6 +135,7 @@ if [ "$c_ok" = 1 ]; then
   grep -q 'Sign in with Oriden' "$RUN/signin.html" || { say "cand: sign-in page"; c_ok=0; }
   docker exec "$CAND" wget -qO- -T 5 http://127.0.0.1:8080/robots.txt | grep -q 'Disallow: /' || { say "cand: robots"; c_ok=0; }
   [ "$(status_of "$CAND" /api/people)" = 401 ] || { say "cand: signed-out API answers"; c_ok=0; }
+  [ "$(status_of "$CAND" /api/cc/summary)" = 401 ] || { say "cand: the Command Center summary answers without its token"; c_ok=0; }
   [ "$(status_of "$CAND" '/auth/dev?as=x')" = 404 ] || { say "cand: test sign-in answers"; c_ok=0; }
   # no internal data on the sign-in page: no wallet addresses, no emails but the public contact
   if grep -oE '0x[0-9a-fA-F]{40}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' "$RUN/signin.html" | grep -vx 'team@gullylabs.xyz' | grep -q .; then say "cand: internal data on the sign-in page"; c_ok=0; fi
