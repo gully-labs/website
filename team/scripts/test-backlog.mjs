@@ -123,3 +123,11 @@ test('off: what nobody took is put away and its listing is free; on again brings
   // Weekly counts daily and weekly work only
   assert.equal(R.weekStats(w.db, T0 + 9 * D, w.owner).made, 0)
 })
+
+test('Weekly: the small day bars do not share a class with the "Who did what" table (it was squashed to a 24 px row)', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8')
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')
+  assert.match(app, /<table class="wk">/)
+  assert.doesNotMatch(css, /^\.wk\s*\{/m)
+})
