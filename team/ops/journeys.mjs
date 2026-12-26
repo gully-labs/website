@@ -5,6 +5,9 @@
 //   explorer link -> a lead approves it from the review queue -> the ambassador's points show the on-chain points.
 // Also: a screenshot field is not offered on an on-chain task; a wrong hash is refused with a reason; no page errors,
 // console errors, failed requests or sideways scroll on any step. Shots: <out>/journey-<run>-<step>.jpg
+// The task window (owner 2026-12-25, "very confusing"), one journey per role at 390 and 1440: open, take, tick, send,
+//   sent back once, send again, approved. In every state the main button is inside the window and nothing covers it, the
+//   marked state is the true one (an untaken task never says it is taken), and the proof box is there from the start.
 //   node journeys.mjs --base http://host:port --src /src --out /out
 import fs from 'node:fs'
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
@@ -13,7 +16,7 @@ const BASE = arg('--base')
 const OUT = arg('--out', '/out')
 const SRC = arg('--src', '/src')
 fs.mkdirSync(OUT, { recursive: true })
-const { journeyPicks } = await import(`${SRC}/team/scripts/journey-picks.mjs`)
+const { journeyPicks, windowRuns } = await import(`${SRC}/team/scripts/journey-picks.mjs`)
 const HEIGHT = { 390: 844, 1440: 900 }
 const fails = []
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
@@ -113,10 +116,122 @@ for (const j of journeyPicks()) {
   }
   await ctx.close()
 }
+for (const j of windowRuns()) {
+  const run = `window-${j.role}-${j.width}`
+  const ctx = await browser.newContext({ viewport: { width: j.width, height: HEIGHT[j.width] }, colorScheme: j.theme })
+  await ctx.addInitScript((t) => localStorage.setItem('team-theme', t), j.theme)
+  const page = await ctx.newPage()
+  page.setDefaultTimeout(15_000)
+  let step = 'start'
+  const bad = (m) => fails.push(`${run} ${step}: ${m}`)
+  page.on('pageerror', (e) => bad(`page error ${e.message}`))
+  page.on('console', (m) => m.type() === 'error' && bad(`console ${m.text()}`))
+  page.on('requestfailed', (r) => !/\/api\/chat\/stream/.test(r.url()) && r.failure()?.errorText !== 'net::ERR_ABORTED' && bad(`request failed ${r.url()}`))
+  page.on('response', (r) => r.status() >= 400 && bad(`${r.status()} ${r.url()}`))
+  const d = page.locator('dialog.task[open]')
+  const open = async (email, to) => {
+    await page.goto(`${BASE}/auth/dev?as=${encodeURIComponent(email)}&to=${encodeURIComponent(to)}`)
+    await page.locator('button.item, .item .tk', { hasText: j.title }).first().click()
+    await d.waitFor()
+  }
+  // the state on screen: the main button by its words, the marked step, and what the window must never do
+  const see = async (name, words, at) => {
+    step = name
+    await d.locator('.df .btn', { hasText: words }).waitFor().catch(() => bad(`no "${words}" button`))
+    await page.waitForTimeout(350)
+    const s = await page.evaluate((w) => {
+      const dlg = document.querySelector('dialog.task[open]')
+      const b = [...dlg.querySelectorAll('.df .btn')].find((x) => x.textContent.includes(w))
+      const r = b?.getBoundingClientRect()
+      const hit = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      const small = [...dlg.querySelectorAll('button, a.btn, summary, .tickbox, input:not([type=checkbox]), textarea')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5 && !e.closest('.gls-toast'))
+      return {
+        inside: !!r && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth,
+        clear: !!hit && (hit === b || b.contains(hit) || b.disabled),
+        on: [...dlg.querySelectorAll('.steps [aria-current=step]')].map((x) => x.textContent.trim()).join(),
+        filled: dlg.querySelectorAll('.steps li.done').length,
+        blue: [...dlg.querySelectorAll('.btn.pri')].map((x) => x.textContent.trim()),
+        small: small.map((e) => (e.getAttribute('aria-label') || e.textContent || e.name || e.tagName).trim().slice(0, 30)),
+        side: Math.max(document.documentElement.scrollWidth - innerWidth, dlg.querySelector('.db').scrollWidth - dlg.querySelector('.db').clientWidth),
+        icons: [...dlg.querySelectorAll('.df .btn, .slinks .btn')].filter((x) => !x.querySelector('svg, img')).length,
+        broken: [...dlg.querySelectorAll('img')].filter((i) => i.complete && !i.naturalWidth && i.offsetParent).length,
+      }
+    }, words)
+    if (!s.inside) bad(`"${words}" is not inside the window on screen`)
+    if (!s.clear) bad(`something covers "${words}"`)
+    if (s.on !== at) bad(`the marked state is "${s.on}", expected "${at}"`)
+    if (at === 'Open' && s.filled) bad('an untaken task shows a finished step')
+    if (s.blue.length > 1) bad(`${s.blue.length} main buttons: ${s.blue.join(' / ')}`)
+    if (s.small.length) bad(`small targets: ${s.small.join(' / ')}`)
+    if (s.side > 1) bad(`sideways scroll ${s.side}px`)
+    if (s.icons) bad('a button without an icon')
+    if (s.broken) bad('a broken image')
+    await page.screenshot({ path: `${OUT}/${run}-${name}.jpg`, type: 'jpeg', quality: 75 })
+  }
+  const send = d.locator('[data-do=proof]')
+  const box = d.locator('#proof textarea[name=note]')
+  try {
+    await open(j.email, '/tasks/open')
+    await see('1-open', 'Take this task', 'Open')
+    if (!(await box.isVisible()) || (await box.isEnabled())) bad('the proof box is not shown, or is open before the task is taken')
+    if (!/What you would change and why/.test(await d.locator('.tosend').textContent())) bad('the proof box does not say what to send')
+    if ((await d.locator('.slinks a[href="https://gullylabs.xyz/"]').count()) !== 0) bad('a routine without links shows one')
+    await d.locator('[data-do=take]').focus()
+    await page.keyboard.press('Enter')
+    await see('2-yours', 'Send for review', 'Yours')
+    if (!(await page.evaluate(() => document.activeElement?.matches('.ticks input')))) bad('after taking, the first step does not have the focus')
+    await page.keyboard.press('Space')
+    await d.locator('[data-ticked]', { hasText: '1 of 2' }).waitFor()
+    await page.waitForTimeout(400)
+    // nothing typed: said at the field, nothing sent
+    await send.click()
+    if (!(await page.evaluate(() => document.activeElement?.name === 'note'))) bad('an empty proof does not lead to the field')
+    // closed and opened again: the tick and the words are still there
+    await box.fill('The first line is long.')
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(300)
+    await page.locator('.gls-side a[href="/tasks"], .gls-ptabs a[href="/tasks"]').locator('visible=true').first().click()
+    await page.locator('button.item', { hasText: j.title }).first().click()
+    await d.waitFor()
+    if ((await box.inputValue()) !== 'The first line is long.') bad('what was typed is lost when the window is closed')
+    if (!(await d.locator('.ticks input').first().isChecked())) bad('the tick was not saved')
+    await send.click()
+    await see('3-review', 'Waiting for review', 'In review')
+
+    step = 'send back'
+    await open(j.reviewer, '/tasks/review')
+    await see('4-reviewer', 'Approve', 'In review')
+    if (!/The first line is long/.test(await d.locator('.db').textContent())) bad('the reviewer does not see what was sent')
+    await d.locator('#why input').fill('Say what you would write instead.')
+    await d.locator('[data-do=reject]').click()
+    await d.waitFor({ state: 'hidden' })
+
+    await open(j.email, '/tasks')
+    await see('5-sent-back', 'Send for review', 'Sent back')
+    if (!/Say what you would write instead/.test(await d.locator('.note.warn').first().textContent())) bad('the reason is not shown')
+    if ((await box.inputValue()) !== 'The first line is long.') bad('the first answer is not there to correct')
+    if (!(await d.locator('.ticks input').first().isChecked())) bad('the ticks are lost when it is sent back')
+    await box.fill('The first line is long. I would write: We build products.')
+    await send.click()
+    await see('6-again', 'Waiting for review', 'In review')
+
+    step = 'approve'
+    await open(j.reviewer, '/tasks/review')
+    await d.locator('[data-do=approve]').click()
+    await d.waitFor({ state: 'hidden' })
+    await open(j.email, '/tasks')
+    await see('7-done', 'Done', 'Done')
+    if (!/Approved by/.test(await d.locator('.say').textContent())) bad('it does not say who approved it')
+  } catch (e) {
+    bad(e.message.split('\n')[0])
+    await page.screenshot({ path: `${OUT}/${run}-error.jpg`, type: 'jpeg', quality: 70 }).catch(() => {})
+  }
+  await ctx.close()
+}
 await browser.close()
 if (fails.length) {
   console.log(fails.slice(0, 60).join('\n'))
   console.log(`journeys: ${fails.length} problems`)
   process.exit(1)
 }
-console.log(`journeys: ${journeyPicks().length} runs (390/1440 x dark/light), 0 problems`)
+console.log(`journeys: ${journeyPicks().length} runs (390/1440 x dark/light), and ${windowRuns().length} task window runs (3 roles x 390/1440), 0 problems`)

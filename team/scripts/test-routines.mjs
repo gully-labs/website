@@ -15,6 +15,7 @@ import { all, one, openDb, run } from '../server/db.mjs'
 import { seedCatalog, siteCost, siteInfo } from '../server/listings.mjs'
 import { PRODUCTS } from '../server/products.mjs'
 import { STARTER } from '../server/starter.mjs'
+import { isPlace } from '../server/steplinks.mjs'
 import { CONNECTION, engagementHits, wordHits } from '../server/taskrules.mjs'
 import { addDays, laDay, pacificAt, startOfDay, weekday } from '../server/time.mjs'
 
@@ -160,7 +161,7 @@ test('a product that is not open yet gets honest work only: Soon words, nothing 
   }
 })
 
-test('missed: nobody took it, it closes at midnight; one a person took has a day more; sent work never closes', () => {
+test('missed: nobody took it, it closes at its due time; one a person took has a day more; sent work never closes', () => {
   const w = world()
   w.routine({ copies: 4 })
   R.tick(w.db, T0)
@@ -169,10 +170,12 @@ test('missed: nobody took it, it closes at midnight; one a person took has a day
   c.assignTask(w.db, T0 + H, w.staff, b.id, w.staff.id)
   c.submitProof(w.db, T0 + 2 * H, w.staff, b.id, { note: 'Read the front page, all correct.' })
   const st = (id) => one(w.db, 'select closed_as k from tasks where id = ?', id).k
-  R.tick(w.db, startOfDay('2026-12-22') - 1000)
-  assert.equal(st(d.id), null)
-  assert.equal(R.tick(w.db, startOfDay('2026-12-22')).closed, 2)
+  const due = pacificAt('2026-12-21', '17:00')
+  assert.equal(R.tick(w.db, due - 1000).closed, 0)
+  assert.equal(R.tick(w.db, due).closed, 2)
   assert.equal(st(d.id), 'missed')
+  assert.equal(st(a.id), null, 'the one a person took stays with them')
+  R.tick(w.db, startOfDay('2026-12-22'))
   assert.equal(st(a.id), null)
   R.tick(w.db, startOfDay('2026-12-23'))
   assert.equal(st(a.id), 'missed')
@@ -448,6 +451,108 @@ insert into tasks (id, template, title, product, created_by, created_at) values 
   assert.equal(one(db, 'select closed_at from tasks where id = 7').closed_at, null) // a task made by hand never closes itself
   db.close()
   fs.rmSync(dir, { recursive: true, force: true })
+})
+
+// Owner-reported, 2026-12-25: a task due 8:45 AM was still offered 12 hours later.
+test('a daily task past its time is offered to nobody, and leads and the owner find it under Missed', () => {
+  const w = world({ starter: true })
+  seedCatalog(w.db, T0)
+  R.tick(w.db, T0)
+  const nine = one(w.db, "select * from tasks where title = 'Approve the 9 AM posts'")
+  const at = pacificAt('2026-12-21', '08:45')
+  const offered = (t, m) => c.listTasks(w.db, t, m, { scope: 'open' }).some((x) => x.id === nine.id)
+  assert.ok(offered(at - 1000, w.lead))
+  // the second it is due, before the tick has closed it
+  assert.ok(!offered(at, w.lead) && !offered(at, w.owner))
+  assert.equal(c.getTask(w.db, at, w.owner, nine.id).canTake, false)
+  code(() => c.assignTask(w.db, at, w.lead, nine.id, w.lead.id), 'missed')
+  R.tick(w.db, at + 60_000)
+  const missed = (m) => c.listTasks(w.db, at + 60_000, m, { scope: 'missed' }).filter((x) => x.id === nine.id)
+  assert.equal(missed(w.lead)[0].status, 'missed')
+  assert.equal(missed(w.owner).length, 1)
+  assert.equal(missed(w.staff).length, 0, 'only leads and the owner see what others missed')
+  assert.ok(one(w.db, 'select 1 from tasks where id = ?', nine.id), 'nothing is deleted')
+  // a week's task keeps its week
+  assert.ok(c.listTasks(w.db, pacificAt('2026-12-21', '13:00'), w.lead, { scope: 'open' }).some((x) => x.title === 'Pick the product of the week'))
+})
+
+test('who: every starter task is seen and taken only by a role it names, and only where that role opens its page', () => {
+  const w = world({ starter: true })
+  seedCatalog(w.db, T0)
+  R.tick(w.db, T0)
+  const people = { owner: w.owner, lead: w.lead, staff: w.staff, seo: w.seo, ambassador: w.amb }
+  const page = { listing: 'listings', seo_fix: 'seo' }
+  let no = 0
+  for (const t of open(w.db)) for (const [role, m] of Object.entries(people)) {
+    const may = t.for_roles.split(',').includes(role) && (!page[t.template] || c.canOpen(m, page[t.template]))
+    assert.equal(c.listTasks(w.db, T0, m, { scope: 'open' }).some((x) => x.id === t.id), may, `${role} and "${t.title}"`)
+    if (may) continue
+    no++
+    assert.throws(() => c.assignTask(w.db, T0, m, t.id, m.id), (e) => e.status === 403, `${role} took "${t.title}"`)
+    if (role !== 'owner' && role !== 'lead') code(() => c.getTask(w.db, T0, m, t.id), 'not_found')
+  }
+  assert.ok(no > 20)
+  // a routine for employees only: a lead sees it to manage it, but is not offered it and cannot take it
+  w.routine({ title: 'Employees only', who: 'staff' })
+  R.tick(w.db, T0)
+  const s = open(w.db).find((t) => t.title === 'Employees only')
+  assert.equal(c.getTask(w.db, T0, w.lead, s.id).canTake, false)
+  assert.ok(!c.listTasks(w.db, T0, w.lead, { scope: 'open' }).some((x) => x.id === s.id))
+  code(() => c.assignTask(w.db, T0, w.lead, s.id, w.lead.id), 'not_your_role')
+  assert.equal(c.assignTask(w.db, T0, w.lead, s.id, w.staff.id).assigneeId, w.staff.id)
+})
+
+test('steps: a button to each page from the registry, only pages the role opens, and it stays with its own words', () => {
+  const lines = (s) => s.split('\n').length
+  for (const r of STARTER) for (const [links, steps] of [[r.links, r.steps], [r.soon_links, r.soon_steps]]) {
+    assert.ok(links.length <= lines(steps), `${r.key}: more links than steps`)
+    for (const k of links.flat().filter(Boolean)) assert.ok(isPlace(k), `${r.key}: ${k}`)
+  }
+  const w = world({ starter: true })
+  seedCatalog(w.db, T0)
+  R.tick(w.db, T0)
+  const get = (title, m) => c.getTask(w.db, T0, m, open(w.db).find((t) => t.title === title).id)
+  const groups = get('Answer questions in our groups, morning', w.staff).steps[0].links
+  assert.ok(groups.length > 2 && groups.every((l) => /^https:\/\/(t\.me|discord\.gg)\//.test(l.href)))
+  assert.deepEqual(get("Check yesterday's links and sign-ups", w.staff).steps[0].links.map((l) => l.href), ['/week', '/share'])
+  const results = get("Write down the week's results", w.owner).steps.map((x) => x.links.map((l) => l.href))
+  assert.deepEqual(results, [['/week'], [], ['/routines'], []])
+  assert.deepEqual(get("Write down the week's results", w.lead).steps[2].links, [], 'a lead does not open Routines')
+  const listing = open(w.db).find((t) => t.template === 'listing')
+  assert.ok(c.getTask(w.db, T0, w.seo, listing.id).steps[0].links[0].kit)
+  // an edited step loses its button, the untouched one keeps it
+  const r = R.listRoutines(w.db, T0, w.owner).routines.find((x) => x.title.startsWith('Check yesterday'))
+  R.saveRoutine(w.db, T0, w.owner, r.id, { ...r, steps: r.steps.replace('Open Weekly and Share kit.', 'Open two pages.') })
+  assert.deepEqual(JSON.parse(one(w.db, 'select links from routines where id = ?', r.id).links), [null, null, 'page:share', null])
+  // rows made before the buttons get them once, but not where the words were changed
+  run(w.db, 'update routines set links = null, soon_links = null')
+  run(w.db, 'update tasks set step_links = null')
+  run(w.db, "update tasks set details = 'My own words.' where title = 'Answer questions in our groups, evening'")
+  R.seedStarter(w.db, T0)
+  assert.equal(get('Answer questions in our groups, morning', w.staff).steps[0].links.length, groups.length)
+  assert.deepEqual(get('Answer questions in our groups, evening', w.staff).steps[0].links, [])
+  assert.equal(one(w.db, 'select links from routines where id = ?', r.id).links, null)
+})
+
+test('ticks: kept for the person who has the task, nobody else sets them, and they stay when it is sent back', () => {
+  const w = world()
+  w.routine({ steps: 'Open it.\nRead it.\nNote here what you saw.' })
+  R.tick(w.db, T0)
+  const id = open(w.db)[0].id
+  code(() => c.tickStep(w.db, T0, w.staff, id, { step: 0, on: true }), 'not_found')
+  c.assignTask(w.db, T0, w.staff, id, w.staff.id)
+  assert.deepEqual(c.tickStep(w.db, T0, w.staff, id, { step: 1, on: true }).ticks, [1])
+  c.tickStep(w.db, T0, w.staff, id, { step: 0, on: true })
+  assert.deepEqual(c.tickStep(w.db, T0, w.staff, id, { step: 1, on: false }).ticks, [0])
+  code(() => c.tickStep(w.db, T0, w.lead, id, { step: 1, on: true }), 'not_found')
+  for (const step of [3, -1, 0.5, '0', null]) code(() => c.tickStep(w.db, T0, w.staff, id, { step, on: true }), 'bad_value')
+  c.submitProof(w.db, T0 + H, w.staff, id, { note: 'All of it reads well.' })
+  code(() => c.tickStep(w.db, T0 + H, w.staff, id, { step: 1, on: true }), 'closed')
+  c.decideTask(w.db, T0 + H, w.lead, id, { approve: false, reason: 'Say which page.' })
+  assert.deepEqual(c.getTask(w.db, T0 + H, w.staff, id).ticks, [0])
+  c.submitProof(w.db, T0 + 2 * H, w.staff, id, { note: 'The front page reads well.' })
+  const done = c.decideTask(w.db, T0 + 2 * H, w.lead, id, { approve: true })
+  assert.deepEqual([done.status, done.reviewedBy], ['approved', 'lead'])
 })
 
 test('HTTP: a start seeds and makes today\'s work; Routines is the owner\'s; take, tick, send, weekly', async () => {
