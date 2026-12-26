@@ -4,6 +4,7 @@ import { ICONS, createElement } from '/vendor/lucide.js'
 import uPlot from '/vendor/uplot/uPlot.esm.js'
 import { toast, cheer, lit, mark3d, gi } from '/kit.js'
 import * as chat from '/chat.js'
+import { ICONS as BRANDS } from '/vendor/signin-icons/signin-icons.js'
 
 /* ------------------------------------------------------------------ basics */
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -445,7 +446,7 @@ function dialog(title, body, footer) {
       if (e.target === d || e.target.closest('[data-x]')) d.close()
     })
   }
-  d.onclick = null
+  d.onclick = d.onchange = d.oninput = d.onkeydown = null
   d.innerHTML = `<div class="dh"><h2>${title}</h2><button class="icon-btn" data-x aria-label="Close">${ic('x')}</button></div><div class="db">${body}</div>${footer ? `<div class="df">${footer}</div>` : ''}`
   if (!d.open) d.showModal()
   return d
@@ -475,7 +476,7 @@ document.addEventListener('keydown', (e) => {
 })
 // A short "How this works" on each page that needs one: closed by default, three or four steps.
 const HOWTO = {
-  tasks: ['New tasks come every day at midnight Pacific, and every Monday for the week. Press "Take it" on one you can finish.', 'Do the steps, then send what it asks for: a link, a screenshot or a short note.', 'A reviewer approves it or sends it back with a reason. Approved work counts to your week.', 'A task nobody finishes closes at the end of its day or week and shows as missed in Weekly.'],
+  tasks: ['New tasks come every day at midnight Pacific, and every Monday for the week. Press "Take it" on one you can finish: its window opens with the steps.', 'Do the steps, then send what it asks for: a link, a screenshot or a short note.', 'A reviewer approves it or sends it back with a reason. Approved work counts to your week.', 'A daily task nobody takes by its time closes and shows as missed. So does one that is not finished.'],
   listings: ['Pick a site and press Start. It is yours and locked for everyone else.', 'Copy each field from the kit into the site. The logo files are the official ones.', 'Paste the link of your listing. The portal reads it, marks it live and pays the points. It looks again every week.'],
   posts: ['Pick an approved text and press "Post this".', 'Post it on the site you named, word for word.', 'Send the link in the task. One text goes on one site once.'],
   share: ['Copy your own link for a product. Every click and sign-up through it counts to you.', 'Use the approved banners and videos as they are.', 'Sign-ups count once the new account does its first real action.'],
@@ -525,7 +526,11 @@ document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-take]')
   if (!b || b.disabled) return
   b.disabled = true
-  await act(() => api(`/api/tasks/${b.dataset.take}/assign`, { assigneeId: state.me.id }), 'It is yours', render)
+  const id = Number(b.dataset.take)
+  await act(() => api(`/api/tasks/${id}/assign`, { assigneeId: state.me.id }), 'It is yours', () => {
+    render()
+    return openTask(id, 'steps')
+  })
   if (b.isConnected) b.disabled = false
 })
 const taskRow = (t) => {
@@ -533,9 +538,9 @@ const taskRow = (t) => {
   const due = t.dueAt && t.routine && !t.overdue && (t.status === 'open' || t.status === 'rejected') ? `<span>${fmtBy(t.dueAt)}</span>` : t.dueAt ? (t.overdue ? `<span class="chip bad">${ic('circle-alert')}Overdue, ${fmtDay(t.dueAt)}</span>` : `<span>Due ${fmtDay(t.dueAt)}</span>`) : ''
   return `<button class="item" data-task="${t.id}"><span class="ic">${ic(ti)}</span><span><span class="t">${esc(t.title)}</span><span class="s">${pmark(t.product)}${esc(product(t.product).name)}<span>${tl}</span>${minutesOf(t)}${due}${t.assignee && state.areas.manage ? `<span class="row" style="gap:4px">${ic('user')}${esc(t.assignee)}</span>` : ''}</span></span>${t.onchain && t.status === 'submitted' ? chainChip(t) : chip(t.status)}</button>`
 }
-// The four steps every task goes through. A task sent back returns to "Do it".
-const STEPS = ['Taken', 'Do it', 'Proof sent', 'Reviewed']
-const stepOf = (t) => (t.status === 'approved' ? 4 : t.status === 'submitted' ? 3 : t.assigneeId ? 1 : 0)
+// Where a task stands: the state that is true now is marked, the ones behind it are filled. Sent back is yours again.
+const STEPS = ['Open', 'Yours', 'In review', 'Done']
+const stepOf = (t) => (t.status === 'approved' ? 3 : t.status === 'submitted' ? 2 : t.assigneeId ? 1 : 0)
 // What the automatic check found: held for the 7-day re-read, checked, waiting for a reviewer, or reviewed by hand.
 const VSTATE = { checking: ['Being checked', '', 'refresh-cw'], holding: ['Held for the 7-day check', 'acc', 'clock'], verified: ['Checked by the portal', 'good', 'badge-check'], needs_review: ['Needs a reviewer', 'warn', 'eye'], error: ['Check will run again', 'warn', 'refresh-cw'], gone: ['Post deleted', 'bad', 'circle-alert'], failed: ['Check failed', 'bad', 'circle-alert'] }
 // What the chain check said, in the owner's three words, with the explorer link to see it yourself.
@@ -562,7 +567,8 @@ const verifyNote = (t) => {
 }
 const stepper = (t) => {
   const at = stepOf(t)
-  return `<ol class="steps" aria-label="Progress: ${STEPS[Math.max(0, at - 1)] ?? 'Open'}">${STEPS.map((s, i) => `<li class="${i < at ? 'done' : i === at ? 'on' : ''}${i === 1 && t.status === 'rejected' ? ' back' : ''}"><i></i><span>${i === 1 && t.status === 'rejected' ? 'Sent back' : s}</span></li>`).join('')}</ol>`
+  const name = (s, i) => (i !== 1 ? s : t.status === 'rejected' ? 'Sent back' : t.assigneeId && t.assigneeId !== state.me.id ? 'Taken' : s)
+  return `<ol class="steps" aria-label="Progress">${STEPS.map((s, i) => `<li class="${i < at || at === 3 ? 'done' : i === at ? 'on' : ''}${i === 1 && t.status === 'rejected' ? ' back' : ''}" ${i === at ? 'aria-current="step"' : ''}><i></i><span>${name(s, i)}</span></li>`).join('')}</ol>`
 }
 const byDue = (a, b) => (b.overdue - a.overdue) || (a.dueAt ?? Infinity) - (b.dueAt ?? Infinity) || a.id - b.id
 const initials = (n) => String(n || '?').split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
@@ -587,10 +593,10 @@ function nextUp(next, home) {
   if (!next)
     return part('nx-p', 'circle-check', 'Next up', '', `<section class="card next slim" aria-labelledby="nx-h">${art()}<div class="grow"><h2 id="nx-h">${d.total ? 'Done for today' : 'Nothing waiting on you'}</h2><p class="hint">New tasks come at midnight Pacific. ${state.areas.listings ? 'A listing is always there to do.' : 'A forum answer is always there to do.'}</p></div>${alwaysOn('pri')}</section>`)
   const [tl, ti] = TEMPLATE[next.template] ?? [next.template, 'circle-check']
-  const label = next.status === 'rejected' ? 'Fix and send again' : 'Send proof'
+  const label = next.status === 'rejected' ? 'Fix and send again' : 'Open the task'
   return part('nx-p', 'circle-check', 'Next up', next.dueAt ? `<span class="chip ${next.overdue ? 'bad' : 'acc'}">${ic('clock')}${next.overdue ? 'Overdue, ' : 'Due '}${fmtTime(next.dueAt)}</span>` : '', `<section class="card next" aria-labelledby="nx-h">
   <h2 id="nx-h">${esc(next.title)}</h2><div class="s row">${pmark(next.product)}<span>${esc(product(next.product).name)}</span><span class="chip">${ic(ti)}${tl}</span></div>${stepper(next)}
-  <div class="row"><button class="btn pri grow" data-task="${next.id}">${ic('upload')}${label}</button>${home.tasks.open + home.tasks.rejected > 1 ? `<a class="btn" href="/tasks" data-link>${ic('arrow-right')}${home.tasks.open + home.tasks.rejected - 1} more</a>` : ''}</div></section>`)
+  <div class="row"><button class="btn pri grow" data-task="${next.id}">${ic('arrow-right')}${label}</button>${home.tasks.open + home.tasks.rejected > 1 ? `<a class="btn" href="/tasks" data-link>${ic('arrow-right')}${home.tasks.open + home.tasks.rejected - 1} more</a>` : ''}</div></section>`)
 }
 // The stat tile, same anatomy as the Command Center KPI tile: icon and label, the figure with a sparkline, one foot line.
 // The figure counts up once on first draw. A series with no data draws a slim dashed line, never an empty chart.
@@ -759,14 +765,14 @@ setInterval(pollFeed, 20_000)
 
 /* ------------------------------------------------------------------- tasks */
 async function pageTasks(sub) {
-  const scope = { '': 'mine', open: 'open', review: 'review', all: 'all' }[sub ?? ''] ?? 'mine'
+  const scope = { '': 'mine', open: 'open', review: 'review', all: 'all', missed: state.areas.manage ? 'missed' : 'mine' }[sub ?? ''] ?? 'mine'
   const tasks = await api(`/api/tasks?scope=${scope}`)
   const t = [
     ['/tasks', 'Mine', 'user'],
     ['/tasks/open', 'Open to take', 'search'],
   ]
-  if (state.areas.manage) t.push(['/tasks/review', 'To review', 'eye'], ['/tasks/all', 'Everyone', 'users'])
-  const none = { mine: 'You have no tasks yet. Take one that is open.', open: 'No open tasks right now.', review: 'Nothing to review.', all: 'No tasks yet. Make the first one.' }[scope]
+  if (state.areas.manage) t.push(['/tasks/review', 'To review', 'eye'], ['/tasks/all', 'Everyone', 'users'], ['/tasks/missed', 'Missed', 'clock'])
+  const none = { mine: 'You have no tasks yet. Take one that is open.', open: 'No open tasks right now.', review: 'Nothing to review.', all: 'No tasks yet. Make the first one.', missed: 'Nothing was missed.' }[scope]
   const overdue = tasks.filter((x) => x.overdue).length
   const type = new URLSearchParams(location.search).get('type') ?? ''
   const types = [...new Set(tasks.map((x) => x.template))]
@@ -792,7 +798,28 @@ document.addEventListener('click', (e) => {
   if (t) return openTask(Number(t.dataset.task))
   if (e.target.closest('[data-newtask]')) return newTask()
 })
-async function openTask(id) {
+// The task window (owner 2026-12-25): one main button that never leaves the window and says the next thing to do
+// (Take this task, Send for review, Waiting for review, Done), the steps to tick with a button to each page they talk
+// about, and from the start what has to be sent. What was typed is kept while the portal is open.
+const typed = new Map()
+const brandMark = (id) => {
+  const k = BRANDS[id]
+  const img = (f, cls) => `<img class="pmark ${cls}" src="/vendor/signin-icons/${f}" alt="" width="20" height="20">`
+  return !k ? '' : k.light === k.dark ? img(k.light, '') : img(k.dark, 'on-dark') + img(k.light, 'on-light')
+}
+const stepLink = (l) => {
+  if (l.kit) return `<button type="button" class="btn sm" data-do="kit">${ic(l.icon)}${esc(l.label)}</button>`
+  const mark = l.icon ? ic(l.icon) : l.product ? pmark(l.product) : ic('globe')
+  return `<a class="btn sm" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(l.label)} in a new tab">${mark}${l.brand ? brandMark(l.brand) : ''}${esc(l.label)}${ic('external-link')}</a>`
+}
+const stepLinks = (ls) => {
+  if (!ls.length) return ''
+  const row = ls.map(stepLink).join('')
+  return ls.length > 3 ? `<details class="slinks"><summary class="btn sm">${ic('link')}Show ${ls.length} links</summary><div class="row">${row}</div></details>` : `<div class="row slinks">${row}</div>`
+}
+const LINK_ASK = { listing: 'Link to the listing', submission: 'Link to the page', forum_post: 'Link to your post', social_share: 'Link to your post', seo_fix: 'Link to the page or the draft' }
+const listOf = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`)
+async function openTask(id, focus = '') {
   let t
   try {
     t = await api(`/api/tasks/${id}`)
@@ -800,39 +827,98 @@ async function openTask(id) {
     return toast(err.message, { kind: 'critical' })
   }
   const [tl, ti] = TEMPLATE[t.template] ?? [t.template, 'circle-check']
+  const owner = state.me.role === 'owner'
   const mine = t.assigneeId === state.me.id
-  const canProof = mine && (t.status === 'open' || t.status === 'rejected')
-  const canReview = state.areas.manage && t.status === 'submitted' && t.verifyState !== 'holding'
+  const todo = t.status === 'open' || t.status === 'rejected'
+  const missed = t.status === 'missed'
+  const canProof = mine && todo
+  // nobody but the owner reviews their own work; the server says the same
+  const canReview = state.areas.manage && t.status === 'submitted' && t.verifyState !== 'holding' && (!mine || owner)
   const isChain = CHAIN_T.has(t.template)
   // an on-chain task is approved only once the chain check proved it; it can still be sent back
   const canApprove = canReview && (!isChain || t.verifyState === 'verified')
-  const isPost = t.template === 'forum_post'
   const need = t.routine?.proof ?? 'link'
-  const steps = t.routine ? `<ol class="todo">${t.details.split('\n').filter(Boolean).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : t.details ? `<p style="white-space:pre-wrap">${esc(t.details)}</p>` : ''
-  const tick = t.routine?.posts ? `<label class="tickbox"><input type="checkbox" name="connection" required><span>${t.routine.posts === 2 ? 'I wrote only from the product account.' : 'What I wrote says plainly "I work with Gully Labs", in the text itself.'}</span></label>` : ''
+  // nobody is above the owner: the owner's own note or screenshot is done when it is sent
+  const atOnce = owner && !isChain && need !== 'link'
+
+  // "Note here how many you approved" says what to send, so it stands at the box and not among the steps
+  const noteAt = need === 'link' ? -1 : t.steps.findLastIndex((x) => /^Note here\b/.test(x.text))
+  const steps = t.steps.map((x, i) => ({ ...x, i })).filter((x) => x.i !== noteAt)
+  const ask = noteAt >= 0 ? t.steps[noteAt].text.replace(/^Note here,?\s*/, '').replace(/^./, (c) => c.toUpperCase()) : need === 'shot' ? 'What you found' : 'What you did, in a sentence or two'
+  const ticked = new Set(t.ticks)
+  const count = () => `${steps.filter((x) => ticked.has(x.i)).length} of ${steps.length}`
+  const stepRow = (x) => `<li><label class="tickbox"><input type="checkbox" data-step="${x.i}" ${ticked.has(x.i) ? 'checked' : ''} ${canProof ? '' : 'disabled'}><span>${esc(x.text)}</span></label>${stepLinks(x.links)}</li>`
+  const stepsHtml = t.routine
+    ? `<section aria-labelledby="ts-h"><h3 class="sub" id="ts-h">${ic('circle-check')}Steps${t.assigneeId ? `<span class="chip sp" data-ticked>${count()}</span>` : ''}</h3><ol class="ticks">${steps.map(stepRow).join('')}</ol></section>`
+    : t.details ? `<p style="white-space:pre-wrap">${esc(t.details)}</p>` : ''
+  const kit = t.listingId && canProof && state.areas.listings && !t.steps.some((x) => x.links.some((l) => l.kit)) ? `<div class="row"><button type="button" class="btn sm" data-do="kit">${ic('globe')}Listing kit</button></div>` : ''
   const xNote = t.routine && t.template === 'social_share' ? `<p class="hint">Posts on X earn no points here. X does not let an app reward people for posting.</p>` : ''
   let text = ''
   if (t.textId && state.areas.posts) {
     const tx = (await api('/api/texts')).find((x) => x.id === t.textId)
     if (tx) text = `<div class="card" style="background:var(--bg-2)"><div class="row"><b>The approved text</b><span class="sp">${copyBtn(tx.body, 'Copy text')}</span></div><p class="post" style="max-height:none;margin-top:8px">${esc(tx.body)}</p></div>`
   }
-  const body = `<div class="stack">${stepper(t)}
-    <div class="row">${chip(t.status)}<span class="chip">${ic(ti)}${tl}</span>${t.routine?.minutes ? `<span class="chip">${ic('clock')}${t.routine.minutes} min</span>` : ''}${pchip(t.product)}${t.site ? `<span class="chip">${ic('globe')}${esc(t.site)}</span>` : ''}${t.dueAt ? `<span class="chip ${t.overdue ? 'bad' : ''}">${ic('calendar')}Due ${fmtTime(t.dueAt)}</span>` : ''}</div>
-    ${steps}${text}${xNote}
-    ${verifyNote(t)}
+
+  // what was typed here before, else what was sent last time (a task sent back is corrected, not written again)
+  const was = typed.get(id) ?? (t.status === 'rejected' ? { url: isChain ? '' : t.proofUrl ?? '', note: t.proofNote ?? '' } : { url: '', note: '' })
+  const tick = t.routine?.posts ? `<label class="tickbox"><input type="checkbox" name="connection" required><span>${t.routine.posts === 2 ? 'I wrote only from the product account.' : 'What I wrote says plainly "I work with Gully Labs", in the text itself.'}</span></label>` : ''
+  const shot = (label, req) => `<label class="f">${label}<input name="file" type="file" accept="image/png,image/jpeg,image/webp" data-preview ${req ? 'required' : ''}><span class="hint">PNG, JPEG or WebP, 2 MB at most.</span></label><img class="preview" alt="Screenshot preview" hidden>`
+  const note = `<label class="f">Note, if it helps<input name="note" maxlength="1000" value="${esc(was.note)}"></label>`
+  const link = (label, req) => `<label class="f">${label}<input name="url" type="url" inputmode="url" placeholder="https://" value="${esc(was.url)}" ${req ? 'required' : ''}></label>`
+  const fields = isChain
+    ? `<label class="f">${esc(t.onchain?.proofHint ?? 'Transaction hash')}<input name="url" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…" value="${esc(was.url)}" required><span class="hint">Paste the hash or the explorer link. The portal reads the chain; screenshots do not count.</span></label>${note}`
+    : need === 'link'
+      ? `${link(LINK_ASK[t.template] ?? 'Link to your work', true)}${shot('Screenshot, if it helps')}${note}${tick}`
+      : `${need === 'shot' ? shot('Screenshot', true) : ''}<label class="f">${esc(ask)}<textarea name="note" maxlength="1000" rows="3" ${need === 'note' ? 'required minlength="10"' : ''}>${esc(was.note)}</textarea></label>${link('Link, if there is one')}${tick}`
+  const sent = [
+    t.proofUrl ? `<div class="copy"><a href="${esc(t.proofUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.proofUrl)}</a></div>` : '',
+    t.proofNote ? `<p class="muted" style="white-space:pre-wrap">${esc(t.proofNote)}</p>` : '',
+    t.proofFile ? `<a href="${t.proofFile}" target="_blank" rel="noopener"><img src="${t.proofFile}" alt="Proof screenshot" style="max-width:100%;border-radius:var(--r-m);border:1px solid var(--line);margin-top:8px"></a>` : '',
+  ].join('')
+  const proof = todo && (mine || !t.assigneeId)
+    ? `<section class="tosend" aria-labelledby="tp-h"><h3 class="sub" id="tp-h">${ic('send')}What to send${mine ? '' : `<span class="chip sp">${ic('lock')}Opens when taken</span>`}</h3><fieldset class="form" id="proof" ${canProof ? '' : 'disabled'}>${fields}</fieldset></section>`
+    : sent && !isChain ? `<section aria-labelledby="tp-h"><h3 class="sub" id="tp-h">${ic('send')}What was sent</h3>${sent}</section>` : ''
+  const chips = [pchip(t.product), `<span class="chip">${ic(ti)}${tl}</span>`, t.routine?.minutes ? `<span class="chip">${ic('clock')}${t.routine.minutes} min</span>` : '', t.site ? `<span class="chip">${ic('globe')}${esc(t.site)}</span>` : '', t.dueAt && t.status !== 'approved' ? `<span class="chip ${t.overdue ? 'bad' : ''}">${ic('calendar')}Due ${fmtTime(t.dueAt)}</span>` : ''].join('')
+  const body = `<div class="stack">${missed ? `<p class="note warn">${ic('clock')}<span><b>Missed.</b> Its time passed and it was not finished.</span></p>` : stepper(t)}
     ${t.rejectReason ? `<div class="note warn">${ic('circle-alert')}<div><b>Sent back.</b> ${esc(t.rejectReason)}</div></div>` : ''}
+    <div class="row">${chips}</div>
+    ${stepsHtml}${kit}${text}${xNote}
+    ${verifyNote(t)}
     ${isChain && t.onchain?.chains?.length ? `<p class="hint row" style="gap:6px;align-items:flex-start;flex-wrap:nowrap">${ic('link')}<span>Runs on ${t.onchain.chains.map((c) => esc(c.name)).join(', ')}. Use the wallet you proved on Me.</span></p>` : ''}
-    ${(t.proofUrl || t.proofNote || t.proofFile) && !isChain ? `<div><b>Proof</b>${t.proofUrl ? `<div class="copy"><a href="${esc(t.proofUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.proofUrl)}</a></div>` : ''}${t.proofNote ? `<p class="muted">${esc(t.proofNote)}</p>` : ''}${t.proofFile ? `<a href="${t.proofFile}" target="_blank" rel="noopener"><img src="${t.proofFile}" alt="Proof screenshot" style="max-width:100%;border-radius:var(--r-m);border:1px solid var(--line);margin-top:8px"></a>` : ''}</div>` : ''}
-    ${canProof && isChain ? `<div class="form" id="proof"><label class="f">${esc(t.onchain?.proofHint ?? 'Transaction hash')}<input name="url" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…" required><span class="hint">Paste the hash or the explorer link. The portal reads the chain; screenshots do not count.</span></label><label class="f">Note<input name="note" maxlength="1000"></label></div>` : ''}
-    ${canProof && !isChain && need !== 'link' ? `<div class="form" id="proof">${need === 'shot' ? `<label class="f">Screenshot<input name="file" type="file" accept="image/png,image/jpeg,image/webp" data-preview required><span class="hint">PNG, JPEG or WebP, 2 MB at most.</span></label><img class="preview" alt="Screenshot preview" hidden>` : ''}<label class="f">${need === 'shot' ? 'What you found' : 'What you did'}<textarea name="note" maxlength="1000" rows="4"></textarea></label><label class="f">Link, if there is one<input name="url" type="url" inputmode="url" placeholder="https://"></label>${tick}</div>` : ''}
-    ${canProof && !isChain && need === 'link' ? `<div class="form" id="proof"><label class="f">${isPost ? 'Posted at' : 'Proof link'}<input name="url" type="url" inputmode="url" placeholder="https://" required></label><label class="f">Screenshot, if it helps<input name="file" type="file" accept="image/png,image/jpeg,image/webp" data-preview><span class="hint">PNG, JPEG or WebP, 2 MB at most.</span></label><img class="preview" alt="Screenshot preview" hidden><label class="f">Note<input name="note" maxlength="1000"></label>${tick}</div>` : ''}
+    ${proof}
     ${canReview ? `<label class="f" id="why">Reason, if you send it back<input name="reason" maxlength="500"></label>` : ''}
-    ${!t.assigneeId && t.status === 'open' ? `<p class="muted">Nobody has this task yet.</p>` : ''}
     <section data-thread aria-label="Comments"></section>
   </div>`
-  const foot = [t.listingId && mine && canProof ? `<button class="btn" data-do="kit">${ic('globe')}Open the listing kit</button>` : '', !t.assigneeId && t.status === 'open' ? `<button class="btn pri" data-do="take">${ic('plus')}Take it</button>` : '', canProof ? `<button class="btn pri" data-do="proof">${ic('send')}Send for review</button>` : '', canReview ? `<button class="btn danger" data-do="reject">${ic('x')}Send back</button>${canApprove ? `<button class="btn pri" data-do="approve">${ic('check')}Approve</button>` : ''}` : ''].join('')
-  const d = dialog(esc(t.title), body, foot)
+
+  // one line beside the button: where it stands and who does the next thing
+  const reviewer = isChain || t.template === 'listing' ? 'The portal checks it, then a lead.' : state.me.role === 'lead' ? 'Another lead or the owner reviews it.' : 'A lead or the owner reviews it.'
+  const next = atOnce ? 'Done as soon as you send it.' : reviewer
+  const say = missed ? 'New tasks come at midnight Pacific.'
+    : t.status === 'approved' ? (t.reviewedBy ? `Approved by ${t.reviewedBy}.` : 'Checked and approved.')
+    : canReview ? `${mine ? 'You' : t.assignee ?? 'Someone'} sent it ${ago(t.submittedAt)}.`
+    : t.status === 'submitted' ? (mine ? `Sent. ${reviewer}` : reviewer)
+    : canProof ? `It is yours. ${next}`
+    : t.canTake ? `Nobody has it yet. ${next}`
+    : t.assigneeId ? `${t.assignee} has it.`
+    : `For ${t.forRoles ? listOf(t.forRoles.map((r) => ROLE[r])) : 'another role'}.`
+  const main = t.canTake ? `<button class="btn pri" data-do="take">${ic('plus')}Take this task</button>`
+    : canProof ? `<button class="btn pri" data-do="proof">${ic('send')}${atOnce ? 'Send and finish' : 'Send for review'}</button>`
+    : canReview ? `<button class="btn danger" data-do="reject">${ic('x')}Send back</button>${canApprove ? `<button class="btn pri" data-do="approve">${ic('check')}Approve</button>` : ''}`
+    : t.status === 'submitted' ? `<button class="btn" data-wait disabled>${ic('clock')}Waiting for review</button>`
+    : t.status === 'approved' ? `<button class="btn pri" data-x>${ic('check')}Done</button>`
+    : `<button class="btn" data-x>${ic('x')}Close</button>`
+  const d = dialog(esc(t.title), body, `<p class="say" role="status" tabindex="-1">${esc(say)}</p>${main}`)
+  d.classList.add('task')
+  d.addEventListener('close', () => d.classList.remove('task'), { once: true })
   chat.taskThread(id, $('[data-thread]', d))
+  // after a press the window stays, and what comes next has the focus
+  if (focus === 'steps') ($('.ticks input, #proof input, #proof textarea', d) ?? $('.say', d)).focus()
+  else if (focus) $('.say', d).focus()
+  const stay = (to) => () => {
+    render()
+    return openTask(id, to)
+  }
+
   d.onkeydown = (e) => {
     if (!canReview || e.target.matches('input, textarea, select')) return
     if (e.key === 'a' || e.key === 'A') $('[data-do=approve]', d)?.click()
@@ -841,10 +927,27 @@ async function openTask(id) {
       $('#why input', d)?.focus()
     }
   }
-  d.onchange = (e) => {
-    const f = e.target.closest('[data-preview]')?.files?.[0]
+  d.oninput = (e) => {
+    if (e.target.matches('#proof [name=url], #proof [name=note]')) typed.set(id, { url: $('#proof [name=url]', d).value, note: $('#proof [name=note]', d).value })
+  }
+  d.onchange = async (e) => {
+    const box = e.target.closest('[data-step]')
+    if (box) {
+      const step = Number(box.dataset.step)
+      const put = (on) => {
+        ticked[on ? 'add' : 'delete'](step)
+        box.checked = on
+        const c = $('[data-ticked]', d)
+        if (c) c.textContent = count()
+      }
+      const on = box.checked
+      put(on)
+      if (!(await act(() => api(`/api/tasks/${id}/tick`, { step, on })))) put(!on)
+      return
+    }
+    if (!e.target.matches('[data-preview]')) return
+    const f = e.target.files?.[0]
     const img = $('img.preview', d)
-    if (!img) return
     if (img.src) URL.revokeObjectURL(img.src)
     img.hidden = !f
     if (f) img.src = URL.createObjectURL(f)
@@ -853,11 +956,10 @@ async function openTask(id) {
     const b = e.target.closest('[data-do]')
     if (!b) return
     if (b.dataset.do === 'kit') return (closeDialog(), openListing(t.listingId))
-    // said at the box itself: a toast would sit behind the dialog
-    const box = b.dataset.do === 'proof' ? $('[name=connection]', d) : null
-    if (box && !box.reportValidity()) return
+    // a missing field is said at the field itself
+    if (b.dataset.do === 'proof') for (const f of $$('#proof [name]', d)) if (!f.reportValidity()) return
     b.disabled = true
-    if (b.dataset.do === 'take') await act(() => api(`/api/tasks/${id}/assign`, { assigneeId: state.me.id }), 'Task is yours', doneReload)
+    if (b.dataset.do === 'take') await act(() => api(`/api/tasks/${id}/assign`, { assigneeId: state.me.id }), 'It is yours', stay('steps'))
     if (b.dataset.do === 'approve') {
       const ok = await act(() => api(`/api/tasks/${id}/decide`, { approve: true }), 'Approved', doneReload)
       if (ok) cheer('Proof approved', t.title)
@@ -882,7 +984,10 @@ async function openTask(id) {
           r.onload = () => res(String(r.result).split(',')[1])
           r.readAsDataURL(file)
         })
-      await act(() => api(`/api/tasks/${id}/proof`, { url: f.url, note: f.note, file: b64, connection: f.connection === true }), (o) => (o.status === 'approved' && !o.check ? 'Done.' : null) ?? (o.onchain ? ({ verified: 'Verified on chain. A lead approves it next.', error: `Sent. ${o.check?.note ?? 'The chain is read again soon.'}`, failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] : null) ?? ({ holding: 'Checked. Held 7 days, then the points are paid.', verified: 'Checked and approved.', needs_review: 'Sent. A reviewer checks this one.', failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] ?? 'Sent. A lead reads it next.', doneReload)
+      await act(() => api(`/api/tasks/${id}/proof`, { url: f.url, note: f.note, file: b64, connection: f.connection === true }), (o) => (o.status === 'approved' && !o.check ? 'Done.' : null) ?? (o.onchain ? ({ verified: 'Verified on chain. A lead approves it next.', error: `Sent. ${o.check?.note ?? 'The chain is read again soon.'}`, failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] : null) ?? ({ holding: 'Checked. Held 7 days, then the points are paid.', verified: 'Checked and approved.', needs_review: 'Sent. A reviewer checks this one.', failed: `Not accepted: ${o.check?.note ?? ''}` })[o.check?.state] ?? 'Sent. A lead reads it next.', () => {
+        typed.delete(id)
+        return stay('say')()
+      })
     }
     b.disabled = false
   }

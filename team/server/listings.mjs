@@ -20,7 +20,7 @@ const DAY = 86_400_000
 export const CATALOG = JSON.parse(fs.readFileSync(pick(path.join(here, '../data/listing-sites.json'), path.join(here, 'data/listing-sites.json')), 'utf8'))
 const REGFILE = pick(process.env.TEAM_REGISTRY_FILE, path.join(here, 'data/registry-products.json'), path.join(here, '../../server/data/registry-products.json'))
 const REG = REGFILE ? JSON.parse(fs.readFileSync(REGFILE, 'utf8')) : { products: [] }
-const regOf = (p) => REG.products.find((r) => r.id === p.registry || r.id === p.id) ?? null
+export const regOf = (p) => REG.products.find((r) => r.id === p.registry || r.id === p.id) ?? null
 const AI = new Set(['gully-ai'])
 // Products with tokens or pools to list on token sites (owner 2026-12-21): Gully Core pools and kre8 coins only.
 const TOKENS = new Set(['gully-core', 'kre8'])

@@ -782,6 +782,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     const sub = /^\/api\/([a-z]+(?:\/[a-z]+)?)\/\d+\/([a-z]+)$/.exec(p)
     const byId = {
       'tasks/assign': () => core.assignTask(db, t, me, id, body.assigneeId),
+      'tasks/tick': () => core.tickStep(db, t, me, id, body),
       'tasks/decide': () => core.decideTask(db, t, me, id, body),
       'routines/save': () => routines.saveRoutine(db, t, me, id, body),
       'routines/on': () => routines.setRoutineOn(db, t, me, id, body.on === true),

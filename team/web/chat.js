@@ -206,10 +206,10 @@ const redraw = () => {
   if (log) log.innerHTML = logHtml()
 }
 
-function composer(label) {
+function composer(label, post = '') {
   const d = drafts.get(conv.key) ?? {}
   return `<form class="cmp" data-cmp novalidate><div class="cmp-x" data-ctx></div><p class="note bad" data-warn role="alert" hidden></p><ul class="ats" data-ats role="listbox" aria-label="People" hidden></ul>
-  <div class="cmp-r"><button type="button" class="icon-btn" data-addtask aria-label="Link a task" title="Link a task">${ic('circle-check')}</button><textarea name="text" rows="1" maxlength="${S.max}" aria-label="${esc(label)}" placeholder="${esc(label)}" autocomplete="off" enterkeyhint="${touch() ? 'enter' : 'send'}">${esc(d.text ?? '')}</textarea><button type="submit" class="btn pri" data-send aria-label="Send">${ic('send')}<span class="sd">Send</span></button></div></form>`
+  <div class="cmp-r"><button type="button" class="icon-btn" data-addtask aria-label="Link a task" title="Link a task">${ic('circle-check')}</button><textarea name="text" rows="1" maxlength="${S.max}" aria-label="${esc(label)}" placeholder="${esc(label)}" autocomplete="off" enterkeyhint="${touch() ? 'enter' : 'send'}">${esc(d.text ?? '')}</textarea><button type="submit" class="btn ${post ? '' : 'pri'}" data-send aria-label="${post || 'Send'}">${ic('send')}<span class="sd">${post || 'Send'}</span></button></div></form>`
 }
 const touch = () => matchMedia('(pointer: coarse)').matches
 const draft = () => {
@@ -481,11 +481,12 @@ export async function taskThread(id, box) {
     return
   }
   if (!box.isConnected) return
-  const back = conv
-  conv = { key: `t${id}`, taskId: id, sel: '#dlg .tcm', room: d.room, people: d.people, firstUnread: d.room?.unread ? d.room.lastRead : null, path: `/api/chat/task/${id}` }
+  // the same window drawn again (a task just taken) still goes back to the conversation behind it
+  const back = conv?.sel ? conv.back : conv
+  conv = { back, key: `t${id}`, taskId: id, sel: '#dlg .tcm', room: d.room, people: d.people, firstUnread: d.room?.unread ? d.room.lastRead : null, path: `/api/chat/task/${id}` }
   const mine = conv
   box.classList.add('tcm')
-  box.innerHTML = `<h3 class="sub">${ic('messages-square')}Comments</h3>${thread(d, 'No comments yet. The person on the task and the reviewer are told.')}${composer('Write a comment')}`
+  box.innerHTML = `<h3 class="sub">${ic('messages-square')}Comments</h3>${thread(d, 'No comments yet. The person on the task and the reviewer are told.')}${composer('Write a comment', 'Post comment')}`
   box.closest('dialog').addEventListener('close', () => conv === mine && (conv = back), { once: true })
   drawCtx()
   readSoon()

@@ -11,6 +11,7 @@ import { kindFor, normHandle, rateCheck, xPostId } from './verify.mjs'
 import { CONNECTION_LINE, earnsNothing, engagementHits } from './taskrules.mjs'
 import { addDays, laDay, startOfDay, weekday } from './time.mjs'
 import { CHAIN_TEMPLATES, chainsFor, isChainTemplate, isOpen, parseProof } from './onchain.mjs'
+import { stepLines, stepsOf } from './steplinks.mjs'
 
 export class Fail extends Error {
   constructor(status, code, message) {
@@ -326,25 +327,51 @@ function rawTask(db, id) {
 }
 /** A member sees a task only when it is theirs or unassigned (to pick up); leads and the owner see all. */
 export const seesTask = (m, t) => isManager(m) || t.assignee_id === m.id || (t.assignee_id == null && t.status === 'open' && !t.closed_at && roleFits(m, t))
-// Unassigned work is offered only to roles that do that kind of work.
-const roleFits = (m, t) => (t.for_roles ? t.for_roles.split(',').includes(m.role) : m.role === 'ambassador' ? t.template === 'social_share' || t.template === 'forum_post' || isChainTemplate(t.template) : m.role === 'seo' ? t.template === 'seo_fix' || t.template === 'listing' || t.template === 'submission' : true)
+// Unassigned work is offered only to roles that do that kind of work: the ones the routine names, and only where the
+// role opens the page the work is done on.
+const WORKS_ON = { seo_fix: 'seo', listing: 'listings', submission: 'listings' }
+const roleFits = (m, t) => (t.for_roles ? t.for_roles.split(',').includes(m.role) && (!WORKS_ON[t.template] || canOpen(m, WORKS_ON[t.template])) : m.role === 'ambassador' ? t.template === 'social_share' || t.template === 'forum_post' || isChainTemplate(t.template) : m.role === 'seo' ? t.template === 'seo_fix' || t.template === 'listing' || t.template === 'submission' : true)
+// A daily task nobody took is over at its due time (the tick closes it within a minute; until then it is not offered).
+const dayOver = (t, now) => t.period === 'day' && t.assignee_id == null && t.status === 'open' && t.due_at != null && t.due_at <= now
+const canTake = (m, t, now) => t.status === 'open' && t.assignee_id == null && !t.closed_at && !dayOver(t, now) && roleFits(m, t)
+/** One task as its window shows it: also the steps with their buttons, what is ticked, and what this person may do. */
 export function getTask(db, now, actor, id) {
   const t = rawTask(db, id)
   if (!t || !seesTask(actor, t)) fail(404, 'not_found', 'No such task.')
-  return taskView(t, now)
+  return {
+    ...taskView(t, now),
+    steps: t.routine_id ? stepsOf(t, (area) => canOpen(actor, area)) : [],
+    ticks: t.assignee_id ? all(db, 'select step from task_ticks where task_id = ? and member_id = ? order by step', t.id, t.assignee_id).map((r) => r.step) : [],
+    canTake: canTake(actor, t, now),
+    forRoles: t.for_roles ? t.for_roles.split(',') : null,
+    reviewedBy: (t.decided_by && one(db, 'select name from members where id = ?', t.decided_by)?.name) || null,
+  }
+}
+/** Ticks one step on or off. Only the person who has the task, and only while there is still something to do. */
+export function tickStep(db, now, actor, id, { step, on }) {
+  const t = rawTask(db, id)
+  if (!t || t.assignee_id !== actor.id) fail(404, 'not_found', 'No such task.')
+  if (t.closed_at || (t.status !== 'open' && t.status !== 'rejected')) fail(400, 'closed', 'This task is already sent in.')
+  const n = t.routine_id ? stepLines(t.details).length : 0
+  if (!Number.isInteger(step) || step < 0 || step >= n) fail(400, 'bad_value', 'No such step.')
+  if (on === true) run(db, 'insert or ignore into task_ticks (task_id, member_id, step, at) values (?,?,?,?)', t.id, actor.id, step, now)
+  else run(db, 'delete from task_ticks where task_id = ? and member_id = ? and step = ?', t.id, actor.id, step)
+  return getTask(db, now, actor, t.id)
 }
 export function listTasks(db, now, actor, { scope = 'mine' } = {}) {
   let rows
   if (scope === 'all' && isManager(actor)) rows = all(db, `select ${TASK_COLS} from tasks t left join members m on m.id = t.assignee_id where t.closed_at is null order by t.status = 'approved', coalesce(t.due_at, 9e15), t.id desc limit 500`)
   else if (scope === 'review' && isManager(actor)) rows = all(db, `select ${TASK_COLS} from tasks t left join members m on m.id = t.assignee_id where t.status = 'submitted' order by t.submitted_at limit 500`)
-  else if (scope === 'open') rows = all(db, `select ${TASK_COLS} from tasks t left join members m on m.id = t.assignee_id where t.assignee_id is null and t.status = 'open' and t.closed_at is null order by coalesce(t.due_at, 9e15) limit 200`).filter((t) => seesTask(actor, t))
+  // what nobody finished in its time, kept for leads and the owner
+  else if (scope === 'missed' && isManager(actor)) rows = all(db, `select ${TASK_COLS} from tasks t left join members m on m.id = t.assignee_id where t.closed_as = 'missed' order by t.closed_at desc, t.id desc limit 200`)
+  else if (scope === 'open') rows = all(db, `select ${TASK_COLS} from tasks t left join members m on m.id = t.assignee_id where t.assignee_id is null and t.status = 'open' and t.closed_at is null order by coalesce(t.due_at, 9e15) limit 200`).filter((t) => canTake(actor, t, now))
   else rows = all(db, `select ${TASK_COLS} from tasks t left join members m on m.id = t.assignee_id where t.assignee_id = ? and t.closed_at is null order by t.status = 'approved', coalesce(t.due_at, 9e15), t.id desc limit 500`, actor.id)
   return rows.map((t) => taskView(t, now))
 }
 export function assignTask(db, now, actor, id, assigneeId) {
   const t = rawTask(db, id) ?? fail(404, 'not_found', 'No such task.')
   const self = Number(assigneeId) === actor.id
-  if (t.closed_at && (isManager(actor) || roleFits(actor, t))) fail(409, 'missed', 'The day for this task is over. A new one comes with the next day or week.')
+  if ((t.closed_at || dayOver(t, now)) && (isManager(actor) || roleFits(actor, t))) fail(409, 'missed', 'The time for this task is over. A new one comes with the next day or week.')
   // two people pressing Take at the same moment: the first one has it, the second is told so
   if (self && t.routine_id && t.assignee_id != null && t.assignee_id !== actor.id && roleFits(actor, t)) fail(409, 'taken', 'Someone just took this one. Pick another.')
   if (!isManager(actor)) {
@@ -352,6 +379,8 @@ export function assignTask(db, now, actor, id, assigneeId) {
     if (!self || t.assignee_id != null || !seesTask(actor, t)) fail(403, 'forbidden', 'Only a lead or the owner assigns tasks.')
   }
   if (t.status === 'approved') fail(400, 'closed', 'This task is done.')
+  // a lead sees every task to manage it, but takes only what is for a lead
+  if (self && t.assignee_id == null && !roleFits(actor, t)) fail(403, 'not_your_role', 'This task is for another role.')
   if (t.listing_id && assigneeId) needGateOpen(db, now, one(db, 'select * from listings where id = ?', t.listing_id))
   const a = assigneeId == null || assigneeId === '' ? null : (one(db, "select id from members where id = ? and status = 'active'", Number(assigneeId)) ?? fail(400, 'bad_assignee', 'That person is not on the team.'))
   run(db, 'update tasks set assignee_id = ? where id = ?', a?.id ?? null, t.id)

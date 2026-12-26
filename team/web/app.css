@@ -806,3 +806,31 @@ td.mono:first-child { white-space: nowrap; }
   .started .sw-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
   .started .sw-head > .btn:not(:last-child) { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
 }
+/* the task window: the middle scrolls, the main button never does */
+dialog.task { width: min(640px, calc(100vw - 24px)); max-height: min(90dvh, calc(100dvh - var(--kb, 0px) - 16px)); }
+dialog.task[open] { display: flex; flex-direction: column; }
+dialog.task .db { flex: 1 1 auto; min-height: 0; }
+dialog.task .dh, dialog.task .df { flex: none; }
+dialog.task .df { align-items: center; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--line); background: var(--surface); }
+dialog.task .say { flex: 1 1 200px; margin: 0; color: var(--ink-2); font-size: 14px; outline: none; }
+dialog.task .btn[data-wait] { opacity: 1; background: transparent; color: var(--ink-2); }
+dialog.task h3.sub { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.ticks { list-style: none; margin: 0; padding: 0; }
+.ticks li { padding: 4px 0; border-top: 1px solid var(--line); }
+.ticks li:first-child { border-top: 0; }
+.ticks .tickbox { align-items: flex-start; padding: 10px 0; font-size: 15px; line-height: 24px; }
+.ticks .tickbox input { margin: 2px 0 0; }
+.ticks .tickbox:has(input:disabled) { cursor: default; }
+.slinks { margin: 0 0 8px 30px; }
+.slinks > .row { padding-top: 8px; }
+.slinks summary { width: max-content; list-style: none; cursor: pointer; }
+.slinks summary::-webkit-details-marker { display: none; }
+.slinks .btn { text-decoration: none; }
+.tosend { padding: 16px; border: 1px solid var(--line-2); border-radius: var(--r-m); background: var(--bg-2); }
+.tosend fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.tosend fieldset:disabled :is(input, textarea) { cursor: not-allowed; }
+@media (max-width: 1099px) { body dialog.task .gls-toasts { bottom: calc(5dvh + 128px); } }
+@media (max-width: 560px) {
+  dialog.task .df > .btn { flex: 1 1 auto; }
+  dialog.task .say { flex-basis: 100%; }
+}

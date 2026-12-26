@@ -512,6 +512,10 @@ create unique index if not exists tasks_routine_key on tasks(routine_key) where 
 create index if not exists tasks_routine_day on tasks(routine_id, routine_day);
 create table if not exists x_spend (day text primary key, micros integer not null default 0, reads integer not null default 0, alerted integer not null default 0);`)
   db.exec(CHAT_SCHEMA)
+  // 2026-12-25 the task window: which page each step opens (steplinks.mjs), and the steps a person ticked. New columns
+  // and one new table only, so the release before this one runs on the same file unchanged (rollback).
+  for (const [t, c] of [['routines', 'links'], ['routines', 'soon_links'], ['tasks', 'step_links']]) if (!db.prepare(`pragma table_info(${t})`).all().some((r) => r.name === c)) db.exec(`alter table ${t} add column ${c} text`)
+  db.exec('create table if not exists task_ticks (task_id integer not null, member_id integer not null, step integer not null, at integer not null, primary key (task_id, member_id, step))')
   // a database made before the short form (2026-12-22) has the table without its column
   if (!db.prepare('pragma table_info(applications)').all().some((r) => r.name === 'form')) db.exec('alter table applications add column form text')
   return db
