@@ -37,6 +37,7 @@ import * as routines from './routines.mjs'
 import * as backlog from './backlog.mjs'
 import { guideOf, guides, practiceTask } from './guides.mjs'
 import * as learn from './learn.mjs'
+import { teamInternal, teamSummary } from './cc.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
@@ -217,10 +218,10 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
 
     if (p === '/healthz') return json(res, 200, { ok: true })
     /* Business feed for the owner's Command Center (stats.mjs): docker network only, a bare 404 through the edge. */
-    if (p === '/internal/stats') {
+    if (p === '/internal/stats' || p === '/internal/team') {
       if (req.method !== 'GET' || !isInternalRequest(req)) return send(res, 404, '', { 'Content-Length': '0' })
       try {
-        return json(res, 200, internalStats())
+        return json(res, 200, p === '/internal/team' ? teamInternal(db, now()) : internalStats())
       } catch (e) {
         console.error('[team] internal stats', e.message)
         return json(res, 503, { error: 'stats not read' })
@@ -258,6 +259,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const rd = /^\/api\/cc\/runs\/(\d+)$/.exec(p)
       if (rd) return json(res, 200, await runWithSummary(rd[1]))
       if (p === '/api/cc/applications') return json(res, 200, { counts: apply.counts(db), waiting: apply.waitingList(db, BASE), ...apply.openState(db, { mail: mailConfigured() }), link: `${BASE}/applications` })
+      if (p === '/api/cc/summary') return json(res, 200, teamSummary(db, t, BASE))
       if (p === '/api/cc/runs') return json(res, 200, { runs: pay.listRuns(db).map(ccRun), settings: payoutState() })
       if (p === '/api/cc/accounting') return json(res, 200, { ...pay.ledger(db, { year: q.year, month: q.month }), reconcile: pay.reconcile(db) })
       if (p === '/api/cc/accounting.csv') return sendCsv(res, q)
