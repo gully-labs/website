@@ -131,3 +131,13 @@ test('Weekly: the small day bars do not share a class with the "Who did what" ta
   assert.match(app, /<table class="wk">/)
   assert.doesNotMatch(css, /^\.wk\s*\{/m)
 })
+
+test('A decided task says who decided, also when that person has no name set (never an email)', async () => {
+  const { readFileSync } = await import('node:fs')
+  const core = readFileSync(new URL('../server/core.mjs', import.meta.url), 'utf8')
+  assert.match(core, /reviewedBy: .*'the owner'.*'a lead'/)
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')
+  const dlg = app.slice(app.indexOf('function dialog('), app.indexOf('const closeDialog'))
+  // the answer to a press sits inside the open window; drawing the window again must not wipe it
+  assert.ok(dlg.indexOf('toasts?.remove()') < dlg.indexOf('d.innerHTML') && dlg.indexOf('d.append(toasts)') > dlg.indexOf('d.innerHTML'))
+})

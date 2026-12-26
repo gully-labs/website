@@ -346,7 +346,7 @@ export function getTask(db, now, actor, id) {
     ticks: t.assignee_id ? all(db, 'select step from task_ticks where task_id = ? and member_id = ? order by step', t.id, t.assignee_id).map((r) => r.step) : [],
     canTake: canTake(actor, t, now),
     forRoles: t.for_roles ? t.for_roles.split(',') : null,
-    reviewedBy: (t.decided_by && one(db, 'select name from members where id = ?', t.decided_by)?.name) || null,
+    reviewedBy: (t.decided_by && one(db, "select coalesce(nullif(name, ''), case role when 'owner' then 'the owner' else 'a lead' end) as name from members where id = ?", t.decided_by)?.name) || null,
   }
 }
 /** Ticks one step on or off. Only the person who has the task, and only while there is still something to do. */
