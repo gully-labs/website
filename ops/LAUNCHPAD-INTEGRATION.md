@@ -61,7 +61,7 @@ Both options can be combined: an API entry may also carry the factory event as a
   token's holder picture; use it as an image link or as `og:image`. It leads to `https://gullylabs.xyz/holders/:chain/:token`.
 - **The API**: `GET https://gullylabs.xyz/api/holders/:chain/:token` returns the whole map as JSON (CORS open). No key
   needed; a key raises the rate limit.
-- **The SDK**: `@gullylabs/holders` (in the `gully-sdk` repo; not published yet) has a typed client
+- **The SDK**: `@gullylabs/widgets/holders` (`npm i @gullylabs/widgets`, source in the `gully-sdk` repo) has a typed client
   (`createHoldersClient({ baseUrl, apiKey? })` with `getMap(chain, token)` and `cardUrl(chain, token)`) and a React
   `<HolderMap chain token height />` component that frames the embed.
 - **Recognition**: once your entry is in the registry, `knownLaunch(chain, token)` recognises your launches by chain and token and returns the creator,

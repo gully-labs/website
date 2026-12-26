@@ -9,11 +9,9 @@ const sections = [
   { id: 'errors', title: 'Errors and limits' },
 ]
 
-const INSTALL = `npm install @gullylabs/tracker
-npm install @gullylabs/widget
-npm install @gullylabs/holders`
+const INSTALL = `npm i @gullylabs/widgets`
 
-const CLIENT = `import { createTrackerClient, isTrusted } from '@gullylabs/tracker'
+const CLIENT = `import { createTrackerClient, isTrusted } from '@gullylabs/widgets/tracker'
 
 const tracker = createTrackerClient({ apiKey: process.env.GULLY_API_KEY }) // key optional
 
@@ -24,16 +22,16 @@ const history = await tracker.getHistory('robinhood', 'NVDA')  // { time, gapPct
 
 const stop = tracker.watch((t) => render(t.rows), { onError: console.error })`
 
-const REACT = `import { GullyWidget } from '@gullylabs/widget/react'
+const REACT = `import { GullyWidget } from '@gullylabs/widgets/widget/react'
 
 <GullyWidget type="badge" ticker="NVDA" chain="robinhood" />
 <GullyWidget type="table" limit={5} theme="light" />`
 
-const VANILLA = `import { mountWidget } from '@gullylabs/widget'
+const VANILLA = `import { mountWidget } from '@gullylabs/widgets/widget'
 
 await mountWidget(document.getElementById('gaps'), { type: 'ticker', chain: 'bsc' })`
 
-const ERRORS = `import { GullyApiError } from '@gullylabs/tracker'
+const ERRORS = `import { GullyApiError } from '@gullylabs/widgets/tracker'
 
 try {
   await tracker.getTracker()
@@ -57,13 +55,13 @@ export function Sdk() {
         </P>
         <List>
           <li>
-            <C>@gullylabs/tracker</C>: a typed client with no dependencies. Runs in browsers, Node 18+, Bun, Deno and edge runtimes.
+            <C>@gullylabs/widgets/tracker</C>: a typed client with no dependencies. Runs in browsers, Node 18+, Bun, Deno and edge runtimes.
           </li>
           <li>
-            <C>@gullylabs/widget</C>: loads <C>widget.js</C> once and mounts widgets, with <C>@gullylabs/widget/react</C> for React.
+            <C>@gullylabs/widgets/widget</C>: loads <C>widget.js</C> once and mounts widgets, with <C>@gullylabs/widgets/widget/react</C> for React.
           </li>
           <li>
-            <C>@gullylabs/holders</C>: a typed Holder Map client and a React component that frames the map. See <DocLink to="holder-map-integrate">Integrate the Holder Map</DocLink>.
+            <C>@gullylabs/widgets/holders</C>: a typed Holder Map client and a React component that frames the map. See <DocLink to="holder-map-integrate">Integrate the Holder Map</DocLink>.
           </li>
         </List>
         <CodeBlock lang="bash" code={INSTALL} />
@@ -89,7 +87,7 @@ export function Sdk() {
         <CodeBlock lang="js" code={VANILLA} />
         <P>
           Every option of the <DocLink to="widget">widget guide</DocLink> is a prop. To self-host the script, copy{' '}
-          <C>@gullylabs/widget/widget.js</C> to your site and pass its URL as <C>scriptSrc</C>.
+          <C>@gullylabs/widgets/widget.js</C> to your site and pass its URL as <C>scriptSrc</C>.
         </P>
       </Section>
 
