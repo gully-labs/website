@@ -20,20 +20,21 @@ export function TelegramDocs() {
       slug="telegram"
       eyebrow="PRODUCTS · TELEGRAM"
       title="Telegram bot"
-      description="The @GullyLabsBot Telegram bot and its Mini App: commands, menus, gap and launch alerts with Mute, connecting a chat from the app, the @GullyLabsNews channel requirement, groups and announcements."
+      description="The @GullyLabsBot Telegram bot and its Mini App: every Gully Labs product and its status, the team page, help, stock token gaps and alerts with Mute, connecting a chat from the app, the @GullyLabsNews channel requirement, groups and announcements."
       lead={
         <>
-          <Ext href="https://t.me/GullyLabsBot">@GullyLabsBot</Ext> puts the tracker, launchpad launches, your alerts and Zayden in Telegram, with a Mini App for the full screens.
+          <Ext href="https://t.me/GullyLabsBot">@GullyLabsBot</Ext> puts every Gully Labs product, its status, your alerts and Zayden in Telegram, with a Mini App for the full screens.
         </>
       }
       sections={sections}
     >
       <Section id="what" title="What the bot does">
         <List>
+          <li>Shows every Gully Labs product: what it does, whether it is working now, and its site, app, docs and Telegram links.</li>
+          <li>Leads to the team page to apply, and lets you write to us from the chat.</li>
           <li>Looks up any stock token the tracker follows, on Robinhood Chain, BNB Chain and Solana, with its gap to the fair price and a 24-hour sparkline.</li>
           <li>Lists the widest gaps now and the biggest gap moves over 24 hours and one hour.</li>
-          <li>Shows the newest launchpad launches, per chain, and can alert you to new ones.</li>
-          <li>Delivers your gap, launch and Holder Map alerts, and lets you pause, mute, test or delete them.</li>
+          <li>Delivers your gap and Holder Map alerts, and lets you pause, mute, test or delete them.</li>
           <li>Answers questions through <DocLink to="gully-ai">Zayden</DocLink>.</li>
         </List>
         <P>A figure the bot could not read is called unreadable, never shown as zero.</P>
@@ -50,7 +51,7 @@ export function TelegramDocs() {
 
       <Section id="channel" title="The News channel">
         <P>
-          Using the bot’s menus, commands, Zayden and the Mini App requires following <Ext href="https://t.me/GullyLabsNews">@GullyLabsNews</Ext>, our news channel. Without it the bot shows a “Join @GullyLabsNews” button and an
+          The menu, products, status, team page and help are open to everyone. The stock, alert and check screens, Zayden and the Mini App require following <Ext href="https://t.me/GullyLabsNews">@GullyLabsNews</Ext>, our news channel. Without it the bot shows a “Join @GullyLabsNews” button and an
           “I’ve joined” button that checks again.
         </P>
         <Callout label="ALERTS ARE NEVER GATED">
@@ -65,19 +66,25 @@ export function TelegramDocs() {
           head={['Command', 'Where', 'What it does']}
           rows={[
             ['/start', 'private', 'The main menu (with a code from the app: links this chat)'],
+            ['/products', 'private', 'Every Gully Labs product, one card each'],
+            ['/status', 'private', 'Which products are working now'],
+            ['/team', 'private', 'Join the Gully Labs team'],
+            ['/contact', 'private', 'Write to the team; the answer comes back in the chat'],
+            ['/ask', 'private', 'Ask Zayden a question'],
             ['/app', 'private', 'Opens the Mini App'],
             ['/gap NVDA', 'private, groups', 'One stock token’s card'],
             ['/top', 'private, groups', 'The tokens furthest from their real share price'],
             ['/movers', 'private', 'Biggest gap moves in 24 hours'],
-            ['/launches', 'private, groups', 'Newest tokens launched on the launchpad'],
             ['/alerts', 'private', 'Your alerts: pause, mute, test or delete'],
-            ['/ask', 'private', 'Ask Zayden (Zayden) a question'],
-            ['/help', 'private, groups', 'What the bot does'],
+            ['/holders', 'private', 'Holder Map: who holds a token'],
+            ['/security', 'private', 'Contract scans, Gully Score and monitors'],
+            ['/score 0x…', 'private', 'The Gully Score of a contract'],
+            ['/help', 'private, groups', 'What the bot does, and every other screen'],
             ['/stop', 'private', 'Stop announcements, or unlink this chat'],
           ]}
         />
         <P>
-          <C>/menu</C> still works when typed; it is the same screen as <C>/start</C>.
+          <C>/start</C> always opens the main menu. The first time it comes with our banner; after that the new menu replaces the old one. <C>/menu</C> does the same.
         </P>
       </Section>
 
@@ -85,19 +92,19 @@ export function TelegramDocs() {
         <P>The bot is menu-driven: each screen is one message, edited in place as you tap. The main menu leads to:</P>
         <List>
           <li>
-            <strong className="text-ink">Stocks</strong>: pick a chain, then a ticker (or search), then the stock card with its 24-hour sparkline and a step-by-step alert maker (threshold, then direction: premium, discount or both).
+            <strong className="text-ink">Products</strong>: a button for every Gully Labs product, with its card: what it does, whether it is working now, its links.
           </li>
           <li>
-            <strong className="text-ink">Top gaps</strong> and <strong className="text-ink">Movers</strong> (24 h or 1 h).
+            <strong className="text-ink">Status</strong>: every product in one list, checked now. A product that is not open yet says Launching or Soon.
           </li>
           <li>
-            <strong className="text-ink">Launchpad launches</strong>: filter by chain, open a launch, set a new-launch alert, or open its Holder Map.
+            <strong className="text-ink">Stock tokens</strong>: pick a chain, then a ticker (or search), then the stock card with its 24-hour sparkline and a step-by-step alert maker. Top gaps, Movers (24 h or 1 h) and My alerts are here too.
           </li>
           <li>
-            <strong className="text-ink">My alerts</strong>: pause, resume, mute for 24 hours, send a test, or delete.
+            <strong className="text-ink">Join the team</strong>: the application page at <Ext href="https://team.gullylabs.xyz/apply">team.gullylabs.xyz/apply</Ext>.
           </li>
           <li>
-            <strong className="text-ink">Zayden</strong>: type a question, or tap an example. Answers arrive as new messages so the next screen never overwrites them.
+            <strong className="text-ink">Help and more</strong>: the commands, and Ask Zayden, Write to us, My alerts, Holder Map, Security, Settings, the dashboard, docs, blog and news.
           </li>
           <li>
             <strong className="text-ink">Settings</strong>: mute every alert for 24 hours, usage notices on or off, announcements on or off, unlink this chat.
@@ -121,7 +128,7 @@ export function TelegramDocs() {
 
       <Section id="alerts" title="Alerts and Mute">
         <P>
-          Gap alerts, new-launch alerts and Holder Map alerts are created in the app, the bot or the Mini App, all through the same rules. Each delivery carries a <strong className="text-ink">Mute 24h</strong> button that silences that
+          Gap alerts and Holder Map alerts are created in the app, the bot or the Mini App, all through the same rules. Each delivery carries a <strong className="text-ink">Mute 24h</strong> button that silences that
           alert for a day; Settings can mute every alert at once.
         </P>
         <P>Sending respects Telegram’s own limits (about one message a second per chat), so a burst of alerts arrives spread out rather than dropped.</P>
@@ -156,7 +163,7 @@ export function TelegramDocs() {
 
       <Section id="groups" title="Groups">
         <P>
-          Add the bot to a group to use <C>/gap</C>, <C>/top</C>, <C>/launches</C> and <C>/help</C> there. Telegram does not allow the Mini App button in groups. A group can receive alerts: link it with a code from the app the same way. Only the
+          Add the bot to a group to use <C>/gap</C>, <C>/top</C> and <C>/help</C> there. Telegram does not allow the Mini App button in groups. A group can receive alerts: link it with a code from the app the same way. Only the
           person who linked a group can unlink it, or create, pause, mute, test or delete alerts there. Zayden never reads a workspace from a group.
         </P>
       </Section>

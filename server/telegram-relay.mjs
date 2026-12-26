@@ -34,6 +34,7 @@ const TOPIC_RE = /^(chains|contact|partners|security|pay)$/i
 export const PROMPT = 'Write your message; the Gully Labs team reads every one and replies here.'
 export const PREFIX = 'Gully Labs team:'
 const DONE = 'rly:x'
+const OPEN = 'ct' // the "Write to us" button: the same as /contact
 
 let db = { map: {}, open: {}, blocked: [] } // map: adminMsgId -> { c: chatId, u: userId, t }; open: chatId -> { topic, last, u, sent }
 try {
@@ -196,8 +197,13 @@ export function createRelay({ send, tg, adminChatId, botUsername }) {
   async function handle(u) {
     const cq = u?.callback_query
     if (cq) {
-      if (cq.data !== DONE || cq.message?.chat?.type !== 'private') return false
+      if (![DONE, OPEN, `${OPEN}!`].includes(cq.data) || cq.message?.chat?.type !== 'private') return false
       const chatId = String(cq.message.chat.id)
+      if (cq.data !== DONE) {
+        await tg('answerCallbackQuery', { callback_query_id: String(cq.id) }).catch(() => undefined)
+        await startMode({ chat: cq.message.chat, from: cq.from }, 'contact')
+        return true
+      }
       const had = closeMode(chatId)
       await tg('answerCallbackQuery', { callback_query_id: String(cq.id) }).catch(() => undefined)
       if (had) await text(chatId, 'Conversation closed. Send /contact any time to write to us again.')
