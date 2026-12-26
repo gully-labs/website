@@ -1,6 +1,7 @@
 // Gully Labs team portal (team.gullylabs.xyz): the HTTP side. No dependencies.
 // Internal surface: every answer carries X-Robots-Tag noindex and robots.txt disallows everything.
-// Public without a session: /healthz, /robots.txt, /signin + its static files, /auth/*, /r/<code>/<product> (a member's
+// Public without a session: /healthz, /robots.txt, /signin + its static files, /apply and GET /api/public/join (counts
+// and settings only, join.mjs), /auth/*, /r/<code>/<product> (a member's
 // tracked link) and POST /api/events/signup (a product's server, with that product's key). Everything else needs a
 // session; every write needs the session's CSRF token.
 import crypto from 'node:crypto'
@@ -31,6 +32,7 @@ import * as tg from './telegram.mjs'
 import { createChat } from './chat-http.mjs'
 import * as chatRules from './chat.mjs'
 import * as apply from './apply.mjs'
+import { createJoin, renderJoin } from './join.mjs'
 import * as routines from './routines.mjs'
 import * as backlog from './backlog.mjs'
 import { guideOf, guides, practiceTask } from './guides.mjs'
@@ -200,6 +202,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const areasFor = (m) => ({ ...Object.fromEntries(Object.keys(core.AREAS).map((a) => [a, core.canOpen(m, a)])), manage: m.role === 'owner' || m.role === 'lead' })
 
   const chat = createChat({ db, now, limited, json, bot: () => !!tgToken() })
+  const join = createJoin(db, { now, fetchImpl, url: env.TEAM_BOARD_URL || undefined })
 
   async function handle(req, res) {
     const url = new URL(req.url, 'http://x')
@@ -348,11 +351,19 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (p.startsWith('/brand/owl/')) return file(res, OWL, p.slice('/brand/owl/'.length), 'public, max-age=86400')
       if (p.startsWith('/brand/oriden/')) return file(res, SIGNIN, p.slice('/brand/oriden/'.length), 'public, max-age=86400')
       if (p.startsWith('/fonts/')) return file(res, FONTS, p.slice('/fonts/'.length), 'public, max-age=31536000, immutable')
-      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|secrets\.js|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
+      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|secrets\.js|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
       if (/^\/learn\/[a-z0-9-]+\.webp$/.test(p)) return file(res, WEB, p.slice(1), 'public, max-age=3600')
       if (p.startsWith('/gully-shell/')) return file(res, WEB, p.slice(1), 'public, max-age=3600')
     }
 
+    /* what the public apply page and the gullylabs.xyz home page show: counts and settings, never a name or a task's words */
+    if (p === '/api/public/join') {
+      // public counts, the same for everyone: any page may read them (gullylabs.xyz does); no cookie is read or sent
+      res.setHeader('Access-Control-Allow-Origin', '*')
+      if (req.method !== 'GET') return json(res, 405, { code: 'method', message: 'Read only.' })
+      if (limited(req, 60, 'join')) return json(res, 429, { code: 'slow_down', message: 'Too many requests. Wait a minute.' })
+      return json(res, 200, await join())
+    }
     if (p === '/api/open' && req.method === 'GET') return json(res, 200, apply.openState(db, { mail: mailConfigured() }))
 
     /* ---- open sign-up. An applicant has their own cookie and reaches only the routes in this block. ---- */
@@ -380,7 +391,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (p === '/apply' || p === '/apply/') {
         if (!isGet) return json(res, 405, { code: 'method', message: 'Not allowed.' })
         if (sess) return send(res, 302, '', { Location: '/' })
-        if (!asess) return send(res, 302, '', { Location: '/signin' })
+        if (!asess) {
+          // Not signed in: the public page (join.mjs). The board gets a moment to answer on the first visit.
+          if (limited(req, 120, 'join-page')) return send(res, 429, 'Too many requests. Wait a minute.', { 'Content-Type': TYPES.txt })
+          return send(res, 200, req.method === 'HEAD' ? '' : renderJoin(await join({ waitMs: 1500 })), { 'Content-Type': TYPES.html })
+        }
         // Approved: the applicant is a member now, so this visit becomes a member session and opens the portal.
         const m = asess.app.status === 'approved' && asess.app.member_id ? one(db, "select * from members where id = ? and status = 'active'", asess.app.member_id) : null
         if (m) {

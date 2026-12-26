@@ -52,3 +52,16 @@ test('Gully Security says as many mainnets as the scanner accepts', () => {
   const said = about.match(/smart contract on (\w+) mainnets/)?.[1]
   assert.equal(said, WORDS[mainnets.length], `the blurb says "${said}" and the scanner accepts ${mainnets.length}: ${mainnets.map((c) => c.name).join(', ')}`)
 })
+
+test('"Join the team" on the home page: the portal\'s own words, one link to the public jobs page, no typed count', async () => {
+  const { JOIN_JOBS, JOIN_URL, renderHomeV2 } = await import('../server/home-v2.mjs')
+  const portal = text('../team/server/join.mjs')
+  for (const [, line] of JOIN_JOBS) assert.ok(portal.includes(`'${line}'`), `the team portal has no job called "${line}"`)
+  assert.equal(JOIN_URL, 'https://team.gullylabs.xyz/apply')
+  const html = renderHomeV2('', { doc: null, menu: null, products: list.products })
+  const section = html.match(/<section class="sec" id="join">[\s\S]*?<\/section>/)?.[0]
+  assert.ok(section, 'the page body has the section')
+  assert.ok(section.includes(`href="${JOIN_URL}"`))
+  assert.doesNotMatch(section.replace(/<[^>]+>/g, ' '), /\d/, 'the number of open jobs is read live, never typed')
+  assert.ok(!html.includes('https://team.gullylabs.xyz/signin'), 'the menus link to the jobs page, not to the sign-in page')
+})
