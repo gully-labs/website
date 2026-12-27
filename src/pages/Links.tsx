@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Activity, BookOpen, Bot, Boxes, ChartNoAxesCombined, CircleDollarSign, Gauge, Globe, LayoutDashboard, Map as MapIcon, Megaphone, Network, Orbit, Newspaper, ShieldCheck, Sparkles, Tag, type LucideIcon } from 'lucide-react'
+import { useEffect, useMemo, type ReactNode } from 'react'
+import { Activity, BookOpen, Bot, ChartNoAxesCombined, Gauge, Globe, LayoutDashboard, Map as MapIcon, Megaphone, MessagesSquare, Network, Orbit, Newspaper, ShieldCheck, Sparkles, Tag, type LucideIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { Lockup } from '../components/brand'
 import { EChart } from '../components/charts/EChart'
@@ -10,10 +10,12 @@ import { Seo } from '../components/Seo'
 import { SocialIcon } from '../components/SocialIcon'
 import { MoversEmpty } from '../components/tracker/MoversRow'
 import type { SocialLabel } from '../content/site'
+import { PROJECT_LINKS, type Project, type ProjectLink } from '../data/projectLinks.generated'
 import { CHAIN_SHORT, DOWN, fmtGap, fmtPp, stockPath, UP, useMovers } from '../lib/tracker'
 
-/* /links: the link hub for bios and KOL posts (linktree-style). One column of every Gully Labs
-   destination, each opening in a new tab. Web links carry the KOL campaign's UTM tags so Gully
+/* /links: the link hub for bios and KOL posts (linktree-style). First every project with its official links, from
+   the registry (src/data/projectLinks.generated.ts, the same list as the Discord server's #links; /links#tendra is a
+   project's short link), then the Gully Labs pages, each opening in a new tab. Web links carry the KOL campaign's UTM tags so Gully
    Analytics can attribute the visit; t.me, x.com and GitHub links carry none. The background is the
    brand kit's treatment (radial night gradient, 1 px bone grid, gold glow behind the lockup): the grid
    drifts and the glow pulses, and both rest still under reduced motion (src/index.css). The live element is
@@ -25,73 +27,45 @@ const utm = (url: string) => `${url}${url.includes('?') ? '&' : '?'}${UTM}`
 type Item = { label: string; desc: ReactNode; href: string; icon?: LucideIcon; social?: SocialLabel }
 type Group = { title: string; items: Item[] }
 
-type PayCfg = { feePct: number; freeUsd: number }
-
-/** Gully Pay's merchant fee as the server states it (GET /api/pay/m/config), or null until read. */
-function usePayConfig() {
-  const [cfg, setCfg] = useState<PayCfg | null>(null)
-  useEffect(() => {
-    const ctl = new AbortController()
-    fetch('/api/pay/m/config', { signal: ctl.signal })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        if (j && typeof j.feePct === 'number' && typeof j.freeUsd === 'number') setCfg({ feePct: j.feePct, freeUsd: j.freeUsd })
-      })
-      .catch(() => {})
-    return () => ctl.abort()
-  }, [])
-  return cfg
-}
-
-function groups(pay: PayCfg | null): Group[] {
-  return [
-    {
-      title: 'Start here',
-      items: [
-        { label: 'Gully Labs', desc: 'The site: every project and product', href: utm('https://gullylabs.xyz/'), icon: Globe },
-        { label: 'Gully Labs App', desc: 'Keys, alerts, analytics and payments', href: utm('https://app.gullylabs.xyz/'), icon: LayoutDashboard },
-        { label: 'Stock tracker', desc: 'Stock tokens against their fair price', href: utm('https://gullylabs.xyz/tracker'), icon: Activity },
-        { label: 'Telegram bot + Mini App', desc: 'The tracker, new launches and gap alerts in Telegram', href: 'https://t.me/GullyLabsBot', icon: Bot },
-      ],
-    },
-    {
-      title: 'Products',
-      items: [
-        { label: 'Holder Map', desc: 'Who really holds a token: clusters, bundled buys, a health score', href: utm('https://askzayden.xyz/x/holders'), icon: Orbit },
-        { label: 'Gully Security', desc: 'Security scan of a contract or codebase; reviews quoted on request', href: utm('https://gullysecurity.xyz/'), icon: ShieldCheck },
-        { label: 'Gully Score', desc: 'A 0 to 100 contract score from public evidence, every weight shown', href: utm('https://gullylabs.xyz/score'), icon: Gauge },
-        { label: 'Zayden', desc: 'Ask anything about Gully Labs, with sources', href: utm('https://gullylabs.xyz/ask'), icon: Sparkles },
-        { label: 'Gully Analytics', desc: 'Web analytics that see the wallet', href: utm('https://gullylabs.xyz/analytics'), icon: ChartNoAxesCombined },
-        {
-          label: 'Gully Pay',
-          desc: pay ? `Crypto checkout and pay links: ${pay.feePct}% after the first $${pay.freeUsd.toLocaleString('en-US')}, non-custodial` : 'Crypto checkout and pay links, non-custodial',
-          href: utm('https://tendrahq.xyz/'),
-          icon: CircleDollarSign,
-        },
-        { label: 'Morion', desc: 'Our own chain. Mainnet is not open yet', href: utm('https://morionhq.xyz/'), icon: Boxes },
-        { label: 'Railhaus', desc: 'One RPC key for every chain we serve', href: utm('https://railhaus.xyz/'), icon: Boxes },
-        { label: 'Pricing', desc: 'API, alerts and analytics plans', href: utm('https://gullylabs.xyz/pricing'), icon: Tag },
-      ],
-    },
-    {
-      title: 'Read',
-      items: [
-        { label: 'Docs', desc: 'Methodology, API, widget and products', href: utm('https://docs.gullylabs.xyz/'), icon: BookOpen },
-        { label: 'Blog', desc: 'Releases and write-ups', href: utm('https://blog.gullylabs.xyz/'), icon: Newspaper },
-        { label: 'Roadmap', desc: 'What is live, on request and planned, track by track', href: utm('https://docs.gullylabs.xyz/roadmap'), icon: MapIcon },
-        { label: 'L3 roadmap', desc: 'The plan for the Gully L3. In development', href: utm('https://docs.gullylabs.xyz/roadmap-l3'), icon: Network },
-      ],
-    },
-    {
-      title: 'Follow',
-      items: [
-        { label: 'Gully Labs News', desc: 'The Telegram channel: releases first', href: 'https://t.me/GullyLabsNews', icon: Megaphone },
-        { label: 'X', desc: '@Gully_Labs', href: 'https://x.com/Gully_Labs', social: 'X' },
-        { label: 'GitHub', desc: 'gully-labs: SDK and open source', href: 'https://github.com/gully-labs', social: 'GitHub' },
-      ],
-    },
-  ]
-}
+const GROUPS: Group[] = [
+  {
+    title: 'Start here',
+    items: [
+      { label: 'Gully Labs', desc: 'The site: every project and product', href: utm('https://gullylabs.xyz/'), icon: Globe },
+      { label: 'Gully Labs App', desc: 'Keys, alerts, analytics and payments', href: utm('https://app.gullylabs.xyz/'), icon: LayoutDashboard },
+      { label: 'Stock tracker', desc: 'Stock tokens against their fair price', href: utm('https://gullylabs.xyz/tracker'), icon: Activity },
+      { label: 'Telegram bot + Mini App', desc: 'The tracker, new launches and gap alerts in Telegram', href: 'https://t.me/GullyLabsBot', icon: Bot },
+    ],
+  },
+  {
+    title: 'Gully Labs tools',
+    items: [
+      { label: 'Holder Map', desc: 'Who really holds a token: clusters, bundled buys, a health score', href: utm('https://askzayden.xyz/x/holders'), icon: Orbit },
+      { label: 'Gully Security', desc: 'Security scan of a contract or codebase; reviews quoted on request', href: utm('https://gullysecurity.xyz/'), icon: ShieldCheck },
+      { label: 'Gully Score', desc: 'A 0 to 100 contract score from public evidence, every weight shown', href: utm('https://gullylabs.xyz/score'), icon: Gauge },
+      { label: 'Zayden', desc: 'Ask anything about Gully Labs, with sources', href: utm('https://gullylabs.xyz/ask'), icon: Sparkles },
+      { label: 'Gully Analytics', desc: 'Web analytics that see the wallet', href: utm('https://gullylabs.xyz/analytics'), icon: ChartNoAxesCombined },
+      { label: 'Pricing', desc: 'API, alerts and analytics plans', href: utm('https://gullylabs.xyz/pricing'), icon: Tag },
+    ],
+  },
+  {
+    title: 'Read',
+    items: [
+      { label: 'Docs', desc: 'Methodology, API, widget and products', href: utm('https://docs.gullylabs.xyz/'), icon: BookOpen },
+      { label: 'Blog', desc: 'Releases and write-ups', href: utm('https://blog.gullylabs.xyz/'), icon: Newspaper },
+      { label: 'Roadmap', desc: 'What is live, on request and planned, track by track', href: utm('https://docs.gullylabs.xyz/roadmap'), icon: MapIcon },
+      { label: 'L3 roadmap', desc: 'The plan for the Gully L3. In development', href: utm('https://docs.gullylabs.xyz/roadmap-l3'), icon: Network },
+    ],
+  },
+  {
+    title: 'Follow',
+    items: [
+      { label: 'Gully Labs News', desc: 'The Telegram channel: releases first', href: 'https://t.me/GullyLabsNews', icon: Megaphone },
+      { label: 'X', desc: '@Gully_Labs', href: 'https://x.com/Gully_Labs', social: 'X' },
+      { label: 'GitHub', desc: 'gully-labs: SDK and open source', href: 'https://github.com/gully-labs', social: 'GitHub' },
+    ],
+  },
+]
 
 const row = 'flex min-h-[60px] items-center gap-3.5 rounded-[12px] border border-line bg-surface/85 px-4 py-3'
 
@@ -113,6 +87,39 @@ function LinkRow({ item, i }: { item: Item; i: number }) {
       </span>
       <NewTabMark size={16} className="flex-none text-faint transition-colors group-hover:text-kit-lab-gold" />
     </a>
+  )
+}
+
+const KIND: Record<ProjectLink['kind'], LucideIcon | SocialLabel> = { site: Globe, app: LayoutDashboard, docs: BookOpen, status: Activity, x: 'X', telegram: 'Telegram', bot: Bot, discord: MessagesSquare, github: 'GitHub' }
+const tagged = (l: ProjectLink) => (['x', 'telegram', 'bot', 'discord', 'github'].includes(l.kind) ? l.url : utm(l.url))
+
+/** One project: its official mark, its line and its official links (all from the registry). /links#tendra opens at its card. */
+function ProjectCard({ p }: { p: Project }) {
+  return (
+    <article id={p.id} className="flex scroll-mt-20 flex-col gap-3 rounded-[12px] border border-line bg-surface/85 p-4 target:border-kit-lab-gold">
+      <div className="flex items-center gap-3.5">
+        <span className="grid size-9 flex-none place-items-center rounded-[9px] border border-kit-slate bg-kit-midnight">
+          <img src={p.mark} alt="" width={24} height={24} className="size-6 object-contain" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h3 className="m-0 text-[16px] font-semibold leading-[1.25] text-ink">{p.name}</h3>
+          <span className="text-[13px] leading-[1.4] text-muted">{p.line}</span>
+        </span>
+        {p.state === 'soon' && <span className="flex-none rounded-full border border-line px-2.5 py-1 text-[12px] text-muted">Soon</span>}
+      </div>
+      <ul aria-label={`${p.name} links`} className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+        {p.links.map((l) => {
+          const Icon = KIND[l.kind]
+          return (
+            <li key={l.kind}>
+              <a href={tagged(l)} {...newTab} aria-label={`${p.name}: ${l.label}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] text-ink no-underline transition-colors hover:border-kit-lab-gold hover:bg-surface-hover">
+                {typeof Icon === 'string' ? <SocialIcon name={Icon} size={13} /> : <Icon aria-hidden size={14} className="flex-none" />} {l.label}
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </article>
   )
 }
 
@@ -170,8 +177,12 @@ function LiveMovers() {
 }
 
 export function LinksPage() {
-  const pay = usePayConfig()
   let n = 0
+  // /links#tendra: the browser cannot scroll to a card React has not drawn yet
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    if (id) document.getElementById(id)?.scrollIntoView()
+  }, [])
   return (
     <>
       <Seo page="/links" />
@@ -194,7 +205,14 @@ export function LinksPage() {
             <p className="m-0 max-w-[440px] text-[15px] leading-[1.55] text-kit-text-muted">Building the next gen multi-chain dApps and tools. Every link, in one place.</p>
           </header>
 
-          {groups(pay).map((g) => (
+          <section aria-label="Projects" className="flex flex-col gap-2.5">
+            <h2 className="m-0 font-mono text-[11px] font-medium tracking-[1.5px] text-faint uppercase">Projects</h2>
+            {PROJECT_LINKS.map((p) => (
+              <ProjectCard key={p.id} p={p} />
+            ))}
+          </section>
+
+          {GROUPS.map((g) => (
             <nav key={g.title} aria-label={g.title} className="flex flex-col gap-2.5">
               <h2 className="m-0 font-mono text-[11px] font-medium tracking-[1.5px] text-faint uppercase">{g.title}</h2>
               {g.items.map((it) => (

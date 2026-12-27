@@ -208,6 +208,9 @@ export async function build() {
   const linksSrc = fs.readFileSync(path.join(ROOT, JSX_PAGES['/links']), 'utf8')
   const hubLinks = [...linksSrc.matchAll(/label: '([^']+)', desc: '([^']+)', href: (?:utm\()?'([^']+)'/g)].map((m) => [m[3], `${m[1]}: ${m[2]}`])
   if (hubLinks.length < 10) throw new Error('src/pages/Links.tsx: the link list was not found')
+  // the projects and their official links (generated from the registry)
+  const projSrc = fs.readFileSync(path.join(ROOT, 'src/data/projectLinks.generated.ts'), 'utf8')
+  for (const p of JSON.parse(projSrc.slice(projSrc.indexOf('Project[] = ') + 'Project[] = '.length))) body['/links'].sections.push(sec(p.name, { level: 3, links: p.links.map((l) => [l.url, `${p.name} ${l.label}${l.kind === 'site' ? `: ${p.line}` : ''}`]) }))
   body['/links'].sections.push(sec(null, { links: hubLinks }))
 
   // One page per product.
