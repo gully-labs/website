@@ -895,7 +895,7 @@ function groupOwner(d) {
     const code = groupCode && groupCode.expiresAt > Date.now() ? groupCode : null
     return `<section class="card stack" aria-labelledby="tgo-h"><h2 id="tgo-h">${ic('settings')}Register the group<span class="chip warn sp">${ic('clock')}${o.pending ? 'Waiting for you' : 'Not registered'}</span></h2>
       <ol class="todo">
-        <li>${o.ownerLinked ? 'Your Telegram is linked.' : `Link your own Telegram: <a href="${esc(d.appLink)}" target="_blank" rel="noopener noreferrer">open the bot</a>, then come back.`}</li>
+        <li>${o.ownerLinked ? 'Your Telegram is linked.' : 'Link your own Telegram with the button under this list, then come back.'}</li>
         <li>In the group tap its name, then <b>Edit</b>, <b>Administrators</b>, <b>Add admin</b>, pick <b>@GullyLabsBot</b> and switch on the four rights below.</li>
         <li>Press Get code and send the line it shows in the group, within 10 minutes.</li>
         <li>Confirm the group here by its name.</li>
@@ -903,7 +903,7 @@ function groupOwner(d) {
       ${rights}
       ${o.pending ? `<p class="note good">${ic('check')}<span>Found <b>${esc(o.pending.title)}</b>. Is that the team group?</span></p><div class="row"><button type="button" class="btn pri" data-tggconfirm>${ic('check')}Yes, use this group</button><button type="button" class="btn" data-tggcode>${ic('refresh-cw')}No, new code</button></div>`
         : code ? `<div class="copy tgcode"><code>${esc(code.command)}</code>${copyBtn(code.command)}</div><p class="hint">Send it in the group before ${fmtTime(code.expiresAt)}. It works once. Then press Check.</p><div class="row"><button type="button" class="btn pri" data-tggre>${ic('refresh-cw')}Check</button></div>`
-        : `<div class="row"><button type="button" class="btn pri" data-tggcode ${o.ownerLinked ? '' : 'disabled'}>${ic('key')}Get code</button></div>`}
+        : o.ownerLinked ? `<div class="row"><button type="button" class="btn pri" data-tggcode>${ic('key')}Get code</button></div>` : `<div class="row"><a class="btn pri" href="${esc(d.appLink)}" target="_blank" rel="noopener noreferrer">${TG_MARK}Link Telegram</a><button type="button" class="btn" data-tggre>${ic('refresh-cw')}I did it</button></div>`}
     </section>`
   }
   const ppl = o.unlinked.length
@@ -930,17 +930,16 @@ function groupOwner(d) {
 async function pageGroup() {
   const d = await api('/api/tg/group')
   return `${head('Team group', 'The team chat on Telegram. Only people on the team get in.')}
-  <div class="grid split"><div class="stack">
+  <div class="stack">
     <section class="card stack tgg" aria-labelledby="tgg-h"><h2 id="tgg-h">${TG_MARK}${d.title ? esc(d.title) : 'Team group'}${groupChip(d)}</h2>${groupSteps(d)}${groupBody(d)}</section>
     ${d.owner ? groupOwner(d) : ''}
-  </div><div class="stack">
-    <section class="card stack" aria-labelledby="tgr-h"><h2 id="tgr-h">${ic('book-open')}How it works</h2><div class="list">
+    <section class="card stack" aria-labelledby="tgr-h"><h2 id="tgr-h">${ic('book-open')}How it works</h2><div class="list tghow">
       <div class="item"><span class="ic">${ic('link')}</span><span><span class="t">Your own link</span><span class="s">15 minutes, for your Telegram account only</span></span></div>
       <div class="item"><span class="ic">${ic('shield-check')}</span><span><span class="t">The bot checks</span><span class="s">Anyone not on the team is turned away</span></span></div>
       <div class="item"><span class="ic">${ic('users')}</span><span><span class="t">Leaving the team</span><span class="s">Also leaves the group</span></span></div>
       <div class="item"><span class="ic">${ic('coins')}</span><span><span class="t">No pay talk</span><span class="s">Pay, wallets and personal details stay in the portal</span></span></div>
     </div></section>
-  </div></div>`
+  </div>`
 }
 document.addEventListener('click', async (e) => {
   const at = (s) => e.target.closest(s)
