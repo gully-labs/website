@@ -1,0 +1,51 @@
+// The hand-over to the team portal (team/server/tggroup.mjs). The team has one private Telegram group with this bot
+// as its admin; the portal decides who may be in it. The hub stays the only reader of updates and the owner of the
+// webhook, the menu and the commands. It passes on, and nothing else:
+//
+//   chat_join_request, chat_member, my_chat_member   whatever the chat (the portal ignores every chat but its own)
+//   /teamgroup, /today, /portal                      typed in a group
+//
+// POST <TEAM_PORTAL_URL>/internal/tg/update on our own docker network, the update as JSON, with
+//   x-gully-ts   the time in ms
+//   x-gully-sig  hex HMAC-SHA256("<ts>.<body>") under a key both sides derive from the bot token
+// so nothing else on that network can make the portal act. The portal answers { handled }. A portal that is down or
+// slow never holds the bot up: 3 s, then the hub goes on as before. As a group admin the bot is sent every message
+// of that group by Telegram; the hub reads only commands and keeps none of it.
+//
+//   TEAM_PORTAL_URL   default http://gullylabs-team:8080 in production, off elsewhere. "off" switches it off.
+import crypto from 'node:crypto'
+
+export const TEAM_UPDATES = Object.freeze(['chat_join_request', 'chat_member', 'my_chat_member'])
+export const TEAM_COMMANDS = Object.freeze(['teamgroup', 'today', 'portal'])
+const CMD = new RegExp(`^/(?:${TEAM_COMMANDS.join('|')})(?:@\\w+)?(?:\\s|$)`, 'i')
+const TIMEOUT_MS = 3_000
+
+export function teamPortalUrl(env = process.env) {
+  const v = String(env.TEAM_PORTAL_URL ?? '').trim()
+  if (v.toLowerCase() === 'off') return ''
+  if (/^https?:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(v)) return v
+  return env.NODE_ENV === 'production' ? 'http://gullylabs-team:8080' : ''
+}
+/** True for the updates the portal is told about. */
+export function isTeamUpdate(u) {
+  if (!u || typeof u !== 'object') return false
+  if (TEAM_UPDATES.some((k) => u[k])) return true
+  const m = u.message
+  return !!m && ['group', 'supergroup'].includes(m.chat?.type) && typeof m.text === 'string' && CMD.test(m.text)
+}
+export const signTeamForward = (token, ts, raw) => crypto.createHmac('sha256', crypto.createHmac('sha256', String(token)).update('gully-team-forward').digest()).update(`${ts}.${raw}`).digest('hex')
+
+/** Hands one update to the portal. -> true when the portal dealt with it. Never throws. */
+export async function forwardToTeam(u, token, { fetchImpl = fetch, now = Date.now, env = process.env } = {}) {
+  const base = teamPortalUrl(env)
+  if (!base || !token) return false
+  try {
+    const raw = JSON.stringify(u)
+    const ts = String(now())
+    const r = await fetchImpl(`${base}/internal/tg/update`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-gully-ts': ts, 'x-gully-sig': signTeamForward(token, ts, raw) }, body: raw, redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) })
+    if (r.status !== 200) return false
+    return (await r.json().catch(() => null))?.handled === true
+  } catch {
+    return false
+  }
+}

@@ -258,7 +258,7 @@ try {
   const started = await tg.startTelegram()
   const hook = calls.find((c) => c.method === 'setWebhook')
   check('startup: setWebhook to the secret path on gullylabs.xyz', started.ok && hook?.body.url === `https://gullylabs.xyz/api/telegram/${HOOK_PATH}`, hook?.body.url)
-  check('startup: the secret token and allowed updates are sent', hook?.body.secret_token === SECRET && JSON.stringify(hook?.body.allowed_updates) === '["message","callback_query","inline_query"]')
+  check('startup: the secret token and allowed updates are sent', hook?.body.secret_token === SECRET && JSON.stringify(hook?.body.allowed_updates) === '["message","callback_query","inline_query","chat_join_request","chat_member","my_chat_member"]')
   const cmdCalls = calls.filter((c) => c.method === 'setMyCommands')
   const scoped = (type) => cmdCalls.find((c) => (c.body.scope?.type ?? 'default') === type)?.body.commands ?? []
   const cmdList = scoped('all_private_chats')
@@ -1168,6 +1168,58 @@ try {
     check('inline: a query from a bot sends no answer', inlineAnswers().length === nBots)
     inl.setInlineForTest()
     nonMembers.delete(nonMember)
+  }
+
+  /* ------------------------------------- the team portal hand-over (telegram-team.mjs) --- */
+  {
+    // The webhook now also asks for join requests and member changes. Its address and secret are the same as before,
+    // every command the bot had still answers, and a portal that takes nothing, is down, or is switched off changes nothing.
+    const hooks = calls.filter((c) => c.method === 'setWebhook')
+    check('hand-over: every setWebhook used the same address and secret as before the change', hooks.length > 0 && hooks.every((c) => c.body.url === `https://gullylabs.xyz/api/telegram/${tg.webhookPathFor(TOKEN)}` && c.body.secret_token === SECRET && c.body.max_connections === 10))
+    check('hand-over: the address and secret come from the token alone', tg.webhookPathFor(TOKEN) === crypto.createHash('sha256').update(TOKEN).digest('hex').slice(0, 32) && SECRET === crypto.createHmac('sha256', TOKEN).update('gully-telegram-webhook').digest('hex').slice(0, 48))
+    check('hand-over: the first three update kinds are the ones the bot always had', JSON.stringify(tg.ALLOWED_UPDATES.slice(0, 3)) === '["message","callback_query","inline_query"]')
+    check('hand-over: no command was added to or taken from the menus', !calls.filter((c) => c.method === 'setMyCommands').flatMap((c) => c.body.commands).some((c) => ['teamgroup', 'today', 'portal'].includes(c.command)))
+    const got = []
+    let answer = { handled: false }
+    const portal = http.createServer((req, res) => {
+      const ch = []
+      req.on('data', (c) => ch.push(c))
+      req.on('end', () => {
+        got.push({ url: req.url, sig: req.headers['x-gully-sig'], body: JSON.parse(Buffer.concat(ch).toString('utf8')) })
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify(answer))
+      })
+    })
+    await new Promise((ok) => portal.listen(0, '127.0.0.1', ok))
+    const hg = { id: -100955, type: 'supergroup', title: 'Hand-over' }
+    const n = () => sent(hg.id).length
+    const before = process.env.TEAM_PORTAL_URL
+    for (const [name, url] of [['off', 'off'], ['on, takes nothing', `http://127.0.0.1:${portal.address().port}`], ['down', 'http://127.0.0.1:9']]) {
+      process.env.TEAM_PORTAL_URL = url
+      const n0 = n()
+      await say(hg, '/help', 9)
+      check(`hand-over (portal ${name}): /help in a group still answers`, n() === n0 + 1)
+      const n1 = n()
+      await say(hg, `/top@${BOT}`, 9)
+      check(`hand-over (portal ${name}): /top in a group still answers`, n() === n1 + 1)
+      const all0 = calls.length
+      check(`hand-over (portal ${name}): a join request is accepted from Telegram (200) and the hub itself does nothing with it`, (await postUpdate({ chat_join_request: { chat: hg, from: { id: 31337, is_bot: false }, date: 1 } })) === 200 && calls.length === all0)
+      check(`hand-over (portal ${name}): a member change is accepted and the hub does nothing with it`, (await postUpdate({ chat_member: { chat: hg, from: { id: 9 }, new_chat_member: { status: 'member', user: { id: 31337 } } } })) === 200 && calls.length === all0)
+      await say(hg, '/today', 9)
+      check(`hand-over (portal ${name}): a team command the portal did not take gets no answer from the hub`, calls.length === all0)
+    }
+    check('hand-over: the portal was sent only join requests, member changes and team commands, signed, never group talk or other commands', got.length === 3 && got.every((g) => g.url === '/internal/tg/update' && /^[0-9a-f]{64}$/.test(g.sig)) && !got.some((g) => /help|top/.test(g.body.message?.text ?? '')))
+    process.env.TEAM_PORTAL_URL = `http://127.0.0.1:${portal.address().port}`
+    answer = { handled: true }
+    const all1 = calls.length
+    await say(hg, '/today', 9)
+    check('hand-over: a team command the portal took is not answered a second time by the hub', calls.length === all1 && got.at(-1).body.message.text === '/today')
+    const p0 = sent(4242001).length
+    await say(privateChat(4242001), '/help')
+    check('hand-over: private chats never go to the portal and still answer', sent(4242001).length + calls.filter((c) => c.method === 'sendAnimation' && c.body.chat_id === '4242001').length > p0 && !got.some((g) => g.body.message?.chat?.type === 'private'))
+    if (before === undefined) delete process.env.TEAM_PORTAL_URL
+    else process.env.TEAM_PORTAL_URL = before
+    await new Promise((ok) => portal.close(ok))
   }
 
   /* ------------------------------------------------------------ token off --- */

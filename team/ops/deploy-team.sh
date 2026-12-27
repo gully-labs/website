@@ -144,7 +144,7 @@ if [ "$c_ok" = 1 ]; then
   [ "$(status_of "$CAND" '/auth/dev/apply?sub=abc')" = 404 ] || { say "cand: the test applicant sign-in answers"; c_ok=0; }
   [ "$(status_of "$CAND" /auth/dev/x-authorize)" = 404 ] || { say "cand: the X stand-in answers in a production-like candidate"; c_ok=0; }
   grep -q 'not on the team' "$RUN/signin.html" && { say "cand: the old invite-only wording is on the sign-in page"; c_ok=0; }
-  for pth in / /messages /messages/1 /announcements /tasks /people /payouts /accounting /me /settings /applications /routines /learn; do [ "$(status_of "$CAND" "$pth")" = 302 ] || { say "cand: $pth signed out is not sent to sign-in"; c_ok=0; }; done
+  for pth in / /messages /messages/1 /announcements /group /tasks /people /payouts /accounting /me /settings /applications /routines /learn; do [ "$(status_of "$CAND" "$pth")" = 302 ] || { say "cand: $pth signed out is not sent to sign-in"; c_ok=0; }; done
 fi
 if [ "$c_ok" = 1 ]; then
   say "sign-in icon gate"
