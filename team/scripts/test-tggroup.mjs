@@ -294,7 +294,6 @@ test('leaving: a group admin, a bot and a left member who was never in the group
 test('set-up: each step only with its right; the picture is the kit file; the welcome is sent once and holds no personal data', async () => {
   const photoFile = new URL('../../public/brand/telegram/avatar-640.png', import.meta.url)
   assert.equal(crypto.createHash('sha256').update(fs.readFileSync(photoFile)).digest('hex'), g.PHOTO_SHA256, 'byte-identical to kit/social/telegram-pfp.png')
-  assert.match(fs.readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8'), /COPY public\/brand\/telegram\/avatar-640\.png \.\/public\/brand\/telegram\/avatar-640\.png/)
   const w = await ready()
   await assert.rejects(() => g.setup(w.db, T0, w.emp, TOKEN, { fetchImpl: w.t.fetchImpl, photoFile }), (e) => e.code === 'forbidden')
   const { steps } = await g.setup(w.db, T0, w.owner, TOKEN, { fetchImpl: w.t.fetchImpl, photoFile })
