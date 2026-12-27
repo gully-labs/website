@@ -2,8 +2,7 @@
 // updates are handed over, how they are signed, and that the two files agree. A rename on either side fails here.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import os from 'node:os'
-import path from 'node:path'
+import { tempDir } from './_temp-dir.mjs'
 import { test } from 'node:test'
 import { forwardToTeam, isTeamUpdate, signTeamForward, TEAM_COMMANDS, TEAM_UPDATES, teamPortalUrl } from '../server/telegram-team.mjs'
 import * as portal from '../team/server/tggroup.mjs'
@@ -81,7 +80,7 @@ test('end to end: the hub hands a join request to a running portal, which lets a
     const result = method === 'getChatMember' ? (b.user_id === 100 ? { status: 'creator', user: { id: 100 } } : b.user_id === 7012345678 ? { status: 'administrator', can_invite_users: true, user: { id: b.user_id, is_bot: true } } : { status: 'left', user: { id: b.user_id } }) : method === 'getChat' ? { id: CHAT, title: 'team' } : true
     return { ok: true, status: 200, json: async () => ({ ok: true, result }) }
   }
-  const app = createApp({ TEAM_BASE_URL: 'http://x', TEAM_OWNER_SUB: 'owner-sub', TEAM_HASH_SALT: 's', DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'hubteam-')), TEAM_TG_BOT_TOKEN: TOKEN }, { db, fetchImpl: telegram })
+  const app = createApp({ TEAM_BASE_URL: 'http://x', TEAM_OWNER_SUB: 'owner-sub', TEAM_HASH_SALT: 's', DATA_DIR: tempDir('hubteam-'), TEAM_TG_BOT_TOKEN: TOKEN }, { db, fetchImpl: telegram })
   await new Promise((ok) => app.server.listen(0, '127.0.0.1', ok))
   const env = { TEAM_PORTAL_URL: `http://127.0.0.1:${app.server.address().port}` }
   try {
