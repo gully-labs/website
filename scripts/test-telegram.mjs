@@ -258,7 +258,7 @@ try {
   const started = await tg.startTelegram()
   const hook = calls.find((c) => c.method === 'setWebhook')
   check('startup: setWebhook to the secret path on gullylabs.xyz', started.ok && hook?.body.url === `https://gullylabs.xyz/api/telegram/${HOOK_PATH}`, hook?.body.url)
-  check('startup: the secret token and allowed updates are sent', hook?.body.secret_token === SECRET && JSON.stringify(hook?.body.allowed_updates) === '["message","callback_query","inline_query"]')
+  check('startup: the secret token and allowed updates are sent', hook?.body.secret_token === SECRET && JSON.stringify(hook?.body.allowed_updates) === '["message","callback_query","inline_query","chat_join_request","chat_member","my_chat_member"]')
   const cmdCalls = calls.filter((c) => c.method === 'setMyCommands')
   const scoped = (type) => cmdCalls.find((c) => (c.body.scope?.type ?? 'default') === type)?.body.commands ?? []
   const cmdList = scoped('all_private_chats')

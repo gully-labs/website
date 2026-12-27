@@ -15,6 +15,8 @@ COPY public/corp/fonts ./public/corp/fonts
 COPY public/brand/oriden ./public/brand/oriden
 # The kit owl, small official file, for empty states (the celebration uses the shell's own copy).
 COPY public/brand/kit/owl/owl-thumbs-up-800.webp ./public/brand/kit/owl/owl-thumbs-up-800.webp
+# The kit's Telegram picture (kit/social/telegram-pfp.png, byte-identical), for the team group.
+COPY public/brand/telegram/avatar-640.png ./public/brand/telegram/avatar-640.png
 RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 8080

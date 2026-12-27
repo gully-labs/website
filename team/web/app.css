@@ -656,6 +656,19 @@ ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13
 .card.day > .btn { justify-self: start; }
 .card.day h3, .card h3 { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font: 700 14px var(--font); color: var(--ink-2); }
 .card.tg h2 .chip, .card h2 > .chip.sp { font-weight: 500; }
+/* the team's Telegram group (page /group, and its row on Today) */
+.tgmark { width: 20px; height: 20px; flex: none; vertical-align: -4px; margin-right: 8px; }
+.btn .tgmark { margin-right: 0; }
+.steps.two { grid-template-columns: repeat(2, 1fr); }
+.tgstrip { display: flex; align-items: center; gap: 12px; min-height: 56px; color: inherit; text-decoration: none; }
+.tgstrip .tgmark { width: 28px; height: 28px; margin: 0; }
+.tgstrip .grow { display: grid; min-width: 0; }
+.tgstrip small { color: var(--muted); font-size: 13px; }
+.tgstrip:hover { border-color: var(--accent); }
+.tgstrip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tgcode { padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--r-m); background: var(--surface-2); }
+.tgcode code { white-space: normal; overflow-wrap: anywhere; font-size: 14px; color: var(--ink); }
+@media (max-width: 560px) { .tgstrip .chip { display: none; } }
 ol.todo { display: grid; gap: 8px; margin: 0; padding-left: 22px; line-height: 1.5; }
 ol.todo li::marker { color: var(--accent); font: 500 13px var(--mono); }
 .tickbox { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 14px; }

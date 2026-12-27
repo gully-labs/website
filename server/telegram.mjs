@@ -13,7 +13,8 @@
 //
 // Updates arrive by webhook: POST /api/telegram/<path>, where <path> is the first 32 hex of
 // sha256(token) and the secret header must match. On start (startTelegram) the server calls setWebhook
-// for https://gullylabs.xyz/api/telegram/<path> (allowed_updates message + callback_query + inline_query), setMyCommands
+// for https://gullylabs.xyz/api/telegram/<path> (allowed_updates message + callback_query + inline_query, and for the team group chat_join_request + chat_member +
+// my_chat_member, which are only passed on to the team portal: telegram-team.mjs), setMyCommands
 // per scope (private chats: start, app, gap, top, movers, holders, alerts, security, score, ask, help,
 // stop; /menu and /monitors work when typed; groups: gap,
 // top, help; the default scope gets the private list), setChatMenuButton { type: 'commands' } so
@@ -81,6 +82,7 @@ import { productById } from './bot-products.mjs'
 import * as products from './telegram-products.mjs'
 import { onInlineQuery } from './telegram-inline.mjs'
 import { createRelay } from './telegram-relay.mjs'
+import { forwardToTeam, isTeamUpdate, TEAM_UPDATES } from './telegram-team.mjs'
 import { decideGroupMessage, groupSettings, parseSettingsArgs, tgModesEnabled, updateGroupSettings } from './surfaces/tg-modes.mjs'
 import { backfillFromLinks, botUser, noteFirstUse, noteGateShown, recordStart, setFollows, setLinked, setOptOut, takeFreeAction, touchUser } from './telegram-users.mjs'
 
@@ -401,6 +403,8 @@ function keyboardFor(chatId, kb, wide = false) {
 }
 
 let startTimer = null
+/** What Telegram sends the webhook. The last three are for the team's own group and go to the team portal untouched. */
+export const ALLOWED_UPDATES = Object.freeze(['message', 'callback_query', 'inline_query', ...TEAM_UPDATES])
 
 /** Registers the webhook, the command list and the menu button. Safe to call more than once; never throws. */
 export async function startTelegram({ attempt = 0 } = {}) {
@@ -410,7 +414,7 @@ export async function startTelegram({ attempt = 0 } = {}) {
     return { ok: false, enabled: false }
   }
   const url = `${SITE}/api/telegram/${webhookPathFor(token)}`
-  const hook = await tg('setWebhook', { url, secret_token: webhookSecretFor(token), allowed_updates: ['message', 'callback_query', 'inline_query'], max_connections: 10 })
+  const hook = await tg('setWebhook', { url, secret_token: webhookSecretFor(token), allowed_updates: ALLOWED_UPDATES, max_connections: 10 })
   let cmds = { ok: true, error: null }
   for (const body of commandScopes()) {
     const r = await tg('setMyCommands', body)
@@ -1482,6 +1486,9 @@ async function onUpdate(u) {
     seenUpdates.add(u.update_id)
     if (seenUpdates.size > 1_000) seenUpdates.delete(seenUpdates.values().next().value)
   }
+  // The team's group (telegram-team.mjs): join requests, member changes and its three commands belong to the team portal.
+  // A join request or member change has no other reader here; a command the portal did not take goes on as any other.
+  if (isTeamUpdate(u) && ((await forwardToTeam(u, telegramToken())) || !u.message)) return
   // Bot users: a private /start records the user (even before the News channel gate); any other private
   // update from a known user moves their last-seen time.
   const pm = u?.message

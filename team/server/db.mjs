@@ -445,6 +445,39 @@ create table if not exists tg_outbox (
 );
 create index if not exists tg_outbox_unsent on tg_outbox(sent_at, id);
 create table if not exists alert_cursors (key text primary key, value text not null);
+-- The team's Telegram group (tggroup.mjs, 2026-12-27). One group; who is in it as far as Telegram has told us; each person's short-lived invite.
+create table if not exists tg_group (
+  id integer primary key check (id = 1),
+  state text not null default 'none' check (state in ('none','pending','on')),
+  chat_id text, title text,
+  code_hash text, code_expires integer,
+  pending_chat_id text, pending_title text, pending_at integer,
+  confirmed_at integer,
+  rights text, rights_at integer,
+  announce integer not null default 0,
+  welcome_msg_id integer,
+  people_count integer
+);
+create table if not exists tg_group_people (
+  tg_user_id text primary key,
+  member_id integer,
+  name text, username text,
+  is_bot integer not null default 0,
+  tg_status text,
+  in_group integer not null default 0,
+  seen_at integer not null,
+  removed_at integer,
+  note text
+);
+create table if not exists tg_group_invites (
+  id integer primary key autoincrement,
+  member_id integer not null,
+  link text not null,
+  created_at integer not null,
+  expires_at integer not null,
+  revoked_at integer
+);
+create index if not exists tg_group_invites_member on tg_group_invites(member_id, expires_at);
 create table if not exists applications (
   id integer primary key,
   sub text not null unique,

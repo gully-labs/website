@@ -29,6 +29,7 @@ import * as claims from './claims.mjs'
 import * as prices from './prices.mjs'
 import * as readback from './readback.mjs'
 import * as tg from './telegram.mjs'
+import * as tgg from './tggroup.mjs'
 import { createChat } from './chat-http.mjs'
 import * as chatRules from './chat.mjs'
 import * as apply from './apply.mjs'
@@ -49,7 +50,7 @@ const chainTaskTypes = () =>
     const p = productById(c.product)
     return { template, label: c.label, product: p?.id ?? c.product, productName: p?.name ?? c.product, proof: c.proof, chains: chainsFor(template), open: chainsFor(template).length > 0 }
   })
-const PAGE = /^\/(messages|announcements|learn|tasks|applications|routines|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
+const PAGE = /^\/(messages|announcements|group|learn|tasks|applications|routines|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
 const NEXT_COOKIE = 'team_next'
 const APPLY_COOKIE = '__Host-team_apply'
 const NEXTS = new Set(['/tg'])
@@ -95,6 +96,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const verifyTask = (id) => vf.verifySubmitted(db, now(), id, { award: core.award, audit: core.audit, fetchImpl, lookup, env })
   const dueChecks = () => vf.runDueChecks(db, now(), { award: core.award, audit: core.audit, fetchImpl, lookup, env })
   const tgToken = () => tg.botToken(DATA, env)
+  const TG_PHOTO = pick(env.TEAM_TG_PHOTO, path.join(here, '../../public/brand/telegram/avatar-640.png'))
+  const groupSweep = () => tgg.sweep(db, now(), tgToken(), { fetchImpl }).catch((e) => (console.error('[team] telegram group', e.message), null))
   // Open sign-up (apply.mjs). X keys come from Settings (write-only file) or the box .env; without them Connect X says
   // "Opens soon". With the test sign-in on (never in production) X is the stand-in from scripts/fixture-x.mjs.
   let fakeX = null
@@ -187,6 +190,20 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       })
       req.on('error', () => resolve(null))
     })
+  const readRaw = (req, max) =>
+    new Promise((resolve) => {
+      const chunks = []
+      let n = 0
+      req.on('data', (c) => {
+        n += c.length
+        if (n > max) {
+          resolve(null)
+          req.destroy()
+        } else chunks.push(c)
+      })
+      req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')))
+      req.on('error', () => resolve(null))
+    })
   function file(res, dir, rel, cache = 'public, max-age=300') {
     const full = path.normalize(path.join(dir, rel))
     if (!dir || !full.startsWith(path.normalize(dir) + path.sep) || !fs.existsSync(full) || !fs.statSync(full).isFile()) return send(res, 404, 'Not found', { 'Content-Type': TYPES.txt })
@@ -202,7 +219,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const applyView = (a) => apply.view(db, now(), a, { xOn: xl.configured, autoOn: !!xl.tokenFor(a.id) && apply.budgetFor(db, now(), apply.RULES.timelinePosts * apply.RULES.postReadMicros), env })
   const areasFor = (m) => ({ ...Object.fromEntries(Object.keys(core.AREAS).map((a) => [a, core.canOpen(m, a)])), manage: m.role === 'owner' || m.role === 'lead' })
 
-  const chat = createChat({ db, now, limited, json, bot: () => !!tgToken() })
+  const chat = createChat({ db, now, limited, json, bot: () => !!tgToken(), onNews: (n) => void tgg.postNews(db, now(), tgToken(), n, { fetchImpl }).catch(() => null) })
   const join = createJoin(db, { now, fetchImpl, url: env.TEAM_BOARD_URL || undefined })
 
   async function handle(req, res) {
@@ -225,6 +242,24 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       } catch (e) {
         console.error('[team] internal stats', e.message)
         return json(res, 503, { error: 'stats not read' })
+      }
+    }
+    /* Updates the hub hands over for the team group (tggroup.mjs): docker network only, signed with a key from the bot token. */
+    if (p === '/internal/tg/update') {
+      if (req.method !== 'POST' || !isInternalRequest(req)) return send(res, 404, '', { 'Content-Length': '0' })
+      const raw = await readRaw(req, 64_000)
+      if (raw == null || !tgg.checkForward(tgToken(), req.headers['x-gully-ts'], raw, req.headers['x-gully-sig'], now())) return send(res, 404, '', { 'Content-Length': '0' })
+      let u = null
+      try {
+        u = JSON.parse(raw)
+      } catch {
+        return json(res, 400, { handled: false })
+      }
+      try {
+        return json(res, 200, await tgg.handleUpdate(db, now(), tgToken(), u, { fetchImpl, base: BASE }))
+      } catch (e) {
+        console.error('[team] telegram group update', e.message)
+        return json(res, 200, { handled: false })
       }
     }
     if (p === '/robots.txt') return send(res, 200, 'User-agent: *\nDisallow: /\n', { 'Content-Type': TYPES.txt })
@@ -597,6 +632,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/routines': () => ({ ...routines.listRoutines(db, t, me), backlog: backlog.backlogView(db, t), telegram: !!tgToken() }),
         '/api/payplans': () => (owner(), { people: pay.listPlans(db, me), totals: pay.planTotals(db, t), dates: Object.fromEntries(pay.SCHEDULES.map((k) => [k, pay.nextDates(k, t)])), settings: { rate: getSettings(db).rate_usd_per_point, holdDays: getSettings(db).hold_days, capMonthUsd: getSettings(db).cap_payout_month_usd, minUsd: getSettings(db).min_payout_usd } }),
         '/api/points': () => ({ ...core.myPoints(db, t, me), switch: publicSwitch() }),
+        '/api/tg/group': () => tgg.view(db, t, me, tgToken(), { fetchImpl, quick: q.quick === '1' }),
         '/api/tg': () => ({ bot: !!tgToken(), botName: 'GullyLabsBot', appLink: tg.APP_LINK, telegramSignIn: 'soon', ...tg.view(db, me.id) }),
         '/api/claims': () => (core.need(me, 'claims'), claims.myClaims(db, t, me, claimsCfg, claimsReader())),
         '/api/claims/rounds': () => (owner(), claims.listRounds(db, t, claimsCfg, claimsReader())),
@@ -742,6 +778,15 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       return json(res, 200, await asFail(() => tg.link(db, t, me, chk.user)))
     }
     if (p === '/api/learn') return json(res, 200, learn.seen(db, t, me, body))
+    if (p === '/api/tg/group/join') {
+      if (limited(req, 12, 'tg-join', me.id, 3_600_000)) throw new Fail(429, 'slow_down', 'That is a lot of links in an hour. Try again later.')
+      return json(res, 200, await tgg.join(db, t, me, tgToken(), { fetchImpl }))
+    }
+    if (p === '/api/tg/group/code') return json(res, 200, tgg.newCode(db, t, me))
+    if (p === '/api/tg/group/confirm') return (await tgg.confirm(db, t, me, tgToken(), tgg.botApi(tgToken(), fetchImpl)), json(res, 200, await tgg.view(db, t, me, tgToken(), { fetchImpl })))
+    if (p === '/api/tg/group/forget') return (await tgg.forget(db, t, me, tgg.botApi(tgToken(), fetchImpl)), json(res, 200, await tgg.view(db, t, me, tgToken(), { fetchImpl })))
+    if (p === '/api/tg/group/setup') return json(res, 200, await tgg.setup(db, t, me, tgToken(), { fetchImpl, photoFile: TG_PHOTO, base: BASE }))
+    if (p === '/api/tg/group/announce') return (tgg.setAnnounce(db, t, me, body.on === true), json(res, 200, { on: body.on === true }))
     if (p === '/api/tg/unlink') return json(res, 200, tg.unlink(db, t, me))
     if (p === '/api/tg/alerts') return json(res, 200, tg.setAlerts(db, me, body.on === true))
     if (p === '/api/settings/tg-key') {
@@ -820,6 +865,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       'people/remove': () => {
         const out = core.removeMember(db, t, me, id)
         chat.sweep() // their open page stops receiving at once
+        void groupSweep() // and they leave the Telegram group
         return out
       },
       'people/forget': () => {
@@ -943,10 +989,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     }
     chatRules.trimAlerts(db, now())
     const out = await tg.send(db, now(), token, BASE, fetchImpl)
+    await groupSweep()
     return { connected: true, queued, ...out }
   }
   server.on('close', chat.stop)
-  return { server, db, chat, chatCleanup: () => chatRules.cleanup(db, now()), xl, routineTick, connections, syncLedger, checkListings, readGates, dueChecks, alerts, seed: () => lst.seedCatalog(db, now()) }
+  return { server, db, chat, chatCleanup: () => chatRules.cleanup(db, now()), xl, routineTick, connections, syncLedger, groupSweep, checkListings, readGates, dueChecks, alerts, seed: () => lst.seedCatalog(db, now()) }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
