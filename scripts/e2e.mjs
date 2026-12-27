@@ -2361,8 +2361,9 @@ await step('links hub', async () => {
       n: links.length,
       bad: links.filter((a) => a.getAttribute('target') !== '_blank' || !/noopener/.test(a.getAttribute('rel') ?? '')).map((a) => a.getAttribute('href')),
       noIcon: links.filter((a) => !a.querySelector('svg')).map((a) => a.getAttribute('href')),
-      untagged: links.filter((a) => !/^https:\/\/(t\.me|x\.com|github\.com)\//.test(a.href) && !/utm_source=kol&utm_medium=links&utm_campaign=launch/.test(a.href)).map((a) => a.getAttribute('href')),
-      pay: /0\.5% after the first \$5,000/.test(document.body.textContent ?? ''),
+      untagged: links.filter((a) => !/^https:\/\/(t\.me|x\.com|github\.com|discord\.gg)\//.test(a.href) && !/utm_source=kol&utm_medium=links&utm_campaign=launch/.test(a.href)).map((a) => a.getAttribute('href')),
+      projects: [...document.querySelectorAll('main article')].map((a) => a.querySelector('h3')?.textContent),
+      oldName: /Gully Pay|Oriden|ICEKUT/.test(document.querySelector('main')?.textContent ?? ''),
       // The live products, each a link to its own page (branch A's copy: no longer "coming soon").
       names: ['Holder Map', 'Gully Security', 'Gully Score'].filter((n) => (document.querySelector('main')?.textContent ?? '').includes(n)),
       live: ['/holders', '/security', '/score'].filter((p) => links.some((a) => { try { return new URL(a.href).pathname === p } catch { return false } })),
@@ -2372,7 +2373,7 @@ await step('links hub', async () => {
   check('/links: the kit lockup is there', r.kit > 0, JSON.stringify(r))
   check('/links: at least 15 links, each a new tab with noopener and an icon', r.n >= 15 && !r.bad.length && !r.noIcon.length, JSON.stringify(r))
   check('/links: every web link carries the KOL UTM tags', !r.untagged.length, JSON.stringify(r.untagged))
-  check('/links: the Gully Pay fee is read from the server', r.pay)
+  check('/links: every project from the registry has its card; no old name, nothing that is switched off', r.projects.length >= 10 && ['RouterHouse', 'Tendra', 'Zayden'].every((n) => r.projects.includes(n)) && !r.oldName, JSON.stringify(r.projects))
   check('/links: Holder Map, Gully Security and Gully Score are listed', r.names.length === 3 && !r.soon, JSON.stringify({ names: r.names, live: r.live, soon: r.soon }))
   check('/links: the title', (await page.title()) === 'Links · Gully Labs', await page.title())
   await noHorizontalScroll(page, '/links')

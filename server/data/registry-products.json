@@ -1,7 +1,7 @@
 {
  "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, status, site and docs hosts, renames, old names, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
  "source": "gully-ops origin/main:stack/registry/products.json",
- "sha256": "125260d8cd9353c9f654865b0e5d13d86440e77321d54e2c26720a46812709d2",
+ "sha256": "f351d3953879f403e862b0e5196eea44724c4a527715ecf84ba8fb769ff0fe40",
  "oldNames": {
   "Gully ID": "Oriden",
   "Gully Pay": "Tendra",
@@ -205,9 +205,7 @@
     "testnet"
    ],
    "liveChains": [],
-   "links": {
-    "x": "https://x.com/Gully_Chain"
-   },
+   "links": {},
    "npm": false,
    "skill": {
     "status": "prepared",
@@ -251,6 +249,11 @@
      "source": "https://github.com/gully-labs/sdk"
     }
    ],
+   "skill": {
+    "status": "prepared",
+    "install": "npx skills add docs.kre8.fun",
+    "page": "https://docs.kre8.fun/ai-agents/"
+   },
    "bots": [
     {
      "username": "kre8_bot",
@@ -409,6 +412,20 @@
     "telegram": "https://t.me/railhaus"
    },
    "npm": false,
+   "packages": [
+    {
+     "name": "@railhaus/sdk",
+     "version": null
+    },
+    {
+     "name": "@railhaus/mcp",
+     "version": null
+    },
+    {
+     "name": "railhaus",
+     "version": null
+    }
+   ],
    "agentSkill": false,
    "mcp": null
   },
@@ -420,9 +437,12 @@
    "site": "https://swoopads.xyz",
    "docs": "https://docs.swoopads.xyz",
    "chains": [
+    "live",
     "soon"
    ],
-   "liveChains": [],
+   "liveChains": [
+    8453
+   ],
    "links": {
     "app": "https://app.swoopads.xyz",
     "developer": "https://docs.swoopads.xyz"
