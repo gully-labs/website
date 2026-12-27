@@ -666,6 +666,7 @@ ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13
 .tgstrip small { color: var(--muted); font-size: 13px; }
 .tgstrip:hover { border-color: var(--accent); }
 .tgstrip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tghow { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); column-gap: 16px; }
 .tgcode { padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--r-m); background: var(--surface-2); }
 .tgcode code { white-space: normal; overflow-wrap: anywhere; font-size: 14px; color: var(--ink); }
 @media (max-width: 560px) { .tgstrip .chip { display: none; } }
