@@ -895,7 +895,7 @@ function groupOwner(d) {
     const code = groupCode && groupCode.expiresAt > Date.now() ? groupCode : null
     return `<section class="card stack" aria-labelledby="tgo-h"><h2 id="tgo-h">${ic('settings')}Register the group<span class="chip warn sp">${ic('clock')}${o.pending ? 'Waiting for you' : 'Not registered'}</span></h2>
       <ol class="todo">
-        <li>${o.ownerLinked ? 'Your Telegram is linked.' : 'Link your own Telegram with the button above, then come back.'}</li>
+        <li>${o.ownerLinked ? 'Your Telegram is linked.' : 'Link your own Telegram with the button under this list, then come back.'}</li>
         <li>In the group tap its name, then <b>Edit</b>, <b>Administrators</b>, <b>Add admin</b>, pick <b>@GullyLabsBot</b> and switch on the four rights below.</li>
         <li>Press Get code and send the line it shows in the group, within 10 minutes.</li>
         <li>Confirm the group here by its name.</li>
@@ -903,7 +903,7 @@ function groupOwner(d) {
       ${rights}
       ${o.pending ? `<p class="note good">${ic('check')}<span>Found <b>${esc(o.pending.title)}</b>. Is that the team group?</span></p><div class="row"><button type="button" class="btn pri" data-tggconfirm>${ic('check')}Yes, use this group</button><button type="button" class="btn" data-tggcode>${ic('refresh-cw')}No, new code</button></div>`
         : code ? `<div class="copy tgcode"><code>${esc(code.command)}</code>${copyBtn(code.command)}</div><p class="hint">Send it in the group before ${fmtTime(code.expiresAt)}. It works once. Then press Check.</p><div class="row"><button type="button" class="btn pri" data-tggre>${ic('refresh-cw')}Check</button></div>`
-        : `<div class="row"><button type="button" class="btn pri" data-tggcode ${o.ownerLinked ? '' : 'disabled'}>${ic('key')}Get code</button></div>`}
+        : o.ownerLinked ? `<div class="row"><button type="button" class="btn pri" data-tggcode>${ic('key')}Get code</button></div>` : `<div class="row"><a class="btn pri" href="${esc(d.appLink)}" target="_blank" rel="noopener noreferrer">${TG_MARK}Link Telegram</a><button type="button" class="btn" data-tggre>${ic('refresh-cw')}I did it</button></div>`}
     </section>`
   }
   const ppl = o.unlinked.length
