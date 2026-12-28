@@ -1,8 +1,8 @@
 // Fixed weekly pay (owner 2026-12-28). The owner sets one amount a week, in dollars, per person. Nothing here sends money:
 // payrun.mjs asks the owner's own wallet, and a line is paid only when Base shows the transfer.
 //
-//   plan     per person: dollars a week, a start day, an optional end day, pause, how it is paid out (weekly, monthly,
-//            or "earned daily, paid in the Monday run", which pays like weekly) and a note. Every save is a new row in
+//   plan     per person: dollars a week, a start day, an optional end day, pause, how it is paid out (weekly or
+//            monthly, both in the Monday run) and a note. Every save is a new row in
 //            fixed_plans that counts from a day on; the rows are the change history. Days already in a pay run never
 //            change. Only the owner saves a plan. Points stay a record of work and carry no money for these people.
 //   earning  pay is earned per Pacific calendar day: the weekly amount split over Monday to Sunday in whole cents so the
@@ -18,7 +18,7 @@ import { all, getSettings, one, run, tx } from './db.mjs'
 import { BASE_USDC, usdcUnits } from './chain.mjs'
 import { addDays, laDay, mondayOf, startOfDay, weekday } from './time.mjs'
 
-export const PAYOUTS = ['weekly', 'monthly', 'daily']
+export const PAYOUTS = ['weekly', 'monthly']
 export const BASIS = 'weekly_fixed'
 const ADDR = /^0x[0-9a-fA-F]{40}$/
 const lc = (a) => String(a ?? '').toLowerCase()
@@ -72,7 +72,7 @@ export function setPlan(db, now, actor, memberId, body = {}) {
   const startDay = validDay(body.startDay) ? body.startDay : fail(400, 'bad_day', 'Pick the start day.')
   const endDay = body.endDay == null || body.endDay === '' ? null : validDay(body.endDay) ? body.endDay : fail(400, 'bad_day', 'The end day is not a date.')
   if (endDay && endDay < startDay) fail(400, 'bad_day', 'The end day is before the start day.')
-  const payout = body.payout == null || body.payout === '' ? 'weekly' : PAYOUTS.includes(body.payout) ? body.payout : fail(400, 'bad_payout', 'Pick weekly, monthly, or earned daily and paid on Monday.')
+  const payout = body.payout == null || body.payout === '' ? 'weekly' : PAYOUTS.includes(body.payout) ? body.payout : fail(400, 'bad_payout', 'Pick weekly or monthly.')
   const paused = body.paused === true ? 1 : 0
   const note = String(body.note ?? '').trim()
   if (note.length > 300) fail(400, 'bad_note', 'Keep the note under 300 characters.')
@@ -94,7 +94,7 @@ export function setPlan(db, now, actor, memberId, body = {}) {
   })
 }
 
-const PAYOUT_WORDS = { weekly: 'paid every Monday', monthly: 'paid on the first Monday of each month', daily: 'earned daily, paid every Monday' }
+const PAYOUT_WORDS = { weekly: 'paid every Monday', monthly: 'paid on the first Monday of each month' }
 /** One history row in plain words: what changed against the row before. */
 function changeWords(v, prev) {
   if (!prev) return `Set to ${money(v.weekly_cents)} a week from ${v.start_day}${v.end_day ? ` to ${v.end_day}` : ''}, ${PAYOUT_WORDS[v.payout]}${v.paused ? ', paused' : ''}.`

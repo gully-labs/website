@@ -7,6 +7,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import * as c from '../server/core.mjs'
 import * as pay from '../server/pay.mjs'
+import * as fixed from '../server/fixedpay.mjs'
 import { createApp } from '../server/app.mjs'
 import { BASE_RPC_DEFAULT, BASE_USDC, checkUsdc, readSafe, safeUsdcTransfers, usdcUnits } from '../server/chain.mjs'
 import { one, openDb } from '../server/db.mjs'
@@ -80,23 +81,25 @@ test('wallet: proved by signature, one-time challenge, no waiting time after a c
   assert.match(text, /next pay run/)
 })
 
-test('switch (owner 2026-12-28): opens with the registered paying wallet only; no Safe, no points rate, no counsel step; the cleared counsel gate is in the audit log once', () => {
+test('switch (owner 2026-12-28): the owner opens it; no Safe, no points rate, no counsel step; the cleared counsel gate is in the audit log once and never reads as signed', () => {
   const w = world()
   throwsCode(() => pay.setPayoutsOpen(w.db, T0, w.emp, true), 'forbidden')
-  throwsCode(() => pay.setPayoutsOpen(w.db, T0, w.owner, true), 'no_payer')
-  // a Safe, counsel's tick and a rate do not open it, and the settings form can neither open it nor set the payer
+  // the settings form can neither open it nor set the payer
   c.saveSettings(w.db, T0, w.owner, { marketing_safe: SAFE, terms_counsel_ok: 1, rate_usd_per_point: 0.5, cap_payout_month_usd: 100, payouts_open: 1, payer_eoa: PAYER, payer_eoa_at: 5 })
   assert.equal(c.myPoints(w.db, T0, w.amb).payoutsOpen, false, 'the settings form cannot open payouts')
-  throwsCode(() => pay.setPayoutsOpen(w.db, T0, w.owner, true), 'no_payer')
-  // with the paying wallet registered it opens with no Safe, no rate and no counsel tick at all
+  // it opens with no Safe, no rate and no counsel tick at all; without a paying wallet it pays nothing
   const w2 = world()
+  assert.equal(pay.setPayoutsOpen(w2.db, T0, w2.owner, true).terms_counsel_ok, 0, 'counsel signed nothing')
+  throwsCode(() => fixed.buildRun(w2.db, T0, { cutDay: '2026-12-21', fromBlock: 1, ownerId: w2.owner.id }), 'no_payer')
+  assert.equal(fixed.dueCut(w2.db, T0), null)
+  pay.setPayoutsOpen(w2.db, T0, w2.owner, false)
   registerPayer(w2.db, T0, w2.owner)
   pay.setPayoutsOpen(w2.db, T0, w2.owner, true)
   assert.equal(c.myPoints(w2.db, T0, w2.amb).payoutsOpen, true)
   const cleared = w2.db.prepare("select detail from audit where action = 'counsel.cleared'").all()
   assert.equal(cleared.length, 1)
   assert.deepEqual([JSON.parse(cleared[0].detail).on, JSON.parse(cleared[0].detail).by], ['2026-12-28', 'owner'])
-  assert.equal(JSON.parse(one(w2.db, "select detail from audit where action = 'payouts.open'").detail).payer, PAYER)
+  assert.equal(JSON.parse(one(w2.db, "select detail from audit where action = 'payouts.open' order by id desc limit 1").detail).payer, PAYER)
   pay.setPayoutsOpen(w2.db, T0, w2.owner, false)
   pay.setPayoutsOpen(w2.db, T0, w2.owner, true)
   assert.equal(w2.db.prepare("select count(*) n from audit where action = 'counsel.cleared'").get().n, 1, 'recorded once')
@@ -249,7 +252,7 @@ test('HTTP: Command Center reads runs and accounting with its token only; member
     assert.equal((await e('/api/runs', { month: '2026-12' })).status, 403)
     const o = await as('owner@gullylabs.xyz')
     assert.equal((await o('/api/runs', { month: '2026-12' })).status, 409, 'off until the switch is on')
-    assert.equal((await o('/api/payouts/open', { open: true })).status, 409)
+    assert.equal((await o('/api/payouts/open', { open: true })).status, 200)
   } finally {
     await new Promise((r) => app.server.close(r))
   }

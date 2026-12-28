@@ -705,7 +705,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       return json(res, 200, { ...m, emailed: await sendMail(...inviteMail(m, BASE)) })
     }
     if (p === '/api/payouts/open') {
-      // owner 2026-12-28: opening needs the registered paying wallet only (pay.setPayoutsOpen); no Safe read
+      // owner 2026-12-28: no Safe read and no counsel step; a run still needs the registered paying wallet
       if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
       const out = pay.setPayoutsOpen(db, t, me, body.open === true)
       // The Safe ledger reads Base from the block where payouts opened (earlier transfers are not team payouts).
@@ -940,9 +940,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     const owner = one(db, "select id from members where role = 'owner' and status = 'active'")
     const cut = byOwner ? core.weekOf(now()).monday : fixed.dueCut(db, now())
     if (!cut || !owner) return null
+    const R = baseR()
     let block
     try {
-      block = await baseR().head()
+      block = await R.head()
+      if (!fixed.liveRound(db)) await paid(payrun.catchUp(db, now(), R, block).then((paidIds) => ({ paidIds })))
     } catch {
       if (byOwner) throw new Fail(503, 'base_unread', 'Base could not be read, so the run was not built. Try again in a minute.')
       return null

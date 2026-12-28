@@ -851,7 +851,7 @@ export function saveSettings(db, now, actor, body, { otherSafes = [] } = {}) {
   needOwner(actor)
   const changed = {}
   for (const [k, v] of Object.entries(body ?? {})) {
-    // payouts_open only moves through setPayoutsOpen (it needs the on-chain Safe check)
+    // payouts_open only moves through setPayoutsOpen (it writes the audit line)
     // the paying wallet is set only by its own signature (payrun.mjs setPayer)
     if (!(k in DEFAULT_SETTINGS) || k === 'payout_chain_id' || k === 'payouts_open' || k.startsWith('ledger_') || k.startsWith('payer_')) continue
     let val

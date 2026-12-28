@@ -14,6 +14,7 @@ import * as tg from '../server/telegram.mjs'
 import { createApp } from '../server/app.mjs'
 import { BASE_USDC, usdcUnits } from '../server/chain.mjs'
 import { all, one, openDb, run } from '../server/db.mjs'
+import { openPayouts } from '../server/open-payouts.mjs'
 import { addDays, startOfDay } from '../server/time.mjs'
 import { addressOfKeyForTest, keccak256Hex, signPersonalForTest } from '../server/vendor/evm-sig.mjs'
 import { DISPERSE, fakeBase } from './fake-base.mjs'
@@ -218,7 +219,7 @@ test('Monday run: every person with days, amount and wallet; no wallet and under
   w.plan(small, 25, { startDay: '2026-12-30' }) // 5 days of $25 a week = $17.86, under the $25 minimum
   w.plan(nowallet, 60)
   w.plan(monthly, 70, { payout: 'monthly' })
-  w.plan(soon, 80, { startDay: '2027-01-11', payout: 'daily' })
+  w.plan(soon, 80, { startDay: '2027-01-11' })
   for (const [m, k] of [[full, K[0]], [small, K[1]], [monthly, K[3]], [soon, K[4]]]) w.prove(m, k, T0)
   // the run of the first Monday of January: monthly is in it
   const e = fixed.expected(w.db, NEXT)
@@ -228,6 +229,10 @@ test('Monday run: every person with days, amount and wallet; no wallet and under
     ['p2', 6000, 'No payout wallet yet. It rolls to next Monday.'],
     ['p4', 0, 'Starts on 2027-01-11.'],
   ])
+  // what each person sees on their home: earned so far, the next payout day and amount, and why it would wait
+  const mine = fixed.myPay(w.db, T0 + 2 * D + H, w.get(full.id)) // Wednesday
+  assert.deepEqual([mine.plan.weeklyCents, mine.earnedCents, mine.nextRunDay, mine.nextCents, mine.waits], [10000, 1428 + 1429 + 1428, NEXT, 10000, null])
+  assert.equal(fixed.myPay(w.db, T0 + 2 * D, w.get(nowallet.id)).waits, 'wallet')
   const id = fixed.buildRun(w.db, T1, { cutDay: NEXT, fromBlock: 100, ownerId: w.owner.id })
   const v = payrun.runView(w.db, id)
   assert.deepEqual([v.week, v.fromDay, v.toDay, v.totalCents, v.payer, v.check.ok], ['2026-W53', '2026-12-28', '2027-01-03', 17000, PAYER, true])
@@ -240,12 +245,8 @@ test('Monday run: every person with days, amount and wallet; no wallet and under
   assert.deepEqual(e2.lines.map((l) => [l.member, l.days, l.cents, l.fromDay, l.toDay]), [['p0', 7, 10000, '2027-01-04', '2027-01-10'], ['p1', 12, 1786 + 2500, '2026-12-28', '2027-01-10'], ['p2', 14, 12000, '2026-12-28', '2027-01-10']])
   assert.deepEqual(e2.rolled.map((r) => [r.member, r.reason]), [['p3', 'Paid monthly. Next in the run of 2027-02-01.'], ['p4', 'Starts on 2027-01-11.']])
   assert.equal(fixed.nextMonthlyRun('2027-01-04'), '2027-02-01')
-  // "earned daily, paid in the Monday run" pays exactly like weekly
+  assert.throws(() => w.plan(soon, 80, { payout: 'daily' }), (e) => e.code === 'bad_payout')
   assert.deepEqual(fixed.expected(w.db, '2027-01-18').lines.find((l) => l.member === 'p4').cents, 8000)
-  // what each person sees on their home: earned so far, the next payout day and amount, and why it would wait
-  const mine = fixed.myPay(w.db, T0 + 2 * D + H, w.get(full.id)) // Wednesday
-  assert.deepEqual([mine.plan.weeklyCents, mine.earnedCents, mine.nextRunDay, mine.nextCents, mine.waits], [10000, 1428 + 1429 + 1428, NEXT, 10000, null])
-  assert.equal(fixed.myPay(w.db, T0, w.get(w.m[2].id)).waits, null)
   const w3 = world()
   w3.plan(w3.m[0], 100)
   assert.equal(fixed.myPay(w3.db, T0, w3.get(w3.m[0].id)).waits, 'wallet')
@@ -623,8 +624,7 @@ test('states: rejected, reverted, sped up, cancelled in the wallet, never seen; 
   const dropped = await payrun.check(x.db, T1 + 9 * MIN, x.R)
   assert.deepEqual([dropped.round.state, dropped.round.canRelease], ['not_seen', true])
   await payrun.release(x.db, T1 + 9 * MIN, x.owner, sd.out.round.id, x.R)
-  assert.equal((await x.payAll(idx, T1 + 10 * MIN).catch((e) => e)).code ?? 'paid', 'paid') // approval is still exact, so payAll's first step is "send": see below
-}).skip
+})
 
 test('states, continued: after a dropped transaction the run is paid on the next try, once', async () => {
   const x = paying()
@@ -700,12 +700,12 @@ test('wallet change: no waiting time; the person and the owner are alerted; the 
   assert.equal(tg.walletChanged(w.db, T0 + 2 * D, w.get(m.id), v.wallet, v.replaced, 9), 2)
   const box = all(w.db, "select member_id, text, link from tg_outbox where kind = 'wallet' order by id")
   assert.deepEqual(box.map((b) => b.member_id), [m.id, w.owner.id])
-  assert.match(box[0].text, /^Your payout wallet is now 0x9965…A4dc \(it was 0x7099…79C8\)\. If you did not do this/)
-  assert.match(box[1].text, /^p0 changed their payout wallet: 0x9965…A4dc \(it was 0x7099…79C8\)\. The next pay run shows it on their line\.$/)
+  assert.match(box[0].text, /^Your payout wallet is now 0x976E…0aa9 \(it was 0x7099…79C8\)\. If you did not do this/)
+  assert.match(box[1].text, /^p0 changed their payout wallet: 0x976E…0aa9 \(it was 0x7099…79C8\)\. The next pay run shows it on their line\.$/)
   assert.equal(box[1].link, `/people/${m.id}`)
   assert.equal(tg.walletChanged(w.db, T0 + 2 * D, w.get(m.id), v.wallet, v.replaced, 9), 0, 'one change, one alert each')
   const [, , ownerText] = pay.walletChangeOwnerMail('boss@x.org', w.get(m.id), v.wallet, v.replaced, 'https://team.gullylabs.xyz')
-  assert.match(ownerText, /New wallet: 0x9965.*\nOld wallet: 0x7099/)
+  assert.match(ownerText, /New wallet: 0x976E.*\nOld wallet: 0x7099/)
   // changed two days ago, in Monday's run all the same (no 48-hour or any other wait), with the flag on the line
   const e = fixed.expected(w.db, NEXT)
   const line = e.lines.find((l) => l.memberId === m.id)
@@ -721,6 +721,60 @@ test('wallet change: no waiting time; the person and the owner are alerted; the 
   run(w.db, "update payouts set status = 'paid', paid_at = ? where batch_id = ?", T1, id)
   fixed.settleBatch(w.db, id)
   assert.equal(fixed.expected(w.db, '2027-01-11').lines.find((l) => l.memberId === m.id).walletChangedAt, null)
+})
+
+test('a payment that lands after its run was rolled counts for those days, and is never paid again', async () => {
+  const w = paying()
+  const id = w.build()
+  await w.step(id, T1)
+  w.base.advance(3)
+  await payrun.check(w.db, T1 + MIN, w.R)
+  // the prompt stays open in the wallet: the portal is told nothing, the owner closes the step
+  const s = await payrun.ask(w.db, T1 + 2 * MIN, w.owner, id, w.R)
+  await payrun.check(w.db, T1 + 4 * MIN, w.R)
+  await payrun.release(w.db, T1 + 6 * MIN, w.owner, s.round.id, w.R)
+  // a week later the run is rolled into the next one, with two weeks for everybody
+  const T2 = T1 + 7 * D
+  const next = w.build(T2, '2027-01-11')
+  assert.deepEqual(w.lines(next).map((l) => l.cents), [20000, 5000, 12000])
+  // now the forgotten prompt is confirmed: week one is paid ($185)
+  w.base.send(s.tx)
+  w.base.advance(3)
+  const e = await payrun.ask(w.db, T2 + MIN, w.owner, next, w.R).catch((x) => x)
+  assert.deepEqual([e.code, /the run says \$200\.00 for 14 days, the plan says \$100\.00 for 7 days/.test(e.message)], ['batch_mismatch', true])
+  assert.deepEqual(w.lines(id).map((l) => l.status), ['paid', 'paid', 'paid'])
+  // built again: one week each, and in total everybody gets exactly two weeks
+  const again = w.build(T2 + 2 * MIN, '2027-01-11')
+  assert.deepEqual(w.lines(again).map((l) => l.cents), [10000, 2500, 6000])
+  await w.payAll(again, T2 + 3 * MIN)
+  assert.deepEqual([w.base.usdcOf(A[0]), w.base.usdcOf(A[1]), w.base.usdcOf(A[2])], [200_000_000n, 50_000_000n, 120_000_000n])
+  // the same amount sent once more by hand for days already paid is the owner's own business, not a second line
+  w.base.send({ from: PAYER, to: BASE_USDC, data: payrun.transferData(A[0], 100_000_000n) })
+  w.base.advance(3)
+  assert.deepEqual(await payrun.catchUp(w.db, T2 + 9 * MIN, w.R, w.base.st.block), [])
+  assert.equal(one(w.db, "select count(*) n from payouts where member_id = ? and status = 'paid'", w.m[0].id).n, 2)
+})
+
+test('a payment made just before the Monday build is read first and not rolled as unpaid', async () => {
+  const w = paying()
+  const id = w.build()
+  w.base.send({ from: PAYER, to: BASE_USDC, data: payrun.transferData(A[0], 100_000_000n) })
+  w.base.advance(3)
+  assert.equal((await payrun.catchUp(w.db, T1 + 7 * D, w.R, w.base.st.block)).length, 1)
+  const next = w.build(T1 + 7 * D, '2027-01-11')
+  assert.deepEqual(w.lines(next).map((l) => l.cents), [10000, 5000, 12000])
+  assert.equal(w.lines(id)[0].status, 'paid')
+})
+
+test('the release opens payouts on the owner\'s word once: the log names nobody as having pressed, and a closed switch stays closed', () => {
+  const w = world()
+  assert.equal(openPayouts(w.db, T0), 'open')
+  assert.equal(openPayouts(w.db, T0), 'already open')
+  const rows = all(w.db, "select action, actor_id, detail from audit where action in ('counsel.cleared','payouts.open') order by id")
+  assert.deepEqual(rows.map((r) => [r.action, r.actor_id]), [['counsel.cleared', null], ['payouts.open', null]])
+  assert.match(rows[0].detail, /Counsel has not signed/)
+  pay.setPayoutsOpen(w.db, T0, w.owner, false)
+  assert.equal(openPayouts(w.db, T0), 'closed by the owner: left closed')
 })
 
 /* ---------------------------------------------------------------- HTTP --- */
@@ -760,7 +814,9 @@ test('HTTP: every pay-run route is the owner\'s and needs the CSRF token; the br
     for (const p of ['/api/payrun', '/api/payrun/1', `/api/people/${m1.id}/fixed`]) assert.equal((await a(p)).status, 403, `member GET ${p}`)
     assert.equal(all(app.db, 'select 1 from fixed_plans').length, 0)
     // the owner: register the paying wallet by signature, set the amounts, people sign wallets, switch on
-    assert.equal((await o('/api/payouts/open', { open: true })).status, 409, 'no paying wallet yet')
+    assert.equal((await o('/api/payouts/open', { open: true })).status, 200)
+    assert.equal((await o('/api/payrun/build', {})).status, 409, 'open, and still nothing can be built without a paying wallet')
+    assert.equal((await o('/api/payouts/open', { open: false })).status, 200)
     const ch = await o.json('/api/payer/challenge', { address: PAYER })
     assert.equal((await o.json('/api/payer', { nonce: ch.nonce, signature: signPersonalForTest(ch.message, PAYER_KEY) })).payer, PAYER)
     assert.equal((await o('/api/settings', { payer_eoa: A[4] })).status, 200)
@@ -774,41 +830,45 @@ test('HTTP: every pay-run route is the owner\'s and needs the CSRF token; the br
     assert.equal((await o('/api/payouts/open', { open: true })).status, 200)
     // the member's home on Wednesday: earned so far, the next payout day and the amount
     clock.t = T0 + 2 * D
-    const home = await a.json('/api/home')
+    const a2 = await as('a@x.org') // a session lasts 12 hours
+    const o2 = await as('owner@gullylabs.xyz')
+    const home = await a2.json('/api/home')
     assert.deepEqual([home.fixed.plan.weeklyCents, home.fixed.earnedCents, home.fixed.nextRunDay, home.fixed.nextCents, home.fixed.waits, home.fixed.payoutsOpen], [10000, 4285, NEXT, 10000, null, true])
-    assert.equal((await o.json('/api/home')).fixed, null)
+    assert.equal((await o2.json('/api/home')).fixed, null)
     // Monday 00:00 Pacific: the run is built by the clock, with the person without a wallet rolled
     clock.t = startOfDay(NEXT) + 30_000
     await app.payrunTick()
-    const view = await o.json('/api/payrun')
+    const a3 = await as('a@x.org')
+    const o3 = await as('owner@gullylabs.xyz')
+    const view = await o3.json('/api/payrun')
     assert.deepEqual([view.run.lines.map((l) => [l.member, l.days, l.cents, l.wallet]), view.run.rolled.map((r) => [r.member, r.reason]), view.run.check.ok], [[['a@x.org', 7, 10000, A[0]]], [['b@x.org', 'No payout wallet yet. It rolls to next Monday.']], true])
     assert.deepEqual([view.chain.ok, view.chain.usdcUnits, view.settings.minUsd, view.settings.capRunUsd], [true, '1000000000', 25, 2000])
     // the browser sends an address and an amount with "ask": they are ignored, the server builds the transaction
-    const ask = await o.json(`/api/payrun/${view.run.id}/ask`, { to: A[4], wallet: A[4], amount: '999999999', units: '999999999', cents: 99999900, from: A[4], lines: [{ wallet: A[4], units: '999999999' }] })
+    const ask = await o3.json(`/api/payrun/${view.run.id}/ask`, { to: A[4], wallet: A[4], amount: '999999999', units: '999999999', cents: 99999900, from: A[4], lines: [{ wallet: A[4], units: '999999999' }] })
     assert.deepEqual([ask.tx.from, ask.tx.to, ask.tx.data], [PAYER, BASE_USDC, payrun.approveData(DISPERSE, 100_000_000n)])
     const h1 = base.send(ask.tx)
-    assert.equal((await o(`/api/payrun/rounds/${ask.round.id}/sent`, { token: 'x'.repeat(36), txHash: h1 })).status, 403)
-    assert.equal((await o(`/api/payrun/rounds/${ask.round.id}/sent`, { token: ask.round.token, txHash: h1 })).status, 200)
+    assert.equal((await o3(`/api/payrun/rounds/${ask.round.id}/sent`, { token: 'x'.repeat(36), txHash: h1 })).status, 403)
+    assert.equal((await o3(`/api/payrun/rounds/${ask.round.id}/sent`, { token: ask.round.token, txHash: h1 })).status, 200)
     base.advance(3)
-    assert.equal((await o.json('/api/payrun/check', {})).round.state, 'done')
-    const ask2 = await o.json(`/api/payrun/${view.run.id}/ask`, { wallet: A[4], units: '1' })
+    assert.equal((await o3.json('/api/payrun/check', {})).round.state, 'done')
+    const ask2 = await o3.json(`/api/payrun/${view.run.id}/ask`, { wallet: A[4], units: '1' })
     assert.equal(ask2.tx.data, payrun.disperseData(BASE_USDC, [A[0]], ['100000000']))
     const h2 = base.send(ask2.tx)
-    await o(`/api/payrun/rounds/${ask2.round.id}/sent`, { token: ask2.round.token, txHash: h2 })
-    assert.equal((await o(`/api/payrun/rounds/${ask2.round.id}/sent`, { token: ask2.round.token, txHash: h2 })).status, 200, 'the same answer replayed')
+    await o3(`/api/payrun/rounds/${ask2.round.id}/sent`, { token: ask2.round.token, txHash: h2 })
+    assert.equal((await o3(`/api/payrun/rounds/${ask2.round.id}/sent`, { token: ask2.round.token, txHash: h2 })).status, 200, 'the same answer replayed')
     base.advance(3)
-    assert.equal((await o.json('/api/payrun/check', {})).round.state, 'done')
+    assert.equal((await o3.json('/api/payrun/check', {})).round.state, 'done')
     assert.equal(base.usdcOf(A[0]), 100_000_000n)
     assert.equal(base.usdcOf(A[4]), 0n)
-    const after = await o.json(`/api/payrun/${view.run.id}`)
+    const after = await o3.json(`/api/payrun/${view.run.id}`)
     assert.deepEqual([after.run.status, after.run.lines[0].status, after.run.lines[0].txHash], ['paid', 'paid', h2])
-    assert.equal((await o(`/api/payrun/${view.run.id}/ask`, {})).status, 409)
+    assert.equal((await o3(`/api/payrun/${view.run.id}/ask`, {})).status, 409)
     // the member sees the payment with its transaction
-    const mine = await a.json('/api/me/pay')
+    const mine = await a3.json('/api/me/pay')
     assert.deepEqual(mine.payouts.map((p) => [p.status, p.txHash, p.cents]), [['paid', h2, 10000]])
     assert.equal(mine.fixed.paidCents, 10000)
     // the Safe runs list does not mix the Monday runs in
-    assert.deepEqual((await o.json('/api/runs')).runs, [])
+    assert.deepEqual((await o3.json('/api/runs')).runs, [])
   } finally {
     await new Promise((r) => app.server.close(r))
   }

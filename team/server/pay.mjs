@@ -10,8 +10,8 @@
 //            the Gully Labs marketing Safe on Base (USDC transfers, batched by the Safe app), a plain-words summary.
 //   ledger   every USDC transfer out of the marketing Safe is read from Base and matched to a run line; a transfer that
 //            matches nothing is flagged, never hidden. A month reconciles when the ledger equals the chain.
-//   switch   payouts open once the owner's own paying wallet is registered by its signature (owner 2026-12-28: no Safe,
-//            no points rate and no counsel step for team pay; he cleared counsel's gate himself that day). Fixed weekly
+//   switch   on or off, by the owner (2026-12-28: no Safe, no points rate and no counsel step for team pay; he cleared
+//            counsel's gate himself that day). Nothing can be paid before he registers the wallet he pays from. Fixed weekly
 //            pay and the Monday run from that wallet live in fixedpay.mjs and payrun.mjs. The Safe runs below still
 //            work for whoever is paid through the Marketing Safe, and still need that Safe to be set.
 import crypto from 'node:crypto'
@@ -97,21 +97,21 @@ export function setMonthlyPay(db, now, actor, memberId, usd) {
 // first time payouts are opened under this rule, with these words.
 export const COUNSEL_CLEARED = Object.freeze({ on: '2026-12-28', by: 'owner', words: 'approved, turn it on' })
 /**
- * Closing is always allowed. Opening needs one thing: the owner's own paying wallet, registered by its signature
- * (payrun.mjs setPayer). Nothing about a Safe, a points rate or counsel (owner 2026-12-28). The wallet's balance is
- * never a condition: the pay run says what it must hold.
+ * The owner opens and closes payouts. Open means the Monday run may be built; it still needs the paying wallet he
+ * registers with its own signature (payrun.mjs setPayer), so an open switch alone never pays anything. Nothing about
+ * a Safe, a points rate or counsel (owner 2026-12-28). `actor` null = a release acting on the owner's word
+ * (open-payouts.mjs): the audit log then says so instead of naming him as the one who pressed.
  */
 export function setPayoutsOpen(db, now, actor, open) {
-  needOwner(actor)
+  if (actor !== null) needOwner(actor)
   const s = getSettings(db)
-  if (open && !ADDR.test(String(s.payer_eoa ?? ''))) fail(409, 'no_payer', 'Register the wallet you pay from first: connect it on the pay run page and sign once.')
   return tx(db, () => {
     run(db, "insert into settings (key, value) values ('payouts_open', ?) on conflict(key) do update set value = excluded.value", open ? '1' : '0')
     if (open && !one(db, "select 1 from audit where action = 'counsel.cleared'")) {
-      run(db, "insert into settings (key, value) values ('terms_counsel_ok', '1') on conflict(key) do update set value = excluded.value")
-      audit(db, now, actor.id, 'counsel.cleared', null, { ...COUNSEL_CLEARED, note: "The owner cleared counsel's gate for team pay himself on 2026-12-28." })
+      // terms_counsel_ok stays as it is: counsel did not sign anything, the owner decided
+      audit(db, now, actor?.id ?? null, 'counsel.cleared', null, { ...COUNSEL_CLEARED, note: "The owner cleared counsel's gate for team pay himself. Counsel has not signed." })
     }
-    audit(db, now, actor.id, open ? 'payouts.open' : 'payouts.close', null, { payer: s.payer_eoa || null })
+    audit(db, now, actor?.id ?? null, open ? 'payouts.open' : 'payouts.close', null, { payer: s.payer_eoa || null, ...(actor ? {} : { by: "a release, on the owner's word of 2026-12-28" }) })
     return getSettings(db)
   })
 }

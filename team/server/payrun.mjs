@@ -52,6 +52,7 @@ const word = (v) => (typeof v === 'bigint' ? v.toString(16) : lc(v).replace(/^0x
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex')
 const money = (cents) => `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const centsOf = (units) => Number(BigInt(units) / 10_000n)
+const centsUp = (units) => Number((BigInt(units) + 9_999n) / 10_000n) // what must be added is never said a cent short
 
 /* ------------------------------------------------------------- calldata --- */
 
@@ -176,7 +177,10 @@ const setCursor = (db, key, v) => run(db, 'insert into alert_cursors (key, value
 /**
  * Marks lines paid from USDC Transfer logs out of the paying wallet. One log pays one line, once: the oldest waiting
  * line of a Monday run built for that payer, to that wallet, for exactly that amount, built at or before the log's
- * block. A log that matches nothing is the owner's own business and is left alone. `times` = block -> ms.
+ * block. When no waiting line fits, a line that was taken out of its run (rolled or left out) is looked at too: money
+ * that reached the person for days nobody has paid yet counts for those days, so they are never paid a second time.
+ * The run built since then no longer equals the plans and asks to be built again (verifyRun).
+ * A log that matches nothing is the owner's own business and is left alone. `times` = block -> ms.
  * -> [paid payout ids]
  */
 export function settleLogs(db, now, payer, transfers, times) {
@@ -185,11 +189,13 @@ export function settleLogs(db, now, payer, transfers, times) {
     for (const t of [...transfers].sort((a, b) => a.block - b.block || a.logIndex - b.logIndex)) {
       if (lc(t.from) !== lc(payer)) continue
       if (one(db, 'select 1 from chain_transfers where tx_hash = ? and log_index = ?', t.txHash, t.logIndex)) continue
-      const line = one(db, "select p.id, p.batch_id, p.member_id, p.cents from payouts p join batches b on b.id = p.batch_id where b.payer_kind = 'eoa' and lower(b.safe) = ? and p.status = 'ready' and p.basis = ? and lower(p.wallet) = ? and p.units = ? and coalesce(b.from_block, 0) <= ? order by b.id, p.id limit 1", lc(payer), fixed.BASIS, lc(t.to), String(t.units), t.block)
+      const late = () =>
+        one(db, "select p.id, p.batch_id, p.member_id, p.cents from payouts p join batches b on b.id = p.batch_id where b.payer_kind = 'eoa' and lower(b.safe) = ? and p.status = 'cancelled' and p.basis = ? and lower(p.wallet) = ? and p.units = ? and coalesce(b.from_block, 0) <= ? and not exists (select 1 from payouts q where q.member_id = p.member_id and q.basis = p.basis and q.status = 'paid' and q.to_day >= p.from_day) order by b.id desc, p.id desc limit 1", lc(payer), fixed.BASIS, lc(t.to), String(t.units), t.block)
+      const line = one(db, "select p.id, p.batch_id, p.member_id, p.cents from payouts p join batches b on b.id = p.batch_id where b.payer_kind = 'eoa' and lower(b.safe) = ? and p.status = 'ready' and p.basis = ? and lower(p.wallet) = ? and p.units = ? and coalesce(b.from_block, 0) <= ? order by b.id, p.id limit 1", lc(payer), fixed.BASIS, lc(t.to), String(t.units), t.block) ?? late()
       if (!line) continue
       const ts = times.get(t.block) ?? now
       run(db, 'insert into chain_transfers (tx_hash, log_index, block, ts, from_addr, to_addr, units, payout_id) values (?,?,?,?,?,?,?,?)', t.txHash, t.logIndex, t.block, ts, lc(payer), lc(t.to), String(t.units), line.id)
-      run(db, "update payouts set status = 'paid', tx_hash = ?, paid_at = ? where id = ? and status = 'ready'", t.txHash, ts, line.id)
+      run(db, "update payouts set status = 'paid', tx_hash = ?, paid_at = ? where id = ? and status in ('ready','cancelled')", t.txHash, ts, line.id)
       run(db, 'update batches set safe_tx_hash = coalesce(safe_tx_hash, ?) where id = ?', t.txHash, line.batch_id)
       fixed.settleBatch(db, line.batch_id)
       audit(db, now, null, 'payout.paid', line.id, { tx: t.txHash, via: 'own wallet, read on Base' })
@@ -204,13 +210,21 @@ export function settleLogs(db, now, payer, transfers, times) {
 async function sync(db, now, b, R, head, fromBlock = null) {
   const key = `payrun_scan_${b.id}`
   const to = head - CONFIRMATIONS
-  const from = fromBlock ?? Math.max(Number(b.from_block), cursorOf(db, key) - 20)
+  // a little before the run was built, so a payment of an older run that landed in between is seen
+  const from = fromBlock ?? Math.max(Number(b.from_block) - 60, cursorOf(db, key) - 20)
   if (to < from) return []
   const logs = (await R.payerLogs(b.safe, from, to)).map(usdcTransfer).filter(Boolean)
   const times = new Map()
   for (const t of logs) if (!times.has(t.block)) times.set(t.block, await R.blockTime(t.block))
   const paid = settleLogs(db, now, b.safe, logs, times)
   if (fromBlock == null) setCursor(db, key, to)
+  return paid
+}
+
+/** Before a run is built: every open run is read on Base first, so what was already paid is never rolled as unpaid. */
+export async function catchUp(db, now, R, head) {
+  const paid = []
+  for (const b of all(db, "select * from batches where payer_kind = 'eoa' and status in ('ready','partial') order by id")) paid.push(...(await sync(db, now, b, R, head)))
   return paid
 }
 
@@ -253,6 +267,8 @@ export async function ask(db, now, actor, batchId, R) {
     const usdc = await R.usdcOk()
     if (!usdc.ok) fail(409, 'usdc_check', 'The USDC contract on Base did not answer as USDC with 6 decimals. Nothing was asked of your wallet.')
     paidIds = await sync(db, now, b, R, head)
+    const again = fixed.verifyRun(db, b.id) // a payment just found may have changed what is owed
+    if (!again.ok) fail(409, 'batch_mismatch', again.problems[0])
     acct = await R.account(payer)
   } catch (e) {
     if (e.status) throw e
@@ -264,7 +280,7 @@ export async function ask(db, now, actor, batchId, R) {
   let step, data, review
   try {
     if (lines.length) {
-      if (acct.usdc < total) fail(409, 'short_usdc', `Your wallet holds ${money(centsOf(acct.usdc))} in USDC on Base and this run needs ${money(centsOf(total))}. Add ${money(centsOf(total - acct.usdc))} first.`)
+      if (acct.usdc < total) fail(409, 'short_usdc', `Your wallet holds ${money(centsOf(acct.usdc))} in USDC on Base and this run needs ${money(centsOf(total))}. Add ${money(centsUp(total - acct.usdc))} first.`)
       if (!(await R.disperseOk())) fail(409, 'contract_check', 'The pay contract on Base is not the code this portal checked. Nothing was asked of your wallet.')
       // each line by itself first, so a wallet Base refuses (a blocked address) is named before any prompt
       const bad = []
@@ -475,5 +491,6 @@ export async function view(db, now, actor, R, { runId = null } = {}) {
     contract: DISPERSE,
     history,
     series,
+    people: fixed.plansList(db, actor),
   }
 }

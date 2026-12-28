@@ -27,7 +27,7 @@ const TRUE = '0x' + '1'.padStart(64, '0')
 class Revert extends Error {}
 
 export function fakeBase({ block = 40_000_000, time = Date.parse('2027-01-04T08:00:00Z') } = {}) {
-  const st = { block, block0: block, time0: time, chainId: 8453, down: false, usdc: new Map(), eth: new Map(), allow: new Map(), nonce: new Map(), txs: new Map(), pending: [], logs: [], blocked: new Set(), disperseCode: REC.disperse.code, calls: [] }
+  const st = { block, block0: block, time0: time, chainId: 8453, down: false, usdc: new Map(), eth: new Map(), allow: new Map(), nonce: new Map(), txs: new Map(), pending: [], logs: [], blocked: new Set(), sent: 0, disperseCode: REC.disperse.code, calls: [] }
   const bal = (m, a) => m.get(lc(a)) ?? 0n
   const tsOf = (b) => Math.floor(st.time0 / 1000) + (b - st.block0) * 2
   /** Runs one call. dry = no state change. Throws Revert when the contract would. -> { out, logs } */
@@ -108,7 +108,7 @@ export function fakeBase({ block = 40_000_000, time = Date.parse('2027-01-04T08:
     /** What a wallet does with a transaction request. mine: false leaves it waiting. -> the hash */
     send({ from, to, data = '0x' }, { mine = true, nonce = null } = {}) {
       const n = nonce ?? (st.nonce.get(lc(from)) ?? 0) + pendingOf(from)
-      const h = '0x' + crypto.createHash('sha256').update(JSON.stringify([lc(from), lc(to), lc(data), n, st.txs.size])).digest('hex')
+      const h = '0x' + crypto.createHash('sha256').update(JSON.stringify([lc(from), lc(to), lc(data), n, ++st.sent])).digest('hex')
       st.txs.set(h, { hash: h, from: lc(from), to: lc(to), input: lc(data), data: lc(data), nonce: n, blockNumber: null, receipt: null })
       st.pending.push(h)
       if (mine) mineTx(h)
