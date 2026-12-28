@@ -5,6 +5,7 @@ import uPlot from '/vendor/uplot/uPlot.esm.js'
 import { toast, cheer, lit, mark3d, gi } from '/kit.js'
 import * as chat from '/chat.js'
 import * as payui from '/pay.js'
+import * as referui from '/refer.js'
 import { ICONS as BRANDS } from '/vendor/signin-icons/signin-icons.js'
 
 /* ------------------------------------------------------------------ basics */
@@ -93,7 +94,7 @@ document.addEventListener('click', (e) => {
 const NAV = [
   ['Work', [['home', '/', 'Today', 'house'], ['tasks', '/tasks', 'Tasks', 'circle-check'], ['listings', '/listings', 'Listings', 'globe'], ['posts', '/posts', 'Forum posts', 'message-circle'], ['share', '/share', 'Share kit', 'share-2'], ['seo', '/seo', 'SEO', 'search']]],
   ['Team', [['messages', '/messages', 'Messages', 'messages-square'], ['announcements', '/announcements', 'Announcements', 'megaphone'], ['group', '/group', 'Team group', 'send'], ['ask', '/ask', 'Questions', 'circle-help'], ['learn', '/learn', 'Learn', 'graduation-cap'], ['week', '/week', 'Weekly', 'chart-bar'], ['brand', '/brand', 'Brand library', 'package']]],
-  ['Pay', [['points', '/points', 'Points and pay', 'coins'], ['claims', '/claims', 'Claim payouts', 'gift'], ['pay', '/pay', 'Pay settings', 'sliders-horizontal']]],
+  ['Pay', [['points', '/points', 'Points and pay', 'coins'], ['refer', '/refer', 'Referrals', 'users'], ['claims', '/claims', 'Claim payouts', 'gift'], ['pay', '/pay', 'Pay settings', 'sliders-horizontal']]],
   ['Admin', [['people', '/people', 'People', 'users'], ['applications', '/applications', 'Applications', 'badge-check'], ['routines', '/routines', 'Routines', 'calendar'], ['payouts', '/payouts', 'Pay runs', 'wallet'], ['accounting', '/accounting', 'Accounting', 'receipt'], ['settings', '/settings', 'Settings', 'settings'], ['audit', '/audit', 'Audit log', 'shield-check']]],
   ['Help', [['terms', '/terms', 'Ambassador terms', 'book-open'], ['help', 'mailto:team@gullylabs.xyz', 'Help', 'mail']]],
 ]
@@ -1816,7 +1817,7 @@ const SOON_WHY = 'Payouts open once the marketing Safe is live on Base and couns
 const priceUsd = (e8) => `$${(Number(e8) / 1e8).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const sendAmount = (l) => (!l.symbol || l.symbol === 'USDC' ? `<span class="mono">${usd(l.cents)}</span> <span class="muted">USDC</span>` : `<span class="mono">${esc(l.amount)}</span> ${esc(l.symbol)}<small class="muted" style="display:block;white-space:nowrap">${priceUsd(l.priceE8)} a coin, ${esc(l.priceSource)}, ${fmtTime(l.priceAt)}</small>`)
 const txLink = (h) => (h ? `<a class="mono" href="https://basescan.org/tx/${esc(h)}" target="_blank" rel="noopener noreferrer">${short(h)}${ic('external-link')}</a>` : '')
-const payRows = (list) => list.map((r) => `<tr><td>${r.basis === 'weekly_fixed' ? `${fmtDay(xOf(r.fromDay) * 1000)} to ${fmtDay(xOf(r.toDay) * 1000)}` : esc(r.month ?? '')}</td><td>${r.basis === 'weekly_fixed' ? `Weekly pay, ${r.days} ${r.days === 1 ? 'day' : 'days'}` : r.kind === 'fixed' ? 'Monthly pay' : `${r.points} points`}</td><td class="num">${usd(r.cents)}${r.symbol && r.symbol !== 'USDC' ? `<small class="muted" style="display:block">${esc(r.amount)} ${esc(r.symbol)}</small>` : ''}</td><td>${chip(r.status === 'ready' ? 'sent' : r.status, r.status === 'ready' ? (r.basis === 'weekly_fixed' ? 'In the Monday run' : 'In this month’s run') : undefined)}</td><td>${txLink(r.txHash)}</td></tr>`)
+const payRows = (list) => list.map((r) => `<tr><td>${r.basis === 'weekly_fixed' ? `${fmtDay(xOf(r.fromDay) * 1000)} to ${fmtDay(xOf(r.toDay) * 1000)}` : esc(r.month ?? '')}</td><td>${r.basis === 'weekly_fixed' ? `Weekly pay, ${r.days} ${r.days === 1 ? 'day' : 'days'}` : r.basis === 'referral' ? 'Referral rewards' : r.kind === 'fixed' ? 'Monthly pay' : `${r.points} points`}</td><td class="num">${usd(r.cents)}${r.symbol && r.symbol !== 'USDC' ? `<small class="muted" style="display:block">${esc(r.amount)} ${esc(r.symbol)}</small>` : ''}</td><td>${chip(r.status === 'ready' ? 'sent' : r.status, r.status === 'ready' ? (r.basis === 'weekly_fixed' ? 'In the Monday run' : 'In this month’s run') : undefined)}</td><td>${txLink(r.txHash)}</td></tr>`)
 const payTable = (rows) => (rows.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>For</th><th class="num">Amount</th><th>Status</th><th>Transaction</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('No payouts yet. Paid lines show here with their Base transaction.'))
 const walletChip = (w) => (!w.wallet ? `<span class="chip warn">${ic('wallet')}No payout wallet</span>` : `<span class="chip good">${ic('badge-check')}Signed, ${short(w.wallet)}</span>`)
 // Payout wallet card (Command Center wallet-card anatomy): Base mark and name, the address, its proof state, one action.
@@ -2621,7 +2622,7 @@ document.addEventListener('keydown', (e) => {
   const i = rows.indexOf(document.activeElement)
   rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === 'j' ? 1 : -1)))].focus()
 })
-const PAGES = { '': ['home', pageHome], messages: ['messages', chat.pageMessages], announcements: ['announcements', chat.pageNews], group: ['group', pageGroup], ask: ['ask', pageAsk], learn: ['learn', pageLearn], tasks: ['tasks', pageTasks], listings: ['listings', pageListings], posts: ['posts', pagePosts], share: ['share', pageShare], brand: ['brand', pageBrand], week: ['week', pageWeek], pay: ['pay', pagePay], points: ['points', pagePoints], claims: ['claims', pageClaims], seo: ['seo', pageSeo], people: ['people', pagePeople], applications: ['applications', pageApplications], routines: ['routines', pageRoutines], me: ['me', pageMe], payouts: ['payouts', pagePayouts], accounting: ['accounting', pageAccounting], settings: ['settings', pageSettings], audit: ['audit', pageAudit], terms: ['home', pageTerms] }
+const PAGES = { '': ['home', pageHome], messages: ['messages', chat.pageMessages], announcements: ['announcements', chat.pageNews], group: ['group', pageGroup], ask: ['ask', pageAsk], learn: ['learn', pageLearn], tasks: ['tasks', pageTasks], listings: ['listings', pageListings], posts: ['posts', pagePosts], share: ['share', pageShare], brand: ['brand', pageBrand], week: ['week', pageWeek], pay: ['pay', pagePay], points: ['points', pagePoints], claims: ['claims', pageClaims], refer: ['refer', referui.pageRefer], seo: ['seo', pageSeo], people: ['people', pagePeople], applications: ['applications', pageApplications], routines: ['routines', pageRoutines], me: ['me', pageMe], payouts: ['payouts', pagePayouts], accounting: ['accounting', pageAccounting], settings: ['settings', pageSettings], audit: ['audit', pageAudit], terms: ['home', pageTerms] }
 let renderSeq = 0
 async function render() {
   const seq = ++renderSeq
@@ -2651,6 +2652,7 @@ async function render() {
 }
 
 payui.setup({ esc, ic, api, act, toast, cheer, $, $$, usd, short, fmtDay, fmtTime, head, tile, chart, empty, body12, moreBtn, dialog, closeDialog, formData, txLink, avatar, ring, payTabs, go: (p) => go(p), render: () => render() })
+referui.setup({ esc, ic, api, act, $, usd, fmtDay, head, tile, chart, empty, moreBtn, copyBtn, formData, productName: (id) => product(id)?.name ?? id, render: () => render() })
 chat.setup({ state, esc, ic, gi, api, act, toast, $, $$, laDay, ago, fmtTime, avatar, ROLE, head, empty, moreBtn, dialog, go: (p) => go(p), render: () => render(), openTask: (id) => openTask(id) })
 async function boot() {
   if (location.pathname === '/signin') return
