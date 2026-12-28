@@ -29,7 +29,7 @@ import crypto from 'node:crypto'
 export const TEAM_UPDATES = Object.freeze(['chat_join_request', 'chat_member', 'my_chat_member'])
 export const TEAM_COMMANDS = Object.freeze(['teamgroup', 'today', 'portal'])
 export const MEMBER_COMMANDS = Object.freeze(['tasks', 'proof', 'pay', 'points', 'invite', 'teamhelp', 'tutorial', 'links', 'portal', 'apply', 'team'])
-const START = '(?:portal|apply|ok-[A-Za-z0-9_-]{43}|tm-[a-z]+(?:-\\d{1,12})?)'
+const START = '(?:portal|apply|ref-[a-z0-9]{4,16}|ok-[A-Za-z0-9_-]{43}|tm-[a-z]+(?:-\\d{1,12})?)'
 /** A start parameter that belongs to the team portal. */
 export const isTeamStart = (p) => new RegExp(`^${START}$`, 'i').test(String(p ?? ''))
 /** Buttons of the team's screens carry this in front; the hub never uses it. */

@@ -132,6 +132,9 @@ async function team() {
     }
     assert.ok(seen.size > 6, `walked ${seen.size}`)
   }
+  // the invite card while referral rewards are open (team/server/referrals.mjs)
+  core.saveSettings(db, NOW, owner, { ref_teammate_usd: 25, ref_teammate_tasks: 3, ref_teammate_days: 14, ref_cap_month_usd: 500 })
+  out.push(msg('private', 'team:on:invite-open', tgbot.screen(db, NOW, me(), 'invite', {})))
   for (const c of [...tggroup.TEAM_COMMANDS.filter((x) => x !== 'teamgroup'), 'tasks', 'proof', 'pay', 'points', 'invite', 'tutorial', 'links', 'menu', 'start', 'help', 'products', 'status', 'apply', 'team', 'gap', 'gap NVDA']) for (const on of [true, false]) out.push(msg('group', `team:group:${c}:${on}`, tgbot.groupCard(`/${c}`, on)))
   out.push(msg('group', 'team:pinned', tggroup.CARD))
   out.push(msg('group', 'team:post', { text: `New task: ${'A long title '.repeat(9)}`, keyboard: [[{ text: 'Take it', url: 'https://t.me/x' }]] }))

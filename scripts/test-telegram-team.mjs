@@ -55,7 +55,7 @@ test('only join requests, member changes and the three group commands are handed
   // every start parameter the portal makes is one the hub hands over, and the portal knows each of them
   const code = 'aB3_-'.repeat(8) + 'xyz'
   assert.ok(GO_TOKEN.test(code) && Buffer.byteLength(START + code) <= 64)
-  for (const p of ['portal', 'apply', `${START}${code}`, 'tm-first', 'tm-tasks', 'tm-open', 'tm-pay', 'tm-help', 'tm-proof', 'tm-invite', 'tm-tutorial', 'tm-links', 'tm-take-12']) {
+  for (const p of ['portal', 'apply', `${START}${code}`, 'tm-first', 'tm-tasks', 'tm-open', 'tm-pay', 'tm-help', 'tm-proof', 'tm-invite', 'tm-tutorial', 'tm-links', 'tm-take-12', 'ref-ab12cd']) {
     assert.equal(isTeamUpdate(priv(`/start ${p}`)), true, p)
     assert.equal(isTeamStart(p), true, p)
     assert.ok(bot.startRoute(p), `${p} opens a screen`)

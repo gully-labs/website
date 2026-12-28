@@ -31,6 +31,7 @@ import { assignTask, audit, Fail, getTask, listTasks } from './core.mjs'
 import { getSettings, one, run } from './db.mjs'
 import { myPay } from './fixedpay.mjs'
 import { finish, make, START } from './golink.mjs'
+import { linkCode, openState as referOpen } from './referrals.mjs'
 import { labsLinks } from './registry.mjs'
 import { mondayOf } from './time.mjs'
 
@@ -86,6 +87,8 @@ export const firstDay = (db, me) => [
 ]
 /** "?start=tm-tasks" -> the screen it opens, or null. Buttons in a group can only be links, so they carry these. */
 export const startRoute = (p) => {
+  const r = /^ref-([a-z0-9]{4,16})$/.exec(p ?? '')
+  if (r) return `ref:${r[1]}`
   const m = /^tm-(first|tasks|open|pay|help|proof|invite|tutorial|links)$|^tm-take-(\d{1,12})$/.exec(p ?? '')
   return !m ? (p === 'portal' ? 'home' : p === 'apply' ? 'join' : new RegExp(`^${START}[A-Za-z0-9_-]{43}$`).test(p ?? '') ? `ok:${p.slice(START.length)}` : null) : m[2] ? `take:${m[2]}` : { first: 'fd', tasks: 'mine:1', open: 'open:1', pay: 'pay', help: 'help', proof: 'proof:1', invite: 'invite', tutorial: 'tut:1', links: 'links' }[m[1]]
 }
@@ -248,8 +251,11 @@ export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz'
       ][n - 1]
       return view(`<b>${title}</b>\nStep ${n} of 5.${s[n - 1] ? ' Done.' : ''}\n${text}`, [[...(act ? [act] : []), n < 5 ? b('Next', `fd:${n + 1}`) : b('Got it', 'fdok')], stepNav(n > 1 ? `fd:${n - 1}` : 'home')], n === 5 ? 'tutorial-4' : `tutorial-${Math.max(1, n - 1)}`)
     }
-    case 'invite':
+    case 'invite': {
+      const o = referOpen(db)
+      if (o.teammate) return view(`<b>Bring in a teammate</b>\n${usd(o.terms.teammateCents)} when they are approved, stay ${n1(o.terms.days, 'day', 'days')} and have ${n1(o.terms.tasks, 'approved task', 'approved tasks')}.\n<code>https://t.me/GullyLabsBot?start=ref-${me.ref_code}</code>`, [[app('My referrals', '/refer'), app('Product links', '/share')], nav('home')])
       return view('<b>Share</b>\nYour own links to each product are in the portal.\nInviting teammates for a reward is not open.', [[app('My links', '/share')], nav('home')])
+    }
     default: {
       let line
       try {
@@ -423,6 +429,11 @@ export async function handle(db, now, call, w, opt = {}) {
     if (!w.cb) return null
     await call('answerCallbackQuery', { callback_query_id: w.cb.id })
     return closeCard(call, w.chat, w.cb.message)
+  }
+  // a teammate's link: the first one counts, as in a browser; then the same Apply as for everybody
+  if (name === 'ref') {
+    if (!me && linkCode(db, arg)) apply.noteRef(db, now, w.user.id, arg)
+    return handle(db, now, call, { ...w, route: 'join' }, opt)
   }
   if (name === 'ok') return comeBack(db, now, call, w, arg, opt)
   if ((name === 'join' || name === 'ap') && !me) {

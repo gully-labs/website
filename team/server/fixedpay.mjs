@@ -17,9 +17,13 @@ import { audit, fail, needOwner, weekOf } from './core.mjs'
 import { all, getSettings, one, run, tx } from './db.mjs'
 import { BASE_USDC, usdcUnits } from './chain.mjs'
 import { addDays, laDay, mondayOf, startOfDay, weekday } from './time.mjs'
+import * as refs from './referrals.mjs'
 
 export const PAYOUTS = ['weekly', 'monthly']
 export const BASIS = 'weekly_fixed'
+/** The second kind of line in a Monday run: referral rewards (referrals.mjs), apart from weekly pay. */
+export const REFERRAL = 'referral'
+export const LINES = [BASIS, REFERRAL]
 const ADDR = /^0x[0-9a-fA-F]{40}$/
 const lc = (a) => String(a ?? '').toLowerCase()
 const money = (cents) => `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -151,6 +155,8 @@ export function unpaid(db, m, vs, throughDay, { ignoreBatch = null } = {}) {
   return { fromDay: start, toDay: throughDay, days, cents }
 }
 
+const NO_WALLET = 'No payout wallet yet. It rolls to next Monday.'
+const under = (minCents) => `Under the ${money(minCents)} minimum. It rolls to next Monday.`
 const firstMondayRun = (cutDay) => Number(cutDay.slice(8)) <= 7
 /** The next first Monday of a month after `cutDay`. */
 export function nextMonthlyRun(cutDay) {
@@ -180,21 +186,33 @@ export function expected(db, cutDay, { ignoreBatch = null } = {}) {
   const through = addDays(cutDay, -1)
   const lines = []
   const rolled = []
-  const members = all(db, "select m.* from members m where m.role != 'owner' and exists (select 1 from fixed_plans f where f.member_id = m.id) order by lower(coalesce(nullif(m.name, ''), m.email)), m.id")
+  const members = all(db, "select m.* from members m where m.role != 'owner' and (exists (select 1 from fixed_plans f where f.member_id = m.id) or exists (select 1 from ref_rewards w where w.referrer_id = m.id and w.state = 'earned' and w.cents > 0)) order by lower(coalesce(nullif(m.name, ''), m.email)), m.id")
   for (const m of members) {
     const vs = versionsOf(db, m.id)
-    const cur = planOn(vs, through) ?? vs.at(-1)
-    const who = { memberId: m.id, member: m.name || m.email, role: m.role }
+    const cur = planOn(vs, through) ?? vs.at(-1) ?? null
+    const who = { memberId: m.id, member: m.name || m.email, role: m.role, basis: BASIS }
+    // referral rewards: a line of their own. The minimum looks at everything the person is due together.
+    const ref = refs.payable(db, m.id, startOfDay(cutDay), { ignoreBatch })
+    const signed = m.payout_wallet && ADDR.test(m.payout_wallet)
+    const refLine = (reason) => {
+      if (!ref.cents) return
+      if (reason) rolled.push({ ...who, basis: REFERRAL, cents: ref.cents, reason })
+      else lines.push({ ...who, basis: REFERRAL, cents: ref.cents, units: usdcUnits(ref.cents).toString(), days: 0, fromDay: null, toDay: null, wallet: m.payout_wallet, walletChangedAt: walletChangedAt(db, m), rewardIds: ref.ids })
+    }
     const u = unpaid(db, m, vs, through, { ignoreBatch })
     if (!u || u.cents === 0) {
       // someone with a plan that is still running is shown with the reason; a plan that ended and is fully paid is not
-      if (m.status === 'active' && (!cur.end_day || cur.end_day >= addDays(cutDay, -7))) rolled.push({ ...who, cents: 0, reason: cur.paused ? 'Paused. Nothing earned in these days.' : cur.start_day > through ? `Starts on ${cur.start_day}.` : 'Nothing earned in these days.' })
+      if (cur && m.status === 'active' && (!cur.end_day || cur.end_day >= addDays(cutDay, -7))) rolled.push({ ...who, cents: 0, reason: cur.paused ? 'Paused. Nothing earned in these days.' : cur.start_day > through ? `Starts on ${cur.start_day}.` : 'Nothing earned in these days.' })
+      refLine(!signed ? NO_WALLET : ref.cents < minCents ? under(minCents) : null)
       continue
     }
-    if (cur.payout === 'monthly' && !firstMondayRun(cutDay)) rolled.push({ ...who, cents: u.cents, reason: `Paid monthly. Next in the run of ${nextMonthlyRun(cutDay)}.` })
-    else if (!m.payout_wallet || !ADDR.test(m.payout_wallet)) rolled.push({ ...who, cents: u.cents, reason: 'No payout wallet yet. It rolls to next Monday.' })
-    else if (u.cents < minCents) rolled.push({ ...who, cents: u.cents, reason: `Under the ${money(minCents)} minimum. It rolls to next Monday.` })
+    const later = cur.payout === 'monthly' && !firstMondayRun(cutDay)
+    const due = (later ? 0 : u.cents) + ref.cents
+    if (later) rolled.push({ ...who, cents: u.cents, reason: `Paid monthly. Next in the run of ${nextMonthlyRun(cutDay)}.` })
+    else if (!signed) rolled.push({ ...who, cents: u.cents, reason: NO_WALLET })
+    else if (due < minCents) rolled.push({ ...who, cents: u.cents, reason: under(minCents) })
     else lines.push({ ...who, cents: u.cents, units: usdcUnits(u.cents).toString(), days: u.days, fromDay: u.fromDay, toDay: u.toDay, wallet: m.payout_wallet, walletChangedAt: walletChangedAt(db, m), weeklyCents: cur.weekly_cents, payout: cur.payout })
+    refLine(!signed ? NO_WALLET : due < minCents ? under(minCents) : null)
   }
   return { cutDay, week: weekOf(startOfDay(through) + 12 * 3_600_000).key, lines, rolled, totalCents: lines.reduce((a, l) => a + l.cents, 0) }
 }
@@ -233,8 +251,9 @@ export function buildRun(db, now, { cutDay, fromBlock, ownerId, auto = false }) 
     if (!e.lines.length) fail(409, 'empty', 'Nobody is due in this run.')
     const bid = Number(run(db, "insert into batches (month, created_at, created_by, status, total_cents, safe, file_json, payer_kind, from_block, cut_day, rolled_json) values (?,?,?,'ready',?,?,'','eoa',?,?,?)", e.week, now, ownerId, e.totalCents, s.payer_eoa, fromBlock, cutDay, JSON.stringify(e.rolled)).lastInsertRowid)
     for (const l of e.lines) {
-      run(db, "insert into payouts (member_id, batch_id, kind, points, cents, rate, wallet, status, created_at, basis, currency, asset, token, units, decimals, price_e8, price_source, price_at, price_read_at, from_day, to_day, days, wallet_changed_at) values (?,?,'fixed',0,?,0,?,'ready',?,?,'USDC','USDC',?,?,6,'100000000','1 USDC per $1 owed',?,?,?,?,?,?)",
-        l.memberId, bid, l.cents, l.wallet, now, BASIS, BASE_USDC, l.units, now, now, l.fromDay, l.toDay, l.days, l.walletChangedAt)
+      const pid = Number(run(db, "insert into payouts (member_id, batch_id, kind, points, cents, rate, wallet, status, created_at, basis, currency, asset, token, units, decimals, price_e8, price_source, price_at, price_read_at, from_day, to_day, days, wallet_changed_at) values (?,?,'fixed',0,?,0,?,'ready',?,?,'USDC','USDC',?,?,6,'100000000','1 USDC per $1 owed',?,?,?,?,?,?)",
+        l.memberId, bid, l.cents, l.wallet, now, l.basis, BASE_USDC, l.units, now, now, l.fromDay, l.toDay, l.days, l.walletChangedAt).lastInsertRowid)
+      if (l.rewardIds) refs.attach(db, pid, l.rewardIds)
     }
     audit(db, now, auto ? null : ownerId, 'payrun.build', bid, { cutDay, week: e.week, cents: e.totalCents, lines: e.lines.length, rolled: e.rolled.length, auto })
     return bid
@@ -254,7 +273,7 @@ export function dueCut(db, now) {
 export function leaveOut(db, now, actor, lineId) {
   needOwner(actor)
   const p = one(db, "select p.*, b.payer_kind from payouts p join batches b on b.id = p.batch_id where p.id = ?", Number(lineId)) ?? fail(404, 'not_found', 'No such line.')
-  if (p.payer_kind !== 'eoa' || p.basis !== BASIS) fail(400, 'bad_state', 'That line is not in a Monday run.')
+  if (p.payer_kind !== 'eoa' || !LINES.includes(p.basis)) fail(400, 'bad_state', 'That line is not in a Monday run.')
   if (p.status !== 'ready') fail(400, 'bad_state', p.status === 'paid' ? 'That line is already paid.' : 'That line is already out of the run.')
   if (liveRound(db)) fail(409, 'in_flight', 'A payment is waiting for your wallet or for Base. Finish it first.')
   return tx(db, () => {
@@ -277,21 +296,23 @@ export function verifyRun(db, batchId) {
   const problems = []
   if (!ADDR.test(String(s.payer_eoa ?? '')) || lc(b.safe) !== lc(s.payer_eoa)) problems.push('This run was built for another paying wallet than the one registered now. Build the run again.')
   const e = expected(db, b.cut_day, { ignoreBatch: b.id })
-  const want = new Map(e.lines.map((l) => [l.memberId, l]))
+  const want = new Map(e.lines.map((l) => [`${l.memberId}:${l.basis}`, l]))
   const rows = all(db, "select p.*, coalesce(nullif(m.name, ''), m.email) as member_name from payouts p join members m on m.id = p.member_id where p.batch_id = ? and p.status != 'cancelled' order by p.id", b.id)
   const seen = new Set()
   for (const p of rows) {
-    if (seen.has(p.member_id)) problems.push(`${p.member_name} is in this run twice.`)
-    seen.add(p.member_id)
+    const key = `${p.member_id}:${p.basis}`
+    if (seen.has(key)) problems.push(`${p.member_name} is in this run twice.`)
+    seen.add(key)
     if (p.status !== 'ready') continue
-    const x = want.get(p.member_id)
+    const x = want.get(key)
     if (!x) {
       problems.push(`${p.member_name} is in the run with ${money(p.cents)}, but the plans and wallets no longer put them in it.`)
       continue
     }
-    if (p.cents !== x.cents || p.from_day !== x.fromDay || p.to_day !== x.toDay || p.days !== x.days) problems.push(`${p.member_name}: the run says ${money(p.cents)} for ${p.days} days, the plan says ${money(x.cents)} for ${x.days} days.`)
+    if (p.basis === REFERRAL && (p.cents !== x.cents || String(refs.idsOn(db, p.id)) !== String(x.rewardIds))) problems.push(`${p.member_name}: the run says ${money(p.cents)} for referrals, the earned rewards say ${money(x.cents)}.`)
+    else if (p.cents !== x.cents || p.from_day !== x.fromDay || p.to_day !== x.toDay || p.days !== x.days) problems.push(`${p.member_name}: the run says ${money(p.cents)} for ${p.days} days, the plan says ${money(x.cents)} for ${x.days} days.`)
     else if (lc(p.wallet) !== lc(x.wallet)) problems.push(`${p.member_name}: the run pays ${p.wallet}, their signed wallet is ${x.wallet}.`)
-    else if (p.kind !== 'fixed' || p.basis !== BASIS || p.asset !== 'USDC' || lc(p.token) !== lc(BASE_USDC) || p.decimals !== 6 || String(p.units) !== usdcUnits(p.cents).toString()) problems.push(`${p.member_name}: the line does not send exactly ${money(p.cents)} in USDC on Base.`)
+    else if (p.kind !== 'fixed' || !LINES.includes(p.basis) || p.asset !== 'USDC' || lc(p.token) !== lc(BASE_USDC) || p.decimals !== 6 || String(p.units) !== usdcUnits(p.cents).toString()) problems.push(`${p.member_name}: the line does not send exactly ${money(p.cents)} in USDC on Base.`)
   }
   if (b.total_cents !== rows.reduce((a, p) => a + p.cents, 0)) problems.push('The run total is not the sum of its lines.')
   const left = rows.filter((p) => p.status === 'ready').reduce((a, p) => a + p.cents, 0)

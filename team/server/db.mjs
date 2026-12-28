@@ -38,6 +38,13 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // (payrun.mjs setPayer), never by the settings form.
   payer_eoa: '',
   payer_eoa_at: 0,
+  // Referral rewards (owner 2026-12-28, referrals.mjs): every amount starts at 0 and the program is not open until the
+  // owner has set them all.
+  ref_teammate_usd: 0,
+  ref_teammate_tasks: 0,
+  ref_teammate_days: 0,
+  ref_customer_usd: 0,
+  ref_cap_month_usd: 0,
   // Routines (owner 2026-12-22): the 8 AM Pacific list on Telegram is off until the owner switches it on.
   routine_reminders: 0,
 })
@@ -616,6 +623,27 @@ create table if not exists pay_rounds (
   note text
 );
 create index if not exists pay_rounds_batch on pay_rounds(batch_id, id);
+-- Referral rewards (referrals.mjs, 2026-12-28). New tables only, so the release before this one runs on the same file.
+create table if not exists referrals (id integer primary key autoincrement, referrer_id integer not null, application_id integer not null unique, at integer not null);
+create index if not exists referrals_by on referrals(referrer_id);
+create table if not exists ref_rewards (
+  id integer primary key autoincrement,
+  referrer_id integer not null,
+  kind text not null check (kind in ('teammate','customer')),
+  key text not null unique,
+  cents integer not null,
+  base_cents integer not null,
+  at integer not null,
+  state text not null check (state in ('earned','review','refused')),
+  reason text,
+  person_hash text unique,
+  mail_hash text,
+  decided_at integer,
+  decided_by integer
+);
+create index if not exists ref_rewards_by on ref_rewards(referrer_id, at);
+create table if not exists ref_reward_lines (reward_id integer not null, payout_id integer not null, primary key (reward_id, payout_id));
+create index if not exists ref_reward_lines_p on ref_reward_lines(payout_id);
 create table if not exists x_spend (day text primary key, micros integer not null default 0, reads integer not null default 0, alerted integer not null default 0);`)
   db.exec(CHAT_SCHEMA)
   // 2026-12-26 an announcement to some roles only (null = everyone), and the same words in Telegram

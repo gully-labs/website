@@ -19,6 +19,7 @@ import { countryName, cleanForm, connectAllowed, checkPost, clearWallet, HELP, R
 import { Fail } from './core.mjs'
 import { all, getSettings, one, run } from './db.mjs'
 import { make } from './golink.mjs'
+import { COOKIE_DAYS } from './referrals.mjs'
 import { looksSecret } from '../web/secrets.js'
 import { WORDS } from '../web/vendor/bip39-english.js'
 
@@ -49,7 +50,7 @@ const draftOf = (r) => {
 function put(db, now, id, patch) {
   run(db, 'insert or ignore into apply_tg (tg_user_id, updated_at) values (?, ?)', String(id), now)
   for (const [k, v] of Object.entries({ ...patch, updated_at: now })) {
-    if (!['application_id', 'at', 'draft', 'msg_id', 'asked_at', 'told', 'tries', 'updated_at'].includes(k)) throw new Error(k)
+    if (!['application_id', 'at', 'draft', 'msg_id', 'asked_at', 'told', 'tries', 'ref', 'ref_at', 'updated_at'].includes(k)) throw new Error(k)
     run(db, `update apply_tg set ${k} = ? where tg_user_id = ?`, k === 'draft' ? JSON.stringify(v) : v, String(id))
   }
 }
@@ -66,6 +67,12 @@ export function bind(db, now, tgId, applicationId) {
   put(db, now, tgId, { application_id: applicationId, ...(same ? {} : { draft: r?.application_id ? {} : draftOf(r), told: null, tries: 0 }) })
   run(db, 'insert into audit (ts, actor_id, action, target, detail) values (?,?,?,?,?)', now, null, 'apply.tg_bound', String(applicationId), null)
 }
+/** A teammate's link opened in the chat (?start=ref-<code>, referrals.mjs). The first one is kept, as long as in a browser. */
+export const refOf = (db, now, tgId) => {
+  const r = row(db, tgId)
+  return r?.ref && now - r.ref_at <= COOKIE_DAYS * DAY ? r.ref : null
+}
+export const noteRef = (db, now, tgId, code) => refOf(db, now, tgId) || put(db, now, tgId, { ref: code, ref_at: now })
 export const applicationOf = (db, tgId) => appOf(db, row(db, tgId))
 export const telegramOf = (db, applicationId) => one(db, 'select tg_user_id from apply_tg where application_id = ?', applicationId)?.tg_user_id ?? null
 
@@ -160,9 +167,9 @@ const xShown = (c) => (c.app?.x_user_id ? c.app.x_shown || c.app.x_handle : c.dr
 function screenOf(c) {
   const { app, draft: d, note } = c
   const n = note ? esc(cut(note, 170)) : null
-  if (!c.r || c.r.at === null && !app) {
+  if (!c.r || (c.r.at === null && !app)) {
     return c.open
-      ? card('start', ['<b>Join the team</b>', 'Small jobs on real products, checked by people.', 'Four short steps, here in the chat. You can stop and come back.'], [[b('Apply', 'go')], [{ text: 'I am on the team', callback_data: 'tm:link' }], [close]])
+      ? card('start', ['<b>Join the team</b>', 'Small jobs on real products, checked by people.', refOf(c.db, c.now, c.user.id) ? 'A person on the team sent you the link. Four short steps, here in the chat.' : 'Four short steps, here in the chat. You can stop and come back.'], [[b('Apply', 'go')], [{ text: 'I am on the team', callback_data: 'tm:link' }], [close]])
       : card('closed', ['<b>Join the team</b>', 'Applications are closed right now.'], [[{ text: 'I am on the team', callback_data: 'tm:link' }], [close]])
   }
   if (app && app.status !== 'draft') return statusScreen(c)

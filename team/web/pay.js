@@ -143,7 +143,7 @@ export function setupCard(d) {
 let run = null // what the page shows, as the server answered it
 const RSTATE = { ready: ['To pay', 'acc', 'clock'], partial: ['Partly paid', 'warn', 'clock'], paid: ['Paid', 'good', 'check'], cancelled: ['Rolled on', '', 'arrow-right'] }
 const runChip = (s) => `<span class="chip ${RSTATE[s][1]}">${ic(RSTATE[s][2])}${RSTATE[s][0]}</span>`
-const lineRow = (l, canLeave) => `<div class="pr-line">${x.avatar(l.member)}<span class="pr-who"><b>${esc(l.member)}</b><small>${nOf(l.days, 'day', 'days')}, ${dayWord(l.fromDay, false)} to ${dayWord(l.toDay, false)}</small>${l.walletChangedAt ? `<span class="chip warn">${ic('circle-alert')}Wallet changed on ${x.fmtDay(l.walletChangedAt)}</span>` : ''}</span><span class="pr-amt">${usd(l.cents)}</span><code>${esc(l.wallet)}</code><span class="pr-end">${l.status === 'paid' ? `<span class="chip good">${ic('check')}Paid</span> ${x.txLink(l.txHash)}` : canLeave && l.id ? `<button class="btn sm ghost" data-leave="${l.id}" data-who="${esc(l.member)}">${ic('x')}Leave out</button>` : ''}</span></div>`
+const lineRow = (l, canLeave) => `<div class="pr-line">${x.avatar(l.member)}<span class="pr-who"><b>${esc(l.member)}</b><small>${l.basis === 'referral' ? 'Referral rewards' : `${nOf(l.days, 'day', 'days')}, ${dayWord(l.fromDay, false)} to ${dayWord(l.toDay, false)}`}</small>${l.walletChangedAt ? `<span class="chip warn">${ic('circle-alert')}Wallet changed on ${x.fmtDay(l.walletChangedAt)}</span>` : ''}</span><span class="pr-amt">${usd(l.cents)}</span><code>${esc(l.wallet)}</code><span class="pr-end">${l.status === 'paid' ? `<span class="chip good">${ic('check')}Paid</span> ${x.txLink(l.txHash)}` : canLeave && l.id ? `<button class="btn sm ghost" data-leave="${l.id}" data-who="${esc(l.member)}">${ic('x')}Leave out</button>` : ''}</span></div>`
 const eth4 = (wei) => (Number(BigInt(wei) / 10n ** 12n) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 5 })
 const ROUND = {
   wallet: 'Waiting for your wallet.', waiting: 'Sent. Waiting for Base.', confirming: 'On Base. Waiting for two more blocks.',
@@ -182,12 +182,12 @@ export async function pageRun(sub) {
   const people = d.people.map((p) => `<a class="item" href="/people/${p.id}#weekly" data-link style="text-decoration:none;color:inherit">${x.avatar(p.name)}<span><span class="t">${esc(p.name)}</span><span class="s">${p.plan ? `${usd(p.plan.weeklyCents)} a week, ${PAID[p.plan.payout]}${p.plan.paused ? ', paused' : ''}` : 'No amount set'}</span></span>${p.wallet ? `<span class="chip good">${ic('check')}Wallet</span>` : `<span class="chip warn">${ic('wallet')}No wallet</span>`}</a>`)
   const hist = d.history.map((h) => `<tr class="click" data-href="/payouts/${h.id}" tabindex="0"><td>${dayWord(h.cutDay, false)}</td><td>${runChip(h.status)}</td><td class="num">${usd(h.paidCents)}</td><td class="num">${h.lines}</td></tr>`)
   return `${sub ? `<a href="/payouts" data-link class="row muted back">${ic('arrow-left')}Pay runs</a>` : ''}${x.head('Monday pay run', `${dayWord(from, false)} to ${dayWord(to, false)}. USDC on Base, from your own wallet.`)}${sub ? '' : x.payTabs()}
-  <div class="grid kpis">${x.tile('wallet', open ? 'Left to pay' : r ? 'This run' : 'Due now', (open || !r ? left : r.totalCents) / 100, lines.length ? nOf(lines.length, 'person', 'people') : 'Nobody due yet', null, 'money', 'usd')}${x.tile('coins', 'Your USDC on Base', usdc == null ? 'Not read' : usdc / 100, c.ok ? `Read at block ${c.block.toLocaleString('en-US')}` : esc(c.why), null, 'money', 'usd')}${x.tile('zap', 'ETH for fees', c.ok ? eth4(c.ethWei) : 'Not read', c.ok ? 'On Base, in the same wallet' : esc(c.why))}${x.tile('calendar', 'Weekly pay in all', d.plans.weeklyCents / 100, `${nOf(d.plans.people, 'person', 'people')} on a plan`, null, 'money', 'usd')}</div>
+  <div class="grid kpis">${x.tile('wallet', open ? 'Left to pay' : r ? 'This run' : 'Due now', (open || !r ? left : r.totalCents) / 100, lines.length ? nOf(new Set(lines.map((l) => l.memberId)).size, 'person', 'people') : 'Nobody due yet', null, 'money', 'usd')}${x.tile('coins', 'Your USDC on Base', usdc == null ? 'Not read' : usdc / 100, c.ok ? `Read at block ${c.block.toLocaleString('en-US')}` : esc(c.why), null, 'money', 'usd')}${x.tile('zap', 'ETH for fees', c.ok ? eth4(c.ethWei) : 'Not read', c.ok ? 'On Base, in the same wallet' : esc(c.why))}${x.tile('calendar', 'Weekly pay in all', d.plans.weeklyCents / 100, `${nOf(d.plans.people, 'person', 'people')} on a plan`, null, 'money', 'usd')}</div>
   <div class="grid split"><div class="stack">${first ? setupCard(d) : ''}
     <section class="card stack" id="run" aria-labelledby="run-h" data-live><div class="row"><h2 id="run-h">${ic('users')}Who is paid</h2><span class="sp">${r ? runChip(r.status) : ''}</span></div>
     ${notes}${lines.length ? `<div class="pr-lines">${lines.map((l) => lineRow(l, open && !live)).join('')}<div class="pr-sum"><span>Total</span><span class="mono">${usd(r ? r.totalCents : d.preview.totalCents)}</span></div></div>` : empty}
     ${main ? `<div class="pr-go">${main}<button class="btn" data-reread>${ic('refresh-cw')}Read Base again</button></div>` : ''}
-    ${rolled.length ? `<h3 class="sub">${ic('clock')}Not in this run</h3><div class="list">${rolled.map((h) => `<div class="item">${x.avatar(h.member)}<span><span class="t">${esc(h.member)}</span><span class="s">${words(h.reason)}</span></span>${h.cents ? `<span class="mono">${usd(h.cents)}</span>` : ''}</div>`).join('')}</div>` : ''}</section>
+    ${rolled.length ? `<h3 class="sub">${ic('clock')}Not in this run</h3><div class="list">${rolled.map((h) => `<div class="item">${x.avatar(h.member)}<span><span class="t">${esc(h.member)}</span><span class="s">${h.basis === 'referral' ? 'Referral rewards. ' : ''}${words(h.reason)}</span></span>${h.cents ? `<span class="mono">${usd(h.cents)}</span>` : ''}</div>`).join('')}</div>` : ''}</section>
     <div class="card">${x.chart('c-runs', 'Paid each week, last 8 weeks', d.series, { unit: 'usd', height: 132, emptyLine: 'Nothing paid yet. Each paid Monday adds a bar.' })}</div>
     ${hist.length ? `<div class="card"><h2>${ic('receipt')}Runs</h2><div class="scroll"><table><thead><tr><th>Monday</th><th>Status</th><th class="num">Paid</th><th class="num">People</th></tr></thead>${x.body12(hist)}</table></div>${x.moreBtn(hist.length)}</div>` : ''}
   </div><div class="stack">${first ? '' : setupCard(d)}
@@ -205,7 +205,7 @@ function review(r) {
   const changed = ready.filter((l) => l.walletChangedAt)
   const steps = d.chain.ok && BigInt(d.chain.allowanceUnits) === BigInt(r.leftCents) * 10_000n ? 1 : 2
   const dl = x.dialog(`Pay ${usd(r.leftCents)}`, `<div class="stack"><div class="list">
-    <div class="item"><span class="ic">${ic('users')}</span><span><span class="t">${nOf(ready.length, 'person is', 'people are')} paid ${usd(r.leftCents)} in USDC</span><span class="s">${esc(ready.map((l) => `${l.member} ${usd(l.cents)}`).join(', '))}</span></span></div>
+    <div class="item"><span class="ic">${ic('users')}</span><span><span class="t">${nOf(new Set(ready.map((l) => l.memberId)).size, 'person is', 'people are')} paid ${usd(r.leftCents)} in USDC</span><span class="s">${esc(ready.map((l) => `${l.member} ${usd(l.cents)}${l.basis === 'referral' ? ' for referrals' : ''}`).join(', '))}</span></span></div>
     <div class="item"><span class="ic">${ic('wallet')}</span><span><span class="t">From ${x.short(d.payer)}, on Base</span><span class="s">Another account in your wallet is refused</span></span></div>
     <div class="item"><span class="ic">${ic('shield-check')}</span><span><span class="t">${steps === 2 ? 'Two prompts: approve, then pay' : 'One prompt: pay'}</span><span class="s">The approval is for this exact amount and is used up by the payment</span></span></div>
     <div class="item"><span class="ic">${ic('scan')}</span><span><span class="t">Tested on Base before each prompt</span><span class="s">If the test fails, your wallet is not asked</span></span></div></div>
@@ -261,7 +261,7 @@ async function pay(id) {
         continue
       }
       const { round, tx } = a
-      progress(round.step, `Confirm in your wallet: ${round.step === 'approve' ? `approve exactly ${usd(a.review.totalCents)}` : `pay ${usd(a.review.totalCents)} to ${nOf(a.review.lines, 'person', 'people')}`}.`)
+      progress(round.step, `Confirm in your wallet: ${round.step === 'approve' ? `approve exactly ${usd(a.review.totalCents)}` : `pay ${usd(a.review.totalCents)} to ${nOf(a.review.persons, 'person', 'people')}`}.`)
       let hash
       try {
         const [now] = await eth.request({ method: 'eth_accounts' })
@@ -278,7 +278,7 @@ async function pay(id) {
       await api(`/api/payrun/rounds/${round.id}/sent`, { token: round.token, txHash: hash })
       if ((await follow(round.step)) !== 'done') return
       if (round.step === 'send') {
-        x.cheer(`Paid ${usd(a.review.totalCents)}`, `${nOf(a.review.lines, 'person', 'people')}, read on Base.`)
+        x.cheer(`Paid ${usd(a.review.totalCents)}`, `${nOf(a.review.persons, 'person', 'people')}, read on Base.`)
         const v = await api(`/api/payrun/${id}`)
         if (v.run.status === 'paid') {
           paid = true
@@ -309,7 +309,7 @@ function onClick(e) {
   if (t('[data-follow]')) return pay(run.round.runId)
   if ((b = t('[data-release]'))) return act(() => api(`/api/payrun/rounds/${b.dataset.release}/release`, {}), 'Closed. You can pay again.', x.render)
   if ((b = t('[data-leave]'))) {
-    const d = x.dialog(`Leave ${b.dataset.who} out?`, '<p>Their days stay earned and roll to next Monday.</p>', `<button class="btn" data-x>${ic('x')}Cancel</button><button class="btn pri" data-leavego>${ic('check')}Leave out</button>`)
+    const d = x.dialog(`Leave ${b.dataset.who} out?`, '<p>What they earned stays theirs and rolls to next Monday.</p>', `<button class="btn" data-x>${ic('x')}Cancel</button><button class="btn pri" data-leavego>${ic('check')}Leave out</button>`)
     d.onclick = (ev) => ev.target.closest('[data-leavego]') && act(() => api(`/api/payrun/lines/${b.dataset.leave}/leave`, {}), 'Left out. It rolls to next Monday.', () => (x.closeDialog(), x.render()))
   }
 }

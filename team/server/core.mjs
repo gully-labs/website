@@ -83,6 +83,7 @@ export const AREAS = Object.freeze({
   listings: ['owner', 'lead', 'staff', 'seo'],
   posts: ['owner', 'lead', 'staff', 'ambassador'],
   share: ROLES,
+  refer: ROLES,
   brand: ROLES,
   week: ROLES,
   points: ['owner', 'ambassador'],
@@ -708,6 +709,8 @@ export function setEventKey(db, now, actor, productId) {
   audit(db, now, actor.id, 'eventkey.set', p.id)
   return { product: p.id, key } // shown once
 }
+/** The current slug of a product, also for a retired one. */
+export const productIdOf = (id) => product(id).id
 export function productForEventKey(db, key) {
   if (typeof key !== 'string' || key.length < 20) return null
   return one(db, 'select product from event_keys where key_hash = ?', sha(key))?.product ?? null
@@ -847,7 +850,7 @@ export const myPayouts = (db, memberId) => all(db, "select p.*, b.month as run_m
 
 /* --------------------------------------------------------------- settings --- */
 
-const LIMITS = { terms_counsel_ok: [0, 1], rate_usd_per_point: [0, 10], min_payout_usd: [1, 10_000], hold_days: [14, 90], points_signup: [0, 1000], points_post: [0, 1000], points_listing: [0, 1000], points_onchain: [0, 1000], cap_points_day: [0, 100_000], cap_points_month: [0, 1_000_000], routine_reminders: [0, 1], cap_payout_month_usd: [0, 100_000], cap_batch_usd: [0, 1_000_000], apply_open: [0, 1], apply_min_x_age_days: [0, 3650], apply_min_x_followers: [0, 10_000_000], apply_x_cap_usd_day: [0, 1000] }
+const LIMITS = { ref_teammate_usd: [0, 1000], ref_teammate_tasks: [0, 100], ref_teammate_days: [0, 365], ref_customer_usd: [0, 1000], ref_cap_month_usd: [0, 10_000], terms_counsel_ok: [0, 1], rate_usd_per_point: [0, 10], min_payout_usd: [1, 10_000], hold_days: [14, 90], points_signup: [0, 1000], points_post: [0, 1000], points_listing: [0, 1000], points_onchain: [0, 1000], cap_points_day: [0, 100_000], cap_points_month: [0, 1_000_000], routine_reminders: [0, 1], cap_payout_month_usd: [0, 100_000], cap_batch_usd: [0, 1_000_000], apply_open: [0, 1], apply_min_x_age_days: [0, 3650], apply_min_x_followers: [0, 10_000_000], apply_x_cap_usd_day: [0, 1000] }
 export function saveSettings(db, now, actor, body, { otherSafes = [] } = {}) {
   needOwner(actor)
   const changed = {}
@@ -864,7 +867,7 @@ export function saveSettings(db, now, actor, body, { otherSafes = [] } = {}) {
       val = Number(v)
       const [lo, hi] = LIMITS[k]
       if (!Number.isFinite(val) || val < lo || val > hi) fail(400, 'bad_value', `${k.replaceAll('_', ' ')} must be between ${lo} and ${hi}.`)
-      if (k !== 'rate_usd_per_point' && k !== 'min_payout_usd' && k !== 'cap_payout_month_usd' && k !== 'cap_batch_usd' && k !== 'apply_x_cap_usd_day') val = Math.floor(val)
+      if (k !== 'rate_usd_per_point' && k !== 'min_payout_usd' && k !== 'cap_payout_month_usd' && k !== 'cap_batch_usd' && k !== 'apply_x_cap_usd_day' && !/^ref_.*_usd$/.test(k)) val = Math.floor(val)
     }
     run(db, 'insert into settings (key, value) values (?,?) on conflict(key) do update set value = excluded.value', k, String(val))
     changed[k] = val

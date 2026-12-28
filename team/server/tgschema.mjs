@@ -28,6 +28,8 @@ create table if not exists apply_tg (
   asked_at integer,
   told text,
   tries integer not null default 0,
+  ref text,
+  ref_at integer,
   updated_at integer not null
 );
 create table if not exists tg_cards (
