@@ -22,6 +22,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { all, one, run } from './db.mjs'
 import { APP_LINK } from './telegram.mjs'
+import { myPay } from './fixedpay.mjs'
 import { balance, fail, listTasks } from './core.mjs'
 import { getSettings } from './db.mjs'
 
@@ -32,7 +33,7 @@ export const TEAM_COMMANDS = Object.freeze(['teamgroup', 'today', 'portal'])
 // person's own chat, and leaves everyone else to the hub (the bot is public).
 export const MEMBER_COMMANDS = Object.freeze(['tasks', 'proof', 'points', 'teamhelp'])
 export const GROUP_TITLE = 'Gully Labs Team'
-export const GROUP_DESCRIPTION = 'The Gully Labs team. Tasks, pay and files are in the team portal: t.me/GullyLabsBot/team'
+export const GROUP_DESCRIPTION = 'The Gully Labs team. Tasks, pay and files are in the team portal: t.me/GullyLabsBot?start=portal'
 /** The kit's own Telegram picture (kit/social/telegram-pfp.png), byte for byte. */
 export const PHOTO_SHA256 = 'd0de233408a9db33493bdeab913e2a6823d8e6f7927129b86e3f3c72120b3cfc'
 export const INVITE_MS = 15 * 60_000
@@ -198,6 +199,7 @@ export async function handleUpdate(db, now, token, u, { fetchImpl = fetch, base 
   if (msg?.chat && typeof msg.text === 'string') {
     const m = /^\/([a-z]+)(?:@\w+)?(?:\s+(\S+))?\s*$/i.exec(msg.text.slice(0, 200))
     const cmd = m?.[1].toLowerCase()
+    if (m && msg.chat.type === 'private' && cmd === 'start' && m[2] === 'portal') return portalDoor(db, now, call, msg, base)
     if (m && msg.chat.type === 'private' && MEMBER_COMMANDS.includes(cmd)) return memberCommand(db, now, call, msg, cmd, base)
     if (!m || !TEAM_COMMANDS.includes(cmd) || !['group', 'supergroup'].includes(msg.chat.type)) return { handled: false }
     if (cmd === 'teamgroup') {
@@ -239,6 +241,15 @@ export async function handleUpdate(db, now, token, u, { fetchImpl = fetch, base 
 const dueWords = (at) => (at ? `, due ${new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(at)} PT` : '')
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
+/** "/start portal" (APP_LINK): the button that opens the portal. For anyone: it says nothing about the team, and the portal itself signs people in. */
+async function portalDoor(db, now, call, msg, base) {
+  if (!msg.from?.id || msg.from.is_bot || String(msg.from.id) !== String(msg.chat.id)) return { handled: false }
+  const linked = !!activeByTg(db, msg.from.id)
+  const text = linked ? 'Your tasks, messages and pay are in the team portal.' : 'The Gully Labs team portal. Sign in once and this chat is linked to you. Not on the team yet? You can apply there.'
+  const r = await call('sendMessage', { chat_id: msg.chat.id, text, reply_markup: { inline_keyboard: [[{ text: 'Open the team portal', web_app: { url: `${base}/tg` } }]] } })
+  return { handled: r.ok }
+}
+
 /** /tasks, /proof, /points, /teamhelp in a private chat. Read only: proof itself is sent in the portal, where it is checked. */
 async function memberCommand(db, now, call, msg, cmd, base) {
   if (!msg.from?.id || msg.from.is_bot || String(msg.from.id) !== String(msg.chat.id)) return { handled: false }
@@ -259,9 +270,12 @@ async function memberCommand(db, now, call, msg, cmd, base) {
   } else if (cmd === 'points') {
     const s = getSettings(db)
     const b = balance(db, now, me.id)
-    const text = me.role !== 'ambassador'
+    const f = myPay(db, now, me)
+    const text = f?.plan && !f.ended
+      ? `You are paid by the week.\nEarned and not paid yet: $${((f.earnedCents + f.inRunCents) / 100).toFixed(2)}.${me.role === 'ambassador' ? ` You also have ${count(b.total, 'point', 'points')}, a record of your work.` : ''}`
+      : me.role !== 'ambassador'
       ? 'Points are counted for ambassadors. Your own pay is on your Me page.'
-      : `You have ${count(b.total, 'point', 'points')}.${b.onHold ? ` ${b.onHold} of them wait ${b.holdDays} days before they can be paid.` : ''}\n${s.payouts_open === 1 && b.rate > 0 ? `Ready to pay today: ${count(b.available, 'point', 'points')}, $${(b.availableCents / 100).toFixed(2)}.` : 'Payouts are not open yet: points have no cash value today.'}`
+      : `You have ${count(b.total, 'point', 'points')}.${b.onHold ? ` ${b.onHold} of them wait ${b.holdDays} days before they can be paid.` : ''}\n${s.payouts_open === 1 && b.rate > 0 ? `Ready to pay today: ${count(b.available, 'point', 'points')}, $${(b.availableCents / 100).toFixed(2)}.` : 'Points have no cash value today.'}`
     await say(text, [[page(me.role === 'ambassador' ? 'Open Points' : 'Open Me', me.role === 'ambassador' ? '/points' : '/me')]])
   } else {
     await say('What you can ask here:\n/tasks  the tasks you hold, and how many are open\n/proof  send proof for a task\n/points  your points\n\nIn the team group: /today and /portal.', [[page('Open the team portal', '/')]])

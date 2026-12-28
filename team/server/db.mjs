@@ -33,6 +33,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   apply_min_x_age_days: 90,
   apply_min_x_followers: 100,
   apply_x_cap_usd_day: 5,
+  // Fixed weekly pay from the owner's own wallet (owner 2026-12-28). Both are set only by the owner's signature
+  // (payrun.mjs setPayer), never by the settings form.
+  payer_eoa: '',
+  payer_eoa_at: 0,
   // Routines (owner 2026-12-22): the 8 AM Pacific list on Telegram is off until the owner switches it on.
   routine_reminders: 0,
 })
@@ -357,6 +361,10 @@ export function openDb(file = ':memory:') {
     ['tasks', 'routine_id', 'integer'], ['tasks', 'routine_key', 'text'], ['tasks', 'routine_day', 'text'], ['tasks', 'period', 'text'], ['tasks', 'close_at', 'integer'], ['tasks', 'closed_at', 'integer'], ['tasks', 'closed_as', 'text'],
     ['tasks', 'minutes', 'integer'], ['tasks', 'for_roles', 'text'], ['tasks', 'proof_need', 'text'], ['tasks', 'posts', 'integer not null default 0'], ['tasks', 'connection_at', 'integer'],
     ['members', 'here_at', 'integer'], ['members', 'hide_online', 'integer not null default 0'], ['members', 'chat_alerts_off', 'text'],
+    // 2026-12-28 fixed weekly pay, Monday run from the owner's own wallet: which days a line covers, and the wallet
+    // change it carries; a run built for an own wallet ('eoa') and the Base block it was built at.
+    ['payouts', 'from_day', 'text'], ['payouts', 'to_day', 'text'], ['payouts', 'days', 'integer'], ['payouts', 'wallet_changed_at', 'integer'],
+    ['batches', 'payer_kind', "text not null default 'safe'"], ['batches', 'from_block', 'integer'], ['batches', 'cut_day', 'text'], ['batches', 'rolled_json', 'text'],
     ['members', 'tg_user_id', 'text'], ['members', 'tg_username', 'text'], ['members', 'tg_linked_at', 'integer'], ['members', 'tg_alerts', 'integer not null default 1'],
   ]
   // 2026-12-21: points for on-chain tasks ('onchain'). SQLite cannot change a CHECK in place, so a database made
@@ -545,6 +553,45 @@ create table if not exists routines (
 );
 create unique index if not exists tasks_routine_key on tasks(routine_key) where routine_key is not null;
 create index if not exists tasks_routine_day on tasks(routine_id, routine_day);
+-- Fixed weekly pay (fixedpay.mjs, 2026-12-28). Every save is a new row: the newest row that counts from a day is the
+-- plan on that day, and the rows together are the change history. New tables only (the release before runs unchanged).
+create table if not exists fixed_plans (
+  id integer primary key autoincrement,
+  member_id integer not null,
+  from_day text not null,
+  weekly_cents integer not null,
+  start_day text not null,
+  end_day text,
+  paused integer not null default 0,
+  payout text not null default 'weekly' check (payout in ('weekly','monthly','daily')),
+  note text not null default '',
+  at integer not null,
+  actor_id integer not null
+);
+create index if not exists fixed_plans_member on fixed_plans(member_id, id);
+-- One wallet prompt of a Monday run (payrun.mjs): the exact approval, or the one transaction that pays the lines.
+-- live = 1 while it waits for the wallet or for Base, so there is never more than one at a time.
+create table if not exists pay_rounds (
+  id integer primary key autoincrement,
+  batch_id integer not null,
+  step text not null check (step in ('approve','send')),
+  state text not null check (state in ('asked','sent','done','failed','released')),
+  live integer unique check (live is null or live = 1),
+  token_hash text not null,
+  payer text not null,
+  total_units text not null,
+  line_ids text not null,
+  calldata text not null,
+  asked_at integer not null,
+  ask_block integer not null,
+  tx_hash text,
+  sent_at integer,
+  tx_nonce integer,
+  dead_seen_at integer,
+  closed_at integer,
+  note text
+);
+create index if not exists pay_rounds_batch on pay_rounds(batch_id, id);
 create table if not exists x_spend (day text primary key, micros integer not null default 0, reads integer not null default 0, alerted integer not null default 0);`)
   db.exec(CHAT_SCHEMA)
   // 2026-12-26 an announcement to some roles only (null = everyone), and the same words in Telegram

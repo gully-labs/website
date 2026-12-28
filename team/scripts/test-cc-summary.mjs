@@ -93,7 +93,11 @@ test('summary: the agreed fields, figures that match the database, no email or w
     assert.equal(j.applications.waiting, count("from applications where status = 'submitted'"))
     assert.equal(j.tasks.waitingReview, count("from tasks where status = 'submitted' and closed_at is null"))
     assert.ok(j.tasks.waitingReview > 0 && j.tasks.late > 0 && j.tasks.late <= j.tasks.open)
-    assert.equal(j.payouts.nextDate, null, 'no payout date is said while payouts are closed')
+    // the Monday run of the sample data waits to be paid, and is counted; closed payouts say no date
+    assert.deepEqual([j.payouts.waitingRuns, j.payouts.dueCents], [count("from batches where status in ('ready','partial')"), Number(one(db, "select sum(cents) c from payouts where status = 'ready'").c)])
+    assert.match(j.payouts.nextDate, /^\d{4}-\d\d-\d\d$/)
+    run(db, "update settings set value = '0' where key = 'payouts_open'")
+    assert.equal((await read()).payouts.nextDate, null, 'no payout date is said while payouts are closed')
 
     const ids = new Set(PRODUCTS.map((p) => p.id))
     assert.ok(j.tasks.list.length > 0 && j.tasks.list.length <= 50)

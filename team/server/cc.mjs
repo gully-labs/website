@@ -5,7 +5,10 @@
 // Never an email, wallet, handle or note. A person without a name is shown by role.
 import { all, getSettings, one } from './db.mjs'
 import * as apply from './apply.mjs'
+import { onFixedPlan } from './core.mjs'
 import * as pay from './pay.mjs'
+import * as fixed from './fixedpay.mjs'
+import { addDays, laDay, mondayOf } from './time.mjs'
 import { pacificDay } from './stats.mjs'
 
 export const TEAM_SCHEMA = 'gullylabs.team/1'
@@ -22,9 +25,12 @@ export function teamCounts(db, now) {
   for (const r of all(db, "select role, count(*) n from members where status = 'active' group by role order by role")) byRole[r.role] = Number(r.n)
   const earned = all(db, `select ts, points from points where ${EARNED} and ts > ?`, now - 33 * 86_400_000)
   const runs = pay.listRuns(db).filter((r) => r.status === 'ready' || r.status === 'partial')
-  // a next payout date is said only when payouts are open and somebody has a plan
-  const plans = getSettings(db).payouts_open === 1 ? all(db, "select * from members where status = 'active' and role != 'owner'").map((m) => pay.planFor(db, m)).filter((p) => p?.schedule) : []
-  const dates = plans.map((p) => pay.nextDates(p.schedule, now, 1)[0]).sort()
+  // a next payout date is said only when payouts are open and somebody has a plan that pays something
+  const rate = getSettings(db).rate_usd_per_point
+  const plans = getSettings(db).payouts_open === 1 ? all(db, "select * from members where status = 'active' and role != 'owner'").filter((m) => !onFixedPlan(db, now, m.id)).map((m) => pay.planFor(db, m)).filter((p) => p?.schedule && (p.amountType === 'points' ? (p.usdPerPoint ?? rate) > 0 : p.amountCents > 0)) : []
+  const dates = plans.map((p) => pay.nextDates(p.schedule, now, 1)[0]).concat(getSettings(db).payouts_open === 1 && fixed.plansTotal(db, now).people ? [addDays(mondayOf(laDay(now)), 7)] : []).sort()
+  // Monday runs from the owner's own wallet that still have lines to pay
+  const mine = one(db, "select coalesce(sum(p.cents), 0) cents, count(distinct p.batch_id) n from payouts p join batches b on b.id = p.batch_id where b.payer_kind = 'eoa' and p.status = 'ready'")
   return {
     applications: { waiting: apply.counts(db).waiting },
     members: { active: n(db, "count(*) n from members where status = 'active'"), invited: n(db, "count(*) n from members where status = 'invited'"), byRole },
@@ -39,7 +45,7 @@ export function teamCounts(db, now) {
       total: n(db, `coalesce(sum(points), 0) n from points where ${EARNED}`),
       awaiting: Math.max(0, n(db, 'coalesce(sum(points), 0) n from points')),
     },
-    payouts: { dueCents: runs.reduce((a, r) => a + Math.max(0, r.totalCents - r.paidCents), 0), waitingRuns: runs.length, nextDate: dates[0] ?? null },
+    payouts: { dueCents: runs.reduce((a, r) => a + Math.max(0, r.totalCents - r.paidCents), 0) + Number(mine.cents), waitingRuns: runs.length + Number(mine.n), nextDate: dates[0] ?? null },
   }
 }
 

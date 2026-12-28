@@ -18,7 +18,8 @@
 //   - chips and badges no wider than their text and padding; no card more than 60 % empty; at most one paragraph over
 //     25 words per screen; every money or activity screen shows a live component ([data-live], a drawn chart, a ring)
 // Shots: <out>/<screen>-<width>-<theme>.jpg (the pixel references for the next release).
-//   node ui-gate.mjs --base http://host:port --out /out [--only settings,today] [--widths 390,1920]
+// deploy-team.sh runs it twice side by side, once for the owner's screens and once for everyone else's (--who).
+//   node ui-gate.mjs --base http://host:port --out /out [--who owner|amb,staff] [--only settings,today] [--widths 390,1920]
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
@@ -28,15 +29,18 @@ const OUT = arg('--out', '/out')
 const ONLY = arg('--only', '') ? new Set(arg('--only').split(',')) : null
 fs.mkdirSync(OUT, { recursive: true })
 const SCREENS = {
-  owner: [['today', '/'], ['messages', '/messages'], ['chat-team', '/messages/1'], ['chat-direct', '/messages/2'], ['news', '/announcements'], ['group', '/group'], ['tasks', '/tasks'], ['learn', '/learn'], ['learn-work', '/learn/work'], ['learn-listing', '/learn/listing'], ['review', '/tasks/review'], ['open', '/tasks/open'], ['missed', '/tasks/missed'], ['routines', '/routines'], ['listings', '/listings'], ['first50', '/listings?show=first'], ['posts', '/posts'], ['share-owner', '/share'], ['seo', '/seo'], ['people', '/people'], ['applications', '/applications'], ['payruns', '/payouts'], ['payrun', '/payouts/1'], ['accounting', '/accounting'], ['register', '/accounting/register'], ['settings', '/settings'], ['brand', '/brand'], ['brand-rh', '/brand/routerhouse'], ['brand-gc', '/brand/gullycore?kind=banner'], ['week', '/week'], ['pay', '/pay'], ['claims-owner', '/claims'], ['audit', '/audit'], ['terms', '/terms'], ['me-owner', '/me']],
+  owner: [['today', '/'], ['messages', '/messages'], ['chat-team', '/messages/1'], ['chat-direct', '/messages/2'], ['news', '/announcements'], ['group', '/group'], ['tasks', '/tasks'], ['learn', '/learn'], ['learn-work', '/learn/work'], ['learn-listing', '/learn/listing'], ['review', '/tasks/review'], ['open', '/tasks/open'], ['missed', '/tasks/missed'], ['routines', '/routines'], ['listings', '/listings'], ['first50', '/listings?show=first'], ['posts', '/posts'], ['share-owner', '/share'], ['seo', '/seo'], ['people', '/people'], ['applications', '/applications'], ['payruns', '/payouts'], ['payruns-safe', '/payouts/safe'], ['payrun', '/payouts/1'], ['person-pay', '/people/7'], ['accounting', '/accounting'], ['register', '/accounting/register'], ['settings', '/settings'], ['brand', '/brand'], ['brand-rh', '/brand/routerhouse'], ['brand-gc', '/brand/gullycore?kind=banner'], ['week', '/week'], ['pay', '/pay'], ['claims-owner', '/claims'], ['audit', '/audit'], ['terms', '/terms'], ['me-owner', '/me']],
   amb: [['amb-today', '/'], ['amb-messages', '/messages'], ['amb-chat-team', '/messages/1'], ['amb-news', '/announcements'], ['amb-group', '/group'], ['amb-tasks', '/tasks'], ['amb-learn', '/learn'], ['amb-lesson', '/learn/share'], ['amb-open', '/tasks/open'], ['points', '/points'], ['claims', '/claims'], ['share', '/share'], ['amb-week', '/week'], ['amb-brand', '/brand/gullycore'], ['me', '/me']],
   staff: [['staff-today', '/'], ['staff-open', '/tasks/open'], ['staff-week', '/week'], ['staff-me', '/me']],
 }
+const WHO = arg('--who', '')
+if (WHO) for (const k of Object.keys(SCREENS)) if (!WHO.split(',').includes(k)) delete SCREENS[k]
+if (!Object.keys(SCREENS).length) throw new Error(`--who ${WHO} names no screens`)
 const VIEWS = { 360: 740, 390: 844, 768: 1024, 1024: 768, 1440: 900, 1920: 912 }
 // laptop windows: screen sizes at 125/150 % scaling, and the page area left inside a browser window on them
 const LAPTOPS = [[1280, 720], [1307, 782], [1366, 768], [1536, 864], [1440, 900], [1280, 585], [1366, 657], [1536, 730], [1046, 626]]
 // screens that show money or activity: each needs a live component
-const LIVE = new Set(['routines', 'staff-week', 'today', 'amb-today', 'staff-today', 'points', 'people', 'applications', 'payruns', 'accounting', 'share', 'share-owner', 'seo', 'audit', 'settings', 'week', 'amb-week', 'pay', 'me', 'staff-me', 'me-owner', 'claims', 'claims-owner'])
+const LIVE = new Set(['routines', 'staff-week', 'today', 'amb-today', 'staff-today', 'points', 'people', 'applications', 'payruns', 'payruns-safe', 'person-pay', 'accounting', 'share', 'share-owner', 'seo', 'audit', 'settings', 'week', 'amb-week', 'pay', 'me', 'staff-me', 'me-owner', 'claims', 'claims-owner'])
 // a chart counts even when its range is empty (one flat line and a sentence is the chart's own empty state)
 const WIDTHS = arg('--widths', '') ? arg('--widths').split(',').map(Number) : Object.keys(VIEWS).map(Number)
 const fails = []

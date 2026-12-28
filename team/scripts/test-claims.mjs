@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
+import { registerPayer } from './pay-helpers.mjs'
 import { BASE_USDC } from '../server/chain.mjs'
 import os from 'node:os'
 import path from 'node:path'
@@ -284,7 +285,8 @@ test('onchain points are paid like post and listing points: run line -> claims r
   const ch = pay.walletChallenge(db, T - 5 * DAYMS, amb, ADDRS[0])
   pay.setPayoutWallet(db, T - 5 * DAYMS, amb, { nonce: ch.nonce, signature: signPersonalForTest(ch.message, KEYS[0]) })
   c.saveSettings(db, T, owner, { marketing_safe: SAFE, terms_counsel_ok: 1, rate_usd_per_point: 1, cap_payout_month_usd: 1000, min_payout_usd: 10, cap_batch_usd: 5000 })
-  pay.setPayoutsOpen(db, T, owner, true, { safe: { code: true, owners: 2 } })
+  registerPayer(db, T, owner) // the switch needs the registered paying wallet (owner 2026-12-28)
+  pay.setPayoutsOpen(db, T, owner, true)
   const month = new Date(T).toISOString().slice(0, 7)
   const run = pay.runDetail(db, pay.buildRun(db, T, owner, month).id)
   const line = run.lines.find((l) => l.wallet.toLowerCase() === ADDRS[0].toLowerCase())

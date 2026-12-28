@@ -168,10 +168,18 @@ docker run -d --name "$UICAND" --init --memory 768m --cpus 1 --tmpfs /tmp --tmpf
   "$REPO:$SHA" sh -c 'node team/scripts/seed-design.mjs /data && exec node team/server/app.mjs' >/dev/null
 healthy "$UICAND" || { docker logs --tail 30 "$UICAND"; say "UI candidate did not start"; finish 1; }
 mkdir -p "$RUN/ui"; chmod 777 "$RUN/ui"
-timeout -k 30 1500 docker run --rm --init --memory 3g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
-  -v "$SRC/team/ops:/gate:ro" -v "$SRC/server/data:/reg:ro" -v "$RUN/ui:/out" "$IMG" node /gate/ui-gate.mjs --base "http://$UICAND:8080" --out /out > "$RUN/ui-gate.log" 2>&1 \
-  || { tail -40 "$RUN/ui-gate.log"; say "UI candidate: $(docker inspect -f 'running={{.State.Running}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}}' "$UICAND" 2>&1)"; docker logs --tail 40 "$UICAND" > "$RUN/uicand.log" 2>&1; tail -15 "$RUN/uicand.log"; say "UI gate red"; finish 1; }
-say "$(tail -1 "$RUN/ui-gate.log")"
+# the owner's screens and everyone else's side by side: every screen is still checked, in about two thirds of the time
+uigate() { # $1 who, $2 log
+  timeout -k 30 1500 docker run --rm --init --memory 3g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
+    -v "$SRC/team/ops:/gate:ro" -v "$SRC/server/data:/reg:ro" -v "$RUN/ui:/out" "$IMG" node /gate/ui-gate.mjs --base "http://$UICAND:8080" --out /out --who "$1" > "$2" 2>&1
+}
+uigate owner "$RUN/ui-gate.log" & UI1=$!
+uigate amb,staff "$RUN/ui-gate-team.log" & UI2=$!
+UIOK=0; wait "$UI1" || UIOK=1; wait "$UI2" || UIOK=1
+[ "$UIOK" = 0 ] \
+  || { tail -40 "$RUN/ui-gate.log"; tail -40 "$RUN/ui-gate-team.log"; say "UI candidate: $(docker inspect -f 'running={{.State.Running}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}}' "$UICAND" 2>&1)"; docker logs --tail 40 "$UICAND" > "$RUN/uicand.log" 2>&1; tail -15 "$RUN/uicand.log"; say "UI gate red"; finish 1; }
+say "owner: $(tail -1 "$RUN/ui-gate.log")"
+say "team: $(tail -1 "$RUN/ui-gate-team.log")"
 
 # Messages (ops/chat-journey.mjs): two people in two browsers on the same seeded candidate. Live, unread, answers,
 # recovery words refused, a dropped connection, polling, announcements, comments, one Telegram alert, removal.
@@ -206,8 +214,8 @@ docker rm -f "$JCAND" >/dev/null 2>&1 || true
 # chain reads go to fixture-rpc.mjs on the candidate's own loopback: the journeys never touch a live chain
 docker run -d --name "$JCAND" --init --memory 768m --cpus 1 --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 --network "$GNET" \
   -v "$SRC/team/scripts:/app/team/scripts:ro" -e NODE_ENV=test -e TEAM_DEV_LOGIN=1 -e TEAM_OWNER_SUB=design-owner -e TEAM_HASH_SALT=journeys -e TEAM_BASE_URL=http://$JCAND:8080 \
-  -e 'TEAM_RPC_TEMPLATE=http://127.0.0.1:8545/evm/{chainId}' \
-  "$REPO:$SHA" sh -c 'node team/scripts/seed-journeys.mjs /data && (node team/scripts/fixture-rpc.mjs --port 8545 &) && exec node team/server/app.mjs' >/dev/null
+  -e 'TEAM_RPC_TEMPLATE=http://127.0.0.1:8545/evm/{chainId}' -e TEAM_BASE_RPC=http://127.0.0.1:8796/evm/8453 \
+  "$REPO:$SHA" sh -c 'node team/scripts/seed-journeys.mjs /data && (node team/scripts/fixture-rpc.mjs --port 8545 &) && (node team/scripts/fake-base.mjs --port 8796 --host 0.0.0.0 &) && exec node team/server/app.mjs' >/dev/null
 healthy "$JCAND" || { docker logs --tail 30 "$JCAND"; say "journey candidate did not start"; finish 1; }
 mkdir -p "$RUN/journeys"; chmod 777 "$RUN/journeys"
 timeout -k 30 900 docker run --rm --init --memory 2g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
@@ -222,6 +230,14 @@ timeout -k 30 1200 docker run --rm --init --memory 2g --cpus 2 --network "$GNET"
   -v "$SRC/team/ops:/gate:ro" -v "$SRC:/src:ro" -v "$RUN/apply:/out" "$IMG" node /gate/apply-journey.mjs --base "http://$JCAND:8080" --src /src --out /out > "$RUN/apply-journey.log" 2>&1 \
   || { tail -40 "$RUN/apply-journey.log"; docker logs --tail 30 "$JCAND" > "$RUN/jcand-apply.log" 2>&1; tail -15 "$RUN/jcand-apply.log"; say "apply journey gate red"; finish 1; }
 say "$(tail -1 "$RUN/apply-journey.log")"
+# Weekly pay (owner 2026-12-28): the owner registers a paying wallet, pays a Monday run and a person sees it paid, with a
+# stand-in wallet and a simulated Base (scripts/fake-base.mjs on the test network). No real chain, no real money.
+say "pay journey gate (stand-in wallet, simulated Base)"
+mkdir -p "$RUN/pay"; chmod 777 "$RUN/pay"
+timeout -k 30 600 docker run --rm --init --memory 2g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
+  -v "$SRC/team/ops:/gate:ro" -v "$SRC:/src:ro" -v "$RUN/pay:/out" "$IMG" node /gate/pay-journey.mjs --base "http://$JCAND:8080" --rpc "http://$JCAND:8796" --src /src --out /out > "$RUN/pay-journey.log" 2>&1 \
+  || { tail -40 "$RUN/pay-journey.log"; docker logs --tail 15 "$JCAND" 2>&1 | sed 's/^/  jcand| /'; say "pay journey gate red"; finish 1; }
+say "$(tail -1 "$RUN/pay-journey.log")"
 docker rm -f "$JCAND" >/dev/null 2>&1 || true
 [ "$DRY" = 1 ] && { say "dry run: stopping before the swap"; finish 0; }
 

@@ -113,8 +113,7 @@ export async function seed(dir, now = Date.now(), names = {}) {
     }
   }
   void key
-  // Payouts stay switched off in production until the marketing Safe exists and counsel signs, so the sample shows
-  // that state ("Payouts open soon"). Wallets are signed with public test keys (anvil 1 and 2), never funded.
+  // Wallets are signed with public test keys (anvil 1 and 2), never funded.
   const { addressOfKeyForTest, signPersonalForTest } = await import('../server/vendor/evm-sig.mjs')
   const pay = await import('../server/pay.mjs')
   for (const [m, k] of [[amb, '0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d'], [amb2, '0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a']]) {
@@ -122,6 +121,15 @@ export async function seed(dir, now = Date.now(), names = {}) {
     const ch = pay.walletChallenge(db, now - 5 * D, mm, addressOfKeyForTest(k))
     pay.setPayoutWallet(db, now - 5 * D, mm, { nonce: ch.nonce, signature: signPersonalForTest(ch.message, k) })
   }
+  // Weekly pay and this Monday's run (fixedpay.mjs), waiting to be paid: sample amounts, a test key as the paying wallet
+  const fixed = await import('../server/fixedpay.mjs')
+  const { registerPayer } = await import('./pay-helpers.mjs')
+  const { addDays, laDay, mondayOf } = await import('../server/time.mjs')
+  registerPayer(db, now - 5 * D, owner)
+  pay.setPayoutsOpen(db, now - 5 * D, owner, true)
+  const cut = mondayOf(laDay(now))
+  for (const [m, usd, from, payout] of [[amb, 100, -7, 'weekly'], [amb2, 40, -14, 'weekly'], [staff2, 150, -7, 'monthly']]) fixed.setPlan(db, now - 3_600_000, owner, m.id, { weeklyUsd: usd, startDay: addDays(cut, from), payout })
+  fixed.buildRun(db, now, { cutDay: cut, fromBlock: 40_000_000, ownerId: owner.id, auto: true })
 
   // SEO
   const kws = [['routerhouse', 'dex aggregator base', 14, 1900], ['routerhouse', 'swap api', 22, 2400], ['routerhouse', 'best route swap bnb', 8, 720], ['zayden', 'explain crypto transaction', 6, 1300], ['zayden', 'what does this approval do', 11, 880], ['gullycore', 'launch token base', 31, 3600], ['gullyrpc', 'base rpc endpoint', 19, 5400], ['oriden', 'passkey login for dapps', 9, 590], ['cairn', 'hyperevm price oracle', 4, 320]]

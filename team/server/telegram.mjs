@@ -1,5 +1,5 @@
 // The team portal in Telegram (owner "2 yes", 2026-12-21): @GullyLabsBot opens the portal as a Mini App
-// (t.me/GullyLabsBot/team, made once in BotFather) and sends each member short alerts: task approved, points, pay run ready, paid, claim open.
+// (web_app buttons in private chats and the menu button of each linked person's own chat) and sends each member short alerts: task approved, points, pay run ready, paid, claim open.
 //
 //   sign-in   Oriden passkey sign-in works inside the Mini App now. "Sign in with Telegram" stays Soon until the
 //             @OridenBot token exists (Oriden owns sign-in; the portal never signs anyone in from Telegram data alone).
@@ -14,7 +14,7 @@
 //             (mode 600), never shown or sent back again. The file wins.
 //   shared    the hub (website/server/telegram.mjs) runs the same bot: it answers people through a webhook and owns the
 //             bot's menu button, commands and texts. The portal only calls the methods in ALLOWED below, and only with
-//             the chat of a linked member. It never reads updates and never sets anything for the whole bot, so the two
+//             the chat of a linked member (setChatMenuButton too: never without a chat_id). It never reads updates and never sets anything for the whole bot, so the two
 //             cannot break each other. test-telegram.mjs fails on any other method.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -22,8 +22,9 @@ import path from 'node:path'
 import { all, one, run } from './db.mjs'
 
 /** Everything the portal may ask of the shared bot. getMe reads the bot's own name (Settings, app.mjs). */
-export const ALLOWED = Object.freeze(['getMe', 'sendMessage'])
-export const APP_LINK = 'https://t.me/GullyLabsBot/team'
+export const ALLOWED = Object.freeze(['getMe', 'sendMessage', 'setChatMenuButton'])
+/** For groups and web pages: opens the private chat, where the bot answers with the button that opens the portal (tggroup.mjs). */
+export const APP_LINK = 'https://t.me/GullyLabsBot?start=portal'
 export const TOKEN_RE = /^\d{5,16}:[A-Za-z0-9_-]{30,64}$/
 const keyFile = (dataDir) => path.join(dataDir ?? process.env.DATA_DIR ?? '.data', 'secrets', 'tg-bot.key')
 export function botToken(dataDir, env = process.env) {
@@ -156,9 +157,16 @@ export function collect(db, now) {
   // pay run ready: the owner, and each person with a line in it
   const rc = cursor(db, 'tg_run', Number(one(db, 'select coalesce(max(id), 0) n from batches').n))
   let rmax = rc
-  for (const b of all(db, 'select id, month, total_cents from batches where id > ? order by id limit 50', rc)) {
+  for (const b of all(db, 'select id, month, total_cents, payer_kind from batches where id > ? order by id limit 50', rc)) {
     const lines = all(db, "select member_id, cents from payouts where batch_id = ? and status != 'cancelled'", b.id)
     const owner = one(db, "select id from members where role = 'owner' and status = 'active'")
+    if (b.payer_kind === 'eoa') {
+      // the Monday run paid from the owner's own wallet (payrun.mjs)
+      if (owner) n += queue(db, now, owner.id, 'run', String(b.id), `Monday pay run is ready: ${lines.length} ${lines.length === 1 ? 'payment' : 'payments'}, ${usd(b.total_cents)}. Open it, check the list and pay from your wallet.`, '/payouts') ? 1 : 0
+      for (const l of lines) n += queue(db, now, l.member_id, 'run', String(b.id), `Your pay of ${usd(l.cents)} is in Monday's run. You are told again when it reaches your wallet.`, '/') ? 1 : 0
+      rmax = Math.max(rmax, b.id)
+      continue
+    }
     if (owner) n += queue(db, now, owner.id, 'run', String(b.id), `Pay run ${b.month} is ready to sign: ${lines.length} ${lines.length === 1 ? 'payment' : 'payments'}, ${usd(b.total_cents)}. Check FUND FIRST before you sign.`, `/payouts/${b.id}`) ? 1 : 0
     for (const l of lines) n += queue(db, now, l.member_id, 'run', String(b.id), `Your payout of ${usd(l.cents)} is in the ${b.month} run. It is paid once the Gully Labs Marketing Safe signs it.`, '/points') ? 1 : 0
     rmax = Math.max(rmax, b.id)
@@ -172,6 +180,18 @@ export function collect(db, now) {
     ymax = Math.max(ymax, p.paid_at)
   }
   setCursor(db, 'tg_paid', ymax)
+  return n
+}
+
+/**
+ * A payout wallet was set or changed: the person and the owner are told at once (owner 2026-12-28, in place of the old
+ * 48-hour wait). `ref` = the wallet proof's id, so one change is one alert each. -> number queued
+ */
+export function walletChanged(db, now, member, wallet, replaced, ref) {
+  const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`
+  let n = queue(db, now, member.id, 'wallet', String(ref), `Your payout wallet is now ${short(wallet)}${replaced ? ` (it was ${short(replaced)})` : ''}. If you did not do this, tell team@gullylabs.xyz at once.`, '/me') ? 1 : 0
+  const owner = one(db, "select id from members where role = 'owner' and status = 'active'")
+  if (owner) n += queue(db, now, owner.id, 'wallet', String(ref), `${member.name || member.email} ${replaced ? 'changed' : 'set'} their payout wallet: ${short(wallet)}${replaced ? ` (it was ${short(replaced)})` : ''}. The next pay run shows it on their line.`, `/people/${member.id}`) ? 1 : 0
   return n
 }
 
@@ -221,6 +241,37 @@ export async function send(db, now, token, base, fetchImpl = fetch) {
     }
   }
   return { sent, failed, connected: true }
+}
+
+/**
+ * The menu button of a linked person's own chat opens the portal; once they unlink or leave the team it goes back to the
+ * bot's own. Each chat is set once (alert_cursors 'tg-menu:<chat>': 1 = set, a later time = refused, try again then).
+ */
+export async function syncMenus(db, now, token, base, fetchImpl = fetch) {
+  if (!token) return { set: 0, reset: 0 }
+  const linked = new Set(all(db, "select tg_user_id id from members where status = 'active' and tg_user_id is not null").map((r) => String(r.id)))
+  const known = new Map(all(db, "select key, value from alert_cursors where key like 'tg-menu:%'").map((r) => [r.key.slice(8), Number(r.value)]))
+  const put = async (chat, menu_button) => {
+    try {
+      const r = await fetchImpl(`https://api.telegram.org/bot${token}/setChatMenuButton`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: Number(chat), menu_button }), signal: AbortSignal.timeout(8000) })
+      return r.ok && (await r.json().catch(() => null))?.ok === true
+    } catch {
+      return false
+    }
+  }
+  const out = { set: 0, reset: 0 }
+  for (const id of [...linked].filter((x) => !known.has(x) || (known.get(x) > 1 && known.get(x) <= now)).slice(0, 25)) {
+    const ok = await put(id, { type: 'web_app', text: 'Team portal', web_app: { url: `${base}/tg` } })
+    setCursor(db, `tg-menu:${id}`, ok ? 1 : now + 3_600_000)
+    if (ok) out.set++
+  }
+  for (const id of [...known.keys()].filter((x) => !linked.has(x)).slice(0, 25)) {
+    if (known.get(id) !== 1 || (await put(id, { type: 'default' }))) {
+      run(db, 'delete from alert_cursors where key = ?', `tg-menu:${id}`)
+      out.reset++
+    }
+  }
+  return out
 }
 
 /** For Settings: how many people have linked their Telegram, out of everyone active. */
