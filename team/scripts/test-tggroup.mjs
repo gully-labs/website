@@ -77,6 +77,7 @@ async function ready(opts) {
   const w = world(opts)
   await w.cmd(`/teamgroup ${g.newCode(w.db, T0, w.owner).code}`)
   await g.confirm(w.db, T0, w.owner, TOKEN, g.botApi(TOKEN, w.t.fetchImpl))
+  w.atConfirm = w.t.calls.slice()
   w.t.calls.length = 0
   return w
 }
@@ -85,12 +86,13 @@ const view = (w, me, at = T0) => g.view(w.db, at, me, TOKEN, { fetchImpl: w.t.fe
 const jr = (id, chat = CHAT, extra = {}) => ({ chat_join_request: { chat: { id: chat, type: 'supergroup' }, from: { id, is_bot: false, first_name: `u${id}`, ...extra }, date: 1 } })
 
 test('the shared bot: the portal calls only the listed methods, each for one chat, and never reads updates', async () => {
-  assert.deepEqual([...g.GROUP_METHODS].sort(), ['approveChatJoinRequest', 'banChatMember', 'createChatInviteLink', 'declineChatJoinRequest', 'getChat', 'getChatAdministrators', 'getChatMember', 'getChatMemberCount', 'pinChatMessage', 'revokeChatInviteLink', 'sendAnimation', 'sendMessage', 'setChatDescription', 'setChatPermissions', 'setChatPhoto', 'setChatTitle', 'unbanChatMember', 'unpinChatMessage'])
+  // on purpose, 2026-12-28: the group's own command list (one chat, below) and the bot's own cards (Close)
+  assert.deepEqual([...g.GROUP_METHODS].sort(), ['answerCallbackQuery', 'approveChatJoinRequest', 'banChatMember', 'createChatInviteLink', 'declineChatJoinRequest', 'deleteMessage', 'deleteMyCommands', 'editMessageText', 'getChat', 'getChatAdministrators', 'getChatMember', 'getChatMemberCount', 'pinChatMessage', 'revokeChatInviteLink', 'sendAnimation', 'sendMessage', 'setChatDescription', 'setChatPermissions', 'setChatPhoto', 'setChatTitle', 'setMyCommands', 'unbanChatMember', 'unpinChatMessage'])
   const src = fs.readFileSync(new URL('../server/tggroup.mjs', import.meta.url), 'utf8')
-  const used = new Set([...src.matchAll(/'((?:get|set|create|revoke|approve|decline|ban|unban|send|pin|unpin|delete|edit|leave|promote|restrict|export)[A-Z][A-Za-z]+)'/g)].map((m) => m[1]))
+  const used = new Set([...src.matchAll(/'((?:get|set|create|revoke|approve|decline|ban|unban|send|pin|unpin|delete|edit|leave|promote|restrict|export|answer)[A-Z][A-Za-z]+)'/g)].map((m) => m[1]))
   assert.deepEqual([...used].sort(), [...g.GROUP_METHODS].sort(), 'every method named in the file is on the list, and the list has nothing unused')
   assert.equal(src.match(/api\.telegram\.org/g).length, 1, 'one place builds the Bot API address')
-  await assert.rejects(() => g.botApi(TOKEN, async () => assert.fail('no call'))('setMyCommands', {}), /not a method the portal may call/)
+  await assert.rejects(() => g.botApi(TOKEN, async () => assert.fail('no call'))('setMyDescription', {}), /not a method the portal may call/)
   await assert.rejects(() => g.botApi(TOKEN, async () => assert.fail('no call'))('getUpdates', {}), /not a method/)
   // every call the portal makes in a full life of the group names the group or nothing else
   const w = await ready()
@@ -353,16 +355,42 @@ test('set-up: each step only with its right; the picture is the kit file; the we
   assert.equal(w2.t.of('setChatTitle').length + w2.t.of('setChatPermissions').length + w2.t.of('pinChatMessage').length, 0, 'a step without its right is not even tried')
 })
 
-test('a command in the team group is answered in private and never there; announcements go there only when switched on', async () => {
+test('a command in the team group gets one line and one button there, for every kind of person; announcements only when switched on', async () => {
   const w = await ready()
-  const n0 = w.t.calls.length
-  const to = (out) => [out.handled, out.show?.route ?? null, out.show?.chat ?? null]
-  assert.deepEqual(to(await w.cmd('/today', 200)), [true, 'open:1', 200])
-  assert.deepEqual(to(await w.cmd('/portal@GullyLabsBot', 200)), [true, 'home', 200])
-  assert.deepEqual(to(await w.cmd('/pay', 200)), [true, 'pay', 200])
-  assert.deepEqual(to(await w.cmd('/gap TSLA', 200)), [true, null, null], "the public bot's commands get no answer here")
-  assert.deepEqual(to(await w.cmd('/today', 666)), [true, null, null], 'somebody who is not on the team gets nothing')
-  assert.equal(w.t.calls.length, n0, 'nothing is sent to the group')
+  const card = async (text, from) => {
+    const out = await w.cmd(text, from)
+    assert.equal(out.handled, true, text)
+    if (!out.after) return null
+    await out.after()
+    const x = w.t.of('sendMessage').at(-1).b
+    assert.equal(String(x.chat_id), String(CHAT))
+    return [x.text, new URL(x.reply_markup.inline_keyboard[0][0].url).searchParams.get('start')]
+  }
+  assert.deepEqual(await card('/today', 200), ['Open tasks are in our private chat.', 'tm-open'])
+  assert.deepEqual(await card('/portal@GullyLabsBot', 200), ['The team side opens in our private chat.', 'portal'])
+  assert.deepEqual(await card('/pay', 200), ['Pay is only shown in our private chat.', 'tm-pay'])
+  assert.deepEqual(await card('/gap TSLA', 200), ['TSLA against the real share price.', 'gap-TSLA'])
+  assert.deepEqual(await card('/gap@GullyLabsBot', 200), ['Which stock? Example: /gap NVDA', 'go-gap'])
+  assert.deepEqual(await card('/tasks', 666), ['That is for people on the team.', 'apply'], 'somebody who is not on the team gets the way in')
+  assert.equal(await card('/nothing', 200), null)
+  // Close: a toast for somebody else, gone for the person who asked
+  await card('/tasks', 200)
+  const id = one(w.db, 'select message_id m from tg_cards').m
+  const press = async (from, data = 'tm:x') => {
+    const out = await w.up({ callback_query: { id: 'q', data, from: { id: from }, message: { message_id: id, chat: { id: CHAT, type: 'supergroup' } } } })
+    await out.after?.()
+    return out.handled
+  }
+  await press(666)
+  assert.match(w.t.of('answerCallbackQuery').at(-1).b.text, /Only the person who asked/)
+  assert.ok(one(w.db, 'select 1 from tg_cards'))
+  await press(200)
+  assert.equal(one(w.db, 'select 1 from tg_cards'), undefined)
+  assert.equal(w.t.of('deleteMessage').at(-1).b.message_id, id)
+  assert.equal(await press(200, 'tm:takeit:1'), false, 'no other button of ours works in a group')
+  // the command list belongs to this one chat, and goes when the group is given up
+  const set = w.atConfirm.find((x) => x.method === 'setMyCommands').b
+  assert.deepEqual([set.scope.type, String(set.scope.chat_id), set.commands.map((c) => c.command).join()], ['chat', String(CHAT), 'tasks,proof,pay,invite,tutorial,menu,help'])
   assert.deepEqual(await w.up({ chat_check: { id: CHAT } }), { handled: true })
   assert.deepEqual(await w.up({ chat_check: { id: OTHER } }), { handled: false })
   assert.deepEqual(await w.cmd('/today', 666, OTHER), { handled: false }, 'another group: the hub goes on as before')
@@ -375,6 +403,8 @@ test('a command in the team group is answered in private and never there; announ
   assert.equal(g.postNews(w.db, T0, { ...news, roles: ['ambassador'] }), false, 'an announcement for some roles never goes to the whole group')
   assert.equal(g.postNews(w.db, T0, news), true)
   assert.equal(g.postNews(w.db, T0, news), false, 'queued once')
+  await g.forget(w.db, T0, w.owner, g.botApi(TOKEN, w.t.fetchImpl))
+  assert.deepEqual(w.t.of('deleteMyCommands').at(-1).b.scope, { type: 'chat', chat_id: String(CHAT) })
 })
 
 test('the owner is told in private when an admin or the bot changes, or a stranger gets in; ordinary joins are quiet', async () => {

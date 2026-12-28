@@ -5,7 +5,6 @@
 // site's own list (server/data/labs-products.json, kept equal to the registry by scripts/test-corporate.mjs). A product
 // added to the registry is in the bot at the next deploy; scripts/test-telegram.mjs fails when one cannot be reached.
 import fs from 'node:fs'
-import { STATE_WORD } from './product-state.mjs'
 
 const read = (f) => JSON.parse(fs.readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8'))
 
@@ -24,13 +23,5 @@ export function botProducts(registry = read('registry-products.json'), site = re
 export const PRODUCTS = botProducts()
 export const productById = (id) => PRODUCTS.find((p) => p.id === id) ?? null
 
-/** Where people apply to join: the team site, from the registry's host list. */
-export const TEAM_URL = (() => {
-  const h = read('registry-products.json').labs.hosts.find((x) => /^https:\/\/team\./.test(x.url) && !x.planned)
-  if (!h) throw new Error('telegram-products: the team site is not an open host in the registry')
-  return new URL('apply', h.url).toString()
-})()
-
-const count = (state) => PRODUCTS.filter((p) => p.state === state).length
-/** "12 live, 2 launching, 1 soon". */
-export const countsLine = () => ['live', 'launching', 'soon'].filter(count).map((s) => `${count(s)} ${STATE_WORD[s].toLowerCase()}`).join(', ')
+/** How many products there are. Not "12 live": a product can be open while a part of it is not (owner 2026-12-26). */
+export const countsLine = () => `${PRODUCTS.length} products`

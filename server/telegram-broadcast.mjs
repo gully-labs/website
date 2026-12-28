@@ -1,5 +1,5 @@
 // Admin broadcasts: one message sent as a private DM to the people who started @GullyLabsBot
-// (telegram-users.mjs), from the admin dashboard. Also the "New in the channel →" teaser DM that the
+// (telegram-users.mjs), from the admin dashboard. Also the "New in the channel" teaser DM that the
 // channel composer can send after a post to @GullyLabsNews (telegram-channel.mjs calls createTeaser).
 //
 // Rules
@@ -9,7 +9,7 @@
 //   - Sending or scheduling needs `confirm` equal to the exact audience count at that moment (the admin's
 //     confirm step); anything else is refused (409) with the count.
 //   - At most one broadcast in any 24 hours unless the admin ticks Urgent (429 otherwise).
-//   - Every broadcast ends with a "🔕 Stop announcements" button (callback bco, handled in telegram.mjs).
+//   - Every broadcast ends with a "Stop announcements" button (callback bco, handled in telegram.mjs).
 //   - URL buttons go through https://gullylabs.xyz/r/<id>.<button>.<recipient> so link opens are counted (one per
 //     recipient); /r only redirects to the stored button URL of that broadcast, never to a URL from the request.
 //
@@ -198,7 +198,7 @@ function dailyLimit(t, urgent, exceptId = null) {
 const shortId = (b) => b.id.slice(3)
 /** The tracked link for button `n` of a broadcast, for recipient `idx`. */
 export const trackUrl = (b, n, idx) => `${SITE}/r/${shortId(b)}.${n}.${idx.toString(36)}`
-/** The keyboard a recipient gets: the URL buttons (tracked, or the plain URLs for a test), then 🔕 Stop announcements. */
+/** The keyboard a recipient gets: the URL buttons (tracked, or the plain URLs for a test), then Stop announcements. */
 function keyboardOf(b, idx = null) {
   return [...(b.buttons ?? []).map((x, n) => [{ text: x.text, url: idx === null ? x.url : trackUrl(b, n, idx) }]), [announceOffBtn]]
 }
@@ -354,7 +354,7 @@ export function handleBroadcastRedirect(req, res, url) {
   return true
 }
 
-// 🔕 Stop announcements taps, counted on the broadcast whose message carried the button.
+// Stop announcements taps, counted on the broadcast whose message carried the button.
 onAnnouncementOptOut((chatId, messageId) => {
   if (!messageId) return
   for (let i = db.broadcasts.length - 1; i >= 0; i--) {
@@ -380,7 +380,7 @@ export function teaserPrecheck({ confirm, urgent, at = now() }) {
   return { ok: true, count: aud.count }
 }
 
-/** After the channel post went out: a short "New in the channel →" DM linking to it, sent to everyone who has announcements on. */
+/** After the channel post went out: a short "New in the channel" DM linking to it, sent to everyone who has announcements on. */
 export function createTeaser(post) {
   const plain = String(post.text ?? '')
     .replace(/<[^>]*>/g, '')
@@ -392,7 +392,7 @@ export function createTeaser(post) {
     .trim()
   const excerpt = plain.length > 180 ? plain.slice(0, 179).replace(/\s+\S*$/, '') + '…' : plain
   const link = messageUrl(post.messageId) ?? (newsChannel().startsWith('@') ? `https://t.me/${newsChannel().slice(1)}` : 'https://t.me/GullyLabsNews')
-  const b = newBroadcast({ text: `<b>📣 New in the channel →</b>${excerpt ? `\n${esc(excerpt)}` : ''}`, media: null, buttons: [{ text: 'Read it in Gully Labs News', url: link }] }, { kind: 'teaser', segment: { kind: 'all' }, urgent: !!post.dm?.urgent })
+  const b = newBroadcast({ text: `<b>New in the channel</b>${excerpt ? `\n${esc(excerpt)}` : ''}`, media: null, buttons: [{ text: 'Read it in Gully Labs News', url: link }] }, { kind: 'teaser', segment: { kind: 'all' }, urgent: !!post.dm?.urgent })
   b.channelPost = { id: post.id, url: link }
   start(b, 'channel')
   return b

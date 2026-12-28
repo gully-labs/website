@@ -14,23 +14,27 @@
 //   set-up    title, description, the kit picture, member permissions and one pinned Start here card, each only when the bot has
 //             the right for it. The group gets no pay, wallet or personal data.
 //
-// Quiet (owner 2026-12-28): a command typed in the group is answered to its sender in private and never in the group.
+// Quiet (owner 2026-12-28): a command typed in the group gets one line with one button into the private chat, which
+// closes by itself (tgcards.mjs). It says nothing about anybody. The group's own command list belongs to this one chat.
 // Private: a group with a public link is refused, and set-up says so when old messages are shown to new members. The
 // owner is told in private when an admin or the bot's rights change, or when somebody not on the team gets in.
 //
 // The split with the hub (website/server/telegram-team.mjs) stays: the hub owns the webhook and is the only reader of
 // updates. It passes on, signed with a key both sides derive from the bot token, only join requests, member changes and
-// the three team commands. This file never reads updates from Telegram and never sets anything for the whole bot: every
+// commands. This file never reads updates from Telegram and never sets anything for the whole bot: every
 // call below names one chat. GROUP_METHODS is the whole list; test-tggroup.mjs fails on any other method.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { all, one, run } from './db.mjs'
 import { APP_LINK, queue } from './telegram.mjs'
 import { laDay, mondayOf, TZ, weekday } from './time.mjs'
-import { groupRoute, show, startLink } from './tgbot.mjs'
+import { GROUP_COMMANDS } from './botfacts.mjs'
+import { groupCard, show, startLink } from './tgbot.mjs'
+import * as cards from './tgcards.mjs'
 import { fail } from './core.mjs'
 
-export const GROUP_METHODS = Object.freeze(['getChat', 'getChatMember', 'getChatAdministrators', 'getChatMemberCount', 'createChatInviteLink', 'revokeChatInviteLink', 'approveChatJoinRequest', 'declineChatJoinRequest', 'banChatMember', 'unbanChatMember', 'setChatTitle', 'setChatDescription', 'setChatPhoto', 'setChatPermissions', 'sendMessage', 'sendAnimation', 'pinChatMessage', 'unpinChatMessage'])
+export const GROUP_METHODS = Object.freeze(['getChat', 'getChatMember', 'getChatAdministrators', 'getChatMemberCount', 'createChatInviteLink', 'revokeChatInviteLink', 'approveChatJoinRequest', 'declineChatJoinRequest', 'banChatMember', 'unbanChatMember', 'setChatTitle', 'setChatDescription', 'setChatPhoto', 'setChatPermissions', 'sendMessage', 'sendAnimation', 'pinChatMessage', 'unpinChatMessage', 'deleteMessage', 'editMessageText', 'answerCallbackQuery', 'setMyCommands', 'deleteMyCommands'])
+/** The commands the hub hands over from any group (server/telegram-team.mjs); in the team's own group it hands over every command. */
 export const TEAM_COMMANDS = Object.freeze(['teamgroup', 'today', 'portal'])
 export const GROUP_TITLE = 'Gully Labs Team'
 /** The owner's words, 2026-12-28. Telegram takes at most 255 characters. */
@@ -177,6 +181,26 @@ export async function confirm(db, now, me, token, call) {
   run(db, 'update tg_group set announce = 1 where id = 1') // the four kinds of post the owner asked for; the switch is on the page
   audit(db, now, me.id, 'tg.group.confirm', g.pending_chat_id, { title: g.pending_title })
   await refreshRights(db, now, call, token)
+  await syncCommands(db, now, call)
+}
+/**
+ * The command list of the team's group: set for that one chat when the owner confirms it, taken away when it is given up
+ * or replaced. A refusal is tried again on the next minute (alert_cursors 'tgg-cmds:<chat>', 1 = set).
+ */
+export async function syncCommands(db, now, call) {
+  const g = group(db)
+  const want = g.state === 'on' ? String(g.chat_id) : null
+  const version = crypto.createHash('sha256').update(JSON.stringify(GROUP_COMMANDS)).digest().readUInt32BE(0) // a changed list is sent again
+  for (const r of all(db, "select key, value from alert_cursors where key like 'tgg-cmds:%'")) {
+    const chat = r.key.slice(9)
+    if (chat === want) continue
+    const out = await call('deleteMyCommands', { scope: { type: 'chat', chat_id: chat } })
+    if (out.ok || out.status === 400 || out.status === 403) run(db, 'delete from alert_cursors where key = ?', r.key)
+  }
+  if (want && Number(one(db, 'select value from alert_cursors where key = ?', `tgg-cmds:${want}`)?.value ?? 0) !== version) {
+    const out = await call('setMyCommands', { scope: { type: 'chat', chat_id: want }, commands: GROUP_COMMANDS })
+    setCur(db, `tgg-cmds:${want}`, out.ok ? version : 0)
+  }
 }
 /** Owner: stop using the group. Nobody is taken out; links stop working. */
 export async function forget(db, now, me, call) {
@@ -187,6 +211,7 @@ export async function forget(db, now, me, call) {
   run(db, "update tg_group set state = 'none', chat_id = null, title = null, pending_chat_id = null, pending_title = null, pending_at = null, code_hash = null, code_expires = null, rights = null, rights_at = null, announce = 0, welcome_msg_id = null, people_count = null where id = 1")
   run(db, 'delete from tg_group_people')
   audit(db, now, me.id, 'tg.group.forget', g.chat_id, null)
+  await syncCommands(db, now, call)
 }
 export function setAnnounce(db, now, me, on) {
   if (me.role !== 'owner') fail(403, 'forbidden', 'Only the owner can do this.')
@@ -215,7 +240,18 @@ export async function handleUpdate(db, now, token, u, { fetchImpl = fetch } = {}
   const ours = (chat) => g.state === 'on' && !!chat && String(chat.id) === String(g.chat_id)
   // the hub asks whether a chat is the team group, so it stays quiet there; no message is passed on for that
   if (u?.chat_check) return { handled: ours(u.chat_check) }
+  // Close on one of the bot's own cards
+  const q = u?.callback_query
+  if (q) {
+    if (!ours(q.message?.chat) || q.data !== 'tm:x' || !q.from?.id) return { handled: false }
+    return { handled: true, after: async () => {
+      const toast = await cards.press(db, call, g.chat_id, q.message.message_id, q.from.id)
+      await call('answerCallbackQuery', { callback_query_id: q.id, ...(toast ? { text: toast } : {}) })
+    } }
+  }
   const msg = u?.message
+  // somebody pinned one of them: it stays
+  if (msg?.pinned_message && ours(msg.chat)) return cards.pinned(db, g.chat_id, msg.pinned_message.message_id), { handled: true }
   if (msg?.chat && typeof msg.text === 'string') {
     const m = /^\/([a-z]+)(?:@\w+)?(?:\s+(\S+))?\s*$/i.exec(msg.text.slice(0, 200))
     const cmd = m?.[1].toLowerCase()
@@ -225,9 +261,8 @@ export async function handleUpdate(db, now, token, u, { fetchImpl = fetch } = {}
       return { handled: true }
     }
     if (!ours(msg.chat)) return { handled: false }
-    // in private, to the person who typed it, and only when they are on the team
-    const route = msg.from?.id && !msg.from.is_bot && activeByTg(db, msg.from.id) ? groupRoute(msg.text) : null
-    return { handled: true, ...(route ? { show: { route, user: msg.from, chat: msg.from.id, cb: null } } : {}) }
+    const card = msg.from?.id && !msg.from.is_bot ? groupCard(msg.text, !!activeByTg(db, msg.from.id)) : null
+    return { handled: true, ...(card ? { after: () => cards.open(db, now, call, g.chat_id, msg.from.id, card) } : {}) }
   }
   const jr = u?.chat_join_request
   if (jr) {

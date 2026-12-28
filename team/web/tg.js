@@ -1,6 +1,7 @@
 // The team portal as a Telegram Mini App (opened from @GullyLabsBot). Telegram passes the signed initData in the URL
 // hash (#tgWebAppData=...); it is kept for this tab only and sent to the server, which checks it with the bot token
-// before linking the member's Telegram for alerts. Sign-in is Oriden (passkey); "Sign in with Telegram" is Soon.
+// before linking the member's Telegram for alerts. A passkey does not work in Telegram's own browser (owner
+// 2026-12-28: 0 of 10 people had linked), so signing in to link happens in the person's own browser (server/golink.mjs).
 import { ICONS, createElement } from '/vendor/lucide.js'
 import { signInIcon } from '/vendor/signin-icons/signin-icons.js'
 
@@ -51,12 +52,13 @@ async function api(path, body) {
 
 function signedOut() {
   root.innerHTML = `${logos}
-    <div><h1>Team portal</h1><p class="muted" style="margin-top:6px">Sign in once to get your tasks, points and payout alerts here in Telegram.</p></div>
+    <div><h1>Team portal</h1><p class="muted" style="margin-top:6px">Sign in once in your own browser. Your tasks and alerts then come to this chat.</p></div>
+    ${initData ? `<button class="btn pri" data-go style="min-height:48px;justify-content:center">${ic('external-link')}Open my browser</button><p class="note warn" data-goerr hidden></p>` : ''}
     <div data-signin-options class="stack" style="gap:10px">
-      <a class="sso" href="/auth/start?next=/tg" data-signin-option="gullyid"><span>Sign in with Oriden</span></a>
+      <a class="sso" href="/auth/start?next=/tg" data-signin-option="gullyid"><span>${initData ? 'Sign in here instead' : 'Sign in with Oriden'}</span></a>
       <span class="sso off" aria-disabled="true" data-signin-option="telegram"><span>Sign in with Telegram</span><span class="chip warn" style="margin-left:auto">Soon</span></span>
     </div>
-    <p class="hint">Oriden uses your passkey. Telegram sign-in opens once its bot is connected. New here? Sign in and apply to be an ambassador. Help: <a href="mailto:team@gullylabs.xyz">team@gullylabs.xyz</a></p>`
+    <p class="hint">Your passkey works in your own browser. New here? <a href="https://t.me/GullyLabsBot?start=apply">Apply in the bot</a>. Help: <a href="mailto:team@gullylabs.xyz">team@gullylabs.xyz</a></p>`
   for (const o of root.querySelectorAll('[data-signin-option]')) o.prepend(signInIcon(o.dataset.signinOption, { base: '/vendor/signin-icons/', theme: 'auto' }))
 }
 
@@ -130,6 +132,21 @@ root.addEventListener('change', async (e) => {
   e.target.disabled = false
 })
 root.addEventListener('click', async (e) => {
+  const go = e.target.closest('[data-go]')
+  if (go) {
+    go.disabled = true
+    try {
+      const { url } = await api('/api/go/new', { initData })
+      tgPost('web_app_open_link', { url })
+      setTimeout(() => tgPost('web_app_close'), 600)
+    } catch (err) {
+      const n = root.querySelector('[data-goerr]')
+      n.textContent = err.message
+      n.hidden = false
+    }
+    go.disabled = false
+    return
+  }
   if (!e.target.closest('[data-unlink]')) return
   await api('/api/tg/unlink', {}).catch(() => null)
   sessionStorage.removeItem('tg-init')

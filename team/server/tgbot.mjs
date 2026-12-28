@@ -1,21 +1,23 @@
 // @GullyLabsBot for the team: a small app in one message (owner 2026-12-28). Private chats only.
 //
 // The hub (website/server/telegram.mjs) owns the webhook and hands over, signed: the buttons whose data starts with
-// "tm:", the team's own commands, and a plain /start. wants() says at once whether the portal takes an update, so the
-// hub never waits for Telegram; handle() then answers. A plain /start from somebody who is not linked stays with the
-// hub: the bot's public menu.
+// "tm:", the team's own commands, /apply, and what a person types while an Apply question waits. wants() says at once
+// whether the portal takes an update, so the hub never waits for Telegram; handle() then answers. /start is the hub's:
+// one home for everybody; this is the team side of the same bot, one button away.
 //
-// One message, edited in place. It always carries a short animation (clips below), so a screen is a caption and
-// buttons, and the tutorial swaps the animation. The whole route is in the button, so a press works on a message of any
-// age; what no longer exists says so and leads back. Every screen but Home ends with Back | Home (a stepper: Back |
-// Cancel). At most 6 buttons and 3 lines of text a screen, 5 rows a list.
+// One message, edited in place. The team's screens carry a short animation (clips below), Apply is plain text. The whole
+// route is in the button, so a press works on a message of any age; what no longer exists says so and leads back. Every
+// screen ends with Close (a stepper: Cancel). At most 5 buttons beside that last row, 3 lines of text, 5 rows a list
+// (scripts/lib/bot-messages.mjs, a blocking test).
 //   tm:home  tm:tasks  tm:mine:<p>  tm:t:<id>                        home, tasks, one task
 //   tm:open:<p>  tm:take:<id>  tm:takeit:<id>                        take a task, 3 steps
 //   tm:proof:<p>  tm:pf:<id>  tm:ps:<id>                             send proof, 3 steps (sent in the portal, checked there)
 //   tm:pay  tm:wallet:<1-3>  tm:invite  tm:links  tm:help            pay, payout wallet in 3 steps, share, links, help
-//   tm:link:<1-2>  tm:code                                           link this Telegram in 2 steps, "I have an invite"
+//   tm:join  tm:ap...                                                Apply, in the chat (applybot.mjs)
+//   tm:link                                                          "I am on the team": one button into the browser (golink.mjs)
 //   tm:tut:<1-4>  tm:tutend                                          the tutorial, 4 cards
 //   tm:fd  tm:fd:<1-5>  tm:fdok  tm:safety                           the first day, 5 steps; what is done is read from the portal
+//   tm:x                                                             Close: takes the card away, never what it is about
 // Links from the team group open the same screens: t.me/GullyLabsBot?start=tm-<name> (startRoute below).
 // Figures come from the portal's own tables, for the linked person only. Nothing is asked for in chat: no key, no seed
 // phrase, no wallet address.
@@ -23,9 +25,12 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { assignTask, audit, getTask, listTasks } from './core.mjs'
+import * as apply from './applybot.mjs'
+import { CHAT_COMMANDS } from './botfacts.mjs'
+import { assignTask, audit, Fail, getTask, listTasks } from './core.mjs'
 import { getSettings, one, run } from './db.mjs'
 import { myPay } from './fixedpay.mjs'
+import { finish, make, START } from './golink.mjs'
 import { labsLinks } from './registry.mjs'
 import { mondayOf } from './time.mjs'
 
@@ -33,12 +38,10 @@ export const PREFIX = 'tm:'
 /** Commands the bot answers for the team. The first group works for anyone, the second for a linked person only. */
 export const OPEN_COMMANDS = Object.freeze(['tutorial', 'links', 'portal'])
 export const LINKED_COMMANDS = Object.freeze(['tasks', 'proof', 'pay', 'points', 'invite', 'teamhelp'])
-/** The command list of a linked person's own chat (telegram.mjs syncMenus): the team's, then the bot's own two. */
-export const CHAT_COMMANDS = Object.freeze([
-  ['start', 'Home'], ['tasks', 'Your tasks'], ['proof', 'Send proof for a task'], ['pay', 'Your pay'], ['invite', 'Your share links'],
-  ['tutorial', 'How it works, 4 cards'], ['links', 'Website, Discord, X and help'], ['help', 'What this bot does'], ['stop', 'Stop announcements'],
-].map(([command, description]) => ({ command, description })))
-export const METHODS = Object.freeze(['sendAnimation', 'sendMessage', 'editMessageMedia', 'editMessageCaption', 'answerCallbackQuery', 'deleteMessage'])
+export { CHAT_COMMANDS }
+/** /apply, for anyone. /team is its older name. */
+export const APPLY_COMMANDS = Object.freeze(['apply', 'team'])
+export const METHODS = Object.freeze(['sendAnimation', 'sendMessage', 'editMessageMedia', 'editMessageCaption', 'editMessageText', 'answerCallbackQuery', 'deleteMessage'])
 export const HELP_EMAIL = 'team@gullylabs.xyz'
 const PAGE = 5
 const CLIPS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../data/tg-clips')
@@ -54,8 +57,12 @@ const dueWords = (at) => (at ? `Due ${new Intl.DateTimeFormat('en-US', { timeZon
 const b = (text, route) => ({ text, callback_data: PREFIX + route })
 const link = (text, url) => ({ text, url })
 const pairs = (list) => list.reduce((o, x, i) => (i % 2 ? o.at(-1).push(x) : o.push([x]), o), [])
-const nav = (back) => [b('‹ Back', back), b('Home', 'home')]
-const stepNav = (back) => [b('‹ Back', back), b('Cancel', 'home')]
+const close = b('Close', 'x')
+// "m:t" tells the hub that this chat belongs to somebody on the team, so its menu says Team
+const menu = (me) => ({ text: 'Gully Labs menu', callback_data: me ? 'm:t' : 'm' })
+export const onTeam = (db, tgId) => !!memberOf(db, tgId)
+const nav = (back) => [...(back === 'home' ? [] : [b('Back', back)]), b('Home', 'home'), close]
+const stepNav = (back) => [b('Back', back), b('Cancel', 'home')]
 const step = (n, of, title) => `<b>${title}</b>\nStep ${n} of ${of}. `
 const memberOf = (db, tgId) => one(db, "select * from members where tg_user_id = ? and status = 'active'", String(tgId))
 const held = (db, now, me) => listTasks(db, now, me).filter((t) => t.status === 'open' || t.status === 'rejected')
@@ -65,7 +72,7 @@ function rows(list, page, route, open) {
   const pages = Math.max(1, Math.ceil(list.length / PAGE))
   const p = Math.min(Math.max(1, page || 1), pages)
   const out = list.slice((p - 1) * PAGE, p * PAGE).map((t) => [b(cut(t.title, 40), `${open}:${t.id}`)])
-  if (pages > 1) out.push([...(p > 1 ? [b('‹ Previous', `${route}:${p - 1}`)] : []), ...(p < pages ? [b('Next ›', `${route}:${p + 1}`)] : [])])
+  if (pages > 1) out.push([...(p > 1 ? [b('Previous', `${route}:${p - 1}`)] : []), ...(p < pages ? [b('Next', `${route}:${p + 1}`)] : [])])
   return { rows: out, note: pages > 1 ? ` Page ${p} of ${pages}.` : '' }
 }
 
@@ -79,20 +86,48 @@ export const firstDay = (db, me) => [
 ]
 /** "?start=tm-tasks" -> the screen it opens, or null. Buttons in a group can only be links, so they carry these. */
 export const startRoute = (p) => {
-  const m = /^tm-(first|tasks|open|pay|help)$|^tm-take-(\d{1,12})$/.exec(p ?? '')
-  return !m ? (p === 'portal' ? 'home' : null) : m[2] ? `take:${m[2]}` : { first: 'fd', tasks: 'mine:1', open: 'open:1', pay: 'pay', help: 'help' }[m[1]]
+  const m = /^tm-(first|tasks|open|pay|help|proof|invite|tutorial|links)$|^tm-take-(\d{1,12})$/.exec(p ?? '')
+  return !m ? (p === 'portal' ? 'home' : p === 'apply' ? 'join' : new RegExp(`^${START}[A-Za-z0-9_-]{43}$`).test(p ?? '') ? `ok:${p.slice(START.length)}` : null) : m[2] ? `take:${m[2]}` : { first: 'fd', tasks: 'mine:1', open: 'open:1', pay: 'pay', help: 'help', proof: 'proof:1', invite: 'invite', tutorial: 'tut:1', links: 'links' }[m[1]]
 }
 export const startLink = (p) => `https://t.me/GullyLabsBot?start=${p}`
-/** A command typed in the team group -> the screen its sender gets in private, or null. */
-export const groupRoute = (text) => {
-  const m = cmdOf(text)
-  return m && !m[2] ? { start: 'home', portal: 'home', today: 'open:1', tasks: 'mine:1', proof: 'proof:1', pay: 'pay', points: 'pay', invite: 'invite', tutorial: 'tut:1', links: 'links', help: 'help', teamhelp: 'help' }[m[1].toLowerCase()] ?? null : null
+/**
+ * A command typed in the team's own group -> its short card: one line, one button into the private chat, Close. The card
+ * says nothing about anybody: tasks, pay and names stay in private, whoever types the command (owner 2026-12-28).
+ */
+const GROUP_CARDS = {
+  tasks: ['Your tasks are in our private chat.', 'My tasks', 'tm-tasks'],
+  today: ['Open tasks are in our private chat.', 'See tasks', 'tm-open'],
+  proof: ['Send your proof in our private chat.', 'Send proof', 'tm-proof'],
+  pay: ['Pay is only shown in our private chat.', 'My pay', 'tm-pay'],
+  points: ['Pay is only shown in our private chat.', 'My pay', 'tm-pay'],
+  invite: ['Your share links are in our private chat.', 'My links', 'tm-invite'],
+  tutorial: ['How it works, in 4 short cards.', 'Start', 'tm-tutorial'],
+  links: ['Our own places, in one list.', 'See links', 'tm-links'],
+  portal: ['The team side opens in our private chat.', 'Open', 'portal'],
+  help: ['Ask us in our private chat.', 'Get help', 'tm-help'],
+  teamhelp: ['Ask us in our private chat.', 'Get help', 'tm-help'],
+  menu: ['Everything this bot does, in our private chat.', 'Open menu', 'menu'],
+  start: ['Everything this bot does, in our private chat.', 'Open menu', 'menu'],
+  products: ['Every Gully Labs product, one by one.', 'See products', 'go-products'],
+  status: ['What works right now.', 'See status', 'go-status'],
+  apply: ['Want to work with us? Apply in our private chat.', 'Apply', 'apply'],
+  team: ['Want to work with us? Apply in our private chat.', 'Apply', 'apply'],
+}
+const OF_THE_TEAM = new Set(['tasks', 'today', 'proof', 'pay', 'points', 'invite', 'portal', 'teamhelp'])
+export function groupCard(text, onTeam) {
+  const m = /^\/([a-z]+)(?:@\w+)?(?:\s+([^\n]{0,40}))?/i.exec(String(text ?? '').slice(0, 200))
+  const c = m?.[1].toLowerCase()
+  const t = /^\$?([A-Za-z.]{1,8})\s*$/.exec(m?.[2] ?? '')?.[1]?.toUpperCase()
+  const [line, button, start] = c === 'gap'
+    ? t ? [`${t} against the real share price.`, `See ${t}`, `gap-${t.replace('.', '_')}`] : ['Which stock? Example: /gap NVDA', 'See stock tokens', 'go-gap']
+    : !onTeam && OF_THE_TEAM.has(c) ? ['That is for people on the team.', 'Join the team', 'apply'] : GROUP_CARDS[c] ?? []
+  return line ? { text: line, keyboard: [[link(button, startLink(start))], [close]] } : null
 }
 
 /* ----------------------------------------------------------------- screens --- */
 
 /** One screen: { clip, text, keyboard }. `me` is null for somebody who is not linked. Pure but for the reads. */
-export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz', done = null } = {}) {
+export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz', done = null, go = null } = {}) {
   const [name, arg] = route.split(':')
   const id = Number(arg)
   const app = (text, to = '/') => ({ text, web_app: { url: `${base}/tg?to=${encodeURIComponent(to)}` } })
@@ -109,44 +144,37 @@ export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz'
   /* for anyone */
   if (name === 'tut') {
     const cards = [
-      ['Link your account', 'Open the portal here and sign in once.\nAfter that this chat is yours.'],
+      ['Link your account', 'Tap I am on the team and sign in once.\nAfter that this chat is yours.'],
       ['Take a task', 'Pick one that suits you and read what it asks.\nIt is yours once you take it.'],
       ['Send proof', 'A link, a screenshot or a transaction, as the task says.\nA person checks it. If it is sent back, you see why.'],
       ['Get paid on Monday', 'If you are on weekly pay, each active day counts.\nIt is sent in USDC on Base to the wallet you signed.'],
     ]
     const i = Math.min(Math.max(1, id || 1), cards.length)
     const [t, x] = cards[i - 1]
-    return view(`<b>${t}</b>  ${i} of ${cards.length}\n${x}`, [[...(i > 1 ? [b('‹ Back', `tut:${i - 1}`)] : []), b(i < cards.length ? 'Next ›' : 'Done', i < cards.length ? `tut:${i + 1}` : 'tutend')], [b(i < cards.length ? 'Skip' : 'Home', 'home')]], `tutorial-${i}`)
+    return view(`<b>${t}</b>  ${i} of ${cards.length}\n${x}`, [[...(i > 1 ? [b('Back', `tut:${i - 1}`)] : []), b(i < cards.length ? 'Next' : 'Done', i < cards.length ? `tut:${i + 1}` : 'tutend')], [b(i < cards.length ? 'Skip' : 'Home', 'home'), close]], `tutorial-${i}`)
   }
   if (name === 'links') {
     const L = labsLinks()
     const names = [['website', 'Website'], ['discord', 'Discord'], ['x', 'X'], ['telegram', 'News'], ['telegramGroup', 'Chat']]
-    return view('<b>Links</b>\nThese are all of our own places.\nNobody from the team asks for a seed phrase or a key.', [...pairs([...names.filter(([k]) => L[k]).map(([k, w]) => link(w, L[k])), b('Help', 'help')]), nav('home')])
+    return view('<b>Links</b>\nThese are our own places.\nNobody from the team asks for a seed phrase or a key.', [...pairs(names.filter(([k]) => L[k]).map(([k, w]) => link(w, L[k]))), nav('home')])
   }
-  if (name === 'help') return view(`<b>Help</b>\n${me ? 'Ask here, in private. The answer comes back to this chat.' : 'Send /contact here and type your message.'}\nOr write to ${HELP_EMAIL}.`, [[...(me ? [app('Ask', '/ask')] : []), b('First day', 'fd')], [b('Tutorial', 'tut:1'), b('Safety', 'safety')], nav('links')])
-  if (name === 'safety') return view('<b>Safety</b>\nWe never ask for a seed phrase, a key or money.\nPay and wallet questions belong in the portal, not in a group.', [[b('First day', 'fd'), b('Help', 'help')], nav('home')])
-  if (name === 'fd' && !me) return view(`${step(1, 5, 'Connect your account')}Open the portal and sign in.\n${done === 'no' ? 'This chat is not linked yet.' : 'Then press Check.'}`, [[app('Open app'), b('Check', 'fd:1')], stepNav('home')], 'tutorial-1')
+  if (name === 'help') return view(`<b>Help</b>\n${me ? 'Ask here, in private. The answer comes back to this chat.' : 'Send /contact here and type your message.'}\nOr write to ${HELP_EMAIL}.`, [...pairs([...(me ? [app('Ask', '/ask'), b('First day', 'fd')] : []), b('Tutorial', 'tut:1'), b('Links', 'links'), b('Safety', 'safety')]), nav('home')])
+  if (name === 'safety') return view('<b>Safety</b>\nWe never ask for a seed phrase, a key or money.\nPay and wallet questions belong in the portal, not in a group.', [nav('help')])
 
-  /* not linked */
+  /* not linked: one button into the browser, or Apply */
   if (!me) {
-    if (name === 'link') {
-      if (id === 2) return view(`${step(2, 2, 'Link your account')}Come back here after you signed in.\n${done === 'no' ? 'This chat is not linked yet.' : 'Then press Check.'}`, [[b('Check', 'linked'), app('Open app')], stepNav('link:1')])
-      return view(`${step(1, 2, 'Link your account')}Open the portal and sign in with Oriden.\nThis chat is linked while you do it.`, [[app('Open app'), b('Next ›', 'link:2')], stepNav('home')], 'tutorial-1')
-    }
-    if (name === 'code') return view('<b>You have an invite</b>\nIt is tied to your email address.\nSign in with that same address and you are in.', [[app('Open app'), b('Then link', 'link:2')], nav('home')])
-    if (name === 'linked') return screen(db, now, null, 'link:2', { base, done: 'no' })
-    const text = name === 'home' || name === 'tutend' ? '<b>Gully Labs team</b>\nSmall jobs on real products, checked by people.\nApply, or sign in with your invite.' : '<b>Link your account first</b>\nThat part is for people on the team.'
-    return view(text, [[link('Apply', `${base}/apply`), b('I have an invite', 'code')], [b('Link account', 'link:1'), b('Tutorial', 'tut:1')], [b('Links', 'links'), { text: 'Products', callback_data: 'm!' }]])
+    const lead = ['home', 'link', 'tutend'].includes(name) ? '<b>Team side</b>' : '<b>That part is for people on the team</b>'
+    return view(`${lead}\nOn the team? Sign in once and this chat is linked. It opens in your own browser.\nHave an invite? Use the email it was sent to.`, [[{ text: 'Sign in', web_app: { url: go ?? `${base}/tg` } }], [b('Join the team', 'join')], [menu(me), close]])
   }
 
   /* linked */
-  const pay = name === 'home' || name === 'pay' || name === 'linked' || name === 'tutend' ? myPay(db, now, me) : null
+  const pay = name === 'home' || name === 'link' || name === 'pay' || name === 'tutend' ? myPay(db, now, me) : null
   const week = pay ? pay.series.filter(([d]) => d >= mondayOf(pay.today)).reduce((s, [, v]) => s + Math.round(v * 100), 0) : 0
   switch (name) {
     case 'tasks': {
       const m = held(db, now, me).length
       const f = free(db, now, me).length
-      return view(`<b>Tasks</b>\nYou hold ${m}. ${n1(f, 'more is', 'more are')} open to take.`, [[b('My tasks', 'mine:1'), b('Take one', 'open:1')], [b('Send proof', 'proof:1'), app('Open app', '/tasks')], nav('home')])
+      return view(`<b>${done === 'linked' ? 'Linked' : 'Tasks'}</b>\nYou hold ${m}. ${n1(f, 'more is', 'more are')} open to take.`, [[b('My tasks', 'mine:1'), b('Take one', 'open:1')], [b('Send proof', 'proof:1'), app('Open app', '/tasks')], nav('home')])
     }
     case 'mine': {
       const list = held(db, now, me)
@@ -202,7 +230,7 @@ export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz'
     case 'wallet': {
       if (id === 3) return view(`${step(3, 3, me.payout_wallet ? 'Wallet signed' : 'No wallet yet')}${me.payout_wallet ? `Payouts go to\n<code>${me.payout_wallet}</code>` : 'Sign it in the portal first, then press Check.'}`, [[...(me.payout_wallet ? [b('My pay', 'pay')] : [b('Check', 'wallet:3'), app('Open app', '/me')])], stepNav('wallet:2')])
       if (id === 2) return view(`${step(2, 3, 'Sign it')}Open the portal and press Connect wallet.\nOne free signature. Nothing is sent.`, [[app('Open app', '/me'), b('Check', 'wallet:3')], stepNav('wallet:1')])
-      return view(`${step(1, 3, 'Payout wallet')}Use a wallet only you control. We pay USDC on Base.\nNever type a seed phrase or key in any chat.`, [[b('Next ›', 'wallet:2')], stepNav('pay')])
+      return view(`${step(1, 3, 'Payout wallet')}Use a wallet only you control. We pay USDC on Base.\nNever type a seed phrase or key in any chat.`, [[b('Next', 'wallet:2')], stepNav('pay')])
     }
     case 'fd':
     case 'fdok': {
@@ -218,7 +246,7 @@ export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz'
         ['Send proof', s[3] ? 'You have sent one. A person checks each.' : 'A link, a screenshot or a transaction. A person checks it.', b('Send proof', 'proof:1')],
         ['How pay works', !p?.plan || p.ended ? 'No weekly pay is set for you. The owner sets it.' : getSettings(db).payouts_open === 1 ? `Each active day counts. Next payday: ${dayWords(p.nextRunDay)}.` : 'Weekly pay is set for you. Paying out is not switched on yet.', b('My pay', 'pay')],
       ][n - 1]
-      return view(`<b>${title}</b>\nStep ${n} of 5.${s[n - 1] ? ' Done.' : ''}\n${text}`, [[...(act ? [act] : []), n < 5 ? b('Next ›', `fd:${n + 1}`) : b('Got it', 'fdok')], stepNav(n > 1 ? `fd:${n - 1}` : 'home')], n === 5 ? 'tutorial-4' : `tutorial-${Math.max(1, n - 1)}`)
+      return view(`<b>${title}</b>\nStep ${n} of 5.${s[n - 1] ? ' Done.' : ''}\n${text}`, [[...(act ? [act] : []), n < 5 ? b('Next', `fd:${n + 1}`) : b('Got it', 'fdok')], stepNav(n > 1 ? `fd:${n - 1}` : 'home')], n === 5 ? 'tutorial-4' : `tutorial-${Math.max(1, n - 1)}`)
     }
     case 'invite':
       return view('<b>Share</b>\nYour own links to each product are in the portal.\nInviting teammates for a reward is not open.', [[app('My links', '/share')], nav('home')])
@@ -230,36 +258,39 @@ export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz'
       } catch {
         line = 'Your figures could not be read just now.'
       }
-      const hello = name === 'linked' ? 'This chat is linked' : name === 'tutend' ? 'That is all of it' : `Hi ${esc(cut((me.name || 'there').split(' ')[0], 24))}`
-      return view(`<b>${hello}</b>\n${line}`, [[b('Tasks', 'tasks'), b('Pay', 'pay')], [b('Invite', 'invite'), b('Tutorial', 'tut:1')], [b('Links', 'links'), app('Open app')]])
+      const hello = name === 'tutend' ? 'That is all of it' : `Hi ${esc(cut((me.name || 'there').split(' ')[0], 24))}`
+      return view(`<b>${hello}</b>\n${line}`, [[b('Tasks', 'tasks'), b('Send proof', 'proof:1')], [b('Pay', 'pay'), b('Invite', 'invite')], [b('Help', 'help')], [menu(me), close]])
     }
   }
 }
-const KNOWN = /^(?:fd(?::[1-5])?|fdok|safety|home|tasks|pay|invite|links|help|code|linked|tutend|(?:mine|open|proof|t|take|takeit|pf|ps):\d{1,12}|wallet:[123]|link:[12]|tut:[1-4])$/
+const KNOWN = /^(?:fd(?::[1-5])?|fdok|safety|home|tasks|pay|invite|links|help|link|join|x|tutend|(?:mine|open|proof|t|take|takeit|pf|ps):\d{1,12}|wallet:[123]|tut:[1-4]|ap(?::[a-z]{1,5}(?::[A-Za-z0-9_+/-]{1,45})?)?)$/
+/** Buttons of messages sent before 2026-12-28 that now have one screen. */
+const OLD = { 'link:1': 'link', 'link:2': 'link', linked: 'link', code: 'link' }
 
 /* ------------------------------------------------------------ the updates --- */
 
 const cmdOf = (text) => /^\/([a-z]+)(?:@\w+)?(?:\s+(\S+))?\s*$/i.exec(String(text ?? '').slice(0, 200))
 /** What an update asks of this bot: { route, user, chat, cb } or null when it is not ours. At once, no network. */
-export function wants(db, u) {
+export function wants(db, u, now = Date.now()) {
   const q = u?.callback_query
   if (q) {
     const m = q.message
     if (!String(q.data ?? '').startsWith(PREFIX) || m?.chat?.type !== 'private' || !q.from?.id || String(q.from.id) !== String(m.chat.id)) return null
-    const r = String(q.data).slice(PREFIX.length)
+    const r = ((x) => OLD[x] ?? x)(String(q.data).slice(PREFIX.length))
     return { route: KNOWN.test(r) ? r : 'home', old: !KNOWN.test(r), user: q.from, chat: m.chat.id, cb: q }
   }
   const msg = u?.message
   if (msg?.chat?.type !== 'private' || !msg.from?.id || msg.from.is_bot || String(msg.from.id) !== String(msg.chat.id)) return null
   const m = cmdOf(msg.text)
-  if (!m) return null
+  // words that are not a command: only while an Apply question waits for them (the hub asks first, with the id alone)
+  if (!m) return typeof msg.text === 'string' && !msg.text.startsWith('/') && apply.waitsForText(db, now, msg.from.id) ? { route: 'ap:text', text: msg.text, user: msg.from, chat: msg.chat.id, cb: null } : null
   const c = m[1].toLowerCase()
   const linked = !!memberOf(db, msg.from.id)
-  const route = c === 'start' ? (m[2] ? startRoute(m[2]) : linked ? 'home' : null)
+  const route = c === 'start' ? (m[2] ? startRoute(m[2]) : null)
     : m[2] ? null
+    : APPLY_COMMANDS.includes(c) ? 'join'
     : c === 'portal' ? 'home' : c === 'links' ? 'links' : c === 'tutorial' ? 'tut:1'
-    : !linked ? null
-    : { tasks: 'tasks', proof: 'proof:1', pay: 'pay', points: 'pay', invite: 'invite', teamhelp: 'help' }[c] ?? null
+    : ({ tasks: 'tasks', proof: 'proof:1', pay: 'pay', points: 'pay', invite: 'invite', teamhelp: 'help' }[c] ?? null) && (linked ? { tasks: 'tasks', proof: 'proof:1', pay: 'pay', points: 'pay', invite: 'invite', teamhelp: 'help' }[c] : 'tasks')
   return route ? { route, user: msg.from, chat: msg.chat.id, cb: null } : null
 }
 
@@ -278,8 +309,20 @@ function remember(db, c, result) {
   const a = result?.animation ?? result?.document
   if (a?.file_id) run(db, 'insert into tg_clips (key, file_id, unique_id) values (?,?,?) on conflict(key) do update set file_id = excluded.file_id, unique_id = excluded.unique_id', idKey(c), a.file_id, a.file_unique_id ?? '')
 }
+/** A screen of plain text (Apply). A message with an animation cannot become text: the new one takes its place. */
+async function showText(call, chat, v, from) {
+  const body = { chat_id: chat, text: v.text, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: { inline_keyboard: v.keyboard } }
+  if (from && !from.animation) {
+    const r = await call('editMessageText', { ...body, message_id: from.message_id })
+    if (r.ok || /not modified/i.test(r.error ?? '')) return { ...r, ok: true, result: { message_id: from.message_id } }
+  }
+  const r = await call('sendMessage', body)
+  if (r.ok && from?.animation) await call('deleteMessage', { chat_id: chat, message_id: from.message_id })
+  return r
+}
 /** Shows a screen: edits the message it came from, or sends a new one. An edit Telegram refuses becomes a new message. */
 export async function show(db, call, chat, v, from = null) {
+  if (!v.clip) return showText(call, chat, v, from)
   const c = clip(v.clip)
   const have = cached(db, c)
   const reply_markup = { inline_keyboard: v.keyboard }
@@ -322,13 +365,77 @@ export async function show(db, call, chat, v, from = null) {
   return r.ok || r.status === 403 ? r : call('sendMessage', { chat_id: chat, text: v.text, parse_mode: 'HTML', reply_markup })
 }
 
-/** Answers what wants() took. */
-export async function handle(db, now, call, w, { base } = {}) {
+/** The Close button in a private chat: the card goes, or, when Telegram refuses, its buttons do. Nothing else changes. */
+async function closeCard(call, chat, msg) {
+  const at = { chat_id: chat, message_id: msg.message_id }
+  const r = await call('deleteMessage', at)
+  if (r.ok) return r
+  const reply_markup = { inline_keyboard: [] }
+  return msg.animation ? call('editMessageCaption', { ...at, caption: 'Closed. /menu opens it again.', reply_markup }) : call('editMessageText', { ...at, text: 'Closed. /menu opens it again.', reply_markup })
+}
+
+/** A screen of Apply: the open question is one message, and an older one never keeps its buttons. */
+async function applyCard(db, now, call, w, v) {
+  const from = w.cb?.message ?? null
+  const old = apply.cardId(db, w.user.id)
+  if (old && old !== from?.message_id) await call('deleteMessage', { chat_id: w.chat, message_id: old })
+  const r = await show(db, call, w.chat, v, from)
+  if (r.ok && r.result?.message_id) apply.setCard(db, now, w.user.id, r.result.message_id)
+  return r
+}
+
+/** The return code of golink.mjs came back: what the browser confirmed is done now, for this Telegram account only. */
+async function comeBack(db, now, call, w, code, opt) {
+  const f = finish(db, now, code, w.user.id)
+  const sorry = (line) => show(db, call, w.chat, { text: `<b>Nothing was linked</b>\n${line}`, keyboard: [[b('I am on the team', 'link')], [b('Join the team', 'join')], [close]] })
+  if (!f.ok) {
+    if (f.why === 'other') audit(db, now, null, 'tg.go_other', null, { step: f.row.step })
+    return sorry(f.why === 'other' ? 'That link was made for another Telegram account. Start again from your own chat.' : 'That link was used or is too old. Start again, it takes a minute.')
+  }
+  const [kind, id] = String(f.row.subject).split(':')
+  if (kind === 'application') {
+    apply.bind(db, now, w.user.id, Number(id))
+    const { view } = await apply.act(db, now, w.user, { action: 'go' }, opt)
+    return applyCard(db, now, call, w, view)
+  }
+  const m = one(db, "select * from members where id = ? and status = 'active'", Number(id))
+  if (!m) return sorry('That account is not on the team any more.')
+  try {
+    opt.link(db, now, m, { id: String(w.user.id), username: typeof w.user.username === 'string' ? w.user.username.slice(0, 64) : null })
+  } catch (e) {
+    if (!(e instanceof Fail)) if (!e.status) throw e
+    return sorry(esc(e.message))
+  }
+  return show(db, call, w.chat, screen(db, now, one(db, 'select * from members where id = ?', m.id), 'tasks', { base: opt.base, done: 'linked' }))
+}
+
+/**
+ * Answers what wants() took. `opt`: { base, link } and for Apply { xl, env, xFetch, mail } (app.mjs).
+ */
+export async function handle(db, now, call, w, opt = {}) {
+  const { base } = opt
   let { route } = w
   let me = memberOf(db, w.user.id)
   let done = null
   let toast = w.old ? 'That button is from an older menu. Here is the current one.' : null
   const [name, arg] = route.split(':')
+  if (name === 'x') {
+    if (!w.cb) return null
+    await call('answerCallbackQuery', { callback_query_id: w.cb.id })
+    return closeCard(call, w.chat, w.cb.message)
+  }
+  if (name === 'ok') return comeBack(db, now, call, w, arg, opt)
+  if ((name === 'join' || name === 'ap') && !me) {
+    const [, action = '', ...rest] = route.split(':')
+    const out = await apply.act(db, now, w.user, w.text !== undefined ? { text: w.text } : { action, value: rest.join(':') }, opt)
+    if (w.cb) await call('answerCallbackQuery', { callback_query_id: w.cb.id, ...(out.toast ?? toast ? { text: out.toast ?? toast } : {}) })
+    if (!out.linked) return applyCard(db, now, call, w, out.view)
+    me = memberOf(db, w.user.id)
+    return show(db, call, w.chat, screen(db, now, me, 'tasks', { base, done: 'linked' }), w.cb?.message ?? null)
+  }
+  if (name === 'join' || name === 'ap' || name === 'link') {
+    if (me) (route = 'home'), (toast = name === 'link' ? null : 'You are on the team already.')
+  }
   if (name === 'takeit' && me) {
     try {
       const t = getTask(db, now, me, Number(arg))
@@ -340,14 +447,44 @@ export async function handle(db, now, call, w, { base } = {}) {
       toast = cut(e.status ? e.message : 'That did not work. Try again in a minute.', 180)
     }
   }
-  if (name === 'linked') toast = me ? 'Linked.' : 'Not linked yet.'
-  if (name === 'fd' && arg === '1' && w.cb && !me) (done = 'no'), (toast = 'Not linked yet.')
   if (name === 'fdok' && me) run(db, 'insert or ignore into alert_cursors (key, value) values (?, ?)', `tg-first:${me.id}`, String(now))
+  // not linked: the screen carries this account's own one-time link into the browser
+  let go = null
+  if (!me && !['tut', 'links', 'help', 'safety'].includes(name)) {
+    try {
+      go = make(db, now, w.user, 'team', base)
+    } catch (e) {
+      if (!e.status) throw e
+      if (w.cb) return call('answerCallbackQuery', { callback_query_id: w.cb.id, text: e.message, show_alert: true })
+      return show(db, call, w.chat, { text: `<b>Team side</b>\n${esc(e.message)}`, keyboard: [[close]] })
+    }
+  }
   // the spinner on the button stops first; the screen follows
   if (w.cb) await call('answerCallbackQuery', { callback_query_id: w.cb.id, ...(toast ? { text: toast } : {}) })
-  const r = await show(db, call, w.chat, screen(db, now, me, route, { base, done }), w.cb?.message ?? null)
+  const r = await show(db, call, w.chat, screen(db, now, me, route, { base, done, go }), w.cb?.message ?? null)
   if (me) audit(db, now, me.id, 'tg.command', route.split(':')[0])
   return r
+}
+
+/** The browser finished a step of Apply (X connected, wallet signed): the next question is asked in the chat by itself. */
+export async function pushApply(db, now, call, applicationId, opt, note = null) {
+  const id = apply.advance(db, now, applicationId)
+  if (!id) return null
+  const name = one(db, 'select tg_username from tg_go where tg_user_id = ? order by created_at desc limit 1', id)?.tg_username ?? undefined
+  const w = { user: { id: Number(id), username: name }, chat: Number(id), cb: null }
+  return applyCard(db, now, call, w, apply.current(db, now, w.user, opt, note))
+}
+/** Tells applicants what the owner decided, once each. A blocked bot ends it; Telegram being down is tried again. */
+export async function tellDecisions(db, now, call, opt) {
+  let n = 0
+  for (const a of apply.toTell(db)) {
+    const user = { id: Number(a.tg_user_id) }
+    const v = apply.current(db, now, user, opt)
+    const r = await call('sendMessage', { chat_id: user.id, text: v.text, parse_mode: 'HTML', reply_markup: { inline_keyboard: v.keyboard } })
+    if (r.ok || r.status === 403 || r.status === 400) (apply.told(db, now, a.tg_user_id, a), (n += r.ok ? 1 : 0))
+    else apply.notTold(db, now, a.tg_user_id, a.tries + 1)
+  }
+  return n
 }
 
 /** Offered once, right after somebody links: the tutorial. */
@@ -356,6 +493,6 @@ export async function welcome(db, now, call, member, base) {
   if (one(db, 'select 1 from alert_cursors where key = ?', key)) return null
   run(db, 'insert into alert_cursors (key, value) values (?, ?)', key, String(now))
   const me = one(db, 'select * from members where id = ?', member.id)
-  const v = screen(db, now, me, 'linked', { base })
-  return show(db, call, Number(me.tg_user_id), { ...v, text: `${v.text}\nNew here? The tutorial is 4 short cards.`, keyboard: [[b('Tutorial', 'tut:1'), b('Skip', 'home')]] })
+  const v = screen(db, now, me, 'tasks', { base, done: 'linked' })
+  return show(db, call, Number(me.tg_user_id), { ...v, text: `${v.text}\nNew here? The tutorial is 4 short cards.`, keyboard: [[b('Tutorial', 'tut:1'), b('Skip', 'home')], [close]] })
 }

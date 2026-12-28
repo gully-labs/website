@@ -11,7 +11,7 @@
 //   limits         Open for 24 h of inactivity, or until Done / Cancel / /cancel. 10 messages per 10 minutes per user,
 //                  2 000 characters per message. /block <user id> (or /block as a reply) in the admin chat stops
 //                  relaying for that user; /unblock undoes it. User text is only ever sent as Telegram text.
-//   groups         Private chats only: /contact in a group answers with a deep link.
+//   groups         Private chats only: /contact in a group gets a button into the private chat (telegram-group.mjs).
 //
 // This runs BEFORE the News channel gate (support is never gated). handle(u) returns true when it consumed the update.
 
@@ -73,7 +73,6 @@ function rateOk(userId) {
   s.list.push(now)
   return 'ok'
 }
-const groupHint = new Map() // chatId -> time of the last "message me privately"
 
 /** Test hooks. */
 export const relayStateForTest = () => ({ map: { ...db.map }, open: { ...db.open }, blocked: [...db.blocked] })
@@ -139,7 +138,7 @@ export function createRelay({ send, tg, adminChatId, botUsername }) {
     conv.last = Date.now()
     conv.sent = (conv.sent ?? 0) + 1
     save()
-    if (conv.sent === 1) await text(chatId, 'Sent ✓ The team will reply here. Keep writing if you like, or tap Done.', { reply_markup: doneKb('Done') })
+    if (conv.sent === 1) await text(chatId, 'Sent. The team replies here. Keep writing if you like, or tap Done.', { reply_markup: doneKb('Done') })
     else send(chatId, 'setMessageReaction', { message_id: msg.message_id, reaction: [{ type: 'emoji', emoji: '👍' }] }).catch(() => undefined)
   }
 
@@ -222,16 +221,7 @@ export function createRelay({ send, tg, adminChatId, botUsername }) {
     }
     const cmd = cm?.[1].toLowerCase()
     const arg = (cm?.[3] ?? '').trim().split(/\s+/)[0] ?? ''
-    if (msg.chat.type !== 'private') {
-      if (cmd !== 'contact' && !(cmd === 'start' && TOPIC_RE.test(arg))) return false
-      if (Date.now() - (groupHint.get(chatId) ?? 0) < 30_000) return true
-      groupHint.set(chatId, Date.now())
-      if (groupHint.size > 2_000) groupHint.delete(groupHint.keys().next().value)
-      const name = await botUsername()
-      const link = name ? `https://t.me/${name}?start=contact` : null
-      await text(chatId, `To reach the Gully Labs team, message me privately${link ? `: ${link}` : '.'}`, link ? { reply_markup: { inline_keyboard: [[{ text: 'Message the team', url: link }]] } } : {})
-      return true
-    }
+    if (msg.chat.type !== 'private') return false // a group gets one line and one button (telegram-group.mjs)
     if (cmd === 'contact') {
       await startMode(msg, 'contact')
       return true
@@ -260,5 +250,10 @@ export function createRelay({ send, tg, adminChatId, botUsername }) {
     return true
   }
 
-  return { handle }
+  return {
+    handle,
+    /** A conversation is open here: what the person types is for the team. */
+    isOpen: (chatId) => !!db.open[chatId] && Date.now() - db.open[chatId].last <= OPEN_MS,
+    close: closeMode,
+  }
 }

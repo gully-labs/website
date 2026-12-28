@@ -4,8 +4,9 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tempDir } from './_temp-dir.mjs'
 import { test } from 'node:test'
-import { forwardToTeam, isTeamUpdate, MEMBER_COMMANDS, quietGroup, signTeamForward, TEAM_BUTTON, TEAM_COMMANDS, TEAM_UPDATES, teamPortalUrl } from '../server/telegram-team.mjs'
+import { forwardToTeam, isTeamStart, isTeamUpdate, MEMBER_COMMANDS, quietGroup, signTeamForward, TEAM_BUTTON, TEAM_COMMANDS, TEAM_UPDATES, teamPortalUrl, teamWaits } from '../server/telegram-team.mjs'
 import * as bot from '../team/server/tgbot.mjs'
+import { START, TOKEN as GO_TOKEN } from '../team/server/golink.mjs'
 import * as portal from '../team/server/tggroup.mjs'
 import * as core from '../team/server/core.mjs'
 import * as ptg from '../team/server/telegram.mjs'
@@ -17,7 +18,7 @@ const group = (text, type = 'supergroup') => ({ message: { text, chat: { id: -10
 
 test('both sides name the same commands, sign the same way, and the webhook asks Telegram for the team updates', () => {
   assert.deepEqual([...TEAM_COMMANDS], [...portal.TEAM_COMMANDS])
-  assert.deepEqual([...MEMBER_COMMANDS].sort(), [...bot.LINKED_COMMANDS, ...bot.OPEN_COMMANDS].sort())
+  assert.deepEqual([...MEMBER_COMMANDS].sort(), [...bot.LINKED_COMMANDS, ...bot.OPEN_COMMANDS, ...bot.APPLY_COMMANDS].sort())
   assert.equal(TEAM_BUTTON, bot.PREFIX)
   const raw = JSON.stringify({ chat_join_request: { chat: { id: 1 }, from: { id: 2 } } })
   const ts = String(Date.now())
@@ -47,15 +48,28 @@ test('only join requests, member changes and the three group commands are handed
   for (const c of MEMBER_COMMANDS) assert.equal(isTeamUpdate(priv(`/${c}`)), true, c)
   assert.equal(isTeamUpdate(priv('/tasks@GullyLabsBot')), true)
   assert.equal(isTeamUpdate(priv('/start portal')), true)
-  assert.equal(isTeamUpdate(priv('/start')), true, 'the portal says not handled for anyone who is not linked')
+  // owner 2026-12-28: one home for everybody. A plain /start is the hub's, for a person on the team too
+  assert.equal(isTeamUpdate(priv('/start')), false)
+  assert.equal(isTeamUpdate(priv('/menu')), false)
+  assert.equal(isTeamUpdate(priv('/start apply')), true)
+  // every start parameter the portal makes is one the hub hands over, and the portal knows each of them
+  const code = 'aB3_-'.repeat(8) + 'xyz'
+  assert.ok(GO_TOKEN.test(code) && Buffer.byteLength(START + code) <= 64)
+  for (const p of ['portal', 'apply', `${START}${code}`, 'tm-first', 'tm-tasks', 'tm-open', 'tm-pay', 'tm-help', 'tm-proof', 'tm-invite', 'tm-tutorial', 'tm-links', 'tm-take-12']) {
+    assert.equal(isTeamUpdate(priv(`/start ${p}`)), true, p)
+    assert.equal(isTeamStart(p), true, p)
+    assert.ok(bot.startRoute(p), `${p} opens a screen`)
+  }
+  for (const p of ['menu', 'contact', 'go-top', 'gap-NVDA', 'ok-short', 'abcdefghijklmnop1234']) assert.equal(isTeamStart(p), false, p)
   assert.equal(isTeamUpdate(priv('/start tm-take-12')), true)
   assert.equal(isTeamUpdate(group('/start')), false)
   const press = (data, type = 'private') => ({ callback_query: { data, message: { chat: { id: 5, type } } } })
   assert.equal(isTeamUpdate(press('tm:home')), true)
   assert.equal(isTeamUpdate(press('tm:home', 'group')), false)
   assert.equal(isTeamUpdate(press('stk:rh')), false)
-  for (const t of ['/start portals', '/start apply', '/tasks please', '/task', '/pointsx', 'my /points', '/help', '/team', '/gap NVDA', 'hello']) assert.equal(isTeamUpdate(priv(t)), false, t)
+  for (const t of ['/start portals', '/tasks please', '/task', '/pointsx', 'my /points', '/help', '/gap NVDA', 'hello']) assert.equal(isTeamUpdate(priv(t)), false, t)
   for (const c of MEMBER_COMMANDS.filter((x) => !TEAM_COMMANDS.includes(x))) assert.equal(isTeamUpdate(group(`/${c}`)), false, `${c} in a group stays with the hub`)
+  assert.equal(isTeamUpdate(priv('my name is Ada')), false, 'typed words are only passed on after the portal said a question waits')
   assert.equal(isTeamUpdate({ callback_query: { data: 'm' } }), false)
   assert.equal(isTeamUpdate(null), false)
 })
@@ -75,7 +89,15 @@ test('the team group: the hub is silent there, asks with the group id only, and 
   assert.equal(await say(-7, 'our plans for tomorrow'), true)
   assert.deepEqual(sent, [{ chat_check: { id: -7 } }], 'talk is never passed on')
   assert.equal(await say(-7, '/pay'), true)
-  assert.equal(sent.at(-1).message.text, '/pay', 'a command is: the portal answers its sender in private')
+  assert.equal(sent.at(-1).message.text, '/pay', 'a command is: the portal answers there with one line and one button')
+  // the Close button of the portal's card, and somebody pinning a message
+  const press = (data) => quietGroup({ callback_query: { data, from: { id: 5 }, message: { chat: { id: -7, type: 'supergroup' } } } }, TOKEN, opt)
+  const n = sent.length
+  assert.equal(await press('tm:x'), true)
+  assert.equal(await press('stk:rh:p1'), true)
+  assert.equal(await quietGroup({ message: { pinned_message: { message_id: 4 }, chat: { id: -7, type: 'supergroup' } } }, TOKEN, opt), true)
+  assert.deepEqual(sent.slice(n).map((u) => u.callback_query?.data ?? 'pinned'), ['tm:x', 'pinned'])
+  sent.length = 2
   assert.equal(await say(-8, '/help'), false, 'any other group goes on as before')
   assert.equal(await say(-8, '/help'), false)
   assert.equal(sent.length, 3, 'asked once, then remembered')
@@ -85,6 +107,17 @@ test('the team group: the hub is silent there, asks with the group id only, and 
   assert.equal(await say(-9, '/help'), false)
   assert.equal(await say(-10, '/help', { username: 'GullyLabsChat' }), true, 'silent there until that group is set up')
   assert.equal(await quietGroup({ message: { text: '/help', chat: { id: 5, type: 'private' } } }, TOKEN, opt), false)
+})
+
+test('typed words: the hub asks with the id alone, and only a plain yes lets them through', async () => {
+  const env = { TEAM_PORTAL_URL: 'http://portal:8080' }
+  const sent = []
+  const opt = (handled) => ({ env, fetchImpl: async (url, init) => (sent.push(init.body), { status: 200, json: async () => ({ handled }) }) })
+  assert.equal(await teamWaits(5, TOKEN, opt(true)), true)
+  assert.deepEqual(JSON.parse(sent[0]), { apply_check: { id: '5' } })
+  assert.equal(await teamWaits(5, TOKEN, opt(false)), false)
+  assert.equal(await teamWaits(undefined, TOKEN, opt(true)), false)
+  assert.equal(await teamWaits(5, TOKEN, { env, fetchImpl: async () => { throw new Error('down') } }), false, 'a portal that is down: nothing is passed on')
 })
 
 test('the hand-over: off outside production, our own network only, and a portal that is down never stops the bot', async () => {
