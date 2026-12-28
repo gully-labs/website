@@ -328,7 +328,7 @@ test('HTTP: signed out sees nothing; internal surface is noindex; writes need th
     assert.deepEqual([page.status, page.headers.get('location')], [302, '/signin'])
     assert.match(page.headers.get('x-robots-tag'), /noindex/)
     assert.match(await (await fetch(h.base + '/robots.txt')).text(), /Disallow: \//)
-    assert.match(await (await fetch(h.base + '/signin')).text(), /Sign in with Oriden/)
+    assert.match(await (await fetch(h.base + '/signin')).text(), /Continue with Oriden/)
     const a = await h.as('a@x.org')
     assert.equal((await a.call('/api/tasks', { template: 'data_entry', title: 'x', product: 'zayden' }, { 'x-csrf': 'wrong' })).status, 403)
     assert.equal((await a.call('/api/tasks', { template: 'data_entry', title: 'x', product: 'zayden' })).status, 403, 'staff cannot make tasks')

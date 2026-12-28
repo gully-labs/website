@@ -22,10 +22,15 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { all, one, run } from './db.mjs'
 import { APP_LINK } from './telegram.mjs'
-import { fail } from './core.mjs'
+import { balance, fail, listTasks } from './core.mjs'
+import { getSettings } from './db.mjs'
 
 export const GROUP_METHODS = Object.freeze(['getChat', 'getChatMember', 'getChatAdministrators', 'getChatMemberCount', 'createChatInviteLink', 'revokeChatInviteLink', 'approveChatJoinRequest', 'declineChatJoinRequest', 'banChatMember', 'unbanChatMember', 'setChatTitle', 'setChatDescription', 'setChatPhoto', 'setChatPermissions', 'sendMessage', 'pinChatMessage'])
 export const TEAM_COMMANDS = Object.freeze(['teamgroup', 'today', 'portal'])
+// Typed to the bot in a private chat by a person on the team (owner 2026-12-28): their own tasks, proof and points.
+// The hub hands these over too; the portal answers only the linked Telegram account of an active member, in that
+// person's own chat, and leaves everyone else to the hub (the bot is public).
+export const MEMBER_COMMANDS = Object.freeze(['tasks', 'proof', 'points', 'teamhelp'])
 export const GROUP_TITLE = 'Gully Labs Team'
 export const GROUP_DESCRIPTION = 'The Gully Labs team. Tasks, pay and files are in the team portal: t.me/GullyLabsBot/team'
 /** The kit's own Telegram picture (kit/social/telegram-pfp.png), byte for byte. */
@@ -193,6 +198,7 @@ export async function handleUpdate(db, now, token, u, { fetchImpl = fetch, base 
   if (msg?.chat && typeof msg.text === 'string') {
     const m = /^\/([a-z]+)(?:@\w+)?(?:\s+(\S+))?\s*$/i.exec(msg.text.slice(0, 200))
     const cmd = m?.[1].toLowerCase()
+    if (m && msg.chat.type === 'private' && MEMBER_COMMANDS.includes(cmd)) return memberCommand(db, now, call, msg, cmd, base)
     if (!m || !TEAM_COMMANDS.includes(cmd) || !['group', 'supergroup'].includes(msg.chat.type)) return { handled: false }
     if (cmd === 'teamgroup') {
       if (m[2] && /^[A-Za-z0-9]{8}$/.test(m[2])) await register(db, now, call, msg, m[2])
@@ -226,6 +232,86 @@ export async function handleUpdate(db, now, token, u, { fetchImpl = fetch, base 
     return { handled: true }
   }
   return { handled: false }
+}
+
+/* ------------------------------------------------- a member's own commands --- */
+
+const dueWords = (at) => (at ? `, due ${new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(at)} PT` : '')
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
+
+/** /tasks, /proof, /points, /teamhelp in a private chat. Read only: proof itself is sent in the portal, where it is checked. */
+async function memberCommand(db, now, call, msg, cmd, base) {
+  if (!msg.from?.id || msg.from.is_bot || String(msg.from.id) !== String(msg.chat.id)) return { handled: false }
+  const me = activeByTg(db, msg.from.id)
+  if (!me) return { handled: false }
+  const page = (text, to) => ({ text, web_app: { url: `${base}/tg?to=${encodeURIComponent(to)}` } })
+  const say = (text, rows) => call('sendMessage', { chat_id: msg.chat.id, text: text.slice(0, 3500), disable_web_page_preview: true, reply_markup: { inline_keyboard: rows } })
+  const mine = listTasks(db, now, me).filter((t) => t.status === 'open' || t.status === 'rejected')
+  const free = listTasks(db, now, me, { scope: 'open' }).length
+  if (cmd === 'tasks') {
+    const lines = mine.slice(0, 6).map((t, i) => `${i + 1}. ${t.title}${t.status === 'rejected' ? ' (sent back: fix it and send again)' : dueWords(t.dueAt)}`)
+    const head = mine.length ? `You hold ${count(mine.length, 'task', 'tasks')}:` : 'You hold no task right now.'
+    const more = mine.length > 6 ? `\nand ${mine.length - 6} more.` : ''
+    await say(`${head}${lines.length ? `\n${lines.join('\n')}` : ''}${more}\n\n${free ? `${count(free, 'more is', 'more are')} open to take.` : 'Nothing else is open to take right now.'}`, [[page('Open my tasks', '/tasks')]])
+  } else if (cmd === 'proof') {
+    if (!mine.length) await say(`You hold no task that waits for proof.${free ? ` ${count(free, 'task is', 'tasks are')} open to take.` : ''}`, [[page('Open tasks', '/tasks')]])
+    else await say('Proof is sent in the portal: a link, a screenshot or a note, as the task says. Pick the task.', mine.slice(0, 4).map((t) => [page(t.title.slice(0, 48), `/tasks/${t.id}`)]))
+  } else if (cmd === 'points') {
+    const s = getSettings(db)
+    const b = balance(db, now, me.id)
+    const text = me.role !== 'ambassador'
+      ? 'Points are counted for ambassadors. Your own pay is on your Me page.'
+      : `You have ${count(b.total, 'point', 'points')}.${b.onHold ? ` ${b.onHold} of them wait ${b.holdDays} days before they can be paid.` : ''}\n${s.payouts_open === 1 && b.rate > 0 ? `Ready to pay today: ${count(b.available, 'point', 'points')}, $${(b.availableCents / 100).toFixed(2)}.` : 'Payouts are not open yet: points have no cash value today.'}`
+    await say(text, [[page(me.role === 'ambassador' ? 'Open Points' : 'Open Me', me.role === 'ambassador' ? '/points' : '/me')]])
+  } else {
+    await say('What you can ask here:\n/tasks  the tasks you hold, and how many are open\n/proof  send proof for a task\n/points  your points\n\nIn the team group: /today and /portal.', [[page('Open the team portal', '/')]])
+  }
+  audit(db, now, me.id, 'tg.command', cmd)
+  return { handled: true }
+}
+
+/* -------------------------------------------- new tasks and approvals, in the group --- */
+
+const cur = (db, key, init) => {
+  const r = one(db, 'select value from alert_cursors where key = ?', key)
+  if (r) return Number(r.value)
+  run(db, 'insert into alert_cursors (key, value) values (?, ?)', key, String(init))
+  return Number(init)
+}
+const setCur = (db, key, v) => run(db, 'insert into alert_cursors (key, value) values (?, ?) on conflict(key) do update set value = excluded.value', key, String(v))
+
+/**
+ * Tells the team group what is new, when the owner has switched group posts on: how many tasks opened, and which tasks
+ * were approved. Task titles only: no person, no points, no pay. Starts at "now", so switching it on sends no backlog.
+ * One message a kind a run; a failed send is tried again on the next run.
+ */
+export async function postTaskNews(db, now, token, { fetchImpl = fetch } = {}) {
+  const g = group(db)
+  const nc = cur(db, 'tgg_new', now), ac = cur(db, 'tgg_approved', now)
+  if (!token || g.state !== 'on' || g.announce !== 1) {
+    // nothing is saved up for later while posts are off
+    setCur(db, 'tgg_new', now)
+    setCur(db, 'tgg_approved', now)
+    return { sent: 0 }
+  }
+  const call = botApi(token, fetchImpl)
+  const button = (text) => ({ inline_keyboard: [[{ text, url: APP_LINK }]] })
+  let sent = 0
+  const fresh = all(db, "select id, created_at from tasks where created_at > ? and created_at <= ? and assignee_id is null and status = 'open' and closed_at is null order by created_at limit 500", nc, now)
+  if (fresh.length) {
+    const r = await call('sendMessage', { chat_id: g.chat_id, text: `${count(fresh.length, 'new task is', 'new tasks are')} open to take.`, disable_notification: true, reply_markup: button('Open Today') })
+    if (r.ok) (setCur(db, 'tgg_new', fresh.at(-1).created_at), sent++)
+    audit(db, now, null, r.ok ? 'tg.group.tasks' : 'tg.group.tasks_failed', null, r.ok ? { new: fresh.length } : { error: r.error })
+  }
+  const done = all(db, "select id, title, decided_at from tasks where status = 'approved' and decided_at > ? and decided_at <= ? order by decided_at limit 200", ac, now)
+  if (done.length) {
+    const lines = done.slice(0, 5).map((t) => `• ${t.title}`)
+    const text = `${count(done.length, 'task was', 'tasks were')} approved:\n${lines.join('\n')}${done.length > 5 ? `\nand ${done.length - 5} more.` : ''}`
+    const r = await call('sendMessage', { chat_id: g.chat_id, text: text.slice(0, 3500), disable_notification: true, disable_web_page_preview: true, reply_markup: button('Open the team portal') })
+    if (r.ok) (setCur(db, 'tgg_approved', done.at(-1).decided_at), sent++)
+    audit(db, now, null, r.ok ? 'tg.group.approved' : 'tg.group.approved_failed', null, r.ok ? { approved: done.length } : { error: r.error })
+  }
+  return { sent }
 }
 
 /* ------------------------------------------------------------------- joining --- */

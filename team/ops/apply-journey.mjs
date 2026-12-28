@@ -2,7 +2,7 @@
 // candidate with the test sign-in on, where X is the stand-in from scripts/fixture-x.mjs (never the real X). The
 // candidate starts WITHOUT X keys, as production does. All data is made up.
 // The whole journey of a person who is not on the team, at 390, 768 and 1440, dark and light:
-//   the public jobs page, signed out (team/server/join.mjs) -> sign-in page with two equal choices -> the form -> sent empty (each wrong field is named and focused) -> filled in,
+//   the public jobs page, signed out (team/server/join.mjs) -> sign-in page with ONE main button, a header menu and the live board -> the form -> sent empty (each wrong field is named and focused) -> filled in,
 //   reloaded (nothing is lost) -> on one run the owner saves the X keys and the person connects X (denied, then linked)
 //   -> rules not ticked -> "We got it" with what happens next -> back later: the same page -> the owner sees it in
 //   Applications and approves in one tap (dark runs) or rejects (light runs) -> the applicant opens the portal as an
@@ -104,10 +104,33 @@ for (const width of WIDTHS) {
       step = 'signin'
       await page.goto(`${BASE}/signin`)
       await page.waitForLoadState('networkidle')
-      await expect(page.getByRole('heading', { name: 'Become an ambassador' }), 'the ambassador choice on the sign-in page')
-      await expect(page.getByText('The owner of Gully Labs reads every application'), 'who approves, on the sign-in page')
-      const doors = await page.$$eval('.door', (ds) => ds.map((d) => { const b = d.getBoundingClientRect(), a = d.querySelector('a'), r = a.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height), Math.round(r.width), Math.round(r.height), getComputedStyle(a).backgroundColor].join() }))
-      if (doors.length !== 2 || doors[0] !== doors[1]) fails.push(`${where()}: Join and Sign in are not two equal choices (${doors.join(' / ')})`)
+      // Owner 2026-12-28 ("bad ux": two equal cards with the same button, no menu, the page scrolled): ONE main action, in
+      // the first view; a header menu; the board shows the server's own count; nothing to scroll at a common screen.
+      const go = page.locator('[data-signin-options] a.sso')
+      if ((await go.count()) !== 1 || (await page.locator('main .btn.pri, main .sso').count()) !== 1) fails.push(`${where()}: the sign-in page has more than one main button`)
+      if ((await go.getAttribute('href')) !== '/auth/start') fails.push(`${where()}: the button does not start at /auth/start`)
+      await expect(page.getByText('Continue with Oriden'), 'the one button')
+      const gb = await go.boundingBox()
+      if (!gb || gb.y + gb.height > HEIGHT[width]) fails.push(`${where()}: the sign-in button is not in the first view`)
+      if (!(await go.locator('.si-tile img').first().evaluate((i) => i.complete && i.naturalWidth > 0).catch(() => false))) fails.push(`${where()}: no Oriden mark on the button`)
+      const menu = width >= 960 ? page.locator('.j-top .j-nav a') : page.locator('.j-top .j-menu nav a')
+      if (width < 960) await page.locator('.j-top .j-menu summary').click()
+      const names = await menu.evaluateAll((as) => as.filter((a) => a.getBoundingClientRect().height >= 43.5 && a.querySelector('svg')).map((a) => a.textContent.trim()))
+      if (names.join() !== 'Open jobs,Roles,Points,Help') fails.push(`${where()}: the header menu shows "${names.join()}" (each with an icon, 44 px high)`)
+      if (width < 960) { await page.keyboard.press('Escape'); if (await page.locator('.j-top .j-menu[open]').count()) fails.push(`${where()}: Escape does not shut the menu`) }
+      if (!(await page.locator('.j-top [data-theme-next]').isVisible()) || (await page.locator('.seg').count())) fails.push(`${where()}: the theme control is not the small one in the header`)
+      const onPage = Number(((await page.locator('.sg-board [data-total]').textContent().catch(() => '')) ?? '').replace(/\D/g, '') || NaN)
+      const srv = await (await page.request.get(`${BASE}/api/public/join`)).json()
+      if (onPage !== srv.jobs.forYou) fails.push(`${where()}: the sign-in board says ${onPage} jobs, the server ${srv.jobs.forYou}`)
+      if ((await page.locator('.sg-steps li svg').count()) !== 3) fails.push(`${where()}: the three steps do not each have an icon`)
+      // one view, nothing to scroll: 390x844 and 1366x768 (and every size this gate opens that is at least as tall)
+      for (const [vw, vh] of [[390, 844], [1366, 768]]) {
+        await page.setViewportSize({ width: vw, height: vh })
+        await page.waitForTimeout(150)
+        const over = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
+        if (over > 0) fails.push(`${where()}: the sign-in page scrolls ${over} px at ${vw}x${vh}`)
+      }
+      await page.setViewportSize({ width, height: HEIGHT[width] })
       await rules()
       await shot('0a-signin')
       if (await page.getByText('not on the team').count()) fails.push(`${where()}: the old "not on the team" error is on the sign-in page`)

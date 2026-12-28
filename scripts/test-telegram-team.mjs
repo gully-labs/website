@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tempDir } from './_temp-dir.mjs'
 import { test } from 'node:test'
-import { forwardToTeam, isTeamUpdate, signTeamForward, TEAM_COMMANDS, TEAM_UPDATES, teamPortalUrl } from '../server/telegram-team.mjs'
+import { forwardToTeam, isTeamUpdate, MEMBER_COMMANDS, signTeamForward, TEAM_COMMANDS, TEAM_UPDATES, teamPortalUrl } from '../server/telegram-team.mjs'
 import * as portal from '../team/server/tggroup.mjs'
 import * as core from '../team/server/core.mjs'
 import * as ptg from '../team/server/telegram.mjs'
@@ -16,6 +16,7 @@ const group = (text, type = 'supergroup') => ({ message: { text, chat: { id: -10
 
 test('both sides name the same commands, sign the same way, and the webhook asks Telegram for the team updates', () => {
   assert.deepEqual([...TEAM_COMMANDS], [...portal.TEAM_COMMANDS])
+  assert.deepEqual([...MEMBER_COMMANDS], [...portal.MEMBER_COMMANDS])
   const raw = JSON.stringify({ chat_join_request: { chat: { id: 1 }, from: { id: 2 } } })
   const ts = String(Date.now())
   assert.equal(signTeamForward(TOKEN, ts, raw), portal.signForward(TOKEN, ts, raw))
@@ -39,6 +40,12 @@ test('only join requests, member changes and the three group commands are handed
   assert.equal(isTeamUpdate(group('/gap TSLA')), false)
   assert.equal(isTeamUpdate(group('see you /today')), false, 'group talk is never passed on')
   assert.equal(isTeamUpdate({ message: { text: '/today', chat: { id: 5, type: 'private' }, from: { id: 5 } } }), false, 'a private chat stays with the hub')
+  // a person's own team commands, typed to the bot in private (owner 2026-12-28): the bare command only
+  const priv = (text) => ({ message: { text, chat: { id: 5, type: 'private' }, from: { id: 5 } } })
+  for (const c of MEMBER_COMMANDS) assert.equal(isTeamUpdate(priv(`/${c}`)), true, c)
+  assert.equal(isTeamUpdate(priv('/tasks@GullyLabsBot')), true)
+  for (const t of ['/tasks please', '/task', '/pointsx', 'my /points', '/start', '/help', '/team', '/gap NVDA', 'hello']) assert.equal(isTeamUpdate(priv(t)), false, t)
+  for (const c of MEMBER_COMMANDS) assert.equal(isTeamUpdate(group(`/${c}`)), false, `${c} in a group stays with the hub`)
   assert.equal(isTeamUpdate({ callback_query: { data: 'm' } }), false)
   assert.equal(isTeamUpdate(null), false)
 })

@@ -9,7 +9,7 @@ import * as c from '../server/core.mjs'
 import * as R from '../server/routines.mjs'
 import { createApp } from '../server/app.mjs'
 import { all, one, openDb, run } from '../server/db.mjs'
-import { createJoin, joinData, readActivity, renderJoin } from '../server/join.mjs'
+import { createJoin, joinData, readActivity, renderJoin, renderSignin } from '../server/join.mjs'
 
 const D = 86_400_000
 const T0 = Date.parse('2026-12-21T17:00:00Z')
@@ -153,4 +153,92 @@ test('closed applications: the page says so and has no apply button', () => {
   const html = renderJoin({ ...joinData(w.db, T0), activity: null })
   assert.match(html, /Applications are closed right now/)
   assert.ok(!html.includes('href="/auth/start"'))
+})
+
+// Owner 2026-12-28, "bad ux" on the signed-out page: two equal cards with the same blue button, no menu, no icons, the
+// theme switch as a block at the bottom, no live part. These fail on the page as it was.
+const signinPage = (d, o) => renderSignin(d, o)
+test('sign-in page: ONE main action, and it sends each person on by itself', () => {
+  const w = world()
+  const html = signinPage({ ...joinData(w.db, T0), activity: null })
+  const main = [...html.matchAll(/<a class="sso[^"]*" href="([^"]+)"/g)].map((m) => m[1])
+  assert.deepEqual(main, ['/auth/start'], 'one Oriden button, to the entry that routes a member, an invite and a new person')
+  assert.equal((html.match(/class="[^"]*\bbtn pri\b/g) ?? []).length, 0, 'no second filled button')
+  assert.match(html, /data-signin-options>\s*<a class="sso sg-go" href="\/auth\/start" data-signin-option="gullyid"><span>Continue with Oriden<\/span>/)
+  for (const old of ['class="doors"', 'class="card door"', 'Join with Oriden', 'Become an ambassador', '?as=team']) assert.ok(!html.includes(old), `the old page: ${old}`)
+  assert.match(html, /Have an invite\?<\/b> Use the email it was sent to\./)
+  assert.match(html, /New here\?<\/b>/)
+  const lead = /<p class="sg-sub">([^<]+)<\/p>/.exec(html)[1]
+  assert.ok(lead.split(/\s+/).length <= 25, 'the intro is at most 25 words')
+})
+
+test('sign-in page: a header with the menu and the theme control, nothing buried, no block of theme buttons', () => {
+  const html = signinPage(null)
+  const top = /<header class="j-top">[\s\S]*?<\/header>/.exec(html)?.[0] ?? ''
+  for (const cls of ['j-nl', 'j-ml']) {
+    const links = [...top.matchAll(new RegExp(`<a class="${cls}" href="([^"]+)"><i class="ji" data-i="[a-z-]+" aria-hidden="true"></i>([^<]+)</a>`, 'g'))].map((m) => [m[2], m[1]])
+    assert.deepEqual(links, [['Open jobs', '/apply#h-board'], ['Roles', '/apply#roles'], ['Points', '/apply#points'], ['Help', 'mailto:team@gullylabs.xyz']], `${cls}: every link has an icon`)
+  }
+  assert.match(top, /<button type="button" class="icon-btn" data-theme-next/)
+  assert.match(top, /labs-logotype-reversed\.svg/)
+  assert.ok(!html.includes('class="seg"'), 'the theme switch is not a block on the page')
+  // the menu's targets exist on the jobs page, which wears the same header
+  const w = world()
+  const jobs = renderJoin({ ...joinData(w.db, T0), activity: null })
+  for (const id of ['h-board', 'roles', 'points']) assert.match(jobs, new RegExp(`id="${id}"`), id)
+  assert.match(jobs, /<a class="j-nl" href="#roles">/)
+})
+
+test('sign-in page: the board is the public join answer, or says "Not connected"; never a number of its own', () => {
+  const w = world()
+  const d = { ...joinData(w.db, T0), activity: null }
+  const html = signinPage(d)
+  clean(html, '/signin')
+  assert.match(html, new RegExp(`data-total>${d.jobs.forYou}</b>`))
+  for (const p of d.jobs.products.slice(0, 4)) assert.match(html, new RegExp(`<li data-p="${p.id}">`))
+  assert.equal((html.match(/<li data-p=/g) ?? []).length, Math.min(4, d.jobs.products.length), 'at most four rows')
+  assert.deepEqual(Object.keys(JSON.parse(/id="join-data">([^<]*)</.exec(html)[1])).sort(), ['at', 'jobs', 'open'])
+  const off = signinPage(null)
+  assert.match(off, /<b>Not connected\.<\/b>/)
+  assert.ok(!/data-total|<li data-p=/.test(off), 'no count and no row without an answer')
+  assert.match(off, /Continue with Oriden/, 'signing in still works')
+  const none = signinPage({ ...d, jobs: { total: 0, forYou: 0, products: [] } })
+  assert.match(none, /Every job is taken right now/)
+})
+
+test('sign-in page: three short steps with icons, the safety line, and closed applications said in place', () => {
+  const html = signinPage(null, { mail: true })
+  const steps = [...html.matchAll(/<li><span class="sg-dot"><i class="ji" data-i="([a-z-]+)" aria-hidden="true"><\/i><\/span><b>([^<]+)<\/b><span>([^<]+)<\/span><\/li>/g)]
+  assert.deepEqual(steps.map((m) => m[2]), ['Send the form', 'The owner decides', 'You get the answer'])
+  for (const m of steps) assert.ok(`${m[2]} ${m[3]}`.split(/\s+/).length <= 7, `"${m[2]} ${m[3]}" is short`)
+  assert.equal(steps[2][3], 'By email too')
+  assert.match(html, /data-i="shield-check"[^>]*><\/i><span>We never ask for ID documents, your home address, or a wallet key or seed phrase\./)
+  const w = world()
+  run(w.db, "insert into settings (key, value) values ('apply_open', '0') on conflict (key) do update set value = '0'")
+  assert.match(signinPage({ ...joinData(w.db, T0), activity: null }), /id="gate" role="status">.*Applications are closed right now\. Invites still work\./)
+})
+
+test('over HTTP: /signin is drawn from the same counts as /api/public/join, and its files answer signed out', async () => {
+  const w = world()
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'team-signin-'))
+  const app = createApp({ TEAM_OWNER_SUB: 'owner-sub', TEAM_BASE_URL: 'https://team.gullylabs.xyz', DATA_DIR: dir }, { db: w.db, now: () => T0, fetchImpl: async () => new Response(JSON.stringify(GOOD)) })
+  await new Promise((ok) => app.server.listen(0, '127.0.0.1', ok))
+  const base = `http://127.0.0.1:${app.server.address().port}`
+  try {
+    const page = await fetch(`${base}/signin`, { redirect: 'manual' })
+    assert.equal(page.status, 200)
+    assert.match(page.headers.get('content-type'), /text\/html/)
+    assert.match(page.headers.get('cache-control'), /no-store/)
+    assert.match(page.headers.get('x-robots-tag'), /noindex/)
+    const html = await page.text()
+    clean(html, '/signin')
+    const j = await (await fetch(`${base}/api/public/join`)).json()
+    assert.match(html, new RegExp(`data-total>${j.jobs.forYou}</b>`))
+    assert.ok(!html.includes('<!--'.concat('board')), 'every slot of the template is filled')
+    for (const slot of ['top', 'gate', 'board', 'answer', 'data']) assert.ok(!html.includes(`<!--${slot}-->`), slot)
+    for (const f of ['/signin.js', '/signin.css', '/pub.js', '/board.js', '/join.css', '/kit.js', '/vendor/lucide.js']) assert.equal((await fetch(base + f)).status, 200, f)
+  } finally {
+    app.server.close()
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })

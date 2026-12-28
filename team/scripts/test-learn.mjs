@@ -81,4 +81,14 @@ test('every icon the pages ask for exists: none falls back to the question mark'
     for (const m of src.matchAll(/\b(?:ic|gi)\('([a-z0-9-]+)'/g)) assert.ok(ICONS[m[1]] || own.has(m[1]), `${f}.js: ${m[1]}`)
   }
   for (const l of L.LESSONS) assert.ok(ICONS[l.icon], l.icon)
+  // the public pages (sign-in, jobs) name their icons in the markup
+  const root = new URL('../', import.meta.url)
+  for (const f of ['web/signin.html', 'web/board.js', 'web/pub.js', 'server/join.mjs']) {
+    const src = fs.readFileSync(new URL(f, root), 'utf8')
+    for (const m of src.matchAll(/data-i="([a-z0-9-]+)"|\bic\('([a-z0-9-]+)'\)|\['([a-z0-9-]+)', '[A-Z]/g)) {
+      const n = m[1] ?? m[2] ?? m[3]
+      if (n) assert.ok(ICONS[n], `${f}: ${n}`)
+    }
+  }
+  for (const n of ['moon', 'sun', 'monitor', 'menu']) assert.ok(ICONS[n], n)
 })

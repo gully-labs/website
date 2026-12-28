@@ -1,37 +1,12 @@
 // The public /apply page: icons, theme, the 30-day chart, and a refresh every minute. The page itself is drawn by the
 // server (server/join.mjs) and reads without this file. A toast shows only when a count really changed.
-import { ICONS, createElement } from '/vendor/lucide.js'
+import { $, $$, fmtTime, header, icons } from '/pub.js'
 import { lit, toast } from '/kit.js'
 
-const $ = (s, r = document) => r.querySelector(s)
-const $$ = (s, r = document) => [...r.querySelectorAll(s)]
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const still = matchMedia('(prefers-reduced-motion: reduce)')
-const icon = (name) => {
-  const el = createElement(ICONS[name] ?? ICONS['circle-help'])
-  el.setAttribute('class', 'i')
-  el.setAttribute('aria-hidden', 'true')
-  return el
-}
-const icons = (root = document) => $$('i[data-i]', root).forEach((e) => e.replaceChildren(icon(e.dataset.i)))
 let D = JSON.parse($('#join-data').textContent)
-icons()
-
-/* theme: dark, light, system */
-const NEXT = { dark: 'light', light: 'system', system: 'dark' }
-const T_ICON = { dark: 'moon', light: 'sun', system: 'monitor' }
-const themeNow = () => { try { return localStorage.getItem('team-theme') || 'dark' } catch { return 'dark' } }
-const themeBtn = $('[data-theme-next]')
-const paintTheme = () => {
-  const t = themeNow(), name = t[0].toUpperCase() + t.slice(1)
-  document.documentElement.dataset.theme = t === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : t
-  themeBtn.replaceChildren(icon(T_ICON[t]))
-  themeBtn.title = `Theme: ${name}`
-  themeBtn.setAttribute('aria-label', `Theme: ${name}. Change theme`)
-}
-themeBtn.addEventListener('click', () => { try { localStorage.setItem('team-theme', NEXT[themeNow()]) } catch { /* private window */ } paintTheme() })
-matchMedia('(prefers-color-scheme: light)').addEventListener('change', paintTheme)
-paintTheme()
+header()
 
 /* the main button follows into the header once it has scrolled away: one of them is on screen at a time */
 const cta = $('[data-cta]'), late = $('[data-late]')
@@ -46,7 +21,6 @@ document.addEventListener('click', (e) => {
   b.remove()
   if (first) { first.tabIndex = -1; first.focus() }
 })
-const fmtTime = (t) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' }).format(t) + ' PT'
 const readLine = () => { $('[data-read]').textContent = `Read ${fmtTime(D.at)}.` }
 readLine()
 

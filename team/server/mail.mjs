@@ -57,7 +57,7 @@ const ROLE = { lead: 'Admin', staff: 'Employee', seo: 'SEO', ambassador: 'Ambass
 export const inviteMail = (m, base) => [
   m.email,
   'You were added to the Gully Labs team portal',
-  `Hi${m.name ? ` ${m.name}` : ''},\n\nYou were added to the Gully Labs team portal as ${ROLE[m.role] ?? m.role}.\n\nSign in here: ${base}/\nUse "Sign in with Oriden" with this email address (${m.email}). There is no password to remember.\n\nQuestions: team@gullylabs.xyz\n\nGully Labs`,
+  `Hi${m.name ? ` ${m.name}` : ''},\n\nYou were added to the Gully Labs team portal as ${ROLE[m.role] ?? m.role}.\n\nSign in here: ${base}/\nUse "Continue with Oriden" with this email address (${m.email}). There is no password to remember.\n\nQuestions: team@gullylabs.xyz\n\nGully Labs`,
 ]
 export const receiptMail = (p, base) => {
   // p.symbol/p.amount for lines paid in ETH or a listed token (the dollar value with the price used); USDC as before

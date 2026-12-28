@@ -9,6 +9,8 @@ import { all, getSettings, one } from './db.mjs'
 import { CHAIN_TEMPLATES, isChainTemplate, isOpen as chainOpen } from './onchain.mjs'
 import { productById, publicProducts } from './products.mjs'
 import { STARTER } from './starter.mjs'
+import fs from 'node:fs'
+import { signinBoardHtml } from '../web/board.js'
 
 /** Public names of the jobs an ambassador can take, by routine key: [icon, for an open product, for a product
     marked Soon, the repeating job in one line]. The gullylabs.xyz home page shows the same last lines (test-landing-truth). */
@@ -151,6 +153,33 @@ function payHtml(d) {
 <ul class="j-fine"><li>At most ${n0(p.capDay)} points a day and ${n0(p.capMonth)} a month.</li><li>New points wait ${n0(p.holdDays)} days before they can be paid.</li><li>Trying a product, drafts, clips, clicks and views earn no points today. A daily job proved with an X post earns none either.</li>${pay.open ? `<li>The smallest payout is $${esc(pay.minUsd)}.</li>` : ''}</ul>`
 }
 
+/** The header of the two public pages (/apply and /signin): logo, the menu (Open jobs, Roles, Points, Help; a
+    button with the same list on a phone), the page's own action, and the theme control. */
+const MENU = [['target', 'Open jobs', '/apply#h-board'], ['users', 'Roles', '/apply#roles'], ['coins', 'Points', '/apply#points'], ['mail', 'Help', 'mailto:team@gullylabs.xyz']]
+export function topHtml({ here = '', right = '' } = {}) {
+  const links = (cls) => MENU.map(([i, t, h]) => `<a class="${cls}" href="${here && h.startsWith(here) ? h.slice(here.length) : h}">${ic(i)}${t}</a>`).join('')
+  return `<header class="j-top"><div class="j-wrap">
+  <a class="j-logo" href="https://gullylabs.xyz/" aria-label="Gully Labs home"><img class="on-dark" src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" height="28"><img class="on-light" src="/brand/marks/labs-logotype-color.svg" alt="Gully Labs" height="28"></a>
+  <nav class="j-nav" aria-label="Team">${links('j-nl')}</nav>
+  <span class="sp"></span>
+  ${right}
+  <button type="button" class="icon-btn" data-theme-next aria-label="Theme">${ic('moon')}</button>
+  <details class="j-menu"><summary class="icon-btn" aria-label="Menu">${ic('menu')}</summary><nav aria-label="Team menu">${links('j-ml')}</nav></details>
+</div></header>`
+}
+
+/** The sign-in page: web/signin.html with the header, the board of open jobs and the gate line drawn in. `d` is the
+    public join answer (the same one /apply and /api/public/join give), or null when it could not be read. */
+const SIGNIN = fs.readFileSync(new URL('../web/signin.html', import.meta.url), 'utf8')
+export function renderSignin(d, { mail = false } = {}) {
+  const closed = d && !d.open
+  return SIGNIN.replace('<!--top-->', () => topHtml())
+    .replace('<!--gate-->', () => (closed ? `<p class="msg info" id="gate" role="status">${ic('clock')}<span>Applications are closed right now. Invites still work.</span></p>` : ''))
+    .replace('<!--board-->', () => signinBoardHtml(d))
+    .replace('<!--answer-->', () => (mail ? 'By email too' : 'When you sign in'))
+    .replace('<!--data-->', () => JSON.stringify(d ? { at: d.at, open: d.open, jobs: d.jobs } : null).replace(/</g, '\\u003c'))
+}
+
 export function renderJoin(d) {
   const cta = (extra = '') => (d.open ? `<a class="btn pri ${extra}" href="/auth/start">${ic('user')}<span>Apply<span class="j-wide"> with Oriden</span></span></a>` : '')
   const role = (icon, name, line, open) => `<li>${ic(icon)}<div><b>${name}</b><span>${line}</span></div><span class="chip${open ? ' good' : ''}">${open ? 'Apply here' : 'By invite'}</span></li>`
@@ -179,13 +208,7 @@ export function renderJoin(d) {
 </head>
 <body class="join">
 <a class="j-skip" href="#main">Skip to content</a>
-<header class="j-top"><div class="j-wrap">
-  <a class="j-logo" href="https://gullylabs.xyz/" aria-label="Gully Labs home"><img class="on-dark" src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" height="28"><img class="on-light" src="/brand/marks/labs-logotype-color.svg" alt="Gully Labs" height="28"></a>
-  <span class="sp"></span>
-  <span class="j-late" data-late hidden>${cta()}</span>
-  <button type="button" class="icon-btn" data-theme-next aria-label="Theme">${ic('moon')}</button>
-  <a class="btn" href="/auth/start?as=team">${ic('log-in')}Sign in</a>
-</div></header>
+${topHtml({ here: '/apply', right: `<span class="j-late" data-late hidden>${cta()}</span><a class="btn j-in" href="/auth/start?as=team">${ic('log-in')}Sign in</a>` })}
 <main id="main">
   <section class="j-wrap j-hero">
     <div class="j-lead">
@@ -206,13 +229,13 @@ export function renderJoin(d) {
     <div><h2>The work</h2><p class="j-sub">These come back, each time with another product.</p>
       ${d.work.length ? `<ul class="j-work">${d.work.map((w) => `<li>${ic(w.icon)}<div><b>${esc(w.label)}</b><span>${esc(w.repeat)}. About ${n0(w.minutes)} minutes. ${esc(w.proof)}.</span></div></li>`).join('')}</ul>` : '<p class="j-sub">No repeating jobs are switched on today.</p>'}
     </div>
-    <div><h2>Roles</h2><p class="j-sub">Ambassador is the one you can apply for.</p>
+    <div id="roles"><h2>Roles</h2><p class="j-sub">Ambassador is the one you can apply for.</p>
       <ul class="j-roles">${role('megaphone', 'Ambassador', 'Takes open jobs, shares approved posts, brings new users', d.open)}${role('users', 'Staff', 'Listings, replies and daily checks', false)}${role('search', 'SEO', 'Pages, guides and search', false)}${role('shield-check', 'Lead', 'Plans the week and reviews proofs', false)}</ul>
     </div>
   </section>
 
   <section class="j-wrap j-sec j-two">
-    <div><h2>Points and pay</h2><p class="j-sub">Points count results, not hours.</p>${payHtml(d)}</div>
+    <div id="points"><h2>Points and pay</h2><p class="j-sub">Points count results, not hours.</p>${payHtml(d)}</div>
     <div><h2>How you get in</h2><p class="j-sub">A person reads every application.</p>
       <ol class="j-steps">${step('Sign in', 'Make a free Oriden account, or use the one you have.')}${step('Send the form', 'Who you are, where you are, and what you want to help with.')}${step('The owner decides', 'You see the answer when you sign in again.')}${step('Start', 'The portal opens with three small first tasks.')}</ol>
       <p class="j-never">${ic('shield-check')}<span>We never ask for ID documents, your home address, or a wallet key or seed phrase.</span></p>

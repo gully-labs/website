@@ -33,7 +33,7 @@ import * as tgg from './tggroup.mjs'
 import { createChat } from './chat-http.mjs'
 import * as chatRules from './chat.mjs'
 import * as apply from './apply.mjs'
-import { createJoin, renderJoin } from './join.mjs'
+import { createJoin, renderJoin, renderSignin } from './join.mjs'
 import * as routines from './routines.mjs'
 import * as backlog from './backlog.mjs'
 import { guideOf, guides, practiceTask } from './guides.mjs'
@@ -382,13 +382,18 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
 
     /* static files that the sign-in page needs too */
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (p === '/signin') return sess ? send(res, 302, '', { Location: '/' }) : file(res, WEB, 'signin.html', 'no-store')
+      if (p === '/signin') {
+        if (sess) return send(res, 302, '', { Location: '/' })
+        // The board of open jobs on it is the public join answer (the jobs page's own source). Not read = the page says "Not connected".
+        const d = await join().catch(() => null)
+        return send(res, 200, req.method === 'HEAD' ? '' : renderSignin(d, { mail: mailConfigured() }), { 'Content-Type': TYPES.html })
+      }
       if (p === '/tg' || p === '/tg/') return file(res, WEB, 'tg.html', 'no-store')
       if (p.startsWith('/brand/marks/')) return file(res, MARKS, p.slice('/brand/marks/'.length), 'public, max-age=86400')
       if (p.startsWith('/brand/owl/')) return file(res, OWL, p.slice('/brand/owl/'.length), 'public, max-age=86400')
       if (p.startsWith('/brand/oriden/')) return file(res, SIGNIN, p.slice('/brand/oriden/'.length), 'public, max-age=86400')
       if (p.startsWith('/fonts/')) return file(res, FONTS, p.slice('/fonts/'.length), 'public, max-age=31536000, immutable')
-      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|secrets\.js|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
+      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|signin\.css|pub\.js|board\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|secrets\.js|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
       if (/^\/learn\/[a-z0-9-]+\.webp$/.test(p)) return file(res, WEB, p.slice(1), 'public, max-age=3600')
       if (p.startsWith('/gully-shell/')) return file(res, WEB, p.slice(1), 'public, max-age=3600')
     }
@@ -990,6 +995,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     chatRules.trimAlerts(db, now())
     const out = await tg.send(db, now(), token, BASE, fetchImpl)
     await groupSweep()
+    await tgg.postTaskNews(db, now(), token, { fetchImpl }).catch((e) => (console.error('[team] telegram group posts', e.message), null))
     return { connected: true, queued, ...out }
   }
   server.on('close', chat.stop)

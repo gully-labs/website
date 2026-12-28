@@ -129,3 +129,24 @@
   .j-sec { margin-top: 88px; }
   .j-two { gap: var(--s16); }
 }
+
+/* the header menu of the public pages: links beside the logo on a desktop, one button with the same list on a phone */
+.j-nav { display: none; align-items: center; gap: var(--s1); margin-left: var(--s6); }
+.j-nl { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s3); border-radius: var(--r-ctl); font: 500 14px var(--font); color: var(--ink-2); text-decoration: none; transition: background var(--t-fast), color var(--t-fast); }
+.j-nl:hover { background: var(--hover); color: var(--ink); }
+.j-nl .ji, .j-ml .ji { color: var(--ink-3); }
+.j-top .sp { margin-left: auto; }
+.j-menu { position: relative; flex: none; }
+.j-menu > summary { list-style: none; cursor: pointer; }
+.j-menu > summary::-webkit-details-marker { display: none; }
+.j-menu[open] > summary { background: var(--hover); color: var(--ink); }
+.j-menu > nav { position: absolute; right: 0; top: calc(100% + var(--s2)); z-index: 25; display: grid; min-width: 208px; padding: var(--s2); background: var(--raised); border: 1px solid var(--line-2); border-radius: var(--r-card); box-shadow: var(--shadow-sheet); }
+.j-ml { display: flex; align-items: center; gap: var(--s3); min-height: 48px; padding: 0 var(--s3); border-radius: var(--r-ctl); font: 500 15px var(--font); color: var(--ink); text-decoration: none; }
+.j-ml:hover { background: var(--hover); }
+@media (prefers-reduced-motion: no-preference) { .j-menu[open] > nav { animation: j-drop 160ms var(--ease) backwards; } }
+@keyframes j-drop { from { opacity: 0; transform: translateY(-4px); } }
+#roles, #points, #h-board { scroll-margin-top: 88px; }
+@media (min-width: 960px) {
+  .j-nav { display: flex; }
+  .j-menu { display: none; }
+}

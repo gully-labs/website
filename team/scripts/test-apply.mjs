@@ -606,7 +606,7 @@ test('a database from before the form gets the column and keeps its rows', () =>
   db.close()
 })
 
-test('HTTP: a new person joins: two choices, Oriden, the form, the queue; the owner is told and approves in one tap; a first day waits', async () => {
+test('HTTP: a new person joins: one button, Oriden, the form, the queue; the owner is told and approves in one tap; a first day waits', async () => {
   const CC = 'cc_' + 'x'.repeat(40)
   const s = await prodLike({ TEAM_OWNER_EMAIL: 'owner@example.org', TEAM_CC_TOKEN: CC }) // no X keys, as in production today
   const key = process.env.TEAM_MAIL_API_KEY
@@ -614,8 +614,8 @@ test('HTTP: a new person joins: two choices, Oriden, the form, the queue; the ow
   try {
     const b = s.browser()
     const html = await (await b.go('/signin')).text()
-    for (const t of ['Become an ambassador', 'Join with an invite', 'Join with Oriden', 'Sign in with Oriden', 'The owner of Gully Labs reads every application and approves or declines it']) assert.ok(html.includes(t), t)
-    assert.deepEqual([...html.matchAll(/<a class="sso" href="([^"]+)"/g)].map((m) => m[1]), ['/auth/start', '/auth/start?as=team'])
+    for (const t of ['Continue with Oriden', 'Have an invite?', 'New here?', 'The owner decides', 'A person reads it']) assert.ok(html.includes(t), t)
+    assert.deepEqual([...html.matchAll(/<a class="sso[^"]*" href="([^"]+)"/g)].map((m) => m[1]), ['/auth/start'])
     const open = await (await b.go('/api/open')).json()
     assert.deepEqual(open, { open: true, mail: false })
     assert.equal((await b.signIn('joiner')).headers.get('location'), '/apply')

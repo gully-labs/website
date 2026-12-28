@@ -394,3 +394,84 @@ test('HTTP: the hub hand-over needs the docker network and a good signature; the
     app.server.close()
   }
 })
+
+/* ---- a member's own commands in a private chat, and the group posts for new tasks and approvals (owner 2026-12-28) ---- */
+const pm = (w, text, from) => {
+  if (!w.t.chats.has(from)) w.t.chats.set(from, { type: 'private', title: '', members: new Map() })
+  return w.up({ message: { text, from: { id: from, is_bot: false }, chat: { id: from, type: 'private' } } })
+}
+
+test('private commands: only the linked account of a person on the team is answered, in their own chat, with their own tasks', async () => {
+  const w = await ready()
+  tg.link(w.db, T0, w.amb, { id: '300', username: 'amb_tg' })
+  const mine = c.createTask(w.db, T0, w.owner, { template: 'forum_post', product: 'routerhouse', title: 'Answer one question', assigneeId: w.amb.id })
+  c.createTask(w.db, T0, w.owner, { template: 'forum_post', product: 'zayden', title: 'SOMEONE ELSE TASK', assigneeId: w.emp.id })
+  c.createTask(w.db, T0, w.owner, { template: 'forum_post', product: 'zayden', title: 'Free to take' })
+  assert.deepEqual([...g.MEMBER_COMMANDS], ['tasks', 'proof', 'points', 'teamhelp'])
+
+  assert.deepEqual(await pm(w, '/tasks', 300), { handled: true })
+  let sent = w.t.of('sendMessage').at(-1).b
+  assert.equal(String(sent.chat_id), '300')
+  assert.match(sent.text, /You hold 1 task:\n1\. Answer one question/)
+  assert.match(sent.text, /1 more is open to take\./)
+  assert.ok(!sent.text.includes('SOMEONE ELSE'), "another person's task never shows")
+  assert.match(sent.reply_markup.inline_keyboard[0][0].web_app.url, /^https:\/\/team\.gullylabs\.xyz\/tg\?to=%2Ftasks$/)
+
+  await pm(w, '/proof', 300)
+  sent = w.t.of('sendMessage').at(-1).b
+  assert.match(sent.text, /Proof is sent in the portal/)
+  assert.equal(sent.reply_markup.inline_keyboard[0][0].web_app.url, `https://team.gullylabs.xyz/tg?to=${encodeURIComponent(`/tasks/${mine.id}`)}`)
+
+  await pm(w, '/points', 300)
+  sent = w.t.of('sendMessage').at(-1).b
+  assert.match(sent.text, /You have 0 points\.\nPayouts are not open yet: points have no cash value today\./, 'no rate, no money words')
+  await pm(w, '/points', 200)
+  assert.match(w.t.of('sendMessage').at(-1).b.text, /Points are counted for ambassadors/)
+  await pm(w, '/teamhelp', 300)
+  assert.match(w.t.of('sendMessage').at(-1).b.text, /\/tasks .*\n\/proof .*\n\/points /)
+  assert.equal(w.audits('tg.command').length, 5)
+
+  // nobody else: a stranger, a removed person, a group chat, another person's chat id, a command with words after it
+  const before = w.t.of('sendMessage').length
+  assert.deepEqual(await pm(w, '/tasks', 999), { handled: false })
+  c.removeMember?.(w.db, T0, w.owner, w.amb.id) ?? w.db.prepare("update members set status = 'removed' where id = ?").run(w.amb.id)
+  assert.deepEqual(await pm(w, '/tasks', 300), { handled: false })
+  assert.deepEqual(await w.up({ message: { text: '/tasks', from: { id: 200, is_bot: false }, chat: { id: 300, type: 'private' } } }), { handled: false }, 'the chat must be the sender\'s own')
+  assert.deepEqual(await w.cmd('/tasks', 200), { handled: false }, 'never in a group')
+  assert.deepEqual(await w.cmd('/points', 200), { handled: false })
+  assert.equal(w.t.of('sendMessage').length, before, 'nothing was sent to any of them')
+})
+
+test('group posts: new tasks as one count and approvals by title, only when the owner switched posts on, never a person or points', async () => {
+  const w = await ready()
+  const post = (at) => g.postTaskNews(w.db, at, TOKEN, { fetchImpl: w.t.fetchImpl })
+  // off: nothing is sent and nothing is saved up
+  c.createTask(w.db, T0 + 1, w.owner, { template: 'forum_post', product: 'zayden', title: 'Before the switch' })
+  assert.deepEqual(await post(T0 + 2), { sent: 0 })
+  g.setAnnounce(w.db, T0 + 3, w.owner, true)
+  assert.deepEqual(await post(T0 + 4), { sent: 0 }, 'no backlog when it is switched on')
+  tg.link(w.db, T0, w.amb, { id: '300', username: 'amb_tg' })
+  c.createTask(w.db, T0 + 10, w.owner, { template: 'forum_post', product: 'zayden', title: 'One' })
+  c.createTask(w.db, T0 + 11, w.owner, { template: 'forum_post', product: 'zayden', title: 'Two' })
+  const held = c.createTask(w.db, T0 + 12, w.owner, { template: 'forum_post', product: 'routerhouse', title: 'Held by amb', assigneeId: w.amb.id })
+  assert.deepEqual(await post(T0 + 20), { sent: 1 })
+  let m = w.t.of('sendMessage').at(-1).b
+  assert.equal(Number(m.chat_id), CHAT)
+  assert.equal(m.text, '2 new tasks are open to take.')
+  assert.equal(m.disable_notification, true)
+  assert.deepEqual(await post(T0 + 30), { sent: 0 }, 'told once')
+  w.db.prepare("update tasks set status = 'approved', decided_at = ?, decided_by = ? where id = ?").run(T0 + 40, w.owner.id, held.id)
+  w.db.prepare("insert into points (ts, member_id, kind, ref, points) values (?,?,?,?,?)").run(T0 + 40, w.amb.id, 'post', `task:${held.id}`, 5)
+  assert.deepEqual(await post(T0 + 50), { sent: 1 })
+  m = w.t.of('sendMessage').at(-1).b
+  assert.equal(m.text, '1 task was approved:\n• Held by amb')
+  assert.ok(!/amb@|amb_tg|points|\$/.test(m.text), 'no person, no points, no money in the group')
+  assert.deepEqual(await post(T0 + 60), { sent: 0 })
+  // a send that fails is tried again
+  c.createTask(w.db, T0 + 70, w.owner, { template: 'forum_post', product: 'zayden', title: 'Three' })
+  const bad = { fetchImpl: async () => ({ ok: false, status: 500, json: async () => ({ ok: false }) }) }
+  assert.deepEqual(await g.postTaskNews(w.db, T0 + 80, TOKEN, bad), { sent: 0 })
+  assert.deepEqual(await post(T0 + 90), { sent: 1 })
+  // without a token nothing is called
+  assert.deepEqual(await g.postTaskNews(w.db, T0 + 100, '', { fetchImpl: async () => assert.fail('no call') }), { sent: 0 })
+})

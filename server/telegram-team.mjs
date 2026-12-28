@@ -4,6 +4,9 @@
 //
 //   chat_join_request, chat_member, my_chat_member   whatever the chat (the portal ignores every chat but its own)
 //   /teamgroup, /today, /portal                      typed in a group
+//   /tasks, /proof, /points, /teamhelp               typed to the bot in a private chat (owner 2026-12-28). The portal
+//                                                    answers only the linked account of a person on the team; for anyone
+//                                                    else it says "not handled" and the hub goes on as with any message.
 //
 // POST <TEAM_PORTAL_URL>/internal/tg/update on our own docker network, the update as JSON, with
 //   x-gully-ts   the time in ms
@@ -17,7 +20,9 @@ import crypto from 'node:crypto'
 
 export const TEAM_UPDATES = Object.freeze(['chat_join_request', 'chat_member', 'my_chat_member'])
 export const TEAM_COMMANDS = Object.freeze(['teamgroup', 'today', 'portal'])
+export const MEMBER_COMMANDS = Object.freeze(['tasks', 'proof', 'points', 'teamhelp'])
 const CMD = new RegExp(`^/(?:${TEAM_COMMANDS.join('|')})(?:@\\w+)?(?:\\s|$)`, 'i')
+const MCMD = new RegExp(`^/(?:${MEMBER_COMMANDS.join('|')})(?:@\\w+)?\\s*$`, 'i')
 const TIMEOUT_MS = 3_000
 
 export function teamPortalUrl(env = process.env) {
@@ -31,7 +36,9 @@ export function isTeamUpdate(u) {
   if (!u || typeof u !== 'object') return false
   if (TEAM_UPDATES.some((k) => u[k])) return true
   const m = u.message
-  return !!m && ['group', 'supergroup'].includes(m.chat?.type) && typeof m.text === 'string' && CMD.test(m.text)
+  if (!m || typeof m.text !== 'string') return false
+  if (m.chat?.type === 'private') return MCMD.test(m.text)
+  return ['group', 'supergroup'].includes(m.chat?.type) && CMD.test(m.text)
 }
 export const signTeamForward = (token, ts, raw) => crypto.createHmac('sha256', crypto.createHmac('sha256', String(token)).update('gully-team-forward').digest()).update(`${ts}.${raw}`).digest('hex')
 
