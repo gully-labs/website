@@ -159,7 +159,7 @@ const rewardState = (db, w) => {
 const teammateRow = (db, now, r, terms) => {
   const a = one(db, 'select * from applications where id = ?', r.application_id)
   const t = a?.member_id ? one(db, 'select * from members where id = ?', a.member_id) : null
-  const w = one(db, "select * from ref_rewards where key = 'teammate:' || ?", r.id)
+  const w = one(db, 'select * from ref_rewards where key = ?', `teammate:${r.id}`)
   const paid = rewardState(db, w)
   const stage = paid ?? (!a || a.status === 'rejected' || (t && t.status !== 'active') ? 'closed' : a.status === 'approved' ? 'approved' : 'applied')
   const days = t?.joined_at ? Math.min(terms.days || 0, Math.floor((now - t.joined_at) / DAY)) : 0

@@ -417,7 +417,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (p.startsWith('/brand/owl/')) return file(res, OWL, p.slice('/brand/owl/'.length), 'public, max-age=86400')
       if (p.startsWith('/brand/oriden/')) return file(res, SIGNIN, p.slice('/brand/oriden/'.length), 'public, max-age=86400')
       if (p.startsWith('/fonts/')) return file(res, FONTS, p.slice('/fonts/'.length), 'public, max-age=31536000, immutable')
-      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|signin\.css|pub\.js|board\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|pay\.js|pay\.css|secrets\.js|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
+      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|signin\.css|pub\.js|board\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|pay\.js|refer\.js|pay\.css|secrets\.js|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
       if (/^\/learn\/[a-z0-9-]+\.webp$/.test(p)) return file(res, WEB, p.slice(1), 'public, max-age=3600')
       if (p.startsWith('/gully-shell/')) return file(res, WEB, p.slice(1), 'public, max-age=3600')
     }

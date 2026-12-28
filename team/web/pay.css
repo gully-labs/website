@@ -56,7 +56,7 @@
 .rf-who { overflow-wrap: anywhere; }
 .rf-who small { display: block; color: var(--muted); font-size: 13px; line-height: 20px; }
 .rf-flag { display: flex; gap: 8px; align-items: flex-start; margin-top: 4px; font-size: 13px; line-height: 20px; color: var(--warn); }
-.rf-end { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; max-width: 260px; }
+.rf-end { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; max-width: 380px; }
 @media (max-width: 560px) {
   .rf-link, .rf-row { grid-template-columns: minmax(0, 1fr); }
   .rf-end { justify-content: flex-start; max-width: none; }
