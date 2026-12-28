@@ -92,7 +92,7 @@ document.addEventListener('click', (e) => {
 // (owner and leads only, by role) as the kit's fold-out group. Help, terms and sign-out sit in the top bar.
 const NAV = [
   ['Work', [['home', '/', 'Today', 'house'], ['tasks', '/tasks', 'Tasks', 'circle-check'], ['listings', '/listings', 'Listings', 'globe'], ['posts', '/posts', 'Forum posts', 'message-circle'], ['share', '/share', 'Share kit', 'share-2'], ['seo', '/seo', 'SEO', 'search']]],
-  ['Team', [['messages', '/messages', 'Messages', 'messages-square'], ['announcements', '/announcements', 'Announcements', 'megaphone'], ['group', '/group', 'Team group', 'send'], ['learn', '/learn', 'Learn', 'graduation-cap'], ['week', '/week', 'Weekly', 'chart-bar'], ['brand', '/brand', 'Brand library', 'package']]],
+  ['Team', [['messages', '/messages', 'Messages', 'messages-square'], ['announcements', '/announcements', 'Announcements', 'megaphone'], ['group', '/group', 'Team group', 'send'], ['ask', '/ask', 'Questions', 'circle-help'], ['learn', '/learn', 'Learn', 'graduation-cap'], ['week', '/week', 'Weekly', 'chart-bar'], ['brand', '/brand', 'Brand library', 'package']]],
   ['Pay', [['points', '/points', 'Points and pay', 'coins'], ['claims', '/claims', 'Claim payouts', 'gift'], ['pay', '/pay', 'Pay settings', 'sliders-horizontal']]],
   ['Admin', [['people', '/people', 'People', 'users'], ['applications', '/applications', 'Applications', 'badge-check'], ['routines', '/routines', 'Routines', 'calendar'], ['payouts', '/payouts', 'Pay runs', 'wallet'], ['accounting', '/accounting', 'Accounting', 'receipt'], ['settings', '/settings', 'Settings', 'settings'], ['audit', '/audit', 'Audit log', 'shield-check']]],
   ['Help', [['terms', '/terms', 'Ambassador terms', 'book-open'], ['help', 'mailto:team@gullylabs.xyz', 'Help', 'mail']]],
@@ -895,6 +895,16 @@ function groupStrip(d) {
   const line = { not_connected: 'Connect the bot to open the team group.', no_group: 'Register the team group. It takes two minutes.', bot_rights: owner ? 'The bot needs one more right in the group.' : 'Opens once the owner finishes the set-up.', not_linked: 'Link Telegram, then join the team group.', ready: 'You can join the team group now.' }[d.state]
   return `<a class="card tgstrip" href="/group" data-link>${TG_MARK}<span class="grow"><b>Team group on Telegram</b><small>${line}</small></span>${groupChip(d)}${ic('arrow-right')}</a>`
 }
+// Who is ready: linked, in the group, wallet. Remind sends one private message, on a press, once a day at most.
+function groupRoster(list) {
+  if (!list.length) return ''
+  const mark = (ok, yes, no) => `<span class="chip ${ok ? 'good' : 'warn'}">${ic(ok ? 'check' : 'clock')}${ok ? yes : no}</span>`
+  const ready = list.filter((p) => p.linked && p.inGroup && p.wallet).length
+  const row = (p) => `<div class="item"><span class="ic">${ic('user')}</span><span class="grow"><span class="t">${esc(p.name)}</span><span class="row chips">${mark(p.linked, 'Telegram', 'Not connected')}${p.linked ? mark(p.inGroup, 'In the group', 'Not in the group') : ''}${mark(p.wallet, 'Wallet', 'No wallet')}</span></span>${p.linked && p.inGroup && p.wallet ? '' : !p.linked ? copyBtn('https://t.me/GullyLabsBot?start=portal', 'Copy link') : `<button type="button" class="btn sm" data-remind="${p.id}" ${p.canRemind ? '' : 'disabled'}>${ic('bell')}${p.muted ? 'Messages off' : p.canRemind ? 'Remind' : 'Reminded'}</button>`}</div>`
+  return `<section class="card stack" aria-labelledby="tgro-h"><h2 id="tgro-h">${ic('badge-check')}Who is ready<span class="chip ${ready === list.length ? 'good' : 'warn'} sp">${ready} of ${list.length}</span></h2>
+    <div class="list">${list.slice(0, 12).map(row).join('')}${list.length > 12 ? `<div data-rest hidden class="list">${list.slice(12).map(row).join('')}</div>` : ''}</div>${moreBtn(list.length)}
+    <p class="hint">Not connected: the bot cannot write to them. Copy the link and send it yourself.</p></section>`
+}
 function groupOwner(d) {
   const o = d.owner
   const yes = (ok) => `<span class="ic ${ok ? 'ok' : ''}">${ic(ok ? 'check' : 'x')}</span>`
@@ -921,20 +931,43 @@ function groupOwner(d) {
       ${rights}
       ${o.needs.length ? '<p class="hint">To change: in the group tap its name, then <b>Edit</b>, <b>Administrators</b>, <b>Gully Labs</b>, and switch these on.</p>' : ''}
       <div class="row"><button type="button" class="btn pri" data-tggsetup>${ic('settings')}${o.welcomed ? 'Set up again' : 'Set up the group'}</button><button type="button" class="btn" data-tggre>${ic('refresh-cw')}Check again</button></div>
-      <p class="hint">Sets the name to Gully Labs Team, the description, the kit picture, what members can do, and pins one Start here card. Then it checks that the group is private, old messages are hidden and topics are off.</p>
+      <p class="hint">Sets the name, text, picture and rules, and pins the Start here card. Then checks: private, old messages hidden, topics off.</p>
       <div id="tgg-steps"></div>
     </section>
     <section class="card stack" aria-labelledby="tgp-h"><h2 id="tgp-h">${ic('users')}People<span class="chip sp">${o.count == null ? 'Count not read' : `${o.count} in the group`}</span></h2>
       <p>${o.linkedIn} of ${o.team} on the team are in. ${o.teamLinked} have linked Telegram.</p>
       <h3 class="sub">${ic('user')}In the group, not on the team</h3>${ppl}
-      <p class="hint">Telegram gives a bot no member list. It knows admins, and people who join or leave from now on. Nobody here is taken out by the bot.</p>
+      <p class="hint">The bot knows admins, and people who join or leave from now on. It takes nobody on this list out.</p>
     </section>
-    <section class="card stack" aria-labelledby="tga-h"><h2 id="tga-h">${ic('megaphone')}Announcements</h2>
-      <label class="switch"><input type="checkbox" data-tggnews ${o.announce ? 'checked' : ''}><span>Post announcements for everyone in the group too</span></label>
-      <p class="hint">Off: the group gets nothing from the portal. Announcements for some roles never go there.</p>
+    ${groupRoster(o.roster)}
+    <section class="card stack" aria-labelledby="tga-h"><h2 id="tga-h">${ic('megaphone')}Posts in the group</h2>
+      <label class="switch"><input type="checkbox" data-tggnews ${o.announce ? 'checked' : ''}><span>Let the bot post in the group</span></label>
+      <p class="hint">New tasks, announcements, "pay run sent" and one weekly reminder. No names or amounts. Quiet 9 PM to 8 AM Pacific.</p>
+      ${o.posts.length ? `<div class="list">${o.posts.map((p) => `<div class="item"><span class="ic ${p.sent ? 'ok' : ''}">${ic(p.sent ? 'check' : p.error ? 'circle-alert' : 'clock')}</span><span><span class="t">${esc(p.text)}</span><span class="s">${p.sent ? `Sent ${ago(p.at)}` : p.error ? esc(p.error) : 'Waits until 8 AM Pacific, or the next minute'}</span></span></div>`).join('')}</div>` : ''}
       <div class="row"><button type="button" class="btn danger" data-tggforget>${ic('x')}Use another group</button></div>
     </section>`
 }
+// Questions (owner 2026-12-28): a private form for the team, the owner's list with answers. The bot's Help opens it.
+async function pageAsk() {
+  const d = await api('/api/questions')
+  const owner = state.me.role === 'owner'
+  const open = d.items.filter((q) => !q.answer)
+  const row = (q) => `<div class="item qa"><span class="ic ${q.answer ? 'ok' : ''}">${ic(q.answer ? 'check' : 'clock')}</span><span class="grow"><span class="t">${esc(q.text)}</span><span class="s">${q.who ? `${esc(q.who)}, ` : ''}${ago(q.at)}${q.answer ? '' : ', waiting'}</span>${q.answer ? `<p class="qa-a">${esc(q.answer)}</p>` : owner ? `<form class="form" data-answer="${q.id}"><label class="f">Your answer<textarea name="text" rows="2" maxlength="${d.max}" required minlength="3"></textarea></label><div class="row"><button class="btn pri">${ic('send')}Send answer</button></div></form>` : ''}</span></div>`
+  const form = `<form class="card stack form" id="askf"><h2>${ic('circle-help')}Your question</h2><label class="f">Question<textarea name="text" rows="4" maxlength="${d.max}" required minlength="3" placeholder="What do you need to know?"></textarea></label><p class="hint">Only you and the owner see it. Never paste a seed phrase or a key.</p><div class="row"><button class="btn pri">${ic('send')}Send</button></div></form>`
+  const listCard = `<section class="card stack" aria-labelledby="qa-h"><h2 id="qa-h">${ic('messages-square')}${owner ? 'From the team' : 'Asked before'}${d.items.length ? `<span class="chip ${open.length ? 'warn' : 'good'} sp">${ic(open.length ? 'clock' : 'check')}${open.length ? `${open.length} waiting` : 'All answered'}</span>` : ''}</h2>${d.items.length ? `<div class="list">${d.items.slice(0, 12).map(row).join('')}${d.items.length > 12 ? `<div data-rest hidden class="list">${d.items.slice(12).map(row).join('')}</div>` : ''}</div>${moreBtn(d.items.length)}` : empty(owner ? 'No questions yet.' : 'You have not asked anything yet.', `<a class="btn sm" href="/learn" data-link>${ic('graduation-cap')}Open Learn</a>`)}</section>`
+  return `${head('Questions', owner ? 'Your answer reaches the person in private.' : 'Ask in private. The answer comes here and to Telegram.')}<div class="stack">${owner ? '' : form}${listCard}</div>`
+}
+document.addEventListener('submit', (e) => {
+  const f = e.target
+  if (f.id !== 'askf' && !f.matches?.('[data-answer]')) return
+  e.preventDefault()
+  const b = f.querySelector('button')
+  if (b.disabled) return
+  b.disabled = true
+  const text = f.elements.text.value
+  const go = f.id === 'askf' ? act(() => api('/api/questions/ask', { text }), 'Sent. The answer comes here.', render) : act(() => api('/api/questions/answer', { id: Number(f.dataset.answer), text }), 'Answer sent', render)
+  go.finally(() => (b.disabled = false))
+})
 async function pageGroup() {
   const d = await api('/api/tg/group')
   return `${head('Team group', 'The team chat on Telegram. Only people on the team get in.')}
@@ -952,6 +985,7 @@ async function pageGroup() {
 document.addEventListener('click', async (e) => {
   const at = (s) => e.target.closest(s)
   if (at('[data-tggre]')) return render()
+  if (at('[data-remind]')) return act(() => api('/api/tg/group/remind', { id: Number(at('[data-remind]').dataset.remind) }), 'Reminder sent', render)
   if (at('[data-tggjoin]')) return act(() => api('/api/tg/group/join', {}), 'Your link is ready', render)
   if (at('[data-tggcode]')) return act(() => api('/api/tg/group/code', {}), 'Code made. Send it in the group.', (o) => ((groupCode = o), render()))
   if (at('[data-tggconfirm]')) return act(() => api('/api/tg/group/confirm', {}), 'Group registered', () => ((groupCode = null), render()))
@@ -968,7 +1002,7 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('change', (e) => {
   if (!e.target.matches('[data-tggnews]')) return
   const on = e.target.checked
-  act(() => api('/api/tg/group/announce', { on }), on ? 'Announcements for everyone also go to the group' : 'The group gets nothing from the portal').then((o) => o || (e.target.checked = !on))
+  act(() => api('/api/tg/group/announce', { on }), on ? 'The bot posts in the group' : 'The bot posts nothing in the group').then((o) => o || (e.target.checked = !on))
 })
 const FEED_ICON = { 'task.approve': 'check', 'task.reject': 'circle-alert', 'task.submit': 'upload', 'task.assign': 'user', 'payout.paid': 'coins', 'member.join': 'users' }
 function feedRows(events, quiet, fresh = []) {
@@ -2587,7 +2621,7 @@ document.addEventListener('keydown', (e) => {
   const i = rows.indexOf(document.activeElement)
   rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === 'j' ? 1 : -1)))].focus()
 })
-const PAGES = { '': ['home', pageHome], messages: ['messages', chat.pageMessages], announcements: ['announcements', chat.pageNews], group: ['group', pageGroup], learn: ['learn', pageLearn], tasks: ['tasks', pageTasks], listings: ['listings', pageListings], posts: ['posts', pagePosts], share: ['share', pageShare], brand: ['brand', pageBrand], week: ['week', pageWeek], pay: ['pay', pagePay], points: ['points', pagePoints], claims: ['claims', pageClaims], seo: ['seo', pageSeo], people: ['people', pagePeople], applications: ['applications', pageApplications], routines: ['routines', pageRoutines], me: ['me', pageMe], payouts: ['payouts', pagePayouts], accounting: ['accounting', pageAccounting], settings: ['settings', pageSettings], audit: ['audit', pageAudit], terms: ['home', pageTerms] }
+const PAGES = { '': ['home', pageHome], messages: ['messages', chat.pageMessages], announcements: ['announcements', chat.pageNews], group: ['group', pageGroup], ask: ['ask', pageAsk], learn: ['learn', pageLearn], tasks: ['tasks', pageTasks], listings: ['listings', pageListings], posts: ['posts', pagePosts], share: ['share', pageShare], brand: ['brand', pageBrand], week: ['week', pageWeek], pay: ['pay', pagePay], points: ['points', pagePoints], claims: ['claims', pageClaims], seo: ['seo', pageSeo], people: ['people', pagePeople], applications: ['applications', pageApplications], routines: ['routines', pageRoutines], me: ['me', pageMe], payouts: ['payouts', pagePayouts], accounting: ['accounting', pageAccounting], settings: ['settings', pageSettings], audit: ['audit', pageAudit], terms: ['home', pageTerms] }
 let renderSeq = 0
 async function render() {
   const seq = ++renderSeq
