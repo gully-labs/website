@@ -249,7 +249,11 @@ function routerhouse(raw, now) {
   const cAll = period(all, 'all-time'), c7 = period(m7, '7 d'), c30 = period(m30, '30 d')
   const firstDay = (all.series ?? []).find((d) => (d.usd ?? 0) > 0)?.day ?? null
   const chain = raw.rhChain ?? []
-  const cChain = { ok: chain.length > 0 && chain.every((x) => x.found && x.ok), detail: `newest ${chain.length} fills found on chain, status success (Railhaus receipts)` }
+  // Since 2026-12-28 the listing leaves our own swaps out and says so (excludesOwn). No fill then is a real zero, and only
+  // when the list answered, is empty for every chain, and the totals say zero too. Any other empty list still holds the figure.
+  const f = raw.rhFills
+  const noneYet = !bad(f) && f.excludesOwn === true && Array.isArray(f.fills) && f.fills.length === 0 && num(r.fills24h) === 0 && num(r.usd24h) === 0 && byChain.every((x) => x.usd === 0 && x.fills === 0) && !stale
+  const cChain = noneYet ? { ok: true, detail: 'no swap by an outside user in the feed, and its totals say zero' } : { ok: chain.length > 0 && chain.every((x) => x.found && x.ok), detail: `newest ${chain.length} fills found on chain, status success (Railhaus receipts)` }
   const feesFig = feesReceived(raw, 'routerhouse', routerEarned(raw.rhFees))
   const figures = [
     fig('volume24h', '24 h volume', num(r.usd24h), 'usd', '24 h', SOURCES.rhVolume(), { ok: c24.ok && cChain.ok, detail: `${c24.detail}; ${cChain.detail}` }),
