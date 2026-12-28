@@ -214,6 +214,11 @@ function seedChat(db, now, { owner, lead, staff, staff2, seo, amb, amb2 }) {
   const M = 60_000
   // Jonas has linked his Telegram (no bot is connected in the sample, so nothing is ever sent)
   run(db, "update members set tg_user_id = '7700100', tg_username = 'jonas_w', tg_linked_at = ? where id = ?", now - 20 * 86_400_000, staff.id)
+  // the team group, registered, with two posts, and three questions (one waits)
+  run(db, "insert or replace into tg_group (id, state, chat_id, title, confirmed_at, announce, people_count) values (1, 'on', '-1001', 'Gully Labs Team', ?, 1, 6)", now - 86_400_000)
+  run(db, "insert into tg_group_people (tg_user_id, member_id, name, username, tg_status, in_group, seen_at) values ('7700100', ?, 'Jonas', 'jonas_w', 'member', 1, ?)", staff.id, now)
+  run(db, "insert into tg_group_posts (key, text, button, start, created_at, sent_at) values ('tasks:1', '3 new tasks are open to take.', 'See tasks', 'tm-open', ?, ?), ('payrun:1', 'Monday''s pay run is sent.', 'My pay', 'tm-pay', ?, null)", now - 7_200_000, now - 7_200_000, now - 60_000)
+  run(db, "insert into team_questions (member_id, text, created_at, answer, answered_at) values (?, 'Can I post the same reply on two forums?', ?, 'No. Write each one for that thread.', ?), (?, 'Which screenshot do you need for a listing?', ?, null, null)", staff.id, now - 90_000_000, now - 80_000_000, staff.id, now - 3_600_000)
   let n = 0
   const say = (room, who, minAgo, text, more = {}) => chat.send(db, now - minAgo * M, who, room, { text, nonce: `design-${++n}-xx`, ...more })
   const team = chat.listRooms(db, now - 9000 * M, owner)[0].id

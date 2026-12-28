@@ -123,7 +123,7 @@ export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz'
     const names = [['website', 'Website'], ['discord', 'Discord'], ['x', 'X'], ['telegram', 'Telegram'], ['github', 'GitHub']]
     return view('<b>Links</b>\nThese are all of our own places.\nNobody from the team asks for a seed phrase or a key.', [...pairs([...names.filter(([k]) => L[k]).map(([k, w]) => link(w, L[k])), b('Help', 'help')]), nav('home')])
   }
-  if (name === 'help') return view(`<b>Help</b>\nWrite to ${HELP_EMAIL}.\nOr send /contact here and type your message.`, [[b('First day', 'fd'), b('Tutorial', 'tut:1')], [b('Safety', 'safety')], nav('links')])
+  if (name === 'help') return view(`<b>Help</b>\n${me ? 'Ask here, in private. The answer comes back to this chat.' : 'Send /contact here and type your message.'}\nOr write to ${HELP_EMAIL}.`, [[...(me ? [app('Ask', '/ask')] : []), b('First day', 'fd')], [b('Tutorial', 'tut:1'), b('Safety', 'safety')], nav('links')])
   if (name === 'safety') return view('<b>Safety</b>\nWe never ask for a seed phrase, a key or money.\nPay and wallet questions belong in the portal, not in a group.', [[b('First day', 'fd'), b('Help', 'help')], nav('home')])
   if (name === 'fd' && !me) return view(`${step(1, 5, 'Connect your account')}Open the portal and sign in.\n${done === 'no' ? 'This chat is not linked yet.' : 'Then press Check.'}`, [[app('Open app'), b('Check', 'fd:1')], stepNav('home')], 'tutorial-1')
 

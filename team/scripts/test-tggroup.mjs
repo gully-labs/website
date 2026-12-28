@@ -9,6 +9,7 @@ import { test } from 'node:test'
 import * as c from '../server/core.mjs'
 import * as tg from '../server/telegram.mjs'
 import * as g from '../server/tggroup.mjs'
+import * as q from '../server/questions.mjs'
 import { startRoute } from '../server/tgbot.mjs'
 import { createApp } from '../server/app.mjs'
 import { all, one, openDb, run } from '../server/db.mjs'
@@ -138,7 +139,7 @@ test('registering the group: only the owner, with a fresh code, in a group Teleg
   await g.confirm(w.db, T0, w.owner, TOKEN, g.botApi(TOKEN, w.t.fetchImpl))
   assert.deepEqual([grp(w.db).state, grp(w.db).chat_id, grp(w.db).title], ['on', String(CHAT), 'gullylabs team'])
   const o = (await view(w, w.owner)).owner
-  assert.deepEqual([o.groupState, o.needs.length, o.announce], ['on', 0, false], 'group posts of announcements start off')
+  assert.deepEqual([o.groupState, o.needs.length, o.announce], ['on', 0, true])
 
   // the used code cannot move the group somewhere else
   w.t.put(OTHER, 100, 'creator')
@@ -367,12 +368,13 @@ test('a command in the team group is answered in private and never there; announ
   assert.deepEqual(await w.cmd('/today', 666, OTHER), { handled: false }, 'another group: the hub goes on as before')
 
   const news = { id: 1, title: 'Call at 9', text: 'Same link as always.', author: 'Owner', roles: null }
-  assert.deepEqual(await g.postNews(w.db, T0, TOKEN, news, { fetchImpl: w.t.fetchImpl }), { sent: false }, 'off until the owner switches it on')
   assert.throws(() => g.setAnnounce(w.db, T0, w.emp, true), (e) => e.code === 'forbidden')
+  g.setAnnounce(w.db, T0, w.owner, false)
+  assert.equal(g.postNews(w.db, T0, news), false, 'posts are off')
   g.setAnnounce(w.db, T0, w.owner, true)
-  assert.deepEqual(await g.postNews(w.db, T0, TOKEN, { ...news, roles: ['ambassador'] }, { fetchImpl: w.t.fetchImpl }), { sent: false }, 'an announcement for some roles never goes to the whole group')
-  assert.deepEqual(await g.postNews(w.db, T0, TOKEN, news, { fetchImpl: w.t.fetchImpl }), { sent: true })
-  assert.equal(w.t.of('sendMessage').at(-1).b.text, 'Call at 9\n\nSame link as always.\n\nOwner, Gully Labs')
+  assert.equal(g.postNews(w.db, T0, { ...news, roles: ['ambassador'] }), false, 'an announcement for some roles never goes to the whole group')
+  assert.equal(g.postNews(w.db, T0, news), true)
+  assert.equal(g.postNews(w.db, T0, news), false, 'queued once')
 })
 
 test('the owner is told in private when an admin or the bot changes, or a stranger gets in; ordinary joins are quiet', async () => {
@@ -455,37 +457,91 @@ test('HTTP: the hub hand-over needs the docker network and a good signature; the
   }
 })
 
-/* ---- the group posts for new tasks and approvals (owner 2026-12-28); a member's own screens: test-tgbot.mjs ---- */
-test('group posts: new tasks as one count and approvals by title, only when the owner switched posts on, never a person or points', async () => {
+/* ---- posts in the group, questions and reminders (owner 2026-12-28); a member's own screens: test-tgbot.mjs ---- */
+const at = (s) => Date.parse(s)
+const TUE = at('2026-12-29T18:00:00Z') // 10 AM Pacific
+test('group posts: one card for new tasks, the pay run without names or amounts, one reminder a week, each once; quiet at night', async () => {
   const w = await ready()
-  const post = (at) => g.postTaskNews(w.db, at, TOKEN, { fetchImpl: w.t.fetchImpl })
-  // off: nothing is sent and nothing is saved up
-  c.createTask(w.db, T0 + 1, w.owner, { template: 'forum_post', product: 'zayden', title: 'Before the switch' })
-  assert.deepEqual(await post(T0 + 2), { sent: 0 })
-  g.setAnnounce(w.db, T0 + 3, w.owner, true)
-  assert.deepEqual(await post(T0 + 4), { sent: 0 }, 'no backlog when it is switched on')
-  tg.link(w.db, T0, w.amb, { id: '300', username: 'amb_tg' })
-  c.createTask(w.db, T0 + 10, w.owner, { template: 'forum_post', product: 'zayden', title: 'One' })
-  c.createTask(w.db, T0 + 11, w.owner, { template: 'forum_post', product: 'zayden', title: 'Two' })
-  const held = c.createTask(w.db, T0 + 12, w.owner, { template: 'forum_post', product: 'routerhouse', title: 'Held by amb', assigneeId: w.amb.id })
-  assert.deepEqual(await post(T0 + 20), { sent: 1 })
-  let m = w.t.of('sendMessage').at(-1).b
-  assert.equal(Number(m.chat_id), CHAT)
-  assert.equal(m.text, '2 new tasks are open to take.')
-  assert.equal(m.disable_notification, true)
-  assert.deepEqual(await post(T0 + 30), { sent: 0 }, 'told once')
-  w.db.prepare("update tasks set status = 'approved', decided_at = ?, decided_by = ? where id = ?").run(T0 + 40, w.owner.id, held.id)
-  w.db.prepare("insert into points (ts, member_id, kind, ref, points) values (?,?,?,?,?)").run(T0 + 40, w.amb.id, 'post', `task:${held.id}`, 5)
-  assert.deepEqual(await post(T0 + 50), { sent: 1 })
-  m = w.t.of('sendMessage').at(-1).b
-  assert.equal(m.text, '1 task was approved:\n• Held by amb')
-  assert.ok(!/amb@|amb_tg|points|\$/.test(m.text), 'no person, no points, no money in the group')
-  assert.deepEqual(await post(T0 + 60), { sent: 0 })
-  // a send that fails is tried again
-  c.createTask(w.db, T0 + 70, w.owner, { template: 'forum_post', product: 'zayden', title: 'Three' })
-  const bad = { fetchImpl: async () => ({ ok: false, status: 500, json: async () => ({ ok: false }) }) }
-  assert.deepEqual(await g.postTaskNews(w.db, T0 + 80, TOKEN, bad), { sent: 0 })
-  assert.deepEqual(await post(T0 + 90), { sent: 1 })
-  // without a token nothing is called
-  assert.deepEqual(await g.postTaskNews(w.db, T0 + 100, '', { fetchImpl: async () => assert.fail('no call') }), { sent: 0 })
+  const post = (t, o = { fetchImpl: w.t.fetchImpl }) => g.groupPosts(w.db, t, TOKEN, o)
+  const task = (t, title) => c.createTask(w.db, t, w.owner, { template: 'forum_post', product: 'zayden', title })
+  const said = () => w.t.of('sendMessage').filter((x) => Number(x.b.chat_id) === CHAT)
+  g.setAnnounce(w.db, TUE, w.owner, false)
+  task(TUE + 1, 'Before the switch')
+  assert.deepEqual(await post(TUE + 2), { sent: 0 })
+  g.setAnnounce(w.db, TUE + 3, w.owner, true)
+  assert.deepEqual(await post(TUE + 4), { sent: 0 }, 'no backlog when it is switched on')
+  const only = task(TUE + 10, 'Write one reply')
+  assert.deepEqual(await post(TUE + 20), { sent: 1 })
+  assert.equal(said().at(-1).b.text, 'New task: Write one reply')
+  assert.deepEqual(said().at(-1).b.reply_markup.inline_keyboard, [[{ text: 'Take it', url: `https://t.me/GullyLabsBot?start=tm-take-${only.id}` }]])
+  assert.deepEqual(await post(TUE + 30), { sent: 0 }, 'told once')
+
+  // Telegram is down: it waits and goes out later, once
+  task(TUE + 40, 'Two')
+  assert.deepEqual(await post(TUE + 50, { fetchImpl: async () => ({ ok: false, status: 500, json: async () => ({ ok: false }) }) }), { sent: 0 })
+  assert.deepEqual(await post(TUE + 60), { sent: 1 })
+
+  // the pay run: paid from the owner's own wallet, all of it. No name, no amount
+  w.db.prepare("insert into batches (month, created_at, created_by, status, total_cents, safe, file_json, payer_kind) values ('2026-12', ?, ?, 'partial', 12345, '0x', '{}', 'eoa')").run(TUE, w.owner.id)
+  assert.deepEqual(await post(TUE + 70), { sent: 0 }, 'not before all of it is paid')
+  w.db.prepare("update batches set status = 'paid'").run()
+  assert.deepEqual(await post(TUE + 80), { sent: 1 })
+  assert.equal(said().at(-1).b.text, "Monday's pay run is sent.")
+
+  // 11 PM Pacific: nothing, and the night's tasks are one card at 8 AM
+  const NIGHT = at('2026-12-30T07:00:00Z')
+  task(NIGHT - 5, 'Three'); task(NIGHT - 4, 'Four')
+  g.postNews(w.db, NIGHT, { id: 7, title: 'Call at 9', text: 'Same link.', author: 'Owner', roles: null })
+  assert.deepEqual(await post(NIGHT), { sent: 0 })
+  assert.deepEqual(await post(at('2026-12-30T15:59:00Z')), { sent: 0 }, '7:59 AM')
+  assert.deepEqual(await post(at('2026-12-30T16:00:00Z')), { sent: 2 }, '8 AM')
+  assert.deepEqual(said().slice(-2).map((x) => x.b.text).sort(), ['2 new tasks are open to take.', 'Call at 9\n\nSame link.\n\nOwner, Gully Labs'])
+  // Wednesday 10 AM: the week's one reminder
+  assert.deepEqual(await post(at('2026-12-30T18:00:00Z')), { sent: 1 })
+  assert.equal(said().at(-1).b.text, '5 tasks are still open to take this week.')
+  assert.deepEqual(await post(at('2026-12-30T22:00:00Z')), { sent: 0 })
+  assert.deepEqual([g.quietHours(at('2026-12-30T04:59:00Z')), g.quietHours(at('2026-12-30T05:00:00Z'))], [false, true], 'from 9 PM')
+
+  // an announcement deleted while it waited is not sent
+  const n = Number(w.db.prepare("insert into announcements (author_id, title, body, created_at, deleted_at) values (?, 'x', 'y', ?, ?)").run(w.owner.id, NIGHT, NIGHT + 1).lastInsertRowid)
+  g.postNews(w.db, at('2026-12-30T22:00:00Z'), { id: n, title: 'Oops', text: 'no', author: 'Owner', roles: null })
+  assert.deepEqual(await post(at('2026-12-30T22:01:00Z')), { sent: 0 })
+
+  // nothing private in anything the group ever got
+  for (const x of said()) assert.doesNotMatch(JSON.stringify(x.b), /emp_tg|@x\.org|0x[0-9a-f]{6}|\$\s?\d|USDC|points/i)
+  assert.deepEqual(await g.groupPosts(w.db, TUE, '', { fetchImpl: async () => assert.fail('no call') }), { sent: 0 })
+})
+
+test('remind: the owner only, one private message a day, only what is left, never to somebody the bot cannot reach', async () => {
+  const w = await ready()
+  const out = () => all(w.db, "select member_id m, text t, link l from tg_outbox where kind = 'remind'").map((x) => ({ ...x }))
+  assert.throws(() => g.remind(w.db, T0, w.emp, w.emp.id), (e) => e.code === 'forbidden')
+  assert.throws(() => g.remind(w.db, T0, w.owner, w.amb.id), (e) => e.code === 'not_linked')
+  g.remind(w.db, T0, w.owner, w.emp.id)
+  assert.deepEqual(out(), [{ m: w.emp.id, t: 'A reminder from Gully Labs: please join the team group and set your payout wallet. It takes a minute.', l: '/group' }])
+  assert.throws(() => g.remind(w.db, T0 + 1000, w.owner, w.emp.id), (e) => e.code === 'reminded')
+  g.remind(w.db, T0 + D + 1, w.owner, w.emp.id)
+  assert.equal(out().length, 2)
+  const o = (await view(w, w.owner)).owner
+  assert.deepEqual(o.roster.map((p) => [p.linked, p.inGroup, p.wallet]), [[true, false, false], [false, false, false]])
+  assert.equal((await view(w, w.emp)).owner, undefined)
+})
+
+test('questions: seen by the one who asked and the owner; the answer goes to them in private; a key is refused', () => {
+  const w = world()
+  q.ask(w.db, T0, w.emp, { text: 'How do I send proof?' })
+  assert.equal(q.list(w.db, w.amb).items.length, 0)
+  assert.equal(q.list(w.db, w.owner).items[0].who, 'emp')
+  const mine = q.list(w.db, w.emp).items[0]
+  assert.equal(mine.who, undefined)
+  assert.throws(() => q.answer(w.db, T0, w.emp, { id: mine.id, text: 'no' }), (e) => e.code === 'forbidden')
+  q.answer(w.db, T0 + 1, w.owner, { id: mine.id, text: 'Open the task and press Send.' })
+  assert.throws(() => q.answer(w.db, T0 + 2, w.owner, { id: mine.id, text: 'again' }), (e) => e.code === 'answered')
+  assert.equal(q.list(w.db, w.emp).items[0].answer, 'Open the task and press Send.')
+  const box = all(w.db, "select member_id m, kind k from tg_outbox where kind in ('question','answer')")
+  assert.deepEqual(box.map((x) => [x.m, x.k]), [[w.owner.id, 'question'], [w.emp.id, 'answer']])
+  assert.throws(() => q.ask(w.db, T0, w.emp, { text: `my key ${'ab'.repeat(32)}` }), (e) => e.code === 'looks_secret')
+  q.ask(w.db, T0, w.emp, { text: `see https://basescan.org/tx/0x${'ab'.repeat(32)}` })
+  for (let i = 0; i < 3; i++) q.ask(w.db, T0, w.emp, { text: `more ${i}` })
+  assert.throws(() => q.ask(w.db, T0, w.emp, { text: 'one too many' }), (e) => e.code === 'slow_down')
 })

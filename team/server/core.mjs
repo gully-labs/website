@@ -77,6 +77,7 @@ export const AREAS = Object.freeze({
   messages: ROLES,
   announcements: ROLES,
   group: ROLES,
+  ask: ROLES,
   tasks: ROLES,
   learn: ROLES,
   listings: ['owner', 'lead', 'staff', 'seo'],

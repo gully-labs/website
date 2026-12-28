@@ -33,6 +33,7 @@ import * as readback from './readback.mjs'
 import * as tg from './telegram.mjs'
 import * as tgg from './tggroup.mjs'
 import * as tgbot from './tgbot.mjs'
+import * as questions from './questions.mjs'
 import { createChat } from './chat-http.mjs'
 import * as chatRules from './chat.mjs'
 import * as apply from './apply.mjs'
@@ -222,7 +223,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const applyView = (a) => apply.view(db, now(), a, { xOn: xl.configured, autoOn: !!xl.tokenFor(a.id) && apply.budgetFor(db, now(), apply.RULES.timelinePosts * apply.RULES.postReadMicros), env })
   const areasFor = (m) => ({ ...Object.fromEntries(Object.keys(core.AREAS).map((a) => [a, core.canOpen(m, a)])), manage: m.role === 'owner' || m.role === 'lead' })
 
-  const chat = createChat({ db, now, limited, json, bot: () => !!tgToken(), onNews: (n) => void tgg.postNews(db, now(), tgToken(), n, { fetchImpl }).catch(() => null) })
+  const chat = createChat({ db, now, limited, json, bot: () => !!tgToken(), onNews: (n) => void tgg.postNews(db, now(), n) })
   const join = createJoin(db, { now, fetchImpl, url: env.TEAM_BOARD_URL || undefined })
 
   async function handle(req, res) {
@@ -658,6 +659,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/routines': () => ({ ...routines.listRoutines(db, t, me), backlog: backlog.backlogView(db, t), telegram: !!tgToken() }),
         '/api/payplans': () => (owner(), { people: pay.listPlans(db, me), totals: pay.planTotals(db, t), dates: Object.fromEntries(pay.SCHEDULES.map((k) => [k, pay.nextDates(k, t)])), settings: { rate: getSettings(db).rate_usd_per_point, holdDays: getSettings(db).hold_days, capMonthUsd: getSettings(db).cap_payout_month_usd, minUsd: getSettings(db).min_payout_usd } }),
         '/api/points': () => ({ ...core.myPoints(db, t, me), switch: publicSwitch() }),
+        '/api/questions': () => questions.list(db, me),
         '/api/tg/group': () => tgg.view(db, t, me, tgToken(), { fetchImpl, quick: q.quick === '1' }),
         '/api/tg': () => ({ bot: !!tgToken(), botName: 'GullyLabsBot', appLink: tg.APP_LINK, telegramSignIn: 'soon', ...tg.view(db, me.id) }),
         '/api/claims': () => (core.need(me, 'claims'), claims.myClaims(db, t, me, claimsCfg, claimsReader())),
@@ -830,6 +832,9 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (limited(req, 12, 'tg-join', me.id, 3_600_000)) throw new Fail(429, 'slow_down', 'That is a lot of links in an hour. Try again later.')
       return json(res, 200, await tgg.join(db, t, me, tgToken(), { fetchImpl }))
     }
+    if (p === '/api/questions/ask') return json(res, 200, questions.ask(db, t, me, body))
+    if (p === '/api/questions/answer') return json(res, 200, questions.answer(db, t, me, body))
+    if (p === '/api/tg/group/remind') return json(res, 200, { roster: tgg.remind(db, t, me, body.id) })
     if (p === '/api/tg/group/code') return json(res, 200, tgg.newCode(db, t, me))
     if (p === '/api/tg/group/confirm') return (await tgg.confirm(db, t, me, tgToken(), tgg.botApi(tgToken(), fetchImpl)), json(res, 200, await tgg.view(db, t, me, tgToken(), { fetchImpl })))
     if (p === '/api/tg/group/forget') return (await tgg.forget(db, t, me, tgg.botApi(tgToken(), fetchImpl)), json(res, 200, await tgg.view(db, t, me, tgToken(), { fetchImpl })))
@@ -1065,7 +1070,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     const out = await tg.send(db, now(), token, BASE, fetchImpl)
     await tg.syncMenus(db, now(), token, BASE, fetchImpl)
     await groupSweep()
-    await tgg.postTaskNews(db, now(), token, { fetchImpl }).catch((e) => (console.error('[team] telegram group posts', e.message), null))
+    await tgg.groupPosts(db, now(), token, { fetchImpl }).catch((e) => (console.error('[team] telegram group posts', e.message), null))
     return { connected: true, queued, ...out }
   }
   server.on('close', chat.stop)

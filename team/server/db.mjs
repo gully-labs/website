@@ -468,6 +468,27 @@ create table if not exists tg_group (
   welcome_msg_id integer,
   people_count integer
 );
+-- What the portal posts in the team group, one row a post, so nothing goes out twice (tggroup.mjs groupPosts)
+create table if not exists tg_group_posts (
+  key text primary key,
+  text text not null,
+  button text not null,
+  start text not null,
+  created_at integer not null,
+  sent_at integer,
+  tries integer not null default 0,
+  error text
+);
+-- Questions to the team and the owner's answers (questions.mjs). Seen by the person who asked and the owner only.
+create table if not exists team_questions (
+  id integer primary key autoincrement,
+  member_id integer not null,
+  text text not null,
+  created_at integer not null,
+  answer text,
+  answered_at integer
+);
+create index if not exists team_questions_member on team_questions(member_id, created_at);
 create table if not exists tg_group_people (
   tg_user_id text primary key,
   member_id integer,

@@ -25,7 +25,8 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { all, one, run } from './db.mjs'
-import { APP_LINK } from './telegram.mjs'
+import { APP_LINK, queue } from './telegram.mjs'
+import { laDay, mondayOf, TZ, weekday } from './time.mjs'
 import { groupRoute, show, startLink } from './tgbot.mjs'
 import { fail } from './core.mjs'
 
@@ -173,6 +174,7 @@ export async function confirm(db, now, me, token, call) {
   if (chat.result?.username) fail(409, 'public_group', 'That group has a public link. Make it private in Telegram first.')
   run(db, "update tg_group set state = 'on', chat_id = pending_chat_id, title = pending_title, confirmed_at = ?, pending_chat_id = null, pending_title = null, pending_at = null, rights = null, rights_at = null, welcome_msg_id = case when chat_id = pending_chat_id then welcome_msg_id else null end where id = 1", now)
   if (g.chat_id && g.chat_id !== g.pending_chat_id) run(db, 'delete from tg_group_people'), run(db, 'update tg_group_invites set revoked_at = ? where revoked_at is null', now)
+  run(db, 'update tg_group set announce = 1 where id = 1') // the four kinds of post the owner asked for; the switch is on the page
   audit(db, now, me.id, 'tg.group.confirm', g.pending_chat_id, { title: g.pending_title })
   await refreshRights(db, now, call, token)
 }
@@ -263,48 +265,60 @@ export async function handleUpdate(db, now, token, u, { fetchImpl = fetch } = {}
   return { handled: false }
 }
 
-/* -------------------------------------------- new tasks and approvals, in the group --- */
+/* ------------------------------------------------------------- posts in the group --- */
+// Four kinds and no more (owner 2026-12-28): new tasks, an announcement for everyone, "Monday's pay run is sent", and one
+// reminder of open tasks a week. No person, amount or wallet. Each post has a key, so it goes out once; a refusal is
+// tried again. 9 PM to 8 AM Pacific nothing is sent: it waits, and the night's new tasks become one card.
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
-
-const cur = (db, key, init) => {
-  const r = one(db, 'select value from alert_cursors where key = ?', key)
-  if (r) return Number(r.value)
-  run(db, 'insert into alert_cursors (key, value) values (?, ?)', key, String(init))
-  return Number(init)
-}
 const setCur = (db, key, v) => run(db, 'insert into alert_cursors (key, value) values (?, ?) on conflict(key) do update set value = excluded.value', key, String(v))
+const laHour = (t) => Number(new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', hourCycle: 'h23' }).format(t))
+export const quietHours = (t) => laHour(t) >= 21 || laHour(t) < 8
+const KEEP_MS = 3 * 86_400_000
+const enqueue = (db, now, key, text, button, start, off = false) => run(db, 'insert or ignore into tg_group_posts (key, text, button, start, created_at, sent_at) values (?,?,?,?,?,?)', key, text, button, start, now, off ? now : null)
 
-/**
- * Tells the team group what is new, when the owner has switched group posts on: how many tasks opened, and which tasks
- * were approved. Task titles only: no person, no points, no pay. Starts at "now", so switching it on sends no backlog.
- * One message a kind a run; a failed send is tried again on the next run.
- */
-export async function postTaskNews(db, now, token, { fetchImpl = fetch } = {}) {
-  const g = group(db)
-  const nc = cur(db, 'tgg_new', now), ac = cur(db, 'tgg_approved', now)
-  if (!token || g.state !== 'on' || g.announce !== 1) {
-    // nothing is saved up for later while posts are off
+/** Queues what is new. While posts are off the same things are marked as dealt with, so switching on sends no backlog. */
+function collectPosts(db, now, off) {
+  // tasks: from the last card until now; in the quiet hours the cursor stands still
+  const last = one(db, "select value from alert_cursors where key = 'tgg_new'")
+  if (!last || off) setCur(db, 'tgg_new', now)
+  else if (!quietHours(now)) {
+    const fresh = all(db, "select id, title, created_at from tasks where created_at > ? and created_at <= ? and assignee_id is null and status = 'open' and closed_at is null order by created_at limit 500", Number(last.value), now)
+    if (fresh.length) {
+      const t = fresh.at(-1)
+      if (fresh.length === 1) enqueue(db, now, `tasks:${t.id}`, `New task: ${t.title}`, 'Take it', `tm-take-${t.id}`)
+      else enqueue(db, now, `tasks:${t.id}`, `${fresh.length} new tasks are open to take.`, 'See tasks', 'tm-open')
+    }
     setCur(db, 'tgg_new', now)
-    setCur(db, 'tgg_approved', now)
-    return { sent: 0 }
   }
+  for (const b of all(db, "select id from batches where payer_kind = 'eoa' and status = 'paid' and created_at > ?", now - 7 * 86_400_000)) enqueue(db, now, `payrun:${b.id}`, "Monday's pay run is sent.", 'My pay', 'tm-pay', off)
+  // Wednesday from 10 AM
+  const day = laDay(now)
+  if (weekday(day) === 3 && laHour(now) >= 10) {
+    const n = Number(one(db, "select count(*) n from tasks where assignee_id is null and status = 'open' and closed_at is null").n)
+    if (n) enqueue(db, now, `week:${mondayOf(day)}`, `${count(n, 'task is', 'tasks are')} still open to take this week.`, 'See tasks', 'tm-open', off)
+  }
+}
+
+/** Once a minute: queue what is new, then send what waits, oldest first. -> { sent } */
+export async function groupPosts(db, now, token, { fetchImpl = fetch } = {}) {
+  const g = group(db)
+  const off = !token || g.state !== 'on' || g.announce !== 1
+  collectPosts(db, now, off)
+  if (off || quietHours(now)) return { sent: 0 }
   const call = botApi(token, fetchImpl)
-  const button = (text) => ({ inline_keyboard: [[{ text, url: APP_LINK }]] })
   let sent = 0
-  const fresh = all(db, "select id, created_at from tasks where created_at > ? and created_at <= ? and assignee_id is null and status = 'open' and closed_at is null order by created_at limit 500", nc, now)
-  if (fresh.length) {
-    const r = await call('sendMessage', { chat_id: g.chat_id, text: `${count(fresh.length, 'new task is', 'new tasks are')} open to take.`, disable_notification: true, reply_markup: button('Open Today') })
-    if (r.ok) (setCur(db, 'tgg_new', fresh.at(-1).created_at), sent++)
-    audit(db, now, null, r.ok ? 'tg.group.tasks' : 'tg.group.tasks_failed', null, r.ok ? { new: fresh.length } : { error: r.error })
-  }
-  const done = all(db, "select id, title, decided_at from tasks where status = 'approved' and decided_at > ? and decided_at <= ? order by decided_at limit 200", ac, now)
-  if (done.length) {
-    const lines = done.slice(0, 5).map((t) => `• ${t.title}`)
-    const text = `${count(done.length, 'task was', 'tasks were')} approved:\n${lines.join('\n')}${done.length > 5 ? `\nand ${done.length - 5} more.` : ''}`
-    const r = await call('sendMessage', { chat_id: g.chat_id, text: text.slice(0, 3500), disable_notification: true, disable_web_page_preview: true, reply_markup: button('Open the team portal') })
-    if (r.ok) (setCur(db, 'tgg_approved', done.at(-1).decided_at), sent++)
-    audit(db, now, null, r.ok ? 'tg.group.approved' : 'tg.group.approved_failed', null, r.ok ? { approved: done.length } : { error: r.error })
+  for (const p of all(db, 'select * from tg_group_posts where sent_at is null and tries < 5 and created_at > ? order by created_at, key limit 10', now - KEEP_MS)) {
+    const m = /^news:(\d+)$/.exec(p.key)
+    if (m && one(db, 'select deleted_at from announcements where id = ?', Number(m[1]))?.deleted_at) {
+      run(db, "update tg_group_posts set sent_at = ?, error = 'deleted before it was sent' where key = ?", now, p.key)
+      continue
+    }
+    const r = await call('sendMessage', { chat_id: g.chat_id, text: p.text, disable_notification: !m, disable_web_page_preview: true, reply_markup: { inline_keyboard: [[{ text: p.button, url: startLink(p.start) }]] } })
+    if (r.ok) (run(db, 'update tg_group_posts set sent_at = ?, error = null where key = ?', now, p.key), sent++)
+    else run(db, 'update tg_group_posts set tries = tries + 1, error = ? where key = ?', r.error, p.key)
+    audit(db, now, null, r.ok ? 'tg.group.post' : 'tg.group.post_failed', p.key, r.ok ? null : { error: r.error })
+    if (!r.ok && r.status !== 400) break // Telegram is slow or down: the rest waits for the next minute
   }
   return { sent }
 }
@@ -361,6 +375,8 @@ export async function view(db, now, me, token, { fetchImpl = fetch, quick = fals
     linkedIn: people.filter((p) => p.m_status === 'active').length,
     teamLinked: Number(one(db, "select count(*) n from members where status = 'active' and tg_user_id is not null").n),
     team: Number(one(db, "select count(*) n from members where status = 'active'").n),
+    roster: roster(db, now),
+    posts: all(db, 'select key, text, created_at, sent_at, error from tg_group_posts order by created_at desc limit 5').map((p) => ({ kind: p.key.split(':')[0], text: p.text.split('\n')[0], at: p.sent_at ?? p.created_at, sent: !!p.sent_at && !p.error, error: p.error })),
     // in the group, and no active member has this Telegram account: shown, never taken out by the bot unless they left the team
     unlinked: people.filter((p) => p.m_status !== 'active').map((p) => { const was = prev(p); return { name: p.name, username: p.username, role: p.tg_status, was: was ? was.name || was.email : null, kept: p.note === 'kept_admin' } }),
   }
@@ -527,12 +543,29 @@ export async function setup(db, now, me, token, { fetchImpl = fetch, photoFile, 
   return { steps }
 }
 
-/** An announcement for everyone, in the group, when the owner has switched that on. Words only: the writer's own. */
-export async function postNews(db, now, token, news, { fetchImpl = fetch } = {}) {
+/** An announcement for everyone, queued for the group when the owner has posts on. Words only: the writer's own. */
+export function postNews(db, now, news) {
   const g = group(db)
-  if (!token || g.state !== 'on' || g.announce !== 1 || news?.roles) return { sent: false }
-  const text = `${news.title}\n\n${String(news.text).slice(0, 3400)}\n\n${news.author}, Gully Labs`
-  const r = await botApi(token, fetchImpl)('sendMessage', { chat_id: g.chat_id, text, disable_web_page_preview: true, reply_markup: { inline_keyboard: [[{ text: 'Read in the portal', url: APP_LINK }]] } })
-  audit(db, now, null, r.ok ? 'tg.group.news' : 'tg.group.news_failed', news.id, r.ok ? null : { error: r.error })
-  return { sent: r.ok }
+  if (g.state !== 'on' || g.announce !== 1 || news?.roles) return false
+  return Number(enqueue(db, now, `news:${news.id}`, `${news.title}\n\n${String(news.text).slice(0, 3400)}\n\n${news.author}, Gully Labs`, 'Open app', 'portal').changes) > 0
+}
+
+/* ------------------------------------------------------- the owner's list of people --- */
+
+/** Where each person on the team stands: linked, in the group, wallet. */
+const roster = (db, now) => all(db, "select m.id, m.name, m.email, m.tg_user_id, m.payout_wallet, m.tg_alerts, coalesce(p.in_group, 0) in_group, (select value from alert_cursors where key = 'tg-remind:' || m.id) reminded from members m left join tg_group_people p on p.tg_user_id = m.tg_user_id where m.status = 'active' and m.role != 'owner' order by m.id")
+  .map((m) => ({ id: m.id, name: m.name || m.email, linked: !!m.tg_user_id, inGroup: m.in_group === 1, wallet: !!m.payout_wallet, muted: m.tg_alerts === 0, remindedAt: m.reminded ? Number(m.reminded) : null, canRemind: !!m.tg_user_id && m.tg_alerts !== 0 && !(m.in_group === 1 && m.payout_wallet) && !(Number(m.reminded) > now - 86_400_000) }))
+/** Owner, on a press only: one private message to one person about what is left. At most one a day each. */
+export function remind(db, now, me, id) {
+  if (me.role !== 'owner') fail(403, 'forbidden', 'Only the owner can do this.')
+  const p = roster(db, now).find((x) => x.id === Number(id)) ?? fail(404, 'not_found', 'No such person.')
+  if (!p.linked) fail(409, 'not_linked', 'They have not linked Telegram, so the bot cannot write to them. Send them the link yourself.')
+  if (p.muted) fail(409, 'muted', 'They switched bot messages off.')
+  if (p.remindedAt > now - 86_400_000) fail(429, 'reminded', 'Already reminded in the last 24 hours.')
+  const left = [...(p.inGroup || group(db).state !== 'on' ? [] : ['join the team group']), ...(p.wallet ? [] : ['set your payout wallet'])]
+  if (!left.length) fail(409, 'nothing_left', 'Nothing is left for them to do.')
+  queue(db, now, p.id, 'remind', String(now), `A reminder from Gully Labs: please ${left.join(' and ')}. It takes a minute.`, p.inGroup || group(db).state !== 'on' ? '/me' : '/group')
+  setCur(db, `tg-remind:${p.id}`, now)
+  audit(db, now, me.id, 'tg.remind', p.id, { left })
+  return roster(db, now)
 }
