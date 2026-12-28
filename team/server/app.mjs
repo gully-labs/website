@@ -16,6 +16,7 @@ import { baseBlockNumber, readSafe, safeUsdcTransfers, usdcBalance } from './cha
 import * as pay from './pay.mjs'
 import * as fixed from './fixedpay.mjs'
 import * as payrun from './payrun.mjs'
+import * as refs from './referrals.mjs'
 import { inviteMail, mailConfigured, receiptMail, saveMailKey, sendMail, setMailDataDir } from './mail.mjs'
 import { OridenLogin, oidcConfig, TX_COOKIE } from './oidc.mjs'
 import { productById, publicProducts, SLUG_RENAMES } from './products.mjs'
@@ -56,6 +57,7 @@ const chainTaskTypes = () =>
   })
 const PAGE = /^\/(messages|announcements|group|learn|tasks|applications|routines|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
 const NEXT_COOKIE = 'team_next'
+const REF_COOKIE = '__Host-team_ref' // whose link brought this visitor to Apply (referrals.mjs)
 const APPLY_COOKIE = '__Host-team_apply'
 const NEXTS = new Set(['/tg'])
 const AS_COOKIE = '__Host-team_as'
@@ -284,6 +286,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (limited(req, 60, 'click')) return send(res, 429, 'Too many requests', { 'Content-Type': TYPES.txt })
       // a retired slug answers 301 to the current one (the click is counted there, once)
       if (SLUG_RENAMES[r[2]]) return send(res, 301, '', { Location: `/r/${r[1]}/${SLUG_RENAMES[r[2]]}${url.search}`, 'Cache-Control': 'public, max-age=86400' })
+      if (r[2] === 'team') {
+        // a teammate's referral link: remembered for the application, and the first link opened stays the one that counts
+        const code = cookies(req)[ckName(REF_COOKIE)] || req.method === 'HEAD' ? null : refs.linkCode(db, r[1])
+        return send(res, 302, '', { Location: '/apply', ...(code ? { 'Set-Cookie': ck(REF_COOKIE, code, refs.COOKIE_DAYS * 86_400) } : {}) })
+      }
       const to = core.recordClick(db, t, { code: r[1], productId: r[2], ip: ipOf(req), device: deviceOf(req) })
       return send(res, 302, '', { Location: to ?? 'https://gullylabs.xyz/' })
     }
@@ -295,7 +302,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (!productId) return json(res, 401, { code: 'bad_key', message: 'Unknown event key.' })
       const body = await readBody(req, 10_000)
       if (!body) return json(res, 400, { code: 'bad_body', message: 'Send JSON: { ref, account, email?, ip?, device?, firstAction? }.' })
-      return json(res, 200, core.reportSignup(db, t, productId, body))
+      return json(res, 200, refs.reportSignup(db, t, productId, body))
     }
 
     /* Command Center: read-only payout runs and accounting, with its own token (TEAM_CC_TOKEN). No money logic there. */
@@ -342,7 +349,9 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         }
         const invited = cookies(req)[AS_COOKIE] === 'team' && !one(db, 'select 1 from applications where sub = ?', out.sub)
         if (invited) return send(res, 302, '', { Location: '/signin?e=no_invite', 'Set-Cookie': clear })
+        const first = !one(db, 'select 1 from applications where sub = ?', out.sub)
         const a = apply.forSignIn(db, t, { sub: out.sub, email: out.email, name: out.name, ip: ipOf(req), device: deviceOf(req) })
+        if (first) refs.recordApplicant(db, t, a.id, cookies(req)[ckName(REF_COOKIE)])
         const as = apply.createSession(db, t, a.id)
         return send(res, 302, '', { Location: '/apply', 'Set-Cookie': [clear, ck(APPLY_COOKIE, as.token, 12 * 3600)] })
       }
@@ -367,6 +376,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const sub = String(url.searchParams.get('sub') ?? '').slice(0, 64)
       if (!/^[a-z0-9-]{3,64}$/.test(sub) || one(db, 'select 1 from members where sub = ?', sub)) return send(res, 404, 'No such applicant', { 'Content-Type': TYPES.txt })
       const a = apply.forSignIn(db, t, { sub, email: url.searchParams.get('email') || null, name: url.searchParams.get('name') || '', ip: url.searchParams.get('ip') || ipOf(req), device: deviceOf(req) })
+      if (!one(db, 'select 1 from referrals where application_id = ?', a.id)) refs.recordApplicant(db, t, a.id, cookies(req)[ckName(REF_COOKIE)])
       const as = apply.createSession(db, t, a.id)
       return send(res, 302, '', { Location: '/apply', 'Set-Cookie': [ck(APPLY_COOKIE, as.token, 12 * 3600), `${devCookie}=; Path=/; Max-Age=0`] })
     }
@@ -407,7 +417,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (p.startsWith('/brand/owl/')) return file(res, OWL, p.slice('/brand/owl/'.length), 'public, max-age=86400')
       if (p.startsWith('/brand/oriden/')) return file(res, SIGNIN, p.slice('/brand/oriden/'.length), 'public, max-age=86400')
       if (p.startsWith('/fonts/')) return file(res, FONTS, p.slice('/fonts/'.length), 'public, max-age=31536000, immutable')
-      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|signin\.css|pub\.js|board\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|pay\.js|pay\.css|secrets\.js|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
+      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|signin\.css|pub\.js|board\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|pay\.js|refer\.js|pay\.css|secrets\.js|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
       if (/^\/learn\/[a-z0-9-]+\.webp$/.test(p)) return file(res, WEB, p.slice(1), 'public, max-age=3600')
       if (p.startsWith('/gully-shell/')) return file(res, WEB, p.slice(1), 'public, max-age=3600')
     }
@@ -657,6 +667,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/week': () => ({ ...core.weekly(db, t, me, { week: q.week }), routines: routines.weekStats(db, t, me, q.week), work: me.role === 'owner' ? routines.workPerProduct(db, t) : null }),
         '/api/learn': () => ({ ...learn.learn(db, me), ...guides() }),
         '/api/routines': () => ({ ...routines.listRoutines(db, t, me), backlog: backlog.backlogView(db, t), telegram: !!tgToken() }),
+        '/api/refer': () => (refs.settleTeammates(db, t), me.role === 'owner' ? { admin: refs.admin(db, t, me) } : { mine: refs.mine(db, t, me, BASE) }),
         '/api/payplans': () => (owner(), { people: pay.listPlans(db, me), totals: pay.planTotals(db, t), dates: Object.fromEntries(pay.SCHEDULES.map((k) => [k, pay.nextDates(k, t)])), settings: { rate: getSettings(db).rate_usd_per_point, holdDays: getSettings(db).hold_days, capMonthUsd: getSettings(db).cap_payout_month_usd, minUsd: getSettings(db).min_payout_usd } }),
         '/api/points': () => ({ ...core.myPoints(db, t, me), switch: publicSwitch() }),
         '/api/questions': () => questions.list(db, me),
@@ -717,6 +728,9 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const m = core.invite(db, t, me, body)
       return json(res, 200, { ...m, emailed: await sendMail(...inviteMail(m, BASE)) })
     }
+    if (p === '/api/refer/terms') return json(res, 200, refs.saveTerms(db, t, me, body))
+    const rw = /^\/api\/refer\/rewards\/(\d+)$/.exec(p)
+    if (rw) return json(res, 200, refs.decide(db, t, me, rw[1], { accept: body.accept === true }))
     if (p === '/api/payouts/open') {
       // owner 2026-12-28: no Safe read and no counsel step; a run still needs the registered paying wallet
       if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
@@ -956,6 +970,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   }
   /** Builds the Monday run when one is due (every Monday 00:00 Pacific; later if Base could not be read then). */
   async function buildMonday(byOwner = false) {
+    refs.settleTeammates(db, now())
     const owner = one(db, "select id from members where role = 'owner' and status = 'active'")
     const cut = byOwner ? core.weekOf(now()).monday : fixed.dueCut(db, now())
     if (!cut || !owner) return null

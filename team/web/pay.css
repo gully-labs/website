@@ -44,3 +44,20 @@
   .pr-todo li > .btn { grid-column: 2; justify-self: start; }
   .pr-go .btn { width: 100%; }
 }
+/* Referrals (refer.js) */
+.rf-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.rf-k { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.rf-link code { font: 500 14px/20px var(--mono); overflow-wrap: anywhere; }
+.rf-a { display: flex; gap: 8px; }
+.rf-steps li { grid-template-columns: 24px minmax(0, 1fr); }
+.rf-steps li > svg.i { color: var(--accent); }
+.rf-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: start; padding: 14px 0; border-top: 1px solid var(--line); }
+.rf-row:first-child { border-top: 0; }
+.rf-who { overflow-wrap: anywhere; }
+.rf-who small { display: block; color: var(--muted); font-size: 13px; line-height: 20px; }
+.rf-flag { display: flex; gap: 8px; align-items: flex-start; margin-top: 4px; font-size: 13px; line-height: 20px; color: var(--warn); }
+.rf-end { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; max-width: 380px; }
+@media (max-width: 560px) {
+  .rf-link, .rf-row { grid-template-columns: minmax(0, 1fr); }
+  .rf-end { justify-content: flex-start; max-width: none; }
+}
