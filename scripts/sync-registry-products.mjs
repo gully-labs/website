@@ -34,6 +34,7 @@ const out = {
       discord: discord.invite,
       x: socials.x,
       telegram: telegramChannels[0]?.handle ? `https://t.me/${telegramChannels[0].handle.replace(/^@/, '')}` : null,
+      telegramGroup: socials.telegramGroup ?? null,
       github: domains.github?.org ? `https://github.com/${domains.github.org}` : null,
     }).filter(([, v]) => typeof v === 'string' && /^https:\/\//.test(v))),
   }))(d.products.find((p) => p.id === 'gully-labs')),

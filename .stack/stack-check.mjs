@@ -169,6 +169,10 @@ export function run({ root, snapshot, checks, selfBytes, now = new Date() }) {
         // any account on the same social sites whose handle names the product but is not the registry's
         const sites = [...new Set(want.map((s) => new URL(s.href).host.replace(/^www\./, '')))];
         const known = new Set(want.map((s) => norm(s.href)));
+        // the product's own Telegram bots and channels in the registry are its accounts too (2026-12-24: @kre8_bot and @kre8deploys
+        // were called strangers). A retired or retiring bot is not: a page that still links it fails. Any other handle still fails.
+        for (const b of snapshot.bots?.[pid] ?? prod?.bots ?? []) if (b.username && !b.retired && !b.retiring) known.add(norm(`https://t.me/${b.username}`));
+        for (const h of snapshot.telegramChannels?.[pid] ?? []) known.add(norm(`https://t.me/${h}`));
         const re = new RegExp(`https://(?:www\.)?(?:${sites.map((h) => h.replace(/\./g, '\.')).join('|')})/[A-Za-z0-9_.]+/?`, 'g');
         const other = [...new Set([...txt.matchAll(re)].map((m) => m[0]))].filter((u) => !known.has(norm(u)) && u.toLowerCase().includes(pid.toLowerCase()));
         // accounts the registry marks as NOT this product's (notSocials, 2026-12-21: Zayden's X is x.com/askzayden, never @Gully_Labs)

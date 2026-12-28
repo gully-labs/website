@@ -654,6 +654,14 @@
     "Telegram"
    ],
    [
+    "https://t.me/GullyLabsChat",
+    "Telegram chat"
+   ],
+   [
+    "https://discord.gg/nN5ZBJpZVm",
+    "Discord"
+   ],
+   [
     "https://github.com/gully-labs",
     "GitHub"
    ]
@@ -5438,6 +5446,18 @@
      "qa": []
     },
     {
+     "h": "Railhaus",
+     "level": 2,
+     "p": [],
+     "list": [
+      "@railhaus/sdk: coming soon. The @railhaus/sdk package for Railhaus, installed from npm.",
+      "@railhaus/mcp: coming soon. The @railhaus/mcp package for Railhaus, installed from npm.",
+      "railhaus: coming soon. The railhaus package for Railhaus, installed from npm."
+     ],
+     "links": [],
+     "qa": []
+    },
+    {
      "h": "Swoop Ads",
      "level": 2,
      "p": [],
@@ -5500,13 +5520,13 @@
      "level": 2,
      "p": [],
      "list": [
-      "@routerhouse/sdk: npm i @routerhouse/sdk. Version 0.4.4.",
-      "@routerhouse/mcp: npx @routerhouse/mcp. Version 0.4.4.",
-      "@routerhouse/react: npm i @routerhouse/react. Version 0.4.4.",
-      "@routerhouse/widget: npm i @routerhouse/widget. Version 0.4.4.",
-      "@routerhouse/react-native: npm i @routerhouse/react-native. Version 0.4.4.",
-      "routerhouse: npm i routerhouse. Version 0.4.4.",
-      "create-routerhouse: npm create routerhouse. Version 0.4.4.",
+      "@routerhouse/sdk: npm i @routerhouse/sdk. Version 0.4.5.",
+      "@routerhouse/mcp: npx @routerhouse/mcp. Version 0.4.5.",
+      "@routerhouse/react: npm i @routerhouse/react. Version 0.4.5.",
+      "@routerhouse/widget: npm i @routerhouse/widget. Version 0.4.5.",
+      "@routerhouse/react-native: npm i @routerhouse/react-native. Version 0.4.5.",
+      "routerhouse: npm i routerhouse. Version 0.4.5.",
+      "create-routerhouse: npm create routerhouse. Version 0.4.5.",
       "@routerhouse/stealth: coming soon. The @routerhouse/stealth package for RouterHouse, installed from npm."
      ],
      "links": [],

@@ -4,7 +4,7 @@
 import { track } from '../lib/track'
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
-import { Activity, ArrowLeftRight, ArrowUpRight, BookOpen, Box, Boxes, Briefcase, ChartCandlestick, ChartLine, CodeXml, CreditCard, FileText, FingerprintPattern, Gamepad2, Gauge, Gift, HardDrive, KeyRound, Layers, LayoutGrid, Link as LinkIcon, Lock, Mail, Map as MapIcon, MessageCircle, Play, Radar, Rocket, Scale, Send, Server, ShieldCheck, Sparkles, Tag, Trophy, type LucideProps, Vault, Zap } from 'lucide-react'
+import { Activity, ArrowLeftRight, ArrowUpRight, BookOpen, Box, Boxes, Briefcase, ChartCandlestick, ChartLine, CodeXml, CreditCard, FileText, FingerprintPattern, Gamepad2, Gauge, Gift, HardDrive, KeyRound, Layers, LayoutGrid, Link as LinkIcon, Lock, Mail, Map as MapIcon, MessageCircle, Play, Radar, Rocket, Scale, Send, Server, ShieldCheck, Sparkles, Tag, Trophy, type LucideProps, Vault, Zap, Users } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { FOOTER_COLUMNS, FOOTER_COPY, FOOTER_FIGURES, FOOTER_LEGAL, FOOTER_TAGLINE, type FooterColumnDef, type NavLinkDef } from '../content/nav'
 import SITE_NAV from '../content/site-nav.json'
@@ -95,6 +95,7 @@ export const FOOTER_ICON: Record<string, Icon> = {
   mail: Mail,
   map: MapIcon,
   'message-circle': MessageCircle,
+  users: Users,
   play: Play,
   radar: Radar,
   rocket: Rocket,

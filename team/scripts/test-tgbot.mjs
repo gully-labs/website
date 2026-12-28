@@ -213,11 +213,14 @@ test('right after linking: one message with the tutorial, once', async () => {
 
 test('links come from the registry; the retired Discord invite is nowhere the team or the bot can show', () => {
   const L = labsLinks()
-  assert.deepEqual(Object.keys(L).sort(), ['discord', 'github', 'telegram', 'website', 'x'])
+  assert.deepEqual(Object.keys(L).sort(), ['discord', 'github', 'telegram', 'telegramGroup', 'website', 'x'])
+  assert.equal(L.telegramGroup, 'https://t.me/GullyLabsChat')
+  assert.equal(L.telegram, 'https://t.me/GullyLabsNews')
   assert.match(L.discord, /nN5ZBJpZVm$/)
   const w = world()
   const urls = bot.screen(w.db, T0, null, 'links', { base: BASE }).keyboard.flat().filter((x) => x.url).map((x) => x.url)
-  assert.deepEqual(urls.sort(), Object.values(L).sort())
+  // GitHub is one press away on the website; six buttons is the limit of a screen
+  assert.deepEqual(urls.sort(), Object.entries(L).filter(([k]) => k !== 'github').map(([, v]) => v).sort())
   const root = new URL('../../', import.meta.url)
   const bad = []
   const look = (dir) => {
