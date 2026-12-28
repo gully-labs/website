@@ -1,0 +1,77 @@
+/* The sign-in page. Colours, type, radii and controls come from the kit tokens, app.css and join.css (the header and
+   the board are the jobs page's own): nothing raw here. One main action; the page fits one view at 1366x768 and
+   390x844. Class prefix sg- (si- belongs to the sign-in icon kit). */
+.sg-main { display: grid; gap: var(--s4); padding-top: var(--s4); padding-bottom: var(--s4); }
+.sg-lead { display: grid; gap: var(--s3); align-content: start; min-width: 0; }
+.sg-lead h1 { font-size: var(--f30); line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
+.sg-sub { color: var(--ink-2); font-size: var(--f15); line-height: 1.5; max-width: 40ch; }
+.sg-lead .msg { margin: 0; }
+.sg-act { display: grid; justify-items: stretch; margin-top: var(--s1); }
+.sg-go { display: flex; align-items: center; gap: var(--s3); min-height: 56px; padding: var(--s2) var(--s5) var(--s2) var(--s2); border-radius: var(--r-ctl); border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: 600 16px var(--font); text-decoration: none; transition: filter var(--t-fast), transform var(--t-fast); }
+.sg-go > span:not(.si-tile) { flex: 1; }
+.sg-go .ji { width: 20px; height: 20px; transition: transform var(--t-fast); }
+.sg-go .ji svg.i { width: 20px; height: 20px; }
+.sg-go:hover { filter: brightness(1.08); }
+.sg-go:hover .ji { transform: translateX(3px); }
+.sg-go:active { transform: scale(.985); }
+.sg-go:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.sg-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.sg-notes li, .sg-safe { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--s2); align-items: start; }
+.sg-notes .ji, .sg-safe .ji { margin-top: 2px; color: var(--accent); }
+.sg-notes b { color: var(--ink); font-weight: 600; }
+.sg-safe { padding-top: var(--s3); border-top: 1px solid var(--line); font-size: var(--f13); line-height: 18px; color: var(--ink-3); }
+.sg-safe .ji { color: var(--good); }
+
+/* the board: the jobs page's own rows, one line each, two on a phone and four from a tablet up */
+.sg-board .j-bh { padding: var(--s3) var(--s4); align-items: center; }
+.sg-board .j-bh h2 { display: flex; align-items: center; gap: var(--s2); font-size: var(--f18); }
+.sg-board .j-bh h2 .ji { color: var(--accent); }
+.sg-board .j-rows li { grid-template-columns: 36px minmax(0, 1fr) auto; padding: var(--s2) var(--s4); min-height: 56px; }
+.sg-board .j-mark { width: 36px; height: 36px; }
+/* a phone row is the product and its count; the job line joins from 640 px, whole (never cut short) */
+.sg-board .j-what > span { display: none; }
+.sg-board .j-n { border-radius: var(--r-ctl); }
+.sg-rows li:nth-child(n + 3) { display: none; }
+.sg-board .j-bf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s3); padding: 0 var(--s4); }
+.sg-all { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; font-weight: 600; color: var(--accent); }
+.sg-board .j-none { padding: var(--s4); }
+
+/* the three steps: icons on one line, joined */
+.sg-how { display: grid; gap: var(--s3); }
+.sg-how h2 { font-size: var(--f13); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.sg-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+.sg-steps li { position: relative; display: grid; gap: 2px; align-content: start; justify-items: start; font-size: var(--f13); line-height: 18px; color: var(--ink-3); }
+.sg-steps b { margin-top: var(--s2); color: var(--ink); font-weight: 600; font-size: 14px; }
+.sg-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-round); background: var(--accent-wash); color: var(--accent-ink); box-shadow: 0 0 0 4px var(--bg); }
+.sg-dot .ji, .sg-dot .ji svg.i { width: 18px; height: 18px; }
+.sg-steps li:not(:last-child)::after { content: ''; position: absolute; left: 36px; right: calc(-1 * var(--s2)); top: 17px; height: 2px; background: var(--line-2); transform-origin: left; }
+@media (prefers-reduced-motion: no-preference) {
+  .sg-steps li { animation: sg-in 360ms var(--ease) backwards; }
+  .sg-steps li:nth-child(2) { animation-delay: 90ms; }
+  .sg-steps li:nth-child(3) { animation-delay: 180ms; }
+  .sg-steps li:not(:last-child)::after { animation: sg-line 420ms var(--ease) 200ms backwards; }
+}
+@keyframes sg-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes sg-line { from { transform: scaleX(0); } }
+
+@media (min-width: 640px) {
+  .sg-act { justify-items: start; }
+  .sg-go { min-width: 320px; }
+  .sg-rows li:nth-child(n + 3) { display: grid; }
+  .sg-board .j-what > span { display: flex; }
+}
+@media (min-width: 960px) {
+  .sg-main { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s8) var(--s16); padding-top: var(--s10); padding-bottom: var(--s6); align-items: start; }
+  .sg-lead { gap: var(--s4); padding-top: var(--s4); }
+  .sg-lead h1 { font-size: var(--f40); }
+  .sg-sub { font-size: 17px; }
+  .sg-how { grid-column: 1 / -1; padding-top: var(--s5); border-top: 1px solid var(--line); }
+  .sg-main { min-height: calc(100dvh - 65px); align-content: center; }
+  .sg-steps b { font-size: var(--f15); }
+}
+
+/* why a sign-in did not work, and "applications are closed" */
+.sg-lead .msg { display: flex; gap: var(--s2); align-items: flex-start; padding: var(--s3); border-radius: var(--r-ctl); font-size: 14px; line-height: 20px; }
+.sg-lead .msg .ji { margin-top: 2px; }
+.sg-lead .msg.bad { color: var(--bad); background: var(--bad-wash); }
+.sg-lead .msg.info { color: var(--ink-2); background: var(--raised); }

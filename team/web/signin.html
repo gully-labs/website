@@ -8,48 +8,46 @@
 <title>Sign in | Gully Labs team</title>
 <link rel="icon" href="/brand/marks/labs-mark-color.svg" type="image/svg+xml">
 <script src="/boot.js"></script>
+<link rel="preload" href="/gully-shell/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/gully-shell/tokens.css">
 <link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/join.css">
+<link rel="stylesheet" href="/signin.css">
 <link rel="stylesheet" href="/gully-shell/shell.css">
 <link rel="stylesheet" href="/vendor/signin-icons/signin-icons.css">
 <script type="module" src="/signin.js"></script>
 </head>
-<body>
-<main class="signin">
-  <div class="box">
-    <img class="logo on-dark" src="/brand/marks/labs-logotype-reversed.svg" alt="Gully Labs" height="40">
-    <img class="logo on-light" src="/brand/marks/labs-logotype-color.svg" alt="Gully Labs" height="40">
-    <h1>Gully Labs team</h1>
-    <p class="err" id="err" hidden role="alert"></p>
-    <!-- Two equal choices (owner 2026-12-22, "wheres the sign up?"). Both go to Oriden, which makes an account or signs in.
-         The Oriden tile comes from the sign-in icon kit (vendor/signin-icons, byte-identical, gully-ops sites/_shared/signin-icons) -->
-    <div class="doors" data-signin-options>
-      <section class="card door" aria-labelledby="d-join">
-        <h2 id="d-join">Become an ambassador</h2>
-        <p>New here? Make a free Oriden account, then fill in a short form.</p>
-        <a class="sso" href="/auth/start" data-join><span>Join with Oriden</span></a>
-      </section>
-      <section class="card door" aria-labelledby="d-in">
-        <h2 id="d-in">Join with an invite</h2>
-        <p>Use the email your invite was sent to. On the team already? Sign in here too.</p>
-        <a class="sso" href="/auth/start?as=team" data-signin-option="gullyid"><span>Sign in with Oriden</span></a>
-      </section>
+<body class="join sg">
+<a class="j-skip" href="#main">Skip to content</a>
+<!--top-->
+<!-- One main action (owner 2026-12-28, "bad ux": two equal doors with the same button). /auth/start sends each person
+     on by itself: on the team = the portal, an invite for that email = accepted, neither = the ambassador form.
+     The Oriden tile comes from the sign-in icon kit (vendor/signin-icons, byte-identical, gully-ops sites/_shared/signin-icons). -->
+<main id="main" class="j-wrap sg-main">
+  <section class="sg-lead" aria-labelledby="sg-h">
+    <h1 id="sg-h">Gully Labs team</h1>
+    <p class="sg-sub">Sign in, or apply to join. One button takes you to the right place.</p>
+    <p class="msg bad" id="err" hidden role="alert"></p>
+    <!--gate-->
+    <div class="sg-act" data-signin-options>
+      <a class="sso sg-go" href="/auth/start" data-signin-option="gullyid"><span>Continue with Oriden</span><i class="ji" data-i="arrow-right" aria-hidden="true"></i></a>
     </div>
-    <section class="after" aria-labelledby="d-after">
-      <h2 id="d-after">How joining works</h2>
-      <p class="msg info" id="gate" role="status" hidden></p>
-      <ol>
-        <li><b>Send the form</b><span>Two minutes: who you are, where you are, and what you want to help with.</span></li>
-        <li><b>The owner decides</b><span>The owner of Gully Labs reads every application and approves or declines it.</span></li>
-        <li><b>You get the answer</b><span id="answer">Sign in here to see it. Approved: the portal opens with three small first tasks.</span></li>
-      </ol>
-    </section>
-    <p class="hint"><a class="tapline" href="/apply">See the open jobs, the roles and how points work</a></p>
-    <p class="hint">We never ask for ID documents, your home address, or a wallet key or seed phrase. Help: <a href="mailto:team@gullylabs.xyz">team@gullylabs.xyz</a></p>
-    <div class="seg" role="group" aria-label="Theme" style="max-width:280px">
-      <button type="button" data-t="dark">Dark</button><button type="button" data-t="light">Light</button><button type="button" data-t="system">System</button>
-    </div>
-  </div>
+    <ul class="sg-notes">
+      <li><i class="ji" data-i="mail" aria-hidden="true"></i><span><b>Have an invite?</b> Use the email it was sent to.</span></li>
+      <li><i class="ji" data-i="user" aria-hidden="true"></i><span><b>New here?</b> The same button makes your free account.</span></li>
+    </ul>
+    <p class="sg-safe"><i class="ji" data-i="shield-check" aria-hidden="true"></i><span>We never ask for ID documents, your home address, or a wallet key or seed phrase.</span></p>
+  </section>
+  <section class="j-board sg-board" aria-labelledby="h-board" data-live data-board><!--board--></section>
+  <section class="sg-how" aria-labelledby="sg-how">
+    <h2 id="sg-how">How joining works</h2>
+    <ol class="sg-steps">
+      <li><span class="sg-dot"><i class="ji" data-i="pencil" aria-hidden="true"></i></span><b>Send the form</b><span>Two minutes</span></li>
+      <li><span class="sg-dot"><i class="ji" data-i="eye" aria-hidden="true"></i></span><b>The owner decides</b><span>A person reads it</span></li>
+      <li><span class="sg-dot"><i class="ji" data-i="circle-check" aria-hidden="true"></i></span><b>You get the answer</b><span><!--answer--></span></li>
+    </ol>
+  </section>
 </main>
+<script type="application/json" id="join-data"><!--data--></script>
 </body>
 </html>

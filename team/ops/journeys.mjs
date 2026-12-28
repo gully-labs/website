@@ -76,7 +76,7 @@ for (const j of journeyPicks()) {
   try {
     step = 'signin'
     await page.goto(`${BASE}/signin`)
-    if (!(await page.getByText('Sign in with Oriden').first().isVisible())) fails.push(`${where()}: no Oriden sign-in button`)
+    if (!(await page.getByText('Continue with Oriden').first().isVisible())) fails.push(`${where()}: no Oriden sign-in button`)
     await sideways()
     await shot('1-signin')
 

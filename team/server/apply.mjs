@@ -646,5 +646,5 @@ export const decisionMail = (a, approved, base) =>
   !a.email
     ? null
     : approved
-      ? [a.email, 'You are a Gully Labs ambassador', `Hi${a.name ? ` ${a.name}` : ''},\n\nYour application was approved. You are now a Gully Labs ambassador.\n\nOpen the team portal: ${base}/\nUse "Sign in with Oriden" with the same account you applied with.\n\nPayouts open soon. Your wallet is saved and can be changed on the Me page.\n\nQuestions: team@gullylabs.xyz\n\nGully Labs`]
+      ? [a.email, 'You are a Gully Labs ambassador', `Hi${a.name ? ` ${a.name}` : ''},\n\nYour application was approved. You are now a Gully Labs ambassador.\n\nOpen the team portal: ${base}/\nUse "Continue with Oriden" with the same account you applied with.\n\nPayouts open soon. Your wallet is saved and can be changed on the Me page.\n\nQuestions: team@gullylabs.xyz\n\nGully Labs`]
       : [a.email, 'Your Gully Labs ambassador application', `Hi${a.name ? ` ${a.name}` : ''},\n\nYour application was not accepted this time.${a.reason ? `\n\nReason: ${a.reason}` : ''}\n\nYou can apply again in ${RULES.reapplyDays} days: ${base}/apply\n\nQuestions: team@gullylabs.xyz\n\nGully Labs`]

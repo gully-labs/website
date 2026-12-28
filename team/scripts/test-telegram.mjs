@@ -196,3 +196,14 @@ test('announcement to roles, also on Telegram: only those people, whole words, n
   chat.removeNews(w.db, T0 + 4 * H, w.owner, b.id)
   assert.equal(all(w.db, "select 1 from tg_outbox where kind = 'news' and sent_at is null").length, 0)
 })
+
+// Owner 2026-12-28: Settings tells him every step in plain words, and the list stays after the token is saved
+// (it used to vanish, taking the "make the bot's app" and group steps with it).
+test('Settings: the five Telegram steps stay on the page, with the bot app, the group and the commands', async () => {
+  const fs = await import('node:fs')
+  const js = fs.readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')
+  const ol = /<ol class="todo" data-tgsteps>([\s\S]*?)<\/ol>/.exec(js)?.[1] ?? ''
+  assert.equal((ol.match(/<li>/g) ?? []).length, 5)
+  for (const w of ['Save the bot token', "Make the bot's app, once", '/newapp', 'Do not press Revoke', 'Link your own Telegram', 'Open the team group', 'Get code', '/tasks', '/proof', '/points', 'people are linked']) assert.ok(ol.includes(w), w)
+  assert.ok(!/\$\{c\.telegram \? '' : `<ol class="todo"/.test(js), 'the list is not hidden once the token is saved')
+})
