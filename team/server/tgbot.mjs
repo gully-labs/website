@@ -15,6 +15,8 @@
 //   tm:pay  tm:wallet:<1-3>  tm:invite  tm:links  tm:help            pay, payout wallet in 3 steps, share, links, help
 //   tm:link:<1-2>  tm:code                                           link this Telegram in 2 steps, "I have an invite"
 //   tm:tut:<1-4>  tm:tutend                                          the tutorial, 4 cards
+//   tm:fd  tm:fd:<1-5>  tm:fdok  tm:safety                           the first day, 5 steps; what is done is read from the portal
+// Links from the team group open the same screens: t.me/GullyLabsBot?start=tm-<name> (startRoute below).
 // Figures come from the portal's own tables, for the linked person only. Nothing is asked for in chat: no key, no seed
 // phrase, no wallet address.
 import crypto from 'node:crypto'
@@ -22,7 +24,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assignTask, audit, getTask, listTasks } from './core.mjs'
-import { one, run } from './db.mjs'
+import { getSettings, one, run } from './db.mjs'
 import { myPay } from './fixedpay.mjs'
 import { labsLinks } from './registry.mjs'
 import { mondayOf } from './time.mjs'
@@ -67,6 +69,26 @@ function rows(list, page, route, open) {
   return { rows: out, note: pages > 1 ? ` Page ${p} of ${pages}.` : '' }
 }
 
+/** The five steps of the first day, true when done. Read from the portal's own tables, so it is saved per person by itself. */
+export const firstDay = (db, me) => [
+  true,
+  !!me.payout_wallet,
+  !!one(db, 'select 1 from tasks where assignee_id = ? limit 1', me.id),
+  !!one(db, 'select 1 from tasks where assignee_id = ? and submitted_at is not null limit 1', me.id),
+  !!one(db, 'select 1 from alert_cursors where key = ?', `tg-first:${me.id}`),
+]
+/** "?start=tm-tasks" -> the screen it opens, or null. Buttons in a group can only be links, so they carry these. */
+export const startRoute = (p) => {
+  const m = /^tm-(first|tasks|open|pay|help)$|^tm-take-(\d{1,12})$/.exec(p ?? '')
+  return !m ? (p === 'portal' ? 'home' : null) : m[2] ? `take:${m[2]}` : { first: 'fd', tasks: 'mine:1', open: 'open:1', pay: 'pay', help: 'help' }[m[1]]
+}
+export const startLink = (p) => `https://t.me/GullyLabsBot?start=${p}`
+/** A command typed in the team group -> the screen its sender gets in private, or null. */
+export const groupRoute = (text) => {
+  const m = cmdOf(text)
+  return m && !m[2] ? { start: 'home', portal: 'home', today: 'open:1', tasks: 'mine:1', proof: 'proof:1', pay: 'pay', points: 'pay', invite: 'invite', tutorial: 'tut:1', links: 'links', help: 'help', teamhelp: 'help' }[m[1].toLowerCase()] ?? null : null
+}
+
 /* ----------------------------------------------------------------- screens --- */
 
 /** One screen: { clip, text, keyboard }. `me` is null for somebody who is not linked. Pure but for the reads. */
@@ -101,7 +123,9 @@ export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz'
     const names = [['website', 'Website'], ['discord', 'Discord'], ['x', 'X'], ['telegram', 'Telegram'], ['github', 'GitHub']]
     return view('<b>Links</b>\nThese are all of our own places.\nNobody from the team asks for a seed phrase or a key.', [...pairs([...names.filter(([k]) => L[k]).map(([k, w]) => link(w, L[k])), b('Help', 'help')]), nav('home')])
   }
-  if (name === 'help') return view(`<b>Help</b>\nWrite to ${HELP_EMAIL}.\nOr send /contact here and type your message.`, [[b('Tutorial', 'tut:1')], nav('links')])
+  if (name === 'help') return view(`<b>Help</b>\nWrite to ${HELP_EMAIL}.\nOr send /contact here and type your message.`, [[b('First day', 'fd'), b('Tutorial', 'tut:1')], [b('Safety', 'safety')], nav('links')])
+  if (name === 'safety') return view('<b>Safety</b>\nWe never ask for a seed phrase, a key or money.\nPay and wallet questions belong in the portal, not in a group.', [[b('First day', 'fd'), b('Help', 'help')], nav('home')])
+  if (name === 'fd' && !me) return view(`${step(1, 5, 'Connect your account')}Open the portal and sign in.\n${done === 'no' ? 'This chat is not linked yet.' : 'Then press Check.'}`, [[app('Open app'), b('Check', 'fd:1')], stepNav('home')], 'tutorial-1')
 
   /* not linked */
   if (!me) {
@@ -180,6 +204,22 @@ export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz'
       if (id === 2) return view(`${step(2, 3, 'Sign it')}Open the portal and press Connect wallet.\nOne free signature. Nothing is sent.`, [[app('Open app', '/me'), b('Check', 'wallet:3')], stepNav('wallet:1')])
       return view(`${step(1, 3, 'Payout wallet')}Use a wallet only you control. We pay USDC on Base.\nNever type a seed phrase or key in any chat.`, [[b('Next ›', 'wallet:2')], stepNav('pay')])
     }
+    case 'fd':
+    case 'fdok': {
+      const s = firstDay(db, me)
+      const left = s.findIndex((x) => !x)
+      if (name === 'fdok') return view(left < 0 ? '<b>First day done</b>\nYou are set. New tasks are under Tasks.' : `<b>Nearly there</b>\n${n1(s.filter((x) => !x).length, 'step is', 'steps are')} left. You can do them in any order.`, [[left < 0 ? b('Tasks', 'tasks') : b('Next step', `fd:${left + 1}`)], nav('fd:5')])
+      const n = id || (left < 0 ? 5 : left + 1)
+      const p = n === 5 ? myPay(db, now, me) : null
+      const [title, text, act] = [
+        ['Connect your account', 'This chat is linked to your team account.', null],
+        ['Set your wallet', s[1] ? 'Your payout wallet is signed.' : 'Pay arrives in USDC on Base, to a wallet you control.', b(s[1] ? 'My wallet' : 'Set wallet', 'wallet:1')],
+        ['Take your first task', s[2] ? 'You have taken one.' : 'Pick one that suits you and read what it asks.', b(s[2] ? 'My tasks' : 'Take one', s[2] ? 'mine:1' : 'open:1')],
+        ['Send proof', s[3] ? 'You have sent one. A person checks each.' : 'A link, a screenshot or a transaction. A person checks it.', b('Send proof', 'proof:1')],
+        ['How pay works', !p?.plan || p.ended ? 'No weekly pay is set for you. The owner sets it.' : getSettings(db).payouts_open === 1 ? `Each active day counts. Next payday: ${dayWords(p.nextRunDay)}.` : 'Weekly pay is set for you. Paying out is not switched on yet.', b('My pay', 'pay')],
+      ][n - 1]
+      return view(`<b>${title}</b>\nStep ${n} of 5.${s[n - 1] ? ' Done.' : ''}\n${text}`, [[...(act ? [act] : []), n < 5 ? b('Next ›', `fd:${n + 1}`) : b('Got it', 'fdok')], stepNav(n > 1 ? `fd:${n - 1}` : 'home')], n === 5 ? 'tutorial-4' : `tutorial-${Math.max(1, n - 1)}`)
+    }
     case 'invite':
       return view('<b>Share</b>\nYour own links to each product are in the portal.\nInviting teammates for a reward is not open.', [[app('My links', '/share')], nav('home')])
     default: {
@@ -195,7 +235,7 @@ export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz'
     }
   }
 }
-const KNOWN = /^(?:home|tasks|pay|invite|links|help|code|linked|tutend|(?:mine|open|proof|t|take|takeit|pf|ps):\d{1,12}|wallet:[123]|link:[12]|tut:[1-4])$/
+const KNOWN = /^(?:fd(?::[1-5])?|fdok|safety|home|tasks|pay|invite|links|help|code|linked|tutend|(?:mine|open|proof|t|take|takeit|pf|ps):\d{1,12}|wallet:[123]|link:[12]|tut:[1-4])$/
 
 /* ------------------------------------------------------------ the updates --- */
 
@@ -215,7 +255,7 @@ export function wants(db, u) {
   if (!m) return null
   const c = m[1].toLowerCase()
   const linked = !!memberOf(db, msg.from.id)
-  const route = c === 'start' ? (m[2] === 'portal' || (!m[2] && linked) ? 'home' : null)
+  const route = c === 'start' ? (m[2] ? startRoute(m[2]) : linked ? 'home' : null)
     : m[2] ? null
     : c === 'portal' ? 'home' : c === 'links' ? 'links' : c === 'tutorial' ? 'tut:1'
     : !linked ? null
@@ -301,6 +341,8 @@ export async function handle(db, now, call, w, { base } = {}) {
     }
   }
   if (name === 'linked') toast = me ? 'Linked.' : 'Not linked yet.'
+  if (name === 'fd' && arg === '1' && w.cb && !me) (done = 'no'), (toast = 'Not linked yet.')
+  if (name === 'fdok' && me) run(db, 'insert or ignore into alert_cursors (key, value) values (?, ?)', `tg-first:${me.id}`, String(now))
   // the spinner on the button stops first; the screen follows
   if (w.cb) await call('answerCallbackQuery', { callback_query_id: w.cb.id, ...(toast ? { text: toast } : {}) })
   const r = await show(db, call, w.chat, screen(db, now, me, route, { base, done }), w.cb?.message ?? null)

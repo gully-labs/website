@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tempDir } from './_temp-dir.mjs'
 import { test } from 'node:test'
-import { forwardToTeam, isTeamUpdate, MEMBER_COMMANDS, signTeamForward, TEAM_BUTTON, TEAM_COMMANDS, TEAM_UPDATES, teamPortalUrl } from '../server/telegram-team.mjs'
+import { forwardToTeam, isTeamUpdate, MEMBER_COMMANDS, quietGroup, signTeamForward, TEAM_BUTTON, TEAM_COMMANDS, TEAM_UPDATES, teamPortalUrl } from '../server/telegram-team.mjs'
 import * as bot from '../team/server/tgbot.mjs'
 import * as portal from '../team/server/tggroup.mjs'
 import * as core from '../team/server/core.mjs'
@@ -48,6 +48,7 @@ test('only join requests, member changes and the three group commands are handed
   assert.equal(isTeamUpdate(priv('/tasks@GullyLabsBot')), true)
   assert.equal(isTeamUpdate(priv('/start portal')), true)
   assert.equal(isTeamUpdate(priv('/start')), true, 'the portal says not handled for anyone who is not linked')
+  assert.equal(isTeamUpdate(priv('/start tm-take-12')), true)
   assert.equal(isTeamUpdate(group('/start')), false)
   const press = (data, type = 'private') => ({ callback_query: { data, message: { chat: { id: 5, type } } } })
   assert.equal(isTeamUpdate(press('tm:home')), true)
@@ -57,6 +58,33 @@ test('only join requests, member changes and the three group commands are handed
   for (const c of MEMBER_COMMANDS.filter((x) => !TEAM_COMMANDS.includes(x))) assert.equal(isTeamUpdate(group(`/${c}`)), false, `${c} in a group stays with the hub`)
   assert.equal(isTeamUpdate({ callback_query: { data: 'm' } }), false)
   assert.equal(isTeamUpdate(null), false)
+})
+
+test('the team group: the hub is silent there, asks with the group id only, and stays silent when the portal is down', async () => {
+  const env = { TEAM_PORTAL_URL: 'http://portal:8080' }
+  const sent = []
+  let up = true
+  let t = 1_000_000
+  const opt = { env, now: () => t, fetchImpl: async (url, init) => {
+    const u = JSON.parse(init.body)
+    sent.push(u)
+    if (!up) throw new Error('down')
+    return { status: 200, json: async () => ({ handled: (u.chat_check?.id ?? u.message?.chat.id) === -7 }) }
+  } }
+  const say = (id, text, chat = {}) => quietGroup({ message: { text, chat: { id, type: 'supergroup', ...chat } } }, TOKEN, opt)
+  assert.equal(await say(-7, 'our plans for tomorrow'), true)
+  assert.deepEqual(sent, [{ chat_check: { id: -7 } }], 'talk is never passed on')
+  assert.equal(await say(-7, '/pay'), true)
+  assert.equal(sent.at(-1).message.text, '/pay', 'a command is: the portal answers its sender in private')
+  assert.equal(await say(-8, '/help'), false, 'any other group goes on as before')
+  assert.equal(await say(-8, '/help'), false)
+  assert.equal(sent.length, 3, 'asked once, then remembered')
+  up = false
+  t += 3_600_000
+  assert.equal(await say(-7, 'hello'), true)
+  assert.equal(await say(-9, '/help'), false)
+  assert.equal(await say(-10, '/help', { username: 'GullyLabsChat' }), true, 'silent there until that group is set up')
+  assert.equal(await quietGroup({ message: { text: '/help', chat: { id: 5, type: 'private' } } }, TOKEN, opt), false)
 })
 
 test('the hand-over: off outside production, our own network only, and a portal that is down never stops the bot', async () => {

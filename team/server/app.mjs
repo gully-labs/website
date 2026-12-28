@@ -265,7 +265,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         return void tgbot.handle(db, now(), tgg.botApi(tgToken(), fetchImpl, tgbot.METHODS), w, { base: BASE }).catch((e) => console.error('[team] telegram menu', e.message))
       }
       try {
-        return json(res, 200, await tgg.handleUpdate(db, now(), tgToken(), u, { fetchImpl }))
+        const out = await tgg.handleUpdate(db, now(), tgToken(), u, { fetchImpl })
+        json(res, 200, { handled: out.handled })
+        // a command typed in the team group: its sender gets the screen in private
+        if (out.show) tgbot.handle(db, now(), tgg.botApi(tgToken(), fetchImpl, tgbot.METHODS), out.show, { base: BASE }).catch((e) => console.error('[team] telegram menu', e.message))
+        return
       } catch (e) {
         console.error('[team] telegram group update', e.message)
         return json(res, 200, { handled: false })

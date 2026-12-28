@@ -898,14 +898,14 @@ function groupStrip(d) {
 function groupOwner(d) {
   const o = d.owner
   const yes = (ok) => `<span class="ic ${ok ? 'ok' : ''}">${ic(ok ? 'check' : 'x')}</span>`
-  const rights = `<div class="list">${[['can_invite_users', 'Invite users via link', 'Makes each person a link and answers join requests'], ['can_restrict_members', 'Ban users', 'Takes out a person who has left the team'], ['can_change_info', 'Change group info', 'Sets the name, description and picture'], ['can_pin_messages', 'Pin messages', 'Pins the welcome message']].map(([k, l, s]) => `<div class="item">${o.groupState === 'on' ? yes(!!o.rights?.[k]) : `<span class="ic">${ic('shield-check')}</span>`}<span><span class="t">${l}</span><span class="s">${s}</span></span></div>`).join('')}</div>`
+  const rights = `<div class="list">${[['can_invite_users', 'Invite users via link', 'Makes each person a link and answers join requests'], ['can_restrict_members', 'Ban users', 'Takes out a person who has left the team'], ['can_change_info', 'Change group info', 'Sets the name, description and picture'], ['can_pin_messages', 'Pin messages', 'Pins the Start here card']].map(([k, l, s]) => `<div class="item">${o.groupState === 'on' ? yes(!!o.rights?.[k]) : `<span class="ic">${ic('shield-check')}</span>`}<span><span class="t">${l}</span><span class="s">${s}</span></span></div>`).join('')}</div>`
   if (o.groupState !== 'on') {
     const code = groupCode && groupCode.expiresAt > Date.now() ? groupCode : null
     return `<section class="card stack" aria-labelledby="tgo-h"><h2 id="tgo-h">${ic('settings')}Register the group<span class="chip warn sp">${ic('clock')}${o.pending ? 'Waiting for you' : 'Not registered'}</span></h2>
       <ol class="todo">
         <li>${o.ownerLinked ? 'Your Telegram is linked.' : 'Link your own Telegram with the button under this list, then come back.'}</li>
         <li>In the group tap its name, then <b>Edit</b>, <b>Administrators</b>, <b>Add admin</b>, pick <b>@GullyLabsBot</b> and switch on the four rights below.</li>
-        <li>Press Get code and send the line it shows in the group, within 10 minutes.</li>
+        <li>Press Get code and send the line it shows in the group, within 10 minutes. The bot answers you in private.</li>
         <li>Confirm the group here by its name.</li>
       </ol>
       ${rights}
@@ -921,7 +921,7 @@ function groupOwner(d) {
       ${rights}
       ${o.needs.length ? '<p class="hint">To change: in the group tap its name, then <b>Edit</b>, <b>Administrators</b>, <b>Gully Labs</b>, and switch these on.</p>' : ''}
       <div class="row"><button type="button" class="btn pri" data-tggsetup>${ic('settings')}${o.welcomed ? 'Set up again' : 'Set up the group'}</button><button type="button" class="btn" data-tggre>${ic('refresh-cw')}Check again</button></div>
-      <p class="hint">Sets the name to Gully Labs Team, the description, the kit picture, what members can do, and pins one welcome message.</p>
+      <p class="hint">Sets the name to Gully Labs Team, the description, the kit picture, what members can do, and pins one Start here card. Then it checks that the group is private, old messages are hidden and topics are off.</p>
       <div id="tgg-steps"></div>
     </section>
     <section class="card stack" aria-labelledby="tgp-h"><h2 id="tgp-h">${ic('users')}People<span class="chip sp">${o.count == null ? 'Count not read' : `${o.count} in the group`}</span></h2>

@@ -8,7 +8,10 @@
 //                                                    answers only the linked account of a person on the team; for anyone
 //                                                    else it says "not handled" and the hub goes on as with any message.
 //
-//   /start, /start portal, and buttons "tm:..."        the team's screens (team/server/tgbot.mjs). A plain /start from
+//   any command typed in the team's own group         answered by the portal in private, never in the group. The hub asks
+//                                                    the portal whether a group is that one (its id only, no message),
+//                                                    keeps the answer for a while, and says nothing there itself
+//   /start, /start portal, /start tm-..., and buttons "tm:..."        the team's screens (team/server/tgbot.mjs). A plain /start from
 //                                                    somebody who is not linked is "not handled": the hub's own menu
 //
 // POST <TEAM_PORTAL_URL>/internal/tg/update on our own docker network, the update as JSON, with
@@ -27,7 +30,7 @@ export const MEMBER_COMMANDS = Object.freeze(['tasks', 'proof', 'pay', 'points',
 /** Buttons of the team's screens carry this in front; the hub never uses it. */
 export const TEAM_BUTTON = 'tm:'
 const CMD = new RegExp(`^/(?:${TEAM_COMMANDS.join('|')})(?:@\\w+)?(?:\\s|$)`, 'i')
-const MCMD = new RegExp(`^/(?:(?:${MEMBER_COMMANDS.join('|')})(?:@\\w+)?|start(?:@\\w+)?(?:\\s+portal)?)\\s*$`, 'i')
+const MCMD = new RegExp(`^/(?:(?:${MEMBER_COMMANDS.join('|')})(?:@\\w+)?|start(?:@\\w+)?(?:\\s+(?:portal|tm-[a-z]+(?:-\\d{1,12})?))?)\\s*$`, 'i')
 const TIMEOUT_MS = 3_000
 
 export function teamPortalUrl(env = process.env) {
@@ -46,19 +49,46 @@ export function isTeamUpdate(u) {
   if (m.chat?.type === 'private') return MCMD.test(m.text)
   return ['group', 'supergroup'].includes(m.chat?.type) && CMD.test(m.text)
 }
+const groupOf = (u) => {
+  const c = (u?.message ?? u?.edited_message ?? u?.callback_query?.message)?.chat
+  return c && ['group', 'supergroup'].includes(c.type) ? c : null
+}
+/** Public groups where this bot must stay silent for now (owner 2026-12-28: another lane sets that group up). */
+export const SILENT_GROUPS = Object.freeze(['gullylabschat'])
+const teamChats = new Map() // chat id -> { is, until }
+const YES_MS = 600_000
+const NO_MS = 60_000
+/** True when the hub must not answer here: the team's private group, or a silent one. The team group's commands go to the portal. */
+export async function quietGroup(u, token, opt = {}) {
+  const c = groupOf(u)
+  if (!c) return false
+  if (SILENT_GROUPS.includes(String(c.username ?? '').toLowerCase())) return true
+  const now = (opt.now ?? Date.now)()
+  let k = teamChats.get(c.id)
+  if (!k || k.until <= now) {
+    const is = await forwardToTeam({ chat_check: { id: c.id } }, token, { ...opt, answer: true })
+    // the portal did not answer: a group known as the team's stays quiet
+    k = { is: is ?? k?.is ?? false, until: now + (is ? YES_MS : NO_MS) }
+    if (teamChats.size > 2_000) teamChats.clear()
+    teamChats.set(c.id, k)
+  }
+  if (k.is && /^\/[a-z]/i.test(u.message?.text ?? '')) await forwardToTeam(u, token, opt)
+  return k.is
+}
 export const signTeamForward = (token, ts, raw) => crypto.createHmac('sha256', crypto.createHmac('sha256', String(token)).update('gully-team-forward').digest()).update(`${ts}.${raw}`).digest('hex')
 
 /** Hands one update to the portal. -> true when the portal dealt with it. Never throws. */
-export async function forwardToTeam(u, token, { fetchImpl = fetch, now = Date.now, env = process.env } = {}) {
+export async function forwardToTeam(u, token, { fetchImpl = fetch, now = Date.now, env = process.env, answer = false } = {}) {
+  const down = answer ? null : false // `answer`: tell "no" from "no answer"
   const base = teamPortalUrl(env)
-  if (!base || !token) return false
+  if (!base || !token) return down
   try {
     const raw = JSON.stringify(u)
     const ts = String(now())
     const r = await fetchImpl(`${base}/internal/tg/update`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-gully-ts': ts, 'x-gully-sig': signTeamForward(token, ts, raw) }, body: raw, redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) })
-    if (r.status !== 200) return false
+    if (r.status !== 200) return down
     return (await r.json().catch(() => null))?.handled === true
   } catch {
-    return false
+    return down
   }
 }
