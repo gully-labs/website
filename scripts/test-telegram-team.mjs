@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tempDir } from './_temp-dir.mjs'
 import { test } from 'node:test'
-import { forwardToTeam, isTeamUpdate, MEMBER_COMMANDS, signTeamForward, TEAM_COMMANDS, TEAM_UPDATES, teamPortalUrl } from '../server/telegram-team.mjs'
+import { forwardToTeam, isTeamUpdate, MEMBER_COMMANDS, signTeamForward, TEAM_BUTTON, TEAM_COMMANDS, TEAM_UPDATES, teamPortalUrl } from '../server/telegram-team.mjs'
+import * as bot from '../team/server/tgbot.mjs'
 import * as portal from '../team/server/tggroup.mjs'
 import * as core from '../team/server/core.mjs'
 import * as ptg from '../team/server/telegram.mjs'
@@ -16,7 +17,8 @@ const group = (text, type = 'supergroup') => ({ message: { text, chat: { id: -10
 
 test('both sides name the same commands, sign the same way, and the webhook asks Telegram for the team updates', () => {
   assert.deepEqual([...TEAM_COMMANDS], [...portal.TEAM_COMMANDS])
-  assert.deepEqual([...MEMBER_COMMANDS], [...portal.MEMBER_COMMANDS])
+  assert.deepEqual([...MEMBER_COMMANDS].sort(), [...bot.LINKED_COMMANDS, ...bot.OPEN_COMMANDS].sort())
+  assert.equal(TEAM_BUTTON, bot.PREFIX)
   const raw = JSON.stringify({ chat_join_request: { chat: { id: 1 }, from: { id: 2 } } })
   const ts = String(Date.now())
   assert.equal(signTeamForward(TOKEN, ts, raw), portal.signForward(TOKEN, ts, raw))
@@ -45,8 +47,14 @@ test('only join requests, member changes and the three group commands are handed
   for (const c of MEMBER_COMMANDS) assert.equal(isTeamUpdate(priv(`/${c}`)), true, c)
   assert.equal(isTeamUpdate(priv('/tasks@GullyLabsBot')), true)
   assert.equal(isTeamUpdate(priv('/start portal')), true)
-  for (const t of ['/start portals', '/start apply', '/tasks please', '/task', '/pointsx', 'my /points', '/start', '/help', '/team', '/gap NVDA', 'hello']) assert.equal(isTeamUpdate(priv(t)), false, t)
-  for (const c of MEMBER_COMMANDS) assert.equal(isTeamUpdate(group(`/${c}`)), false, `${c} in a group stays with the hub`)
+  assert.equal(isTeamUpdate(priv('/start')), true, 'the portal says not handled for anyone who is not linked')
+  assert.equal(isTeamUpdate(group('/start')), false)
+  const press = (data, type = 'private') => ({ callback_query: { data, message: { chat: { id: 5, type } } } })
+  assert.equal(isTeamUpdate(press('tm:home')), true)
+  assert.equal(isTeamUpdate(press('tm:home', 'group')), false)
+  assert.equal(isTeamUpdate(press('stk:rh')), false)
+  for (const t of ['/start portals', '/start apply', '/tasks please', '/task', '/pointsx', 'my /points', '/help', '/team', '/gap NVDA', 'hello']) assert.equal(isTeamUpdate(priv(t)), false, t)
+  for (const c of MEMBER_COMMANDS.filter((x) => !TEAM_COMMANDS.includes(x))) assert.equal(isTeamUpdate(group(`/${c}`)), false, `${c} in a group stays with the hub`)
   assert.equal(isTeamUpdate({ callback_query: { data: 'm' } }), false)
   assert.equal(isTeamUpdate(null), false)
 })

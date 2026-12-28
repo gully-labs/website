@@ -452,6 +452,8 @@ create table if not exists tg_outbox (
   unique (member_id, kind, ref)
 );
 create index if not exists tg_outbox_unsent on tg_outbox(sent_at, id);
+-- the bot's animations: Telegram's file id per file (its sha is in the key), so each is uploaded once (tgbot.mjs)
+create table if not exists tg_clips (key text primary key, file_id text not null, unique_id text not null default '');
 create table if not exists alert_cursors (key text primary key, value text not null);
 -- The team's Telegram group (tggroup.mjs, 2026-12-27). One group; who is in it as far as Telegram has told us; each person's short-lived invite.
 create table if not exists tg_group (

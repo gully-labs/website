@@ -1,7 +1,7 @@
 {
  "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, status, site and docs hosts, renames, old names, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
  "source": "gully-ops origin/main:stack/registry/products.json",
- "sha256": "125260d8cd9353c9f654865b0e5d13d86440e77321d54e2c26720a46812709d2",
+ "sha256": "796fb9d3a8407147ea7fcb94ddc7c86ef02aa3aba902c82a21b01c3010c9deec",
  "oldNames": {
   "Gully ID": "Oriden",
   "Gully Pay": "Tendra",
@@ -86,6 +86,13 @@
    "8453": "0xeeCCcDeCf535d68C85C9db20277060799B432697",
    "42161": "0xeeCCcDeCf535d68C85C9db20277060799B432697",
    "99901": "0x2b0e12cdE56C1d94aC828A4cf2d02129dC957693"
+  },
+  "links": {
+   "website": "https://gullylabs.xyz",
+   "discord": "https://discord.gg/nN5ZBJpZVm",
+   "x": "https://x.com/Gully_Labs",
+   "telegram": "https://t.me/GullyLabsNews",
+   "github": "https://github.com/gully-labs"
   }
  },
  "products": [
@@ -205,9 +212,7 @@
     "testnet"
    ],
    "liveChains": [],
-   "links": {
-    "x": "https://x.com/Gully_Chain"
-   },
+   "links": {},
    "npm": false,
    "skill": {
     "status": "prepared",
@@ -251,6 +256,11 @@
      "source": "https://github.com/gully-labs/sdk"
     }
    ],
+   "skill": {
+    "status": "prepared",
+    "install": "npx skills add docs.kre8.fun",
+    "page": "https://docs.kre8.fun/ai-agents/"
+   },
    "bots": [
     {
      "username": "kre8_bot",
@@ -409,6 +419,20 @@
     "telegram": "https://t.me/railhaus"
    },
    "npm": false,
+   "packages": [
+    {
+     "name": "@railhaus/sdk",
+     "version": null
+    },
+    {
+     "name": "@railhaus/mcp",
+     "version": null
+    },
+    {
+     "name": "railhaus",
+     "version": null
+    }
+   ],
    "agentSkill": false,
    "mcp": null
   },
@@ -420,9 +444,12 @@
    "site": "https://swoopads.xyz",
    "docs": "https://docs.swoopads.xyz",
    "chains": [
+    "live",
     "soon"
    ],
-   "liveChains": [],
+   "liveChains": [
+    8453
+   ],
    "links": {
     "app": "https://app.swoopads.xyz",
     "developer": "https://docs.swoopads.xyz"

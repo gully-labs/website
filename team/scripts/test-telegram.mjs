@@ -147,8 +147,8 @@ test('the shared bot: the portal only reads its name and writes to linked member
   const used = new Set()
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.mjs'))) {
     const src = fs.readFileSync(new URL(f, dir), 'utf8')
-    for (const m of src.matchAll(/api\.telegram\.org\/[^`'"\s]*?\/([A-Za-z]+)[`'"]/g)) used.add(m[1])
-    assert.doesNotMatch(src.replace(/\/\/.*$/gm, ''), /getUpdates|setWebhook|deleteWebhook|setMyCommands|setMyDescription|logOut/, f)
+    for (const m of src.matchAll(/(?:api\.telegram\.org\/[^`'"\s]*?|\$\{api\})\/([A-Za-z]+)[`'"]/g)) used.add(m[1])
+    assert.doesNotMatch(src.replace(/\/\/.*$/gm, ''), /getUpdates|setWebhook|deleteWebhook|setMyDescription|logOut/, f)
   }
   assert.deepEqual([...used].sort(), [...tg.ALLOWED].sort())
 })
@@ -171,12 +171,15 @@ test('the portal in Telegram without a BotFather app: no direct link is left, an
   assert.equal(calls.length, 1, 'a refusal waits an hour')
   ok = true
   assert.deepEqual(await sync(T0 + 3_600_000), { set: 1, reset: 0 })
-  assert.deepEqual(calls.at(-1), { m: 'setChatMenuButton', b: { chat_id: 4242, menu_button: { type: 'web_app', text: 'Team portal', web_app: { url: 'https://team.gullylabs.xyz/tg' } } } })
+  assert.deepEqual(calls.at(-2), { m: 'setChatMenuButton', b: { chat_id: 4242, menu_button: { type: 'web_app', text: 'Team portal', web_app: { url: 'https://team.gullylabs.xyz/tg' } } } })
+  assert.equal(calls.at(-1).m, 'setMyCommands')
+  assert.deepEqual(calls.at(-1).b.scope, { type: 'chat', chat_id: 4242 })
+  assert.deepEqual(calls.at(-1).b.commands.map((c) => c.command), ['start', 'tasks', 'proof', 'pay', 'invite', 'tutorial', 'links', 'help', 'stop'])
   assert.deepEqual(await sync(T0 + 3_700_000), { set: 0, reset: 0 }, 'set once')
   tg.unlink(w.db, T0, w.amb)
   assert.deepEqual(await sync(T0 + 3_800_000), { set: 0, reset: 1 })
-  assert.deepEqual(calls.at(-1).b, { chat_id: 4242, menu_button: { type: 'default' } })
-  assert.ok(calls.every((c) => Number.isInteger(c.b.chat_id)), 'never for the whole bot')
+  assert.deepEqual(calls.slice(-2), [{ m: 'setChatMenuButton', b: { chat_id: 4242, menu_button: { type: 'default' } } }, { m: 'deleteMyCommands', b: { scope: { type: 'chat', chat_id: 4242 } } }])
+  assert.ok(calls.every((c) => Number.isInteger(c.b.chat_id ?? c.b.scope?.chat_id)), 'never for the whole bot')
 })
 
 test('announcement to roles, also on Telegram: only those people, whole words, no copy without a bot', async () => {

@@ -395,62 +395,7 @@ test('HTTP: the hub hand-over needs the docker network and a good signature; the
   }
 })
 
-/* ---- a member's own commands in a private chat, and the group posts for new tasks and approvals (owner 2026-12-28) ---- */
-const pm = (w, text, from) => {
-  if (!w.t.chats.has(from)) w.t.chats.set(from, { type: 'private', title: '', members: new Map() })
-  return w.up({ message: { text, from: { id: from, is_bot: false }, chat: { id: from, type: 'private' } } })
-}
-
-test('private commands: only the linked account of a person on the team is answered, in their own chat, with their own tasks', async () => {
-  const w = await ready()
-  tg.link(w.db, T0, w.amb, { id: '300', username: 'amb_tg' })
-  const mine = c.createTask(w.db, T0, w.owner, { template: 'forum_post', product: 'routerhouse', title: 'Answer one question', assigneeId: w.amb.id })
-  c.createTask(w.db, T0, w.owner, { template: 'forum_post', product: 'zayden', title: 'SOMEONE ELSE TASK', assigneeId: w.emp.id })
-  c.createTask(w.db, T0, w.owner, { template: 'forum_post', product: 'zayden', title: 'Free to take' })
-  assert.deepEqual([...g.MEMBER_COMMANDS], ['tasks', 'proof', 'points', 'teamhelp'])
-
-  assert.deepEqual(await pm(w, '/tasks', 300), { handled: true })
-  let sent = w.t.of('sendMessage').at(-1).b
-  assert.equal(String(sent.chat_id), '300')
-  assert.match(sent.text, /You hold 1 task:\n1\. Answer one question/)
-  assert.match(sent.text, /1 more is open to take\./)
-  assert.ok(!sent.text.includes('SOMEONE ELSE'), "another person's task never shows")
-  assert.match(sent.reply_markup.inline_keyboard[0][0].web_app.url, /^https:\/\/team\.gullylabs\.xyz\/tg\?to=%2Ftasks$/)
-
-  await pm(w, '/proof', 300)
-  sent = w.t.of('sendMessage').at(-1).b
-  assert.match(sent.text, /Proof is sent in the portal/)
-  assert.equal(sent.reply_markup.inline_keyboard[0][0].web_app.url, `https://team.gullylabs.xyz/tg?to=${encodeURIComponent(`/tasks/${mine.id}`)}`)
-
-  await pm(w, '/points', 300)
-  sent = w.t.of('sendMessage').at(-1).b
-  assert.match(sent.text, /You have 0 points\.\nPoints have no cash value today\./, 'no rate, no money words')
-  await pm(w, '/points', 200)
-  assert.match(w.t.of('sendMessage').at(-1).b.text, /Points are counted for ambassadors/)
-  await pm(w, '/teamhelp', 300)
-  assert.match(w.t.of('sendMessage').at(-1).b.text, /\/tasks .*\n\/proof .*\n\/points /)
-  assert.equal(w.audits('tg.command').length, 5)
-
-  // /start portal: the door, for anyone; it names nobody and nothing of the team
-  assert.deepEqual(await pm(w, '/start portal', 999), { handled: true })
-  sent = w.t.of('sendMessage').at(-1).b
-  assert.equal(sent.reply_markup.inline_keyboard[0][0].web_app.url, 'https://team.gullylabs.xyz/tg')
-  assert.match(sent.text, /You can apply there/)
-  await pm(w, '/start portal', 300)
-  assert.match(w.t.of('sendMessage').at(-1).b.text, /^Your tasks, messages and pay/)
-  assert.deepEqual(await pm(w, '/start', 300), { handled: false }, 'a plain /start stays with the hub')
-
-  // nobody else: a stranger, a removed person, a group chat, another person's chat id, a command with words after it
-  const before = w.t.of('sendMessage').length
-  assert.deepEqual(await pm(w, '/tasks', 999), { handled: false })
-  c.removeMember?.(w.db, T0, w.owner, w.amb.id) ?? w.db.prepare("update members set status = 'removed' where id = ?").run(w.amb.id)
-  assert.deepEqual(await pm(w, '/tasks', 300), { handled: false })
-  assert.deepEqual(await w.up({ message: { text: '/tasks', from: { id: 200, is_bot: false }, chat: { id: 300, type: 'private' } } }), { handled: false }, 'the chat must be the sender\'s own')
-  assert.deepEqual(await w.cmd('/tasks', 200), { handled: false }, 'never in a group')
-  assert.deepEqual(await w.cmd('/points', 200), { handled: false })
-  assert.equal(w.t.of('sendMessage').length, before, 'nothing was sent to any of them')
-})
-
+/* ---- the group posts for new tasks and approvals (owner 2026-12-28); a member's own screens: test-tgbot.mjs ---- */
 test('group posts: new tasks as one count and approvals by title, only when the owner switched posts on, never a person or points', async () => {
   const w = await ready()
   const post = (at) => g.postTaskNews(w.db, at, TOKEN, { fetchImpl: w.t.fetchImpl })

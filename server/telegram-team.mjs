@@ -4,11 +4,12 @@
 //
 //   chat_join_request, chat_member, my_chat_member   whatever the chat (the portal ignores every chat but its own)
 //   /teamgroup, /today, /portal                      typed in a group
-//   /tasks, /proof, /points, /teamhelp               typed to the bot in a private chat (owner 2026-12-28). The portal
+//   /tasks, /proof, /pay, /tutorial ... (below)      typed to the bot in a private chat (owner 2026-12-28). The portal
 //                                                    answers only the linked account of a person on the team; for anyone
 //                                                    else it says "not handled" and the hub goes on as with any message.
 //
-//   /start portal                                    the link t.me/GullyLabsBot?start=portal: the portal answers with its button
+//   /start, /start portal, and buttons "tm:..."        the team's screens (team/server/tgbot.mjs). A plain /start from
+//                                                    somebody who is not linked is "not handled": the hub's own menu
 //
 // POST <TEAM_PORTAL_URL>/internal/tg/update on our own docker network, the update as JSON, with
 //   x-gully-ts   the time in ms
@@ -22,9 +23,11 @@ import crypto from 'node:crypto'
 
 export const TEAM_UPDATES = Object.freeze(['chat_join_request', 'chat_member', 'my_chat_member'])
 export const TEAM_COMMANDS = Object.freeze(['teamgroup', 'today', 'portal'])
-export const MEMBER_COMMANDS = Object.freeze(['tasks', 'proof', 'points', 'teamhelp'])
+export const MEMBER_COMMANDS = Object.freeze(['tasks', 'proof', 'pay', 'points', 'invite', 'teamhelp', 'tutorial', 'links', 'portal'])
+/** Buttons of the team's screens carry this in front; the hub never uses it. */
+export const TEAM_BUTTON = 'tm:'
 const CMD = new RegExp(`^/(?:${TEAM_COMMANDS.join('|')})(?:@\\w+)?(?:\\s|$)`, 'i')
-const MCMD = new RegExp(`^/(?:(?:${MEMBER_COMMANDS.join('|')})(?:@\\w+)?|start(?:@\\w+)?\\s+portal)\\s*$`, 'i')
+const MCMD = new RegExp(`^/(?:(?:${MEMBER_COMMANDS.join('|')})(?:@\\w+)?|start(?:@\\w+)?(?:\\s+portal)?)\\s*$`, 'i')
 const TIMEOUT_MS = 3_000
 
 export function teamPortalUrl(env = process.env) {
@@ -37,6 +40,7 @@ export function teamPortalUrl(env = process.env) {
 export function isTeamUpdate(u) {
   if (!u || typeof u !== 'object') return false
   if (TEAM_UPDATES.some((k) => u[k])) return true
+  if (u.callback_query) return u.callback_query.message?.chat?.type === 'private' && String(u.callback_query.data ?? '').startsWith(TEAM_BUTTON)
   const m = u.message
   if (!m || typeof m.text !== 'string') return false
   if (m.chat?.type === 'private') return MCMD.test(m.text)

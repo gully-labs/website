@@ -22,16 +22,10 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { all, one, run } from './db.mjs'
 import { APP_LINK } from './telegram.mjs'
-import { myPay } from './fixedpay.mjs'
-import { balance, fail, listTasks } from './core.mjs'
-import { getSettings } from './db.mjs'
+import { fail } from './core.mjs'
 
 export const GROUP_METHODS = Object.freeze(['getChat', 'getChatMember', 'getChatAdministrators', 'getChatMemberCount', 'createChatInviteLink', 'revokeChatInviteLink', 'approveChatJoinRequest', 'declineChatJoinRequest', 'banChatMember', 'unbanChatMember', 'setChatTitle', 'setChatDescription', 'setChatPhoto', 'setChatPermissions', 'sendMessage', 'pinChatMessage'])
 export const TEAM_COMMANDS = Object.freeze(['teamgroup', 'today', 'portal'])
-// Typed to the bot in a private chat by a person on the team (owner 2026-12-28): their own tasks, proof and points.
-// The hub hands these over too; the portal answers only the linked Telegram account of an active member, in that
-// person's own chat, and leaves everyone else to the hub (the bot is public).
-export const MEMBER_COMMANDS = Object.freeze(['tasks', 'proof', 'points', 'teamhelp'])
 export const GROUP_TITLE = 'Gully Labs Team'
 export const GROUP_DESCRIPTION = 'The Gully Labs team. Tasks, pay and files are in the team portal: t.me/GullyLabsBot?start=portal'
 /** The kit's own Telegram picture (kit/social/telegram-pfp.png), byte for byte. */
@@ -71,9 +65,9 @@ export function checkForward(token, ts, raw, sig, now = Date.now()) {
 /* ------------------------------------------------------------------ Bot API --- */
 
 /** -> call(method, body): { ok, status, result, error }. Never throws, never returns or logs the token. */
-export function botApi(token, fetchImpl = fetch) {
+export function botApi(token, fetchImpl = fetch, methods = GROUP_METHODS) {
   return async (method, body) => {
-    if (!GROUP_METHODS.includes(method)) throw new Error(`tggroup: ${method} is not a method the portal may call`)
+    if (!methods.includes(method)) throw new Error(`tggroup: ${method} is not a method the portal may call`)
     if (!token) return { ok: false, status: null, result: null, error: 'not connected' }
     try {
       const form = body instanceof FormData
@@ -191,7 +185,7 @@ export function setAnnounce(db, now, me, on) {
  * One update handed over by the hub. -> { handled }. Anything about another chat is left alone: the bot is public and
  * sits in other people's groups, where the portal must never answer, approve or decline.
  */
-export async function handleUpdate(db, now, token, u, { fetchImpl = fetch, base = 'https://team.gullylabs.xyz' } = {}) {
+export async function handleUpdate(db, now, token, u, { fetchImpl = fetch } = {}) {
   const call = botApi(token, fetchImpl)
   const g = group(db)
   const ours = (chat) => g.state === 'on' && !!chat && String(chat.id) === String(g.chat_id)
@@ -199,8 +193,6 @@ export async function handleUpdate(db, now, token, u, { fetchImpl = fetch, base 
   if (msg?.chat && typeof msg.text === 'string') {
     const m = /^\/([a-z]+)(?:@\w+)?(?:\s+(\S+))?\s*$/i.exec(msg.text.slice(0, 200))
     const cmd = m?.[1].toLowerCase()
-    if (m && msg.chat.type === 'private' && cmd === 'start' && m[2] === 'portal') return portalDoor(db, now, call, msg, base)
-    if (m && msg.chat.type === 'private' && MEMBER_COMMANDS.includes(cmd)) return memberCommand(db, now, call, msg, cmd, base)
     if (!m || !TEAM_COMMANDS.includes(cmd) || !['group', 'supergroup'].includes(msg.chat.type)) return { handled: false }
     if (cmd === 'teamgroup') {
       if (m[2] && /^[A-Za-z0-9]{8}$/.test(m[2])) await register(db, now, call, msg, m[2])
@@ -236,55 +228,9 @@ export async function handleUpdate(db, now, token, u, { fetchImpl = fetch, base 
   return { handled: false }
 }
 
-/* ------------------------------------------------- a member's own commands --- */
-
-const dueWords = (at) => (at ? `, due ${new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(at)} PT` : '')
-const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
-
-/** "/start portal" (APP_LINK): the button that opens the portal. For anyone: it says nothing about the team, and the portal itself signs people in. */
-async function portalDoor(db, now, call, msg, base) {
-  if (!msg.from?.id || msg.from.is_bot || String(msg.from.id) !== String(msg.chat.id)) return { handled: false }
-  const linked = !!activeByTg(db, msg.from.id)
-  const text = linked ? 'Your tasks, messages and pay are in the team portal.' : 'The Gully Labs team portal. Sign in once and this chat is linked to you. Not on the team yet? You can apply there.'
-  const r = await call('sendMessage', { chat_id: msg.chat.id, text, reply_markup: { inline_keyboard: [[{ text: 'Open the team portal', web_app: { url: `${base}/tg` } }]] } })
-  return { handled: r.ok }
-}
-
-/** /tasks, /proof, /points, /teamhelp in a private chat. Read only: proof itself is sent in the portal, where it is checked. */
-async function memberCommand(db, now, call, msg, cmd, base) {
-  if (!msg.from?.id || msg.from.is_bot || String(msg.from.id) !== String(msg.chat.id)) return { handled: false }
-  const me = activeByTg(db, msg.from.id)
-  if (!me) return { handled: false }
-  const page = (text, to) => ({ text, web_app: { url: `${base}/tg?to=${encodeURIComponent(to)}` } })
-  const say = (text, rows) => call('sendMessage', { chat_id: msg.chat.id, text: text.slice(0, 3500), disable_web_page_preview: true, reply_markup: { inline_keyboard: rows } })
-  const mine = listTasks(db, now, me).filter((t) => t.status === 'open' || t.status === 'rejected')
-  const free = listTasks(db, now, me, { scope: 'open' }).length
-  if (cmd === 'tasks') {
-    const lines = mine.slice(0, 6).map((t, i) => `${i + 1}. ${t.title}${t.status === 'rejected' ? ' (sent back: fix it and send again)' : dueWords(t.dueAt)}`)
-    const head = mine.length ? `You hold ${count(mine.length, 'task', 'tasks')}:` : 'You hold no task right now.'
-    const more = mine.length > 6 ? `\nand ${mine.length - 6} more.` : ''
-    await say(`${head}${lines.length ? `\n${lines.join('\n')}` : ''}${more}\n\n${free ? `${count(free, 'more is', 'more are')} open to take.` : 'Nothing else is open to take right now.'}`, [[page('Open my tasks', '/tasks')]])
-  } else if (cmd === 'proof') {
-    if (!mine.length) await say(`You hold no task that waits for proof.${free ? ` ${count(free, 'task is', 'tasks are')} open to take.` : ''}`, [[page('Open tasks', '/tasks')]])
-    else await say('Proof is sent in the portal: a link, a screenshot or a note, as the task says. Pick the task.', mine.slice(0, 4).map((t) => [page(t.title.slice(0, 48), `/tasks/${t.id}`)]))
-  } else if (cmd === 'points') {
-    const s = getSettings(db)
-    const b = balance(db, now, me.id)
-    const f = myPay(db, now, me)
-    const text = f?.plan && !f.ended
-      ? `You are paid by the week.\nEarned and not paid yet: $${((f.earnedCents + f.inRunCents) / 100).toFixed(2)}.${me.role === 'ambassador' ? ` You also have ${count(b.total, 'point', 'points')}, a record of your work.` : ''}`
-      : me.role !== 'ambassador'
-      ? 'Points are counted for ambassadors. Your own pay is on your Me page.'
-      : `You have ${count(b.total, 'point', 'points')}.${b.onHold ? ` ${b.onHold} of them wait ${b.holdDays} days before they can be paid.` : ''}\n${s.payouts_open === 1 && b.rate > 0 ? `Ready to pay today: ${count(b.available, 'point', 'points')}, $${(b.availableCents / 100).toFixed(2)}.` : 'Points have no cash value today.'}`
-    await say(text, [[page(me.role === 'ambassador' ? 'Open Points' : 'Open Me', me.role === 'ambassador' ? '/points' : '/me')]])
-  } else {
-    await say('What you can ask here:\n/tasks  the tasks you hold, and how many are open\n/proof  send proof for a task\n/points  your points\n\nIn the team group: /today and /portal.', [[page('Open the team portal', '/')]])
-  }
-  audit(db, now, me.id, 'tg.command', cmd)
-  return { handled: true }
-}
-
 /* -------------------------------------------- new tasks and approvals, in the group --- */
+
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
 const cur = (db, key, init) => {
   const r = one(db, 'select value from alert_cursors where key = ?', key)
