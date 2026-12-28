@@ -103,6 +103,8 @@ export const FOOTER_COLUMNS: FooterColumnDef[] = [
     links: [
       { label: 'X', href: 'https://x.com/Gully_Labs', icon: 'arrow-up-right' },
       { label: 'Telegram', href: 'https://t.me/GullyLabsNews', icon: 'send' },
+      { label: 'Telegram chat', href: 'https://t.me/GullyLabsChat', icon: 'message-circle' },
+      { label: 'Discord', href: 'https://discord.gg/nN5ZBJpZVm', icon: 'users' },
       { label: 'GitHub', href: 'https://github.com/gully-labs', icon: 'box' },
     ],
   },

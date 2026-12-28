@@ -1,7 +1,7 @@
 {
  "$comment": "Vendored from gully-ops origin/main stack/registry/products.json by scripts/sync-registry-products.mjs (ids, names, status, site and docs hosts, renames, old names, chain states). scripts/test-corporate.mjs compares server/data/labs-products.json against it.",
  "source": "gully-ops origin/main:stack/registry/products.json",
- "sha256": "796fb9d3a8407147ea7fcb94ddc7c86ef02aa3aba902c82a21b01c3010c9deec",
+ "sha256": "5151e9deba9ea47b08acdc1ab28a3b153035bfd15d95baac5e59f9a84f6f94e6",
  "oldNames": {
   "Gully ID": "Oriden",
   "Gully Pay": "Tendra",
@@ -108,7 +108,10 @@
    "links": {
     "app": "https://app.gullylabs.xyz",
     "developer": "https://docs.gullylabs.xyz",
-    "x": "https://x.com/Gully_Labs"
+    "x": "https://x.com/Gully_Labs",
+    "telegram": "https://t.me/GullyLabsNews",
+    "telegramGroup": "https://t.me/GullyLabsChat",
+    "discord": "https://discord.gg/nN5ZBJpZVm"
    },
    "npm": true,
    "packages": [
@@ -843,7 +846,7 @@
     "x": "https://x.com/RouterHouse",
     "telegram": "https://t.me/Router_House",
     "bot": "https://t.me/routerhousebot",
-    "telegramGroup": "https://t.me/RouterHouseChat",
+    "telegramGroup": "https://t.me/GullyLabsChat",
     "discord": "https://discord.gg/nN5ZBJpZVm",
     "github": "https://github.com/routerhouse",
     "blog": "https://blog.routerhouse.xyz/",
@@ -865,37 +868,37 @@
    "packages": [
     {
      "name": "@routerhouse/sdk",
-     "version": "0.4.4",
+     "version": "0.4.5",
      "source": "https://github.com/routerhouse/routerhouse-sdk"
     },
     {
      "name": "@routerhouse/mcp",
-     "version": "0.4.4",
+     "version": "0.4.5",
      "source": "https://github.com/routerhouse/routerhouse-sdk"
     },
     {
      "name": "@routerhouse/react",
-     "version": "0.4.4",
+     "version": "0.4.5",
      "source": "https://github.com/routerhouse/routerhouse-sdk"
     },
     {
      "name": "@routerhouse/widget",
-     "version": "0.4.4",
+     "version": "0.4.5",
      "source": "https://github.com/routerhouse/routerhouse-sdk"
     },
     {
      "name": "@routerhouse/react-native",
-     "version": "0.4.4",
+     "version": "0.4.5",
      "source": "https://github.com/routerhouse/routerhouse-sdk"
     },
     {
      "name": "routerhouse",
-     "version": "0.4.4",
+     "version": "0.4.5",
      "source": "https://github.com/routerhouse/routerhouse-sdk"
     },
     {
      "name": "create-routerhouse",
-     "version": "0.4.4",
+     "version": "0.4.5",
      "source": "https://github.com/routerhouse/routerhouse-sdk"
     },
     {
