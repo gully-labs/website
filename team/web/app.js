@@ -931,18 +931,18 @@ function groupOwner(d) {
       ${rights}
       ${o.needs.length ? '<p class="hint">To change: in the group tap its name, then <b>Edit</b>, <b>Administrators</b>, <b>Gully Labs</b>, and switch these on.</p>' : ''}
       <div class="row"><button type="button" class="btn pri" data-tggsetup>${ic('settings')}${o.welcomed ? 'Set up again' : 'Set up the group'}</button><button type="button" class="btn" data-tggre>${ic('refresh-cw')}Check again</button></div>
-      <p class="hint">Sets the name to Gully Labs Team, the description, the kit picture, what members can do, and pins one Start here card. Then it checks that the group is private, old messages are hidden and topics are off.</p>
+      <p class="hint">Sets the name, text, picture and rules, and pins the Start here card. Then checks: private, old messages hidden, topics off.</p>
       <div id="tgg-steps"></div>
     </section>
     <section class="card stack" aria-labelledby="tgp-h"><h2 id="tgp-h">${ic('users')}People<span class="chip sp">${o.count == null ? 'Count not read' : `${o.count} in the group`}</span></h2>
       <p>${o.linkedIn} of ${o.team} on the team are in. ${o.teamLinked} have linked Telegram.</p>
       <h3 class="sub">${ic('user')}In the group, not on the team</h3>${ppl}
-      <p class="hint">Telegram gives a bot no member list. It knows admins, and people who join or leave from now on. Nobody here is taken out by the bot.</p>
+      <p class="hint">The bot knows admins, and people who join or leave from now on. It takes nobody on this list out.</p>
     </section>
     ${groupRoster(o.roster)}
     <section class="card stack" aria-labelledby="tga-h"><h2 id="tga-h">${ic('megaphone')}Posts in the group</h2>
       <label class="switch"><input type="checkbox" data-tggnews ${o.announce ? 'checked' : ''}><span>Let the bot post in the group</span></label>
-      <p class="hint">New tasks, announcements for everyone, "pay run sent" on Mondays and one reminder a week. No names or amounts. Quiet from 9 PM to 8 AM Pacific.</p>
+      <p class="hint">New tasks, announcements, "pay run sent" and one weekly reminder. No names or amounts. Quiet 9 PM to 8 AM Pacific.</p>
       ${o.posts.length ? `<div class="list">${o.posts.map((p) => `<div class="item"><span class="ic ${p.sent ? 'ok' : ''}">${ic(p.sent ? 'check' : p.error ? 'circle-alert' : 'clock')}</span><span><span class="t">${esc(p.text)}</span><span class="s">${p.sent ? `Sent ${ago(p.at)}` : p.error ? esc(p.error) : 'Waits until 8 AM Pacific, or the next minute'}</span></span></div>`).join('')}</div>` : ''}
       <div class="row"><button type="button" class="btn danger" data-tggforget>${ic('x')}Use another group</button></div>
     </section>`
