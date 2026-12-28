@@ -190,8 +190,8 @@ export function settleLogs(db, now, payer, transfers, times) {
       if (lc(t.from) !== lc(payer)) continue
       if (one(db, 'select 1 from chain_transfers where tx_hash = ? and log_index = ?', t.txHash, t.logIndex)) continue
       const late = () =>
-        one(db, "select p.id, p.batch_id, p.member_id, p.cents from payouts p join batches b on b.id = p.batch_id where b.payer_kind = 'eoa' and lower(b.safe) = ? and p.status = 'cancelled' and p.basis = ? and lower(p.wallet) = ? and p.units = ? and coalesce(b.from_block, 0) <= ? and not exists (select 1 from payouts q where q.member_id = p.member_id and q.basis = p.basis and q.status = 'paid' and q.to_day >= p.from_day) order by b.id desc, p.id desc limit 1", lc(payer), fixed.BASIS, lc(t.to), String(t.units), t.block)
-      const line = one(db, "select p.id, p.batch_id, p.member_id, p.cents from payouts p join batches b on b.id = p.batch_id where b.payer_kind = 'eoa' and lower(b.safe) = ? and p.status = 'ready' and p.basis = ? and lower(p.wallet) = ? and p.units = ? and coalesce(b.from_block, 0) <= ? order by b.id, p.id limit 1", lc(payer), fixed.BASIS, lc(t.to), String(t.units), t.block) ?? late()
+        one(db, "select p.id, p.batch_id, p.member_id, p.cents from payouts p join batches b on b.id = p.batch_id where b.payer_kind = 'eoa' and lower(b.safe) = ? and p.status = 'cancelled' and p.basis in (?, ?) and lower(p.wallet) = ? and p.units = ? and coalesce(b.from_block, 0) <= ? and not exists (select 1 from payouts q where q.member_id = p.member_id and q.basis = p.basis and q.status = 'paid' and q.to_day >= p.from_day) and not exists (select 1 from ref_reward_lines l join ref_reward_lines k on k.reward_id = l.reward_id join payouts q on q.id = k.payout_id where l.payout_id = p.id and q.status = 'paid') order by b.id desc, p.id desc limit 1", lc(payer), ...fixed.LINES, lc(t.to), String(t.units), t.block)
+      const line = one(db, "select p.id, p.batch_id, p.member_id, p.cents from payouts p join batches b on b.id = p.batch_id where b.payer_kind = 'eoa' and lower(b.safe) = ? and p.status = 'ready' and p.basis in (?, ?) and lower(p.wallet) = ? and p.units = ? and coalesce(b.from_block, 0) <= ? order by b.id, p.id limit 1", lc(payer), ...fixed.LINES, lc(t.to), String(t.units), t.block) ?? late()
       if (!line) continue
       const ts = times.get(t.block) ?? now
       run(db, 'insert into chain_transfers (tx_hash, log_index, block, ts, from_addr, to_addr, units, payout_id) values (?,?,?,?,?,?,?,?)', t.txHash, t.logIndex, t.block, ts, lc(payer), lc(t.to), String(t.units), line.id)
@@ -317,7 +317,7 @@ export async function ask(db, now, actor, batchId, R) {
   return {
     round: { id: round, step, token },
     tx: { from: payer, to: step === 'approve' ? BASE_USDC : DISPERSE, data, value: '0x0', chainId: '0x' + BASE_CHAIN_ID.toString(16) },
-    review: { ...review, step, totalCents: centsOf(total), lines: lines.length, payer, contract: DISPERSE, people: lines.map((l) => ({ member: l.member_name, cents: l.cents, wallet: l.wallet })) },
+    review: { ...review, step, totalCents: centsOf(total), lines: lines.length, persons: new Set(lines.map((l) => l.member_id)).size, payer, contract: DISPERSE, people: lines.map((l) => ({ member: l.member_name, cents: l.cents, wallet: l.wallet })) },
     paidIds,
   }
 }
@@ -422,7 +422,7 @@ export async function release(db, now, actor, roundId, R) {
 
 /* ----------------------------------------------------------------- view --- */
 
-const lineView = (p) => ({ id: p.id, memberId: p.member_id, member: p.member_name, role: p.member_role, cents: p.cents, days: p.days, fromDay: p.from_day, toDay: p.to_day, wallet: p.wallet, walletChangedAt: p.wallet_changed_at ?? null, status: p.status, txHash: p.tx_hash ?? null, paidAt: p.paid_at ?? null })
+const lineView = (p) => ({ id: p.id, basis: p.basis, memberId: p.member_id, member: p.member_name, role: p.member_role, cents: p.cents, days: p.days, fromDay: p.from_day, toDay: p.to_day, wallet: p.wallet, walletChangedAt: p.wallet_changed_at ?? null, status: p.status, txHash: p.tx_hash ?? null, paidAt: p.paid_at ?? null })
 export function runView(db, id) {
   const b = one(db, "select * from batches where id = ? and payer_kind = 'eoa'", Number(id))
   if (!b) return null
@@ -434,8 +434,9 @@ export function runView(db, id) {
   if (open) {
     // live: who is not in this run now, and why (someone who became payable after it was built waits for Monday too)
     const e = fixed.expected(db, b.cut_day, { ignoreBatch: b.id })
-    const inRun = new Set(lines.map((l) => l.memberId))
-    rolled = [...e.rolled, ...e.lines.filter((l) => !inRun.has(l.memberId)).map((l) => ({ memberId: l.memberId, member: l.member, role: l.role, cents: l.cents, reason: rows.some((p) => p.member_id === l.memberId && p.status === 'cancelled') ? 'Left out of this run. It rolls to next Monday.' : 'Became payable after this run was built. It rolls to next Monday.' }))]
+    const keyOf = (l) => `${l.memberId}:${l.basis}`
+    const inRun = new Set(lines.map(keyOf))
+    rolled = [...e.rolled, ...e.lines.filter((l) => !inRun.has(keyOf(l))).map((l) => ({ memberId: l.memberId, member: l.member, role: l.role, basis: l.basis, cents: l.cents, reason: rows.some((p) => p.member_id === l.memberId && p.basis === l.basis && p.status === 'cancelled') ? 'Left out of this run. It rolls to next Monday.' : 'Became payable after this run was built. It rolls to next Monday.' }))]
     check = fixed.verifyRun(db, b.id)
   }
   const paidCents = lines.filter((l) => l.status === 'paid').reduce((a, l) => a + l.cents, 0)
