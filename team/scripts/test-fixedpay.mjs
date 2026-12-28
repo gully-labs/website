@@ -611,6 +611,7 @@ test('states: rejected, reverted, sped up, cancelled in the wallet, never seen; 
   x.base.advance(3)
   await payrun.check(x.db, T1 + MIN, x.R)
   const sx = await x.step(idx, T1 + 2 * MIN, { mine: false })
+  assert.equal((await payrun.check(x.db, T1 + 2 * MIN + 3000, x.R)).round.state, 'waiting') // the page reads Base every few seconds
   x.base.replace(sx.hash, null)
   x.base.advance(3)
   await payrun.check(x.db, T1 + 3 * MIN, x.R)

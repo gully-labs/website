@@ -184,6 +184,8 @@ export function fakeBase({ block = 40_000_000, time = Date.parse('2027-01-04T08:
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf('--port')
   const port = i > 0 ? Number(process.argv[i + 1]) : 8796
+  const h = process.argv.indexOf('--host') // the pay journey's browser runs in another container of the test network
+  const host = h > 0 ? process.argv[h + 1] : '127.0.0.1'
   // the clock of the fake chain follows the real one, so block times are "now" for the server under test
   const base = fakeBase({ time: Date.now() })
   const big = (o) => JSON.parse(JSON.stringify(o, (_k, v) => (typeof v === 'bigint' ? v.toString() : v)))
@@ -207,5 +209,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const r = await base.fetch('', { body: b })
       res.end(await r.text())
     })
-    .listen(port, '127.0.0.1', () => console.log(`fake base on 127.0.0.1:${port}`))
+    .listen(port, host, () => console.log(`fake base on ${host}:${port}`))
 }

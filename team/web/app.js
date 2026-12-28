@@ -4,6 +4,7 @@ import { ICONS, createElement } from '/vendor/lucide.js'
 import uPlot from '/vendor/uplot/uPlot.esm.js'
 import { toast, cheer, lit, mark3d, gi } from '/kit.js'
 import * as chat from '/chat.js'
+import * as payui from '/pay.js'
 import { ICONS as BRANDS } from '/vendor/signin-icons/signin-icons.js'
 
 /* ------------------------------------------------------------------ basics */
@@ -830,6 +831,7 @@ async function pageHome() {
   return `${head('Today', `${home.tasks.overdue ? `${home.tasks.overdue} overdue. ` : ''}Times are Pacific.`, state.areas.manage ? `<button class="btn" data-newtask>${ic('plus')}New task</button>` : '')}
   ${chat.homeStrip(home.news)}
   ${nextUp(todo[0], home)}
+  ${home.fixed ? `<div style="margin-bottom:12px">${payui.mineCard(home.fixed)}</div>` : ''}
   ${groupStrip(tgg)}
   ${dayCard(home)}
   ${started(home.started)}
@@ -1675,7 +1677,7 @@ async function pagePay() {
   const T = d.totals
   const rows = people.map((p) => `<div class="item"><span class="ic">${avatar(p.name)}</span><span><span class="t">${esc(p.name)} <span class="muted">${ROLE[p.role]}</span></span><span class="s">${planLine(p.plan)}${p.plan.holdDays ? `, ${p.plan.holdDays} hold days` : ''}</span></span>${p.wallet ? chip('verified', 'Wallet') : `<span class="chip warn">${ic('wallet')}No wallet</span>`}</div>`)
   const series = ['daily', 'weekly', 'monthly'].map((k) => [k, T[k] / 100])
-  return `${head('Pay settings', 'Who is paid, when, how much and in what. Payouts still go as Safe files you sign.')}
+  return `${head('Pay settings', 'Other pay plans, paid through the Marketing Safe. Weekly pay is on each person\'s page.')}
   <div class="grid kpis">${tile('calendar', 'Monthly salaries', T.monthly / 100, 'Each month', null, 'money', 'usd')}${tile('calendar', 'Weekly salaries', T.weekly / 100, 'Each week', null, 'money', 'usd')}${tile('circle-check', 'Per task', T.perTaskPeople, `${T.perTaskPeople === 1 ? 'person' : 'people'} paid per approved task`)}${tile('coins', 'On points', T.pointsPeople, `At $${d.settings.rate} a point unless set`)}</div>
   <div class="grid split"><div class="card pstep" id="pstep" data-live>${payStepBody()}</div>
   <div class="stack"><div class="card"><h2>${ic('users')}Plans now</h2>${rows.length ? `<div class="list">${rows.slice(0, 12).join('')}${rows.length > 12 ? `<div data-rest hidden class="list">${rows.slice(12).join('')}</div>` : ''}</div>${moreBtn(rows.length)}` : empty('Nobody on the team yet. Invite people on People.')}</div>
@@ -1774,13 +1776,13 @@ const SOON_WHY = 'Payouts open once the marketing Safe is live on Base and couns
 const priceUsd = (e8) => `$${(Number(e8) / 1e8).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const sendAmount = (l) => (!l.symbol || l.symbol === 'USDC' ? `<span class="mono">${usd(l.cents)}</span> <span class="muted">USDC</span>` : `<span class="mono">${esc(l.amount)}</span> ${esc(l.symbol)}<small class="muted" style="display:block;white-space:nowrap">${priceUsd(l.priceE8)} a coin, ${esc(l.priceSource)}, ${fmtTime(l.priceAt)}</small>`)
 const txLink = (h) => (h ? `<a class="mono" href="https://basescan.org/tx/${esc(h)}" target="_blank" rel="noopener noreferrer">${short(h)}${ic('external-link')}</a>` : '')
-const payRows = (list) => list.map((r) => `<tr><td>${esc(r.month ?? '')}</td><td>${r.kind === 'fixed' ? 'Monthly pay' : `${r.points} points`}</td><td class="num">${usd(r.cents)}${r.symbol && r.symbol !== 'USDC' ? `<small class="muted" style="display:block">${esc(r.amount)} ${esc(r.symbol)}</small>` : ''}</td><td>${chip(r.status === 'ready' ? 'sent' : r.status, r.status === 'ready' ? 'In this month’s run' : undefined)}</td><td>${txLink(r.txHash)}</td></tr>`)
-const payTable = (rows) => (rows.length ? `<div class="scroll"><table><thead><tr><th>Month</th><th>For</th><th class="num">Amount</th><th>Status</th><th>Transaction</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('No payouts yet. Paid lines show here with their Base transaction.'))
-const walletChip = (w) => (!w.wallet ? `<span class="chip warn">${ic('wallet')}No payout wallet</span>` : w.coolingOff ? `<span class="chip warn">${ic('clock')}Payable from ${fmtTime(w.payableFrom)}</span>` : `<span class="chip good">${ic('badge-check')}Signed, ${short(w.wallet)}</span>`)
+const payRows = (list) => list.map((r) => `<tr><td>${r.basis === 'weekly_fixed' ? `${fmtDay(xOf(r.fromDay) * 1000)} to ${fmtDay(xOf(r.toDay) * 1000)}` : esc(r.month ?? '')}</td><td>${r.basis === 'weekly_fixed' ? `Weekly pay, ${r.days} ${r.days === 1 ? 'day' : 'days'}` : r.kind === 'fixed' ? 'Monthly pay' : `${r.points} points`}</td><td class="num">${usd(r.cents)}${r.symbol && r.symbol !== 'USDC' ? `<small class="muted" style="display:block">${esc(r.amount)} ${esc(r.symbol)}</small>` : ''}</td><td>${chip(r.status === 'ready' ? 'sent' : r.status, r.status === 'ready' ? (r.basis === 'weekly_fixed' ? 'In the Monday run' : 'In this month’s run') : undefined)}</td><td>${txLink(r.txHash)}</td></tr>`)
+const payTable = (rows) => (rows.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>For</th><th class="num">Amount</th><th>Status</th><th>Transaction</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('No payouts yet. Paid lines show here with their Base transaction.'))
+const walletChip = (w) => (!w.wallet ? `<span class="chip warn">${ic('wallet')}No payout wallet</span>` : `<span class="chip good">${ic('badge-check')}Signed, ${short(w.wallet)}</span>`)
 // Payout wallet card (Command Center wallet-card anatomy): Base mark and name, the address, its proof state, one action.
 function walletCard(w, { id = '' } = {}) {
-  const state = !w.wallet ? ['No wallet yet', 'warn', 'wallet'] : w.coolingOff ? [`Payable from ${fmtDay(w.payableFrom)}`, 'warn', 'clock'] : ['Signed by you', 'good', 'badge-check']
-  return `<section class="card wcard" ${id ? `id="${id}"` : ''} aria-labelledby="wc-h"><div class="wc-h"><img src="/brand/marks/chain-base.svg" alt="" width="20" height="20" class="pmark"><h2 id="wc-h">Payout wallet</h2>${tip('Signing a message is free and moves nothing. A new wallet is paid 48 hours after the change, and you get an email. Nobody from Gully Labs will ever ask for your recovery phrase.', 'About the wallet proof')}<span class="chip ${state[1]} sp">${ic(state[2])}${state[0]}</span></div>
+  const state = !w.wallet ? ['No wallet yet', 'warn', 'wallet'] : ['Signed by you', 'good', 'badge-check']
+  return `<section class="card wcard" ${id ? `id="${id}"` : ''} aria-labelledby="wc-h"><div class="wc-h"><img src="/brand/marks/chain-base.svg" alt="" width="20" height="20" class="pmark"><h2 id="wc-h">Payout wallet</h2>${tip('Signing a message is free and moves nothing. A new wallet is used from the next payday, and you and the owner are told at once. Nobody from Gully Labs will ever ask for your recovery phrase.', 'About the wallet proof')}<span class="chip ${state[1]} sp">${ic(state[2])}${state[0]}</span></div>
   ${w.wallet ? `<div class="copy addr"><code title="${esc(w.wallet)}">${esc(w.wallet)}</code>${copyBtn(w.wallet)}</div>` : `<p class="wc-none">USDC on Base goes to a wallet you prove is yours. One free signature, no transaction.</p>`}
   <div class="row wc-a"><button class="btn ${w.wallet ? '' : 'pri'}" data-wconnect>${ic('wallet')}${w.wallet ? 'Change wallet' : 'Add wallet'}</button><button class="btn ghost" data-wmanual>${ic('pencil')}Sign by hand</button></div></section>`
 }
@@ -1817,18 +1819,19 @@ async function pagePoints() {
   const readyPct = both > 0 ? Math.round((b.available / both) * 100) : 0
   const monthName = new Intl.DateTimeFormat('en-US', { timeZone: LA, month: 'long' }).format(Date.now())
     const expSub = !rateSet ? 'Points keep counting until the owner sets a rate' : !b.available ? 'No ready points yet' : b.expectedCents < b.minPayoutCents ? `Under the ${usd(b.minPayoutCents)} minimum, so it waits` : `${b.available.toLocaleString('en-US')} ready points at $${b.rate} each${b.capMonthCents && b.availableCents > b.capMonthCents ? ', at the monthly cap' : ''}`
-  const status = sw.open ? ['Payouts are open', `Ready points go into the ${monthName} run.`, chip('active', 'Open')] : [`${sw.steps.length - done} ${sw.steps.length - done === 1 ? 'step' : 'steps'} before payouts open`, 'Your points keep counting meanwhile.', '']
+  const status = b.fixedPlan ? ['You are on weekly pay', 'Points are a record of your work. They do not change your pay.', chip('active', 'Weekly')] : !rateSet ? ['Points have no cash value today', 'They keep counting as a record of your work.', ''] : sw.open ? ['Payouts are open', `Ready points go into the ${monthName} run.`, chip('active', 'Open')] : [`${sw.steps.length - done} ${sw.steps.length - done === 1 ? 'step' : 'steps'} before payouts open`, 'Your points keep counting meanwhile.', '']
   const steps = sw.steps.map((x) => `<li class="${x.ok ? 'ok' : ''}">${ic(x.ok ? 'check' : 'clock')}<span>${esc(x.label)}${x.key === 'base' && !x.read ? ' <span class="muted">(not read yet)</span>' : ''}</span></li>`).join('')
   const pays = payRows(mine.payouts)
-  return `${head('Points and pay', `Points turn into USDC on Base once a month. ${b.holdDays} days on hold first.`)}${howto('points')}
-  <div class="grid kpis">
+  return `${head('Points and pay', b.fixedPlan ? 'Your weekly pay, and the points your work earned.' : `Points can turn into USDC on Base once the owner sets a rate. ${b.holdDays} days on hold first.`)}${b.fixedPlan ? '' : howto('points')}
+  ${mine.fixed ? `<div style="margin-bottom:12px">${payui.mineCard(mine.fixed, { full: true })}</div>` : ''}
+  <div class="grid ${b.fixedPlan ? 'g2 ' : ''}kpis">
     ${tile('coins', 'Points', b.total, week ? `+${week} in the last 7 days` : 'None in the last 7 days', d14)}
     <div class="card tile kpi split-t" data-live><span class="k">${ic('clock')}<span class="kl">Ready and on hold</span></span>
       <div class="sbar" role="img" aria-label="${b.available} ready, ${b.onHold} on hold">${both ? `<i class="r" style="--w:${readyPct}%"></i><i class="h" style="--w:${100 - readyPct}%"></i>` : ''}</div>
       <span class="sbar-l"><span><i class="dot r"></i>Ready <b class="mono">${b.available.toLocaleString('en-US')}</b></span><span><i class="dot h"></i>On hold <b class="mono">${b.onHold.toLocaleString('en-US')}</b></span></span>
       <small>${next ? `Next ${next.points} ready ${fmtDay(next.at)}` : 'Nothing on hold'}</small></div>
-    <div class="card tile kpi money" data-live><span class="k">${ic('wallet')}<span class="kl">Next payout</span></span><span class="kpi-m"><b class="big mono" ${rateSet ? `data-count="${b.expectedCents / 100}" data-fmt="usd"` : ''}>${rateSet ? usd(b.expectedCents) : 'Rate not set'}</b></span>
-      ${rateSet && b.minPayoutCents ? `<div class="sbar" role="img" aria-label="${usd(b.expectedCents)} of the ${usd(b.minPayoutCents)} minimum"><i class="${b.expectedCents >= b.minPayoutCents ? 'r' : 'h'}" style="--w:${Math.min(100, Math.round((b.expectedCents / b.minPayoutCents) * 100))}%"></i></div>` : ''}<small>${expSub}</small></div>
+    ${b.fixedPlan ? '' : `<div class="card tile kpi money" data-live><span class="k">${ic('wallet')}<span class="kl">Paid for points</span></span><span class="kpi-m"><b class="big mono" ${rateSet ? `data-count="${b.expectedCents / 100}" data-fmt="usd"` : ''}>${rateSet ? usd(b.expectedCents) : 'Rate not set'}</b></span>
+      ${rateSet && b.minPayoutCents ? `<div class="sbar" role="img" aria-label="${usd(b.expectedCents)} of the ${usd(b.minPayoutCents)} minimum"><i class="${b.expectedCents >= b.minPayoutCents ? 'r' : 'h'}" style="--w:${Math.min(100, Math.round((b.expectedCents / b.minPayoutCents) * 100))}%"></i></div>` : ''}<small>${expSub}</small></div>`}
   </div>
   <div class="pp">
     <div class="side">
@@ -1863,9 +1866,9 @@ async function pageMe() {
   return `${head(esc(whoName()), `${ROLE[m.role]}${m.email && whoName() !== m.email ? `. ${esc(m.email)}` : ''}`)}
   <div class="grid split"><div class="stack">
     ${walletCard(w, { id: 'wallet' })}
-
-    ${emp ? `<div class="grid g2 kpis">${tile('coins', 'Monthly pay', m.payCentsMonth ? m.payCentsMonth / 100 : 'Not set', m.payCentsMonth ? 'USDC on Base, in the monthly run' : 'The owner sets your monthly amount', null, 'money', 'usd')}${tile('wallet', 'Paid to you', w.payouts.filter((x) => x.status === 'paid').reduce((a, x) => a + x.cents, 0) / 100, w.payoutsOpen ? 'All time, read from Base' : 'Payouts open soon', null, 'money', 'usd')}</div>` : ''}
-    <div class="card"><h2>${ic('receipt')}Paid to you</h2>${chart('c-mepaid', 'USDC paid, last 6 months', months6(w.payouts), { unit: 'usd', x: 'month', height: 96, emptyLine: w.payoutsOpen ? 'Nothing paid yet. Each payout shows here with its Base transaction.' : 'Nothing paid yet. Payouts open soon.' })}${w.payouts.length ? payTable(payRows(w.payouts)) : ''}</div>
+    ${payui.mineCard(w.fixed, { full: true })}
+    ${emp && !w.fixed ? `<div class="grid g2 kpis">${tile('coins', 'Monthly pay', m.payCentsMonth ? m.payCentsMonth / 100 : 'Not set', m.payCentsMonth ? 'USDC on Base, in the monthly run' : 'The owner sets your monthly amount', null, 'money', 'usd')}${tile('wallet', 'Paid to you', w.payouts.filter((x) => x.status === 'paid').reduce((a, x) => a + x.cents, 0) / 100, w.payoutsOpen ? 'All time, read from Base' : 'Payouts open soon', null, 'money', 'usd')}</div>` : ''}
+    <div class="card"><h2>${ic('receipt')}Paid to you</h2>${chart('c-mepaid', 'USDC paid, last 6 months', months6(w.payouts), { unit: 'usd', x: 'month', height: 96, emptyLine: 'Nothing paid yet. Each payout shows here with its Base transaction.' })}${w.payouts.length ? payTable(payRows(w.payouts)) : ''}</div>
     <div class="card"><h2>${ic('shield-check')}Wallet history</h2>${hist.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>Wallet</th><th></th><th>Proof</th></tr></thead>${body12(hist)}</table></div>${moreBtn(hist.length)}` : empty('No wallet signed yet.')}</div>
   </div><div class="stack">
 <section class="card" id="xhandle"><div class="wc-h"><img src="/brand/marks/x-white.png" alt="" width="20" height="20" class="pmark on-dark"><img src="/brand/marks/x-black.png" alt="" width="20" height="20" class="pmark on-light"><h2>Your X handle</h2>${tip('Only posts from this handle count for your X tasks. One handle per person; it cannot change while a post is held.', 'About the X handle')}${m.xHandle ? `<span class="chip good sp">${ic('check')}@${esc(m.xHandle)}</span>` : `<span class="chip warn sp">${ic('circle-alert')}Not linked</span>`}</div><div class="row xh"><label class="f grow">Handle<input name="xhandle" value="${esc(m.xHandle ?? '')}" placeholder="@yourname" autocomplete="off" spellcheck="false"></label><button class="btn" data-xsave>${ic('check')}Save</button></div></section>
@@ -1881,7 +1884,7 @@ async function signWallet(address, signer) {
   if (!signature) return null
   return api('/api/wallet', { nonce: ch.nonce, signature })
 }
-const walletDone = (o) => `Wallet saved. It can be paid from ${fmtTime(o.payableFrom)}.${o.mailed ? ' We emailed you about the change.' : ''}`
+const walletDone = (o) => `Wallet saved. The next payday pays ${short(o.wallet)}.${o.mailed ? ' We emailed you about the change.' : ''}`
 document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-wconnect]')) {
     const eth = window.ethereum
@@ -1926,17 +1929,6 @@ const RUN = { ready: ['Ready to sign', 'acc', 'pencil'], partial: ['Part paid', 
 const runChip = (s) => `<span class="chip ${RUN[s]?.[1] ?? ''}">${ic(RUN[s]?.[2] ?? 'info')}${RUN[s]?.[0] ?? esc(s)}</span>`
 const checkRow = (ok, label, sub) => `<div class="item"><span class="ic ${ok ? 'ok' : ''}">${ic(ok ? 'check' : 'clock')}</span><span><span class="t">${label}</span>${sub ? `<span class="s">${sub}</span>` : ''}</span>${ok ? chip('done', 'Done') : chip('requested', 'Waiting')}</div>`
 // The switch's four conditions, as a ring that fills as each one is met (animated from empty on first draw).
-const switchItems = (st) => {
-  const b = st.base
-  const safeOk = !!(b?.verified ?? (b?.code && b?.owners > 0))
-  const safeSub = !b ? 'Waits for the Marketing Safe' : b.ok === false ? `Base did not answer, checked ${ago(b.at ?? Date.now())}. It retries every minute.` : safeOk ? `${b.owners} owner${b.owners === 1 ? '' : 's'}, ${b.threshold} to sign${b.ownedByMaster ? ', owned by the Master Safe' : ''}` : b.code ? 'Not owned by the Master Safe' : 'No Safe at that address on Base yet'
-  return [
-    [!!st.safe, 'Marketing Safe confirmed', st.safe ? `<code class="mono">${short(st.safe)}</code>` : st.registrySafe ? 'One click on the Marketing Safe card' : 'Waits for the registry entry'],
-    [safeOk, 'Safe found on Base', safeSub],
-    [!!st.counselSigned, 'Counsel signed the ambassador terms', st.counselSigned ? 'Recorded' : 'Not yet'],
-    [st.rateUsdPerPoint > 0 && st.capPersonMonthUsd > 0, 'Points rate and monthly cap set', st.rateUsdPerPoint > 0 ? `$${st.rateUsdPerPoint} a point, $${st.capPersonMonthUsd} a person a month` : 'Set them under Points and limits'],
-  ]
-}
 const ring = (done, of) => {
   const c = 2 * Math.PI * 22
   return `<svg class="ring${`${done}/${of}`.length > 4 ? ' long' : ''}" viewBox="0 0 56 56" width="56" height="56" role="img" aria-label="${done} of ${of} done"><circle cx="28" cy="28" r="22" class="rt"/><circle cx="28" cy="28" r="22" class="rv" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${c.toFixed(2)}" data-off="${(c * (1 - (of ? done / of : 0))).toFixed(2)}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle">${done}/${of}</text></svg>`
@@ -1944,18 +1936,13 @@ const ring = (done, of) => {
 // draw rings from empty to their value once they are on the page
 const fillRings = () => requestAnimationFrame(() => requestAnimationFrame(() => $$('.ring .rv[data-off]').forEach((c) => c.setAttribute('stroke-dashoffset', c.dataset.off))))
 new MutationObserver(() => $('.ring .rv[data-off]') && fillRings()).observe(document.documentElement, { childList: true, subtree: true })
-function switchCard(st, { counsel = false } = {}) {
-  const items = switchItems(st)
-  const done = items.filter(([ok]) => ok).length
-  return `<div class="card stack sw" id="switch"><div class="sw-head">${ring(done, items.length)}<div class="grow"><h2>${ic('lock')}Payout switch</h2><p class="hint">${st.open ? 'Payouts are open.' : done === items.length ? 'Everything is in place. You can open payouts.' : `${items.length - done} left before payouts can open.`}</p></div>${st.open ? chip('active', 'Open') : chip('requested', 'Closed')}</div>
-  <div class="list checks">${items.map(([ok, label, sub]) => checkRow(ok, label, sub)).join('')}</div>
-  ${counsel ? `<label class="f inline">Counsel sign-off<select data-counsel><option value="0" ${st.counselSigned ? '' : 'selected'}>Not yet</option><option value="1" ${st.counselSigned ? 'selected' : ''}>Signed</option></select></label>` : ''}
-  <div class="row"><button class="btn ${st.open ? 'danger' : 'pri'}" data-popen="${st.open ? 0 : 1}" ${!st.open && done < items.length ? 'disabled' : ''}>${ic(st.open ? 'x' : 'check')}${st.open ? 'Close payouts' : 'Open payouts'}</button><span class="hint">The Safe needs no funds to open. Each run says how much USDC to add.</span></div></div>`
-}
 // paid USDC per month for the last 6 months, from the runs (a run's paid amount sits on its month)
 const runsSeries = (runs) => Array.from({ length: 6 }, (_, i) => { const d = new Date(); d.setUTCDate(15); d.setUTCMonth(d.getUTCMonth() - (5 - i)); return d.toISOString().slice(0, 7) }).map((m) => [m, runs.filter((r) => r.month === m).reduce((a, r) => a + r.paidCents, 0) / 100])
+const payTabs = () => tabs([['/payouts', 'Monday run', 'wallet'], ['/payouts/safe', 'Marketing Safe', 'layers']])
+// /payouts is the Monday run from the owner's own wallet (pay.js). The runs signed in the Marketing Safe keep their page.
 async function pagePayouts(sub) {
-  if (sub) return pageRun(Number(sub))
+  if (!sub) return payui.pageRun()
+  if (sub !== 'safe') return payui.pageRun(sub).catch((e) => (e.status === 404 ? pageRun(Number(sub)) : Promise.reject(e)))
   const month = new URLSearchParams(location.search).get('month') || laMonthNow()
   const [{ runs }, st] = await Promise.all([api('/api/runs'), api('/api/payouts/state')])
   let pv = null
@@ -1968,15 +1955,15 @@ async function pagePayouts(sub) {
   const heldRows = (pv.held ?? []).map((h) => `<div class="item"><span class="ic">${ic('clock')}</span><span><span class="t">${esc(h.member)}</span><span class="s">${esc(h.reason)}</span></span>${h.cents ? `<span class="mono">${usd(h.cents)}</span>` : ''}</div>`)
   const runRows = runs.map((r) => `<tr class="click" data-href="/payouts/${r.id}" tabindex="0"><td class="mono">${esc(r.month)}</td><td>${runChip(r.status)}</td><td class="num">${usd(r.totalCents)}</td><td class="num">${usd(r.paidCents)}</td><td class="num">${r.lines.length}</td><td>${fmtDay(r.createdAt)}</td></tr>`)
   const total = (pv.lines ?? []).reduce((a, l) => a + l.cents, 0)
-  return `${head('Pay runs', 'One run a month: check the list, download the Safe file, sign it in the marketing Safe.', `<button class="btn" data-lsync>${ic('refresh-cw')}Read Base now</button>`)}
+  return `${head('Safe runs', 'For anyone paid through the Marketing Safe: check the list, download the file, sign it there.', `<button class="btn" data-lsync>${ic('refresh-cw')}Read Base now</button>`)}${payTabs()}
   <div class="grid kpis">${tile('layers', 'This run', total / 100, `${lineRows.length} ${lineRows.length === 1 ? 'person' : 'people'}, ${esc(month)}`, null, 'money', 'usd')}${tile('clock', 'Held', (pv.held ?? []).length, (pv.held ?? []).length ? 'Under the minimum or no wallet' : 'Nobody held this month')}${tile('wallet', 'Safe balance', st.safe && st.usdcUnits != null ? Number(BigInt(st.usdcUnits) / 10_000n) / 100 : 'Not read', st.safe ? 'USDC on Base, read now' : 'Marketing Safe not confirmed', null, 'money', 'usd')}${tile('check', 'Runs paid', runs.filter((r) => r.status === 'paid').length, runs.length ? `${runs.length} built in all` : 'None built yet', runs.length ? runsSeries(runs) : null)}</div>
   <div class="grid split"><div class="stack">
     <div class="card"><div class="row" style="margin-bottom:8px"><h2>${ic('layers')}Run for</h2><select data-runkind aria-label="Period type"><option value="month" ${/^\d{4}-\d{2}$/.test(month) ? 'selected' : ''}>Month</option><option value="week" ${/W/.test(month) ? 'selected' : ''}>Week</option><option value="date" ${month.length === 10 ? 'selected' : ''}>Day</option></select><input type="${/W/.test(month) ? 'week' : month.length === 10 ? 'date' : 'month'}" value="${esc(month)}" data-runmonth aria-label="Period" style="width:auto"><span class="sp mono">${usd(total)}</span></div>
-    ${pv.error ? `<div class="note warn">${ic('circle-alert')}<div>${esc(pv.error)}</div></div>` : lineRows.length ? `<div class="scroll"><table><thead><tr><th>Person</th><th>Role</th><th>For</th><th>Wallet</th><th class="num">Owed</th><th>Sends</th></tr></thead>${body12(lineRows)}</table></div>${moreBtn(lineRows.length)}` : empty('Nobody to pay for this month yet. Set monthly pay on People, and the points rate in Settings.')}
+    ${pv.error ? `<div class="note warn">${ic('circle-alert')}<div>${esc(pv.error)}</div></div>` : lineRows.length ? `<div class="scroll"><table><thead><tr><th>Person</th><th>Role</th><th>For</th><th>Wallet</th><th class="num">Owed</th><th>Sends</th></tr></thead>${body12(lineRows)}</table></div>${moreBtn(lineRows.length)}` : empty('Nobody is paid through the Safe in this period.')}
     ${heldRows.length ? `<h3 class="sub">${ic('clock')}Held this month</h3><div class="list">${heldRows.join('')}</div>` : ''}
-    <div class="row" style="margin-top:12px"><button class="btn pri" data-buildrun="${esc(month)}" ${st.open && lineRows.length ? '' : 'disabled'}>${ic('check')}Build the run</button>${st.open ? '' : `<span class="hint">Payouts open soon: the switch is off.</span>`}</div></div>
-    <div class="card"><h2>${ic('layers')}Runs</h2>${runRows.length ? `<div class="scroll"><table><thead><tr><th>Month</th><th>Status</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Lines</th><th>Built</th></tr></thead>${body12(runRows)}</table></div>${moreBtn(runRows.length)}` : empty('No runs yet. The first one shows here once payouts open.')}</div>
-  </div><div class="stack">${switchCard(st)}
+    <div class="row" style="margin-top:12px"><button class="btn pri" data-buildrun="${esc(month)}" ${st.open && lineRows.length ? '' : 'disabled'}>${ic('check')}Build the run</button>${st.open ? '' : `<span class="hint">Payouts are switched off.</span>`}</div></div>
+    <div class="card"><h2>${ic('layers')}Runs</h2>${runRows.length ? `<div class="scroll"><table><thead><tr><th>Month</th><th>Status</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Lines</th><th>Built</th></tr></thead>${body12(runRows)}</table></div>${moreBtn(runRows.length)}` : empty('No runs yet. The first one shows here.')}</div>
+  </div><div class="stack">
     <div class="card"><h2>${ic('wallet')}Marketing Safe</h2>${st.safe ? `<code class="wal">${esc(st.safe)}</code><div class="row"><p class="hint">USDC on Base: <b class="mono">${st.usdcUnits == null ? 'not read' : usd(Number(BigInt(st.usdcUnits) / 10_000n))}</b></p><a class="btn sm sp" href="https://app.safe.global/home?safe=base:${esc(st.safe)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}Open in Safe</a></div>` : '<p class="hint">Not set. Add it in Settings once it exists on Base.</p>'}</div>
   </div></div>`
 }
@@ -2003,11 +1990,11 @@ async function pageRun(id) {
 }
 document.addEventListener('change', (e) => {
   const m = e.target.closest('[data-runmonth]')
-  if (m?.value) go(`/payouts?month=${m.value}`)
+  if (m?.value) go(`/payouts/safe?month=${m.value}`)
   const k = e.target.closest('[data-runkind]')
   if (k) {
     const now = laDay(Date.now())
-    go(`/payouts?month=${k.value === 'month' ? now.slice(0, 7) : k.value === 'date' ? now : weekKeyNow()}`)
+    go(`/payouts/safe?month=${k.value === 'month' ? now.slice(0, 7) : k.value === 'date' ? now : weekKeyNow()}`)
   }
 })
 document.addEventListener('click', (e) => {
@@ -2199,23 +2186,21 @@ document.addEventListener('click', (e) => {
   }
 })
 async function pagePerson(id) {
-  const d = await api(`/api/people/${id}`)
+  const [d, wp] = await Promise.all([api(`/api/people/${id}`), api(`/api/people/${id}/fixed`)])
   const p = d.person
   const tasks = d.tasks.map(taskRow)
   const signs = d.signups.map((s) => `<tr><td>${fmtDay(s.ts)}</td><td>${pchip(s.product)}</td><td>${s.status === 'rejected' ? chip('failed', 'Not counted') : chip(s.status)}</td><td class="muted">${esc(s.reason ?? '')}</td></tr>`)
   const pays = payRows(d.payouts)
-  const emp = ['staff', 'seo', 'lead'].includes(p.role)
   const actions = p.role === 'owner' ? '' : `<select data-role="${p.id}" aria-label="Role" style="width:auto">${['staff', 'seo', 'ambassador', 'lead'].map((r) => `<option value="${r}" ${p.role === r ? 'selected' : ''}>${ROLE[r]}</option>`).join('')}</select>${p.status === 'removed' ? `<button class="btn danger" data-forget="${p.id}">${ic('trash-2')}Delete their messages</button>` : `<button class="btn danger" data-remove="${p.id}">${ic('x')}Remove and sign out</button>`}`
   return `<a href="/people" data-link class="row muted" style="text-decoration:none;margin-bottom:8px;min-height:44px">${ic('arrow-left')}People</a>${head(esc(p.name || p.email), `${esc(p.email)}. ${ROLE[p.role]}. ${d.sessions} open ${d.sessions === 1 ? 'session' : 'sessions'}.`, actions)}
-  <div class="stack"><div class="row">${chip(p.status)}${walletChip({ wallet: p.payoutWallet, coolingOff: p.payoutWalletAt && Date.now() < p.payoutWalletAt + 48 * 3_600_000, payableFrom: p.payoutWalletAt + 48 * 3_600_000 })}<span class="chip">${ic('calendar')}Added ${fmtDay(p.invitedAt)}</span></div>
+  <div class="stack"><div class="row">${chip(p.status)}${walletChip({ wallet: p.payoutWallet })}<span class="chip">${ic('calendar')}Added ${fmtDay(p.invitedAt)}</span></div>
+  ${p.role === 'owner' || p.status === 'removed' ? '' : payui.planCard(wp)}
   <div class="grid g4 kpis">${stat('Tasks approved', total(d.done30), d.done30, 'full')}${stat('Link clicks', total(d.clicks30), d.clicks30, 'full')}${stat('Verified sign-ups', total(d.signups30), d.signups30, 'full')}${stat('Points', d.balance.total, d.points30, 'full')}</div>
   <div class="grid g2"><div class="card">${chart('c-pd', 'Tasks approved, 30 days', d.done30)}</div><div class="card">${chart('c-pc', 'Link clicks, 30 days', d.clicks30, { kind: 'area' })}</div></div>
   <div class="grid g2"><div class="card"><h2>${ic('circle-check')}Tasks</h2><div class="list">${tasks.length ? tasks.slice(0, 8).join('') : empty('No tasks yet.')}</div></div>
-  <div class="stack"><div class="card"><h2>${ic('log-in')}Sign-ups</h2>${signs.length ? `<div class="scroll"><table>${body12(signs, 8)}</table></div>${moreBtn(signs.length, 8)}` : '<p class="muted">None yet.</p>'}</div>${emp ? `<div class="card stack"><h2>${ic('coins')}Monthly pay</h2><div class="form row" id="mp"><label class="f grow">USD a month<input name="usd" type="number" min="0" step="0.01" value="${(p.payCentsMonth / 100).toFixed(2)}"></label><button class="btn pri" data-setpay="${p.id}">${ic('check')}Save</button></div><p class="hint">Paid in USDC on Base in the monthly run. 0 means nothing is paid.</p></div>` : ''}<div class="card"><h2>${ic('wallet')}Payouts</h2>${payTable(pays)}</div></div></div></div>`
+  <div class="stack"><div class="card"><h2>${ic('log-in')}Sign-ups</h2>${signs.length ? `<div class="scroll"><table>${body12(signs, 8)}</table></div>${moreBtn(signs.length, 8)}` : '<p class="muted">None yet.</p>'}</div><div class="card"><h2>${ic('wallet')}Payouts</h2>${payTable(pays)}</div></div></div></div>`
 }
 document.addEventListener('click', (e) => {
-  const sp = e.target.closest('[data-setpay]')
-  if (sp) return act(() => api(`/api/people/${sp.dataset.setpay}/pay`, { monthlyUsd: Number($('#mp input[name=usd]').value) }), 'Monthly pay saved', render)
   const rm = e.target.closest('[data-remove]')
   if (rm) return act(() => api(`/api/people/${rm.dataset.remove}/remove`, {}), (o) => `Removed. ${o.sessionsEnded} ${o.sessionsEnded === 1 ? 'session' : 'sessions'} ended.`, render)
   const r = e.target.closest('[data-person]')
@@ -2276,7 +2261,7 @@ function previewHtml(f, ins) {
 }
 let liveTimer = 0
 async function pageSettings() {
-  const [{ settings: s, connections: c, eventKeys, registry, telegram, insights: ins }, st] = await Promise.all([api('/api/settings'), api('/api/payouts/state')])
+  const [{ settings: s, connections: c, eventKeys, registry, telegram, insights: ins }, st, prun] = await Promise.all([api('/api/settings'), api('/api/payouts/state'), api('/api/payrun')])
   state.settingsIns = ins
   state.liveOk = null
   clearInterval(liveTimer)
@@ -2295,7 +2280,7 @@ async function pageSettings() {
   const groupsHtml = `<fieldset><legend>Points per action</legend><div class="fgrid">${numf(s, 'points_signup', 'Verified sign-up', 'pts')}${numf(s, 'points_post', 'Approved post', 'pts')}${numf(s, 'points_listing', 'Approved listing', 'pts')}</div></fieldset>
     <fieldset><legend>Applications</legend><div class="fgrid"><label class="f nf"><span class="fl">Open sign-up${tip('Open: anyone can sign in and apply. Closed: only invited people get in.')}</span><select name="apply_open"><option value="1" ${s.apply_open === 1 ? 'selected' : ''}>Open</option><option value="0" ${s.apply_open === 1 ? '' : 'selected'}>Closed</option></select></label>${numf(s, 'apply_min_x_age_days', 'X account age, at least', 'days')}${numf(s, 'apply_min_x_followers', 'X followers, at least', '')}${numf(s, 'apply_x_cap_usd_day', `X checks a day${tip('The most to spend a day on automatic X reads. At this limit, applicants paste their post link, which is free to check.')}`, 'USD', '0.01')}</div></fieldset>
     <fieldset><legend>Points limits</legend><div class="fgrid">${numf(s, 'cap_points_day', 'Per person a day', 'pts')}${numf(s, 'cap_points_month', 'Per person a month', 'pts')}</div></fieldset>
-    <fieldset><legend>Money</legend><div class="fgrid">${numf(s, 'rate_usd_per_point', `One point${tip('What one point pays in USDC. At 0, points are counted but not paid.')}`, 'USD', '0.001')}${numf(s, 'min_payout_usd', `Minimum payout${tip('Below this, the money waits for next month so small transfers do not waste gas.')}`, 'USD', '0.01')}${numf(s, 'hold_days', `Hold${tip('Days before a point can be paid, so fake sign-ups can be caught first. 14 at least.')}`, 'days')}${numf(s, 'cap_payout_month_usd', 'Per person a month', 'USD', '0.01')}${numf(s, 'cap_batch_usd', `Per run${tip('The most one monthly run can pay in total. A run over it is cut and the rest waits.')}`, 'USD', '0.01')}</div><p class="hint">Hold is 14 days at least. At $0 a point, points cannot be paid out.</p></fieldset>`
+    <fieldset><legend>Money</legend><div class="fgrid">${numf(s, 'rate_usd_per_point', `One point${tip('What one point pays in USDC. At 0, points are counted but not paid.')}`, 'USD', '0.001')}${numf(s, 'min_payout_usd', `Minimum payout${tip('Below this, the money waits for the next payday so small transfers do not waste gas.')}`, 'USD', '0.01')}${numf(s, 'hold_days', `Hold${tip('Days before a point can be paid, so fake sign-ups can be caught first. 14 at least.')}`, 'days')}${numf(s, 'cap_payout_month_usd', 'Per person a month', 'USD', '0.01')}${numf(s, 'cap_batch_usd', `Per run${tip('The most one run can pay in total. A run over it cannot be paid until you raise this or leave someone out.')}`, 'USD', '0.01')}</div><p class="hint">Hold is 14 days at least. At $0 a point, points cannot be paid out.</p></fieldset>`
   const prods = state.products.filter((p) => p.url).sort((x, y) => eventKeys.includes(y.id) - eventKeys.includes(x.id) || x.name.localeCompare(y.name))
   const prodTiles = prods.map((p) => {
     const on = eventKeys.includes(p.id)
@@ -2304,8 +2289,8 @@ async function pageSettings() {
     return `<div class="pt ${on ? 'on' : ''}"><span class="pm">${pmarkLg(p)}</span><span class="pn"><b>${esc(p.name)}</b><small>${on ? `${n} in 7 days` : 'Not connected'}</small></span>${on ? (n ? sparkSvg(ser, `${p.name} sign-ups`) : '<span class="flat-s" aria-hidden="true"></span>') : ''}<button class="btn sm" data-ekey="${p.id}" aria-label="${on ? 'New' : 'Make a'} sign-up key for ${esc(p.name)}">${ic('key')}${on ? 'New key' : 'Make key'}</button></div>`
   })
   const conn = (k, label, icon) => `<div class="cx" data-cx="${k}"><span class="dot"></span>${ic(icon)}<span class="cl"><b>${label}</b><small data-cxnote>Checking</small></span><small class="ago" data-cxat></small></div>`
-  return `${head('Settings', 'Points, limits and the Safe that pays.')}
-  <div class="grid g2 eq">${switchCard(st, { counsel: true })}${safeCard}</div>
+  return `${head('Settings', 'Team pay, limits and connections.')}
+  <div class="grid g2 eq">${payui.setupCard(prun)}${safeCard}</div>
   <div class="grid g2 eq">
     <div class="card stack"><div class="row"><h2>${ic('coins')}Points and limits</h2></div><div class="form" id="set">${groupsHtml}</div><div class="row"><button class="btn pri" data-savesettings>${ic('check')}Save settings</button><span class="hint" data-dirty></span></div></div>
     <div class="card stack" id="pv"><div class="row"><h2>${ic('activity')}What this pays</h2><label class="f inline nf sp"><span class="fl">Example</span><span class="inp"><input type="number" min="0" step="100" value="1000" data-pvn aria-label="Example points"><span class="u">pts</span></span></label></div><div id="pv-out">${previewHtml(s, ins)}</div>${chart('c-pts', 'Points issued, last 14 days', ins.pointsDaily, { height: 112, emptyLine: 'No points issued in the last 14 days.' })}</div>
@@ -2313,13 +2298,25 @@ async function pageSettings() {
   <div class="card stack"><div class="row"><h2>${ic('activity')}Connections</h2><button class="btn sm sp" data-cxnow>${ic('refresh-cw')}Check now</button></div>
     <div class="cxs">${conn('oriden', 'Oriden sign-in', 'fingerprint')}${conn('base', 'Base, reads payments', 'link')}${conn('resend', 'Email, invites and receipts', 'mail')}${conn('telegram', '@GullyLabsBot, alerts in Telegram', 'send')}${conn('x', 'X, verifies applicants', 'badge-check')}</div>
     <div class="row mk" id="mk"><label class="f grow">Resend key for the gullylabs.xyz sender<input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.resend ? 'Key set. Paste a new one to replace it' : 're_'}" class="mono"></label><button class="btn" data-mailkey>${ic('key')}Save key</button>${c.resend ? `<button class="btn danger" data-mailkeyclear>${ic('x')}Remove</button>` : ''}</div>
-    <section class="tgs" id="telegram" aria-labelledby="tgs-h"><h3 class="sub" id="tgs-h">${ic('send')}Telegram<span class="chip ${c.telegram ? 'good' : 'warn'}">${ic(c.telegram ? 'check' : 'circle-alert')}${c.telegram ? `Connected, ${telegram.linked} of ${telegram.people} people linked` : 'Not connected'}</span></h3><ol class="todo" data-tgsteps><li><b>Save the bot token.</b> ${c.telegram ? `<span class="chip good">${ic('check')}Saved</span> The line "@GullyLabsBot" under Connections shows what Telegram answers.` : `In Telegram open <b>@BotFather</b>, send <code class="mono">/mybots</code>, pick <b>@GullyLabsBot</b>, then <b>API Token</b>. Copy it, paste it below and press Save token. Do not press Revoke: the public bot uses the same token.`}</li><li><b>Make the bot's app, once.</b> This is the page that opens the portal inside Telegram. In @BotFather send <code class="mono">/newapp</code>, pick <b>@GullyLabsBot</b>, name it <b>Gully Labs team</b>, web address <code class="mono">${esc(location.origin)}/tg</code>, short name <code class="mono">team</code>. It asks for a 640 x 360 picture: use a Gully Labs banner. Then <a href="https://t.me/GullyLabsBot/team" target="_blank" rel="noopener noreferrer">t.me/GullyLabsBot/team</a> opens the portal.</li><li><b>Link your own Telegram.</b> Open that link on your phone and sign in, or press Connect Telegram on <a href="/me" data-link>Me</a>.</li><li><b>Open the team group.</b> Make a private group, add @GullyLabsBot as an admin, then open <a href="/group" data-link>Team group</a> and press Get code.</li><li><b>Tell the team.</b> Each person opens the same link once. After that the bot sends them their alerts, and in their chat with it <code class="mono">/tasks</code>, <code class="mono">/proof</code> and <code class="mono">/points</code> answer. ${telegram.linked} of ${telegram.people} people are linked.</li></ol></section>
+    <section class="tgs" id="telegram" aria-labelledby="tgs-h"><h3 class="sub" id="tgs-h">${ic('send')}Telegram<span class="chip ${c.telegram ? 'good' : 'warn'}">${ic(c.telegram ? 'check' : 'circle-alert')}${c.telegram ? `Connected, ${telegram.linked} of ${telegram.people} people linked` : 'Not connected'}</span></h3>${tgSteps(c, telegram)}</section>
     <div class="row mk" id="tk"><label class="f grow">@GullyLabsBot token from BotFather<input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.telegram ? 'Token set. Paste a new one to replace it' : '123456789:AA…'}" class="mono"></label><button class="btn" data-tgkey>${ic('key')}Save token</button>${c.telegram ? `<button class="btn danger" data-tgkeyclear>${ic('x')}Remove</button>` : ''}</div>
     <p class="hint">${TG_MARK} The team's Telegram group, who may join and what the bot may do there: <a href="/group" data-link>Team group</a>.</p>
     <div class="row mk" id="xk"><label class="f grow">X app Client ID (OAuth 2.0)<input name="clientId" type="password" autocomplete="off" spellcheck="false" placeholder="${c.x ? 'Keys set. Paste both again to replace them' : 'Client ID'}" class="mono"></label><label class="f grow">X app Client Secret<input name="clientSecret" type="password" autocomplete="off" spellcheck="false" placeholder="${c.x ? 'Set' : 'Client Secret'}" class="mono"></label><button class="btn" data-xkey>${ic('key')}Save keys</button>${c.x ? `<button class="btn danger" data-xkeyclear>${ic('x')}Remove</button>` : ''}</div>
     <p class="hint">X app callback URL: <code class="mono">${esc(location.origin)}/apply/x/callback</code>. Without the X keys people type their X handle on the form instead of connecting it.</p>
     <p class="hint">Keys are kept on the server and never shown again.</p></div>
   <div class="card"><div class="row" style="margin-bottom:12px"><h2>${ic('log-in')}Sign-up reports</h2><span class="hint sp">${eventKeys.length} of ${prods.length} products send sign-ups with their own key</span></div><div class="pts">${prodTiles.join('')}</div></div>`
+}
+// The bot in five steps, one line each with the place to do it (owner 2026-12-28).
+const tgSteps = (c, t) => {
+  const row = (ok, title, text, btn = '') => `<li class="${ok ? 'ok' : ''}">${ic(ok ? 'check' : 'clock')}<span><b>${title}</b><small>${text}</small></span>${btn}</li>`
+  const father = `<a class="btn sm" href="https://t.me/BotFather" target="_blank" rel="noopener">${ic('external-link')}BotFather</a>`
+  return `<ol class="pr-todo" data-tgsteps>${[
+    row(c.telegram, 'Save the bot token', c.telegram ? 'Saved. Connections above shows what Telegram answers.' : 'Send /mybots, pick @GullyLabsBot, then API Token. Copy it and save it below. Do not press Revoke.', c.telegram ? '' : father),
+    row(false, "Make the bot's app, once", `Send /newapp, pick @GullyLabsBot. Title Gully Labs team, short name team, picture 640x360, address ${esc(location.origin)}/tg`, `<button class="btn sm" data-copy="${esc(location.origin)}/tg">${ic('copy')}Copy address</button>`),
+    row(false, 'Link your own Telegram', 'Open the app from step 2 on your phone, or press Connect Telegram on Me.', `<a class="btn sm" href="/me" data-link>${ic('arrow-right')}Me</a>`),
+    row(false, 'Open the team group', 'Make a private group, add @GullyLabsBot as an admin, then press Get code on Team group.', `<a class="btn sm" href="/group" data-link>${ic('arrow-right')}Team group</a>`),
+    row(t.people > 0 && t.linked === t.people, 'Send the link to the team', `Each person opens it once and gets their alerts there. ${t.linked} of ${t.people} linked.`, `<button class="btn sm" data-copy="https://t.me/GullyLabsBot/team">${ic('copy')}Copy link</button>`),
+  ].join('')}</ol>`
 }
 // both themes of a product mark at 28 px (the official files, from the hub's list)
 const pmarkLg = (p) => {
@@ -2359,10 +2356,6 @@ document.addEventListener('input', (e) => {
   $('#pv-out').innerHTML = previewHtml(f, state.settingsIns)
   const d = $('[data-dirty]')
   if (d) d.textContent = 'Not saved yet'
-})
-document.addEventListener('change', (e) => {
-  const c = e.target.closest('[data-counsel]')
-  if (c) act(() => api('/api/settings', { terms_counsel_ok: Number(c.value) }), c.value === '1' ? 'Counsel sign-off saved' : 'Counsel sign-off cleared', render)
 })
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-savesettings]')) return act(() => api('/api/settings', formData($('#set'))), 'Settings saved', render)
@@ -2617,6 +2610,7 @@ async function render() {
   chat.mounted()
 }
 
+payui.setup({ esc, ic, api, act, toast, cheer, $, $$, usd, short, fmtDay, fmtTime, head, tile, chart, empty, body12, moreBtn, dialog, closeDialog, formData, txLink, avatar, ring, payTabs, go: (p) => go(p), render: () => render() })
 chat.setup({ state, esc, ic, gi, api, act, toast, $, $$, laDay, ago, fmtTime, avatar, ROLE, head, empty, moreBtn, dialog, go: (p) => go(p), render: () => render(), openTask: (id) => openTask(id) })
 async function boot() {
   if (location.pathname === '/signin') return

@@ -1,0 +1,46 @@
+/* Weekly pay and the Monday run (pay.js). Colours, type and controls come from the shell tokens and app.css. */
+.pr-lines { display: grid; }
+.pr-line { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.pr-line:first-child { border-top: 0; }
+.pr-line .av { grid-row: 1 / span 2; }
+.pr-who { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.pr-who b { font-weight: 700; overflow-wrap: anywhere; }
+.pr-who small { color: var(--muted); font-size: 13px; }
+.pr-amt { font: 700 16px/24px var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.pr-line code { grid-column: 2; font: 500 13px/18px var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.pr-end { grid-column: 3; justify-self: end; }
+.pr-sum { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line-2); font-weight: 700; }
+.pr-sum .mono { font-size: 20px; }
+.pr-go { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pr-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pr-steps li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 40px; color: var(--muted); }
+.pr-steps li.on { color: var(--ink); font-weight: 600; }
+.pr-steps li.ok { color: var(--ink-2); }
+.pr-steps li.ok svg.i { color: var(--good); }
+.pr-steps li.on svg.i { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .pr-steps li.on svg.i { animation: pr-turn 1.6s linear infinite; } }
+@keyframes pr-turn { to { transform: rotate(360deg); } }
+.pr-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; align-items: end; }
+.pr-form .wide { grid-column: 1 / -1; }
+.pr-todo { list-style: none; counter-reset: pr; margin: 0; padding: 0; display: grid; }
+.pr-todo li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); min-height: 56px; }
+.pr-todo li:first-child { border-top: 0; }
+.pr-todo li > svg.i { color: var(--warn); }
+.pr-todo li.ok > svg.i { color: var(--good); }
+.pr-todo b { font-weight: 600; display: block; }
+.pr-todo small { color: var(--muted); font-size: 13px; line-height: 18px; display: block; }
+.pr-mine { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px 24px; align-items: center; }
+.pr-mine .k { color: var(--muted); font-size: 13px; }
+.pr-mine .big { display: block; font: 700 26px/32px var(--mono); }
+.pr-wallets { display: grid; gap: 8px; }
+.pr-wallets .btn { justify-content: flex-start; }
+.pr-wallets img { width: 24px; height: 24px; }
+@media (max-width: 560px) {
+  .pr-line { grid-template-columns: 36px minmax(0, 1fr); }
+  .pr-amt { grid-column: 2; text-align: left; }
+  .pr-line .av { grid-row: 1; }
+  .pr-end { grid-column: 2; justify-self: start; }
+  .pr-todo li { grid-template-columns: 24px minmax(0, 1fr); }
+  .pr-todo li > .btn { grid-column: 2; justify-self: start; }
+  .pr-go .btn { width: 100%; }
+}

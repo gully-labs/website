@@ -202,8 +202,9 @@ test('announcement to roles, also on Telegram: only those people, whole words, n
 test('Settings: the five Telegram steps stay on the page, with the bot app, the group and the commands', async () => {
   const fs = await import('node:fs')
   const js = fs.readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')
-  const ol = /<ol class="todo" data-tgsteps>([\s\S]*?)<\/ol>/.exec(js)?.[1] ?? ''
-  assert.equal((ol.match(/<li>/g) ?? []).length, 5)
-  for (const w of ['Save the bot token', "Make the bot's app, once", '/newapp', 'Do not press Revoke', 'Link your own Telegram', 'Open the team group', 'Get code', '/tasks', '/proof', '/points', 'people are linked']) assert.ok(ol.includes(w), w)
+  const ol = /const tgSteps = [\s\S]*?\n}\n/.exec(js)?.[0] ?? ''
+  assert.equal((ol.match(/^    row\(/gm) ?? []).length, 5)
+  for (const w of ['Save the bot token', "Make the bot's app, once", '/newapp', 'Do not press Revoke', 'Link your own Telegram', 'Open the team group', 'Get code', 'Send the link to the team', 'linked.']) assert.ok(ol.includes(w), w)
+  assert.match(js, /\$\{tgSteps\(c, telegram\)\}/)
   assert.ok(!/\$\{c\.telegram \? '' : `<ol class="todo"/.test(js), 'the list is not hidden once the token is saved')
 })
