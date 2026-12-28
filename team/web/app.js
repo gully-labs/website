@@ -2306,16 +2306,15 @@ async function pageSettings() {
     <p class="hint">Keys are kept on the server and never shown again.</p></div>
   <div class="card"><div class="row" style="margin-bottom:12px"><h2>${ic('log-in')}Sign-up reports</h2><span class="hint sp">${eventKeys.length} of ${prods.length} products send sign-ups with their own key</span></div><div class="pts">${prodTiles.join('')}</div></div>`
 }
-// The bot in five steps, one line each with the place to do it (owner 2026-12-28).
+// The bot in four steps, one line each with the place to do it (owner 2026-12-28).
 const tgSteps = (c, t) => {
   const row = (ok, title, text, btn = '') => `<li class="${ok ? 'ok' : ''}">${ic(ok ? 'check' : 'clock')}<span><b>${title}</b><small>${text}</small></span>${btn}</li>`
   const father = `<a class="btn sm" href="https://t.me/BotFather" target="_blank" rel="noopener">${ic('external-link')}BotFather</a>`
   return `<ol class="pr-todo" data-tgsteps>${[
     row(c.telegram, 'Save the bot token', c.telegram ? 'Saved. Connections above shows what Telegram answers.' : 'Send /mybots, pick @GullyLabsBot, then API Token. Copy it and save it below. Do not press Revoke.', c.telegram ? '' : father),
-    row(false, "Make the bot's app, once", `Send /newapp, pick @GullyLabsBot. Title Gully Labs team, short name team, picture 640x360, address ${esc(location.origin)}/tg`, `<button class="btn sm" data-copy="${esc(location.origin)}/tg">${ic('copy')}Copy address</button>`),
-    row(false, 'Link your own Telegram', 'Open the app from step 2 on your phone, or press Connect Telegram on Me.', `<a class="btn sm" href="/me" data-link>${ic('arrow-right')}Me</a>`),
+    row(false, 'Link your own Telegram', 'Open Me and press Connect Telegram. The bot answers with a button that opens the portal.', `<a class="btn sm" href="/me" data-link>${ic('arrow-right')}Me</a>`),
     row(false, 'Open the team group', 'Make a private group, add @GullyLabsBot as an admin, then press Get code on Team group.', `<a class="btn sm" href="/group" data-link>${ic('arrow-right')}Team group</a>`),
-    row(t.people > 0 && t.linked === t.people, 'Send the link to the team', `Each person opens it once and gets their alerts there. ${t.linked} of ${t.people} linked.`, `<button class="btn sm" data-copy="https://t.me/GullyLabsBot/team">${ic('copy')}Copy link</button>`),
+    row(t.people > 0 && t.linked === t.people, 'Send the link to the team', `Each person opens it once and gets their alerts there. ${t.linked} of ${t.people} linked.`, `<button class="btn sm" data-copy="https://t.me/GullyLabsBot?start=portal">${ic('copy')}Copy link</button>`),
   ].join('')}</ol>`
 }
 // both themes of a product mark at 28 px (the official files, from the hub's list)

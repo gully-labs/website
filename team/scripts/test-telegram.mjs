@@ -148,9 +148,35 @@ test('the shared bot: the portal only reads its name and writes to linked member
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.mjs'))) {
     const src = fs.readFileSync(new URL(f, dir), 'utf8')
     for (const m of src.matchAll(/api\.telegram\.org\/[^`'"\s]*?\/([A-Za-z]+)[`'"]/g)) used.add(m[1])
-    assert.doesNotMatch(src.replace(/\/\/.*$/gm, ''), /getUpdates|setWebhook|deleteWebhook|setChatMenuButton|setMyCommands|setMyDescription|logOut/, f)
+    assert.doesNotMatch(src.replace(/\/\/.*$/gm, ''), /getUpdates|setWebhook|deleteWebhook|setMyCommands|setMyDescription|logOut/, f)
   }
   assert.deepEqual([...used].sort(), [...tg.ALLOWED].sort())
+})
+
+test('the portal in Telegram without a BotFather app: no direct link is left, and each linked chat gets its own menu button', async () => {
+  for (const d of ['../server/', '../web/']) {
+    const dir = new URL(d, import.meta.url)
+    for (const f of fs.readdirSync(dir).filter((x) => /\.(mjs|js|html)$/.test(x))) assert.doesNotMatch(fs.readFileSync(new URL(f, dir), 'utf8'), /GullyLabsBot\/team|\/newapp/, f)
+  }
+  const w = world()
+  const calls = []
+  let ok = true
+  const fetchImpl = async (url, o) => (calls.push({ m: String(url).split('/').at(-1), b: JSON.parse(o.body) }), { ok, status: ok ? 200 : 400, json: async () => ({ ok }) })
+  const sync = (at) => tg.syncMenus(w.db, at, TOKEN, 'https://team.gullylabs.xyz', fetchImpl)
+  assert.deepEqual(await sync(T0), { set: 0, reset: 0 })
+  tg.link(w.db, T0, w.amb, { id: '4242', username: 'amb_tg' })
+  ok = false
+  await sync(T0)
+  await sync(T0 + 60_000)
+  assert.equal(calls.length, 1, 'a refusal waits an hour')
+  ok = true
+  assert.deepEqual(await sync(T0 + 3_600_000), { set: 1, reset: 0 })
+  assert.deepEqual(calls.at(-1), { m: 'setChatMenuButton', b: { chat_id: 4242, menu_button: { type: 'web_app', text: 'Team portal', web_app: { url: 'https://team.gullylabs.xyz/tg' } } } })
+  assert.deepEqual(await sync(T0 + 3_700_000), { set: 0, reset: 0 }, 'set once')
+  tg.unlink(w.db, T0, w.amb)
+  assert.deepEqual(await sync(T0 + 3_800_000), { set: 0, reset: 1 })
+  assert.deepEqual(calls.at(-1).b, { chat_id: 4242, menu_button: { type: 'default' } })
+  assert.ok(calls.every((c) => Number.isInteger(c.b.chat_id)), 'never for the whole bot')
 })
 
 test('announcement to roles, also on Telegram: only those people, whole words, no copy without a bot', async () => {
@@ -199,12 +225,12 @@ test('announcement to roles, also on Telegram: only those people, whole words, n
 
 // Owner 2026-12-28: Settings tells him every step in plain words, and the list stays after the token is saved
 // (it used to vanish, taking the "make the bot's app" and group steps with it).
-test('Settings: the five Telegram steps stay on the page, with the bot app, the group and the commands', async () => {
+test('Settings: the four Telegram steps stay on the page, with the group and the commands', async () => {
   const fs = await import('node:fs')
   const js = fs.readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')
   const ol = /const tgSteps = [\s\S]*?\n}\n/.exec(js)?.[0] ?? ''
-  assert.equal((ol.match(/^    row\(/gm) ?? []).length, 5)
-  for (const w of ['Save the bot token', "Make the bot's app, once", '/newapp', 'Do not press Revoke', 'Link your own Telegram', 'Open the team group', 'Get code', 'Send the link to the team', 'linked.']) assert.ok(ol.includes(w), w)
+  assert.equal((ol.match(/^    row\(/gm) ?? []).length, 4)
+  for (const w of ['Save the bot token', 'Do not press Revoke', 'Link your own Telegram', 'Open the team group', 'Get code', 'Send the link to the team', 'linked.']) assert.ok(ol.includes(w), w)
   assert.match(js, /\$\{tgSteps\(c, telegram\)\}/)
   assert.ok(!/\$\{c\.telegram \? '' : `<ol class="todo"/.test(js), 'the list is not hidden once the token is saved')
 })

@@ -424,12 +424,21 @@ test('private commands: only the linked account of a person on the team is answe
 
   await pm(w, '/points', 300)
   sent = w.t.of('sendMessage').at(-1).b
-  assert.match(sent.text, /You have 0 points\.\nPayouts are not open yet: points have no cash value today\./, 'no rate, no money words')
+  assert.match(sent.text, /You have 0 points\.\nPoints have no cash value today\./, 'no rate, no money words')
   await pm(w, '/points', 200)
   assert.match(w.t.of('sendMessage').at(-1).b.text, /Points are counted for ambassadors/)
   await pm(w, '/teamhelp', 300)
   assert.match(w.t.of('sendMessage').at(-1).b.text, /\/tasks .*\n\/proof .*\n\/points /)
   assert.equal(w.audits('tg.command').length, 5)
+
+  // /start portal: the door, for anyone; it names nobody and nothing of the team
+  assert.deepEqual(await pm(w, '/start portal', 999), { handled: true })
+  sent = w.t.of('sendMessage').at(-1).b
+  assert.equal(sent.reply_markup.inline_keyboard[0][0].web_app.url, 'https://team.gullylabs.xyz/tg')
+  assert.match(sent.text, /You can apply there/)
+  await pm(w, '/start portal', 300)
+  assert.match(w.t.of('sendMessage').at(-1).b.text, /^Your tasks, messages and pay/)
+  assert.deepEqual(await pm(w, '/start', 300), { handled: false }, 'a plain /start stays with the hub')
 
   // nobody else: a stranger, a removed person, a group chat, another person's chat id, a command with words after it
   const before = w.t.of('sendMessage').length

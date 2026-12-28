@@ -1049,6 +1049,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     }
     chatRules.trimAlerts(db, now())
     const out = await tg.send(db, now(), token, BASE, fetchImpl)
+    await tg.syncMenus(db, now(), token, BASE, fetchImpl)
     await groupSweep()
     await tgg.postTaskNews(db, now(), token, { fetchImpl }).catch((e) => (console.error('[team] telegram group posts', e.message), null))
     return { connected: true, queued, ...out }

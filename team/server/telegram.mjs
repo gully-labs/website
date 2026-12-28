@@ -1,5 +1,5 @@
 // The team portal in Telegram (owner "2 yes", 2026-12-21): @GullyLabsBot opens the portal as a Mini App
-// (t.me/GullyLabsBot/team, made once in BotFather) and sends each member short alerts: task approved, points, pay run ready, paid, claim open.
+// (web_app buttons in private chats and the menu button of each linked person's own chat) and sends each member short alerts: task approved, points, pay run ready, paid, claim open.
 //
 //   sign-in   Oriden passkey sign-in works inside the Mini App now. "Sign in with Telegram" stays Soon until the
 //             @OridenBot token exists (Oriden owns sign-in; the portal never signs anyone in from Telegram data alone).
@@ -14,7 +14,7 @@
 //             (mode 600), never shown or sent back again. The file wins.
 //   shared    the hub (website/server/telegram.mjs) runs the same bot: it answers people through a webhook and owns the
 //             bot's menu button, commands and texts. The portal only calls the methods in ALLOWED below, and only with
-//             the chat of a linked member. It never reads updates and never sets anything for the whole bot, so the two
+//             the chat of a linked member (setChatMenuButton too: never without a chat_id). It never reads updates and never sets anything for the whole bot, so the two
 //             cannot break each other. test-telegram.mjs fails on any other method.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -22,8 +22,9 @@ import path from 'node:path'
 import { all, one, run } from './db.mjs'
 
 /** Everything the portal may ask of the shared bot. getMe reads the bot's own name (Settings, app.mjs). */
-export const ALLOWED = Object.freeze(['getMe', 'sendMessage'])
-export const APP_LINK = 'https://t.me/GullyLabsBot/team'
+export const ALLOWED = Object.freeze(['getMe', 'sendMessage', 'setChatMenuButton'])
+/** For groups and web pages: opens the private chat, where the bot answers with the button that opens the portal (tggroup.mjs). */
+export const APP_LINK = 'https://t.me/GullyLabsBot?start=portal'
 export const TOKEN_RE = /^\d{5,16}:[A-Za-z0-9_-]{30,64}$/
 const keyFile = (dataDir) => path.join(dataDir ?? process.env.DATA_DIR ?? '.data', 'secrets', 'tg-bot.key')
 export function botToken(dataDir, env = process.env) {
@@ -240,6 +241,37 @@ export async function send(db, now, token, base, fetchImpl = fetch) {
     }
   }
   return { sent, failed, connected: true }
+}
+
+/**
+ * The menu button of a linked person's own chat opens the portal; once they unlink or leave the team it goes back to the
+ * bot's own. Each chat is set once (alert_cursors 'tg-menu:<chat>': 1 = set, a later time = refused, try again then).
+ */
+export async function syncMenus(db, now, token, base, fetchImpl = fetch) {
+  if (!token) return { set: 0, reset: 0 }
+  const linked = new Set(all(db, "select tg_user_id id from members where status = 'active' and tg_user_id is not null").map((r) => String(r.id)))
+  const known = new Map(all(db, "select key, value from alert_cursors where key like 'tg-menu:%'").map((r) => [r.key.slice(8), Number(r.value)]))
+  const put = async (chat, menu_button) => {
+    try {
+      const r = await fetchImpl(`https://api.telegram.org/bot${token}/setChatMenuButton`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: Number(chat), menu_button }), signal: AbortSignal.timeout(8000) })
+      return r.ok && (await r.json().catch(() => null))?.ok === true
+    } catch {
+      return false
+    }
+  }
+  const out = { set: 0, reset: 0 }
+  for (const id of [...linked].filter((x) => !known.has(x) || (known.get(x) > 1 && known.get(x) <= now)).slice(0, 25)) {
+    const ok = await put(id, { type: 'web_app', text: 'Team portal', web_app: { url: `${base}/tg` } })
+    setCursor(db, `tg-menu:${id}`, ok ? 1 : now + 3_600_000)
+    if (ok) out.set++
+  }
+  for (const id of [...known.keys()].filter((x) => !linked.has(x)).slice(0, 25)) {
+    if (known.get(id) !== 1 || (await put(id, { type: 'default' }))) {
+      run(db, 'delete from alert_cursors where key = ?', `tg-menu:${id}`)
+      out.reset++
+    }
+  }
+  return out
 }
 
 /** For Settings: how many people have linked their Telegram, out of everyone active. */

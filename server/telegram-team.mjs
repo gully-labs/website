@@ -8,6 +8,8 @@
 //                                                    answers only the linked account of a person on the team; for anyone
 //                                                    else it says "not handled" and the hub goes on as with any message.
 //
+//   /start portal                                    the link t.me/GullyLabsBot?start=portal: the portal answers with its button
+//
 // POST <TEAM_PORTAL_URL>/internal/tg/update on our own docker network, the update as JSON, with
 //   x-gully-ts   the time in ms
 //   x-gully-sig  hex HMAC-SHA256("<ts>.<body>") under a key both sides derive from the bot token
@@ -22,7 +24,7 @@ export const TEAM_UPDATES = Object.freeze(['chat_join_request', 'chat_member', '
 export const TEAM_COMMANDS = Object.freeze(['teamgroup', 'today', 'portal'])
 export const MEMBER_COMMANDS = Object.freeze(['tasks', 'proof', 'points', 'teamhelp'])
 const CMD = new RegExp(`^/(?:${TEAM_COMMANDS.join('|')})(?:@\\w+)?(?:\\s|$)`, 'i')
-const MCMD = new RegExp(`^/(?:${MEMBER_COMMANDS.join('|')})(?:@\\w+)?\\s*$`, 'i')
+const MCMD = new RegExp(`^/(?:(?:${MEMBER_COMMANDS.join('|')})(?:@\\w+)?|start(?:@\\w+)?\\s+portal)\\s*$`, 'i')
 const TIMEOUT_MS = 3_000
 
 export function teamPortalUrl(env = process.env) {
