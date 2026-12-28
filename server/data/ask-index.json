@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-26T21:06:57.917Z",
+ "updatedAt": "2026-12-28T23:45:08.732Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -1394,8 +1394,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram",
    "section": null,
-   "text": "@GullyLabsBot puts every Gully Labs product, its status, your alerts and Zayden in Telegram, with a Mini App for the full screens. The @GullyLabsBot Telegram bot and its Mini App: every Gully Labs product and its status, the team page, help, stock token gaps and alerts with Mute, connecting a chat from the app, the @GullyLabsNews channel requirement, groups and announcements.",
-   "updatedAt": "2026-12-26T22:07:34.027Z"
+   "text": "@GullyLabsBot puts every Gully Labs product, what works now, your alerts, Zayden and the way into the team in Telegram, with a Mini App for the full screens. The @GullyLabsBot Telegram bot and its Mini App: every Gully Labs product and what works now, joining the team in the chat, help, stock token gaps and alerts with Mute, connecting a chat from the app, the @GullyLabsNews channel requirement, groups and announcements.",
+   "updatedAt": "2026-12-28T23:45:08.732Z"
   },
   {
    "id": "9d93e75023ae",
@@ -1403,8 +1403,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram#what",
    "section": "What the bot does",
-   "text": "Shows every Gully Labs product: what it does, whether it is working now, and its site, app, docs and Telegram links. Leads to the team page to apply, and lets you write to us from the chat. Looks up any stock token the tracker follows, on Robinhood Chain, BNB Chain and Solana, with its gap to the fair price and a 24-hour sparkline. Lists the widest gaps now and the biggest gap moves over 24 hours and one hour. Delivers your gap and Holder Map alerts, and lets you pause, mute, test or delete them. Answers questions through Zayden. A figure the bot could not read is called unreadable, never shown as zero.",
-   "updatedAt": "2026-12-26T22:07:34.027Z"
+   "text": "Shows every Gully Labs product: what it does, whether it is working now, and its site, app, docs and Telegram links. Takes your application to join the team, step by step in the chat, and lets you write to us. Looks up any stock token the tracker follows, on Robinhood Chain, BNB Chain and Solana, with its gap to the fair price and a 24-hour sparkline. Lists the widest gaps now and the biggest gap moves over 24 hours and one hour. Delivers your gap and Holder Map alerts, and lets you pause, mute, test or delete them. Answers questions through Zayden. A figure the bot could not read is called unreadable, never shown as zero.",
+   "updatedAt": "2026-12-28T23:45:08.732Z"
   },
   {
    "id": "0159bf548b1d",
@@ -1421,8 +1421,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram#channel",
    "section": "The News channel",
-   "text": "The menu, products, status, team page and help are open to everyone. The stock, alert and check screens, Zayden and the Mini App require following @GullyLabsNews, our news channel. Without it the bot shows a “Join @GullyLabsNews” button and an “I’ve joined” button that checks again. Alert deliveries and their Mute buttons always work, followed or not: alerts are part of a service you may have paid for. So do the ways out: listing, pausing and deleting your own alerts, and stopping announcements. If Telegram cannot tell the bot whether you follow the channel, the bot lets you through rather than locking you out.",
-   "updatedAt": "2026-12-26T22:07:34.027Z"
+   "text": "The menu, products, status, Join the team and help are open to everyone. The stock, alert and check screens, Zayden and the Mini App require following @GullyLabsNews, our news channel. Without it the bot shows a “Join @GullyLabsNews” button and an “I’ve joined” button that checks again. Alert deliveries and their Mute buttons always work, followed or not: alerts are part of a service you may have paid for. So do the ways out: listing, pausing and deleting your own alerts, and stopping announcements. If Telegram cannot tell the bot whether you follow the channel, the bot lets you through rather than locking you out.",
+   "updatedAt": "2026-12-28T23:45:08.732Z"
   },
   {
    "id": "1e6b758c06d8",
@@ -1430,8 +1430,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram#commands",
    "section": "Commands",
-   "text": "The Menu button next to the text box lists these. Each one opens the matching screen. /start (private): The main menu (with a code from the app: links this chat) /products (private): Every Gully Labs product, one card each /status (private): Which products are working now /team (private): Join the Gully Labs team /contact (private): Write to the team; the answer comes back in the chat /ask (private): Ask Zayden a question /app (private): Opens the Mini App /gap NVDA (private, groups): One stock token’s card /top (private, groups): The tokens furthest from their real share price /movers (private): Biggest gap moves in 24 hours /alerts (private): Your alerts: pause, mute, test or delete /holders (private): Holder Map: who holds a token /security (private): Contract scans, Gully Score and monitors /score 0x… (private): The Gully Score of a contract /help (private, groups): What the bot does, and every other screen /stop (private): Stop announcements, or unlink this chat /start always opens the main menu. The first time it comes with our banner; after that the new menu replaces the old one. /menu does the same.",
-   "updatedAt": "2026-12-26T22:07:34.027Z"
+   "text": "The Menu button next to the text box lists these. Each one opens the matching screen. /start always opens the main menu. The first time it comes with our banner; after that the new menu replaces the old one. /menu does the same.",
+   "updatedAt": "2026-12-28T23:45:08.732Z"
   },
   {
    "id": "c8004fd4b8e6",
@@ -1439,8 +1439,17 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram#menus",
    "section": "Menus",
-   "text": "The bot is menu-driven: each screen is one message, edited in place as you tap. The main menu leads to: Products: a button for every Gully Labs product, with its card: what it does, whether it is working now, its links. Status: every product in one list, checked now. A product that is not open yet says Launching or Soon. Stock tokens: pick a chain, then a ticker (or search), then the stock card with its 24-hour sparkline and a step-by-step alert maker. Top gaps, Movers (24 h or 1 h) and My alerts are here too. Join the team: the application page at team.gullylabs.xyz/apply. Help and more: the commands, and Ask Zayden, Write to us, My alerts, Holder Map, Security, Settings, the dashboard, docs, blog and news. Settings: mute every alert for 24 hours, usage notices on or off, announcements on or off, unlink this chat.",
-   "updatedAt": "2026-12-26T22:07:34.027Z"
+   "text": "The bot is menu-driven: each screen is one message, edited in place as you tap. The main menu leads to: Products: a button for every Gully Labs product, with its card: what it does, whether it is working now, its links. What works now: how many products answer, and which do not, checked now. Ask Zayden: type a question; the answer names its sources. Stock tokens: find a stock by chain and ticker, then its card with a 24-hour line and a step-by-step alert maker. Top gaps, Movers (24 h or 1 h) and My alerts are here too. Join the team: apply here, or link your account if you are on the team. More: Token holders (Zayden’s Holder Map), Contract checks, Write to us, Open app, Settings, and links to the dashboard, docs, blog and news. Settings: mute every alert for 24 hours, usage notices on or off, announcements on or off, unlink this chat. Every card ends with Close, which takes the message away and changes nothing else.",
+   "updatedAt": "2026-12-28T23:45:08.732Z"
+  },
+  {
+   "id": "d1396d35b9df",
+   "source": "Docs",
+   "title": "Telegram bot",
+   "url": "https://docs.gullylabs.xyz/telegram#apply",
+   "section": "Join the team",
+   "text": "Send /apply or tap Join the team. Four steps: sign in with Oriden, a few questions about you, your X account and wallet, then check and send. You can skip X and the wallet, stop at any time and come back later: your answers are saved. Only signing in, connecting X and signing with your wallet open a page, in your phone’s own browser. Each link works once, for 15 minutes, and only for the Telegram account that asked for it. A person reads every application. The answer comes to the same chat, with the reason if it is no. The bot never asks for a seed phrase or a key. Already on the team? Tap I am on the team, sign in once and confirm: the chat is linked and shows your tasks, proof and pay. The same application is on the web at team.gullylabs.xyz/apply.",
+   "updatedAt": "2026-12-28T23:45:08.732Z"
   },
   {
    "id": "c9c77823ba3a",
@@ -1466,8 +1475,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram#mini-app",
    "section": "The Mini App",
-   "text": "The Mini App is the Gully app inside Telegram, at gullylabs.xyz/tg. Open it from the “📱 Open app” button on the main menu, from /app, or from the bot profile’s Open app button. Gaps: every tracked token across chains with its 24-hour gap line. Stock: a 24-hour chart and an alert composer; Telegram’s main button creates the alert. Launches: launchpad launches per chain, each with its Holder Map. My alerts: your linked account’s alerts, to pause, resume, test or delete. Holders: a token’s Holder Map, opened from the bot’s “👥 Holders” button. It follows your Telegram theme. Every request is signed with the data Telegram gives the app, checked on our server and refused when older than 24 hours; nothing is stored as a session. The News channel requirement applies here too, with the same exits left open. More: Telegram Mini App.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "The Mini App is the Gully app inside Telegram, at gullylabs.xyz/tg. Open it from the “Open app” button under More, from /app, or from the bot profile’s Open app button. Gaps: every tracked token across chains with its 24-hour gap line. Stock: a 24-hour chart and an alert composer; Telegram’s main button creates the alert. Launches: launchpad launches per chain, each with its Holder Map. My alerts: your linked account’s alerts, to pause, resume, test or delete. Holders: a token’s Holder Map, opened from the bot’s “Holders” button. It follows your Telegram theme. Every request is signed with the data Telegram gives the app, checked on our server and refused when older than 24 hours; nothing is stored as a session. The News channel requirement applies here too, with the same exits left open. More: Telegram Mini App.",
+   "updatedAt": "2026-12-28T23:45:08.732Z"
   },
   {
    "id": "125ea42a594b",
@@ -1475,8 +1484,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram#groups",
    "section": "Groups",
-   "text": "Add the bot to a group to use /gap, /top and /help there. Telegram does not allow the Mini App button in groups. A group can receive alerts: link it with a code from the app the same way. Only the person who linked a group can unlink it, or create, pause, mute, test or delete alerts there. Zayden never reads a workspace from a group.",
-   "updatedAt": "2026-12-26T22:07:34.027Z"
+   "text": "In a group the bot answers a command with one short line and one button that opens your private chat with it. Groups list. The answer goes away by itself after about two minutes; the person who asked, or a group admin, can close it sooner. A group can receive alerts: link it with a code from the app the same way. Only the person who linked a group can unlink it, or mute alerts there. Zayden never reads a workspace from a group.",
+   "updatedAt": "2026-12-28T23:45:08.732Z"
   },
   {
    "id": "3ee67f24b00c",
@@ -1484,8 +1493,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram#privacy",
    "section": "Announcements and privacy",
-   "text": "When you start the bot in a private chat we record when you first and last used it, your language, whether the chat is linked, whether you follow the News channel as last read, and whether you opted out of announcements. Occasional announcements go to private chats only; “🔕 Stop announcements” on any of them, or /stop announcements, turns them off. That never stops your alerts. Details are in the privacy policy at gullylabs.xyz/privacy.",
-   "updatedAt": "2026-11-06T16:07:55.653Z"
+   "text": "The bot never asks for your keys. Alerts come only when you set them. We sometimes send news after you press Start. When you start the bot in a private chat we record when you first and last used it, your language, whether the chat is linked, whether you follow the News channel as last read, and whether you opted out of announcements. Occasional announcements go to private chats only; “Stop announcements” on any of them, or /stop announcements, turns them off. That never stops your alerts. Details are in the privacy policy at gullylabs.xyz/privacy.",
+   "updatedAt": "2026-12-28T23:45:08.732Z"
   },
   {
    "id": "de820c7812e6",
@@ -3572,8 +3581,8 @@
    "title": "Gully Labs Telegram bot (@GullyLabsBot)",
    "url": "https://t.me/GullyLabsBot",
    "section": "Help",
-   "text": "Gully Labs . We build tools for trading, payments, identity and AI. Our products: 12 live, 2 launching, 1 soon. See what each one does and whether it is working now. Information only, not investment advice. Gully Labs bot Tap a button, or type: /start · the main menu /products · every Gully Labs product /status · which products are working now /team · join the team /contact · write to us (we reply here) /ask · ask Zayden a question /app · the Gully app inside Telegram Stock tokens, compared with the real share price from Chainlink: /gap NVDA · one stock (add bsc , robinhood or solana ) /top · biggest gaps right now /movers · biggest changes /alerts · alerts in this chat (link your wallet in the app dashboard first) Token checks: /holders · who holds a token, and which wallets belong together /security · contract scans, scores and monitors /score 0x… · the Gully Score of a contract (add base , ethereum …) /stop announcements · no more news from Gully Labs (alerts keep coming) Information only, not investment advice. /alerts · your alerts /monitors · your contract monitors /stop · unlink this chat To use the bot you follow the Gully Labs News channel (https://t.me/GullyLabsNews); alerts you already set up still arrive either way.",
-   "updatedAt": "2026-12-26T22:07:34.027Z"
+   "text": "Gully Labs Our products and what works now, stock tokens against the real share price, and answers from Zayden. Information only, not investment advice. More Tap one, or pick a command from the menu next to the text box. On the web: Dashboard , Docs , Blog , News To use the bot you follow the Gully Labs News channel (https://t.me/GullyLabsNews); alerts you already set up still arrive either way.",
+   "updatedAt": "2026-12-28T23:45:08.732Z"
   },
   {
    "id": "44e023f8910c",
@@ -3581,8 +3590,8 @@
    "title": "Gully Labs Telegram bot (@GullyLabsBot)",
    "url": "https://t.me/GullyLabsBot",
    "section": "Commands",
-   "text": "The bot's commands. /start: Main menu. /products: Every Gully Labs product. /status: Which products are working now. /team: Join the Gully Labs team. /app: Open the Gully app inside Telegram. /gap: One stock token, e.g. /gap NVDA. /top: Furthest from the real share price. /movers: Biggest gap moves in 24 hours. /holders: Holder Map: who holds a token. /alerts: Your alerts: pause, mute, test or delete. /security: Contract scans, Gully Score and monitors. /score: A contract’s Gully Score, e.g. /score 0x…. /ask: Ask Zayden a question. /contact: Write to the Gully Labs team. /help: What this bot does. /stop: Stop announcements, or unlink this chat. 🤖 Zayden Answers from the Gully Labs docs, with sources. Type your question in the reply box below, or tap an example. Information only, not investment advice.",
-   "updatedAt": "2026-12-26T22:07:34.027Z"
+   "text": "The bot's commands. /start: The main menu. /products: Our products, one by one. /status: What works right now. /apply: Join the team. /gap: One stock token's price. /top: The widest price gaps. /movers: Biggest changes today. /alerts: Your price alerts. /ask: Ask Zayden a question. /holders: Who holds a token. /security: Check a contract. /score: A contract's score. /app: The app in Telegram. /contact: Write to the team. /help: More from this bot. /stop: Stop our news. Ask Zayden Type your question below, or tap an example. Answers come from our docs, with sources. Information only, not investment advice.",
+   "updatedAt": "2026-12-28T23:45:08.732Z"
   },
   {
    "id": "dd88463c294b",
@@ -4183,8 +4192,8 @@
    "title": "@GullyLabsBot commands and alerts (Telegram bot)",
    "url": "https://docs.gullylabs.xyz/telegram",
    "section": "@GullyLabsBot commands and alerts",
-   "text": "@GullyLabsBot commands and alerts is part of Telegram bot. Status: live now. A Telegram bot with every Gully Labs product and its status, the team page, help, stock token gaps, Holder Map, contract scans, Gully Score and Zayden, plus alert delivery. Private-chat commands: start, products, status, team, contact, ask, app, gap, top, movers, alerts, holders, security, score, help, stop. Groups get gap, top and help. Alerts can be paused, muted for 24 hours, tested or deleted from the chat. A chat is connected to a wallet account from the app dashboard.",
-   "updatedAt": "2026-12-26T22:07:34.027Z",
+   "text": "@GullyLabsBot commands and alerts is part of Telegram bot. Status: live now. A Telegram bot with every Gully Labs product and what works now, joining the team in the chat, help, stock token gaps, Holder Map, contract scans, Gully Score and Zayden, plus alert delivery. Private-chat commands: start, products, status, apply, gap, top, movers, alerts, ask, holders, security, score, app, contact, help, stop. Groups list menu, products, status, apply, gap and help, each answered with one line and one button into the private chat. Join the team works in the chat: four steps, saved, with the answer in the same chat. Alerts can be paused, muted for 24 hours, tested or deleted from the chat. A chat is connected to a wallet account from the app dashboard.",
+   "updatedAt": "2026-12-28T23:45:08.732Z",
    "feature": "telegram-bot-commands",
    "status": "live"
   },
