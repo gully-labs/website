@@ -180,7 +180,7 @@ function draw() {
   } else {
     main = `<div class="ap-head"><h1>Become a Gully Labs ambassador</h1><p>${S.open ? 'A short form. The owner reads every application and approves or declines it.' : 'Applications are closed right now. You can fill this in, but not send it.'}</p></div>
     ${formHtml()}
-    <p class="hint">Were you invited to the team? Sign out and choose Join with an invite.</p>`
+    <p class="hint">Were you invited to the team? Sign out, then sign in with the email your invite was sent to.</p>`
   }
   const focus = document.activeElement?.id
   root.innerHTML = `${top(true)}<main class="ap">${main}${foot()}</main>`

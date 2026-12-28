@@ -242,3 +242,10 @@ test('over HTTP: /signin is drawn from the same counts as /api/public/join, and 
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('no page still names the two old buttons', () => {
+  for (const f of ['apply.js', 'signin.js', 'signin.html', 'join.js']) {
+    const src = fs.readFileSync(new URL(`../web/${f}`, import.meta.url), 'utf8')
+    for (const old of ['Join with an invite', 'Join with Oriden', 'Become an ambassador']) assert.ok(!src.includes(old), `${f}: ${old}`)
+  }
+})
