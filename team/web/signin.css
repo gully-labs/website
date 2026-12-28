@@ -28,8 +28,8 @@
 .sg-board .j-bh h2 .ji { color: var(--accent); }
 .sg-board .j-rows li { grid-template-columns: 36px minmax(0, 1fr) auto; padding: var(--s2) var(--s4); min-height: 56px; }
 .sg-board .j-mark { width: 36px; height: 36px; }
-.sg-board .j-what > span > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sg-board .j-what > span { min-width: 0; }
+/* a phone row is the product and its count; the job line joins from 640 px, whole (never cut short) */
+.sg-board .j-what > span { display: none; }
 .sg-board .j-n { border-radius: var(--r-ctl); }
 .sg-rows li:nth-child(n + 3) { display: none; }
 .sg-board .j-bf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s3); padding: 0 var(--s4); }
@@ -58,6 +58,7 @@
   .sg-act { justify-items: start; }
   .sg-go { min-width: 320px; }
   .sg-rows li:nth-child(n + 3) { display: grid; }
+  .sg-board .j-what > span { display: flex; }
 }
 @media (min-width: 960px) {
   .sg-main { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s8) var(--s16); padding-top: var(--s10); padding-bottom: var(--s6); align-items: start; }

@@ -110,6 +110,7 @@
 
 @media (max-width: 479px) {
   .j-top .btn { padding: 0 var(--s3); }
+  .j-top .j-in { min-width: 44px; padding: 0; }
   .j-top .j-wide { display: none; }
   .j-late:not([hidden]) ~ a.btn { display: none; }
   .btn.j-big { width: 100%; }

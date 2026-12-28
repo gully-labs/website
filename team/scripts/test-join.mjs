@@ -249,3 +249,12 @@ test('no page still names the two old buttons', () => {
     for (const old of ['Join with an invite', 'Join with Oriden', 'Become an ambassador']) assert.ok(!src.includes(old), `${f}: ${old}`)
   }
 })
+
+// Fit check at 360 px (2026-12-28): the header went 22 px past the screen and the board cut its job line short.
+test('360 px: the header Sign in is an icon button on a phone, and the board never cuts a label', () => {
+  const join = fs.readFileSync(new URL('../web/join.css', import.meta.url), 'utf8')
+  const sg = fs.readFileSync(new URL('../web/signin.css', import.meta.url), 'utf8')
+  assert.match(join, /\.j-top \.j-in \{ min-width: 44px; padding: 0; \}/)
+  assert.match(renderJoin({ ...joinData(world().db, T0), activity: null }), /aria-label="Sign in"[^>]*>.*?<span class="j-wide">Sign in<\/span>/s)
+  assert.ok(!/\.sg-board[^{]*\{[^}]*text-overflow: ellipsis/.test(sg), 'no cut labels on the board')
+})

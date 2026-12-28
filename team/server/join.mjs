@@ -208,7 +208,7 @@ export function renderJoin(d) {
 </head>
 <body class="join">
 <a class="j-skip" href="#main">Skip to content</a>
-${topHtml({ here: '/apply', right: `<span class="j-late" data-late hidden>${cta()}</span><a class="btn j-in" href="/auth/start?as=team">${ic('log-in')}Sign in</a>` })}
+${topHtml({ here: '/apply', right: `<span class="j-late" data-late hidden>${cta()}</span><a class="btn j-in" href="/auth/start?as=team" aria-label="Sign in">${ic('log-in')}<span class="j-wide">Sign in</span></a>` })}
 <main id="main">
   <section class="j-wrap j-hero">
     <div class="j-lead">
