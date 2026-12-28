@@ -32,7 +32,8 @@ import { fail } from './core.mjs'
 export const GROUP_METHODS = Object.freeze(['getChat', 'getChatMember', 'getChatAdministrators', 'getChatMemberCount', 'createChatInviteLink', 'revokeChatInviteLink', 'approveChatJoinRequest', 'declineChatJoinRequest', 'banChatMember', 'unbanChatMember', 'setChatTitle', 'setChatDescription', 'setChatPhoto', 'setChatPermissions', 'sendMessage', 'sendAnimation', 'pinChatMessage', 'unpinChatMessage'])
 export const TEAM_COMMANDS = Object.freeze(['teamgroup', 'today', 'portal'])
 export const GROUP_TITLE = 'Gully Labs Team'
-export const GROUP_DESCRIPTION = 'The Gully Labs team. Tasks, pay and files are in the team portal: t.me/GullyLabsBot?start=portal'
+/** The owner's words, 2026-12-28. Telegram takes at most 255 characters. */
+export const GROUP_DESCRIPTION = 'Private group of the Gully Labs team. Tasks, help and announcements.\n\nTasks and pay: team.gullylabs.xyz\n\nNever share your recovery phrase, wallet key or login codes, not even with us.'
 /** The kit's own Telegram picture (kit/social/telegram-pfp.png), byte for byte. */
 export const PHOTO_SHA256 = 'd0de233408a9db33493bdeab913e2a6823d8e6f7927129b86e3f3c72120b3cfc'
 export const INVITE_MS = 15 * 60_000
@@ -47,6 +48,7 @@ export const RIGHTS = Object.freeze([
   ['can_pin_messages', 'Pin messages', 'Lets it pin the Start here card.'],
 ])
 
+const EXTRA_WORDS = { can_delete_messages: 'Delete messages', can_promote_members: 'Add new admins', can_manage_video_chats: 'Manage video chats', is_anonymous: 'Remain anonymous', can_manage_topics: 'Manage topics', can_post_stories: 'Post stories', can_edit_stories: 'Edit stories', can_delete_stories: 'Delete stories' }
 const audit = (db, now, actorId, action, target, detail) => run(db, 'insert into audit (ts, actor_id, action, target, detail) values (?,?,?,?,?)', now, actorId, action, target == null ? null : String(target), detail == null ? null : JSON.stringify(detail))
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex')
 const group = (db) => one(db, 'select * from tg_group where id = 1') ?? (run(db, "insert or ignore into tg_group (id, state) values (1, 'none')"), one(db, 'select * from tg_group where id = 1'))
@@ -108,6 +110,8 @@ async function refreshRights(db, now, call, token) {
   const r = await call('getChatMember', { chat_id: g.chat_id, user_id: Number(botIdOf(token)) })
   const cm = r.ok ? r.result : null
   const rights = { read: r.ok, admin: cm?.status === 'administrator', inGroup: isIn(cm) }
+  // rights beyond the four (can_manage_chat comes with every admin): named, so the owner can switch them off
+  rights.extra = cm?.status === 'administrator' ? Object.keys(cm).filter((k) => (k === 'is_anonymous' || (k.startsWith('can_') && !['can_manage_chat', 'can_be_edited'].includes(k))) && cm[k] === true && !RIGHTS.some(([r]) => r === k)) : []
   for (const [k] of RIGHTS) rights[k] = cm?.status === 'administrator' && cm[k] === true
   // "chat not found" or "bot was kicked": Telegram answered, and the bot is not in the group
   if (!r.ok && r.status !== 400 && r.status !== 403) return JSON.parse(g.rights ?? 'null')
@@ -513,6 +517,8 @@ export async function setup(db, now, me, token, { fetchImpl = fetch, photoFile, 
   // what only the owner can set in Telegram: said, never skipped over
   const chat = (await call('getChat', { chat_id: g.chat_id })).result
   const own = (key, label, ok, why) => steps.push({ key, label, ok: !!chat && ok, ...(chat && ok ? {} : { why: chat ? why : 'Telegram did not answer. Try again.' }) })
+  const extra = rights.extra ?? []
+  steps.push({ key: 'rights', label: 'The bot has its four rights and no more', ok: !missing(rights).length && !extra.length, ...(extra.length ? { why: `Switch off: ${extra.map((k) => EXTRA_WORDS[k] ?? k).join(', ')}.` } : missing(rights).length ? { why: 'A right is missing, see the list above.' } : {}) })
   own('private', 'No public link', !chat?.username, 'In Telegram: Edit, Group type, Private.')
   own('history', 'Old messages hidden from new people', !chat?.has_visible_history, 'In Telegram: Edit, Chat history for new members, Hidden.')
   own('topics', 'Topics off', !chat?.is_forum, 'In Telegram: Edit, Topics, off.')

@@ -313,7 +313,7 @@ test('set-up: each step only with its right; the picture is the kit file; the we
   const w = await ready()
   await assert.rejects(() => g.setup(w.db, T0, w.emp, TOKEN, { fetchImpl: w.t.fetchImpl, photoFile }), (e) => e.code === 'forbidden')
   const { steps } = await g.setup(w.db, T0, w.owner, TOKEN, { fetchImpl: w.t.fetchImpl, photoFile })
-  assert.deepEqual(steps.map((s) => [s.key, s.ok]), [['title', true], ['description', true], ['photo', true], ['permissions', true], ['welcome', true], ['pin', true], ['private', true], ['history', true], ['topics', true]])
+  assert.deepEqual(steps.map((s) => [s.key, s.ok]), [['title', true], ['description', true], ['photo', true], ['permissions', true], ['welcome', true], ['pin', true], ['rights', true], ['private', true], ['history', true], ['topics', true]])
   assert.equal(w.t.of('setChatPhoto')[0].b.photo.size, fs.statSync(photoFile).size)
   const p = w.t.of('setChatPermissions')[0].b.permissions
   assert.deepEqual([p.can_send_messages, p.can_invite_users, p.can_change_info, p.can_pin_messages], [true, false, false, false], 'people come in through the portal, not through each other')
@@ -343,7 +343,11 @@ test('set-up: each step only with its right; the picture is the kit file; the we
 
   const w2 = await ready({ rights: { can_invite_users: true } })
   const s2 = (await g.setup(w2.db, T0, w2.owner, TOKEN, { fetchImpl: w2.t.fetchImpl, photoFile })).steps
-  assert.deepEqual(s2.filter((s) => !s.ok).map((s) => s.key), ['title', 'description', 'photo', 'permissions', 'pin'])
+  assert.deepEqual(s2.filter((s) => !s.ok).map((s) => s.key), ['title', 'description', 'photo', 'permissions', 'pin', 'rights'])
+  const w3 = await ready({ rights: { ...ALL_RIGHTS, can_manage_chat: true, can_delete_messages: true } })
+  const s4 = (await g.setup(w3.db, T0, w3.owner, TOKEN, { fetchImpl: w3.t.fetchImpl, photoFile })).steps
+  assert.deepEqual(s4.filter((s) => !s.ok).map((s) => [s.key, s.why]), [['rights', 'Switch off: Delete messages.']])
+  assert.ok(g.GROUP_DESCRIPTION.length <= 255)
   assert.match(s2[0].why, /Change group info/)
   assert.equal(w2.t.of('setChatTitle').length + w2.t.of('setChatPermissions').length + w2.t.of('pinChatMessage').length, 0, 'a step without its right is not even tried')
 })
