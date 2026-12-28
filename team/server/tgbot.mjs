@@ -120,7 +120,7 @@ export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz'
   }
   if (name === 'links') {
     const L = labsLinks()
-    const names = [['website', 'Website'], ['discord', 'Discord'], ['x', 'X'], ['telegram', 'News'], ['telegramGroup', 'Chat'], ['github', 'GitHub']]
+    const names = [['website', 'Website'], ['discord', 'Discord'], ['x', 'X'], ['telegram', 'News'], ['telegramGroup', 'Chat']]
     return view('<b>Links</b>\nThese are all of our own places.\nNobody from the team asks for a seed phrase or a key.', [...pairs([...names.filter(([k]) => L[k]).map(([k, w]) => link(w, L[k])), b('Help', 'help')]), nav('home')])
   }
   if (name === 'help') return view(`<b>Help</b>\n${me ? 'Ask here, in private. The answer comes back to this chat.' : 'Send /contact here and type your message.'}\nOr write to ${HELP_EMAIL}.`, [[...(me ? [app('Ask', '/ask')] : []), b('First day', 'fd')], [b('Tutorial', 'tut:1'), b('Safety', 'safety')], nav('links')])
