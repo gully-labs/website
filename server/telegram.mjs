@@ -1113,6 +1113,8 @@ async function onText(msg) {
  * any data is read.
  */
 async function routeView(route, c) {
+  // the team portal answers these itself (onUpdate); one that arrives here was pressed in a group, or while the portal was down
+  if (route.startsWith('tm:')) return products.teamView()
   const { chatId, link, fromId } = c
   const stocks = tracker.trackedStocks()
   const actGuard = (what) => {

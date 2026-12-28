@@ -859,7 +859,7 @@ async function pageHome() {
 const LINK_NAMES = { website: ['Website', '<img src="/brand/marks/labs-mark-color.svg" alt="" width="20" height="20">'], discord: ['Discord', '<img src="/vendor/signin-icons/discord.svg" alt="" width="20" height="20">'], x: ['X', '<img src="/vendor/signin-icons/x-white.png" alt="" width="20" height="20" class="on-dark"><img src="/vendor/signin-icons/x-black.png" alt="" width="20" height="20" class="on-light">'], telegram: ['Telegram news', '<img src="/vendor/signin-icons/telegram.svg" alt="" width="20" height="20">'], github: ['GitHub', '<img src="/vendor/signin-icons/github-white.svg" alt="" width="20" height="20" class="on-dark"><img src="/vendor/signin-icons/github-black.svg" alt="" width="20" height="20" class="on-light">'] }
 const linksCard = () => {
   const L = Object.entries(LINK_NAMES).filter(([k]) => state.links?.[k])
-  return L.length ? `<div class="card" id="links"><h2>${ic('link')}Links</h2><div class="list">${L.map(([k, [t, img]]) => `<a class="item" href="${esc(state.links[k])}" target="_blank" rel="noopener"><span class="ic">${img}</span><span><span class="t">${t}</span><span class="s">${esc(state.links[k].replace(/^https:\/\//, ''))}</span></span>${ic('external-link')}</a>`).join('')}</div></div>` : ''
+  return L.length ? `<div class="card" id="links"><h2>${ic('link')}Links</h2><div class="list navgrid">${L.map(([k, [t, img]]) => `<a class="item" href="${esc(state.links[k])}" target="_blank" rel="noopener"><span class="ic">${img}</span><span><span class="t">${t}</span><span class="s">${esc(state.links[k].replace(/^https:\/\//, ''))}</span></span>${ic('external-link')}</a>`).join('')}</div></div>` : ''
 }
 const TG_MARK = '<img class="tgmark" src="/vendor/signin-icons/telegram.svg" alt="" width="20" height="20">'
 const GROUP_STATE = {
@@ -1879,10 +1879,10 @@ async function pageMe() {
   </div><div class="stack">
 <section class="card" id="xhandle"><div class="wc-h"><img src="/brand/marks/x-white.png" alt="" width="20" height="20" class="pmark on-dark"><img src="/brand/marks/x-black.png" alt="" width="20" height="20" class="pmark on-light"><h2>Your X handle</h2>${tip('Only posts from this handle count for your X tasks. One handle per person; it cannot change while a post is held.', 'About the X handle')}${m.xHandle ? `<span class="chip good sp">${ic('check')}@${esc(m.xHandle)}</span>` : `<span class="chip warn sp">${ic('circle-alert')}Not linked</span>`}</div><div class="row xh"><label class="f grow">Handle<input name="xhandle" value="${esc(m.xHandle ?? '')}" placeholder="@yourname" autocomplete="off" spellcheck="false"></label><button class="btn" data-xsave>${ic('check')}Save</button></div></section>
     ${talk}
-    ${linksCard()}
     <div class="card"><h2>${ic('mail')}Help</h2><div class="list"><a class="item" href="mailto:team@gullylabs.xyz"><span class="ic">${ic('mail')}</span><span><span class="t">Ask the team</span><span class="s">team@gullylabs.xyz</span></span>${ic('arrow-right')}</a><a class="item" href="/learn" data-link><span class="ic">${ic('graduation-cap')}</span><span><span class="t">Learn</span><span class="s">Short guides, step by step</span></span>${ic('arrow-right')}</a><button class="item" data-tour><span class="ic">${ic('play')}</span><span><span class="t">Take the tour</span><span class="s">Five steps on the real screens</span></span>${ic('arrow-right')}</button><a class="item" href="mailto:team@gullylabs.xyz?subject=Team%20portal%3A%20problem"><span class="ic">${ic('circle-alert')}</span><span><span class="t">Report a problem</span><span class="s">Say what you did and what you saw</span></span>${ic('arrow-right')}</a></div></div>
     <div class="card stack"><h2>${ic('settings')}Look</h2>${themeSeg(true)}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div>
   </div></div>
+  ${linksCard()}
   <div class="card"><h2>${ic('layers')}Everything here</h2><nav class="list navgrid" aria-label="All pages">${links}<a class="item" href="/terms" data-link><span class="ic">${ic('book-open')}</span><span class="t">Ambassador terms</span>${ic('arrow-right')}</a></nav></div>`
 }
 async function signWallet(address, signer) {
