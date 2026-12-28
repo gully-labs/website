@@ -20,7 +20,7 @@ import { inviteMail, mailConfigured, receiptMail, saveMailKey, sendMail, setMail
 import { OridenLogin, oidcConfig, TX_COOKIE } from './oidc.mjs'
 import { productById, publicProducts, SLUG_RENAMES } from './products.mjs'
 import { CHAIN_TEMPLATES, chainsFor, isChainTemplate } from './onchain.mjs'
-import { labsSafes } from './registry.mjs'
+import { labsLinks, labsSafes } from './registry.mjs'
 import * as lst from './listings.mjs'
 import { MAX_PROOF_BYTES, PROOF_TYPES, proofPath, scanProof, storeProof } from './proof.mjs'
 import { createStatsCache, isInternalRequest } from './stats.mjs'
@@ -32,6 +32,7 @@ import * as prices from './prices.mjs'
 import * as readback from './readback.mjs'
 import * as tg from './telegram.mjs'
 import * as tgg from './tggroup.mjs'
+import * as tgbot from './tgbot.mjs'
 import { createChat } from './chat-http.mjs'
 import * as chatRules from './chat.mjs'
 import * as apply from './apply.mjs'
@@ -257,8 +258,18 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       } catch {
         return json(res, 400, { handled: false })
       }
+      // the team's screens (tgbot.mjs): said to be taken at once, answered right after, so the hub never waits
+      const w = tgbot.wants(db, u)
+      if (w) {
+        json(res, 200, { handled: true })
+        return void tgbot.handle(db, now(), tgg.botApi(tgToken(), fetchImpl, tgbot.METHODS), w, { base: BASE }).catch((e) => console.error('[team] telegram menu', e.message))
+      }
       try {
-        return json(res, 200, await tgg.handleUpdate(db, now(), tgToken(), u, { fetchImpl, base: BASE }))
+        const out = await tgg.handleUpdate(db, now(), tgToken(), u, { fetchImpl })
+        json(res, 200, { handled: out.handled })
+        // a command typed in the team group: its sender gets the screen in private
+        if (out.show) tgbot.handle(db, now(), tgg.botApi(tgToken(), fetchImpl, tgbot.METHODS), out.show, { base: BASE }).catch((e) => console.error('[team] telegram menu', e.message))
+        return
       } catch (e) {
         console.error('[team] telegram group update', e.message)
         return json(res, 200, { handled: false })
@@ -633,7 +644,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const person = /^\/api\/people\/(\d+)$/.exec(p)
       const task = /^\/api\/tasks\/(\d+)$/.exec(p)
       const get = {
-        '/api/me': () => ({ member: core.me(me), csrf: sess.csrf, areas: areasFor(me), products: publicProducts(), chainTasks: chainTaskTypes() }),
+        '/api/me': () => ({ member: core.me(me), csrf: sess.csrf, areas: areasFor(me), products: publicProducts(), links: labsLinks(), chainTasks: chainTaskTypes() }),
         '/api/home': () => ({ ...core.myHome(db, t, me), fixed: me.role === 'owner' ? null : fixed.myPay(db, t, me), day: routines.dayView(db, t, me), news: chatRules.homeNews(db, me), ...(me.role === 'owner' || me.role === 'lead' ? { alerts: core.alerts(db, t).reduce((a, x) => a + x.items.length, 0) } : {}), ...(me.role === 'owner' ? { applicationsWaiting: apply.waiting(db) } : {}) }),
         '/api/applications': () => (owner(), { ...apply.list(db, t), xOn: xl.configured, mail: mailConfigured(), told: { telegram: !!tgToken() && !!one(db, 'select tg_user_id from members where id = ?', me.id)?.tg_user_id, email: mailConfigured() && me.email !== 'owner@gullylabs.xyz' } }),
         '/api/tasks': () => core.listTasks(db, t, me, { scope: q.scope }),
@@ -809,7 +820,10 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       // initData from the Mini App, checked with the bot token on the server before anything is stored
       const chk = tg.checkInitData(String(body.initData ?? ''), tgToken(), { now: t })
       if (!chk.ok) throw new Fail(tgToken() ? 400 : 409, tgToken() ? 'bad_init_data' : 'tg_not_connected', chk.why)
-      return json(res, 200, await asFail(() => tg.link(db, t, me, chk.user)))
+      const linked = await asFail(() => tg.link(db, t, me, chk.user))
+      // their own chat, once: "This chat is linked" with the tutorial. Telegram refuses it when they never pressed Start.
+      tgbot.welcome(db, t, tgg.botApi(tgToken(), fetchImpl, tgbot.METHODS), me, BASE).catch((e) => console.error('[team] telegram welcome', e.message))
+      return json(res, 200, linked)
     }
     if (p === '/api/learn') return json(res, 200, learn.seen(db, t, me, body))
     if (p === '/api/tg/group/join') {

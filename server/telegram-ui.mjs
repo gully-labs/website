@@ -6,6 +6,7 @@
 // callback_data (at most 64 bytes), so a press works even after the in-memory state has expired:
 //
 //   m                          main menu                  noop          the "Page x/y" label
+//   tm:...                     the team's screens, answered by the team portal (telegram-team.mjs); here only when it is down
 //   more   st   pr:<id>        products, status, one product (telegram-products.mjs)
 //   ct                         write to the team (telegram-relay.mjs, the same as /contact)
 //   stk                        stock tokens               stk:rh:p2     ticker grid, page 2
@@ -33,7 +34,7 @@
 
 import { TZ, dayLA, timeLA } from './time-la.mjs'
 import { holderHomeUrl, holderPageUrl, securityUrl } from './hosts.mjs'
-import { TEAM_URL, countsLine } from './bot-products.mjs'
+import { countsLine } from './bot-products.mjs'
 
 export const SITE = 'https://gullylabs.xyz'
 export const PORTAL = 'https://app.gullylabs.xyz'
@@ -167,7 +168,7 @@ export const callbackDataOf = (kb) => (kb ?? []).flat().map((b) => b.callback_da
 // tokens, the team and Help. Help holds every other screen, so nothing is more than two taps away.
 export const MENU_KEYBOARD = [
   [btn('🧩 Products', 'more'), btn('🟢 Status', 'st')],
-  [btn('📈 Stock tokens', 'stk'), ubtn('👋 Join the team', TEAM_URL)],
+  [btn('📈 Stock tokens', 'stk'), btn('👋 Join the team', 'tm:home')],
   [btn('❓ Help and more', 'all')],
 ]
 

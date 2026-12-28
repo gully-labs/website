@@ -82,7 +82,7 @@ import { productById } from './bot-products.mjs'
 import * as products from './telegram-products.mjs'
 import { onInlineQuery } from './telegram-inline.mjs'
 import { createRelay } from './telegram-relay.mjs'
-import { forwardToTeam, isTeamUpdate, TEAM_UPDATES } from './telegram-team.mjs'
+import { forwardToTeam, isTeamUpdate, quietGroup, TEAM_UPDATES } from './telegram-team.mjs'
 import { decideGroupMessage, groupSettings, parseSettingsArgs, tgModesEnabled, updateGroupSettings } from './surfaces/tg-modes.mjs'
 import { backfillFromLinks, botUser, noteFirstUse, noteGateShown, recordStart, setFollows, setLinked, setOptOut, takeFreeAction, touchUser } from './telegram-users.mjs'
 
@@ -1113,6 +1113,8 @@ async function onText(msg) {
  * any data is read.
  */
 async function routeView(route, c) {
+  // the team portal answers these itself (onUpdate); one that arrives here was pressed in a group, or while the portal was down
+  if (route.startsWith('tm:')) return products.teamView()
   const { chatId, link, fromId } = c
   const stocks = tracker.trackedStocks()
   const actGuard = (what) => {
@@ -1487,8 +1489,9 @@ async function onUpdate(u) {
     if (seenUpdates.size > 1_000) seenUpdates.delete(seenUpdates.values().next().value)
   }
   // The team's group (telegram-team.mjs): join requests, member changes and its three commands belong to the team portal.
-  // A join request or member change has no other reader here; a command the portal did not take goes on as any other.
-  if (isTeamUpdate(u) && ((await forwardToTeam(u, telegramToken())) || !u.message)) return
+  // A join request or member change has no other reader here; a command or button the portal did not take goes on as any other.
+  if (isTeamUpdate(u) && ((await forwardToTeam(u, telegramToken())) || !(u.message || u.callback_query))) return
+  if (await quietGroup(u, telegramToken())) return
   // Bot users: a private /start records the user (even before the News channel gate); any other private
   // update from a known user moves their last-seen time.
   const pm = u?.message

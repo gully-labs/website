@@ -156,7 +156,7 @@ export function IntegrateDocs() {
           <li>The published packages are <C>0.x</C>: minor versions may change APIs, patch versions never do. The repository has a CHANGELOG.</li>
           <li>Hosted scripts (<C>embed.gullylabs.xyz/widget.js</C>, <C>oriden.xyz/sdk/v1.js</C>) are versioned in their URL or stable by contract; the API changelog is in the <DocLink to="changelog">changelog</DocLink>.</li>
           <li>
-            Questions: <Ext href="https://discord.com/invite/tY2ErsNNBp">Discord</Ext>, <Ext href="https://x.com/Gully_Labs">@Gully_Labs</Ext>, or <Ext href="https://github.com/gully-labs">GitHub</Ext>.
+            Questions: <Ext href="https://discord.gg/nN5ZBJpZVm">Discord</Ext>, <Ext href="https://x.com/Gully_Labs">@Gully_Labs</Ext>, or <Ext href="https://github.com/gully-labs">GitHub</Ext>.
           </li>
         </List>
       </Section>

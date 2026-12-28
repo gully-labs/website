@@ -23,11 +23,19 @@ const out = {
   // (owner 2026-12-20: Teams on team.gullylabs.xyz, contract verification on verify.gullylabs.xyz).
   // safes = the Gully Labs Marketing Safe per chain (ambassador payouts, team.gullylabs.xyz reads it and checks it on
   // chain); masterSafe = the GullyLabs Master Safe that must own it. Empty until the registry carries them.
-  labs: (({ hosts = [], bots = [], safes = {}, masterSafe = {} } = {}) => ({
+  labs: (({ hosts = [], bots = [], safes = {}, masterSafe = {}, domains = {}, socials = {}, discord = {}, telegramChannels = [] } = {}) => ({
     hosts: hosts.map((h) => ({ url: h.url, ...(h.planned ? { planned: true } : {}) })),
     bots: bots.filter((b) => !b.retired).map((b) => ({ username: b.username, name: b.name })),
     safes,
     masterSafe,
+    // the public links of Gully Labs itself, one source for the bot's Links screen and the team portal's menu
+    links: Object.fromEntries(Object.entries({
+      website: domains.site,
+      discord: discord.invite,
+      x: socials.x,
+      telegram: telegramChannels[0]?.handle ? `https://t.me/${telegramChannels[0].handle.replace(/^@/, '')}` : null,
+      github: domains.github?.org ? `https://github.com/${domains.github.org}` : null,
+    }).filter(([, v]) => typeof v === 'string' && /^https:\/\//.test(v))),
   }))(d.products.find((p) => p.id === 'gully-labs')),
   products: d.products.map((p) => ({
     id: p.id,

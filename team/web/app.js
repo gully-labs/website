@@ -855,6 +855,12 @@ async function pageHome() {
 /* ------------------------------------------------- the team's Telegram group --- */
 // Server: tggroup.mjs. A person links Telegram, asks for their own link (15 minutes, a join request), and the bot lets
 // them in. The owner registers the group with a one-time code and sees what the bot may do there.
+// Gully Labs' own places, from the registry (the bot's Links screen shows the same list)
+const LINK_NAMES = { website: ['Website', '<img src="/brand/marks/labs-mark-color.svg" alt="" width="20" height="20">'], discord: ['Discord', '<img src="/vendor/signin-icons/discord.svg" alt="" width="20" height="20">'], x: ['X', '<img src="/vendor/signin-icons/x-white.png" alt="" width="20" height="20" class="on-dark"><img src="/vendor/signin-icons/x-black.png" alt="" width="20" height="20" class="on-light">'], telegram: ['Telegram news', '<img src="/vendor/signin-icons/telegram.svg" alt="" width="20" height="20">'], github: ['GitHub', '<img src="/vendor/signin-icons/github-white.svg" alt="" width="20" height="20" class="on-dark"><img src="/vendor/signin-icons/github-black.svg" alt="" width="20" height="20" class="on-light">'] }
+const linksCard = () => {
+  const L = Object.entries(LINK_NAMES).filter(([k]) => state.links?.[k])
+  return L.length ? `<div class="card" id="links"><h2>${ic('link')}Links</h2><div class="list navgrid">${L.map(([k, [t, img]]) => `<a class="item" href="${esc(state.links[k])}" target="_blank" rel="noopener"><span class="ic">${img}</span><span><span class="t">${t}</span><span class="s">${esc(state.links[k].replace(/^https:\/\//, ''))}</span></span>${ic('external-link')}</a>`).join('')}</div></div>` : ''
+}
 const TG_MARK = '<img class="tgmark" src="/vendor/signin-icons/telegram.svg" alt="" width="20" height="20">'
 const GROUP_STATE = {
   not_connected: ['Not connected', 'warn', 'circle-alert'],
@@ -892,14 +898,14 @@ function groupStrip(d) {
 function groupOwner(d) {
   const o = d.owner
   const yes = (ok) => `<span class="ic ${ok ? 'ok' : ''}">${ic(ok ? 'check' : 'x')}</span>`
-  const rights = `<div class="list">${[['can_invite_users', 'Invite users via link', 'Makes each person a link and answers join requests'], ['can_restrict_members', 'Ban users', 'Takes out a person who has left the team'], ['can_change_info', 'Change group info', 'Sets the name, description and picture'], ['can_pin_messages', 'Pin messages', 'Pins the welcome message']].map(([k, l, s]) => `<div class="item">${o.groupState === 'on' ? yes(!!o.rights?.[k]) : `<span class="ic">${ic('shield-check')}</span>`}<span><span class="t">${l}</span><span class="s">${s}</span></span></div>`).join('')}</div>`
+  const rights = `<div class="list">${[['can_invite_users', 'Invite users via link', 'Makes each person a link and answers join requests'], ['can_restrict_members', 'Ban users', 'Takes out a person who has left the team'], ['can_change_info', 'Change group info', 'Sets the name, description and picture'], ['can_pin_messages', 'Pin messages', 'Pins the Start here card']].map(([k, l, s]) => `<div class="item">${o.groupState === 'on' ? yes(!!o.rights?.[k]) : `<span class="ic">${ic('shield-check')}</span>`}<span><span class="t">${l}</span><span class="s">${s}</span></span></div>`).join('')}</div>`
   if (o.groupState !== 'on') {
     const code = groupCode && groupCode.expiresAt > Date.now() ? groupCode : null
     return `<section class="card stack" aria-labelledby="tgo-h"><h2 id="tgo-h">${ic('settings')}Register the group<span class="chip warn sp">${ic('clock')}${o.pending ? 'Waiting for you' : 'Not registered'}</span></h2>
       <ol class="todo">
         <li>${o.ownerLinked ? 'Your Telegram is linked.' : 'Link your own Telegram with the button under this list, then come back.'}</li>
         <li>In the group tap its name, then <b>Edit</b>, <b>Administrators</b>, <b>Add admin</b>, pick <b>@GullyLabsBot</b> and switch on the four rights below.</li>
-        <li>Press Get code and send the line it shows in the group, within 10 minutes.</li>
+        <li>Press Get code and send the line it shows in the group, within 10 minutes. The bot answers you in private.</li>
         <li>Confirm the group here by its name.</li>
       </ol>
       ${rights}
@@ -915,7 +921,7 @@ function groupOwner(d) {
       ${rights}
       ${o.needs.length ? '<p class="hint">To change: in the group tap its name, then <b>Edit</b>, <b>Administrators</b>, <b>Gully Labs</b>, and switch these on.</p>' : ''}
       <div class="row"><button type="button" class="btn pri" data-tggsetup>${ic('settings')}${o.welcomed ? 'Set up again' : 'Set up the group'}</button><button type="button" class="btn" data-tggre>${ic('refresh-cw')}Check again</button></div>
-      <p class="hint">Sets the name to Gully Labs Team, the description, the kit picture, what members can do, and pins one welcome message.</p>
+      <p class="hint">Sets the name to Gully Labs Team, the description, the kit picture, what members can do, and pins one Start here card. Then it checks that the group is private, old messages are hidden and topics are off.</p>
       <div id="tgg-steps"></div>
     </section>
     <section class="card stack" aria-labelledby="tgp-h"><h2 id="tgp-h">${ic('users')}People<span class="chip sp">${o.count == null ? 'Count not read' : `${o.count} in the group`}</span></h2>
@@ -1867,7 +1873,7 @@ async function pageMe() {
   <div class="grid split"><div class="stack">
     ${walletCard(w, { id: 'wallet' })}
     ${payui.mineCard(w.fixed, { full: true })}
-    ${emp && !w.fixed ? `<div class="grid g2 kpis">${tile('coins', 'Monthly pay', m.payCentsMonth ? m.payCentsMonth / 100 : 'Not set', m.payCentsMonth ? 'USDC on Base, in the monthly run' : 'The owner sets your monthly amount', null, 'money', 'usd')}${tile('wallet', 'Paid to you', w.payouts.filter((x) => x.status === 'paid').reduce((a, x) => a + x.cents, 0) / 100, w.payoutsOpen ? 'All time, read from Base' : 'Payouts open soon', null, 'money', 'usd')}</div>` : ''}
+    ${emp && !w.fixed && m.payCentsMonth ? `<div class="grid g2 kpis">${tile('coins', 'Monthly pay', m.payCentsMonth ? m.payCentsMonth / 100 : 'Not set', m.payCentsMonth ? 'USDC on Base, in the monthly run' : 'The owner sets your monthly amount', null, 'money', 'usd')}${tile('wallet', 'Paid to you', w.payouts.filter((x) => x.status === 'paid').reduce((a, x) => a + x.cents, 0) / 100, w.payoutsOpen ? 'All time, read from Base' : 'Payouts open soon', null, 'money', 'usd')}</div>` : ''}
     <div class="card"><h2>${ic('receipt')}Paid to you</h2>${chart('c-mepaid', 'USDC paid, last 6 months', months6(w.payouts), { unit: 'usd', x: 'month', height: 96, emptyLine: 'Nothing paid yet. Each payout shows here with its Base transaction.' })}${w.payouts.length ? payTable(payRows(w.payouts)) : ''}</div>
     <div class="card"><h2>${ic('shield-check')}Wallet history</h2>${hist.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>Wallet</th><th></th><th>Proof</th></tr></thead>${body12(hist)}</table></div>${moreBtn(hist.length)}` : empty('No wallet signed yet.')}</div>
   </div><div class="stack">
@@ -1876,6 +1882,7 @@ async function pageMe() {
     <div class="card"><h2>${ic('mail')}Help</h2><div class="list"><a class="item" href="mailto:team@gullylabs.xyz"><span class="ic">${ic('mail')}</span><span><span class="t">Ask the team</span><span class="s">team@gullylabs.xyz</span></span>${ic('arrow-right')}</a><a class="item" href="/learn" data-link><span class="ic">${ic('graduation-cap')}</span><span><span class="t">Learn</span><span class="s">Short guides, step by step</span></span>${ic('arrow-right')}</a><button class="item" data-tour><span class="ic">${ic('play')}</span><span><span class="t">Take the tour</span><span class="s">Five steps on the real screens</span></span>${ic('arrow-right')}</button><a class="item" href="mailto:team@gullylabs.xyz?subject=Team%20portal%3A%20problem"><span class="ic">${ic('circle-alert')}</span><span><span class="t">Report a problem</span><span class="s">Say what you did and what you saw</span></span>${ic('arrow-right')}</a></div></div>
     <div class="card stack"><h2>${ic('settings')}Look</h2>${themeSeg(true)}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div>
   </div></div>
+  ${linksCard()}
   <div class="card"><h2>${ic('layers')}Everything here</h2><nav class="list navgrid" aria-label="All pages">${links}<a class="item" href="/terms" data-link><span class="ic">${ic('book-open')}</span><span class="t">Ambassador terms</span>${ic('arrow-right')}</a></nav></div>`
 }
 async function signWallet(address, signer) {
@@ -2615,7 +2622,7 @@ async function boot() {
   if (location.pathname === '/signin') return
   try {
     const me = await api('/api/me')
-    Object.assign(state, { me: me.member, csrf: me.csrf, areas: me.areas, products: me.products, chainTasks: me.chainTasks ?? [] })
+    Object.assign(state, { me: me.member, csrf: me.csrf, areas: me.areas, products: me.products, links: me.links ?? {}, chainTasks: me.chainTasks ?? [] })
   } catch {
     return
   }

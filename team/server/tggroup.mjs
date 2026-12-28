@@ -11,8 +11,12 @@
 //   leave     a person who is removed from the team is taken out of the group (sweep, once a minute and at once on
 //             removal), with an audit line. The owner, group admins and bots are never taken out. People in the group
 //             who are not linked are listed for the owner and left alone.
-//   set-up    title, description, the kit picture, member permissions and one pinned welcome, each only when the bot has
+//   set-up    title, description, the kit picture, member permissions and one pinned Start here card, each only when the bot has
 //             the right for it. The group gets no pay, wallet or personal data.
+//
+// Quiet (owner 2026-12-28): a command typed in the group is answered to its sender in private and never in the group.
+// Private: a group with a public link is refused, and set-up says so when old messages are shown to new members. The
+// owner is told in private when an admin or the bot's rights change, or when somebody not on the team gets in.
 //
 // The split with the hub (website/server/telegram-team.mjs) stays: the hub owns the webhook and is the only reader of
 // updates. It passes on, signed with a key both sides derive from the bot token, only join requests, member changes and
@@ -22,18 +26,14 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { all, one, run } from './db.mjs'
 import { APP_LINK } from './telegram.mjs'
-import { myPay } from './fixedpay.mjs'
-import { balance, fail, listTasks } from './core.mjs'
-import { getSettings } from './db.mjs'
+import { groupRoute, show, startLink } from './tgbot.mjs'
+import { fail } from './core.mjs'
 
-export const GROUP_METHODS = Object.freeze(['getChat', 'getChatMember', 'getChatAdministrators', 'getChatMemberCount', 'createChatInviteLink', 'revokeChatInviteLink', 'approveChatJoinRequest', 'declineChatJoinRequest', 'banChatMember', 'unbanChatMember', 'setChatTitle', 'setChatDescription', 'setChatPhoto', 'setChatPermissions', 'sendMessage', 'pinChatMessage'])
+export const GROUP_METHODS = Object.freeze(['getChat', 'getChatMember', 'getChatAdministrators', 'getChatMemberCount', 'createChatInviteLink', 'revokeChatInviteLink', 'approveChatJoinRequest', 'declineChatJoinRequest', 'banChatMember', 'unbanChatMember', 'setChatTitle', 'setChatDescription', 'setChatPhoto', 'setChatPermissions', 'sendMessage', 'sendAnimation', 'pinChatMessage', 'unpinChatMessage'])
 export const TEAM_COMMANDS = Object.freeze(['teamgroup', 'today', 'portal'])
-// Typed to the bot in a private chat by a person on the team (owner 2026-12-28): their own tasks, proof and points.
-// The hub hands these over too; the portal answers only the linked Telegram account of an active member, in that
-// person's own chat, and leaves everyone else to the hub (the bot is public).
-export const MEMBER_COMMANDS = Object.freeze(['tasks', 'proof', 'points', 'teamhelp'])
 export const GROUP_TITLE = 'Gully Labs Team'
-export const GROUP_DESCRIPTION = 'The Gully Labs team. Tasks, pay and files are in the team portal: t.me/GullyLabsBot?start=portal'
+/** The owner's words, 2026-12-28. Telegram takes at most 255 characters. */
+export const GROUP_DESCRIPTION = 'Private group of the Gully Labs team. Tasks, help and announcements.\n\nTasks and pay: team.gullylabs.xyz\n\nNever share your recovery phrase, wallet key or login codes, not even with us.'
 /** The kit's own Telegram picture (kit/social/telegram-pfp.png), byte for byte. */
 export const PHOTO_SHA256 = 'd0de233408a9db33493bdeab913e2a6823d8e6f7927129b86e3f3c72120b3cfc'
 export const INVITE_MS = 15 * 60_000
@@ -45,9 +45,10 @@ export const RIGHTS = Object.freeze([
   ['can_invite_users', 'Invite users via link', 'Lets it make each person a link and answer join requests.'],
   ['can_restrict_members', 'Ban users', 'Lets it take out a person who has left the team.'],
   ['can_change_info', 'Change group info', 'Lets it set the name, the description and the picture.'],
-  ['can_pin_messages', 'Pin messages', 'Lets it pin the welcome message.'],
+  ['can_pin_messages', 'Pin messages', 'Lets it pin the Start here card.'],
 ])
 
+const EXTRA_WORDS = { can_delete_messages: 'Delete messages', can_promote_members: 'Add new admins', can_manage_video_chats: 'Manage video chats', is_anonymous: 'Remain anonymous', can_manage_topics: 'Manage topics', can_post_stories: 'Post stories', can_edit_stories: 'Edit stories', can_delete_stories: 'Delete stories' }
 const audit = (db, now, actorId, action, target, detail) => run(db, 'insert into audit (ts, actor_id, action, target, detail) values (?,?,?,?,?)', now, actorId, action, target == null ? null : String(target), detail == null ? null : JSON.stringify(detail))
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex')
 const group = (db) => one(db, 'select * from tg_group where id = 1') ?? (run(db, "insert or ignore into tg_group (id, state) values (1, 'none')"), one(db, 'select * from tg_group where id = 1'))
@@ -71,9 +72,9 @@ export function checkForward(token, ts, raw, sig, now = Date.now()) {
 /* ------------------------------------------------------------------ Bot API --- */
 
 /** -> call(method, body): { ok, status, result, error }. Never throws, never returns or logs the token. */
-export function botApi(token, fetchImpl = fetch) {
+export function botApi(token, fetchImpl = fetch, methods = GROUP_METHODS) {
   return async (method, body) => {
-    if (!GROUP_METHODS.includes(method)) throw new Error(`tggroup: ${method} is not a method the portal may call`)
+    if (!methods.includes(method)) throw new Error(`tggroup: ${method} is not a method the portal may call`)
     if (!token) return { ok: false, status: null, result: null, error: 'not connected' }
     try {
       const form = body instanceof FormData
@@ -109,6 +110,8 @@ async function refreshRights(db, now, call, token) {
   const r = await call('getChatMember', { chat_id: g.chat_id, user_id: Number(botIdOf(token)) })
   const cm = r.ok ? r.result : null
   const rights = { read: r.ok, admin: cm?.status === 'administrator', inGroup: isIn(cm) }
+  // rights beyond the four (can_manage_chat comes with every admin): named, so the owner can switch them off
+  rights.extra = cm?.status === 'administrator' ? Object.keys(cm).filter((k) => (k === 'is_anonymous' || (k.startsWith('can_') && !['can_manage_chat', 'can_be_edited'].includes(k))) && cm[k] === true && !RIGHTS.some(([r]) => r === k)) : []
   for (const [k] of RIGHTS) rights[k] = cm?.status === 'administrator' && cm[k] === true
   // "chat not found" or "bot was kicked": Telegram answered, and the bot is not in the group
   if (!r.ok && r.status !== 400 && r.status !== 403) return JSON.parse(g.rights ?? 'null')
@@ -144,18 +147,20 @@ async function register(db, now, call, msg, code) {
   // Not the owner's linked account: say nothing, so a stranger's group gets no answer and learns nothing.
   if (!owner?.tg_user_id || from !== String(owner.tg_user_id) || msg.from?.is_bot) return
   const chatId = String(msg.chat.id)
-  const say = (text) => call('sendMessage', { chat_id: chatId, text, disable_web_page_preview: true })
+  const say = (text) => call('sendMessage', { chat_id: Number(from), text, disable_web_page_preview: true }) // to the owner, never in the group
   if (!g.code_hash || !(g.code_expires > now) || !crypto.timingSafeEqual(Buffer.from(sha(code.toUpperCase())), Buffer.from(g.code_hash))) return void (await say('That code is not valid or is over 10 minutes old. Get a new one in the team portal, under Team group.'))
   if (msg.chat.type !== 'supergroup') return void (await say('One step first: in this group open Edit, then Chat history for new members, and pick Visible. Then send the command again. Telegram needs that for join requests.'))
   // Telegram's own word that this account runs this group; the forwarded message alone is never enough.
   const cm = await call('getChatMember', { chat_id: chatId, user_id: Number(from) })
   if (!cm.ok || !['creator', 'administrator'].includes(cm.result?.status)) return void audit(db, now, owner.id, 'tg.group.register_refused', chatId, { why: cm.ok ? 'not an admin of that group' : 'Telegram did not confirm' })
   const chat = await call('getChat', { chat_id: chatId })
+  if (!chat.ok) return void (await say('Telegram did not answer about that group. Send the line again.'))
+  if (chat.result.username) return void (await say('That group has a public link, so anyone can read it. Make it private in Telegram, then send the line again.'))
   const title = String(chat.result?.title ?? msg.chat.title ?? '').slice(0, 128)
   run(db, 'update tg_group set code_hash = null, code_expires = null, pending_chat_id = ?, pending_title = ?, pending_at = ? where id = 1', chatId, title, now)
   if (g.state === 'none') run(db, "update tg_group set state = 'pending' where id = 1")
   audit(db, now, owner.id, 'tg.group.found', chatId, { title })
-  await say('Found. Now confirm this group in the team portal, under Team group.')
+  await call('sendMessage', { chat_id: Number(from), text: `Found: ${title}. Confirm it in the portal.`, reply_markup: { inline_keyboard: [[{ text: 'Open Team group', web_app: { url: 'https://team.gullylabs.xyz/tg?to=%2Fgroup' } }]] } })
 }
 
 /** Owner: yes, that is the group. Only now does the bot act in it. */
@@ -163,6 +168,9 @@ export async function confirm(db, now, me, token, call) {
   if (me.role !== 'owner') fail(403, 'forbidden', 'Only the owner can do this.')
   const g = group(db)
   if (!g.pending_chat_id) fail(409, 'nothing_to_confirm', 'No group is waiting. Send the command in the group first.')
+  const chat = await call('getChat', { chat_id: g.pending_chat_id })
+  if (!chat.ok) fail(409, 'tg_no_answer', 'Telegram did not answer about that group. Try again in a minute.')
+  if (chat.result?.username) fail(409, 'public_group', 'That group has a public link. Make it private in Telegram first.')
   run(db, "update tg_group set state = 'on', chat_id = pending_chat_id, title = pending_title, confirmed_at = ?, pending_chat_id = null, pending_title = null, pending_at = null, rights = null, rights_at = null, welcome_msg_id = case when chat_id = pending_chat_id then welcome_msg_id else null end where id = 1", now)
   if (g.chat_id && g.chat_id !== g.pending_chat_id) run(db, 'delete from tg_group_people'), run(db, 'update tg_group_invites set revoked_at = ? where revoked_at is null', now)
   audit(db, now, me.id, 'tg.group.confirm', g.pending_chat_id, { title: g.pending_title })
@@ -185,32 +193,39 @@ export function setAnnounce(db, now, me, on) {
   audit(db, now, me.id, 'tg.group.announce', null, { on: !!on })
 }
 
+/** A safety line to the owner, in private and at once, whatever their alert switch says; kept in the audit list. */
+async function tellOwner(db, now, call, action, text) {
+  const o = ownerRow(db)
+  const r = o?.tg_user_id ? await call('sendMessage', { chat_id: Number(o.tg_user_id), text }) : { ok: false, error: 'the owner has not linked Telegram' }
+  audit(db, now, null, action, null, { text, ...(r.ok ? {} : { error: r.error }) })
+}
+const adminRights = (x) => JSON.stringify(Object.entries(x ?? {}).filter(([k]) => /^(can_|is_anonymous)/.test(k) && k !== 'can_be_edited').sort())
+
 /* --------------------------------------------------------------- the updates --- */
 
 /**
  * One update handed over by the hub. -> { handled }. Anything about another chat is left alone: the bot is public and
  * sits in other people's groups, where the portal must never answer, approve or decline.
  */
-export async function handleUpdate(db, now, token, u, { fetchImpl = fetch, base = 'https://team.gullylabs.xyz' } = {}) {
+export async function handleUpdate(db, now, token, u, { fetchImpl = fetch } = {}) {
   const call = botApi(token, fetchImpl)
   const g = group(db)
   const ours = (chat) => g.state === 'on' && !!chat && String(chat.id) === String(g.chat_id)
+  // the hub asks whether a chat is the team group, so it stays quiet there; no message is passed on for that
+  if (u?.chat_check) return { handled: ours(u.chat_check) }
   const msg = u?.message
   if (msg?.chat && typeof msg.text === 'string') {
     const m = /^\/([a-z]+)(?:@\w+)?(?:\s+(\S+))?\s*$/i.exec(msg.text.slice(0, 200))
     const cmd = m?.[1].toLowerCase()
-    if (m && msg.chat.type === 'private' && cmd === 'start' && m[2] === 'portal') return portalDoor(db, now, call, msg, base)
-    if (m && msg.chat.type === 'private' && MEMBER_COMMANDS.includes(cmd)) return memberCommand(db, now, call, msg, cmd, base)
-    if (!m || !TEAM_COMMANDS.includes(cmd) || !['group', 'supergroup'].includes(msg.chat.type)) return { handled: false }
+    if (!m || !['group', 'supergroup'].includes(msg.chat.type)) return { handled: false }
     if (cmd === 'teamgroup') {
       if (m[2] && /^[A-Za-z0-9]{8}$/.test(m[2])) await register(db, now, call, msg, m[2])
       return { handled: true }
     }
     if (!ours(msg.chat)) return { handled: false }
-    const open = Number(one(db, "select count(*) n from tasks where assignee_id is null and status = 'open' and closed_at is null").n)
-    const text = cmd === 'today' ? `${open} ${open === 1 ? 'task is' : 'tasks are'} open to take. Your own list is in the portal.` : 'The team portal: tasks, messages, points and pay.'
-    await call('sendMessage', { chat_id: g.chat_id, text, reply_markup: { inline_keyboard: [[{ text: cmd === 'today' ? 'Open Today' : 'Open the team portal', url: APP_LINK }]] } })
-    return { handled: true }
+    // in private, to the person who typed it, and only when they are on the team
+    const route = msg.from?.id && !msg.from.is_bot && activeByTg(db, msg.from.id) ? groupRoute(msg.text) : null
+    return { handled: true, ...(route ? { show: { route, user: msg.from, chat: msg.from.id, cb: null } } : {}) }
   }
   const jr = u?.chat_join_request
   if (jr) {
@@ -224,67 +239,33 @@ export async function handleUpdate(db, now, token, u, { fetchImpl = fetch, base 
   const cmu = u?.chat_member
   if (cmu) {
     if (!ours(cmu.chat) || !cmu.new_chat_member?.user?.id) return { handled: false }
-    seen(db, now, cmu.new_chat_member.user, cmu.new_chat_member)
+    const [was, is] = [cmu.old_chat_member, cmu.new_chat_member]
+    seen(db, now, is.user, is)
+    const who = nameOf(is.user) || 'Somebody'
+    const adm = (x) => ['creator', 'administrator'].includes(x?.status)
+    if (adm(was) !== adm(is)) await tellOwner(db, now, call, 'tg.group.admin', `Team group: ${who} is ${adm(is) ? 'now an admin' : 'no longer an admin'}.`)
+    else if (adm(is) && adminRights(was) !== adminRights(is)) await tellOwner(db, now, call, 'tg.group.admin', `Team group: the admin rights of ${who} changed.`)
+    if (!isIn(was) && isIn(is) && !is.user.is_bot && !activeByTg(db, is.user.id)) await tellOwner(db, now, call, 'tg.group.stranger', `Team group: ${who} got in and is not linked to anyone on the team. Check who it is.`)
+    if (!isIn(was) && isIn(is) && is.user.is_bot) await tellOwner(db, now, call, 'tg.group.stranger', `Team group: a bot was added, ${who}.`)
     return { handled: true }
   }
   const mine = u?.my_chat_member
   if (mine) {
     if (!ours(mine.chat)) return { handled: false }
-    await refreshRights(db, now, call, token)
+    const before = rightsOf(g)
+    const after = await refreshRights(db, now, call, token)
+    if (after && JSON.stringify(before) !== JSON.stringify(after)) {
+      const lost = missing(after).map((x) => x.label)
+      await tellOwner(db, now, call, 'tg.group.rights', !after.inGroup ? 'Team group: the bot was taken out of the group.' : lost.length ? `Team group: the bot's rights changed. It now lacks: ${lost.join(', ')}.` : "Team group: the bot's rights changed. It has all it needs.")
+    }
     return { handled: true }
   }
   return { handled: false }
 }
 
-/* ------------------------------------------------- a member's own commands --- */
-
-const dueWords = (at) => (at ? `, due ${new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(at)} PT` : '')
-const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
-
-/** "/start portal" (APP_LINK): the button that opens the portal. For anyone: it says nothing about the team, and the portal itself signs people in. */
-async function portalDoor(db, now, call, msg, base) {
-  if (!msg.from?.id || msg.from.is_bot || String(msg.from.id) !== String(msg.chat.id)) return { handled: false }
-  const linked = !!activeByTg(db, msg.from.id)
-  const text = linked ? 'Your tasks, messages and pay are in the team portal.' : 'The Gully Labs team portal. Sign in once and this chat is linked to you. Not on the team yet? You can apply there.'
-  const r = await call('sendMessage', { chat_id: msg.chat.id, text, reply_markup: { inline_keyboard: [[{ text: 'Open the team portal', web_app: { url: `${base}/tg` } }]] } })
-  return { handled: r.ok }
-}
-
-/** /tasks, /proof, /points, /teamhelp in a private chat. Read only: proof itself is sent in the portal, where it is checked. */
-async function memberCommand(db, now, call, msg, cmd, base) {
-  if (!msg.from?.id || msg.from.is_bot || String(msg.from.id) !== String(msg.chat.id)) return { handled: false }
-  const me = activeByTg(db, msg.from.id)
-  if (!me) return { handled: false }
-  const page = (text, to) => ({ text, web_app: { url: `${base}/tg?to=${encodeURIComponent(to)}` } })
-  const say = (text, rows) => call('sendMessage', { chat_id: msg.chat.id, text: text.slice(0, 3500), disable_web_page_preview: true, reply_markup: { inline_keyboard: rows } })
-  const mine = listTasks(db, now, me).filter((t) => t.status === 'open' || t.status === 'rejected')
-  const free = listTasks(db, now, me, { scope: 'open' }).length
-  if (cmd === 'tasks') {
-    const lines = mine.slice(0, 6).map((t, i) => `${i + 1}. ${t.title}${t.status === 'rejected' ? ' (sent back: fix it and send again)' : dueWords(t.dueAt)}`)
-    const head = mine.length ? `You hold ${count(mine.length, 'task', 'tasks')}:` : 'You hold no task right now.'
-    const more = mine.length > 6 ? `\nand ${mine.length - 6} more.` : ''
-    await say(`${head}${lines.length ? `\n${lines.join('\n')}` : ''}${more}\n\n${free ? `${count(free, 'more is', 'more are')} open to take.` : 'Nothing else is open to take right now.'}`, [[page('Open my tasks', '/tasks')]])
-  } else if (cmd === 'proof') {
-    if (!mine.length) await say(`You hold no task that waits for proof.${free ? ` ${count(free, 'task is', 'tasks are')} open to take.` : ''}`, [[page('Open tasks', '/tasks')]])
-    else await say('Proof is sent in the portal: a link, a screenshot or a note, as the task says. Pick the task.', mine.slice(0, 4).map((t) => [page(t.title.slice(0, 48), `/tasks/${t.id}`)]))
-  } else if (cmd === 'points') {
-    const s = getSettings(db)
-    const b = balance(db, now, me.id)
-    const f = myPay(db, now, me)
-    const text = f?.plan && !f.ended
-      ? `You are paid by the week.\nEarned and not paid yet: $${((f.earnedCents + f.inRunCents) / 100).toFixed(2)}.${me.role === 'ambassador' ? ` You also have ${count(b.total, 'point', 'points')}, a record of your work.` : ''}`
-      : me.role !== 'ambassador'
-      ? 'Points are counted for ambassadors. Your own pay is on your Me page.'
-      : `You have ${count(b.total, 'point', 'points')}.${b.onHold ? ` ${b.onHold} of them wait ${b.holdDays} days before they can be paid.` : ''}\n${s.payouts_open === 1 && b.rate > 0 ? `Ready to pay today: ${count(b.available, 'point', 'points')}, $${(b.availableCents / 100).toFixed(2)}.` : 'Points have no cash value today.'}`
-    await say(text, [[page(me.role === 'ambassador' ? 'Open Points' : 'Open Me', me.role === 'ambassador' ? '/points' : '/me')]])
-  } else {
-    await say('What you can ask here:\n/tasks  the tasks you hold, and how many are open\n/proof  send proof for a task\n/points  your points\n\nIn the team group: /today and /portal.', [[page('Open the team portal', '/')]])
-  }
-  audit(db, now, me.id, 'tg.command', cmd)
-  return { handled: true }
-}
-
 /* -------------------------------------------- new tasks and approvals, in the group --- */
+
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
 const cur = (db, key, init) => {
   const r = one(db, 'select value from alert_cursors where key = ?', key)
@@ -468,14 +449,18 @@ export async function sweep(db, now, token, { fetchImpl = fetch } = {}) {
 
 /* -------------------------------------------------------------------- set-up --- */
 
-const WELCOME = `Welcome to the Gully Labs team group.
-
-Talk here. Tasks, points and pay are in the team portal, not in this chat.
-
-/today  what is open to take
-/portal  open the portal
-
-Keep pay, wallets and personal details out of this group.`
+/** The pinned card. Its buttons open the bot in private: Telegram takes only links under a group message. */
+export const CARD = Object.freeze({
+  clip: 'home',
+  text: '<b>Start here</b>\nNew? How it works is 5 short steps, in private.\nKeep pay, wallets and keys out of this group.',
+  keyboard: [
+    [{ text: 'How it works', url: startLink('tm-first') }, { text: 'Open app', url: APP_LINK }],
+    [{ text: 'My tasks', url: startLink('tm-tasks') }, { text: 'Pay', url: startLink('tm-pay') }],
+    [{ text: 'Help', url: startLink('tm-help') }],
+  ],
+})
+const CARD_SHA = sha(JSON.stringify(CARD)).slice(0, 12)
+const cardIs = (db) => one(db, "select value from alert_cursors where key = 'tgg_card'")?.value === CARD_SHA
 
 /** Owner: name, description, picture, permissions, pinned welcome. Each step runs only with its right. -> steps */
 export async function setup(db, now, me, token, { fetchImpl = fetch, photoFile, base = 'https://team.gullylabs.xyz' } = {}) {
@@ -515,16 +500,28 @@ export async function setup(db, now, me, token, { fetchImpl = fetch, photoFile, 
       permissions: { can_send_messages: true, can_send_audios: true, can_send_documents: true, can_send_photos: true, can_send_videos: true, can_send_video_notes: true, can_send_voice_notes: true, can_send_polls: true, can_send_other_messages: true, can_add_web_page_previews: true, can_change_info: false, can_invite_users: false, can_pin_messages: false, can_manage_topics: false },
     }),
   )
-  await step('welcome', 'Welcome message', null, async () => {
-    if (g.welcome_msg_id) return { ok: true }
-    const r = await call('sendMessage', { chat_id: g.chat_id, text: WELCOME, disable_web_page_preview: true, reply_markup: { inline_keyboard: [[{ text: 'Open the team portal', url: APP_LINK }], [{ text: 'Open in a browser', url: `${base}/` }]] } })
-    if (r.ok) run(db, 'update tg_group set welcome_msg_id = ? where id = 1', r.result.message_id)
+  await step('welcome', 'Start here card', null, async () => {
+    if (g.welcome_msg_id && cardIs(db)) return { ok: true }
+    const r = await show(db, call, g.chat_id, CARD)
+    if (r.ok) {
+      run(db, 'update tg_group set welcome_msg_id = ? where id = 1', r.result.message_id)
+      setCur(db, 'tgg_card', CARD_SHA)
+      if (g.welcome_msg_id && rights.can_pin_messages) await call('unpinChatMessage', { chat_id: g.chat_id, message_id: g.welcome_msg_id }) // an older card
+    }
     return r
   })
-  await step('pin', 'Welcome pinned', 'can_pin_messages', async () => {
+  await step('pin', 'Card pinned', 'can_pin_messages', async () => {
     const id = group(db).welcome_msg_id
-    return id ? call('pinChatMessage', { chat_id: g.chat_id, message_id: id, disable_notification: true }) : { ok: false, error: 'No welcome message to pin.' }
+    return id ? call('pinChatMessage', { chat_id: g.chat_id, message_id: id, disable_notification: true }) : { ok: false, error: 'No card to pin.' }
   })
+  // what only the owner can set in Telegram: said, never skipped over
+  const chat = (await call('getChat', { chat_id: g.chat_id })).result
+  const own = (key, label, ok, why) => steps.push({ key, label, ok: !!chat && ok, ...(chat && ok ? {} : { why: chat ? why : 'Telegram did not answer. Try again.' }) })
+  const extra = rights.extra ?? []
+  steps.push({ key: 'rights', label: 'The bot has its four rights and no more', ok: !missing(rights).length && !extra.length, ...(extra.length ? { why: `Switch off: ${extra.map((k) => EXTRA_WORDS[k] ?? k).join(', ')}.` } : missing(rights).length ? { why: 'A right is missing, see the list above.' } : {}) })
+  own('private', 'No public link', !chat?.username, 'In Telegram: Edit, Group type, Private.')
+  own('history', 'Old messages hidden from new people', !chat?.has_visible_history, 'In Telegram: Edit, Chat history for new members, Hidden.')
+  own('topics', 'Topics off', !chat?.is_forum, 'In Telegram: Edit, Topics, off.')
   if (steps[0].ok) run(db, 'update tg_group set title = ? where id = 1', GROUP_TITLE)
   audit(db, now, me.id, 'tg.group.setup', g.chat_id, Object.fromEntries(steps.map((s) => [s.key, s.ok])))
   return { steps }

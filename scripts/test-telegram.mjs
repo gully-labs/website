@@ -339,9 +339,9 @@ try {
   check('the caption introduces the company: at most three lines, no emoji, the registry’s own counts, not a stock tool, not advice', cap1.split('\n').length <= 3 && !/\p{Extended_Pictographic}/u.test(cap1) && cap1.startsWith('<b>Gully Labs</b>. ') && cap1.includes(bp.countsLine()) && !/stock/i.test(cap1) && cap1.includes('Information only, not investment advice.') && cap1.length < 300 && an1.body.parse_mode === 'HTML', cap1)
   const menuKb = an1?.body.reply_markup?.inline_keyboard ?? []
   check('the banner carries six buttons at most, two a row, none long enough to be cut on a phone', flat(menuKb).length <= 6 && menuKb.every((r) => r.length <= 2 && r.every((b) => fit.fits(b.text, r.length, true))) && JSON.stringify(flat(menuKb).map((b) => b.text)) === JSON.stringify(['📱 Open app', '🧩 Products', '🟢 Status', '📈 Stock tokens', '👋 Join the team', '❓ Help and more']))
-  check('Join the team opens the application page on the team site', button(menuKb, /Join the team/)?.url === 'https://team.gullylabs.xyz/apply')
+  check('Join the team opens the team portal’s screens (telegram-team.mjs)', button(menuKb, /Join the team/)?.callback_data === 'tm:home')
   check('📱 Open app is an inline web_app button to the Mini App (private chat)', menuKb[0]?.[0]?.web_app?.url === 'https://gullylabs.xyz/tg' && menuKb[0][0].callback_data === undefined && menuKb[0][0].url === undefined)
-  check('the menu buttons are routes', JSON.stringify(data(menuKb)) === JSON.stringify(['more', 'st', 'stk', 'all']))
+  check('the menu buttons are routes', JSON.stringify(data(menuKb)) === JSON.stringify(['more', 'st', 'stk', 'tm:home', 'all']))
   const storedBanner = JSON.parse(fs.readFileSync(path.join(tmp, 'telegram.json'), 'utf8')).banner
   check('the banner file_id is stored after the first upload, keyed on the hash of the MP4', storedBanner?.fileId === BANNER_FILE_ID && storedBanner.sha === crypto.createHash('sha256').update(BANNER_MP4).digest('hex').slice(0, 16), JSON.stringify(storedBanner))
   await say(privateChat(801), '/start')
@@ -356,7 +356,7 @@ try {
   check('/start again: the same menu as one text message, no second banner, and the earlier one is removed', start1.method === 'sendAnimation' && start2.method === 'sendMessage' && JSON.stringify(start2.kb) === JSON.stringify(start1.kb) && start2.text === start1.text && calls.filter((c) => c.method === 'sendAnimation' && c.body.chat_id === '803').length === 1 && JSON.stringify(removed()) === JSON.stringify([start1.id]), JSON.stringify(removed()))
   await press(privateChat(803), 'set', { msgId: start2.id })
   await say(privateChat(803), '/start')
-  check('/start from any other screen, group settings included, is the main menu', JSON.stringify(data(view(803).kb)) === JSON.stringify(['more', 'st', 'stk', 'all']) && removed().at(-1) === start2.id)
+  check('/start from any other screen, group settings included, is the main menu', JSON.stringify(data(view(803).kb)) === JSON.stringify(['more', 'st', 'stk', 'tm:home', 'all']) && removed().at(-1) === start2.id)
   const teamChat = { id: -100803, type: 'supergroup', title: 'Team chat' }
   await say(teamChat, `/start@${BOT}`, 777)
   await say(teamChat, `/start@${BOT}`, 777)
@@ -448,7 +448,7 @@ try {
   /* ------------------------------------------- /launches (retired 2026-11-08) --- */
   await say(privateChat(340), '/launches')
   const ln = view(340)
-  check('/launches answers the retired note with the main menu (public, read-only)', /retired on 2026-11-08/.test(ln.text) && /gullycore\.xyz/.test(ln.text) && !/DeepCore/.test(ln.text) && JSON.stringify(data(ln.kb)) === JSON.stringify(['more', 'st', 'stk', 'all']), ln.text)
+  check('/launches answers the retired note with the main menu (public, read-only)', /retired on 2026-11-08/.test(ln.text) && /gullycore\.xyz/.test(ln.text) && !/DeepCore/.test(ln.text) && JSON.stringify(data(ln.kb)) === JSON.stringify(['more', 'st', 'stk', 'tm:home', 'all']), ln.text)
   for (const old of ['dc:0', 'dc:8453', 'dl:8453:1111111111111111111111111111111111111111:0', 'dla:0', 'dla:0:4663', 'dlk:4663']) {
     await press(privateChat(340), old)
     check(`old launch button ${old}: the retired note, nothing read`, /retired on 2026-11-08/.test(view(340).text), view(340).text)
@@ -694,7 +694,7 @@ try {
   check(`every product in the registry (${mustReach.length}) is at most two taps from /start`, mustReach.length > 10 && farProducts.length === 0, farProducts.join(', '))
   check('no retired product is offered', !registry.products.some((p) => p.status === 'retired' && taps.has(`pr:${p.id}`)))
   const ROUTE_OF = { start: 'm', products: 'more', status: 'st', contact: 'ct', ask: 'ai', gap: 'stk', top: 'top', movers: 'mv:24h', alerts: 'ma', holders: 'hm', security: 'sec', score: 'sec', help: 'all', stop: 'set' }
-  const farCommands = cmds.filter((c) => (c === 'team' ? !(urlTaps.get(bp.TEAM_URL) <= 1) : c === 'app' ? false : c === 'start' ? false : !(taps.get(ROUTE_OF[c]) <= 2)))
+  const farCommands = cmds.filter((c) => (c === 'team' ? !(taps.get('tm:home') <= 1 && urlTaps.get(bp.TEAM_URL) <= 2) : c === 'app' ? false : c === 'start' ? false : !(taps.get(ROUTE_OF[c]) <= 2)))
   check('every command has a button at most two taps from /start (a new command needs its route here)', farCommands.length === 0, farCommands.join(', '))
   check('no button label is cut off on a 360 wide phone, on any screen', cutOff.length === 0, [...new Set(cutOff)].slice(0, 8).join(' | '))
   check('every screen but the menu has Back and Menu', !crawlBad.some((x) => /Back/.test(x)), crawlBad.join('; '))

@@ -9,6 +9,7 @@ import { test } from 'node:test'
 import * as c from '../server/core.mjs'
 import * as tg from '../server/telegram.mjs'
 import * as g from '../server/tggroup.mjs'
+import { startRoute } from '../server/tgbot.mjs'
 import { createApp } from '../server/app.mjs'
 import { all, one, openDb, run } from '../server/db.mjs'
 
@@ -34,10 +35,11 @@ function telegram({ rights = ALL_RIGHTS, type = 'supergroup' } = {}) {
     const chat = chats.get(Number(b.chat_id))
     const ok = (result) => ({ ok: true, status: 200, json: async () => ({ ok: true, result }) })
     const no = (status, description) => ({ ok: false, status, json: async () => ({ ok: false, description }) })
+    if (!chat && Number(b.chat_id) > 0 && method === 'sendMessage') return ok({ message_id: 900 + ++n }) // a private chat
     if (!chat) return no(400, 'Bad Request: chat not found')
     const me = chat.members.get(BOT)
     const need = (r) => me?.status === 'administrator' && me[r]
-    if (method === 'getChat') return ok({ id: Number(b.chat_id), type: chat.type, title: chat.title })
+    if (method === 'getChat') return ok({ id: Number(b.chat_id), type: chat.type, title: chat.title, ...chat.full })
     if (method === 'getChatMember') return ok(chat.members.get(Number(b.user_id)) ?? { status: 'left', user: { id: Number(b.user_id), is_bot: false } })
     if (method === 'getChatAdministrators') return ok([...chat.members.values()].filter((m) => ['creator', 'administrator'].includes(m.status)))
     if (method === 'getChatMemberCount') return ok(chat.members.size)
@@ -46,6 +48,7 @@ function telegram({ rights = ALL_RIGHTS, type = 'supergroup' } = {}) {
     if (method === 'banChatMember') return need('can_restrict_members') ? (put(Number(b.chat_id), Number(b.user_id), 'kicked'), ok(true)) : no(400, 'Bad Request: not enough rights')
     if (method === 'unbanChatMember') return (put(Number(b.chat_id), Number(b.user_id), 'left'), ok(true))
     if (method === 'sendMessage') return ok({ message_id: 900 + ++n })
+    if (method === 'sendAnimation') return ok({ message_id: 900 + ++n, animation: { file_id: 'F', file_unique_id: 'U' } })
     return ok(true)
   }
   return { chats, calls, put, fetchImpl, of: (m) => calls.filter((x) => x.method === m) }
@@ -81,9 +84,9 @@ const view = (w, me, at = T0) => g.view(w.db, at, me, TOKEN, { fetchImpl: w.t.fe
 const jr = (id, chat = CHAT, extra = {}) => ({ chat_join_request: { chat: { id: chat, type: 'supergroup' }, from: { id, is_bot: false, first_name: `u${id}`, ...extra }, date: 1 } })
 
 test('the shared bot: the portal calls only the listed methods, each for one chat, and never reads updates', async () => {
-  assert.deepEqual([...g.GROUP_METHODS].sort(), ['approveChatJoinRequest', 'banChatMember', 'createChatInviteLink', 'declineChatJoinRequest', 'getChat', 'getChatAdministrators', 'getChatMember', 'getChatMemberCount', 'pinChatMessage', 'revokeChatInviteLink', 'sendMessage', 'setChatDescription', 'setChatPermissions', 'setChatPhoto', 'setChatTitle', 'unbanChatMember'])
+  assert.deepEqual([...g.GROUP_METHODS].sort(), ['approveChatJoinRequest', 'banChatMember', 'createChatInviteLink', 'declineChatJoinRequest', 'getChat', 'getChatAdministrators', 'getChatMember', 'getChatMemberCount', 'pinChatMessage', 'revokeChatInviteLink', 'sendAnimation', 'sendMessage', 'setChatDescription', 'setChatPermissions', 'setChatPhoto', 'setChatTitle', 'unbanChatMember', 'unpinChatMessage'])
   const src = fs.readFileSync(new URL('../server/tggroup.mjs', import.meta.url), 'utf8')
-  const used = new Set([...src.matchAll(/'((?:get|set|create|revoke|approve|decline|ban|unban|send|pin|delete|edit|leave|promote|restrict|export)[A-Z][A-Za-z]+)'/g)].map((m) => m[1]))
+  const used = new Set([...src.matchAll(/'((?:get|set|create|revoke|approve|decline|ban|unban|send|pin|unpin|delete|edit|leave|promote|restrict|export)[A-Z][A-Za-z]+)'/g)].map((m) => m[1]))
   assert.deepEqual([...used].sort(), [...g.GROUP_METHODS].sort(), 'every method named in the file is on the list, and the list has nothing unused')
   assert.equal(src.match(/api\.telegram\.org/g).length, 1, 'one place builds the Bot API address')
   await assert.rejects(() => g.botApi(TOKEN, async () => assert.fail('no call'))('setMyCommands', {}), /not a method the portal may call/)
@@ -149,11 +152,24 @@ test('registering: an expired code, a basic group and an owner who has not linke
   const { code } = g.newCode(w.db, T0, w.owner)
   await w.cmd(`/teamgroup ${code}`, 100, CHAT, 'group')
   assert.match(w.t.of('sendMessage').at(-1).b.text, /Chat history for new members/)
+  assert.ok(w.t.of('sendMessage').every((x) => x.b.chat_id === 100), 'the owner is told in private, the group stays quiet')
   assert.equal(grp(w.db).pending_chat_id, null)
   assert.ok(grp(w.db).code_hash, 'the code is still good for the second try')
   await g.handleUpdate(w.db, T0 + g.CODE_MS + 1, TOKEN, { message: { text: `/teamgroup ${code}`, from: { id: 100 }, chat: { id: CHAT, type: 'supergroup' } } }, { fetchImpl: w.t.fetchImpl })
   assert.match(w.t.of('sendMessage').at(-1).b.text, /not valid or is over 10 minutes old/)
   assert.equal(grp(w.db).pending_chat_id, null)
+  // a group anyone can open by its public link is never the team's
+  const p = world()
+  p.t.chats.get(CHAT).full = { username: 'open_group' }
+  const line = `/teamgroup ${g.newCode(p.db, T0, p.owner).code}`
+  await p.cmd(line)
+  assert.match(p.t.of('sendMessage').at(-1).b.text, /public link/)
+  assert.equal(grp(p.db).pending_chat_id, null)
+  p.t.chats.get(CHAT).full = {}
+  await p.cmd(line)
+  p.t.chats.get(CHAT).full = { username: 'open_group' }
+  await assert.rejects(() => g.confirm(p.db, T0, p.owner, TOKEN, g.botApi(TOKEN, p.t.fetchImpl)), (e) => e.code === 'public_group')
+  assert.equal(grp(p.db).state, 'pending')
   tg.unlink(w.db, T0, w.owner)
   assert.throws(() => g.newCode(w.db, T0, w.get(w.owner.id)), (e) => e.code === 'tg_not_linked')
 })
@@ -297,34 +313,58 @@ test('set-up: each step only with its right; the picture is the kit file; the we
   const w = await ready()
   await assert.rejects(() => g.setup(w.db, T0, w.emp, TOKEN, { fetchImpl: w.t.fetchImpl, photoFile }), (e) => e.code === 'forbidden')
   const { steps } = await g.setup(w.db, T0, w.owner, TOKEN, { fetchImpl: w.t.fetchImpl, photoFile })
-  assert.deepEqual(steps.map((s) => [s.key, s.ok]), [['title', true], ['description', true], ['photo', true], ['permissions', true], ['welcome', true], ['pin', true]])
+  assert.deepEqual(steps.map((s) => [s.key, s.ok]), [['title', true], ['description', true], ['photo', true], ['permissions', true], ['welcome', true], ['pin', true], ['rights', true], ['private', true], ['history', true], ['topics', true]])
   assert.equal(w.t.of('setChatPhoto')[0].b.photo.size, fs.statSync(photoFile).size)
   const p = w.t.of('setChatPermissions')[0].b.permissions
   assert.deepEqual([p.can_send_messages, p.can_invite_users, p.can_change_info, p.can_pin_messages], [true, false, false, false], 'people come in through the portal, not through each other')
-  const welcome = w.t.of('sendMessage')[0].b
+  const welcome = w.t.of('sendAnimation')[0].b
+  assert.equal(welcome.chat_id, String(CHAT))
+  assert.ok(welcome.caption.replace(/<[^>]+>/g, '').split('\n').length <= 3)
+  const kb = JSON.parse(welcome.reply_markup).inline_keyboard
+  assert.deepEqual(kb.map((r) => r.length), [2, 2, 1])
+  for (const u of kb.flat()) assert.ok(startRoute(new URL(u.url).searchParams.get('start')), `${u.text} opens a screen`)
   assert.doesNotMatch(JSON.stringify(welcome), /0x[0-9a-f]{6}|@x\.org|\$\d/i)
-  assert.ok(welcome.reply_markup.inline_keyboard.flat().every((b) => b.url && !b.web_app), 'Telegram refuses Mini App buttons in groups')
+  assert.ok(kb.flat().every((b) => b.url && !b.web_app), 'Telegram refuses Mini App buttons in groups')
   await g.setup(w.db, T0, w.owner, TOKEN, { fetchImpl: w.t.fetchImpl, photoFile })
-  assert.equal(w.t.of('sendMessage').length, 1, 'no second welcome')
+  assert.equal(w.t.of('sendAnimation').length, 1, 'no second card')
+  // a newer card takes the place of an older one: sent, pinned, and the old one unpinned
+  const old = grp(w.db).welcome_msg_id
+  run(w.db, "update alert_cursors set value = 'older' where key = 'tgg_card'")
+  await g.setup(w.db, T0, w.owner, TOKEN, { fetchImpl: w.t.fetchImpl, photoFile })
+  assert.equal(w.t.of('sendAnimation').length, 2)
+  assert.equal(w.t.of('unpinChatMessage')[0].b.message_id, old)
+  assert.equal(w.t.of('pinChatMessage').at(-1).b.message_id, grp(w.db).welcome_msg_id)
+  assert.equal(w.t.of('sendMessage').filter((x) => x.b.chat_id === String(CHAT)).length, 0)
+  // what only the owner can set in Telegram is said
+  w.t.chats.get(CHAT).full = { has_visible_history: true, is_forum: true, username: 'x_y_z' }
+  const s3 = (await g.setup(w.db, T0, w.owner, TOKEN, { fetchImpl: w.t.fetchImpl, photoFile })).steps
+  assert.deepEqual(s3.filter((s) => !s.ok).map((s) => s.key), ['private', 'history', 'topics'])
   assert.equal(grp(w.db).title, g.GROUP_TITLE)
 
   const w2 = await ready({ rights: { can_invite_users: true } })
   const s2 = (await g.setup(w2.db, T0, w2.owner, TOKEN, { fetchImpl: w2.t.fetchImpl, photoFile })).steps
-  assert.deepEqual(s2.filter((s) => !s.ok).map((s) => s.key), ['title', 'description', 'photo', 'permissions', 'pin'])
+  assert.deepEqual(s2.filter((s) => !s.ok).map((s) => s.key), ['title', 'description', 'photo', 'permissions', 'pin', 'rights'])
+  const w3 = await ready({ rights: { ...ALL_RIGHTS, can_manage_chat: true, can_delete_messages: true } })
+  const s4 = (await g.setup(w3.db, T0, w3.owner, TOKEN, { fetchImpl: w3.t.fetchImpl, photoFile })).steps
+  assert.deepEqual(s4.filter((s) => !s.ok).map((s) => [s.key, s.why]), [['rights', 'Switch off: Delete messages.']])
+  assert.ok(g.GROUP_DESCRIPTION.length <= 255)
   assert.match(s2[0].why, /Change group info/)
   assert.equal(w2.t.of('setChatTitle').length + w2.t.of('setChatPermissions').length + w2.t.of('pinChatMessage').length, 0, 'a step without its right is not even tried')
 })
 
-test('the group commands answer only in the team group, with no personal data; announcements go there only when switched on', async () => {
+test('a command in the team group is answered in private and never there; announcements go there only when switched on', async () => {
   const w = await ready()
-  assert.deepEqual(await w.cmd('/today', 200), { handled: true })
-  const m = w.t.of('sendMessage')[0].b
-  assert.match(m.text, /^\d+ tasks? (is|are) open to take\. Your own list is in the portal\.$/)
-  assert.equal(m.reply_markup.inline_keyboard[0][0].url, tg.APP_LINK)
-  assert.deepEqual(await w.cmd('/portal@GullyLabsBot', 200), { handled: true })
+  const n0 = w.t.calls.length
+  const to = (out) => [out.handled, out.show?.route ?? null, out.show?.chat ?? null]
+  assert.deepEqual(to(await w.cmd('/today', 200)), [true, 'open:1', 200])
+  assert.deepEqual(to(await w.cmd('/portal@GullyLabsBot', 200)), [true, 'home', 200])
+  assert.deepEqual(to(await w.cmd('/pay', 200)), [true, 'pay', 200])
+  assert.deepEqual(to(await w.cmd('/gap TSLA', 200)), [true, null, null], "the public bot's commands get no answer here")
+  assert.deepEqual(to(await w.cmd('/today', 666)), [true, null, null], 'somebody who is not on the team gets nothing')
+  assert.equal(w.t.calls.length, n0, 'nothing is sent to the group')
+  assert.deepEqual(await w.up({ chat_check: { id: CHAT } }), { handled: true })
+  assert.deepEqual(await w.up({ chat_check: { id: OTHER } }), { handled: false })
   assert.deepEqual(await w.cmd('/today', 666, OTHER), { handled: false }, 'another group: the hub goes on as before')
-  assert.deepEqual(await w.cmd('/gap TSLA', 200), { handled: false }, "the hub's own commands are not ours")
-  assert.equal(w.t.of('sendMessage').length, 2)
 
   const news = { id: 1, title: 'Call at 9', text: 'Same link as always.', author: 'Owner', roles: null }
   assert.deepEqual(await g.postNews(w.db, T0, TOKEN, news, { fetchImpl: w.t.fetchImpl }), { sent: false }, 'off until the owner switches it on')
@@ -333,6 +373,26 @@ test('the group commands answer only in the team group, with no personal data; a
   assert.deepEqual(await g.postNews(w.db, T0, TOKEN, { ...news, roles: ['ambassador'] }, { fetchImpl: w.t.fetchImpl }), { sent: false }, 'an announcement for some roles never goes to the whole group')
   assert.deepEqual(await g.postNews(w.db, T0, TOKEN, news, { fetchImpl: w.t.fetchImpl }), { sent: true })
   assert.equal(w.t.of('sendMessage').at(-1).b.text, 'Call at 9\n\nSame link as always.\n\nOwner, Gully Labs')
+})
+
+test('the owner is told in private when an admin or the bot changes, or a stranger gets in; ordinary joins are quiet', async () => {
+  const w = await ready()
+  const told = () => w.t.of('sendMessage').filter((x) => x.b.chat_id === 100).map((x) => x.b.text)
+  const n = told().length
+  const change = (id, was, is) => w.up({ chat_member: { chat: { id: CHAT }, old_chat_member: { user: { id, first_name: 'Kim' }, ...was }, new_chat_member: { user: { id, first_name: 'Kim' }, ...is } } })
+  await change(200, { status: 'left' }, { status: 'member' })
+  assert.equal(told().length, n, 'a teammate')
+  await change(555, { status: 'left' }, { status: 'member' })
+  assert.match(told().at(-1), /Kim got in and is not linked/)
+  await change(200, { status: 'member' }, { status: 'administrator', can_pin_messages: true })
+  assert.match(told().at(-1), /now an admin/)
+  await change(200, { status: 'administrator', can_pin_messages: true }, { status: 'administrator', can_pin_messages: true, can_promote_members: true })
+  assert.match(told().at(-1), /admin rights of Kim changed/)
+  w.t.chats.get(CHAT).members.get(BOT).can_restrict_members = false
+  await w.up({ my_chat_member: { chat: { id: CHAT }, new_chat_member: {} } })
+  assert.match(told().at(-1), /lacks: Ban users/)
+  assert.equal(told().length, n + 4)
+  assert.equal(w.t.of('sendMessage').filter((x) => Number(x.b.chat_id) === CHAT).length, 0)
 })
 
 test('HTTP: the hub hand-over needs the docker network and a good signature; the pages need a session; owner actions need the owner', async () => {
@@ -395,62 +455,7 @@ test('HTTP: the hub hand-over needs the docker network and a good signature; the
   }
 })
 
-/* ---- a member's own commands in a private chat, and the group posts for new tasks and approvals (owner 2026-12-28) ---- */
-const pm = (w, text, from) => {
-  if (!w.t.chats.has(from)) w.t.chats.set(from, { type: 'private', title: '', members: new Map() })
-  return w.up({ message: { text, from: { id: from, is_bot: false }, chat: { id: from, type: 'private' } } })
-}
-
-test('private commands: only the linked account of a person on the team is answered, in their own chat, with their own tasks', async () => {
-  const w = await ready()
-  tg.link(w.db, T0, w.amb, { id: '300', username: 'amb_tg' })
-  const mine = c.createTask(w.db, T0, w.owner, { template: 'forum_post', product: 'routerhouse', title: 'Answer one question', assigneeId: w.amb.id })
-  c.createTask(w.db, T0, w.owner, { template: 'forum_post', product: 'zayden', title: 'SOMEONE ELSE TASK', assigneeId: w.emp.id })
-  c.createTask(w.db, T0, w.owner, { template: 'forum_post', product: 'zayden', title: 'Free to take' })
-  assert.deepEqual([...g.MEMBER_COMMANDS], ['tasks', 'proof', 'points', 'teamhelp'])
-
-  assert.deepEqual(await pm(w, '/tasks', 300), { handled: true })
-  let sent = w.t.of('sendMessage').at(-1).b
-  assert.equal(String(sent.chat_id), '300')
-  assert.match(sent.text, /You hold 1 task:\n1\. Answer one question/)
-  assert.match(sent.text, /1 more is open to take\./)
-  assert.ok(!sent.text.includes('SOMEONE ELSE'), "another person's task never shows")
-  assert.match(sent.reply_markup.inline_keyboard[0][0].web_app.url, /^https:\/\/team\.gullylabs\.xyz\/tg\?to=%2Ftasks$/)
-
-  await pm(w, '/proof', 300)
-  sent = w.t.of('sendMessage').at(-1).b
-  assert.match(sent.text, /Proof is sent in the portal/)
-  assert.equal(sent.reply_markup.inline_keyboard[0][0].web_app.url, `https://team.gullylabs.xyz/tg?to=${encodeURIComponent(`/tasks/${mine.id}`)}`)
-
-  await pm(w, '/points', 300)
-  sent = w.t.of('sendMessage').at(-1).b
-  assert.match(sent.text, /You have 0 points\.\nPoints have no cash value today\./, 'no rate, no money words')
-  await pm(w, '/points', 200)
-  assert.match(w.t.of('sendMessage').at(-1).b.text, /Points are counted for ambassadors/)
-  await pm(w, '/teamhelp', 300)
-  assert.match(w.t.of('sendMessage').at(-1).b.text, /\/tasks .*\n\/proof .*\n\/points /)
-  assert.equal(w.audits('tg.command').length, 5)
-
-  // /start portal: the door, for anyone; it names nobody and nothing of the team
-  assert.deepEqual(await pm(w, '/start portal', 999), { handled: true })
-  sent = w.t.of('sendMessage').at(-1).b
-  assert.equal(sent.reply_markup.inline_keyboard[0][0].web_app.url, 'https://team.gullylabs.xyz/tg')
-  assert.match(sent.text, /You can apply there/)
-  await pm(w, '/start portal', 300)
-  assert.match(w.t.of('sendMessage').at(-1).b.text, /^Your tasks, messages and pay/)
-  assert.deepEqual(await pm(w, '/start', 300), { handled: false }, 'a plain /start stays with the hub')
-
-  // nobody else: a stranger, a removed person, a group chat, another person's chat id, a command with words after it
-  const before = w.t.of('sendMessage').length
-  assert.deepEqual(await pm(w, '/tasks', 999), { handled: false })
-  c.removeMember?.(w.db, T0, w.owner, w.amb.id) ?? w.db.prepare("update members set status = 'removed' where id = ?").run(w.amb.id)
-  assert.deepEqual(await pm(w, '/tasks', 300), { handled: false })
-  assert.deepEqual(await w.up({ message: { text: '/tasks', from: { id: 200, is_bot: false }, chat: { id: 300, type: 'private' } } }), { handled: false }, 'the chat must be the sender\'s own')
-  assert.deepEqual(await w.cmd('/tasks', 200), { handled: false }, 'never in a group')
-  assert.deepEqual(await w.cmd('/points', 200), { handled: false })
-  assert.equal(w.t.of('sendMessage').length, before, 'nothing was sent to any of them')
-})
-
+/* ---- the group posts for new tasks and approvals (owner 2026-12-28); a member's own screens: test-tgbot.mjs ---- */
 test('group posts: new tasks as one count and approvals by title, only when the owner switched posts on, never a person or points', async () => {
   const w = await ready()
   const post = (at) => g.postTaskNews(w.db, at, TOKEN, { fetchImpl: w.t.fetchImpl })

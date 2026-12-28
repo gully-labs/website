@@ -35,6 +35,24 @@ test('RouterHouse: a fill the chain does not know holds the volume back', () => 
   assert.ok(d.issues.some((i) => i.product === 'routerhouse' && i.kind === 'check'))
 })
 
+test('RouterHouse: zero swaps is shown only when the listing leaves our own out, says so, and every total agrees', () => {
+  const zero = structuredClone(fx('rh-volume'))
+  Object.assign(zero.routed, { usd24h: 0, fills24h: 0, byChain: {} })
+  const none = { excludesOwn: true, fills: [] }
+  const vol = (over) => F(shapeDoc(raw({ rhVolume: zero, rhFills: none, rhChain: [], ...over }), NOW), 'routerhouse', 'volume24h')
+  assert.deepEqual([vol({}).state, vol({}).value], ['ok', 0])
+  assert.equal(vol({ rhFills: { fills: [] } }).state, 'held', 'an empty list that explains nothing')
+  assert.equal(vol({ rhFills: { __error: 'timeout' } }).state, 'held', 'no answer is never a zero')
+  assert.equal(vol({ rhVolume: fx('rh-volume') }).state, 'held', 'the totals name swaps the list does not have')
+  const one = structuredClone(zero)
+  one.routed.byChain = { 8453: { usd: 12, fills: 1 } }
+  Object.assign(one.routed, { usd24h: 12, fills24h: 1 })
+  assert.equal(vol({ rhVolume: one }).state, 'held', 'a figure above zero with no swap behind it')
+  const old = structuredClone(fx('rh-status'))
+  for (const c of old.chains) c.at = new Date(NOW - 6 * 3_600_000).toISOString()
+  assert.equal(vol({ rhStatus: old }).state, 'held', 'a feed that stopped reading is never a zero')
+})
+
 test('RouterHouse: all-time volume = the listing total when it reconciles, and names its start date', () => {
   const d = shapeDoc(raw(), NOW)
   const f = F(d, 'routerhouse', 'volumeAll')
