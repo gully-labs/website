@@ -11,6 +11,7 @@ import { createApp } from '../server/app.mjs'
 import { BASE_RPC_DEFAULT, BASE_USDC, checkUsdc, readSafe, safeUsdcTransfers, usdcUnits } from '../server/chain.mjs'
 import { one, openDb } from '../server/db.mjs'
 import { addressOfKeyForTest, recoverPersonalSign, signPersonalForTest } from '../server/vendor/evm-sig.mjs'
+import { PAYER, registerPayer } from './pay-helpers.mjs'
 
 const H = 3_600_000
 const D = 24 * H
@@ -38,7 +39,9 @@ const prove = (w, m, key, now) => {
 }
 const open = (w, { rate = 0.5, cap = 100 } = {}) => {
   c.saveSettings(w.db, T0, w.owner, { marketing_safe: SAFE, terms_counsel_ok: 1, rate_usd_per_point: rate, cap_payout_month_usd: cap, min_payout_usd: 10, cap_batch_usd: 1000 })
-  pay.setPayoutsOpen(w.db, T0, w.owner, true, { safe: { code: true, owners: 2 } })
+  // owner 2026-12-28: the switch needs the registered paying wallet, nothing about the Safe
+  registerPayer(w.db, T0, w.owner)
+  pay.setPayoutsOpen(w.db, T0, w.owner, true)
 }
 const points = (w, m, n, ts) => w.db.prepare("insert into points (ts, member_id, kind, ref, points) values (?,?,'signup',?,?)").run(ts, m.id, `t:${m.id}:${ts}:${n}`, n)
 
@@ -50,7 +53,7 @@ test('signature recovery matches a viem personal_sign vector, and rejects tamper
   assert.equal(recoverPersonalSign(msg, '0x1234'), null)
 })
 
-test('wallet: proved by signature, one-time challenge, 48 h cooling-off, full history kept', () => {
+test('wallet: proved by signature, one-time challenge, no waiting time after a change (owner 2026-12-28), full history kept', () => {
   const w = world()
   throwsCode(() => pay.walletChallenge(w.db, T0, w.emp, '0x12'), 'bad_address')
   throwsCode(() => pay.walletChallenge(w.db, T0, w.owner, A[0]), 'owner')
@@ -62,7 +65,10 @@ test('wallet: proved by signature, one-time challenge, 48 h cooling-off, full hi
   throwsCode(() => pay.setPayoutWallet(w.db, T0, w.seo, { nonce: ch2.nonce, signature: signPersonalForTest(ch2.message, K[0]) }), 'stale') // not another member's
   throwsCode(() => pay.setPayoutWallet(w.db, T0 + 11 * 60_000, w.emp, { nonce: ch2.nonce, signature: signPersonalForTest(ch2.message, K[0]) }), 'stale')
   const v = prove(w, w.emp, K[0], T0)
-  assert.deepEqual([v.wallet, v.coolingOff, v.payableFrom], [A[0], true, T0 + 48 * H])
+  assert.deepEqual([v.wallet, v.setAt, v.saved, v.replaced], [A[0], T0, true, null])
+  assert.ok(!('coolingOff' in v) && !('payableFrom' in v), 'the 48-hour cooling-off is gone')
+  assert.equal(pay.COOLING_MS, undefined)
+  throwsCode(() => pay.setPayoutWallet(w.db, T0, w.owner, { nonce: 'x', signature: '0x' }), 'stale')
   prove(w, w.emp, K[1], T0 + D)
   const hist = pay.walletHistory(w.db, w.emp.id)
   assert.deepEqual(hist.map((x) => [x.address, x.replaced]), [[A[1], A[0]], [A[0], null]])
@@ -70,28 +76,38 @@ test('wallet: proved by signature, one-time challenge, 48 h cooling-off, full hi
   assert.ok(one(w.db, "select 1 from audit where action = 'wallet.change'"))
   const [to, subject, text] = pay.walletChangeMail(w.get(w.emp.id), A[1], 'https://team.gullylabs.xyz')
   assert.equal(to, 'emp@x.org')
-  assert.match(subject + text, /48 hours/)
+  assert.doesNotMatch(subject + text, /48 hours|cooling/)
+  assert.match(text, /next pay run/)
 })
 
-test('switch: Safe on Base (code and owners), counsel and amounts; never its balance', () => {
+test('switch (owner 2026-12-28): opens with the registered paying wallet only; no Safe, no points rate, no counsel step; the cleared counsel gate is in the audit log once', () => {
   const w = world()
-  throwsCode(() => pay.setPayoutsOpen(w.db, T0, w.emp, true, {}), 'forbidden')
-  throwsCode(() => pay.setPayoutsOpen(w.db, T0, w.owner, true, { safe: { code: true, owners: 2 } }), 'no_safe')
-  c.saveSettings(w.db, T0, w.owner, { marketing_safe: SAFE, payouts_open: 1 })
+  throwsCode(() => pay.setPayoutsOpen(w.db, T0, w.emp, true), 'forbidden')
+  throwsCode(() => pay.setPayoutsOpen(w.db, T0, w.owner, true), 'no_payer')
+  // a Safe, counsel's tick and a rate do not open it, and the settings form can neither open it nor set the payer
+  c.saveSettings(w.db, T0, w.owner, { marketing_safe: SAFE, terms_counsel_ok: 1, rate_usd_per_point: 0.5, cap_payout_month_usd: 100, payouts_open: 1, payer_eoa: PAYER, payer_eoa_at: 5 })
   assert.equal(c.myPoints(w.db, T0, w.amb).payoutsOpen, false, 'the settings form cannot open payouts')
-  throwsCode(() => pay.setPayoutsOpen(w.db, T0, w.owner, true, { safe: { code: false, owners: 0 } }), 'safe_not_live')
-  throwsCode(() => pay.setPayoutsOpen(w.db, T0, w.owner, true, { safe: { code: true, owners: 0 } }), 'safe_not_live')
-  throwsCode(() => pay.setPayoutsOpen(w.db, T0, w.owner, true, { safe: { code: true, owners: 2 } }), 'no_counsel')
-  c.saveSettings(w.db, T0, w.owner, { terms_counsel_ok: 1 })
-  throwsCode(() => pay.setPayoutsOpen(w.db, T0, w.owner, true, { safe: { code: true, owners: 2 } }), 'no_amounts') // rate and cap start at 0
-  c.saveSettings(w.db, T0, w.owner, { rate_usd_per_point: 0.5, cap_payout_month_usd: 100 })
-  pay.setPayoutsOpen(w.db, T0, w.owner, true, { safe: { code: true, owners: 2 } })
-  assert.equal(c.myPoints(w.db, T0, w.amb).payoutsOpen, true)
-  pay.setPayoutsOpen(w.db, T0, w.owner, false)
-  throwsCode(() => pay.buildRun(w.db, T0, w.owner, '2026-12'), 'payouts_soon')
+  throwsCode(() => pay.setPayoutsOpen(w.db, T0, w.owner, true), 'no_payer')
+  // with the paying wallet registered it opens with no Safe, no rate and no counsel tick at all
+  const w2 = world()
+  registerPayer(w2.db, T0, w2.owner)
+  pay.setPayoutsOpen(w2.db, T0, w2.owner, true)
+  assert.equal(c.myPoints(w2.db, T0, w2.amb).payoutsOpen, true)
+  const cleared = w2.db.prepare("select detail from audit where action = 'counsel.cleared'").all()
+  assert.equal(cleared.length, 1)
+  assert.deepEqual([JSON.parse(cleared[0].detail).on, JSON.parse(cleared[0].detail).by], ['2026-12-28', 'owner'])
+  assert.equal(JSON.parse(one(w2.db, "select detail from audit where action = 'payouts.open'").detail).payer, PAYER)
+  pay.setPayoutsOpen(w2.db, T0, w2.owner, false)
+  pay.setPayoutsOpen(w2.db, T0, w2.owner, true)
+  assert.equal(w2.db.prepare("select count(*) n from audit where action = 'counsel.cleared'").get().n, 1, 'recorded once')
+  pay.setPayoutsOpen(w2.db, T0, w2.owner, false)
+  throwsCode(() => pay.buildRun(w2.db, T0, w2.owner, '2026-12'), 'payouts_soon')
+  // a Safe run still needs its Safe
+  pay.setPayoutsOpen(w2.db, T0, w2.owner, true)
+  throwsCode(() => pay.buildRun(w2.db, T0, w2.owner, '2026-12'), 'no_safe')
 })
 
-test('run: fixed pay and capped points, wallets in cooling-off held, Safe file exact, cancel returns points', () => {
+test('Safe run: fixed pay and capped points, a wallet changed an hour ago is paid (no cooling-off), Safe file exact, cancel returns points', () => {
   const w = world()
   open(w)
   throwsCode(() => pay.setMonthlyPay(w.db, T0, w.owner, w.amb.id, 100), 'not_employee')
@@ -101,16 +117,15 @@ test('run: fixed pay and capped points, wallets in cooling-off held, Safe file e
   points(w, w.amb, 40, T0 - D) // still on hold
   prove(w, w.emp, K[0], T0 - 3 * D)
   prove(w, w.amb, K[2], T0 - 3 * D)
-  prove(w, w.seo, K[1], T0 - H) // changed an hour ago: held
+  prove(w, w.seo, K[1], T0 - H) // changed an hour ago: paid all the same, there is no waiting time any more
   const pv = pay.previewRun(w.db, T0, w.owner, '2026-12')
-  assert.deepEqual(pv.lines.map((l) => [l.member, l.kind, l.cents, l.wallet]), [['amb', 'points', 10000, A[2]], ['emp', 'fixed', 120000, A[0]]])
-  assert.deepEqual(pv.held.map((h) => h.member), ['seo'])
-  assert.match(pv.held[0].reason, /48 hours/)
+  assert.deepEqual(pv.lines.map((l) => [l.member, l.kind, l.cents, l.wallet]), [['amb', 'points', 10000, A[2]], ['seo', 'fixed', 80050, A[1]], ['emp', 'fixed', 120000, A[0]]])
+  assert.deepEqual(pv.held, [])
   throwsCode(() => pay.buildRun(w.db, T0, w.owner, '2026-12', { otherSafes: [SAFE] }), 'wrong_safe')
-  throwsCode(() => pay.buildRun(w.db, T0, w.owner, '2026-12'), 'batch_cap') // $1300 > $1000
+  throwsCode(() => pay.buildRun(w.db, T0, w.owner, '2026-12'), 'batch_cap') // $2100.50 > $1000
   c.saveSettings(w.db, T0, w.owner, { cap_batch_usd: 5000 })
   const r = pay.buildRun(w.db, T0, w.owner, '2026-12')
-  assert.equal(r.totalCents, 130000)
+  assert.equal(r.totalCents, 210050)
   assert.equal(c.balance(w.db, T0, w.amb.id).total, 340 - 200, '200 points (= $100) left the balance')
   throwsCode(() => pay.buildRun(w.db, T0, w.owner, '2026-12'), 'run_open')
   const f = pay.runFile(w.db, r.id)
@@ -129,14 +144,14 @@ test('run: fixed pay and capped points, wallets in cooling-off held, Safe file e
   }
   assert.equal(BASE_USDC, '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913')
   // the plain-words summary asks for funding when the Safe is short, never blocks on it
-  assert.match(pay.runSummary(r, '0').text, /FUND FIRST: send 1300 USDC to the Marketing Safe on Base before signing/)
+  assert.match(pay.runSummary(r, '0').text, /FUND FIRST: send 2100\.5 USDC to the Marketing Safe on Base before signing/)
   assert.equal(pay.runSummary(r, '0').fundFirst, true)
-  assert.equal(pay.runSummary(r, '0').fundingShortCents, 130000)
-  assert.match(pay.runSummary(r, (usdcUnits(130000) + 1n).toString()).text, /holds enough/)
+  assert.equal(pay.runSummary(r, '0').fundingShortCents, 210050)
+  assert.match(pay.runSummary(r, (usdcUnits(210050) + 1n).toString()).text, /holds enough/)
   assert.match(pay.runSummary(r, null).text, /could not be read/)
   pay.cancelRun(w.db, T0 + H, w.owner, r.id)
   assert.equal(c.balance(w.db, T0 + H, w.amb.id).total, 340)
-  assert.equal(pay.buildRun(w.db, T0 + 2 * H, w.owner, '2026-12').totalCents, 130000, 'a cancelled run can be built again')
+  assert.equal(pay.buildRun(w.db, T0 + 2 * H, w.owner, '2026-12').totalCents, 210050, 'a cancelled run can be built again')
 })
 
 test('ledger: Base transfers mark lines paid; unmatched transfers are flagged and stop the next run; CSV for the accountant', () => {
@@ -227,7 +242,7 @@ test('HTTP: Command Center reads runs and accounting with its token only; member
     const e = await as('e@x.org')
     const ch = await (await e('/api/wallet/challenge', { address: A[0] })).json()
     const set = await (await e('/api/wallet', { nonce: ch.nonce, signature: signPersonalForTest(ch.message, K[0]) })).json()
-    assert.deepEqual([set.wallet, set.coolingOff, set.mailed], [A[0], true, false])
+    assert.deepEqual([set.wallet, set.mailed, 'coolingOff' in set, 'payableFrom' in set], [A[0], false, false, false])
     const mine = await (await e('/api/me/pay')).json()
     assert.deepEqual([mine.wallet, mine.history.length, mine.payoutsOpen], [A[0], 1, false])
     for (const p of ['/api/runs', '/api/register', '/api/accounting']) assert.equal((await e(p)).status, 403, p)

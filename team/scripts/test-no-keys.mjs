@@ -1,5 +1,6 @@
 // The team portal server never holds a key, signs or sends a transaction (main 2026-12-21). Payouts are Safe
-// Transaction Builder files the owner signs; the server only reads balances, prices and receipts.
+// Transaction Builder files the owner signs, or (2026-12-28) transactions the owner's own browser wallet signs on the
+// pay run page; the server only reads balances, prices, nonces, gas estimates and receipts.
 // The only sends in the portal are in the member's own browser wallet (wallet check signature, claim), never here.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -28,7 +29,7 @@ test('team server: no private key, no signing, no transaction sending', () => {
 test('the RPC methods the server calls are reads only', () => {
   const methods = new Set()
   for (const f of files(SERVER)) for (const m of fs.readFileSync(f, 'utf8').matchAll(/['"`](eth_[A-Za-z]+|net_version)['"`]/g)) methods.add(m[1])
-  const READS = new Set(['eth_call', 'eth_chainId', 'eth_blockNumber', 'eth_getBalance', 'eth_getLogs', 'eth_getTransactionByHash', 'eth_getTransactionReceipt', 'eth_getBlockByNumber', 'eth_getBlockByHash', 'eth_getCode', 'net_version'])
+  const READS = new Set(['eth_call', 'eth_chainId', 'eth_blockNumber', 'eth_getBalance', 'eth_getLogs', 'eth_getTransactionByHash', 'eth_getTransactionReceipt', 'eth_getBlockByNumber', 'eth_getBlockByHash', 'eth_getCode', 'net_version', 'eth_getTransactionCount', 'eth_gasPrice', 'eth_estimateGas'])
   assert.deepEqual([...methods].filter((m) => !READS.has(m)), [])
 })
 

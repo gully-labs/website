@@ -14,6 +14,8 @@ import { Fail } from './core.mjs'
 import { all, getSettings, migrateSlugs, one, openDb } from './db.mjs'
 import { baseBlockNumber, readSafe, safeUsdcTransfers, usdcBalance } from './chain.mjs'
 import * as pay from './pay.mjs'
+import * as fixed from './fixedpay.mjs'
+import * as payrun from './payrun.mjs'
 import { inviteMail, mailConfigured, receiptMail, saveMailKey, sendMail, setMailDataDir } from './mail.mjs'
 import { OridenLogin, oidcConfig, TX_COOKIE } from './oidc.mjs'
 import { productById, publicProducts, SLUG_RENAMES } from './products.mjs'
@@ -620,11 +622,19 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         const s = getSettings(db)
         return json(res, 200, { checks: await liveChecks(q.force === '1'), safe: await safeCheck(s.marketing_safe || REG.marketing, q.force === '1') })
       }
+      // fixed weekly pay and the Monday run from the owner's own wallet (owner only)
+      const pf2 = /^\/api\/people\/(\d+)\/fixed$/.exec(p)
+      if (pf2 && owner()) return json(res, 200, fixed.personPlan(db, t, me, pf2[1]))
+      const pr = /^\/api\/payrun(?:\/(\d+))?$/.exec(p)
+      if (pr && owner()) {
+        const out = await payrun.view(db, t, me, baseR(), { runId: pr[1] ?? null })
+        return json(res, 200, out)
+      }
       const person = /^\/api\/people\/(\d+)$/.exec(p)
       const task = /^\/api\/tasks\/(\d+)$/.exec(p)
       const get = {
         '/api/me': () => ({ member: core.me(me), csrf: sess.csrf, areas: areasFor(me), products: publicProducts(), chainTasks: chainTaskTypes() }),
-        '/api/home': () => ({ ...core.myHome(db, t, me), day: routines.dayView(db, t, me), news: chatRules.homeNews(db, me), ...(me.role === 'owner' || me.role === 'lead' ? { alerts: core.alerts(db, t).reduce((a, x) => a + x.items.length, 0) } : {}), ...(me.role === 'owner' ? { applicationsWaiting: apply.waiting(db) } : {}) }),
+        '/api/home': () => ({ ...core.myHome(db, t, me), fixed: me.role === 'owner' ? null : fixed.myPay(db, t, me), day: routines.dayView(db, t, me), news: chatRules.homeNews(db, me), ...(me.role === 'owner' || me.role === 'lead' ? { alerts: core.alerts(db, t).reduce((a, x) => a + x.items.length, 0) } : {}), ...(me.role === 'owner' ? { applicationsWaiting: apply.waiting(db) } : {}) }),
         '/api/applications': () => (owner(), { ...apply.list(db, t), xOn: xl.configured, mail: mailConfigured(), told: { telegram: !!tgToken() && !!one(db, 'select tg_user_id from members where id = ?', me.id)?.tg_user_id, email: mailConfigured() && me.email !== 'owner@gullylabs.xyz' } }),
         '/api/tasks': () => core.listTasks(db, t, me, { scope: q.scope }),
         '/api/assignable': () => core.assignable(db, me),
@@ -644,7 +654,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/runs': () => (owner(), { runs: pay.listRuns(db), settings: payoutState() }),
         '/api/accounting': () => (owner(), { ...pay.ledger(db, { year: q.year, month: q.month }), reconcile: pay.reconcile(db) }),
         '/api/register': () => (owner(), pay.register(db, t)),
-        '/api/me/pay': () => ({ ...pay.walletView(one(db, 'select * from members where id = ?', me.id), t), history: pay.walletHistory(db, me.id), payouts: core.myPayouts(db, me.id), payoutsOpen: getSettings(db).payouts_open === 1 }),
+        '/api/me/pay': () => ({ ...pay.walletView(one(db, 'select * from members where id = ?', me.id), t), fixed: me.role === 'owner' ? null : fixed.myPay(db, t, me), history: pay.walletHistory(db, me.id), payouts: core.myPayouts(db, me.id), payoutsOpen: getSettings(db).payouts_open === 1 }),
         '/api/people': () => core.peopleDashboard(db, t, me),
         '/api/settings': () => {
           if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
@@ -695,20 +705,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       return json(res, 200, { ...m, emailed: await sendMail(...inviteMail(m, BASE)) })
     }
     if (p === '/api/payouts/open') {
+      // owner 2026-12-28: opening needs the registered paying wallet only (pay.setPayoutsOpen); no Safe read
       if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
-      const open = body.open === true
-      let safe = null
-      if (open) {
-        const addr = getSettings(db).marketing_safe
-        if (pay.ADDR.test(String(addr ?? ''))) {
-          const r = await readSafe({ address: addr, rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
-          if (!r.ok) throw new Fail(409, 'base_unreadable', r.why)
-          safe = r
-        }
-      }
-      const out = pay.setPayoutsOpen(db, t, me, open, { safe })
-      // The ledger reads Base from the block where payouts opened (earlier transfers are not team payouts).
-      if (open && !getSettings(db).ledger_from_block) {
+      const out = pay.setPayoutsOpen(db, t, me, body.open === true)
+      // The Safe ledger reads Base from the block where payouts opened (earlier transfers are not team payouts).
+      if (body.open === true && !getSettings(db).ledger_from_block) {
         try {
           const b = await baseBlockNumber({ rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
           db.prepare("insert into settings (key, value) values ('ledger_from_block', ?) on conflict(key) do update set value = excluded.value").run(String(b))
@@ -717,6 +718,26 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         }
       }
       return json(res, 200, out)
+    }
+    /* The Monday run from the owner's own wallet. Owner only; nothing below takes an address or an amount from the
+       browser: the server builds every line and every transaction (payrun.mjs). */
+    if (p === '/api/payer/challenge' || p === '/api/payer' || p.startsWith('/api/payrun') || /^\/api\/people\/\d+\/fixed$/.test(p)) {
+      if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
+      if (limited(req, 1200, 'payrun', me.id, 3_600_000)) throw new Fail(429, 'slow_down', 'That is a lot in one hour. Try again later.')
+      if (p === '/api/payer/challenge') return json(res, 200, payrun.payerChallenge(db, t, me, String(body.address ?? '')))
+      if (p === '/api/payer') return json(res, 200, payrun.setPayer(db, t, me, { nonce: body.nonce, signature: body.signature }))
+      if (/\/fixed$/.test(p)) return json(res, 200, fixed.setPlan(db, t, me, id, { weeklyUsd: body.weeklyUsd, startDay: body.startDay, endDay: body.endDay, payout: body.payout, paused: body.paused === true, note: body.note, fromDay: body.fromDay }))
+      if (p === '/api/payrun/build') return json(res, 200, { id: await buildMonday(true) })
+      if (p === '/api/payrun/check') return json(res, 200, await paid(payrun.check(db, t, baseR())))
+      const pa = /^\/api\/payrun\/(\d+)\/ask$/.exec(p)
+      if (pa) return json(res, 200, await paid(payrun.ask(db, t, me, pa[1], baseR())))
+      const prd = /^\/api\/payrun\/rounds\/(\d+)\/(sent|rejected|release)$/.exec(p)
+      if (prd?.[2] === 'sent') return json(res, 200, { round: payrun.sent(db, t, me, prd[1], { token: body.token, txHash: body.txHash }) })
+      if (prd?.[2] === 'rejected') return json(res, 200, { round: payrun.rejected(db, t, me, prd[1], { token: body.token }) })
+      if (prd?.[2] === 'release') return json(res, 200, await paid(payrun.release(db, t, me, prd[1], baseR())))
+      const pl = /^\/api\/payrun\/lines\/(\d+)\/leave$/.exec(p)
+      if (pl) return json(res, 200, fixed.leaveOut(db, t, me, pl[1]))
+      return json(res, 404, { code: 'not_found', message: 'Not found.' })
     }
     const lu = /^\/api\/listings\/(\d+)\/(url|check)$/.exec(p)
     if (lu) {
@@ -742,8 +763,16 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     if (p === '/api/wallet') {
       const w = pay.setPayoutWallet(db, t, me, body)
       const m = one(db, 'select * from members where id = ?', me.id)
-      const mailed = w.setAt === t ? await sendMail(...pay.walletChangeMail(m, w.wallet, BASE)) : false
-      return json(res, 200, { ...w, mailed })
+      let mailed = false
+      if (w.saved) {
+        // no waiting time after a change (owner 2026-12-28): the person and the owner are told at once instead
+        tg.walletChanged(db, t, m, w.wallet, w.replaced, one(db, 'select max(id) n from wallet_proofs where member_id = ?', m.id).n)
+        mailed = await sendMail(...pay.walletChangeMail(m, w.wallet, BASE))
+        const boss = one(db, "select email from members where role = 'owner' and status = 'active'")
+        if (boss?.email && boss.email !== 'owner@gullylabs.xyz') await sendMail(...pay.walletChangeOwnerMail(boss.email, m, w.wallet, w.replaced, BASE))
+        void alerts().catch(() => {})
+      }
+      return json(res, 200, { wallet: w.wallet, setAt: w.setAt, mailed })
     }
     if (p === '/api/runs') {
       if (me.role !== 'owner') throw new Fail(403, 'forbidden', 'Only the owner can do this.')
@@ -896,24 +925,48 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     const b = crypto.createHash('sha256').update(got).digest()
     return crypto.timingSafeEqual(a, b)
   }
+  const baseR = () => payrun.baseReader({ rpcUrl: env.TEAM_BASE_RPC, fetchImpl })
+  /** After a pay-run call: a receipt by email for every line Base showed paid (the Telegram alert is queued with it). */
+  const paid = async (promise) => {
+    const out = await promise
+    if (out?.paidIds?.length) {
+      await mailReceipts(out.paidIds)
+      void alerts().catch(() => {})
+    }
+    return out
+  }
+  /** Builds the Monday run when one is due (every Monday 00:00 Pacific; later if Base could not be read then). */
+  async function buildMonday(byOwner = false) {
+    const owner = one(db, "select id from members where role = 'owner' and status = 'active'")
+    const cut = byOwner ? core.weekOf(now()).monday : fixed.dueCut(db, now())
+    if (!cut || !owner) return null
+    let block
+    try {
+      block = await baseR().head()
+    } catch {
+      if (byOwner) throw new Fail(503, 'base_unread', 'Base could not be read, so the run was not built. Try again in a minute.')
+      return null
+    }
+    return fixed.buildRun(db, now(), { cutDay: cut, fromBlock: block, ownerId: owner.id, auto: !byOwner })
+  }
+  /** Every minute: build the Monday run when due, and follow a payment that is waiting on Base (the tab may be closed). */
+  async function payrunTick() {
+    await buildMonday(false)
+    if (fixed.liveRound(db)) await paid(payrun.check(db, now(), baseR()))
+  }
   const payoutState = () => {
     const s = getSettings(db)
-    return { open: s.payouts_open === 1, safe: s.marketing_safe || null, counselSigned: s.terms_counsel_ok === 1, rateUsdPerPoint: s.rate_usd_per_point, capPersonMonthUsd: s.cap_payout_month_usd, capRunUsd: s.cap_batch_usd }
+    return { open: s.payouts_open === 1, payer: s.payer_eoa || null, safe: s.marketing_safe || null, counselSigned: s.terms_counsel_ok === 1, rateUsdPerPoint: s.rate_usd_per_point, capPersonMonthUsd: s.cap_payout_month_usd, capRunUsd: s.cap_batch_usd }
   }
   // The payout switch as an ambassador sees it: four yes/no steps, no addresses. "Safe found on Base" comes from the last
   // read (at most a minute old); a missing read starts one and says "not read" until it lands.
   const publicSwitch = () => {
     const s = getSettings(db)
-    const addr = s.marketing_safe || REG.marketing
-    const read = addr && safeCache?.address === addr ? safeCache.out : null
-    if (addr && (!read || now() - safeCache.at > 60_000)) safeCheck(addr).catch(() => {})
     return {
       open: s.payouts_open === 1,
       steps: [
-        { key: 'safe', ok: !!s.marketing_safe, label: 'Marketing Safe confirmed' },
-        { key: 'base', ok: !!read?.verified, label: 'Safe found on Base', read: !!read },
-        { key: 'counsel', ok: s.terms_counsel_ok === 1, label: 'Counsel signed the terms' },
-        { key: 'rate', ok: s.rate_usd_per_point > 0 && s.cap_payout_month_usd > 0, label: 'Points rate and cap set' },
+        { key: 'payer', ok: pay.ADDR.test(String(s.payer_eoa ?? '')), label: 'Paying wallet registered' },
+        { key: 'on', ok: s.payouts_open === 1, label: 'Payouts switched on' },
       ],
     }
   }
@@ -999,11 +1052,13 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     return { connected: true, queued, ...out }
   }
   server.on('close', chat.stop)
-  return { server, db, chat, chatCleanup: () => chatRules.cleanup(db, now()), xl, routineTick, connections, syncLedger, groupSweep, checkListings, readGates, dueChecks, alerts, seed: () => lst.seedCatalog(db, now()) }
+  return { server, db, chat, chatCleanup: () => chatRules.cleanup(db, now()), xl, routineTick, connections, syncLedger, payrunTick, groupSweep, checkListings, readGates, dueChecks, alerts, seed: () => lst.seedCatalog(db, now()) }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { server, db, syncLedger, checkListings, readGates, dueChecks, alerts, seed, routineTick, chatCleanup } = createApp()
+  const { server, db, syncLedger, payrunTick, checkListings, readGates, dueChecks, alerts, seed, routineTick, chatCleanup } = createApp()
+  // The Monday pay run: built at 00:00 Pacific on Mondays, and a payment waiting on Base is followed (every minute)
+  setInterval(() => payrunTick().catch((e) => console.error('[team] pay run', e.message)), 60_000).unref()
   // Routines every minute: new tasks at midnight Pacific, unfinished ones closed, the 8 AM list when it is switched on
   setInterval(() => {
     try {

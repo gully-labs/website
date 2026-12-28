@@ -1,24 +1,27 @@
 // Team pay and on-chain accounting (owner plan 2026-12-20). The portal never holds a key and never sends money.
 //
 //   wallet   a member proves a payout wallet by signing a plain message (EIP-191, no gas). Every change is kept with its
-//            signed proof, starts a 48-hour cooling-off before it can be paid, emails the member and writes an audit line.
+//            signed proof and an audit line. There is no waiting time after a change (owner 2026-12-28, "no timelock
+//            for teams"): the owner and the person are told at once (Telegram, and email when the key exists) and the
+//            next pay run shows "wallet changed on <date>" on that person's line.
 //   amounts  employees (Employee, SEO, Admin) get the fixed monthly amount the owner sets per person; ambassadors' approved
 //            points past the hold convert at the owner's rate, capped per person per month. Nothing pays by default.
 //   run      once a month the owner builds the run: lines (person, wallet, amount), one Safe Transaction Builder file for
 //            the Gully Labs marketing Safe on Base (USDC transfers, batched by the Safe app), a plain-words summary.
 //   ledger   every USDC transfer out of the marketing Safe is read from Base and matched to a run line; a transfer that
 //            matches nothing is flagged, never hidden. A month reconciles when the ledger equals the chain.
-//   switch   payouts stay off until the Safe exists on Base (code and owners), counsel's sign-off is recorded and the owner
-//            has set the rate and the cap. The Safe's balance is never a condition: the owner funds it before signing.
+//   switch   payouts open once the owner's own paying wallet is registered by its signature (owner 2026-12-28: no Safe,
+//            no points rate and no counsel step for team pay; he cleared counsel's gate himself that day). Fixed weekly
+//            pay and the Monday run from that wallet live in fixedpay.mjs and payrun.mjs. The Safe runs below still
+//            work for whoever is paid through the Marketing Safe, and still need that Safe to be set.
 import crypto from 'node:crypto'
-import { audit, balance, DAY, fail, laMonth, needOwner, payoutView, weekByKey } from './core.mjs'
+import { audit, balance, DAY, fail, laMonth, needOwner, onFixedPlan, payoutView, weekByKey } from './core.mjs'
 import { all, getSettings, one, run, tx } from './db.mjs'
 import { BASE_CHAIN_ID, BASE_USDC, usdcUnits } from './chain.mjs'
 import { recoverPersonalSign } from './vendor/evm-sig.mjs'
 import { ASSETS, assetByKey, assetForPlan, fmtUnits, listedTokens, unitsFor } from './prices.mjs'
 
 export const ADDR = /^0x[0-9a-fA-F]{40}$/
-export const COOLING_MS = 48 * 3_600_000
 const CHALLENGE_TTL = 10 * 60_000
 const EMPLOYEE_ROLES = ['staff', 'seo', 'lead']
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
@@ -41,9 +44,10 @@ export function walletChallenge(db, now, actor, address) {
   return { nonce, message }
 }
 
-/** Step 2: the signature. The recovered signer must be the address. Returns the new wallet and when it can be paid. */
+/** Step 2: the signature. The recovered signer must be the address. Returns the new wallet; `changed` when it replaced one. */
 export function setPayoutWallet(db, now, actor, { nonce, signature }) {
-  const c = one(db, 'select * from wallet_challenges where nonce = ? and member_id = ?', String(nonce ?? ''), actor.id)
+  // a signing request for the owner's paying wallet (payrun.mjs, "payer-…") is never a payout wallet
+  const c = /^payer-/.test(String(nonce ?? '')) ? null : one(db, 'select * from wallet_challenges where nonce = ? and member_id = ?', String(nonce ?? ''), actor.id)
   if (!c || now - c.created_at > CHALLENGE_TTL) fail(400, 'stale', 'This signing request is old. Start again.')
   const signer = recoverPersonalSign(c.message, signature)
   run(db, 'delete from wallet_challenges where nonce = ?', c.nonce)
@@ -54,19 +58,20 @@ export function setPayoutWallet(db, now, actor, { nonce, signature }) {
     run(db, 'insert into wallet_proofs (member_id, address, message, signature, created_at, replaced) values (?,?,?,?,?,?)', actor.id, signer, c.message, String(signature).toLowerCase(), now, m.payout_wallet ?? null)
     run(db, 'update members set payout_wallet = ?, payout_wallet_at = ? where id = ?', signer, now, actor.id)
     audit(db, now, actor.id, 'wallet.change', actor.id, { from: m.payout_wallet ?? null, to: signer })
-    return walletView(one(db, 'select * from members where id = ?', actor.id), now)
+    return { ...walletView(one(db, 'select * from members where id = ?', actor.id), now), saved: true, replaced: m.payout_wallet ?? null }
   })
 }
-export const walletView = (m, now) => ({
-  wallet: m.payout_wallet ?? null,
-  setAt: m.payout_wallet_at ?? null,
-  payableFrom: m.payout_wallet_at ? m.payout_wallet_at + COOLING_MS : null,
-  coolingOff: !!m.payout_wallet_at && now < m.payout_wallet_at + COOLING_MS,
-})
+export const walletView = (m) => ({ wallet: m.payout_wallet ?? null, setAt: m.payout_wallet_at ?? null })
 export const walletChangeMail = (m, wallet, base) => [
   m.email,
   'Your payout wallet was changed',
-  `Hi${m.name ? ` ${m.name}` : ''},\n\nThe wallet for your Gully Labs team payouts was changed to:\n${wallet}\n\nIt can be paid 48 hours from now. If you did not make this change, write to team@gullylabs.xyz at once so it can be stopped.\n\nYour wallet history: ${base}/me\n\nGully Labs`,
+  `Hi${m.name ? ` ${m.name}` : ''},\n\nThe wallet for your Gully Labs team payouts was changed to:\n${wallet}\n\nIt is used from the next pay run on. If you did not make this change, write to team@gullylabs.xyz at once so it can be stopped.\n\nYour wallet history: ${base}/me\n\nGully Labs`,
+]
+/** The same change, told to the owner by email. */
+export const walletChangeOwnerMail = (ownerEmail, m, wallet, replaced, base) => [
+  ownerEmail,
+  `${m.name || m.email} changed their payout wallet`,
+  `${m.name || m.email} ${replaced ? 'changed' : 'set'} the wallet for their team pay.\n\nNew wallet: ${wallet}${replaced ? `\nOld wallet: ${replaced}` : ''}\n\nThe next pay run shows this change on their line. If it looks wrong, ask them before you pay.\n\nTheir page: ${base}/people/${m.id}\n\nGully Labs team portal`,
 ]
 export function walletHistory(db, memberId) {
   return all(db, 'select id, address, message, signature, created_at, replaced from wallet_proofs where member_id = ? order by id desc', Number(memberId)).map((w) => ({ id: w.id, address: w.address, message: w.message, signature: w.signature, at: w.created_at, replaced: w.replaced }))
@@ -88,23 +93,27 @@ export function setMonthlyPay(db, now, actor, memberId, usd) {
 
 /* ---------------------------------------------------------------- switch --- */
 
+// The owner cleared counsel's gate himself on 2026-12-28 ("approved, turn it on"). It is written to the audit log the
+// first time payouts are opened under this rule, with these words.
+export const COUNSEL_CLEARED = Object.freeze({ on: '2026-12-28', by: 'owner', words: 'approved, turn it on' })
 /**
- * Closing is always allowed. Opening needs: the marketing Safe set; `safe` = what the caller read on Base for that
- * address ({ code: true, owners: n }); counsel's sign-off recorded; a points rate and a monthly cap above 0.
- * Its USDC balance is never checked here.
+ * Closing is always allowed. Opening needs one thing: the owner's own paying wallet, registered by its signature
+ * (payrun.mjs setPayer). Nothing about a Safe, a points rate or counsel (owner 2026-12-28). The wallet's balance is
+ * never a condition: the pay run says what it must hold.
  */
-export function setPayoutsOpen(db, now, actor, open, { safe = null } = {}) {
+export function setPayoutsOpen(db, now, actor, open) {
   needOwner(actor)
   const s = getSettings(db)
-  if (open) {
-    if (!ADDR.test(String(s.marketing_safe ?? ''))) fail(409, 'no_safe', 'Set the Gully Labs marketing Safe first.')
-    if (!safe?.code || !(safe.owners > 0)) fail(409, 'safe_not_live', 'Base shows no Safe at that address yet. Create the Safe first.')
-    if (s.terms_counsel_ok !== 1) fail(409, 'no_counsel', 'Counsel has not signed the ambassador terms yet.')
-    if (!(s.rate_usd_per_point > 0) || !(s.cap_payout_month_usd > 0)) fail(409, 'no_amounts', 'Set the points rate and the monthly cap per person first.')
-  }
-  run(db, "insert into settings (key, value) values ('payouts_open', ?) on conflict(key) do update set value = excluded.value", open ? '1' : '0')
-  audit(db, now, actor.id, open ? 'payouts.open' : 'payouts.close', null, { safe: s.marketing_safe || null })
-  return getSettings(db)
+  if (open && !ADDR.test(String(s.payer_eoa ?? ''))) fail(409, 'no_payer', 'Register the wallet you pay from first: connect it on the pay run page and sign once.')
+  return tx(db, () => {
+    run(db, "insert into settings (key, value) values ('payouts_open', ?) on conflict(key) do update set value = excluded.value", open ? '1' : '0')
+    if (open && !one(db, "select 1 from audit where action = 'counsel.cleared'")) {
+      run(db, "insert into settings (key, value) values ('terms_counsel_ok', '1') on conflict(key) do update set value = excluded.value")
+      audit(db, now, actor.id, 'counsel.cleared', null, { ...COUNSEL_CLEARED, note: "The owner cleared counsel's gate for team pay himself on 2026-12-28." })
+    }
+    audit(db, now, actor.id, open ? 'payouts.open' : 'payouts.close', null, { payer: s.payer_eoa || null })
+    return getSettings(db)
+  })
 }
 
 /* ------------------------------------------------------------------- run --- */
@@ -242,6 +251,8 @@ export function previewRun(db, now, actor, period, { prices = new Map() } = {}) 
   const members = all(db, "select * from members where status = 'active' and role != 'owner' order by role, name, email")
   const monthOfRun = type === 'monthly' ? period : laMonth(Math.min(now, win.end - 1))
   for (const m of members) {
+    // a person on a fixed weekly plan is paid in the Monday run from the owner's wallet, never here, and their points carry no money
+    if (onFixedPlan(db, now, m.id)) continue
     const plan = planFor(db, m)
     if (!fitsPeriod(plan, type)) continue
     const who = { memberId: m.id, member: m.name || m.email, role: m.role }
@@ -312,10 +323,6 @@ export function previewRun(db, now, actor, period, { prices = new Map() } = {}) 
       held.push({ ...who, cents, reason: 'No payout wallet yet.' })
       continue
     }
-    if (now < m.payout_wallet_at + COOLING_MS) {
-      held.push({ ...who, cents, reason: `Wallet changed less than 48 hours ago. Payable from ${new Date(m.payout_wallet_at + COOLING_MS).toISOString().slice(0, 16).replace('T', ' ')} UTC.` })
-      continue
-    }
     lines.push({
       ...who, kind, basis: plan.amountType, basisLabel: BASIS[plan.amountType], cents, points, rate: kind === 'points' ? plan.usdPerPoint ?? s.rate_usd_per_point : 0, wallet: m.payout_wallet,
       currency: plan.currency ?? 'USDC', asset: asset.key, symbol: asset.symbol, token: asset.address, decimals: asset.decimals, units: units.toString(), amount: fmtUnits(units, asset.decimals),
@@ -341,7 +348,7 @@ export function planTotals(db, now) {
 export function buildRun(db, now, actor, month, { otherSafes = [], prices = new Map() } = {}) {
   needOwner(actor)
   const s = getSettings(db)
-  if (s.payouts_open !== 1) fail(409, 'payouts_soon', 'Payouts are switched off until the marketing Safe exists, counsel signs the ambassador terms and the amounts are set.')
+  if (s.payouts_open !== 1) fail(409, 'payouts_soon', 'Payouts are switched off. Switch them on on the pay run page first.')
   const safe = String(s.marketing_safe ?? '')
   if (!ADDR.test(safe)) fail(409, 'no_safe', 'The Gully Labs marketing Safe is not set yet.')
   if (otherSafes.some((a) => lc(a) === lc(safe))) fail(409, 'wrong_safe', 'That Safe belongs to another product. Payouts come only from the Gully Labs marketing Safe.')
@@ -349,7 +356,7 @@ export function buildRun(db, now, actor, month, { otherSafes = [], prices = new 
   if (red.length) fail(409, 'not_reconciled', `The ledger does not match Base for ${red.map((x) => x.month).join(', ')}. Sort that out before a new run.`)
   return tx(db, () => {
     if (!PERIOD.test(String(month ?? ''))) fail(400, 'bad_month', 'Pick a month (YYYY-MM), a week (YYYY-Www) or a day (YYYY-MM-DD).')
-    if (one(db, "select 1 from batches where month = ? and status = 'ready'", month)) fail(409, 'run_open', `The ${month} run is waiting to be signed. Cancel it first to build it again.`)
+    if (one(db, "select 1 from batches where month = ? and status = 'ready' and payer_kind = 'safe'", month)) fail(409, 'run_open', `The ${month} run is waiting to be signed. Cancel it first to build it again.`)
     const p = previewRun(db, now, actor, month, { prices })
     if (!p.lines.length) fail(409, 'empty', 'Nobody is due a payout for that month.')
     if (p.totalCents > Math.round(s.cap_batch_usd * 100)) fail(409, 'batch_cap', `This run is ${money(p.totalCents)}, over the $${s.cap_batch_usd} limit for one run. Raise the limit in Settings or pay part next month.`)
@@ -371,6 +378,7 @@ export function buildRun(db, now, actor, month, { otherSafes = [], prices = new 
 export function cancelRun(db, now, actor, id) {
   needOwner(actor)
   const b = one(db, 'select * from batches where id = ?', Number(id)) ?? fail(404, 'not_found', 'No such run.')
+  if ((b.payer_kind ?? 'safe') !== 'safe') fail(400, 'bad_state', 'A Monday run is not cancelled here. Leave people out on the pay run page.')
   if (b.status !== 'ready') fail(400, 'bad_state', 'Only a run waiting to be signed can be cancelled.')
   if (one(db, "select 1 from payouts where batch_id = ? and status = 'paid'", b.id)) fail(409, 'part_paid', 'Part of this run is already paid on Base. It cannot be cancelled.')
   tx(db, () => {
@@ -385,7 +393,7 @@ export function runDetail(db, id) {
   const b = one(db, 'select * from batches where id = ?', Number(id))
   if (!b) return null
   const lines = all(db, "select p.*, coalesce(nullif(m.name, ''), m.email) as member_name, m.role as member_role from payouts p join members m on m.id = p.member_id where p.batch_id = ? order by p.id", b.id).map((p) => ({ ...payoutView(p), role: p.member_role, kind: p.kind, basis: p.basis ?? (p.kind === 'points' ? 'points' : 'salary'), currency: p.currency ?? 'USDC', ...lineAsset(p) }))
-  return { id: b.id, month: b.month, createdAt: b.created_at, status: b.status, totalCents: b.total_cents, safe: b.safe, safeTxHash: b.safe_tx_hash ?? null, paidCents: lines.filter((l) => l.status === 'paid').reduce((a, l) => a + l.cents, 0), lines }
+  return { id: b.id, month: b.month, payerKind: b.payer_kind ?? 'safe', createdAt: b.created_at, status: b.status, totalCents: b.total_cents, safe: b.safe, safeTxHash: b.safe_tx_hash ?? null, paidCents: lines.filter((l) => l.status === 'paid').reduce((a, l) => a + l.cents, 0), lines }
 }
 /** A payout row's asset, amount and price (rows from before 2026-12-21 are USDC at 1:1). */
 export function lineAsset(p) {
@@ -394,7 +402,8 @@ export function lineAsset(p) {
   const decimals = p.decimals ?? a.decimals
   return { asset: a.key, symbol: a.symbol, token: p.token ?? a.address, units, decimals, amount: fmtUnits(units, decimals), priceE8: p.price_e8 ?? '100000000', priceSource: p.price_source ?? '1 USDC per $1 owed', priceFeed: p.price_feed ?? null, priceAt: p.price_at ?? p.created_at ?? null, priceReadAt: p.price_read_at ?? p.created_at ?? null }
 }
-export const listRuns = (db) => all(db, 'select id from batches order by id desc limit 120').map((r) => runDetail(db, r.id))
+/** Runs signed in the Marketing Safe (the Monday runs from the owner's own wallet are listed by payrun.mjs). */
+export const listRuns = (db) => all(db, "select id from batches where payer_kind = 'safe' order by id desc limit 120").map((r) => runDetail(db, r.id))
 export const runFile = (db, id) => {
   const b = one(db, 'select file_json from batches where id = ?', Number(id))
   return b?.file_json ? JSON.parse(b.file_json) : null
@@ -585,7 +594,7 @@ export function register(db, now) {
     startedAt: m.joined_at ?? null,
     removedAt: m.removed_at ?? null,
     payCentsMonth: Number(m.pay_cents_month || 0),
-    ...walletView(m, now),
+    ...walletView(m),
     walletHistory: walletHistory(db, m.id),
     paidCents: Number(one(db, "select coalesce(sum(cents), 0) n from payouts where member_id = ? and status = 'paid'", m.id).n),
   }))

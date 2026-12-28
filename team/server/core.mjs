@@ -774,9 +774,20 @@ export function award(db, now, memberId, kind, ref) {
   return pts
 }
 
+/**
+ * Is this person on a fixed weekly plan today (fixedpay.mjs)? A plan that has not ended counts, paused or not.
+ * While it does, their points are a record of work and carry no money (owner 2026-12-28).
+ */
+export function onFixedPlan(db, now, memberId) {
+  const p = one(db, 'select end_day from fixed_plans where member_id = ? order by id desc limit 1', memberId)
+  return !!p && (!p.end_day || p.end_day >= laDay(now))
+}
+
 /** Balance of one member. Earned points sit on hold for hold_days before they can be paid out. */
 export function balance(db, now, memberId) {
-  const s = getSettings(db)
+  const fixedPlan = onFixedPlan(db, now, memberId)
+  // on a fixed weekly plan the points rate is nothing: the figures below then say $0 from points
+  const s = fixedPlan ? { ...getSettings(db), rate_usd_per_point: 0 } : getSettings(db)
   const rows = all(db, 'select ts, kind, points from points where member_id = ?', memberId)
   const cut = now - s.hold_days * DAY
   let total = 0
@@ -799,7 +810,7 @@ export function balance(db, now, memberId) {
   const releases = [...rel.values()].sort((a, b) => a.at - b.at)
   const availableCents = Math.floor(available * s.rate_usd_per_point * 100 + 1e-6)
   const capMonthCents = Math.round(s.cap_payout_month_usd * 100)
-  return { total, onHold, available, rate: s.rate_usd_per_point, availableCents, holdDays: s.hold_days, minPayoutCents: Math.round(s.min_payout_usd * 100), capMonthCents, expectedCents: capMonthCents > 0 ? Math.min(availableCents, capMonthCents) : availableCents, releases }
+  return { total, onHold, available, rate: s.rate_usd_per_point, availableCents, holdDays: s.hold_days, minPayoutCents: Math.round(s.min_payout_usd * 100), capMonthCents, expectedCents: capMonthCents > 0 ? Math.min(availableCents, capMonthCents) : availableCents, releases, fixedPlan }
 }
 export function myPoints(db, now, actor) {
   need(actor, 'points')
@@ -818,7 +829,7 @@ export function myPoints(db, now, actor) {
 // Runs, wallets and the ledger live in pay.mjs. This file keeps the views the other pages share.
 
 // asset/amount: what the line sends (USDC 1:1 for rows from before 2026-12-21); the price stays on the run page
-export const payoutView = (p) => ({ id: p.id, memberId: p.member_id, member: p.member_name, kind: p.kind, points: p.points, cents: p.cents, wallet: p.wallet, status: p.status, createdAt: p.created_at, paidAt: p.paid_at, txHash: p.tx_hash, runId: p.batch_id, symbol: assetByKey(p.asset ?? 'USDC')?.symbol ?? 'USDC', amount: p.units ? fmtUnits(p.units, p.decimals ?? 6) : (p.cents / 100).toFixed(2) })
+export const payoutView = (p) => ({ id: p.id, memberId: p.member_id, member: p.member_name, kind: p.kind, points: p.points, cents: p.cents, wallet: p.wallet, status: p.status, createdAt: p.created_at, paidAt: p.paid_at, txHash: p.tx_hash, runId: p.batch_id, basis: p.basis ?? null, fromDay: p.from_day ?? null, toDay: p.to_day ?? null, days: p.days ?? null, symbol: assetByKey(p.asset ?? 'USDC')?.symbol ?? 'USDC', amount: p.units ? fmtUnits(p.units, p.decimals ?? 6) : (p.cents / 100).toFixed(2) })
 export const ADDR = /^0x[0-9a-fA-F]{40}$/
 
 /** The Oriden account wallet, read at sign-in (shown only; payouts go to the signed payout wallet in pay.mjs). */
@@ -841,7 +852,8 @@ export function saveSettings(db, now, actor, body, { otherSafes = [] } = {}) {
   const changed = {}
   for (const [k, v] of Object.entries(body ?? {})) {
     // payouts_open only moves through setPayoutsOpen (it needs the on-chain Safe check)
-    if (!(k in DEFAULT_SETTINGS) || k === 'payout_chain_id' || k === 'payouts_open' || k.startsWith('ledger_')) continue
+    // the paying wallet is set only by its own signature (payrun.mjs setPayer)
+    if (!(k in DEFAULT_SETTINGS) || k === 'payout_chain_id' || k === 'payouts_open' || k.startsWith('ledger_') || k.startsWith('payer_')) continue
     let val
     if (k === 'marketing_safe') {
       val = String(v ?? '').trim()

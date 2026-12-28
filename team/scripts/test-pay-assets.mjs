@@ -10,6 +10,7 @@ import * as rb from '../server/readback.mjs'
 import { createApp } from '../server/app.mjs'
 import { BASE_USDC, usdcUnits } from '../server/chain.mjs'
 import { one, openDb } from '../server/db.mjs'
+import { registerPayer } from './pay-helpers.mjs'
 import { addressOfKeyForTest, keccak256Hex, signPersonalForTest } from '../server/vendor/evm-sig.mjs'
 
 const H = 3_600_000
@@ -97,7 +98,8 @@ function world() {
   }
   const w = { db, owner, get, usd: add('usd@x.org', 'staff'), eth: add('eth@x.org', 'staff'), weth: add('weth@x.org', 'seo') }
   c.saveSettings(db, T0, owner, { marketing_safe: SAFE, terms_counsel_ok: 1, rate_usd_per_point: 0.5, cap_payout_month_usd: 100, min_payout_usd: 10, cap_batch_usd: 10000 })
-  pay.setPayoutsOpen(db, T0, owner, true, { safe: { code: true, owners: 1 } })
+  registerPayer(db, T0, owner) // the switch needs the registered paying wallet (owner 2026-12-28)
+  pay.setPayoutsOpen(db, T0, owner, true)
   for (const [m, k] of [[w.usd, K[0]], [w.eth, K[1]], [w.weth, K[2]]]) {
     const ch = pay.walletChallenge(db, T0 - 5 * D, m, addressOfKeyForTest(k))
     pay.setPayoutWallet(db, T0 - 5 * D, m, { nonce: ch.nonce, signature: signPersonalForTest(ch.message, k) })
