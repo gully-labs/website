@@ -13,10 +13,13 @@ if [ "${1:-}" = --rollback ]; then
 fi
 SRC=$(realpath "${1:?website checkout}"); BAN=$(realpath "${2:?banners dir}")
 pct=$(df -P "$LIB" | awk 'NR==2{print $5+0}'); [ "$pct" -le 89 ] || { echo "REFUSED: disk at $pct %"; exit 1; }
+CH=$(mktemp); trap 'rm -f -- "$CH"' EXIT
+curl -fsS -m 30 https://api.routerhouse.xyz/v1/chains -o "$CH" || { echo "REFUSED: the live chain list was not read, so nobody knows which chains are open"; exit 1; }
+chmod 644 "$CH"
 cur=$(readlink current); V=v-$(date -u +%Y%m%dT%H%M%SZ)
-trap '[ "$(readlink current)" = "$V" ] || echo "NOT switched; the unused folder $LIB/$V can be deleted by hand" >&2' EXIT
+trap 'rm -f -- "$CH"; [ "$(readlink current)" = "$V" ] || echo "NOT switched; the unused folder $LIB/$V can be deleted by hand" >&2' EXIT
 cp -al "$cur" "$V"
-docker run --rm --name gullylabs-team-banners --network none --memory 1g --cpus 1 --user "$(id -u):$(id -g)" -v "$SRC:/src:ro" -v "$BAN:/banners:ro" -v "$LIB/$V:/library" node:24-alpine node /src/team/scripts/add-banners.mjs --library /library --banners /banners
+docker run --rm --name gullylabs-team-banners --network none --memory 1g --cpus 1 --user "$(id -u):$(id -g)" -v "$SRC:/src:ro" -v "$BAN:/banners:ro" -v "$CH:/chains.json:ro" -v "$LIB/$V:/library" node:24-alpine node /src/team/scripts/add-banners.mjs --library /library --banners /banners --chains /chains.json
 chmod -R a+rX "$V"; echo "$cur" > before.txt
 ln -sfn "$V" current.tmp && mv -T current.tmp current
 echo "library $V in place (before: $cur); roll back: $0 --rollback"
