@@ -246,6 +246,18 @@ test('the whole of Apply in the chat: four steps, three trips to the browser, th
     assert.equal(await back.follow(v.by('Sign in').web_app.url, 'ada'), '/go')
     assert.match((await me.say(await back.yes())).text, /^<b>Linked<\/b>/)
     assert.equal(one(s.db, 'select tg_user_id t from members where id = ?', ada.id).t, String(ADA.id))
+
+    // removed, invited again and back on the team: the old chat asks for a sign-in too, also when no line says "unlinked"
+    for (const quiet of [false, true]) {
+      c.removeMember(s.db, s.now(), s.owner, ada.id)
+      c.invite(s.db, s.now(), s.owner, { email: ada.email, name: 'Ada', role: 'ambassador' })
+      assert.ok(c.memberForSignIn(s.db, s.now(), { sub: 'ada', email: ada.email, emailVerified: true, name: 'Ada' }))
+      if (quiet) s.db.exec("delete from audit where action = 'tg.unlink'")
+      v = await me.tap('tm:ap:in')
+      assert.equal(one(s.db, 'select tg_user_id t from members where id = ?', ada.id).t, null)
+      assert.match(v.text, /This chat was unlinked/)
+      tg.link(s.db, s.now(), one(s.db, 'select * from members where id = ?', ada.id), { id: String(ADA.id), username: 'ada' })
+    }
   } finally {
     await s.close()
   }

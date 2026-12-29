@@ -219,3 +219,29 @@ test('an older version put back finds no Telegram session, so it never gives one
   assert.equal((await fetch(`${w.base}/auth/signout`, { method: 'POST', headers: { cookie: r.cookie, 'x-csrf': a.me.csrf } })).status, 204)
   assert.equal(one(w.db, "select 1 from sessions where via = 'telegram'"), undefined, 'signing out ends it')
 }))
+
+test('no Telegram session sees the email of somebody without a name, whatever the list', () => world(async (w) => {
+  const { db } = w
+  db.prepare("update members set name = '' where id in (?, ?)").run(w.other.id, w.amb.id)
+  const t1 = c.createTask(db, T0, w.owner, { template: 'forum_post', product: 'routerhouse', title: 'One', assigneeId: w.other.id })
+  const strong = await w.strong(w.other)
+  assert.equal((await strong.post('/api/questions/ask', { text: 'Where do I send the proof?', question: 'Where do I send the proof?' })).status, 200)
+  const lead = c.invite(db, T0, w.owner, { email: 'lead@x.org', name: 'Lead', role: 'lead' })
+  c.memberForSignIn(db, T0, { sub: 'sub-lead', email: 'lead@x.org', emailVerified: true, name: 'Lead' })
+  tg.link(db, T0, lead, { id: '901', username: 'lead' })
+  const label = `Member without a name (${String(w.other.id).padStart(3, '0')})`
+  for (const who of [900, 901, 4242]) {
+    const s = await w.as((await w.signIn(signed(who))).cookie)
+    let seen = ''
+    for (const p of ['/api/me', '/api/home', '/api/tasks', '/api/tasks?scope=all', `/api/tasks/${t1.id}`, '/api/questions', '/api/week', '/api/points', '/api/chat', '/api/listings', '/api/claims', '/api/routines', '/api/seo', '/api/announcements']) {
+      const body = await (await s.get(p)).text()
+      const own = one(db, 'select email from members where tg_user_id = ?', String(who)).email
+      assert.deepEqual((body.match(/[a-z0-9.]+@x\.org/g) ?? []).filter((x) => x !== own), [], `${who} ${p}`)
+      seen += body
+    }
+    if (who !== 4242) assert.ok(seen.includes(label), `${who} sees the short id`)
+  }
+  assert.deepEqual(all(db, 'select * from tg_outbox').filter((x) => /@x\.org/.test(JSON.stringify(x))), [], 'nor does an alert in the chat')
+  // after an Oriden sign-in the owner sees it as before
+  assert.match(await (await (await w.strong(w.owner)).get('/api/questions')).text(), /other@x\.org/)
+}))

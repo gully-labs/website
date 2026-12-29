@@ -104,6 +104,8 @@ export function link(db, now, member, user) {
   run(db, 'insert into audit (ts, actor_id, action, target, detail) values (?,?,?,?,?)', now, member.id, 'tg.link', String(member.id), JSON.stringify({ username: user.username }))
   return view(db, member.id)
 }
+/** What a person is called in Telegram: their name, never their email. */
+export const callName = (m) => m.name?.trim() || `Member without a name (${String(m.id).padStart(3, '0')})`
 export function unlink(db, now, member) {
   endTelegramSessions(db, member.id, null)
   run(db, 'update members set tg_user_id = null, tg_username = null, tg_linked_at = null where id = ?', member.id)
@@ -199,7 +201,7 @@ export function walletChanged(db, now, member, wallet, replaced, ref) {
   const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`
   let n = queue(db, now, member.id, 'wallet', String(ref), `Your payout wallet is now ${short(wallet)}${replaced ? ` (it was ${short(replaced)})` : ''}. If you did not do this, tell team@gullylabs.xyz at once.`, '/me') ? 1 : 0
   const owner = one(db, "select id from members where role = 'owner' and status = 'active'")
-  if (owner) n += queue(db, now, owner.id, 'wallet', String(ref), `${member.name || member.email} ${replaced ? 'changed' : 'set'} their payout wallet: ${short(wallet)}${replaced ? ` (it was ${short(replaced)})` : ''}. The next pay run shows it on their line.`, `/people/${member.id}`) ? 1 : 0
+  if (owner) n += queue(db, now, owner.id, 'wallet', String(ref), `${callName(member)} ${replaced ? 'changed' : 'set'} their payout wallet: ${short(wallet)}${replaced ? ` (it was ${short(replaced)})` : ''}. The next pay run shows it on their line.`, `/people/${member.id}`) ? 1 : 0
   return n
 }
 

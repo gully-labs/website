@@ -9,8 +9,8 @@
 //             The list is of what IS allowed, so a new route is held back until somebody adds it here.
 //   ends      like any session (12 hours, 2 hours idle), and at once when Telegram is unlinked or another one is linked.
 import { audit, createSession } from './core.mjs'
-import { one, run } from './db.mjs'
-import { checkInitData } from './telegram.mjs'
+import { all, one, run } from './db.mjs'
+import { callName, checkInitData } from './telegram.mjs'
 
 export const MAX_AGE_S = 600
 export const VIA = 'telegram'
@@ -61,5 +61,11 @@ export function needsOriden(sess, method, p, body = null) {
   // taking a task for yourself is daily work; giving one to somebody is a lead's step
   if (/^\/api\/tasks\/\d+\/assign$/.test(p)) return Number(body?.assigneeId) !== sess.member.id
   return !WRITE_OK.some((r) => r.test(p))
+}
+/** Many lists show the email where a person has no name. A Telegram session never gets it: every JSON answer goes
+ *  through this, so a new list is covered too. Their own address stays. -> a replacer for JSON.stringify */
+export function noMail(db, me) {
+  const shown = new Map(all(db, 'select id, name, email from members where id != ?', me.id).map((m) => [m.email, callName(m)]))
+  return (_, v) => (typeof v === 'string' ? shown.get(v) ?? v : v)
 }
 export const ORIDEN_FIRST = Object.freeze({ code: 'oriden_first', message: 'This part needs your Oriden sign-in. Telegram opens your daily work; money, wallets and team admin ask for more.' })

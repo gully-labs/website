@@ -139,6 +139,7 @@ export function invite(db, now, actor, body) {
   } else {
     id = Number(run(db, 'insert into members (email, name, role, ref_code, invited_by, invited_at) values (?,?,?,?,?,?)', mail, name, role, newRef(), actor.id, now).lastInsertRowid)
   }
+  if (have?.tg_user_id) audit(db, now, actor.id, 'tg.unlink', id, { why: 'invited_again' })
   audit(db, now, actor.id, 'member.invite', id, { role })
   return publicMember(one(db, 'select * from members where id = ?', id))
 }

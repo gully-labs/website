@@ -169,7 +169,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     res.writeHead(status, { 'Cache-Control': 'no-store', ...headers })
     res.end(body)
   }
-  const json = (res, status, body) => send(res, status, JSON.stringify(body), { 'Content-Type': 'application/json' })
+  const json = (res, status, body) => send(res, status, JSON.stringify(body, res.noMail), { 'Content-Type': 'application/json' })
   const cookies = (req) => Object.fromEntries(String(req.headers.cookie ?? '').split(';').map((c) => c.trim().split('=')).filter((p) => p[0]).map(([k, ...v]) => [k, v.join('=')]))
   const ipOf = (req) => String(req.headers['cf-connecting-ip'] ?? req.headers['x-forwarded-for']?.split(',')[0] ?? req.socket?.remoteAddress ?? '').trim()
   const deviceOf = (req) => `${req.headers['user-agent'] ?? ''}|${req.headers['accept-language'] ?? ''}`
@@ -602,6 +602,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       return send(res, 302, '', { Location: '/signin', ...(nx ? { 'Set-Cookie': `${NEXT_COOKIE}=${encodeURIComponent(nx)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600` } : {}) })
     }
     const me = sess.member
+    if (sess.via === tgs.VIA) res.noMail = tgs.noMail(db, me)
     const held = (body) => tgs.needsOriden(sess, req.method, p, body)
 
     if (req.method === 'GET' || req.method === 'HEAD') {
