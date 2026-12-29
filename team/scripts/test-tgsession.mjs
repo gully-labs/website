@@ -226,22 +226,29 @@ test('no Telegram session sees the email of somebody without a name, whatever th
   const t1 = c.createTask(db, T0, w.owner, { template: 'forum_post', product: 'routerhouse', title: 'One', assigneeId: w.other.id })
   const strong = await w.strong(w.other)
   assert.equal((await strong.post('/api/questions/ask', { text: 'Where do I send the proof?', question: 'Where do I send the proof?' })).status, 200)
+  db.prepare('update members set name = ? where id = ?').run('Other@X.org', w.other.id)
+  assert.equal((await strong.post('/api/questions/ask', { text: 'And where do I see the answer?' })).status, 200)
+  const room = (await (await strong.get('/api/chat')).json()).rooms.find((r) => r.kind === 'team')
+  assert.equal((await strong.post(`/api/chat/rooms/${room.id}/send`, { text: 'Hello all', nonce: 'hello-all-1' })).status, 200)
   const lead = c.invite(db, T0, w.owner, { email: 'lead@x.org', name: 'Lead', role: 'lead' })
   c.memberForSignIn(db, T0, { sub: 'sub-lead', email: 'lead@x.org', emailVerified: true, name: 'Lead' })
   tg.link(db, T0, lead, { id: '901', username: 'lead' })
   const label = `Member without a name (${String(w.other.id).padStart(3, '0')})`
-  for (const who of [900, 901, 4242]) {
-    const s = await w.as((await w.signIn(signed(who))).cookie)
+  // also when the email was saved as the name, whatever its letters
+  for (const saved of ['', 'other@x.org', ' Other@X.org']) for (const who of [900, 901, 4242]) {
+    db.prepare('update members set name = ? where id = ?').run(saved, w.other.id)
+    w.clock.t += 1000
+    const s = await w.as((await w.signIn(signed(who, { at: w.clock.t }))).cookie)
     let seen = ''
-    for (const p of ['/api/me', '/api/home', '/api/tasks', '/api/tasks?scope=all', `/api/tasks/${t1.id}`, '/api/questions', '/api/week', '/api/points', '/api/chat', '/api/listings', '/api/claims', '/api/routines', '/api/seo', '/api/announcements']) {
+    for (const p of ['/api/me', '/api/home', '/api/tasks', '/api/tasks?scope=all', `/api/tasks/${t1.id}`, '/api/questions', '/api/week', '/api/points', '/api/chat', `/api/chat/rooms/${room.id}`, '/api/listings', '/api/claims', '/api/routines', '/api/seo', '/api/announcements']) {
       const body = await (await s.get(p)).text()
       const own = one(db, 'select email from members where tg_user_id = ?', String(who)).email
-      assert.deepEqual((body.match(/[a-z0-9.]+@x\.org/g) ?? []).filter((x) => x !== own), [], `${who} ${p}`)
+      assert.deepEqual((body.match(/[a-z0-9.]+@x\.org/gi) ?? []).filter((x) => x !== own), [], `${who} ${p}`)
       seen += body
     }
     if (who !== 4242) assert.ok(seen.includes(label), `${who} sees the short id`)
   }
-  assert.deepEqual(all(db, 'select * from tg_outbox').filter((x) => /@x\.org/.test(JSON.stringify(x))), [], 'nor does an alert in the chat')
+  assert.deepEqual(all(db, 'select * from tg_outbox').filter((x) => /@x\.org/i.test(JSON.stringify(x))), [], 'nor does an alert in the chat')
   // after an Oriden sign-in the owner sees it as before
-  assert.match(await (await (await w.strong(w.owner)).get('/api/questions')).text(), /other@x\.org/)
+  assert.match(await (await (await w.strong(w.owner)).get('/api/questions')).text(), /other@x\.org/i)
 }))

@@ -104,8 +104,9 @@ export function link(db, now, member, user) {
   run(db, 'insert into audit (ts, actor_id, action, target, detail) values (?,?,?,?,?)', now, member.id, 'tg.link', String(member.id), JSON.stringify({ username: user.username }))
   return view(db, member.id)
 }
-/** What a person is called in Telegram: their name, never their email. */
-export const callName = (m) => m.name?.trim() || `Member without a name (${String(m.id).padStart(3, '0')})`
+/** What a person is called in Telegram: their name, never an email, also not one saved as the name. */
+export const isMail = (v) => /@.*\./.test(v ?? '')
+export const callName = (m) => (isMail(m.name) ? '' : m.name?.trim()) || `Member without a name (${String(m.id).padStart(3, '0')})`
 export function unlink(db, now, member) {
   endTelegramSessions(db, member.id, null)
   run(db, 'update members set tg_user_id = null, tg_username = null, tg_linked_at = null where id = ?', member.id)
