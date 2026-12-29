@@ -464,6 +464,14 @@ export const useSignLink = (db, now, token) => run(db, 'update apply_links set u
 
 /* ------------------------------------------------------- the form and submit --- */
 
+/** The rules an applicant agrees to, word for word the ones on the web page (web/apply.js; test-applybot.mjs compares). */
+export const RULE_LINES = Object.freeze([
+  'Say you are a Gully Labs ambassador when you post about our products.',
+  'Promise no prices, profits or returns, and give no financial advice.',
+  'No bots, fake accounts, paid sign-ups or signing up yourself.',
+  'Points are not money. The owner decides on every payout.',
+])
+
 /** What a person can offer to help with (owner 2026-12-22). The page, the owner's card and the checks read this list. */
 export const HELP = Object.freeze({ posts: 'Posts on X', video: 'Videos and images', writing: 'Articles and SEO', listings: 'Listings and directories', translate: 'Translations', chats: 'Answering people in chats', testing: 'Testing products' })
 const REGION = new Intl.DisplayNames(['en'], { type: 'region' })

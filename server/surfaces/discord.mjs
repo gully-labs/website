@@ -65,7 +65,7 @@ export function viewToDiscord(views) {
     .replace(/<a href="([^"]+)">([\s\S]*?)<\/a>/g, '[$2](<$1>)')
     .replace(/<\/?b>/g, '**').replace(/<\/?i>/g, '*').replace(/<\/?code>/g, '`')
     .replace(/<(?!https:)[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
-    .replace(/ ?Tap one for details\./g, '')
+    .replace(/ ?Tap one(?: for details)?\./g, '')
   const list = views.filter(Boolean)
   const rows = list.flatMap((v) => v.keyboard ?? []).flat()
   // ranked rows are buttons on Telegram ("1. 🟢 NVDA · ..."): here they are lines

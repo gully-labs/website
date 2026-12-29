@@ -103,7 +103,7 @@ function Body({ data, row }: { data: Tracker; row: TrackerRow }) {
   const siblings = data.rows.filter((r) => r.chain === row.chain && r.ticker !== row.ticker)
   const elsewhere = data.rows.filter((r) => r.ticker === row.ticker && r.chain !== row.chain)
   const shareUrl = `https://gullylabs.xyz${stockPath(row)}`
-  // The portal's Alerts tab, naming this stock (?alert=chain:TICKER) so the new-alert dialog can open prefilled.
+  // A new alert in the app (Settings, Telegram), naming this stock: ?alert=chain:TICKER fills the form in.
   const alerts = `${isLocalHost() ? '/app' : `${APP_URL}/`}?alert=${row.chain}:${row.ticker}#alerts`
   // The app is another host in production: it opens in a new tab there (the local /app route stays in place).
   const alertsExt = /^https?:/.test(alerts)

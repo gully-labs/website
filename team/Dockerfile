@@ -10,6 +10,7 @@ COPY team/data ./team/data
 # One source for product names and marks, the hub fonts and the official Oriden sign-in button.
 COPY server/data/labs-products.json ./server/data/labs-products.json
 COPY server/data/registry-products.json ./server/data/registry-products.json
+COPY server/data/telegram-bot.json ./server/data/telegram-bot.json
 COPY public/corp/marks ./public/corp/marks
 COPY public/corp/fonts ./public/corp/fonts
 COPY public/brand/oriden ./public/brand/oriden

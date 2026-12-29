@@ -708,7 +708,7 @@ try {
       check('degraded: the API sets the X-Ask-Degraded header and the JSON field', d1.status === 200 && d1.data.degraded === 'provider' && d1.headers.get('x-ask-degraded') === 'provider', JSON.stringify(d1.data).slice(0, 120))
       // Telegram /ask: the view says plainly it is not a written answer and keeps the passages as links.
       const view = tgui.aiAnswerView({ ok: true, ...d1.data })
-      check('telegram /ask: says "not a written answer" and lists the passages with link buttons', /not a written answer/.test(view.text) && /Sources/.test(view.text) && view.keyboard.flat().some((b) => b.url && /^https:\/\//.test(b.url)), view.text.slice(0, 200))
+      check('telegram /ask: says "not a written answer" and lists the passages as links in the text', /not a written answer/.test(view.text) && /Sources/.test(view.text) && /<a href="https:\/\//.test(view.text), view.text.slice(0, 200))
       const live = await ask.askForChat('tg-test-chat', 'How do Telegram alerts work?')
       check('telegram /ask: a provider outage through askForChat gives the same degraded view', live.degraded === 'provider' && /not a written answer/.test(tgui.aiAnswerView(live).text))
       check('status: one failed call is not an outage yet', (await call('/api/ask/status')).data.provider === 'ok')

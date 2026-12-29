@@ -1,0 +1,43 @@
+{
+  "note": "The one source for what @GullyLabsBot says about itself: its public texts and every command list. Read by server/telegram.mjs (sets them at each start), team/server (the team's own lists), src/docs/pages/TelegramDocs.tsx and src/content/features.ts (through scripts/test-bot-facts.mjs, which fails when anything here is not what the bot does). does: 2 to 5 words, what a person gets. screen: the button route that opens it.",
+  "description": [
+    "The Gully Labs bot. See our products and what works now, compare stock tokens with the real share price, look up who holds a token, and ask Zayden. Want to work with us? Tap Join the team.",
+    "",
+    "We never ask for your keys. Alerts come only when you set them. We sometimes send news after you press Start, and /stop ends it.",
+    "",
+    "Information only, not investment advice. Crypto assets are risky."
+  ],
+  "shortDescription": "Our products and what works now, stock tokens, Zayden, and how to join the team. Information only, not advice.",
+  "commands": [
+    { "command": "start", "does": "The main menu", "screen": "m", "docs": "The main menu (with a code from the app: links this chat)" },
+    { "command": "products", "does": "Our products, one by one", "group": "Our products, one by one", "screen": "more", "docs": "Every Gully Labs product, one card each" },
+    { "command": "status", "does": "What works right now", "group": "What works right now", "screen": "st", "docs": "Which products answer now" },
+    { "command": "apply", "does": "Join the team", "group": "Join the team", "screen": "tm:join", "docs": "Apply to join the team, here in the chat" },
+    { "command": "gap", "does": "One stock token's price", "group": "One stock token's price", "screen": "stk", "example": "NVDA", "docs": "One stock token against the real share price" },
+    { "command": "top", "does": "The widest price gaps", "screen": "top", "docs": "The tokens furthest from their real share price" },
+    { "command": "movers", "does": "Biggest changes today", "screen": "mv:24h", "docs": "Biggest gap moves in 24 hours or one hour" },
+    { "command": "alerts", "does": "Your price alerts", "screen": "ma", "docs": "Your alerts: pause, mute, test or delete" },
+    { "command": "ask", "does": "Ask Zayden a question", "screen": "ai", "docs": "Ask Zayden a question" },
+    { "command": "holders", "does": "Who holds a token", "screen": "hm", "docs": "Zayden's Holder Map: who holds a token" },
+    { "command": "security", "does": "Check a contract", "screen": "sec", "docs": "Contract scans, Gully Score and monitors" },
+    { "command": "score", "does": "A contract's score", "screen": "sec", "example": "0x…", "docs": "The Gully Score of a contract" },
+    { "command": "app", "does": "The app in Telegram", "screen": "app", "docs": "Opens the Mini App" },
+    { "command": "contact", "does": "Write to the team", "screen": "ct", "docs": "Write to the team; the answer comes back in the chat" },
+    { "command": "help", "does": "More from this bot", "group": "Help and questions", "screen": "all", "docs": "Everything that is not on the main menu" },
+    { "command": "stop", "does": "Stop our news", "screen": "set", "docs": "Stop announcements, or unlink this chat" }
+  ],
+  "groupFirst": { "command": "menu", "does": "Everything this bot does" },
+  "groupOrder": ["menu", "products", "status", "apply", "gap", "help"],
+  "team": {
+    "member": [
+      { "command": "tasks", "does": "Your tasks" },
+      { "command": "proof", "does": "Send proof" },
+      { "command": "pay", "does": "Your pay" },
+      { "command": "invite", "does": "Your share links" },
+      { "command": "tutorial", "does": "How it works" }
+    ],
+    "group": ["tasks", "proof", "pay", "invite", "tutorial", "menu", "help"],
+    "private": ["start", "portal", "tasks", "proof", "pay", "invite", "tutorial", "products", "status", "gap", "ask", "alerts", "contact", "help", "stop"],
+    "portal": { "command": "portal", "does": "The team side" }
+  }
+}

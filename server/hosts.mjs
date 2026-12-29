@@ -16,8 +16,8 @@ export const isAppHost = (host) => host.startsWith('app.')
    src/pages/developers/Dashboard.tsx TABS plus services/nav.ts REMOVED_TABS, AI_TAB and HANDOFF_TABS
    (scripts/test-hosts.mjs checks they agree). A typed or old path for one of them (app.gullylabs.xyz/keys,
    /billing/plans) answers 301 to that page instead of leaving for gullylabs.xyz, where no such page exists. The
-   removed pages (products, tracker, alerts, score, widgets, telegram) stay listed: their hashes leave for the web
-   from the app (nav.ts redirectFor), so an old /alerts link still lands somewhere sensible. */
+   removed pages (products, tracker, score, widgets) stay listed: their hashes leave for the web from the app (nav.ts
+   redirectFor). alerts and telegram open Settings at its Telegram section (nav.ts settingsSectionFor). */
 export const APP_TABS = ['overview', 'activity', 'chains', 'ipfs', 'analytics', 'services', 'keys', 'billing', 'team', 'settings', 'merchant', 'scans', 'products', 'tracker', 'alerts', 'score', 'widgets', 'telegram', 'ai', 'chain', 'pay', 'rpc', 'holders', 'security', 'studio']
 // Paths people use for the dashboard home.
 const APP_HOME_PATHS = new Set(['dashboard', 'home', 'app', 'developers'])

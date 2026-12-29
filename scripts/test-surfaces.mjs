@@ -166,14 +166,14 @@ test('discord: /gap, /top, /movers, /products, /help and /report answer like the
   const one = await run('gap', [{ name: 'ticker', value: 'nvda' }, { name: 'chain', value: 'robinhood' }])
   assert.deepEqual(JSON.parse(one.out.body), { type: 5, data: { flags: 64 } })
   const msg = one.calls[0].body
-  assert.match(msg.content, /\*\*NVDA\*\* · Robinhood Chain/)
-  assert.match(msg.content, /24h gap `[▁▂▃▄▅▆▇█]+`/, 'the live chart')
+  assert.match(msg.content, /\*\*NVDA\*\* NVIDIA · Robinhood Chain/)
+  assert.match(msg.content, /24h `[▁▂▃▄▅▆▇█]+`/, 'the live chart')
   assert.doesNotMatch(msg.content, /<b>|<code>|&lt;/)
   assert.ok(msg.components[0].components.every((b) => b.style === 5 && b.url.startsWith('https://')), 'only page links: Telegram buttons would do nothing here')
   assert.deepEqual(msg.allowed_mentions, { parse: [] })
   assert.match((await run('gap', [{ name: 'ticker', value: '@everyone' }])).calls[0].body.content, /not a ticker/)
   const top = (await run('top')).calls[0].body.content
-  assert.match(top, /1\. \S+ NVDA/)
+  assert.match(top, /1\. NVDA/)
   assert.doesNotMatch(top, /Tap one/)
   T.setTrackerReaderForTest(async () => { throw new Error('down') })
   assert.match((await run('top')).calls[0].body.content, /available right now/, 'no feed, no figure')

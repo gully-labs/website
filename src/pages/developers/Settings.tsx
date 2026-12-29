@@ -1,5 +1,5 @@
 import { dayPT, lastDaysPT } from '../../lib/time'
-import { Building2, Fingerprint, Laptop, LogOut, Lock, Settings as SettingsIcon, ShieldCheck, UserRound } from 'lucide-react'
+import { Building2, Fingerprint, Laptop, LogOut, Lock, Send, Settings as SettingsIcon, ShieldCheck, UserRound } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { usePoll } from './poll'
 import { useSubTab } from './subtab'
@@ -16,10 +16,13 @@ import { input, mono, panel, panelTitle, pillGold, pillSm, rise } from './styles
 import { ExtLink } from './ExtLink'
 import { ServiceHeader } from './services/ServiceHeader'
 import { ORIDEN_URL } from './gullyId'
+import { TelegramSection } from './TelegramSection'
 
 /* The Settings tab (portal v2):
    - Profile (this wallet, every role): display name, contact email, the ENS / Basename found by the
      server's reverse lookup (read-only), and Telegram notification toggles. POST /profile.
+   - Telegram (TelegramSection.tsx): connect a chat, test it, unlink it, and the alerts it receives. The old
+     #telegram and #alerts hashes open it (services/nav.ts settingsSectionFor).
    - Company (the ACTIVE workspace; owner, admin and billing may change it): name, address, tax ID,
      printed on receipts. POST /company.
    - Sessions (this wallet): device, created, last seen, which one is this browser; sign one out or
@@ -31,7 +34,7 @@ import { ORIDEN_URL } from './gullyId'
 const field = 'flex flex-col gap-1 text-[13px] text-ink-2'
 const box = `${input} h-10 text-[14px]`
 
-const SETTINGS_SUBS = ['profile', 'company', 'sessions', 'privacy'] as const
+const SETTINGS_SUBS = ['profile', 'telegram', 'company', 'sessions', 'privacy'] as const
 type SettingsSub = (typeof SETTINGS_SUBS)[number]
 
 export function SettingsTab({ section }: { section: string | null }) {
@@ -41,7 +44,7 @@ export function SettingsTab({ section }: { section: string | null }) {
   }, [section, setSub])
   return (
     <div className="flex flex-col gap-4">
-      <ServiceHeader icon={SettingsIcon} title="Settings" desc="Your profile and Oriden, this workspace's company details, signed-in devices and privacy." />
+      <ServiceHeader icon={SettingsIcon} title="Settings" desc="Your profile and Oriden, Telegram and alerts, this workspace's company details, signed-in devices and privacy." />
       <SubTabs
         label="Settings sections"
         idBase="settings"
@@ -49,6 +52,7 @@ export function SettingsTab({ section }: { section: string | null }) {
         onChange={setSub}
         items={[
           { id: 'profile', label: 'Profile', icon: <UserRound size={15} aria-hidden /> },
+          { id: 'telegram', label: 'Telegram', icon: <Send size={15} aria-hidden /> },
           { id: 'company', label: 'Company', icon: <Building2 size={15} aria-hidden /> },
           { id: 'sessions', label: 'Sessions', icon: <ShieldCheck size={15} aria-hidden /> },
           { id: 'privacy', label: 'Privacy', icon: <Lock size={15} aria-hidden /> },
@@ -61,6 +65,7 @@ export function SettingsTab({ section }: { section: string | null }) {
             <GullyIdCard />
           </>
         )}
+        {sub === 'telegram' && <TelegramSection />}
         {sub === 'company' && <CompanyCard />}
         {sub === 'sessions' && <SessionsCard />}
         {sub === 'privacy' && <PrivacyCard />}
@@ -193,7 +198,7 @@ function ProfileCard() {
           </form>
           {err && <ErrorLine>{err}</ErrorLine>}
           <fieldset className="m-0 grid grid-cols-1 gap-2 border-0 border-t border-line p-0 pt-2 min-[1024px]:grid-cols-2">
-            <legend className="mb-1 text-[13px] text-ink-2">Telegram notices (to the chat linked in Alerts)</legend>
+            <legend className="mb-1 text-[13px] text-ink-2">Telegram notices (to the chat connected under Telegram)</legend>
             <Toggle on={p.notify.telegramUsage} busy={busy === 'telegramUsage'} onChange={(v) => toggle('telegramUsage', v)} title="Usage limits" text="When a key passes 80% or 100% of its per-minute limit (at most once a day each)." />
             <Toggle on={p.notify.telegramBilling} busy={busy === 'telegramBilling'} onChange={(v) => toggle('telegramBilling', v)} title="Billing" text="Payments confirmed and plans about to end." />
           </fieldset>

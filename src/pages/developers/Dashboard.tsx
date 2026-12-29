@@ -15,7 +15,7 @@ import { Overview } from './Overview'
 import { PortalReceipt } from './PortalReceipt'
 import { APP_NAME, APP_TITLE, inviteTokenFromHash, usePortal } from './portal'
 import { ServicesTab } from './Services'
-import { AI_TAB, HANDOFF_TABS, isHandoffTab, isRemovedTab, leavingFor, LEGACY_CHAIN_HASHES, redirectFor, REMOVED_TABS, SIDEBAR, type HandoffTab, type RemovedTab, type SidebarTab } from './services/nav'
+import { AI_TAB, HANDOFF_TABS, isHandoffTab, isRemovedTab, leavingFor, LEGACY_CHAIN_HASHES, redirectFor, REMOVED_TABS, settingsSectionFor, SIDEBAR, type HandoffTab, type RemovedTab, type SidebarTab } from './services/nav'
 import { SecurityTab } from './security/SecurityTab'
 import { SettingsTab } from './Settings'
 import { Team } from './Team'
@@ -33,8 +33,8 @@ import { pillSm } from './styles'
    #sessions open Settings there. #invite=<token> shows the invite landing above the page; #receipt=<chain>:<tx> a
    printable receipt. #ai opens the Zayden drawer over the Overview.
 
-   Hashes that leave (services/nav.ts redirectFor): the pages this app no longer has (#products, #tracker, #alerts,
-   #score, #widgets, #telegram) go to the page on the web where the feature lives now; a product hash (#chain, #pay,
+   Hashes that leave (services/nav.ts redirectFor): the pages this app no longer has (#products, #tracker,
+   #score, #widgets) go to the page on the web where the feature lives now; a product hash (#chain, #pay,
    #rpc, #holders, #security, #studio, and the old #chains/launch, #chain-kit, #deepcore) goes to the product's own
    app. What was built here before the products moved stays reachable by hash, without a sidebar entry: a merchant
    store (#merchant, from Tendra; Billing points at it) and, once Gully Security is its own app
@@ -63,6 +63,9 @@ function readHash(): View {
   const h = window.location.hash.slice(1)
   const none = { section: null, receipt: null, invite: null }
   if (ALL_TABS.some((t) => t.id === h)) return { tab: h as AppTab, ...none }
+  // #telegram and #alerts (the bot, the docs, "Alert me" links): Settings at Telegram. The query (?alert=) stays.
+  const moved = settingsSectionFor(h)
+  if (moved) return { tab: 'settings', ...none, section: moved }
   // The Merchant tab's old section anchors (#m-wallets, from earlier pay-page links): its sub-tab now.
   const m = h.match(/^m-(payments|links|invoices|wallets|profile|fees|webhooks)$/)
   if (m) {

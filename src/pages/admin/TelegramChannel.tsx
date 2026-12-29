@@ -191,7 +191,7 @@ function Composer({ token, view, editing, onDone, reload }: { token: string; vie
   const [schedAt, setSchedAt] = useState(() => toLocalInput(new Date(Date.now() + 3_600_000)))
   const [topic, setTopic] = useState('')
   const [testChat, setTestChat] = useState(view.testChat ?? view.linkedChats[0]?.chatId ?? '')
-  // "Send to channel and DM users": after the post, a short "New in the channel →" DM to everyone who started the bot.
+  // "Send to channel and DM users": after the post, a short "New in the channel" DM to everyone who started the bot.
   const [dm, setDm] = useState(false)
   const [dmUrgent, setDmUrgent] = useState(false)
   const ta = useRef<HTMLTextAreaElement>(null)
@@ -251,7 +251,7 @@ function Composer({ token, view, editing, onDone, reload }: { token: string; vie
     const a = await adminCall<{ count: number }>(token, '/api/admin/broadcasts/audience', { segment: { kind: 'all' } })
     if (!a.ok) return toastError('Could not count the bot users', { detail: a.error }), null
     if (!a.data.count) return toastError('Nobody to DM yet', { detail: 'No one who started the bot has announcements on. Untick the DM option to post only.' }), null
-    if (!window.confirm(`${what} to ${view.channel} and DM exactly ${a.data.count.toLocaleString('en-US')} bot users a short "New in the channel →" note?`)) return null
+    if (!window.confirm(`${what} to ${view.channel} and DM exactly ${a.data.count.toLocaleString('en-US')} bot users a short "New in the channel" note?`)) return null
     return { confirm: a.data.count, urgent: dmUrgent }
   }
 
@@ -402,7 +402,7 @@ function Composer({ token, view, editing, onDone, reload }: { token: string; vie
             </label>
             {dm && (
               <div className="flex flex-col gap-1 pl-8">
-                <span className={small}>Everyone who started the bot (announcements on) gets a short “📣 New in the channel →” DM linking to this post. You confirm the exact count before it goes. One broadcast a day.</span>
+                <span className={small}>Everyone who started the bot (announcements on) gets a short “New in the channel” DM linking to this post. You confirm the exact count before it goes. One broadcast a day.</span>
                 <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 self-start text-[13px] text-ink-2">
                   <input type="checkbox" checked={dmUrgent} onChange={(e) => setDmUrgent(e.target.checked)} className="size-5 accent-[#6f8ddf]" /> Urgent (skip the one-a-day limit)
                 </label>

@@ -9,7 +9,7 @@ import { InviteLanding } from './Invite'
 import { APP_DESCRIPTION, APP_TITLE, inviteTokenFromHash, PortalContext, restoreFocusSoon, type Portal } from './portal'
 import { pillGold, pillLine } from './styles'
 import { Frame, type NavItem } from './AppShell'
-import { SIDEBAR, TAB_BAR_IDS, type SidebarTab } from './services/nav'
+import { settingsSectionFor, SIDEBAR, TAB_BAR_IDS, type SidebarTab } from './services/nav'
 import { ensureHubKit } from './hubKit'
 import './hub.css'
 import { GullyIdButton, OridenCreateButton, gullyIdAccessToken, gullyIdRedirectToken, isGullyIdReturn } from './gullyId'
@@ -47,18 +47,46 @@ async function readSession(): Promise<Session> {
   })
 }
 
+/** Where the person was going (the page's query and hash) while Oriden signs them in on its own page: a blocked popup makes
+    that a full redirect, which comes back without the hash, and "Connect Telegram" would open the Overview instead. */
+const AFTER_SIGN_IN = 'gully:after-sign-in'
+function keepPlace(on: boolean) {
+  try {
+    if (on) sessionStorage.setItem(AFTER_SIGN_IN, window.location.search + window.location.hash)
+    else sessionStorage.removeItem(AFTER_SIGN_IN)
+  } catch {
+    /* private mode: they land on the Overview */
+  }
+}
+function returnToPlace() {
+  try {
+    const to = sessionStorage.getItem(AFTER_SIGN_IN)
+    if (to && /^(\?[^#]*)?(#.*)?$/.test(to)) history.replaceState(null, '', window.location.pathname + to)
+  } catch {
+    /* private mode */
+  }
+  keepPlace(false)
+}
+
 /** The sign-in card: Oriden first, a wallet under it. It sits beside the public Overview (SignedOutHome). */
 function SignedOut({ connect, busy, gully, gullyBusy, gullyOn = true }: { connect: () => void; busy: boolean; gully: (create?: boolean) => void; gullyBusy: boolean; gullyOn?: boolean }) {
   const link = 'text-muted underline underline-offset-2 hover:text-gold'
   // "Create account" on gullylabs.xyz opens ?new=1, "Sign in" opens ?signin=1 (server/data/home-menu.json account).
   // The first opens Oriden's create step, the second its sign-in page.
   const [isNew, setIsNew] = useState(() => new URLSearchParams(window.location.search).has('new'))
+  // The bot, the docs and "Alert me" links open #telegram or #alerts: say what comes after signing in.
+  const [toTelegram] = useState(() => settingsSectionFor(window.location.hash) === 'telegram' || window.location.hash === '#settings/telegram')
   return (
     <section className="flex justify-center" data-testid="signed-out" aria-label={isNew ? 'Create account' : 'Sign in'}>
       <div className="gls-pane flex w-full flex-col items-center gap-3 p-6">
         <Mark3d />
         <h2 className="m-0 text-[22px] leading-[1.2] font-semibold tracking-[-0.02em] text-ink">{isNew ? 'Create your account' : 'Sign in'}</h2>
-        {isNew && (
+        {toTelegram && (
+          <p className="m-0 text-center text-[14px] leading-[1.45] text-muted" data-testid="signin-why">
+            Then you connect Telegram: one link, one press on Start.
+          </p>
+        )}
+        {isNew && !toTelegram && (
           <p className="m-0 text-center text-[14px] leading-[1.45] text-muted" data-testid="signup-how">
             Free. Oriden opens on “Create your account”, then you land back here signed in.
           </p>
@@ -156,8 +184,10 @@ export function DevelopersPage() {
   const gully = async (create = false) => {
     setError(null)
     setGullyBusy(true)
+    keepPlace(true)
     try {
       await gullyExchange(await gullyIdAccessToken(create))
+      keepPlace(false)
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : 'Oriden sign-in failed. Try again.')
     } finally {
@@ -168,7 +198,10 @@ export function DevelopersPage() {
   useEffect(() => {
     if (!isGullyIdReturn(window.location.search)) return
     gullyIdRedirectToken()
-      .then((t) => (t ? gullyExchange(t) : undefined))
+      .then((t) => {
+        returnToPlace()
+        return t ? gullyExchange(t) : undefined
+      })
       .catch((e) => setError(e instanceof Error && e.message ? e.message : 'Oriden sign-in failed. Try again.'))
       .finally(() => setGullyBusy(false))
   }, [gullyExchange])

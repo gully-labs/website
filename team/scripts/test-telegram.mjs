@@ -174,7 +174,7 @@ test('the portal in Telegram without a BotFather app: no direct link is left, an
   assert.deepEqual(calls.at(-2), { m: 'setChatMenuButton', b: { chat_id: 4242, menu_button: { type: 'web_app', text: 'Team portal', web_app: { url: 'https://team.gullylabs.xyz/tg' } } } })
   assert.equal(calls.at(-1).m, 'setMyCommands')
   assert.deepEqual(calls.at(-1).b.scope, { type: 'chat', chat_id: 4242 })
-  assert.deepEqual(calls.at(-1).b.commands.map((c) => c.command), ['start', 'tasks', 'proof', 'pay', 'invite', 'tutorial', 'links', 'help', 'stop'])
+  assert.deepEqual(calls.at(-1).b.commands.map((c) => c.command), ['start', 'portal', 'tasks', 'proof', 'pay', 'invite', 'tutorial', 'products', 'status', 'gap', 'ask', 'alerts', 'contact', 'help', 'stop'])
   assert.deepEqual(await sync(T0 + 3_700_000), { set: 0, reset: 0 }, 'set once')
   tg.unlink(w.db, T0, w.amb)
   assert.deepEqual(await sync(T0 + 3_800_000), { set: 0, reset: 1 })

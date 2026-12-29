@@ -38,6 +38,10 @@ import * as questions from './questions.mjs'
 import { createChat } from './chat-http.mjs'
 import * as chatRules from './chat.mjs'
 import * as apply from './apply.mjs'
+import * as applybot from './applybot.mjs'
+import { createGo, GO_COOKIE } from './go-http.mjs'
+import * as golink from './golink.mjs'
+import * as cards from './tgcards.mjs'
 import { createJoin, renderJoin, renderSignin } from './join.mjs'
 import * as routines from './routines.mjs'
 import * as backlog from './backlog.mjs'
@@ -59,7 +63,7 @@ const PAGE = /^\/(messages|announcements|group|learn|tasks|applications|routines
 const NEXT_COOKIE = 'team_next'
 const REF_COOKIE = '__Host-team_ref' // whose link brought this visitor to Apply (referrals.mjs)
 const APPLY_COOKIE = '__Host-team_apply'
-const NEXTS = new Set(['/tg'])
+const NEXTS = new Set(['/tg', '/go'])
 const AS_COOKIE = '__Host-team_as'
 
 // One row is read for whoever holds its task (needListing checked it first); the whole list stays with the roles that open Listings.
@@ -225,6 +229,13 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
   const applyView = (a) => apply.view(db, now(), a, { xOn: xl.configured, autoOn: !!xl.tokenFor(a.id) && apply.budgetFor(db, now(), apply.RULES.timelinePosts * apply.RULES.postReadMicros), env })
   const areasFor = (m) => ({ ...Object.fromEntries(Object.keys(core.AREAS).map((a) => [a, core.canOpen(m, a)])), manage: m.role === 'owner' || m.role === 'lead' })
 
+  // The bot side of Apply and "link my account" (tgbot.mjs, golink.mjs)
+  const botOpt = () => ({ base: BASE, link: tg.link, xl, env, xFetch, mail: (...m) => sendMail(...m) })
+  const botCall = () => tgg.botApi(tgToken(), fetchImpl, tgbot.METHODS)
+  const pushApply = (applicationId, note = null) => tgToken() ? tgbot.pushApply(db, now(), botCall(), applicationId, botOpt(), note).catch((e) => console.error('[team] telegram apply', e.message)) : null
+  const goCk = (req) => cookies(req)[ckName(GO_COOKIE)]
+  const goHttp = createGo({ db, base: BASE, json, limited, readBody, ck, read: goCk, notices, page: (res) => file(res, WEB, 'go.html', 'no-store') })
+
   const chat = createChat({ db, now, limited, json, bot: () => !!tgToken(), onNews: (n) => void tgg.postNews(db, now(), n) })
   const join = createJoin(db, { now, fetchImpl, url: env.TEAM_BOARD_URL || undefined })
 
@@ -262,16 +273,18 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         return json(res, 400, { handled: false })
       }
       // the team's screens (tgbot.mjs): said to be taken at once, answered right after, so the hub never waits
-      const w = tgbot.wants(db, u)
+      // only "is a question waiting for this person's words?": the hub asks with the id, and passes words on only after a yes
+      if (u?.apply_check) return json(res, 200, { handled: applybot.waitsForText(db, now(), String(u.apply_check.id)) })
+      const w = tgbot.wants(db, u, now())
       if (w) {
-        json(res, 200, { handled: true })
-        return void tgbot.handle(db, now(), tgg.botApi(tgToken(), fetchImpl, tgbot.METHODS), w, { base: BASE }).catch((e) => console.error('[team] telegram menu', e.message))
+        json(res, 200, { handled: true, team: tgbot.onTeam(db, w.user.id) })
+        return void tgbot.handle(db, now(), botCall(), w, botOpt()).catch((e) => console.error('[team] telegram menu', e.message))
       }
       try {
         const out = await tgg.handleUpdate(db, now(), tgToken(), u, { fetchImpl })
         json(res, 200, { handled: out.handled })
-        // a command typed in the team group: its sender gets the screen in private
-        if (out.show) tgbot.handle(db, now(), tgg.botApi(tgToken(), fetchImpl, tgbot.METHODS), out.show, { base: BASE }).catch((e) => console.error('[team] telegram menu', e.message))
+        // a command or a Close press in the team group: answered there, after the hub has its answer
+        if (out.after) out.after().catch((e) => console.error('[team] telegram group card', e.message))
         return
       } catch (e) {
         console.error('[team] telegram group update', e.message)
@@ -343,17 +356,20 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         // Not on the team. An account that was removed stays out; anyone else lands on Apply (owner 2026-12-21), with
         // an applicant session that opens the apply page and nothing else.
         const was = one(db, 'select status from members where sub = ?', out.sub)
+        // came from the bot (golink.mjs): every answer is shown on that page, which knows the way back to the chat
+        const g = decodeURIComponent(cookies(req)[NEXT_COOKIE] ?? '') === '/go' ? goHttp.pass(req, t) : null
         if (was || getSettings(db).apply_open !== 1) {
           core.audit(db, t, null, 'signin.refused', null, { sub: core.tag(out.sub).slice(0, 12) })
-          return send(res, 302, '', { Location: `/signin?e=${was ? 'removed' : 'not_invited'}`, 'Set-Cookie': clear })
+          return send(res, 302, '', { Location: g ? `/go?e=${was ? 'removed' : 'closed'}` : `/signin?e=${was ? 'removed' : 'not_invited'}`, 'Set-Cookie': clear })
         }
         const invited = cookies(req)[AS_COOKIE] === 'team' && !one(db, 'select 1 from applications where sub = ?', out.sub)
-        if (invited) return send(res, 302, '', { Location: '/signin?e=no_invite', 'Set-Cookie': clear })
+        if (invited) return send(res, 302, '', { Location: g ? '/go?e=no_invite' : '/signin?e=no_invite', 'Set-Cookie': clear })
         const first = !one(db, 'select 1 from applications where sub = ?', out.sub)
         const a = apply.forSignIn(db, t, { sub: out.sub, email: out.email, name: out.name, ip: ipOf(req), device: deviceOf(req) })
-        if (first) refs.recordApplicant(db, t, a.id, cookies(req)[ckName(REF_COOKIE)])
+        // whose link: the one opened in this browser, else the one this person opened in the bot (?start=ref-<code>)
+        if (first) refs.recordApplicant(db, t, a.id, cookies(req)[ckName(REF_COOKIE)] || (g && applybot.refOf(db, t, g.tg_user_id)))
         const as = apply.createSession(db, t, a.id)
-        return send(res, 302, '', { Location: '/apply', 'Set-Cookie': [clear, ck(APPLY_COOKIE, as.token, 12 * 3600)] })
+        return send(res, 302, '', { Location: g ? '/go' : '/apply', 'Set-Cookie': [clear, ck(APPLY_COOKIE, as.token, 12 * 3600), `${NEXT_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`] })
       }
       if (out.wallet) core.setVerifiedWallet(db, t, m.id, out.wallet)
       db.prepare('update members set last_ip_hash = ?, last_device_hash = ? where id = ?').run(core.tag(ipOf(req)), core.tag(deviceOf(req)), m.id)
@@ -378,7 +394,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const a = apply.forSignIn(db, t, { sub, email: url.searchParams.get('email') || null, name: url.searchParams.get('name') || '', ip: url.searchParams.get('ip') || ipOf(req), device: deviceOf(req) })
       if (!one(db, 'select 1 from referrals where application_id = ?', a.id)) refs.recordApplicant(db, t, a.id, cookies(req)[ckName(REF_COOKIE)])
       const as = apply.createSession(db, t, a.id)
-      return send(res, 302, '', { Location: '/apply', 'Set-Cookie': [ck(APPLY_COOKIE, as.token, 12 * 3600), `${devCookie}=; Path=/; Max-Age=0`] })
+      return send(res, 302, '', { Location: url.searchParams.get('to') === '/go' ? '/go' : '/apply', 'Set-Cookie': [ck(APPLY_COOKIE, as.token, 12 * 3600), `${devCookie}=; Path=/; Max-Age=0`] })
     }
     if (devLogin && p === '/auth/dev/x-authorize') {
       // The stand-in for X's consent page: answers at once. ?dev=ok-<handle> | new-<handle> | small-<handle> | deny
@@ -417,7 +433,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (p.startsWith('/brand/owl/')) return file(res, OWL, p.slice('/brand/owl/'.length), 'public, max-age=86400')
       if (p.startsWith('/brand/oriden/')) return file(res, SIGNIN, p.slice('/brand/oriden/'.length), 'public, max-age=86400')
       if (p.startsWith('/fonts/')) return file(res, FONTS, p.slice('/fonts/'.length), 'public, max-age=31536000, immutable')
-      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|signin\.css|pub\.js|board\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|pay\.js|refer\.js|pay\.css|secrets\.js|tg\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
+      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|signin\.css|pub\.js|board\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|pay\.js|refer\.js|pay\.css|secrets\.js|tg\.js|go\.js|go\.css|gowallet\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
       if (/^\/learn\/[a-z0-9-]+\.webp$/.test(p)) return file(res, WEB, p.slice(1), 'public, max-age=3600')
       if (p.startsWith('/gully-shell/')) return file(res, WEB, p.slice(1), 'public, max-age=3600')
     }
@@ -432,6 +448,19 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     }
     if (p === '/api/open' && req.method === 'GET') return json(res, 200, apply.openState(db, { mail: mailConfigured() }))
 
+    /* ---- from the bot into this browser and back (go-http.mjs) ---- */
+    if (p === '/go' || p.startsWith('/go/') || p === '/api/go' || p.startsWith('/api/go/')) {
+      // the Mini App of somebody not linked asks for their link here: Telegram's signed word says who they are
+      if (p === '/api/go/new' && req.method === 'POST') {
+        if (limited(req, 20, 'go-new')) return json(res, 429, { code: 'slow_down', message: 'Too many requests. Wait a minute.' })
+        const chk = tg.checkInitData(String((await readBody(req, 6000))?.initData ?? ''), tgToken(), { now: t })
+        if (!chk.ok) return json(res, 400, { code: 'bad_init_data', message: chk.why })
+        return json(res, 200, { url: golink.make(db, t, { id: chk.user.id, username: chk.user.username, first_name: chk.user.firstName }, 'team', BASE) })
+      }
+      if (await goHttp.handle(req, res, p, t, { sess, app: apply.sessionApp(db, t, cookies(req)[ckName(APPLY_COOKIE)])?.app ?? null })) return
+      return send(res, 404, 'Not found', { 'Content-Type': TYPES.txt })
+    }
+
     /* ---- open sign-up. An applicant has their own cookie and reaches only the routes in this block. ---- */
     if (p === '/apply' || p.startsWith('/apply/') || p === '/api/apply' || p.startsWith('/api/apply/')) {
       const aTok = cookies(req)[ckName(APPLY_COOKIE)]
@@ -439,7 +468,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const isGet = req.method === 'GET' || req.method === 'HEAD'
       // the wallet step carried to a wallet app's browser by a one-time link: no session, the link is the permission
       const sg = /^\/apply\/sign\/([A-Za-z0-9_-]{40,50})$/.exec(p)
-      if (sg && isGet) return file(res, WEB, 'apply.html', 'no-store')
+      if (sg && isGet) return file(res, WEB, 'go.html', 'no-store')
       const sga = /^\/api\/apply\/sign\/([A-Za-z0-9_-]{40,50})(\/challenge|\/save)?$/.exec(p)
       if (sga) {
         if (limited(req, 30, 'sign', sga[1]) || limited(req, 300, 'sign-ip')) return json(res, 429, { code: 'slow_down', message: 'Too many requests. Wait a minute.' })
@@ -452,6 +481,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         if (sga[2] === '/challenge') return json(res, 200, apply.walletChallenge(db, t, a, String(body.address ?? ''), BASE))
         const done = apply.setWallet(db, t, a, body)
         apply.useSignLink(db, t, sga[1])
+        pushApply(done.id)
         return json(res, 200, { ok: true, wallet: done.wallet })
       }
       if (p === '/apply' || p === '/apply/') {
@@ -473,7 +503,9 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (!asess) return p.startsWith('/api/') ? json(res, 401, { code: 'signed_out', message: 'Sign in first.' }) : send(res, 302, '', { Location: '/signin' })
       const app = asess.app
       if (p === '/apply/x/start' && isGet) {
-        const back = (code) => send(res, 302, '', { Location: `/apply?x=${code}` })
+        // started from the bot: the page that knows the way back shows the answer
+        const g = goHttp.pass(req, t)
+        const back = (code) => send(res, 302, '', { Location: `${g?.application_id === app.id ? '/go' : '/apply'}?x=${code}` })
         if (!xl.configured) return back('x_off')
         if (!apply.budgetFor(db, t, apply.RULES.userReadMicros)) return back('x_paused')
         try {
@@ -505,7 +537,10 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
             notices.set(app.id, { code: e.code, message: e.message })
           }
         }
-        return send(res, 302, '', { Location: `/apply?x=${code}`, 'Set-Cookie': clearX })
+        const g = goHttp.pass(req, t)
+        if (g?.step === 'x' && g.application_id === app.id && code === 'linked') golink.end(db, t, g)
+        pushApply(app.id, code === 'linked' ? null : notices.get(app.id)?.message ?? null)
+        return send(res, 302, '', { Location: `${g?.step === 'x' && g.application_id === app.id ? '/go' : '/apply'}?x=${code}`, 'Set-Cookie': clearX })
       }
       if (p === '/api/apply' && isGet) {
         const notice = notices.get(app.id) ?? null
@@ -838,7 +873,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (!chk.ok) throw new Fail(tgToken() ? 400 : 409, tgToken() ? 'bad_init_data' : 'tg_not_connected', chk.why)
       const linked = await asFail(() => tg.link(db, t, me, chk.user))
       // their own chat, once: "This chat is linked" with the tutorial. Telegram refuses it when they never pressed Start.
-      tgbot.welcome(db, t, tgg.botApi(tgToken(), fetchImpl, tgbot.METHODS), me, BASE).catch((e) => console.error('[team] telegram welcome', e.message))
+      tgbot.welcome(db, t, botCall(), me, BASE).catch((e) => console.error('[team] telegram welcome', e.message))
       return json(res, 200, linked)
     }
     if (p === '/api/learn') return json(res, 200, learn.seen(db, t, me, body))
@@ -874,6 +909,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const a = one(db, 'select * from applications where id = ?', Number(ad[1]))
       // the new ambassador finds a first task waiting, so the first-day list never points at an empty page
       if (out.member) core.createTask(db, t, me, { template: 'social_share', product: 'gullylabs', assigneeId: out.member.id, dueAt: t + 7 * 86_400_000, title: 'Say hello as a Gully Labs ambassador', details: 'Write one post in your own words, on X or in your Telegram channel: who you are and which Gully Labs product you will talk about. Say that you are a Gully Labs ambassador. No price or profit promises. Then paste the link to your post here.' })
+      if (tgToken()) tgbot.tellDecisions(db, now(), botCall(), botOpt()).catch((e) => console.error('[team] telegram decision', e.message))
       const mail = apply.decisionMail(a, body.approve === true, BASE)
       return json(res, 200, { application: out.application, emailed: mail ? await sendMail(...mail) : false })
     }
@@ -1084,6 +1120,10 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     chatRules.trimAlerts(db, now())
     const out = await tg.send(db, now(), token, BASE, fetchImpl)
     await tg.syncMenus(db, now(), token, BASE, fetchImpl)
+    await tgbot.tellDecisions(db, now(), botCall(), botOpt()).catch((e) => console.error('[team] telegram decision', e.message))
+    const groupCall = tgg.botApi(token, fetchImpl)
+    await tgg.syncCommands(db, now(), groupCall).catch((e) => console.error('[team] telegram group list', e.message))
+    await cards.sweep(db, now(), groupCall).catch((e) => console.error('[team] telegram group cards', e.message))
     await groupSweep()
     await tgg.groupPosts(db, now(), token, { fetchImpl }).catch((e) => (console.error('[team] telegram group posts', e.message), null))
     return { connected: true, queued, ...out }

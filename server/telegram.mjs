@@ -15,12 +15,11 @@
 // sha256(token) and the secret header must match. On start (startTelegram) the server calls setWebhook
 // for https://gullylabs.xyz/api/telegram/<path> (allowed_updates message + callback_query + inline_query, and for the team group chat_join_request + chat_member +
 // my_chat_member, which are only passed on to the team portal: telegram-team.mjs), setMyCommands
-// per scope (private chats: start, app, gap, top, movers, holders, alerts, security, score, ask, help,
-// stop; /menu and /monitors work when typed; groups: gap,
-// top, help; the default scope gets the private list), setChatMenuButton { type: 'commands' } so
+// per scope (the lists, like the bot's public texts, are data/telegram-bot.json; the team's own group has its own list, set by
+// the team portal; /menu, /team and /monitors work when typed), setChatMenuButton { type: 'commands' } so
 // the Menu button next to the text box lists those commands (inline mode, "@bot <address or ticker>": telegram-inline.mjs), and getMe; failures are logged (without the
-// token) and retried, never fatal. The Mini App opens from the "📱 Open app" inline web_app button on the
-// main menu (private chats only: Telegram refuses web_app buttons in groups), from /app, and from the bot
+// token) and retried, never fatal. The Mini App opens from the "Open app" inline web_app button under
+// More (private chats only: Telegram refuses web_app buttons in groups), from /app, and from the bot
 // profile's "Open app" button once the owner sets it in BotFather (Bot Settings → Configure Mini App; the
 // admin dashboard's Broadcasts card has the steps). The Mini App's own API (initData validation, the
 // channel gate, the linked account's alerts) is telegram-miniapp.mjs.
@@ -28,7 +27,7 @@
 // Bot users (telegram-users.mjs, DATA_DIR/bot-users.json): every private /start is recorded (first and
 // last seen, language, linked, News channel membership as last read, blocked, opted out of announcements),
 // and the private chats already linked are backfilled. Admin broadcasts (telegram-broadcast.mjs) go to them
-// only. "🔕 Stop announcements" (callback bco, on every broadcast) and "/stop announcements" opt a user out
+// only. "Stop announcements" (callback bco, on every broadcast) and "/stop announcements" opt a user out
 // of broadcasts, never of alerts; Settings switches announcements back on (san:1).
 //
 // Linking (no chat ids to paste): the dashboard asks for a one-time code (10 minutes, single use, only
@@ -80,9 +79,10 @@ import * as ui from './telegram-ui.mjs'
 import { fitRows, isWide } from './telegram-fit.mjs'
 import { productById } from './bot-products.mjs'
 import * as products from './telegram-products.mjs'
+import { createCards, fromStart, groupCardFor, GROUP_COMMANDS, startOfButton } from './telegram-group.mjs'
 import { onInlineQuery } from './telegram-inline.mjs'
 import { createRelay } from './telegram-relay.mjs'
-import { forwardToTeam, isTeamUpdate, quietGroup, TEAM_UPDATES } from './telegram-team.mjs'
+import { forwardToTeam, isTeamStart, isTeamUpdate, quietGroup, TEAM_UPDATES, teamWaits } from './telegram-team.mjs'
 import { decideGroupMessage, groupSettings, parseSettingsArgs, tgModesEnabled, updateGroupSettings } from './surfaces/tg-modes.mjs'
 import { backfillFromLinks, botUser, noteFirstUse, noteGateShown, recordStart, setFollows, setLinked, setOptOut, takeFreeAction, touchUser } from './telegram-users.mjs'
 
@@ -115,6 +115,8 @@ try {
 db.links ??= [] // { address, chatId, chatType, chatTitle, linkedBy, linkedAt }
 db.codes ??= [] // { hash, address, expiresAt, usedAt }
 db.menus ??= {} // chatId -> message id of the chat's last main menu
+db.cards ??= [] // the bot's own cards on show in groups (telegram-group.mjs)
+db.team ??= [] // private chats the team portal knows as somebody on the team: their menu says Team
 db.banner ??= null // { fileId, sha } Telegram's file_id of the uploaded banner, and the hash of the file it came from
 backfillFromLinks(db.links) // private chats linked before bot-users.json existed are bot users too
 
@@ -168,12 +170,12 @@ function apiBase() {
 
 /* ---------------------------------------------------------- Holder Map data --- */
 
-/* Whether a "👥 Holders" button leads to a map with data: server/holders.mjs decides (holdersButtonVisible:
+/* Whether a "Holders" button leads to a map with data: server/holders.mjs decides (holdersButtonVisible:
    a tracked stock follows its chain's holder source, any other token the same sources; holdersAvailable for a
    chain's stock tokens). Never throws: a failing check hides the button. */
 let holderVisibleOverride = null
 
-/** Whether a "👥 Holders" button for (chain, token) leads to a map with data. */
+/** Whether a "Holders" button for (chain, token) leads to a map with data. */
 export function holderChainAvailable(chain, token) {
   try {
     if (!holderVisibleOverride) return holdersButtonVisible(chain, token) === true
@@ -340,32 +342,14 @@ export async function alertChannels() {
 
 /* -------------------------------------------------------------- startup --- */
 
-// The commands people see behind the Menu button: short, plain words, no emoji. /menu still works when
-// typed; it is the same screen as /start's menu, so the list shows /start only.
-const COMMANDS = {
-  start: 'Main menu',
-  products: 'Every Gully Labs product',
-  status: 'Which products are working now',
-  team: 'Join the Gully Labs team',
-  app: 'Open the Gully app inside Telegram',
-  gap: 'One stock token, e.g. /gap NVDA',
-  top: 'Furthest from the real share price',
-  movers: 'Biggest gap moves in 24 hours',
-  holders: 'Holder Map: who holds a token',
-  alerts: 'Your alerts: pause, mute, test or delete',
-  security: 'Contract scans, Gully Score and monitors',
-  score: 'A contract’s Gully Score, e.g. /score 0x…',
-  ask: 'Ask Zayden a question',
-  contact: 'Write to the Gully Labs team',
-  help: 'What this bot does',
-  stop: 'Stop announcements, or unlink this chat',
-}
-const SCOPE_COMMANDS = {
-  private: ['start', 'products', 'status', 'team', 'contact', 'ask', 'app', 'gap', 'top', 'movers', 'alerts', 'holders', 'security', 'score', 'help', 'stop'],
-  group: ['gap', 'top', 'help'],
-}
+// What the bot says about itself, in one file (owner 2026-12-28): its public texts and every command list. The team portal
+// reads the same file for its own lists, and scripts/test-bot-facts.mjs holds the docs and the feature list to it.
+export const BOT_FACTS = JSON.parse(fs.readFileSync(new URL('./data/telegram-bot.json', import.meta.url), 'utf8'))
 /** The command list for one scope ('private' or 'group'). */
-export const commandList = (scope = 'private') => SCOPE_COMMANDS[scope].map((command) => ({ command, description: COMMANDS[command] }))
+export const commandList = (scope = 'private') =>
+  scope === 'private'
+    ? BOT_FACTS.commands.map((c) => ({ command: c.command, description: c.does }))
+    : BOT_FACTS.groupOrder.map((name) => ({ command: name, description: name === BOT_FACTS.groupFirst.command ? BOT_FACTS.groupFirst.does : BOT_FACTS.commands.find((c) => c.command === name).group }))
 /** Every setMyCommands call startup makes: the default scope and private chats get the full list, groups the short one. */
 export const commandScopes = () => [
   { commands: commandList('private') },
@@ -385,21 +369,26 @@ export function miniAppUrl() {
   return `${SITE}/tg`
 }
 
-/** The chat menu button: the command list (the Mini App opens from "📱 Open app", /app and the bot profile). */
+/** The chat menu button: the command list (the Mini App opens from "Open app", /app and the bot profile). */
 export const menuButton = () => ({ type: 'commands' })
 
 /**
- * A view's keyboard for one chat: private chats get the "📱 Open app" web_app row on top of the main menu,
- * and every "👥 Holders" placeholder (ui.holdersBtn) becomes a web_app button opening the Mini App's
- * holder screen there, or a link to the site's Holder Map in groups (Telegram refuses web_app buttons in groups).
+ * A view's keyboard for one chat: the main menu says Team for somebody on the team, and every "Holders" placeholder
+ * (ui.holdersBtn) becomes a web_app button opening the Mini App's holder screen in private, or a link to the site's Holder
+ * Map in groups (Telegram refuses web_app buttons in groups).
  * A row whose labels would be cut off on a phone is split (telegram-fit.mjs); `wide`: the message takes the whole width.
  */
 function keyboardFor(chatId, kb, wide = false) {
   if (!kb) return kb
-  const priv = Number(chatId) > 0
-  const out = fitRows(ui.resolveHoldersButtons(kb, priv, miniAppUrl(), holderChainAvailable), wide)
-  if (kb !== ui.MENU_KEYBOARD || !priv) return out
-  return [[ui.appBtn(miniAppUrl())], ...out]
+  const own = kb === ui.MENU_KEYBOARD && db.team.includes(String(chatId)) ? ui.TEAM_MENU_KEYBOARD : kb
+  return fitRows(ui.resolveHoldersButtons(own, Number(chatId) > 0, miniAppUrl(), holderChainAvailable), wide)
+}
+/** The team portal said whether this private chat belongs to somebody on the team. */
+function noteTeam(chatId, on) {
+  const id = String(chatId)
+  if (db.team.includes(id) === on) return
+  db.team = on ? [...db.team, id].slice(-2_000) : db.team.filter((x) => x !== id)
+  save()
 }
 
 let startTimer = null
@@ -501,7 +490,7 @@ export async function sendAlertTelegram(a) {
   if (!telegramEnabled()) return { status: null, ok: false, error: 'Telegram is not configured on the server.' }
   const chatId = a.chatId ?? linkedChat(a.owner)?.chatId ?? null
   if (!chatId) return { status: null, ok: false, error: 'No Telegram chat is linked to this account.' }
-  const v = ui.deliveryView(a)
+  const v = ui.deliveryView({ ...a, group: !(Number(chatId) > 0) })
   const r = await sendText(chatId, v.text, v.keyboard ? { reply_markup: markup(keyboardFor(chatId, v.keyboard)) } : {})
   return { status: r.status, ok: r.ok, error: r.error }
 }
@@ -591,16 +580,10 @@ function bannerFile() {
 
 /* ------------------------------------------------------ bot profile --- */
 
-// The bot's public texts and profile photo (owner 2026-11-28: every bot has a welcome and a marketing message).
-// Bot API limits: description 512, short description 120 (scripts/test-telegram.mjs checks them).
-export const BOT_DESCRIPTION = [
-  'Gully Labs builds tools for trading, payments, identity and AI.',
-  '',
-  'In this bot: every Gully Labs product and whether it is working now, how to join the team, help from us, stock tokens against the real share price with alerts, token and contract checks, and answers from Zayden.',
-  '',
-  'Information only, not investment advice. Crypto assets are risky. gullylabs.xyz',
-].join('\n')
-export const BOT_SHORT_DESCRIPTION = 'Every Gully Labs product and its status, help, the team, stock tokens and alerts. Information only.'
+// The bot's public texts and profile photo. syncProfile() sets them at every start of this server, so a release is what
+// changes them on Telegram. Bot API limits: description 512, short description 120 (scripts/test-bot-facts.mjs).
+export const BOT_DESCRIPTION = BOT_FACTS.description.join('\n')
+export const BOT_SHORT_DESCRIPTION = BOT_FACTS.shortDescription
 
 /** The kit's Telegram avatar (Gully Labs kit social/telegram-pfp.png, byte-identical). */
 function avatarFile() {
@@ -735,6 +718,9 @@ function chatTitleOf(chat) {
   return String(chat.title ?? 'Group').slice(0, 64)
 }
 
+/** Shaped like the codes POST /api/developer/telegram/connect makes: randomToken(18), 24 base64url characters. */
+const isLinkCode = (code) => /^[A-Za-z0-9_-]{24}$/.test(code ?? '')
+
 async function linkWithCode(msg, code) {
   const chat = msg.chat
   const chatId = String(chat.id)
@@ -742,7 +728,7 @@ async function linkWithCode(msg, code) {
   const now = Date.now()
   const hash = sha256(code)
   const c = db.codes.find((x) => x.hash === hash)
-  if (!c || c.usedAt || Date.parse(c.expiresAt) <= now) return 'That link has expired or was already used. Make a new one in the app dashboard (Alerts tab, Connect Telegram).'
+  if (!c || c.usedAt || Date.parse(c.expiresAt) <= now) return 'That link has expired or was already used. Make a new one in our app: Settings, Telegram, Connect Telegram.'
   const fromId = msg.from?.id !== undefined ? String(msg.from.id) : null
   if (!fromId) return 'This chat could not be linked: Telegram did not say who sent the command.'
   const existing = linkOfChat(chatId)
@@ -752,7 +738,7 @@ async function linkWithCode(msg, code) {
   db.links.push({ address: c.address, chatId, chatType: chat.type, chatTitle: chatTitleOf(chat), linkedBy: fromId, linkedAt: new Date(now).toISOString() })
   save()
   if (chat.type === 'private') setLinked(chatId, true)
-  return `✅ Linked to <b>${esc(shortAddr(c.address))}</b>. Alerts with Telegram delivery arrive here.\nOpen 🔔 My alerts below, or press 🔔 Alert me on any stock card${chat.type === 'private' ? '' : ' (only you can create alerts in, or unlink, this group)'}.`
+  return `Linked to <b>${esc(shortAddr(c.address))}</b>. Alerts with Telegram delivery arrive here.${chat.type === 'private' ? '\nOpen My alerts under Stock tokens, or press Alert me on any stock.' : ' Only you can unlink this group, with /stop.'}`
 }
 
 function unlink(link) {
@@ -768,7 +754,7 @@ const blocked = (link) => !!getAccount(link.address)?.blocked
 /* ---------------------------------------------------------------- views --- */
 
 const NO_CHANGE = Symbol('no change')
-const RETIRED_LAUNCHES = '🛰 The launch list and launch alerts were retired on 2026-11-08. Gully Core, Gully Labs’ own launchpad and DEX core, is at https://gullycore.xyz'
+const RETIRED_LAUNCHES = 'The launch list and launch alerts are retired. Our own launchpad is <a href="https://gullycore.xyz">Gully Core</a>.'
 
 /** The stock card for one chain, with its 24h sparkline. Null for a stock the tracker does not follow. */
 async function stockCard(cc, ticker, from) {
@@ -811,7 +797,7 @@ async function monitorsScreen(link, page = 1) {
   try {
     return ui.monitorsView((await secMonitor()).monitorsOf(link.address), page)
   } catch {
-    return { text: '<b>📡 My monitors</b>\nYour monitors aren’t available right now. Try again in a minute.', keyboard: [ui.nav('sec')] }
+    return { text: '<b>My monitors</b>\nYour monitors are not available right now. Try again in a minute.', keyboard: [ui.nav('sec')] }
   }
 }
 async function monitorById(link, id) {
@@ -827,12 +813,12 @@ async function scoreScreen(args) {
   const [rawAddr, rawChain] = String(args ?? '').split(/\s+/).filter(Boolean)
   const addr = String(rawAddr ?? '').toLowerCase()
   if (!rawAddr) return ui.scoreLookupView(null, null)
-  if (!/^0x[0-9a-f]{40}$/.test(addr)) return { text: '<b>🏅 Gully Score</b>\nThat is not a contract address. It starts with 0x and has 40 letters and digits after it.', keyboard: [ui.nav('sec')] }
+  if (!/^0x[0-9a-f]{40}$/.test(addr)) return { text: '<b>Gully Score</b>\nThat is not a contract address. It starts with 0x and has 40 letters and digits after it.', keyboard: [ui.nav('sec')] }
   let chain = null
   try {
     const sm = await secMonitor()
     chain = sm.chainOf(rawChain ?? 'base')
-    if (!chain && rawChain) return { text: `<b>🏅 Gully Score</b>\nPick one of these chains: ${esc(sm.monitorChains().map((c) => c.name).join(', '))}.`, keyboard: [ui.nav('sec')] }
+    if (!chain && rawChain) return { text: `<b>Gully Score</b>\nPick one of these chains: ${esc(sm.monitorChains().map((c) => c.name).join(', '))}.`, keyboard: [ui.nav('sec')] }
   } catch {
     chain = null
   }
@@ -860,10 +846,10 @@ async function settingsScreen(link, fromId, chatId) {
 
 /** Zayden: the answer screen for one question (Ask's own per-chat and daily limits apply). */
 async function aiAnswer(chatId, question) {
-  if (!askReady()) return { text: '<b>🤖 Zayden</b>\nZayden is not available yet. The docs: <a href="https://docs.gullylabs.xyz">docs.gullylabs.xyz</a>', keyboard: [[ubtn('📄 Docs ↗', 'https://docs.gullylabs.xyz'), btn('🏠 Menu', 'm!')]] }
+  if (!askReady()) return { text: '<b>Zayden</b>\nZayden is not available yet. The docs: <a href="https://docs.gullylabs.xyz">docs.gullylabs.xyz</a>', keyboard: [[ubtn('Docs', 'https://docs.gullylabs.xyz')], [btn('Menu', 'm!'), ui.closeBtn]] }
   const q = String(question).replace(/\s+/g, ' ').trim()
-  if (!q) return { text: '<b>🤖 Zayden</b>\nType a question after the command: <code>/ask how do gap alerts work?</code>', keyboard: [[btn('💬 Ask', 'ai!'), btn('🏠 Menu', 'm!')]] }
-  if (q.length > MAX_QUESTION) return { text: `<b>🤖 Zayden</b>\nA question can be at most ${MAX_QUESTION} characters.`, keyboard: [[btn('💬 Ask again', 'ai!'), btn('🏠 Menu', 'm!')]] }
+  if (!q) return { text: '<b>Zayden</b>\nType a question after the command: <code>/ask how do gap alerts work?</code>', keyboard: [[btn('Ask', 'ai!')], [btn('Menu', 'm!'), ui.closeBtn]] }
+  if (q.length > MAX_QUESTION) return { text: `<b>Zayden</b>\nA question can be at most ${MAX_QUESTION} characters.`, keyboard: [[btn('Ask again', 'ai!')], [btn('Menu', 'm!'), ui.closeBtn]] }
   tg('sendChatAction', { chat_id: String(chatId), action: 'typing' }).catch(() => undefined)
   let r
   try {
@@ -890,12 +876,12 @@ const chainArgOf = (a) => (!a ? null : ['bnb', 'bsc', 'binance', 'bn'].includes(
 async function gapScreen(args) {
   const [rawTicker, rawChain] = args.split(/\s+/).filter(Boolean)
   const stocks = tracker.trackedStocks()
-  if (!rawTicker) return ui.chainPickerView(stocks, true)
+  if (!rawTicker) return { text: '<b>Which stock?</b>\nType it after the command, for example <code>/gap NVDA</code>.', keyboard: [[btn('Find a stock', 'stkc')], ui.nav('stk')] }
   const ticker = rawTicker.toUpperCase().replace(/^\$/, '').slice(0, 12)
   const chainKey = chainArgOf(rawChain?.toLowerCase().slice(0, 20))
-  if (!/^[A-Z.]{1,8}$/.test(ticker)) return { text: 'That is not a ticker. Try <code>/gap NVDA</code>, or browse 📈 Stock tokens.', keyboard: [[btn('📈 Stock tokens', 'stk')], ui.nav('m')] }
+  if (!/^[A-Z.]{1,8}$/.test(ticker)) return { text: 'That is not a ticker. Try <code>/gap NVDA</code>.', keyboard: [[btn('Find a stock', 'stkc')], ui.nav('stk')] }
   const followed = stocks.filter((s) => s.ticker === ticker && (!chainKey || s.chain === chainKey))
-  if (!followed.length) return { text: `${esc(ticker)}${chainKey ? ` on ${esc(chainName(chainKey))}` : ''} isn’t a stock token we follow yet. Browse the list in 📈 Stock tokens.`, keyboard: [[btn('📈 Stock tokens', 'stk')], ui.nav('m')] }
+  if (!followed.length) return { text: `${esc(ticker)}${chainKey ? ` on ${esc(chainName(chainKey))}` : ''} isn’t a stock token we follow yet.`, keyboard: [[btn('Find a stock', 'stkc')], ui.nav('stk')] }
   if (followed.length === 1) return stockCard(ui.CODE_OF[followed[0].chain], ticker, 'x')
   const rows = await rowsOrNull()
   return ui.bothChainsView(
@@ -923,7 +909,7 @@ export async function sharedViews(name, { ticker = '', chain = '' } = {}) {
 /* ---------------------------------------------------------------- updates --- */
 
 // Unlinked chats may use these; everything else from them is ignored.
-const PUBLIC_COMMANDS = new Set(['start', 'help', 'menu', 'app', 'gap', 'top', 'movers', 'ask', 'launches', 'alerts', 'holders', 'security', 'score', 'monitors', 'more', 'products', 'status', 'team'])
+const PUBLIC_COMMANDS = new Set(['start', 'help', 'menu', 'app', 'gap', 'top', 'movers', 'ask', 'launches', 'alerts', 'holders', 'security', 'score', 'monitors', 'more', 'products', 'status', 'team', 'apply'])
 const hits = new Map()
 const seenUpdates = new Set()
 
@@ -1024,19 +1010,17 @@ async function onMessage(msg) {
   let view = null
   if (cmd === 'start') {
     const code = args.split(/\s+/)[0]
-    if (code && /^[A-Za-z0-9_-]{16,64}$/.test(code)) {
+    // a team link that got here: the portal did not answer
+    if (isTeamStart(code)) return void (await showNew(chatId, products.teamView()))
+    // Only a word shaped like our one-time codes (24 characters) that we made is a wallet link. Any other word came from a
+    // post, an old link or a typo: it opens the home menu, never an error about a wallet nobody was linking.
+    if (isLinkCode(code)) {
       const text = await linkWithCode(msg, code)
-      if (text) view = { text, keyboard: /^✅/.test(text) ? ui.MENU_KEYBOARD : [[ubtn('🔗 Link wallet ↗', ui.PORTAL_ALERTS)], [btn('🏠 Menu', 'm')]] }
-    } else if (code) view = { text: 'That link is not valid. Make a new one in the app dashboard (Alerts tab, Connect Telegram).', keyboard: [[ubtn('🔗 Link wallet ↗', ui.PORTAL_ALERTS)], [btn('🏠 Menu', 'm')]] }
-    else return openMenu(chatId)
-  } else if (cmd === 'help') view = ui.helpView(!!link)
-  else if (cmd === 'app') {
-    if (priv) view = ui.appView(miniAppUrl())
-    else {
-      const name = await botUsername()
-      view = ui.appGroupView(name ? `https://t.me/${name}` : miniAppUrl())
-    }
-  } else if (cmd === 'stop' && priv && (/^announce/i.test(args) || !link)) {
+      if (text) view = !priv ? { text, keyboard: [] } : { text, keyboard: /^Linked/.test(text) ? [[btn('My alerts', 'ma')], ui.nav('m')] : [[ubtn('Connect Telegram', ui.PORTAL_TELEGRAM)], ui.nav('m')] }
+    } else return openMenu(chatId)
+  } else if (cmd === 'help') view = ui.helpView(!!link, miniAppUrl())
+  else if (cmd === 'app') view = ui.appView(miniAppUrl())
+  else if (cmd === 'stop' && priv && (/^announce/i.test(args) || !link)) {
     // "/stop announcements" anywhere private, or /stop in a private chat with no link to undo: announcements off.
     setOptOut(chatId, true, msg.from)
     view = /^announce/i.test(args) ? ui.announceOffView() : ui.stopUnlinkedView()
@@ -1045,7 +1029,7 @@ async function onMessage(msg) {
   else if (cmd === 'gap') view = await gapScreen(args)
   else if (cmd === 'top') view = ui.topView(await rowsOrNull())
   else if (cmd === 'movers') view = await moversScreen('24h')
-  else if (cmd === 'launches') view = { text: RETIRED_LAUNCHES, keyboard: ui.MENU_KEYBOARD }
+  else if (cmd === 'launches') view = { text: RETIRED_LAUNCHES, keyboard: [ui.nav('m')] }
   else if (cmd === 'ask') {
     const q = rawArgs.trim().slice(0, MAX_QUESTION + 1)
     if (!q) return void (await prompt(chatId, ui.AI_PROMPT, { kind: 'ai' }, 'How do gap alerts work?'))
@@ -1055,14 +1039,14 @@ async function onMessage(msg) {
   else if (cmd === 'security') view = ui.securityView(!!link)
   else if (cmd === 'products' || cmd === 'more') view = products.productsView()
   else if (cmd === 'status') view = products.statusView(await checksOrNull())
-  else if (cmd === 'team') view = products.teamView()
+  else if (cmd === 'team' || cmd === 'apply') view = products.teamView()
   else if (cmd === 'monitors') view = await monitorsScreen(link)
   else if (cmd === 'score') view = await scoreScreen(args)
   else if (cmd === 'stop') {
-    if (!mayAct(link, msg.from?.id)) view = { text: 'Only the person who linked this group can unlink it.', keyboard: [[btn('🏠 Menu', 'm')]] }
+    if (!mayAct(link, msg.from?.id)) view = { text: 'Only the person who linked this group can unlink it.', keyboard: [] }
     else {
       unlink(link)
-      view = { text: 'Unlinked. This chat no longer receives alerts. Link again from the app dashboard at any time.', keyboard: [[ubtn('🔗 Link again ↗', ui.PORTAL_ALERTS), btn('🏠 Menu', 'm')], ...(priv && !botUser(chatId)?.optedOut ? [[btn('🔕 Stop announcements too', 'bco')]] : [])] }
+      view = { text: 'Unlinked. This chat no longer receives alerts. Link again from the app dashboard at any time.', keyboard: priv ? [[ubtn('Link again', ui.PORTAL_TELEGRAM)], ...(botUser(chatId)?.optedOut ? [] : [[btn('Stop announcements too', 'bco')]]), ui.nav('m')] : [] }
     }
   } else return
   if (view) await showNew(chatId, view)
@@ -1082,6 +1066,7 @@ async function onText(msg) {
     if (s) pending = { kind: 'search', cc: ui.codeOfName(s[1]) }
     else if (c) pending = { kind: 'pct', cc: ui.codeOfName(c[2]), ticker: c[1], from: 'x' }
     else if (ui.AI_PROMPT_RE.test(rt.text)) pending = { kind: 'ai' }
+    else if (ui.SCORE_PROMPT_RE.test(rt.text)) pending = { kind: 'score' }
   }
   if (!pending) return
   const gate = allowed(`cmd:${chatId}`, 20)
@@ -1094,14 +1079,15 @@ async function onText(msg) {
     const q = text.slice(0, 40)
     const { exact, list } = ui.searchMatches(pending.cc, q, tracker.trackedStocks())
     view = exact ? await stockCard(pending.cc, exact.ticker, 's') : ui.searchResultsView(pending.cc, q, list)
-  } else if (pending.kind === 'ai') view = await aiAnswer(chatId, text.slice(0, MAX_QUESTION + 1))
+  } else if (pending.kind === 'score') view = await scoreScreen(text.slice(0, 100))
+  else if (pending.kind === 'ai') view = await aiAnswer(chatId, text.slice(0, MAX_QUESTION + 1))
   else if (pending.kind === 'pct') {
     const link = linkOfChat(chatId)
     const back = `al:${pending.cc}:${pending.ticker}:${pending.from}`
     const n = Number(text.replace(/^[±+-]\s*/, '').replace(/%$/, '').replace(',', '.').trim())
     if (!link) view = ui.linkNeededView(`c:${pending.cc}:${pending.ticker}:${pending.from}`)
     else if (!mayAct(link, msg.from?.id)) return
-    else if (!Number.isFinite(n) || n < 0.1 || n > 100) view = { text: `“${esc(text.slice(0, 20))}” is not a percentage from 0.1 to 100.`, keyboard: [[btn('✏️ Try again', `alx:${pending.cc}:${pending.ticker}:${pending.from}`)], ui.nav(back)] }
+    else if (!Number.isFinite(n) || n < 0.1 || n > 100) view = { text: `“${esc(text.slice(0, 20))}” is not a percentage from 0.1 to 100.`, keyboard: [[btn('Try again', `alx:${pending.cc}:${pending.ticker}:${pending.from}`)], ui.nav(back)] }
     else view = ui.alertStep2View(pending.cc, pending.ticker, pending.from, Math.round(n * 100) / 100)
   }
   if (view) await showNew(chatId, view)
@@ -1113,7 +1099,7 @@ async function onText(msg) {
  * any data is read.
  */
 async function routeView(route, c) {
-  // the team portal answers these itself (onUpdate); one that arrives here was pressed in a group, or while the portal was down
+  // the team portal answers these itself (onUpdate); one that arrives here was pressed while the portal was down
   if (route.startsWith('tm:')) return products.teamView()
   const { chatId, link, fromId } = c
   const stocks = tracker.trackedStocks()
@@ -1126,7 +1112,14 @@ async function routeView(route, c) {
   let m
 
   if (route === 'm') return c.answer(), ui.menuView()
-  if (route === 'stk') return c.answer(), ui.chainPickerView(stocks, true)
+  if (route === 'm:t') return c.answer(), noteTeam(chatId, true), ui.menuView()
+  if (route === 'stk') return c.answer(), ui.stocksView(stocks)
+  if (route === 'stkc') return c.answer(), ui.chainPickerView(stocks)
+  if (route === 'scq') {
+    c.answer('Paste the address in the reply box')
+    await prompt(chatId, ui.SCORE_PROMPT, { kind: 'score' }, '0x…')
+    return NO_CHANGE
+  }
   if ((m = route.match(/^stk:(rh|bn|sl):p(\d{1,2})$/))) return c.answer(), ui.gridView(m[1], Number(m[2]), stocks, await rowsOrNull())
   if ((m = route.match(/^srch:(rh|bn|sl)$/))) {
     c.answer('Type a ticker in the reply box')
@@ -1160,13 +1153,13 @@ async function routeView(route, c) {
     if (guard) return c.answer(guard, true), NO_CHANGE
     const cond = ui.conditionFor(Number(pct), dir)
     const r = await alertsCall(link.address, 'POST', '/api/developer/alerts', { chain: ui.CHAIN_OF[cc], ticker, condition: cond.condition, telegram: true })
-    c.answer(r.status === 201 ? '✅ Alert created' : 'The alert was not created', r.status !== 201)
+    c.answer(r.status === 201 ? 'Alert created' : 'The alert was not created', r.status !== 201)
     return ui.createdView({ ok: r.status === 201, status: r.status, error: r.data?.error, back: card, what: `${ticker} · ${chainName(ui.CHAIN_OF[cc])}: fires when ${cond.text}.` })
   }
   if (route === 'top') return c.answer(), ui.topView(await rowsOrNull())
   if ((m = route.match(/^mv:(24h|1h)$/))) return c.answer(), moversScreen(m[1])
   // The launch list, launch cards and launch-alert stepper (dc:, dl:, dla:, dlk:) were retired on 2026-11-08: old buttons in old messages land here.
-  if (/^(dc|dl|dla|dlk):/.test(route)) return c.answer(), { text: RETIRED_LAUNCHES, keyboard: ui.MENU_KEYBOARD }
+  if (/^(dc|dl|dla|dlk):/.test(route)) return c.answer(), { text: RETIRED_LAUNCHES, keyboard: [ui.nav('m')] }
   if ((m = route.match(/^ma(?::p(\d{1,2}))?$/))) return c.answer(), myAlertsScreen(link, Number(m[1] ?? 1))
   if ((m = route.match(/^(ac|ap|ar|am|at|ad|adx):([\w-]{1,40})$/))) {
     const [, act, id] = m
@@ -1182,17 +1175,17 @@ async function routeView(route, c) {
     if (act === 'ad') return c.answer(), ui.deleteConfirmView(a, LEGACY_LAUNCH_CHAINS)
     if (act === 'adx') {
       const r = await alertsCall(link.address, 'POST', `/api/developer/alerts/${id}/delete`)
-      c.answer(r.status === 200 ? '🗑 Deleted' : ui.friendlyError(r.data?.error, 'Not deleted. Try again in a minute.'), r.status !== 200)
+      c.answer(r.status === 200 ? 'Deleted' : ui.friendlyError(r.data?.error, 'Not deleted. Try again in a minute.'), r.status !== 200)
       return myAlertsScreen(link)
     }
     if (act === 'am') {
       const r = muteAlert(id, link.address, MUTE_MS)
-      c.answer(r.ok ? `🔕 Muted ${ui.forTime(r.mutedUntil)}` : ui.friendlyError(r.error, 'Not muted. Try again in a minute.'), !r.ok)
+      c.answer(r.ok ? `Muted ${ui.forTime(r.mutedUntil)}` : ui.friendlyError(r.error, 'Not muted. Try again in a minute.'), !r.ok)
     } else if (act === 'ap' || act === 'ar') {
       const r = await alertsCall(link.address, 'POST', `/api/developer/alerts/${id}/${act === 'ap' ? 'pause' : 'resume'}`)
-      c.answer(r.status === 200 ? (act === 'ap' ? '⏸ Paused' : '▶ Resumed') : ui.friendlyError(r.data?.error, 'Not changed. Try again in a minute.'), r.status !== 200)
+      c.answer(r.status === 200 ? (act === 'ap' ? 'Paused' : 'Resumed') : ui.friendlyError(r.data?.error, 'Not changed. Try again in a minute.'), r.status !== 200)
     } else if (act === 'at') {
-      c.answer('🧪 Sending a test…')
+      c.answer('Sending a test…')
       await alertsCall(link.address, 'POST', `/api/developer/alerts/${id}/test`)
     }
     const fresh = await alertById(link, id)
@@ -1200,7 +1193,7 @@ async function routeView(route, c) {
   }
   if (route === 'hm') return c.answer(), ui.holderMapView(holderStockChains())
   if (route === 'sec') return c.answer(), ui.securityView(!!link)
-  if (route === 'all') return c.answer(), ui.helpView(!!link)
+  if (route === 'all') return c.answer(), ui.helpView(!!link, miniAppUrl())
   if (route === 'st') return c.answer('Checking…'), products.statusView(await checksOrNull())
   if ((m = route.match(/^pr:([a-z0-9-]{1,40})$/)) && productById(m[1])) return c.answer(), products.productView(productById(m[1]), await checksOrNull())
   if (route === 'ct') return c.answer('Write to us in a private chat with this bot: send it /contact.', true), NO_CHANGE // private chats: telegram-relay.mjs
@@ -1219,7 +1212,7 @@ async function routeView(route, c) {
     if (guard) return c.answer(guard, true), NO_CHANGE
     const sm = await secMonitor()
     const r = act === 'mom' ? sm.muteMonitor(id, link.address, MUTE_MS) : sm.setMonitorEnabled(id, link.address, act === 'mor')
-    c.answer(r.ok ? (act === 'mom' ? `🔕 Muted ${ui.forTime(r.mutedUntil)}` : act === 'mop' ? '⏸ Paused' : '▶ Resumed') : ui.friendlyError(r.error, 'Not changed. Try again in a minute.'), !r.ok)
+    c.answer(r.ok ? (act === 'mom' ? `Muted ${ui.forTime(r.mutedUntil)}` : act === 'mop' ? 'Paused' : 'Resumed') : ui.friendlyError(r.error, 'Not changed. Try again in a minute.'), !r.ok)
     const fresh = await monitorById(link, id)
     return fresh ? ui.monitorCardView(fresh) : monitorsScreen(link)
   }
@@ -1237,7 +1230,7 @@ async function routeView(route, c) {
   if ((m = route.match(/^san:([01])$/))) {
     if (!(Number(chatId) > 0)) return undefined
     setOptOut(chatId, m[1] === '0', c.from)
-    c.answer(m[1] === '0' ? '🔕 Announcements off. Alerts still arrive.' : '📣 Announcements on')
+    c.answer(m[1] === '0' ? 'Announcements off. Alerts still arrive.' : 'Announcements on')
     return settingsScreen(link, fromId, chatId)
   }
   if (route === 'smu' || route === 'sul' || route === 'suly' || /^snt:[01]$/.test(route)) {
@@ -1247,8 +1240,8 @@ async function routeView(route, c) {
     if (route === 'sul') return c.answer(), ui.unlinkConfirmView(link)
     if (route === 'suly') {
       unlink(link)
-      c.answer('🔓 Unlinked')
-      return { text: '<b>🔓 Unlinked</b>\nThis chat no longer receives alerts. Link again from the app dashboard at any time.', keyboard: [[ubtn('🔗 Link again ↗', ui.PORTAL_ALERTS)], [btn('🏠 Menu', 'm')]] }
+      c.answer('Unlinked')
+      return { text: '<b>Unlinked</b>\nThis chat no longer receives alerts. Link again at any time.', keyboard: [[ubtn('Link again', ui.PORTAL_TELEGRAM)], ui.nav('m')] }
     }
     if (route === 'smu') {
       let n = 0
@@ -1260,12 +1253,12 @@ async function routeView(route, c) {
           until = r.mutedUntil
         }
       }
-      c.answer(n ? `🔕 ${n} alert${n === 1 ? '' : 's'} muted ${ui.forTime(until)}` : 'No alerts to mute.')
+      c.answer(n ? `${n} alert${n === 1 ? '' : 's'} muted ${ui.forTime(until)}` : 'No alerts to mute.')
       return settingsScreen(link, fromId, chatId)
     }
     const on = route === 'snt:1'
     const r = await callRoute(handleProfileRoutes, 'POST', '/api/developer/profile', { notify: { telegramUsage: on } }, { user: link.address, workspace: link.address, role: 'owner', sessionId: null })
-    c.answer(r.status === 200 ? `📣 Usage notices ${on ? 'on' : 'off'}` : ui.friendlyError(r.data?.error, 'Not changed. Try again in a minute.'), r.status !== 200)
+    c.answer(r.status === 200 ? `Usage notices ${on ? 'on' : 'off'}` : ui.friendlyError(r.data?.error, 'Not changed. Try again in a minute.'), r.status !== 200)
     return settingsScreen(link, fromId, chatId)
   }
   return undefined
@@ -1291,7 +1284,7 @@ async function pressed(cq, answer) {
   const link = chatId ? linkOfChat(chatId) : null
   const fromId = cq?.from?.id !== undefined ? String(cq.from.id) : null
 
-  // 🔕 Stop announcements (on every broadcast) and its undo: opts the user out of broadcasts, never of alerts.
+  // Stop announcements (on every broadcast) and its undo: opts the user out of broadcasts, never of alerts.
   if ((data === 'bco' || data === 'bci') && chatId) {
     if (!(Number(chatId) > 0)) return answer('Announcements only go to private chats.')
     const off = data === 'bco'
@@ -1302,7 +1295,7 @@ async function pressed(cq, answer) {
       const swapped = kb.map((row) => (Array.isArray(row) ? row : []).map((b) => (b?.callback_data === 'bco' ? ui.announceOnBtn : b?.callback_data === 'bci' ? ui.announceOffBtn : b)))
       sendToChat(chatId, 'editMessageReplyMarkup', { message_id: cq.message.message_id, reply_markup: { inline_keyboard: swapped } }).catch(() => undefined)
     }
-    return answer(off ? '🔕 Announcements off. Alerts still arrive. Switch them back on in ⚙️ Settings.' : '📣 Announcements on again.', off)
+    return answer(off ? 'Announcements off. Alerts still arrive. Switch them back on in Settings, under More.' : 'Announcements on again.', off)
   }
 
   // Mute 24h on a monitor alert (Gully Security): never gated, like the alert Mute below.
@@ -1317,7 +1310,7 @@ async function pressed(cq, answer) {
       r = { ok: false, error: 'Not muted. Try again in a minute.' }
     }
     if (!r.ok) return answer(ui.friendlyError(r.error, 'Not muted. Try again in a minute.'), true)
-    return answer(`🔕 Monitor muted ${ui.forTime(r.mutedUntil)}. Resume it in 📡 My monitors.`)
+    return answer(`Monitor muted ${ui.forTime(r.mutedUntil)}. Resume it in My monitors.`)
   }
 
   // Mute 24h on an alert delivery.
@@ -1328,7 +1321,17 @@ async function pressed(cq, answer) {
     if (!mayAct(link, fromId)) return answer('Only the person who linked this group can mute its alerts.', true)
     const r = muteAlert(mm[1], link.address, MUTE_MS)
     if (!r.ok) return answer(ui.friendlyError(r.error, 'Not muted. Try again in a minute.'), true)
-    return answer(`🔕 Muted ${ui.forTime(r.mutedUntil)}. Resume it in 🔔 My alerts.`)
+    return answer(`Muted ${ui.forTime(r.mutedUntil)}. Resume it in My alerts.`)
+  }
+  // Close: the message goes, or, when Telegram refuses (older than 48 hours), its buttons do
+  if (data === 'x') {
+    const at = { chat_id: chatId, message_id: cq.message.message_id }
+    const r = await tg('deleteMessage', at)
+    if (r.ok || !cq.message) return answer()
+    const reply_markup = { inline_keyboard: [] }
+    if (cq.message.text === undefined) await tg('editMessageCaption', { ...at, caption: 'Closed. /menu opens it again.', reply_markup })
+    else await tg('editMessageText', { ...at, text: 'Closed. /menu opens it again.', reply_markup })
+    return answer()
   }
   const gate = allowed(`cb:${chatId}`, 60)
   if (gate !== 'ok') return answer(gate === 'warn' ? 'Too many taps in a minute. Try again shortly.' : '')
@@ -1400,11 +1403,11 @@ export async function followsChannel(userId, { fresh = false } = {}) {
 }
 
 const gateView = (ch) => ({
-  text: '<b>Follow Gully Labs News to use this bot</b>\nThe widest stock-token gaps, alerts in your chat and product drops.\nJoin the channel, then tap <b>I’ve joined</b>.',
-  keyboard: [[ubtn(`📣 Join ${ch.startsWith('@') ? ch : 'the channel'} ↗`, channelUrl(ch))], [btn('✅ I’ve joined', 'jchk')]],
+  text: '<b>One thing first: follow Gully Labs News</b>\nThis part of the bot is for followers of our channel. Join it, then tap I’ve joined.',
+  keyboard: [[ubtn(`Join ${ch.startsWith('@') ? ch : 'the channel'}`, channelUrl(ch))], [btn('I’ve joined', 'jchk')], [ui.closeBtn]],
 })
 
-const EXIT_ROUTES = /^(?:mute:[\w-]+|mmu:[\w-]+|bco|bci|ma(?::p\d{1,2})?|ac:[\w-]+|am:[\w-]+|ap:[\w-]+|ad:[\w-]+|adx:[\w-]+|mon(?::p\d{1,2})?|mo:[\w-]+|mop:[\w-]+|mom:[\w-]+|set|smu|sul|suly|san:[01]|snt:0)!?$/
+const EXIT_ROUTES = /^(?:x|mute:[\w-]+|mmu:[\w-]+|bco|bci|ma(?::p\d{1,2})?|ac:[\w-]+|am:[\w-]+|ap:[\w-]+|ad:[\w-]+|adx:[\w-]+|mon(?::p\d{1,2})?|mo:[\w-]+|mop:[\w-]+|mom:[\w-]+|set|smu|sul|suly|san:[01]|snt:0)!?$/
 const EXIT_COMMANDS = /^\/(?:stop|alerts|monitors)(?:@\w+)?(?:\s|$)|^\/start(?:@\w+)?\s+[A-Za-z0-9_-]{16,64}\s*$/i
 // In groups the join screen goes to a non-follower at most once per GROUP_GATE_MS, so members' commands do not
 // fill the group with it; their other commands are dropped quietly in the meantime.
@@ -1453,7 +1456,7 @@ async function gate(u) {
   // join far more readily once they have seen what the bot does. The menu, Help, the products, their status and the team
   // are about the company, not a use of the bot: they are free and cost nothing.
   if (!inGroup && !(cq && cq.data === 'jchk')) {
-    const isMenu = (msg && /^\/(?:start|menu|help|products|more|status|team)(?:@\w+)?\s*$/i.test(String(msg.text ?? ''))) || (cq && /^(?:m|all|more|st|pr:[a-z0-9-]+)!?$/.test(String(cq.data ?? '')))
+    const isMenu = (msg && /^\/(?:start|menu|help|products|more|status|team|apply)(?:@\w+)?\s*$/i.test(String(msg.text ?? ''))) || (cq && /^(?:m|m:t|all|more|st|stk|pr:[a-z0-9-]+)!?$/.test(String(cq.data ?? '')))
     const free = Math.max(0, Math.min(5, Number(process.env.TELEGRAM_GATE_FREE_ACTIONS ?? 1) || 0))
     if (free > 0 && isMenu) return true
     if (takeFreeAction(String(from.id), free)) return true
@@ -1481,6 +1484,63 @@ async function gate(u) {
 
 const relay = createRelay({ send: sendToChat, tg, adminChatId, botUsername })
 
+/* --------------------------------------------------------------- groups --- */
+
+const cards = createCards({ list: () => db.cards, save: (l) => ((db.cards = l), save()), send: (chatId, view) => show(chatId, view), tg })
+setInterval(() => telegramEnabled() && db.cards.length && cards.sweep().catch(() => undefined), 30_000).unref?.()
+/** Tests only: closes what is due now, as the timer does; `ageMs` makes every card older first. */
+export const sweepCardsForTest = (ageMs = 0) => {
+  for (const c of db.cards) c.at -= ageMs
+  return cards.sweep()
+}
+
+/** The gap of one token in words for a group, only for somebody who follows the News channel (as in private). */
+async function groupGap(fromId, ticker, cc) {
+  const followed = tracker.trackedStocks().filter((s) => s.ticker === ticker && (!cc || ui.CODE_OF[s.chain] === cc))
+  if (!followed.length) return `${ticker} is not a stock token we follow yet.`
+  if (followed.length > 1 || !(await followsChannel(String(fromId)))) return null
+  const row = (await rowsOrNull())?.find((x) => x.chain === followed[0].chain && x.ticker === ticker)
+  if (!row || ui.statusOf(row).reason !== null) return null
+  return `${ui.gapSentence(ticker, row.gapPct).replace(/<[^>]+>/g, '')}${row.sessionOpen === false ? ' The market is closed.' : ''}\nInformation only, not advice.`
+}
+
+/** Everything the bot does in a group, except linking it for alerts, Mute on an alert, and Zayden where that is on. True = dealt with. */
+async function onGroup(u) {
+  const cq = u?.callback_query
+  const chat = (u?.message ?? cq?.message)?.chat
+  if (!chat || !['group', 'supergroup'].includes(chat.type)) return false
+  const chatId = String(chat.id)
+  if (cq) {
+    const data = String(cq.data ?? '')
+    if (/^(?:mute:|mmu:|noop$|bc[oi]$)/.test(data)) return false
+    const say = (body) => tg('answerCallbackQuery', { callback_query_id: String(cq.id), ...body }).catch(() => undefined)
+    if (data === 'x') {
+      const toast = await cards.press(chatId, cq.message.message_id, cq.from?.id)
+      await say(toast ? { text: toast } : {})
+      return true
+    }
+    // a menu this bot sent to a group before: the same place, in the private chat of whoever pressed
+    const name = await botUsername()
+    await say(name ? { url: `https://t.me/${name}?start=${startOfButton(data)}` } : { text: 'Open the bot in a private chat.' })
+    return true
+  }
+  const msg = u.message
+  if (msg.pinned_message) return cards.pinned(chatId, msg.pinned_message.message_id), true
+  const m = typeof msg.text === 'string' ? msg.text.slice(0, 200).match(/^\/([a-z_]{1,32})(?:@([A-Za-z0-9_]{3,64}))?(?:\s+([\s\S]*))?$/i) : null
+  if (!m || !msg.from?.id || msg.from.is_bot) return false
+  const cmd = m[1].toLowerCase()
+  const args = (m[3] ?? '').trim()
+  if (cmd === 'start' && args && !fromStart(args) && !isTeamStart(args) && !/^[a-z]{3,9}$/.test(args)) return false // links the group (startgroup=<code>)
+  if (cmd === 'ask' && tgModesEnabled()) return false
+  if (!GROUP_COMMANDS.includes(cmd)) return false
+  const name = await botUsername()
+  if (!name || (m[2] && m[2].toLowerCase() !== name.toLowerCase())) return true // addressed to another bot
+  if (allowed(`cmd:${chatId}`, 20) !== 'ok') return true
+  const view = await groupCardFor(cmd, args, name, (t, cc) => groupGap(msg.from.id, t, cc))
+  if (view) await cards.open(chatId, msg.from.id, view)
+  return true
+}
+
 /** Handles one update. Exported for tests through the webhook only. */
 async function onUpdate(u) {
   if (typeof u?.update_id === 'number') {
@@ -1490,8 +1550,22 @@ async function onUpdate(u) {
   }
   // The team's group (telegram-team.mjs): join requests, member changes and its three commands belong to the team portal.
   // A join request or member change has no other reader here; a command or button the portal did not take goes on as any other.
-  if (isTeamUpdate(u) && ((await forwardToTeam(u, telegramToken())) || !(u.message || u.callback_query))) return
+  if (isTeamUpdate(u)) {
+    const chat = u.message?.chat ?? u.callback_query?.message?.chat
+    const own = chat?.type === 'private'
+    const took = await forwardToTeam(u, telegramToken(), own ? { onTeam: (on) => noteTeam(chat.id, on) } : {})
+    // Apply may ask for a typed answer now: the hub's own open question or conversation ends here
+    if (took && own) (ui.setState(String(chat.id), { pending: null }), relay.close(String(chat.id)))
+    if (took || !(u.message || u.callback_query)) return
+  }
   if (await quietGroup(u, telegramToken())) return
+  // a link from a group card is the command it stands for
+  const sm = u?.message?.chat?.type === 'private' && typeof u.message.text === 'string' ? /^\/start(?:@\w+)?\s+(\S+)\s*$/i.exec(u.message.text) : null
+  const same = sm && fromStart(sm[1])
+  if (same) {
+    recordStart(u.message.chat.id, u.message.from, { linked: !!linkOfChat(u.message.chat.id) })
+    u = { ...u, message: { ...u.message, text: same } }
+  }
   // Bot users: a private /start records the user (even before the News channel gate); any other private
   // update from a known user moves their last-seen time.
   const pm = u?.message
@@ -1501,6 +1575,10 @@ async function onUpdate(u) {
     if (typeof pm?.text === 'string' && /^\/start(?:@\w+)?(?:\s|$)/i.test(pm.text)) recordStart(pChat.id, pFrom, { linked: !!linkOfChat(pChat.id) })
     else touchUser(pChat.id, pFrom)
   }
+  // Words typed while Apply waits for an answer go to the team portal. It is asked with the person's id first, and never
+  // while a question or a conversation of the hub's own is open.
+  if (pm?.chat?.type === 'private' && typeof pm.text === 'string' && !pm.text.startsWith('/') && !pm.reply_to_message && !ui.getState(String(pm.chat.id))?.pending && !relay.isOpen(String(pm.chat.id)) && (await teamWaits(pm.from?.id, telegramToken())) && (await forwardToTeam(u, telegramToken()))) return
+  if (String((pm ?? u?.callback_query?.message)?.chat?.id) !== adminChatId() && (await onGroup(u))) return
   // Support relay (telegram-relay.mjs): /contact, /start <topic>, the conversation and the admin replies. Never behind the News gate.
   if ((u?.message || u?.callback_query) && (await relay.handle(u).catch((e) => (console.error('telegram relay:', redact(e?.message ?? e)), false)))) return
   // Inline mode (telegram-inline.mjs) is the growth path: it is never behind the News gate.
@@ -1541,10 +1619,12 @@ export async function handleTelegramWebhook(req, res, url) {
 }
 
 const linkHits = new Map()
+const testHits = new Map()
 /**
  * /api/developer/telegram* for a signed-in wallet (developer.mjs has checked the session and CSRF).
  *   GET  /api/developer/telegram           -> { enabled, bot, linked }
  *   POST /api/developer/telegram/connect   -> { link, groupLink, expiresAt }   one-time, 10 minutes
+ *   POST /api/developer/telegram/test      one short message to the linked chat, five an hour
  *   POST /api/developer/telegram/unlink
  *   POST /api/developer/telegram/announcements { on }   the linked private chat's Gully Labs announcements
  */
@@ -1574,6 +1654,17 @@ export async function handleTelegramAccount(req, res, url, address) {
     setOptOut(l.chatId, !body.on)
     return json(res, 200, { ok: true, announcements: body.on }), true
   }
+  if (p === '/api/developer/telegram/test') {
+    const l = linkedChat(address)
+    if (!l) return json(res, 409, { error: 'Connect Telegram first: no chat is linked to this account.' }), true
+    const now = Date.now()
+    const list = (testHits.get(address) ?? []).filter((t) => now - t < 3_600_000)
+    if (list.length >= 5) return json(res, 429, { error: 'Five test messages an hour. Try again later.' }), true
+    testHits.set(address, [...list, now])
+    const r = await sendText(l.chatId, '<b>Test message</b>\nThis chat is connected to your Gully Labs account. Your alerts arrive here.')
+    if (!r?.ok) return json(res, 502, { error: 'Telegram did not deliver it. Open the chat with the bot, press Start, and try again.' }), true
+    return json(res, 200, { ok: true }), true
+  }
   if (p === '/api/developer/telegram/unlink') {
     const l = linkedChat(address)
     if (!l) return json(res, 200, { ok: true, linked: null }), true
@@ -1590,7 +1681,7 @@ export const alertsRouteFor = (address, method, p, body) => alertsCall(address, 
 /* ---------------------------------------------------- broadcasts (telegram-broadcast.mjs) --- */
 
 const optOutListeners = new Set()
-/** Called with (chatId, messageId) when someone taps 🔕 Stop announcements: the broadcast module counts opt-outs per broadcast. */
+/** Called with (chatId, messageId) when someone taps Stop announcements: the broadcast module counts opt-outs per broadcast. */
 export function onAnnouncementOptOut(fn) {
   optOutListeners.add(fn)
   return () => optOutListeners.delete(fn)

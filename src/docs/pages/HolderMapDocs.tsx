@@ -100,7 +100,7 @@ export function HolderMapDocs() {
 
       <Section id="alerts" title="Cluster alerts">
         <P>
-          “Alert me” on a map opens the Alerts tab of the app with the token filled in. Pick what to watch (the largest cluster, the top 10, or the deployer’s share) and a threshold; deliveries go to Telegram and webhooks like every other alert, and
+          “Alert me” on a map opens a new alert in the app (Settings, Telegram) with the token filled in. Pick what to watch (the largest cluster, the top 10, or the deployer’s share) and a threshold; it is delivered to your connected Telegram chat like every other alert, and
           count towards your plan’s alerts. See <DocLink to="plans-alerts">Plans &amp; alerts</DocLink>.
         </P>
       </Section>

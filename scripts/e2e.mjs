@@ -608,7 +608,6 @@ const APP_PAGES = ['overview', 'activity', 'chains', 'ipfs', 'analytics', 'servi
 /** The hashes that left the app and where each goes (services/nav.ts REMOVED_TABS / HANDOFF_TABS). */
 const LEFT = [
   ['products', 'https://gullylabs.xyz/projects'],
-  ['alerts', 'https://askzayden.xyz/x/holders'],
   ['tracker', 'https://gullylabs.xyz/tracker'],
   ['chain', 'https://morionhq.xyz'],
 ]
@@ -696,6 +695,24 @@ await step('app pages', async () => {
     const noise = await page.locator(`main[data-page="${id}"]`).evaluate((el) => /\[object Object\]|\bundefined\b|\bnull\b|DeepCore/.test(el.innerText))
     check(`app #${id}: renders with its header and no developer noise`, !noise)
   }
+  // Connect Telegram (owner bug 2026-12-28: every link to it ended on another product's page): the old links open the
+  // section, the button makes the one-time link, and an "Alert me" link says what comes next.
+  await page.route('**/api/developer/telegram', (r) => r.fulfill({ json: { enabled: true, bot: 'GullyLabsBot', linked: null, announcements: null } }))
+  await page.route('**/api/developer/telegram/connect', (r) => r.fulfill({ json: { link: 'https://t.me/GullyLabsBot?start=e2e', groupLink: 'https://t.me/GullyLabsBot?startgroup=e2e', expiresAt: new Date(Date.now() + 600_000).toISOString() } }))
+  for (const h of ['telegram', 'alerts', 'alerts?connect']) {
+    await page.goto('about:blank')
+    await page.goto(`${BASE}/app#${h}`)
+    await page.getByTestId('telegram-connect').waitFor({ timeout: 15_000 })
+    check(`app #${h}: opens Settings at Telegram, with the Connect button`, (await page.locator('main[data-page]').getAttribute('data-page')) === 'settings' && page.url().endsWith('#settings/telegram'), page.url())
+  }
+  await page.getByTestId('telegram-connect').click()
+  await page.getByTestId('telegram-link').waitFor({ timeout: 10_000 })
+  check('Connect Telegram: the one-time link and a group link', (await page.locator('[data-testid="telegram-link"] a[href="https://t.me/GullyLabsBot?start=e2e"]').count()) === 1 && (await page.locator('[data-testid="telegram-link"] a[href*="startgroup=e2e"]').count()) === 1)
+  await shot(page, 'app-1440-settings-telegram')
+  await page.goto('about:blank')
+  await page.goto(`${BASE}/app?alert=robinhood:NVDA&pct=3&dir=above#alerts`)
+  await page.getByTestId('alert-waiting').waitFor({ timeout: 15_000 })
+  check('an "Alert me" link without a chat: connect first, and the NVDA alert waits', /NVDA/.test((await page.getByTestId('alert-waiting').textContent()) ?? ''))
   // The hashes that left: the app shows the leaving line and the browser lands on the page on the web.
   for (const [id, href] of LEFT) {
     stubbed.length = 0

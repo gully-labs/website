@@ -223,12 +223,12 @@ export function PlansAlerts() {
 
       <Section id="telegram" title="Telegram">
         {channels === null && <P>Checking whether this server has its Telegram bot configured…</P>}
-        {channels === 'error' && <Callout label="UNAVAILABLE">Whether Telegram is configured could not be read just now (GET /api/alerts/channels). The Alerts tab of the dashboard always shows it.</Callout>}
+        {channels === 'error' && <Callout label="UNAVAILABLE">Whether Telegram is configured could not be read just now (GET /api/alerts/channels). Settings, Telegram in the app always shows it.</Callout>}
         {channels && channels !== 'error' && !channels.telegram.enabled && (
           <Callout label="NOT CONFIGURED YET">Telegram delivery works only when the server has its bot configured, and it is not configured yet. Everything below applies once it is; webhooks work today.</Callout>
         )}
         <P>
-          An alert can message a Telegram chat as well as, or instead of, calling a webhook{channels && channels !== 'error' && channels.telegram.bot ? <> (the bot is <Ext href={`https://t.me/${channels.telegram.bot}`}>@{channels.telegram.bot}</Ext>)</> : null}. In the Alerts tab of the dashboard press <C>Connect Telegram</C>: it opens the bot with a one-time code (ten minutes, single use) that links the chat to your wallet account, so there is no chat id to copy. <C>Add to a group</C> does the same for a group; only the person who linked a group can unlink it. Then tick Telegram on any alert.
+          An alert can message a Telegram chat as well as, or instead of, calling a webhook{channels && channels !== 'error' && channels.telegram.bot ? <> (the bot is <Ext href={`https://t.me/${channels.telegram.bot}`}>@{channels.telegram.bot}</Ext>)</> : null}. In the app, open <Ext href="https://app.gullylabs.xyz/#telegram">Settings, Telegram</Ext> and press <C>Connect Telegram</C>: it opens the bot with a one-time code (ten minutes, single use) that links the chat to your wallet account, so there is no chat id to copy. <C>Add to a group</C> does the same for a group; only the person who linked a group can unlink it. Alerts you add there arrive in that chat; a webhook address is optional.
         </P>
         <Details summary="Telegram: the details">
           <List>

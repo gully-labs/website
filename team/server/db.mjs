@@ -3,6 +3,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import fs from 'node:fs'
 import path from 'node:path'
+import { TG_SCHEMA } from './tgschema.mjs'
 
 export const ROLES = ['owner', 'lead', 'staff', 'seo', 'ambassador']
 // The last four are on-chain tasks: proof is a transaction hash, read on chain by onchain.mjs (never a screenshot).
@@ -651,6 +652,8 @@ create table if not exists x_spend (day text primary key, micros integer not nul
   // and one new table only, so the release before this one runs on the same file unchanged (rollback).
   for (const [t, c] of [['routines', 'links'], ['routines', 'soon_links'], ['tasks', 'step_links']]) if (!db.prepare(`pragma table_info(${t})`).all().some((r) => r.name === c)) db.exec(`alter table ${t} add column ${c} text`)
   db.exec('create table if not exists task_ticks (task_id integer not null, member_id integer not null, step integer not null, at integer not null, primary key (task_id, member_id, step))')
+  // 2026-12-28 applying and linking from the bot: new tables only (tgschema.mjs)
+  db.exec(TG_SCHEMA)
   // a database made before the short form (2026-12-22) has the table without its column
   if (!db.prepare('pragma table_info(applications)').all().some((r) => r.name === 'form')) db.exec('alter table applications add column form text')
   return db

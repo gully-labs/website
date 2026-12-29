@@ -106,7 +106,7 @@ try {
   const groupCmds = calls.find((c) => c.method === 'setMyCommands' && c.body.scope?.type === 'all_group_chats')?.body.commands.map((c) => c.command) ?? []
   check('setMyCommands: groups keep their short list', !groupCmds.includes('contact'), groupCmds.join())
   await say(100, '/help')
-  check('help text lists /contact', /\/contact/.test(lastTo(100)?.text ?? ''), lastTo(100)?.text)
+  check('/help has Write to us, the same as /contact', (lastTo(100)?.reply_markup?.inline_keyboard ?? []).flat().some((b) => b.text === 'Write to us' && b.callback_data === 'ct'), JSON.stringify(lastTo(100)?.reply_markup))
 
   /* ------------------------------ every start param; the News gate does not apply --- */
   const startFor = { 201: 'chains', 202: 'contact', 203: 'partners', 204: 'security', 205: 'pay' }
@@ -237,7 +237,7 @@ try {
   const n18 = mark()
   await msg({ id: -5555, type: 'supergroup', title: 'Fans' }, user(800, 'Gus'), { text: '/contact@GullyTestBot' })
   const g = lastTo(-5555)
-  check('group: /contact answers "message me privately" with the deep link and starts nothing', /message me privately/.test(g.text) && g.text.includes('https://t.me/GullyTestBot?start=contact') && !relay.relayStateForTest().open['-5555'] && !relay.relayStateForTest().open['800'])
+  check('group: /contact answers with one line and one button into the private chat, and starts nothing', g.text.split('\n').length === 1 && g.reply_markup.inline_keyboard[0][0].url === 'https://t.me/GullyTestBot?start=contact' && g.reply_markup.inline_keyboard.length === 2 && !relay.relayStateForTest().open['-5555'] && !relay.relayStateForTest().open['800'])
   sample.push(['group', g.text])
   await msg({ id: -5555, type: 'supergroup', title: 'Fans' }, user(800, 'Gus'), { text: 'plain chatter' })
   check('group: chatter is never relayed', sentTo(ADMIN, n18).length === 0)

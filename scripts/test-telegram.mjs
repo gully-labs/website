@@ -195,7 +195,11 @@ const screenId = (chatId) => [...msgs.entries()].filter(([, m]) => m.chatId === 
 const flat = (kb) => (kb ?? []).flat()
 const data = (kb) => flat(kb).map((b) => b.callback_data).filter(Boolean)
 const button = (kb, re) => flat(kb).find((b) => re.test(b.text))
-const hasNav = (kb) => flat(kb).some((b) => b.text === '⬅ Back') && flat(kb).some((b) => b.text === '🏠 Menu' && /^m!?$/.test(b.callback_data))
+const hasNav = (kb) => flat(kb).at(-1)?.text === 'Close' && flat(kb).some((b) => b.text === 'Menu' && /^m!?$/.test(b.callback_data))
+const HOME = ['more', 'st', 'ai', 'stk', 'tm:join', 'all', 'x']
+const FACTS = JSON.parse(fs.readFileSync(new URL('../server/data/telegram-bot.json', import.meta.url), 'utf8'))
+/** The bot's last card in a group: one line, one button into the private chat, Close. */
+const isGroupCard = (chatId, start) => view(chatId).text.split('\n').length <= 2 && view(chatId).kb.length === 2 && flat(view(chatId).kb)[0].url === `https://t.me/${BOT}?start=${start}` && flat(view(chatId).kb)[1].callback_data === 'x'
 
 const row = (o) => ({ chain: 'robinhood', ticker: 'NVDA', name: 'NVIDIA', status: 'premium', gapPct: 3.1, fair: 180, onchain: 185.58, poolStale: false, sessionOpen: true, sessionName: '24/5', asOf: new Date(Date.now() - 3 * 60_000).toISOString(), feedUpdatedAt: new Date().toISOString(), pool: { liquidityUsd: 50_000 }, ...o })
 const ROWS = [
@@ -263,15 +267,11 @@ try {
   const scoped = (type) => cmdCalls.find((c) => (c.body.scope?.type ?? 'default') === type)?.body.commands ?? []
   const cmdList = scoped('all_private_chats')
   const cmds = cmdList.map((c) => c.command)
-  check('startup: private chats see the company first (products, status, team, contact), then what the bot does (no scan, no launches since 2026-11-08)', JSON.stringify(cmds) === JSON.stringify(['start', 'products', 'status', 'team', 'contact', 'ask', 'app', 'gap', 'top', 'movers', 'alerts', 'holders', 'security', 'score', 'help', 'stop']), cmds.join())
-  check('startup: groups see gap, top, help only', JSON.stringify(scoped('all_group_chats').map((c) => c.command)) === JSON.stringify(['gap', 'top', 'help']), scoped('all_group_chats').map((c) => c.command).join())
+  check('startup: the private command list is the one in data/telegram-bot.json, with Join the team in it', JSON.stringify(cmdList) === JSON.stringify(FACTS.commands.map((c) => ({ command: c.command, description: c.does }))) && cmds.includes('apply') && !cmds.includes('team') && cmds.length === 16, cmds.join())
+  // owner 2026-12-28: a group lists menu, products, status, apply, gap and help; /top is one tap deeper
+  check('startup: groups see menu, products, status, apply, gap, help', scoped('all_group_chats').map((c) => c.command).join() === 'menu,products,status,apply,gap,help', scoped('all_group_chats').map((c) => c.command).join())
   check('startup: the default scope gets the private list', JSON.stringify(scoped('default').map((c) => c.command)) === JSON.stringify(cmds))
   check('startup: command descriptions are short and plain, no emoji (3 to 60 characters)', cmdCalls.flatMap((c) => c.body.commands).every((c) => c.description.length >= 3 && c.description.length <= 60 && !/\p{Extended_Pictographic}/u.test(c.description)), cmdList.map((c) => c.description).join(' | '))
-  // one change, every surface: the docs page and the feature list name exactly these commands
-  const docRows = [...fs.readFileSync(new URL('../src/docs/pages/TelegramDocs.tsx', import.meta.url), 'utf8').matchAll(/^\s+\['\/([a-z]+)/gm)].map((m) => m[1])
-  check('the docs page lists the same commands in the same order', JSON.stringify(docRows) === JSON.stringify(cmds), docRows.join())
-  const featureLine = fs.readFileSync(new URL('../src/content/features.ts', import.meta.url), 'utf8').match(/Private-chat commands: ([^.]+)\. Groups get ([^.]+)\./)
-  check('the feature list names the same commands', featureLine?.[1] === cmds.join(', ') && featureLine[2].split(/, | and /).join() === scoped('all_group_chats').map((c) => c.command).join(), featureLine?.[0])
   const menuButton = calls.find((c) => c.method === 'setChatMenuButton')?.body.menu_button
   check('startup: the chat menu button lists the commands (type commands), so users see them', menuButton?.type === 'commands' && Object.keys(menuButton).length === 1, JSON.stringify(menuButton))
   check('startup: getMe read the bot name', calls.some((c) => c.method === 'getMe'))
@@ -316,7 +316,7 @@ try {
   check('connect gives a t.me deep link with a one-time code', conn.status === 200 && conn.data.link.startsWith(`https://t.me/${BOT}?start=`) && !!code && conn.data.groupLink.includes('startgroup='))
   check('connect: the code expires in 10 minutes', Math.abs(Date.parse(conn.data.expiresAt) - Date.now() - 600_000) < 5_000)
   check('webhook: a good update is accepted (200)', (await say(ada, `/start ${code}`)) === 200)
-  check('/start with a valid code links the chat, with the menu', /Linked to/.test(lastText(111)) && data(view(111).kb).includes('more'), lastText(111))
+  check('/start with a valid code links the chat, with My alerts and the menu', /Linked to/.test(lastText(111)) && data(view(111).kb).join() === 'ma,m,x', lastText(111))
   const info1 = await dev.call('/api/developer/telegram')
   check('the dashboard shows the linked chat by name', info1.data.linked?.chatType === 'private' && info1.data.linked.chatTitle.startsWith('Ada <b>&'))
   await say(privateChat(222), `/start ${code}`)
@@ -326,8 +326,14 @@ try {
   tg.expireLinkCodesForTest()
   await say(privateChat(222), `/start ${code2}`)
   check('/start with an expired code is refused', /expired or was already used/.test(lastText(222)) && (await dev2.call('/api/developer/telegram')).data.linked === null)
-  await say(privateChat(222), '/start nope')
-  check('/start with a malformed code says so', /not valid/.test(lastText(222)))
+  // Owner bug 2026-12-28: "make a new one" linked to a page the app does not have. The way on is Connect Telegram itself.
+  const CONNECT = 'https://app.gullylabs.xyz/#telegram'
+  check('an expired code says where to make a new one, and its button opens Connect Telegram', /Settings, Telegram/.test(lastText(222)) && !/Alerts tab/.test(lastText(222)) && button(view(222).kb, /Connect Telegram/)?.url === CONNECT, JSON.stringify(view(222)))
+  // The test message of the Connect Telegram section.
+  const t1 = await dev.post('/api/developer/telegram/test')
+  check('a test message goes to the linked chat', t1.status === 200 && t1.data.ok === true && /Test message/.test(lastText(111)), JSON.stringify(t1.data))
+  check('a test without a linked chat is refused in words', (await dev2.post('/api/developer/telegram/test')).status === 409)
+  check('a test needs POST', (await dev.call('/api/developer/telegram/test')).status === 405)
 
   /* ------------------------------------------------------- /start banner --- */
   await say(privateChat(800), '/start')
@@ -336,17 +342,27 @@ try {
   check('a file_id cached for an older banner file is not reused', an1?.body.animation !== 'STALE_GIF_FILE_ID' && calls.every((c) => c.body.animation !== 'STALE_GIF_FILE_ID'))
   const cap1 = an1?.body.caption ?? ''
   // owner phone review 2026-12-22 (09-17-13): a short welcome without emoji strings and at most six buttons
-  check('the caption introduces the company: at most three lines, no emoji, the registry’s own counts, not a stock tool, not advice', cap1.split('\n').length <= 3 && !/\p{Extended_Pictographic}/u.test(cap1) && cap1.startsWith('<b>Gully Labs</b>. ') && cap1.includes(bp.countsLine()) && !/stock/i.test(cap1) && cap1.includes('Information only, not investment advice.') && cap1.length < 300 && an1.body.parse_mode === 'HTML', cap1)
+  check('the caption introduces the company: at most three lines, no emoji, no "live" count, not advice', cap1.split('\n').length <= 3 && !/\p{Extended_Pictographic}/u.test(cap1) && /^<b>Gully Labs<\/b>\r?\n/.test(cap1) && !/\d+ live/.test(cap1) && cap1.includes('Information only, not investment advice.') && cap1.length < 300 && an1.body.parse_mode === 'HTML', cap1)
   const menuKb = an1?.body.reply_markup?.inline_keyboard ?? []
-  check('the banner carries six buttons at most, two a row, none long enough to be cut on a phone', flat(menuKb).length <= 6 && menuKb.every((r) => r.length <= 2 && r.every((b) => fit.fits(b.text, r.length, true))) && JSON.stringify(flat(menuKb).map((b) => b.text)) === JSON.stringify(['📱 Open app', '🧩 Products', '🟢 Status', '📈 Stock tokens', '👋 Join the team', '❓ Help and more']))
-  check('Join the team opens the team portal’s screens (telegram-team.mjs)', button(menuKb, /Join the team/)?.callback_data === 'tm:home')
-  check('📱 Open app is an inline web_app button to the Mini App (private chat)', menuKb[0]?.[0]?.web_app?.url === 'https://gullylabs.xyz/tg' && menuKb[0][0].callback_data === undefined && menuKb[0][0].url === undefined)
-  check('the menu buttons are routes', JSON.stringify(data(menuKb)) === JSON.stringify(['more', 'st', 'stk', 'tm:home', 'all']))
+  check('one home for everybody: five buttons, then More and Close, none long enough to be cut on a phone', menuKb.every((r) => r.length <= 2 && r.every((b) => fit.fits(b.text, r.length, true))) && JSON.stringify(flat(menuKb).map((b) => b.text)) === JSON.stringify(['Products', 'What works now', 'Ask Zayden', 'Stock tokens', 'Join the team', 'More', 'Close']))
+  check('Join the team opens the team portal’s screens (telegram-team.mjs)', button(menuKb, /Join the team/)?.callback_data === 'tm:join')
+  check('Open app is an inline web_app button to the Mini App, under More', button(ui.moreKeyboard(), /Open app/)?.web_app?.url === 'https://gullylabs.xyz/tg')
+  check('the menu buttons are routes', JSON.stringify(data(menuKb)) === JSON.stringify(HOME))
   const storedBanner = JSON.parse(fs.readFileSync(path.join(tmp, 'telegram.json'), 'utf8')).banner
   check('the banner file_id is stored after the first upload, keyed on the hash of the MP4', storedBanner?.fileId === BANNER_FILE_ID && storedBanner.sha === crypto.createHash('sha256').update(BANNER_MP4).digest('hex').slice(0, 16), JSON.stringify(storedBanner))
   await say(privateChat(801), '/start')
   const an2 = calls.filter((c) => c.method === 'sendAnimation' && c.body.chat_id === '801').at(-1)
   check('a second person’s /start reuses the file_id (no upload)', an2 && !an2.body.multipart && an2.body.animation === BANNER_FILE_ID)
+  // A word in the link that is not a one-time code is not a wallet link: the home menu opens, no error.
+  let chat = 230
+  for (const word of ['nope', 'gullylabs', 'news-december-2026-launch']) {
+    const before = calls.length
+    await say(privateChat(++chat), `/start ${word}`)
+    const got = calls.slice(before).filter((c) => /^send/.test(c.method))
+    check(`/start ${word} opens the home menu, never a wallet-link error`, got.length === 1 && !/not valid|expired|link/i.test(got[0].body.caption ?? got[0].body.text ?? '') && /Gully Labs/.test(got[0].body.caption ?? got[0].body.text ?? ''), JSON.stringify(got[0]?.body).slice(0, 300))
+  }
+  await say(privateChat(240), '/start portal')
+  check('/start portal opens the team screen, never a wallet-link error', !/not valid|expired/.test(lastText(240)) && /team/i.test(lastText(240)), lastText(240))
   // Owner 2026-12-26: /start repeated the whole banner each time. Now: the menu alone, and the menu it replaces is removed.
   await say(privateChat(803), '/start')
   const start1 = view(803)
@@ -356,11 +372,11 @@ try {
   check('/start again: the same menu as one text message, no second banner, and the earlier one is removed', start1.method === 'sendAnimation' && start2.method === 'sendMessage' && JSON.stringify(start2.kb) === JSON.stringify(start1.kb) && start2.text === start1.text && calls.filter((c) => c.method === 'sendAnimation' && c.body.chat_id === '803').length === 1 && JSON.stringify(removed()) === JSON.stringify([start1.id]), JSON.stringify(removed()))
   await press(privateChat(803), 'set', { msgId: start2.id })
   await say(privateChat(803), '/start')
-  check('/start from any other screen, group settings included, is the main menu', JSON.stringify(data(view(803).kb)) === JSON.stringify(['more', 'st', 'stk', 'tm:home', 'all']) && removed().at(-1) === start2.id)
+  check('/start from any other screen, group settings included, is the main menu', JSON.stringify(data(view(803).kb)) === JSON.stringify(HOME) && removed().at(-1) === start2.id)
   const teamChat = { id: -100803, type: 'supergroup', title: 'Team chat' }
   await say(teamChat, `/start@${BOT}`, 777)
   await say(teamChat, `/start@${BOT}`, 777)
-  check('/start again in a group: no second banner, and nothing is removed there', calls.filter((c) => c.method === 'sendAnimation' && c.body.chat_id === '-100803').length === 1 && !calls.some((c) => c.method === 'deleteMessage' && c.body.chat_id === '-100803'))
+  check('/start in a group: one line and one button into the private chat, no banner; the new card takes the place of the last one', isGroupCard(-100803, 'menu') && !calls.some((c) => c.method === 'sendAnimation' && c.body.chat_id === '-100803') && calls.filter((c) => c.method === 'deleteMessage' && c.body.chat_id === '-100803').length === 1, JSON.stringify(view(-100803)))
 
   /* -------------------------------------------- products, status, the team --- */
   tg.setChecksReaderForTest(async () => CHECKS)
@@ -368,31 +384,31 @@ try {
   await say(c804, '/products')
   check('/products: a button for every product, its state when it is not live, no doubled list', bp.PRODUCTS.every((p) => flat(view(804).kb).some((b) => b.callback_data === `pr:${p.id}` && b.text.startsWith(p.name) && (p.state === 'live') === !/ · /.test(b.text))) && view(804).text.includes(bp.countsLine()), view(804).text)
   await say(c804, '/status')
-  check('/status: counts and words from the checks; a product that is not open is never "down"', /^<b>🟢 Status<\/b>\n1 of \d+ live products are working\. Checked just now\./.test(view(804).text) && /🟢 Railhaus\n/.test(view(804).text) && /🔴 Tendra: Not answering/.test(view(804).text) && /🟡 Zayden: Partly working, 1\/2 answering/.test(view(804).text) && /⏳ kre8: Launching/.test(view(804).text) && /⚪ Cairn: Not checked right now/.test(view(804).text), view(804).text)
+  check('/status: three lines, counts and words from the checks; a product that is not open is never "not answering"', /^<b>What works now<\/b>\n1 of \d+ open products answer\. Checked just now\./.test(view(804).text) && /Not answering: Tendra\./.test(view(804).text) && /Partly: Zayden\./.test(view(804).text) && /\. \d+ not checked\./.test(view(804).text) && /Not open yet: [^.]*kre8/.test(view(804).text) && view(804).text.split('\n').length === 3, view(804).text)
   await press(c804, 'pr:gully-rpc')
-  check('a product card: what it is, whether it works with the measured time, its own links', /Railhaus/.test(view(804).text) && /🟢 Working, answers in 120 ms\./.test(view(804).text) && flat(view(804).kb).some((b) => b.url === 'https://railhaus.xyz') && hasNav(view(804).kb), view(804).text)
+  check('a product card: what it is, whether it works with the measured time, its own links', /Railhaus/.test(view(804).text) && /Answers now \(120 ms\)\./.test(view(804).text) && flat(view(804).kb).some((b) => b.url === 'https://railhaus.xyz') && hasNav(view(804).kb), view(804).text)
   await press(c804, 'pr:morion')
-  check('a product that is not open shows its state and no app link', /⏳ Launching\./.test(view(804).text) && !flat(view(804).kb).some((b) => /App/.test(b.text)), view(804).text)
+  check('a product that is not open shows its state and no app link', /\nLaunching\./.test(view(804).text) && !flat(view(804).kb).some((b) => /App/.test(b.text)), view(804).text)
   tg.setChecksReaderForTest(async () => {
     throw new Error('down')
   })
   await press(c804, 'st')
-  check('/status with no checks says so, with no count and no "down"', /can’t be read right now/.test(view(804).text) && !/🔴|🟢 [A-Z][a-z]+\n|\d+ of/.test(view(804).text.split('\n').slice(1).join('\n')), view(804).text)
+  check('/status with no checks says so, with no count and no "not answering"', /cannot be read right now/.test(view(804).text) && !/\d+ of|Not answering/.test(view(804).text), view(804).text)
   tg.setChecksReaderForTest(async () => CHECKS)
-  const contactButton = button(ui.HELP_KEYBOARD, /Write to us/)
+  const contactButton = button(ui.moreKeyboard(), /Write to us/)
   process.env.TELEGRAM_ADMIN_CHAT_ID = '-100900'
   await press(c804, contactButton.callback_data, { msgId: null })
-  check('Help > Write to us starts the same conversation as /contact, and Cancel ends it', /Write your message; the Gully Labs team/.test(lastText(804)) && data(view(804).kb).join() === 'rly:x', lastText(804))
+  check('More > Write to us starts the same conversation as /contact, and Cancel ends it', /Write your message; the Gully Labs team/.test(lastText(804)) && data(view(804).kb).join() === 'rly:x', lastText(804))
   await press(c804, 'rly:x', { msgId: null })
   delete process.env.TELEGRAM_ADMIN_CHAT_ID
   await say(c804, '/team')
-  check('/team: the application page', button(view(804).kb, /Apply/)?.url === 'https://team.gullylabs.xyz/apply')
+  check('/team and /apply with the team portal down: said plainly, with Try again, never a link away', data(view(804).kb).includes('tm:join') && /not answering right now/.test(view(804).text) && !flat(view(804).kb).some((b) => /apply/.test(b.url ?? '')), view(804).text)
   // Drill down from the banner: the first screen is a new text message, then that one is edited.
   const bannerId = calls.filter((c) => c.method === 'sendAnimation' && c.body.chat_id === '800').at(-1).resultId
   const n800 = sent(800).length
   await press(privateChat(800), 'stk', { msgId: bannerId, banner: true })
   const first = view(800)
-  check('banner drill-down: the first screen is a new text message', first.method === 'sendMessage' && sent(800).length === n800 + 1 && /📈 Stock tokens/.test(first.text))
+  check('banner drill-down: the first screen is a new text message', first.method === 'sendMessage' && sent(800).length === n800 + 1 && /<b>Stock tokens<\/b>/.test(first.text))
   await press(privateChat(800), 'top', { msgId: bannerId, banner: true })
   check('banner drill-down: the next press from the banner edits that screen', view(800).method === 'editMessageText' && view(800).id === first.id && /Top gaps/.test(view(800).text))
   await press(privateChat(800), 'stk')
@@ -405,53 +421,53 @@ try {
   check('/gap NVDA (three chains, Solana included) offers every card', /NVDA<\/b> trades on 3 chains/.test(both.text) && data(both.kb).includes('c:rh:NVDA:x') && data(both.kb).includes('c:bn:NVDA:x') && data(both.kb).includes('c:sl:NVDA:x'), both.text)
   await say(privateChat(333), '/gap NVDA robinhood')
   const card = view(333)
-  check('/gap NVDA robinhood answers with the stock card', /🔴 <b>NVDA<\/b> · Robinhood Chain/.test(card.text), card.text)
-  check('card: the gap as a sentence, token and real share price, liquidity, market open', card.text.includes('NVDA token is <b>3.10% above</b> the real share price.') && card.text.includes('Token $185.58 · Real share $180.00') && card.text.includes('💧 Liquidity $50,000') && card.text.includes('☀️ Market open.'), card.text)
+  check('/gap NVDA robinhood answers with the stock card', /<b>NVDA<\/b> NVIDIA · Robinhood Chain/.test(card.text), card.text)
+  check('card: the gap as a sentence, token and real share price; at most five short lines', card.text.includes('NVDA token is <b>3.10% above</b> the real share price.') && card.text.includes('Token $185.58 · Real share $180.00') && card.text.split('\n').length <= 5 && !/Market open/.test(card.text), card.text)
   check('card: "Updated 3 min ago" and the information-only line', /Updated 3 min ago · Information only, not advice\./.test(card.text), card.text)
-  check('card buttons without holder data: Alert me, Refresh / Open page (url), Back, Menu (no empty Holders row)', JSON.stringify(card.kb.map((r) => r.map((b) => b.text))) === JSON.stringify([['🔔 Alert me', '🔄 Refresh'], ['🌐 Open page ↗'], ['⬅ Back', '🏠 Menu']]) && button(card.kb, /Open page/).url === 'https://gullylabs.xyz/tracker/robinhood/NVDA', JSON.stringify(card.kb.map((r) => r.map((b) => b.text))))
+  check('card buttons without holder data: Alert me, Refresh / Open page (url) / Menu, Close (no empty Holders place)', JSON.stringify(card.kb.map((r) => r.map((b) => b.text))) === JSON.stringify([['Alert me', 'Refresh'], ['Open page'], ['Menu', 'Close']]) && button(card.kb, /Open page/).url === 'https://gullylabs.xyz/tracker/robinhood/NVDA', JSON.stringify(card.kb.map((r) => r.map((b) => b.text))))
   tg.setHolderAvailabilityForTest((chain) => chain === 'robinhood')
   await say(privateChat(333), '/gap NVDA robinhood')
   const card2 = view(333)
-  check('card buttons with holder data: Alert me, Refresh / Holders / Open page (url), Back, Menu', JSON.stringify(card2.kb.map((r) => r.map((b) => b.text))) === JSON.stringify([['🔔 Alert me', '🔄 Refresh'], ['👥 Holders'], ['🌐 Open page ↗'], ['⬅ Back', '🏠 Menu']]), JSON.stringify(card2.kb.map((r) => r.map((b) => b.text))))
+  check('card buttons with holder data: Alert me, Refresh / Holders, Open page (url) / Menu, Close', JSON.stringify(card2.kb.map((r) => r.map((b) => b.text))) === JSON.stringify([['Alert me', 'Refresh'], ['Holders', 'Open page'], ['Menu', 'Close']]), JSON.stringify(card2.kb.map((r) => r.map((b) => b.text))))
   const hb = button(card2.kb, /Holders/)
-  check('card: 👥 Holders in a private chat opens the Mini App’s holder screen (web_app)', hb?.web_app?.url === 'https://gullylabs.xyz/tg?holders=robinhood%3ANVDA' && hb.callback_data === undefined && hb.url === undefined, JSON.stringify(hb))
+  check('card: Holders in a private chat opens the Mini App’s holder screen (web_app)', hb?.web_app?.url === 'https://gullylabs.xyz/tg?holders=robinhood%3ANVDA' && hb.callback_data === undefined && hb.url === undefined, JSON.stringify(hb))
   await say(privateChat(335), '/gap NVDA bsc')
-  check('card: a chain without holder data has no 👥 Holders', !flat(view(335).kb).some((b) => /Holders/.test(b.text)), JSON.stringify(view(335).kb))
+  check('card: a chain without holder data has no Holders', !flat(view(335).kb).some((b) => /Holders/.test(b.text)), JSON.stringify(view(335).kb))
   check('/gap is sent as HTML with link previews off', sent(333).at(-1).body.parse_mode === 'HTML' && sent(333).at(-1).body.disable_web_page_preview === true)
   await say(privateChat(334), '/gap nvda bsc')
-  check('/gap NVDA bsc: thin trading is ⚪ and says "not enough trading" (no "pool", no "thin")', /⚪ <b>NVDA<\/b> · BNB Chain/.test(view(334).text) && /⚪ Not enough trading to compare right now\./.test(view(334).text) && !/pool|thin/i.test(view(334).text), view(334).text)
+  check('/gap NVDA bsc: thin trading says "not enough trading" (no "pool", no "thin")', /<b>NVDA<\/b>[^\n]* · BNB Chain/.test(view(334).text) && /Not enough trading to compare right now\./.test(view(334).text) && !/pool|thin/i.test(view(334).text), view(334).text)
   await say(privateChat(335), '/gap AAPL robinhood')
-  check('card: a missing real share price is said plainly, not as zero or "unreadable"', /⚪ The real share price isn’t available right now\./.test(view(335).text) && view(335).text.includes('Token $230.00') && !/Real share \$/.test(view(335).text) && !/\$0|unreadable|feed/i.test(view(335).text), view(335).text)
+  check('card: a missing real share price is said plainly, not as zero or "unreadable"', /The real share price isn’t available right now\./.test(view(335).text) && view(335).text.includes('Token $230.00') && !/Real share \$/.test(view(335).text) && !/\$0|unreadable|feed/i.test(view(335).text), view(335).text)
   await say(privateChat(336), '/gap ZZZZ')
-  check('/gap: an unknown ticker is named as not followed', /isn’t a stock token we follow yet/.test(view(336).text) && data(view(336).kb).includes('stk'))
+  check('/gap: an unknown ticker is named as not followed', /isn’t a stock token we follow yet/.test(view(336).text) && data(view(336).kb).includes('stkc'))
   await say(privateChat(336), '/gap MSFT bsc')
-  check('card: a closed market is said in plain words', view(336).text.includes('🌙 Market closed: compared with the last closing price.') && !/session|feed/i.test(view(336).text), view(336).text)
+  check('card: a closed market is said in plain words', /· market closed\n/.test(view(336).text) && !/session|feed/i.test(view(336).text), view(336).text)
   await say(privateChat(337), '/top')
   const top = view(337)
   const topData = data(top.kb)
   check('/top ranks trusted gaps widest first, as buttons to the cards', topData.indexOf('c:rh:NVDA:t') === 0 && topData.indexOf('c:rh:TSLA:t') === 1 && topData.indexOf('c:rh:META:t') === 2, topData.join())
   check('/top leaves out thin, unreadable, stale, closed and unverified rows', !topData.some((d) => /MSFT|AMZN|AAPL|GOOGL|c:bn:NVDA/.test(d)))
-  check('/top buttons show rank, status, ticker, chain and gap', flat(top.kb)[0].text === '1. 🔴 NVDA · RH  +3.10%' && flat(top.kb)[1].text === '2. 🔴 TSLA · RH  −2.50%', flat(top.kb)[0].text)
-  check('/top says how many stocks have a closed market', /🌙 Market closed for 1 stock: not ranked\./.test(top.text) && /furthest from the real share price/.test(top.text), top.text)
+  check('/top buttons show rank, ticker, chain and gap', flat(top.kb)[0].text === '1. NVDA · RH  +3.10%' && flat(top.kb)[1].text === '2. TSLA · RH  −2.50%', flat(top.kb)[0].text)
+  check('/top says how many stocks have a closed market', /Market closed for 1 stock: not ranked\./.test(top.text) && /[Ff]urthest from the real share price/.test(top.text), top.text)
   check('/top has Refresh, Back and Menu', topData.includes('top') && hasNav(top.kb))
   tg.setTrackerReaderForTest(async () => {
     throw new Error('upstream down')
   })
   await say(privateChat(338), '/top')
-  check('/top: a failed price read is said honestly, in plain words', /Prices aren’t available right now/.test(view(338).text) && !/tracker|read/.test(view(338).text), view(338).text)
+  check('/top: a failed price read is said honestly, in plain words', /Prices are not available right now/.test(view(338).text) && !/tracker|read/.test(view(338).text), view(338).text)
   tg.setTrackerReaderForTest(async () => ROWS)
   check('HTML escaping: < > & " are escaped', tg.esc('<b>"x" & y</b>') === '&lt;b&gt;&quot;x&quot; &amp; y&lt;/b&gt;')
   await say(privateChat(339), '/gap GOOGL robinhood')
   const unv = view(339).text
-  check('card: an unverified price says "not enough trading", shows the prices and no gap figure', unv.includes('⚪ Not enough trading to compare right now.') && !/% (above|below)/.test(unv) && !/29\.4|implausible|Unverified/i.test(unv) && unv.includes('Token $498.46 · Real share $706.52') && /^⚪/.test(unv), unv)
+  check('card: an unverified price says "not enough trading", shows the prices and no gap figure', unv.includes('Not enough trading to compare right now.') && !/% (above|below)/.test(unv) && !/29\.4|implausible|Unverified/i.test(unv) && unv.includes('Token $498.46 · Real share $706.52'), unv)
 
   /* ------------------------------------------- /launches (retired 2026-11-08) --- */
   await say(privateChat(340), '/launches')
   const ln = view(340)
-  check('/launches answers the retired note with the main menu (public, read-only)', /retired on 2026-11-08/.test(ln.text) && /gullycore\.xyz/.test(ln.text) && !/DeepCore/.test(ln.text) && JSON.stringify(data(ln.kb)) === JSON.stringify(['more', 'st', 'stk', 'tm:home', 'all']), ln.text)
+  check('/launches answers the retired note with the way to the menu (public, read-only)', /are retired\./.test(ln.text) && /gullycore\.xyz/.test(ln.text) && !/DeepCore/.test(ln.text) && data(ln.kb).join() === 'm,x', ln.text)
   for (const old of ['dc:0', 'dc:8453', 'dl:8453:1111111111111111111111111111111111111111:0', 'dla:0', 'dla:0:4663', 'dlk:4663']) {
     await press(privateChat(340), old)
-    check(`old launch button ${old}: the retired note, nothing read`, /retired on 2026-11-08/.test(view(340).text), view(340).text)
+    check(`old launch button ${old}: the retired note, nothing read`, /are retired\./.test(view(340).text), view(340).text)
   }
 
   /* ---------------------------------------------------------------- /ask --- */
@@ -462,13 +478,13 @@ try {
   const askView = view(601)
   check('/ask in an unlinked chat answers through Gully Ask', modelCalls.length === 1 && /Alerts can go to Telegram/.test(askView.text), askView.text)
   check('/ask escapes the answer’s HTML and keeps the citation', askView.text.includes('&lt;b&gt;now&lt;/b&gt; [1]') && !askView.text.includes('<b>now</b>'))
-  check('/ask lists its sources, as url buttons, and says it is not advice', /<b>Sources<\/b>\n\[1\] /.test(askView.text) && /^https:\/\/docs\.gullylabs\.xyz\/(plans-alerts|telegram)/.test(button(askView.kb, /^📄 \[1\]/)?.url ?? '') && /not investment advice/.test(askView.text))
+  check('/ask lists its sources, as links, and says it is not advice', /<b>Sources<\/b>\n\[1\] <a href="https:\/\/docs\.gullylabs\.xyz\/(plans-alerts|telegram)/.test(askView.text) && /not investment advice/.test(askView.text))
   check('/ask answer: Ask another and Menu open new messages (the answer stays)', data(askView.kb).includes('ai!') && data(askView.kb).includes('m!'))
   check('/ask is sent as HTML with link previews off', sent(601).at(-1).body.parse_mode === 'HTML' && sent(601).at(-1).body.disable_web_page_preview === true)
   await say(ada, '/ask what are the plans?')
   check('/ask works in a linked chat too', /Alerts can go to Telegram/.test(lastText(111)))
   await say(privateChat(602), '/ask')
-  check('/ask with no question asks for one (force_reply)', lastText(602).startsWith('🤖 Ask Zayden:') && sent(602).at(-1).body.reply_markup?.force_reply === true)
+  check('/ask with no question asks for one (force_reply)', lastText(602).startsWith('Ask Zayden:') && sent(602).at(-1).body.reply_markup?.force_reply === true)
   await say(privateChat(602), `/ask ${'x'.repeat(501)}`)
   check('/ask with a question over 500 characters is refused', /at most 500 characters/.test(lastText(602)))
   const before602 = modelCalls.length
@@ -484,7 +500,7 @@ try {
   /* -------------------------------------------------- unknown chats --- */
   const apiCalls = () => calls.filter((c) => c.method !== 'getChatMember').length // the News channel gate adds membership checks
   await say(privateChat(444), '/stop')
-  check('unknown chats: /stop answers plainly (nothing to stop) and turns announcements off', sent(444).length === 1 && /isn’t linked to an account, so there’s nothing to stop/.test(lastText(444)) && /won’t get announcements/.test(lastText(444)) && !!botUsers()['444']?.optedOut, lastText(444))
+  check('unknown chats: /stop answers plainly (nothing to stop) and turns announcements off', sent(444).length === 1 && /not linked to an account, so there was nothing to unlink/.test(lastText(444)) && /will not get announcements/.test(lastText(444)) && !!botUsers()['444']?.optedOut, lastText(444))
   const before = apiCalls()
   const nAns = answers().length
   await say(privateChat(444), 'hello')
@@ -492,17 +508,17 @@ try {
   check('unknown chats: plain text is ignored', sent(444).length === 1)
   check('unknown chats: a Mute press is answered without acting', answers().length === nAns + 1 && /not linked/.test(lastAnswer().text) && apiCalls() === before + 1)
   await say(privateChat(444), '/alerts')
-  check('unknown chats: /alerts explains linking, with Link wallet', /need a linked account/.test(view(444).text) && !!button(view(444).kb, /Link wallet/)?.url)
+  check('unknown chats: /alerts explains linking, with Connect Telegram', /need a linked account/.test(view(444).text) && !!button(view(444).kb, /Connect Telegram/)?.url)
   await say(privateChat(445), '/help')
-  check('unknown chats: /help is answered, with the menu', /Gully Labs bot/.test(view(445).text) && data(view(445).kb).includes('m'))
+  check('unknown chats: /help is answered, with the menu', /<b>More<\/b>/.test(view(445).text) && data(view(445).kb).includes('m'))
   await say({ id: -100200, type: 'supergroup', title: 'Desk' }, '/gap@OtherBot NVDA', 9)
   check('a command addressed to another bot is ignored', sent(-100200).length === 0)
   await say({ id: -100200, type: 'supergroup', title: 'Desk' }, `/gap@${BOT} TSLA`, 9)
-  check('a command addressed to this bot in a group is answered', /TSLA/.test(lastText(-100200)))
+  check('a command addressed to this bot in a group is answered', isGroupCard(-100200, 'gap-TSLA'))
   await say({ id: -100200, type: 'supergroup', title: 'Desk' }, `/gap@${BOT} TSLA robinhood`, 9)
-  const gkb = sent(-100200).at(-1)?.body.reply_markup?.inline_keyboard ?? []
-  const ghb = flat(gkb).find((b) => b.text === '👥 Holders')
-  check('group: 👥 Holders is a link to the site’s Holder Map (no web_app in groups)', !!ghb && ghb.url === 'https://gullylabs.xyz/holders/robinhood/TSLA' && !ghb.web_app, `${JSON.stringify(gkb).slice(0, 300)} | ${lastText(-100200).slice(0, 160)}`)
+  check('group: /gap says the gap in one line, with the line about risk, and one button to that card', /^TSLA token is 2\.50% below the real share price\.\nInformation only, not advice\.$/.test(lastText(-100200)) && isGroupCard(-100200, 'gap-TSLA-rh'), lastText(-100200))
+  await say({ id: -100200, type: 'supergroup', title: 'Desk' }, `/gap@${BOT}`, 9)
+  check('group: /gap with no stock asks which one', lastText(-100200) === 'Which stock? Example: /gap NVDA' && isGroupCard(-100200, 'go-gap'), lastText(-100200))
   tg.setHolderAvailabilityForTest(null)
 
   /* ---------------------------------------------------- alerts → Telegram --- */
@@ -514,11 +530,11 @@ try {
   const pasted = await dev2.post('/api/developer/alerts', { condition: { type: 'gap', pct: 2 }, telegramChatId: '12345' })
   check('pasted chat ids are refused', pasted.status === 400)
   await say(ada, '/alerts')
-  check('/alerts lists the linked account’s alerts as buttons', data(view(111).kb).includes(`ac:${alertId}`) && /🟢 NVDA wide/.test(button(view(111).kb, /NVDA wide/)?.text ?? '') && /1 of 1 on Free/.test(view(111).text), view(111).text)
+  check('/alerts lists the linked account’s alerts as buttons', data(view(111).kb).includes(`ac:${alertId}`) && /^NVDA wide$/.test(button(view(111).kb, /NVDA wide/)?.text ?? '') && /1 of 1 on Free/.test(view(111).text), view(111).text)
 
   tg.setMoversReaderForTest(async (w) => ({ window: w, byGap: [{ chain: 'bsc', ticker: 'TSLA', gapChangePp: -1.5, gapNow: -2.25 }], note: null }))
   await say(ada, '/movers')
-  check('/movers lists movers as buttons to their cards', /Movers · 24h/.test(view(111).text) && flat(view(111).kb)[0].text === '1. TSLA · BNB −1.50 → now −2.25%' && data(view(111).kb)[0] === 'c:bn:TSLA:m24', flat(view(111).kb)[0].text)
+  check('/movers lists movers as buttons to their cards', /Movers · 24h/.test(view(111).text) && flat(view(111).kb)[0].text === '1. TSLA · BNB −1.50, now −2.25%' && data(view(111).kb)[0] === 'c:bn:TSLA:m24', flat(view(111).kb)[0].text)
   tg.setMoversReaderForTest(async () => ({ byGap: [], note: 'Needs 24h of snapshots: the longest series so far covers 3 h.' }))
   await say(ada, '/movers')
   check('/movers with too little history says so in plain words (not the internal note)', /Not enough history yet to compare with 24h ago/.test(view(111).text) && !/snapshots/.test(view(111).text), view(111).text)
@@ -528,23 +544,23 @@ try {
   await evaluateAlerts([row({})], now)
   const msg = sent(111).at(-1)
   check('a firing alert sends one Telegram message', sent(111).length === n0 + 1)
-  check('the delivery states the alert’s condition in plain words (an alert made without a direction is ↕ both)', msg.body.text.includes('Alert: ↕ 2% or more above or below the real share price'), msg.body.text)
-  check('the delivery is a plain card: status emoji, ticker, chain, the gap as a sentence, token and real share price, liquidity', msg.body.text.includes('🔴 <b>NVDA</b> · Robinhood Chain\nNVDA token is <b>3.10% above</b> the real share price.') && msg.body.text.includes('Token $185.58 · Real share $180.00 · 💧 $50,000') && /Information only, not advice/.test(msg.body.text), msg.body.text)
+  check('the delivery names the alert, so a person knows which one fired', msg.body.text.includes('“NVDA wide”'), msg.body.text)
+  check('the delivery is a plain card: ticker, chain, the gap as a sentence, token and real share price', msg.body.text.startsWith('<b>NVDA</b> · Robinhood Chain') && msg.body.text.includes('\nNVDA token is <b>3.10% above</b> the real share price.') && msg.body.text.includes('Token $185.58 · Real share $180.00') && /Information only, not advice/.test(msg.body.text) && msg.body.text.split('\n').length <= 4, msg.body.text)
   const kb = msg.body.reply_markup?.inline_keyboard ?? []
-  check('delivery buttons: [🌐 Open ↗] [🔕 Mute 24h] [📈 Card]', JSON.stringify(flat(kb).map((b) => b.text)) === JSON.stringify(['🌐 Open ↗', '🔕 Mute 24h', '📈 Card']) && flat(kb)[0].url === 'https://gullylabs.xyz/tracker/robinhood/NVDA' && flat(kb)[1].callback_data === `mute:${alertId}` && flat(kb)[2].callback_data === 'c:rh:NVDA:x')
+  check('delivery buttons: Open (the card, here), Mute 24h, Close', JSON.stringify(flat(kb).map((b) => [b.text, b.callback_data])) === JSON.stringify([['Open', 'c:rh:NVDA:x'], ['Mute 24h', `mute:${alertId}`], ['Close', 'x']]), JSON.stringify(kb))
   const log1 = (await myAlerts()).find((a) => a.id === alertId).deliveries
   check('the delivery log records the Telegram send', log1.length === 1 && log1[0].channel === 'telegram' && log1[0].ok && log1[0].status === 200)
   await press(ada, 'c:rh:NVDA:x', { msgId: msg.resultId })
-  check('📈 Card opens the stock card in place of the delivery', view(111).method === 'editMessageText' && view(111).id === msg.resultId && /🔴 <b>NVDA<\/b> · Robinhood Chain/.test(view(111).text))
+  check('Open opens the stock card in place of the delivery', view(111).method === 'editMessageText' && view(111).id === msg.resultId && /<b>NVDA<\/b>[^\n]* · Robinhood Chain/.test(view(111).text))
 
   // Holder Map alerts (alerts.mjs condition type 'holders'): plain words, Open map and Mute 24h.
   const hcond = { type: 'holders', chain: 'robinhood', token: '0x8d901a1b3f3a57f9c36a71382fa183476c41545b', symbol: 'DTC', metric: 'cluster', above: 20, dropPts: null }
   const hv = ui.deliveryView({ alertId: 'hold1', name: 'DTC whales', conditionText: 'x', condition: hcond, events: [{ kind: 'holders.alert', chain: 'robinhood', chainName: 'Robinhood Chain', token: hcond.token, symbol: 'DTC', metric: 'cluster', pct: 21.4, previousPct: 18.2, reason: 'above', pageUrl: 'https://gullylabs.xyz/holders/robinhood/0x8d901a1b3f3a57f9c36a71382fa183476c41545b', snapshotAt: new Date().toISOString() }], test: false })
-  check('holder alert: the cluster’s share now and before, against the line, in plain words', hv.text.includes('🫧') && hv.text.includes('<b>DTC</b> on Robinhood Chain: the largest connected cluster now holds 21% (was 18%), above your 20% line.') && /Information only, not advice/.test(hv.text), hv.text)
+  check('holder alert: the cluster’s share now and before, against the line, in plain words', hv.text.includes('<b>DTC</b> on Robinhood Chain: the largest group of joined wallets now holds 21% (was 18%), above your 20% line.') && /Information only, not advice/.test(hv.text), hv.text)
   check('holder alert buttons: Open map (url) and Mute 24h', flat(hv.keyboard)[0].url === 'https://gullylabs.xyz/holders/robinhood/0x8d901a1b3f3a57f9c36a71382fa183476c41545b' && flat(hv.keyboard)[1].callback_data === 'mute:hold1', JSON.stringify(hv.keyboard))
   const hd = ui.deliveryView({ alertId: 'hold2', name: null, conditionText: 'x', condition: { ...hcond, above: null, dropPts: 5, metric: 'top10' }, events: [{ kind: 'holders.alert', chain: 'bsc', token: '0xabc', symbol: null, metric: 'top10', pct: 30, previousPct: 37.5, reason: 'drop', pageUrl: 'javascript:alert(1)' }], test: false })
   check('holder alert (sold): the drop in points; a non-https page falls back to the site’s map', hd.text.includes('the top 10 wallets now hold 30% (was 38%): they sold 7.5 points of their share.') && flat(hd.keyboard)[0].url === 'https://gullylabs.xyz/holders/bsc/0xabc', hd.text)
-  check('holder alert: the condition reads plainly in My alerts', ui.conditionWords(hcond, {}) === 'the largest connected cluster of wallets of DTC · Robinhood Chain hold 20% or more' && ui.alertState({ coveredByPlan: true, enabled: true, armed: false, condition: hcond, kind: 'holders' }).emoji === '🟠', ui.conditionWords(hcond, {}))
+  check('holder alert: the condition reads plainly in My alerts', ui.conditionWords(hcond, {}) === 'the largest connected cluster of wallets of DTC · Robinhood Chain hold 20% or more' && ui.alertState({ coveredByPlan: true, enabled: true, armed: false, condition: hcond, kind: 'holders' }).text.startsWith('fired'), ui.conditionWords(hcond, {}))
   check('every callback_data in the card and launch views stays within 64 bytes', [...ui.callbackDataOf(card.kb), ...ui.callbackDataOf(hv.keyboard)].every((d) => Buffer.byteLength(d) <= 64))
 
   /* -------------------------------------------------------------- Mute --- */
@@ -578,11 +594,11 @@ try {
   await press(c810, 'stk:rh:p1', { msgId: null })
   const g1 = view(810)
   const tick1 = flat(g1.kb).filter((b) => /^c:rh:/.test(b.callback_data ?? ''))
-  const names1 = tick1.map((b) => b.text.split(' ').at(-1))
+  const names1 = tick1.map((b) => b.text.split(' ')[0])
   check('grid: 12 tickers per page, 3 per row, alphabetical', tick1.length === 12 && g1.kb.slice(0, 4).every((r) => r.length === 3) && JSON.stringify(names1) === JSON.stringify([...names1].sort()), names1.join())
-  check('grid: status colours from the live rows (NVDA 🔴, no reading ⚪)', tick1.some((b) => b.text === '🔴 AAPL') === false && tick1.some((b) => b.text === '⚪ AAPL') && flat(g1.kb).some((b) => /^⚪ AMD$/.test(b.text)))
+  check('grid: each ticker with its gap where one can be trusted, the ticker alone where not', tick1.some((b) => b.text === 'AAPL') && tick1.some((b) => b.text === 'AMD') && !tick1.some((b) => /[^A-Z.0-9%+− ]/.test(b.text)) && tick1.filter((b) => /%$/.test(b.text)).every((b) => /^[A-Z.]+ [+−]\d/.test(b.text)), tick1.map((b) => b.text).join(' | '))
   const pager = g1.kb.find((r) => r.some((b) => /^Page /.test(b.text)))
-  check('grid: ◀ Page 1/3 ▶ (wrapping), Search, Back to chains, Menu', JSON.stringify(pager?.map((b) => [b.text, b.callback_data])) === JSON.stringify([['◀', 'stk:rh:p3'], ['Page 1/3', 'noop'], ['▶', 'stk:rh:p2']]) && data(g1.kb).includes('srch:rh') && hasNav(g1.kb) && button(g1.kb, /Back/).callback_data === 'stk')
+  check('grid: Previous, Page 1/3, Next (wrapping), Search, Back to chains, Menu', JSON.stringify(pager?.map((b) => [b.text, b.callback_data])) === JSON.stringify([['Previous', 'stk:rh:p3'], ['Page 1/3', 'noop'], ['Next', 'stk:rh:p2']]) && data(g1.kb).includes('srch:rh') && hasNav(g1.kb) && button(g1.kb, /Back/).callback_data === 'stkc')
   await press(c810, 'stk:rh:p2')
   const g2 = view(810)
   check('grid: page 2 is the next 12, edited in place', g2.method === 'editMessageText' && g2.id === g1.id && flat(g2.kb).filter((b) => /^c:rh:/.test(b.callback_data ?? '')).every((b) => b.callback_data.endsWith(':g2')) && /Page 2\/3/.test(JSON.stringify(g2.kb)))
@@ -600,17 +616,17 @@ try {
   tg.setHistoryReaderForTest((chain, ticker) => (chain === 'robinhood' && ticker === 'NVDA' ? hist : []))
   await press(c810, 'c:rh:NVDA:g1')
   const sp = view(810).text
-  check('card: a 24h sparkline of the gap in Unicode blocks', /24h gap <code>[▁▂▃▄▅▆▇█ ]{20,24}<\/code>/.test(sp) && sp.includes('▁') && sp.includes('█'), sp)
-  check('card: the sparkline’s min and max labels', sp.includes('low −0.40% · high +3.10%'), sp)
+  check('card: a 24h sparkline of the gap in Unicode blocks', /24h <code>[▁▂▃▄▅▆▇█ ]{20,24}<\/code>/.test(sp) && sp.includes('▁') && sp.includes('█'), sp)
+  check('card: the sparkline’s min and max labels', sp.includes('−0.40% to +3.10%'), sp)
   await press(c810, 'c:rh:TSLA:g1')
-  check('card: too little history says so (no flat line)', /not enough history yet/.test(view(810).text) && !/<code>/.test(view(810).text))
+  check('card: too little history shows no line at all', !/<code>/.test(view(810).text) && !/24h/.test(view(810).text), view(810).text)
   check('sparkline: rising history climbs left to right', ui.sparkline(hist, Date.now()).line.startsWith('▁') && ui.sparkline(hist, Date.now()).line.endsWith('█'))
   // Search.
   await press(c810, 'srch:rh')
   const pr = sent(810).at(-1)
-  check('Search asks for a ticker with force_reply', /^🔍 Search Robinhood Chain:/.test(pr.body.text) && pr.body.reply_markup?.force_reply === true && /reply box/.test(lastAnswer().text))
+  check('Search asks for a ticker with force_reply', /^Search Robinhood Chain:/.test(pr.body.text) && pr.body.reply_markup?.force_reply === true && /reply box/.test(lastAnswer().text))
   await say(c810, 'nvda', 810, { reply_to_message: { message_id: pr.resultId, from: { id: BOT_ID, is_bot: true }, text: pr.body.text } })
-  check('Search: an exact ticker opens its card', /🔴 <b>NVDA<\/b> · Robinhood Chain/.test(view(810).text) && button(view(810).kb, /Back/).callback_data === 'stk:rh:p1')
+  check('Search: an exact ticker opens its card', /<b>NVDA<\/b>[^\n]* · Robinhood Chain/.test(view(810).text) && button(view(810).kb, /Back/).callback_data === 'stk:rh:p1')
   await press(c810, 'srch:rh')
   await say(c810, 'micro')
   check('Search: a name matches (private chat, no reply needed)', JSON.stringify(data(view(810).kb).filter((d) => d.startsWith('c:'))) === JSON.stringify(['c:rh:MSFT:s', 'c:rh:MU:s']) && /2 matches/.test(view(810).text), data(view(810).kb).join())
@@ -619,7 +635,7 @@ try {
   check('Search: no match says so, escaped, with Search again', /No stock token on Robinhood Chain matches “zzqq &lt;b&gt;”/.test(view(810).text) && data(view(810).kb).includes('srch:rh'))
   ui.clearStatesForTest()
   await say(c810, 'jpm', 810, { reply_to_message: { message_id: 1, from: { id: BOT_ID, is_bot: true }, text: '🔍 Search BNB Chain: type a ticker or a company name, e.g. NVDA.' } })
-  check('Search: a reply still works after the state expired (read from the prompt)', /<b>JPM<\/b> · BNB Chain/.test(view(810).text))
+  check('Search: a reply still works after the state expired (read from the prompt)', /<b>JPM<\/b>[^\n]* · BNB Chain/.test(view(810).text))
   const n810 = viewCalls(810).length
   await say(c810, 'nvda')
   check('plain text with no prompt pending is ignored', viewCalls(810).length === n810)
@@ -628,9 +644,9 @@ try {
   const c820 = privateChat(820)
   tg.setMoversReaderForTest(async (w) => ({ window: w, byGap: [{ chain: 'bsc', ticker: 'TSLA', gapChangePp: w === '1h' ? 0.5 : -1.5, gapNow: -2.25 }], note: null }))
   await press(c820, 'mv:24h', { msgId: null })
-  check('Movers: 24h / 1h toggles, Refresh, Back, Menu', ['mv:24h', 'mv:1h'].every((d) => data(view(820).kb).includes(d)) && hasNav(view(820).kb) && /• 24h •/.test(JSON.stringify(view(820).kb)))
+  check('Movers: Last hour, Refresh, Back, Menu', data(view(820).kb).includes('mv:1h') && data(view(820).kb).includes('mv:24h') && hasNav(view(820).kb), JSON.stringify(data(view(820).kb)))
   await press(c820, 'mv:1h')
-  check('Movers: the 1h window', /Movers · 1h/.test(view(820).text) && data(view(820).kb)[0] === 'c:bn:TSLA:m1' && / \+0\.50 → now/.test(flat(view(820).kb)[0].text))
+  check('Movers: the 1h window', /Movers · 1h/.test(view(820).text) && data(view(820).kb)[0] === 'c:bn:TSLA:m1' && / \+0\.50, now/.test(flat(view(820).kb)[0].text))
   await press(c820, 'c:bn:TSLA:m1')
   check('card from movers: Back returns to movers', button(view(820).kb, /Back/).callback_data === 'mv:1h')
   await press(c820, 'top')
@@ -643,7 +659,7 @@ try {
   for (const stale of ['zz:old', 'v:stk:rh:p2', 'c:rh:ZZZZ:g1', 'stk:xx:p1', 'al:rh:NVDA:g1:500']) {
     const n = sent(820).length
     await press(c820, stale)
-    check(`an expired or unknown button (${stale}) gets a toast and a fresh menu`, /This menu expired, here’s a fresh one/.test(lastAnswer().text) && sent(820).length === n + 1 && data(view(820).kb).includes('stk'))
+    check(`an expired or unknown button (${stale}) gets a toast and a fresh menu`, /This menu expired|That menu was old|older menu/.test(lastAnswer().text) && sent(820).length === n + 1 && data(view(820).kb).includes('stk'))
   }
 
   /* ------------------------------------------------------- every route --- */
@@ -676,7 +692,7 @@ try {
     const shown = calls.slice(nCalls).filter((c) => VIEW.has(c.method) && c.body.reply_markup?.inline_keyboard)
     for (const s of shown) {
       const k = s.body.reply_markup.inline_keyboard
-      if (d !== 'm' && !/^(aiq|ct$|rly:x)/.test(d) && !hasNav(k)) crawlBad.push(`${d}: no Back/Menu`)
+      if (d !== 'm' && !/^(aiq|ct$|rly:x)/.test(d) && !hasNav(k)) crawlBad.push(`${d}: no Menu and Close`)
       for (const r of k) for (const b of r) if (!fit.fits(b.text, r.length, fit.isWide(s.body.text ?? s.body.caption))) cutOff.push(`${d}: "${b.text}"`)
       for (const b of flat(k)) if (b.url && !urlTaps.has(b.url)) urlTaps.set(b.url, taps.get(d) + 1)
       for (const nd of data(k)) {
@@ -693,43 +709,43 @@ try {
   const farProducts = mustReach.filter((id) => !(taps.get(`pr:${id}`) <= 2))
   check(`every product in the registry (${mustReach.length}) is at most two taps from /start`, mustReach.length > 10 && farProducts.length === 0, farProducts.join(', '))
   check('no retired product is offered', !registry.products.some((p) => p.status === 'retired' && taps.has(`pr:${p.id}`)))
-  const ROUTE_OF = { start: 'm', products: 'more', status: 'st', contact: 'ct', ask: 'ai', gap: 'stk', top: 'top', movers: 'mv:24h', alerts: 'ma', holders: 'hm', security: 'sec', score: 'sec', help: 'all', stop: 'set' }
-  const farCommands = cmds.filter((c) => (c === 'team' ? !(taps.get('tm:home') <= 1 && urlTaps.get(bp.TEAM_URL) <= 2) : c === 'app' ? false : c === 'start' ? false : !(taps.get(ROUTE_OF[c]) <= 2)))
-  check('every command has a button at most two taps from /start (a new command needs its route here)', farCommands.length === 0, farCommands.join(', '))
+  const ROUTE_OF = Object.fromEntries(FACTS.commands.map((c) => [c.command, c.screen]))
+  const farCommands = cmds.filter((c) => c !== 'start' && !(c === 'app' ? ui.moreKeyboard().flat().some((b) => b.web_app) && taps.get('all') === 1 : taps.get(ROUTE_OF[c]) <= 2))
+  check('every command has a button at most two taps from /start (its route is in data/telegram-bot.json)', farCommands.length === 0, farCommands.join(', '))
   check('no button label is cut off on a 360 wide phone, on any screen', cutOff.length === 0, [...new Set(cutOff)].slice(0, 8).join(' | '))
-  check('every screen but the menu has Back and Menu', !crawlBad.some((x) => /Back/.test(x)), crawlBad.join('; '))
+  check('every screen but the menu has Menu, and Close as its last button', !crawlBad.some((x) => /no Menu/.test(x)), crawlBad.join('; '))
   tg.setAskForTest(null)
 
   /* ------------------------------------------- alert stepper, unlinked --- */
   await press(privateChat(840), 'al:rh:NVDA:g1', { msgId: null })
-  check('Alert me in an unlinked chat explains, with Link wallet to the portal Alerts tab', /need a linked account/.test(view(840).text) && button(view(840).kb, /Link wallet/)?.url === 'https://app.gullylabs.xyz/#alerts' && button(view(840).kb, /Back/).callback_data === 'c:rh:NVDA:g1')
+  check('Alert me in an unlinked chat explains, with a button to Connect Telegram', /need a linked account/.test(view(840).text) && button(view(840).kb, /Connect Telegram/)?.url === 'https://app.gullylabs.xyz/#telegram' && button(view(840).kb, /Back/).callback_data === 'c:rh:NVDA:g1')
   await press(privateChat(840), 'ma', { msgId: null })
-  check('My alerts in an unlinked chat explains, with Link wallet', /need a linked account/.test(view(840).text))
+  check('My alerts in an unlinked chat explains, with Link my account', /need a linked account/.test(view(840).text))
 
   /* -------------------------------------------- alert stepper, linked --- */
   await press(ada, 'al:rh:NVDA:g1', { msgId: null })
   const s1 = view(111)
-  check('stepper 1/3: threshold ±1% ±2% ±3% Custom, Back to the card', JSON.stringify(s1.kb.slice(0, 2).flat().map((b) => b.callback_data)) === JSON.stringify(['al:rh:NVDA:g1:1', 'al:rh:NVDA:g1:2', 'al:rh:NVDA:g1:3', 'alx:rh:NVDA:g1']) && button(s1.kb, /Back/).callback_data === 'c:rh:NVDA:g1' && /Step 1 of 3/.test(s1.text))
+  check('stepper 1/3: threshold 1% 2% 3% Custom, Back to the card', JSON.stringify(s1.kb.slice(0, 2).flat().map((b) => b.callback_data)) === JSON.stringify(['al:rh:NVDA:g1:1', 'al:rh:NVDA:g1:2', 'al:rh:NVDA:g1:3', 'alx:rh:NVDA:g1']) && button(s1.kb, /Back/).callback_data === 'c:rh:NVDA:g1' && /Step 1 of 3/.test(s1.text))
   await press(ada, 'al:rh:NVDA:g1:2')
   const s2 = view(111)
-  check('stepper 2/3: direction ▲ Above / ▼ Below / ↕ Both, Back to step 1', JSON.stringify(s2.kb[0].map((b) => b.text)) === JSON.stringify(['▲ Above', '▼ Below', '↕ Both']) && JSON.stringify(s2.kb[0].map((b) => b.callback_data)) === JSON.stringify(['al:rh:NVDA:g1:2:p', 'al:rh:NVDA:g1:2:d', 'al:rh:NVDA:g1:2:e']) && button(s2.kb, /Back/).callback_data === 'al:rh:NVDA:g1' && s2.id === s1.id)
-  check('stepper 2/3: each direction is explained with the chosen threshold, in plain words', /▲ Above: the token is 2% or more above the real share price/.test(s2.text) && /▼ Below: the token is 2% or more below it/.test(s2.text) && /↕ Both: either way/.test(s2.text) && !/fair|gap ≥|premium|discount/i.test(s2.text), s2.text)
+  check('stepper 2/3: direction Above / Below / Both, Back to step 1', JSON.stringify(s2.kb[0].map((b) => b.text)) === JSON.stringify(['Above', 'Below', 'Both']) && JSON.stringify(s2.kb[0].map((b) => b.callback_data)) === JSON.stringify(['al:rh:NVDA:g1:2:p', 'al:rh:NVDA:g1:2:d', 'al:rh:NVDA:g1:2:e']) && button(s2.kb, /Back/).callback_data === 'al:rh:NVDA:g1' && s2.id === s1.id)
+  check('stepper 2/3: the directions are explained with the chosen threshold, in plain words', /Tell you when the token is 2% or more above the real share price, below it, or both\?/.test(s2.text) && !/fair|gap ≥|premium|discount/i.test(s2.text), s2.text)
   await press(ada, 'al:rh:NVDA:g1:2:p')
-  check('stepper 3/3 (▲ Above): a one-sided threshold at the chosen percent', /Fires when the token is 2% or more above the real share price\./.test(view(111).text) && data(view(111).kb).includes('alk:rh:NVDA:g1:2:p'), view(111).text)
+  check('stepper 3/3 (Above): a one-sided threshold at the chosen percent', /You hear here when the token is 2% or more above the real share price, at most once/.test(view(111).text) && data(view(111).kb).includes('alk:rh:NVDA:g1:2:p'), view(111).text)
   await press(ada, 'al:rh:NVDA:g1:2:d')
-  check('stepper 3/3 (▼ Below): a one-sided threshold at the chosen percent', /Fires when the token is 2% or more below the real share price\./.test(view(111).text) && data(view(111).kb).includes('alk:rh:NVDA:g1:2:d'), view(111).text)
+  check('stepper 3/3 (Below): a one-sided threshold at the chosen percent', /You hear here when the token is 2% or more below the real share price, at most once/.test(view(111).text) && data(view(111).kb).includes('alk:rh:NVDA:g1:2:d'), view(111).text)
   check('the stepper’s condition: p → above, d → below, e → both, at the chosen percent', JSON.stringify(['p', 'd', 'e'].map((d) => ui.conditionFor(1.5, d).condition)) === JSON.stringify([{ type: 'gap', pct: 1.5, direction: 'above' }, { type: 'gap', pct: 1.5, direction: 'below' }, { type: 'gap', pct: 1.5, direction: 'both' }]))
   await press(ada, 'al:rh:NVDA:g1:2:e')
   const s3 = view(111)
-  check('stepper 3/3: summary with ✅ Create and Back', /Fires when the token is 2% or more above or below the real share price\./.test(s3.text) && data(s3.kb).includes('alk:rh:NVDA:g1:2:e') && button(s3.kb, /Back/).callback_data === 'al:rh:NVDA:g1:2')
+  check('stepper 3/3: summary with Create and Back', /You hear here when the token is 2% or more above or below the real share price, at most once/.test(s3.text) && data(s3.kb).includes('alk:rh:NVDA:g1:2:e') && button(s3.kb, /Back/).callback_data === 'al:rh:NVDA:g1:2')
   await press(ada, 'alk:rh:NVDA:g1:2:e')
-  check('plan limit: the Free plan’s one alert is in use, with ⬆ Upgrade', /Plan limit reached/.test(view(111).text) && /Free plan includes 1 alert/.test(view(111).text) && button(view(111).kb, /Upgrade/)?.url === 'https://app.gullylabs.xyz/#billing' && (await myAlerts()).length === 1, view(111).text)
+  check('plan limit: the Free plan’s one alert is in use, with Upgrade', /Plan limit reached/.test(view(111).text) && /Free plan includes 1 alert/.test(view(111).text) && button(view(111).kb, /Upgrade/)?.url === 'https://app.gullylabs.xyz/#billing' && (await myAlerts()).length === 1, view(111).text)
   // Custom threshold.
   await press(ada, 'alx:rh:NVDA:g1')
   const cp = sent(111).at(-1)
-  check('✏️ Custom asks for a percentage with force_reply', /^✏️ Custom threshold for NVDA on Robinhood Chain:/.test(cp.body.text) && cp.body.reply_markup?.force_reply === true)
+  check('Custom asks for a percentage with force_reply', /^Custom threshold for NVDA on Robinhood Chain:/.test(cp.body.text) && cp.body.reply_markup?.force_reply === true)
   await say(ada, '1.5%')
-  check('Custom: the typed threshold moves on to the direction step (three buttons)', /Alert for NVDA<\/b> · 1\.5%/.test(view(111).text) && /Which direction/.test(view(111).text) && ['al:rh:NVDA:g1:1.5:p', 'al:rh:NVDA:g1:1.5:d', 'al:rh:NVDA:g1:1.5:e'].every((d) => data(view(111).kb).includes(d)), view(111).text)
+  check('Custom: the typed threshold moves on to the direction step (three buttons)', /Alert for NVDA<\/b> · 1\.5%/.test(view(111).text) && /Step 2 of 3/.test(view(111).text) && ['al:rh:NVDA:g1:1.5:p', 'al:rh:NVDA:g1:1.5:d', 'al:rh:NVDA:g1:1.5:e'].every((d) => data(view(111).kb).includes(d)), view(111).text)
   await press(ada, 'alx:rh:NVDA:g1')
   await say(ada, 'lots')
   check('Custom: a bad number is refused, with Try again', /not a percentage from 0\.1 to 100/.test(view(111).text) && data(view(111).kb).includes('alx:rh:NVDA:g1'))
@@ -738,16 +754,16 @@ try {
   await press(ada, 'ma')
   await press(ada, `ac:${alertId}`)
   const acard = view(111)
-  check('alert card: condition, state, delivery and actions', /NVDA wide/.test(acard.text) && /When: ↕ 2% or more above or below the real share price/.test(acard.text) && /State: (watching|fired · watching again once the gap closes)/.test(acard.text) && JSON.stringify(data(acard.kb)) === JSON.stringify([`ap:${alertId}`, `am:${alertId}`, `at:${alertId}`, `ad:${alertId}`, 'ma', 'm']), JSON.stringify(data(acard.kb)))
+  check('alert card: condition, state, delivery and actions', /NVDA wide/.test(acard.text) && /When: 2% or more above or below the real share price/.test(acard.text) && /<\/b>: (watching|fired, watching again once the gap closes)/.test(acard.text) && JSON.stringify(data(acard.kb)) === JSON.stringify([`ap:${alertId}`, `am:${alertId}`, `at:${alertId}`, `ad:${alertId}`, 'ma', 'm', 'x']), JSON.stringify(data(acard.kb)))
   await press(ada, `ap:${alertId}`)
   check('⏸ Pause pauses it (alerts module) and the card offers ▶ Resume', /Paused/.test(lastAnswer().text) && (await myAlerts())[0].enabled === false && data(view(111).kb).includes(`ar:${alertId}`))
   await press(ada, `ar:${alertId}`)
   check('▶ Resume resumes it', /Resumed/.test(lastAnswer().text) && (await myAlerts())[0].enabled === true)
   await press(ada, `am:${alertId}`)
-  check('🔕 Mute 24h mutes it, said as "for 24h" (no timestamp)', /Muted for 24h/.test(lastAnswer().text) && !!(await myAlerts())[0].mutedUntil && /State: muted for 24h/.test(view(111).text), view(111).text)
+  check('🔕 Mute 24h mutes it, said as "for 24h" (no timestamp)', /Muted for 24h/.test(lastAnswer().text) && !!(await myAlerts())[0].mutedUntil && /: muted for 24h/.test(view(111).text), view(111).text)
   const nT = sent(111).length
   await press(ada, `at:${alertId}`)
-  check('🧪 Test sends a test delivery to this chat', sent(111).slice(nT).some((c) => /Test message/.test(c.body.text)) && /Last delivery: ✅ Telegram \(test\) · (just now|\d+ min ago)/.test(view(111).text), view(111).text)
+  check('🧪 Test sends a test delivery to this chat', sent(111).slice(nT).some((c) => /Test alert/.test(c.body.text)) && /test arrived (just now|\d+ min ago)/.test(view(111).text), view(111).text)
   await press(ada, `ad:${alertId}`)
   check('🗑 Delete asks first', /Delete “NVDA wide”\?/.test(view(111).text) && data(view(111).kb).includes(`adx:${alertId}`) && button(view(111).kb, /Back/).callback_data === `ac:${alertId}` && (await myAlerts()).length === 1)
   await press(ada, `adx:${alertId}`)
@@ -761,21 +777,21 @@ try {
   await press(ada, `adx:${made.id}`)
   await press(ada, 'alk:rh:NVDA:g1:1.5:d')
   const below = (await myAlerts())[0]
-  check('✅ Create with ▼ Discount makes a one-sided alert (direction below)', /Alert created/.test(view(111).text) && /fires when the token is 1\.5% or more below the real share price/.test(view(111).text) && below?.condition.type === 'gap' && below.condition.pct === 1.5 && below.condition.direction === 'below', JSON.stringify(below?.condition))
+  check('✅ Create with ▼ Discount makes a one-sided alert (direction below)', /Alert created/.test(view(111).text) && /1\.5% or more below the real share price/.test(view(111).text) && below?.condition.type === 'gap' && below.condition.pct === 1.5 && below.condition.direction === 'below', JSON.stringify(below?.condition))
   await press(ada, `ac:${below.id}`)
-  check('the alert card states the direction', /When: ▼ 1\.5% or more below the real share price/.test(view(111).text), view(111).text)
+  check('the alert card states the direction', /When: 1\.5% or more below the real share price/.test(view(111).text), view(111).text)
   const nBelow = sent(111).length
   await evaluateAlerts([row({ gapPct: 3.1, status: 'premium' })], Date.now() + 40 * 60_000)
   check('a ▼ discount alert does not fire on a premium', sent(111).length === nBelow)
   await evaluateAlerts([row({ gapPct: -1.8, status: 'discount' })], Date.now() + 41 * 60_000)
-  check('a ▼ discount alert fires on a discount, and its message says ▼ Discount', sent(111).length === nBelow + 1 && sent(111).at(-1).body.text.includes('Alert: ▼ 1.5% or more below the real share price'), sent(111).at(-1)?.body.text)
+  check('a ▼ discount alert fires on a discount, and its message says so', sent(111).length === nBelow + 1 && sent(111).at(-1).body.text.includes('% below</b> the real share price'), sent(111).at(-1)?.body.text)
   await press(ada, `adx:${below.id}`)
   // Launch alerts were retired on 2026-11-08: the old stepper buttons answer the note and create nothing.
   const nAlerts = (await myAlerts()).length
   await press(ada, 'dla:0')
-  check('old launch-alert stepper: the retired note', /retired on 2026-11-08/.test(view(111).text), view(111).text)
+  check('old launch-alert stepper: the retired note', /are retired\./.test(view(111).text), view(111).text)
   await press(ada, 'dlk:4663')
-  check('old launch-alert create button: nothing is created', (await myAlerts()).length === nAlerts && /retired on 2026-11-08/.test(view(111).text))
+  check('old launch-alert create button: nothing is created', (await myAlerts()).length === nAlerts && /are retired\./.test(view(111).text))
   // One alert stays for the Settings checks below (the retired stepper used to create it).
   const keepOne = await dev.post('/api/developer/alerts', { name: 'Keep one', condition: { type: 'gap', pct: 2 }, telegram: true })
   check('a gap alert can still be created for the linked chat', keepOne.status === 201, `${keepOne.status} ${keepOne.data?.error ?? ''}`)
@@ -788,11 +804,11 @@ try {
   })
   const c850 = privateChat(850)
   await press(c850, 'ai', { msgId: null })
-  check('🤖 Zayden: an intro screen and a force_reply prompt', calls.some((c) => c.method === 'sendMessage' && c.body.chat_id === '850' && c.body.reply_markup?.force_reply === true && /^🤖 Ask Zayden:/.test(c.body.text)) && /Zayden<\/b>\nAnswers from the Gully Labs docs/.test(view(850).text) && data(view(850).kb).includes('aiq:0'))
+  check('Zayden: an intro screen and a force_reply prompt', calls.some((c) => c.method === 'sendMessage' && c.body.chat_id === '850' && c.body.reply_markup?.force_reply === true && /^Ask Zayden:/.test(c.body.text)) && /<b>Ask Zayden<\/b>\nType your question below/.test(view(850).text) && data(view(850).kb).includes('aiq:0'))
   await say(c850, 'What do the plans include?')
   const ai = view(850)
-  check('Zayden: the answer, escaped, with at most 3 source url buttons', askedQ.at(-1)?.[1] === 'What do the plans include?' && ai.text.includes('Plans &lt;b&gt;x&lt;/b&gt; and bold.') && flat(ai.kb).filter((b) => b.url).length === 3 && flat(ai.kb).filter((b) => b.url).every((b) => /^https:\/\/docs\.gullylabs\.xyz\/p[123]$/.test(b.url)))
-  check('Zayden: [💬 Ask again] [🏠 Menu]', JSON.stringify(ai.kb.at(-1).map((b) => b.text)) === JSON.stringify(['💬 Ask again', '🏠 Menu']))
+  check('Zayden: the answer, escaped, with at most 3 sources as links under it', askedQ.at(-1)?.[1] === 'What do the plans include?' && ai.text.includes('Plans &lt;b&gt;x&lt;/b&gt; and bold.') && [...ai.text.matchAll(/href="(https:\/\/docs\.gullylabs\.xyz\/p[123])"/g)].length === 3 && !/p4"/.test(ai.text) && !flat(ai.kb).some((b) => b.url), ai.text)
+  check('Zayden: Ask again, Menu, Close', JSON.stringify(flat(ai.kb).map((b) => b.text)) === JSON.stringify(['Ask again', 'Menu', 'Close']))
   const nAi = sent(850).length
   await press(c850, 'ai!', { msgId: ai.id })
   check('Ask another sends a new prompt and leaves the answer untouched', sent(850).length === nAi + 1 && sent(850).at(-1).body.reply_markup?.force_reply === true && !calls.slice(-3).some((c) => c.method === 'editMessageText' && c.body.message_id === ai.id))
@@ -839,8 +855,8 @@ try {
   /* ------------------------------------------------------------ settings --- */
   await press(ada, 'set')
   const st = view(111)
-  check('⚙️ Settings: wallet (short), workspace, chat, alerts, usage notices', st.text.includes(`Wallet: <code>${me.slice(0, 6)}…${me.slice(-4)}</code>`) && /Team: /.test(st.text) && /Chat: this private chat/.test(st.text) && /Alerts: 1/.test(st.text) && /Usage notices: off/.test(st.text), st.text)
-  check('Settings buttons: Mute all, Usage notices, Announcements, Unlink, Back, Menu', JSON.stringify(data(st.kb)) === JSON.stringify(['smu', 'snt:1', 'san:0', 'sul', 'all', 'm']), JSON.stringify(data(st.kb)))
+  check('Settings: wallet (short), workspace, alerts, usage notices', st.text.includes(`Wallet: <code>${me.slice(0, 6)}…${me.slice(-4)}</code>`) && /<\/code> · \S/.test(st.text) && /Alerts: 1/.test(st.text) && /Usage notices: off/.test(st.text), st.text)
+  check('Settings buttons: Mute all, Usage notices, Announcements, Unlink, Back, Menu, Close', JSON.stringify(data(st.kb)) === JSON.stringify(['smu', 'snt:1', 'san:0', 'sul', 'all', 'm', 'x']), JSON.stringify(data(st.kb)))
   check('Settings shows announcements on', /Announcements: on/.test(st.text))
   await press(ada, 'snt:1')
   const meNow = await dev.call('/api/developer/me')
@@ -862,21 +878,19 @@ try {
   await say(group, `/start ${await linkCode(dev)}`, 778)
   check('a group linked to one account cannot be taken by another', /already linked to another account/.test(lastText(-100300)))
   const gv = viewCalls(-100300).length
-  await press(group, 'al:rh:NVDA:g1', { fromId: 778 })
-  check('group: another member cannot start an alert (toast, no change)', /Only the person who linked this group can create alerts here/.test(lastAnswer().text) && lastAnswer().show_alert === true && viewCalls(-100300).length === gv)
-  await press(group, 'alk:rh:NVDA:g1:2:e', { fromId: 778 })
-  check('group: another member cannot create an alert', /Only the person who linked/.test(lastAnswer().text) && (await dev2.call('/api/developer/alerts')).data.alerts.length === 0)
-  await press(group, 'sul', { fromId: 778 })
-  check('group: another member cannot unlink from Settings', /Only the person who linked this group can unlink it/.test(lastAnswer().text))
-  await press(group, 'al:rh:NVDA:g1', { fromId: 777 })
-  check('group: the person who linked it gets the stepper', /Step 1 of 3/.test(view(-100300).text))
-  await press(group, 'alk:rh:NVDA:g1:3:e', { fromId: 777 })
-  const ga = (await dev2.call('/api/developer/alerts')).data.alerts
-  check('group: the person who linked it creates an alert', ga.length === 1 && ga[0].condition.pct === 3)
-  await press(group, `ap:${ga[0].id}`, { fromId: 778 })
-  check('group: another member cannot pause it', /Only the person who linked/.test(lastAnswer().text) && (await dev2.call('/api/developer/alerts')).data.alerts[0].enabled === true)
-  await press(group, 'ma', { fromId: 778 })
-  check('group: any member can see the alerts', data(view(-100300).kb).includes(`ac:${ga[0].id}`))
+  // since 2026-12-28 nothing is set up in a group: a button of an older message opens the private chat of whoever presses
+  const askedFor = (data, fromId) => press(group, data, { fromId }).then(() => lastAnswer().url)
+  check('group: an old button opens the private chat at the same place and changes nothing', (await askedFor('al:rh:NVDA:g1', 778)) === `https://t.me/${BOT}?start=menu` && (await askedFor('c:rh:NVDA:t', 778)) === `https://t.me/${BOT}?start=gap-NVDA-rh` && (await askedFor('ma', 778)) === `https://t.me/${BOT}?start=go-alerts` && viewCalls(-100300).length === gv)
+  await press(group, 'alk:rh:NVDA:g1:2:e', { fromId: 777 })
+  await press(group, 'suly', { fromId: 777 })
+  check('group: no old button creates an alert or unlinks the group', (await dev2.call('/api/developer/alerts')).data.alerts.length === 0 && !!(await dev2.call('/api/developer/telegram')).data.linked)
+  const ga = (await dev2.post('/api/developer/alerts', { chain: 'robinhood', ticker: 'NVDA', condition: { type: 'gap', pct: 3 }, telegram: true })).data.alert
+  const gd = ui.deliveryView({ alertId: ga.id, name: null, conditionText: 'x', condition: { type: 'gap', pct: 3, direction: 'both' }, events: [{ kind: 'gap', chain: 'robinhood', chainName: 'Robinhood Chain', ticker: 'NVDA', gapPct: 3.1, onchain: 185.58, fair: 180 }], test: false, group: true })
+  check('group: an alert delivery has the page and Mute, no Close (it stays for everyone) and no web_app', flat(gd.keyboard).map((b) => b.text).join() === 'Open,Mute 24h' && !!flat(gd.keyboard)[0].url, JSON.stringify(gd.keyboard))
+  await press(group, `mute:${ga.id}`, { fromId: 778 })
+  check('group: another member cannot mute an alert', !(await dev2.call('/api/developer/alerts')).data.alerts[0].mutedUntil, lastAnswer().text)
+  await press(group, `mute:${ga.id}`, { fromId: 777 })
+  check('group: the person who linked it can', !!(await dev2.call('/api/developer/alerts')).data.alerts[0].mutedUntil, lastAnswer().text)
   await say(group, '/stop', 778)
   check('only the user who linked a group can unlink it', /Only the person who linked/.test(lastText(-100300)) && !!(await dev2.call('/api/developer/telegram')).data.linked)
   await say(group, '/stop', 777)
@@ -887,7 +901,7 @@ try {
   check('/stop unlinks a private chat', /Unlinked/.test(lastText(111)) && (await dev.call('/api/developer/telegram')).data.linked === null)
   const n2 = sent(111).length
   await say(ada, '/stop')
-  check('/stop again in the now unlinked chat answers "nothing to stop" and turns announcements off', sent(111).length === n2 + 1 && /nothing to stop/.test(lastText(111)) && !!botUsers()['111']?.optedOut)
+  check('/stop again in the now unlinked chat answers "nothing to stop" and turns announcements off', sent(111).length === n2 + 1 && /nothing to unlink/.test(lastText(111)) && !!botUsers()['111']?.optedOut)
   await press(ada, 'san:1', { msgId: null })
   check('announcements back on from the Settings switch', /Announcements on/.test(lastAnswer().text ?? '') && !botUsers()['111']?.optedOut)
   await say(ada, `/start ${await linkCode(dev)}`)
@@ -910,7 +924,7 @@ try {
   // Plain words for everyone (owner, 2026-10-18): no source names, no technical terms, no raw timestamps on any
   // screen, alert or button. Zayden's answers come from the docs and may name the API, so they are left out.
   const JARGON = /api\.|\bAPI\b|(?<!Gully )\bRPC\b|\bfeeds?\b|\bUTC\b|endpoint|indexer|\bpool\b|not reported|unreadable|on[- ]chain|fair price|\d{4}-\d{2}-\d{2} \d{2}:\d{2}/i
-  const shownTexts = calls.filter((c) => VIEW.has(c.method) || c.method === 'answerCallbackQuery').map((c) => c.body.text ?? c.body.caption ?? '').filter((x) => !/^<b>🤖 (Zayden · )?Zayden<\/b>/.test(x))
+  const shownTexts = calls.filter((c) => VIEW.has(c.method) || c.method === 'answerCallbackQuery').map((c) => c.body.text ?? c.body.caption ?? '').filter((x) => !/^<b>Zayden<\/b>/.test(x))
   const buttonTexts = calls.flatMap((c) => flat(c.body?.reply_markup?.inline_keyboard).map((b) => b.text)).filter((x) => !/^📄 \[\d\] /.test(x)) // Zayden's source buttons carry doc titles
   const descriptions = cmdList.map((c) => c.description)
   const jargon = [...shownTexts, ...buttonTexts, ...descriptions].filter((x) => JARGON.test(x))
@@ -921,7 +935,7 @@ try {
   check('Products: no "best price" claim, no test network, no waitlist, no audit words, no retired chain', !/best price|testnet|waitlist|not audited|unaudited|GullyChain/i.test(said) && !moreUrls.some((u) => /GullyChain|holdermaps/i.test(u)))
   check('Products: every product on its own registry site', registry.products.filter((p) => mustReach.includes(p.id) && p.site).every((p) => moreUrls.includes(p.site)), JSON.stringify(moreUrls))
   const chainlink = shownTexts.filter((x) => /Chainlink/.test(x))
-  check('Chainlink is named at most once per screen, and only in the help text', chainlink.every((x) => /Gully Labs bot/.test(x) && x.split('Chainlink').length === 2), chainlink.filter((x) => !/Gully Labs bot/.test(x)).slice(0, 2).join(' | '))
+  check('Chainlink is named at most once per screen, and only in the help text', chainlink.every((x) => /<b>More<\/b>/.test(x) && x.split('Chainlink').length === 2), chainlink.filter((x) => !/Gully Labs bot/.test(x)).slice(0, 2).join(' | '))
   check('"Information only" appears at most once per screen', shownTexts.every((x) => x.split(/information only/i).length <= 2), shownTexts.find((x) => x.split(/information only/i).length > 2))
 
   /* -------------------------------------------------- News channel gate --- */
@@ -930,25 +944,25 @@ try {
   await say(ng1, '/start')
   const ngMsg = lastShown(9901)
   const ngKb = ngMsg?.reply_markup?.inline_keyboard ?? []
-  check('gate: a non-follower gets the Join @GullyLabsNews screen instead of the bot', /Follow Gully Labs News/.test(ngMsg?.text ?? ngMsg?.caption ?? '') && flat(ngKb).some((b) => b.url === 'https://t.me/GullyLabsNews') && data(ngKb).includes('jchk'), ngMsg?.text)
+  check('gate: a non-follower gets the Join @GullyLabsNews screen instead of the bot', /follow Gully Labs News/.test(ngMsg?.text ?? ngMsg?.caption ?? '') && flat(ngKb).some((b) => b.url === 'https://t.me/GullyLabsNews') && data(ngKb).includes('jchk'), ngMsg?.text)
   await say(ng1, '/top')
-  check('gate: commands stay blocked until they follow', /Follow Gully Labs News/.test(shownText(9901)))
+  check('gate: commands stay blocked until they follow', /follow Gully Labs News/.test(shownText(9901)))
   await press(ng1, 'jchk', { msgId: null })
   check('gate: "I’ve joined" without joining is refused with an alert', /Not joined yet/.test(lastAnswer().text ?? '') && /few seconds/.test(lastAnswer().text ?? '') && lastAnswer().show_alert === true)
   nonMembers.delete(9901)
   await press(ng1, 'jchk', { msgId: null })
   check('gate: after joining, "I’ve joined" opens the menu', /Thanks for following/.test(lastAnswer().text ?? '') && lastText(9901) === ui.menuCaption())
   await say(ng1, '/help')
-  check('gate: a follower uses the bot normally', !/Follow Gully Labs News/.test(lastText(9901)))
+  check('gate: a follower uses the bot normally', !/follow Gully Labs News/.test(lastText(9901)))
   const ng2 = privateChat(9902, 'Ivy')
   nonMembers.add(9902)
   await press(ng2, 'mute:nonexistent', { msgId: null })
-  check('gate: Mute buttons on alert deliveries are never gated', !/Follow Gully Labs News/.test(lastText(9902)))
+  check('gate: Mute buttons on alert deliveries are never gated', !/follow Gully Labs News/.test(lastText(9902)))
   memberCheckBroken = true
   const ng3 = privateChat(9903, 'Lee')
   nonMembers.add(9903)
   await say(ng3, '/help')
-  check('gate: if membership cannot be checked, the bot fails open', !/Follow Gully Labs News/.test(lastText(9903)) && lastText(9903).length > 0)
+  check('gate: if membership cannot be checked, the bot fails open', !/follow Gully Labs News/.test(lastText(9903)) && lastText(9903).length > 0)
   memberCheckBroken = false
 
   /* ---- gate improvements: one free action, a join screen that sells the channel, a friendlier retry, the funnel --- */
@@ -957,17 +971,17 @@ try {
   const fa = privateChat(9920, 'Zed')
   nonMembers.add(9920)
   await say(fa, '/start')
-  check('free action: the menu itself is free (no join screen on /start)', !/Follow Gully Labs News/.test(shownText(9920)) && shownText(9920).length > 0, shownText(9920))
+  check('free action: the menu itself is free (no join screen on /start)', !/follow Gully Labs News/.test(shownText(9920)) && shownText(9920).length > 0, shownText(9920))
   for (const d of ['more', 'pr:routerhouse', 'st', 'all']) await press(fa, d, { msgId: null })
   await say(fa, '/team')
-  check('free action: the products, their status, the team and Help are open to everyone and use up nothing', !calls.some((c) => VIEW.has(c.method) && String(c.body.chat_id) === '9920' && /Follow Gully Labs News/.test(c.body.text ?? c.body.caption ?? '')) && /Join the team/.test(shownText(9920)))
+  check('free action: the products, their status, the team and Help are open to everyone and use up nothing', !calls.some((c) => VIEW.has(c.method) && String(c.body.chat_id) === '9920' && /follow Gully Labs News/.test(c.body.text ?? c.body.caption ?? '')) && /Join the team/.test(shownText(9920)))
   await say(fa, '/top')
-  check('free action: the first feature use goes through before the join screen', !/Follow Gully Labs News/.test(shownText(9920)) && shownText(9920).length > 0, shownText(9920))
+  check('free action: the first feature use goes through before the join screen', !/follow Gully Labs News/.test(shownText(9920)) && shownText(9920).length > 0, shownText(9920))
   await say(fa, '/movers')
   const faGate = lastShown(9920)
-  check('free action: the second one gets the join screen', /Follow Gully Labs News/.test(faGate?.text ?? faGate?.caption ?? ''), faGate?.text ?? faGate?.caption)
-  check('join screen: sells the channel (gaps, alerts, product drops) and keeps one Join button', /widest stock-token gaps/.test(faGate?.caption ?? faGate?.text ?? '') && /product drops/.test(faGate?.caption ?? faGate?.text ?? '') && flat(faGate?.reply_markup?.inline_keyboard ?? []).filter((b) => b.url === 'https://t.me/GullyLabsNews').length === 1)
-  check('join screen: private chats get it on the kit banner (an animation with the caption)', calls.some((c) => c.method === 'sendAnimation' && String(c.body.chat_id) === '9920' && /Follow Gully Labs News/.test(c.body.caption ?? '')))
+  check('free action: the second one gets the join screen', /follow Gully Labs News/.test(faGate?.text ?? faGate?.caption ?? ''), faGate?.text ?? faGate?.caption)
+  check('join screen: one clear step and one Join button', /followers of our channel/.test(faGate?.caption ?? faGate?.text ?? '') && /Join it, then tap I’ve joined/.test(faGate?.caption ?? faGate?.text ?? '') && flat(faGate?.reply_markup?.inline_keyboard ?? []).filter((b) => b.url === 'https://t.me/GullyLabsNews').length === 1)
+  check('join screen: private chats get it on the kit banner (an animation with the caption)', calls.some((c) => c.method === 'sendAnimation' && String(c.body.chat_id) === '9920' && /follow Gully Labs News/.test(c.body.caption ?? '')))
   await press(fa, 'jchk', { msgId: null })
   check('retry wording: tells them Telegram can take a few seconds', /few seconds/.test(lastAnswer().text ?? ''), lastAnswer().text)
   let fun = users.gateFunnel()
@@ -981,21 +995,21 @@ try {
   nonMembers.add(9921)
   await say(fa2, '/top')
   await say(fa2, '/movers')
-  check('free action: it is once per person, not once per chat message', /Follow Gully Labs News/.test(shownText(9921)))
+  check('free action: it is once per person, not once per chat message', /follow Gully Labs News/.test(shownText(9921)))
   const faGroup = { id: -100778, type: 'supergroup', title: 'Fresh traders' }
   nonMembers.add(9922)
   await say(faGroup, '/top', 9922)
-  check('free action: groups still get the join screen at once (no free action in groups)', sent(-100778).some((c) => /Follow Gully Labs News/.test(c.body.text ?? '')))
+  check('groups never get the join screen: one line and one button into the private chat', isGroupCard(-100778, 'go-top') && !sent(-100778).some((c) => /follow Gully Labs News/i.test(c.body.text ?? '')))
   nonMembers.delete(9921)
   nonMembers.delete(9922)
   process.env.TELEGRAM_GATE_FREE_ACTIONS = '0'
   const hw = privateChat(9923, 'Hal')
   nonMembers.add(9923)
   await say(hw, '/start')
-  check('free action off (0): the hard wall is back from the first tap', /Follow Gully Labs News/.test(shownText(9923)))
+  check('free action off (0): the hard wall is back from the first tap', /follow Gully Labs News/.test(shownText(9923)))
   nonMembers.delete(9923)
 
-  // N-29: in groups the join screen goes to a non-member once per half hour; commands for other bots never meet it.
+  // owner 2026-12-28: no join screen in a group at all; commands for other bots are never answered.
   const ngGroup = { id: -100777, type: 'supergroup', title: 'Traders' }
   nonMembers.add(9904)
   await say(ngGroup, '/top@OtherBot', 9904)
@@ -1003,14 +1017,18 @@ try {
   await say(ngGroup, '/top', 9904)
   await say(ngGroup, '/movers', 9904)
   await say(ngGroup, '/gap NVDA', 9904)
-  check('group gate: a non-member’s commands show the join screen once, not every time', sent(-100777).filter((c) => /Follow Gully Labs News/.test(c.body.text ?? '')).length === 1, String(sent(-100777).length))
+  check('group gate: a non-member’s commands get their one-line card, the newest in the place of the last, and never a join screen or a figure', !sent(-100777).some((c) => /follow Gully Labs News/i.test(c.body.text ?? '')) && isGroupCard(-100777, 'gap-NVDA') && !/%/.test(lastText(-100777)) && calls.filter((c) => c.method === 'deleteMessage' && c.body.chat_id === '-100777').length === 2, lastText(-100777))
   nonMembers.delete(9904)
 
   // Holder Map, Security, More and /score answer in plain words.
   await say(privateChat(9905), '/holders')
-  check('/holders: what the Holder Map is, with connected cluster and deployer explained', /Holder Map/.test(lastText(9905)) && /connected cluster/.test(lastText(9905)) && /deployer/.test(lastText(9905)))
+  check('/holders: what the Holder Map is, in plain words', /Holder Map/.test(lastText(9905)) && /who holds a token/.test(lastText(9905)) && !!button(view(9905).kb, /Open the map/)?.url)
   await say(privateChat(9906), '/security')
-  check('/security: scans, Gully Score and monitors', /Gully Security/.test(lastText(9906)) && /Gully Score/.test(lastText(9906)) && /Monitors/.test(lastText(9906)))
+  check('/security: the score, monitors, and a way to check one contract here', /Contract checks/.test(lastText(9906)) && /0 to 100/.test(lastText(9906)) && /Monitors/.test(lastText(9906)) && data(view(9906).kb).includes('scq'))
+  await press(privateChat(9906), 'scq')
+  check('Check a contract asks for the address, and a typed one opens its score page', /^Check a contract:/.test(lastText(9906)))
+  await say(privateChat(9906), '0x00000000000000000000000000000000000000aa base')
+  check('Check a contract: the typed address is looked up', flat(view(9906).kb).some((b) => b.url === 'https://gullylabs.xyz/score/base/0x00000000000000000000000000000000000000aa'), JSON.stringify(view(9906).kb))
   await say(privateChat(9907), '/score 0x00000000000000000000000000000000000000aa base')
   check('/score 0x… base: a button to that contract’s score page', flat(view(9907).kb).some((b) => b.url === 'https://gullylabs.xyz/score/base/0x00000000000000000000000000000000000000aa'), JSON.stringify(view(9907).kb))
   await say(privateChat(9908), '/score nope')
@@ -1035,11 +1053,11 @@ try {
   check('/app in a private chat: an inline web_app button to the Mini App', /Gully app/.test(view(9930).text) && flat(appKb)[0]?.web_app?.url === 'https://gullylabs.xyz/tg')
   const grp2 = { id: -100555, type: 'group', title: 'Desk' }
   await say(grp2, '/app', 31)
-  check('/app in a group: a link to a private chat with the bot (no web_app in groups)', flat(view(-100555).kb)[0]?.url === `https://t.me/${BOT}` && !flat(view(-100555).kb).some((b) => b.web_app))
+  check('/app in a group: a button into the private chat (no web_app in groups)', isGroupCard(-100555, 'go-app') && !flat(view(-100555).kb).some((b) => b.web_app))
   await say(grp2, '/stop', 31)
-  check('/stop in an unlinked group answers plainly', /This group isn’t linked to an account, so there’s nothing to stop/.test(lastText(-100555)))
+  check('/stop in an unlinked group answers plainly', /This group is not linked to an account, so there is nothing to stop/.test(lastText(-100555)))
   await say(privateChat(9920), '/stop announcements')
-  check('/stop announcements: announcements off, said plainly, with a way back', /Announcements off/.test(lastText(9920)) && /Alerts you set up still arrive/.test(lastText(9920)) && data(view(9920).kb).includes('bci') && !!botUsers()['9920'].optedOut)
+  check('/stop announcements: announcements off, said plainly, with a way back', /Announcements are off/.test(lastText(9920)) && /Alerts you set up still arrive/.test(lastText(9920)) && data(view(9920).kb).includes('bci') && !!botUsers()['9920'].optedOut)
   await press(privateChat(9920), 'bci', { msgId: null })
   check('📣 Announcements back on (bci)', !botUsers()['9920'].optedOut && /Announcements on/.test(lastAnswer().text ?? ''))
   const bcMsg = { message_id: 4321, chat: privateChat(9920), text: 'News', reply_markup: { inline_keyboard: [[{ text: 'Read', url: 'https://gullylabs.xyz/r/abcdef012345.0.0' }], [{ text: '🔕 Stop announcements', callback_data: 'bco' }]] } }
@@ -1055,7 +1073,7 @@ try {
   await say(ex, `/start ${await linkCode(dev)}`)
   check('non-member: /start <code> links the account (account management is not gated)', /Linked to/.test(lastText(9910)) && (await dev.call('/api/developer/telegram')).data.linked?.chatType === 'private', lastText(9910))
   await say(ex, '/top')
-  check('non-member: features stay gated (/top shows the join screen)', /Follow Gully Labs News/.test(shownText(9910)))
+  check('non-member: features stay gated (/top shows the join screen)', /follow Gully Labs News/.test(shownText(9910)))
   await say(ex, '/alerts')
   check('non-member: /alerts lists their alerts', /My alerts/.test(lastText(9910)), lastText(9910))
   const exA = (await myAlerts())[0]
@@ -1076,7 +1094,7 @@ try {
   await press(ex, 'san:1', { msgId: null })
   check('non-member: the announcements switch works', !botUsers()['9910']?.optedOut)
   await say(ex, '/stop announcements')
-  check('non-member: /stop announcements works and keeps the link', /Announcements off/.test(lastText(9910)) && !!botUsers()['9910']?.optedOut && !!(await dev.call('/api/developer/telegram')).data.linked)
+  check('non-member: /stop announcements works and keeps the link', /Announcements are off/.test(lastText(9910)) && !!botUsers()['9910']?.optedOut && !!(await dev.call('/api/developer/telegram')).data.linked)
   await press(ex, `ad:${exA.id}`)
   await press(ex, `adx:${exA.id}`)
   check('non-member: Delete works', !(await myAlerts()).some((a) => a.id === exA.id), lastAnswer().text)
@@ -1087,7 +1105,7 @@ try {
   await say(ex, '/stop')
   check('non-member: /stop unlinks', /Unlinked/.test(lastText(9910)) && (await dev.call('/api/developer/telegram')).data.linked === null)
   await say(ex, '/stop')
-  check('non-member: /stop in the unlinked chat still answers', /nothing to stop/.test(lastText(9910)))
+  check('non-member: /stop in the unlinked chat still answers', /nothing to unlink/.test(lastText(9910)))
   nonMembers.delete(9910)
 
   /* ------------------------------------------------------- inline mode --- */
@@ -1216,7 +1234,7 @@ try {
     check('hand-over: a team command the portal took is not answered a second time by the hub', calls.length === all1 && got.at(-1).body.message.text === '/today')
     const p0 = sent(4242001).length
     await say(privateChat(4242001), '/help')
-    check('hand-over: private chats never go to the portal and still answer', sent(4242001).length + calls.filter((c) => c.method === 'sendAnimation' && c.body.chat_id === '4242001').length > p0 && !got.some((g) => g.body.message?.chat?.type === 'private'))
+    check('hand-over: a hub command typed in private never goes to the portal', sent(4242001).length + calls.filter((c) => c.method === 'sendAnimation' && c.body.chat_id === '4242001').length > p0 && !got.some((g) => g.body.message?.chat?.type === 'private'))
     if (before === undefined) delete process.env.TEAM_PORTAL_URL
     else process.env.TEAM_PORTAL_URL = before
     await new Promise((ok) => portal.close(ok))

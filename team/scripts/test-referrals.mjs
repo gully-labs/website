@@ -10,6 +10,7 @@ import * as fixed from '../server/fixedpay.mjs'
 import * as pay from '../server/pay.mjs'
 import * as payrun from '../server/payrun.mjs'
 import * as refs from '../server/referrals.mjs'
+import * as applybot from '../server/applybot.mjs'
 import * as bot from '../server/tgbot.mjs'
 import { createApp } from '../server/app.mjs'
 import { all, one, openDb, run } from '../server/db.mjs'
@@ -264,19 +265,31 @@ test('a person sees stages only: nothing in their page belongs to the other pers
   code(() => refs.admin(w.db, now, w.ann), 'forbidden')
 })
 
-test('bot: a referral link opens the invite card for a stranger, with the link that counts; the team sees its own link only while the program is open', () => {
+test('bot: a referral link opens Apply in the chat and is remembered, the first one only; the team sees its own link only while the program is open', async () => {
+  // changed on purpose 2026-12-28: Apply is in the chat now, so the link is kept with the chat instead of a cookie
   const w = world()
   const u = (id, text) => ({ message: { text, chat: { id, type: 'private' }, from: { id, is_bot: false } } })
-  const got = bot.wants(w.db, u(77, `/start ref-${w.ann.ref_code}`))
-  assert.equal(got.route, `ref:${w.ann.ref_code}`)
-  const v = bot.screen(w.db, T0, null, got.route)
-  assert.equal(v.keyboard[0][0].url, `https://team.gullylabs.xyz/r/${w.ann.ref_code}/team`)
-  assert.equal(bot.screen(w.db, T0, null, 'ref:nobody1').keyboard[0][0].url, 'https://team.gullylabs.xyz/apply')
-  assert.ok(!v.text.includes('ann'), 'not who sent it')
+  const sent = []
+  const call = async (m, b) => (sent.push(b), { ok: true, status: 200, result: { message_id: sent.length } })
+  const open = async (id, code) => {
+    await bot.handle(w.db, T0, call, bot.wants(w.db, u(id, `/start ref-${code}`)), { base: 'https://team.gullylabs.xyz', env: {}, xl: { configured: true } })
+    return sent.at(-1).text
+  }
+  assert.equal(bot.wants(w.db, u(77, `/start ref-${w.ann.ref_code}`)).route, `ref:${w.ann.ref_code}`)
+  const text = await open(77, w.ann.ref_code)
+  assert.match(text, /A person on the team sent you the link/)
+  assert.ok(!text.includes('ann'), 'not who sent it')
+  assert.equal(applybot.refOf(w.db, T0, 77), w.ann.ref_code)
+  const other = one(w.db, "select ref_code r from members where ref_code != ? and status = 'active' and role != 'owner'", w.ann.ref_code)?.r
+  if (other) assert.equal((await open(77, other), applybot.refOf(w.db, T0, 77)), w.ann.ref_code, 'the first link stays')
+  assert.equal(applybot.refOf(w.db, T0 + 31 * D, 77), null, 'as long as the cookie: 30 days')
+  assert.doesNotMatch(await open(78, 'nobody1'), /sent you/)
+  assert.equal(applybot.refOf(w.db, T0, 78), null)
   assert.match(bot.screen(w.db, T0, w.ann, 'invite').text, /\$25.*14 days.*3 approved tasks/s)
   refs.saveTerms(w.db, T0, w.owner, { ref_teammate_usd: 0 })
   assert.match(bot.screen(w.db, T0, w.ann, 'invite').text, /not open/)
-  assert.equal(bot.screen(w.db, T0, null, got.route).keyboard[0][0].url, 'https://team.gullylabs.xyz/apply')
+  await open(79, w.ann.ref_code)
+  assert.equal(applybot.refOf(w.db, T0, 79), null, 'closed: nothing is kept')
 })
 
 test('HTTP: the first link opened is kept, the application carries it, and only the owner sets amounts or decides', async () => {

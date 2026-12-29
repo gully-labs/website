@@ -80,7 +80,7 @@ export const features: Feature[] = [
     facts: [
       "Pages live at /tracker/<chain>/<TICKER>; the chain keys are robinhood, bsc and solana.",
       "The gap chart shows 24 hours or 7 days from the tracker's five-minute snapshots, with drag-to-zoom.",
-      "The page links to the app's Alerts tab with the token preset, and copies an embeddable badge.",
+      "The page links to a new alert in the app with the token preset, and copies an embeddable badge.",
       "A value that could not be read shows a dash, never zero."
     ],
     url: "https://gullylabs.xyz/tracker",
@@ -598,9 +598,10 @@ export const features: Feature[] = [
     product: "Telegram bot",
     name: "@GullyLabsBot commands and alerts",
     status: "live",
-    summary: "A Telegram bot with every Gully Labs product and its status, the team page, help, stock token gaps, Holder Map, contract scans, Gully Score and Zayden, plus alert delivery.",
+    summary: "A Telegram bot with every Gully Labs product and what works now, joining the team in the chat, help, stock token gaps, Holder Map, contract scans, Gully Score and Zayden, plus alert delivery.",
     facts: [
-      "Private-chat commands: start, products, status, team, contact, ask, app, gap, top, movers, alerts, holders, security, score, help, stop. Groups get gap, top and help.",
+      "Private-chat commands: start, products, status, apply, gap, top, movers, alerts, ask, holders, security, score, app, contact, help, stop. Groups list menu, products, status, apply, gap and help, each answered with one line and one button into the private chat.",
+      "Join the team works in the chat: four steps, saved, with the answer in the same chat.",
       "Alerts can be paused, muted for 24 hours, tested or deleted from the chat.",
       "A chat is connected to a wallet account from the app dashboard."
     ],
@@ -608,6 +609,8 @@ export const features: Feature[] = [
     source: [
       "website:server/telegram.mjs",
       "website:server/telegram-ui.mjs",
+      "website:server/data/telegram-bot.json",
+      "website:team/server/applybot.mjs",
       "website:src/docs/pages/TelegramDocs.tsx"
     ]
   },

@@ -146,8 +146,10 @@ try {
   const cmdCalls = calls.filter((c) => c.method === 'setMyCommands')
   const scoped = (type) => cmdCalls.find((c) => (c.body.scope?.type ?? 'default') === type)?.body.commands?.map((x) => x.command) ?? null
   check('startup: setMyCommands for the default scope, private chats and groups', cmdCalls.length >= 3 && !!scoped('default') && !!scoped('all_private_chats') && !!scoped('all_group_chats'))
-  check('startup: private chats get the company first, then what the bot does: start, products, status, team, contact, ask, app, gap, top, movers, alerts, holders, security, score, help, stop (2026-12-26; no /launches since 2026-11-08)', JSON.stringify(scoped('all_private_chats')) === JSON.stringify(['start', 'products', 'status', 'team', 'contact', 'ask', 'app', 'gap', 'top', 'movers', 'alerts', 'holders', 'security', 'score', 'help', 'stop']))
-  check('startup: groups get gap, top, help only (no /launches since 2026-11-08)', JSON.stringify(scoped('all_group_chats')) === JSON.stringify(['gap', 'top', 'help']))
+  // owner 2026-12-28: both lists come from server/data/telegram-bot.json (scripts/test-bot-facts.mjs); /top is one tap deeper in a group
+  const FACTS = JSON.parse(fs.readFileSync(new URL('../server/data/telegram-bot.json', import.meta.url), 'utf8'))
+  check('startup: private chats get the whole list, products and status first (no /launches since 2026-11-08)', JSON.stringify(scoped('all_private_chats')) === JSON.stringify(FACTS.commands.map((c) => c.command)) && !scoped('all_private_chats').includes('launches'))
+  check('startup: groups get menu, products, status, apply, gap, help', JSON.stringify(scoped('all_group_chats')) === JSON.stringify(['menu', 'products', 'status', 'apply', 'gap', 'help']))
   check('startup: no scan command anywhere', !cmdCalls.some((c) => c.body.commands.some((x) => x.command === 'scan')))
   const menuAt = calls.findIndex((c) => c.method === 'setChatMenuButton')
   const lastCmdAt = calls.findLastIndex((c) => c.method === 'setMyCommands')
@@ -201,7 +203,7 @@ try {
   check('validate: the channel sanitizer and the 3-button limit apply', v1.data.text === '<b>Hi</b>' && v1.data.errors.some((e) => /At most 3/.test(e)))
   const ts = await A('/api/admin/broadcasts/test', { text: '<b>Test</b> news', buttons: [{ text: 'Open', url: 'https://gullylabs.xyz/tracker' }] })
   const tsb = sendsTo(ADMIN_CHAT).at(-1)?.body
-  check('send test to me: goes to TELEGRAM_ADMIN_CHAT_ID with the real link and 🔕 Stop announcements', ts.status === 200 && tsb?.text === '<b>Test</b> news' && tsb.reply_markup.inline_keyboard[0][0].url === 'https://gullylabs.xyz/tracker' && tsb.reply_markup.inline_keyboard.at(-1)[0].callback_data === 'bco', JSON.stringify(tsb))
+  check('send test to me: goes to TELEGRAM_ADMIN_CHAT_ID with the real link and Stop announcements', ts.status === 200 && tsb?.text === '<b>Test</b> news' && tsb.reply_markup.inline_keyboard[0][0].url === 'https://gullylabs.xyz/tracker' && tsb.reply_markup.inline_keyboard.at(-1)[0].callback_data === 'bco', JSON.stringify(tsb))
   check('send test: a linked chat can be picked', (await A('/api/admin/broadcasts/test', { text: 'x', chatId: '3001' })).status === 200 && sendsTo(3001).length >= 1)
   check('send test: an unlinked chat is refused', (await A('/api/admin/broadcasts/test', { text: 'x', chatId: '3030' })).status === 400 && sendsTo(3030).length === 0)
 
@@ -226,7 +228,7 @@ try {
   const m1 = withMarker(M1).filter((c) => !c.body.chat_id.startsWith('-'))
   check('banner: the file_id Telegram gave for the bot’s banner is reused, never one upload per recipient', calls.filter((c) => c.method === 'sendAnimation' && c.body.multipart).length === 1 && m1.filter((c) => c.method === 'sendAnimation' && c.body.animation === 'BANNER_FILE_B').length === 10, m1.map((c) => (c.body.multipart ? 'upload' : c.body.animation)).join())
   const kb1 = m1.find((c) => c.body.chat_id === '3001')?.body.reply_markup?.inline_keyboard
-  check('every broadcast ends with 🔕 Stop announcements, and its link is tracked through /r', kb1?.at(-1)?.[0]?.callback_data === 'bco' && /^https:\/\/gullylabs\.xyz\/r\/[0-9a-f]{12}\.0\.[0-9a-z]+$/.test(kb1[0][0].url), JSON.stringify(kb1))
+  check('every broadcast ends with Stop announcements, and its link is tracked through /r', kb1?.at(-1)?.[0]?.callback_data === 'bco' && /^https:\/\/gullylabs\.xyz\/r\/[0-9a-f]{12}\.0\.[0-9a-z]+$/.test(kb1[0][0].url), JSON.stringify(kb1))
   check('blocked: 403 and 400 "chat not found" mark the users blocked', !!botUsers()['3005'].blocked && !!botUsers()['3006'].blocked && !botUsers()['3007'].blocked)
   check('blocked: they leave the audience', (await aud(SEG('follows'))).count === 8)
   check('per-recipient status, chat ids masked', g1.recipients.length === 10 && g1.recipients.every((r) => /^••••\d{4}$/.test(r.chat)) && g1.recipients.some((r) => r.status === 'blocked') && !JSON.stringify(g1.recipients).includes('"3005"'))
@@ -258,7 +260,7 @@ try {
   check('link tracking: one open per recipient, every click counted', g1c.broadcast.opened === 1 && g1c.broadcast.clicks === 2 && g1c.recipients[idx].opened === true)
   check('link tracking: an unknown broadcast or button is 404 (never an open redirect)', (await fetch(`${BASE}/r/000000000000.0.0`, { redirect: 'manual' })).status === 404 && (await fetch(`${BASE}/r/${id1.slice(3)}.5.0`, { redirect: 'manual' })).status === 404 && (await fetch(`${BASE}/r/${id1.slice(3)}.0.0?to=https://evil.example`, { redirect: 'manual' })).headers.get('location') === 'https://gullylabs.xyz/tracker')
 
-  /* ------------------------------------------------ 🔕 Stop announcements tap --- */
+  /* ------------------------------------------------ Stop announcements tap --- */
   const msg3008 = m1.find((c) => c.body.chat_id === '3008')
   const msgId3008 = g1c.recipients.length && (await (async () => {
     const raw = JSON.parse(fs.readFileSync(path.join(tmp, 'broadcasts.json'), 'utf8'))
@@ -266,7 +268,7 @@ try {
   })())
   await update({ callback_query: { id: 'cq-opt', from: { id: 3008, is_bot: false, first_name: 'P' }, message: { message_id: msgId3008, chat: { id: 3008, type: 'private' }, text: 'x', reply_markup: msg3008.body.reply_markup }, data: 'bco' } })
   await new Promise((r) => setTimeout(r, 2_300)) // the opt-out count is saved a moment later
-  check('🔕 Stop announcements: the user is opted out', !!botUsers()['3008'].optedOut)
+  check('Stop announcements: the user is opted out', !!botUsers()['3008'].optedOut)
   check('🔕 counted on the broadcast it came from', (await getB(id1)).broadcast.optOuts === 1)
   check('🔕 opted-out users leave every audience', (await aud(SEG('follows'))).count === 7 && (await aud(SEG('all'))).count === 57)
 
@@ -360,8 +362,8 @@ try {
   await bc.tickBroadcasts()
   const teaser = (await A('/api/admin/broadcasts')).data.broadcasts.find((x) => x.id === okp.data.post.dmBroadcastId)
   const tMsg = withMarker('New in the channel').find((c) => c.body.chat_id === '3001')?.body
-  check('post and DM: a "📣 New in the channel →" teaser DM went to everyone with announcements on', teaser?.kind === 'teaser' && teaser.status === 'sent' && teaser.counts.sent === allNow2.count && /Launch of the week/.test(tMsg?.text ?? ''))
-  check('post and DM: the teaser links to the channel post (tracked) and ends with 🔕 Stop announcements', teaser.buttons[0].url === `https://t.me/${CHANNEL.slice(1)}/${okp.data.post.messageId}` && /\/r\//.test(tMsg.reply_markup.inline_keyboard[0][0].url) && tMsg.reply_markup.inline_keyboard.at(-1)[0].callback_data === 'bco')
+  check('post and DM: a "New in the channel" teaser DM went to everyone with announcements on', teaser?.kind === 'teaser' && teaser.status === 'sent' && teaser.counts.sent === allNow2.count && /Launch of the week/.test(tMsg?.text ?? ''))
+  check('post and DM: the teaser links to the channel post (tracked) and ends with Stop announcements', teaser.buttons[0].url === `https://t.me/${CHANNEL.slice(1)}/${okp.data.post.messageId}` && /\/r\//.test(tMsg.reply_markup.inline_keyboard[0][0].url) && tMsg.reply_markup.inline_keyboard.at(-1)[0].callback_data === 'bco')
   const noUrgent = await A('/api/admin/channel/posts', { text: 'Another post', action: 'post', dm: { confirm: allNow2.count } })
   check('post and DM: the once-a-day rule applies unless urgent (429, not posted)', noUrgent.status === 429)
   check('post without DM still posts normally', (await A('/api/admin/channel/posts', { text: 'Plain post', action: 'post' })).status === 201)
@@ -375,8 +377,8 @@ try {
   /* ---------------------------------------------------------------- sweeps --- */
   const userSends = calls.filter((c) => SENDS.has(c.method) && /^\d+$/.test(String(c.body.chat_id)))
   const broadcastTexts = userSends.filter((c) => /MARK-|New in the channel/.test(textOf(c)))
-  check('every broadcast message carries 🔕 Stop announcements', broadcastTexts.length > 100 && broadcastTexts.every((c) => c.body.reply_markup.inline_keyboard.at(-1)[0].callback_data === 'bco'))
-  check('plain words: the teaser and the opt-out button', !JARGON.test(tMsg.text) && !JARGON.test('🔕 Stop announcements'))
+  check('every broadcast message carries Stop announcements', broadcastTexts.length > 100 && broadcastTexts.every((c) => c.body.reply_markup.inline_keyboard.at(-1)[0].callback_data === 'bco'))
+  check('plain words: the teaser and the opt-out button', !JARGON.test(tMsg.text) && !JARGON.test('Stop announcements'))
   check('callback data within 64 bytes', userSends.every((c) => (c.body.reply_markup?.inline_keyboard ?? []).flat().every((b) => !b.callback_data || Buffer.byteLength(b.callback_data) <= 64)))
   check('no broadcast ever went to a group or the channel', !calls.some((c) => SENDS.has(c.method) && /MARK-/.test(textOf(c)) && (String(c.body.chat_id).startsWith('-') || String(c.body.chat_id).startsWith('@'))))
   check('stored atomically (no leftover .tmp), token not stored', fs.existsSync(path.join(tmp, 'broadcasts.json')) && !fs.existsSync(path.join(tmp, 'broadcasts.json.tmp')) && !fs.readFileSync(path.join(tmp, 'broadcasts.json'), 'utf8').includes(TOKEN.split(':')[1]))

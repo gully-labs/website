@@ -75,7 +75,7 @@ export function StockPagesDocs() {
               <strong className="text-ink">Contracts</strong>: the token, its fair-price feed (or the fair-price source) and its pool, each with a copy button and an explorer link (Blockscout, BscScan, Etherscan or Solscan, by chain).
             </li>
             <li>
-              <strong className="text-ink">Follow</strong>: “Alert me when the gap moves” opens the app’s Alerts tab with this token ready in the new-alert dialog, a button that copies a live badge for your site, and the same token on other chains.
+              <strong className="text-ink">Follow</strong>: “Alert me when the gap moves” opens a new alert in the app (Settings, Telegram) with this token filled in, a button that copies a live badge for your site, and the same token on other chains.
             </li>
           </List>
         </Details>
