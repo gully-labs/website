@@ -62,7 +62,9 @@ async function applied(o) { const h = make(o); await added(h); await h.g.setup({
 const kb = (p) => (typeof p.reply_markup === 'string' ? JSON.parse(p.reply_markup) : p.reply_markup)?.inline_keyboard ?? [];
 let msgId = 500; const msg = (text, o = {}) => ({ message: { message_id: (msgId += 1), chat: { id: GROUP, type: 'supergroup' }, from: { id: 5000, first_name: 'Ana' }, ...(text != null ? { text } : {}), ...o } });
 const ask = (h, id, extra = {}) => h.g.onUpdate({ chat_join_request: { chat: { id: GROUP }, from: { id, first_name: 'Ana' }, user_chat_id: id, ...extra } });
-const check = (h) => { const m = h.api.calls.filter((c) => /sendMessage|editMessageText/.test(c.method) && /Tap the/.test(c.params.text)).at(-1).params; const want = /Tap the (\S+) below/.exec(m.text)[1]; const all = kb(m).flat(); return { text: m.text, right: all.find((b) => b.text === want).callback_data, wrong: all.find((b) => b.text !== want).callback_data, all }; };
+/** the words of a message, under its video or alone */
+const said = (p) => p.text ?? p.caption ?? (typeof p.media === 'string' ? JSON.parse(p.media) : p.media)?.caption ?? '';
+const check = (h) => { const m = { ...h.api.calls.filter((c) => /^(send|edit)/.test(c.method) && /Tap the/.test(said(c.params))).at(-1).params }; m.text = said(m); const want = /Tap the (\S+) below/.exec(m.text)[1]; const all = kb(m).flat(); return { text: m.text, right: all.find((b) => b.text === want).callback_data, wrong: all.find((b) => b.text !== want).callback_data, all }; };
 const press = (h, id, data, o = {}) => h.g.callback({ id: `q${id}`, data, from: { id }, message: { message_id: 3, chat: { id, type: 'private' }, ...o } });
 async function joined(h, id = 5000) { await ask(h, id); const c = check(h); h.tick(2000); await press(h, id, c.right); h.api.calls.length = 0; }
 
@@ -113,9 +115,9 @@ test('members may not change info, invite, add bots or pin; what the owner lets 
 
 // ---- the cards
 const cards = () => [Card.welcome(), Card.hello(), Card.products(), Card.help(), ...Card.PRODUCTS.flatMap((p) => [Card.productCard(p), Card.help(p)])];
-test('the welcome: a banner, three lines, six buttons in rows of two; the description fits and says what we never do', () => {
-  const w = Card.welcome(); assert.equal(w.text.split('\n').length, 3); assert.deepEqual(w.buttons.map((r) => r.length), [2, 2, 2]);
-  assert.deepEqual(w.buttons.flat().map((b) => b.text.replace(/^\S+ /u, '')), ['Products', 'News', 'Website', 'Discord', 'X', 'Help']);
+test('the welcome: its video, short lines, one main button; the description fits and says what we never do', () => {
+  const w = Card.welcome(); assert.equal(w.banner, 's-welcome'); assert.equal(w.text.split('\n').filter(Boolean).length, 4); assert.deepEqual(w.buttons.map((r) => r.length), [1, 2, 2]); assert.equal(w.buttons.flat().filter((b) => b.style === 'primary').length, 1);
+  assert.deepEqual(w.buttons.flat().map((b) => b.text.replace(/^\S+ /u, '')), ['Find my product', 'Rules', 'Help', 'News', 'Website']);
   assert.match(w.text, /We never message you first and never ask for your keys\.$/); assert.ok(Card.DESCRIPTION.length <= 255); assert.match(Card.DESCRIPTION, /News: @GullyLabsNews\nSite: gullylabs\.xyz/); assert.match(Card.DESCRIPTION, /never ask for your keys\.$/);
 });
 test('every card: official banner, only our own links, fits a small phone, a Report button, no wording of one product where it speaks for all', () => {
@@ -136,8 +138,8 @@ test('products: every one opens, Coming Soon ones say so, Morion has no app butt
 });
 
 const tap = (h, data, o = {}) => h.g.callback({ id: 'cb1', data, from: { id: 5000 }, message: { message_id: 101, chat: { id: GROUP, type: 'supergroup' }, ...o } });
-test('Products in the chat: only the person who tapped sees it; a tap inside that message edits it; the picture is sent once and then reused', async () => {
-  const h = await applied(); await tap(h, 'gl:p'); const a = h.api.named('sendAnimation')[0].params; assert.deepEqual(a.ephemeral_message_parameters, { callback_query_id: 'cb1' }); assert.equal(a.animation, 'F-gully-labs.mp4', 'known from the welcome'); assert.equal(h.api.named('answerCallbackQuery').length, 1);
+test('Products in the chat: the video goes up once; only the person who tapped sees it; a tap inside that message edits it; the picture is sent once and then reused', async () => {
+  const h = await applied(); await tap(h, 'gl:p'); const a = h.api.named('sendAnimation')[0].params; assert.deepEqual(a.ephemeral_message_parameters, { callback_query_id: 'cb1' }); assert.equal(a.animation, 'file:s-products.mp4'); await tap(h, 'gl:p'); assert.equal(h.api.named('sendAnimation')[1].params.animation, 'F-s-products.mp4', 'uploaded once'); h.api.calls.splice(-2); assert.equal(h.api.named('answerCallbackQuery').length, 1);
   await tap(h, 'gl:p:tendra', { message_id: 0, ephemeral_message_id: 9 }); const e = h.api.named('editEphemeralMessageMedia')[0].params; assert.equal(e.receiver_user_id, 5000); assert.equal(e.ephemeral_message_id, 9); assert.match(e.media.caption, /<b>Tendra<\/b>/); assert.equal(e.media.media, 'attach://banner'); assert.equal(e.banner, 'file:tendra.mp4');
   assert.equal(h.api.calls.filter((c) => /^send/.test(c.method) && !c.params.ephemeral_message_parameters).length, 0, 'nothing public');
 });
@@ -149,7 +151,7 @@ test('when Telegram refuses a private answer, the button opens the bot on the sa
 test('commands: /products, /help and /help <product> answer in private; without that, one ordinary message at a time; RouterHouse\'s commands are silent here', async () => {
   const h = await applied(); const m = (o) => ({ message_id: 0, ephemeral_message_id: 33, chat: { id: GROUP }, from: { id: 5000 }, ...o });
   await h.g.command('help', m(), 'tendra'); const a = h.api.calls.at(-1).params; assert.match(a.caption, /Help with Tendra/); assert.deepEqual(a.ephemeral_message_parameters, { receiver_user_id: 5000 }); assert.deepEqual(a.reply_parameters, { ephemeral_message_id: 33 });
-  await h.g.command('products', m(), ''); assert.match(h.api.calls.at(-1).params.caption, /Our products/);
+  await h.g.command('products', m(), ''); assert.match(h.api.calls.at(-1).params.caption, /What do you want to do/);
   h.api.calls.length = 0; for (const c of ['quote', 'chains', 'venues', 'status', 'buy', 'setup']) assert.equal(await h.g.command(c, m(), ''), null, c); assert.equal(h.api.calls.length, 0);
   h.api.fail.sendAnimation = (p) => (p.ephemeral_message_parameters ? 'Bad Request' : null); await h.g.command('help', m(), ''); await h.g.command('help', m(), 'cairn');
   const pub = h.api.named('sendAnimation').filter((c) => !c.params.ephemeral_message_parameters); assert.equal(pub.length, 2); assert.ok(pub.every((c) => c.params.disable_notification)); assert.equal(h.api.named('deleteMessage').length, 1, 'the one before is taken away');
@@ -158,16 +160,16 @@ test('commands: /products, /help and /help <product> answer in private; without 
 
 // ---- the join check
 test('join check: says it never asks for a wallet, a code, a download or a command; the right picture lets in with 24 h of text only', async () => {
-  const h = await applied(); await ask(h, 5000); const c = check(h); const dm = h.api.named('sendMessage')[0].params; assert.equal(dm.chat_id, 5000); assert.match(c.text, /never asks for a wallet, a login code, a download or a command to run/); assert.match(c.text, /Join the Gully Labs chat/); assert.equal(c.all.length, 6); assert.ok(c.all.every((b) => !b.url && !b.web_app), 'no link and no page in the check');
+  const h = await applied(); await ask(h, 5000); const c = check(h); const dm = h.api.named('sendAnimation')[0].params; assert.equal(dm.chat_id, 5000); assert.match(c.text, /No wallet, no login code, no download\. If something asks for one, it is not us\./); assert.match(c.text, /One tap and you’re in/); assert.equal(c.all.length, 6); assert.ok(c.all.every((b) => !b.url && !b.web_app), 'no link and no page in the check');
   h.tick(2000); await press(h, 5000, c.wrong); assert.equal(h.api.named('approveChatJoinRequest').length, 0); assert.match(check(h).text, /That was not it/);
   h.tick(2000); await press(h, 5000, check(h).right); assert.equal(h.api.named('approveChatJoinRequest')[0].params.user_id, 5000);
   const r = h.api.named('restrictChatMember')[0].params; assert.deepEqual(r.permissions, NEWBIE_PERMS); assert.equal(r.until_date, Math.floor((h.now() + NEW_MEMBER_MS) / 1000));
-  const inn = h.api.named('sendMessage').at(-1).params; assert.match(inn.text, /You are in/); assert.equal(kb(inn)[0][0].url, 'https://t.me/GullyLabsChat');
+  const inn = h.api.named('sendAnimation').at(-1).params; assert.match(said(inn), /You’re in/); assert.equal(kb(inn)[0][0].url, 'https://t.me/GullyLabsChat');
   await press(h, 5000, 'jg:0'); assert.equal(h.api.named('approveChatJoinRequest').length, 1, 'a second press does nothing');
   assert.doesNotMatch(JSON.stringify(h.state.tgGroup), /Ana/, 'no name is kept');
 });
 test('the button of an older message shows the check instead of letting in; somebody else\'s tap lets nobody in; three wrong taps end it', async () => {
-  const h = await applied(); await ask(h, 8100); h.tick(2000); await press(h, 8100, 'jg:ok'); assert.equal(h.api.named('approveChatJoinRequest').length, 0); assert.equal(h.api.named('editMessageText').length, 1);
+  const h = await applied(); await ask(h, 8100); h.tick(2000); await press(h, 8100, 'jg:ok'); assert.equal(h.api.named('approveChatJoinRequest').length, 0); assert.equal(h.api.named('editMessageMedia').length, 1);
   await press(h, 9999, check(h).right); assert.match(h.api.named('answerCallbackQuery').at(-1).params.text, /no open request/);
   for (let i = 0; i < 3; i += 1) { h.tick(1000); await press(h, 8100, check(h).wrong); } assert.equal(h.api.named('declineChatJoinRequest')[0].params.user_id, 8100); assert.equal(h.api.named('approveChatJoinRequest').length, 0);
 });
@@ -180,12 +182,12 @@ test('doubtful (new account, spam bio, a tap faster than a person, the owner\'s 
 });
 test('no check: one reminder after 10 minutes, declined after 24 hours with the way back; a DM that cannot be sent stops nothing', async () => {
   const h = await applied(); await ask(h, 8200); h.api.calls.length = 0; h.tick(REMIND_MS + 1000); await h.g.sweep(); h.tick(60_000); await h.g.sweep();
-  const rem = h.api.named('sendMessage'); assert.equal(rem.length, 1); assert.match(rem[0].params.text, /still open/); h.api.fail.sendMessage = 'Forbidden: bot was blocked'; h.tick(JOIN_TTL_MS); await h.g.sweep();
+  const rem = h.api.named('sendAnimation'); assert.equal(rem.length, 1); assert.match(said(rem[0].params), /still open/); h.api.fail.sendMessage = h.api.fail.sendAnimation = 'Forbidden: bot was blocked'; h.tick(JOIN_TTL_MS); await h.g.sweep();
   assert.equal(h.api.named('declineChatJoinRequest').length, 1); assert.equal(kb(h.api.named('sendMessage').at(-1).params)[0][0].url, JOIN_START_URL); assert.equal(JOIN_START_URL, 'https://t.me/GullyLabsBot?start=join');
 });
 test('verify first (/start join): the right picture gives a single-use link for an hour; a banned account gets none', async () => {
   const h = await applied(); await h.g.startDirect(8400, 8400); const c = check(h); h.tick(1000); await press(h, 8400, c.right);
-  const inv = h.api.named('createChatInviteLink')[0].params; assert.equal(inv.member_limit, 1); assert.ok(inv.expire_date - h.now() / 1000 <= 3600); assert.match(kb(h.api.named('sendMessage').at(-1).params)[0][0].url, /^https:\/\/t\.me\/\+/); assert.equal(h.api.named('approveChatJoinRequest').length, 0);
+  const inv = h.api.named('createChatInviteLink')[0].params; assert.equal(inv.member_limit, 1); assert.ok(inv.expire_date - h.now() / 1000 <= 3600); assert.match(kb(h.api.named('sendAnimation').at(-1).params)[0][0].url, /^https:\/\/t\.me\/\+/); assert.equal(h.api.named('approveChatJoinRequest').length, 0);
   await h.g.onUpdate({ chat_member: { chat: { id: GROUP }, old_chat_member: { status: 'left' }, new_chat_member: { status: 'member', user: { id: 8400 } } } }); assert.equal(h.api.named('restrictChatMember').at(-1).params.user_id, 8400);
   await ask(h, 5005, { from: { id: 5005, first_name: 'Gully Labs Admin' } }); await h.g.startDirect(5005, 5005); assert.match(h.api.named('sendMessage').at(-1).params.text, /cannot join/);
 });
@@ -195,7 +197,7 @@ test('the check page of app.routerhouse.xyz is not this bot\'s: whatever it send
 
 test('hello to new members: short, no name, silent, one at a time, not more than one in 10 minutes, gone after an hour', async () => {
   const h = await applied(); const come = (id) => h.g.onUpdate({ chat_member: { chat: { id: GROUP }, old_chat_member: { status: 'left' }, new_chat_member: { status: 'member', user: { id, first_name: 'Zed' } } } });
-  await come(6001); await come(6002); await come(6003); const sent = () => h.api.named('sendMessage').filter((c) => c.params.chat_id === GROUP); assert.equal(sent().length, 1); assert.equal(sent()[0].params.disable_notification, true); assert.doesNotMatch(sent()[0].params.text, /Zed/);
+  await come(6001); await come(6002); await come(6003); const sent = () => h.api.named('sendAnimation').filter((c) => c.params.chat_id === GROUP); assert.equal(sent().length, 1); assert.equal(sent()[0].params.disable_notification, true); assert.doesNotMatch(said(sent()[0].params), /Zed/);
   h.tick(HELLO_GAP_MS + 1); await come(6004); assert.equal(sent().length, 2); assert.equal(h.api.named('deleteMessage').length, 1, 'the one before is deleted'); h.tick(HELLO_TTL_MS + 1); await h.g.sweep(); assert.equal(h.api.named('deleteMessage').length, 2);
   await h.g.onUpdate(msg(null, { new_chat_members: [{ id: 6004 }] })); await h.g.onUpdate(msg(null, { pinned_message: { message_id: 1 } })); assert.equal(h.api.named('deleteMessage').length, 4, 'Telegram\'s own lines are tidied');
 });
