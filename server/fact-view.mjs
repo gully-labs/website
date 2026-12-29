@@ -15,9 +15,18 @@ function line(a, x) {
   const d = a.map((v, i) => `${i ? 'L' : 'M'}${(i * step).toFixed(1)} ${(21 - ((v - lo) / (hi - lo || 1)) * 18).toFixed(1)}`).join('')
   return `<svg viewBox="0 0 200 24" preserveAspectRatio="none" role="img" aria-label="${x.unit === 'usd' ? 'Volume per day, 30 days' : `Answer time, last 30 minutes: ${lo} to ${hi} ms`}"><path pathLength="1" d="${d}"/></svg>`
 }
+/* A row holds eight marks or 38 letters on the narrowest card. More ends in "+3", with every name in the tip. */
+const more = (n, names) => `<span class="w" title="${esc(names.join(', '))}">+${n}</span>`
+const marks = (d) => (d.length <= 8 ? d.map(mk).join('') : d.slice(0, 7).map(mk).join('') + more(d.length - 7, d.map((x) => x.n)))
+function words(d) {
+  let n = d.length
+  const text = () => d.slice(0, n).join(', ') + (n < d.length ? `, +${d.length - n}` : '')
+  while (n > 1 && text().length > 38) n--
+  return `<span class="w"${n < d.length ? ` title="${esc(d.join(', '))}"` : ''}>${esc(text())}</span>`
+}
 const VIZ = {
-  marks: (d) => d.map(mk).join(''),
-  words: (d) => `<span class="w">${esc(d.join(', '))}</span>`,
+  marks,
+  words,
   pips: (n) => many(n, 'pip'),
   feeds: (d) => many(d.length, 'fd', (i) => (d[i].ok ? '' : ' no')),
   split: (n) => `<span class="bar"><i style="width:${Number(n)}%"></i></span>`,

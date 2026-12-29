@@ -121,6 +121,16 @@ test('Live across chains counts every product that names its chains, and says wh
   assert.match(visible(page(board(f))), /Not counted: Gully Security, Swoop Ads\./)
 })
 
+test('a row that outgrows its card ends in +N and keeps every name in its tip', () => {
+  const row = (viz, data) => factRow({ facts: [{ v: String(data.length), l: 'x', viz, data }] })
+  const ways = ['Google', 'Apple', 'X', 'Facebook', 'Telegram', 'Email', 'Wallet', 'Solana', 'Passkey']
+  assert.match(row('words', ways), /title="Google, Apple, X, Facebook, Telegram, Email, Wallet, Solana, Passkey">Google, Apple, X, Facebook, \+5</)
+  assert.match(row('words', ['Google', 'Email', 'Wallet', 'Solana', 'Passkey']), /<span class="w">Google, Email, Wallet, Solana, Passkey</)
+  const marks = (n) => row('marks', Array.from({ length: n }, (_, i) => ({ n: `M${i}`, src: '/x.svg' })))
+  assert.deepEqual([8, 9, 12].map((n) => (marks(n).match(/<img/g) ?? []).length), [8, 7, 7])
+  assert.match(marks(12), /\+5</)
+})
+
 test('a dead, old or changed source: "Not read", never "live"', () => {
   const NEED = { routerhouse: ['rhChains', 'rhVenues'], gullycore: ['core', 'coreChains'], peddles: ['peddlesChains'], gullypay: ['tendraPage'], oriden: ['oridenMethods'], zayden: ['zaydenPricing'], morion: ['morionBlock'], morionsafe: ['safeChains'], gullyrpc: ['rpc'], cairn: ['cairn'], gullysecurity: ['security'], kre8: ['kre8App'], swoop: ['swoopPricing'] }
   for (const [id, keys] of Object.entries(NEED)) for (const k of keys) for (const dead of [{ __error: 'timeout' }, { __status: 502, __body: null }, undefined, {}, { data: null, chains: null }]) {

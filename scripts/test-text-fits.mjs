@@ -10,6 +10,13 @@ import fs from 'node:fs'
 import { launch } from './design/launch.mjs'
 import { startNavHarness } from './design/nav-harness.mjs'
 import { WIDTHS, textFits } from './design/text-fits.mjs'
+import { factRow } from '../server/fact-view.mjs'
+
+const LONGEST = {
+  oriden: factRow({ facts: [{ v: '9', l: 'ways to sign in', viz: 'words', data: ['Google', 'Apple', 'X', 'Facebook', 'Telegram', 'Email', 'Wallet', 'Solana', 'Passkey'] }] }),
+  routerhouse: factRow({ facts: [{ v: '12', l: 'exchanges connected', viz: 'marks', data: Array.from({ length: 12 }, () => ({ n: 'Uniswap', src: '/venues/routed/uniswap.svg' })) }, { v: '12', l: 'chains' }] }),
+  gullycore: factRow({ facts: [{ v: '$999.99M', l: 'volume, 30 d', viz: 'line', data: [1, 3, 2, 5], unit: 'usd' }, { v: '12', l: 'exchanges connected' }] }),
+}
 
 test('every text fits at nine window sizes, dark and light', async (t) => {
   let browser
@@ -20,8 +27,8 @@ test('every text fits at nine window sizes, dark and light', async (t) => {
       const page = await browser.newPage({ reducedMotion: 'reduce' })
       await page.addInitScript((m) => localStorage.setItem('gl-theme', m), theme)
       await page.goto(h.base + p, { waitUntil: 'load' }); await page.waitForTimeout(400)
-      // the longest figure a card shows: Zayden's price with both numbers (the fixtures have no price read)
-      if (p === '/') await page.evaluate(() => { const k = document.querySelector('[data-k="zayden"]'); k.innerHTML = '<span class="f"><small>Answers, 24 h</small><b>13,237</b></span><span class="f"><small>API price, 1M tokens</small><b>$0.40 in / $4.00 out</b></span>' })
+      // the longest rows a card can show: every way to sign in open, twelve exchanges, money back with a second fact
+      if (p === '/') await page.evaluate((rows) => { for (const [id, html] of Object.entries(rows)) document.querySelector(`[data-k="${id}"]`).innerHTML = html }, LONGEST)
       for (const [width, height] of WIDTHS) {
         await page.setViewportSize({ width, height }); await page.waitForTimeout(120)
         for (const f of await page.evaluate(textFits)) faults.push(`${p} ${theme} ${width}: ${f}`)
