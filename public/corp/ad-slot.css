@@ -1,0 +1,44 @@
+/* The ad slot of the gullylabs.xyz home and All projects (owner approval 2026-12-29, server/ad-slot.mjs). Gully Labs kit
+   values (gully-v2/tokens.css), scoped to the slot, so it looks the same on both page styles. The space is held here, in plain
+   CSS, before anything loads. The ad inside is Swoop's own finished picture at its own size: never scaled, never restyled. */
+@font-face{font-family:"GL Inter";src:url(/gully-v2/assets/fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+.gl-ad,.gl-why{--b:#06080D;--p:#0C0F16;--l:#1E2431;--l2:#2A3142;--i:#FFFFFF;--i2:#C9D2E8;--i3:#9CA6BC;--a:#6F8DDF;--ai:#9DB2EC;--hv:#171C28;font:400 13px/1.4 "GL Inter",Inter,system-ui,sans-serif;color:var(--i2)}
+[data-theme=light] .gl-ad,[data-theme=light] .gl-why{--b:#F1F3F8;--p:#FFFFFF;--l:#D3DAEA;--l2:#BCC6DD;--i:#0E1C38;--i2:#33415F;--i3:#46557A;--a:#3754A0;--ai:#2D4A93;--hv:#E4E9F4}
+.gl-ad,.gl-ad *,.gl-why,.gl-why *{box-sizing:border-box}.gl-ad *{margin:0}
+/* strip: 320x100, then 728x90, then 970x90 */
+.gl-ad{--w:320px;--h:100px;--bar:44px;--py:12px;--mx:16px;display:flex;justify-content:center;width:100%;height:calc(var(--h) + var(--bar) + 2*var(--py));padding:var(--py) 0;background:var(--b);overflow:clip}
+.gl-ad[data-place^=home]{border-top:1px solid var(--l)}
+.gl-ad[data-place=projects-a]{margin:32px 0 -8px;border-block:1px solid var(--l)}
+.gl-ad .ga-in{display:flex;flex-direction:column;width:min(100% - 2*var(--mx),728px)}
+.gl-ad .ga-bar{display:flex;align-items:center;gap:8px;height:44px;flex:none}
+.gl-ad .ga-tag{font-weight:700;font-size:12px;line-height:20px;padding:0 8px;border-radius:5px;border:1px solid var(--l2);color:var(--i);background:var(--p)}
+.gl-ad .ga-who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--i3);margin-right:auto}
+.gl-ad .ga-act{display:flex;gap:0}
+.gl-ad button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;font-size:12px;font-weight:600;color:var(--ai);border-radius:8px;white-space:nowrap}
+.gl-ad button:last-child{padding-right:0}
+.gl-ad button:hover{color:var(--i)}.gl-ad button:hover span{text-decoration:underline;text-underline-offset:3px}
+.gl-ad button:focus-visible,.gl-why button:focus-visible,.gl-why a:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
+.gl-ad svg.ga-i,.gl-why svg.ga-i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.gl-ad .ga-cr{display:block;width:var(--w);max-width:100%;height:var(--h);margin:0 auto;flex:none;overflow:hidden}
+.gl-ad .ga-cr:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+.gl-ad .ga-cr img{display:block;max-width:none}
+/* what a robot browser of ours sees: the same box, drawn here, and Swoop is never asked */
+.gl-ad .ga-own{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--p);border:1px solid var(--l2);color:var(--i);font-size:18px;font-weight:700;text-decoration:none}
+@media(min-width:768px){.gl-ad{--w:728px;--h:90px;--py:16px;--mx:24px}}
+/* beside the ad once there is room, so the strip stays low */
+@media(min-width:1024px){.gl-ad{--bar:0px;--py:24px}
+.gl-ad .ga-in{flex-direction:row-reverse;justify-content:space-between;width:min(100% - 48px,1272px)}
+.gl-ad[data-place=projects-a] .ga-in{width:min(100% - 64px,1376px)}
+.gl-ad .ga-bar{height:var(--h);width:220px;flex:none;flex-wrap:wrap;align-content:space-between;gap:0 8px}
+.gl-ad .ga-act{width:100%}.gl-ad .ga-act button:first-child{padding-left:0}.gl-ad .ga-who{line-height:24px}.gl-ad .ga-cr{margin:0}}
+@media(min-width:1280px){.gl-ad{--w:970px}.gl-ad .ga-bar{width:278px}}
+.gl-ad[data-state=gone]{display:none}.gl-ad[data-state=held]{visibility:hidden}
+@media(scripting:none){.gl-ad{display:none}}
+/* why this ad */
+.gl-why{margin:auto!important;width:min(440px,100vw - 32px);max-height:calc(100dvh - 32px);padding:20px;border:1px solid var(--l2);border-radius:14px;background:var(--p);font-size:15px;line-height:1.5}
+.gl-why::backdrop{background:rgba(2,3,6,.66)}[data-theme=light] .gl-why::backdrop{background:rgba(14,28,56,.36)}
+.gl-why h2{margin:0 0 12px;font-size:18px;font-weight:700;color:var(--i);letter-spacing:0}
+.gl-why ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:12px}.gl-why li{display:flex;gap:12px}.gl-why li svg{margin-top:4px;color:var(--a)}
+.gl-why .ga-ro{display:flex;flex-wrap:wrap;gap:8px}.gl-why .ga-ro>*{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border:1px solid var(--l2);border-radius:8px;font-size:13px;font-weight:600;color:var(--i)}
+.gl-why .ga-ro>*:hover{background:var(--hv)}.gl-why .ga-ro>.ga-pr{background:var(--a);border-color:var(--a);color:#06080D}[data-theme=light] .gl-why .ga-ro>.ga-pr{color:#fff}
+@media(min-width:768px){.gl-ad[data-place=projects-a]{--mx:32px}}
