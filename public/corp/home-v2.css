@@ -5,22 +5,19 @@
 .skip:focus { width: auto; height: auto; clip: auto; padding: var(--s2) var(--s3); background: var(--surface); border: 1px solid var(--accent); border-radius: var(--r-ctl); }
 main section[id], .pane[id] { scroll-margin-top: 80px; }
 .hero-art .owl-plate img { width: 100%; height: 100%; }
-.pcard[hidden] { display: none; }
+.hf-c[hidden] { display: none; }
 .pcard .pc-f .chip { flex: none; }
 .figs { margin-top: var(--s6); }
-.figs > .kpi { grid-column: span 3; }
-.kpi .v .of { font: 500 var(--f13) var(--font); color: var(--ink-3); }
+.figs > .kpi { grid-column: span 4; }
 .kpi .v.na { color: var(--ink-3); font-size: var(--f18); }
 .kpi .spk:empty { visibility: hidden; }
-.byc { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--line); }
-.byc .cap { margin: 0 0 var(--s3); }
 .pane-b .cap { margin-top: var(--s3); }
 .contact .cta { display: flex; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s5); }
 .foot .legal { display: flex; gap: var(--s3) var(--s6); flex-wrap: wrap; }
 .flash { animation: ring 2.4s var(--ease); }
 @keyframes ring { 0%, 70% { box-shadow: 0 0 0 2px var(--accent); } 100% { box-shadow: 0 0 0 0 var(--accent); } }
-@media (min-width: 768px) and (max-width: 1099px) { .figs > .kpi { grid-column: span 3; } .figs > .span-8, .figs > .span-4 { grid-column: 1 / -1; } }
-@media (max-width: 767px) { .figs > .kpi { grid-column: span 1; } .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs > .span-8, .figs > .span-4 { grid-column: 1 / -1; } .kpi .v { font-size: var(--f18); } }
+@media (min-width: 768px) and (max-width: 1099px) { .figs > .kpi { grid-column: span 4; } }
+@media (max-width: 767px) { .figs > .kpi, .figs > .span-12 { grid-column: 1 / -1; } .kpi .v { font-size: var(--f18); } }
 @media (max-width: 1099px) { .sec-h [data-vseg] { order: 3; } }
 /* the four live tiles (owner 2026-12-21): value, a 44 px chart slot (fixed, so nothing moves when it draws), chips by
    product, source and read time */
@@ -44,10 +41,6 @@ button.tchip:hover, button.tchip:focus-visible { border-color: var(--accent); }
 .tsplit .split-rows { display: none; position: absolute; left: 0; right: 0; bottom: calc(100% + var(--s2)); z-index: 6; margin: 0; padding: var(--s3); background: var(--raised); border: 1px solid var(--line-2); border-radius: var(--r-ctl); box-shadow: var(--shadow-sheet); }
 .k-locked:hover .tsplit .split-rows, .k-locked:focus-within .tsplit .split-rows, .k-locked.open .tsplit .split-rows { display: grid; }
 .k-locked { cursor: pointer; }
-.tring { display: flex; align-items: center; gap: var(--s3); min-height: 44px; margin-top: var(--s2); padding: 0; border: 0; background: none; color: var(--accent); font-size: var(--f13); cursor: pointer; text-align: left; }
-.tring .ringbox { width: 56px; height: 56px; flex: none; }
-.tring .ringbox svg { width: 56px; height: 56px; }
-.tring:hover span:last-child { text-decoration: underline; }
 .plist { list-style: none; margin: 0 0 var(--s4); padding: 0; display: grid; gap: var(--s1); }
 .plist li { display: flex; align-items: center; gap: var(--s2); min-height: 44px; border-bottom: 1px solid var(--line); }
 .plist .nm { flex: 1; min-width: 0; font-size: var(--f13); }
@@ -91,3 +84,60 @@ button.tchip:hover, button.tchip:focus-visible { border-color: var(--accent); }
 .join-jobs li { display: flex; align-items: center; gap: var(--s4); min-height: 60px; padding: var(--s2) 0; border-bottom: 1px solid var(--line); font-size: var(--f15); }
 .join-jobs .ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-10); background: var(--accent-wash); color: var(--accent); }
 @media (min-width: 768px) { .join { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s16); } }
+/* The facts of the product cards and the chain cards (owner approval 2026-12-29, gully-protocol design/home-facts-2026-12-29):
+   one label, one figure, one small drawing in a row of a fixed height, the chips under it, a button for the sources. */
+.pcard { position: relative; }
+.pcard .pc-k.hf { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s3); height: 61px; min-height: 0; }
+.hf .f { flex: 1 0 auto; max-width: 100%; }
+.pc-k.hf .f small { position: absolute; left: 0; top: var(--s2); white-space: nowrap; }
+.pc-k.hf .f b { font-size: var(--f18); line-height: 1.2; }
+.hf .note { align-self: center; }
+.hf-v { display: flex; align-items: center; justify-content: flex-end; gap: 3px; height: 22px; flex: 0 1 auto; min-width: 0; }
+.hf-v.z-line, .hf-v.z-split { flex: 1 1 60px; }
+.hf-v .mk { width: 22px; height: 22px; border-radius: var(--r-5); background: var(--plate); box-shadow: inset 0 0 0 1px var(--mark-ring); display: grid; place-items: center; flex: none; }
+.hf-v .mk img { width: 16px; height: 16px; object-fit: contain; display: block; }
+.hf-v .mk.disc, .pcard .mark.disc { background: var(--disc); }
+.hf-v .w { font-size: var(--f12); color: var(--ink-2); text-align: right; white-space: nowrap; }
+.hf-v svg { display: block; width: 100%; height: 22px; overflow: visible; }
+.hf-v path { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.hf-v .pip { width: 5px; height: 16px; border-radius: var(--r-2); background: var(--accent); }
+.hf-v .fd { width: 7px; height: 16px; border-radius: var(--r-2); background: var(--good); }
+.hf-v .fd.no { background: var(--line-2); }
+.hf-v .bar { flex: 1; height: 12px; border-radius: var(--r-3); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2); overflow: hidden; }
+.hf-v .bar i { display: block; height: 100%; background: var(--accent); transform-origin: 0 0; }
+.hf-v .bk { width: 14px; height: 14px; border-radius: var(--r-3); border: 2px solid var(--accent); }
+.hf-v .bk.n { background: var(--accent); }
+.pcard > .hf-a { position: absolute; right: var(--s4); top: var(--s4); width: 16px; height: 16px; color: var(--ink-3); }
+.hf-c { position: relative; display: grid; }
+.hf-c .pc-f { padding-right: 40px; min-height: 24px; }
+.hf-chips { display: flex; gap: 6px; }
+.hf-chips .chip { padding: 2px 9px; }
+.hf-b { position: absolute; right: var(--s2); bottom: 6px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-ctl); background: none; color: var(--ink-3); cursor: pointer; }
+.hf-b:hover { color: var(--ink); background: var(--hover); }
+.hf-b:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.hf-b svg { width: 20px; height: 20px; }
+#chains, #live-now { border-radius: var(--r-ctl); }
+#chains:focus, #live-now:focus { outline: none; }
+.figs + .hf-chains { margin-top: var(--s4); }
+.hf-chains .pcard { cursor: default; }
+.hf-chains .pcard .pc-k.hf { height: 52px; padding-bottom: 0; border-bottom: 0; }
+@media (max-width: 767px) { .hf-chains .pcard { padding: var(--s3) var(--s4); } }
+.hf-none { margin: 0; color: var(--ink-3); font-size: var(--f13); }
+dialog.hf-d { margin: auto; width: min(480px, calc(100vw - 32px)); max-height: 85vh; overflow: auto; border: 1px solid var(--line-2); border-radius: var(--r-sheet); background: var(--surface); color: var(--ink-2); padding: var(--s5); font: var(--f15)/1.5 var(--font); }
+dialog.hf-d::backdrop { background: var(--scrim); }
+.hf-d h2 { display: flex; align-items: center; gap: var(--s3); margin: 0 0 var(--s3); font-size: var(--f18); color: var(--ink); }
+.hf-d h3 { margin: var(--s4) 0 var(--s1); font-size: var(--f13); font-weight: 600; color: var(--ink-3); }
+.hf-d ul { margin: 0; padding: 0; }
+.hf-d li { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s3); padding: var(--s2) 0; border-top: 1px solid var(--line); }
+.hf-d li b { color: var(--ink); font-family: var(--mono); font-weight: 600; }
+.hf-d li small { grid-column: 1 / -1; font-size: var(--f12); color: var(--ink-3); overflow-wrap: anywhere; }
+.hf-d .hf-chips { margin-top: var(--s3); flex-wrap: wrap; }
+.hf-d .a { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
+@media (prefers-reduced-motion: no-preference) {
+  .hf.in .mk, .hf.in .pip, .hf.in .fd, .hf.in .bk { animation: hfp 0.32s var(--ease) backwards; animation-delay: calc(var(--i) * 28ms); }
+  .hf.in .bar i { animation: hfb 0.7s var(--ease) backwards; }
+  .hf.in path { stroke-dasharray: 1; animation: hfl 0.9s var(--ease) backwards; }
+}
+@keyframes hfp { from { opacity: 0; transform: translateY(6px); } }
+@keyframes hfb { from { transform: scaleX(0); } }
+@keyframes hfl { from { stroke-dashoffset: 1; } }

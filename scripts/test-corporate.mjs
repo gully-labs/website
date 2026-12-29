@@ -151,7 +151,7 @@ test('v2 home: honest figures and live events (owner rules kept from the Shelf)'
   assert.ok(!/Math\.random/.test(js), 'no made-up points')
   assert.ok(!/Preview data|sample/i.test(js), 'no preview data')
   const srv = fs.readFileSync(new URL('../server/home-v2.mjs', import.meta.url), 'utf8')
-  assert.match(srv, /p\.paused \? 'paused'/, 'Cairn shows Paused, never Live, while its feeds are stale')
+  assert.match(fs.readFileSync(new URL('../server/facts.mjs', import.meta.url), 'utf8'), /stopped: ok === 0/, 'Cairn shows Paused, never live, while its feeds are stale (test-facts.mjs)')
   assert.match(srv, /Not read/)
 })
 

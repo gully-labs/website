@@ -3,27 +3,14 @@
 // GET /api/labs/stats?view=tape, the same endpoint and the same cached document as the home page.
 //
 // Every project of the product list (server/data/labs-products.json, checked against the registry), in its order: mark,
-// name, and one figure the board reads and has checked, else its status word. The figure is the first one on the
-// project's home card (public/corp/home-v2.js LEAD). A held, missing or zero figure, a paused, stale or failing project
-// and a project that is not live show the word. A Cairn price is never a figure here, and while its feeds are paused the
-// tape says Paused. A board older than MAX_AGE_SEC is not current: live projects then say "Not read".
-import { statusOf, tone, usd, WORD } from './home-v2.mjs'
+// name, and the first fact of its home card (server/facts.mjs, owner approval 2026-12-29), else its status word. Money is
+// here only when the card shows it too (moneyRule). A project whose own feed did not answer says "Not read"; one with
+// nothing open yet shows the registry's word. A Cairn price is never a figure here. A board older than MAX_AGE_SEC is not
+// current: live projects then say "Not read".
+import { MAX_AGE_SEC } from './facts.mjs'
+import { tone, WORD } from './home-v2.mjs'
 
-export const FIGURE = { routerhouse: 'volume24h', gullycore: 'tvl', peddleswap: 'tvl', peddles: 'tvl', gullypay: 'volume30d', oriden: 'users', zayden: 'answers24h', gullyrpc: 'requests24h', cairn: 'feeds', swoop: 'paid24h' }
-export const MAX_AGE_SEC = 300
-
-const count = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : v.toLocaleString('en-US'))
-const host = (u) => new URL(u).hostname
-
-/** { text, label, at, source } or null: only a figure that passed its check. */
-function figureOf(p, boardAt) {
-  if (statusOf(p) !== 'live') return null
-  const f = (p.figures ?? []).find((x) => x.key === FIGURE[p.id])
-  if (!f || f.state !== 'ok' || !Number.isFinite(f.value) || f.value <= 0 || !['usd', 'count'].includes(f.unit)) return null
-  if (f.unit === 'usd' && f.value < 0.005) return null // would read $0.00
-  const window = f.window === 'now' || f.window === 'all time' || f.label.includes(f.window) ? '' : `, ${f.window}`
-  return { text: f.unit === 'usd' ? usd(f.value) : count(f.value), label: `${f.label[0].toLowerCase()}${f.label.slice(1)}${window}`, at: p.readAt ?? boardAt, source: /^https?:/.test(f.source ?? '') ? host(f.source) : 'gullylabs.xyz' }
-}
+export { MAX_AGE_SEC }
 
 /** Pure: the tape of a board document. `products` = the product list, used alone while there is no current board. */
 export function tapeDoc(board, products, now = Date.now()) {
@@ -31,12 +18,11 @@ export function tapeDoc(board, products, now = Date.now()) {
   const current = Number.isFinite(at) && now - at <= MAX_AGE_SEC * 1000
   const read = new Map(current ? board.products.map((p) => [p.id, p]) : [])
   const items = products.map((m) => {
-    const p = read.get(m.id)
-    const s = p ? statusOf(p) : m.status
-    const known = !!p || tone(s) === 'soon' // "Soon" and "Launching" are the registry's words; "Live" needs a read
+    const p = read.get(m.id), f = current ? board.facts?.[m.id] : null, a = f?.facts[0]
+    const word = tone(m.status) === 'soon' ? WORD[m.status] : 'Not read' // "Soon" and "Launching" are the registry's words; "Live" needs a read
     return {
       id: m.id, name: m.name, mark: `/corp/marks/${m.mark.dark}`, href: p?.href ?? m.fallback ?? m.href,
-      status: known ? WORD[s] ?? 'Not read' : 'Not read', tone: known ? tone(s) : 'none', figure: p ? figureOf(p, board.generatedAt) : null,
+      status: f?.part?.text ?? word, tone: f?.part?.tone ?? (word === 'Not read' ? 'none' : 'soon'), figure: a ? { text: a.v, label: a.l, at: a.at, source: a.src } : null,
     }
   })
   return { now: new Date(now).toISOString(), readAt: current ? board.generatedAt : null, maxAgeSec: MAX_AGE_SEC, items }
