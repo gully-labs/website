@@ -9,7 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { chainsFrom, countLive, factsOf, MONEY, moneyRead, moneyRule, moneyShown, PARTS, routerhouseOpen, withMoney } from '../server/facts.mjs'
+import { chainsFrom, countLive, factsOf, leftOut, MONEY, moneyRead, moneyRule, moneyShown, PARTS, routerhouseOpen, withMoney } from '../server/facts.mjs'
 import { chainCards, chips, factRow, homeView, proof } from '../server/fact-view.mjs'
 import { renderHomeV2, slim } from '../server/home-v2.mjs'
 import { HOME_MENU } from '../server/home-menu.mjs'
@@ -101,6 +101,25 @@ test('a chain counts only when the registry has it on and the product answered f
   assert.ok(!has(facts({ ps56: { chainId: 56, updatedAt: new Date(NOW - 3 * 3600_000).toISOString() } }), 'peddleswap', 56), 'an old answer is not "now"')
 })
 
+test('Live across chains counts every product that names its chains, and says which are left out', () => {
+  const f = facts(), on = (x, id) => chainsFrom(x).filter((c) => c.products.includes(id)).map((c) => c.name)
+  assert.deepEqual(on(f, 'gullypay'), ['Base', 'BNB Chain', 'Robinhood Chain', 'Ethereum', 'Arbitrum'])
+  assert.deepEqual(on(f, 'oriden'), ['Base', 'BNB Chain', 'Robinhood Chain', 'Kinetiq Elysium', 'Ethereum'])
+  assert.deepEqual(on(f, 'zayden'), ['Base', 'Kinetiq Elysium'])
+  // a network Tendra has switched off is out, whatever its text says; the registry's "off" is out for Oriden
+  assert.deepEqual(on(facts({ pay: { ...FX.pay, networks: FX.pay.networks.map((n) => (n.chainId === 8453 ? { ...n, enabled: false } : n)) } }), 'gullypay').includes('Base'), false)
+  assert.ok(!on(facts({ oridenLlms: '> one wallet address on Base and Anubis, and recover' }), 'oriden').includes('Anubis'))
+  assert.deepEqual(on(facts({ zaydenChains: { chains: FX.zaydenChains.chains.map((c) => ({ ...c, state: 'down' })) } }), 'zayden'), [])
+  // left out and said
+  const names = (x) => leftOut(x, PRODUCTS).map((p) => p.name)
+  assert.deepEqual(names(f), ['Gully Security', 'Swoop Ads'])
+  for (const [k, id] of [['tendraLlms', 'gullypay'], ['pay', 'gullypay'], ['oridenLlms', 'oriden'], ['zaydenChains', 'zayden']]) for (const dead of [undefined, { __error: 'timeout' }, k.endsWith('Llms') ? '<html>404</html>' : {}]) {
+    const x = facts({ [k]: dead })
+    if (k !== 'tendraLlms') { assert.deepEqual(on(x, id), [], `${id} without ${k}`); assert.ok(names(x).includes(PRODUCTS.find((p) => p.id === id).name)) } else assert.ok(!on(x, id).includes('Arbitrum'))
+  }
+  assert.match(visible(page(board(f))), /Not counted: Gully Security, Swoop Ads\./)
+})
+
 test('a dead, old or changed source: "Not read", never "live"', () => {
   const NEED = { routerhouse: ['rhChains', 'rhVenues'], gullycore: ['core', 'coreChains'], peddles: ['peddlesChains'], gullypay: ['tendraPage'], oriden: ['oridenMethods'], zayden: ['zaydenPricing'], morion: ['morionBlock'], morionsafe: ['safeChains'], gullyrpc: ['rpc'], cairn: ['cairn'], gullysecurity: ['security'], kre8: ['kre8App'], swoop: ['swoopPricing'] }
   for (const [id, keys] of Object.entries(NEED)) for (const k of keys) for (const dead of [{ __error: 'timeout' }, { __status: 502, __body: null }, undefined, {}, { data: null, chains: null }]) {
@@ -133,7 +152,7 @@ test('the page: a fact on each card, its button, the chain cards from the same f
   const f = facts(), html = page(board(f))
   for (const p of PRODUCTS) { assert.ok(html.includes(`data-k="${p.id}">${factRow(f[p.id])}`), p.id); assert.ok(html.includes(`data-src-of="${p.id}"`), p.id) }
   assert.ok(html.includes(chainCards(f, PRODUCTS)))
-  for (const c of chainsFrom(f)) for (const id of c.products) assert.ok(has(f, id, c.id), `${id} on ${c.name}`)
+  for (const c of chainsFrom(f)) for (const id of c.products) assert.ok(has(f, id, c.id) || f[id].open.chains.includes(c.id), `${id} on ${c.name}`)
   assert.doesNotMatch(visible(html), /\$\s?\d/)
   for (const id of ['volume', 'locked', 'fees', 'stack']) { assert.ok(!html.includes(`id="${id}"`), id); assert.ok(!html.includes(`data-goto="${id}"`), `menu row to ${id} without its tile`) }
   for (const m of html.matchAll(/data-goto="([\w-]+)"/g)) assert.ok(html.includes(`id="${m[1]}"`), m[1])

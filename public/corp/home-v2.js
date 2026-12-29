@@ -133,6 +133,7 @@
     $$('[data-k]').forEach((el) => { if (el.querySelector('b')) { put(el, `<span class="note">${NOT}</span>`); put($(`[data-chips-of="${el.dataset.k}"]`), '<span class="chip soon">Not read</span>') } })
     put($('[data-proof]'), `<span>${NOT}</span>`)
     put($('[data-chains]'), `<p class="note hf-none">${NOT}</p>`)
+    put($('[data-missing]'), '')
   }
   const see = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); see.unobserve(e.target) } }), { threshold: 0.3 })
   const watch = () => $$('.hf:not(.in)').forEach((el) => see.observe(el))
@@ -140,6 +141,7 @@
     for (const [id, c] of Object.entries(v.cards)) { put($(`[data-k="${id}"]`), c.row); put($(`[data-chips-of="${id}"]`), c.chips) }
     put($('[data-proof]'), v.proof)
     put($('[data-chains]'), v.chains)
+    put($('[data-missing]'), v.missing)
     aged = false
     watch()
   }
@@ -153,7 +155,7 @@
     if (!btn) return
     const id = btn.dataset.srcOf, card = btn.parentElement.querySelector('.pcard'), p = P(id), f = aged ? null : DOC?.facts?.[id], href = card.getAttribute('href')
     const name = card.querySelector('.pc-b b').textContent, at = p?.readAt ?? DOC?.generatedAt
-    const facts = (f?.facts ?? []).map((x) => row(x.l[0].toUpperCase() + x.l.slice(1), x.v, `${x.src}, ${pt(x.at)}`)).join('')
+    const facts = (f?.facts ?? []).map((x) => row(x.l[0].toUpperCase() + x.l.slice(1), x.v, `${x.src}, ${pt(x.at)}`)).join('') + (f?.open ? row('Chains', String(f.open.chains.length), `${f.open.names.join(', ')}. ${f.open.src}, ${pt(f.open.at)}`) : '')
     const money = aged ? '' : (p?.figures ?? []).map((x) => row(x.label.includes(x.window) || x.window === 'now' ? x.label : `${x.label}, ${x.window}`, x.state === 'ok' && x.value != null ? usd(x.value) : x.state === 'soon' ? 'Soon' : 'Not read', `${String(x.source ?? '').replace(/https:\/\//g, '')}${at ? `, ${pt(at)}` : ''}`)).join('')
     dlg.setAttribute('aria-label', name)
     dlg.innerHTML = `<h2>${card.querySelector('.mark').outerHTML}${esc(name)}</h2>${facts ? `<ul>${facts}</ul>` : `<p>${f?.facts && card.querySelector('.note') ? esc(card.querySelector('.note').textContent) : NOT}</p>`}<div class="hf-chips">${card.querySelector('.hf-chips').innerHTML}</div>${money ? `<h3>Money</h3><ul>${money}</ul>` : ''}<div class="a">${href ? `<a class="btn primary" href="${esc(href)}" target="_blank" rel="noopener">Open ${esc(card.getAttribute('aria-label').split(', ').pop())}</a>` : ''}<button type="button" class="btn" data-x>Close</button></div>`

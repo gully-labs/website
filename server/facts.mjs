@@ -3,7 +3,8 @@
 //
 //   - one or two facts per product, read from the product's own public feed, each with its source and read time;
 //   - a chain counts when the registry has it on AND the product's own feed answered for it at this read. RouterHouse
-//     says itself where swaps are open (ordersOpen), so its own word decides;
+//     says itself where swaps are open (ordersOpen), so its own word decides. Tendra and Zayden have no chain in the
+//     registry yet: there the live part and the product's own list decide (OWN_LIST);
 //   - "Swaps live", "Solana: Soon": the state is the registry's and the sync files' (server/data/product-features.json,
 //     scripts/sync-product-features.mjs) or the product's own answer. This file only holds the noun;
 //   - no answer = no fact and no "live"; never the last value (MAX_AGE_SEC);
@@ -18,7 +19,7 @@ export const MAX_AGE_SEC = 300
 const OWN_AGE = 10 * 60_000
 export const CHAIN = {
   1: { name: 'Ethereum', file: 'ethereum.svg' }, 56: { name: 'BNB Chain', file: 'bnb-chain.svg' }, 4663: { name: 'Robinhood Chain', file: 'robinhood.png' },
-  6714: { name: 'Anubis', file: 'anubis.png' }, 8453: { name: 'Base', file: 'base.svg' }, 42161: { name: 'Arbitrum', file: 'arbitrum.svg' },
+  6714: { name: 'Anubis', file: 'anubis.png' }, 8453: { name: 'Base', file: 'base-square.svg' }, 42161: { name: 'Arbitrum', file: 'arbitrum.svg' },
   99901: { name: 'Kinetiq Elysium', file: 'elysium.svg', disc: true }, solana: { name: 'Solana', file: 'solana.svg' },
 }
 const ORDER = [8453, 56, 4663, 'solana', 99901, 1, 42161, 6714]
@@ -46,6 +47,8 @@ const PAY_WAY = { checkout: 'Checkout', links: 'links', x402: 'x402' }
 const STATE = { live: 'live', soon: 'Soon', testnet: 'testnet', beta: 'Beta', off: 'Off' }
 
 const REGISTRY = 'Gully registry'
+/** The registry names no mainnet for these: their own list is the only one. A chain the registry does name follows it. */
+const OWN_LIST = new Set(['gullypay', 'zayden'])
 const bad = (d) => d === null || d === undefined || !!d.__error || !!d.__status
 const host = (u) => String(u).replace(/^https?:\/\//, '')
 const chainKey = (id) => (/^\d+$/.test(String(id)) ? Number(id) : id)
@@ -68,6 +71,24 @@ export function factsOf(raw, products, src, now = Date.now(), sync = SYNC) {
   const fact = (v, l, viz, data, source, key, more = {}) => ({ v: String(v), l, viz, data, src: source, at: at(key), ...more })
   /** The chain rule: on in the registry, and the product's own feed answered for it. */
   const both = (id, answered, states = ['live']) => sortChains(answered).filter((c) => states.includes(S(id).chains[String(c)]))
+  const ownList = (id, answered) => sortChains(answered).filter((c) => { const s = S(id).chains[String(c)]; return s === undefined ? OWN_LIST.has(id) : s === 'live' })
+  /** The chains a product names in the first sentence of its own llms.txt that lists more than one. */
+  const named = (doc) => {
+    if (typeof doc !== 'string') return []
+    const intro = doc.split('\n').filter((l) => l.startsWith('>')).map((l) => l.slice(1).trim()).join(' ')
+    const names = (t) => Object.entries(CHAIN).filter(([, c]) => t.includes(c.name)).map(([id]) => id)
+    return names(intro.split(/\.\s/).find((t) => names(t).length > 1) ?? '')
+  }
+  /** Where a product is open when its card's facts are about something else: { chains, src, at }. */
+  const OPEN = {
+    gullypay() {
+      if (bad(raw.pay) || !own(raw.pay.generatedAt)) return []
+      const off = raw.pay.networks.filter((n) => n.enabled !== true).map((n) => String(n.chainId ?? n.network)), on = raw.pay.networks.filter((n) => n.enabled === true).map((n) => n.chainId)
+      return [ownList('gullypay', [...on, ...named(raw.tendraLlms)].filter((c) => !off.includes(String(c)))), `${host(src('pay'))} + ${host(src('tendraLlms'))}`, 'tendraLlms']
+    },
+    oriden: () => (bad(raw.oridenMethods) ? [] : [ownList('oriden', named(raw.oridenLlms)), `${host(src('oridenLlms'))} + ${REGISTRY}`, 'oridenLlms']),
+    zayden: () => (bad(raw.zaydenChains) ? [] : [ownList('zayden', raw.zaydenChains.chains.filter((c) => c.state === 'ok' && own(c.head.timestamp * 1000)).map((c) => c.id)), host(src('zaydenChains')), 'zaydenChains']),
+  }
   const chainFact = (ids, source, key) => (ids.length ? fact(ids.length, ids.length === 1 ? 'chain' : 'chains', 'marks', chainMarks(ids), source, key, { chains: ids }) : null)
 
   const READ = {
@@ -171,13 +192,21 @@ export function factsOf(raw, products, src, now = Date.now(), sync = SYNC) {
     if (states.includes('beta') && !states.includes('live')) return { part: { text: STATE.beta, tone: 'warn' }, soon, facts, live: false }
     return { part: { text: `${P.on[1]} live`, tone: 'good' }, soon, facts, live: true }
   }
-  return Object.fromEntries(products.filter((p) => READ[p.id]).map((p) => [p.id, one(p.id)]))
+  const withOpen = (id, f) => {
+    if (!OPEN[id] || !f.part) return f
+    try { const [chains, source, key] = OPEN[id](); return chains?.length ? { ...f, open: { chains, names: chains.map((c) => CHAIN[c].name), src: source, at: at(key) } } : f } catch { return f }
+  }
+  return Object.fromEntries(products.filter((p) => READ[p.id]).map((p) => [p.id, withOpen(p.id, one(p.id))]))
 }
+
+const openOn = (f) => (f.part ? [...new Set([...(f.open?.chains ?? []), ...f.facts.flatMap((x) => x.chains ?? [])])] : [])
+/** The products the chain cards leave out: no list of their chains was read. One that has not launched is not missing. */
+export const leftOut = (facts, products) => products.filter((p) => p.status === 'live' && facts?.[p.id] && !openOn(facts[p.id]).length)
 
 /** Which products are open on which chain, from the same facts: [{ id, name, file, products: [ids] }]. */
 export function chainsFrom(facts) {
   const m = new Map(ORDER.map((id) => [id, []]))
-  for (const [id, f] of Object.entries(facts ?? {})) for (const c of new Set(f.facts.flatMap((x) => x.chains ?? []))) if (f.part) m.get(c)?.push(id)
+  for (const [id, f] of Object.entries(facts ?? {})) for (const c of openOn(f)) m.get(c)?.push(id)
   return [...m].filter(([, ps]) => ps.length).map(([id, ps]) => ({ id, ...CHAIN[id], products: ps }))
 }
 

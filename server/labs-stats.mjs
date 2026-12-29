@@ -83,6 +83,9 @@ export const SOURCES = {
   security: () => 'https://gullysecurity.xyz/api/security/engine',
   swoopPricing: () => `${env('GULLY_OFFERWALL_URL', 'https://offers.kre8.fun')}/v1/public/pricing`,
   morionBlock: () => RPC(7878787),
+  tendraLlms: () => `${env('GULLYPAY_URL', 'https://tendrahq.xyz')}/llms.txt`,
+  oridenLlms: () => `${env('GULLY_ID_URL', 'https://oriden.xyz')}/llms.txt`,
+  zaydenChains: () => `${env('ZAYDEN_PRICING_API', 'https://api.askzayden.xyz')}/v1/intel/chains`,
   tendraPage: () => `${env('GULLYPAY_URL', 'https://tendrahq.xyz')}/pricing`,
   kre8App: () => 'https://app.kre8.fun/',
 }
@@ -115,7 +118,7 @@ async function getJson(url) {
 }
 
 async function getText(url) {
-  const r = await fetch(url, { headers: { accept: 'text/html', 'user-agent': UA }, signal: AbortSignal.timeout(TIMEOUT) })
+  const r = await fetch(url, { headers: { accept: 'text/html, text/plain', 'user-agent': UA }, signal: AbortSignal.timeout(TIMEOUT) })
   if (!r.ok) return { __status: r.status, __body: null }
   return r.text()
 }
@@ -126,7 +129,7 @@ async function newestBlock(url) {
   return r.json()
 }
 /** Sources that are not a plain JSON GET. */
-const OTHER = { tendraPage: getText, kre8App: getText, morionBlock: newestBlock }
+const OTHER = { tendraPage: getText, tendraLlms: getText, oridenLlms: getText, kre8App: getText, morionBlock: newestBlock }
 
 async function receipt(chainId, tx) {
   const r = await fetch(RPC(chainId), {

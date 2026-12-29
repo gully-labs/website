@@ -96,7 +96,7 @@ button.tchip:hover, button.tchip:focus-visible { border-color: var(--accent); }
 .hf-v.z-line, .hf-v.z-split { flex: 1 1 60px; }
 .hf-v .mk { width: 22px; height: 22px; border-radius: var(--r-5); background: var(--plate); box-shadow: inset 0 0 0 1px var(--mark-ring); display: grid; place-items: center; flex: none; }
 .hf-v .mk img { width: 16px; height: 16px; object-fit: contain; display: block; }
-.hf-v .mk.disc, .pcard .mark.disc { background: var(--disc); }
+.hf-v .mk.disc, .pcard .mark.disc { background: var(--disc); box-shadow: inset 0 0 0 1px var(--line-2); }
 .hf-v .w { font-size: var(--f12); color: var(--ink-2); text-align: right; white-space: nowrap; }
 .hf-v svg { display: block; width: 100%; height: 22px; overflow: visible; }
 .hf-v path { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
@@ -134,7 +134,7 @@ dialog.hf-d::backdrop { background: var(--scrim); }
 .hf-d .hf-chips { margin-top: var(--s3); flex-wrap: wrap; }
 .hf-d .a { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
 @media (prefers-reduced-motion: no-preference) {
-  .hf.in .mk, .hf.in .pip, .hf.in .fd, .hf.in .bk { animation: hfp 0.32s var(--ease) backwards; animation-delay: calc(var(--i) * 28ms); }
+  .hf.in .mk, .hf.in .pip, .hf.in .fd, .hf.in .bk { animation: hfp 0.32s var(--ease) backwards; }
   .hf.in .bar i { animation: hfb 0.7s var(--ease) backwards; }
   .hf.in path { stroke-dasharray: 1; animation: hfl 0.9s var(--ease) backwards; }
 }

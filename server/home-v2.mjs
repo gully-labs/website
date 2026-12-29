@@ -12,7 +12,7 @@
 import { AREAS, HOME_MENU } from './home-menu.mjs'
 import { siteNav } from './site-nav.mjs'
 import { STATE_WORD } from './product-state.mjs'
-import { chainCards, chips, factRow, proof } from './fact-view.mjs'
+import { chainCards, chips, factRow, missing, proof } from './fact-view.mjs'
 
 export const V2 = '/gully-v2/'
 const M = '/corp/marks/'
@@ -114,7 +114,7 @@ ${nav.drawer}</div>
   </div></section>
 
   <section class="sec" id="live"><div class="wrap">
-    <div class="sec-h" id="chains" tabindex="-1"><div><h2>Live across chains</h2><p class="lead">Where our products are open, read from each product${readAt ? `. Read <span data-read>${esc(readAt)}</span>` : ''}.</p></div>
+    <div class="sec-h" id="chains" tabindex="-1"><div><h2>Live across chains</h2><p class="lead">Where our products are open, read from each product${readAt ? `. Read <span data-read>${esc(readAt)}</span>` : ''}.<span data-missing>${missing(facts, products)}</span></p></div>
       ${money ? `<div class="seg" role="group" aria-label="Volume window" data-vseg>${['24h', '7d', '30d'].map((k, i) => `<button type="button" data-vwin="${k}" aria-pressed="${i === 0}">${k.replace(/(\d+)/, '$1 ')}</button>`).join('')}</div>` : ''}</div>
     ${money ? `<div class="grid figs" data-money>${tileVolume}${tileLocked}${tileFees}${doc.money.routerhouse && rhSeries.length >= 3 ? `
       <section class="pane span-12" id="stack" tabindex="-1"><div class="pane-h">${icon('chart-line')}<h3>RouterHouse volume per day, USD</h3></div><div class="pane-b"><div data-rh-chart></div><p class="cap">Source: ${esc(host(rh?.ranges?.['30d']?.source ?? 'app.routerhouse.xyz'))}${readAt ? ` · read ${esc(readAt)}` : ''}</p></div></section>` : ''}</div>` : ''}

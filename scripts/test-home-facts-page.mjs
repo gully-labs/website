@@ -32,8 +32,8 @@ async function open({ width = 1440, theme = 'dark', reducedMotion = 'no-preferen
 }
 const live = (page) => page.locator('#products .chip.good').count()
 
-test('every card at 390, 768, 1440 and 1920, dark and light: the row fits, 44 px button, nothing moves, no broken mark', async () => {
-  for (const width of [390, 768, 1440, 1920]) for (const theme of ['dark', 'light']) {
+test('every card at 390, 768, 1024, 1440 and 1920, dark and light: the row fits, 44 px button, nothing moves, no broken mark', async () => {
+  for (const width of [390, 768, 1024, 1440, 1920]) for (const theme of ['dark', 'light']) {
     const page = await open({ width, theme })
     await page.waitForTimeout(600)
     const r = await page.evaluate(() => {
