@@ -1517,6 +1517,15 @@ document.addEventListener('click', (e) => {
 const TAB_ORDER = ['logo', 'kit', 'social', 'banner', 'video']
 const LIBKIND = { banner: ['Banners', 'image'], video: ['Videos', 'film'], social: ['Social images', 'share-2'], logo: ['Logos', 'award'], kit: ['Kit files', 'droplet'] }
 const libStatus = (i) => (i.status === 'approved' ? `<span class="chip good">${ic('check')}Approved</span>` : i.status === 'official' ? `<span class="chip acc">${ic('badge-check')}Official kit</span>` : `<span class="chip warn" title="${esc(i.note || 'No approval recorded. Do not post it.')}">${ic('pencil')}Draft, do not post</span>`)
+// How old the library is, on every page that hands out its files. Two weeks without a check of the words: say so in amber.
+const LIB_OLD = 14 * 86_400_000
+const libAge = (d) => {
+  if (!d?.builtAt) return ''
+  const built = Date.parse(d.builtAt)
+  const read = Date.parse(d.checkedAt ?? '')
+  const old = !(Date.now() - read < LIB_OLD)
+  return `<p class="note ${old ? 'warn' : 'good'}">${ic(old ? 'circle-alert' : 'check')}<span>Files from ${fmtDay(built)}, ${ago(built)}. ${read ? `Words checked ${fmtDay(read)}, ${ago(read)}.` : 'No check of the words is on record.'}${old ? ' Ask a lead before you post one.' : ''}</span></p>`
+}
 const fsize = (b) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`)
 const libSrc = (i) => `/files/library/${i.file.split('/').map(encodeURIComponent).join('/')}`
 function libTile(i, { prod = false } = {}) {
@@ -1527,7 +1536,7 @@ function libTile(i, { prod = false } = {}) {
   return `<figure class="lt ${i.bg === 'light' ? 'on-l' : i.bg === 'dark' ? 'on-d' : ''}"><div class="lt-m">${media}</div><figcaption><span class="lt-t">${prod ? `${pmark(i.product)}` : ''}${esc(i.title)}</span><span class="lt-s"><span class="mono">${dims}</span><span class="mono">${fsize(i.bytes)}</span></span><span class="lt-a">${libStatus(i)}<a class="btn sm" href="${src}?dl=1" download aria-label="Download ${esc(i.title)}">${ic('download')}</a></span></figcaption></figure>`
 }
 async function pageShare() {
-  const { links, assets, clicks30, library = [] } = await api('/api/share')
+  const { links, assets, clicks30, library = [], libraryDates } = await api('/api/share')
   const sel = new URLSearchParams(location.search).get('product') ?? ''
   const linkRows = links.map((l) => `<div class="srow"><span class="sp-p">${pchip(l.product)}</span><code class="sp-l">${esc(l.link)}</code><span class="sp-n"><b class="mono">${l.clicks}</b><small>clicks</small></span><span class="sp-n">${l.signupsConnected ? `<b class="mono">${l.verified}/${l.signups}</b><small>sign-ups</small>` : `<b class="muted nc">not connected</b><small>sign-ups</small>`}</span><span class="sp-a">${copyBtn(l.link, 'Copy')}<button class="btn sm" data-qr="${esc(l.link)}" data-qrn="${esc(l.product)}" aria-label="QR code for ${esc(l.name)}">${ic('qr-code')}QR</button></span></div>`)
   const posts = (sel ? assets.filter((a) => a.product === sel) : assets).filter((a) => a.kind === 'post')
@@ -1548,6 +1557,7 @@ async function pageShare() {
   <div class="stack"><div class="card slinks"><h2>${ic('link')}Your links</h2><div class="srows">${linkRows.slice(0, 12).join('')}${linkRows.length > 12 ? `<div data-rest hidden class="srows">${linkRows.slice(12).join('')}</div>` : ''}</div>${moreBtn(linkRows.length)}</div>
   <div class="card">${chart('c-clicks', 'Clicks on your links, 30 days', clicks30, { kind: 'area', height: 120 })}</div>
   ${prods.length > 1 ? productFilter('/share', prods, sel) : ''}
+  ${library.length ? libAge(libraryDates) : ''}
   ${blocks.length ? blocks.join('') : `<div class="card">${empty(`No banners, videos or posts for ${sel ? esc(product(sel).name) : 'any product'} yet.`, `<a class="btn sm" href="/brand" data-link>${ic('package')}Brand library</a>`)}</div>`}</div>`
 }
 document.addEventListener('click', (e) => {
@@ -1568,7 +1578,8 @@ async function pageBrand(id) {
   })
   const sum = (k) => lib.products.reduce((a, p) => a + (p.counts[k] || 0), 0)
   return `${head('Brand library', 'Official kits, banners and videos for every product. Use the files as they are.')}
-  <div class="grid kpis">${tile('layers', 'Products', lib.products.length, `Updated ${fmtDay(Date.parse(lib.builtAt))}`)}${tile('award', 'Logos and marks', sum('logo'), 'Dark and light versions')}${tile('image', 'Banners', sum('banner'), 'Every ad size')}${tile('film', 'Videos', sum('video'), 'Promos and teasers')}</div>
+  <div class="grid kpis">${tile('layers', 'Products', lib.products.length, `Updated ${ago(Date.parse(lib.builtAt))}`)}${tile('award', 'Logos and marks', sum('logo'), 'Dark and light versions')}${tile('image', 'Banners', sum('banner'), 'Every ad size')}${tile('film', 'Videos', sum('video'), 'Promos and teasers')}</div>
+  ${libAge(lib)}
   <div class="bgrid">${cards.join('')}</div>`
 }
 async function pageBrandProduct(id) {
@@ -1586,9 +1597,10 @@ async function pageBrandProduct(id) {
   const kindTabs = TAB_ORDER.filter((k) => counts[k]).map((k) => [k, LIBKIND[k]]).map(([k, [l, i]]) => `<a href="/brand/${esc(p.id)}?kind=${k}" data-link ${k === kind ? 'class="gls-on" aria-current="page"' : ''}>${gi(i)}${l} <span class="mono">${counts[k]}</span></a>`)
   return `<a href="/brand" data-link class="row muted back">${ic('arrow-left')}Brand library</a>${head(`<span class="hmark">${pmark(p.id)}${esc(p.name)}</span>`, drafts ? `${drafts} files are drafts: no approval is recorded, so they are not posted.` : 'Official files. Use them as they are.', p.zip?.bytes ? `<a class="btn pri" href="/files/library/zips/${esc(p.id)}.zip" download>${ic('download')}Download all, ${fsize(p.zip.bytes)}</a>` : '')}
   <div class="grid bk">
-    <div class="card"><h2>${ic('droplet')}Colours and type</h2>${sw.length ? `<div class="sws">${sw.join('')}</div><p class="hint">From ${esc(p.coloursSource ?? 'the kit')}. Click a colour to copy it.</p>` : '<p class="hint">The kit names no colours.</p>'}<div class="fonts"><h3>${ic('hash')}Type</h3>${p.fonts.length ? p.fonts.map((f) => `<span class="chip">${esc(f.name)}, ${esc(f.use.toLowerCase())}</span>`).join('') : '<span class="hint">The kit names no typeface. Use the logo files; never type the name in another font.</span>'}</div></div>
+    <div class="card"><h2>${ic('droplet')}Colours and type</h2>${sw.length ? `<div class="sws">${sw.join('')}</div><p class="hint">From the kit. Click a colour to copy it.</p>` : '<p class="hint">The kit names no colours.</p>'}<div class="fonts"><h3>${ic('hash')}Type</h3>${p.fonts.length ? p.fonts.map((f) => `<span class="chip">${esc(f.name)}, ${esc(f.use.toLowerCase())}</span>`).join('') : '<span class="hint">The kit names no typeface. Use the logo files; never type the name in another font.</span>'}</div></div>
     <div class="card"><h2>${ic('book-open')}Use it right</h2><div class="dd"><ul class="do">${[...r.do, ...(p.usage ?? [])].map((x) => `<li>${ic('check')}<span>${esc(x)}</span></li>`).join('')}</ul><ul class="dont">${r.dont.map((x) => `<li>${ic('x')}<span>${esc(x)}</span></li>`).join('')}</ul></div>${(p.notes ?? []).map((n) => `<p class="note warn">${ic('info')}<span>${esc(n)}</span></p>`).join('')}</div>
   </div>
+  ${libAge(p)}
   <nav class="gls-vtabs" aria-label="Files">${kindTabs.join('')}</nav>
   <div class="card"><div class="lgrid">${tiles.slice(0, 12).join('')}${tiles.length > 12 ? `<div data-rest hidden class="lgrid lrest">${tiles.slice(12).join('')}</div>` : ''}</div>${moreBtn(tiles.length)}</div>`
 }

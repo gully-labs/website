@@ -716,7 +716,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/assignable': () => core.assignable(db, me),
         '/api/listings': () => core.listListings(db, me, { ...q, now: t }),
         '/api/texts': () => core.listTexts(db, me, q),
-        '/api/share': () => ({ links: core.myLinks(db, me, BASE), assets: core.listAssets(db, me, q), clicks30: core.myHome(db, t, me).clicks30, library: library.shareItems() }),
+        '/api/share': () => ({ links: core.myLinks(db, me, BASE), assets: core.listAssets(db, me, q), clicks30: core.myHome(db, t, me).clicks30, library: library.shareItems(), libraryDates: library.dates() }),
         '/api/library': () => (core.need(me, 'share'), library.summary()),
         '/api/week': () => ({ ...core.weekly(db, t, me, { week: q.week }), routines: routines.weekStats(db, t, me, q.week), work: me.role === 'owner' ? routines.workPerProduct(db, t) : null }),
         '/api/learn': () => ({ ...learn.learn(db, me), ...guides() }),
