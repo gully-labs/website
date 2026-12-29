@@ -22,6 +22,10 @@ function raw(over = {}) {
 const P = (doc, id) => doc.products.find((p) => p.id === id)
 const F = (doc, id, key) => P(doc, id).figures.find((f) => f.key === key)
 
+// No test here reads the network: one that did passed or failed with a live chain (2026-12-29).
+globalThis.fetch = async (u) => { throw new Error(`a test reads the network: ${u?.url ?? u}`) }
+test('every read of this file is a fixture: the network is off', () => assert.rejects(fetch('https://rpc.railhaus.xyz/'), /reads the network/))
+
 test('RouterHouse: 24 h volume reconciles with chains and the chain check', () => {
   const d = shapeDoc(raw(), NOW)
   assert.equal(F(d, 'routerhouse', 'volume24h').state, 'ok')
@@ -199,7 +203,7 @@ test('collect: a source that throws becomes __error; chain check reads receipts'
     if (u === SOURCES.rhFills()) return fx('rh-fills')
     return {}
   }
-  const r = await collect({ get, getReceipt: async () => ({ status: '0x1', logs: [1] }), samples: 2, readVenues: async () => fx('labs-stats'), probe: async () => false })
+  const r = await collect({ get, getReceipt: async () => ({ status: '0x1', logs: [1] }), samples: 2, readVenues: async () => fx('labs-stats'), probe: async () => false, getSymbol: async () => null })
   assert.equal(r.rpc.__error, 'boom')
   assert.equal(r.rhChain.length, 2)
   assert.ok(r.rhChain.every((x) => x.ok))
@@ -320,7 +324,7 @@ test('tape: a token the listing does not name is named from chain, never "a toke
 test('collect: unnamed tokens are read from chain once (symbol()), cached', async () => {
   const fills = structuredClone(fx('rh-fills'))
   const T = '0x00000000000000000000000000000000000c0ffe' // not cached by any other test
-  for (const f of fills.fills) { f.chainId = 99901; f.in = { token: T, symbol: null } }
+  for (const f of fills.fills) { f.chainId = 99901; f.in = { token: T, symbol: null }; f.out = { ...f.out, symbol: 'HYPE' } }
   let calls = 0
   const opts = { get: async (u) => (u === SOURCES.rhFills() ? fills : {}), getReceipt: async () => ({ status: '0x1', logs: [1] }), samples: 0, readVenues: async () => ({}), probe: async () => false, getSymbol: async () => (calls++, 'USDC') }
   const r = await collect(opts)
@@ -523,11 +527,11 @@ test('collect: reads the pricing feed and records when', async () => {
   const before = Date.now()
   const seen = []
   const get = async (u) => (seen.push(u), u === SOURCES.zaydenPricing() ? fx('zayden-pricing') : {})
-  const r = await collect({ get, getReceipt: async () => null, samples: 0, readVenues: async () => fx('labs-stats'), probe: async () => false })
+  const r = await collect({ get, getReceipt: async () => null, samples: 0, readVenues: async () => fx('labs-stats'), probe: async () => false, getSymbol: async () => null })
   assert.ok(seen.includes(SOURCES.zaydenPricing()))
   assert.deepEqual(r.zaydenPricing, fx('zayden-pricing'))
   assert.ok(r.readAt.zaydenPricing >= before && r.readAt.zaydenPricing <= Date.now())
-  const failing = await collect({ get: async (u) => { if (u === SOURCES.zaydenPricing()) throw new Error('down'); return {} }, getReceipt: async () => null, samples: 0, readVenues: async () => fx('labs-stats'), probe: async () => false })
+  const failing = await collect({ get: async (u) => { if (u === SOURCES.zaydenPricing()) throw new Error('down'); return {} }, getReceipt: async () => null, samples: 0, readVenues: async () => fx('labs-stats'), probe: async () => false, getSymbol: async () => null })
   assert.equal(failing.zaydenPricing.__error, 'down')
   assert.equal(failing.readAt.zaydenPricing, undefined)
 })
