@@ -867,15 +867,9 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       core.saveSettings(db, t, me, { marketing_safe: REG.marketing }, { otherSafes })
       return json(res, 200, { safe: REG.marketing, check: c })
     }
-    if (p === '/api/tg/link') {
-      // initData from the Mini App, checked with the bot token on the server before anything is stored
-      const chk = tg.checkInitData(String(body.initData ?? ''), tgToken(), { now: t })
-      if (!chk.ok) throw new Fail(tgToken() ? 400 : 409, tgToken() ? 'bad_init_data' : 'tg_not_connected', chk.why)
-      const linked = await asFail(() => tg.link(db, t, me, chk.user))
-      // their own chat, once: "This chat is linked" with the tutorial. Telegram refuses it when they never pressed Start.
-      tgbot.welcome(db, t, botCall(), me, BASE).catch((e) => console.error('[team] telegram welcome', e.message))
-      return json(res, 200, linked)
-    }
+    // Telegram is linked from the bot only (golink.mjs: both names on the page, a yes, and the code back in the same chat).
+    // A tab that is still open from before asks here and gets a plain answer.
+    if (p === '/api/tg/link') throw new Fail(410, 'link_in_bot', 'Link Telegram from the bot: open @GullyLabsBot and press Start.')
     if (p === '/api/learn') return json(res, 200, learn.seen(db, t, me, body))
     if (p === '/api/tg/group/join') {
       if (limited(req, 12, 'tg-join', me.id, 3_600_000)) throw new Fail(429, 'slow_down', 'That is a lot of links in an hour. Try again later.')
