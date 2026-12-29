@@ -39,6 +39,8 @@
 // A trailing "!" opens the route as a new message instead of editing (used on Zayden answers, so an
 // answer is never overwritten by the next screen).
 
+import { START } from './public-chat/look.mjs'
+
 import { TZ, dayLA, timeLA } from './time-la.mjs'
 import { holderHomeUrl, holderPageUrl, securityUrl } from './hosts.mjs'
 
@@ -200,8 +202,7 @@ export function friendlyError(error, fallback = 'Something went wrong. Try again
 
 /** The main menu's text, and the caption of the first welcome. */
 export const menuCaption = () => [
-  '<b>Gully Labs</b>',
-  'Our products and what works now, stock tokens against the real share price, and answers from Zayden.',
+  START.text,
   '<i>Information only, not investment advice.</i>',
 ].join('\n')
 

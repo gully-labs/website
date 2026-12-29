@@ -145,7 +145,7 @@ Object.assign(process.env, {
 delete process.env.ZAYDEN_API_KEY
 // A file_id cached for an older banner file (the GIF): the first /start must upload the current file instead.
 fs.writeFileSync(path.join(tmp, 'telegram.json'), JSON.stringify({ banner: { fileId: 'STALE_GIF_FILE_ID', sha: '0123456789abcdef' } }))
-const BANNER_MP4 = fs.readFileSync(path.join(import.meta.dirname, '../public/brand/telegram/banner.mp4'))
+const START_MP4 = fs.readFileSync(path.join(import.meta.dirname, '../server/public-chat/assets/tg/s-start.mp4'))
 delete process.env.ASK_DAILY_LIMIT
 delete process.env.TELEGRAM_BOT_TOKEN
 delete process.env.TELEGRAM_WEBHOOK_SECRET
@@ -338,18 +338,18 @@ try {
   /* ------------------------------------------------------- /start banner --- */
   await say(privateChat(800), '/start')
   const an1 = calls.filter((c) => c.method === 'sendAnimation' && c.body.chat_id === '800').at(-1)
-  check('/start sends an animation (sendAnimation), uploaded as the 960×540 kit MP4 the first time', !!an1 && an1.body.multipart === true && an1.body.animation?.file === true && an1.body.animation.type === 'video/mp4' && an1.body.animation.name === 'gully-labs.mp4' && an1.body.animation.size === BANNER_MP4.length && an1.body.animation.size < 1_048_576 && an1.body.width === '960' && an1.body.height === '540', JSON.stringify({ ...an1?.body.animation, w: an1?.body.width, h: an1?.body.height }))
+  check('/start sends an animation (sendAnimation), uploaded as its own start video the first time', !!an1 && an1.body.multipart === true && an1.body.animation?.file === true && an1.body.animation.type === 'video/mp4' && an1.body.animation.name === 's-start.mp4' && an1.body.animation.size === START_MP4.length && an1.body.animation.size < 1_048_576, JSON.stringify(an1?.body.animation))
   check('a file_id cached for an older banner file is not reused', an1?.body.animation !== 'STALE_GIF_FILE_ID' && calls.every((c) => c.body.animation !== 'STALE_GIF_FILE_ID'))
   const cap1 = an1?.body.caption ?? ''
   // owner phone review 2026-12-22 (09-17-13): a short welcome without emoji strings and at most six buttons
-  check('the caption introduces the company: at most three lines, no emoji, no "live" count, not advice', cap1.split('\n').length <= 3 && !/\p{Extended_Pictographic}/u.test(cap1) && /^<b>Gully Labs<\/b>\r?\n/.test(cap1) && !/\d+ live/.test(cap1) && cap1.includes('Information only, not investment advice.') && cap1.length < 300 && an1.body.parse_mode === 'HTML', cap1)
+  check('the caption introduces the company: at most three lines, no emoji, no "live" count, not advice', cap1.split('\n').length <= 3 && !/\p{Extended_Pictographic}/u.test(cap1) && /^<b>Hi, I’m the Gully Labs bot\.<\/b>\r?\n/.test(cap1) && !/\d+ live/.test(cap1) && cap1.includes('Information only, not investment advice.') && cap1.length < 300 && an1.body.parse_mode === 'HTML', cap1)
   const menuKb = an1?.body.reply_markup?.inline_keyboard ?? []
   check('one home for everybody: five buttons, then More and Close, none long enough to be cut on a phone', menuKb.every((r) => r.length <= 2 && r.every((b) => fit.fits(b.text, r.length, true))) && JSON.stringify(flat(menuKb).map((b) => b.text)) === JSON.stringify(['Products', 'What works now', 'Ask Zayden', 'Stock tokens', 'Join the team', 'More', 'Close']))
   check('Join the team opens the team portal’s screens (telegram-team.mjs)', button(menuKb, /Join the team/)?.callback_data === 'tm:join')
   check('Open app is an inline web_app button to the Mini App, under More', button(ui.moreKeyboard(), /Open app/)?.web_app?.url === 'https://gullylabs.xyz/tg')
   check('the menu buttons are routes', JSON.stringify(data(menuKb)) === JSON.stringify(HOME))
-  const storedBanner = JSON.parse(fs.readFileSync(path.join(tmp, 'telegram.json'), 'utf8')).banner
-  check('the banner file_id is stored after the first upload, keyed on the hash of the MP4', storedBanner?.fileId === BANNER_FILE_ID && storedBanner.sha === crypto.createHash('sha256').update(BANNER_MP4).digest('hex').slice(0, 16), JSON.stringify(storedBanner))
+  const storedBanner = JSON.parse(fs.readFileSync(path.join(tmp, 'telegram.json'), 'utf8')).startFiles?.['s-start']
+  check('the file_id of the start video is stored after the first upload, keyed on the hash of the MP4', storedBanner?.id === BANNER_FILE_ID && storedBanner.sha === crypto.createHash('sha256').update(START_MP4).digest('hex').slice(0, 16), JSON.stringify(storedBanner))
   await say(privateChat(801), '/start')
   const an2 = calls.filter((c) => c.method === 'sendAnimation' && c.body.chat_id === '801').at(-1)
   check('a second person’s /start reuses the file_id (no upload)', an2 && !an2.body.multipart && an2.body.animation === BANNER_FILE_ID)

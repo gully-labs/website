@@ -7,3 +7,5 @@ export const BOT_URL = `https://t.me/${BOT}`;
 export const OTHER_URL = `https://t.me/${OTHER}`;
 /** where the owner decides held requests */
 export const ADMIN_PAGE = 'admin.gullylabs.xyz, Telegram > Gully Labs chat';
+/** cards of its own (words, video, buttons) in place of the ones in tg-chat-cards.mjs */
+export { LOOK } from '../look.mjs'

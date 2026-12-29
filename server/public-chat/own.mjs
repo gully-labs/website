@@ -7,7 +7,8 @@
 //   GullyLabsBot               this bot guards; @routerhousebot reads the setting and stands by (chat-guard-follow.mjs there)
 // It guards only while Telegram itself says it is an admin with the four rights (read once a minute, and at once when they change).
 // Without them it stops, tells the operators' chat, and @routerhousebot covers. When they come back it waits SETTLE_MS first, so that
-// the other one has stopped; what came in while nobody acted is gone through then.
+// the other one has stopped; what came in while nobody acted is gone through then. `waits` in the setting tells the other one how long.
+// Records that cannot be read: this bot acts on nothing, the setting says `broken`, and @routerhousebot guards until they can be read again.
 //
 // Hand-over (gully-ops l3/routerhouse-bot/chat-guard.sh): ready -> the other bot releases -> take(records) here. Way back: release() here.
 //   POST /api/telegram/chat-guard { do: ready | take | release }, signed with a key made from the bot token: only a program inside this
@@ -28,9 +29,13 @@ export const RIGHTS_MS = 60_000
 export const TICK_MS = 30_000
 export const SETTLE_MS = 120_000
 export const GAP_MS = 180_000
-/** the other bot covers a lost admin place within GONE_MS, one lost right within PART_MS (its two reads and its wait, chat-guard-follow.mjs) */
-export const GONE_MS = 60_000
-export const PART_MS = 210_000
+/** the other bot stops covering while this many ms of the wait are left, or later (chat-guard-follow.mjs HANDS_MS) */
+export const HANDS_MS = 45_000
+/** at the latest the other bot covers a lost admin place after GONE_MS, one lost right after PART_MS, unreadable records after BROKEN_MS
+ *  (its first look, its wait, its next look; chat-guard-follow.mjs). Back before that: go through everything since. Twice is better than never */
+export const GONE_MS = 90_000
+export const PART_MS = 240_000
+export const BROKEN_MS = 120_000
 /** what Telegram itself says about the bot. Anything else (a gateway, an unknown error) is no answer */
 const SAID = /not enough rights|user not found|participant|chat not found|kicked|not a member|admin.*required|unauthorized|forbidden/i
 const ASSETS = path.join(import.meta.dirname, 'assets')
@@ -47,7 +52,8 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
   let g = null
   let stamp = null
   let me = null
-  let toldBroken = false
+  let brokenAt = 0
+  let opened = false
 
   const mark = () => {
     try {
@@ -58,6 +64,11 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
     }
   }
   const acting = () => same(st?.guard, BOT) && st.rights?.ok === true && now() >= (st.settle ?? 0)
+  /** wait until the other bot has stopped. missed = nobody acted since then; null = the other one covers until HANDS_MS before the end */
+  function settleFrom(t, missed) {
+    st.settle = t + SETTLE_MS
+    st.resumeFrom = missed ?? st.settle - HANDS_MS
+  }
   function open() {
     const m = mark()
     if (st && m === stamp) return
@@ -67,16 +78,21 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
     } catch (e) {
       // a file that is there and cannot be read is never treated as "no records": nothing is overwritten
       if (m !== 'none') {
-        if (!toldBroken) {
-          toldBroken = true
-          say(`the records of the public chat (public-chat.json) could not be read, so @${BOT} does nothing there. The rest of the bot goes on. Way back: take its admin rights away in Telegram, then @${OTHER} guards within about a minute.`)
+        st = null
+        if (!brokenAt) {
+          brokenAt = now()
+          say(`the records of the public chat (public-chat.json) could not be read, so @${BOT} does nothing there. If it had the chat, @${OTHER} guards within about two minutes, until the file can be read again. The rest of the bot goes on.`)
         }
         throw new Error(`public chat: the records could not be read (${e.code ?? 'not JSON'})`)
       }
     }
-    toldBroken = false
     st = { guard: OTHER, since: null, rights: null, audit: [], tgGroup: {}, ...j }
     stamp = m
+    // readable again, or a server that was down for a while: the other bot may be covering and needs a moment to stop
+    const t = now()
+    if ((brokenAt || (!opened && t - (st.rights?.at ?? t) > GAP_MS)) && same(st.guard, BOT) && st.rights?.ok) settleFrom(t, brokenAt && t - brokenAt < BROKEN_MS ? brokenAt : null)
+    brokenAt = 0
+    opened = true
     g = createTgGroup({
       state: st, api: tgApi, persist: () => {}, now, log: (t) => log(`public chat: ${t}`), token,
       files: { ...groupFiles(ASSETS, path), photo: path.join(ASSETS, 'gully-labs-640.png') },
@@ -131,10 +147,9 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
     if (mine && why && was?.ok) st.lost = { at: t, all: !m.ok || !['administrator', 'creator'].includes(m.result?.status) }
     if (mine && why && was?.ok) say(`@${BOT} cannot guard any more: ${why}. @${OTHER} takes over within a few minutes. Put it right in Telegram: Group > Administrators > @${BOT}.`)
     // back after a loss, or after nobody looked for a while: the other bot may be covering and needs a moment to stop
-    if (mine && !why && (!was?.ok || t - was.at > GAP_MS)) {
-      st.settle = t + SETTLE_MS
-      // back before the other bot could step in: nobody acted since the loss, so that is gone through too
-      st.resumeFrom = st.lost && t - st.lost.at < (st.lost.all ? GONE_MS : PART_MS) ? st.lost.at : t
+    const waiting = was && st.settle > was.at && st.settle >= t - RIGHTS_MS // open() has set the wait already
+    if (mine && !why && (!was?.ok || (t - was.at > GAP_MS && !waiting))) {
+      settleFrom(t, st.lost && t - st.lost.at < (st.lost.all ? GONE_MS : PART_MS) ? st.lost.at : null)
       delete st.lost
     }
     return { read: true, why, chat: c.ok ? c.result : null }
@@ -196,6 +211,7 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
   async function handle(u) {
     const here = isHere(u)
     const priv = here ? null : privateRoute(u)
+    if (here && !u.callback_query && !readable()) recent.note(u) // gone through when the records can be read again
     if (!here && (!priv || !readable())) return false
     await job(async () => {
       if (!here) return priv()
@@ -260,8 +276,8 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
   })
   /** public: who guards, and what the other bot needs to follow. Nothing about members */
   function setting() {
-    open()
-    return { chat: CHAT, guard: st.guard, acting: acting(), since: st.since, botId: st.botId ?? null, welcome: st.tgGroup.welcome?.mid ?? null }
+    if (!readable()) return { chat: CHAT, broken: true, brokenFor: now() - brokenAt, acting: false, waits: null }
+    return { chat: CHAT, guard: st.guard, acting: acting(), waits: same(st.guard, BOT) && st.rights?.ok && !acting() ? st.settle - now() : null, since: st.since, botId: st.botId ?? null, welcome: st.tgGroup.welcome?.mid ?? null }
   }
   function view() {
     open()
