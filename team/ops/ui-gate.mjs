@@ -79,22 +79,22 @@ const CHECKS = () => {
   // one page scroll only
   for (const e of document.querySelectorAll('body *')) {
     // (Gully V3) a phone screen in panels has no page scroll at all: its open panel is the one part that may move
-    if (!vis(e) || e.matches('textarea, select, .gls-sheet .gls-sb, dialog, dialog *') || (innerWidth < 768 && e.matches('main.gls-page > .pv.on'))) continue
+    if (!vis(e) || e.matches('textarea, select, .gls-sheet .gls-sb, dialog, dialog *') || (innerWidth < 768 && e.matches('main.gls-page .pv.on'))) continue
     const oy = getComputedStyle(e).overflowY
     if ((oy === 'auto' || oy === 'scroll') && e.scrollHeight > e.clientHeight + 1) out.push(`inner scrollbar: ${e.className || e.tagName} (${e.scrollHeight}px in ${e.clientHeight}px)`)
   }
   // (Gully V3, owner 2026-12-27 'main screens never scroll') a phone screen in panels: the page does not scroll, the
   // frame ends at the bottom of the window, the first panel (the main action) fits whole, and the tab bar hides none of it
-  const pvs = [...document.querySelectorAll('main.gls-page > .pv')]
+  const pvs = [...document.querySelectorAll('main.gls-page .pv')]
   if (pvs.length && innerWidth < 768) {
     const over = document.documentElement.scrollHeight - innerHeight
     if (over > 1) out.push(`a screen in panels scrolls ${Math.round(over)}px as a page`)
     const on = pvs.filter((p) => p.classList.contains('on'))
     if (on.length !== 1) out.push(`${on.length} panels open at once`)
     const bar = document.querySelector('.pv-tabs')
-    if (!bar || !vis(bar)) out.push('panels without their bar')
-    else if ([...bar.querySelectorAll('[role=tab]')].filter((t) => t.getAttribute('aria-selected') === 'true').length !== 1) out.push('the panel bar does not mark one open panel')
-    if (on[0] === pvs[0] && pvs[0].scrollHeight > pvs[0].clientHeight + 1) out.push(`the first panel does not fit one view: ${pvs[0].scrollHeight}px in ${pvs[0].clientHeight}px`)
+    if (pvs.length > 1 && (!bar || !vis(bar))) out.push('panels without their bar')
+    else if (pvs.length > 1 && [...bar.querySelectorAll('[role=tab]')].filter((t) => t.getAttribute('aria-selected') === 'true').length !== 1) out.push('the panel bar does not mark one open panel')
+    if (pvs.length > 1 && on[0] === pvs[0] && pvs[0].scrollHeight > pvs[0].clientHeight + 1) out.push(`the first panel does not fit one view: ${pvs[0].scrollHeight}px in ${pvs[0].clientHeight}px`)
     const tabs = document.querySelector('.gls-ptabs')
     const last = on[0] && [...on[0].children].filter(vis).pop()
     if (tabs && vis(tabs) && last && on[0] === pvs[0] && last.getBoundingClientRect().bottom > tabs.getBoundingClientRect().top + 0.5) out.push('the tab bar covers the end of the first panel')

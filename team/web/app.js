@@ -338,10 +338,14 @@ document.addEventListener('click', (e) => {
 // and the fixed tabs; only a list moves, inside its own panel. From 768 px every panel shows at once (the bar is gone).
 // `list`: [key, label, icon, html]. The open panel is remembered per screen for the visit.
 const panelNow = (id, list) => { let k = null; try { k = sessionStorage.getItem(`team-pv:${id}`) } catch { /* private mode */ } return list.some((p) => p[0] === k) ? k : list[0][0] }
+const pvBar = (id, list, on) => `<nav class="gls-vtabs pv-tabs" role="tablist" aria-label="Sections" data-pv-id="${id}">${list.map(([k, label, icon]) => `<a href="#pv-${k}" role="tab" id="pvt-${k}" data-pv-tab="${k}" aria-selected="${k === on}" aria-controls="pv-${k}" class="${k === on ? 'gls-on' : ''}">${gi(icon)}${label}</a>`).join('')}</nav>`
+const pv = (id, k, on, html, cls = '') => `<div class="pv pv-${id} ${cls} ${k === on ? 'on' : ''}" id="pv-${k}" data-pv="${k}" role="tabpanel" aria-labelledby="pvt-${k}">${html}</div>`
 const panels = (id, list, cls = '') => {
   const on = panelNow(id, list)
-  return `<nav class="gls-vtabs pv-tabs" role="tablist" aria-label="Sections" data-pv-id="${id}">${list.map(([k, label, icon]) => `<a href="#pv-${k}" role="tab" id="pvt-${k}" data-pv-tab="${k}" aria-selected="${k === on}" aria-controls="pv-${k}" class="${k === on ? 'gls-on' : ''}">${gi(icon)}${label}</a>`).join('')}</nav>${list.map(([k, , , html]) => `<div class="pv pv-${id} ${cls} ${k === on ? 'on' : ''}" id="pv-${k}" data-pv="${k}" role="tabpanel" aria-labelledby="pvt-${k}">${html}</div>`).join('')}`
+  return pvBar(id, list, on) + list.map(([k, , , html]) => pv(id, k, on, html, cls)).join('')
 }
+// A screen that is one real list (Tasks): the list is the one part that moves.
+const pvList = (html) => `<div class="pv pv-one on" data-pv="list">${html}</div>`
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-pv-tab]')
   if (!t) return
@@ -1148,10 +1152,10 @@ async function pageTasks(sub) {
       const min = g.reduce((a, x) => a + (x.routine?.minutes ?? 0), 0)
       return `<section class="card tg"><h2>${ic(icon)}${label}<span class="chip sp">${g.length} open${min ? `, ${min} min` : ''}</span></h2><div class="list">${g.slice(0, 12).map(takeRow).join('')}${g.length > 12 ? `<div data-rest hidden class="list" style="border-top:1px solid var(--line)">${g.slice(12).map(takeRow).join('')}</div>` : ''}</div>${moreBtn(g.length)}</section>`
     })
-    return `${head('Tasks', 'Times are Pacific.', state.areas.manage ? `<button class="btn" data-newtask>${ic('plus')}New task</button>` : '')}${howto('tasks')}${tabs(t)}${chips}<div class="stack">${cards.join('')}</div>`
+    return `${head('Tasks', 'Times are Pacific.', state.areas.manage ? `<button class="btn" data-newtask>${ic('plus')}New task</button>` : '')}${howto('tasks')}${tabs(t)}${chips}${pvList(`<div class="stack">${cards.join('')}</div>`)}`
   }
   return `${head('Tasks', overdue ? `${overdue} overdue.` : '', state.areas.manage ? `<button class="btn pri" data-newtask>${ic('plus')}New task</button>` : '')}${howto('tasks')}${tabs(t)}${chips}${scope === 'review' && rows.length ? `<p class="hint keys">${ic('info')}Keys: J and K move, Enter opens, A approves, R sends back.</p>` : ''}
-  <div class="card"><div class="list">${rows.length ? rows.slice(0, 12).join('') + (rows.length > 12 ? `<div data-rest hidden class="list" style="border-top:1px solid var(--line)">${rows.slice(12).join('')}</div>` : '') : scope === 'open' ? empty('Everything is taken. New tasks come at midnight Pacific, and the next week starts on Monday.', alwaysOn()) : scope === 'mine' ? empty(none, `<a class="btn sm" href="/tasks/open" data-link>${ic('search')}See what is open</a>`) : empty(none)}</div>${moreBtn(rows.length)}</div>`
+  ${pvList(`<div class="card"><div class="list">${rows.length ? rows.slice(0, 12).join('') + (rows.length > 12 ? `<div data-rest hidden class="list" style="border-top:1px solid var(--line)">${rows.slice(12).join('')}</div>` : '') : scope === 'open' ? empty('Everything is taken. New tasks come at midnight Pacific, and the next week starts on Monday.', alwaysOn()) : scope === 'mine' ? empty(none, `<a class="btn sm" href="/tasks/open" data-link>${ic('search')}See what is open</a>`) : empty(none)}</div>${moreBtn(rows.length)}</div>`)}`
 }
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-task]')
@@ -1691,18 +1695,20 @@ async function pageWeek() {
   const closed = (l) => l.filter((x) => x.done || x.missed)
   const more = (l, label) => { const c = closed(l); return `${bars(c.slice(0, 12), label)}${c.length > 12 ? `<div data-rest hidden>${bars(c.slice(12), label)}</div>` : ''}${moreBtn(c.length)}` }
   const routineCard = `<div class="card"><h2>${ic('calendar')}Daily and weekly tasks<span class="chip sp">${rt.open} still open</span></h2>${rt.done + rt.missed ? `<div class="dmcols" role="img" aria-label="${rt.daily.map((x) => `${wd(x.day)}: ${x.done} done, ${x.missed} missed`).join('; ')}">${rt.daily.map((x) => `<span class="dc" title="${wd(x.day)}: ${x.done} done, ${x.missed} missed"><span class="dcb"><i class="m" style="height:${(x.missed / dayTop) * 100}%"></i><i class="d" style="height:${(x.done / dayTop) * 100}%"></i></span><small>${wd(x.day)}</small></span>`).join('')}</div><p class="dmkey"><span><i class="d"></i>${rt.done} done</span><span><i class="m"></i>${rt.missed} missed</span></p>${mgr ? `<h3>${ic('layers')}By product</h3>${more(rt.products, (x) => pchip(x.product))}<h3>${ic('users')}By person</h3>${more(rt.people, (x) => (x.id ? `<span class="row" style="gap:6px;flex-wrap:nowrap">${avatar(x.name, x.id === state.me.id)}<span>${esc(x.name)}</span></span>` : `<span class="row muted" style="gap:6px;flex-wrap:nowrap">${ic('circle-help')}<span>Nobody took it</span></span>`))}` : ''}` : empty(rt.open ? 'Nothing sent in yet this week. The first one shows here as soon as it is.' : mgr ? 'No daily or weekly tasks were made in this week.' : 'You had no daily or weekly tasks in this week.', w.week.current ? `<a class="btn sm" href="/tasks/open" data-link>${ic('search')}See what is open</a>` : '')}</div>`
+  const byProduct = mgr ? `<div class="card"><h2>${ic('layers')}By product</h2>${prodCards.length ? `<div class="pws">${prodCards.join('')}</div>` : empty('No work for any product this week yet.')}</div>` : ''
+  const WPV = [['sum', 'Week', 'chart-bar'], ['work', 'Products', 'layers'], ['run', 'Routines', 'calendar'], ['who', mgr ? 'People' : 'You', 'users']]
+  const won = panelNow('week', WPV)
   return `${head(`Week ${esc(w.week.key.split('-W')[1])}`, `${range}, Pacific.${mgr ? '' : ' Your own week.'}`, nav)}
-  <div class="grid kpis">${tile('circle-check', 'Tasks done', sum('tasksDone'), `${sum('verified')} checked by the portal`, w.daily)}${tile('globe', 'Listings live', sum('listingsLive'), 'Went live this week')}${tile('message-circle', 'Posts live', sum('postsLive'), sum('postsHolding') ? `${sum('postsHolding')} held for the 7-day check` : 'Checked and still up')}${tile('link', 'Clicks', sum('clicks'), typeof sign === 'number' ? `${sign} verified sign-ups` : 'Sign-ups not connected')}</div>
-  ${w.work ? workCard(w.work) : ''}
-  <div class="grid split"><div class="stack">
+  ${pvBar('week', WPV, won)}${pv('week', 'sum', won, `<div class="grid kpis">${tile('circle-check', 'Tasks done', sum('tasksDone'), `${sum('verified')} checked by the portal`, w.daily)}${tile('globe', 'Listings live', sum('listingsLive'), 'Went live this week')}${tile('message-circle', 'Posts live', sum('postsLive'), sum('postsHolding') ? `${sum('postsHolding')} held for the 7-day check` : 'Checked and still up')}${tile('link', 'Clicks', sum('clicks'), typeof sign === 'number' ? `${sign} verified sign-ups` : 'Sign-ups not connected')}</div>
+  <div class="card">${chart('c-wk', 'Tasks approved each day', w.daily, { height: 120, emptyLine: 'Nothing approved this week yet.' })}</div>`)}
+  ${pv('week', 'work', won, `${w.work ? workCard(w.work) : ''}${byProduct}`)}
+  ${pv('week', 'run', won, `<div class="grid split"><div class="stack">
     ${routineCard}
   </div><div class="stack">
-    <div class="card">${chart('c-wk', 'Tasks approved each day', w.daily, { height: 120, emptyLine: 'Nothing approved this week yet.' })}</div>
     ${mgr ? `<div class="card"><h2>${ic('bell')}Waiting too long</h2>${al.length ? al.join('') : empty('Nothing is waiting too long.')}</div>` : ''}
     <div class="card"><h2>${ic('info')}How it is counted</h2><ul class="plain"><li>Checked: the portal read the post or listing itself. By hand: a reviewer approved it.</li><li>X posts are read again after 7 days before their points are paid.</li><li>Sign-ups come from each product's own report${w.connected.length ? `: ${w.connected.map((x) => esc(product(x).name)).join(', ')}` : '; none is connected yet'}.</li></ul></div>
-  </div></div>
-  <div class="card"><h2>${ic('users')}${mgr ? 'Who did what' : 'Your week'}</h2>${rows.length ? `<div class="scroll"><table class="wk"><thead><tr><th>Person</th><th class="num">Tasks</th><th class="num">Listings</th><th class="num">Posts</th><th class="num">Clicks</th><th class="num">Sign-ups</th><th class="num">Points</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('Nobody on the team yet.')}</div>
-  ${mgr ? `<div class="card"><h2>${ic('layers')}By product</h2>${prodCards.length ? `<div class="pws">${prodCards.join('')}</div>` : empty('No work for any product this week yet.')}</div>` : ''}`
+  </div></div>`)}
+  ${pv('week', 'who', won, `<div class="card"><h2>${ic('users')}${mgr ? 'Who did what' : 'Your week'}</h2>${rows.length ? `<div class="scroll"><table class="wk"><thead><tr><th>Person</th><th class="num">Tasks</th><th class="num">Listings</th><th class="num">Posts</th><th class="num">Clicks</th><th class="num">Sign-ups</th><th class="num">Points</th></tr></thead>${body12(rows)}</table></div>${moreBtn(rows.length)}` : empty('Nobody on the team yet.')}</div>`)}`
 }
 
 // Work per product, the last 7 days for every product in the registry. One with nothing in 7 days is a warning.
@@ -1958,8 +1964,10 @@ async function pagePoints() {
   const status = b.fixedPlan ? ['You are on weekly pay', 'Points are a record of your work. They do not change your pay.', chip('active', 'Weekly')] : !rateSet ? ['Points have no cash value today', 'They keep counting as a record of your work.', ''] : sw.open ? ['Payouts are open', `Ready points go into the ${monthName} run.`, chip('active', 'Open')] : [`${sw.steps.length - done} ${sw.steps.length - done === 1 ? 'step' : 'steps'} before payouts open`, 'Your points keep counting meanwhile.', '']
   const steps = sw.steps.map((x) => `<li class="${x.ok ? 'ok' : ''}">${ic(x.ok ? 'check' : 'clock')}<span>${esc(x.label)}${x.key === 'base' && !x.read ? ' <span class="muted">(not read yet)</span>' : ''}</span></li>`).join('')
   const pays = payRows(mine.payouts)
-  return `${head('Points and pay', b.fixedPlan ? 'Your weekly pay, and the points your work earned.' : `Points can turn into USDC on Base once the owner sets a rate. ${b.holdDays} days on hold first.`)}${b.fixedPlan ? '' : howto('points')}
-  ${mine.fixed ? `<div style="margin-bottom:12px">${payui.mineCard(mine.fixed, { full: true })}</div>` : ''}
+  const PPV = [['bal', 'Balance', 'coins'], ['pay', 'Payouts', 'wallet'], ['hold', 'On hold', 'clock'], ['hist', 'History', 'receipt']]
+  const pon = panelNow('points', PPV)
+  return `${head('Points and pay', b.fixedPlan ? 'Your weekly pay, and the points your work earned.' : `Points can turn into USDC on Base once the owner sets a rate. ${b.holdDays} days on hold first.`)}${pvBar('points', PPV, pon)}
+  ${pv('points', 'bal', pon, `${b.fixedPlan ? '' : howto('points')}${mine.fixed ? `<div style="margin-bottom:12px">${payui.mineCard(mine.fixed, { full: true })}</div>` : ''}
   <div class="grid ${b.fixedPlan ? 'g2 ' : ''}kpis">
     ${tile('coins', 'Points', b.total, week ? `+${week} in the last 7 days` : 'None in the last 7 days', d14)}
     <div class="card tile kpi split-t" data-live><span class="k">${ic('clock')}<span class="kl">Ready and on hold</span></span>
@@ -1968,17 +1976,17 @@ async function pagePoints() {
       <small>${next ? `Next ${next.points} ready ${fmtDay(next.at)}` : 'Nothing on hold'}</small></div>
     ${b.fixedPlan ? '' : `<div class="card tile kpi money" data-live><span class="k">${ic('wallet')}<span class="kl">Paid for points</span></span><span class="kpi-m"><b class="big mono" ${rateSet ? `data-count="${b.expectedCents / 100}" data-fmt="usd"` : ''}>${rateSet ? usd(b.expectedCents) : 'Rate not set'}</b></span>
       ${rateSet && b.minPayoutCents ? `<div class="sbar" role="img" aria-label="${usd(b.expectedCents)} of the ${usd(b.minPayoutCents)} minimum"><i class="${b.expectedCents >= b.minPayoutCents ? 'r' : 'h'}" style="--w:${Math.min(100, Math.round((b.expectedCents / b.minPayoutCents) * 100))}%"></i></div>` : ''}<small>${expSub}</small></div>`}
-  </div>
+  </div>`)}
   <div class="pp">
-    <div class="side">
+    ${pv('points', 'pay', pon, `<div class="side">
       <section class="card pstat" aria-labelledby="ps-h"><div class="sw-head">${ring(done, sw.steps.length || 1)}<div class="grow"><h2 id="ps-h">${status[0]}</h2><p class="hint">${status[1]}</p></div>${status[2]}</div><ul class="ckl">${steps}</ul></section>
       ${walletCard(mine)}
-    </div>
-    <section class="card pc" aria-labelledby="hl-h"><div class="ch"><h2 id="hl-h">${ic('clock')}When points free up</h2><span class="hint sp">${b.holdDays}-day hold</span></div>${releaseLine(b)}${b.releases.length ? `<ol class="rels">${b.releases.slice(0, 5).map((r) => `<li><span class="mono">${fmtDay(r.at)}</span><span class="rl-bar"><i style="--w:${Math.round((r.points / Math.max(...b.releases.map((x) => x.points))) * 100)}%"></i></span><b class="mono">+${r.points}</b><span class="muted mono">${rateSet ? usd(Math.floor(r.points * b.rate * 100)) : ''}</span></li>`).join('')}</ol>${b.releases.length > 5 ? `<p class="hint">${b.releases.length - 5} more ${b.releases.length - 5 === 1 ? 'day' : 'days'} after that.</p>` : ''}` : empty('Nothing on hold. New points wait here for the hold, then count as ready.')}</section>
-    <section class="card pe" aria-label="Points earned">${chart('c-pts', 'Points earned, last 30 days', d30, { height: 132, emptyLine: 'No points in the last 30 days.' })}</section>
-    <section class="card ph" aria-labelledby="hi-h"><div class="ch"><h2 id="hi-h">${ic('receipt')}History</h2><div class="seg sm sp" role="tablist" aria-label="History"><button type="button" role="tab" data-hist="pts" aria-selected="true" aria-pressed="true">Points ${ledger.length}</button><button type="button" role="tab" data-hist="pay" aria-selected="false" aria-pressed="false">Payouts ${pays.length}</button></div></div>
+    </div>`)}
+    ${pv('points', 'hold', pon, `<section class="card pc" aria-labelledby="hl-h"><div class="ch"><h2 id="hl-h">${ic('clock')}When points free up</h2><span class="hint sp">${b.holdDays}-day hold</span></div>${releaseLine(b)}${b.releases.length ? `<ol class="rels">${b.releases.slice(0, 5).map((r) => `<li><span class="mono">${fmtDay(r.at)}</span><span class="rl-bar"><i style="--w:${Math.round((r.points / Math.max(...b.releases.map((x) => x.points))) * 100)}%"></i></span><b class="mono">+${r.points}</b><span class="muted mono">${rateSet ? usd(Math.floor(r.points * b.rate * 100)) : ''}</span></li>`).join('')}</ol>${b.releases.length > 5 ? `<p class="hint">${b.releases.length - 5} more ${b.releases.length - 5 === 1 ? 'day' : 'days'} after that.</p>` : ''}` : empty('Nothing on hold. New points wait here for the hold, then count as ready.')}</section>
+    <section class="card pe" aria-label="Points earned">${chart('c-pts', 'Points earned, last 30 days', d30, { height: 132, emptyLine: 'No points in the last 30 days.' })}</section>`)}
+    ${pv('points', 'hist', pon, `<section class="card ph" aria-labelledby="hi-h"><div class="ch"><h2 id="hi-h">${ic('receipt')}History</h2><div class="seg sm sp" role="tablist" aria-label="History"><button type="button" role="tab" data-hist="pts" aria-selected="true" aria-pressed="true">Points ${ledger.length}</button><button type="button" role="tab" data-hist="pay" aria-selected="false" aria-pressed="false">Payouts ${pays.length}</button></div></div>
       <div data-histp="pts">${ledger.length ? `<div class="scroll"><table><thead><tr><th>Day</th><th>For</th><th class="num">Points</th></tr></thead>${body12(ledger)}</table></div>${moreBtn(ledger.length)}` : empty('No points yet. Share your link or take a post task.', `<a class="btn sm" href="/share" data-link>${ic('share-2')}Share kit</a>`)}</div>
-      <div data-histp="pay" hidden>${payTable(pays)}</div></section>
+      <div data-histp="pay" hidden>${payTable(pays)}</div></section>`)}
   </div>`
 }
 document.addEventListener('click', (e) => {
@@ -1999,21 +2007,25 @@ async function pageMe() {
   const emp = ['staff', 'seo', 'lead'].includes(m.role)
   const hist = w.history.map((h) => `<tr><td>${fmtTime(h.at)}</td><td><div class="copy"><code>${esc(h.address)}</code></div></td><td>${h.replaced ? `<span class="muted">replaced ${short(h.replaced)}</span>` : ''}</td><td>${chip('verified', 'Signed')}</td></tr>`)
   const links = allowed().filter((n) => n[0] !== 'me' && n[0] !== 'help' && n[0] !== 'terms').map((n) => `<a class="item" href="${n[1]}" data-link><span class="ic">${ic(n[3])}</span><span class="t">${n[2]}</span>${ic('arrow-right')}</a>`).join('')
-  return `${head(esc(whoName()), `${ROLE[m.role]}${m.email && whoName() !== m.email ? `. ${esc(m.email)}` : ''}`)}
+  const MPV = [['wallet', 'Wallet', 'wallet'], ['paid', 'Paid', 'receipt'], ['you', 'You', 'user'], ['all', 'Pages', 'layers']]
+  const mon = panelNow('me', MPV)
+  return `${head(esc(whoName()), `${ROLE[m.role]}${m.email && whoName() !== m.email ? `. ${esc(m.email)}` : ''}`)}${pvBar('me', MPV, mon)}
   <div class="grid split"><div class="stack">
+    ${pv('me', 'wallet', mon, `
     ${walletCard(w, { id: 'wallet' })}
     ${payui.mineCard(w.fixed, { full: true })}
     ${emp && !w.fixed && m.payCentsMonth ? `<div class="grid g2 kpis">${tile('coins', 'Monthly pay', m.payCentsMonth ? m.payCentsMonth / 100 : 'Not set', m.payCentsMonth ? 'USDC on Base, in the monthly run' : 'The owner sets your monthly amount', null, 'money', 'usd')}${tile('wallet', 'Paid to you', w.payouts.filter((x) => x.status === 'paid').reduce((a, x) => a + x.cents, 0) / 100, w.payoutsOpen ? 'All time, read from Base' : 'Payouts open soon', null, 'money', 'usd')}</div>` : ''}
-    <div class="card"><h2>${ic('receipt')}Paid to you</h2>${chart('c-mepaid', 'USDC paid, last 6 months', months6(w.payouts), { unit: 'usd', x: 'month', height: 96, emptyLine: 'Nothing paid yet. Each payout shows here with its Base transaction.' })}${w.payouts.length ? payTable(payRows(w.payouts)) : ''}</div>
-    <div class="card"><h2>${ic('shield-check')}Wallet history</h2>${hist.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>Wallet</th><th></th><th>Proof</th></tr></thead>${body12(hist)}</table></div>${moreBtn(hist.length)}` : empty('No wallet signed yet.')}</div>
+    `)}${pv('me', 'paid', mon, `<div class="card"><h2>${ic('receipt')}Paid to you</h2>${chart('c-mepaid', 'USDC paid, last 6 months', months6(w.payouts), { unit: 'usd', x: 'month', height: 96, emptyLine: 'Nothing paid yet. Each payout shows here with its Base transaction.' })}${w.payouts.length ? payTable(payRows(w.payouts)) : ''}</div>
+    <div class="card"><h2>${ic('shield-check')}Wallet history</h2>${hist.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>Wallet</th><th></th><th>Proof</th></tr></thead>${body12(hist)}</table></div>${moreBtn(hist.length)}` : empty('No wallet signed yet.')}</div>`)}
   </div><div class="stack">
+    ${pv('me', 'you', mon, `
 <section class="card" id="xhandle"><div class="wc-h"><img src="/brand/marks/x-white.png" alt="" width="20" height="20" class="pmark on-dark"><img src="/brand/marks/x-black.png" alt="" width="20" height="20" class="pmark on-light"><h2>Your X handle</h2>${tip('Only posts from this handle count for your X tasks. One handle per person; it cannot change while a post is held.', 'About the X handle')}${m.xHandle ? `<span class="chip good sp">${ic('check')}@${esc(m.xHandle)}</span>` : `<span class="chip warn sp">${ic('circle-alert')}Not linked</span>`}</div><div class="row xh"><label class="f grow">Handle<input name="xhandle" value="${esc(m.xHandle ?? '')}" placeholder="@yourname" autocomplete="off" spellcheck="false"></label><button class="btn" data-xsave>${ic('check')}Save</button></div></section>
     ${talk}
     <div class="card"><h2>${ic('mail')}Help</h2><div class="list"><a class="item" href="mailto:team@gullylabs.xyz"><span class="ic">${ic('mail')}</span><span><span class="t">Ask the team</span><span class="s">team@gullylabs.xyz</span></span>${ic('arrow-right')}</a><a class="item" href="/learn" data-link><span class="ic">${ic('graduation-cap')}</span><span><span class="t">Learn</span><span class="s">Short guides, step by step</span></span>${ic('arrow-right')}</a><button class="item" data-tour><span class="ic">${ic('play')}</span><span><span class="t">Take the tour</span><span class="s">Five steps on the real screens</span></span>${ic('arrow-right')}</button><a class="item" href="mailto:team@gullylabs.xyz?subject=Team%20portal%3A%20problem"><span class="ic">${ic('circle-alert')}</span><span><span class="t">Report a problem</span><span class="s">Say what you did and what you saw</span></span>${ic('arrow-right')}</a></div></div>
-    <div class="card stack"><h2>${ic('settings')}Look</h2>${themeSeg(true)}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div>
+    <div class="card stack"><h2>${ic('settings')}Look</h2>${themeSeg(true)}<button class="btn" data-signout>${ic('log-out')}Sign out</button></div>`)}
   </div></div>
-  ${linksCard()}
-  <div class="card"><h2>${ic('layers')}Everything here</h2><nav class="list navgrid" aria-label="All pages">${links}<a class="item" href="/terms" data-link><span class="ic">${ic('book-open')}</span><span class="t">Ambassador terms</span>${ic('arrow-right')}</a></nav></div>`
+  ${pv('me', 'all', mon, `${linksCard()}
+  <div class="card"><h2>${ic('layers')}Everything here</h2><nav class="list navgrid" aria-label="All pages">${links}<a class="item" href="/terms" data-link><span class="ic">${ic('book-open')}</span><span class="t">Ambassador terms</span>${ic('arrow-right')}</a></nav></div>`)}`
 }
 async function signWallet(address, signer) {
   const ch = await api('/api/wallet/challenge', { address })

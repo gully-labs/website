@@ -123,7 +123,7 @@ test('V3: Today fits one phone view: panels behind one bar, the page itself does
   const js = read('app.js'), css = read('app.css')
   assert.match(js, /role="tablist"[^`]*data-pv-id=/)
   assert.match(js, /role="tabpanel" aria-labelledby="pvt-/)
-  assert.match(css, /@media \(max-width: 767px\) \{\s*html:has\(\.gls-page > \.pv\), html:has\(\.gls-page > \.pv\) body \{ height: 100%; overflow: hidden;/)
+  assert.match(css, /@media \(max-width: 767px\) \{\s*html:has\(\.gls-page \.pv\), html:has\(\.gls-page \.pv\) body \{ height: 100%; overflow: hidden;/)
   assert.match(css, /\.pv\.on \{[^}]*overflow-y: auto/)
   assert.match(css, /^\.pv \{ display: contents; \}$/m, 'from 768 px every panel shows')
   assert.match(css, /^\.gls-vtabs\.pv-tabs \{ display: none; \}$/m, 'and the bar is gone')
@@ -141,4 +141,22 @@ test('V3: tables have two row heights, Blocks by default, one remembered switch 
 test('V3: a one-line toast is the pill; one with a title keeps the card', () => {
   assert.match(read('kit.js'), /t\.className = title \? 'gls-toast' : 'gls-toast gls-pill'/)
   assert.match(read('gully-shell/shell.css'), /\.gls-toast\.gls-pill/)
+})
+
+test('V3: Tasks, Weekly and Pay (Points, Me) fit one phone view too: a list panel or panels behind one bar', () => {
+  const js = read('app.js')
+  const fn = (name, next) => js.slice(js.indexOf(`async function ${name}(`), js.indexOf(next))
+  assert.equal((fn('pageTasks', "document.addEventListener('click', (e) => {\n  const t = e.target.closest('[data-task]')").match(/\$\{pvList\(/g) ?? []).length, 2, 'both Tasks views')
+  for (const [name, next, id, n] of [['pageWeek', 'function workCard(', 'week', 4], ['pagePoints', 'async function pageMe(', 'points', 4], ['pageMe', 'async function signWallet(', 'me', 4]]) {
+    const body = fn(name, next)
+    assert.match(body, new RegExp(`pvBar\\('${id}', `), `${name}: the bar`)
+    assert.equal((body.match(new RegExp(`\\$\\{pv\\('${id}', '`, 'g')) ?? []).length, n, `${name}: ${n} panels`)
+  }
+})
+
+// Reader finding 2026-12-29: only some files carried a version, the rest were cached 5 minutes across a release.
+test("V3: the portal's own scripts and styles are checked with the server on every use (no-cache, ETag, 304)", () => {
+  const src = fs.readFileSync(fileURLToPath(new URL('../server/app.mjs', import.meta.url)), 'utf8')
+  assert.match(src, /if \(req\.headers\['if-none-match'\] === etag\) return res\.writeHead\(304/)
+  assert.match(src, /kit\\\.js\|chat\\\.js\|chat\\\.css[^\n]*return file\(res, WEB, p\.slice\(1\), '', req\)/)
 })

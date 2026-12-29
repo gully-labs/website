@@ -1,3 +1,3 @@
 Gully V3 (Blocks), version 3.0.0
-Copied byte-identical from gully-ops sites/_shared/gully-v3 at c8dd5f107 by tools/sync.mjs (15 files, shell only).
+Copied byte-identical from gully-ops sites/_shared/gully-v3 at 3a7474fda by tools/sync.mjs (15 files, shell only).
 Do not edit: change the package, bump its version, sync again. The deploy's drift check fails on any difference.

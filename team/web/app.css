@@ -1000,13 +1000,17 @@ a.item:hover, button.item:hover { background: var(--hover); }
 .gls-vtabs.pv-tabs { display: none; }
 .t-figs-now { display: none; }
 @media (max-width: 767px) {
-  html:has(.gls-page > .pv), html:has(.gls-page > .pv) body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-  .gls-app:has(.gls-page > .pv) { height: 100dvh; min-height: 0; }
-  .gls-app:has(.gls-page > .pv) .gls-main { min-height: 0; }
-  .gls-page:has(> .pv) { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 0 var(--s3) calc(76px + env(safe-area-inset-bottom)); overflow: hidden; }
+  html:has(.gls-page .pv), html:has(.gls-page .pv) body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .gls-app:has(.gls-page .pv) { height: 100dvh; min-height: 0; }
+  .gls-app:has(.gls-page .pv) .gls-main { min-height: 0; }
+  /* a layout grid that holds panels steps aside on a phone: its panels sit straight in the page */
+  .gls-page :is(.grid, .stack, .pp):has(> .pv, > .stack > .pv) { display: contents; }
+  .gls-page:has(.pv) > :not(.pv) { flex: none; }
+  .gls-page:has(.pv) > .gls-page-h > p { display: none; }
+  .gls-page:has(.pv) { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 0 var(--s3) calc(76px + env(safe-area-inset-bottom)); overflow: hidden; }
   /* the title stays for screen readers; the tab bar already says where you are, and New task is the first tile */
-  .gls-page:has(> .pv) > .gls-page-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .gls-page:has(> .pv) > .gls-page-h .row { visibility: hidden; }
+  .gls-page:has(> .pv-today) > .gls-page-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .gls-page:has(> .pv-today) > .gls-page-h .row { visibility: hidden; }
   .t-press > :nth-child(5) { display: none; }
   .gls-vtabs.pv-tabs { display: flex; flex: none; align-self: stretch; justify-self: stretch; }
   .pv-tabs a { flex: 1; justify-content: center; padding: 0 var(--s2); gap: 6px; }
@@ -1047,3 +1051,9 @@ main .gls-btn { font-family: var(--font); cursor: pointer; text-decoration: none
 main .gls-press { font-family: var(--font); }
 button.gls-press { text-align: left; cursor: pointer; }
 @media (min-width: 768px) { .t-press > .t-new { display: none; } }
+/* Points: its parts are panels on a phone; from 768 px the panel wrappers are not boxes, so the grid places their content */
+.pp > .pv > .side { grid-column: 2; grid-row: 1 / span 3; display: grid; gap: 12px; }
+.pp > .pv > .pc { grid-column: 1; grid-row: 1; }
+.pp > .pv > .pe { grid-column: 1; grid-row: 2; }
+.pp > .pv > .ph { grid-column: 1; grid-row: 3; }
+@media (max-width: 1080px) { .pp > .pv > :is(.side, .pc, .pe, .ph) { grid-column: 1; grid-row: auto; } }
