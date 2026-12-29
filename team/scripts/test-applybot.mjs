@@ -11,6 +11,7 @@ import { test } from 'node:test'
 import * as a from '../server/apply.mjs'
 import * as ab from '../server/applybot.mjs'
 import { createApp } from '../server/app.mjs'
+import * as tg from '../server/telegram.mjs'
 import * as c from '../server/core.mjs'
 import { all, one, openDb, run } from '../server/db.mjs'
 import * as go from '../server/golink.mjs'
@@ -105,8 +106,8 @@ async function server() {
       return (await get(`/auth/gully/callback?state=${q.get('state')}&code=${sub}`)).headers.get('location')
     }
     /** Yes on the page -> what Telegram then sends, or the status */
-    const yes = async () => {
-      const r = await get('/api/go/confirm', {})
+    const yes = async (shown = null) => {
+      const r = await get('/api/go/confirm', { link: shown ?? (await (await get('/api/go')).json()).link })
       return r.status === 200 ? `/start ${new URL((await r.json()).url).searchParams.get('start')}` : r.status
     }
     return { get, follow, yes, jar, page: async () => (await get('/api/go')).json() }
@@ -234,6 +235,40 @@ test('the whole of Apply in the chat: four steps, three trips to the browser, th
     v = await me.tap('tm:ap:in')
     assert.equal(one(s.db, "select tg_user_id t from members where sub = 'ada'").t, String(ADA.id))
     assert.match(v.text, /^<b>Linked<\/b>/)
+
+    // unlinked: the old chat does not let itself back in, it asks for a sign-in like any other
+    const ada = one(s.db, "select * from members where sub = 'ada'")
+    tg.unlink(s.db, s.now(), ada)
+    v = await me.tap('tm:ap:in')
+    assert.equal(one(s.db, 'select tg_user_id t from members where id = ?', ada.id).t, null)
+    assert.match(v.text, /This chat was unlinked/)
+    const back = s.browser()
+    assert.equal(await back.follow(v.by('Sign in').web_app.url, 'ada'), '/go')
+    assert.match((await me.say(await back.yes())).text, /^<b>Linked<\/b>/)
+    assert.equal(one(s.db, 'select tg_user_id t from members where id = ?', ada.id).t, String(ADA.id))
+  } finally {
+    await s.close()
+  }
+})
+
+test('two links open in one browser: a yes counts only for the Telegram name its page showed', async () => {
+  const s = await server()
+  try {
+    c.invite(s.db, s.now(), s.owner, { email: 'mate@x.org', name: 'Mate', role: 'ambassador' })
+    const mate = c.memberForSignIn(s.db, s.now(), { sub: 'mate', email: 'mate@x.org', emailVerified: true, name: 'Mate' })
+    const b = s.browser()
+    await b.follow(await s.linkOf(ADA), 'mate')
+    const first = await b.page()
+    assert.equal(first.telegram.username, ADA.username)
+    await b.follow(await s.linkOf(EVE), 'mate')
+    assert.equal((await b.page()).telegram.username, EVE.username)
+    assert.equal(await b.yes(first.link), 409, 'the page still says Ada')
+    assert.equal(await b.yes('x'), 409)
+    assert.equal(Number(one(s.db, "select count(*) n from audit where action = 'tg.link_failed'").n), 2, 'written down')
+    assert.equal(one(s.db, 'select count(*) n from tg_go where code_hash is not null').n, 0)
+    assert.match(await b.yes((await b.page()).link), /^\/start ok-/)
+    assert.equal(one(s.db, 'select tg_user_id t from members where id = ?', mate.id).t, null)
+    assert.doesNotMatch(JSON.stringify(first), /[a-f0-9]{64}/, 'no link hash on the page')
   } finally {
     await s.close()
   }

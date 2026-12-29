@@ -65,6 +65,12 @@ async function api(path, body) {
   if (!r.ok) throw Object.assign(new Error(j?.message || 'That did not work. Try again.'), { code: j?.code, status: r.status })
   return j
 }
+/** What a button needs before its form can open. Asks for Oriden when this sign-in is not enough. -> the answer, or null */
+const firstRead = (path) => api(path).catch((e) => {
+  if (e.code !== 'oriden_first') throw e
+  oridenFirst(e.message)
+  return null
+})
 /** Runs an action from a button: toast on success, the server's own sentence on failure. */
 async function act(fn, okMsg, after) {
   try {
@@ -1284,7 +1290,8 @@ async function openTask(id, focus = '') {
   }
 }
 async function newTask() {
-  const people = await api('/api/assignable')
+  const people = await firstRead('/api/assignable')
+  if (!people) return
   const d = dialog(
     'New task',
     `<div class="form" id="nt"><label class="f">Type<select name="template">${Object.entries(TEMPLATE).map(([k, [l]]) => {
@@ -1659,7 +1666,8 @@ async function pageRoutines() {
 async function editRoutine(id) {
   const n = { title: '', steps: '', template: 'team_work', product: '*', who: 'owner,lead,staff', days: 'daily', weekday: 5, dueTime: '17:00', copies: 1, minutes: 15, proof: 'note', posts: 0, strict: false }
   const r = id === 'new' ? n : routines.list.find((x) => x.id === Number(id)) ?? n
-  const people = await api('/api/assignable')
+  const people = await firstRead('/api/assignable')
+  if (!people) return
   const opt = (v, l, on) => `<option value="${esc(v)}" ${on ? 'selected' : ''}>${esc(l)}</option>`
   const roles = r.who.startsWith('m:') ? [] : r.who.split(',')
   const d = dialog(id === 'new' ? 'New routine' : 'Edit routine', `<div class="form" id="rt">
