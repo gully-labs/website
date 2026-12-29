@@ -1,6 +1,6 @@
 // The team portal as a Telegram Mini App (opened from @GullyLabsBot). Telegram passes the signed initData in the URL
-// hash (#tgWebAppData=...); it is kept for this tab only and sent to the server, which checks it with the bot token
-// before linking the member's Telegram for alerts. A passkey does not work in Telegram's own browser (owner
+// hash (#tgWebAppData=...); it is kept for this tab only and used for one thing: asking for this person's own link into
+// their browser (server/golink.mjs). This page never links an account by itself. A passkey does not work in Telegram's own browser (owner
 // 2026-12-28: 0 of 10 people had linked), so signing in to link happens in the person's own browser (server/golink.mjs).
 import { ICONS, createElement } from '/vendor/lucide.js'
 import { signInIcon } from '/vendor/signin-icons/signin-icons.js'
@@ -73,19 +73,8 @@ const KINDS = [
 ]
 
 async function signedIn(me) {
-  let t = await api('/api/tg')
+  const t = await api('/api/tg')
   const next = sessionStorage.getItem('tg-to')
-  let linkNote = ''
-  if (t.bot && !t.linked && initData) {
-    try {
-      t = { ...t, ...(await api('/api/tg/link', { initData })) }
-      // Telegram asks the person here whether the bot may write to them; without it no alert can arrive
-      tgPost('web_app_request_write_access')
-      linkNote = `<p class="note good">${ic('check')}<span>Telegram linked. Press Allow when Telegram asks if @${esc(t.botName)} may message you.</span></p>`
-    } catch (e) {
-      linkNote = `<p class="note warn">${ic('circle-alert')}<span>${esc(e.message)}</span></p>`
-    }
-  }
   if (next) {
     sessionStorage.removeItem('tg-to')
     return location.replace(next)
@@ -95,12 +84,12 @@ async function signedIn(me) {
     : t.linked
       ? `<div class="item"><span class="ic ok">${ic('check')}</span><span><span class="t">Linked${t.username ? ` to @${esc(t.username)}` : ''}</span><span class="s">Since ${fmtTime(t.linkedAt)}</span></span>
          <label class="switch"><input type="checkbox" data-alerts ${t.alerts ? 'checked' : ''}><span>Alerts</span></label></div>`
-      : `<p class="note warn">${ic('send')}<span>Open this page in the Telegram app to link it: <a href="${esc(t.appLink)}">${esc(t.appLink.replace('https://', ''))}</a></span></p>`
+      : `<p class="note warn">${ic('send')}<span>Not linked yet. Open the bot and press Start: <a href="${esc(t.appLink)}">${esc(t.appLink.replace('https://', ''))}</a></span></p>`
   const links = [['/', 'Today', 'house'], ['/tasks', 'Tasks', 'circle-check'], ['/messages', 'Messages', 'mail'], ['/announcements', 'Announcements', 'megaphone'], me.areas?.points ? ['/points', 'Points', 'coins'] : null, me.areas?.claims ? ['/claims', 'Claims', 'gift'] : null, me.member?.role === 'owner' ? ['/payouts', 'Pay runs', 'layers'] : null, ['/me', 'Me', 'user']].filter(Boolean)
   root.innerHTML = `${logos}
     <div><h1>Hi${me.member?.name ? ` ${esc(me.member.name.split(' ')[0])}` : ''}</h1><p class="muted" style="margin-top:6px">The team portal, inside Telegram.</p></div>
     <nav class="tglinks" aria-label="Portal">${links.map(([h, l, i]) => `<a class="btn" href="${h}">${ic(i)}${l}</a>`).join('')}</nav>
-    <section class="card"><h2>${ic('bell')}Alerts from @${esc(t.botName)}</h2>${linkNote}${status}
+    <section class="card"><h2>${ic('bell')}Alerts from @${esc(t.botName)}</h2>${status}
       <div class="list">${KINDS.map(([i, l, s]) => `<div class="item"><span class="ic">${ic(i)}</span><span><span class="t">${l}</span><span class="s">${s}</span></span></div>`).join('')}</div>
       ${t.linked ? `<button class="btn sm" data-unlink style="margin-top:12px">${ic('unlink')}Unlink Telegram</button>` : ''}
     </section>

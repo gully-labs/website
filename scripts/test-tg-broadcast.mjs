@@ -226,7 +226,7 @@ try {
   const g1 = await getB(id1)
   check('finished: 7 delivered, 2 blocked, 1 failed', g1.broadcast.status === 'sent' && g1.broadcast.counts.sent === 7 && g1.broadcast.counts.blocked === 2 && g1.broadcast.counts.failed === 1, JSON.stringify(g1.broadcast.counts))
   const m1 = withMarker(M1).filter((c) => !c.body.chat_id.startsWith('-'))
-  check('banner: the file_id Telegram gave for the bot’s banner is reused, never one upload per recipient', calls.filter((c) => c.method === 'sendAnimation' && c.body.multipart).length === 1 && m1.filter((c) => c.method === 'sendAnimation' && c.body.animation === 'BANNER_FILE_B').length === 10, m1.map((c) => (c.body.multipart ? 'upload' : c.body.animation)).join())
+  check('banner: the file_id Telegram gave for the bot’s banner is reused: one upload, then nine times the id', calls.filter((c) => c.method === 'sendAnimation' && c.body.multipart && c.body.animation?.name !== 's-start.mp4').length === 1 && m1.filter((c) => c.method === 'sendAnimation' && c.body.animation === 'BANNER_FILE_B').length === 9, m1.map((c) => (c.body.multipart ? 'upload' : c.body.animation)).join())
   const kb1 = m1.find((c) => c.body.chat_id === '3001')?.body.reply_markup?.inline_keyboard
   check('every broadcast ends with Stop announcements, and its link is tracked through /r', kb1?.at(-1)?.[0]?.callback_data === 'bco' && /^https:\/\/gullylabs\.xyz\/r\/[0-9a-f]{12}\.0\.[0-9a-z]+$/.test(kb1[0][0].url), JSON.stringify(kb1))
   check('blocked: 403 and 400 "chat not found" mark the users blocked', !!botUsers()['3005'].blocked && !!botUsers()['3006'].blocked && !botUsers()['3007'].blocked)

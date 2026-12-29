@@ -22,12 +22,12 @@
 // Privacy: per person only the Telegram user id, the decision, short reason codes and times are kept, and dropped after 30 days
 //   (join rows) or 60 days (joined / wrote again after a week). No names, bios or messages are stored.
 import crypto from 'node:crypto';
-import fs from 'node:fs';
 import { telegramMenu } from './commands.mjs';
 import { sleep, withRetry } from './tg.mjs';
 import { audit } from './store.mjs';
 import { verifyInitData } from './swaps.mjs';
 import * as Card from './tg-chat-cards.mjs';
+import { createCards, markup } from './tg-video-card.mjs';
 import { BOT, OTHER, OTHER_URL, ADMIN_PAGE } from './chat-guard-names.mjs';
 import { joinSignals, lookAlike, judge, fold, addressesIn, isQuestion, WHY, LOG_WORDS } from './tg-chat-guard.mjs';
 
@@ -91,7 +91,7 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
     upload: async (m, f, ...r) => (stopped(m, f) ? would(m) : withRetry(() => rawApi.upload(m, f, ...r), opts())),
   };
   /** a message of the join check or a decision, to one person: only the guard writes it */
-  const tell = async (p) => (passive() ? would('message to a person') : api.call('sendMessage', p));
+  const tell = async (dm, c) => (passive() ? would('message to a person') : sendCard({ chat_id: dm }, c));
   /** a read that did not reach Telegram (network blip, timeout, flood wait) is tried once more before it counts as a failure */
   async function readRetry(method, params) {
     let r = await rawApi.read(method, params);
@@ -113,32 +113,10 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
   const allow = (k, n, ms = 3600_000, t = now()) => { const a = (rate.get(k) ?? []).filter((x) => Math.abs(t - x) < ms); if (a.length >= n) { rate.set(k, a); return false; } a.push(t); rate.set(k, a); if (rate.size > 5000) rate.delete(rate.keys().next().value); return true; };
   const groupUrl = () => (g.username ? `https://t.me/${g.username}` : null);
   const isHere = (chat) => Boolean(g.chatId) && String(chat?.id) === String(g.chatId);
-  const markup = (c) => ({ inline_keyboard: c.buttons });
 
   // ------------------------------------------------------------------ sending a card
-  const sums = new Map();
-  /** the picture of a card: { file, sha } or null */
-  function banner(id) {
-    if (!id) return null; if (sums.has(id)) return sums.get(id);
-    const file = files.banner ? files.banner(id) : null; const v = file && fs.existsSync(file) ? { file, sha: crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 16) } : null;
-    sums.set(id, v); return v;
-  }
-  const remember = (id, sha, m) => { const f = m?.animation?.file_id ?? m?.document?.file_id; if (f && g.files[id]?.id !== f) { g.files[id] = { id: f, sha }; persist(); } };
-  /** a new message: the animated banner with the words under it, or plain words */
-  async function sendCard(where, c) {
-    const b = banner(c.banner);
-    if (!b) return api.call('sendMessage', { ...where, text: c.text, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, ...(c.buttons ? { reply_markup: markup(c) } : {}) });
-    const fields = { ...where, caption: c.text, parse_mode: 'HTML', reply_markup: markup(c) }; const have = g.files[c.banner];
-    if (have?.sha === b.sha) { try { return await api.call('sendAnimation', { ...fields, animation: have.id }); } catch (e) { if (!/file/i.test(e.description ?? '')) throw e; delete g.files[c.banner]; } }
-    const m = await api.upload('sendAnimation', fields, 'animation', b.file, 'video/mp4', `${c.banner}.mp4`); remember(c.banner, b.sha, m); return m;
-  }
-  /** the same card in place of an earlier one: method = editMessageMedia or editEphemeralMessageMedia */
-  async function editCard(method, where, c) {
-    const b = banner(c.banner); if (!b) return api.call(method.replace('Media', 'Text'), { ...where, text: c.text, parse_mode: 'HTML', reply_markup: markup(c) });
-    const media = (m) => ({ type: 'animation', media: m, caption: c.text, parse_mode: 'HTML' }); const have = g.files[c.banner];
-    if (have?.sha === b.sha) { try { return await api.call(method, { ...where, media: media(have.id), reply_markup: markup(c) }); } catch (e) { if (!/file/i.test(e.description ?? '')) throw e; delete g.files[c.banner]; } }
-    const m = await api.upload(method, { ...where, media: media('attach://banner'), reply_markup: markup(c) }, 'banner', b.file, 'video/mp4', `${c.banner}.mp4`); remember(c.banner, b.sha, m); return m;
-  }
+  // lib/tg-video-card.mjs: the video once, then Telegram's file id; a still picture or the words alone when it cannot be sent
+  const { banner, sendCard, editCard } = createCards({ api, file: files.banner ?? null, have: g.files, persist, log: (t) => log(`group: ${t}`) });
   /** words only one member sees. Telegram does not promise that they arrive: nothing important may depend on it */
   const whisper = (uid, text, m = null) => api.call('sendMessage', { chat_id: g.chatId, ephemeral_message_parameters: { receiver_user_id: Number(uid) }, ...(m?.ephemeral_message_id ? { reply_parameters: { ephemeral_message_id: m.ephemeral_message_id } } : {}), text, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: '🚩 Report', callback_data: 'gl:r' }]] } }).catch((e) => { log(`group: a private line was not delivered (${e.description ?? e.message})`); return null; });
   /** an ordinary message of which only the newest stays (slot = hello | card) */
@@ -250,10 +228,9 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
   function toOwner(what, uid, reasons, via = {}) { act('tg-group', what, { uid, reasons: reasons.join(','), ...via }, `Join request held: ${reasons.join(', ')}`); alertOwner(`a join request is waiting for you on ${ADMIN_PAGE}. Reasons: ${reasons.join(', ')}`); }
   const pick = () => TAP[crypto.randomInt(TAP.length)];
   const shuffled = () => TAP.map((e) => [crypto.randomInt(1_000_000), e]).sort((a, b) => a[0] - b[0]).map(([, e]) => e);
-  const plain = (c) => ({ text: c.text, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup: markup(c) });
   async function sendCheck(uid, extra = {}) {
     const e = g.join[uid]; e.ask = pick(); e.askedAt = now(); persist();
-    return tell({ chat_id: e.dm, ...plain(Card.check(e.ask, { options: shuffled(), ...extra })) }).catch((x) => { log(`join DM failed: ${x.description ?? x.message}`); return null; });
+    return tell(e.dm, Card.check(e.ask, { options: shuffled(), ...extra })).catch((x) => { log(`join DM failed: ${x.description ?? x.message}`); return null; });
   }
   async function onJoinRequest(r) {
     if (!isHere(r.chat)) return false;
@@ -293,7 +270,7 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
   /** /start join or /join in the bot's private chat: the check opens at once */
   async function startDirect(uid, chat) {
     if (!g.chatId) return null;
-    if (passive()) return api.call('sendMessage', { chat_id: chat, ...plain(Card.moved()) });
+    if (passive()) return sendCard({ chat_id: chat }, Card.moved());
     const k = uidKey(uid); const e = g.join[k];
     if (e?.status === 'held') return api.call('sendMessage', { chat_id: chat, text: Card.HELD });
     if (e?.status === 'blocked') return api.call('sendMessage', { chat_id: chat, text: 'This account cannot join the chat.' });
@@ -305,8 +282,8 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
     const uid = uidKey(q.from?.id); const e = g.join[uid];
     const answer = (text) => api.call('answerCallbackQuery', { callback_query_id: q.id, ...(text ? { text, show_alert: true } : {}) }).catch(() => {});
     if (passive()) { // a check this bot sent before the other one took the chat: it goes on there
-      await answer(); const c = plain(Card.moved());
-      try { await api.call('editMessageText', { chat_id: q.message.chat.id, message_id: q.message.message_id, ...c }); } catch { await api.call('sendMessage', { chat_id: q.from.id, ...c }).catch(() => {}); }
+      await answer(); const c = Card.moved();
+      try { await editCard('editMessageMedia', { chat_id: q.message.chat.id, message_id: q.message.message_id }, c); } catch { await sendCard({ chat_id: q.from.id }, c).catch(() => {}); }
       return true;
     }
     if (!e || !['asked', 'held', 'approved'].includes(e.status)) { await answer('There is no open request from this account. Ask to join the chat again.'); return true; }
@@ -314,8 +291,8 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
     if (e.status === 'held') { await answer(Card.HELD); return true; }
     if (!allow(`v${uid}`, 20)) { await answer('Too many tries. Wait a minute.'); return true; }
     const show = async (extra) => {
-      e.ask = pick(); e.askedAt = now(); persist(); const c = plain(Card.check(e.ask, { options: shuffled(), ...extra }));
-      try { await api.call('editMessageText', { chat_id: q.message.chat.id, message_id: q.message.message_id, ...c }); } catch { await api.call('sendMessage', { chat_id: q.message?.chat?.id ?? e.dm, ...c }).catch(() => {}); }
+      e.ask = pick(); e.askedAt = now(); persist(); const c = Card.check(e.ask, { options: shuffled(), ...extra });
+      try { await editCard('editMessageMedia', { chat_id: q.message.chat.id, message_id: q.message.message_id }, c); } catch { await sendCard({ chat_id: q.message?.chat?.id ?? e.dm }, c).catch(() => {}); }
     };
     const tapped = TAP[Number(/^jg:(\d)$/.exec(String(q.data))?.[1] ?? NaN)];
     if (!tapped) { await answer(); await show({}); return true; }
@@ -332,7 +309,7 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
     }
     try {
       const r = await admit(uid, 'tg-group'); await answer();
-      if (r.inviteUrl) await api.call('sendMessage', { chat_id: q.message?.chat?.id ?? e.dm, ...plain({ text: Card.JOINED, buttons: [[{ text: '💬 Open the chat', url: r.inviteUrl }]] }) }).catch(() => {});
+      if (r.inviteUrl) await sendCard({ chat_id: q.message?.chat?.id ?? e.dm }, Card.joined(r.inviteUrl)).catch(() => {});
     } catch (x) { await answer(`Telegram did not accept it (${String(x.description ?? x.message).slice(0, 60)}). Try again in a minute.`); }
     return true;
   }
@@ -346,7 +323,7 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
     e.status = 'approved'; e.decidedAt = now(); delete e.ask; count('approved'); arrived(uid);
     await limitNew(uid); persist(); act(by, 'tg_join_approved', { uid }, 'New member let in');
     const start = groupUrl();
-    if (e.dm) await api.call('sendMessage', { chat_id: e.dm, ...plain({ text: Card.JOINED, buttons: [[...(start ? [{ text: '💬 Open the chat', url: start }] : []), { text: '🧩 Products', callback_data: 'gl:p' }]] }) }).catch(() => {});
+    if (e.dm) await sendCard({ chat_id: e.dm }, Card.joined(start, true)).catch(() => {});
     return { state: 'approved', startUrl: start };
   }
   async function decline(uid, by, { ban = false, why = 'declined' } = {}) {

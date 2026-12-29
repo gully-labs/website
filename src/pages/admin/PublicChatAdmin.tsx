@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Ban, Check, ExternalLink, Eye, Flag, RefreshCw, ShieldAlert, ShieldCheck, Undo2, UserRoundCheck, Wrench, X } from 'lucide-react'
+import { Ban, Check, DoorOpen, ExternalLink, Eye, Flag, RefreshCw, ShieldAlert, ShieldCheck, Undo2, UserRoundCheck, Wrench, X } from 'lucide-react'
 import { toastError, toastSuccess } from '../../components/ui/toast'
 import { TZ } from '../../lib/time'
 import { adminCall } from './payAdmin'
@@ -77,10 +77,17 @@ export function PublicChatAdmin({ token }: { token: string }) {
         <h2 id="admin-public-chat" className={h2}>
           Gully Labs chat
         </h2>
-        {v?.link && (
-          <a href={v.link} target="_blank" rel="noopener noreferrer" className={btn}>
-            <ExternalLink size={16} aria-hidden /> Open the chat
-          </a>
+        {v && (
+          <div className="flex flex-wrap gap-2">
+            {v.link && (
+              <a href={v.link} target="_blank" rel="noopener noreferrer" className={btn}>
+                <ExternalLink size={16} aria-hidden /> Open the chat
+              </a>
+            )}
+            <a href={`https://t.me/${v.bot}?start=newportal`} target="_blank" rel="noopener noreferrer" className={btn}>
+              <DoorOpen size={16} aria-hidden /> Portal for a private group
+            </a>
+          </div>
         )}
       </div>
       {err && <p className="m-0 text-[13px] text-error">{err}</p>}
