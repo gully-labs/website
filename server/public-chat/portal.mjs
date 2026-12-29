@@ -11,6 +11,9 @@
 //   doubtful account (very new) is not let in by itself: its request waits in the group for an admin.
 // One person's messages wait only for that person's own (a line each, five deep); letting somebody in has a line of its own.
 // Kept per person: Telegram id, times, counts; dropped a day after the last step. No names, no messages.
+// One post per portal: a second one goes out only when an admin has looked and says the first is not there. A row whose post may be out is
+//   never dropped, so the button of that post works, and it can always be closed.
+// A group that becomes the team's: seen within a minute, the door shuts, the post says so, the admin who made it is told.
 // State: DATA_DIR/chat-portals.json, saved after every step and read again when the other container of a deploy wrote it.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -31,7 +34,13 @@ export const PICK = [...TAP, '🎁', '⚓', '🔔']
 const DEEP = 5
 /** rows of the limits in memory; what is over goes every half minute, so other accounts do not push out a limit that still counts */
 const MAX_LIMITS = 200_000
-const TEAM_AGAIN_MS = 600_000
+const TEAM_AGAIN_MS = 60_000
+/** the team portal is silent: the last no holds this long, then nobody gets in until it answers again */
+export const TEAM_SILENT_MS = 1800_000
+/** longer than one post can take with every retry: until then another container of a deploy may still be sending it */
+export const SENDING_MS = 240_000
+/** a gateway in front of Telegram answered, not Telegram: nobody knows whether it was done */
+const NO_ANSWER = /bad gateway|gateway time|internal server error|service unavailable/i
 export const LINKS_A_DAY = 3
 export const CHECKS_AN_HOUR = 10
 export const HELLO_GAP_MS = 600_000
@@ -72,7 +81,8 @@ export const Words = {
   post: (p) => `<b>${esc(p.grTitle)}</b>\n${esc(p.about || 'A private group for people who build with us. Ask the team, show your work.')}\n\nTwo taps, then your own link.`,
   look: (p) => ({ banner: 's-post', text: `<b>3 of 3. This is your post.</b>\n<blockquote>${Words.post(p)}</blockquote>\n${done('Channel', p.chTitle)}\n${done('Group', p.grTitle)}`, buttons: [[b('🚀 Publish', 'gp:pub', 'primary')], NO('gr')] }),
   published: (p) => ({ banner: 's-post', text: Words.post(p), buttons: [[{ text: '🔗 Get my link', url: `${BOT_URL}?start=gp-${p.id}`, style: 'primary' }]] }),
-  live: (p) => ({ banner: 's-live', text: `<b>Your portal is live.</b>\nShare the channel. Everyone who passes the check gets their own link.\n\n${done('Channel', p.chTitle)}\n${done('Group', p.grTitle)}\n✅ Post published`, buttons: [[{ text: '🔗 Open your portal', url: `https://t.me/${p.chName}/${p.mid}`, style: 'primary' }], [b('⏸ Close the portal', `gp:close:${p.id}`)]] }),
+  live: (p) => ({ banner: 's-live', text: `<b>Your portal is live.</b>\nShare the channel. Everyone who passes the check gets their own link.\n\n${done('Channel', p.chTitle)}\n${done('Group', p.grTitle)}\n✅ Post published`, buttons: [[{ text: '🔗 Open your portal', url: `https://t.me/${p.chName}${p.mid ? `/${p.mid}` : ''}`, style: 'primary' }], [b('⏸ Close the portal', `gp:close:${p.id}`)]] }),
+  unsure: (p) => ({ banner: 's-post', text: `<b>Is the post in the channel?</b>\nTelegram did not say whether it went out. Open ${esc(p.chTitle)} and look, then tap one.\n\nIf it is there, its button works.`, buttons: [[{ text: '📢 Open the channel', url: `https://t.me/${p.chName}`, style: 'primary' }], [b('✅ It is there', `gp:there:${p.id}`), b('🚀 Not there, publish', `gp:again:${p.id}-${p.sends ?? 0}`)], [b('⏸ Close the portal', `gp:close:${p.id}`)]] }),
   none: (text = '<b>Nothing is open now.</b>\nYour channel and group stay as they are. Start again when you like.') => ({ banner: 's-setup', text, buttons: [[b('📢 Choose the channel', 'gp:ch', 'primary')]] }),
   shut: (p) => ({ banner: 's-post', text: `<b>${esc(p.grTitle)}</b>\nThis door is closed right now.`, buttons: [] }),
   check: (p, ask, options, { again = false, second = false } = {}) => ({ banner: 's-pcheck', text: `<b>Three steps to ${esc(p.grTitle)}</b>\n${again ? 'That was not it. Wait 10 seconds, then try again.' : second ? 'Right. One more.' : 'Show you are a person with two taps, get your own link, join.'}\n\nTap the ${ask} below.\n\nNo wallet, no login code, no download. If something asks for one, it is not us.`, buttons: [0, 3, 6].map((i) => options.slice(i, i + 3).map((e) => b(e, `gq:${p.id}:${PICK.indexOf(e)}`))) }),
@@ -83,16 +93,26 @@ export const Words = {
   inside: (p) => ({ banner: 's-inside', text: `<b>Welcome to ${esc(p.grTitle)}</b>\nShow us what you are making, or what is in your way. The people who build the swaps, payments and RPC are here.\n${NEVER_FIRST}`, buttons: [[b('📜 Rules', 'gq:rules'), { text: '🛟 Help', url: `${BOT_URL}?start=gl-h` }]] }),
 }
 const NO_TEAM = 'I could not check that this is not the team’s own group, so no for now. Try again in a minute.'
+const SENDING = 'It is being published right now. Look again in a few minutes.'
+const TEAMS_NOW = (p) => `<b>${esc(p.grTitle)}: the portal is closed</b>\nThis group belongs to the team now and has its own way in.`
 const done = (what, title) => `✅ ${what}: <b>${esc(title)}</b>`
 const rows = (list, k) => list.slice(0, 6).map((c, i) => [b(c.ok ? `${k === 'c' ? '📢' : '🏠'} ${short(c.title)}` : `⚠️ ${short(c.title, 12)}: a right is off`, `gp:${k}:${c.id}`, c.ok && !list.slice(0, i).some((x) => x.ok) ? 'primary' : undefined)])
 
 export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, log = (m) => console.log(m), api: given = null, isTeamGroup = async () => null, wait }) {
   const raw = given ?? new TelegramApi({ token, mode: () => 'live', fetchImpl })
   const opts = { tries: 2, capMs: 8_000, log, ...(wait ? { wait } : {}) }
-  const api = { call: (m, p) => withRetry(() => raw.call(m, p), opts), upload: (m, ...r) => withRetry(() => raw.upload(m, ...r), opts), read: (m, p) => raw.read(m, p) }
+  const clear = (e) => {
+    if (NO_ANSWER.test(e.description ?? '')) e.description = ''
+    throw e
+  }
+  const api = { call: (m, p) => withRetry(() => raw.call(m, p), opts).catch(clear), upload: (m, ...r) => withRetry(() => raw.upload(m, ...r), opts).catch(clear), read: (m, p) => raw.read(m, p) }
   const taps = new Map()
   const lines = new Map()
   const going = new Set()
+  /** portals whose post is being sent by this process; a row of another process is known by its `run` */
+  const posting = new Set()
+  const RUN = crypto.randomBytes(6).toString('hex')
+  const sending = (p) => posting.has(p.id) || (!p.mid && !p.there && p.run !== RUN && now() - p.at < SENDING_MS)
   let running = 0
   let saved = null
   let db = null
@@ -240,7 +260,7 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
   }
   const openOnes = async (uid) => {
     const out = []
-    for (const p of Object.values(db.portals)) if (p.open && p.mid && out.length < 5 && (await mayRun(uid, p.gr)) === true) out.push(p)
+    for (const p of Object.values(db.portals)) if (p.open && !sending(p) && out.length < 5 && (await mayRun(uid, p.gr)) === true) out.push(p)
     return out
   }
   /** step by step; every step asks Telegram again who this person is */
@@ -268,19 +288,35 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
       Object.assign(w, { step: 'ch', ch: null, gr: null })
       return go(Words.ch(await mine(uid, 'ch')))
     }
-    if (what === 'v' || what === 'close') {
-      const p = db.portals[arg]
+    if (['v', 'close', 'there', 'again'].includes(what)) {
+      const [id, n] = String(arg).split('-')
+      const p = db.portals[id]
       if (!p?.open) return go(Words.none())
+      if (sending(p)) return answer(SENDING)
       const may = await mayRun(uid, p.gr)
       if (may !== true) return answer(may === null ? 'Telegram did not answer. Try again in a moment.' : 'Only an admin of that group can do this.')
-      if (what === 'v') return go(Words.live(p))
+      if (what === 'there' && !p.mid) {
+        const post = await mayRun(uid, p.ch, NEED.ch[0])
+        if (post !== true) return answer(post === null ? 'Telegram did not answer. Try again in a moment.' : 'Only an admin of the channel can say this.')
+        p.there = now()
+      }
+      if (what !== 'close') {
+        if (p.mid || p.there) {
+          w.step = 'live'
+          return go(Words.live(p))
+        }
+        // the button counts for the try it was shown for: a second tap on it sends nothing
+        if (what !== 'again' || Number(n) !== (p.sends ?? 0)) return go(Words.unsure(p))
+        Object.assign(w, { step: 'look', ch: String(p.ch), gr: String(p.gr) })
+        return admin(uid, 'pub', 'again', mid, answer)
+      }
       p.open = false
       p.closedAt = now()
       save() // shut from here on, whatever becomes of the post
       // an admin of the group may always shut its door; the post is the channel's, so only somebody who may post there changes it
       const post = (await mayRun(uid, p.ch, NEED.ch[0])) === true
-      const changed = post && (await cards.editCard('editMessageMedia', { chat_id: p.ch, message_id: p.mid }, Words.shut(p)).then(() => true, (e) => (log(`portal: the post was not changed (${why(e)})`), false)))
-      return go(Words.none(`<b>The portal is closed.</b>\nNobody gets a new link. ${changed ? 'The post in the channel says so.' : `The post in ${esc(p.chTitle)} still shows its button, which opens nothing now. ${post ? 'Delete it there.' : 'An admin of the channel can delete it.'}`}`))
+      const changed = post && p.mid && (await cards.editCard('editMessageMedia', { chat_id: p.ch, message_id: p.mid }, Words.shut(p)).then(() => true, (e) => (log(`portal: the post was not changed (${why(e)})`), false)))
+      return go(Words.none(`<b>The portal is closed.</b>\nNobody gets a new link. ${changed ? 'The post in the channel says so.' : !p.mid && !p.there ? `If its post is in ${esc(p.chTitle)}, delete it there.` : `The post in ${esc(p.chTitle)} still shows its button, which opens nothing now. ${post ? 'Delete it there.' : 'An admin of the channel can delete it.'}`}`))
     }
     const kind = what === 'c' ? 'ch' : what === 'g' ? 'gr' : null
     if (kind) {
@@ -325,21 +361,28 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
         return go(Words.look(p))
       }
       const same = Object.values(db.portals).find((x) => x.open && x.ch === p.ch && x.gr === p.gr)
-      if (same && !same.mid && now() - same.at < 60_000) return answer('Another admin is publishing it right now.')
-      if (same?.mid) {
+      if (same && sending(same)) return answer(SENDING)
+      if (same?.mid || same?.there) {
         w.step = 'live'
         return go(Words.live(same))
       }
-      // a restart in the middle of Publish left a row without a post: its id is used again, so a post that did go out works too
-      Object.assign(p, { id: same?.id ?? [...crypto.randomBytes(10)].map((x) => (x % 36).toString(36)).join(''), open: true, at: now(), in: 0, teamAt: now() })
+      // the post of this row may be out (a restart, or no answer from Telegram): a person looks first, nothing is sent twice by itself
+      if (same && arg !== 'again') return go(Words.unsure(same))
+      Object.assign(p, { id: same?.id ?? [...crypto.randomBytes(10)].map((x) => (x % 36).toString(36)).join(''), open: true, at: now(), in: same?.in ?? 0, teamAt: now(), run: RUN, sends: (same?.sends ?? 0) + 1 })
       db.portals[p.id] = p
-      save() // the button of the post works from the moment it is there
+      posting.add(p.id)
       try {
+        save() // the button of the post works from the moment it is there
         p.mid = (await cards.sendCard({ chat_id: p.ch }, Words.published(p))).message_id
       } catch (e) {
-        delete db.portals[p.id]
-        return answer(e.description ? `Telegram did not take the post: ${why(e)}` : 'Telegram did not answer. Look at the channel first, then try again.')
+        // only a post that Telegram refused, with none before it, leaves nothing behind
+        if (!e.description) return go(Words.unsure(p))
+        if (!same) delete db.portals[p.id]
+        return answer(`Telegram did not take the post: ${why(e)}`)
+      } finally {
+        posting.delete(p.id)
       }
+      if (!p.open) return go(Words.none(TEAMS_NOW(p)))
       w.step = 'live'
       return go(Words.live(p))
     }
@@ -378,16 +421,33 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
       return false
     }
   }
-  /** Is the group still not the team's? Asked again every ten minutes; it is shut the moment it is. No answer: the last no holds for a day */
+  /** Is the group still not the team's? Asked every minute; shut the moment it is. No answer: the last no holds for half an hour */
   async function stillFine(p) {
     if (!db.team.includes(String(p.gr)) && now() - (p.teamAt ?? 0) < TEAM_AGAIN_MS) return true
     const is = await isTeam(p.gr)
     if (is === false) p.teamAt = now()
     if (is === true && p.open) {
-      Object.assign(p, { open: false, closedAt: now() })
+      Object.assign(p, { open: false, closedAt: now(), tell: 1 })
       log('portal: shut, its group is the team\'s now')
     }
-    return is === false || (is === null && now() - (p.teamAt ?? 0) < DAY)
+    return is === false || (is === null && now() - (p.teamAt ?? 0) < TEAM_SILENT_MS)
+  }
+  /** shut by us: the post says so, and the admin who made the portal is told. Telegram busy: again half a minute later, for an hour */
+  async function shutPost(p) {
+    let says = false
+    if (p.mid) {
+      try {
+        await cards.editCard('editMessageMedia', { chat_id: p.ch, message_id: p.mid }, Words.shut(p))
+        says = true
+      } catch (e) {
+        says = /not modified/i.test(e.description ?? '')
+        if (!says && (e.retryAfter > 0 || !e.description) && now() - p.closedAt < HOUR) return
+        if (!says) log(`portal: the post was not changed (${why(e)})`)
+      }
+    }
+    delete p.tell
+    save() // told once, also when the bot stops here
+    await say(p.by, `${TEAMS_NOW(p)}\n${says ? 'The post in the channel says so.' : `${p.mid || p.there ? 'Its post is still' : 'If its post is'} in ${esc(p.chTitle)}${p.mid || p.there ? '. Delete' : ', delete'} it there.`}`)
   }
   /** -> the reason this person gets no check now, or null */
   async function stop(p, user, e) {
@@ -559,7 +619,7 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     }
     if (q) {
       const d = String(q.data ?? '')
-      const w = priv ? /^gp:(s|x|ch|gr|pub|(?:c|g|v|close):([\w-]{1,24}))$/.exec(d) : null
+      const w = priv ? /^gp:(s|x|ch|gr|pub|(?:c|g|v|close|there|again):([\w-]{1,24}))$/.exec(d) : null
       const p = priv ? /^gq:([a-z0-9]{10}):(\d|new)$/.exec(d) : null
       if (!w && !p && d !== 'gq:rules') return false
       const answer = (text) => api.call('answerCallbackQuery', { callback_query_id: q.id, ...(text ? { text: text.slice(0, 200), show_alert: true } : {}) }).catch(() => undefined)
@@ -599,6 +659,8 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
       if (t - (e.at ?? 0) > DAY && !(e.wait > t) && ![...(e.links ?? []), ...(e.rounds ?? [])].some((x) => t - x < DAY)) delete db.people[k]
     }
     for (const p of Object.values(db.portals)) {
+      if (p.open) await stillFine(p)
+      if (p.tell && !posting.has(p.id)) await shutPost(p)
       if (p.hello && t - p.helloAt > HELLO_TTL_MS) {
         await api.call('deleteMessage', { chat_id: p.gr, message_id: p.hello }).catch(() => undefined)
         delete p.hello

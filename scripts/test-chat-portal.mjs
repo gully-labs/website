@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { tempDir } from './_temp-dir.mjs'
-import { createPortals, cut, LINK_MS, PAUSE_MS, PICK, WAITS_MS, Words } from '../server/public-chat/portal.mjs'
+import { createPortals, cut, LINK_MS, PAUSE_MS, PICK, SENDING_MS, TEAM_SILENT_MS, WAITS_MS, Words } from '../server/public-chat/portal.mjs'
 
 const [ADMIN, OTHER, ANA, BO, BOT] = [900, 901, 7001, 7002, 78]
 const [CH, GR, TEAM, OLD] = ['-1001111111', '-1002222222', '-1003333333', '-44444']
@@ -490,23 +490,112 @@ test('the post says what it takes: two taps', () => {
   assert.match(Words.post({ grTitle: 'Builders' }), /Two taps, then your own link/)
 })
 
-test('a restart in the middle of Publish: a minute later it can be published, under the same id', async () => {
+/** the row was written, then the bot stopped: nobody knows whether the post went out */
+const halfway = async () => {
   const h = rig()
   await wizard(h)
   await h.tap(ADMIN, 'gp:pub', h.w())
   const d = h.disk()
-  const id = Object.keys(d.portals)[0]
-  delete d.portals[id].mid // the row was written, then the bot stopped
+  h.id = Object.keys(d.portals)[0]
+  delete d.portals[h.id].mid
   d.wizards[ADMIN].step = 'look'
   fs.writeFileSync(h.file, JSON.stringify(d))
   h.portals = h.make()
+  h.calls.length = 0
+  h.posts = () => h.calls.filter((c) => /^send/.test(c.method) && String(c.params.chat_id) === CH).length
+  return h
+}
+const key = (h, re) => h.keys().find((k) => re.test(k.text)).callback_data
+
+test('a restart in the middle of Publish: nothing is posted twice by itself; an admin looks and says it', async () => {
+  const h = await halfway()
   await h.tap(ADMIN, 'gp:pub', h.w())
-  assert.match(h.toast(), /publishing it right now/)
-  h.pass(61_000)
+  assert.match(h.toast(), /being published right now/, 'the other container of a deploy may still be sending')
+  h.pass(SENDING_MS + 1000)
   await h.tap(ADMIN, 'gp:pub', h.w())
+  assert.match(h.words(), /Is the post in the channel\?/)
+  assert.equal(h.posts(), 0)
+  const again = key(h, /Not there/)
+  await h.tap(ADMIN, key(h, /It is there/), h.w())
   assert.match(h.words(), /Your portal is live/)
-  assert.deepEqual(Object.keys(h.disk().portals), [id])
-  assert.ok(h.disk().portals[id].mid)
+  assert.equal(h.keys()[0].url, 'https://t.me/GullyBuilders')
+  await h.tap(ADMIN, again, h.w())
+  await h.tap(ADMIN, 'gp:pub', h.w())
+  assert.equal(h.posts(), 0, 'said to be there: never sent again')
+
+  const k = await halfway()
+  k.pass(SENDING_MS + 1000)
+  await k.tap(ADMIN, 'gp:pub', k.w())
+  await k.tap(ADMIN, key(k, /Not there/), k.w())
+  assert.match(k.words(), /Your portal is live/)
+  assert.equal(k.posts(), 1)
+  assert.deepEqual(Object.keys(k.disk().portals), [k.id], 'under the same id')
+})
+
+test('the second try fails: the button of the first post still works, and an old tap on "publish" sends nothing', async () => {
+  for (const bad of ['Bad Request: not enough rights to send', true, 'Bad Gateway']) {
+    const h = await halfway()
+    h.pass(SENDING_MS + 1000)
+    await h.tap(ADMIN, 'gp:pub', h.w())
+    const again = key(h, /Not there/)
+    for (const m of ['sendAnimation', 'sendPhoto', 'sendMessage']) h.tele.fail[m] = (p) => (String(p.chat_id) === CH ? bad : null)
+    await h.tap(ADMIN, again, h.w())
+    h.tele.fail = {}
+    assert.equal(h.posts(), 1, `${bad}: one try, not three`)
+    await h.tap(ADMIN, again, h.w())
+    assert.match(h.words(), /Is the post in the channel\?/)
+    assert.equal(h.posts(), 1)
+    await h.say(ANA, `/start gp-${h.id}`)
+    assert.match(h.words(), /Three steps to Builders/)
+  }
+})
+
+test('no answer to the first Publish: the row stays and can be closed; refused by Telegram: nothing stays', async () => {
+  const h = rig()
+  await wizard(h)
+  h.tele.fail.sendAnimation = (p) => (String(p.chat_id) === CH ? true : null)
+  await h.tap(ADMIN, 'gp:pub', h.w())
+  assert.match(h.words(), /Is the post in the channel\?/)
+  const id = Object.keys(h.disk().portals)[0]
+  await h.say(ADMIN, '/newportal')
+  await h.tap(ADMIN, key(h, /Builders/), h.w())
+  await h.tap(ADMIN, key(h, /Close/), h.w())
+  assert.equal(h.disk().portals[id].open, false)
+  assert.match(h.words(), /If its post is in Gully &lt;Builders&gt;, delete it there/)
+  await h.say(ANA, `/start gp-${id}`)
+  assert.match(h.words(), /closed right now/)
+  const k = rig()
+  await wizard(k)
+  for (const m of ['sendAnimation', 'sendPhoto', 'sendMessage']) k.tele.fail[m] = (p) => (String(p.chat_id) === CH ? 'Bad Request: not enough rights' : null)
+  await k.tap(ADMIN, 'gp:pub', k.w())
+  assert.match(k.toast(), /did not take the post/)
+  assert.deepEqual(k.disk().portals, {})
+})
+
+test('a send that takes minutes: a second admin posts nothing, cannot close it half-way, and its failure takes no live row away', async () => {
+  let let_go
+  const gate = new Promise((ok) => (let_go = ok))
+  const h = rig({ slow: (m, p) => (/^send/.test(m) && String(p.chat_id) === CH ? gate : null) })
+  h.tele.who['@GullyLabsChat'][OTHER] = 'administrator'
+  await wizard(h)
+  await h.say(OTHER, '/newportal')
+  const mid = () => h.disk().wizards[OTHER].mid
+  for (const d of ['gp:ch', `gp:c:${CH}`, `gp:g:${GR}`]) await h.tap(OTHER, d, mid())
+  const first = h.tap(ADMIN, 'gp:pub', h.w())
+  const until = async (f) => { for (let i = 0; i < 500 && !f(); i++) await new Promise((ok) => setTimeout(ok, 2)); assert.ok(f()) }
+  const posts = () => h.calls.filter((c) => /^send/.test(c.method) && String(c.params.chat_id) === CH).length
+  await until(() => posts() === 1)
+  h.pass(SENDING_MS * 2)
+  const id = Object.keys(h.disk().portals)[0]
+  const toasts = h.named('answerCallbackQuery').length
+  const [two, shut] = [h.tap(OTHER, 'gp:pub', mid()), h.tap(OTHER, `gp:close:${id}`, mid())]
+  await until(() => h.named('answerCallbackQuery').length === toasts + 2)
+  for (const c of h.named('answerCallbackQuery').slice(-2)) assert.match(c.params.text, /being published right now/)
+  assert.equal(posts(), 1)
+  let_go()
+  await Promise.all([first, two, shut])
+  assert.equal(posts(), 1)
+  assert.ok(h.disk().portals[id].open && h.disk().portals[id].mid)
 })
 
 test('Telegram is busy between the two pictures: the picture on the screen stays the right one, and no miss is counted', async () => {
@@ -523,25 +612,49 @@ test('Telegram is busy between the two pictures: the picture on the screen stays
   assert.equal(h.disk().people[`${h.id}:${ANA}`].tries ?? 0, 0)
 })
 
-test('a group that becomes the team\'s later: its door is shut at the next look, for new people and for links already out', async () => {
+test('a group that becomes the team\'s later: shut within a minute without a visitor, its post says so, the admin is told once', async () => {
   const h = await live()
   const url = await pass(h)
-  h.pass(5 * 60_000)
   h.tele.teamIs = GR
-  assert.equal(await h.join(ANA, url), true)
-  assert.equal(h.named('approveChatJoinRequest').length, 1, 'asked every ten minutes, not every time')
-  h.pass(6 * 60_000)
-  await h.say(BO, `/start gp-${h.id}`)
-  assert.match(h.words(), /closed right now/)
+  h.pass(61_000)
+  h.calls.length = 0
+  const busy = { description: 'Too Many Requests: retry after 30', retryAfter: 30 }
+  h.tele.fail.editMessageMedia = (p) => (String(p.chat_id) === CH ? busy : null)
+  await h.portals.tick()
   assert.equal(h.disk().portals[h.id].open, false)
-  const k = await live()
-  k.pass(23 * 3600_000)
-  k.tele.teamDown = true
-  await k.say(BO, `/start gp-${k.id}`)
-  assert.match(k.words(), /Three steps/, 'no answer: the last no holds for a day')
-  k.pass(2 * 3600_000)
-  await k.say(ANA, `/start gp-${k.id}`)
-  assert.match(k.words(), /closed right now/)
+  assert.equal(h.named('sendMessage').length, 0, 'Telegram is busy: again at the next look')
+  h.tele.fail = {}
+  h.pass(30_000)
+  await h.portals.tick()
+  const post = h.named('editMessageMedia').at(-1).params
+  assert.equal(String(post.chat_id), CH)
+  assert.match(post.media.caption, /closed right now/)
+  assert.deepEqual(post.reply_markup.inline_keyboard, [])
+  assert.match(h.named('sendMessage').at(-1).params.text, /belongs to the team now.*\n?.*The post in the channel says so/s)
+  const n = h.calls.length
+  h.pass(30_000)
+  await h.portals.tick()
+  assert.equal(h.calls.length, n)
+  await h.join(ANA, url)
+  assert.equal(h.named('approveChatJoinRequest').length, 0)
+  assert.equal(h.named('declineChatJoinRequest').length, 1, 'a link already out opens nothing')
+})
+
+test('the team portal is silent: the last no holds half an hour, then nobody gets in until it answers', async () => {
+  const h = await live()
+  h.tele.teamDown = true
+  h.pass(TEAM_SILENT_MS - 60_000)
+  await h.say(BO, `/start gp-${h.id}`)
+  assert.match(h.words(), /Three steps/)
+  h.pass(120_000)
+  await h.say(ANA, `/start gp-${h.id}`)
+  assert.match(h.words(), /closed right now/)
+  assert.equal(h.disk().portals[h.id].open, true)
+  h.tele.teamDown = false
+  h.pass(30_000)
+  await h.portals.tick()
+  await h.say(ANA, `/start gp-${h.id}`)
+  assert.match(h.words(), /Three steps/)
 })
 
 test('thousands of other accounts do not push out a limit', async () => {
