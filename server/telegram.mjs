@@ -394,7 +394,7 @@ function noteTeam(chatId, on) {
 
 let startTimer = null
 /** What Telegram sends the webhook. The last three are for groups: the public chat's go to its guard (public-chat/own.mjs), all others to the team portal untouched. edited_message: the guard only. */
-export const ALLOWED_UPDATES = Object.freeze(['message', 'edited_message', 'callback_query', 'inline_query', ...TEAM_UPDATES])
+export const ALLOWED_UPDATES = Object.freeze(['message', 'callback_query', 'inline_query', ...TEAM_UPDATES, 'edited_message'])
 
 /** Registers the webhook, the command list and the menu button. Safe to call more than once; never throws. */
 export async function startTelegram({ attempt = 0 } = {}) {
