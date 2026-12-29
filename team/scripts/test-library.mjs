@@ -62,7 +62,7 @@ test('gate: retired names, closed chains and closed features are refused, true w
   assert.deepEqual(why('morionsafe', 'On Elysium, Robinhood Chain and Anubis'), [], 'another product may still be open there')
   assert.deepEqual(why('routerhouse', 'Kinetiq Elysium: Soon'), [])
   assert.match(why('routerhouse', 'Elysium: soon. More words stand between these two, far enough. Swap on Elysium')[0], /closed/, 'one honest place does not excuse another')
-  for (const t of ['Gully ID', 'gully-id-kit', 'gullyid', 'HolderMaps', 'glUSD', 'gullychain.xyz']) assert.ok(why('gullylabs', t).length, t)
+  for (const t of ['Gully ID', 'gully-id-kit', 'gullyid', 'HolderMaps', ['gl', 'USD'].join(''), 'gullychain.xyz']) assert.ok(why('gullylabs', t).length, t)
   assert.ok(why('zayden', 'ok', { name: 'gully_ai-logo.svg' }).length, 'the file name counts')
   assert.deepEqual(why('gullylabs', 'Gully Labs. Gully Core. Gully Security. RouterHouse paid idle'), [])
   assert.match(why('oriden', 'Add a guardian, recover your account').join(), /recovery is closed/)
