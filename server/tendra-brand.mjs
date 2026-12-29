@@ -40,7 +40,7 @@ export function tendraContent(content, on = tendraOn()) {
 }
 
 /** The Tendra marks of the home board (public/corp/marks/tendra/<kit path>, listed in public/corp/SHA256SUMS). */
-export const TENDRA_BOARD_MARK = { dark: 'tendra/logo/mark-metal.svg', light: 'tendra/logo/mark-ink.svg' }
+export const TENDRA_BOARD_MARK = { dark: 'tendra/logo/mark-small-metal.svg', light: 'tendra/logo/mark-ink.svg' }
 
 /** server/data/labs-products.json `products` (the home board) as the switch wants it: the gullypay row named Tendra. */
 export function tendraBoardProducts(products, on = tendraOn()) {

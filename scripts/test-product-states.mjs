@@ -12,6 +12,7 @@ import { renderProjects } from '../server/landing.mjs'
 import { renderDocsHomeV2 } from '../server/docs-v2.mjs'
 import { renderDocsHome } from '../server/docs-home.mjs'
 import { PRODUCTS } from '../server/labs-stats.mjs'
+import { homeFacts } from './fixtures/home-facts.mjs'
 import { STATUS_WORD, chipOf } from '../server/landing-graphs.mjs'
 import { SURFACES } from '../server/hub.mjs'
 
@@ -38,11 +39,16 @@ test('one product, one word: home, /projects (tiles and map), both docs homes an
   const say = (id, page, word) => said.set(id, { ...(said.get(id) ?? {}), [page]: word })
 
   // the header menus are inside the home page: only a product that is not live shows a chip there
-  const home = await renderCorporate('<title>t</title>', { doc: { generatedAt: new Date().toISOString(), products: PRODUCTS.map((p) => ({ figures: [], ...p })), totals: [], events: [], issues: [] }, analytics: false })
+  const home = await renderCorporate('<title>t</title>', { doc: { generatedAt: new Date().toISOString(), products: PRODUCTS.map((p) => ({ figures: [], ...p })), totals: [], events: [], issues: [], facts: homeFacts() }, analytics: false })
   for (const p of PRODUCTS) {
     const cards = [...home.matchAll(/<(a|button|div|li|article)\b[^>]*class="[^"]*pcard[^"]*"[\s\S]*?<\/\1>/g)].map((m) => m[0]).filter((c) => c.includes(`<b>${p.name}</b>`))
-    // the chip only: a product's own line may use the word "live" for something else
-    for (const c of cards) say(p.registry, 'home', WORDS.find((w) => text(c.slice(c.indexOf('class="pc-f"') - 6)).startsWith(w)))
+    assert.ok(cards.length, `${p.name} has no card`)
+    // A home card names a part ("Swaps live", "Cards: Soon"); those words follow the part's own state in the registry's sync
+    // files (test-facts.mjs). A chip without a part is about the whole product and says the registry's word.
+    for (const c of cards) for (const w of [...c.matchAll(/<span class="chip[^>]*>([^<]*)<\/span>/g)].map((m) => m[1])) {
+      if (WORDS.includes(w)) say(p.registry, 'home', w)
+      else assert.match(w, /^[A-Z][\w -]*( live|: (Soon|Paused|Off|Beta|testnet))$|^(Beta|Partial)$/, `${p.name}: "${w}"`)
+    }
     const row = [...home.matchAll(/<a href="[^"]*"[^>]*title="[^"]*"><span class="ib mark">[\s\S]*?<\/a>/g)].map((m) => text(m[0])).find((t) => t === p.name || WORDS.some((w) => t === `${p.name} ${w}`))
     if (row) say(p.registry, 'menu', row.slice(p.name.length).trim() || 'Live')
   }
@@ -78,7 +84,8 @@ test('a service that belongs to a product that is not open says the product\'s w
 })
 
 test('the browser scripts carry the same words, and no old one is left', () => {
-  for (const f of ['public/corp/home-v2.js', 'public/corp/shelf.js']) {
+  assert.doesNotMatch(read('public/corp/home-v2.js'), /'Live'|'Launching'|Coming soon/, 'the home script has no state word: the server sends them')
+  for (const f of ['public/corp/shelf.js']) {
     const w = read(f).match(/const WORDS? = (\{ live[^}]*\})/)[1]
     for (const k of ['live', 'launching', 'soon']) assert.match(w, new RegExp(`${k}: '${STATE_WORD[k]}'`), `${f}: ${k}`)
   }

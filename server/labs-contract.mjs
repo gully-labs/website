@@ -10,6 +10,10 @@ export const OPTIONAL = new Set([
   'rhStatus.chains[].error', // only present on a failing chain
   'core.data.items[].feed[].usd', // an unpriced trade carries no usd (the reader counts it as 0 and says so)
   'swoop.generatedAt', // Swoop's stats carry no timestamp; the reader uses its own read time
+  'rhChains.chains[].ordersOpen', 'rhChains.chains[].ordersPaused', // RouterHouse sends neither for Solana (facts.mjs routerhouseOpen)
+  'rhVenues.venues[].profile.logo.sha256', // an exchange without a mark is counted, no mark is drawn
+  'security.text',
+  'core.data.excludesOwn', 'pay.excludesOwn', 'fees.excludesOwn', // not said yet: without that word the home page shows no money of that feed
   'fees.reconcile.gully-core', // Gully Core has no fee feed of its own to reconcile against (RouterHouse has)
 ])
 /** Feeds the hub already shows as "Soon" when they do not answer (not published yet). */

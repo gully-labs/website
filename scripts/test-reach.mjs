@@ -101,6 +101,7 @@ test('the home page in a real browser passes the reach gate (desktop 1440 and ph
     rhStatus: fx('rh-status'), core: fx('core-overview'), pay: fx('pay'), cairn: fx('cairn'), zayden: fx('zayden'), rpc: fx('rpc'), swoop: fx('swoop'), gid: fx('gid'),
     venues: fx('labs-stats'), oridenUp: false, rhChain: [],
   }, Date.parse('2026-12-20T04:01:00Z'))
+  doc.facts = (await import('./fixtures/home-facts.mjs')).homeFacts()
   const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' }
   const server = http.createServer(async (req, res) => {
     const p = new URL(req.url, 'http://x').pathname

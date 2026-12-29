@@ -46,7 +46,7 @@ import { handleIpfsPins, startIpfsPins } from './ipfs-pins.mjs'
 import { handleHub } from './hub.mjs'
 import { handleHubProducts } from './hub-products.mjs'
 import { handleHubLive } from './hub-live.mjs'
-import { handleLabsStats, labsTape, startLabsStatsWatchdog } from './labs-stats.mjs'
+import { handleLabsStats, labsStatsNow, labsTape, startLabsStatsWatchdog } from './labs-stats.mjs'
 import { withTape } from './tape.mjs'
 import { renderCorporate } from './corporate.mjs'
 import { renderDocsHomeV2 as renderDocsHome, renderUiKitGuide } from './docs-v2.mjs'
@@ -763,6 +763,8 @@ function archiveAssets() {
 archiveAssets()
 
 server.listen(PORT, () => console.log(`gully-web listening on :${PORT}`))
+// The home page's board is read at once, also in standby: a deploy moves the traffic to a container that has it.
+if (process.env.TRACKER_LOOP !== 'off') labsStatsNow()
 // Keep the last minute of API usage across a restart or redeploy.
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => (flushUsage(), flushAnalyticsUsage(), flushStatus(), process.exit(0)))
 // Gap alerts are evaluated on every recorded tracker snapshot.

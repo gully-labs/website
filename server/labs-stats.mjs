@@ -36,6 +36,9 @@ import { tendraBoardProducts } from './tendra-brand.mjs'
 import { historyStore, range, dailySum, bucketAvg } from './labs-history.mjs'
 import { statTiles } from './stat-tiles.mjs'
 import { tapeDoc } from './tape.mjs'
+import { factsOf, moneyRule, ownLeftOut, withMoney } from './facts.mjs'
+import { homeView } from './fact-view.mjs'
+import { slim } from './home-v2.mjs'
 
 /** The product list (one source for the page and this board): server/data/labs-products.json. */
 export const PRODUCTS = tendraBoardProducts(JSON.parse(fs.readFileSync(new URL('./data/labs-products.json', import.meta.url), 'utf8')).products)
@@ -65,6 +68,26 @@ export const SOURCES = {
   rpc: () => `${env('GULLYRPC_APP_URL', 'https://app.railhaus.xyz')}/api/public/stats`,
   swoop: () => `${env('GULLY_OFFERWALL_URL', 'https://offers.kre8.fun')}/v1/stats`,
   gid: () => `${env('GULLY_ID_URL', 'https://oriden.xyz')}/v1/stats/public`,
+  // what the product cards and the strip say (server/facts.mjs)
+  rhChains: () => 'https://api.routerhouse.xyz/v1/chains',
+  rhVenues: () => `${RH()}/v1/venues`,
+  coreChains: () => `${env('GULLY_CORE_API', 'https://api.gullycore.xyz')}/v1/chains`,
+  ps4663: () => 'https://api.peddleswap.xyz/v1/stats/overview',
+  ps8453: () => 'https://api-base.peddleswap.xyz/v1/stats/overview',
+  ps56: () => 'https://api-bsc.peddleswap.xyz/v1/stats/overview',
+  ps6714: () => 'https://api-anubis.peddleswap.xyz/v1/stats/overview',
+  ps99901: () => 'https://api-elysium.peddleswap.xyz/v1/stats/overview',
+  peddlesChains: () => 'https://api.peddles.xyz/api/v1/chains',
+  oridenMethods: () => `${env('GULLY_ID_URL', 'https://oriden.xyz')}/v1/auth/methods`,
+  safeChains: () => 'https://safe.morionhq.xyz/cgw/v1/chains',
+  security: () => 'https://gullysecurity.xyz/api/security/engine',
+  swoopPricing: () => `${env('GULLY_OFFERWALL_URL', 'https://offers.kre8.fun')}/v1/public/pricing`,
+  morionBlock: () => RPC(7878787),
+  tendraCheckout: () => `${env('GULLYPAY_URL', 'https://tendrahq.xyz')}/api/checkout/demo`,
+  oridenLlms: () => `${env('GULLY_ID_URL', 'https://oriden.xyz')}/llms.txt`,
+  zaydenChains: () => `${env('ZAYDEN_PRICING_API', 'https://api.askzayden.xyz')}/v1/intel/chains`,
+  tendraPage: () => `${env('GULLYPAY_URL', 'https://tendrahq.xyz')}/pricing`,
+  kre8App: () => 'https://app.kre8.fun/',
 }
 const RPC = (chainId) => `${env('GULLY_RPC_URL', 'https://rpc.railhaus.xyz/open/evm')}/${chainId}`
 
@@ -93,6 +116,20 @@ async function getJson(url) {
   if (!r.ok) return { __status: r.status, __body: body }
   return body
 }
+
+async function getText(url) {
+  const r = await fetch(url, { headers: { accept: 'text/html, text/plain', 'user-agent': UA }, signal: AbortSignal.timeout(TIMEOUT) })
+  if (!r.ok) return { __status: r.status, __body: null }
+  return r.text()
+}
+/** The newest block of a chain: its number and its time. */
+async function newestBlock(url) {
+  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': UA }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getBlockByNumber', params: ['latest', false] }), signal: AbortSignal.timeout(TIMEOUT) })
+  if (!r.ok) return { __status: r.status, __body: null }
+  return r.json()
+}
+/** Sources that are not a plain JSON GET. */
+const OTHER = { tendraPage: getText, oridenLlms: getText, kre8App: getText, morionBlock: newestBlock }
 
 async function receipt(chainId, tx) {
   const r = await fetch(RPC(chainId), {
@@ -158,7 +195,7 @@ export async function collect({ get = getJson, getReceipt = receipt, samples = 3
   await Promise.all(
     keys.map(async (k) => {
       try {
-        out[k] = await get(SOURCES[k]())
+        out[k] = await (get === getJson && OTHER[k] ? OTHER[k] : get)(SOURCES[k]())
         out.readAt[k] = Date.now()
       } catch (e) {
         out[k] = { __error: String(e?.message ?? e).slice(0, 160) }
@@ -550,7 +587,13 @@ export function shapeDoc(raw, now = Date.now()) {
     if (p.apiPrice?.state === 'notread') issues.push({ product: p.id, kind: 'notread', detail: `API price not read (${p.apiPrice.reason}); the page says Not read, never a number` })
     if (p.id === 'cairn' && p.paused) issues.push({ product: 'cairn', kind: 'paused', detail: `no feed updated since ${p.lastUpdate}` })
   }
-  return { generatedAt: new Date(now).toISOString(), products, totals, events, chainChecks: raw.rhChain ?? [], issues, feeDaily: feeDaily(raw) }
+  const facts = factsOf(raw, PRODUCTS, (k) => SOURCES[k](), now)
+  for (const [id, f] of Object.entries(facts)) if (f.soon === 'Not read') issues.push({ product: id, kind: 'notread', detail: 'its fact for the home page was not read; the card says Not read' })
+  // A money figure says whether the feed it comes from leaves our own activity out; the home page shows only those that do.
+  // Fees come from the fee indexer, a feed of its own: the product's word does not cover them.
+  const own = ownLeftOut(raw)
+  for (const p of products) for (const f of p.figures) if (f.unit === 'usd') f.ownOut = f.source === SOURCES.fees() ? raw.fees?.excludesOwn === true : own[p.id] === true
+  return { generatedAt: new Date(now).toISOString(), products, totals, events, chainChecks: raw.rhChain ?? [], issues, feeDaily: feeDaily(raw), facts, ownLeftOut: own }
 }
 
 /** Pure: fees that arrived in each product's own Safe per PT day, 30 d, from the fee-inflow indexer (chain is the
@@ -720,6 +763,28 @@ function mergeDerived(doc, ev, now) {
 
 /* -------------------------------------------------------------------------------------------- serving --- */
 
+/** The money rule (facts.mjs) for this read: doc.money says which products may show money on the home page, doc.homeTiles
+    are the money tiles over those products only (empty while none passes). A failure here shows no money at all. */
+export function homeMoney(doc, raw, history, now) {
+  doc.money = {}
+  doc.homeTiles = {}
+  try {
+    doc.money = moneyRule(doc, raw, history, now)
+    history.save()
+    const may = (id) => doc.money[id] === true
+    if (Object.values(doc.money).some(Boolean)) {
+      doc.facts = withMoney(doc.facts, doc, doc.money)
+      const totals = doc.totals.map((t) => {
+        const parts = t.parts.filter((x) => may(x.id))
+        return { ...t, parts, covers: parts.map((x) => x.id), usd: parts.length ? +sum(parts.map((x) => x.usd)).toFixed(2) : null }
+      })
+      const t = statTiles({ ...doc, totals }, now)
+      doc.homeTiles = { volume: t.volume, locked: t.locked, fees: t.fees }
+    }
+  } catch {}
+  return doc
+}
+
 let cache = null // { at, doc }
 let store = null // labs-history store (DATA_DIR/labs-history.json), opened on the first read
 let inflight = null
@@ -739,6 +804,7 @@ export async function labsStats({ fresh = false, now = Date.now() } = {}) {
           withRanges(doc, raw, (store ||= historyStore()), t)
         } catch {}
         mergeDerived(doc, derivedEvents(cache?.doc, doc, t), t)
+        homeMoney(doc, raw, (store ||= historyStore()), t)
         try {
           doc.tiles = statTiles(doc)
         } catch {}
@@ -750,10 +816,15 @@ export async function labsStats({ fresh = false, now = Date.now() } = {}) {
   return inflight
 }
 
+/** The board as it is now, or null before the first read. Never waits: the read it starts is there for the next call. */
+export function labsStatsNow() {
+  labsStats().catch(() => undefined)
+  return cache?.doc ?? null
+}
+
 /** The project tape (tape.mjs) from the board as it is now. Never waits: an old board starts a read for the next call. */
 export function labsTape() {
-  labsStats().catch(() => undefined)
-  return tapeDoc(cache?.doc ?? null, PRODUCTS)
+  return tapeDoc(labsStatsNow(), PRODUCTS)
 }
 
 export async function handleLabsStats(req, res, url, send) {
@@ -765,7 +836,8 @@ export async function handleLabsStats(req, res, url, send) {
   let body
   let code = 200
   try {
-    body = JSON.stringify(await labsStats())
+    const d = await labsStats()
+    body = JSON.stringify(url?.searchParams?.get('view') === 'home' ? homeView(d, PRODUCTS, slim(d)) : d)
   } catch (e) {
     code = 503
     body = JSON.stringify({ error: 'stats unavailable', detail: String(e?.message ?? e).slice(0, 120) })

@@ -9,21 +9,21 @@ import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
-import { FIGURE, MAX_AGE_SEC, tapeDoc, withTape } from '../server/tape.mjs'
+import { MAX_AGE_SEC, tapeDoc, withTape } from '../server/tape.mjs'
 import { renderCorporate } from '../server/corporate.mjs'
 import { renderDownloads } from '../server/extra-pages.mjs'
+import { homeFacts } from './fixtures/home-facts.mjs'
 import { PRODUCTS, handleLabsStats, labsTape, setLabsStatsForTest } from '../server/labs-stats.mjs'
 
 const PUB = fileURLToPath(new URL('../public', import.meta.url))
 const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
 const T0 = Date.parse('2026-12-22T20:00:00Z')
-/** A board: every live project with a figure carries 1234.5 (USD) or 1234567 (count); `change` overrides a product. */
-const COUNT = new Set(['oriden', 'zayden', 'gullyrpc', 'cairn'])
+/** A board with the facts of the recorded answers; `change` overrides the facts of a product. */
 const boardAt = (t, change = {}) => ({
-  generatedAt: new Date(t).toISOString(), totals: [], events: [], issues: [],
-  products: PRODUCTS.map((p) => ({ ...p, state: FIGURE[p.id] ? 'ok' : 'nofigures', readAt: new Date(t - 1000).toISOString(), figures: FIGURE[p.id] ? [{ key: FIGURE[p.id], label: 'Total', value: COUNT.has(p.id) ? 1234567 : 1234.5, unit: COUNT.has(p.id) ? 'count' : 'usd', window: '24 h', source: 'https://example.test/v1', state: 'ok' }] : [], ...(change[p.id] ?? {}) })),
+  generatedAt: new Date(t).toISOString(), totals: [], events: [], issues: [], money: {}, homeTiles: {},
+  facts: Object.fromEntries(Object.entries({ ...homeFacts(), ...change }).map(([id, f]) => [id, { ...f, facts: f.facts.map((x) => ({ ...x, at: new Date(t - 1000).toISOString() })) }])),
+  products: PRODUCTS.map((p) => ({ ...p, state: 'ok', readAt: new Date(t - 1000).toISOString(), figures: [{ key: 'volume24h', label: 'Volume', value: 1234.5, unit: 'usd', window: '24 h', source: 'https://example.test/v1', state: 'ok' }] })),
 })
-const withFig = (id, over) => ({ [id]: { figures: [{ ...boardAt(T0).products.find((p) => p.id === id).figures[0], ...over }] } })
 const one = (id, change) => tapeDoc(boardAt(T0, change), PRODUCTS, T0).items.find((i) => i.id === id)
 
 test('all our projects, each once, in the product list order, with their link and official mark; no retired name', () => {
@@ -35,25 +35,18 @@ test('all our projects, each once, in the product list order, with their link an
   for (const r of registry.filter((x) => ['live', 'launching', 'soon'].includes(x.status) && !list.excluded[x.id])) assert.ok(PRODUCTS.some((p) => p.registry === r.id && items.some((i) => i.id === p.id)), r.id)
 })
 
-test('a figure is the board\'s own, with unit, source and read time, and the same one as on the home card', () => {
-  assert.deepEqual(one('routerhouse').figure, { text: '$1,234.50', label: 'total, 24 h', at: new Date(T0 - 1000).toISOString(), source: 'example.test' })
-  assert.equal(one('gullyrpc').figure.text, '1.23M')
-  assert.equal(one('swoop', withFig('swoop', { label: 'Paid (USDC)' })).figure.label, 'paid (USDC), 24 h')
-  const lead = Object.fromEntries([...read('public/corp/home-v2.js').match(/const LEAD = \{(.*?)\}\n/)[1].matchAll(/(\w+): \['(\w+)'/g)].map((m) => [m[1], m[2]]))
-  assert.deepEqual(FIGURE, lead)
+test('a figure is the first fact of the home card, with its source and read time; no money from the board', () => {
+  const f = homeFacts()
+  assert.deepEqual(one('routerhouse').figure, { text: f.routerhouse.facts[0].v, label: 'exchanges connected', at: new Date(T0 - 1000).toISOString(), source: f.routerhouse.facts[0].src })
+  assert.doesNotMatch(JSON.stringify(tapeDoc(boardAt(T0), PRODUCTS, T0)), /1,234|\$/)
 })
 
-test('no figure to show = the status word: held, soon, missing, zero, stale, failing, paused, not live yet', () => {
-  for (const over of [{ state: 'held', value: null }, { state: 'soon' }, { value: null }, { value: 0 }, { value: NaN }, { value: 0.001 }]) { const i = one('routerhouse', withFig('routerhouse', over)); assert.equal(i.figure, null, JSON.stringify(over)); assert.equal(i.status, 'Live') }
-  assert.deepEqual([one('routerhouse', { routerhouse: { state: 'stale' } })].map((i) => [i.figure, i.status]), [[null, 'Stale']])
-  assert.deepEqual([one('routerhouse', { routerhouse: { state: 'error' } })].map((i) => [i.figure, i.status]), [[null, 'Not answering']])
-  for (const p of PRODUCTS.filter((x) => x.status !== 'live')) { assert.equal(one(p.id).figure, null); assert.ok(['Launching', 'Soon', 'Renaming'].includes(one(p.id).status)) }
-})
-
-test('Cairn: Paused while its feeds are stale, and never a price', () => {
-  const i = one('cairn', { cairn: { paused: true } })
-  assert.deepEqual([i.status, i.figure], ['Paused', null])
-  assert.equal(FIGURE.cairn, 'feeds', 'the only Cairn figure is how many feeds there are')
+test('a project whose own feed did not answer says Not read; one with nothing open yet says the registry\'s word', () => {
+  const dead = { part: null, soon: 'Not read', facts: [], live: false }
+  for (const p of PRODUCTS.filter((x) => x.status === 'live')) { const i = one(p.id, { [p.id]: dead }); assert.deepEqual([i.figure, i.status, i.tone], [null, 'Not read', 'none'], p.id) }
+  assert.deepEqual([one('icekut').figure, one('icekut').status], [null, 'Soon'])
+  assert.deepEqual([one('kre8', { kre8: dead }).figure, one('kre8', { kre8: dead }).status], [null, 'Launching'])
+  assert.equal(one('gullysecurity').status, 'Partial')
 })
 
 test('no coin or stock price, no quote, no outside source, no pause button', () => {
@@ -136,7 +129,7 @@ test('browser: every project, figure and status on the tape is the endpoint\'s, 
     const shown = await page.$$eval('.tp-row:not(.tp-clone) a', (as) => as.map((a) => ({ href: a.getAttribute('href'), name: a.querySelector('b').textContent, value: a.querySelector('.tp-n,.tp-s').textContent, label: a.querySelector('.tp-l')?.textContent ?? null, title: a.title })))
     assert.deepEqual(shown.map(({ title, ...x }) => x), doc.items.map((i) => ({ href: i.href, name: i.name, value: i.figure?.text ?? i.status, label: i.figure?.label ?? null })))
     for (const s of shown) assert.match(s.title, /Read \d{1,2}:\d\d [AP]M PT/, 'says when it was read')
-    for (const s of shown.filter((x) => x.label)) assert.match(s.title, /PT from example\.test/, 'names its source')
+    for (const s of shown.filter((x) => x.label)) assert.ok(s.title.includes(`PT from ${doc.items.find((i) => i.name === s.name).figure.source}`), 'names its source')
     const box = await page.evaluate(() => { const h = document.querySelector('header').getBoundingClientRect(), t = document.querySelector('.gtape').getBoundingClientRect(); return { gap: Math.round(t.top - h.bottom), height: t.height, broken: [...document.querySelectorAll('.gtape img')].filter((i) => i.complete && !i.naturalWidth).length, buttons: document.querySelectorAll('.gtape button').length } })
     assert.deepEqual(box, { gap: 0, height: 53, broken: 0, buttons: 0 })
     await page.context().close()

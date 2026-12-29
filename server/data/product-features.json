@@ -1,0 +1,813 @@
+{
+ "$comment": "Vendored from gully-ops origin/main by scripts/sync-product-features.mjs. Do not edit: change the registry or the sync file, then sync.",
+ "products": {
+  "routerhouse": {
+   "status": "live",
+   "chains": {
+    "56": "live",
+    "4663": "live",
+    "8453": "live",
+    "99901": "live"
+   },
+   "features": [
+    {
+     "id": "evm-chains",
+     "name": "Quotes on Base, BNB Chain, Robinhood Chain and Kinetiq Elysium; Anubis is connected and waits for its first pool",
+     "status": "live"
+    },
+    {
+     "id": "elysium-venues",
+     "name": "Quotes on Kinetiq Elysium compare outside venues with Gully Core pools",
+     "status": "live"
+    },
+    {
+     "id": "solana",
+     "name": "Solana quotes and orders (chainId=solana)",
+     "status": "live"
+    },
+    {
+     "id": "deep-markets",
+     "name": "DEEP pools and open curves on Solana, read live (with token logos); DEEP Curve: buys routed, sells not yet",
+     "status": "live"
+    },
+    {
+     "id": "venue-compare",
+     "name": "Every quote lists the venues the router compared",
+     "status": "live"
+    },
+    {
+     "id": "net-out-ranking",
+     "name": "Routes ranked on netOutAmount (out after the route's network fee); every quote says so in ranking.text",
+     "status": "live"
+    },
+    {
+     "id": "fair-price-safety",
+     "name": "Every quote and order says whether a fair-price reference exists and what the token checks found; no reference = the quote says so",
+     "status": "live"
+    },
+    {
+     "id": "fair-price-source",
+     "name": "Every fair-price answer names its reference: Fair price by Cairn with the feed, the round and its age when Cairn was the reference; any other source under its own name",
+     "status": "live"
+    },
+    {
+     "id": "market-closed",
+     "name": "A stock token whose Cairn price feed is market-closed answers tradable false with MARKET_CLOSED and the next open, not a fair-price refusal",
+     "status": "live"
+    },
+    {
+     "id": "token-search",
+     "name": "Find a listed token by name or symbol, or any token by its full address, on the chains RouterHouse serves; new pools are still being indexed, so a new coin is not always found by name",
+     "status": "live"
+    },
+    {
+     "id": "order-funds-check",
+     "name": "Orders check the taker's balance and network fee first: issues.balance / issues.gas and no transaction when short",
+     "status": "live"
+    },
+    {
+     "id": "solana-checks",
+     "name": "Solana quotes compare the venues we route (Orca is not routed) and carry the fair-price check where an independent price exists, the token checks that run on Solana and a measured price impact",
+     "status": "live"
+    },
+    {
+     "id": "solana-token-facts",
+     "name": "Facts of a Solana token (decimals, supply, authorities, Token-2022 fee, name and logo, price, checks)",
+     "status": "live"
+    },
+    {
+     "id": "batch-order",
+     "name": "batch=true answers approvals and swap as one wallet batch",
+     "status": "live"
+    },
+    {
+     "id": "private-mode",
+     "name": "Private mode (private=1 or X-RouterHouse-Private)",
+     "status": "live"
+    },
+    {
+     "id": "webhooks",
+     "name": "Signed order webhooks (order.filled, order.failed, order.expired) (EVM chains)",
+     "status": "live"
+    },
+    {
+     "id": "stocks-quote-only",
+     "name": "RouterHouse Stocks: tokenised-stock orders on Robinhood, BNB and Base checked against the stock's reference; Sunrise stocks on Solana ordered only with a fresh same-ticker Cairn price",
+     "status": "live"
+    },
+    {
+     "id": "orca-off",
+     "name": "Orca Whirlpools is not routed on Solana (counsel)",
+     "status": "live"
+    },
+    {
+     "id": "venue-listing",
+     "name": "Venue listing: free Standard review, paid Express and profiles",
+     "status": "live"
+    },
+    {
+     "id": "x402",
+     "name": "Pay per call without a key (x402: $0.00085 a quote, $0.0085 an order, $0.000085 a read, USDC)",
+     "status": "soon"
+    },
+    {
+     "id": "order-stream",
+     "name": "WebSocket order stream (wss://api.routerhouse.xyz/v1/stream): order.submitted, order.filled, order.failed, order.expired, quote.expired (EVM chains)",
+     "status": "live"
+    },
+    {
+     "id": "exact-out",
+     "name": "Exact output (amountOut) on EVM chains: the input is solved, the transaction enforces at least amountOut",
+     "status": "live"
+    },
+    {
+     "id": "recipients",
+     "name": "Pay up to 50 recipients from the output in one wallet batch (EVM)",
+     "status": "live"
+    },
+    {
+     "id": "alerts-portfolio-follow",
+     "name": "Price alerts, portfolio + trade history, token checks and follow a wallet in the API and the app Alerts page; message delivery through the bot is soon",
+     "status": "live"
+    },
+    {
+     "id": "docs-search",
+     "name": "Docs search for AI agents and tools (GET /v1/docs/search, BM25, no model)",
+     "status": "live"
+    },
+    {
+     "id": "launchpad-data",
+     "name": "Launchpad kit data: token page, trades feed and USD candles per token, read from chain (no indexer on the launchpad's side)",
+     "status": "live"
+    },
+    {
+     "id": "token-box",
+     "name": "Token box: <routerhouse-token>, a live chart and swap box for one token in one tag, with a demo and docs",
+     "status": "live"
+    },
+    {
+     "id": "launchpad-adapters",
+     "name": "Add your launchpad: check if a launchpad or token is read (GET /v1/launchpad/check), ask for it (POST /v1/launchpad/requests); Pump.fun, four.meme, Clanker and Zora coins read, Virtuals blocked with the reason",
+     "status": "live"
+    },
+    {
+     "id": "limit-orders-dca",
+     "name": "Signed limit orders and DCA (0.085 %)",
+     "status": "soon"
+    },
+    {
+     "id": "ethereum-quotes",
+     "name": "Ethereum (chain 1): quotes live; swaps Soon",
+     "status": "live"
+    },
+    {
+     "id": "bridge",
+     "name": "Bridge between Ethereum, Base, BNB Chain, Robinhood Chain, Arbitrum and Kinetiq Elysium through RouterHouse (Relay as a watched venue, 0.21 % RouterHouse fee)",
+     "status": "live"
+    },
+    {
+     "id": "cross-chain",
+     "name": "Cross-chain orders filled by a solver (0.21 %)",
+     "status": "soon"
+    },
+    {
+     "id": "referral-link",
+     "name": "Referral links: ref=<0x address> on a swap link or on /v1/order gives that address 10 % of RouterHouse's own router fee on the swap, booked per chain and paid with the developer payouts; the user pays nothing extra",
+     "status": "live"
+    },
+    {
+     "id": "solana-order-programs",
+     "name": "The closed list of programs a Solana order may call (GET /v1/chains/solana/venues, orderPrograms)",
+     "status": "soon"
+    },
+    {
+     "id": "key-router-fee",
+     "name": "A lower RouterHouse router fee for one API key on Solana, between two dates",
+     "status": "off"
+    },
+    {
+     "id": "integrator-fee",
+     "name": "Integrator fee on routed fills, on the chains where it is open (GET /v1/chains, integratorFees.open)",
+     "status": "live"
+    },
+    {
+     "id": "api-plans-checkout",
+     "name": "Buy a Developer, Business or Scale plan and add funds for pay as you go ($5.10 per million calls) in the dashboard",
+     "status": "live"
+    },
+    {
+     "id": "plans-checkout",
+     "name": "Buy a RouterHouse plan or listing in the app",
+     "status": "soon"
+    },
+    {
+     "id": "quote-stream",
+     "name": "Quote streams (GET /v1/quote/stream, Server-Sent Events: one router quote per new block)",
+     "status": "live"
+    },
+    {
+     "id": "telegram-miniapp",
+     "name": "RouterHouse in Telegram: the Mini App at app.routerhouse.xyz/tg/ (Swap, Stocks, Portfolio, Alerts, More), opened from @routerhousebot",
+     "status": "live"
+    },
+    {
+     "id": "telegram-swap",
+     "name": "Swap from @routerhousebot, confirmed in your own wallet (app.routerhouse.xyz/tg/confirm/)",
+     "status": "live"
+    },
+    {
+     "id": "hosted-mcp",
+     "name": "Hosted MCP server for AI agents (https://mcp.routerhouse.xyz/mcp, Streamable HTTP): chains, venues, quote, explain_route, build_order (unsigned orders only), order_status, parse_order",
+     "status": "live"
+    },
+    {
+     "id": "blog",
+     "name": "RouterHouse blog (https://blog.routerhouse.xyz): product news, guides, changelog",
+     "status": "live"
+    },
+    {
+     "id": "terminal",
+     "name": "Terminal: one trading screen in the app with a price chart from chain trades, an order ticket with a live quote (swap; limit and DCA say Soon), the trades feed, a wallet's positions, new launches (Soon until the API serves them) and wallets to watch",
+     "status": "live"
+    },
+    {
+     "id": "launch-tab",
+     "name": "Launch tab: launch a token on Gully Core from the RouterHouse app; the launch fee and who it pays are read from each chain's launch contract, the fee on each chain is charted in dollars, and new launches list with Terminal and Swap links (launching inside RouterHouse: Soon)",
+     "status": "live"
+    },
+    {
+     "id": "contracts",
+     "name": "Contracts page: every RouterHouse contract per chain with copy, explorer link, owner Safe, deploy date, status and a live Sourcify check (routerhouse.xyz/contracts/, docs /contracts.json)",
+     "status": "live"
+    },
+    {
+     "id": "rewards",
+     "name": "Rewards for integrators and traders",
+     "status": "soon"
+    },
+    {
+     "id": "discord",
+     "name": "RouterHouse on Discord: server set-up from the admin console, slash commands (/quote with a Swap in app button and a price chart from real candles, /alert price alerts posted in #routerhouse, /support tickets for linked accounts with replies by direct message, /chains, /venues, /status, /docs, /link with the Verified and Builder roles, /founding), the news mirror in #routerhouse-news, status notices in #status, #build-help and #showcase forums with tags, GitHub releases for the Team, Founding integrator private channels, weekly office hours (off until the owner sets the time), cards with animated banners, link buttons and menus only the reader sees",
+     "status": "live"
+    },
+    {
+     "id": "telegram-group",
+     "name": "The Gully Labs chat on Telegram (t.me/GullyLabsChat): one public chat for every product, RouterHouse included; a pinned welcome with Products, News, Website, Discord, X and Help; cards per product that only the person who tapped sees; a one-tap check for every new member (doubtful requests wait for the owner); text only for the first 24 h; scam messages, fake sites, foreign invites and look-alike names removed; /products, /help and /report",
+     "status": "live"
+    },
+    {
+     "id": "autopost",
+     "name": "Automatic posts: 3 a day at 9 AM, 1 PM and 5 PM Pacific, the same post on X, the Telegram channel and Discord with its own animated picture from live figures (admin Marketing: today, drafts, schedule, channels, history, spend, auto mode; first 3 days as drafts), plus Bluesky, Mastodon, Facebook, Instagram, YouTube Shorts, TikTok and Tumblr (animated clips), a daily routing report on the blog, cross-posts to DEV and Hashnode with the canonical link",
+     "status": "soon"
+    },
+    {
+     "id": "blog-two-a-day",
+     "name": "Blog, two posts a day: 12 AM PT a post on one RouterHouse service (swap API, Token box, widgets, integrator fees, venues, Explorer, bots, privacy, plans; one a day in turn) with a live quote and a link to its docs page, 12 PM PT the daily routing report; each with its own cover from live data, no facts or cover repeated within 30 days, no live data = no post, first 3 days as drafts, a pause switch; each published post feeds that day's 9 AM / 5 PM post on X, Telegram and Discord",
+     "status": "soon"
+    },
+    {
+     "id": "payouts",
+     "name": "Developer payouts: Founding rebates and referral shares paid automatically every day at 9 AM PT from a payout wallet ($10 minimum, a smaller balance rolls over, no cap), Claim now on the Business and Scale plans, a dashboard panel with what is owed, the next payout and the paid history with explorer links, and an admin Payouts page with the kill switch, the payout float and held payouts",
+     "status": "soon"
+    },
+    {
+     "id": "ask-zayden",
+     "name": "Ask Zayden: questions answered from the RouterHouse docs, on every docs page and in the app",
+     "status": "live"
+    },
+    {
+     "id": "platform-fees",
+     "name": "Platform fee statistics: the router fee income read from the chain, by day and by chain, on the admin Revenue page",
+     "status": "live"
+    }
+   ],
+   "prices": []
+  },
+  "gully-core": {
+   "status": "live",
+   "chains": {},
+   "features": [
+    {
+     "id": "swap",
+     "name": "Swap",
+     "status": "live"
+    },
+    {
+     "id": "launch-coin",
+     "name": "Launch a coin",
+     "status": "live"
+    },
+    {
+     "id": "launchpads",
+     "name": "Launchpads",
+     "status": "live"
+    },
+    {
+     "id": "vaults",
+     "name": "Vaults",
+     "status": "soon"
+    },
+    {
+     "id": "locks",
+     "name": "Liquidity locks",
+     "status": "live"
+    },
+    {
+     "id": "hooks",
+     "name": "Hook marketplace",
+     "status": "live"
+    },
+    {
+     "id": "sdk",
+     "name": "SDK",
+     "status": "live"
+    },
+    {
+     "id": "agent-skill",
+     "name": "Agent skill",
+     "status": "live"
+    },
+    {
+     "id": "solana",
+     "name": "Gully Core on Solana",
+     "status": "soon"
+    },
+    {
+     "id": "hyperevm",
+     "name": "Gully Core on HyperEVM",
+     "status": "soon"
+    }
+   ],
+   "prices": []
+  },
+  "peddleswap": {
+   "status": "live",
+   "chains": {
+    "56": "live",
+    "4663": "live",
+    "6714": "live",
+    "8453": "live",
+    "99901": "live",
+    "7878787": "soon"
+   },
+   "features": [
+    {
+     "id": "swap",
+     "name": "Swap",
+     "status": "live"
+    },
+    {
+     "id": "pools",
+     "name": "Pools",
+     "status": "live"
+    }
+   ],
+   "prices": []
+  },
+  "peddles": {
+   "status": "live",
+   "chains": {
+    "1": "live",
+    "56": "live",
+    "4663": "live",
+    "6714": "live",
+    "8453": "live",
+    "99901": "live"
+   },
+   "features": [
+    {
+     "id": "site",
+     "name": "The Peddles site",
+     "status": "live"
+    }
+   ],
+   "prices": []
+  },
+  "gully-pay": {
+   "status": "live",
+   "chains": {
+    "1": "live",
+    "56": "live",
+    "4663": "live",
+    "8453": "live",
+    "42161": "live",
+    "7878787": "soon"
+   },
+   "features": [
+    {
+     "id": "checkout",
+     "name": "Hosted checkout",
+     "status": "live"
+    },
+    {
+     "id": "links",
+     "name": "Payment links",
+     "status": "live"
+    },
+    {
+     "id": "x402",
+     "name": "x402 for AI agents",
+     "status": "live"
+    },
+    {
+     "id": "webhooks",
+     "name": "Signed webhooks",
+     "status": "live"
+    },
+    {
+     "id": "cards",
+     "name": "Card payments",
+     "status": "soon"
+    },
+    {
+     "id": "ach",
+     "name": "ACH",
+     "status": "soon"
+    },
+    {
+     "id": "solana",
+     "name": "USDC on Solana, straight to the shop",
+     "status": "soon"
+    }
+   ],
+   "prices": [
+    {
+     "id": "fee",
+     "text": "0.85% per payment"
+    }
+   ]
+  },
+  "gully-id": {
+   "status": "live",
+   "chains": {
+    "1": "live",
+    "56": "live",
+    "4663": "live",
+    "6714": "off",
+    "8453": "live",
+    "99901": "live",
+    "7878787": "soon"
+   },
+   "features": [
+    {
+     "id": "passkeys",
+     "name": "Passkey sign-in",
+     "status": "live"
+    },
+    {
+     "id": "wallet",
+     "name": "One wallet on every chain",
+     "status": "live"
+    },
+    {
+     "id": "oidc",
+     "name": "OpenID Connect",
+     "status": "live"
+    },
+    {
+     "id": "agent-skill",
+     "name": "Agent skill",
+     "status": "live"
+    }
+   ],
+   "prices": []
+  },
+  "gully-ai": {
+   "status": "live",
+   "chains": {
+    "8453": "live",
+    "99901": "live"
+   },
+   "features": [
+    {
+     "id": "ask",
+     "name": "Ask the docs, with the source",
+     "status": "live"
+    },
+    {
+     "id": "explain",
+     "name": "Explain an address or transaction",
+     "status": "live"
+    },
+    {
+     "id": "token-cards",
+     "name": "Token cards in Telegram groups (scan, bundle check, chart pictures)",
+     "status": "live"
+    },
+    {
+     "id": "watch-posts",
+     "name": "Watchlists with alerts, posts for groups and channels (preview first), holder map pictures, X profile check",
+     "status": "live"
+    },
+    {
+     "id": "calls-quotes",
+     "name": "Best calls per group and quote stickers",
+     "status": "live"
+    },
+    {
+     "id": "connect-oriden",
+     "name": "Connect with Oriden in Telegram (/connect, wallet swap alerts, /wallet)",
+     "status": "live"
+    },
+    {
+     "id": "tma-feed",
+     "name": "Live feed in the Telegram Mini App (Beta)",
+     "status": "live"
+    },
+    {
+     "id": "credits",
+     "name": "/credits: linked credit balance in Telegram (buying credits with Stars: Soon)",
+     "status": "live"
+    },
+    {
+     "id": "project-verify",
+     "name": "/project verify: token owner() on chain against the connected Oriden wallet",
+     "status": "live"
+    },
+    {
+     "id": "x-explain-page",
+     "name": "Answer page behind every X reply (askzayden.xyz/a/<id>), links only when asked",
+     "status": "soon"
+    },
+    {
+     "id": "mcp",
+     "name": "MCP server",
+     "status": "live"
+    },
+    {
+     "id": "widget",
+     "name": "Website widget",
+     "status": "live"
+    },
+    {
+     "id": "data-api",
+     "name": "Data API",
+     "status": "soon"
+    },
+    {
+     "id": "signed-answers",
+     "name": "Signed answers on chain",
+     "status": "soon"
+    }
+   ],
+   "prices": []
+  },
+  "morion": {
+   "status": "launching",
+   "chains": {
+    "7878787": "testnet"
+   },
+   "features": [
+    {
+     "id": "app",
+     "name": "The Morion app (testnet; its Kinetiq Elysium screens are one row after Morion's own)",
+     "status": "live"
+    },
+    {
+     "id": "elysium",
+     "name": "The Morion app on Kinetiq Elysium",
+     "status": "live"
+    },
+    {
+     "id": "safe",
+     "name": "Morion Safe",
+     "status": "live"
+    },
+    {
+     "id": "testnet",
+     "name": "Morion testnet (chain 7878787), live since 2026-12-19",
+     "status": "live"
+    },
+    {
+     "id": "faucet",
+     "name": "Testnet faucet (faucet.morionhq.xyz); reach: hero primary, App + Builders menus, builder kit (stack/registry/morion-testnet.json reach)",
+     "status": "live"
+    },
+    {
+     "id": "bridge",
+     "name": "Testnet bridge (app.morionhq.xyz/#/bridge, bridge.morionhq.xyz leads there); reach: App + Builders menus, builder kit, docs",
+     "status": "live"
+    },
+    {
+     "id": "explorer",
+     "name": "Testnet explorer (explorer.morionhq.xyz); reach: App + Builders menus, builder kit",
+     "status": "live"
+    },
+    {
+     "id": "mainnet",
+     "name": "The Morion mainnet",
+     "status": "soon"
+    },
+    {
+     "id": "pq",
+     "name": "Post-quantum accounts (testnet)",
+     "status": "live"
+    }
+   ],
+   "prices": []
+  },
+  "multisig": {
+   "status": "live",
+   "chains": {
+    "4663": "live",
+    "6714": "live",
+    "99901": "live",
+    "7878787": "soon"
+   },
+   "features": [
+    {
+     "id": "safes",
+     "name": "Shared accounts with a threshold",
+     "status": "live"
+    },
+    {
+     "id": "tx-builder",
+     "name": "Transaction builder",
+     "status": "live"
+    }
+   ],
+   "prices": []
+  },
+  "gully-rpc": {
+   "status": "live",
+   "chains": {
+    "1": "beta",
+    "56": "beta",
+    "999": "soon",
+    "4663": "beta",
+    "6714": "beta",
+    "8453": "beta",
+    "42161": "beta",
+    "48559": "soon",
+    "99901": "beta",
+    "7878787": "beta"
+   },
+   "features": [
+    {
+     "id": "keyless",
+     "name": "Try it without a key",
+     "status": "live"
+    },
+    {
+     "id": "free-plan",
+     "name": "Free plan, 25 requests a second",
+     "status": "live"
+    },
+    {
+     "id": "builder",
+     "name": "Endpoint builder",
+     "status": "live"
+    },
+    {
+     "id": "live-gateway",
+     "name": "Live gateway figures",
+     "status": "live"
+    },
+    {
+     "id": "archive",
+     "name": "Archive and trace",
+     "status": "soon"
+    },
+    {
+     "id": "solana",
+     "name": "Solana RPC",
+     "status": "soon"
+    }
+   ],
+   "prices": []
+  },
+  "cairn": {
+   "status": "live",
+   "chains": {
+    "99901": "live",
+    "7878787": "soon"
+   },
+   "features": [
+    {
+     "id": "feeds",
+     "name": "Signed price feeds",
+     "status": "live"
+    },
+    {
+     "id": "http-api",
+     "name": "HTTP API",
+     "status": "live"
+    },
+    {
+     "id": "show-prices",
+     "name": "Show Cairn prices in your app (badge, label, closed state)",
+     "status": "live"
+    },
+    {
+     "id": "market-state",
+     "name": "Market state per feed (Market closed, not stale)",
+     "status": "live"
+    }
+   ],
+   "prices": []
+  },
+  "gully-security": {
+   "status": "live",
+   "chains": {
+    "56": "live",
+    "4663": "live",
+    "8453": "live",
+    "7878787": "soon"
+   },
+   "features": [
+    {
+     "id": "scan",
+     "name": "AI security scan",
+     "status": "live"
+    },
+    {
+     "id": "score",
+     "name": "Gully Score",
+     "status": "live"
+    }
+   ],
+   "prices": []
+  },
+  "kre8": {
+   "status": "launching",
+   "chains": {
+    "56": "soon",
+    "4663": "soon",
+    "8453": "soon",
+    "99901": "soon",
+    "7878787": "soon"
+   },
+   "features": [
+    {
+     "id": "app-profiles",
+     "name": "The kre8 app: profiles, follows and links",
+     "status": "live"
+    },
+    {
+     "id": "app-trading",
+     "name": "Coins and trading in the kre8 app",
+     "status": "soon"
+    },
+    {
+     "id": "stores",
+     "name": "Phone and TV apps",
+     "status": "soon"
+    },
+    {
+     "id": "bot",
+     "name": "The one kre8 bot",
+     "status": "live"
+    }
+   ],
+   "prices": []
+  },
+  "swoop": {
+   "status": "live",
+   "chains": {
+    "4663": "soon",
+    "8453": "live",
+    "7878787": "soon"
+   },
+   "features": [
+    {
+     "id": "campaigns",
+     "name": "Ad campaigns in USDC on Base",
+     "status": "live"
+    },
+    {
+     "id": "bot",
+     "name": "Telegram bot",
+     "status": "live"
+    },
+    {
+     "id": "check",
+     "name": "Swoop Check",
+     "status": "live"
+    },
+    {
+     "id": "offers",
+     "name": "Offers (pay per action)",
+     "status": "soon"
+    },
+    {
+     "id": "network",
+     "name": "Creator Network",
+     "status": "soon"
+    }
+   ],
+   "prices": []
+  },
+  "icekut": {
+   "status": "soon",
+   "chains": {},
+   "features": [
+    {
+     "id": "soon-page",
+     "name": "Coming soon page",
+     "status": "live"
+    }
+   ],
+   "prices": []
+  }
+ }
+}

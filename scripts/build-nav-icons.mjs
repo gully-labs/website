@@ -9,7 +9,7 @@ const root = new URL('..', import.meta.url)
 const w = {}
 new Function('window', fs.readFileSync(new URL('public/gully-v2/assets/vendor/lucide-icons.js', root), 'utf8'))(w)
 const menu = JSON.parse(fs.readFileSync(new URL('server/data/home-menu.json', root), 'utf8'))
-export const UI = ['chevron-down', 'chevron-right', 'search', 'x', 'menu', 'layout-grid', 'clock', 'circle-check', 'info', 'moon', 'sun', 'monitor', 'chart-line', 'lock', 'scale', 'activity']
+export const UI = ['chevron-down', 'chevron-right', 'search', 'x', 'menu', 'layout-grid', 'clock', 'circle-check', 'info', 'moon', 'sun', 'monitor', 'chart-line', 'lock', 'scale', 'activity', 'link']
 const { AREAS } = await import('../server/home-menu.mjs')
 const names = [...new Set([...UI, menu.account.signup.icon, menu.account.signin.icon, ...AREAS.map((a) => a.icon), ...menu.groups.flatMap((g) => [g.icon, ...g.rows.map((r) => r.icon)])])].sort()
 const icons = {}

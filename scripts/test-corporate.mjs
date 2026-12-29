@@ -134,7 +134,7 @@ test('owner 2026-12-20 (hub, hybrid A+B): every product the registry lists as ac
   assert.equal(list.products.find((p) => p.id === 'morionsafe').part, 'morion', 'Morion Safe sits under Morion in the Products menu')
   assert.ok(!list.products.some((p) => p.name === 'Gully Studio'), 'Gully Studio is replaced by ICEKUT')
   // Tendra is drawn with the Tendra kit (the old Gully Pay cube is gone); Railhaus with its frozen kit's app icon (live since 2026-12-18)
-  assert.deepEqual(list.products.find((p) => p.id === 'gullypay').mark, { dark: 'tendra/logo/mark-metal.svg', light: 'tendra/logo/mark-ink.svg' })
+  assert.deepEqual(list.products.find((p) => p.id === 'gullypay').mark, { dark: 'tendra/logo/mark-small-metal.svg', light: 'tendra/logo/mark-ink.svg' })
   assert.equal(list.products.find((p) => p.id === 'gullyrpc').mark.dark, 'railhaus-app-icon.svg')
   assert.ok(!fs.existsSync(new URL('../public/corp/marks/gullypay-mark.svg', import.meta.url)))
   const html = await renderCorporate('<title>t</title>', { doc: { generatedAt: '2026-12-18T04:01:00Z', products: [], totals: [], events: [], issues: [] }, analytics: false })
@@ -151,7 +151,7 @@ test('v2 home: honest figures and live events (owner rules kept from the Shelf)'
   assert.ok(!/Math\.random/.test(js), 'no made-up points')
   assert.ok(!/Preview data|sample/i.test(js), 'no preview data')
   const srv = fs.readFileSync(new URL('../server/home-v2.mjs', import.meta.url), 'utf8')
-  assert.match(srv, /p\.paused \? 'paused'/, 'Cairn shows Paused, never Live, while its feeds are stale')
+  assert.match(fs.readFileSync(new URL('../server/facts.mjs', import.meta.url), 'utf8'), /stopped: ok === 0/, 'Cairn shows Paused, never live, while its feeds are stale (test-facts.mjs)')
   assert.match(srv, /Not read/)
 })
 

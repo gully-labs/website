@@ -1,0 +1,1413 @@
+{
+ "$comment": "Public answers read together on 2026-12-29 from the gully box, cut down to the fields server/facts.mjs reads (scripts/test-facts.mjs).",
+ "readAt": {
+  "rhVolume": 1798545748250,
+  "rh7": 1798545748317,
+  "rhFills": 1798545748317,
+  "rh30": 1798545748336,
+  "rhAll": 1798545748359,
+  "rhFees": 1798545748401,
+  "fees": 1798545748401,
+  "feesDailyRh": 1798545748411,
+  "rhStatus": 1798545748411,
+  "feesDailyCore": 1798545748414,
+  "feesSafes": 1798545748422,
+  "cairn": 1798545748502,
+  "pay": 1798545748517,
+  "zayden": 1798545748525,
+  "zaydenPricing": 1798545748582,
+  "swoop": 1798545748616,
+  "rhChains": 1798545748660,
+  "core": 1798545748662,
+  "coreChains": 1798545748721,
+  "rhVenues": 1798545748737,
+  "gid": 1798545748791,
+  "oridenMethods": 1798545748903,
+  "swoopPricing": 1798545748931,
+  "oridenLlms": 1798545748953,
+  "security": 1798545748955,
+  "tendraCheckout": 1798545748978,
+  "peddlesChains": 1798545749014,
+  "kre8App": 1798545749019,
+  "morionBlock": 1798545749182,
+  "ps4663": 1798545749186,
+  "rpc": 1798545749187,
+  "safeChains": 1798545749188,
+  "ps8453": 1798545749188,
+  "tendraPage": 1798545749240,
+  "zaydenChains": 1798545749631,
+  "ps99901": 1798545749827,
+  "ps6714": 1798545750420,
+  "ps56": 1798545750930
+ },
+ "rhChains": {
+  "chains": [
+   {
+    "chainId": 8453,
+    "status": "live",
+    "ordersOpen": true,
+    "ordersPaused": null,
+    "venues": 6,
+    "outsideVenues": 6
+   },
+   {
+    "chainId": 56,
+    "status": "live",
+    "ordersOpen": true,
+    "ordersPaused": null,
+    "venues": 4,
+    "outsideVenues": 4
+   },
+   {
+    "chainId": 4663,
+    "status": "live",
+    "ordersOpen": true,
+    "ordersPaused": null,
+    "venues": 4,
+    "outsideVenues": 4
+   },
+   {
+    "chainId": 99901,
+    "status": "live",
+    "ordersOpen": false,
+    "ordersPaused": {
+     "code": "ROUTER_PAUSED",
+     "text": "Swaps through outside venues on Kinetiq Elysium are paused: the RouterHouse router there is switched off while its automatic check is looked at. Quotes stay on. Nothing was built."
+    },
+    "venues": 7,
+    "outsideVenues": 6
+   },
+   {
+    "chainId": 6714,
+    "status": "live",
+    "ordersOpen": true,
+    "ordersPaused": null,
+    "venues": 2,
+    "outsideVenues": 0
+   },
+   {
+    "chainId": 1,
+    "status": "live",
+    "ordersOpen": false,
+    "ordersPaused": null,
+    "venues": 5,
+    "outsideVenues": 5
+   },
+   {
+    "chainId": "solana",
+    "status": "live",
+    "venues": 7,
+    "outsideVenues": 7
+   }
+  ]
+ },
+ "rhVenues": {
+  "venues": [
+   {
+    "chainId": 56,
+    "slug": "gully-core",
+    "routed": false,
+    "state": "live",
+    "profile": {
+     "brand": "gully-core",
+     "name": "Gully Core",
+     "logo": {
+      "sha256": "a70e62714e1e2a5fb5863631f0435ab98ba5ef3ba1d06118f1f637978b34e6a8"
+     }
+    }
+   },
+   {
+    "chainId": 56,
+    "slug": "pancakeswap-v2",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "pancakeswap",
+     "name": "PancakeSwap",
+     "logo": {
+      "sha256": "5d7913f3f884a749a70c2d59c9ffd31a773d7dcbde4d1daa4aaf98b39e74d7c4"
+     }
+    }
+   },
+   {
+    "chainId": 56,
+    "slug": "pancakeswap-v3",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "pancakeswap",
+     "name": "PancakeSwap",
+     "logo": {
+      "sha256": "5d7913f3f884a749a70c2d59c9ffd31a773d7dcbde4d1daa4aaf98b39e74d7c4"
+     }
+    }
+   },
+   {
+    "chainId": 56,
+    "slug": "peddleswap-v2",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "peddleswap",
+     "name": "PeddleSwap",
+     "logo": {
+      "sha256": "f773774bd341bcb8b6200bd8d2513ad67e8ec8fe38ab9e6df6d29942a5dd5239"
+     }
+    }
+   },
+   {
+    "chainId": 56,
+    "slug": "peddleswap-v3",
+    "routed": false,
+    "state": "live",
+    "profile": {
+     "brand": "peddleswap",
+     "name": "PeddleSwap",
+     "logo": {
+      "sha256": "f773774bd341bcb8b6200bd8d2513ad67e8ec8fe38ab9e6df6d29942a5dd5239"
+     }
+    }
+   },
+   {
+    "chainId": 56,
+    "slug": "uniswap-v3",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "uniswap",
+     "name": "Uniswap",
+     "logo": {
+      "sha256": "47b703cb5ea86969c1b14b75c094f18cffbfa57a1b6e219a8db571aab087022c"
+     }
+    }
+   },
+   {
+    "chainId": 4663,
+    "slug": "gully-core",
+    "routed": false,
+    "state": "live",
+    "profile": {
+     "brand": "gully-core",
+     "name": "Gully Core",
+     "logo": {
+      "sha256": "a70e62714e1e2a5fb5863631f0435ab98ba5ef3ba1d06118f1f637978b34e6a8"
+     }
+    }
+   },
+   {
+    "chainId": 4663,
+    "slug": "peddleswap-v2",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "peddleswap",
+     "name": "PeddleSwap",
+     "logo": {
+      "sha256": "f773774bd341bcb8b6200bd8d2513ad67e8ec8fe38ab9e6df6d29942a5dd5239"
+     }
+    }
+   },
+   {
+    "chainId": 4663,
+    "slug": "peddleswap-v3",
+    "routed": false,
+    "state": "live",
+    "profile": {
+     "brand": "peddleswap",
+     "name": "PeddleSwap",
+     "logo": {
+      "sha256": "f773774bd341bcb8b6200bd8d2513ad67e8ec8fe38ab9e6df6d29942a5dd5239"
+     }
+    }
+   },
+   {
+    "chainId": 4663,
+    "slug": "ramses-cl",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "ramses",
+     "name": "Ramses",
+     "logo": {
+      "sha256": "7bb5970b6d53595b727e05866aaba38b8614754c7b62c392242fe9f96c644530"
+     }
+    }
+   },
+   {
+    "chainId": 4663,
+    "slug": "uniswap-v2",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "uniswap",
+     "name": "Uniswap",
+     "logo": {
+      "sha256": "47b703cb5ea86969c1b14b75c094f18cffbfa57a1b6e219a8db571aab087022c"
+     }
+    }
+   },
+   {
+    "chainId": 4663,
+    "slug": "uniswap-v3",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "uniswap",
+     "name": "Uniswap",
+     "logo": {
+      "sha256": "47b703cb5ea86969c1b14b75c094f18cffbfa57a1b6e219a8db571aab087022c"
+     }
+    }
+   },
+   {
+    "chainId": 4663,
+    "slug": "uniswap-v4",
+    "routed": false,
+    "state": "paused",
+    "profile": {
+     "brand": "uniswap",
+     "name": "Uniswap",
+     "logo": {
+      "sha256": "47b703cb5ea86969c1b14b75c094f18cffbfa57a1b6e219a8db571aab087022c"
+     }
+    }
+   },
+   {
+    "chainId": 8453,
+    "slug": "aerodrome-slipstream-gc",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "aerodrome",
+     "name": "Aerodrome",
+     "logo": {
+      "sha256": "062e71ecd6d49be477ee09f4ca6e65dffc1344c07a2d1aa091ea899675964a68"
+     }
+    }
+   },
+   {
+    "chainId": 8453,
+    "slug": "aerodrome-slipstream-gv3",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "aerodrome",
+     "name": "Aerodrome",
+     "logo": {
+      "sha256": "062e71ecd6d49be477ee09f4ca6e65dffc1344c07a2d1aa091ea899675964a68"
+     }
+    }
+   },
+   {
+    "chainId": 8453,
+    "slug": "aerodrome-slipstream",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "aerodrome",
+     "name": "Aerodrome",
+     "logo": {
+      "sha256": "062e71ecd6d49be477ee09f4ca6e65dffc1344c07a2d1aa091ea899675964a68"
+     }
+    }
+   },
+   {
+    "chainId": 8453,
+    "slug": "gully-core",
+    "routed": false,
+    "state": "live",
+    "profile": {
+     "brand": "gully-core",
+     "name": "Gully Core",
+     "logo": {
+      "sha256": "a70e62714e1e2a5fb5863631f0435ab98ba5ef3ba1d06118f1f637978b34e6a8"
+     }
+    }
+   },
+   {
+    "chainId": 8453,
+    "slug": "pancakeswap-v3",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "pancakeswap",
+     "name": "PancakeSwap",
+     "logo": {
+      "sha256": "5d7913f3f884a749a70c2d59c9ffd31a773d7dcbde4d1daa4aaf98b39e74d7c4"
+     }
+    }
+   },
+   {
+    "chainId": 8453,
+    "slug": "peddleswap-v2",
+    "routed": false,
+    "state": "live",
+    "profile": {
+     "brand": "peddleswap",
+     "name": "PeddleSwap",
+     "logo": {
+      "sha256": "f773774bd341bcb8b6200bd8d2513ad67e8ec8fe38ab9e6df6d29942a5dd5239"
+     }
+    }
+   },
+   {
+    "chainId": 8453,
+    "slug": "peddleswap-v3",
+    "routed": false,
+    "state": "live",
+    "profile": {
+     "brand": "peddleswap",
+     "name": "PeddleSwap",
+     "logo": {
+      "sha256": "f773774bd341bcb8b6200bd8d2513ad67e8ec8fe38ab9e6df6d29942a5dd5239"
+     }
+    }
+   },
+   {
+    "chainId": 8453,
+    "slug": "uniswap-v2",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "uniswap",
+     "name": "Uniswap",
+     "logo": {
+      "sha256": "47b703cb5ea86969c1b14b75c094f18cffbfa57a1b6e219a8db571aab087022c"
+     }
+    }
+   },
+   {
+    "chainId": 8453,
+    "slug": "uniswap-v3",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "uniswap",
+     "name": "Uniswap",
+     "logo": {
+      "sha256": "47b703cb5ea86969c1b14b75c094f18cffbfa57a1b6e219a8db571aab087022c"
+     }
+    }
+   },
+   {
+    "chainId": 8453,
+    "slug": "uniswap-v4",
+    "routed": false,
+    "state": "paused",
+    "profile": {
+     "brand": "uniswap",
+     "name": "Uniswap",
+     "logo": {
+      "sha256": "47b703cb5ea86969c1b14b75c094f18cffbfa57a1b6e219a8db571aab087022c"
+     }
+    }
+   },
+   {
+    "chainId": 99901,
+    "slug": "aerodrome-slipstream",
+    "routed": false,
+    "state": "paused",
+    "profile": {
+     "brand": "aerodrome",
+     "name": "Aerodrome",
+     "logo": {
+      "sha256": "062e71ecd6d49be477ee09f4ca6e65dffc1344c07a2d1aa091ea899675964a68"
+     }
+    }
+   },
+   {
+    "chainId": 99901,
+    "slug": "boxa-v3",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "boxa",
+     "name": "BOXA",
+     "logo": null
+    }
+   },
+   {
+    "chainId": 99901,
+    "slug": "elyspump-v3",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "elyspump",
+     "name": "ElysPump",
+     "logo": {
+      "sha256": "47d8768ef4875d7824a2c20da72646e04b5aca3cefbd87188da32346e1898a23"
+     }
+    }
+   },
+   {
+    "chainId": 99901,
+    "slug": "gully-core",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "gully-core",
+     "name": "Gully Core",
+     "logo": {
+      "sha256": "a70e62714e1e2a5fb5863631f0435ab98ba5ef3ba1d06118f1f637978b34e6a8"
+     }
+    }
+   },
+   {
+    "chainId": 99901,
+    "slug": "peddleswap-v2",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "peddleswap",
+     "name": "PeddleSwap",
+     "logo": {
+      "sha256": "f773774bd341bcb8b6200bd8d2513ad67e8ec8fe38ab9e6df6d29942a5dd5239"
+     }
+    }
+   },
+   {
+    "chainId": 99901,
+    "slug": "peddleswap-v3",
+    "routed": false,
+    "state": "live",
+    "profile": {
+     "brand": "peddleswap",
+     "name": "PeddleSwap",
+     "logo": {
+      "sha256": "f773774bd341bcb8b6200bd8d2513ad67e8ec8fe38ab9e6df6d29942a5dd5239"
+     }
+    }
+   },
+   {
+    "chainId": 99901,
+    "slug": "ramses-cl",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "ramses",
+     "name": "Ramses",
+     "logo": {
+      "sha256": "7bb5970b6d53595b727e05866aaba38b8614754c7b62c392242fe9f96c644530"
+     }
+    }
+   },
+   {
+    "chainId": 99901,
+    "slug": "uniswap-v2",
+    "routed": false,
+    "state": "live",
+    "profile": {
+     "brand": "uniswap",
+     "name": "Uniswap",
+     "logo": {
+      "sha256": "47b703cb5ea86969c1b14b75c094f18cffbfa57a1b6e219a8db571aab087022c"
+     }
+    }
+   },
+   {
+    "chainId": 99901,
+    "slug": "uniswap-v3",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "uniswap",
+     "name": "Uniswap",
+     "logo": {
+      "sha256": "47b703cb5ea86969c1b14b75c094f18cffbfa57a1b6e219a8db571aab087022c"
+     }
+    }
+   },
+   {
+    "chainId": 99901,
+    "slug": "uniswap-v4",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "uniswap",
+     "name": "Uniswap",
+     "logo": {
+      "sha256": "47b703cb5ea86969c1b14b75c094f18cffbfa57a1b6e219a8db571aab087022c"
+     }
+    }
+   },
+   {
+    "chainId": "solana",
+    "slug": "deepswap",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "deep",
+     "name": "DEEP",
+     "logo": {
+      "sha256": "752b0aafafda38fb2af7d70060166afbce67c5af6e97845139ac867f77ccd9e8"
+     }
+    }
+   },
+   {
+    "chainId": "solana",
+    "slug": "deep-curve",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "deep",
+     "name": "DEEP",
+     "logo": {
+      "sha256": "752b0aafafda38fb2af7d70060166afbce67c5af6e97845139ac867f77ccd9e8"
+     }
+    }
+   },
+   {
+    "chainId": "solana",
+    "slug": "raydium-cpmm",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "raydium",
+     "name": "Raydium",
+     "logo": {
+      "sha256": "82846418e40a4a8fa8c5bb1ca9566b7de41079374d2771f13c86d1032d04a6ff"
+     }
+    }
+   },
+   {
+    "chainId": "solana",
+    "slug": "raydium-amm-v4",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "raydium",
+     "name": "Raydium",
+     "logo": {
+      "sha256": "82846418e40a4a8fa8c5bb1ca9566b7de41079374d2771f13c86d1032d04a6ff"
+     }
+    }
+   },
+   {
+    "chainId": "solana",
+    "slug": "raydium-clmm",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "raydium",
+     "name": "Raydium",
+     "logo": {
+      "sha256": "82846418e40a4a8fa8c5bb1ca9566b7de41079374d2771f13c86d1032d04a6ff"
+     }
+    }
+   },
+   {
+    "chainId": "solana",
+    "slug": "orca-whirlpools",
+    "routed": false,
+    "state": "paused",
+    "profile": null
+   },
+   {
+    "chainId": "solana",
+    "slug": "meteora-dlmm",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "meteora",
+     "name": "Meteora",
+     "logo": {
+      "sha256": "d5494619e99b6db62ce55a479b94926f5784d30f0d96c361172ee6458b8f3636"
+     }
+    }
+   },
+   {
+    "chainId": "solana",
+    "slug": "meteora-damm-v2",
+    "routed": true,
+    "state": "live",
+    "profile": {
+     "brand": "meteora",
+     "name": "Meteora",
+     "logo": {
+      "sha256": "d5494619e99b6db62ce55a479b94926f5784d30f0d96c361172ee6458b8f3636"
+     }
+    }
+   },
+   {
+    "chainId": "solana",
+    "slug": "gully-cp-swap",
+    "routed": false,
+    "state": "paused",
+    "profile": {
+     "brand": "gully-core",
+     "name": "Gully Core",
+     "logo": {
+      "sha256": "a70e62714e1e2a5fb5863631f0435ab98ba5ef3ba1d06118f1f637978b34e6a8"
+     }
+    }
+   }
+  ]
+ },
+ "core": {
+  "data": {
+   "items": [
+    {
+     "chainId": 56,
+     "asOf": "2026-12-29T12:02:17.000Z"
+    },
+    {
+     "chainId": 4663,
+     "asOf": "2026-12-29T12:02:25.000Z"
+    },
+    {
+     "chainId": 6714,
+     "asOf": "2026-12-29T12:02:06.000Z"
+    },
+    {
+     "chainId": 8453,
+     "asOf": "2026-12-29T12:02:23.000Z"
+    },
+    {
+     "chainId": 99901,
+     "asOf": "2026-12-29T12:02:12.000Z"
+    }
+   ]
+  }
+ },
+ "coreChains": {
+  "data": [
+   {
+    "chainId": 56,
+    "isMainnet": true,
+    "indexed": true
+   },
+   {
+    "chainId": 4663,
+    "isMainnet": true,
+    "indexed": true
+   },
+   {
+    "chainId": 6714,
+    "isMainnet": true,
+    "indexed": true
+   },
+   {
+    "chainId": 8453,
+    "isMainnet": true,
+    "indexed": true
+   },
+   {
+    "chainId": 99901,
+    "isMainnet": true,
+    "indexed": true
+   }
+  ]
+ },
+ "ps4663": {
+  "chainId": 4663,
+  "updatedAt": "2026-12-29T12:01:48.924Z"
+ },
+ "ps8453": {
+  "chainId": 8453,
+  "updatedAt": "2026-12-29T12:01:48.932Z"
+ },
+ "ps56": {
+  "chainId": 56,
+  "updatedAt": "2026-12-29T12:02:28.980Z"
+ },
+ "ps6714": {
+  "chainId": 6714,
+  "updatedAt": "2026-12-29T12:02:29.014Z"
+ },
+ "ps99901": {
+  "chainId": 99901,
+  "updatedAt": "2026-12-29T12:02:29.007Z"
+ },
+ "peddlesChains": {
+  "data": [
+   {
+    "chainId": 8453,
+    "isTestnet": false
+   },
+   {
+    "chainId": 4663,
+    "isTestnet": false
+   },
+   {
+    "chainId": 56,
+    "isTestnet": false
+   },
+   {
+    "chainId": 5042,
+    "isTestnet": false
+   },
+   {
+    "chainId": 1,
+    "isTestnet": false
+   },
+   {
+    "chainId": 6714,
+    "isTestnet": false
+   },
+   {
+    "chainId": 99901,
+    "isTestnet": false
+   }
+  ]
+ },
+ "oridenMethods": {
+  "methods": [
+   {
+    "id": "google",
+    "enabled": true
+   },
+   {
+    "id": "apple",
+    "enabled": false
+   },
+   {
+    "id": "x",
+    "enabled": false
+   },
+   {
+    "id": "facebook",
+    "enabled": false
+   },
+   {
+    "id": "telegram",
+    "enabled": false
+   },
+   {
+    "id": "email",
+    "enabled": true
+   },
+   {
+    "id": "wallet",
+    "enabled": true
+   },
+   {
+    "id": "solana",
+    "enabled": true
+   },
+   {
+    "id": "passkey",
+    "enabled": true
+   }
+  ]
+ },
+ "safeChains": {
+  "results": [
+   {
+    "chainId": "6714",
+    "isTestnet": false
+   },
+   {
+    "chainId": "99901",
+    "isTestnet": false
+   },
+   {
+    "chainId": "56",
+    "isTestnet": false
+   },
+   {
+    "chainId": "8453",
+    "isTestnet": false
+   },
+   {
+    "chainId": "4663",
+    "isTestnet": false
+   }
+  ]
+ },
+ "swoopPricing": {
+  "live": true,
+  "creatorShareBps": 5000,
+  "creatorShareStatus": "confirmed"
+ },
+ "zaydenPricing": {
+  "version": 1,
+  "currency": "USD",
+  "renewal": "manual",
+  "periods": [
+   "month",
+   "year"
+  ],
+  "tiers": [
+   {
+    "id": "free",
+    "name": "Free",
+    "state": "open",
+    "monthlyUsd": 0,
+    "yearlyUsd": 0,
+    "entitlements": {
+     "askPerDay": 20,
+     "tools": [
+      "ask"
+     ]
+    },
+    "limitsPending": true
+   },
+   {
+    "id": "plus",
+    "name": "Plus",
+    "state": "open",
+    "monthlyUsd": 6.99,
+    "yearlyUsd": 69,
+    "entitlements": {
+     "askPerDay": 60,
+     "explainPerDay": 60,
+     "tools": [
+      "ask",
+      "explain"
+     ]
+    },
+    "limitsPending": false
+   },
+   {
+    "id": "pro",
+    "name": "Pro",
+    "state": "open",
+    "monthlyUsd": 16.99,
+    "yearlyUsd": 169,
+    "entitlements": {
+     "askPerDay": 150,
+     "explainPerDay": 150,
+     "tools": [
+      "ask",
+      "explain"
+     ]
+    },
+    "limitsPending": false
+   },
+   {
+    "id": "max",
+    "name": "Max",
+    "state": "soon",
+    "monthlyUsd": 84.99,
+    "yearlyUsd": 849,
+    "entitlements": {},
+    "limitsPending": true
+   },
+   {
+    "id": "team",
+    "name": "Team",
+    "state": "soon",
+    "monthlyUsd": 21,
+    "yearlyUsd": 204,
+    "perSeat": true,
+    "yearlyPerMonthUsd": 17,
+    "seatsMin": 1,
+    "seatsMax": 500,
+    "entitlements": {},
+    "limitsPending": true
+   },
+   {
+    "id": "enterprise",
+    "name": "Enterprise",
+    "state": "contact",
+    "contactEmail": "team@gullylabs.xyz",
+    "entitlements": {},
+    "limitsPending": false
+   }
+  ],
+  "creditPacks": {
+   "enabled": true,
+   "packsUsd": [
+    5,
+    20,
+    50,
+    100
+   ],
+   "expires": false
+  },
+  "free": {
+   "noAccountTotal": 3,
+   "noAccountPerNetworkPerDay": 5,
+   "accountPerDay": 20,
+   "explainNoAccountPerDay": 50,
+   "explainAccountPerDay": 50,
+   "telegramUnlinkedTotal": 3,
+   "apiFreeCallsPerDay": 100,
+   "docsAnswersCounted": false
+  },
+  "api": {
+   "payPerCall": {
+    "enabled": true
+   },
+   "tokens": {
+    "state": "open",
+    "onSale": true,
+    "inputPer1MUsd": 0.4,
+    "outputPer1MUsd": 4,
+    "later": "model cost + 25 %",
+    "riseNoticeDays": 7
+   }
+  }
+ },
+ "security": {
+  "state": "partial",
+  "text": "The static tools run now. The AI review is offline: findings are not triaged.",
+  "engines": [
+   {
+    "id": "ai",
+    "status": "offline",
+    "note": "AI review is paused. The other checks still run."
+   },
+   {
+    "id": "static",
+    "status": "online",
+    "checks": [
+     {
+      "name": "Slither",
+      "status": "online"
+     },
+     {
+      "name": "Aderyn",
+      "status": "online"
+     },
+     {
+      "name": "Foundry (forge build)",
+      "status": "online"
+     },
+     {
+      "name": "Semgrep",
+      "status": "not-built"
+     }
+    ]
+   }
+  ]
+ },
+ "cairn": {
+  "chainId": 99901,
+  "readAt": 1798545702,
+  "feeds": {
+   "ETH / USD": {
+    "stale": false,
+    "paused": false
+   },
+   "BTC / USD": {
+    "stale": false,
+    "paused": false
+   },
+   "USDC / USD": {
+    "stale": false,
+    "paused": false
+   },
+   "HYPE / USD": {
+    "stale": false,
+    "paused": false
+   },
+   "NVDA / USD (perp-implied)": {
+    "stale": false,
+    "paused": false
+   },
+   "GOOGL / USD (perp-implied)": {
+    "stale": false,
+    "paused": false
+   },
+   "MU / USD (perp-implied)": {
+    "stale": false,
+    "paused": false
+   },
+   "AAPL / USD (perp-implied)": {
+    "stale": false,
+    "paused": false
+   },
+   "AMZN / USD (perp-implied)": {
+    "stale": false,
+    "paused": false
+   },
+   "NBIS / USD (perp-implied)": {
+    "stale": false,
+    "paused": false
+   },
+   "INTC / USD (perp-implied)": {
+    "stale": false,
+    "paused": false
+   },
+   "TSLA / USD (perp-implied)": {
+    "stale": false,
+    "paused": false
+   },
+   "CRCL / USD (perp-implied)": {
+    "stale": false,
+    "paused": false
+   },
+   "META / USD (perp-implied)": {
+    "stale": false,
+    "paused": false
+   },
+   "SNDK / USD (perp-implied)": {
+    "stale": false,
+    "paused": false
+   },
+   "MSFT / USD (perp-implied)": {
+    "stale": false,
+    "paused": false
+   }
+  }
+ },
+ "rpc": {
+  "available": true,
+  "generatedAt": "2026-12-29T12:02:28.557Z",
+  "now": {
+   "p50Ms": 166.7
+  },
+  "p50": [
+   {
+    "t": 1798543920,
+    "v": 199.3
+   },
+   {
+    "t": 1798543950,
+    "v": 190.9
+   },
+   {
+    "t": 1798543980,
+    "v": 169.6
+   },
+   {
+    "t": 1798544010,
+    "v": 167.5
+   },
+   {
+    "t": 1798544040,
+    "v": 164.5
+   },
+   {
+    "t": 1798544070,
+    "v": 160
+   },
+   {
+    "t": 1798544100,
+    "v": 155.2
+   },
+   {
+    "t": 1798544130,
+    "v": 157.2
+   },
+   {
+    "t": 1798544160,
+    "v": 165.9
+   },
+   {
+    "t": 1798544190,
+    "v": 163.9
+   },
+   {
+    "t": 1798544220,
+    "v": 166
+   },
+   {
+    "t": 1798544250,
+    "v": 82.4
+   },
+   {
+    "t": 1798544280,
+    "v": 50.4
+   },
+   {
+    "t": 1798544310,
+    "v": 44.6
+   },
+   {
+    "t": 1798544340,
+    "v": 42.7
+   },
+   {
+    "t": 1798544370,
+    "v": 43.2
+   },
+   {
+    "t": 1798544400,
+    "v": 42.5
+   },
+   {
+    "t": 1798544430,
+    "v": 43.3
+   },
+   {
+    "t": 1798544460,
+    "v": 44.2
+   },
+   {
+    "t": 1798544490,
+    "v": 43.6
+   },
+   {
+    "t": 1798544520,
+    "v": 45.5
+   },
+   {
+    "t": 1798544550,
+    "v": 57.7
+   },
+   {
+    "t": 1798544580,
+    "v": 97.9
+   },
+   {
+    "t": 1798544610,
+    "v": 151.8
+   },
+   {
+    "t": 1798544640,
+    "v": 146.9
+   },
+   {
+    "t": 1798544670,
+    "v": 139.1
+   },
+   {
+    "t": 1798544700,
+    "v": 140.7
+   },
+   {
+    "t": 1798544730,
+    "v": 163.6
+   },
+   {
+    "t": 1798544760,
+    "v": 176
+   },
+   {
+    "t": 1798544790,
+    "v": 186.8
+   },
+   {
+    "t": 1798544820,
+    "v": 178.1
+   },
+   {
+    "t": 1798544850,
+    "v": 168.5
+   },
+   {
+    "t": 1798544880,
+    "v": 163.6
+   },
+   {
+    "t": 1798544910,
+    "v": 163.7
+   },
+   {
+    "t": 1798544940,
+    "v": 163.7
+   },
+   {
+    "t": 1798544970,
+    "v": 161.2
+   },
+   {
+    "t": 1798545000,
+    "v": 152.3
+   },
+   {
+    "t": 1798545030,
+    "v": 150.2
+   },
+   {
+    "t": 1798545060,
+    "v": 158.4
+   },
+   {
+    "t": 1798545090,
+    "v": 157.8
+   },
+   {
+    "t": 1798545120,
+    "v": 155.9
+   },
+   {
+    "t": 1798545150,
+    "v": 164.3
+   },
+   {
+    "t": 1798545180,
+    "v": 162.2
+   },
+   {
+    "t": 1798545210,
+    "v": 165.3
+   },
+   {
+    "t": 1798545240,
+    "v": 171.7
+   },
+   {
+    "t": 1798545270,
+    "v": 168.2
+   },
+   {
+    "t": 1798545300,
+    "v": 159.8
+   },
+   {
+    "t": 1798545330,
+    "v": 154.9
+   },
+   {
+    "t": 1798545360,
+    "v": 154
+   },
+   {
+    "t": 1798545390,
+    "v": 148.6
+   },
+   {
+    "t": 1798545420,
+    "v": 145.4
+   },
+   {
+    "t": 1798545450,
+    "v": 142.5
+   },
+   {
+    "t": 1798545480,
+    "v": 140.2
+   },
+   {
+    "t": 1798545510,
+    "v": 136.1
+   },
+   {
+    "t": 1798545540,
+    "v": 141
+   },
+   {
+    "t": 1798545570,
+    "v": 136.6
+   },
+   {
+    "t": 1798545600,
+    "v": 129.7
+   },
+   {
+    "t": 1798545630,
+    "v": 152.5
+   },
+   {
+    "t": 1798545660,
+    "v": 166.6
+   },
+   {
+    "t": 1798545690,
+    "v": 186
+   },
+   {
+    "t": 1798545720,
+    "v": 186
+   }
+  ],
+  "networks": [
+   {
+    "chainId": 4663,
+    "requests24h": 904856
+   },
+   {
+    "chainId": 8453,
+    "requests24h": 822141
+   },
+   {
+    "chainId": 56,
+    "requests24h": 712432
+   },
+   {
+    "chainId": 99901,
+    "requests24h": 703819
+   },
+   {
+    "chainId": 6714,
+    "requests24h": 73057
+   },
+   {
+    "chainId": 7878787,
+    "requests24h": 35936
+   },
+   {
+    "chainId": 1,
+    "requests24h": 31959
+   },
+   {
+    "chainId": 42161,
+    "requests24h": 12283
+   },
+   {
+    "chainId": 421614,
+    "requests24h": 720
+   }
+  ]
+ },
+ "tendraPage": "e Calculator · Tendra</title><meta name=\"description\" content=\"Tendra fees per payment: stablecoins 0.85%, x402 0.85%. No monthly or setup fee. Cards and ACH are coming soon. Try the fee calculator.\"/",
+ "tendraCheckout": {
+  "ways": {
+   "wallet": [
+    {
+     "id": "base",
+     "token": "USDC",
+     "decimals": 6,
+     "amountBaseUnits": "69000000"
+    },
+    {
+     "id": "ethereum",
+     "token": "USDC",
+     "decimals": 6,
+     "amountBaseUnits": "69000000"
+    },
+    {
+     "id": "bsc",
+     "token": "USDC",
+     "decimals": 18,
+     "amountBaseUnits": "69000000000000000000"
+    },
+    {
+     "id": "arbitrum",
+     "token": "USDC",
+     "decimals": 6,
+     "amountBaseUnits": "69000000"
+    },
+    {
+     "id": "robinhood",
+     "token": "USDG",
+     "decimals": 6,
+     "amountBaseUnits": "69000000"
+    }
+   ],
+   "signIn": [
+    {
+     "id": "base",
+     "token": "USDC"
+    },
+    {
+     "id": "bsc",
+     "token": "USDC"
+    },
+    {
+     "id": "robinhood",
+     "token": "USDG"
+    }
+   ]
+  }
+ },
+ "oridenLlms": "# Oriden\n\n> Oriden is one account for kre8, Swoop, Tendra, Gully Core and every Gully app: sign in with a passkey, an email code,\n> a browser wallet or Solana, get one wallet address on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium and Ethereum,\n> and recover without a seed phrase.\n\nAccounts, passkeys and app integrations keep working. Apps sign in at oriden.xyz; existing passkeys keep working.\n\n## Use it\n- Install the SDK (sign-in, OpenID Connect, profile): `npm install @oriden/sdk`\n- Insta",
+ "zaydenChains": {
+  "chains": [
+   {
+    "id": 8453,
+    "state": "ok",
+    "head": {
+     "timestamp": 1798545748
+    }
+   },
+   {
+    "id": 99901,
+    "state": "ok",
+    "head": {
+     "timestamp": 1798545748
+    }
+   }
+  ]
+ },
+ "kre8App": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <script src=\"/theme-boot.js\"></script>\n    <link rel=\"stylesheet\" href=\"/assets/kre8-light-8c32604a63.css\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\" />\n    <title>kre8: claim your handle and find your people</title>\n    <meta name=\"description\" content=\"A home for people who make things. It opens with profiles; posts, messages and music follow.\" />\n    <link rel=\"canonical\" href=\"https://app.kre8.fun/\" />\n    <meta name=\"robots\" content=\"noindex, nofollow\" />\n    <!--",
+ "morionBlock": {
+  "result": {
+   "number": "0x12a7",
+   "timestamp": "0x6b33a11a"
+  }
+ }
+}

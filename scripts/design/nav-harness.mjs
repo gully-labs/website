@@ -22,6 +22,7 @@ export async function startNavHarness(port = 0) {
     rhStatus: fx('rh-status'), core: fx('core-overview'), pay: fx('pay'), cairn: fx('cairn'), zayden: fx('zayden'), rpc: fx('rpc'), swoop: fx('swoop'), gid: fx('gid'),
     venues: fx('labs-stats'), oridenUp: false, rhChain: [{ chainId: 4663, tx: '0x1', found: true, ok: true, logs: 4 }],
   }, Date.parse('2026-12-20T04:01:00Z'))
+  doc.facts = (await import('../fixtures/home-facts.mjs')).homeFacts()
   const html = (res, body) => { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(body) }
   const pages = {
     '/': () => renderCorporate('<title>Gully Labs</title>', { doc, analytics: false }),

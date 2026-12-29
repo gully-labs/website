@@ -88,11 +88,15 @@ test('a missing series is a reason, never points', () => {
   assert.equal(statTiles(z).fees.bars, null)
 })
 
-test('the page draws the four tiles, each with its source and read time, and the client never invents points', () => {
+test('the page draws the money tiles only by the money rule, each with its source and read time, and the client never invents points', () => {
   const doc = fixture()
   doc.tiles = statTiles(doc)
+  const without = renderHomeV2('', { doc, menu: HOME_MENU, products: doc.products })
+  for (const id of ['volume', 'locked', 'fees']) assert.ok(!without.includes(`id="${id}"`), `${id} without a product that may show money`)
+  doc.money = { routerhouse: true }
+  doc.homeTiles = doc.tiles
   const html = renderHomeV2('', { doc, menu: HOME_MENU, products: doc.products })
-  for (const id of ['volume', 'locked', 'fees', 'live-n']) {
+  for (const id of ['volume', 'locked', 'fees']) {
     const i = html.indexOf(`id="${id}"`)
     assert.ok(i > 0, `${id} tile`)
     const tile = html.slice(i, html.indexOf('</section>', i))
@@ -100,8 +104,7 @@ test('the page draws the four tiles, each with its source and read time, and the
   }
   assert.match(html, /data-tc="volume"/)
   assert.match(html, /data-safe="routerhouse"/)
-  assert.match(html, /data-live-open/)
-  assert.ok(JSON.stringify(slim(doc)).includes('"tiles"'), 'the inlined board carries the tiles')
+  assert.ok(JSON.stringify(slim(doc)).includes('"homeTiles":{"volume"'), 'the inlined board carries the tiles')
   const js = fs.readFileSync(new URL('../public/corp/home-v2.js', import.meta.url), 'utf8')
   assert.ok(!/Math\.random/.test(js))
   assert.match(js, /G\.roll\(/, 'figures roll (instant with reduced motion, in the package)')

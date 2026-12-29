@@ -1,0 +1,61 @@
+{
+ "$comment": "Marks of the exchanges RouterHouse sends swaps to, byte for byte as its listing serves them (public/venues/routed). The home page draws a mark only when the sha256 in RouterHouse's answer is the one here; an exchange without one is counted without a mark.",
+ "marks": {
+  "aerodrome": {
+   "file": "aerodrome.png",
+   "sha256": "062e71ecd6d49be477ee09f4ca6e65dffc1344c07a2d1aa091ea899675964a68",
+   "from": "https://aerodrome.finance/images/AERO/logo-512.png",
+   "listing": "https://app.routerhouse.xyz/api/listing/v1/marks/aerodrome.png",
+   "readAt": "2026-12-29"
+  },
+  "deep": {
+   "file": "deep.png",
+   "sha256": "752b0aafafda38fb2af7d70060166afbce67c5af6e97845139ac867f77ccd9e8",
+   "from": "https://deepliquidity.fun/apple-touch-icon.png?v=2",
+   "listing": "https://app.routerhouse.xyz/api/listing/v1/marks/deep.png",
+   "readAt": "2026-12-29"
+  },
+  "meteora": {
+   "file": "meteora.svg",
+   "sha256": "d5494619e99b6db62ce55a479b94926f5784d30f0d96c361172ee6458b8f3636",
+   "from": "https://www.meteora.ag/icons/v2.svg",
+   "listing": "https://app.routerhouse.xyz/api/listing/v1/marks/meteora.svg",
+   "readAt": "2026-12-29"
+  },
+  "pancakeswap": {
+   "file": "pancakeswap.svg",
+   "sha256": "5d7913f3f884a749a70c2d59c9ffd31a773d7dcbde4d1daa4aaf98b39e74d7c4",
+   "from": "github.com/pancakeswap/token-list, lists/images/symbol/cake.svg (main)",
+   "listing": "https://app.routerhouse.xyz/api/listing/v1/marks/pancakeswap.svg",
+   "readAt": "2026-12-29"
+  },
+  "peddleswap": {
+   "file": "peddleswap.png",
+   "sha256": "f773774bd341bcb8b6200bd8d2513ad67e8ec8fe38ab9e6df6d29942a5dd5239",
+   "from": "PeddleSwap kit, app-icon-192.png",
+   "listing": "https://app.routerhouse.xyz/api/listing/v1/marks/peddleswap.png",
+   "readAt": "2026-12-29"
+  },
+  "ramses": {
+   "file": "ramses.png",
+   "sha256": "7bb5970b6d53595b727e05866aaba38b8614754c7b62c392242fe9f96c644530",
+   "from": "github.com/RamsesExchange/ramses-assets, the RAM token logo.png (main)",
+   "listing": "https://app.routerhouse.xyz/api/listing/v1/marks/ramses.png",
+   "readAt": "2026-12-29"
+  },
+  "raydium": {
+   "file": "raydium.png",
+   "sha256": "82846418e40a4a8fa8c5bb1ca9566b7de41079374d2771f13c86d1032d04a6ff",
+   "from": "https://raydium.io/logo.png",
+   "listing": "https://app.routerhouse.xyz/api/listing/v1/marks/raydium.png",
+   "readAt": "2026-12-29"
+  },
+  "uniswap": {
+   "file": "uniswap.svg",
+   "sha256": "47b703cb5ea86969c1b14b75c094f18cffbfa57a1b6e219a8db571aab087022c",
+   "from": "github.com/Uniswap/brand-assets, Uniswap Brand Assets/Uniswap_icon_pink.svg (main)",
+   "listing": "https://app.routerhouse.xyz/api/listing/v1/marks/uniswap.svg",
+   "readAt": "2026-12-29"
+  }
+ }
+}

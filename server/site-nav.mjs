@@ -25,7 +25,9 @@ export function navIcon(n, cls = '') {
 export const NAV_SPRITE = `<svg class="gn-sprite" width="0" height="0" aria-hidden="true" focusable="false">${Object.entries(ICONS).map(([n, d]) => `<symbol id="gi-${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d.replace(/ \/>/g, '/>').replace(/> </g, '><')}</symbol>`).join('')}</svg>`
 /** The X mark (the official glyph, one path, drawn in the text colour so it is right in both themes). */
 const X_MARK = '<svg class="gi gx" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.9 2h6.4l4.4 5.9zm-1.1 18h1.7L7.3 3.9H5.5z"/></svg>'
-const STATS = [['volume', 'chart-line', 'Volume', 'Swaps and payments'], ['locked', 'lock', 'Value locked', 'Pools on mainnets'], ['fees', 'scale', 'Fees', 'What the products earn'], ['stack', 'activity', 'Live across chains', 'RouterHouse volume and chains']]
+/** The "Live figures" rows of the home page: the money rows only while the page shows that money (facts.mjs moneyRule). */
+const CHAINS_ROW = ['chains', 'link', 'Live across chains', 'Which products run where']
+const MONEY = [['volume', 'chart-line', 'Volume', 'Swaps and payments'], ['locked', 'lock', 'Value locked', 'Pools on mainnets'], ['fees', 'scale', 'Fees', 'What the products earn'], ['stack', 'activity', 'RouterHouse volume', 'Per day, 30 days']]
 const WORD = { ...STATE_WORD, renaming: 'Renaming', paused: 'Paused', stale: 'Stale', error: 'Not answering', held: 'Not shown yet' }
 const statusOf = (p) => (p.state === 'error' ? 'error' : p.state === 'stale' ? 'stale' : p.paused ? 'paused' : p.status)
 const tone = (s) => (s === 'live' ? 'good' : s === 'error' || s === 'stale' || s === 'paused' ? 'warn' : 'soon')
@@ -36,8 +38,9 @@ const chip = (s, word) => `<span class="chip ${tone(s)}">${navIcon(s === 'soon' 
  * home: the page has the live figures (adds the "Live figures" rows that scroll to them). Ctrl K opens the search on every page
  * and Ask Zayden is its last row while searching, whatever is typed (UX audit Dec 24, L33). marks: where the product marks are served.
  */
-export function siteNav({ products, home = false, marks = '/corp/marks/' }) {
+export function siteNav({ products, home = false, money = false, marks = '/corp/marks/' }) {
   const m = siteMenu(products)
+  const STATS = money ? [...MONEY, CHAINS_ROW] : [CHAINS_ROW, ['live-now', 'circle-check', 'What is live now', 'Products and chains']]
   // the account pages open in this tab: a new tab would leave the visitor's own page behind them for nothing
   const link = (a, cls) => `<a class="${cls}" href="${esc(a.href)}" data-reach="${esc(a.id)}">${navIcon(a.icon)}<span class="lbl">${esc(a.label)}</span></a>`
   const accountLinks = (wide = '') => link(m.action, `gn-act${wide}`) + link(m.signin, `gn-in${wide}`)

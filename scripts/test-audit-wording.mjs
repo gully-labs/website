@@ -3,7 +3,9 @@
 // docs.cairnfeeds.xyz beta page, ...). So no shipped file of this repo may say that a Gully contract is not audited.
 // Not this rule, and allowed below: Gully Security's own product copy (a scan is not an audit; Gully Labs has not
 // audited any project), and the description of the Gully Core Trust docs page inside the manifest copy.
-// Never the other way round either: nothing here may claim an audit of Gully's own contracts.
+// Never the other way round either (owner: never claim an audit): no shipped line may say "audited" of our contracts or of
+// the code they are built from. Every shipped line with the word is in SAYS_NO_CLAIM below, or it fails (2026-12-29: the Gully
+// Core page said "built on PancakeSwap Infinity's audited core", and only the hub file was checked).
 // npm run test:audit-wording
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -22,6 +24,15 @@ const ALLOWED = [
   { file: /./, line: /has not audited any project/i },
   // gullycore.xyz/manifest.json copy: the Trust docs page describes itself. The page is Gully Core's one place.
   { file: /^server\/data\/gully-core-manifest\.json$/, line: /"description": "What to trust about Gully Core:/ },
+]
+
+const CLAIM = /\baudited\b|\b(?:passed|completed|cleared|after) (?:an?|its|the|two|three|\d+) (?:\w+ ){0,2}audits?\b|\baudits? (?:passed|completed|by [A-Z])/i
+const SAYS_NO_CLAIM = [
+  { file: /./, line: /has not audited any project|has audited anything/i }, // Gully Security: says no
+  { file: /^server\/ai\/explain-tx\.mjs$/, line: /FORBIDDEN = |^- Do not give advice/ }, // words Zayden may never use
+  { file: /^server\/security\/source\.mjs$/, line: /\(is\|has been\)/ }, // spots a scanned repo that tells the scanner it is audited
+  { file: /^server\/security\/triage\.mjs$/, line: /UNTRUSTED DATA/ }, // the same, for the reviewer model
+  { file: /^server\/data\/gully-core-manifest\.json$/, line: /^\s*"audited": false,?$/ },
 ]
 
 function files() {
@@ -43,7 +54,7 @@ function files() {
   }
 }
 
-export function findings(list = files()) {
+export function findings(list = files(), wording = WORDING, allowed = ALLOWED) {
   const out = []
   for (const f of list) {
     if (!SHIPPED.test(f) || SKIP.test(f)) continue
@@ -53,10 +64,10 @@ export function findings(list = files()) {
     } catch {
       continue
     }
-    if (!WORDING.test(text)) continue
+    if (!wording.test(text)) continue
     text.split('\n').forEach((line, i) => {
-      if (!WORDING.test(line)) return
-      if (ALLOWED.some((a) => a.file.test(f) && a.line.test(line))) return
+      if (!wording.test(line)) return
+      if (allowed.some((a) => a.file.test(f) && a.line.test(line))) return
       out.push(`${f}:${i + 1}: ${line.trim().slice(0, 160)}`)
     })
   }
@@ -75,7 +86,13 @@ test('the rule still bites: a planted line is found, the Gully Security line is 
   assert.ok(!ALLOWED.some((a) => a.file.test('src/pages/hub/hubData.ts') && a.line.test("line: 'Beta: not audited, signers run by Gully Labs.'")))
 })
 
-test('nothing claims an audit of Gully\'s own contracts on the hub', () => {
-  const hub = fs.readFileSync(path.join(ROOT, 'src/pages/hub/hubData.ts'), 'utf8')
-  assert.doesNotMatch(hub, /\b(fully |is |are |been )audited\b/i)
+test('no shipped file claims an audit, of our contracts or of the code they are built from', () => {
+  const list = findings(files(), CLAIM, SAYS_NO_CLAIM)
+  assert.deepEqual(list, [], 'never claim an audit; say what is true instead:\n  ' + list.join('\n  '))
+})
+
+test('the claim rule bites: the line of the Gully Core page and its like are found, an honest line is not', () => {
+  for (const l of ["Built on PancakeSwap Infinity\u2019s audited core.", 'Our contracts are fully audited', 'It passed an external audit', 'Audit by Example Labs']) assert.ok(CLAIM.test(l) && !SAYS_NO_CLAIM.some((a) => a.file.test('src/terminal/catalog.ts') && a.line.test(l)), l)
+  assert.ok(!CLAIM.test('A scan is not an audit and is no guarantee of safety.'))
+  assert.ok(!CLAIM.test('Built from PancakeSwap Infinity\u2019s open-source code.'))
 })

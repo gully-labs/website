@@ -26,6 +26,7 @@ if (!base) {
     rhStatus: fx('rh-status'), core: fx('core-overview'), pay: fx('pay'), cairn: fx('cairn'), zayden: fx('zayden'), rpc: fx('rpc'), swoop: fx('swoop'), gid: fx('gid'),
     venues: fx('labs-stats'), oridenUp: false, rhChain: [{ chainId: 4663, tx: '0x1', found: true, ok: true, logs: 4 }],
   }, Date.parse('2026-12-18T04:01:00Z'))
+  doc.facts = (await import('./fixtures/home-facts.mjs')).homeFacts()
   const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.ico': 'image/x-icon' }
   server = http.createServer(async (req, res) => {
     const p = new URL(req.url, 'http://x').pathname
