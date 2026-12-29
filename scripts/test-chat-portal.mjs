@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { tempDir } from './_temp-dir.mjs'
-import { createPortals, cut, LINK_MS, PAUSE_MS, PICK, SENDING_MS, TEAM_SILENT_MS, WAITS_MS, Words } from '../server/public-chat/portal.mjs'
+import { createPortals, cut, LINK_MS, PAUSE_MS, PICK, SENDING_MS, TEAM_SILENT_MS, TWICE_MS, WAITS_MS, Words } from '../server/public-chat/portal.mjs'
 
 const [ADMIN, OTHER, ANA, BO, BOT] = [900, 901, 7001, 7002, 78]
 const [CH, GR, TEAM, OLD] = ['-1001111111', '-1002222222', '-1003333333', '-44444']
@@ -424,12 +424,22 @@ test('the team\'s group: no answer from the team portal is a no, and once known 
   assert.deepEqual(h.disk().portals, {}, 'asked again at Publish')
   h.tele.teamDown = false
   await h.placed(TEAM)
+  h.pass(TWICE_MS)
+  await h.placed(TEAM)
   h.tele.teamDown = true
   h.portals = h.make()
   await h.tap(ADMIN, 'gp:gr', h.w())
-  assert.ok(!h.keys().some((k) => k.callback_data?.includes(TEAM)), 'not even in the list')
-  await h.tap(ADMIN, `gp:g:${TEAM}`, h.w())
-  assert.match(h.toast(), /has its own way in/)
+  const lock = h.keys().find((k) => k.callback_data?.includes(TEAM))
+  assert.match(lock.text, /^🔒/)
+  assert.ok(!lock.style, 'never the main button')
+  await h.tap(ADMIN, lock.callback_data, h.w())
+  assert.match(h.words(), /belongs to the team/)
+  await h.tap(ADMIN, key(h, /Ask again/), h.w())
+  assert.match(h.toast(), /no for now/, 'no answer opens nothing')
+  h.tele.teamDown = false
+  await h.tap(ADMIN, key(h, /Ask again/), h.w())
+  assert.match(h.toast(), /still says it is the team/)
+  assert.equal(h.disk().wizards[ADMIN].gr, null)
 })
 
 test('passed, but Telegram is busy: said in words, no link of the day is used, the same picture works a minute later', async () => {
@@ -621,6 +631,12 @@ test('a group that becomes the team\'s later: shut within a minute without a vis
   const busy = { description: 'Too Many Requests: retry after 30', retryAfter: 30 }
   h.tele.fail.editMessageMedia = (p) => (String(p.chat_id) === CH ? busy : null)
   await h.portals.tick()
+  assert.equal(h.disk().portals[h.id].open, true, 'one yes shuts nothing for good')
+  await h.say(BO, `/start gp-${h.id}`)
+  assert.match(h.words(), /closed right now/, 'but nobody more gets in')
+  h.calls.length = 0
+  h.pass(30_000)
+  await h.portals.tick()
   assert.equal(h.disk().portals[h.id].open, false)
   assert.equal(h.named('sendMessage').length, 0, 'Telegram is busy: again at the next look')
   h.tele.fail = {}
@@ -638,6 +654,46 @@ test('a group that becomes the team\'s later: shut within a minute without a vis
   await h.join(ANA, url)
   assert.equal(h.named('approveChatJoinRequest').length, 0)
   assert.equal(h.named('declineChatJoinRequest').length, 1, 'a link already out opens nothing')
+})
+
+test('one wrong yes of the team portal: a minute later the door is open again; two wrong ones: an admin asks again and publishes', async () => {
+  const h = await live()
+  const url = await pass(h)
+  h.tele.teamIs = GR
+  h.pass(61_000)
+  await h.portals.tick()
+  h.tele.teamIs = null
+  h.tele.teamDown = true
+  h.pass(30_000)
+  await h.say(BO, `/start gp-${h.id}`)
+  assert.match(h.words(), /closed right now/, 'silence after a yes is no no')
+  h.tele.teamDown = false
+  h.pass(30_000)
+  await h.portals.tick()
+  assert.equal(h.disk().portals[h.id].open, true)
+  assert.deepEqual([h.disk().team, h.disk().maybe], [[], {}])
+  await h.join(ANA, url)
+  assert.equal(h.named('approveChatJoinRequest').length, 1)
+
+  h.tele.teamIs = GR
+  h.pass(61_000)
+  await h.portals.tick()
+  h.pass(30_000)
+  await h.portals.tick()
+  assert.equal(h.disk().portals[h.id].open, false)
+  assert.match(h.named('sendMessage').at(-1).params.text, /Send \/newportal, choose the group and tap Ask again/)
+  h.tele.teamIs = null
+  await h.say(ADMIN, '/newportal')
+  await h.tap(ADMIN, 'gp:ch', h.w())
+  await h.tap(ADMIN, `gp:c:${CH}`, h.w())
+  await h.tap(ADMIN, key(h, /🔒 Builders/), h.w())
+  await h.tap(OTHER, `gp:free:${GR}`, h.w())
+  assert.deepEqual(h.disk().team, [GR], 'only an admin of our chat')
+  await h.tap(ADMIN, key(h, /Ask again/), h.w())
+  assert.match(h.words(), /3 of 3/)
+  await h.tap(ADMIN, 'gp:pub', h.w())
+  assert.match(h.words(), /Your portal is live/)
+  assert.deepEqual(h.disk().team, [])
 })
 
 test('the team portal is silent: the last no holds half an hour, then nobody gets in until it answers', async () => {
