@@ -7,6 +7,7 @@ import * as chat from '/chat.js'
 import * as payui from '/pay.js'
 import * as referui from '/refer.js'
 import { ICONS as BRANDS } from '/vendor/signin-icons/signin-icons.js'
+import { inTelegram, openOut } from '/tgbridge.js'
 
 /* ------------------------------------------------------------------ basics */
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -39,10 +40,19 @@ const pmark = (id) => {
 }
 const pchip = (id) => `<span class="row" style="gap:6px;flex-wrap:nowrap">${pmark(id)}<span>${esc(product(id).name)}</span></span>`
 
+// Signed in by Telegram opens the daily work (server/tgsession.mjs). For the rest the page says so, with one way on: the
+// same page in the phone's own browser, where the passkey works.
+const HERE = () => (/^\/[a-z]/.test(location.pathname) ? location.pathname : '/me')
+const oridenBtn = () => `<button type="button" class="btn pri" data-oriden>${ic('external-link')}Open in my browser</button>`
+const oridenElse = () => `<p class="hint">No passkey on this phone? <a href="/auth/start?next=${encodeURIComponent(HERE())}">Sign in here</a> with your email.</p>`
+function oridenFirst(message) {
+  dialog(`${ic('shield-check')}Sign in with Oriden`, `<p>${esc(message)}</p>${oridenElse()}`, oridenBtn())
+}
+document.addEventListener('click', (e) => e.target.closest('[data-oriden]') && openOut(HERE()))
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? { headers: { accept: 'application/json' } } : { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf': state.csrf }, body: JSON.stringify(body) })
   if (r.status === 401) {
-    location.href = '/signin'
+    location.href = inTelegram() ? `/tg?to=${encodeURIComponent(location.pathname)}` : '/signin'
     throw new Error('signed out')
   }
   let j = null
@@ -51,6 +61,7 @@ async function api(path, body) {
   } catch {
     /* not JSON */
   }
+  if (j?.code === 'oriden_first' && body !== undefined) oridenFirst(j.message)
   if (!r.ok) throw Object.assign(new Error(j?.message || 'That did not work. Try again.'), { code: j?.code, status: r.status })
   return j
 }
@@ -62,7 +73,7 @@ async function act(fn, okMsg, after) {
     await after?.(out)
     return out
   } catch (e) {
-    if (e.message !== 'signed out') toast(e.message, { kind: 'critical', ms: 7000 })
+    if (e.message !== 'signed out' && e.code !== 'oriden_first') toast(e.message, { kind: 'critical', ms: 7000 })
     return null
   }
 }
@@ -2641,7 +2652,7 @@ async function render() {
     inner = await page[1](sub)
   } catch (e) {
     if (e.message === 'signed out') return
-    inner = `${head('Something broke', '')}<div class="card">${empty(esc(e.message), `<a class="btn sm" href="${esc(location.pathname)}">${ic('refresh-cw')}Try again</a>`, alertPic())}</div>`
+    inner = e.code === 'oriden_first' ? `${head('Sign in with Oriden', '')}<div class="card">${empty(esc(e.message), oridenBtn(), `<span class="ic">${ic('shield-check')}</span>`)}${oridenElse()}</div>` : `${head('Something broke', '')}<div class="card">${empty(esc(e.message), `<a class="btn sm" href="${esc(location.pathname)}">${ic('refresh-cw')}Try again</a>`, alertPic())}</div>`
   }
   if (seq !== renderSeq) return
   root.innerHTML = frame(inner)

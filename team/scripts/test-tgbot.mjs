@@ -100,8 +100,39 @@ test('linked: every screen is reached from Home, each within the limits, none a 
   assert.deepEqual(seen.get('home').keyboard.flat().map((x) => x.text), ['Tasks', 'Send proof', 'Pay', 'Invite', 'Help', 'Gully Labs menu', 'Close'])
   assert.equal(seen.get('home').keyboard.at(-1)[0].callback_data, 'm:t', "the hub's own menu, which then says Team")
   // Mon, Tue and Wed of a $70 week, and the next Monday
-  assert.equal(plain(seen.get('home').text), 'Hi Lena\n6 open tasks. $30.00 earned this week. Payday Mon, Jan 4.')
+  assert.equal(plain(seen.get('home').text), 'Hi Lena\n6 tasks wait for you.\n$30.00 earned this week. Payday Mon, Jan 4.')
   for (const [r, v] of seen) assert.ok(!/Other|other@|amb@/.test(v.text), `${r}: somebody else's data`)
+})
+
+// Owner 2026-12-29: "Hi 0xC46E…a07A, 0 open tasks. No weekly pay set." with a picture marked "Example".
+test('the greeting: a person\'s name, never a wallet; with nothing to do it says what comes next; no line about pay that is not set', () => {
+  const w = world()
+  const home = (id = 300, first = null) => bot.screen(w.db, T0, me(w, id), 'home', { base: BASE, first })
+  const named = (name) => run(w.db, 'update members set name = ? where tg_user_id = ?', name, '300')
+  for (const [name, first, want] of [['0xC46E…a07A', 'Ada', 'Hi Ada'], ['0xC46E…a07A', null, 'Hello'], ['0xC46E…a07A', '0xdead', 'Hello'], ['Owner', 'Ada', 'Hi Ada'], ['', 'Ada', 'Hi Ada'], ['lena@example.com', 'Ada', 'Hi Ada'], ['Lena Park', 'Ada', 'Hi Lena'], ['', '<b>x', 'Hi &lt;b&gt;x']]) {
+    named(name)
+    assert.equal(home(300, first).text.split('\n')[0], `<b>${want}</b>`, `${name} / ${first}`)
+  }
+  named('Lena Park')
+  // nothing to take, one, several
+  assert.match(home().text, /Nothing waits for you\. New tasks are added each morning\.$/)
+  assert.equal(home().keyboard[0][0].callback_data, 'tm:pay')
+  w.task('One')
+  assert.match(home().text, /Nothing waits for you\. Next: take the one open task\.$/)
+  assert.deepEqual(home().keyboard[0].map((x) => [x.text, x.callback_data]), [['Take a task', 'tm:open:1']])
+  w.task('Two')
+  assert.match(home().text, /Next: take one of 2 open tasks\.$/)
+  assert.doesNotMatch(home().text, /weekly pay|0 open/i)
+  // the owner: what waits for them, and the button opens it
+  tg.link(w.db, T0, w.owner, { id: '900', username: null })
+  assert.match(home(900, 'Ada').text, /^<b>Hi Ada<\/b>\nNothing waits for you\./)
+  const t = w.task('Three', w.amb)
+  c.submitProof(w.db, T0, me(w), t.id, { url: 'https://example.com/p', note: 'x' })
+  assert.match(home(900).text, /1 proof waits for you\./)
+  assert.match(home(900).keyboard[0][0].web_app.url, /to=%2Ftasks%2Freview$/)
+  // the clip behind the greeting is made without sample rows
+  const src = fs.readFileSync(new URL('./build-tg-clips.mjs', import.meta.url), 'utf8')
+  assert.match(src, /home: \['Gully Labs team', '[^']+', false\]/)
 })
 
 test('not linked: the way in and nothing else; nothing about the team', () => {

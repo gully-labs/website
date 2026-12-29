@@ -27,7 +27,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as apply from './applybot.mjs'
 import { CHAT_COMMANDS } from './botfacts.mjs'
-import { assignTask, audit, Fail, getTask, listTasks } from './core.mjs'
+import { waiting as applicationsWaiting } from './apply.mjs'
+import { assignTask, audit, callName, Fail, getTask, listTasks } from './core.mjs'
 import { getSettings, one, run } from './db.mjs'
 import { myPay } from './fixedpay.mjs'
 import { finish, make, START } from './golink.mjs'
@@ -130,7 +131,7 @@ export function groupCard(text, onTeam) {
 /* ----------------------------------------------------------------- screens --- */
 
 /** One screen: { clip, text, keyboard }. `me` is null for somebody who is not linked. Pure but for the reads. */
-export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz', done = null, go = null } = {}) {
+export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz', done = null, go = null, first = null } = {}) {
   const [name, arg] = route.split(':')
   const id = Number(arg)
   const app = (text, to = '/') => ({ text, web_app: { url: `${base}/tg?to=${encodeURIComponent(to)}` } })
@@ -257,15 +258,27 @@ export function screen(db, now, me, route, { base = 'https://team.gullylabs.xyz'
       return view('<b>Share</b>\nYour own links to each product are in the portal.\nInviting teammates for a reward is not open.', [[app('My links', '/share')], nav('home')])
     }
     default: {
-      let line
+      // What waits for this person, and when nothing does: what comes next. No line about pay that is not set up.
+      const who = callName(me.name, first)
+      const hello = name === 'tutend' ? 'That is all of it' : who ? `Hi ${esc(who)}` : 'Hello'
+      const end = [menu(me), close]
+      let mine, open
       try {
-        const m = held(db, now, me).length
-        line = `${n1(m, 'open task', 'open tasks')}. ${pay?.plan && !pay.ended ? `${usd(week)} earned this week. Payday ${dayWords(pay.nextRunDay)}.` : 'No weekly pay set.'}`
+        mine = held(db, now, me).length
+        open = free(db, now, me).length
       } catch {
-        line = 'Your figures could not be read just now.'
+        return view(`<b>${hello}</b>\nYour figures could not be read just now.`, [[b('Tasks', 'tasks'), b('Pay', 'pay')], [b('Help', 'help')], end])
       }
-      const hello = name === 'tutend' ? 'That is all of it' : `Hi ${esc(cut((me.name || 'there').split(' ')[0], 24))}`
-      return view(`<b>${hello}</b>\n${line}`, [[b('Tasks', 'tasks'), b('Send proof', 'proof:1')], [b('Pay', 'pay'), b('Invite', 'invite')], [b('Help', 'help')], [menu(me), close]])
+      if (me.role === 'owner') {
+        const proofs = listTasks(db, now, me, { scope: 'review' }).length
+        const people = applicationsWaiting(db)
+        const wait = [proofs && n1(proofs, 'proof', 'proofs'), people && n1(people, 'application', 'applications')].filter(Boolean)
+        return view(`<b>${hello}</b>\n${wait.length ? `${wait.join(' and ')} ${proofs + people === 1 ? 'waits' : 'wait'} for you.` : 'Nothing waits for you. New proofs and applications come here.'}`, [[proofs ? app('Check proofs', '/tasks/review') : people ? app('Applications', '/applications') : app('Open the portal', '/')], [b('Tasks', 'tasks'), b('Invite', 'invite')], [b('Help', 'help')], end])
+      }
+      const money = pay?.plan && !pay.ended ? `\n${usd(week)} earned this week. Payday ${dayWords(pay.nextRunDay)}.` : ''
+      if (mine) return view(`<b>${hello}</b>\n${n1(mine, 'task waits', 'tasks wait')} for you.${money}`, [[b('Tasks', 'tasks'), b('Send proof', 'proof:1')], [b('Pay', 'pay'), b('Invite', 'invite')], [b('Help', 'help')], end])
+      const next = open ? `Nothing waits for you. Next: take one of ${open} open tasks.` : 'Nothing waits for you. New tasks are added each morning.'
+      return view(`<b>${hello}</b>\n${open === 1 ? 'Nothing waits for you. Next: take the one open task.' : next}${money}`, [[open ? b('Take a task', 'open:1') : b('My pay', 'pay')], [b('Tasks', 'tasks'), ...(open ? [b('Pay', 'pay')] : [])], [b('Invite', 'invite'), b('Help', 'help')], end])
     }
   }
 }
@@ -472,7 +485,7 @@ export async function handle(db, now, call, w, opt = {}) {
   }
   // the spinner on the button stops first; the screen follows
   if (w.cb) await call('answerCallbackQuery', { callback_query_id: w.cb.id, ...(toast ? { text: toast } : {}) })
-  const r = await show(db, call, w.chat, screen(db, now, me, route, { base, done, go }), w.cb?.message ?? null)
+  const r = await show(db, call, w.chat, screen(db, now, me, route, { base, done, go, first: w.user.first_name }), w.cb?.message ?? null)
   if (me) audit(db, now, me.id, 'tg.command', route.split(':')[0])
   return r
 }

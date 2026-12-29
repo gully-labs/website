@@ -32,6 +32,7 @@ import * as claims from './claims.mjs'
 import * as prices from './prices.mjs'
 import * as readback from './readback.mjs'
 import * as tg from './telegram.mjs'
+import * as tgs from './tgsession.mjs'
 import * as tgg from './tggroup.mjs'
 import * as tgbot from './tgbot.mjs'
 import * as questions from './questions.mjs'
@@ -65,6 +66,8 @@ const REF_COOKIE = '__Host-team_ref' // whose link brought this visitor to Apply
 const APPLY_COOKIE = '__Host-team_apply'
 const NEXTS = new Set(['/tg', '/go'])
 const AS_COOKIE = '__Host-team_as'
+/** Where a sign-in may lead back to: the bot's two pages, or a page of the portal. Never a free address. */
+const nextPage = (x) => (typeof x === 'string' && (NEXTS.has(x) || (/^\/[a-z]/.test(x) && PAGE.test(x))) ? x : null)
 
 // One row is read for whoever holds its task (needListing checked it first); the whole list stays with the roles that open Listings.
 const rowReader = (me) => (core.AREAS.listings.includes(me.role) ? me : { ...me, role: 'staff' })
@@ -342,7 +345,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const s = login.start(`${BASE}/auth/gully/callback`)
       // "Join with an invite" says so (?as=team): an account with no invite is then told that, not sent to the ambassador form
       const team = url.searchParams.get('as') === 'team'
-      const nx = NEXTS.has(url.searchParams.get('next')) ? url.searchParams.get('next') : null
+      const nx = nextPage(url.searchParams.get('next'))
       const ck = [`${TX_COOKIE}=${s.state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`, `${AS_COOKIE}=${team ? 'team' : ''}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${team ? 600 : 0}`, ...(nx ? [`${NEXT_COOKIE}=${encodeURIComponent(nx)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`] : [])]
       return send(res, 302, '', { Location: s.location, 'Set-Cookie': ck })
     }
@@ -375,8 +378,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       db.prepare('update members set last_ip_hash = ?, last_device_hash = ? where id = ?').run(core.tag(ipOf(req)), core.tag(deviceOf(req)), m.id)
       const s = core.createSession(db, t, m.id)
       // back to the Telegram Mini App when the sign-in started there (only listed pages, never a free URL)
-      const nx = decodeURIComponent(cookies(req)[NEXT_COOKIE] ?? '')
-      return send(res, 302, '', { Location: NEXTS.has(nx) ? nx : '/', 'Set-Cookie': [clear, sessionCookie(s.token, 12 * 3600), `${NEXT_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`] })
+      const nx = nextPage(decodeURIComponent(cookies(req)[NEXT_COOKIE] ?? ''))
+      return send(res, 302, '', { Location: nx ?? '/', 'Set-Cookie': [clear, sessionCookie(s.token, 12 * 3600), `${NEXT_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`] })
     }
     if (p === '/auth/dev' && devLogin) {
       // Local design shots and browser tests only. createApp refuses to start with this switch in production.
@@ -433,7 +436,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (p.startsWith('/brand/owl/')) return file(res, OWL, p.slice('/brand/owl/'.length), 'public, max-age=86400')
       if (p.startsWith('/brand/oriden/')) return file(res, SIGNIN, p.slice('/brand/oriden/'.length), 'public, max-age=86400')
       if (p.startsWith('/fonts/')) return file(res, FONTS, p.slice('/fonts/'.length), 'public, max-age=31536000, immutable')
-      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|signin\.css|pub\.js|board\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|pay\.js|refer\.js|pay\.css|secrets\.js|tg\.js|go\.js|go\.css|gowallet\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
+      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|signin\.css|pub\.js|board\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|pay\.js|refer\.js|pay\.css|secrets\.js|tg\.js|tg\.css|tgbridge\.js|go\.js|go\.css|gowallet\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
       if (/^\/learn\/[a-z0-9-]+\.webp$/.test(p)) return file(res, WEB, p.slice(1), 'public, max-age=3600')
       if (p.startsWith('/gully-shell/')) return file(res, WEB, p.slice(1), 'public, max-age=3600')
     }
@@ -448,6 +451,17 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     }
     if (p === '/api/open' && req.method === 'GET') return json(res, 200, apply.openState(db, { mail: mailConfigured() }))
 
+    /* opened inside Telegram by somebody whose Telegram is linked: signed in at once (tgsession.mjs) */
+    if (p === '/api/tg/signin') {
+      // a header no other site can send without our leave (no CORS here): nobody is signed in from a foreign page
+      if (req.method !== 'POST' || req.headers['x-tg'] !== '1') return json(res, 403, { code: 'csrf', message: 'Reload this page and try again.' })
+      if (limited(req, 30, 'tg-signin')) return json(res, 429, { code: 'slow_down', message: 'Too many tries. Wait a minute.' })
+      const out = tgs.signIn(db, t, String((await readBody(req, 6000))?.initData ?? ''), tgToken(), sess)
+      if (!out.ok) return json(res, out.status, { code: out.code, message: out.message })
+      if (!out.kept) db.prepare('update members set last_ip_hash = ?, last_device_hash = ? where id = ?').run(core.tag(ipOf(req)), core.tag(deviceOf(req)), out.member.id)
+      return send(res, 200, JSON.stringify({ ok: true, kept: out.kept }), { 'Content-Type': 'application/json', ...(out.kept ? {} : { 'Set-Cookie': memberCookie(out.token) }) })
+    }
+
     /* ---- from the bot into this browser and back (go-http.mjs) ---- */
     if (p === '/go' || p.startsWith('/go/') || p === '/api/go' || p.startsWith('/api/go/')) {
       // the Mini App of somebody not linked asks for their link here: Telegram's signed word says who they are
@@ -457,7 +471,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         if (!chk.ok) return json(res, 400, { code: 'bad_init_data', message: chk.why })
         return json(res, 200, { url: golink.make(db, t, { id: chk.user.id, username: chk.user.username, first_name: chk.user.firstName }, 'team', BASE) })
       }
-      if (await goHttp.handle(req, res, p, t, { sess, app: apply.sessionApp(db, t, cookies(req)[ckName(APPLY_COOKIE)])?.app ?? null })) return
+      if (await goHttp.handle(req, res, p, t, { sess: sess?.via === tgs.VIA ? null : sess, app: apply.sessionApp(db, t, cookies(req)[ckName(APPLY_COOKIE)])?.app ?? null })) return
       return send(res, 404, 'Not found', { 'Content-Type': TYPES.txt })
     }
 
@@ -583,12 +597,16 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
 
     if (!sess) {
       if (p.startsWith('/api/')) return json(res, 401, { code: 'signed_out', message: 'Sign in first.' })
-      return send(res, 302, '', { Location: '/signin' })
+      // the page they asked for opens after the sign-in
+      const nx = req.method === 'GET' ? nextPage(p) : null
+      return send(res, 302, '', { Location: '/signin', ...(nx ? { 'Set-Cookie': `${NEXT_COOKIE}=${encodeURIComponent(nx)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600` } : {}) })
     }
     const me = sess.member
+    const held = (body) => tgs.needsOriden(sess, req.method, p, body)
 
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (PAGE.test(p)) return file(res, WEB, 'index.html', 'no-store')
+      if (held()) return json(res, 403, tgs.ORIDEN_FIRST)
       const zp = /^\/files\/library\/zips\/([a-z0-9-]+)\.zip$/.exec(p)
       if (zp) {
         core.need(me, 'share')
@@ -690,7 +708,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       const person = /^\/api\/people\/(\d+)$/.exec(p)
       const task = /^\/api\/tasks\/(\d+)$/.exec(p)
       const get = {
-        '/api/me': () => ({ member: core.me(me), csrf: sess.csrf, areas: areasFor(me), products: publicProducts(), links: labsLinks(), chainTasks: chainTaskTypes() }),
+        '/api/me': () => ({ member: core.me(me), csrf: sess.csrf, signIn: sess.via, areas: areasFor(me), products: publicProducts(), links: labsLinks(), chainTasks: chainTaskTypes() }),
         '/api/home': () => ({ ...core.myHome(db, t, me), fixed: me.role === 'owner' ? null : fixed.myPay(db, t, me), day: routines.dayView(db, t, me), news: chatRules.homeNews(db, me), ...(me.role === 'owner' || me.role === 'lead' ? { alerts: core.alerts(db, t).reduce((a, x) => a + x.items.length, 0) } : {}), ...(me.role === 'owner' ? { applicationsWaiting: apply.waiting(db) } : {}) }),
         '/api/applications': () => (owner(), { ...apply.list(db, t), xOn: xl.configured, mail: mailConfigured(), told: { telegram: !!tgToken() && !!one(db, 'select tg_user_id from members where id = ?', me.id)?.tg_user_id, email: mailConfigured() && me.email !== 'owner@gullylabs.xyz' } }),
         '/api/tasks': () => core.listTasks(db, t, me, { scope: q.scope }),
@@ -707,7 +725,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         '/api/points': () => ({ ...core.myPoints(db, t, me), switch: publicSwitch() }),
         '/api/questions': () => questions.list(db, me),
         '/api/tg/group': () => tgg.view(db, t, me, tgToken(), { fetchImpl, quick: q.quick === '1' }),
-        '/api/tg': () => ({ bot: !!tgToken(), botName: 'GullyLabsBot', appLink: tg.APP_LINK, telegramSignIn: 'soon', ...tg.view(db, me.id) }),
+        '/api/tg': () => ({ bot: !!tgToken(), botName: 'GullyLabsBot', appLink: tg.APP_LINK, ...tg.view(db, me.id) }),
         '/api/claims': () => (core.need(me, 'claims'), claims.myClaims(db, t, me, claimsCfg, claimsReader())),
         '/api/claims/rounds': () => (owner(), claims.listRounds(db, t, claimsCfg, claimsReader())),
         '/api/runs': () => (owner(), { runs: pay.listRuns(db), settings: payoutState() }),
@@ -735,6 +753,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
     const body = await readBody(req, isProof ? Math.ceil(MAX_PROOF_BYTES * 1.4) + 8_000 : p === '/api/import' ? 8_000_000 : 400_000)
     if (body === undefined) return json(res, 413, { code: 'too_large', message: isProof ? 'The screenshot is over 2 MB. Crop it or save it smaller.' : 'That is too much to send at once.' })
     if (body === null || typeof body !== 'object') return json(res, 400, { code: 'bad_body', message: 'That did not come through. Try again.' })
+    if (held(body)) return json(res, 403, tgs.ORIDEN_FIRST)
     const id = Number(/\/(\d+)(?:\/|$)/.exec(p)?.[1])
 
     if (chat.post(req, res, p, body, me)) return

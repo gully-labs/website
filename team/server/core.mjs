@@ -133,7 +133,8 @@ export function invite(db, now, actor, body) {
   let id
   if (have) {
     // A removed person invited again starts fresh: the old Oriden link is cleared, so the invite email decides again.
-    run(db, "update members set role = ?, name = ?, status = 'invited', sub = null, invited_by = ?, invited_at = ?, joined_at = null, removed_at = null where id = ?", role, name || have.name, actor.id, now, have.id)
+    // The old Telegram link goes too: it signs people in (tgsession.mjs).
+    run(db, "update members set role = ?, name = ?, status = 'invited', sub = null, tg_user_id = null, tg_username = null, tg_linked_at = null, invited_by = ?, invited_at = ?, joined_at = null, removed_at = null where id = ?", role, name || have.name, actor.id, now, have.id)
     id = have.id
   } else {
     id = Number(run(db, 'insert into members (email, name, role, ref_code, invited_by, invited_at) values (?,?,?,?,?,?)', mail, name, role, newRef(), actor.id, now).lastInsertRowid)
@@ -203,12 +204,24 @@ export function assignable(db, actor) {
 }
 export const me = (m) => publicMember(m)
 
+/** Some Oriden accounts have a cut wallet address for a name: that is not what a person is called. */
+const NOT_A_NAME = /^(?:0x[0-9a-f]|owner$|[^\s@]+@)/i
+/** What to call somebody: the first word of their name, else the first name Telegram gives, else nothing. */
+export function callName(name, telegramFirst = null) {
+  for (const n of [name, telegramFirst]) {
+    const w = String(n ?? '').trim().split(/\s+/)[0]
+    if (w && !NOT_A_NAME.test(w)) return w.length > 24 ? `${w.slice(0, 23)}…` : w
+  }
+  return null
+}
+
 /* --------------------------------------------------------------- sessions --- */
 
-export function createSession(db, now, memberId) {
+/** `via`: how they signed in, 'oriden' or 'telegram' (tgsession.mjs: fewer rights). */
+export function createSession(db, now, memberId, via = 'oriden') {
   const token = crypto.randomBytes(32).toString('base64url')
   const csrf = crypto.randomBytes(24).toString('base64url')
-  run(db, 'insert into sessions (id, member_id, csrf, created, seen) values (?,?,?,?,?)', sha(token), memberId, csrf, now, now)
+  run(db, 'insert into sessions (id, member_id, csrf, created, seen, via) values (?,?,?,?,?,?)', sha(token), memberId, csrf, now, now, via)
   audit(db, now, memberId, 'session.start', memberId)
   return { token, csrf }
 }
@@ -232,7 +245,7 @@ export function sessionMember(db, now, token, { touch = true } = {}) {
     return null
   }
   if (touch && now - s.seen > 60_000) run(db, 'update sessions set seen = ? where id = ?', now, id)
-  return { member: m, csrf: s.csrf }
+  return { member: m, csrf: s.csrf, via: s.via }
 }
 export function endSession(db, token) {
   if (typeof token === 'string') run(db, 'delete from sessions where id = ?', sha(token))
