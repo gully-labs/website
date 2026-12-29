@@ -570,7 +570,7 @@ export const PRODUCTS: ProductDef[] = [
       { t: 'Your own site', d: 'Launchpads, DEXes and stock markets on the shared core, with no contracts to deploy.' },
       { t: 'Zayden holder maps', d: 'Zayden maps who holds a token and checks its launch.' },
       { t: 'For outside builders', d: 'A flat 0.30% of every trade on pools you create, and nothing else.' },
-      { t: 'Its lineage', d: 'Built on PancakeSwap Infinity’s audited core.' },
+      { t: 'Its lineage', d: 'Built from PancakeSwap Infinity’s open-source code.' },
     ],
     how: [
       ['Pick what to build', 'A token, a launchpad, a DEX, a stock market or a vault.'],
@@ -578,7 +578,7 @@ export const PRODUCTS: ProductDef[] = [
       ['Go live', 'It trades from the first block.'],
     ],
     faq: [
-      ['Who builds Gully Core?', 'Gully Labs. It is our own launchpad and DEX core, built on PancakeSwap Infinity’s audited core.'],
+      ['Who builds Gully Core?', 'Gully Labs. It is our own launchpad and DEX core, built from PancakeSwap Infinity’s open-source code.'],
       ['Where is it live?', `${CORE_WHERE} The home is gullycore.xyz and the app is app.gullycore.xyz. The list comes from the Gully Core manifest, gullycore.xyz/manifest.json.`],
     ],
     pricing: 'core',
