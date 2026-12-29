@@ -3,6 +3,7 @@
 // portal's own cookies (Oriden sign-in, app.mjs), never from the page.
 import * as apply from './apply.mjs'
 import * as go from './golink.mjs'
+import { audit } from './core.mjs'
 import { one } from './db.mjs'
 
 export const GO_COOKIE = '__Host-team_go'
@@ -53,6 +54,7 @@ export function createGo({ db, base, json, page, limited, readBody, ck, read, no
         const linked = who?.kind === 'member' ? one(db, 'select tg_user_id, tg_username from members where id = ?', who.id) : null
         return json(res, 200, {
           step: g.step,
+          link: go.nameOf(g),
           telegram: go.who(g),
           account: who && { kind: who.kind, name: who.name, email: who.email },
           mismatch: g.step === 'x' && !!who && !(who.kind === 'applicant' && who.id === g.application_id),
@@ -63,11 +65,16 @@ export function createGo({ db, base, json, page, limited, readBody, ck, read, no
       }
       // A header no other site can send without our leave (no CORS here) keeps a foreign page from pressing for somebody.
       if (req.method !== 'POST' || req.headers['x-go'] !== '1') return json(res, 403, { code: 'csrf', message: 'Reload this page and try again.' }), true
-      await readBody(req, 1000)
+      const body = await readBody(req, 1000)
       if (m[1] === 'confirm') {
         const g = pass(req, t)
         if (!g) return dead(), true
         if (!who || g.step === 'x' || g.step === 'wallet') return json(res, 409, { code: 'not_signed_in', message: 'Sign in with Oriden first.' }), true
+        // Two tabs: the later link holds the pass. A yes counts only for the names that page showed.
+        if (body?.link !== go.nameOf(g)) {
+          audit(db, t, who.kind === 'member' ? who.id : null, 'tg.link_failed', null, { why: 'other_page', step: g.step })
+          return json(res, 409, { code: 'link_changed', message: 'You opened another link in the meantime. Look at the names again.' }), true
+        }
         return json(res, 200, { url: go.confirm(db, t, g, `${who.kind === 'member' ? 'member' : 'application'}:${who.id}`) }), true
       }
       if (!m[1]) return json(res, 404, { code: 'not_found', message: 'Not found.' }), true

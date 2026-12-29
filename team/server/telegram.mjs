@@ -1,8 +1,9 @@
 // The team portal in Telegram (owner "2 yes", 2026-12-21): @GullyLabsBot opens the portal as a Mini App
 // (web_app buttons in private chats and the menu button of each linked person's own chat) and sends each member short alerts: task approved, points, pay run ready, paid, claim open.
 //
-//   sign-in   Oriden passkey sign-in works inside the Mini App now. "Sign in with Telegram" stays Soon until the
-//             @OridenBot token exists (Oriden owns sign-in; the portal never signs anyone in from Telegram data alone).
+//   sign-in   a member who linked their Telegram is signed in at once from Telegram's signed start data, for their daily
+//             work only (owner 2026-12-29; tgsession.mjs). It was "Soon" because sign-in was left to a bot of Oriden's
+//             that does not exist; the link below, made after an Oriden sign-in, already says who the person is.
 //   link      only through the bot (golink.mjs): the page names both accounts, the person says yes, and the code comes
 //             back from the same Telegram account. The Mini App's initData alone never links anybody.
 //   alerts    collected from the portal's own tables (cursor per kind, one row per member, kind and ref, so nothing is
@@ -59,6 +60,7 @@ export function checkInitData(raw, token, { now = Date.now(), maxAgeSec = 86_400
   if (!token) return { ok: false, why: 'The Telegram bot is not connected yet.' }
   if (typeof raw !== 'string' || !raw || raw.length > 4096) return { ok: false, why: 'Open this page from @GullyLabsBot in Telegram.' }
   const params = new URLSearchParams(raw)
+  if (new Set(params.keys()).size !== [...params.keys()].length) return { ok: false, why: 'The Telegram data repeats a field.' }
   const hash = params.get('hash') ?? ''
   if (!/^[0-9a-f]{64}$/.test(hash)) return { ok: false, why: 'The Telegram data is not signed.' }
   params.delete('hash')
@@ -90,14 +92,23 @@ export function signInitDataForTest(fields, token) {
 const fail = (status, code, message) => {
   throw Object.assign(new Error(message), { status, code })
 }
+/** The old Telegram account loses its way in the moment another one, or none, is linked. */
+function endTelegramSessions(db, memberId, nextId) {
+  if (one(db, 'select tg_user_id from members where id = ?', memberId)?.tg_user_id !== nextId) run(db, "delete from sessions where member_id = ? and via = 'telegram'", memberId)
+}
 export function link(db, now, member, user) {
   const other = one(db, 'select id from members where tg_user_id = ? and id != ?', user.id, member.id)
   if (other) fail(409, 'tg_taken', 'This Telegram account is linked to another team member. Unlink it there first.')
+  endTelegramSessions(db, member.id, user.id)
   run(db, 'update members set tg_user_id = ?, tg_username = ?, tg_linked_at = ? where id = ?', user.id, user.username, now, member.id)
   run(db, 'insert into audit (ts, actor_id, action, target, detail) values (?,?,?,?,?)', now, member.id, 'tg.link', String(member.id), JSON.stringify({ username: user.username }))
   return view(db, member.id)
 }
+/** What a person is called in Telegram: their name, never an email, also not one saved as the name. */
+export const isMail = (v) => /@.*\./.test(v ?? '')
+export const callName = (m) => (isMail(m.name) ? '' : m.name?.trim()) || `Member without a name (${String(m.id).padStart(3, '0')})`
 export function unlink(db, now, member) {
+  endTelegramSessions(db, member.id, null)
   run(db, 'update members set tg_user_id = null, tg_username = null, tg_linked_at = null where id = ?', member.id)
   run(db, "delete from tg_outbox where member_id = ? and sent_at is null", member.id)
   run(db, 'insert into audit (ts, actor_id, action, target, detail) values (?,?,?,?,?)', now, member.id, 'tg.unlink', String(member.id), null)
@@ -191,7 +202,7 @@ export function walletChanged(db, now, member, wallet, replaced, ref) {
   const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`
   let n = queue(db, now, member.id, 'wallet', String(ref), `Your payout wallet is now ${short(wallet)}${replaced ? ` (it was ${short(replaced)})` : ''}. If you did not do this, tell team@gullylabs.xyz at once.`, '/me') ? 1 : 0
   const owner = one(db, "select id from members where role = 'owner' and status = 'active'")
-  if (owner) n += queue(db, now, owner.id, 'wallet', String(ref), `${member.name || member.email} ${replaced ? 'changed' : 'set'} their payout wallet: ${short(wallet)}${replaced ? ` (it was ${short(replaced)})` : ''}. The next pay run shows it on their line.`, `/people/${member.id}`) ? 1 : 0
+  if (owner) n += queue(db, now, owner.id, 'wallet', String(ref), `${callName(member)} ${replaced ? 'changed' : 'set'} their payout wallet: ${short(wallet)}${replaced ? ` (it was ${short(replaced)})` : ''}. The next pay run shows it on their line.`, `/people/${member.id}`) ? 1 : 0
   return n
 }
 

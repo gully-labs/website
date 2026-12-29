@@ -373,6 +373,7 @@ export function openDb(file = ':memory:') {
     // change it carries; a run built for an own wallet ('eoa') and the Base block it was built at.
     ['payouts', 'from_day', 'text'], ['payouts', 'to_day', 'text'], ['payouts', 'days', 'integer'], ['payouts', 'wallet_changed_at', 'integer'],
     ['batches', 'payer_kind', "text not null default 'safe'"], ['batches', 'from_block', 'integer'], ['batches', 'cut_day', 'text'], ['batches', 'rolled_json', 'text'],
+    ['sessions', 'via', "text not null default 'oriden'"],
     ['members', 'tg_user_id', 'text'], ['members', 'tg_username', 'text'], ['members', 'tg_linked_at', 'integer'], ['members', 'tg_alerts', 'integer not null default 1'],
   ]
   // 2026-12-21: points for on-chain tasks ('onchain'). SQLite cannot change a CHECK in place, so a database made
@@ -446,6 +447,8 @@ create table if not exists claim_rounds (
 create unique index if not exists claim_rounds_id on claim_rounds(chain_id, lower(contract), round_id);
 create table if not exists exec_seen (tx_hash text primary key, at integer not null, block integer, matched integer not null default 0);
 create unique index if not exists members_tg_user on members(tg_user_id) where tg_user_id is not null;
+-- Telegram start data that signed somebody in, by its hash: each one works once (tgsession.mjs)
+create table if not exists tg_used (hash text primary key, at integer not null);
 create table if not exists tg_outbox (
   id integer primary key,
   member_id integer not null references members(id),

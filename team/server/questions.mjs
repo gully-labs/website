@@ -2,7 +2,7 @@
 // answers there; the answer reaches the person in private and stays on their page. Nobody else sees either.
 import { audit, fail } from './core.mjs'
 import { all, one, run } from './db.mjs'
-import { queue } from './telegram.mjs'
+import { callName, queue } from './telegram.mjs'
 
 export const MAX = 1000
 const clean = (s, what) => {
@@ -19,7 +19,7 @@ export function ask(db, now, me, body) {
   if (Number(one(db, 'select count(*) n from team_questions where member_id = ? and created_at > ?', me.id, now - 3_600_000).n) >= 5) fail(429, 'slow_down', 'Five questions in an hour is the limit. Try again later.')
   const id = Number(run(db, 'insert into team_questions (member_id, text, created_at) values (?,?,?)', me.id, text, now).lastInsertRowid)
   const owner = one(db, "select id from members where role = 'owner' and status = 'active'")
-  if (owner && owner.id !== me.id) queue(db, now, owner.id, 'question', String(id), `${me.name || me.email} asked a question. Read and answer it in the portal.`, '/ask')
+  if (owner && owner.id !== me.id) queue(db, now, owner.id, 'question', String(id), `${callName(me)} asked a question. Read and answer it in the portal.`, '/ask')
   audit(db, now, me.id, 'question.ask', id)
   return list(db, me)
 }
