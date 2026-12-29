@@ -670,7 +670,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
         return fs.createReadStream(full).pipe(res)
       }
       const q = Object.fromEntries(url.searchParams)
-      if (chat.get(req, res, p, q, me, core.sha(token))) return
+      if (chat.get(req, res, p, q, me, sess.id)) return
       const owner = () => me.role === 'owner' || (() => { throw new Fail(403, 'forbidden', 'Only the owner can do this.') })()
       const rf = /^\/api\/runs\/(\d+)\/safe\.json$/.exec(p)
       if (rf && owner()) return sendRunFile(res, rf[1])
@@ -886,14 +886,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       core.saveSettings(db, t, me, { marketing_safe: REG.marketing }, { otherSafes })
       return json(res, 200, { safe: REG.marketing, check: c })
     }
+    // Telegram is linked from the bot only (golink.mjs: both names on the page, a yes, and the code back in the same chat).
+    // A tab that is still open from before asks here and gets a plain answer.
     if (p === '/api/tg/link') {
-      // initData from the Mini App, checked with the bot token on the server before anything is stored
-      const chk = tg.checkInitData(String(body.initData ?? ''), tgToken(), { now: t })
-      if (!chk.ok) throw new Fail(tgToken() ? 400 : 409, tgToken() ? 'bad_init_data' : 'tg_not_connected', chk.why)
-      const linked = await asFail(() => tg.link(db, t, me, chk.user))
-      // their own chat, once: "This chat is linked" with the tutorial. Telegram refuses it when they never pressed Start.
-      tgbot.welcome(db, t, botCall(), me, BASE).catch((e) => console.error('[team] telegram welcome', e.message))
-      return json(res, 200, linked)
+      if (!limited(req, 3, 'tg-old-link', me.id, 3_600_000)) core.audit(db, t, me.id, 'tg.link_failed', me.id, { why: 'old_page' })
+      throw new Fail(410, 'link_in_bot', 'Link Telegram from the bot: open @GullyLabsBot and press Start.')
     }
     if (p === '/api/learn') return json(res, 200, learn.seen(db, t, me, body))
     if (p === '/api/tg/group/join') {

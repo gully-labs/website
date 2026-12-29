@@ -274,15 +274,6 @@ test('Close in a private chat: the card goes; when Telegram refuses, its buttons
   assert.equal(one(w.db, 'select assignee_id a from tasks where id = ?', t.id).a, w.amb.id)
 })
 
-test('right after linking: the tasks, with the tutorial offered once', async () => {
-  const w = world()
-  await bot.welcome(w.db, T0, w.call, w.amb, BASE)
-  await bot.welcome(w.db, T0, w.call, w.amb, BASE)
-  assert.equal(w.calls.length, 1)
-  assert.match(w.calls[0].b.caption, /^<b>Linked<\/b>\n[\s\S]*tutorial/)
-  assert.deepEqual(w.calls[0].b.reply_markup.inline_keyboard.flat().map((x) => x.text), ['Tutorial', 'Skip', 'Close'])
-})
-
 /* ------------------------------------------------------ into the browser and back --- */
 
 test('a link into the browser: one account, one step, 15 minutes, used once, only its hash is kept', () => {

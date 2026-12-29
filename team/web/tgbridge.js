@@ -3,6 +3,8 @@
 const read = (k) => { try { return sessionStorage.getItem(k) || '' } catch { return '' } }
 export const keep = (k, v) => { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k) } catch { /* private window */ } }
 export const kept = read
+/** Telegram's own bridge is here. Start data in an address opened anywhere else is somebody else's or a copy. */
+export const bridged = () => !!(window.TelegramWebviewProxy?.postEvent || window.external?.notify)
 export const inTelegram = () => !!read('tg-init')
 export function tgPost(type, data = {}) {
   try {

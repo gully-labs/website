@@ -97,7 +97,7 @@ const WHY = {
   removed: 'That Oriden account is not on the team any more.',
   closed: 'That Oriden account is not on the team, and applications are closed right now.',
 }
-async function second() {
+async function second(note = '') {
   if (WHY[x.get('e')]) return draw('Nothing was linked', WHY[x.get('e')], '', `${x.get('e') === 'no_invite' ? back('Apply in the bot', 'pri', '?start=apply') : back()}<a class="linkbtn" href="/auth/start?next=/go&as=team">Sign in with another account</a>`)
   if (x.get('x') === 'linked') return done('X is connected', 'The bot has your next question.')
   const d = await api('/api/go')
@@ -108,10 +108,16 @@ async function second() {
   const member = d.account.kind === 'member'
   const name = esc(d.account.name || d.account.email || 'your Oriden account')
   draw(d.already ? 'Linked already' : `Link ${tg(d.telegram)} to ${name}?`, d.already ? 'This Telegram account is yours in the bot.' : member ? 'The bot then shows your tasks and pay in that chat.' : d.step === 'team' ? 'You are not on the team yet. You can apply in that chat.' : 'Your application then goes on in that chat.',
-    `<ul class="go-two"><li data-mark="telegram"><span><b>${tg(d.telegram)}</b><small>Telegram</small></span></li><li data-mark="gullyid"><span><b>${name}</b><small>${esc(d.account.email && d.account.name ? d.account.email : member ? 'On the team' : 'Oriden')}</small></span></li></ul>${d.replaces ? `<p class="msg info">${ic('info')}<span>This replaces ${d.replaces.includes(' ') ? esc(d.replaces) : `@${esc(d.replaces)}`}, linked now.</span></p>` : ''}`,
+    `${note ? `<p class="msg info">${ic('info')}<span>${esc(note)}</span></p>` : ''}<ul class="go-two"><li data-mark="telegram"><span><b>${tg(d.telegram)}</b><small>Telegram</small></span></li><li data-mark="gullyid"><span><b>${name}</b><small>${esc(d.account.email && d.account.name ? d.account.email : member ? 'On the team' : 'Oriden')}</small></span></li></ul>${d.replaces ? `<p class="msg info">${ic('info')}<span>This replaces ${d.replaces.includes(' ') ? esc(d.replaces) : `@${esc(d.replaces)}`}, linked now.</span></p>` : ''}`,
     `${button(d.already ? 'Back to Telegram' : 'Yes, link them', 'yes')}<p class="hint">Only say yes if that is your own Telegram account.</p>${again}`, {
       yes: async () => {
-        const { url } = await api('/api/go/confirm', {})
+        let url
+        try {
+          ;({ url } = await api('/api/go/confirm', { link: d.link }))
+        } catch (e) {
+          if (e.code !== 'link_changed') throw e
+          return second(e.message) // the names again, for the link this browser holds now
+        }
         draw('One tap left', 'Press Start in Telegram. That proves the chat is yours.', '', `<a class="btn pri" href="${esc(url)}" data-tg>Open Telegram${ic('arrow-right')}</a><p class="hint">Works for 10 minutes, once, and only in ${tg(d.telegram)}.</p>`)
         location.assign(url)
       },

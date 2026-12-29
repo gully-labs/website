@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { tempDir } from './_temp-dir.mjs'
-import { createPortals, cut, LINK_MS, PAUSE_MS, PICK, SENDING_MS, TEAM_SILENT_MS, TWICE_MS, WAITS_MS, Words } from '../server/public-chat/portal.mjs'
+import { createPortals, cut, LINK_MS, PAUSE_MS, PICK, SENDING_MS, TEAM_SILENT_MS, TWICE_MS, WAITS_MS, Words, YES_HOLDS_MS } from '../server/public-chat/portal.mjs'
 
 const [ADMIN, OTHER, ANA, BO, BOT] = [900, 901, 7001, 7002, 78]
 const [CH, GR, TEAM, OLD] = ['-1001111111', '-1002222222', '-1003333333', '-44444']
@@ -656,7 +656,7 @@ test('a group that becomes the team\'s later: shut within a minute without a vis
   assert.equal(h.named('declineChatJoinRequest').length, 1, 'a link already out opens nothing')
 })
 
-test('one wrong yes of the team portal: a minute later the door is open again; two wrong ones: an admin asks again and publishes', async () => {
+test('one wrong yes of the team portal: ten minutes later the door is open again; two wrong ones: an admin asks again and publishes', async () => {
   const h = await live()
   const url = await pass(h)
   h.tele.teamIs = GR
@@ -671,9 +671,13 @@ test('one wrong yes of the team portal: a minute later the door is open again; t
   h.pass(30_000)
   await h.portals.tick()
   assert.equal(h.disk().portals[h.id].open, true)
-  assert.deepEqual([h.disk().team, h.disk().maybe], [[], {}])
   await h.join(ANA, url)
-  assert.equal(h.named('approveChatJoinRequest').length, 1)
+  assert.equal(h.named('approveChatJoinRequest').length, 0, 'one no does not outweigh a yes of a minute ago')
+  h.pass(YES_HOLDS_MS)
+  await h.portals.tick()
+  assert.deepEqual([h.disk().team, h.disk().maybe], [[], {}])
+  await h.say(BO, `/start gp-${h.id}`)
+  assert.match(h.words(), /Three steps/)
 
   h.tele.teamIs = GR
   h.pass(61_000)
@@ -694,6 +698,52 @@ test('one wrong yes of the team portal: a minute later the door is open again; t
   await h.tap(ADMIN, 'gp:pub', h.w())
   assert.match(h.words(), /Your portal is live/)
   assert.deepEqual(h.disk().team, [])
+})
+
+test('yes and no by turns: nobody gets in, however long it goes on, and such a group cannot be published', async () => {
+  const h = await live()
+  h.pass(61_000)
+  for (let i = 0; i < 60; i++) {
+    h.tele.teamIs = i % 2 ? null : GR
+    await h.portals.tick()
+    await h.say(8000 + i, `/start gp-${h.id}`)
+    assert.match(h.words(), /closed right now/, `visitor ${i}`)
+    h.pass(30_000)
+  }
+  await h.say(ADMIN, '/newportal')
+  await h.tap(ADMIN, 'gp:ch', h.w())
+  await h.tap(ADMIN, `gp:c:${CH}`, h.w())
+  h.tele.teamIs = null
+  await h.tap(ADMIN, `gp:g:${GR}`, h.w())
+  assert.match(h.toast(), /no for now/)
+})
+
+test('records of the release before (a yes kept as a plain time) are read: a no works, a second yes shuts, broken rows are dropped', async () => {
+  const before = async (team) => {
+    const h = await live()
+    h.pass(61_000)
+    h.tele.teamIs = GR
+    await h.portals.tick()
+    const d = h.disk()
+    d.maybe = { [GR]: d.maybe[GR].row, '-1': null, '-2': 'x' }
+    fs.writeFileSync(h.file, JSON.stringify(d))
+    h.portals = h.make()
+    h.tele.teamIs = team
+    h.pass(30_000)
+    await h.portals.tick()
+    return h
+  }
+  const no = await before(null)
+  assert.equal(no.disk().portals[no.id].open, true)
+  assert.deepEqual(Object.keys(no.disk().maybe), [GR])
+  no.pass(YES_HOLDS_MS)
+  await no.portals.tick()
+  assert.deepEqual(no.disk().maybe, {})
+  await no.say(BO, `/start gp-${no.id}`)
+  assert.match(no.words(), /Three steps/)
+  const yes = await before(GR)
+  assert.equal(yes.disk().portals[yes.id].open, false)
+  assert.deepEqual(yes.disk().team, [GR])
 })
 
 test('the team portal is silent: the last no holds half an hour, then nobody gets in until it answers', async () => {

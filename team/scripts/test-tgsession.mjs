@@ -7,7 +7,8 @@ import path from 'node:path'
 import { test } from 'node:test'
 import * as c from '../server/core.mjs'
 import * as tg from '../server/telegram.mjs'
-import { MAX_AGE_S } from '../server/tgsession.mjs'
+import { MAX_AGE_S, needsOriden } from '../server/tgsession.mjs'
+import { createHash } from 'node:crypto'
 import { createApp } from '../server/app.mjs'
 import { all, one, openDb } from '../server/db.mjs'
 
@@ -109,13 +110,14 @@ test('daily work is open; money, wallets, people and settings want Oriden, for t
     const r = how === 'get' ? await s.get(p).then(async (x) => ({ status: x.status, body: await x.json().catch(() => null) })) : await s.post(p, body)
     assert.deepEqual([r.status, r.body?.code], [403, 'oriden_first'], `${how} ${p}`)
   }
-  for (const p of ['/api/wallet', '/api/wallet/challenge', '/api/tg/link']) await held(a, 'post', p)
-  for (const p of ['/api/people', `/api/people/${w.amb.id}`, '/api/people/2/fixed', '/api/applications', '/api/payplans', '/api/payrun', '/api/payouts/state', '/api/pay/assets', '/api/runs', '/api/runs/1/safe.json', '/api/accounting', '/api/accounting.csv', '/api/register', '/api/settings', '/api/settings/live', '/api/audit', '/api/claims/rounds']) await held(o, 'get', p)
+  for (const p of ['/api/wallet', '/api/wallet/challenge', '/api/me/xhandle', '/api/tg/link']) await held(a, 'post', p)
+  for (const p of ['/api/people', `/api/people/${w.amb.id}`, '/api/people/2/fixed', '/api/applications', '/api/payplans', '/api/payrun', '/api/payouts/state', '/api/pay/assets', '/api/runs', '/api/runs/1/safe.json', '/api/accounting', '/api/accounting.csv', '/api/register', '/api/settings', '/api/settings/live', '/api/audit', '/api/claims/rounds', '/api/refer', '/api/assignable', '/api/tg/group']) await held(o, 'get', p)
+  for (const p of ['/api/refer', '/api/tg/group']) assert.equal((await a.get(p)).status, 200, `${p}: their own`)
   // every write the portal has, but the daily ones
   const src = fs.readFileSync(new URL('../server/app.mjs', import.meta.url), 'utf8')
   const writes = new Set([...src.slice(src.indexOf("if (req.method !== 'POST') return json(res, 405")).matchAll(/'(\/api\/[a-z/-]+)'/g)].map((m) => m[1]))
   for (const m of src.matchAll(/^      '((?:tasks|routines|listings|people|runs)\/[a-z]+)': /gm)) writes.add(`/api/${m[1].replace('/', '/7/')}`)
-  const daily = new Set(['/api/tg/alerts', '/api/tg/unlink', '/api/tg/group/join', '/api/learn', '/api/practice', '/api/questions/ask', '/api/me/xhandle', '/api/me/onboarding', '/api/texts/start', '/api/tasks/7/tick', '/api/listings/7/claim'])
+  const daily = new Set(['/api/tg/alerts', '/api/tg/unlink', '/api/tg/group/join', '/api/learn', '/api/practice', '/api/questions/ask', '/api/me/onboarding', '/api/texts/start', '/api/tasks/7/tick', '/api/listings/7/claim'])
   assert.ok(writes.size > 45, `only ${writes.size} writes found`)
   for (const p of writes) if (!daily.has(p) && !p.endsWith('/')) await held(o, 'post', p)
   for (const p of daily) assert.notEqual((await a.post(p === '/api/tg/unlink' ? '/api/tg/alerts' : p, {})).body?.code, 'oriden_first', p)
@@ -131,7 +133,7 @@ test('daily work is open; money, wallets, people and settings want Oriden, for t
 test('the way in ends with the link: unlinked, or another Telegram linked, and the old one is out', () => world(async (w) => {
   const cookie = (await w.signIn(signed(4242))).cookie
   const strong = await w.strong(w.amb)
-  assert.equal((await strong.post('/api/tg/link', { initData: signed(777) })).status, 200)
+  tg.link(w.db, w.clock.t, w.amb, { id: '777', username: 'ada2' }) // as the bot does (golink.mjs)
   assert.equal((await fetch(`${w.base}/api/me`, { headers: { cookie } })).status, 401, 'the old Telegram is out')
   assert.equal((await w.signIn(signed(4242))).body.code, 'not_linked')
   const next = (await w.signIn(signed(777))).cookie
@@ -162,12 +164,58 @@ test('a page asked for while signed out opens after the sign-in; only pages of t
 test('the page: one main button in every state, no "Soon", and the server decides', () => {
   const js = fs.readFileSync(new URL('../web/tg.js', import.meta.url), 'utf8')
   assert.doesNotMatch(js, /\bSoon\b/)
-  for (const s of ['welcome', 'again', 'broken', 'ask']) {
+  for (const s of ['welcome', 'again', 'broken']) {
     const call = js.slice(js.indexOf(`show('${s}'`))
     assert.ok(js.includes(`show('${s}'`), s)
     assert.match(call.slice(0, call.indexOf('\n}') + 1 || 600), /action: /, s)
   }
-  // a Telegram account is linked by a press, never by opening the page: the link signs people in
-  assert.equal(js.split("'/api/tg/link'").length, 2)
-  assert.match(js, /b\.matches\('\[data-go\]'\)[\s\S]*else \{\s*await api\('\/api\/tg\/link'/)
+  assert.doesNotMatch(js, /tg\/link/, 'linking is the bot\'s')
 })
+
+/* Every address app.mjs and chat-http.mjs answer to a signed-in person, sorted by hand. A new one fails here until
+   somebody puts it on a list: open to a Telegram session (tgsession.mjs) or held back (below). */
+const HELD_READS = ['/api/applications', '/api/assignable', '/api/payplans', '/api/claims/rounds', '/api/runs', '/api/runs/7', '/api/runs/7/safe.json', '/api/runs/preview', '/api/accounting', '/api/accounting.csv', '/api/register', '/api/people', '/api/people/7', '/api/people/7/fixed', '/api/payrun', '/api/payrun/7', '/api/pay/assets', '/api/payouts/state', '/api/settings', '/api/settings/live', '/api/audit']
+const OPEN_READS = ['/api/me', '/api/me/pay', '/api/home', '/api/tasks', '/api/tasks/7', '/api/listings', '/api/listings/7/kit', '/api/texts', '/api/share', '/api/library', '/api/library/a', '/api/week', '/api/learn', '/api/routines', '/api/refer', '/api/points', '/api/questions', '/api/claims', '/api/tg', '/api/tg/group', '/api/qr', '/api/proof/7', '/api/seo', '/api/seo/report', '/api/announcements', '/api/chat', '/api/chat/stream', '/api/chat/changes', '/api/chat/choices', '/api/chat/rooms/7', '/api/chat/task/7', '/files/library/zips/a.zip', '/files/library/', '/kit/', '/sitemark/a']
+const HELD_CHAT = ['/api/announcements', '/api/announcements/7/delete']
+const OPEN_CHAT = ['/api/chat/here', '/api/chat/choices', '/api/chat/direct', '/api/chat/rooms/7/send', '/api/chat/rooms/7/read', '/api/chat/rooms/7/mute', '/api/chat/task/7/send', '/api/chat/messages/7/edit', '/api/chat/messages/7/delete', '/api/announcements/7/read']
+
+/** A route pattern of the source as one address: digits 7, a name "a", each choice of (x|y) on its own. */
+function addresses(re) {
+  let list = [re.replace(/^\^/, '').replace(/\$$/, '').replace(/\\([/.])/g, '$1').replace(/\(\[a-z0-9\.-\]\+\(\?:.*$/, 'a').replace(/\(\[a-z0-9-\]\+\)/g, 'a')]
+  list = list.flatMap((x) => (x.includes('(?:/(\\d+))?') ? [x.replace('(?:/(\\d+))?', ''), x.replace('(?:/(\\d+))?', '/7')] : [x]))
+  return list.map((x) => x.replace(/\(\\d\+\)|\\d\+/g, '7'))
+}
+test('every route of the portal is sorted: open to a Telegram session, or held back', () => {
+  const app = fs.readFileSync(new URL('../server/app.mjs', import.meta.url), 'utf8')
+  const chat = fs.readFileSync(new URL('../server/chat-http.mjs', import.meta.url), 'utf8')
+  const from = (s, a, z) => s.slice(s.indexOf(a), s.indexOf(z, s.indexOf(a)))
+  const paths = (src) => new Set([
+    ...[...src.matchAll(/'(\/(?:api|files|kit|sitemark)[a-z/.-]*)'(?::| \)| &&|\))/g)].map((m) => m[1]),
+    ...[...src.matchAll(/= \/(\^.*?)\/i?\.(?:exec|test)\(p\)/g)].flatMap((m) => addresses(m[1])),
+  ])
+  const reads = new Set([...paths(from(app, 'if (held()) return', "if (req.method !== 'POST') return json(res, 405")), ...paths(from(chat, 'function get(', 'function post('))])
+  reads.delete('/api/') // the plain 404 of the api
+  const known = new Set([...HELD_READS, ...OPEN_READS])
+  assert.ok(reads.size > 45, `only ${reads.size} reads found`)
+  assert.deepEqual([...reads].filter((x) => !known.has(x)).sort(), [], 'new address: put it on a list')
+  const sess = (role) => ({ via: 'telegram', member: { id: 1, role } })
+  for (const p of HELD_READS) for (const r of ['owner', 'lead', 'ambassador']) assert.equal(needsOriden(sess(r), 'GET', p), true, `${r} ${p}`)
+  for (const p of OPEN_READS) assert.equal(needsOriden(sess('ambassador'), 'GET', p === '/files/library/' ? '/files/library/a.png' : p), false, p)
+  const said = new Set([...from(chat, 'function post(', 'return { get, post').matchAll(/what === '([a-z/]+)'/g)].map((m) => `/api/${m[1].replace(/\/([a-z]+)$/, '/7/$1')}`))
+  for (const m of from(chat, 'function post(', 'return { get, post').matchAll(/p === '([^']+)'/g)) said.add(m[1])
+  assert.deepEqual([...said].filter((x) => !HELD_CHAT.includes(x) && !OPEN_CHAT.includes(x)), [], 'new chat write: put it on a list')
+  for (const p of HELD_CHAT) assert.equal(needsOriden(sess('owner'), 'POST', p), true, p)
+  for (const p of OPEN_CHAT) assert.equal(needsOriden(sess('ambassador'), 'POST', p), false, p)
+  // anything nobody has named is held, reads and writes
+  for (const how of ['GET', 'POST']) for (const p of ['/api/new', '/api/tasks/7/new', '/api/chat/new', '/api/me/new', '/files/other']) assert.equal(needsOriden(sess('ambassador'), how, p), true, `${how} ${p}`)
+})
+
+test('an older version put back finds no Telegram session, so it never gives one full rights', () => world(async (w) => {
+  const r = await w.signIn(signed(900))
+  const plain = createHash('sha256').update(r.cookie.split('=')[1]).digest('hex')
+  assert.equal(one(w.db, 'select 1 from sessions where id = ?', plain), undefined, 'how the version before looks a session up')
+  assert.equal(one(w.db, 'select via from sessions where id = ?', `tg:${plain}`).via, 'telegram')
+  const a = await w.as(r.cookie)
+  assert.equal((await fetch(`${w.base}/auth/signout`, { method: 'POST', headers: { cookie: r.cookie, 'x-csrf': a.me.csrf } })).status, 204)
+  assert.equal(one(w.db, "select 1 from sessions where via = 'telegram'"), undefined, 'signing out ends it')
+}))

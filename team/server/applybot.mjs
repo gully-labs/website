@@ -222,7 +222,7 @@ function screenOf(c) {
 function statusScreen(c) {
   const a = c.app
   if (a.status === 'submitted') return card('waiting', ['<b>Waiting for review</b>', `Sent ${day(a.submitted_at)}. The owner reads it and decides.`, 'The answer comes here.'], [[{ text: 'Write to us', callback_data: 'ct!' }], [close]])
-  if (a.status === 'approved') return card('approved', ['<b>You are on the team</b>', 'Your application was approved.', c.linkedElsewhere ? 'Your account is linked to another Telegram already.' : 'Next: open your tasks.'], c.linkedElsewhere ? [[close]] : [[b('Open my tasks', 'in')], [close]])
+  if (a.status === 'approved') return card('approved', ['<b>You are on the team</b>', 'Your application was approved.', c.linkedElsewhere ? 'Your account is linked to another Telegram already.' : c.unlinked ? 'This chat was unlinked. Sign in once to link it again.' : 'Next: open your tasks.'], c.linkedElsewhere ? [[close]] : c.unlinked ? [[{ text: 'Sign in', web_app: { url: c.link('team') } }], [close]] : [[b('Open my tasks', 'in')], [close]])
   const from = a.decided_at + RULES.reapplyDays * DAY
   return card('rejected', ['<b>Not this time</b>', a.reason ? `Reason: ${esc(a.reason)}` : 'Your application was not accepted.', c.now >= from ? 'You can apply again now.' : `You can apply again from ${day(from)}.`], [[c.now >= from ? b('Apply again', 'again') : { text: 'Write to us', callback_data: 'ct!' }], [close]])
 }
@@ -235,7 +235,7 @@ function context(db, now, user, opt) {
   const app = appOf(db, r)
   const m = app?.status === 'approved' && app.member_id ? one(db, 'select tg_user_id from members where id = ?', app.member_id) : null
   const step = (s) => make(db, now, user, s, opt.base, app?.id ?? null)
-  return { db, now, user, r, app, draft: draftOf(r), username: typeof user.username === 'string' && /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(user.username) ? user.username : null, open: getSettings(db).apply_open === 1, xOn: !!opt.xl?.configured, env: opt.env, base: opt.base, link: step, linkedElsewhere: !!m?.tg_user_id && String(m.tg_user_id) !== String(user.id), note: null }
+  return { db, now, user, r, app, draft: draftOf(r), username: typeof user.username === 'string' && /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(user.username) ? user.username : null, open: getSettings(db).apply_open === 1, xOn: !!opt.xl?.configured, env: opt.env, base: opt.base, link: step, unlinked: !!m && !m.tg_user_id && !!one(db, "select 1 from audit where action = 'tg.unlink' and target = ?", String(app.member_id)), linkedElsewhere: !!m?.tg_user_id && String(m.tg_user_id) !== String(user.id), note: null }
 }
 /** The screen as it stands, with nothing changed. */
 export function current(db, now, user, opt, note = null) {
@@ -277,7 +277,8 @@ export async function act(db, now, user, { action = '', value = '', text = null 
     if (action === 'in') {
       if (c.app?.status !== 'approved' || !c.app.member_id) return out()
       const m = one(db, "select * from members where id = ? and status = 'active' and sub = ?", c.app.member_id, c.app.sub)
-      if (!m || c.linkedElsewhere) return out()
+      // once unlinked, only a fresh sign-in links again (golink.mjs): an old chat never lets itself back in
+      if (!m || c.linkedElsewhere || c.unlinked) return out()
       opt.link(db, now, m, { id: String(id), username: c.username })
       return { view: null, toast: 'Linked.', linked: true }
     }

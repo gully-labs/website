@@ -409,6 +409,7 @@ async function comeBack(db, now, call, w, code, opt) {
   const sorry = (line) => show(db, call, w.chat, { text: `<b>Nothing was linked</b>\n${line}`, keyboard: [[b('I am on the team', 'link')], [b('Join the team', 'join')], [close]] })
   if (!f.ok) {
     if (f.why === 'other') audit(db, now, null, 'tg.go_other', null, { step: f.row.step })
+    else if (f.row) audit(db, now, null, 'tg.link_failed', null, { why: 'used_or_old', step: f.row.step })
     return sorry(f.why === 'other' ? 'That link was made for another Telegram account. Start again from your own chat.' : 'That link was used or is too old. Start again, it takes a minute.')
   }
   const [kind, id] = String(f.row.subject).split(':')
@@ -423,6 +424,7 @@ async function comeBack(db, now, call, w, code, opt) {
     opt.link(db, now, m, { id: String(w.user.id), username: typeof w.user.username === 'string' ? w.user.username.slice(0, 64) : null })
   } catch (e) {
     if (!(e instanceof Fail)) if (!e.status) throw e
+    audit(db, now, m.id, 'tg.link_failed', m.id, { why: e.code ?? 'refused' })
     return sorry(esc(e.message))
   }
   return show(db, call, w.chat, screen(db, now, one(db, 'select * from members where id = ?', m.id), 'tasks', { base: opt.base, done: 'linked' }))
@@ -509,14 +511,4 @@ export async function tellDecisions(db, now, call, opt) {
     else apply.notTold(db, now, a.tg_user_id, a.tries + 1)
   }
   return n
-}
-
-/** Offered once, right after somebody links: the tutorial. */
-export async function welcome(db, now, call, member, base) {
-  const key = `tg-hello:${member.id}`
-  if (one(db, 'select 1 from alert_cursors where key = ?', key)) return null
-  run(db, 'insert into alert_cursors (key, value) values (?, ?)', key, String(now))
-  const me = one(db, 'select * from members where id = ?', member.id)
-  const v = screen(db, now, me, 'tasks', { base, done: 'linked' })
-  return show(db, call, Number(me.tg_user_id), { ...v, text: `${v.text}\nNew here? The tutorial is 4 short cards.`, keyboard: [[b('Tutorial', 'tut:1'), b('Skip', 'home')], [close]] })
 }

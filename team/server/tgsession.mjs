@@ -35,18 +35,29 @@ export function signIn(db, now, raw, botToken, current = null) {
   return { ok: true, kept: false, token: s.token, member: m }
 }
 
-const READ_NO = /^\/api\/(?:people|applications|payplans|payrun|payouts|pay\/assets|runs|accounting|register|settings|audit|claims\/rounds)(?:[/.]|$)/
-const WRITE_OK = [
+/** What a Telegram session may ask for. Everything else is held back; test-tgsession.mjs fails on a route of the portal
+ *  that is neither here nor on its list of held ones, so somebody has to decide about each new one. */
+export const READ_OK = Object.freeze([
+  /^\/api\/(?:me|me\/pay|home|tasks|listings|texts|share|library|week|learn|routines|points|questions|claims|tg|qr|seo|seo\/report|announcements)$/,
+  /^\/api\/(?:tasks|proof)\/\d+$/,
+  /^\/api\/library\/[a-z0-9-]+$/,
+  /^\/api\/listings\/\d+\/kit$/,
+  /^\/api\/chat(?:\/(?:stream|changes|choices|rooms\/\d+|task\/\d+))?$/,
+  /^\/(?:files\/library|kit|sitemark)\//,
+])
+/** Their own page only: the owner's answer on the same address is team admin. */
+const READ_OWN = /^\/api\/(?:refer|tg\/group)$/
+export const WRITE_OK = Object.freeze([
   /^\/api\/tasks\/\d+\/(?:proof|tick)$/,
   /^\/api\/listings\/\d+\/(?:claim|url|check)$/,
-  /^\/api\/chat\//,
+  /^\/api\/chat\/(?:here|choices|direct|(?:rooms|task)\/\d+\/send|messages\/\d+\/(?:edit|delete)|rooms\/\d+\/(?:read|mute))$/,
   /^\/api\/announcements\/\d+\/read$/,
-  /^\/api\/(?:learn|practice|texts\/start|me\/onboarding|me\/xhandle|questions\/ask|tg\/alerts|tg\/unlink|tg\/group\/join)$/,
-]
+  /^\/api\/(?:learn|practice|texts\/start|me\/onboarding|questions\/ask|tg\/alerts|tg\/unlink|tg\/group\/join)$/,
+])
 /** Does this request need the stronger sign-in? Always false for a session made with Oriden. */
 export function needsOriden(sess, method, p, body = null) {
   if (sess.via !== VIA) return false
-  if (method === 'GET' || method === 'HEAD') return READ_NO.test(p)
+  if (method === 'GET' || method === 'HEAD') return !(READ_OK.some((r) => r.test(p)) || (READ_OWN.test(p) && sess.member.role !== 'owner'))
   // taking a task for yourself is daily work; giving one to somebody is a lead's step
   if (/^\/api\/tasks\/\d+\/assign$/.test(p)) return Number(body?.assigneeId) !== sess.member.id
   return !WRITE_OK.some((r) => r.test(p))

@@ -27,12 +27,6 @@
 .tg-alt a { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; font-size: 14px; color: var(--accent-ink); }
 .tg-note { text-align: center; color: var(--ink-3); font-size: var(--f13); line-height: 18px; }
 .tg-err { color: var(--bad); font-size: 14px; line-height: 20px; text-align: center; }
-.tg-two { list-style: none; margin: 0; padding: 0; border-block: 1px solid var(--line); }
-.tg-two li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--s3); align-items: center; padding: var(--s3) 0; }
-.tg-two li + li { border-top: 1px solid var(--line); }
-.tg-two img { width: 32px; height: 32px; }
-.tg-two small { display: block; color: var(--ink-3); font-size: var(--f13); }
-.tg-two b { display: block; overflow-wrap: anywhere; }
 /* the wait is a line that runs, not a spinner; it stands still with reduced motion */
 .tg-run { display: block; height: 3px; margin-top: var(--s5); border-radius: var(--r-pill); background: var(--line-2); overflow: hidden; }
 .tg-run::after { content: ''; display: block; width: 32%; height: 100%; border-radius: inherit; background: var(--accent); }

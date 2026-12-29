@@ -218,10 +218,13 @@ export function callName(name, telegramFirst = null) {
 /* --------------------------------------------------------------- sessions --- */
 
 /** `via`: how they signed in, 'oriden' or 'telegram' (tgsession.mjs: fewer rights). */
+/** Where a session is kept. One made by Telegram has its own prefix: code from before 2026-12-29 looks under the plain
+ *  hash, finds nothing and asks for a sign-in, so putting an older version back never turns it into a full session. */
+const sid = (token, via) => (via === 'telegram' ? `tg:${sha(token)}` : sha(token))
 export function createSession(db, now, memberId, via = 'oriden') {
   const token = crypto.randomBytes(32).toString('base64url')
   const csrf = crypto.randomBytes(24).toString('base64url')
-  run(db, 'insert into sessions (id, member_id, csrf, created, seen, via) values (?,?,?,?,?,?)', sha(token), memberId, csrf, now, now, via)
+  run(db, 'insert into sessions (id, member_id, csrf, created, seen, via) values (?,?,?,?,?,?)', sid(token, via), memberId, csrf, now, now, via)
   audit(db, now, memberId, 'session.start', memberId)
   return { token, csrf }
 }
@@ -232,9 +235,9 @@ export const sessionOver = (now, s) => now - s.created > SESSION_MS || now - s.s
 /** touch: false for what a page asks by itself: a page nobody is using must not keep its own session alive. */
 export function sessionMember(db, now, token, { touch = true } = {}) {
   if (typeof token !== 'string' || token.length < 20 || token.length > 100) return null
-  const id = sha(token)
-  const s = one(db, 'select * from sessions where id = ?', id)
+  const s = one(db, 'select * from sessions where id in (?, ?)', sid(token), sid(token, 'telegram'))
   if (!s) return null
+  const id = s.id
   if (sessionOver(now, s)) {
     run(db, 'delete from sessions where id = ?', id)
     return null
@@ -245,10 +248,10 @@ export function sessionMember(db, now, token, { touch = true } = {}) {
     return null
   }
   if (touch && now - s.seen > 60_000) run(db, 'update sessions set seen = ? where id = ?', now, id)
-  return { member: m, csrf: s.csrf, via: s.via }
+  return { id, member: m, csrf: s.csrf, via: s.via }
 }
 export function endSession(db, token) {
-  if (typeof token === 'string') run(db, 'delete from sessions where id = ?', sha(token))
+  if (typeof token === 'string') run(db, 'delete from sessions where id in (?, ?)', sid(token), sid(token, 'telegram'))
 }
 
 /* ------------------------------------------------------------------ tasks --- */

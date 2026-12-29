@@ -107,7 +107,38 @@ test('bot token: write-only file wins over env, format checked, never sent back'
   assert.equal(tg.saveBotToken(dir, '', {}), false)
 })
 
-test('HTTP: /tg is public and framed by nobody; linking needs a session, the CSRF token and signed initData', async () => {
+/** Runs the real web/tg.js against the test server, with just enough of a page around it. -> what it asked and drew */
+async function openTgPage(address, cookie) {
+  const web = (f) => fs.readFileSync(new URL(`../web/${f}`, import.meta.url), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '')
+  const src = `${web('tgbridge.js')}\n${web('tg.js')}`
+  const at = new URL(address)
+  const store = new Map()
+  const root = { innerHTML: '<p>', dataset: {}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] }
+  const asked = []
+  let busy = 0
+  const fetchHere = async (p, o = {}) => {
+    asked.push(`${o.method ?? 'GET'} ${p}`)
+    busy++
+    try {
+      return await fetch(new URL(p, at), { ...o, headers: { ...o.headers, cookie } })
+    } finally {
+      setTimeout(() => busy--, 50)
+    }
+  }
+  const win = { external: {}, addEventListener() {} }
+  win.parent = win
+  const scope = {
+    ICONS: { 'circle-help': [] }, createElement: () => ({ setAttribute() {}, outerHTML: '' }), signInIcon: () => '', header() {}, MutationObserver: class { observe() {} }, getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    document: { getElementById: () => root, addEventListener() {}, documentElement: { dataset: {} } }, window: win, location: { hash: at.hash, search: at.search, pathname: at.pathname, origin: at.origin, replace() {} },
+    history: { replaceState() {} }, sessionStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) }, fetch: fetchHere,
+  }
+  new Function(...Object.keys(scope), src)(...Object.values(scope))
+  do await new Promise((ok) => setTimeout(ok, 30))
+  while (busy)
+  return { asked, html: root.innerHTML }
+}
+
+test('HTTP: /tg is public and framed by nobody; nothing is linked from here, also not for a tab from before', async () => {
   const w = world()
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tgapp-'))
   const app = createApp({ TEAM_BASE_URL: 'http://x', TEAM_OWNER_SUB: 'owner-sub', TEAM_HASH_SALT: 's', DATA_DIR: dir, TEAM_TG_BOT_TOKEN: TOKEN }, { db: w.db, now: () => T0 + 60_000, fetchImpl: async () => ({ ok: false, status: 500, json: async () => ({}) }) })
@@ -126,12 +157,17 @@ test('HTTP: /tg is public and framed by nobody; linking needs a session, the CSR
       return { status: r.status, body: await r.json() }
     }
     assert.deepEqual((await call('/api/tg')).body.bot, true)
-    assert.equal((await call('/api/tg/link', { initData: signed({ id: 777, username: 'amb_tg' }) }, 'wrong')).status, 403, 'CSRF')
-    assert.equal((await call('/api/tg/link', { initData: signed({ id: 777, username: 'amb_tg' }).replace('777', '778') })).status, 400)
-    const ok = await call('/api/tg/link', { initData: signed({ id: 777, username: 'amb_tg' }) })
-    assert.equal(ok.status, 200, JSON.stringify(ok.body))
-    assert.deepEqual([ok.body.linked, ok.body.username], [true, 'amb_tg'])
-    assert.equal(one(w.db, 'select tg_user_id from members where id = ?', w.amb.id).tg_user_id, '777')
+    const start = signed({ id: 777, username: 'amb_tg' })
+    assert.equal((await call('/api/tg/link', { initData: start }, 'wrong')).status, 403, 'CSRF')
+    const old = await call('/api/tg/link', { initData: start })
+    assert.deepEqual([old.status, old.body.code], [410, 'link_in_bot'])
+    assert.match(old.body.message, /open @GullyLabsBot and press Start/)
+    // the page itself, with somebody's signed start data in the address, opened where a member is signed in
+    const seen = await openTgPage(`${base}/tg#tgWebAppData=${encodeURIComponent(start)}`, `__Host-team=${s.token}`)
+    assert.deepEqual(seen.asked, ['GET /api/me', 'GET /api/tg'], 'the page only reads')
+    assert.match(seen.html, /Not linked yet\. Open the bot and press Start/)
+    assert.equal(one(w.db, 'select tg_user_id from members where id = ?', w.amb.id).tg_user_id, null)
+    assert.equal(Number(one(w.db, "select count(*) n from audit where action = 'tg.link'").n), 0)
     assert.equal((await call('/api/tg/alerts', { on: false })).body.alerts, false)
     assert.equal((await call('/api/settings/tg-key', { key: TOKEN })).status, 403, 'only the owner sets the token')
     assert.equal((await app.alerts()).connected, true)

@@ -1,15 +1,14 @@
 // The team portal as a Telegram Mini App (opened from @GullyLabsBot). Telegram passes its signed start data in the URL
 // hash (#tgWebAppData=...). It goes to the server, which checks it (server/tgsession.mjs):
 //   linked to somebody on the team   signed in at once, straight to the page the button was about, or Today
-//   not linked, nobody signed in     what the person gets, and one button: link the account in their own browser, where
-//                                    the passkey works (server/golink.mjs)
-//   not linked, signed in here       asks once if this Telegram account is theirs, then links it
+//   not linked                       what the person gets, and one button: link the account in their own browser, where
+//                                    the passkey works (server/golink.mjs). This page never links an account by itself
 //   old or used before               says so, and closes the page so the bot can open a fresh one
-// In a plain browser the page is the alerts page of a signed-in member, or the way to sign in.
+// In a plain browser start data in the address is ignored: the page is the alerts page of a signed-in member, or the way to sign in.
 import { ICONS, createElement } from '/vendor/lucide.js'
 import { signInIcon } from '/vendor/signin-icons/signin-icons.js'
 import { header } from '/pub.js'
-import { inTelegram, keep, kept, openOut, tgPost } from '/tgbridge.js'
+import { bridged, inTelegram, keep, kept, openOut, tgPost } from '/tgbridge.js'
 
 ICONS.unlink ??= [['path', { d: 'm18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71' }], ['path', { d: 'm5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71' }], ['line', { x1: '8', x2: '8', y1: '2', y2: '5' }], ['line', { x1: '2', x2: '5', y1: '8', y2: '8' }], ['line', { x1: '16', x2: '16', y1: '19', y2: '22' }], ['line', { x1: '19', x2: '22', y1: '16', y2: '16' }]]
 ICONS['panel-top'] ??= [['rect', { width: '18', height: '18', x: '3', y: '3', rx: '2' }], ['path', { d: 'M3 9h18' }]]
@@ -30,19 +29,9 @@ const page = (x) => (/^\/(?!(?:tg|go|auth|api|apply|signin|r)(?:\/|$))[a-z]+(?:\
 const to = page(new URLSearchParams(location.search).get('to'))
 if (to) keep('tg-to', to)
 const data = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')
-if (data) keep('tg-init', data)
+if (data && bridged()) keep('tg-init', data)
 if (location.hash) history.replaceState(null, '', location.pathname)
-const initData = kept('tg-init') || data || ''
-/** Only to show which Telegram account this is. The server reads it from the checked data itself. */
-const tgUser = (() => {
-  try {
-    return JSON.parse(new URLSearchParams(initData).get('user')) || {}
-  } catch {
-    return {}
-  }
-})()
-const tgName = tgUser.username ? `@${tgUser.username}` : [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'this Telegram account'
-
+const initData = kept('tg-init') || (bridged() && data) || ''
 header()
 const frame = () => {
   const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
@@ -88,7 +77,7 @@ const GET = [
   ['bell', 'Answers and alerts', 'Approved, sent back, new messages'],
   ['wallet', 'Your pay', 'You are told when it reaches your wallet'],
 ]
-function welcome() {
+function welcome(me = null) {
   const inTg = inTelegram() || !!initData
   show('welcome', {
     title: inTg ? 'Your work, in this chat' : 'The team portal',
@@ -96,7 +85,7 @@ function welcome() {
     middle: `<ul class="tg-get">${GET.map(([i, t, s]) => `<li><span class="ic">${ic(i)}</span><span><b>${t}</b><span>${s}</span></span></li>`).join('')}</ul><section class="tg-jobs" data-jobs hidden></section>`,
     action: inTg ? main('data-go', 'link', 'Link my account') : '<div data-signin-options><a class="sso" href="/auth/start?next=/tg" data-signin-option="gullyid"><span>Continue with Oriden</span></a></div>',
     note: inTg ? 'Opens your own browser, where your passkey works.' : '',
-    alt: inTg ? `<a href="/auth/start?next=/tg">${ic('log-in')}Sign in here</a><a href="${APPLY}">${ic('user')}Apply to join</a>` : `<a href="${APPLY}">${ic('user')}Apply to join</a>`,
+    alt: inTg ? me ? `<a href="/" data-skip>${ic('arrow-right')}Not now</a>` : `<a href="/auth/start?next=/tg">${ic('log-in')}Sign in here</a><a href="${APPLY}">${ic('user')}Apply to join</a>` : `<a href="${APPLY}">${ic('user')}Apply to join</a>`,
   })
   jobs()
 }
@@ -112,18 +101,6 @@ async function jobs() {
 const where = () => `<div class="tg-how"><p>Then press this under the chat:</p><div class="tg-bar"><b>${ic('panel-top')}Team portal</b><span>Message</span></div></div>`
 const again = (message) => show('again', { title: 'Open it once more', lead: esc(message), middle: where(), action: main('data-close', 'x', 'Close this page'), alt: `<a href="/auth/start?next=/tg">${ic('log-in')}Sign in with Oriden</a>` })
 const broken = (message) => show('broken', { title: 'That did not work', lead: esc(message), action: main('data-again', 'refresh-cw', 'Try again'), alt: `<a href="mailto:team@gullylabs.xyz">${ic('mail')}Write to us</a>` })
-/** Signed in with Oriden here, but this Telegram account is nobody's yet: one question, one button. */
-function ask(me, t) {
-  const other = t.linked ? `Now linked: ${t.username ? `@${esc(t.username)}` : 'another Telegram account'}. This one takes its place.` : 'After this, Telegram signs you in here. Alerts come to this chat.'
-  show('ask', {
-    title: 'Is this your Telegram?',
-    lead: other,
-    middle: `<ul class="tg-two"><li><img src="/vendor/signin-icons/telegram.svg" alt="Telegram"><span><b>${esc(tgName)}</b><small>Telegram</small></span></li><li><span><img class="on-dark" src="/brand/marks/labs-mark-reversed.svg" alt="Gully Labs"><img class="on-light" src="/brand/marks/labs-mark-color.svg" alt="Gully Labs"></span><span><b>${esc(me.member.name || me.member.email)}</b><small>Team account</small></span></li></ul>`,
-    action: main('data-link', 'link', 'Yes, link it'),
-    alt: `<a href="/" data-skip>${ic('arrow-right')}Not now</a>`,
-  })
-}
-
 const KINDS = [
   ['circle-check', 'Task approved', 'With the points it earned'],
   ['coins', 'Points', 'Verified sign-ups and listings'],
@@ -142,7 +119,7 @@ async function alertsPage(me) {
     : t.linked
       ? `<div class="item"><span class="ic ok">${ic('check')}</span><span><span class="t">Linked${t.username ? ` to @${esc(t.username)}` : ''}</span><span class="s">Since ${fmtTime(t.linkedAt)}</span></span>
          <label class="switch"><input type="checkbox" data-alerts ${t.alerts ? 'checked' : ''}><span>Alerts</span></label></div>`
-      : `<p class="note warn">${ic('send')}<span>Open this page in the Telegram app to link it: <a href="${esc(t.appLink)}">${esc(t.appLink.replace('https://', ''))}</a></span></p>`
+      : `<p class="note warn">${ic('send')}<span>Not linked yet. Open the bot and press Start: <a href="${esc(t.appLink)}">${esc(t.appLink.replace('https://', ''))}</a></span></p>`
   root.dataset.state = 'alerts'
   root.innerHTML = `<div class="tg-page"><div><h1>Telegram</h1><p class="tg-lead">Signed in as ${esc(me.member.name || me.member.email)}. <a href="/">Open the portal</a></p></div>
     <section class="card"><h2>${ic('bell')}Alerts from @${esc(t.botName)}</h2>${status}
@@ -177,8 +154,7 @@ async function start() {
       if (e.code === 'bad_init_data') return again('Telegram could not confirm who you are. Close this page and open it again from the bot.')
       if (e.code !== 'not_linked') throw e
     }
-    const me = await whoIsHere()
-    return me ? ask(me, await api('/api/tg')) : welcome()
+    welcome(await whoIsHere())
   } catch (e) {
     broken(e.message)
   }
@@ -199,19 +175,12 @@ root.addEventListener('click', async (e) => {
   if (at('[data-again]')) return location.reload()
   if (at('[data-close]')) return void (tgPost('web_app_close') || err('Close this page with the X at the top.'))
   if (at('[data-skip]')) return e.preventDefault(), onward()
-  const b = at('[data-go], [data-link]')
+  const b = at('[data-go]')
   if (b) {
     b.disabled = true
     try {
-      if (b.matches('[data-go]')) {
-        openOut((await api('/api/go/new', { initData })).url)
-        setTimeout(() => tgPost('web_app_close'), 600)
-      } else {
-        await api('/api/tg/link', { initData })
-        // Telegram asks the person here whether the bot may write to them; without it no alert can arrive
-        tgPost('web_app_request_write_access')
-        return onward()
-      }
+      openOut((await api('/api/go/new', { initData })).url)
+      setTimeout(() => tgPost('web_app_close'), 600)
     } catch (x) {
       err(x.message)
     }

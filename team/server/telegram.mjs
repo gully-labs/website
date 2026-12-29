@@ -4,9 +4,8 @@
 //   sign-in   a member who linked their Telegram is signed in at once from Telegram's signed start data, for their daily
 //             work only (owner 2026-12-29; tgsession.mjs). It was "Soon" because sign-in was left to a bot of Oriden's
 //             that does not exist; the link below, made after an Oriden sign-in, already says who the person is.
-//   link      a signed-in member opens the Mini App; its initData is checked on the server (HMAC-SHA256 with the bot
-//             token, as Telegram documents for Web Apps, and no older than 24 h) and only then is their Telegram user id
-//             stored on their member row. Nothing from the browser is trusted without that check.
+//   link      only through the bot (golink.mjs): the page names both accounts, the person says yes, and the code comes
+//             back from the same Telegram account. The Mini App's initData alone never links anybody.
 //   alerts    collected from the portal's own tables (cursor per kind, one row per member, kind and ref, so nothing is
 //             sent twice) into tg_outbox, then sent by the Bot API. No token = nothing is sent and Settings says
 //             "Not connected". A member can switch alerts off.
