@@ -147,7 +147,10 @@ fs.rmSync(STAGE, { recursive: true, force: true })
 for (const [from, to] of links) {
   const dst = path.join(STAGE, to)
   fs.mkdirSync(path.dirname(dst), { recursive: true })
-  fs.linkSync(from, dst)
+  try { fs.linkSync(from, dst) } catch (e) {
+    if (e.code !== 'EXDEV') throw e
+    fs.copyFileSync(from, dst) // the stage is on another drive: a copy instead of a link
+  }
 }
 fs.writeFileSync(path.join(STAGE, 'manifest.json'), JSON.stringify(manifest, null, 1))
 console.log(`staged in ${STAGE}`)

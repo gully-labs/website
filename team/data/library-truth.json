@@ -8,11 +8,13 @@
   { "re": "\\bpay[- ]per[- ]action\\b|\\bpaid offers?\\b|\\bofferwall\\b", "why": "Swoop pay per action is closed", "products": ["swoop", "gullylabs"] },
   { "re": "\\bkre8 offers\\b", "why": "kre8 Offers are closed", "products": [] },
   { "re": "\\bsolana\\b", "why": "Tendra on Solana is off", "products": ["tendra"] },
-  { "re": "\\b(limit orders?|repeat orders?|dca)\\b", "why": "limit and repeat orders are not open", "products": ["routerhouse", "gullycore"] }
+  { "re": "\\b(limit orders?|repeat orders?|dca)\\b", "why": "limit and repeat orders are not open", "products": ["routerhouse", "gullycore"] },
+  { "re": "\\b(watch|listen|go live|live session|new episode)\\b", "why": "kre8 opens with token launches and profiles only", "products": ["kre8"] }
  ],
  "never": [
-  { "re": "\\b(fastest|cheapest|best (price|rate)s?|lowest (price|fee)s?)\\b", "why": "a claim we never make" },
+  { "re": "\\b(fastest|cheapest|best[- ](price|rate|route)s?|lowest (price|fee)s?)\\b", "why": "a claim we never make" },
   { "re": "(?<!not )\\baudited\\b", "why": "an audit claim" },
+  { "re": "\\bcoming soon\\b", "why": "the Morion testnet is open", "products": ["morion"] },
   { "re": "\\btest swaps?\\b", "why": "wording we do not use" },
   { "re": "\\b(six|6) chains\\b", "why": "a chain count that is not true", "products": ["routerhouse"] },
   { "re": "\\bevery venue\\b(?! (we|it) routes?)", "why": "says every venue, not the ones we route", "products": ["routerhouse"] }
