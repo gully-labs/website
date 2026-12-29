@@ -106,8 +106,10 @@ document.addEventListener('click', (e) => {
 })
 
 /* --------------------------------------------------------------------- nav */
-// The app frame is the Gully Labs v2 shell (/gully-shell/shell.css). Side menu: Work, Team and Pay as plain rows, Admin
-// (owner and leads only, by role) as the kit's fold-out group. Help, terms and sign-out sit in the top bar.
+// The app frame is the Gully V3 (Blocks) shell (/gully-shell/shell.css). The menu is an icon rail that opens over the
+// page on hover and on keyboard focus: Work, Team and Pay as plain rows, Admin (owner and leads only, by role) as the
+// kit's fold-out group. Each row names itself (aria-label, title): its word is hidden while the rail is shut.
+// Help, terms and sign-out sit in the top bar.
 const NAV = [
   ['Work', [['home', '/', 'Today', 'house'], ['tasks', '/tasks', 'Tasks', 'circle-check'], ['listings', '/listings', 'Listings', 'globe'], ['posts', '/posts', 'Forum posts', 'message-circle'], ['share', '/share', 'Share kit', 'share-2'], ['seo', '/seo', 'SEO', 'search']]],
   ['Team', [['messages', '/messages', 'Messages', 'messages-square'], ['announcements', '/announcements', 'Announcements', 'megaphone'], ['group', '/group', 'Team group', 'send'], ['ask', '/ask', 'Questions', 'circle-help'], ['learn', '/learn', 'Learn', 'graduation-cap'], ['week', '/week', 'Weekly', 'chart-bar'], ['brand', '/brand', 'Brand library', 'package']]],
@@ -132,7 +134,7 @@ const navBadges = () => ({ messages: chat.counts().messages, announcements: chat
 const navLink = (n, badge, cls = '') => {
   const [, href, label, icon] = n
   const on = isOn(n)
-  return `<a href="${href}" ${href.startsWith('mailto:') ? '' : 'data-link'} class="${`${cls} ${on ? 'gls-on' : ''}`.trim()}" ${on ? 'aria-current="page"' : ''}>${gi(icon)}<span class="l">${label}</span>${badge ? `<span class="gls-cnt">${badge}</span>` : ''}</a>`
+  return `<a href="${href}" ${href.startsWith('mailto:') ? '' : 'data-link'} class="${`${cls} ${on ? 'gls-on' : ''}`.trim()}" ${on ? 'aria-current="page"' : ''} aria-label="${label}${badge ? `, ${badge}` : ''}" title="${label}">${gi(icon)}<span class="l">${label}</span>${badge ? `<span class="gls-cnt">${badge}</span>` : ''}</a>`
 }
 // Who is signed in: the Oriden display name, else the email, else a short id; never the role twice.
 const whoName = () => {
@@ -153,7 +155,7 @@ function sideNav(st) {
       if (!st.folded.has(g)) return items.map((it, k) => navLink(it, badges[it[0]], k ? '' : gap)).join('')
       const open = st.open === g
       const n = items.reduce((a, it) => a + (Number(badges[it[0]]) || 0), 0)
-      return `<button type="button" class="gls-g ${gap} ${!open && items.some(isOn) ? 'cur' : ''}" data-g="${g}" aria-expanded="${open}" aria-controls="sub-${g}">${gi(GROUP_ICON[g] ?? 'layers')}<span class="l">${g}</span>${n ? `<span class="gls-cnt">${n}</span>` : ''}${gi('chevron-right', 'gls-chev')}</button><div class="gls-sub" id="sub-${g}" ${open ? '' : 'inert'}><div>${items.map((it) => navLink(it, badges[it[0]])).join('')}</div></div>`
+      return `<button type="button" class="gls-g ${gap} ${!open && items.some(isOn) ? 'cur' : ''}" data-g="${g}" aria-expanded="${open}" aria-controls="sub-${g}" aria-label="${g}${n ? `, ${n}` : ''}" title="${g}">${gi(GROUP_ICON[g] ?? 'layers')}<span class="l">${g}</span>${n ? `<span class="gls-cnt">${n}</span>` : ''}${gi('chevron-right', 'gls-chev')}</button><div class="gls-sub" id="sub-${g}" ${open ? '' : 'inert'}><div>${items.map((it) => navLink(it, badges[it[0]])).join('')}</div></div>`
     })
     .join('')
 }
@@ -228,14 +230,13 @@ function frame(inner) {
   const onMe = isCurrent('/me')
   const crumb = onMe ? ['user', 'Me'] : cur ? [cur[3], cur[2]] : ['circle-help', 'Not here']
   return `<div class="gls-app">
-  <aside class="gls-side"><a class="gls-brand" href="/" data-link aria-label="Gully Labs team, Today"><img class="gls-logo-d" src="${KIT}/logotype-reversed.svg" alt="Gully Labs"><img class="gls-logo-l" src="${KIT}/logotype-color.svg" alt="Gully Labs"></a>
-    <div class="gls-surface">Team</div>
-    <button type="button" class="gls-search" data-palette>${gi('search', 'gls-s16')}<span>Search</span><kbd class="gls-kbd">Ctrl K</kbd></button>
+  <aside class="gls-side"><a class="gls-brand" href="/" data-link aria-label="Gully Labs team, Today"><img class="gls-logo-d" src="${KIT}/mark-reversed.svg" alt="Gully Labs" width="29" height="28"><img class="gls-logo-l" src="${KIT}/mark-color.svg" alt="Gully Labs" width="29" height="28"></a>
+    <button type="button" class="gls-search" data-palette aria-label="Search pages" title="Search pages">${gi('search')}<span>Search</span><kbd class="gls-kbd">Ctrl K</kbd></button>
     <nav class="gls-nav" aria-label="Main">${sideNav(sideStart())}</nav>
-    <div class="gls-side-foot"><div class="gls-tgl">${themeSeg(false)}</div><div class="gls-sys"><b><span class="gls-dot gls-live"></span>Signed in</b><span>Role <i>${role}</i></span></div></div>
+    <div class="gls-side-foot"><div class="gls-sys"><b><span class="gls-dot gls-live"></span>Signed in</b><span>Role <i>${role}</i></span></div><div class="gls-tgl">${themeSeg(false)}</div></div>
   </aside>
-  <div class="gls-main"><header class="gls-top${scrollY > 8 ? ' gls-stuck' : ''}"><a class="gls-brand-sm gls-phone-only" href="/" data-link aria-label="Gully Labs team, Today"><img class="gls-logo-d" src="${KIT}/mark-reversed.svg" alt="Gully Labs"><img class="gls-logo-l" src="${KIT}/mark-color.svg" alt="Gully Labs"></a>
-    <span class="gls-crumb gls-desk-only">${gi(crumb[0], 'gls-s16')}<b>${crumb[1]}</b></span><span class="gls-sp"></span>
+  <div class="gls-main"><header class="gls-top${scrollY > 8 ? ' gls-stuck' : ''}"><a class="gls-brand-sm gls-phone-only" href="/" data-link aria-label="Gully Labs team, Today"><img class="gls-logo-d" src="${KIT}/mark-reversed.svg" alt="Gully Labs"><img class="gls-logo-l" src="${KIT}/mark-color.svg" alt="Gully Labs"><b>Team</b></a>
+    <span class="gls-crumb gls-desk-only"><b class="gls-tool">Team</b>${gi('chevron-right', 'gls-s16')}<span>${crumb[1]}</span></span><span class="gls-sp"></span>
     ${chat.topLink()}
     <button type="button" class="gls-btn gls-ghost gls-icon gls-phone-only" data-palette aria-label="Search pages">${gi('search')}</button>
     <a class="gls-btn gls-ghost gls-icon gls-desk-only" href="/terms" data-link aria-label="Ambassador terms" title="Ambassador terms">${gi('book-open')}</a>
@@ -312,6 +313,45 @@ const head = (title, intro, actions = '') => {
   return `<div class="gls-page-h"><h1>${icon}${title}</h1>${actions ? `<span class="gls-sp"></span><div class="row">${actions}</div>` : ''}${intro ? `<p>${intro}</p>` : ''}</div>`
 }
 const tabs = (list) => `<nav class="gls-vtabs" aria-label="Sections">${list.map(([href, label, icon]) => `<a href="${href}" data-link ${location.pathname === href ? 'class="gls-on" aria-current="page"' : ''}>${gi(icon)}${label}</a>`).join('')}</nav>`
+// Table row height: Blocks (56 px) or Tight (44 px). One switch above the first long table of a page; the choice is
+// remembered for every table (team-density).
+const DENS_MIN = 6
+const densNow = () => { try { return localStorage.getItem('team-density') === 'tight' ? 'tight' : 'blocks' } catch { return 'blocks' } }
+const densSet = (d) => {
+  document.documentElement.dataset.density = d
+  for (const b of $$('[data-dens]')) b.setAttribute('aria-pressed', String(b.dataset.dens === d))
+}
+function densMount() {
+  const d = densNow()
+  document.documentElement.dataset.density = d
+  const t = $$('main .scroll > table').find((x) => x.tBodies[0]?.rows.length >= DENS_MIN)
+  if (!t || $('main .dens-row')) return
+  t.parentElement.insertAdjacentHTML('beforebegin', `<div class="dens-row"><div class="gls-seg gls-dens" role="group" aria-label="Row height"><button type="button" data-dens="blocks" aria-pressed="${d === 'blocks'}">${gi('layout-dashboard')}Blocks</button><button type="button" data-dens="tight" aria-pressed="${d === 'tight'}">${gi('menu')}Tight</button></div></div>`)
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-dens]')
+  if (!b) return
+  try { localStorage.setItem('team-density', b.dataset.dens) } catch { /* private mode */ }
+  densSet(b.dataset.dens)
+})
+// A main screen fits one phone view (owner 2026-12-27): its parts sit in panels behind one pill bar, between the fixed top
+// and the fixed tabs; only a list moves, inside its own panel. From 768 px every panel shows at once (the bar is gone).
+// `list`: [key, label, icon, html]. The open panel is remembered per screen for the visit.
+const panelNow = (id, list) => { let k = null; try { k = sessionStorage.getItem(`team-pv:${id}`) } catch { /* private mode */ } return list.some((p) => p[0] === k) ? k : list[0][0] }
+const panels = (id, list, cls = '') => {
+  const on = panelNow(id, list)
+  return `<nav class="gls-vtabs pv-tabs" role="tablist" aria-label="Sections" data-pv-id="${id}">${list.map(([k, label, icon]) => `<a href="#pv-${k}" role="tab" id="pvt-${k}" data-pv-tab="${k}" aria-selected="${k === on}" aria-controls="pv-${k}" class="${k === on ? 'gls-on' : ''}">${gi(icon)}${label}</a>`).join('')}</nav>${list.map(([k, , , html]) => `<div class="pv pv-${id} ${cls} ${k === on ? 'on' : ''}" id="pv-${k}" data-pv="${k}" role="tabpanel" aria-labelledby="pvt-${k}">${html}</div>`).join('')}`
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-pv-tab]')
+  if (!t) return
+  e.preventDefault()
+  const bar = t.closest('.pv-tabs')
+  for (const a of $$('[data-pv-tab]', bar)) { const on = a === t; a.classList.toggle('gls-on', on); a.setAttribute('aria-selected', String(on)) }
+  for (const p of $$('.pv', bar.parentElement)) p.classList.toggle('on', p.dataset.pv === t.dataset.pvTab)
+  try { sessionStorage.setItem(`team-pv:${bar.dataset.pvId}`, t.dataset.pvTab) } catch { /* private mode */ }
+  redrawCharts()
+})
 // A titled part of a page (kit): a small heading row with its icon, then the panel.
 const part = (id, icon, title, right, body) => `<section class="gls-part" aria-labelledby="${id}"><div class="gls-part-h"><h2 id="${id}">${gi(icon)}${title}</h2><span class="gls-sp"></span>${right}</div>${body}</section>`
 const STATUS = {
@@ -846,29 +886,42 @@ async function pageHome() {
   const board = home.board.length
     ? `<ol class="board">${home.board.map((r, i) => `<li class="${r.me ? 'me' : ''}"><span class="rank mono">${i + 1}</span>${avatar(r.name, r.me)}<span class="nm">${esc(r.name)}${r.me ? ' <span class="muted">(you)</span>' : ''}<small>${ROLE[r.role]}</small></span><b class="mono">${r.n}</b></li>`).join('')}</ol>`
     : empty('No approved work this week yet.')
-  return `${head('Today', `${home.tasks.overdue ? `${home.tasks.overdue} overdue. ` : ''}Times are Pacific.`, state.areas.manage ? `<button class="btn" data-newtask>${ic('plus')}New task</button>` : '')}
-  ${chat.homeStrip(home.news)}
-  ${nextUp(todo[0], home)}
-  ${home.fixed ? `<div style="margin-bottom:12px">${payui.mineCard(home.fixed)}</div>` : ''}
-  ${groupStrip(tgg)}
-  ${dayCard(home)}
-  ${started(home.started)}
-  ${part('wk-p', 'chart-bar', 'This week', '', `<div class="grid g4 tiles">
-    ${tile('search', 'Open to take', home.day.openToday + home.day.openWeek + home.day.openLaunch, `${home.day.openToday} today, ${home.day.openWeek} this week${home.day.openLaunch ? `, ${home.day.openLaunch} for launch` : ''}`)}
+  // Blocks: one big figure and one action first (the lead block), the things to do as tiles to press, then the week.
+  // Every figure is this member's own, from /api/home.
+  const d = home.day
+  const left = d.total - d.done
+  const open = d.openToday + d.openWeek + d.openLaunch
+  const next = todo[0]
+  const lead = d.total ? (left ? [left, left === 1 ? 'task left today' : 'tasks left today'] : [d.done, d.done === 1 ? 'task sent in today' : 'tasks sent in today']) : [open, open === 1 ? 'task open to take' : 'tasks open to take']
+  const leadAct = next ? `<button type="button" class="gls-btn" data-task="${next.id}">${gi('arrow-right')}${next.status === 'rejected' ? 'Fix and send again' : 'Open my next task'}</button>` : `<a class="gls-btn" href="/tasks/open" data-link>${gi('circle-check')}${open ? 'Pick a task' : 'See open tasks'}</a>`
+  const dayName = new Intl.DateTimeFormat('en-US', { timeZone: LA, weekday: 'long', month: 'short', day: 'numeric' }).format(Date.now())
+  const leadBlock = `<section class="gls-head-block t-lead" aria-labelledby="lead-h" data-live><h2 id="lead-h">${gi('calendar', 'gls-s16')}${dayName}</h2><p>${home.tasks.overdue ? `${home.tasks.overdue} overdue. ` : ''}Times are Pacific.</p><div class="gls-lv" data-count="${lead[0]}" data-fmt="int">${lead[0].toLocaleString('en-US')}</div><div class="gls-ll">${lead[1]}</div>${leadAct}</section>`
+  const PRESS = [
+    state.areas.manage ? ['!new', 'plus', 'New task', 'Make one for the team'] : null,
+    state.areas.manage && home.toReview ? ['/tasks/review', 'eye', 'Review work', `${home.toReview} waiting`] : null,
+    ['/tasks/open', 'circle-check', 'Do a task', `${open} open`],
+    state.areas.share ? ['/share', 'share-2', 'Share a post', 'Ready posts and pictures'] : null,
+    state.areas.claims ? ['/claims', 'gift', 'Claim pay', 'Paid to your own wallet'] : null,
+    state.areas.messages ? ['/messages', 'message-circle', 'Ask the team', chat.counts().messages ? `${chat.counts().messages} unread` : 'Messages'] : null,
+    state.areas.listings ? ['/listings', 'globe', 'Take a listing', 'Always open'] : null,
+    state.areas.learn ? ['/learn', 'book-open', 'Learn', 'Short guides'] : null,
+  ].filter(Boolean).slice(0, state.areas.manage ? 5 : 4)
+  const press = `<nav class="gls-press-grid t-press" aria-label="Do">${PRESS.map(([href, icon, label, sub]) => (href === '!new' ? `<button type="button" class="gls-press t-new" data-newtask>${gi(icon)}<span>${label}<small>${sub}</small></span>${gi('arrow-up-right', 'gls-go')}</button>` : `<a class="gls-press" href="${href}" data-link>${gi(icon)}<span>${label}<small>${sub}</small></span>${gi('arrow-up-right', 'gls-go')}</a>`)).join('')}</nav>`
+  const week = `<div class="card t-chart">${chart('c-week', amb ? 'Your points this week' : 'Your tasks approved this week', home.week, { height: 132, emptyLine: amb ? 'No points this week yet. They count as work is approved.' : 'Nothing approved this week yet. It fills in as work is approved.' })}</div>`
+  const tiles = `<div class="grid g4 tiles t-figs">
+    ${tile('search', 'Open to take', open, `${d.openToday} today, ${d.openWeek} this week${d.openLaunch ? `, ${d.openLaunch} for launch` : ''}`)}
     ${tile('eye', 'In review', home.tasks.submitted, home.tasks.submitted ? 'Waiting for a reviewer' : 'Nothing sent for review')}
     ${tile('circle-alert', 'Overdue', home.tasks.overdue, home.tasks.overdue ? 'Finish or send these first' : 'Nothing is late')}
     ${tile(amb ? 'coins' : 'circle-check', amb ? 'Points this week' : 'Approved this week', weekTotal, amb ? `${home.balance?.total ?? 0} points in total` : weekTotal ? 'Last 7 days' : 'None in the last 7 days', home.week)}
-  </div>`)}
-  <div class="grid split today">
-    <div class="stack">
-      ${rest.length ? `<div class="card"><h2>${ic('circle-check')}Also on your list <a class="sp btn sm" href="/tasks" data-link>${ic('arrow-right')}All tasks</a></h2><div class="list">${rest.slice(0, 6).map(taskRow).join('')}</div></div>` : ''}
-      <div class="card feed"><h2>${ic('activity')}Latest</h2><div class="list" id="feed">${feedRows(home.events, true)}</div></div>
-    </div>
-    <div class="stack">
-      ${weekTotal ? `<div class="card">${chart('c-week', amb ? 'Your points this week' : 'Your tasks approved this week', home.week, { height: 132 })}</div>` : ''}
-      <div class="card"><h2>${ic('users')}Team this week</h2>${board}</div>
-    </div>
   </div>`
+  const news = chat.homeStrip(home.news)
+  return `${head('Today', '', state.areas.manage ? `<button class="btn" data-newtask>${ic('plus')}New task</button>` : '')}
+  ${panels('today', [
+    ['now', 'Now', 'house', `${news}${leadBlock}${press}${tiles.replace('tiles t-figs', 'tiles t-figs-now')}`],
+    ['day', 'My day', 'calendar', `${nextUp(next, home)}${home.fixed ? payui.mineCard(home.fixed) : ''}${dayCard(home)}${started(home.started)}`],
+    ['week', 'Week', 'chart-bar', `${tiles}${week}<div class="card t-board"><h2>${ic('users')}Team this week</h2>${board}</div>`],
+    ['latest', 'Latest', 'activity', `${groupStrip(tgg)}${rest.length ? `<div class="card t-rest"><h2>${ic('circle-check')}Also on your list <a class="sp btn sm" href="/tasks" data-link>${ic('arrow-right')}All tasks</a></h2><div class="list">${rest.slice(0, 6).map(taskRow).join('')}</div></div>` : ''}<div class="card feed t-feed"><h2>${ic('activity')}Latest</h2><div class="list" id="feed">${feedRows(home.events, true)}</div></div>`],
+  ], news ? 'has-news' : '')}`
 }
 /* ------------------------------------------------- the team's Telegram group --- */
 // Server: tggroup.mjs. A person links Telegram, asks for their own link (15 minutes, a join request), and the bot lets
@@ -2678,6 +2731,7 @@ async function render() {
   root.innerHTML = frame(inner)
   fitSide()
   countUp()
+  densMount()
   document.title = `${$('h1', root)?.textContent ?? 'Team'} | Gully Labs team`
   chat.mounted()
 }

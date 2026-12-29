@@ -1,11 +1,11 @@
-/* Gully Labs Design System v2: tokens. The ONLY file of the system that may hold raw colours, radii and font names
+/* Gully V3 ("Blocks"): tokens. The ONLY file of the system that may hold raw colours, radii and font names
    (tools/v2-system-check.mjs reads it as the allowed set and fails any surface that uses a value outside it).
-   Approved by the owner 2026-12-21 ("approved pixel perfect no design gaps no ai text or look"); source preview
-   gully-protocol design/gullylabs-v2-2026-12-21. Kit colours unchanged (Gully Labs kit: navy #0E1C38, blue #3754A0,
-   sky #6F8DDF, soft #C9D2E8).
-   Dark surfaces = "B · Ink" (owner 2026-12-21, "B · Ink go the entire stack"; preview gully-protocol
-   design/gullylabs-colours-2026-12-21, dcd5f360): near-black page, the blue comes only from the kit. Light theme, logo, owl
-   and the four kit colours did not change. No gradients, glow, glass or sparkle. Dark is the default; light is fully designed. */
+   Approved by the owner 2026-12-29 ("I pick Blocks design for gully V3"; preview S:\\gully-work\\shared-design-1229,
+   direction C): big figures, tiles you press, an icon rail. Lines to look, blocks to do.
+   Every COLOUR is the one of Design System v2, unchanged (Gully Labs kit: navy #0E1C38, blue #3754A0, sky #6F8DDF,
+   soft #C9D2E8; dark surfaces "B · Ink"). What V3 changes: radii (cards 20, rows 14, buttons are pills), the rail
+   (72 px, opens to 248), the type scale (16, 38, 72 and 104 px steps for figures) and two text colours for the kit-blue
+   block. No gradients, glow, glass or sparkle. Dark is the default; light is fully designed. */
 @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 
@@ -27,15 +27,17 @@
   --mark-ring: rgba(255, 255, 255, 0.10);
   --ill-navy: #1A2C55; --ill-blue: #3754A0; --ill-sky: #6F8DDF; /* kit blocks in illustrations, fixed per theme */
   --scrim: rgba(2, 3, 6, 0.66);
+  --on-kit: #FFFFFF; --on-kit-2: #C9D2E8; /* text on the kit-blue block, the same in both themes (7.2:1 and 4.8:1 on #3754A0) */
   --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
-  /* type scale: 12 13 15 18 22 30 40 56 (ratio ~1.25 from 15) */
+  /* type scale: 12 13 15 18 22 30 40 56 (ratio ~1.25 from 15); V3 adds 14 and 16 for controls and tiles, 38, 72 and 104 for figures */
   --f11: 11px; --f12: 12px; --f13: 13px; --f15: 15px; --f18: 18px; --f22: 22px; --f30: 30px; --f40: 40px; --f56: 56px;
+  --f14: 14px; --f16: 16px; --f38: 38px; --f72: 72px; --f104: 104px;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px;
   /* radii: controls, cards, sheets, pills; the small steps are for swatches, bars, kbd and marks */
-  --r-ctl: 8px; --r-card: 14px; --r-sheet: 18px; --r-pill: 999px; --r-round: 50%;
-  --r-2: 2px; --r-3: 3px; --r-4: 4px; --r-5: 5px; --r-6: 6px; --r-10: 10px; --r-12: 12px; --r-phone: 28px;
-  --tap: 44px; --side: 248px;
+  --r-ctl: 12px; --r-card: 20px; --r-sheet: 24px; --r-pill: 999px; --r-round: 50%;
+  --r-2: 2px; --r-3: 3px; --r-4: 4px; --r-5: 5px; --r-6: 6px; --r-8: 8px; --r-10: 10px; --r-12: 12px; --r-14: 14px; --r-24: 24px; --r-phone: 28px;
+  --tap: 44px; --side: 72px; --side-open: 248px; --top: 64px;
   --t-fast: 120ms; --t: 180ms; --t-slow: 320ms; --ease: cubic-bezier(0.2, 0, 0, 1);
   --shadow-sheet: 0 16px 40px rgba(0, 0, 0, 0.6);
 }

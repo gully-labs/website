@@ -939,3 +939,111 @@ button.gsi { background: transparent; font: inherit; text-align: left; color: in
 .nw-tg { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .tgs { display: grid; gap: 10px; }
 .tgs .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* ====================================================================================================================
+   Gully V3 · Blocks (owner 2026-12-29). The portal's own pieces in the Blocks shape: soft blocks with no outline, pill
+   buttons, big figures, rows that sit in their own rounded block. Colours are the kit tokens, unchanged.
+   The shared parts (lead block, figure tile, press tiles, table row heights, live chart parts) are the kit's own
+   classes (gls-*), in /gully-shell/shell.css.
+   ==================================================================================================================== */
+h1 { font-weight: 800; }
+h2 { letter-spacing: -.01em; }
+.btn { border-radius: var(--r-pill); font-size: var(--f14); }
+.btn.pri:hover { background: var(--accent-ink); border-color: var(--accent-ink); filter: none; }
+.btn.sm { font-size: var(--f13); }
+.icon-btn { border-radius: var(--r-pill); }
+.seg { border-radius: var(--r-pill); }
+.seg button { border-radius: var(--r-pill); }
+.card { border: 0; padding: 18px; }
+.card.flag { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bad) 55%, var(--line)); }
+.card.fundfirst { box-shadow: inset 0 0 0 1px var(--bad); }
+.next { box-shadow: none; }
+.next h2 { font-size: var(--f22); font-weight: 800; letter-spacing: -.02em; }
+/* rows: each one a rounded block that lights on hover, no rules between them */
+.item { border-top: 0; border-radius: var(--r-14); padding: 8px; }
+.item .ic { border-radius: var(--r-10); }
+a.item:hover, button.item:hover { background: var(--hover); }
+.board li { border-top: 0; border-radius: var(--r-14); padding: 0 8px; }
+/* figures: the tile is the kit's big-figure tile */
+.kpi { padding: 18px; gap: 2px; }
+.kpi .k { color: var(--ink-3); }
+.kpi .big, .kpi .big.mono { font: 800 var(--f38)/42px var(--font); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.kpi.none .big, .kpi .big:not([data-count]) { font: 800 var(--f22)/42px var(--font); letter-spacing: -.02em; color: var(--ink); }
+.kpi-m { min-height: 42px; margin-top: 6px; }
+@media (max-width: 767px) {
+  .kpi { padding: 14px; }
+  .kpi .big, .kpi .big.mono { font-size: var(--f30); line-height: 34px; }
+  .kpi-m { min-height: 34px; }
+}
+.uc figcaption .t { font-size: var(--f16); letter-spacing: -.01em; }
+.uc figcaption .n { font: 800 var(--f22)/1 var(--font); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+/* tables: two row heights (kit). Blocks 56 px rows, rounded, no rules; Tight 44 px rows with hairlines. */
+/* Tables, two row heights. Blocks (default): 56 px rows, no rules, a soft row on hover. Tight: 44 px rows with
+   hairlines, for long lists (pay runs, the audit log). One switch per page, remembered (team-density). */
+.scroll > table th { border-bottom: 0; }
+.scroll > table td { height: var(--row, 56px); padding-block: 4px; border-bottom: 0; }
+.scroll > table tbody tr:hover td { background: var(--raised); }
+.scroll > table tbody td:first-child { border-radius: var(--r-14) 0 0 var(--r-14); }
+.scroll > table tbody td:last-child { border-radius: 0 var(--r-14) var(--r-14) 0; }
+:root[data-density='tight'] .scroll > table { --row: 44px; }
+:root[data-density='tight'] .scroll > table th { border-bottom: 1px solid var(--line-2); }
+:root[data-density='tight'] .scroll > table tbody td { border-bottom: 1px solid var(--line); border-radius: 0; }
+.dens-row { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+.dens-row .gls-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--r-pill); background: var(--raised); }
+.dens-row .gls-seg button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: none; color: var(--ink-2); font: 600 var(--f12) var(--font); cursor: pointer; }
+.dens-row .gls-seg button[aria-pressed='true'] { background: var(--accent-wash); color: var(--ink); }
+.dens-row .gls-seg button .gls-i { width: 16px; height: 16px; }
+@media print { .dens-row { display: none; } }
+
+/* ---------- a main screen in panels: one phone view between the fixed top and the fixed tabs ---------- */
+.pv { display: contents; }
+.gls-vtabs.pv-tabs { display: none; }
+.t-figs-now { display: none; }
+@media (max-width: 767px) {
+  html:has(.gls-page > .pv), html:has(.gls-page > .pv) body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .gls-app:has(.gls-page > .pv) { height: 100dvh; min-height: 0; }
+  .gls-app:has(.gls-page > .pv) .gls-main { min-height: 0; }
+  .gls-page:has(> .pv) { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 0 var(--s3) calc(76px + env(safe-area-inset-bottom)); overflow: hidden; }
+  /* the title stays for screen readers; the tab bar already says where you are, and New task is the first tile */
+  .gls-page:has(> .pv) > .gls-page-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .t-press > :nth-child(5) { display: none; }
+  .gls-vtabs.pv-tabs { display: flex; flex: none; align-self: stretch; justify-self: stretch; }
+  .pv-tabs a { flex: 1; justify-content: center; padding: 0 var(--s2); gap: 6px; }
+  .pv { display: none; }
+  .pv.on { display: grid; flex: 1; min-height: 0; gap: 10px; align-content: start; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: var(--s2); }
+  .pv.on > * { margin-bottom: 0; }
+}
+@media (max-width: 400px) { .pv-tabs a .gls-i { display: none; } }
+
+/* ---------- Today in Blocks ---------- */
+.t-lead { min-height: 228px; }
+.t-chart { display: grid; align-content: center; }
+.t-press .gls-press small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.t-press .gls-press > span { min-width: 0; max-width: 100%; }
+.pv-today > * { margin-bottom: 0; }
+@media (min-width: 768px) {
+  .gls-page:has(> .pv-today) { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; --r0: 2; }
+  .gls-page:has(> .pv-today.has-news) { --r0: 3; }
+  .gls-page:has(> .pv-today) > *, .pv-today > * { grid-column: 1 / -1; }
+  .pv-today > .t-lead { grid-row: var(--r0); grid-column: 1 / 3; }
+  .pv-today > .t-chart { grid-row: var(--r0); grid-column: 3 / 5; }
+  .pv-today > .t-figs { grid-row: calc(var(--r0) + 1); }
+  .pv-today > .t-press { grid-row: calc(var(--r0) + 2); grid-column: 1 / 3; align-content: start; }
+  .pv-today > [aria-labelledby='nx-p'] { grid-row: calc(var(--r0) + 2); grid-column: 3 / 5; }
+  .pv-today > .t-rest, .pv-today > .t-feed { grid-column: span 2; }
+  .pv-today > .t-board { grid-column: span 2; align-self: start; }
+  .pv-today .tiles, .pv-today .card.day, .pv-today .next { margin-bottom: 0; }
+}
+@media (max-width: 767px) {
+  .t-lead { min-height: 0; }
+  .t-press .gls-press { min-height: 88px; }
+}
+/* tall phones have room for the week's four figures under the tiles; shorter ones find them under Week */
+@media (max-width: 767px) and (min-height: 760px) { .t-figs-now { display: grid; } }
+}
+button.item { border-top: 0; }
+button.item:hover { background: var(--hover); }
+main .gls-btn { font-family: var(--font); cursor: pointer; text-decoration: none; }
+main .gls-press { font-family: var(--font); }
+button.gls-press { text-align: left; cursor: pointer; }
+@media (min-width: 768px) { .t-press > .t-new { display: none; } }
