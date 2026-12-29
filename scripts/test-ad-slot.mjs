@@ -90,6 +90,7 @@ test('the four sizes: the height is held before anything loads, the exact pictur
       const e = document.querySelector('.gl-ad'), b = (x) => x.getBoundingClientRect(), i = b(e.querySelector('img')), own = b(e), bad = []
       for (const x of e.querySelectorAll('button')) if (b(x).height < 44 || b(x).width < 44) bad.push('small button')
       for (const x of e.querySelectorAll('.ga-tag,.ga-who,button,img')) if (b(x).left < 0 || b(x).right > innerWidth || b(x).bottom > own.bottom || b(x).top < own.top) bad.push(`out: ${x.className || x.nodeName}`)
+      if (i.right > b(e.querySelector('a')).right + 0.5) bad.push('the ad is cut off')
       return { bad, pic: [i.width, i.height], said: e.innerText.replace(/\s+/g, ' ').trim(), wide: document.documentElement.scrollWidth - innerWidth, alt: e.querySelector('img').alt, rel: e.querySelector('a').rel, target: e.querySelector('a').target }
     })
     assert.deepEqual(r, { bad: [], pic: width < 768 ? [320, 100] : [728, 90], said: 'Ad Our own ad Why this ad Hide', wide: 0, alt: banner('728x90').alt, rel: 'noopener sponsored', target: '_blank' }, at)

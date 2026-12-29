@@ -24,7 +24,8 @@
 .gl-ad .ga-cr img{display:block;max-width:none}
 /* what a robot browser of ours sees: the same box, drawn here, and Swoop is never asked */
 .gl-ad .ga-own{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--p);border:1px solid var(--l2);color:var(--i);font-size:18px;font-weight:700;text-decoration:none}
-@media(min-width:768px){.gl-ad{--w:728px;--h:90px;--py:16px;--mx:24px}}
+/* 20 px, not the text column's 24 or 32: 728 has to fit whole at 768 */
+@media(min-width:768px){.gl-ad{--w:728px;--h:90px;--py:16px;--mx:20px}}
 /* beside the ad once there is room, so the strip stays low */
 @media(min-width:1024px){.gl-ad{--bar:0px;--py:24px}
 .gl-ad .ga-in{flex-direction:row-reverse;justify-content:space-between;width:min(100% - 48px,1272px)}
@@ -41,4 +42,3 @@
 .gl-why ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:12px}.gl-why li{display:flex;gap:12px}.gl-why li svg{margin-top:4px;color:var(--a)}
 .gl-why .ga-ro{display:flex;flex-wrap:wrap;gap:8px}.gl-why .ga-ro>*{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border:1px solid var(--l2);border-radius:8px;font-size:13px;font-weight:600;color:var(--i)}
 .gl-why .ga-ro>*:hover{background:var(--hv)}.gl-why .ga-ro>.ga-pr{background:var(--a);border-color:var(--a);color:#06080D}[data-theme=light] .gl-why .ga-ro>.ga-pr{color:#fff}
-@media(min-width:768px){.gl-ad[data-place=projects-a]{--mx:32px}}
