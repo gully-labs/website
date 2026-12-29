@@ -8,7 +8,7 @@ import http from 'node:http'
 import path from 'node:path'
 import { after, test } from 'node:test'
 import { tempDir } from './_temp-dir.mjs'
-import { createPublicChat, GAP_MS, PART_MS, SETTLE_MS, signGuard } from '../server/public-chat/own.mjs'
+import { BROKEN_MS, createPublicChat, GAP_MS, GONE_MS, HANDS_MS, PART_MS, SETTLE_MS, signGuard } from '../server/public-chat/own.mjs'
 import { Card, createTgGroup } from '../server/public-chat/lib/tg-group.mjs'
 
 const GROUP = -1001234567890
@@ -183,7 +183,7 @@ test('it guards after a restart and in the next container of a deploy, on the ne
   assert.ok(h.calls.some((c) => c.method === 'banChatMember'))
   // records that cannot be read are never treated as none
   fs.writeFileSync(h.file, '{broken')
-  assert.throws(() => h.make().setting(), /could not be read/)
+  assert.equal(h.make().setting().broken, true)
   await h.make().handle(say('hello'))
   assert.equal(fs.readFileSync(h.file, 'utf8'), '{broken')
 })
@@ -221,10 +221,10 @@ test('a right is taken away: it stops at once and says so; the right comes back:
   h.pass(PART_MS + 1000)
   await h.pc.tick()
   assert.equal(h.pc.setting().acting, false, 'not yet: the other one may still act')
-  h.pass(1000)
+  h.pass(SETTLE_MS - HANDS_MS + 1000)
   await h.pc.handle(say(SCAM, { id: 5300, first_name: 'Di' }))
   assert.deepEqual(h.writes(), [])
-  h.pass(SETTLE_MS)
+  h.pass(HANDS_MS)
   await h.pc.tick()
   assert.equal(h.pc.setting().acting, true)
   const s = h.disk().tgGroup.strikes
@@ -334,9 +334,60 @@ test('8. records that cannot be read stop only the public chat: everything else 
     await pc.tick()
     assert.deepEqual(h.writes(), [])
     assert.equal(h.alerts.filter((a) => /records .*could not be read/.test(a)).length, 1)
-    assert.throws(() => pc.setting(), /could not be read/)
+    const s = pc.setting()
+    assert.deepEqual([s.broken, s.acting, s.guard], [true, false, undefined], 'said in public, so that the other bot guards; who had the chat cannot be known')
     assert.equal(fs.readFileSync(h.file, 'utf8'), '{broken')
   }
+})
+
+test('the records can be read again: it waits until the other bot has stopped, says for how long, and goes through what nobody acted on', async () => {
+  for (const [fresh, long] of [[false, false], [true, false], [false, true], [true, true]]) {
+    const h = await guarding()
+    const good = fs.readFileSync(h.file, 'utf8')
+    fs.writeFileSync(h.file, '{broken')
+    const pc = fresh ? h.make() : h.pc
+    assert.equal(pc.setting().broken, true)
+    await pc.handle(say(SCAM))
+    h.pass(long ? BROKEN_MS + 1000 : 5000)
+    assert.equal(pc.setting().brokenFor, long ? BROKEN_MS + 1000 : 5000)
+    fs.writeFileSync(h.file, good)
+    const s = pc.setting()
+    assert.deepEqual([s.guard, s.acting, s.waits, s.broken], ['GullyLabsBot', false, SETTLE_MS, undefined], 'the other one may be covering')
+    await pc.handle(say('hi'))
+    assert.deepEqual(h.writes(), [])
+    h.pass(SETTLE_MS)
+    await pc.tick()
+    assert.equal(pc.setting().acting, true)
+    assert.equal(pc.setting().waits, null)
+    assert.equal(h.calls.filter((c) => c.method === 'deleteMessage').length, long ? 0 : 1, 'only what nobody dealt with')
+  }
+})
+
+test('a server that comes back after a long stop does not act on its first update: the other bot may be covering', async () => {
+  const h = await guarding()
+  h.pass(GAP_MS + 1000)
+  const pc = h.make()
+  await pc.handle(say(SCAM))
+  assert.deepEqual(h.writes(), [])
+  assert.equal(pc.setting().acting, false)
+})
+
+test('the other bot covers until HANDS_MS before the end of the wait: what comes in after that is gone through, what came before is its own', async () => {
+  const h = await guarding()
+  h.tele.me = { status: 'member' }
+  await h.pc.handle({ my_chat_member: { chat, new_chat_member: { ...h.tele.me, user: { id: 78 } } } })
+  h.pass(GONE_MS + 1000)
+  h.tele.me = { ...FOUR }
+  await h.pc.tick()
+  assert.equal(h.pc.setting().waits, SETTLE_MS)
+  h.pass(10_000)
+  await h.pc.handle(say(SCAM, { id: 5400, first_name: 'Fi' }))
+  h.pass(SETTLE_MS - HANDS_MS)
+  await h.pc.handle(say(SCAM, { id: 5401, first_name: 'Gi' }))
+  h.pass(HANDS_MS)
+  await h.pc.tick()
+  const s = h.disk().tgGroup.strikes
+  assert.deepEqual([s['5400'], s['5401']?.scam], [undefined, 1])
 })
 
 test('9. two containers during a deploy: an update that was under way in one never undoes a hand-over that the other one finished', async () => {
@@ -367,7 +418,7 @@ test('9. two containers during a deploy: an update that was under way in one nev
 test('the webhook: the public setting names the guard and no member; a hand-over needs a call signed inside the container', async () => {
   assert.ok(tg.ALLOWED_UPDATES.includes('edited_message') && ['chat_member', 'my_chat_member', 'chat_join_request'].every((k) => tg.ALLOWED_UPDATES.includes(k)))
   const s = await (await fetch(`${base}/chat-guard`)).json()
-  assert.deepEqual(Object.keys(s).sort(), ['acting', 'botId', 'chat', 'guard', 'since', 'welcome'])
+  assert.deepEqual(Object.keys(s).sort(), ['acting', 'botId', 'chat', 'guard', 'since', 'waits', 'welcome'])
   assert.equal(s.guard, 'routerhousebot')
   assert.equal(JSON.stringify(s).includes(String(GROUP)), false)
   const doc = { v: 1, at: Date.now(), from: 'routerhousebot', chatId: GROUP, welcome: 77, state: {} }
