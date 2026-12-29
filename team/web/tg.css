@@ -1,0 +1,55 @@
+/* The portal's first page inside Telegram. One column that fills the view: what it is on top, one main button at the
+   thumb. Colours, type and spacing from the kit tokens; buttons from app.css. */
+.tgb { min-height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--bg); }
+.tg-top { display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: var(--s2) var(--s4); border-bottom: 1px solid var(--line); }
+.tg-top .logo { height: 28px; }
+.tgapp.signin { min-height: 0; width: min(520px, 100%); margin: 0 auto; padding: var(--s6) var(--s4) max(var(--s4), env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--s5); place-items: initial; }
+.tgapp h1 { font-size: var(--f30); line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
+.tgapp h1:focus { outline: none; }
+.tg-lead { margin-top: var(--s2); color: var(--ink-2); font-size: var(--f15); line-height: 1.5; }
+.tg-get { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+.tg-get li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s3); align-items: center; }
+.tg-get .ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-ctl); background: var(--accent-wash); color: var(--accent-ink); }
+.tg-get b { display: block; font-size: var(--f15); font-weight: 600; }
+.tg-get span span { display: block; color: var(--ink-3); font-size: var(--f13); line-height: 18px; }
+.tg-jobs { border-top: 1px solid var(--line); padding-top: var(--s4); }
+.tg-jobs h2 { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--f15); }
+.tg-jobs h2 small { color: var(--ink-3); font-size: var(--f13); font-weight: 400; }
+.tg-jobs ul { list-style: none; margin: var(--s2) 0 0; padding: 0; }
+.tg-jobs li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--s3); align-items: center; padding: var(--s2) 0; font-size: var(--f13); color: var(--ink-2); }
+.tg-jobs li b { display: block; color: var(--ink); font-size: 14px; font-weight: 600; }
+.tg-jobs img { width: 24px; height: 24px; object-fit: contain; }
+.tg-act { margin-top: auto; display: grid; gap: var(--s2); padding-top: var(--s2); }
+.tg-act .btn, .tg-act .sso { width: 100%; min-height: 52px; justify-content: center; font-size: 16px; }
+.tg-act .sso { justify-content: flex-start; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.tg-act .btn svg.i { width: 20px; height: 20px; }
+.tg-alt { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--s5); }
+.tg-alt a { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; font-size: 14px; color: var(--accent-ink); }
+.tg-note { text-align: center; color: var(--ink-3); font-size: var(--f13); line-height: 18px; }
+.tg-err { color: var(--bad); font-size: 14px; line-height: 20px; text-align: center; }
+/* the wait is a line that runs, not a spinner; it stands still with reduced motion */
+.tg-run { display: block; height: 3px; margin-top: var(--s5); border-radius: var(--r-pill); background: var(--line-2); overflow: hidden; }
+.tg-run::after { content: ''; display: block; width: 32%; height: 100%; border-radius: inherit; background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .tg-run::after { animation: tg-run 1s var(--ease) infinite alternate; }
+  .tg-get li, .tg-jobs li { animation: tg-in 280ms var(--ease) backwards; }
+  .tg-get li:nth-child(2), .tg-jobs li:nth-child(2) { animation-delay: 60ms; }
+  .tg-get li:nth-child(3), .tg-jobs li:nth-child(3) { animation-delay: 120ms; }
+}
+@keyframes tg-run { to { transform: translateX(212%); } }
+@keyframes tg-in { from { opacity: 0; transform: translateY(6px); } }
+/* where to press next: the bot's own button under the chat */
+.tg-bar { display: flex; align-items: center; gap: var(--s3); padding: var(--s3); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.tg-bar b { display: inline-flex; align-items: center; gap: var(--s2); min-height: 36px; padding: 0 var(--s4); border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font-size: 14px; white-space: nowrap; }
+.tg-bar b svg.i { width: 16px; height: 16px; }
+.tg-bar span { color: var(--ink-3); font-size: var(--f15); }
+.tg-how { display: grid; gap: var(--s3); }
+.tg-how p { color: var(--ink-2); font-size: var(--f13); }
+@media (prefers-reduced-motion: no-preference) { .tg-bar b { animation: tg-press 2.4s var(--ease) 600ms 3; } }
+@keyframes tg-press { 12% { transform: scale(.94); } 24% { transform: none; } }
+/* a short window keeps the page in one view: the jobs go first, then the small lines */
+@media (max-height: 800px) { .tg-jobs li:nth-child(3) { display: none; } }
+@media (max-height: 710px) { .tg-jobs { display: none; } }
+@media (max-height: 580px) { .tgapp.signin { padding-top: var(--s4); gap: var(--s3); } .tgapp h1 { font-size: 24px; } .tg-get { gap: var(--s2); } .tg-get .ic { width: 32px; height: 32px; } .tg-act { gap: 0; } .tg-get span span { display: none; } }
+/* signed in, in a browser: the alerts page */
+.tg-page { display: grid; gap: var(--s4); }

@@ -63,6 +63,8 @@ export function byPass(db, now, pass) {
   const g = one(db, 'select * from tg_go where pass_hash = ?', sha(pass))
   return g && !g.done_at && now - g.opened_at <= PASS_MS ? g : null
 }
+/** Names one link to its own page without giving the link away: the yes must be for the link the page showed. */
+export const nameOf = (g) => sha(`name:${g.token_hash}`).slice(0, 24)
 /** 3: the person said yes in the browser. `subject`: "member:<id>" or "application:<id>". Only the last code counts. */
 export function confirm(db, now, g, subject) {
   const code = secret()
@@ -72,7 +74,7 @@ export function confirm(db, now, g, subject) {
 /** 4: the code came back in Telegram. -> { ok, row } | { ok: false, why: 'dead' | 'other' }. Any try uses the code up. */
 export function finish(db, now, code, userId) {
   const g = TOKEN.test(String(code ?? '')) ? one(db, 'select * from tg_go where code_hash = ?', sha(code)) : null
-  if (!g || g.done_at || now - g.code_at > CODE_MS) return { ok: false, why: 'dead' }
+  if (!g || g.done_at || now - g.code_at > CODE_MS) return { ok: false, why: 'dead', row: g ?? undefined }
   run(db, 'update tg_go set done_at = ? where token_hash = ?', now, g.token_hash)
   return String(userId) === g.tg_user_id ? { ok: true, row: g } : { ok: false, why: 'other', row: g }
 }

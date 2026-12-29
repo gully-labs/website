@@ -12,7 +12,7 @@
 //                    ticked "Also send it on Telegram": then its words go to the people it is for. Answers come back here.
 import { all, one, ROLES, run, tx } from './db.mjs'
 import { audit, DAY, fail, needOwner, seesTask } from './core.mjs'
-import { queue } from './telegram.mjs'
+import { isMail, queue } from './telegram.mjs'
 import { looksSecret } from '../web/secrets.js'
 import { WORDS } from '../web/vendor/bip39-english.js'
 
@@ -23,7 +23,7 @@ export const ALERTS = Object.freeze({ chat_dm: 'Direct messages', chat_mention: 
 const KINDS = Object.keys(ALERTS)
 const SENT = [...KINDS, 'news'] // 'news' = an announcement sent in full, see announce()
 const isManager = (m) => m.role === 'owner' || m.role === 'lead'
-const named = (m) => String(m?.name ?? '').trim() || String(m?.email ?? '').split('@')[0] || 'Someone'
+const named = (m) => (isMail(m?.name) ? '' : String(m?.name ?? '').trim()) || String(m?.email ?? '').split('@')[0] || 'Someone'
 const memberRow = (db, id) => one(db, 'select * from members where id = ?', Number(id))
 const activeMembers = (db) => all(db, "select * from members where status = 'active' order by name, id")
 
