@@ -256,6 +256,7 @@ for (const width of WIDTHS) {
         const me = await (await page.request.get(`${BASE}/api/me`)).json()
         if (me.member?.role !== 'ambassador') fails.push(`${where()}: approved as ${me.member?.role}, not ambassador`)
         if (me.areas?.people || me.areas?.settings || me.areas?.applications) fails.push(`${where()}: a new ambassador opens admin pages`)
+        if ((page.viewportSize()?.width ?? 1440) < 768) await page.click('[data-pv-tab="day"]')
         await expect(page.getByRole('heading', { name: 'Your first day' }), 'the first-day list')
         if ((await page.locator('.gsi').count()) !== 4) fails.push(`${where()}: the first day is not four steps`)
         const mine = await (await page.request.get(`${BASE}/api/tasks?scope=mine`)).json()

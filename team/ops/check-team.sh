@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Check a branch of the team portal on the gully box WITHOUT releasing it: build the image, the tests inside it, the UI
 # gate on a seeded candidate (every screen, 6 widths x 2 themes: its pictures are the pixel references) and the
-# shell-uniform gate. Nothing that serves people is touched: own image tag (chk-<sha>), own containers
+# shell-uniform gate. Nothing that serves people is touched: own image repository (gullylabs-team-chk), own containers
 # (gullylabs-team-chk*), the project's own gate network, no host port. Everything it made is removed at the end; the
 # run folder (logs and pictures) stays until the caller deletes it.
 #
@@ -11,7 +11,7 @@
 #   ssh <gully box> "bash <run>/check-team.sh --attach <run>"        # prints the end of the log and exits with its code
 set -euo pipefail
 HOME_DIR=/srv/gullylabs-team
-REPO=gullylabs-team; UICAND=gullylabs-team-chkui; GNET=gullylabs-team-gate
+REPO=gullylabs-team-chk; UICAND=gullylabs-team-chkui; GNET=gullylabs-team-gate
 SRC=""; SHA=""; MODE=run; RUN=""
 while [ $# -gt 0 ]; do case "$1" in
   --src) SRC=$2; shift ;; --sha) SHA=$2; shift ;; --attach) MODE=attach; RUN=$2; shift ;; --driver) MODE=driver; RUN=$2; shift ;;
@@ -32,13 +32,14 @@ if [ "$MODE" = run ]; then
 fi
 
 # ---- the detached driver ----
-TAG=chk-$SHA
-finish() { docker rm -f "$UICAND" >/dev/null 2>&1 || true; docker image rm "$REPO:$TAG" >/dev/null 2>&1 || true; echo "$1" > "$RUN/rc.tmp" && mv -f "$RUN/rc.tmp" "$RUN/rc"; say "EXIT $1"; exit "$1"; }
+TAG=$SHA; LOCKED=0
+finish() { if [ "$LOCKED" = 1 ]; then docker rm -f "$UICAND" >/dev/null 2>&1 || true; docker image rm "$REPO:$TAG" >/dev/null 2>&1 || true; fi; echo "$1" > "$RUN/rc.tmp" && mv -f "$RUN/rc.tmp" "$RUN/rc"; say "EXIT $1"; exit "$1"; }
 trap 'finish 1' ERR
 USED=$(df --output=pcent / | tail -1 | tr -dc 0-9)
 [ "$USED" -le 89 ] || { say "disk is ${USED} % used (guard 89 %)"; finish 1; }
 # one check at a time; a release always wins (its lock is .deploy.lock, never taken here)
 exec 9>"$HOME_DIR/.check.lock"; flock -n 9 || { say "another team check is running"; finish 75; }
+LOCKED=1
 healthy() { for _ in $(seq 1 30); do docker exec "$1" wget -qO- -T 3 http://127.0.0.1:8080/healthz >/dev/null 2>&1 && return 0; sleep 2; done; return 1; }
 
 say "build $REPO:$TAG"

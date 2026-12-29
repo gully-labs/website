@@ -352,6 +352,17 @@ document.addEventListener('click', (e) => {
   try { sessionStorage.setItem(`team-pv:${bar.dataset.pvId}`, t.dataset.pvTab) } catch { /* private mode */ }
   redrawCharts()
 })
+document.addEventListener('keydown', (e) => {
+  const t = e.target.closest?.('[data-pv-tab]')
+  if (!t) return
+  const all = $$('[data-pv-tab]', t.closest('.pv-tabs'))
+  const i = all.indexOf(t)
+  const to = e.key === 'ArrowRight' ? all[(i + 1) % all.length] : e.key === 'ArrowLeft' ? all[(i - 1 + all.length) % all.length] : e.key === 'Home' ? all[0] : e.key === 'End' ? all.at(-1) : e.key === ' ' ? t : null
+  if (!to) return
+  e.preventDefault()
+  to.focus()
+  to.click()
+})
 // A titled part of a page (kit): a small heading row with its icon, then the panel.
 const part = (id, icon, title, right, body) => `<section class="gls-part" aria-labelledby="${id}"><div class="gls-part-h"><h2 id="${id}">${gi(icon)}${title}</h2><span class="gls-sp"></span>${right}</div>${body}</section>`
 const STATUS = {
@@ -727,7 +738,7 @@ function started(st) {
 // The tour: five steps, each on the real screen it talks about, with that part outlined. It opens by itself on the first
 // sign-in, can be skipped at any step (Escape too), and starts again from Help on Me or from Learn.
 const TOUR = () => [
-  ['house', 'Today', 'Your next task and your day are here. The ring fills as you send work in.', '/', '.card.next'],
+  ['house', 'Today', 'Your next task and your day are here. The ring fills as you send work in.', '/', '.t-lead'],
   ['circle-check', 'Take a task', 'Each row shows the time it takes and when it is due. Press Take it and it is yours.', '/tasks/open', '.tg, .list'],
   ['graduation-cap', 'Learn how', 'Short guides with pictures of these screens. Every task links to its own.', '/learn', '.lsg'],
   ['upload', 'Send proof', 'Open your task under Mine and send the link, screenshot or note. A lead reads it and answers.', '/tasks', '.gls-vtabs'],
@@ -921,7 +932,7 @@ async function pageHome() {
     ['day', 'My day', 'calendar', `${nextUp(next, home)}${home.fixed ? payui.mineCard(home.fixed) : ''}${dayCard(home)}${started(home.started)}`],
     ['week', 'Week', 'chart-bar', `${tiles}${week}<div class="card t-board"><h2>${ic('users')}Team this week</h2>${board}</div>`],
     ['latest', 'Latest', 'activity', `${groupStrip(tgg)}${rest.length ? `<div class="card t-rest"><h2>${ic('circle-check')}Also on your list <a class="sp btn sm" href="/tasks" data-link>${ic('arrow-right')}All tasks</a></h2><div class="list">${rest.slice(0, 6).map(taskRow).join('')}</div></div>` : ''}<div class="card feed t-feed"><h2>${ic('activity')}Latest</h2><div class="list" id="feed">${feedRows(home.events, true)}</div></div>`],
-  ], news ? 'has-news' : '')}`
+  ], home.news?.length ? 'has-news' : '')}`
 }
 /* ------------------------------------------------- the team's Telegram group --- */
 // Server: tggroup.mjs. A person links Telegram, asks for their own link (15 minutes, a join request), and the bot lets

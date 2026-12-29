@@ -316,6 +316,16 @@ for (const [who, list] of Object.entries(SCREENS)) {
         }
         if (Date.now() - t0 > 8000) console.log(`  slow: ${cur} ${Date.now() - t0} ms`)
         for (const f of await page.evaluate(CHECKS)) fails.push(`${cur}: ${f}`)
+        if (w < 768) {
+          for (const k of (await page.$$eval('[data-pv-tab]', (l) => l.map((x) => x.dataset.pvTab))).slice(1)) {
+            await page.click(`[data-pv-tab="${k}"]`)
+            await page.waitForTimeout(350)
+            for (const f of await page.evaluate(CHECKS)) fails.push(`${cur} panel ${k}: ${f}`)
+            await page.screenshot({ path: `${OUT}/${name}-${k}-${w}-${theme}.jpg`, type: 'jpeg', quality: 72, scale: 'css' })
+            shots++
+          }
+          await page.$('[data-pv-tab]').then((b) => b?.click())
+        }
         if (LIVE.has(name) && !(await page.$('main [data-live], main .uc-plot canvas, main .ring, main .dayline, main .spk, main .cx'))) fails.push(`${cur}: a money or activity screen without a live component`)
         if (w === 1440 && theme === 'dark') {
           // keyboard: the first stops each show a focus ring
