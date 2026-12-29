@@ -10,12 +10,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
+import { zipBytes } from '../server/library.mjs'
 import { loadFacts, refusals } from './library-truth.mjs'
 
 /** registry id -> library product id */
 export const IDS = { 'gully-labs': 'gullylabs', routerhouse: 'routerhouse', 'gully-core': 'gullycore', peddleswap: 'peddleswap', peddles: 'peddles', 'gully-pay': 'tendra', 'gully-id': 'oriden', 'gully-ai': 'zayden', morion: 'morion', multisig: 'morionsafe', 'gully-rpc': 'railhaus', cairn: 'cairn', 'gully-security': 'gullysecurity', kre8: 'kre8', swoop: 'swoop', icekut: 'icekut' }
 const crc = (b) => zlib.crc32(b) >>> 0
-const zipBytes = (items) => items.reduce((a, i) => a + 76 + 2 * Buffer.byteLength(i.file.split('/').slice(1).join('/')) + i.bytes, 22)
 
 /** Every word a reader sees on the banners of one message, or beside them. */
 export const wordsOf = (m) => [m.headline, m.shortHeadline, m.sub, m.cta, m.ctaShort, ...(m.steps ?? []), m.adTitle, m.adText, m.alt].filter(Boolean).join(' | ')
@@ -41,7 +41,7 @@ export function plan(manifest, lib, bannersDir, facts) {
       const file = `${p.id}/banner/${v.file}`
       const ok = m.approved && f.status === 'pass'
       p.items = p.items.filter((i) => i.file !== file)
-      p.items.push({ file, kind: 'banner', title: `${m.headline.replace(/\.$/, '')} ${f.size}${f.theme === 'light' ? ' light' : ''}`, ext: path.extname(v.file).slice(1), bytes: b.length, sha256, crc32: crc(b), kitChecked: true, bg: null, w: f.width, h: f.height, status: ok ? 'approved' : 'draft', note: ok ? (m.comingSoon ? 'Coming soon: do not say it is open' : null) : [...m.reasons, ...f.reasons].join('; '), link: m.link, message: m.id, animated: v === f.animated, source: `banner-library/${m.folder}/${v.file}` })
+      p.items.push({ file, kind: 'banner', title: `${m.headline.replace(/\.$/, '')} ${f.size}${f.theme === 'light' ? ' light' : ''}`, ext: path.extname(v.file).slice(1), bytes: b.length, sha256, crc32: crc(b), kitChecked: true, bg: null, w: f.width, h: f.height, status: ok ? 'approved' : 'draft', note: ok ? (m.comingSoon ? 'Coming soon: do not say it is open' : null) : [...m.reasons, ...f.reasons].join('; '), link: m.link, comingSoon: m.comingSoon || undefined, message: m.id, animated: v === f.animated, source: `banner-library/${m.folder}/${v.file}` })
       put.push([from, file])
     }
   }

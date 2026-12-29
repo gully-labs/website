@@ -11,8 +11,10 @@ BOX=${TEAM_BOX:-deploy@57.128.190.109}
 DEST=/srv/gullylabs-team
 V=v-$(date -u +%Y%m%dT%H%M%SZ)
 [ -f "$STAGE/manifest.json" ] || { echo "no manifest in $STAGE"; exit 1; }
-# only a library whose words were held against today's facts goes up (build-library.mjs writes checkedAt)
-node -e 'const m = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); const h = (Date.now() - Date.parse(m.checkedAt)) / 36e5; if (!(h >= 0 && h <= 24)) { console.error("REFUSED: the words of this library were not checked in the last 24 hours, build it again"); process.exit(1) }' "$STAGE/manifest.json"
+# checked today, whole, and no product that lost many files without a reason in the source list (check-upload.mjs)
+LIVE=$(mktemp); trap 'rm -f -- "$LIVE"' EXIT
+ssh -o ConnectTimeout=20 "$BOX" "cd '$DEST/library' && if [ -e current ]; then cat current/manifest.json; else echo '{\"products\":[]}'; fi" > "$LIVE"
+node "$(dirname "$0")/../scripts/check-upload.mjs" --stage "$STAGE" --live - < "$LIVE"
 KB=$(du -skL "$STAGE" | cut -f1)
 ssh -o ConnectTimeout=20 "$BOX" "set -e
   read -r size used <<<\"\$(df -Pk / | awk 'NR==2{print \$2, \$3}')\"

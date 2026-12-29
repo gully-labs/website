@@ -17,6 +17,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
+import { zipBytes } from '../server/library.mjs'
 import { loadFacts, refusals } from './library-truth.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -84,14 +85,13 @@ function kindOf(rel, src) {
 }
 const titleOf = (f) => path.basename(f).replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim()
 
-// the streamed zip's exact length: per file a 30-byte local header + name + data, a 46-byte central entry + name, and 22 bytes at the end
-const zipName = (i) => i.file.split('/').slice(1).join('/')
-const zipSize = (items) => items.reduce((a, i) => a + 30 + 46 + 2 * Buffer.byteLength(zipName(i)) + i.bytes, 22)
 const now = new Date().toISOString()
 const manifest = { schema: 'team.library/1', builtAt: now, checkedAt: now, rules: CONF.rules, products: [] }
 const links = []
 const refused = []
 let problems = 0
+let pictures = 0
+let wordless = 0
 for (const p of CONF.products) {
   const items = []
   const seen = new Set()
@@ -107,6 +107,10 @@ for (const p of CONF.products) {
     let files = fs.statSync(dir).isFile() ? [dir] : walk(dir)
     if (src.only) files = files.filter((f) => new RegExp(src.only, 'i').test(f.slice(dir.length)))
     if (src.skip) files = files.filter((f) => !new RegExp(src.skip, 'i').test(f.slice(dir.length)))
+    if (!files.length) {
+      console.log(`  ${p.id}: no file comes from ${dir}`)
+      problems++
+    }
     for (const f of files) {
       const rel = f.slice(dir.length).replace(/^[\\/]/, '') || path.basename(f)
       if (RETIRED.test(rel)) continue
@@ -124,6 +128,10 @@ for (const p of CONF.products) {
         continue
       }
       const no = refusals({ product: p.id, kind, name: rel, words: WORDS[h] ?? null, sha256: h }, FACTS)
+      if (kind === 'social' || kind === 'video') {
+        pictures++
+        if (!(WORDS[h] ?? '').replace(/[\s|]/g, '')) wordless++
+      }
       if (no.length) {
         refused.push(`${p.id}/${kind}: ${rel}: ${no.join('; ')}`)
         continue
@@ -135,13 +143,22 @@ for (const p of CONF.products) {
   }
   const order = { logo: 0, kit: 1, social: 2, banner: 3, video: 4 }
   items.sort((a, b) => order[a.kind] - order[b.kind] || (a.bg === 'light') - (b.bg === 'light') || a.title.localeCompare(b.title))
-  manifest.products.push({ id: p.id, name: p.name, kitSource: p.kitSource, colours: p.colours ?? [], fonts: p.fonts ?? [], usage: p.usageExtra ?? [], coloursSource: p.coloursSource ?? null, notes: p.notes ?? [], items, zip: { file: `zips/${p.id}.zip`, bytes: zipSize(items) } })
+  manifest.products.push({ id: p.id, name: p.name, kitSource: p.kitSource, colours: p.colours ?? [], fonts: p.fonts ?? [], usage: p.usageExtra ?? [], coloursSource: p.coloursSource ?? null, notes: p.notes ?? [], less: p.less ?? null, items, zip: { file: `zips/${p.id}.zip`, bytes: zipBytes(items) } })
   const by = (k) => items.filter((i) => i.kind === k)
   console.log(`${p.id.padEnd(14)} logo ${String(by('logo').length).padStart(3)}  kit ${String(by('kit').length).padStart(3)}  social ${String(by('social').length).padStart(3)}  banner ${String(by('banner').length).padStart(3)}  video ${String(by('video').length).padStart(3)}  ${(items.reduce((a, i) => a + i.bytes, 0) / 1e6).toFixed(1)} MB`)
 }
 const total = manifest.products.reduce((a, p) => a + p.items.reduce((x, i) => x + i.bytes, 0), 0)
 console.log(`total ${(total / 1e6).toFixed(1)} MB, ${links.length} files, ${problems} left out or missing, ${refused.length} refused because they are no longer true or were not read`)
 for (const r of refused) console.log(`  refused ${r}`)
+// a folder that is gone, or a file that is not the kit's own, would leave a library with holes in it: nothing is staged
+if (problems) {
+  console.error(`STOPPED: ${problems} missing or wrong (listed above). Nothing was staged.`)
+  process.exit(1)
+}
+if (wordless * 2 > pictures) {
+  console.error(`STOPPED: ${wordless} of ${pictures} pictures and clips have no words in ${arg('--words')}. Read them first.`)
+  process.exit(1)
+}
 if (DRY || !STAGE) process.exit(0)
 fs.rmSync(STAGE, { recursive: true, force: true })
 for (const [from, to] of links) {
