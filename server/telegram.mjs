@@ -36,7 +36,7 @@
 // user who linked a group may unlink it, create alerts there, or pause, mute, test or delete them.
 // One chat per account; a newer link replaces the older one.
 //
-// /start without a code sends the banner (an H.264 MP4 animation, public/brand/telegram/banner.mp4, with
+// /start without a code sends its own video (public-chat/assets/tg/s-start.mp4; other screens: public/brand/telegram/banner.mp4, with
 // banner.gif as the fallback: the Gully Labs kit logotype + owl mascot, animated, 960x540, 4.5 s loop, built by
 // gully-protocol design/bot-banners-2026-11-28/tools/build.py from the kit files only) with the
 // main menu. Telegram's file_id for it is kept in DATA_DIR/telegram.json after the first upload, keyed on
@@ -82,7 +82,10 @@ import * as products from './telegram-products.mjs'
 import { createCards, fromStart, groupCardFor, GROUP_COMMANDS, startOfButton } from './telegram-group.mjs'
 import { onInlineQuery } from './telegram-inline.mjs'
 import { createRelay } from './telegram-relay.mjs'
+import { START } from './public-chat/look.mjs'
+import { createCards as createVideoCards } from './public-chat/lib/tg-video-card.mjs'
 import { createPublicChat, signGuard } from './public-chat/own.mjs'
+import { createPortals } from './public-chat/portal.mjs'
 import { forwardToTeam, isTeamStart, isTeamUpdate, quietGroup, TEAM_UPDATES, teamWaits } from './telegram-team.mjs'
 import { decideGroupMessage, groupSettings, parseSettingsArgs, tgModesEnabled, updateGroupSettings } from './surfaces/tg-modes.mjs'
 import { backfillFromLinks, botUser, noteFirstUse, noteGateShown, recordStart, setFollows, setLinked, setOptOut, takeFreeAction, touchUser } from './telegram-users.mjs'
@@ -628,10 +631,43 @@ async function syncProfile() {
   return out
 }
 
-/** The first /start: the animated banner with its caption and the main menu. Falls back to a text menu. */
+/** The first /start: its own video (public-chat/assets/tg/s-start.mp4), what this bot is for, and the main menu. A still picture, then words alone, when the video fails. */
+async function sendStart(chatId) {
+  db.startFiles ??= {}
+  const post = (method) => async (fields) => {
+    const r = await queued(chatId, method, () => fields)
+    if (r.ok) return r.result
+    throw Object.assign(new Error(method), { description: r.error })
+  }
+  const cards = createVideoCards({
+    api: {
+      call: (method, p) => post(method)(p),
+      upload: (method, p, field, file, type, name) => {
+        const f = new FormData()
+        for (const [k, v] of Object.entries(p)) f.set(k, typeof v === 'string' ? v : JSON.stringify(v))
+        f.set(field, new Blob([fs.readFileSync(file)], { type }), name)
+        return post(method)(f)
+      },
+    },
+    file: (id) => fileURLToPath(new URL(`./public-chat/assets/tg/${id}.mp4`, import.meta.url)),
+    have: db.startFiles,
+    persist: save,
+    log: (t) => console.log(redact(t)),
+  })
+  try {
+    const m = await cards.sendCard({ chat_id: String(chatId) }, { banner: START.banner, text: ui.menuCaption(), buttons: markup(keyboardFor(chatId, ui.MENU_KEYBOARD, true)).inline_keyboard })
+    return { ok: true, id: m?.message_id ?? null, banner: Boolean(m?.animation || m?.photo) }
+  } catch {
+    const t = await show(chatId, ui.menuView())
+    return { ok: t.ok, id: t.id, banner: false }
+  }
+}
+
+/** A screen under the kit's animated banner. Falls back to a text message. */
 async function sendBanner(chatId, view = null) {
-  const caption = cap(view ? view.text : ui.menuCaption(), MAX_CAPTION)
-  const reply_markup = markup(keyboardFor(chatId, view ? view.keyboard : ui.MENU_KEYBOARD, true))
+  if (!view) return sendStart(chatId)
+  const caption = cap(view.text, MAX_CAPTION)
+  const reply_markup = markup(keyboardFor(chatId, view.keyboard, true))
   const file = bannerFile()
   const sha = file?.sha ?? 'url'
   const cached = db.banner?.sha === sha ? db.banner.fileId : null
@@ -658,7 +694,7 @@ async function sendBanner(chatId, view = null) {
       db.banner = null // a stale file_id: upload again next time
       save()
     }
-    const t = await show(chatId, view ?? ui.menuView())
+    const t = await show(chatId, view)
     return { ok: t.ok, id: t.id, banner: false }
   }
   return { ok: true, id: r.result?.message_id ?? null, banner: true }
@@ -1495,10 +1531,18 @@ const publicChat = createPublicChat({
 })
 /** Reads this bot's rights in the public chat and does the chat's minute jobs. Only the container that runs the loops. */
 export function startPublicChat() {
-  const go = () => telegramEnabled() && publicChat.tick()
+  const go = () => telegramEnabled() && (publicChat.tick(), portals.tick())
   setTimeout(go, 2_000).unref?.()
   setInterval(go, 30_000).unref?.()
 }
+// The door to a private group (public-chat/portal.mjs): /newportal, the check behind a channel's post, the link for one person.
+const portals = createPortals({
+  file: path.join(DATA_DIR, 'chat-portals.json'),
+  token: () => telegramToken(),
+  fetchImpl: (url, init) => fetch(String(url).replace('https://api.telegram.org', () => apiBase()), init),
+  log: (t) => console.log(redact(t)),
+  isTeamGroup: (id) => quietGroup({ message: { chat: { id, type: 'supergroup' } } }, telegramToken()),
+})
 export const publicChatAdmin = { view: () => publicChat.view(), setup: (dry) => publicChat.setup(dry, 'admin'), decide: (o) => publicChat.decide({ ...o, by: 'admin' }), ready: () => publicChat.ready(), giveBack: () => publicChat.release('admin') }
 const MAX_RECORDS = 2_000_000
 /** GET: who guards the chat (public, @routerhousebot follows it). POST: the hand-over, signed inside this container only. */
@@ -1595,6 +1639,7 @@ async function onUpdate(u) {
   }
   // The public chat t.me/GullyLabsChat and its join check: its guard is the only reader, nothing else of this bot answers there.
   if (await publicChat.handle(u)) return
+  if (await portals.handle(u)) return
   if (u?.edited_message) return // asked for the guard's sake; no other part of this bot reads edits
   // The team's group (telegram-team.mjs): join requests, member changes and its three commands belong to the team portal.
   // A join request or member change has no other reader here; a command or button the portal did not take goes on as any other.

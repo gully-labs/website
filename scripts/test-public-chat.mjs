@@ -164,8 +164,8 @@ test('taking over: records are ours and on disk, one welcome with the Gully Labs
   h.calls.length = 0
   h.pass(61_000)
   await h.pc.tick()
-  const c = h.calls.find((x) => x.method === 'sendMessage' && x.params.chat_id === 7001).params
-  const want = /Tap the (\S+) below/.exec(c.text)[1]
+  const c = h.calls.find((x) => x.method === 'sendAnimation' && x.params.chat_id === 7001).params
+  const want = /Tap the (\S+) below/.exec(c.caption)[1]
   h.pass(2000)
   await h.pc.handle(press(c.reply_markup.inline_keyboard.flat().find((b) => b.text === want).callback_data))
   assert.ok(h.calls.some((x) => x.method === 'approveChatJoinRequest' && x.params.user_id === 7001))
