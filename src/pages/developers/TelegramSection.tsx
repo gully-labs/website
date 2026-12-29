@@ -1,5 +1,5 @@
 import { BellPlus, BellRing, ExternalLink, Link2Off, Loader2, Megaphone, Pause, Play, Send, Trash2, Users } from 'lucide-react'
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { TZ } from '../../lib/time'
 import { track } from '../../lib/track'
 import { Segmented } from '../../components/ui/Segmented'
@@ -99,16 +99,15 @@ function ConnectCard({ info, reload, refreshErr, waitingFor }: { info: Account; 
   const chat = info.enabled ? info.linked : null
   const live = !!link && !chat && Date.parse(link.expiresAt) > now
 
-  // A link we opened landed: say so once, and let the link go.
+  // A link we opened landed: say so once.
   const linkedAt = chat?.linkedAt ?? null
   const chatTitle = chat?.chatTitle
-  const [waiting, setWaiting] = useState(false)
+  const waiting = useRef(false)
   useEffect(() => {
-    if (!linkedAt || !waiting) return
+    if (!linkedAt || !waiting.current) return
+    waiting.current = false
     toastSuccess('Telegram connected', { detail: chatTitle, id: `telegram:${linkedAt}` })
-    setWaiting(false)
-    setLink(null)
-  }, [linkedAt, waiting, chatTitle])
+  }, [linkedAt, chatTitle])
 
   // While a link is open, look for the chat every four seconds: the card turns to Connected by itself.
   useEffect(() => {
@@ -134,7 +133,7 @@ function ConnectCard({ info, reload, refreshErr, waitingFor }: { info: Account; 
     track('telegram-connect', { from: waitingFor ? 'alert-link' : 'settings' })
     setNow(Date.now())
     setLink(r.data)
-    setWaiting(true)
+    waiting.current = true
   }
   const test = async () => {
     const r = await call('test')
@@ -144,6 +143,7 @@ function ConnectCard({ info, reload, refreshErr, waitingFor }: { info: Account; 
     if (!window.confirm('Disconnect this Telegram chat? Your alerts stop arriving there until you connect again.')) return
     const r = await call('unlink')
     if (!r.ok) return
+    setLink(null)
     toastSuccess('Telegram disconnected')
     void reload()
   }
