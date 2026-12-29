@@ -14,7 +14,7 @@ import { chainCards, chips, factRow, homeView, proof } from '../server/fact-view
 import { renderHomeV2, slim } from '../server/home-v2.mjs'
 import { HOME_MENU } from '../server/home-menu.mjs'
 import { historyStore } from '../server/labs-history.mjs'
-import { homeMoney, PRODUCTS, SOURCES } from '../server/labs-stats.mjs'
+import { homeMoney, PRODUCTS, shapeDoc, SOURCES } from '../server/labs-stats.mjs'
 import { tapeDoc } from '../server/tape.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -144,7 +144,15 @@ test('a dead, old or changed source: "Not read", never "live"', () => {
   const old = facts({}, NOW + 3600_000)
   for (const id of ['gullycore', 'peddleswap', 'gullyrpc', 'cairn', 'morion']) assert.equal(old[id].part, null, `${id}: its own clock is an hour old`)
   // a block that is not recent is not an open chain; feeds that all stopped are not live
-  assert.equal(facts({ morionBlock: { result: { number: '0x1', timestamp: '0x1' } } }).morion.part, null)
+  const s = Math.floor(NOW / 1000), block = (o) => facts({ morionBlock: { result: { number: '0x10', ...o } } }).morion.part
+  for (const timestamp of [undefined, null, '', 'soon', '0x1', s - 1801, s + 600]) assert.equal(block({ timestamp }), null, `block time ${timestamp}`)
+  assert.equal(block({ timestamp: `0x${s.toString(16)}`, number: undefined }), null)
+  for (const t of [s, s - 1799]) assert.equal(block({ timestamp: `0x${t.toString(16)}` }).text, 'Testnet live')
+  // one bad point in the answer times is left out: the line and the figure stay
+  const p50 = [{ v: 210 }, { v: null }, {}, null, { v: 'x' }, { v: 190.4 }, { v: 205 }]
+  const rail = facts({ rpc: { ...FX.rpc, p50 } }).gullyrpc.facts[0]
+  assert.deepEqual(rail.data, [210, 190, 205])
+  assert.doesNotMatch(factRow({ facts: [rail] }), /NaN/)
   const stopped = facts({ cairn: { ...FX.cairn, feeds: { 'ETH / USD': { stale: true, paused: false } } } }).cairn
   assert.deepEqual([stopped.live, stopped.part.text], [false, 'Feeds: Paused'])
 })
@@ -239,4 +247,27 @@ test('money: a figure held at this read is not shown, whatever the days before s
   const one = (p) => moneyRule({ products: [p] }, OUT, store, NOW).routerhouse
   assert.deepEqual([one(vol(20_000)), one(vol(null, 'held')), one({ ...vol(20_000), state: 'error' })], [true, false, false])
   assert.equal(withMoney(facts(), board(facts()), {}).routerhouse.facts[0].viz, 'marks')
+})
+
+test('the sources panel gets a money figure only from a feed that says it leaves our own activity out', () => {
+  const read = (more) => { const d = shapeDoc({ ...structuredClone(FX), venues: { venues: [] }, up: {}, ...more }, NOW); return { d, usd: slim(d).products.flatMap((p) => p.figures.map((f) => `${p.id} ${f.key}`)) } }
+  const none = read({ rhFills: { fills: [] } })
+  assert.ok(none.d.products.some((p) => p.figures.some((f) => f.unit === 'usd')), 'the board itself keeps its figures')
+  assert.deepEqual(none.usd, [])
+  const core = structuredClone(FX.core); core.data.excludesOwn = true
+  assert.ok(read({ core }).usd.length > 0)
+  assert.ok(read({ core }).usd.every((x) => x.startsWith('gullycore ') && x !== 'gullycore fees30d'), 'its word covers its own figures, not the fee indexer, not another product')
+  assert.ok(read({ core, fees: { connected: true, complete: true, excludesOwn: true, products: [] } }).usd.includes('gullycore fees30d'))
+})
+
+test('the first page after a restart does not wait for the feeds', async () => {
+  const real = globalThis.fetch
+  globalThis.fetch = () => new Promise(() => {}) // a feed that never answers
+  try {
+    const { renderCorporate } = await import('../server/corporate.mjs')
+    const t = Date.now(), html = await renderCorporate('<title>t</title>', { analytics: false })
+    assert.ok(Date.now() - t < 1000)
+    assert.match(html, /Not read right now/)
+    assert.doesNotMatch(visible(html.split('id="products"')[1].split('</section>')[0]), /\blive\b/i)
+  } finally { globalThis.fetch = real }
 })

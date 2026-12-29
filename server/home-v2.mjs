@@ -39,10 +39,11 @@ export const tone = (s) => (s === 'live' ? 'good' : s === 'error' || s === 'stal
 export const markImg = (p, size = 20, cls = '') => `<span class="mark${size >= 28 ? ' lg' : size <= 16 ? ' sm' : ''}${cls ? ' ' + cls : ''}"><img src="${M}${esc(p.mark?.dark)}" alt="" width="${size}" height="${size}" decoding="async"></span>`
 
 /** The board as the page needs it: names, marks, the figures of the sources panel, the facts and the money tiles (empty
-    while no product may show money, facts.mjs moneyRule). Keeps the page light on slow phones (phone gate, slow 4G). */
+    while no product may show money, facts.mjs moneyRule). A money figure whose feed does not say it leaves our own activity
+    out is not sent at all (labs-stats.mjs ownOut). Keeps the page light on slow phones (phone gate, slow 4G). */
 export const slim = (doc) => ({
   generatedAt: doc.generatedAt, servedAt: new Date().toISOString(), facts: doc.facts ?? {}, money: doc.money ?? {}, homeTiles: doc.homeTiles ?? {}, ownLeftOut: doc.ownLeftOut ?? {}, events: (doc.events ?? []).slice(0, 12),
-  products: (doc.products ?? []).map((p) => ({ id: p.id, name: p.name, mark: p.mark, href: p.href, readAt: p.readAt, figures: (p.figures ?? []).filter((f) => f.unit === 'usd' && !/^apiPrice/.test(f.key)), ...(doc.money?.[p.id] ? { series: p.series, byChain30: p.byChain30 } : {}) })),
+  products: (doc.products ?? []).map((p) => ({ id: p.id, name: p.name, mark: p.mark, href: p.href, readAt: p.readAt, figures: (p.figures ?? []).filter((f) => f.unit === 'usd' && f.ownOut === true && !/^apiPrice/.test(f.key)), ...(doc.money?.[p.id] ? { series: p.series, byChain30: p.byChain30 } : {}) })),
 })
 
 /** Pure: the page. `doc` may be null (the board could not be read): figures then say "Not read" and the script retries. */

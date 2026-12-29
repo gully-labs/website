@@ -13,6 +13,7 @@ export const OPTIONAL = new Set([
   'rhChains.chains[].ordersOpen', 'rhChains.chains[].ordersPaused', // RouterHouse sends neither for Solana (facts.mjs routerhouseOpen)
   'rhVenues.venues[].profile.logo.sha256', // an exchange without a mark is counted, no mark is drawn
   'security.text',
+  'core.data.excludesOwn', 'pay.excludesOwn', 'fees.excludesOwn', // not said yet: without that word the home page shows no money of that feed
   'fees.reconcile.gully-core', // Gully Core has no fee feed of its own to reconcile against (RouterHouse has)
 ])
 /** Feeds the hub already shows as "Soon" when they do not answer (not published yet). */

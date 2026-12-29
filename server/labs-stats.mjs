@@ -36,7 +36,7 @@ import { tendraBoardProducts } from './tendra-brand.mjs'
 import { historyStore, range, dailySum, bucketAvg } from './labs-history.mjs'
 import { statTiles } from './stat-tiles.mjs'
 import { tapeDoc } from './tape.mjs'
-import { factsOf, moneyRule, withMoney } from './facts.mjs'
+import { factsOf, moneyRule, ownLeftOut, withMoney } from './facts.mjs'
 import { homeView } from './fact-view.mjs'
 import { slim } from './home-v2.mjs'
 
@@ -589,7 +589,11 @@ export function shapeDoc(raw, now = Date.now()) {
   }
   const facts = factsOf(raw, PRODUCTS, (k) => SOURCES[k](), now)
   for (const [id, f] of Object.entries(facts)) if (f.soon === 'Not read') issues.push({ product: id, kind: 'notread', detail: 'its fact for the home page was not read; the card says Not read' })
-  return { generatedAt: new Date(now).toISOString(), products, totals, events, chainChecks: raw.rhChain ?? [], issues, feeDaily: feeDaily(raw), facts, ownLeftOut: { routerhouse: raw.rhFills?.excludesOwn === true } }
+  // A money figure says whether the feed it comes from leaves our own activity out; the home page shows only those that do.
+  // Fees come from the fee indexer, a feed of its own: the product's word does not cover them.
+  const own = ownLeftOut(raw)
+  for (const p of products) for (const f of p.figures) if (f.unit === 'usd') f.ownOut = f.source === SOURCES.fees() ? raw.fees?.excludesOwn === true : own[p.id] === true
+  return { generatedAt: new Date(now).toISOString(), products, totals, events, chainChecks: raw.rhChain ?? [], issues, feeDaily: feeDaily(raw), facts, ownLeftOut: own }
 }
 
 /** Pure: fees that arrived in each product's own Safe per PT day, 30 d, from the fee-inflow indexer (chain is the
@@ -812,10 +816,15 @@ export async function labsStats({ fresh = false, now = Date.now() } = {}) {
   return inflight
 }
 
+/** The board as it is now, or null before the first read. Never waits: the read it starts is there for the next call. */
+export function labsStatsNow() {
+  labsStats().catch(() => undefined)
+  return cache?.doc ?? null
+}
+
 /** The project tape (tape.mjs) from the board as it is now. Never waits: an old board starts a read for the next call. */
 export function labsTape() {
-  labsStats().catch(() => undefined)
-  return tapeDoc(cache?.doc ?? null, PRODUCTS)
+  return tapeDoc(labsStatsNow(), PRODUCTS)
 }
 
 export async function handleLabsStats(req, res, url, send) {

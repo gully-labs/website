@@ -8,7 +8,7 @@
 // Previous home (Shelf, 2026-12-18): public/corp/shelf.js, shelf.css and stage.js, kept for one release as the rollback
 // source; the deploy rollback puts the previous image back.
 
-import { labsStats, PRODUCTS } from './labs-stats.mjs'
+import { labsStatsNow, PRODUCTS } from './labs-stats.mjs'
 import { HOME_MENU } from './home-menu.mjs'
 import { renderHomeV2 } from './home-v2.mjs'
 import { factsOf, MAX_AGE_SEC } from './facts.mjs'
@@ -19,15 +19,9 @@ export const ANALYTICS = '<script defer src="https://analytics.gullylabs.xyz/scr
     again at once and fills them in. */
 export const current = (d, now = Date.now()) => (now - Date.parse(d.generatedAt) <= MAX_AGE_SEC * 1000 ? d : { ...d, facts: factsOf({}, PRODUCTS, () => '', now), money: {}, homeTiles: {} })
 
-/** The page. `doc` is injectable for tests; otherwise the cached board document (never waits when one exists). */
+/** The page. `doc` is injectable for tests; otherwise the board as it is now. Never waits for a feed: right after a
+    restart there is no board yet, the cards say "Not read" and home-v2.js asks /api/labs/stats at once. */
 export async function renderCorporate(head, { doc, analytics = true } = {}) {
-  let d = doc
-  if (!d) {
-    try {
-      d = current(await labsStats())
-    } catch {
-      d = null // home-v2.js then reads /api/labs/stats itself
-    }
-  }
+  const now = doc ? null : labsStatsNow(), d = doc ?? (now && current(now))
   return renderHomeV2(head, { doc: d, menu: HOME_MENU, products: PRODUCTS, analytics: analytics ? ANALYTICS : '' })
 }

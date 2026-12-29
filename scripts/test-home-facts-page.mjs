@@ -17,7 +17,7 @@ let h, browser
 before(async () => { h = await startNavHarness(); browser = await chromium.launch() })
 after(async () => { await browser?.close(); await h?.close() })
 
-const board = (ageSec = 0, facts = homeFacts()) => ({ generatedAt: new Date(Date.now() - ageSec * 1000).toISOString(), facts, money: {}, homeTiles: {}, totals: [], events: [], products: PRODUCTS.map((p) => ({ ...p, state: 'ok', readAt: new Date().toISOString(), figures: [{ key: 'volume30d', label: 'Volume', window: '30 d', unit: 'usd', value: 1.51, state: 'ok', source: 'https://example.test/v1' }] })) })
+const board = (ageSec = 0, facts = homeFacts()) => ({ generatedAt: new Date(Date.now() - ageSec * 1000).toISOString(), facts, money: {}, homeTiles: {}, totals: [], events: [], products: PRODUCTS.map((p) => ({ ...p, state: 'ok', readAt: new Date().toISOString(), figures: [{ key: 'volume30d', label: 'Volume', window: '30 d', unit: 'usd', value: 1.51, state: 'ok', source: 'https://example.test/v1', ownOut: p.id === 'routerhouse' }] })) })
 const draw = (doc) => renderHomeV2('<title>t</title>', { doc, menu: HOME_MENU, products: PRODUCTS })
 /** `doc`: what the page was drawn from; `feed`: what the server answers after that (null = nothing). */
 async function open({ width = 1440, theme = 'dark', reducedMotion = 'no-preference', doc = board(), feed = null } = {}) {
@@ -77,6 +77,17 @@ test('a page drawn from an old board says nothing is live, and fills in with the
   await page.context().close()
 })
 
+test('the first page after a restart has no board: it asks at once, fills in, and nothing moves', async () => {
+  for (const width of [390, 1440]) {
+    const page = await open({ width, doc: null, feed: () => board() })
+    await page.waitForFunction(() => document.querySelectorAll('#products .chip.good').length > 5, null, { timeout: 5_000 })
+    assert.match(await page.locator('[data-proof]').innerText(), /\d+\s+live/)
+    const moved = await page.evaluate(() => window.__cls)
+    assert.ok(moved <= 0.01, `${width}: the page moved ${moved}`)
+    await page.context().close()
+  }
+})
+
 test('a product whose feed fails at the next read says Not read; a chain that opens is a toast', async () => {
   let facts = homeFacts()
   const was = structuredClone(facts), r = was.routerhouse.facts[1]
@@ -101,6 +112,9 @@ test('the sources panel by keyboard: facts, sources, times and money; Escape giv
   await page.keyboard.press('Escape')
   assert.equal(await page.locator('dialog[open]').count(), 0)
   assert.equal(await page.evaluate(() => document.activeElement.dataset.srcOf), 'routerhouse')
+  // a product whose feed does not say it leaves our own activity out: no money at all
+  await page.locator('[data-src-of="gullypay"]').click()
+  assert.doesNotMatch(await page.locator('dialog[open]').innerText(), /Money|\$/)
   await page.context().close()
 })
 

@@ -133,7 +133,8 @@ export function factsOf(raw, products, src, now = Date.now(), sync = SYNC) {
     },
     morion() {
       const b = raw.morionBlock?.result
-      if (bad(raw.morionBlock) || !b || now / 1000 - Number(b.timestamp) > 1800) return [] // a chain without a new block is not open
+      const age = now / 1000 - Number(b?.timestamp) // no time, or one that is no number: NaN, and NaN passes neither test
+      if (bad(raw.morionBlock) || !(Number(b?.number) > 0) || !(age <= 1800 && age >= -120)) return [] // a chain without a new block is not open
       return [fact('Open', 'testnet', 'blocks', Number(b.number), `rpc.railhaus.xyz/open/evm/${MORION}, block ${Number(b.number).toLocaleString('en-US')}`, 'morionBlock')]
     },
     morionsafe() {
@@ -144,7 +145,7 @@ export function factsOf(raw, products, src, now = Date.now(), sync = SYNC) {
       const d = raw.rpc
       if (bad(d) || d.available !== true || !own(d.generatedAt) || !(d.now?.p50Ms > 0)) return []
       return [
-        fact(`${(d.now.p50Ms / 1000).toFixed(2)} s`, 'typical answer', 'line', (d.p50 ?? []).map((x) => Math.round(x.v)), host(src('rpc')), 'rpc'),
+        fact(`${(d.now.p50Ms / 1000).toFixed(2)} s`, 'typical answer', 'line', (d.p50 ?? []).map((x) => x?.v).filter((v) => Number.isFinite(v) && v > 0).map(Math.round), host(src('rpc')), 'rpc'),
         chainFact(both('gullyrpc', (d.networks ?? []).filter((n) => n.requests24h > 0).map((n) => n.chainId), ['beta', 'live']), `${host(src('rpc'))} + ${REGISTRY}`, 'rpc')]
     },
     cairn() {
@@ -229,6 +230,8 @@ const LEAVES_OWN_OUT = {
   peddleswap: (raw) => raw.venues?.venues?.find((v) => v.key === 'peddleswap')?.excludesOwn === true,
   peddles: (raw) => raw.venues?.venues?.find((v) => v.key === 'peddles')?.excludesOwn === true,
 }
+/** { [product id]: true } for the products whose feed says so now. */
+export const ownLeftOut = (raw) => Object.fromEntries(Object.entries(LEAVES_OWN_OUT).map(([id, says]) => [id, says(raw) === true]))
 /** One read: 1 = passes the line now, 0 = does not, null = could not be read (says nothing about the day). */
 export function moneyRead(p, raw) {
   if (p.state === 'error' || p.state === 'stale') return null
