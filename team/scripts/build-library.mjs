@@ -2,8 +2,10 @@
 // (byte-identical copies, sha256 and source recorded), promo videos, ad banners and social images, plus the kit's
 // colours, type names and usage rules quoted from the kit's own docs (library-kits.json, kept in the private notes repo).
 //
-//   node team/scripts/build-library.mjs --stage <dir>       write <dir>/manifest.json and hard links to every listed file
-//   node team/scripts/build-library.mjs --dry               print counts and sizes only
+//   node team/scripts/build-library.mjs --chains <chains.json> --words <words.json> --stage <dir>   write <dir>/manifest.json and hard links to every listed file
+//   ... --dry                                                                                       print counts and sizes only
+//   chains.json = the answer of https://api.routerhouse.xyz/v1/chains, saved today; words.json = { sha256: words on the file }
+//   (team/scripts/read-library-words.mjs writes it). A file whose words are no longer true is left out: library-truth.mjs.
 //
 // The stage folder holds hard links (no copy, no extra disk), laid out as <product>/<kind>/<name>. It is then sent to the
 // box with tar over ssh into /srv/gullylabs-team/library (see team/ops/upload-library.sh), where the zips are built.
@@ -15,6 +17,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
+import { loadFacts, refusals } from './library-truth.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const arg = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null)
@@ -24,6 +27,9 @@ const DRY = process.argv.includes('--dry')
 // notes repo: gully-protocol design/team-library-2026-12-21/library-kits.json. Pass --conf <file> to use another.
 const CONF = JSON.parse(fs.readFileSync(arg('--conf') ?? path.join(here, '../../../gully-protocol/design/team-library-2026-12-21/library-kits.json'), 'utf8'))
 const ROOT = CONF.roots
+const must = (k) => arg(k) ?? (() => { throw new Error(`${k} <file> is needed: without it nobody knows what is still true`) })()
+const FACTS = loadFacts(JSON.parse(fs.readFileSync(must('--chains'), 'utf8')))
+const WORDS = JSON.parse(fs.readFileSync(must('--words'), 'utf8'))
 
 const EXT = { svg: 1, png: 1, jpg: 1, jpeg: 1, webp: 1, gif: 1, mp4: 1, pdf: 1, css: 1 }
 const NEVER = /(^|[\\/])(ARCHIVE|_superseded[^\\/]*|FALLBACKS-NEED-OWNER-APPROVAL|contact-sheets|reference|fonts?|src|mascot|email|scratch|capture|raw|shots|store)([\\/]|$)|OWNER|\.env|secret|token(?!s\.css)|key/i
@@ -81,8 +87,10 @@ const titleOf = (f) => path.basename(f).replace(/\.[a-z0-9]+$/i, '').replace(/[-
 // the streamed zip's exact length: per file a 30-byte local header + name + data, a 46-byte central entry + name, and 22 bytes at the end
 const zipName = (i) => i.file.split('/').slice(1).join('/')
 const zipSize = (items) => items.reduce((a, i) => a + 30 + 46 + 2 * Buffer.byteLength(zipName(i)) + i.bytes, 22)
-const manifest = { schema: 'team.library/1', builtAt: new Date().toISOString(), rules: CONF.rules, products: [] }
+const now = new Date().toISOString()
+const manifest = { schema: 'team.library/1', builtAt: now, checkedAt: now, rules: CONF.rules, products: [] }
 const links = []
+const refused = []
 let problems = 0
 for (const p of CONF.products) {
   const items = []
@@ -115,6 +123,11 @@ for (const p of CONF.products) {
         problems++
         continue
       }
+      const no = refusals({ product: p.id, kind, name: rel, words: WORDS[h] ?? null, sha256: h }, FACTS)
+      if (no.length) {
+        refused.push(`${p.id}/${kind}: ${rel}: ${no.join('; ')}`)
+        continue
+      }
       const wh = sizeOf(path.basename(f))
       items.push({ file, kind, title: titleOf(f), ext, bytes: fs.statSync(f).size, sha256: h, crc32: crcOf(f), kitChecked: !!want, bg: kind === 'logo' ? bgOf(rel) : null, w: wh?.[0] ?? null, h: wh?.[1] ?? null, status: src.status ?? 'draft', note: src.note ?? null, source: f.replace(/\\/g, '/').replace(/^C:\/Users\/Admin\//i, '~/') })
       links.push([f, file])
@@ -127,7 +140,8 @@ for (const p of CONF.products) {
   console.log(`${p.id.padEnd(14)} logo ${String(by('logo').length).padStart(3)}  kit ${String(by('kit').length).padStart(3)}  social ${String(by('social').length).padStart(3)}  banner ${String(by('banner').length).padStart(3)}  video ${String(by('video').length).padStart(3)}  ${(items.reduce((a, i) => a + i.bytes, 0) / 1e6).toFixed(1)} MB`)
 }
 const total = manifest.products.reduce((a, p) => a + p.items.reduce((x, i) => x + i.bytes, 0), 0)
-console.log(`total ${(total / 1e6).toFixed(1)} MB, ${links.length} files, ${problems} left out or missing`)
+console.log(`total ${(total / 1e6).toFixed(1)} MB, ${links.length} files, ${problems} left out or missing, ${refused.length} refused because they are no longer true or were not read`)
+for (const r of refused) console.log(`  refused ${r}`)
 if (DRY || !STAGE) process.exit(0)
 fs.rmSync(STAGE, { recursive: true, force: true })
 for (const [from, to] of links) {

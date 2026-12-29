@@ -27,12 +27,14 @@ export function createLibrary(dir) {
     cache = { mtime: st.mtimeMs, lib, allowed }
     return lib
   }
+  /** When the library last changed and when its words were last held against today's facts; null = never recorded. */
+  const dates = (lib) => ({ builtAt: [lib.builtAt, lib.bannersAt].filter(Boolean).sort().at(-1) ?? null, checkedAt: lib.checkedAt ?? null })
   const summary = () => {
     const lib = load()
     if (!lib) return { ready: false, products: [] }
     return {
       ready: true,
-      builtAt: lib.builtAt ?? null,
+      ...dates(lib),
       products: lib.products.map((p) => ({ id: p.id, name: p.name, counts: Object.fromEntries(KINDS.map((k) => [k, p.items.filter((i) => i.kind === k).length])), bytes: p.items.reduce((a, i) => a + (i.bytes || 0), 0), zip: p.zip ?? null, cover: p.items.find((i) => i.kind === 'logo' && i.bg !== 'light')?.file ?? null, coverLight: p.items.find((i) => i.kind === 'logo' && i.bg === 'light')?.file ?? null })),
     }
   }
@@ -40,7 +42,7 @@ export function createLibrary(dir) {
   /** The product as members see it: the kit's rules added, and no laptop paths (the source stays in the manifest). */
   const view = (id) => {
     const p = product(id)
-    return p && { ...p, kitSource: undefined, rules: load()?.rules ?? null, builtAt: load()?.builtAt ?? null, items: p.items.map(({ source, ...i }) => i) }
+    return p && { ...p, kitSource: undefined, rules: load()?.rules ?? null, ...dates(load()), items: p.items.map(({ source, ...i }) => i) }
   }
   /**
    * Banners, videos and social images for the Share kit, dealt out one product at a time so the first cards show a mix
@@ -123,5 +125,5 @@ export function createLibrary(dir) {
     }
     run().catch(() => res.destroy())
   }
-  return { summary, product, view, shareItems, serve, zip, ready: () => !!load() }
+  return { summary, product, view, shareItems, dates: () => (load() ? dates(load()) : null), serve, zip, ready: () => !!load() }
 }
