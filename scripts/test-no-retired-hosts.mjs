@@ -9,9 +9,27 @@ import fs from 'node:fs'
 
 export const RETIRED = /https?:\/\/(testnet-rpc|rpc|indexer|ws|wss)\.gullychain\.xyz|wss?:\/\/[a-z0-9.-]*gullychain\.xyz|sentry\.gullychain\.xyz\/api/i
 
+const ROOTS = ['src', 'server', 'public', 'api', 'index.html']
+// A release is tested from a clean copy of the source with no git folder, in an image with no git (2026-12-29: this
+// rule crashed there and read nothing). Without git every file under the same folders is read, which is never fewer.
+function sourceFiles() {
+  try {
+    return execFileSync('git', ['ls-files', ...ROOTS], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean)
+  } catch {
+    const out = []
+    const walk = (p) => {
+      const st = fs.statSync(p, { throwIfNoEntry: false })
+      if (!st) return
+      if (!st.isDirectory()) return void out.push(p)
+      for (const n of fs.readdirSync(p)) if (n !== 'node_modules' && n !== '.git') walk(`${p}/${n}`)
+    }
+    ROOTS.forEach(walk)
+    return out
+  }
+}
+
 test('no code calls a retired Gully Chain RPC or API host', () => {
-  const files = execFileSync('git', ['ls-files', 'src', 'server', 'public', 'api', 'index.html'], { encoding: 'utf8' })
-    .split('\n')
+  const files = sourceFiles()
     .filter((f) => /\.(m?[jt]sx?|html|json)$/.test(f))
     // generated knowledge for the assistant (text about history, never fetched) and the vendored Gully Core manifest
     .filter((f) => !/^server\/data\/(ask-index\.json|llms(-full)?\.txt|page-content\.json|gully-core-manifest\.json)$/.test(f))
@@ -21,5 +39,6 @@ test('no code calls a retired Gully Chain RPC or API host', () => {
     try { s = fs.readFileSync(f, 'utf8') } catch { continue }
     s.split('\n').forEach((l, i) => RETIRED.test(l) && hits.push(`${f}:${i + 1}: ${l.trim().slice(0, 120)}`))
   }
+  assert.ok(files.length > 50, `only ${files.length} files read: the rule is not looking at the website`)
   assert.deepEqual(hits, [], `retired Gully Chain hosts still referenced:\n${hits.join('\n')}`)
 })
