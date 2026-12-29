@@ -247,7 +247,7 @@
     },
     {
      "id": "discord",
-     "name": "RouterHouse on Discord: server set-up from the admin console, slash commands (/quote with a Swap in app button and a price chart from real candles, /alert price alerts posted in #alerts, /support tickets for linked accounts with replies by direct message, /chains, /venues, /status, /docs, /link with the Verified and Builder roles, /founding), a batched #routes feed of real swaps, the news mirror in #routerhouse-news, status notices in #routerhouse-status, #api-help and #showcase forums with tags, #routerhouse-changelog from GitHub releases, Founding integrator private channels, weekly office hours (off until the owner sets the time), a pinned header card with an animated banner and link buttons in 13 key channels",
+     "name": "RouterHouse on Discord: server set-up from the admin console, slash commands (/quote with a Swap in app button and a price chart from real candles, /alert price alerts posted in #routerhouse, /support tickets for linked accounts with replies by direct message, /chains, /venues, /status, /docs, /link with the Verified and Builder roles, /founding), the news mirror in #routerhouse-news, status notices in #status, #build-help and #showcase forums with tags, GitHub releases for the Team, Founding integrator private channels, weekly office hours (off until the owner sets the time), cards with animated banners, link buttons and menus only the reader sees",
      "status": "live"
     },
     {
@@ -386,6 +386,11 @@
   "gully-pay": {
    "status": "live",
    "chains": {
+    "1": "live",
+    "56": "live",
+    "4663": "live",
+    "8453": "live",
+    "42161": "live",
     "7878787": "soon"
    },
    "features": [
@@ -469,7 +474,10 @@
   },
   "gully-ai": {
    "status": "live",
-   "chains": {},
+   "chains": {
+    "8453": "live",
+    "99901": "live"
+   },
    "features": [
     {
      "id": "ask",
@@ -592,8 +600,8 @@
     },
     {
      "id": "pq",
-     "name": "Post-quantum accounts",
-     "status": "soon"
+     "name": "Post-quantum accounts (testnet)",
+     "status": "live"
     }
    ],
    "prices": []
