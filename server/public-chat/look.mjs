@@ -29,7 +29,7 @@ export const LOOK = {
   }),
   help: (K) => ({
     banner: 's-help',
-    text: '<b>Stuck? Ask here.</b>\nName the product, say what you did and what you saw.\nNever post a private key or a seed phrase.',
+    text: '<b>Stuck? Ask in <a href="https://t.me/GullyLabsChat">our chat</a>.</b>\nName the product, say what you did and what you saw.\nNever post a private key or a seed phrase.',
     buttons: [...three(wants(K).map(([, id]) => btn(K.PRODUCTS.find((p) => p.id === id).name, `gl:h:${id}`))), [btn('🧩 All products', 'gl:m'), K.REPORT]],
   }),
   /** the check: the caller adds the six pictures */

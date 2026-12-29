@@ -6,14 +6,15 @@
 // The link: made for one person, it asks to join (creates_join_request) instead of letting in, ends after ten minutes, and this bot
 //   lets in only the person it was made for. Passed on, it opens nothing. It is taken back once used. Kept here: only its sha256. The
 //   link itself is in the person's own message, never on disk and never in a log.
-// Limits per person: 3 wrong taps = 10 minutes' wait; 10 checks an hour; 3 links a day. A name that looks like our team gets no link. A
+// The check: two pictures, one after the other, each out of nine. Blind taps pass about one round in thirty; a miss costs ten seconds.
+// Limits per person: 3 wrong taps = 10 minutes' wait, then an hour, then a day; 6 openings in 10 minutes; 3 links a day. A name that looks like our team gets no link. A
 //   doubtful account (very new) is not let in by itself: its request waits in the group for an admin.
+// One person's messages wait only for that person's own (a line each, five deep); letting somebody in has a line of its own.
 // Kept per person: Telegram id, times, counts; dropped a day after the last step. No names, no messages.
 // State: DATA_DIR/chat-portals.json, saved after every step and read again when the other container of a deploy wrote it.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-import { serial } from './lib/chat-guard-recent.mjs'
 import { BOT, BOT_URL } from './lib/chat-guard-names.mjs'
 import { NEVER_FIRST, NEWS_URL, TAP } from './lib/tg-chat-cards.mjs'
 import { joinSignals } from './lib/tg-chat-guard.mjs'
@@ -23,7 +24,11 @@ import { TelegramApi, withRetry } from './lib/tg.mjs'
 import { CHAT } from './own.mjs'
 
 export const LINK_MS = 600_000
-export const WAIT_MS = 600_000
+/** after three wrong taps: the first, the second and every further time in a day */
+export const WAITS_MS = [600_000, 3600_000, 86_400_000]
+export const PAUSE_MS = 10_000
+export const PICK = [...TAP, '🎁', '⚓', '🔔']
+const DEEP = 5
 export const LINKS_A_DAY = 3
 export const CHECKS_AN_HOUR = 10
 export const HELLO_GAP_MS = 600_000
@@ -36,7 +41,18 @@ const NEED = { ch: ['can_post_messages', 'Post Messages'], gr: ['can_invite_user
 const ADD = { ch: `${BOT_URL}?startchannel&admin=post_messages`, gr: `${BOT_URL}?startgroup&admin=invite_users` }
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex')
-const short = (s, n = 26) => ([...String(s)].length > n ? `${[...String(s)].slice(0, n - 1).join('')}…` : String(s))
+const SIGNS = new Intl.Segmenter('en', { granularity: 'grapheme' })
+const signs = (s) => [...SIGNS.segment(String(s ?? ''))].map((x) => x.segment)
+/** at most n UTF-16 units, never through the middle of an emoji */
+export function cut(s, n) {
+  let out = ''
+  for (const x of signs(s)) {
+    if (out.length + x.length > n) break
+    out += x
+  }
+  return out
+}
+const short = (s, n = 26) => (signs(s).length > n ? `${signs(s).slice(0, n - 1).join('')}…` : String(s))
 const b = (text, callback_data, style) => ({ text, callback_data, ...(style ? { style } : {}) })
 const NO = (back) => [b('‹ Back', `gp:${back}`), b('❌ Cancel', 'gp:x')]
 const RULES = 'Be kind. No ads and no invites to other groups. Never post a private key or a seed phrase. We never message you first and never ask for your keys.'
@@ -56,22 +72,26 @@ export const Words = {
   live: (p) => ({ banner: 's-live', text: `<b>Your portal is live.</b>\nShare the channel. Everyone who passes the check gets their own link.\n\n${done('Channel', p.chTitle)}\n${done('Group', p.grTitle)}\n✅ Post published`, buttons: [[{ text: '🔗 Open your portal', url: `https://t.me/${p.chName}/${p.mid}`, style: 'primary' }], [b('⏸ Close the portal', `gp:close:${p.id}`)]] }),
   none: (text = '<b>Nothing is open now.</b>\nYour channel and group stay as they are. Start again when you like.') => ({ banner: 's-setup', text, buttons: [[b('📢 Choose the channel', 'gp:ch', 'primary')]] }),
   shut: (p) => ({ banner: 's-post', text: `<b>${esc(p.grTitle)}</b>\nThis door is closed right now.`, buttons: [] }),
-  check: (p, ask, options, again) => ({ banner: 's-pcheck', text: `<b>Three steps to ${esc(p.grTitle)}</b>\n${again ? 'That was not it. ' : 'Show you are a person, get your own link, join.'}\n\nTap the ${ask} below.\n\nNo wallet, no login code, no download. If something asks for one, it is not us.`, buttons: [options.slice(0, 3), options.slice(3)].map((r) => r.map((e) => b(e, `gq:${p.id}:${TAP.indexOf(e)}`))) }),
-  link: (p, url) => ({ banner: 's-plink', text: '<b>You passed. Come in.</b>\nThis link is yours. It works once, for you alone, and ends in 10 minutes. Tap it, then “Request to Join”: I let you in at once.', buttons: [[{ text: '🚀 Join the group', url, style: 'primary' }]] }),
+  check: (p, ask, options, { again = false, second = false } = {}) => ({ banner: 's-pcheck', text: `<b>Three steps to ${esc(p.grTitle)}</b>\n${again ? 'That was not it. Wait 10 seconds, then try again.' : second ? 'Right. One more.' : 'Show you are a person with two taps, get your own link, join.'}\n\nTap the ${ask} below.\n\nNo wallet, no login code, no download. If something asks for one, it is not us.`, buttons: [0, 3, 6].map((i) => options.slice(i, i + 3).map((e) => b(e, `gq:${p.id}:${PICK.indexOf(e)}`))) }),
+  link: (p, url) => ({ banner: 's-plink', text: '<b>You passed. Come in.</b>\nThis link is yours. It works once, for you alone, and ends in 10 minutes. Tap it, then “Request to Join”. Most people are in at once. A very new account waits for an admin.', buttons: [[{ text: '🚀 Join the group', url, style: 'primary' }]] }),
   ended: (p) => ({ banner: 's-pcheck', text: '<b>That link has ended</b>\n10 minutes passed. Take the check again for a new one.', buttons: [[b('🔄 New check', `gq:${p.id}:new`, 'primary')]] }),
   used: (p) => ({ banner: 's-inside', text: `<b>You’re in.</b>\n${esc(p.grTitle)} is in your chat list now. Say hello.\n${NEVER_FIRST}`, buttons: [] }),
   held: (p) => ({ banner: 's-pcheck', text: `<b>Almost there.</b>\nAn admin of ${esc(p.grTitle)} looks at your request. Nobody will message you about it.`, buttons: [] }),
   inside: (p) => ({ banner: 's-inside', text: `<b>Welcome to ${esc(p.grTitle)}</b>\nShow us what you are making, or what is in your way. The people who build the swaps, payments and RPC are here.\n${NEVER_FIRST}`, buttons: [[b('📜 Rules', 'gq:rules'), { text: '🛟 Help', url: `${BOT_URL}?start=gl-h` }]] }),
 }
+const NO_TEAM = 'I could not check that this is not the team’s own group, so no for now. Try again in a minute.'
 const done = (what, title) => `✅ ${what}: <b>${esc(title)}</b>`
 const rows = (list, k) => list.slice(0, 6).map((c, i) => [b(c.ok ? `${k === 'c' ? '📢' : '🏠'} ${short(c.title)}` : `⚠️ ${short(c.title, 12)}: a right is off`, `gp:${k}:${c.id}`, c.ok && !list.slice(0, i).some((x) => x.ok) ? 'primary' : undefined)])
 
-export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, log = (m) => console.log(m), api: given = null, isTeamGroup = async () => false, wait }) {
+export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, log = (m) => console.log(m), api: given = null, isTeamGroup = async () => null, wait }) {
   const raw = given ?? new TelegramApi({ token, mode: () => 'live', fetchImpl })
   const opts = { tries: 2, capMs: 8_000, log, ...(wait ? { wait } : {}) }
   const api = { call: (m, p) => withRetry(() => raw.call(m, p), opts), upload: (m, ...r) => withRetry(() => raw.upload(m, ...r), opts), read: (m, p) => raw.read(m, p) }
-  const turn = serial()
   const taps = new Map()
+  const lines = new Map()
+  const going = new Set()
+  let running = 0
+  let saved = null
   let db = null
   let stamp = null
   let cards = null
@@ -84,30 +104,56 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     }
   }
   function open() {
+    // never under the feet of somebody else's step that is still going on
+    if (db && running > 0) return
     const m = mark()
     if (db && m === stamp) return
     // a file that is there and cannot be read throws: the portal stops and nothing is written over it
     const j = m === 'none' ? {} : JSON.parse(fs.readFileSync(file, 'utf8'))
-    db = { v: 1, chats: {}, portals: {}, wizards: {}, people: {}, files: {}, ...j }
+    db = { v: 1, chats: {}, portals: {}, wizards: {}, people: {}, files: {}, team: [], ...j }
     stamp = m
+    saved = JSON.stringify(db)
     cards = createCards({ api, file: groupFiles(ASSETS, path).banner, have: db.files, log: (t) => log(`portal: ${t}`) })
   }
   function save() {
+    const text = JSON.stringify(db)
+    if (text === saved) return
     fs.mkdirSync(path.dirname(file), { recursive: true })
     const tmp = `${file}.${process.pid}.tmp`
-    fs.writeFileSync(tmp, JSON.stringify(db), { mode: 0o600 })
+    fs.writeFileSync(tmp, text, { mode: 0o600 })
     fs.renameSync(tmp, file)
     stamp = mark()
+    saved = text
   }
-  const job = (fn) => turn(async () => {
-    open()
-    const was = JSON.stringify(db)
-    try {
-      return await fn()
-    } finally {
-      if (JSON.stringify(db) !== was) save()
-    }
-  })
+  /** one line for each person (and one for each group and for letting people in): a slow answer for one never holds up another.
+   *  More than `deep` waiting in one line: dropped, null */
+  function job(line, fn, deep = Infinity) {
+    const l = lines.get(line) ?? { n: 0, tail: Promise.resolve() }
+    if (l.n >= deep) return Promise.resolve(null)
+    l.n += 1
+    lines.set(line, l)
+    const run = l.tail.then(async () => {
+      open()
+      running += 1
+      try {
+        return await fn()
+      } finally {
+        running -= 1
+        save()
+      }
+    })
+    l.tail = run.catch(() => undefined).then(() => {
+      l.n -= 1
+      if (!l.n) lines.delete(line)
+    })
+    return run
+  }
+  const quiet = (e) => log(`portal: ${e.description ?? (e instanceof SyntaxError ? 'its records could not be read' : (e.code ?? e.name ?? 'error'))}`)
+  /** Work that Telegram's delivery does not wait for: it opens ten connections to this bot, and the guard of the chat needs them. */
+  const later = (line, fn, deep) => {
+    const p = job(line, fn, deep).catch(quiet).finally(() => going.delete(p))
+    going.add(p)
+  }
   const why = (e) => String(e?.description || 'Telegram did not answer').slice(0, 120)
   const allow = (key, n, ms) => {
     const a = (taps.get(key) ?? []).filter((t) => now() - t < ms)
@@ -137,6 +183,13 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     if (m.result?.status !== 'administrator') return 'out'
     return m.result[right] === true
   }
+  /** the team's private group: true | false | null (nobody could say, and that is a no). Once known it is kept: refused without asking */
+  async function isTeam(id) {
+    if (db.team.includes(String(id))) return true
+    const is = await isTeamGroup(Number(id)).catch(() => null)
+    if (is === true) db.team.push(String(id))
+    return is === true || is === false ? is : null
+  }
   const ours = (uid) => mayRun(uid, `@${CHAT}`)
   const fits = (c, kind) => (kind === 'ch' ? c.type === 'channel' && Boolean(c.username) : c.type !== 'channel' && !c.username)
   /** the channels or groups that this person and the bot both run */
@@ -146,11 +199,11 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     const news = NEWS_URL.split('/').pop()
     if (kind === 'ch' && !Object.values(db.chats).some((c) => c.username === news)) {
       const r = await api.read('getChat', { chat_id: `@${news}` })
-      if (r.ok && r.result?.id) db.chats[r.result.id] = { type: r.result.type, title: String(r.result.title ?? '').slice(0, 80), username: r.result.username ?? null }
+      if (r.ok && r.result?.id) db.chats[r.result.id] = { type: r.result.type, title: cut(r.result.title, 80), username: r.result.username ?? null }
     }
     for (const [id, c] of Object.entries(db.chats)) {
       if (out.length >= 6) break
-      if (!fits(c, kind) || (await mayRun(uid, id, NEED[kind][0])) !== true) continue
+      if (!fits(c, kind) || db.team.includes(id) || (await mayRun(uid, id, NEED[kind][0])) !== true) continue
       const has = await botHas(id, NEED[kind][0])
       if (has === 'out' || has === null) continue
       out.push({ id, title: c.title, ok: has })
@@ -161,9 +214,9 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
   async function fresh(id, kind) {
     const r = await api.read('getChat', { chat_id: id })
     if (!r.ok) return null
-    const c = { type: r.result.type, title: String(r.result.title ?? '').slice(0, 80), username: r.result.username ?? null }
+    const c = { type: r.result.type, title: cut(r.result.title, 80), username: r.result.username ?? null }
     db.chats[id] = c
-    return fits(c, kind) ? { title: c.title, name: c.username, about: String(r.result.description ?? '').slice(0, 300) } : null
+    return fits(c, kind) ? { title: c.title, name: c.username, about: cut(r.result.description, 300) } : null
   }
 
   /* ---- the admin's one message ---- */
@@ -220,9 +273,11 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
       if (what === 'v') return go(Words.live(p))
       p.open = false
       p.closedAt = now()
-      // the post stays, without its button; when Telegram refuses that, the door is shut all the same
-      await cards.editCard('editMessageMedia', { chat_id: p.ch, message_id: p.mid }, Words.shut(p)).catch((e) => log(`portal: the post was not changed (${why(e)})`))
-      return go(Words.none('<b>The portal is closed.</b>\nThe post in your channel says so. Nobody gets a new link.'))
+      save() // shut from here on, whatever becomes of the post
+      // an admin of the group may always shut its door; the post is the channel's, so only somebody who may post there changes it
+      const post = (await mayRun(uid, p.ch, NEED.ch[0])) === true
+      const changed = post && (await cards.editCard('editMessageMedia', { chat_id: p.ch, message_id: p.mid }, Words.shut(p)).then(() => true, (e) => (log(`portal: the post was not changed (${why(e)})`), false)))
+      return go(Words.none(`<b>The portal is closed.</b>\nNobody gets a new link. ${changed ? 'The post in the channel says so.' : `The post in ${esc(p.chTitle)} still shows its button, which opens nothing now. ${post ? 'Delete it there.' : 'An admin of the channel can delete it.'}`}`))
     }
     const kind = what === 'c' ? 'ch' : what === 'g' ? 'gr' : null
     if (kind) {
@@ -233,7 +288,10 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
       if (!may) return answer('Only an admin of it can choose it.')
       const c = await fresh(arg, kind)
       if (!c) return answer(kind === 'ch' ? 'The channel must be public: give it a name in its settings.' : 'The group must be private.')
-      if (kind === 'gr' && (String(arg) === String(w.ch) || (await isTeamGroup(Number(arg))))) return answer('The team’s group has its own way in. Choose another one.')
+      if (kind === 'gr') {
+        const team = await isTeam(arg)
+        if (team !== false) return answer(team ? 'The team’s group has its own way in. Choose another one.' : NO_TEAM)
+      }
       const has = await botHas(arg, NEED[kind][0])
       if (has === null) return answer('Telegram did not answer. Try again in a moment.')
       if (has !== true) return go(Words.miss(kind, c.title, arg, kind === 'gr' ? `${done('Channel', db.chats[w.ch]?.title)}\n\n` : ''))
@@ -254,6 +312,8 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
         if (a === null || z === null) return answer('Telegram did not answer. Try again in a moment.')
         if (a !== true || z !== true) return z !== true && a === true ? go(Words.miss(k, db.chats[w[k]]?.title, w[k])) : answer('You are no admin there any more.')
       }
+      const team = await isTeam(w.gr)
+      if (team !== false) return answer(team ? 'The team’s group has its own way in. Choose another one.' : NO_TEAM)
       const [ch, gr] = [await fresh(w.ch, 'ch'), await fresh(w.gr, 'gr')]
       if (!ch || !gr) return answer(!ch ? 'The channel must be public.' : 'The group must be private.')
       const p = { id: null, ch: w.ch, gr: w.gr, chTitle: ch.title, chName: ch.name, grTitle: gr.title, about: gr.about, by: uid }
@@ -262,6 +322,7 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
         return go(Words.look(p))
       }
       const same = Object.values(db.portals).find((x) => x.open && x.ch === p.ch && x.gr === p.gr)
+      if (same && !same.mid) return answer('Another admin is publishing it right now.')
       w.step = 'live'
       if (same) return go(Words.live(same))
       Object.assign(p, { id: [...crypto.randomBytes(10)].map((x) => (x % 36).toString(36)).join(''), open: true, at: now(), in: 0 })
@@ -281,10 +342,10 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
 
   /* ---- the person at the door ---- */
   const key = (p, uid) => `${p.id}:${uid}`
-  const pick = () => TAP[crypto.randomInt(TAP.length)]
-  const shuffled = () => TAP.map((e) => [crypto.randomInt(1e6), e]).sort((x, y) => x[0] - y[0]).map(([, e]) => e)
+  const pick = () => PICK[crypto.randomInt(PICK.length)]
+  const shuffled = () => PICK.map((e) => [crypto.randomInt(1e6), e]).sort((x, y) => x[0] - y[0]).map(([, e]) => e)
   const say = (uid, text) => api.call('sendMessage', { chat_id: uid, text, parse_mode: 'HTML' }).catch(() => null)
-  const minutes = (ms) => Math.max(1, Math.ceil(ms / 60_000))
+  const span = (ms) => (ms <= 60_000 ? 'a minute' : ms < 5400_000 ? `${Math.ceil(ms / 60_000)} minutes` : `${Math.ceil(ms / HOUR)} hours`)
   async function put(uid, e, c, mid = null) {
     if (mid) {
       try {
@@ -300,8 +361,8 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
   }
   /** -> the reason this person gets no check now, or null */
   async function stop(p, user, e) {
-    if (!p?.open) return 'This door is closed right now.'
-    if (e.wait > now()) return `Three times not it. Try again in ${minutes(e.wait - now())} minutes.`
+    if (!p?.open || db.team.includes(String(p.gr))) return 'This door is closed right now.'
+    if (e.wait > now()) return `Three times not it. Try again in ${span(e.wait - now())}.`
     e.links = (e.links ?? []).filter((t) => now() - t < DAY)
     if (e.links.length >= LINKS_A_DAY) return 'You had three links today. Try again tomorrow.'
     if (joinSignals(user, '').includes('lookalike')) return 'This account cannot join.'
@@ -316,8 +377,8 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     const no = (await stop(p, user, e)) ?? (allow(`c${user.id}`, CHECKS_AN_HOUR, HOUR) ? null : 'Too many checks. Try again in an hour.')
     if (no) return tell(no)
     await tell()
-    e.ask = pick()
-    await put(user.id, e, Words.check(p, e.ask, shuffled(), again), mid)
+    Object.assign(e, { ask: pick(), step: 1 })
+    await put(user.id, e, Words.check(p, e.ask, shuffled(), { again }), mid)
   }
   async function tapped(q, id, what) {
     const answer = (text) => api.call('answerCallbackQuery', { callback_query_id: q.id, ...(text ? { text: text.replace(/&(amp|lt|gt);/g, (_, x) => ({ amp: '&', lt: '<', gt: '>' })[x]).slice(0, 200), show_alert: true } : {}) }).catch(() => undefined)
@@ -329,22 +390,32 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     if (!allow(`t${q.from.id}`, 30, HOUR)) return answer('Too many taps. Try again in an hour.')
     const no = await stop(p, q.from, e)
     if (no) return answer(no)
-    if (TAP[Number(what)] !== e.ask) {
+    if (e.pause > now()) return answer(`Wait ${Math.ceil((e.pause - now()) / 1000)} seconds, then tap.`)
+    if (PICK[Number(what)] !== e.ask) {
       e.tries = (e.tries ?? 0) + 1
       if (e.tries >= 3) {
-        Object.assign(e, { tries: 0, wait: now() + WAIT_MS })
+        e.rounds = [...(e.rounds ?? []).filter((t) => now() - t < DAY), now()]
+        const wait = WAITS_MS[Math.min(e.rounds.length, WAITS_MS.length) - 1]
+        Object.assign(e, { tries: 0, wait: now() + wait })
         delete e.ask
-        return answer('Three times not it. Try again in 10 minutes.')
+        return answer(`Three times not it. Try again in ${span(wait)}.`)
       }
-      e.ask = pick()
+      Object.assign(e, { ask: pick(), step: 1, pause: now() + PAUSE_MS })
       await answer()
-      return put(q.from.id, e, Words.check(p, e.ask, shuffled(), true), mid)
+      return put(q.from.id, e, Words.check(p, e.ask, shuffled(), { again: true }), mid)
     }
+    if (e.step !== 2) {
+      Object.assign(e, { ask: pick(), step: 2 })
+      await answer()
+      return put(q.from.id, e, Words.check(p, e.ask, shuffled(), { second: true }), mid)
+    }
+    const BUSY = 'Telegram is busy. Tap the same picture again in a minute. This cost you no link.'
     let url
     try {
       url = (await api.call('createChatInviteLink', { chat_id: p.gr, name: 'Portal', creates_join_request: true, expire_date: Math.floor((now() + LINK_MS) / 1000) }))?.invite_link
     } catch (x) {
       log(`portal: no link could be made (${why(x)})`)
+      if (x.retryAfter > 0 || !x.description) return answer(BUSY)
     }
     if (!url) {
       if (!p.told || now() - p.told > DAY) {
@@ -353,10 +424,21 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
       }
       return answer('The door is stuck. The admins know. Try again later.')
     }
+    const pass = { h: sha(url), ends: now() + LINK_MS }
+    e.passes = [...(e.passes ?? []), pass]
+    save() // the link works from the moment it is there
+    try {
+      await put(q.from.id, e, Words.link(p, url), mid)
+    } catch (x) {
+      // it never reached them: taken back, not counted, and the same picture can be tapped again
+      log(`portal: the link was not delivered (${why(x)})`)
+      e.passes = e.passes.filter((y) => y !== pass)
+      await api.call('revokeChatInviteLink', { chat_id: p.gr, invite_link: url }).catch(() => undefined)
+      return answer(BUSY)
+    }
     delete e.ask
-    Object.assign(e, { tries: 0, passes: [...(e.passes ?? []), { h: sha(url), ends: now() + LINK_MS }], links: [...(e.links ?? []), now()] })
+    Object.assign(e, { tries: 0, links: [...(e.links ?? []), now()] })
     await answer()
-    await put(q.from.id, e, Words.link(p, url), mid)
   }
   /** a request to join with one of our links -> true. Any other request is not ours */
   async function request(r) {
@@ -415,7 +497,8 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     if (is !== 'administrator') return void delete db.chats[c.id]
     // only what one of our own admins adds is remembered; the bot is in many groups that have nothing to do with this
     if (!db.chats[c.id] && (await ours(u.from?.id)) !== true) return
-    db.chats[c.id] = { type: c.type, title: String(c.title ?? '').slice(0, 80), username: c.username ?? null }
+    db.chats[c.id] = { type: c.type, title: cut(c.title, 80), username: c.username ?? null }
+    if (c.type !== 'channel') await isTeam(c.id)
     for (const k of Object.keys(db.chats).slice(0, Math.max(0, Object.keys(db.chats).length - MAX_CHATS))) delete db.chats[k]
     const w = db.wizards[u.from?.id]
     if (w?.mid && ['ch', 'gr'].includes(w.step) && now() - w.at < HOUR) await admin(u.from.id, w.step, null, w.mid, async () => undefined)
@@ -423,13 +506,13 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
   /** a group that became a supergroup has a new id */
   function moved(from, to) {
     if (!db.chats[from]) return
+    if (db.team.includes(String(from))) db.team.push(String(to))
     db.chats[to] = { ...db.chats[from], type: 'supergroup' }
     delete db.chats[from]
     for (const p of Object.values(db.portals)) if (String(p.gr) === String(from)) p.gr = String(to)
     for (const w of Object.values(db.wizards)) if (String(w.gr) === String(from)) w.gr = String(to)
   }
 
-  const quiet = (e) => log(`portal: ${e.description ?? (e instanceof SyntaxError ? 'its records could not be read' : (e.code ?? e.name ?? 'error'))}`)
   /** -> true when the update was the portal's: then nothing else of the bot sees it */
   async function handle(u) {
     const m = u?.message
@@ -437,13 +520,16 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     const priv = (m ?? q?.message)?.chat?.type === 'private'
     if (priv && m && typeof m.text === 'string' && m.from && !m.from.is_bot) {
       const id = START_CMD.exec(m.text)?.[1]?.toLowerCase()
-      if (id) return job(() => check(db.portals[id], m.from, { tell: (t) => (t ? say(m.from.id, t) : null) })).then(() => true, (e) => (quiet(e), true))
+      if (id) {
+        // six in ten minutes, then one word, then silence
+        const ok = allow(`s${m.from.id}`, 6, 600_000)
+        if (ok || allow(`sw${m.from.id}`, 1, 600_000)) later(`p${m.from.id}`, () => (ok ? check(db.portals[id], m.from, { tell: (t) => (t ? say(m.from.id, t) : null) }) : say(m.from.id, 'Too many tries. Open the post again in 10 minutes.')), DEEP)
+        return true
+      }
       const c = COMMAND.exec(m.text)
       if (!c || (c[1] && c[1].toLowerCase() !== BOT.toLowerCase())) return false
-      return job(async () => {
-        if (!allow(`a${m.from.id}`, 20, HOUR)) return
-        await admin(m.from.id, 's', null, null, (t) => (t ? say(m.from.id, t) : null))
-      }).then(() => true, (e) => (quiet(e), true))
+      if (allow(`a${m.from.id}`, 20, HOUR)) later(`p${m.from.id}`, () => admin(m.from.id, 's', null, null, (t) => (t ? say(m.from.id, t) : null)), DEEP)
+      return true
     }
     if (q) {
       const d = String(q.data ?? '')
@@ -451,28 +537,28 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
       const p = priv ? /^gq:([a-z0-9]{10}):(\d|new)$/.exec(d) : null
       if (!w && !p && d !== 'gq:rules') return false
       const answer = (text) => api.call('answerCallbackQuery', { callback_query_id: q.id, ...(text ? { text: text.slice(0, 200), show_alert: true } : {}) }).catch(() => undefined)
-      return job(async () => {
-        if (!w) return tapped(q, p?.[1] ?? 'rules', p?.[2])
-        if (!allow(`w${q.from.id}`, 120, HOUR)) return answer('Too many taps. Try again in an hour.')
-        return admin(q.from.id, w[1].split(':')[0], w[2] ?? null, q.message.message_id, answer)
-      }).then(() => true, (e) => (quiet(e), true))
+      // so many taps in ten minutes are no person: not even an answer
+      if (!allow(`q${q.from.id}`, 60, 600_000)) return true
+      later(`p${q.from.id}`, () => (w ? admin(q.from.id, w[1].split(':')[0], w[2] ?? null, q.message.message_id, answer) : tapped(q, p?.[1] ?? 'rules', p?.[2])), DEEP)
+      return true
     }
-    if (u?.chat_join_request) return job(() => request(u.chat_join_request)).catch((e) => (quiet(e), false))
+    // letting somebody in waits for nobody's taps
+    if (u?.chat_join_request) return job(`j${u.chat_join_request.from?.id}`, () => request(u.chat_join_request)).catch((e) => (quiet(e), false))
     // these are read here too; the rest of the bot sees them as before
-    if (u?.my_chat_member) await job(() => placed(u.my_chat_member)).catch(quiet)
+    if (u?.my_chat_member) later(`p${u.my_chat_member.from?.id}`, () => placed(u.my_chat_member))
     else if (u?.chat_member || m?.migrate_to_chat_id) {
-      await job(async () => {
+      later(`g${(u.chat_member ?? m).chat?.id}`, async () => {
         if (m?.migrate_to_chat_id) return moved(m.chat.id, m.migrate_to_chat_id)
         const c = u.chat_member
         const p = Object.values(db.portals).find((x) => x.open && String(x.gr) === String(c.chat?.id))
         if (p && ['left', 'kicked'].includes(c.old_chat_member?.status) && c.new_chat_member?.status === 'member' && !c.new_chat_member.user?.is_bot) await welcome(p)
-      }).catch(quiet)
+      })
     }
     return false
   }
 
   /** every half minute: a link that has ended says so, the welcome goes after an hour, old rows go */
-  const tick = () => job(async () => {
+  const tick = () => job('tick', async () => {
     const t = now()
     for (const [k, e] of Object.entries(db.people)) {
       const [id, uid] = k.split(':')
@@ -482,8 +568,8 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
         const p = db.portals[id]
         if (p && e.mid && !e.ask) await cards.editCard('editMessageMedia', { chat_id: Number(uid), message_id: e.mid }, Words.ended(p)).catch(() => undefined)
       }
-      if (e.passes && t > e.passes.at(-1).ends + HOUR) delete e.passes
-      if (t - (e.at ?? 0) > DAY && !(e.links ?? []).some((x) => t - x < DAY)) delete db.people[k]
+      if (e.passes && t > (e.passes.at(-1)?.ends ?? 0) + HOUR) delete e.passes
+      if (t - (e.at ?? 0) > DAY && !(e.wait > t) && ![...(e.links ?? []), ...(e.rounds ?? [])].some((x) => t - x < DAY)) delete db.people[k]
     }
     for (const p of Object.values(db.portals)) {
       if (p.hello && t - p.helloAt > HELLO_TTL_MS) {
@@ -494,5 +580,9 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     }
     for (const [uid, w] of Object.entries(db.wizards)) if (t - w.at > DAY) delete db.wizards[uid]
   }).catch(quiet)
-  return { handle, tick }
+  /** waits for all that was begun (tests) */
+  const settled = async () => {
+    while (going.size) await Promise.all(going)
+  }
+  return { handle, tick, settled }
 }

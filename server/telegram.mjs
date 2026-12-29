@@ -1541,7 +1541,8 @@ const portals = createPortals({
   token: () => telegramToken(),
   fetchImpl: (url, init) => fetch(String(url).replace('https://api.telegram.org', () => apiBase()), init),
   log: (t) => console.log(redact(t)),
-  isTeamGroup: (id) => quietGroup({ message: { chat: { id, type: 'supergroup' } } }, telegramToken()),
+  // true, false, or null when the team portal does not answer: the portal takes that as a no
+  isTeamGroup: (id) => forwardToTeam({ chat_check: { id } }, telegramToken(), { answer: true }),
 })
 export const publicChatAdmin = { view: () => publicChat.view(), setup: (dry) => publicChat.setup(dry, 'admin'), decide: (o) => publicChat.decide({ ...o, by: 'admin' }), ready: () => publicChat.ready(), giveBack: () => publicChat.release('admin') }
 const MAX_RECORDS = 2_000_000

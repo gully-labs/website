@@ -5,13 +5,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { tempDir } from './_temp-dir.mjs'
-import { createPortals, LINK_MS, Words } from '../server/public-chat/portal.mjs'
+import { createPortals, cut, LINK_MS, PAUSE_MS, PICK, WAITS_MS, Words } from '../server/public-chat/portal.mjs'
 
 const [ADMIN, OTHER, ANA, BO, BOT] = [900, 901, 7001, 7002, 78]
 const [CH, GR, TEAM, OLD] = ['-1001111111', '-1002222222', '-1003333333', '-44444']
 const wait = async () => undefined
 
-function rig() {
+function rig(o = {}) {
   let t = Date.parse('2026-12-29T18:00:00Z')
   let mid = 100
   let n = 0
@@ -27,8 +27,9 @@ function rig() {
   const api = {
     async call(method, params = {}) {
       calls.push({ method, params })
-      const bad = tele.fail[method]
-      if (bad) throw Object.assign(new Error(method), bad === true ? {} : { description: bad })
+      await o.slow?.(method, params)
+      const bad = typeof tele.fail[method] === 'function' ? tele.fail[method](params) : tele.fail[method]
+      if (bad) throw Object.assign(new Error(method), bad === true ? {} : typeof bad === 'object' ? bad : { description: bad })
       if (method === 'createChatInviteLink') return { invite_link: `https://t.me/+secret${(n += 1)}` }
       if (method === 'sendMessage') return { message_id: (mid += 1) }
       if (/^send/.test(method)) return { message_id: (mid += 1), animation: { file_id: `F-${params.caption.slice(0, 12)}` } }
@@ -44,12 +45,18 @@ function rig() {
       return { ok: true, result: typeof s === 'string' ? { status: s, can_post_messages: true, can_invite_users: true } : { status: 'administrator', ...s } }
     },
   }
-  const make = () => createPortals({ file, token: () => 'x', api, now: () => t, log: (m) => logs.push(m), isTeamGroup: async (id) => id === Number(TEAM), wait })
-  const h = { portals: make(), make, tele, calls, logs, file, pass: (ms) => (t += ms), disk: () => JSON.parse(fs.readFileSync(file, 'utf8')), named: (m) => calls.filter((c) => c.method === m) }
-  h.say = (uid, text, chat = { id: uid, type: 'private' }) => h.portals.handle({ message: { message_id: 1, chat, from: { id: uid, first_name: 'Ana' }, text } })
-  h.tap = (uid, data, message_id) => h.portals.handle({ callback_query: { id: 'q', data, from: { id: uid, first_name: 'Ana' }, message: { message_id, chat: { id: uid, type: 'private' } } } })
-  h.placed = (id, uid = ADMIN, status = 'administrator') => h.portals.handle({ my_chat_member: { chat: { id: Number(id), ...h.tele.chats[id] }, from: { id: uid }, new_chat_member: { status } } })
-  h.join = (uid, url, x = {}) => h.portals.handle({ chat_join_request: { chat: { id: Number(GR) }, from: { id: uid, first_name: 'Ana', ...x }, invite_link: { invite_link: url } } })
+  const make = () => createPortals({ file, token: () => 'x', api, now: () => t, log: (m) => logs.push(m), isTeamGroup: async (id) => (tele.teamDown ? null : id === Number(TEAM)), wait: o.wait ?? wait })
+  // the bot hands work over and goes on; the tests wait for it
+  const send = async (u) => {
+    const took = await h.portals.handle(u)
+    await h.portals.settled()
+    return took
+  }
+  const h = { send, portals: make(), make, tele, calls, logs, file, pass: (ms) => (t += ms), disk: () => JSON.parse(fs.readFileSync(file, 'utf8')), named: (m) => calls.filter((c) => c.method === m) }
+  h.say = (uid, text, chat = { id: uid, type: 'private' }) => h.send({ message: { message_id: 1, chat, from: { id: uid, first_name: 'Ana' }, text } })
+  h.tap = (uid, data, message_id) => h.send({ callback_query: { id: 'q', data, from: { id: uid, first_name: 'Ana' }, message: { message_id, chat: { id: uid, type: 'private' } } } })
+  h.placed = (id, uid = ADMIN, status = 'administrator') => h.send({ my_chat_member: { chat: { id: Number(id), ...h.tele.chats[id] }, from: { id: uid }, new_chat_member: { status } } })
+  h.join = (uid, url, x = {}) => h.send({ chat_join_request: { chat: { id: Number(GR) }, from: { id: uid, first_name: 'Ana', ...x }, invite_link: { invite_link: url } } })
   h.last = () => calls.filter((c) => /^(send|edit)/.test(c.method)).at(-1).params
   h.words = (p = h.last()) => p.caption ?? p.text ?? p.media?.caption
   h.keys = (p = h.last()) => p.reply_markup.inline_keyboard.flat()
@@ -78,9 +85,12 @@ const right = (h) => {
   return h.keys().find((k) => k.text === ask).callback_data
 }
 const wrong = (h) => h.keys().find((k) => k.callback_data !== right(h)).callback_data
+const midOf = (h, uid = ANA) => h.disk().people[`${h.id}:${uid}`].mid
 const pass = async (h, uid = ANA) => {
   await h.say(uid, `/start gp-${h.id}`)
-  await h.tap(uid, right(h), h.disk().people[`${h.id}:${uid}`].mid)
+  await h.tap(uid, right(h), midOf(h, uid))
+  assert.match(h.words(), /Right\. One more/)
+  await h.tap(uid, right(h), midOf(h, uid))
   return h.keys()[0].url
 }
 
@@ -160,7 +170,7 @@ test('a missing right is said with its exact name; the team\'s group, a public g
   h.tele.chats[GR].username = 'nowpublic'
   await h.tap(ADMIN, `gp:g:${GR}`, h.w())
   assert.match(h.toast(), /must be private/)
-  await h.portals.handle({ my_chat_member: { chat: { id: -100555, type: 'supergroup', username: 'GullyLabsChat', title: 'x' }, from: { id: ADMIN }, new_chat_member: { status: 'administrator' } } })
+  await h.send({ my_chat_member: { chat: { id: -100555, type: 'supergroup', username: 'GullyLabsChat', title: 'x' }, from: { id: ADMIN }, new_chat_member: { status: 'administrator' } } })
   assert.equal(h.disk().chats['-100555'], undefined)
 })
 
@@ -217,12 +227,20 @@ test('limits per person: three wrong taps, three links a day; members, banned an
   const h = await live()
   await h.say(ANA, `/start gp-${h.id}`)
   const mid = () => h.disk().people[`${h.id}:${ANA}`].mid
-  for (let i = 0; i < 3; i++) await h.tap(ANA, wrong(h), mid())
-  assert.match(h.toast(), /Three times not it/)
+  await h.tap(ANA, wrong(h), mid())
+  assert.match(h.words(), /That was not it\. Wait 10 seconds/)
+  await h.tap(ANA, right(h), mid())
+  assert.match(h.toast(), /Wait 10 seconds, then tap/, 'the right picture too soon after a miss counts for nothing')
+  for (let i = 0; i < 2; i++) {
+    h.pass(PAUSE_MS)
+    await h.tap(ANA, wrong(h), mid())
+  }
+  assert.match(h.toast(), /Three times not it\. Try again in 10 minutes/)
   await h.say(ANA, `/start gp-${h.id}`)
   assert.match(h.words(), /Try again in \d+ minutes/)
   h.pass(11 * 60_000)
   for (let i = 0; i < 3; i++) await pass(h)
+  h.pass(11 * 60_000)
   await h.say(ANA, `/start gp-${h.id}`)
   assert.match(h.words(), /three links today/)
   assert.equal(h.named('createChatInviteLink').length, 3)
@@ -232,7 +250,7 @@ test('limits per person: three wrong taps, three links a day; members, banned an
   h.tele.who[GR][BO] = 'kicked'
   await h.say(BO, `/start gp-${h.id}`)
   assert.match(h.words(), /cannot join/)
-  await h.portals.handle({ message: { message_id: 1, chat: { id: 7003, type: 'private' }, from: { id: 7003, first_name: 'Gully Labs Support' }, text: `/start gp-${h.id}` } })
+  await h.send({ message: { message_id: 1, chat: { id: 7003, type: 'private' }, from: { id: 7003, first_name: 'Gully Labs Support' }, text: `/start gp-${h.id}` } })
   assert.match(h.words(), /cannot join/)
   assert.equal(h.named('createChatInviteLink').length, 3)
 })
@@ -276,7 +294,7 @@ test('a video goes up once and is reused; when it fails the still picture goes, 
 
 test('one welcome inside, away after an hour; only for somebody who has just joined', async () => {
   const h = await live()
-  const joined = (from = 'left', is_bot = false) => h.portals.handle({ chat_member: { chat: { id: Number(GR) }, old_chat_member: { status: from }, new_chat_member: { status: 'member', user: { id: 5, is_bot } } } })
+  const joined = (from = 'left', is_bot = false) => h.send({ chat_member: { chat: { id: Number(GR) }, old_chat_member: { status: from }, new_chat_member: { status: 'member', user: { id: 5, is_bot } } } })
   await joined('administrator')
   await joined('left', true)
   assert.equal(h.named('sendAnimation').length, 0)
@@ -284,7 +302,7 @@ test('one welcome inside, away after an hour; only for somebody who has just joi
   await joined()
   assert.equal(h.named('sendAnimation').length, 1)
   assert.match(h.words(), /Welcome to Builders/)
-  await h.portals.handle({ callback_query: { id: 'q', data: 'gq:rules', from: { id: ANA }, message: { message_id: 4, chat: { id: Number(GR), type: 'supergroup' } } } })
+  await h.send({ callback_query: { id: 'q', data: 'gq:rules', from: { id: ANA }, message: { message_id: 4, chat: { id: Number(GR), type: 'supergroup' } } } })
   assert.match(h.toast(), /^Be kind/)
   h.pass(61 * 60_000)
   await h.portals.tick()
@@ -306,7 +324,7 @@ test('the records: closed to other users, kept over a restart, never written ove
 
 test('a group that became a supergroup keeps its portal; the rest of the bot keeps its own updates', async () => {
   const h = await live()
-  await h.portals.handle({ message: { chat: { id: Number(GR) }, migrate_to_chat_id: -100999 } })
+  await h.send({ message: { chat: { id: Number(GR) }, migrate_to_chat_id: -100999 } })
   assert.equal(h.disk().portals[h.id].gr, '-100999')
   for (const text of ['/start', '/portal', '/start join', '/newportal@OtherBot', '/start gp-short']) assert.equal(await h.say(ANA, text), false, text)
   assert.equal(await h.say(ANA, '/newportal', { id: -1005, type: 'supergroup' }), false)
@@ -321,4 +339,147 @@ test('every word fits: a caption 1024, a button 30 characters', () => {
     for (const k of c.buttons.flat()) assert.ok([...k.text].length <= 32, k.text)
     assert.ok(fs.existsSync(new URL(`../server/public-chat/assets/tg/${c.banner}.mp4`, import.meta.url)) && fs.existsSync(new URL(`../server/public-chat/assets/tg/${c.banner}.jpg`, import.meta.url)), c.banner)
   }
+})
+
+/* ------------------------------------------------------ the independent read of 2026-12-29 --- */
+
+test('one person cannot hold up another: their messages wait in their own line, are limited, and joining has a line of its own', async () => {
+  let release
+  const gate = new Promise((ok) => (release = ok))
+  const o = {}
+  const h = rig(o)
+  await wizard(h)
+  await h.tap(ADMIN, 'gp:pub', h.w())
+  h.id = Object.keys(h.disk().portals)[0]
+  const url = await pass(h)
+  o.slow = async (method, p) => p.chat_id === BO && gate // Telegram keeps BO waiting (429)
+  h.calls.length = 0
+  const start = (uid) => h.portals.handle({ message: { message_id: 1, chat: { id: uid, type: 'private' }, from: { id: uid, first_name: 'Bo' }, text: `/start gp-${h.id}` } })
+  // the delivery itself is answered at once, so the ten connections stay free for the guard of the chat
+  for (let i = 0; i < 40; i++) assert.equal(await start(BO), true)
+  await start(7005)
+  await h.portals.handle({ chat_join_request: { chat: { id: Number(GR) }, from: { id: ANA, first_name: 'Ana' }, invite_link: { invite_link: url } } })
+  for (let i = 0; i < 20; i++) await new Promise((ok) => setImmediate(ok))
+  assert.ok(h.calls.some((c) => c.params.chat_id === 7005 && /Three steps/.test(c.params.caption)), 'somebody else is served meanwhile')
+  assert.equal(h.named('approveChatJoinRequest').length, 1, 'and let in')
+  assert.equal(h.calls.filter((c) => c.params.chat_id === BO).length, 1)
+  release()
+  await h.portals.settled()
+  assert.ok(h.calls.filter((c) => c.params.chat_id === BO).length <= 5, 'forty messages, five answers at most')
+  h.calls.length = 0
+  for (let i = 0; i < 40; i++) {
+    await start(BO)
+    await h.portals.settled()
+  }
+  assert.ok(h.calls.filter((c) => c.params.chat_id === BO).length <= 2, 'then one word, then silence')
+})
+
+test('blind taps: far fewer than one round in ten passes, and every further round waits longer', async () => {
+  let passed = 0
+  const h = await live()
+  for (let n = 0; n < 150; n++) {
+    const uid = 20_000 + n
+    await h.say(uid, `/start gp-${h.id}`)
+    for (let i = 0; i < 6; i++) {
+      const e = h.disk().people[`${h.id}:${uid}`]
+      if (!e.ask || e.links?.length) break
+      await h.tap(uid, `gq:${h.id}:${Math.floor(Math.random() * PICK.length)}`, e.mid)
+      h.pass(PAUSE_MS)
+    }
+    if (h.disk().people[`${h.id}:${uid}`].links?.length) passed++
+  }
+  assert.ok(passed <= 20, `${passed} of 150 passed`) // expected about 6; one picture out of six let about 66 through
+  for (const [i, text] of ['10 minutes', '60 minutes', '24 hours', '24 hours'].entries()) {
+    await h.say(ANA, `/start gp-${h.id}`)
+    for (let k = 0; k < 3; k++) {
+      await h.tap(ANA, wrong(h), midOf(h))
+      h.pass(PAUSE_MS)
+    }
+    assert.match(h.toast(), new RegExp(`Try again in ${text}`))
+    h.pass(i < 2 ? WAITS_MS[i] : 0)
+    if (i === 2) break
+  }
+})
+
+test('the team\'s group: no answer from the team portal is a no, and once known it is refused without asking', async () => {
+  const h = rig()
+  h.tele.teamDown = true
+  await h.placed(CH)
+  await h.placed(TEAM)
+  await h.placed(GR)
+  await h.say(ADMIN, '/newportal')
+  await h.tap(ADMIN, 'gp:ch', h.w())
+  await h.tap(ADMIN, `gp:c:${CH}`, h.w())
+  for (const g of [TEAM, GR]) {
+    await h.tap(ADMIN, `gp:g:${g}`, h.w())
+    assert.match(h.toast(), /could not check .* no for now/)
+    assert.equal(h.disk().wizards[ADMIN].gr, null)
+  }
+  h.tele.teamDown = false
+  await h.tap(ADMIN, `gp:g:${GR}`, h.w())
+  assert.match(h.words(), /3 of 3/)
+  h.tele.teamDown = true
+  await h.tap(ADMIN, 'gp:pub', h.w())
+  assert.match(h.toast(), /no for now/)
+  assert.deepEqual(h.disk().portals, {}, 'asked again at Publish')
+  h.tele.teamDown = false
+  await h.placed(TEAM)
+  h.tele.teamDown = true
+  h.portals = h.make()
+  await h.tap(ADMIN, 'gp:gr', h.w())
+  assert.ok(!h.keys().some((k) => k.callback_data?.includes(TEAM)), 'not even in the list')
+  await h.tap(ADMIN, `gp:g:${TEAM}`, h.w())
+  assert.match(h.toast(), /has its own way in/)
+})
+
+test('passed, but Telegram is busy: said in words, no link of the day is used, the same picture works a minute later', async () => {
+  const h = await live()
+  await h.say(ANA, `/start gp-${h.id}`)
+  await h.tap(ANA, right(h), midOf(h))
+  const again = right(h)
+  const busy = { description: 'Too Many Requests: retry after 30', retryAfter: 30 }
+  h.tele.fail.createChatInviteLink = busy
+  await h.tap(ANA, again, midOf(h))
+  assert.match(h.toast(), /Telegram is busy.*cost you no link/)
+  assert.ok(!h.calls.some((c) => c.params.chat_id === ADMIN), 'the admins are not told that a right is missing')
+  delete h.tele.fail.createChatInviteLink
+  for (const m of ['editMessageMedia', 'editMessageCaption', 'sendAnimation', 'sendPhoto', 'sendMessage']) h.tele.fail[m] = busy
+  await h.tap(ANA, again, midOf(h))
+  assert.match(h.toast(), /Telegram is busy/)
+  assert.equal(h.named('revokeChatInviteLink').length, 1, 'the link nobody saw is taken back')
+  h.tele.fail = {}
+  assert.equal(h.disk().people[`${h.id}:${ANA}`].links.length, 0)
+  await h.tap(ANA, again, midOf(h))
+  assert.match(h.words(), /You passed/)
+  assert.equal(h.disk().people[`${h.id}:${ANA}`].links.length, 1)
+})
+
+test('closing: a group admin may always shut the door; the post is changed only by somebody who may post in the channel, and the words say what happened', async () => {
+  const close = async (prepare) => {
+    const h = await live()
+    prepare(h)
+    await h.say(ADMIN, '/newportal')
+    await h.tap(ADMIN, `gp:close:${h.id}`, h.w())
+    assert.equal(h.disk().portals[h.id].open, false)
+    return h
+  }
+  assert.match((await close(() => {})).words(), /The post in the channel says so/)
+  const no = await close((h) => delete h.tele.who[CH][ADMIN])
+  assert.match(no.words(), /still shows its button.*An admin of the channel can delete it/)
+  assert.ok(!no.calls.some((c) => String(c.params.chat_id) === CH))
+  const failed = await close((h) => (h.tele.fail.editMessageMedia = (p) => (String(p.chat_id) === CH ? 'Bad Request: message to edit not found' : null)))
+  assert.match(failed.words(), /still shows its button.*Delete it there/)
+})
+
+test('a long title is never cut through an emoji', () => {
+  const family = '👨‍👩‍👧‍👦'
+  for (let n = 60; n < 90; n++) {
+    const t = cut('a'.repeat(n) + family + '🚀'.repeat(20), 80)
+    assert.ok(t.length <= 80 && t.isWellFormed() && !t.endsWith('\u200d'), t)
+    if (n > 69) assert.ok(!t.includes('👨'), 'whole or not at all')
+  }
+  const c = Words.ch([{ id: '-1', title: `${'a'.repeat(24)}${family.repeat(3)}`, ok: true }])
+  assert.match(c.buttons[0][0].text, new RegExp(`${family}…$`))
+  assert.doesNotMatch(Words.link({ id: 'a' }, 'u').text, /at once\.$/)
+  assert.match(Words.link({ id: 'a' }, 'u').text, /very new account waits for an admin/)
 })
