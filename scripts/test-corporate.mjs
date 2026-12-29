@@ -134,7 +134,7 @@ test('owner 2026-12-20 (hub, hybrid A+B): every product the registry lists as ac
   assert.equal(list.products.find((p) => p.id === 'morionsafe').part, 'morion', 'Morion Safe sits under Morion in the Products menu')
   assert.ok(!list.products.some((p) => p.name === 'Gully Studio'), 'Gully Studio is replaced by ICEKUT')
   // Tendra is drawn with the Tendra kit (the old Gully Pay cube is gone); Railhaus with its frozen kit's app icon (live since 2026-12-18)
-  assert.deepEqual(list.products.find((p) => p.id === 'gullypay').mark, { dark: 'tendra/logo/mark-metal.svg', light: 'tendra/logo/mark-ink.svg' })
+  assert.deepEqual(list.products.find((p) => p.id === 'gullypay').mark, { dark: 'tendra/logo/mark-small-metal.svg', light: 'tendra/logo/mark-ink.svg' })
   assert.equal(list.products.find((p) => p.id === 'gullyrpc').mark.dark, 'railhaus-app-icon.svg')
   assert.ok(!fs.existsSync(new URL('../public/corp/marks/gullypay-mark.svg', import.meta.url)))
   const html = await renderCorporate('<title>t</title>', { doc: { generatedAt: '2026-12-18T04:01:00Z', products: [], totals: [], events: [], issues: [] }, analytics: false })

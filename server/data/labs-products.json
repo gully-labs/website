@@ -77,7 +77,7 @@
    "status": "live",
    "group": "pay",
    "mark": {
-    "dark": "tendra/logo/mark-metal.svg",
+    "dark": "tendra/logo/mark-small-metal.svg",
     "light": "tendra/logo/mark-ink.svg"
    },
    "home": true

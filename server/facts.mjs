@@ -48,6 +48,7 @@ const STATE = { live: 'live', soon: 'Soon', testnet: 'testnet', beta: 'Beta', of
 
 const REGISTRY = 'Gully registry'
 /** The registry names no mainnet for these: their own list is the only one. A chain the registry does name follows it. */
+const PAY_CHAIN = { base: '8453', bsc: '56', robinhood: '4663', ethereum: '1', arbitrum: '42161', elysium: '99901', solana: 'solana' }
 const OWN_LIST = new Set(['gullypay', 'zayden'])
 const bad = (d) => d === null || d === undefined || !!d.__error || !!d.__status
 const host = (u) => String(u).replace(/^https?:\/\//, '')
@@ -82,9 +83,8 @@ export function factsOf(raw, products, src, now = Date.now(), sync = SYNC) {
   /** Where a product is open when its card's facts are about something else: { chains, src, at }. */
   const OPEN = {
     gullypay() {
-      if (bad(raw.pay) || !own(raw.pay.generatedAt)) return []
-      const off = raw.pay.networks.filter((n) => n.enabled !== true).map((n) => String(n.chainId ?? n.network)), on = raw.pay.networks.filter((n) => n.enabled === true).map((n) => n.chainId)
-      return [ownList('gullypay', [...on, ...named(raw.tendraLlms)].filter((c) => !off.includes(String(c)))), `${host(src('pay'))} + ${host(src('tendraLlms'))}`, 'tendraLlms']
+      // what the checkout offers a buyer right now, after its own switches
+      return bad(raw.tendraCheckout) ? [] : [ownList('gullypay', raw.tendraCheckout.ways.wallet.map((w) => PAY_CHAIN[w.id]).filter(Boolean)), host(src('tendraCheckout')), 'tendraCheckout']
     },
     oriden: () => (bad(raw.oridenMethods) ? [] : [ownList('oriden', named(raw.oridenLlms)), `${host(src('oridenLlms'))} + ${REGISTRY}`, 'oridenLlms']),
     zayden: () => (bad(raw.zaydenChains) ? [] : [ownList('zayden', raw.zaydenChains.chains.filter((c) => c.state === 'ok' && own(c.head.timestamp * 1000)).map((c) => c.id)), host(src('zaydenChains')), 'zaydenChains']),

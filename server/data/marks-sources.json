@@ -121,6 +121,11 @@
    "root": "PROTOCOL",
    "path": "design/tendra-rename-2026-12-18/direction-a/kit/logo/mark-metal.svg"
   },
+  "tendra/logo/mark-small-metal.svg": {
+   "product": "Tendra (ex Gully Pay)",
+   "root": "PROTOCOL",
+   "path": "design/tendra-rename-2026-12-18/direction-a/kit/logo/mark-small-metal.svg"
+  },
   "tendra/logo/mark-ink.svg": {
    "product": "Tendra (ex Gully Pay)",
    "root": "PROTOCOL",

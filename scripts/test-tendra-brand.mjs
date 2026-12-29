@@ -82,7 +82,7 @@ test('off: the server keeps page-content.json, /api/brands and the home board as
   const row = L.PRODUCTS.find((p) => p.id === 'gullypay')
   // The home shelf names Tendra and draws the Tendra kit already (owner 2026-12-18, Shelf pick: the old Gully Pay cube was wrong there)
   // `was` went with the registry's rename entry: the registry itself says Tendra now
-  assert.deepEqual([row.name, row.was, row.mark.dark, row.mark.light], ['Tendra', undefined, 'tendra/logo/mark-metal.svg', 'tendra/logo/mark-ink.svg'])
+  assert.deepEqual([row.name, row.was, row.mark.dark, row.mark.light], ['Tendra', undefined, 'tendra/logo/mark-small-metal.svg', 'tendra/logo/mark-ink.svg'])
 })
 
 test('on: Tendra name, Tendra kit files and the Pay with Tendra button; links unchanged', () => {
@@ -124,7 +124,7 @@ test('on: the server content names Tendra on the payment product only; links, le
   const board = T.tendraBoardProducts(BOARD, true)
   const row = board.find((p) => p.id === 'gullypay')
   const before = BOARD.find((p) => p.id === 'gullypay')
-  assert.deepEqual([row.name, row.href, row.registry, row.mark.dark, row.mark.light], ['Tendra', before.href, before.registry, 'tendra/logo/mark-metal.svg', 'tendra/logo/mark-ink.svg'])
+  assert.deepEqual([row.name, row.href, row.registry, row.mark.dark, row.mark.light], ['Tendra', before.href, before.registry, 'tendra/logo/mark-small-metal.svg', 'tendra/logo/mark-ink.svg'])
   assert.equal(before.name, 'Tendra', 'the home list already names Tendra (Shelf, 2026-12-18)')
 })
 
@@ -180,7 +180,7 @@ test('kit: every copied file is byte-identical to the frozen kit (its MANIFEST.s
       n++
     }
   }
-  assert.equal(n, 7)
+  assert.equal(n, 8)
   // The registry's Tendra entries point at those copies, with the kit's hashes.
   const files = [B.TENDRA_PAY_BRAND.icon, B.TENDRA_PAY_BRAND.logo, ...Object.values(B.TENDRA_PAY_BRAND.extra)]
   for (const f of files) assert.equal(sha(path.join(ROOT, 'public', f.src)), f.sha256, f.src)

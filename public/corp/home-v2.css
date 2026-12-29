@@ -132,7 +132,8 @@ dialog.hf-d::backdrop { background: var(--scrim); }
 .hf-d li b { color: var(--ink); font-family: var(--mono); font-weight: 600; }
 .hf-d li small { grid-column: 1 / -1; font-size: var(--f12); color: var(--ink-3); overflow-wrap: anywhere; }
 .hf-d .hf-chips { margin-top: var(--s3); flex-wrap: wrap; }
-.hf-d .a { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
+/* the buttons stay in view when the list is longer than the screen */
+.hf-d .a { display: flex; flex-wrap: wrap; gap: var(--s2); position: sticky; bottom: calc(-1 * var(--s5)); margin: var(--s4) calc(-1 * var(--s5)) calc(-1 * var(--s5)); padding: var(--s3) var(--s5) var(--s5); background: var(--surface); }
 @media (prefers-reduced-motion: no-preference) {
   .hf.in .mk, .hf.in .pip, .hf.in .fd, .hf.in .bk { animation: hfp 0.32s var(--ease) backwards; }
   .hf.in .bar i { animation: hfb 0.7s var(--ease) backwards; }

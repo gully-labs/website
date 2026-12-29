@@ -1,44 +1,44 @@
 {
  "$comment": "Public answers read together on 2026-12-29 from the gully box, cut down to the fields server/facts.mjs reads (scripts/test-facts.mjs).",
  "readAt": {
-  "rhVolume": 1798544749425,
-  "rhAll": 1798544749461,
-  "rh7": 1798544749477,
-  "rh30": 1798544749612,
-  "rhStatus": 1798544749615,
-  "fees": 1798544749618,
-  "rhFills": 1798544749618,
-  "rhFees": 1798544749712,
-  "feesDailyCore": 1798544749721,
-  "feesDailyRh": 1798544749722,
-  "core": 1798544749763,
-  "feesSafes": 1798544749765,
-  "cairn": 1798544749828,
-  "zayden": 1798544749858,
-  "swoop": 1798544749859,
-  "zaydenPricing": 1798544749860,
-  "pay": 1798544749864,
-  "gid": 1798544749888,
-  "rhChains": 1798544749915,
-  "rhVenues": 1798544749930,
-  "coreChains": 1798544749958,
-  "oridenMethods": 1798544750205,
-  "ps4663": 1798544750255,
-  "swoopPricing": 1798544750267,
-  "security": 1798544750292,
-  "peddlesChains": 1798544750311,
-  "tendraLlms": 1798544750364,
-  "oridenLlms": 1798544750365,
-  "safeChains": 1798544750404,
-  "ps8453": 1798544750408,
-  "kre8App": 1798544750452,
-  "tendraPage": 1798544750520,
-  "morionBlock": 1798544750598,
-  "zaydenChains": 1798544750800,
-  "ps99901": 1798544750941,
-  "rpc": 1798544751099,
-  "ps6714": 1798544751380,
-  "ps56": 1798544751632
+  "rhVolume": 1798545748250,
+  "rh7": 1798545748317,
+  "rhFills": 1798545748317,
+  "rh30": 1798545748336,
+  "rhAll": 1798545748359,
+  "rhFees": 1798545748401,
+  "fees": 1798545748401,
+  "feesDailyRh": 1798545748411,
+  "rhStatus": 1798545748411,
+  "feesDailyCore": 1798545748414,
+  "feesSafes": 1798545748422,
+  "cairn": 1798545748502,
+  "pay": 1798545748517,
+  "zayden": 1798545748525,
+  "zaydenPricing": 1798545748582,
+  "swoop": 1798545748616,
+  "rhChains": 1798545748660,
+  "core": 1798545748662,
+  "coreChains": 1798545748721,
+  "rhVenues": 1798545748737,
+  "gid": 1798545748791,
+  "oridenMethods": 1798545748903,
+  "swoopPricing": 1798545748931,
+  "oridenLlms": 1798545748953,
+  "security": 1798545748955,
+  "tendraCheckout": 1798545748978,
+  "peddlesChains": 1798545749014,
+  "kre8App": 1798545749019,
+  "morionBlock": 1798545749182,
+  "ps4663": 1798545749186,
+  "rpc": 1798545749187,
+  "safeChains": 1798545749188,
+  "ps8453": 1798545749188,
+  "tendraPage": 1798545749240,
+  "zaydenChains": 1798545749631,
+  "ps99901": 1798545749827,
+  "ps6714": 1798545750420,
+  "ps56": 1798545750930
  },
  "rhChains": {
   "chains": [
@@ -648,23 +648,23 @@
    "items": [
     {
      "chainId": 56,
-     "asOf": "2026-12-29T11:45:18.000Z"
+     "asOf": "2026-12-29T12:02:17.000Z"
     },
     {
      "chainId": 4663,
-     "asOf": "2026-12-29T11:45:25.000Z"
+     "asOf": "2026-12-29T12:02:25.000Z"
     },
     {
      "chainId": 6714,
-     "asOf": "2026-12-29T11:45:06.000Z"
+     "asOf": "2026-12-29T12:02:06.000Z"
     },
     {
      "chainId": 8453,
-     "asOf": "2026-12-29T11:45:23.000Z"
+     "asOf": "2026-12-29T12:02:23.000Z"
     },
     {
      "chainId": 99901,
-     "asOf": "2026-12-29T11:45:10.000Z"
+     "asOf": "2026-12-29T12:02:12.000Z"
     }
    ]
   }
@@ -700,23 +700,23 @@
  },
  "ps4663": {
   "chainId": 4663,
-  "updatedAt": "2026-12-29T11:45:30.323Z"
+  "updatedAt": "2026-12-29T12:01:48.924Z"
  },
  "ps8453": {
   "chainId": 8453,
-  "updatedAt": "2026-12-29T11:45:30.201Z"
+  "updatedAt": "2026-12-29T12:01:48.932Z"
  },
  "ps56": {
   "chainId": 56,
-  "updatedAt": "2026-12-29T11:45:50.273Z"
+  "updatedAt": "2026-12-29T12:02:28.980Z"
  },
  "ps6714": {
   "chainId": 6714,
-  "updatedAt": "2026-12-29T11:45:50.303Z"
+  "updatedAt": "2026-12-29T12:02:29.014Z"
  },
  "ps99901": {
   "chainId": 99901,
-  "updatedAt": "2026-12-29T11:45:50.321Z"
+  "updatedAt": "2026-12-29T12:02:29.007Z"
  },
  "peddlesChains": {
   "data": [
@@ -974,7 +974,7 @@
  },
  "cairn": {
   "chainId": 99901,
-  "readAt": 1798544746,
+  "readAt": 1798545702,
   "feeds": {
    "ETH / USD": {
     "stale": false,
@@ -1044,143 +1044,11 @@
  },
  "rpc": {
   "available": true,
-  "generatedAt": "2026-12-29T11:45:49.897Z",
+  "generatedAt": "2026-12-29T12:02:28.557Z",
   "now": {
-   "p50Ms": 115
+   "p50Ms": 166.7
   },
   "p50": [
-   {
-    "t": 1798542930,
-    "v": 168.2
-   },
-   {
-    "t": 1798542960,
-    "v": 168
-   },
-   {
-    "t": 1798542990,
-    "v": 174.9
-   },
-   {
-    "t": 1798543020,
-    "v": 180.6
-   },
-   {
-    "t": 1798543050,
-    "v": 136
-   },
-   {
-    "t": 1798543080,
-    "v": 145.5
-   },
-   {
-    "t": 1798543110,
-    "v": 147.4
-   },
-   {
-    "t": 1798543140,
-    "v": 144.5
-   },
-   {
-    "t": 1798543170,
-    "v": 146.8
-   },
-   {
-    "t": 1798543200,
-    "v": 135.2
-   },
-   {
-    "t": 1798543230,
-    "v": 128.5
-   },
-   {
-    "t": 1798543260,
-    "v": 119.9
-   },
-   {
-    "t": 1798543290,
-    "v": 122.6
-   },
-   {
-    "t": 1798543320,
-    "v": 131.8
-   },
-   {
-    "t": 1798543350,
-    "v": 127.7
-   },
-   {
-    "t": 1798543380,
-    "v": 142.9
-   },
-   {
-    "t": 1798543410,
-    "v": 135.1
-   },
-   {
-    "t": 1798543440,
-    "v": 128.2
-   },
-   {
-    "t": 1798543470,
-    "v": 130.8
-   },
-   {
-    "t": 1798543500,
-    "v": 123.3
-   },
-   {
-    "t": 1798543530,
-    "v": 136.1
-   },
-   {
-    "t": 1798543560,
-    "v": 132.3
-   },
-   {
-    "t": 1798543590,
-    "v": 135.7
-   },
-   {
-    "t": 1798543620,
-    "v": 127.9
-   },
-   {
-    "t": 1798543650,
-    "v": 133.7
-   },
-   {
-    "t": 1798543680,
-    "v": 138.2
-   },
-   {
-    "t": 1798543710,
-    "v": 138.4
-   },
-   {
-    "t": 1798543740,
-    "v": 138.9
-   },
-   {
-    "t": 1798543770,
-    "v": 128.2
-   },
-   {
-    "t": 1798543800,
-    "v": 137.6
-   },
-   {
-    "t": 1798543830,
-    "v": 169.7
-   },
-   {
-    "t": 1798543860,
-    "v": 189.2
-   },
-   {
-    "t": 1798543890,
-    "v": 195.8
-   },
    {
     "t": 1798543920,
     "v": 199.3
@@ -1291,41 +1159,173 @@
    },
    {
     "t": 1798544730,
-    "v": 140.7
+    "v": 163.6
+   },
+   {
+    "t": 1798544760,
+    "v": 176
+   },
+   {
+    "t": 1798544790,
+    "v": 186.8
+   },
+   {
+    "t": 1798544820,
+    "v": 178.1
+   },
+   {
+    "t": 1798544850,
+    "v": 168.5
+   },
+   {
+    "t": 1798544880,
+    "v": 163.6
+   },
+   {
+    "t": 1798544910,
+    "v": 163.7
+   },
+   {
+    "t": 1798544940,
+    "v": 163.7
+   },
+   {
+    "t": 1798544970,
+    "v": 161.2
+   },
+   {
+    "t": 1798545000,
+    "v": 152.3
+   },
+   {
+    "t": 1798545030,
+    "v": 150.2
+   },
+   {
+    "t": 1798545060,
+    "v": 158.4
+   },
+   {
+    "t": 1798545090,
+    "v": 157.8
+   },
+   {
+    "t": 1798545120,
+    "v": 155.9
+   },
+   {
+    "t": 1798545150,
+    "v": 164.3
+   },
+   {
+    "t": 1798545180,
+    "v": 162.2
+   },
+   {
+    "t": 1798545210,
+    "v": 165.3
+   },
+   {
+    "t": 1798545240,
+    "v": 171.7
+   },
+   {
+    "t": 1798545270,
+    "v": 168.2
+   },
+   {
+    "t": 1798545300,
+    "v": 159.8
+   },
+   {
+    "t": 1798545330,
+    "v": 154.9
+   },
+   {
+    "t": 1798545360,
+    "v": 154
+   },
+   {
+    "t": 1798545390,
+    "v": 148.6
+   },
+   {
+    "t": 1798545420,
+    "v": 145.4
+   },
+   {
+    "t": 1798545450,
+    "v": 142.5
+   },
+   {
+    "t": 1798545480,
+    "v": 140.2
+   },
+   {
+    "t": 1798545510,
+    "v": 136.1
+   },
+   {
+    "t": 1798545540,
+    "v": 141
+   },
+   {
+    "t": 1798545570,
+    "v": 136.6
+   },
+   {
+    "t": 1798545600,
+    "v": 129.7
+   },
+   {
+    "t": 1798545630,
+    "v": 152.5
+   },
+   {
+    "t": 1798545660,
+    "v": 166.6
+   },
+   {
+    "t": 1798545690,
+    "v": 186
+   },
+   {
+    "t": 1798545720,
+    "v": 186
    }
   ],
   "networks": [
    {
     "chainId": 4663,
-    "requests24h": 908131
+    "requests24h": 904856
    },
    {
     "chainId": 8453,
-    "requests24h": 821420
+    "requests24h": 822141
    },
    {
     "chainId": 56,
-    "requests24h": 718753
+    "requests24h": 712432
    },
    {
     "chainId": 99901,
-    "requests24h": 704393
+    "requests24h": 703819
    },
    {
     "chainId": 6714,
-    "requests24h": 73017
+    "requests24h": 73057
    },
    {
     "chainId": 7878787,
-    "requests24h": 36084
+    "requests24h": 35936
    },
    {
     "chainId": 1,
-    "requests24h": 31553
+    "requests24h": 31959
    },
    {
     "chainId": 42161,
-    "requests24h": 12160
+    "requests24h": 12283
    },
    {
     "chainId": 421614,
@@ -1334,36 +1334,56 @@
   ]
  },
  "tendraPage": "e Calculator · Tendra</title><meta name=\"description\" content=\"Tendra fees per payment: stablecoins 0.85%, x402 0.85%. No monthly or setup fee. Cards and ACH are coming soon. Try the fee calculator.\"/",
- "pay": {
-  "generatedAt": "2026-12-29T11:45:30.400Z",
-  "networks": [
-   {
-    "network": "base",
-    "label": "Base",
-    "chainId": 8453,
-    "enabled": true
-   },
-   {
-    "network": "ethereum",
-    "label": "Ethereum",
-    "chainId": 1,
-    "enabled": true
-   },
-   {
-    "network": "bsc",
-    "label": "BSC",
-    "chainId": 56,
-    "enabled": true
-   },
-   {
-    "network": "solana",
-    "label": "Solana",
-    "chainId": null,
-    "enabled": false
-   }
-  ]
+ "tendraCheckout": {
+  "ways": {
+   "wallet": [
+    {
+     "id": "base",
+     "token": "USDC",
+     "decimals": 6,
+     "amountBaseUnits": "69000000"
+    },
+    {
+     "id": "ethereum",
+     "token": "USDC",
+     "decimals": 6,
+     "amountBaseUnits": "69000000"
+    },
+    {
+     "id": "bsc",
+     "token": "USDC",
+     "decimals": 18,
+     "amountBaseUnits": "69000000000000000000"
+    },
+    {
+     "id": "arbitrum",
+     "token": "USDC",
+     "decimals": 6,
+     "amountBaseUnits": "69000000"
+    },
+    {
+     "id": "robinhood",
+     "token": "USDG",
+     "decimals": 6,
+     "amountBaseUnits": "69000000"
+    }
+   ],
+   "signIn": [
+    {
+     "id": "base",
+     "token": "USDC"
+    },
+    {
+     "id": "bsc",
+     "token": "USDC"
+    },
+    {
+     "id": "robinhood",
+     "token": "USDG"
+    }
+   ]
+  }
  },
- "tendraLlms": "# Tendra\n\n> Tendra: accept USDC on Base, Ethereum, BNB Chain and Arbitrum, and USDG on Robinhood Chain, and let AI agents pay your\n> API over x402. Fees from 0.85%, no monthly fee.\n\nPay with Tendra lets a buyer pay from an Oriden wallet on Base, BNB Chain and Robinhood Chain; the buyer pays a small network fee. Payments go to Tendra's own Safe on that network. Our team then sends the merchant's share to the merchant's wallet by hand, normally within one business day.\n\n## Use it\n- Install the SDK",
  "oridenLlms": "# Oriden\n\n> Oriden is one account for kre8, Swoop, Tendra, Gully Core and every Gully app: sign in with a passkey, an email code,\n> a browser wallet or Solana, get one wallet address on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium and Ethereum,\n> and recover without a seed phrase.\n\nAccounts, passkeys and app integrations keep working. Apps sign in at oriden.xyz; existing passkeys keep working.\n\n## Use it\n- Install the SDK (sign-in, OpenID Connect, profile): `npm install @oriden/sdk`\n- Insta",
  "zaydenChains": {
   "chains": [
@@ -1371,14 +1391,14 @@
     "id": 8453,
     "state": "ok",
     "head": {
-     "timestamp": 1798544750
+     "timestamp": 1798545748
     }
    },
    {
     "id": 99901,
     "state": "ok",
     "head": {
-     "timestamp": 1798544749
+     "timestamp": 1798545748
     }
    }
   ]
@@ -1386,8 +1406,8 @@
  "kre8App": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <script src=\"/theme-boot.js\"></script>\n    <link rel=\"stylesheet\" href=\"/assets/kre8-light-8c32604a63.css\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\" />\n    <title>kre8: claim your handle and find your people</title>\n    <meta name=\"description\" content=\"A home for people who make things. It opens with profiles; posts, messages and music follow.\" />\n    <link rel=\"canonical\" href=\"https://app.kre8.fun/\" />\n    <meta name=\"robots\" content=\"noindex, nofollow\" />\n    <!--",
  "morionBlock": {
   "result": {
-   "number": "0x12a5",
-   "timestamp": "0x6b339c69"
+   "number": "0x12a7",
+   "timestamp": "0x6b33a11a"
   }
  }
 }

@@ -106,16 +106,17 @@ test('Live across chains counts every product that names its chains, and says wh
   assert.deepEqual(on(f, 'gullypay'), ['Base', 'BNB Chain', 'Robinhood Chain', 'Ethereum', 'Arbitrum'])
   assert.deepEqual(on(f, 'oriden'), ['Base', 'BNB Chain', 'Robinhood Chain', 'Kinetiq Elysium', 'Ethereum'])
   assert.deepEqual(on(f, 'zayden'), ['Base', 'Kinetiq Elysium'])
-  // a network Tendra has switched off is out, whatever its text says; the registry's "off" is out for Oriden
-  assert.deepEqual(on(facts({ pay: { ...FX.pay, networks: FX.pay.networks.map((n) => (n.chainId === 8453 ? { ...n, enabled: false } : n)) } }), 'gullypay').includes('Base'), false)
+  // only what Tendra's live checkout offers counts; the registry's "off" is out for Oriden
+  assert.deepEqual(on(facts({ tendraCheckout: { ways: { wallet: [{ id: 'base' }, { id: 'arbitrum' }] } } }), 'gullypay'), ['Base', 'Arbitrum'])
   assert.ok(!on(facts({ oridenLlms: '> one wallet address on Base and Anubis, and recover' }), 'oriden').includes('Anubis'))
   assert.deepEqual(on(facts({ zaydenChains: { chains: FX.zaydenChains.chains.map((c) => ({ ...c, state: 'down' })) } }), 'zayden'), [])
   // left out and said
   const names = (x) => leftOut(x, PRODUCTS).map((p) => p.name)
   assert.deepEqual(names(f), ['Gully Security', 'Swoop Ads'])
-  for (const [k, id] of [['tendraLlms', 'gullypay'], ['pay', 'gullypay'], ['oridenLlms', 'oriden'], ['zaydenChains', 'zayden']]) for (const dead of [undefined, { __error: 'timeout' }, k.endsWith('Llms') ? '<html>404</html>' : {}]) {
+  for (const [k, id] of [['tendraCheckout', 'gullypay'], ['oridenLlms', 'oriden'], ['zaydenChains', 'zayden']]) for (const dead of [undefined, { __error: 'timeout' }, k.endsWith('Llms') ? '<html>404</html>' : {}]) {
     const x = facts({ [k]: dead })
-    if (k !== 'tendraLlms') { assert.deepEqual(on(x, id), [], `${id} without ${k}`); assert.ok(names(x).includes(PRODUCTS.find((p) => p.id === id).name)) } else assert.ok(!on(x, id).includes('Arbitrum'))
+    assert.deepEqual(on(x, id), [], `${id} without ${k}`)
+    assert.ok(names(x).includes(PRODUCTS.find((p) => p.id === id).name))
   }
   assert.match(visible(page(board(f))), /Not counted: Gully Security, Swoop Ads\./)
 })
