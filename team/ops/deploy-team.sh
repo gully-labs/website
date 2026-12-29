@@ -9,7 +9,7 @@
 #
 # Detached (setsid + nohup; log and rc in the run folder): a dropped SSH session never kills it.
 # Order: preflight (disk <= 89 %, no release waiting, .env complete) -> build (CPU and memory capped) -> tests in the
-# image -> candidate on an empty data folder (health, sign-in, noindex, signed-out API refused, no test sign-in, no
+# image, the website's own rules on the whole source -> candidate on an empty data folder (health, sign-in, noindex, signed-out API refused, no test sign-in, no
 # internal data on the public sign-in and apply pages, every other page sends a signed-out visitor to sign-in) -> sign-in icon gate (the
 # kit's own gate, from gully-ops sites/_shared/signin-icons, in /srv/gullylabs-team/signin-kit) -> UI gate on a seeded
 # candidate (ui-gate.mjs: 6 widths x 2 themes, layout rules) -> shell-uniform gate (the one Gully Labs app shell: copy
@@ -124,6 +124,10 @@ say "tests inside the image"
 docker run --rm --init --memory 512m --cpus 1 --network none -e NODE_ENV=test -v "$SRC/team/scripts:/app/team/scripts:ro" "$REPO:$SHA" \
   sh -c 'node --test --test-force-exit --test-reporter=tap team/scripts/test-*.mjs' > "$RUN/test.log" 2>&1 || { grep -E '^not ok|^# ' "$RUN/test.log" | tail -20; finish 1; }
 say "$(grep -E '^# (pass|fail)' "$RUN/test.log" | tr '\n' ' ')"
+
+say "the website's own rules on the whole source"
+docker run --rm --init --memory 512m --cpus 1 --network none -e REPO_SOURCE=1 -v "$SRC:/src:ro" -w /src "$REPO:$SHA" \
+  node --test --test-force-exit --test-reporter=tap team/scripts/test-source-rules.mjs > "$RUN/source-rules.log" 2>&1 || { tail -40 "$RUN/source-rules.log"; finish 1; }
 
 # The gate containers reach the candidates on the project's own bridge network (no host port at all).
 GNET=gullylabs-team-gate

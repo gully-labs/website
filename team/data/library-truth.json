@@ -3,7 +3,7 @@
  "checkedAt": "2026-12-29",
  "swapProducts": ["routerhouse", "gullycore"],
  "closed": [
-  { "re": "\\bglUSD\\b", "why": "glUSD is retired", "products": [] },
+  { "re": "\\bgl[U]SD\\b", "why": "this stablecoin is retired", "products": [] },
   { "re": "\\b(account recovery|recovery contacts?|trusted contacts?|guardians?|recover your (account|wallet))\\b", "why": "Oriden account recovery is closed", "products": ["oriden"] },
   { "re": "\\bpay[- ]per[- ]action\\b|\\bpaid offers?\\b|\\bofferwall\\b", "why": "Swoop pay per action is closed", "products": ["swoop", "gullylabs"] },
   { "re": "\\bkre8 offers\\b", "why": "kre8 Offers are closed", "products": [] },
