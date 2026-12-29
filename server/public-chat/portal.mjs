@@ -13,7 +13,8 @@
 // Kept per person: Telegram id, times, counts; dropped a day after the last step. No names, no messages.
 // One post per portal: a second one goes out only when an admin has looked and says the first is not there. A row whose post may be out is
 //   never dropped, so the button of that post works, and it can always be closed.
-// A group that becomes the team's: seen within a minute, the door shuts, the post says so, the admin who made it is told.
+// A group that becomes the team's: at the first yes of the team portal nobody more gets in, at the second (half a minute later) the door is
+//   shut for good, the post says so and the admin who made it is told. Was that wrong: /newportal, the group with the lock, Ask again.
 // State: DATA_DIR/chat-portals.json, saved after every step and read again when the other container of a deploy wrote it.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -35,6 +36,8 @@ const DEEP = 5
 /** rows of the limits in memory; what is over goes every half minute, so other accounts do not push out a limit that still counts */
 const MAX_LIMITS = 200_000
 const TEAM_AGAIN_MS = 60_000
+/** two answers this far apart are two answers; one alone is remembered for nothing but "not now" */
+export const TWICE_MS = 20_000
 /** the team portal is silent: the last no holds this long, then nobody gets in until it answers again */
 export const TEAM_SILENT_MS = 1800_000
 /** longer than one post can take with every retry: until then another container of a deploy may still be sending it */
@@ -78,6 +81,7 @@ export const Words = {
   ch: (list) => ({ banner: 's-setup', text: `<b>1 of 3. Where do people find you?</b>\n${list.length ? 'Tap the public channel for the post. These are the ones we both run.' : 'I am not in a public channel of yours yet. Add me as an admin with one right, Post Messages. I notice it by myself.'}`, buttons: [...rows(list, 'c'), [{ text: '➕ Add me to a channel', url: ADD.ch, ...(list.length ? {} : { style: 'primary' }) }], NO('s')] }),
   gr: (t, list) => ({ banner: 's-setup', text: `${done('Channel', t.ch)}\n\n<b>2 of 3. Where does the check lead?</b>\n${list.length ? 'Tap the private group.' : 'I am not in a private group of yours yet. Add me as an admin with one right, Invite Users via Link. I notice it by myself.'}`, buttons: [...rows(list, 'g'), [{ text: '➕ Add me to a group', url: ADD.gr, ...(list.length ? {} : { style: 'primary' }) }], NO('ch')] }),
   miss: (kind, title, id, before = '') => ({ banner: 's-setup', text: `${before}<b>${esc(title)}: one right is missing</b>\nOpen it in Telegram, tap its name, Edit, Administrators, ${BOT}. Switch on <b>${NEED[kind][1]}</b>, then tap below.`, buttons: [[b('🔄 Done, look again', `gp:${kind === 'ch' ? 'c' : 'g'}:${id}`, 'primary')], NO(kind)] }),
+  barred: (title, id) => ({ banner: 's-setup', text: `<b>${esc(title)} belongs to the team</b>\nThe team portal says so, and the team’s group has its own way in.\n\nIs that wrong? Ask the team portal again.`, buttons: [[b('🔄 Ask again', `gp:free:${id}`, 'primary')], NO('gr')] }),
   post: (p) => `<b>${esc(p.grTitle)}</b>\n${esc(p.about || 'A private group for people who build with us. Ask the team, show your work.')}\n\nTwo taps, then your own link.`,
   look: (p) => ({ banner: 's-post', text: `<b>3 of 3. This is your post.</b>\n<blockquote>${Words.post(p)}</blockquote>\n${done('Channel', p.chTitle)}\n${done('Group', p.grTitle)}`, buttons: [[b('🚀 Publish', 'gp:pub', 'primary')], NO('gr')] }),
   published: (p) => ({ banner: 's-post', text: Words.post(p), buttons: [[{ text: '🔗 Get my link', url: `${BOT_URL}?start=gp-${p.id}`, style: 'primary' }]] }),
@@ -94,9 +98,9 @@ export const Words = {
 }
 const NO_TEAM = 'I could not check that this is not the team’s own group, so no for now. Try again in a minute.'
 const SENDING = 'It is being published right now. Look again in a few minutes.'
-const TEAMS_NOW = (p) => `<b>${esc(p.grTitle)}: the portal is closed</b>\nThis group belongs to the team now and has its own way in.`
+const TEAMS_NOW = (p) => `<b>${esc(p.grTitle)}: the portal is closed</b>\nThis group belongs to the team now and has its own way in.\nIs that wrong? Send /newportal, choose the group and tap Ask again.`
 const done = (what, title) => `✅ ${what}: <b>${esc(title)}</b>`
-const rows = (list, k) => list.slice(0, 6).map((c, i) => [b(c.ok ? `${k === 'c' ? '📢' : '🏠'} ${short(c.title)}` : `⚠️ ${short(c.title, 12)}: a right is off`, `gp:${k}:${c.id}`, c.ok && !list.slice(0, i).some((x) => x.ok) ? 'primary' : undefined)])
+const rows = (list, k) => list.slice(0, 6).map((c, i) => [b(c.team ? `🔒 ${short(c.title)}` : c.ok ? `${k === 'c' ? '📢' : '🏠'} ${short(c.title)}` : `⚠️ ${short(c.title, 12)}: a right is off`, `gp:${k}:${c.id}`, c.ok && !c.team && !list.slice(0, i).some((x) => x.ok) ? 'primary' : undefined)])
 
 export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, log = (m) => console.log(m), api: given = null, isTeamGroup = async () => null, wait }) {
   const raw = given ?? new TelegramApi({ token, mode: () => 'live', fetchImpl })
@@ -133,7 +137,7 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     if (db && m === stamp) return
     // a file that is there and cannot be read throws: the portal stops and nothing is written over it
     const j = m === 'none' ? {} : JSON.parse(fs.readFileSync(file, 'utf8'))
-    db = { v: 1, chats: {}, portals: {}, wizards: {}, people: {}, files: {}, team: [], ...j }
+    db = { v: 1, chats: {}, portals: {}, wizards: {}, people: {}, files: {}, team: [], maybe: {}, ...j }
     stamp = m
     saved = JSON.stringify(db)
     cards = createCards({ api, file: groupFiles(ASSETS, path).banner, have: db.files, log: (t) => log(`portal: ${t}`) })
@@ -206,11 +210,19 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     if (m.result?.status !== 'administrator') return 'out'
     return m.result[right] === true
   }
-  /** the team's private group: true | false | null (nobody could say, and that is a no). Once known it is kept: refused without asking */
+  /** the team's private group: true | false | null (nobody could say, and that is a no). Known after two yes in a row: refused without asking */
   async function isTeam(id) {
-    if (db.team.includes(String(id))) return true
+    id = String(id)
+    if (db.team.includes(id)) return true
     const is = await isTeamGroup(Number(id)).catch(() => null)
-    if (is === true) db.team.push(String(id))
+    if (is === false) delete db.maybe[id]
+    if (is === true) {
+      db.maybe[id] ??= now()
+      if (now() - db.maybe[id] >= TWICE_MS && !db.team.includes(id)) {
+        db.team.push(id)
+        delete db.maybe[id]
+      }
+    }
     return is === true || is === false ? is : null
   }
   const ours = (uid) => mayRun(uid, `@${CHAT}`)
@@ -226,12 +238,12 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     }
     for (const [id, c] of Object.entries(db.chats)) {
       if (out.length >= 6) break
-      if (!fits(c, kind) || db.team.includes(id) || (await mayRun(uid, id, NEED[kind][0])) !== true) continue
+      if (!fits(c, kind) || (await mayRun(uid, id, NEED[kind][0])) !== true) continue
       const has = await botHas(id, NEED[kind][0])
       if (has === 'out' || has === null) continue
-      out.push({ id, title: c.title, ok: has })
+      out.push({ id, title: c.title, ok: has, team: kind === 'gr' && db.team.includes(id) })
     }
-    return out
+    return out.sort((x, y) => x.team - y.team)
   }
   /** a chat as it is now -> { title, name, about } or null */
   async function fresh(id, kind) {
@@ -329,6 +341,7 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
       if (!c) return answer(kind === 'ch' ? 'The channel must be public: give it a name in its settings.' : 'The group must be private.')
       if (kind === 'gr') {
         const team = await isTeam(arg)
+        if (db.team.includes(String(arg))) return go(Words.barred(c.title, arg))
         if (team !== false) return answer(team ? 'The team’s group has its own way in. Choose another one.' : NO_TEAM)
       }
       const has = await botHas(arg, NEED[kind][0])
@@ -336,6 +349,16 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
       if (has !== true) return go(Words.miss(kind, c.title, arg, kind === 'gr' ? `${done('Channel', db.chats[w.ch]?.title)}\n\n` : ''))
       w[kind] = arg
       return admin(uid, kind === 'ch' ? 'gr' : 'look', null, mid, answer)
+    }
+    if (what === 'free') {
+      const g = db.team.includes(String(arg)) ? db.chats[arg] : null
+      if (!g) return admin(uid, 'gr', null, mid, answer)
+      const may = await mayRun(uid, arg, NEED.gr[0])
+      if (may !== true) return answer(may === null ? 'Telegram did not answer. Try again in a moment.' : 'Only an admin of it can choose it.')
+      const is = await isTeamGroup(Number(arg)).catch(() => null)
+      if (is !== false) return answer(is === true ? 'The team portal still says it is the team’s group.' : NO_TEAM)
+      db.team = db.team.filter((x) => x !== String(arg))
+      return admin(uid, 'g', arg, mid, answer)
     }
     if (what === 'gr') {
       if (!w.ch) return admin(uid, 'ch', null, mid, answer)
@@ -421,16 +444,16 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
       return false
     }
   }
-  /** Is the group still not the team's? Asked every minute; shut the moment it is. No answer: the last no holds for half an hour */
+  /** Is the group still not the team's? Asked every minute. One yes: nobody more gets in; a second one: shut. No answer: the last no holds for half an hour */
   async function stillFine(p) {
-    if (!db.team.includes(String(p.gr)) && now() - (p.teamAt ?? 0) < TEAM_AGAIN_MS) return true
+    if (!db.team.includes(String(p.gr)) && !db.maybe[p.gr] && now() - (p.teamAt ?? 0) < TEAM_AGAIN_MS) return true
     const is = await isTeam(p.gr)
     if (is === false) p.teamAt = now()
-    if (is === true && p.open) {
+    if (db.team.includes(String(p.gr)) && p.open) {
       Object.assign(p, { open: false, closedAt: now(), tell: 1 })
       log('portal: shut, its group is the team\'s now')
     }
-    return is === false || (is === null && now() - (p.teamAt ?? 0) < TEAM_SILENT_MS)
+    return is === false || (is === null && !db.maybe[p.gr] && now() - (p.teamAt ?? 0) < TEAM_SILENT_MS)
   }
   /** shut by us: the post says so, and the admin who made the portal is told. Telegram busy: again half a minute later, for an hour */
   async function shutPost(p) {
@@ -619,7 +642,7 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     }
     if (q) {
       const d = String(q.data ?? '')
-      const w = priv ? /^gp:(s|x|ch|gr|pub|(?:c|g|v|close|there|again):([\w-]{1,24}))$/.exec(d) : null
+      const w = priv ? /^gp:(s|x|ch|gr|pub|(?:c|g|v|close|there|again|free):([\w-]{1,24}))$/.exec(d) : null
       const p = priv ? /^gq:([a-z0-9]{10}):(\d|new)$/.exec(d) : null
       if (!w && !p && d !== 'gq:rules') return false
       const answer = (text) => api.call('answerCallbackQuery', { callback_query_id: q.id, ...(text ? { text: text.slice(0, 200), show_alert: true } : {}) }).catch(() => undefined)
