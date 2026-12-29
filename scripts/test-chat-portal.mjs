@@ -45,7 +45,7 @@ function rig(o = {}) {
       return { ok: true, result: typeof s === 'string' ? { status: s, can_post_messages: true, can_invite_users: true } : { status: 'administrator', ...s } }
     },
   }
-  const make = () => createPortals({ file, token: () => 'x', api, now: () => t, log: (m) => logs.push(m), isTeamGroup: async (id) => (tele.teamDown ? null : id === Number(TEAM)), wait: o.wait ?? wait })
+  const make = () => createPortals({ file, token: () => 'x', api, now: () => t, log: (m) => logs.push(m), isTeamGroup: async (id) => (tele.teamDown ? null : id === Number(tele.teamIs ?? TEAM)), wait: o.wait ?? wait })
   // the bot hands work over and goes on; the tests wait for it
   const send = async (u) => {
     const took = await h.portals.handle(u)
@@ -482,4 +482,77 @@ test('a long title is never cut through an emoji', () => {
   assert.match(c.buttons[0][0].text, new RegExp(`${family}…$`))
   assert.doesNotMatch(Words.link({ id: 'a' }, 'u').text, /at once\.$/)
   assert.match(Words.link({ id: 'a' }, 'u').text, /very new account waits for an admin/)
+})
+
+/* ------------------------------------------------------ the second read of 2026-12-29 --- */
+
+test('the post says what it takes: two taps', () => {
+  assert.match(Words.post({ grTitle: 'Builders' }), /Two taps, then your own link/)
+})
+
+test('a restart in the middle of Publish: a minute later it can be published, under the same id', async () => {
+  const h = rig()
+  await wizard(h)
+  await h.tap(ADMIN, 'gp:pub', h.w())
+  const d = h.disk()
+  const id = Object.keys(d.portals)[0]
+  delete d.portals[id].mid // the row was written, then the bot stopped
+  d.wizards[ADMIN].step = 'look'
+  fs.writeFileSync(h.file, JSON.stringify(d))
+  h.portals = h.make()
+  await h.tap(ADMIN, 'gp:pub', h.w())
+  assert.match(h.toast(), /publishing it right now/)
+  h.pass(61_000)
+  await h.tap(ADMIN, 'gp:pub', h.w())
+  assert.match(h.words(), /Your portal is live/)
+  assert.deepEqual(Object.keys(h.disk().portals), [id])
+  assert.ok(h.disk().portals[id].mid)
+})
+
+test('Telegram is busy between the two pictures: the picture on the screen stays the right one, and no miss is counted', async () => {
+  const h = await live()
+  await h.say(ANA, `/start gp-${h.id}`)
+  const first = right(h)
+  const busy = { description: 'Too Many Requests: retry after 30', retryAfter: 30 }
+  for (const m of ['editMessageMedia', 'editMessageCaption', 'sendAnimation', 'sendPhoto', 'sendMessage']) h.tele.fail[m] = busy
+  await h.tap(ANA, first, midOf(h))
+  assert.match(h.toast(), /Right, but Telegram is busy/)
+  h.tele.fail = {}
+  await h.tap(ANA, first, midOf(h))
+  assert.match(h.words(), /Right\. One more/)
+  assert.equal(h.disk().people[`${h.id}:${ANA}`].tries ?? 0, 0)
+})
+
+test('a group that becomes the team\'s later: its door is shut at the next look, for new people and for links already out', async () => {
+  const h = await live()
+  const url = await pass(h)
+  h.pass(5 * 60_000)
+  h.tele.teamIs = GR
+  assert.equal(await h.join(ANA, url), true)
+  assert.equal(h.named('approveChatJoinRequest').length, 1, 'asked every ten minutes, not every time')
+  h.pass(6 * 60_000)
+  await h.say(BO, `/start gp-${h.id}`)
+  assert.match(h.words(), /closed right now/)
+  assert.equal(h.disk().portals[h.id].open, false)
+  const k = await live()
+  k.pass(23 * 3600_000)
+  k.tele.teamDown = true
+  await k.say(BO, `/start gp-${k.id}`)
+  assert.match(k.words(), /Three steps/, 'no answer: the last no holds for a day')
+  k.pass(2 * 3600_000)
+  await k.say(ANA, `/start gp-${k.id}`)
+  assert.match(k.words(), /closed right now/)
+})
+
+test('thousands of other accounts do not push out a limit', async () => {
+  const h = await live()
+  const start = async (uid) => {
+    const n = h.calls.length
+    await h.say(uid, '/start gp-aaaaaaaaaa')
+    return h.calls.length - n
+  }
+  for (let i = 0; i < 9; i++) await start(BO)
+  assert.equal(await start(BO), 0)
+  for (let i = 0; i < 5_200; i++) await start(100_000 + i)
+  assert.equal(await start(BO), 0)
 })

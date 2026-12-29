@@ -29,6 +29,9 @@ export const WAITS_MS = [600_000, 3600_000, 86_400_000]
 export const PAUSE_MS = 10_000
 export const PICK = [...TAP, '🎁', '⚓', '🔔']
 const DEEP = 5
+/** rows of the limits in memory; what is over goes every half minute, so other accounts do not push out a limit that still counts */
+const MAX_LIMITS = 200_000
+const TEAM_AGAIN_MS = 600_000
 export const LINKS_A_DAY = 3
 export const CHECKS_AN_HOUR = 10
 export const HELLO_GAP_MS = 600_000
@@ -66,7 +69,7 @@ export const Words = {
   ch: (list) => ({ banner: 's-setup', text: `<b>1 of 3. Where do people find you?</b>\n${list.length ? 'Tap the public channel for the post. These are the ones we both run.' : 'I am not in a public channel of yours yet. Add me as an admin with one right, Post Messages. I notice it by myself.'}`, buttons: [...rows(list, 'c'), [{ text: '➕ Add me to a channel', url: ADD.ch, ...(list.length ? {} : { style: 'primary' }) }], NO('s')] }),
   gr: (t, list) => ({ banner: 's-setup', text: `${done('Channel', t.ch)}\n\n<b>2 of 3. Where does the check lead?</b>\n${list.length ? 'Tap the private group.' : 'I am not in a private group of yours yet. Add me as an admin with one right, Invite Users via Link. I notice it by myself.'}`, buttons: [...rows(list, 'g'), [{ text: '➕ Add me to a group', url: ADD.gr, ...(list.length ? {} : { style: 'primary' }) }], NO('ch')] }),
   miss: (kind, title, id, before = '') => ({ banner: 's-setup', text: `${before}<b>${esc(title)}: one right is missing</b>\nOpen it in Telegram, tap its name, Edit, Administrators, ${BOT}. Switch on <b>${NEED[kind][1]}</b>, then tap below.`, buttons: [[b('🔄 Done, look again', `gp:${kind === 'ch' ? 'c' : 'g'}:${id}`, 'primary')], NO(kind)] }),
-  post: (p) => `<b>${esc(p.grTitle)}</b>\n${esc(p.about || 'A private group for people who build with us. Ask the team, show your work.')}\n\nOne tap, then your own link.`,
+  post: (p) => `<b>${esc(p.grTitle)}</b>\n${esc(p.about || 'A private group for people who build with us. Ask the team, show your work.')}\n\nTwo taps, then your own link.`,
   look: (p) => ({ banner: 's-post', text: `<b>3 of 3. This is your post.</b>\n<blockquote>${Words.post(p)}</blockquote>\n${done('Channel', p.chTitle)}\n${done('Group', p.grTitle)}`, buttons: [[b('🚀 Publish', 'gp:pub', 'primary')], NO('gr')] }),
   published: (p) => ({ banner: 's-post', text: Words.post(p), buttons: [[{ text: '🔗 Get my link', url: `${BOT_URL}?start=gp-${p.id}`, style: 'primary' }]] }),
   live: (p) => ({ banner: 's-live', text: `<b>Your portal is live.</b>\nShare the channel. Everyone who passes the check gets their own link.\n\n${done('Channel', p.chTitle)}\n${done('Group', p.grTitle)}\n✅ Post published`, buttons: [[{ text: '🔗 Open your portal', url: `https://t.me/${p.chName}/${p.mid}`, style: 'primary' }], [b('⏸ Close the portal', `gp:close:${p.id}`)]] }),
@@ -159,7 +162,7 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     const a = (taps.get(key) ?? []).filter((t) => now() - t < ms)
     if (a.length >= n) return false
     taps.set(key, [...a, now()])
-    if (taps.size > 5_000) taps.delete(taps.keys().next().value)
+    if (taps.size > MAX_LIMITS) taps.delete(taps.keys().next().value)
     return true
   }
 
@@ -237,7 +240,7 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
   }
   const openOnes = async (uid) => {
     const out = []
-    for (const p of Object.values(db.portals)) if (p.open && out.length < 5 && (await mayRun(uid, p.gr)) === true) out.push(p)
+    for (const p of Object.values(db.portals)) if (p.open && p.mid && out.length < 5 && (await mayRun(uid, p.gr)) === true) out.push(p)
     return out
   }
   /** step by step; every step asks Telegram again who this person is */
@@ -322,19 +325,22 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
         return go(Words.look(p))
       }
       const same = Object.values(db.portals).find((x) => x.open && x.ch === p.ch && x.gr === p.gr)
-      if (same && !same.mid) return answer('Another admin is publishing it right now.')
-      w.step = 'live'
-      if (same) return go(Words.live(same))
-      Object.assign(p, { id: [...crypto.randomBytes(10)].map((x) => (x % 36).toString(36)).join(''), open: true, at: now(), in: 0 })
+      if (same && !same.mid && now() - same.at < 60_000) return answer('Another admin is publishing it right now.')
+      if (same?.mid) {
+        w.step = 'live'
+        return go(Words.live(same))
+      }
+      // a restart in the middle of Publish left a row without a post: its id is used again, so a post that did go out works too
+      Object.assign(p, { id: same?.id ?? [...crypto.randomBytes(10)].map((x) => (x % 36).toString(36)).join(''), open: true, at: now(), in: 0, teamAt: now() })
       db.portals[p.id] = p
       save() // the button of the post works from the moment it is there
       try {
         p.mid = (await cards.sendCard({ chat_id: p.ch }, Words.published(p))).message_id
       } catch (e) {
         delete db.portals[p.id]
-        w.step = 'look'
         return answer(e.description ? `Telegram did not take the post: ${why(e)}` : 'Telegram did not answer. Look at the channel first, then try again.')
       }
+      w.step = 'live'
       return go(Words.live(p))
     }
     return answer()
@@ -359,9 +365,33 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     const m = await cards.sendCard({ chat_id: uid }, c)
     if (m?.message_id) e.mid = m.message_id
   }
+  /** the next picture. When it does not reach the person, the one they see stays the right one */
+  async function ask(uid, e, p, step, how, mid) {
+    const was = { ask: e.ask, step: e.step }
+    Object.assign(e, { ask: pick(), step })
+    try {
+      await put(uid, e, Words.check(p, e.ask, shuffled(), how), mid)
+      return true
+    } catch (x) {
+      log(`portal: a picture was not delivered (${why(x)})`)
+      Object.assign(e, was)
+      return false
+    }
+  }
+  /** Is the group still not the team's? Asked again every ten minutes; it is shut the moment it is. No answer: the last no holds for a day */
+  async function stillFine(p) {
+    if (!db.team.includes(String(p.gr)) && now() - (p.teamAt ?? 0) < TEAM_AGAIN_MS) return true
+    const is = await isTeam(p.gr)
+    if (is === false) p.teamAt = now()
+    if (is === true && p.open) {
+      Object.assign(p, { open: false, closedAt: now() })
+      log('portal: shut, its group is the team\'s now')
+    }
+    return is === false || (is === null && now() - (p.teamAt ?? 0) < DAY)
+  }
   /** -> the reason this person gets no check now, or null */
   async function stop(p, user, e) {
-    if (!p?.open || db.team.includes(String(p.gr))) return 'This door is closed right now.'
+    if (!p?.open || !(await stillFine(p))) return 'This door is closed right now.'
     if (e.wait > now()) return `Three times not it. Try again in ${span(e.wait - now())}.`
     e.links = (e.links ?? []).filter((t) => now() - t < DAY)
     if (e.links.length >= LINKS_A_DAY) return 'You had three links today. Try again tomorrow.'
@@ -377,8 +407,7 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     const no = (await stop(p, user, e)) ?? (allow(`c${user.id}`, CHECKS_AN_HOUR, HOUR) ? null : 'Too many checks. Try again in an hour.')
     if (no) return tell(no)
     await tell()
-    Object.assign(e, { ask: pick(), step: 1 })
-    await put(user.id, e, Words.check(p, e.ask, shuffled(), { again }), mid)
+    await ask(user.id, e, p, 1, { again }, mid)
   }
   async function tapped(q, id, what) {
     const answer = (text) => api.call('answerCallbackQuery', { callback_query_id: q.id, ...(text ? { text: text.replace(/&(amp|lt|gt);/g, (_, x) => ({ amp: '&', lt: '<', gt: '>' })[x]).slice(0, 200), show_alert: true } : {}) }).catch(() => undefined)
@@ -400,14 +429,11 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
         delete e.ask
         return answer(`Three times not it. Try again in ${span(wait)}.`)
       }
-      Object.assign(e, { ask: pick(), step: 1, pause: now() + PAUSE_MS })
-      await answer()
-      return put(q.from.id, e, Words.check(p, e.ask, shuffled(), { again: true }), mid)
+      e.pause = now() + PAUSE_MS
+      return answer((await ask(q.from.id, e, p, 1, { again: true }, mid)) ? undefined : 'That was not it. Wait 10 seconds, then try again.')
     }
     if (e.step !== 2) {
-      Object.assign(e, { ask: pick(), step: 2 })
-      await answer()
-      return put(q.from.id, e, Words.check(p, e.ask, shuffled(), { second: true }), mid)
+      return answer((await ask(q.from.id, e, p, 2, { second: true }, mid)) ? undefined : 'Right, but Telegram is busy. Tap the same picture again in a minute.')
     }
     const BUSY = 'Telegram is busy. Tap the same picture again in a minute. This cost you no link.'
     let url
@@ -453,7 +479,7 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     const p = db.portals[id]
     if (!p || String(r.chat?.id) !== String(p.gr)) return false
     const to = { chat_id: p.gr, user_id: r.from.id }
-    if (String(r.from.id) !== uid || !p.open || now() > ends) {
+    if (String(r.from.id) !== uid || !p.open || now() > ends || !(await stillFine(p))) {
       await api.call('declineChatJoinRequest', to).catch((x) => log(`portal: a request was not declined (${why(x)})`))
       log(`portal: a request was declined: ${String(r.from.id) !== uid ? 'the link was made for somebody else' : 'the link has ended'}`)
       return true
@@ -560,6 +586,7 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
   /** every half minute: a link that has ended says so, the welcome goes after an hour, old rows go */
   const tick = () => job('tick', async () => {
     const t = now()
+    for (const [k, a] of taps) if (t - a.at(-1) > HOUR) taps.delete(k)
     for (const [k, e] of Object.entries(db.people)) {
       const [id, uid] = k.split(':')
       // kept an hour longer than the link lives: a request that Telegram delivers late is still declined, not left open
