@@ -1523,7 +1523,7 @@ async function chatGuardRoute(req, res) {
     if (b?.do === 'release') return json(res, 200, await publicChat.release('chat-guard.sh')), true
     return json(res, 400, { error: 'ready, take or release' }), true
   } catch (e) {
-    return json(res, 409, { error: redact(e?.message ?? e) }), true
+    return json(res, req.method === 'GET' ? 503 : 409, { error: redact(e?.message ?? e) }), true
   }
 }
 

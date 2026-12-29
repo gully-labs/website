@@ -8,7 +8,7 @@ import http from 'node:http'
 import path from 'node:path'
 import { after, test } from 'node:test'
 import { tempDir } from './_temp-dir.mjs'
-import { createPublicChat, GAP_MS, SETTLE_MS, signGuard } from '../server/public-chat/own.mjs'
+import { createPublicChat, GAP_MS, PART_MS, SETTLE_MS, signGuard } from '../server/public-chat/own.mjs'
 import { Card, createTgGroup } from '../server/public-chat/lib/tg-group.mjs'
 
 const GROUP = -1001234567890
@@ -61,6 +61,7 @@ function rig({ file = path.join(tempDir('publicchat-'), 'public-chat.json'), t0 
     },
     upload: (method, f, k) => api.call(method, { ...f, [k]: 'file' }),
     async read(method) {
+      if (tele.err) return { ok: false, description: tele.err }
       if (tele.net) return { ok: false, net: true, description: 'Telegram did not answer' }
       if (method === 'getChat') return { ok: true, result: tele.chat }
       if (method === 'getMe') return { ok: true, result: { id: 78, username: 'GullyLabsBot' } }
@@ -71,7 +72,7 @@ function rig({ file = path.join(tempDir('publicchat-'), 'public-chat.json'), t0 
   }
   const make = () => createPublicChat({ file, token: () => TOKEN, api, now: () => t, log: () => undefined, alert: async (x) => void alerts.push(x), wait, pace: 0, later: () => undefined })
   const pc = make()
-  return { pc, make, file, calls, alerts, tele, now: () => t, pass: (ms) => (t += ms), writes: () => calls.filter((c) => WRITES.test(c.method) && c.method !== 'setMyCommands'), disk: () => JSON.parse(fs.readFileSync(file, 'utf8')) }
+  return { pc, make, api, file, calls, alerts, tele, now: () => t, pass: (ms) => (t += ms), writes: () => calls.filter((c) => WRITES.test(c.method) && c.method !== 'setMyCommands'), disk: () => JSON.parse(fs.readFileSync(file, 'utf8')) }
 }
 let id = 500
 const chat = { id: GROUP, type: 'supergroup', username: 'GullyLabsChat' }
@@ -217,7 +218,7 @@ test('a right is taken away: it stops at once and says so; the right comes back:
   await h.pc.handle(say(SCAM))
   assert.deepEqual(h.writes(), [])
   h.tele.me = { ...FOUR }
-  h.pass(61_000)
+  h.pass(PART_MS + 1000)
   await h.pc.tick()
   assert.equal(h.pc.setting().acting, false, 'not yet: the other one may still act')
   h.pass(1000)
@@ -270,6 +271,95 @@ test('the guard is the same code as @routerhousebot\'s: every file has the sum t
   assert.ok(lures.length > 5)
   assert.deepEqual(commands.map((c) => c.command).sort(), ['help', 'products', 'report'])
   assert.equal(typeof createTgGroup, 'function')
+})
+
+/* ------------------------------------------------------ the findings of the independent read, 2026-12-29 --- */
+
+test('1. nine ordinary messages over three minutes, gone through at once, are no flood', async () => {
+  const h = rig()
+  await h.pc.tick()
+  const doc = records(h)
+  for (let i = 0; i < 9; i += 1) {
+    h.pass(5000)
+    await h.pc.handle(say(`ordinary line number ${i}`, { id: 5100, first_name: 'Bo' }, { date: Math.floor(h.now() / 1000) }))
+  }
+  await h.pc.take(doc)
+  assert.equal(h.calls.filter((c) => c.method === 'restrictChatMember').length, 0)
+})
+
+test('3. an error of a gateway or anything Telegram does not say about the bot itself is no answer: the guard goes on; a real "not a member" stops it', async () => {
+  for (const err of ['Bad Gateway', 'Internal Server Error', 'HTTP 502', 'Gateway Timeout']) {
+    const h = await guarding()
+    h.tele.err = err
+    h.pass(61_000)
+    await h.pc.tick()
+    assert.equal(h.pc.setting().acting, true, err)
+    assert.equal(h.alerts.length, 0)
+    await h.pc.handle(say(SCAM))
+    assert.equal(h.calls.filter((c) => c.method === 'deleteMessage').length, 1)
+  }
+  for (const err of ['Bad Request: user not found', 'Forbidden: bot was kicked from the supergroup chat', 'Bad Request: chat not found', 'Unauthorized']) {
+    const h = await guarding()
+    h.tele.err = err
+    h.pass(61_000)
+    await h.pc.tick()
+    assert.equal(h.pc.setting().acting, false, err)
+  }
+})
+
+test('4. a right is lost and back within a minute, too short for the other bot to step in: the spam in between is dealt with', async () => {
+  const h = await guarding()
+  h.tele.me = { ...FOUR, can_delete_messages: false }
+  await h.pc.handle({ my_chat_member: { chat, new_chat_member: { ...h.tele.me, user: { id: 78 } } } })
+  h.pass(5000)
+  await h.pc.handle(say(SCAM))
+  assert.deepEqual(h.writes(), [])
+  h.pass(20_000)
+  h.tele.me = { ...FOUR }
+  await h.pc.handle({ my_chat_member: { chat, new_chat_member: { ...FOUR, user: { id: 78 } } } })
+  h.pass(SETTLE_MS + 1000)
+  await h.pc.tick()
+  assert.equal(h.calls.filter((c) => c.method === 'deleteMessage').length, 1)
+})
+
+test('8. records that cannot be read stop only the public chat: everything else of the bot goes on, the team is told once, the file is left alone', async () => {
+  for (const fresh of [true, false]) {
+    const h = await guarding()
+    fs.writeFileSync(h.file, '{broken')
+    const pc = fresh ? h.make() : h.pc
+    const team = { id: -100777, type: 'supergroup' }
+    for (const u of [priv('/start'), priv('/start join'), priv('hello'), press('tm:home'), press('jg:1'), { chat_join_request: { chat: team, from: { id: 1 } } }, { message: { ...say('/help').message, chat: team } }]) assert.equal(await pc.handle(u), false, JSON.stringify(u))
+    assert.equal(await pc.handle(say(SCAM)), true, 'the chat stays the chat')
+    await pc.tick()
+    await pc.tick()
+    assert.deepEqual(h.writes(), [])
+    assert.equal(h.alerts.filter((a) => /records .*could not be read/.test(a)).length, 1)
+    assert.throws(() => pc.setting(), /could not be read/)
+    assert.equal(fs.readFileSync(h.file, 'utf8'), '{broken')
+  }
+})
+
+test('9. two containers during a deploy: an update that was under way in one never undoes a hand-over that the other one finished', async () => {
+  for (const back of [false, true]) {
+    const h = back ? await guarding() : rig()
+    await h.pc.tick()
+    const other = h.make()
+    h.pass(1000)
+    let once = true
+    // the update is under way (it asks Telegram who wrote) while the other container finishes the hand-over
+    const call = h.api.call
+    h.api.call = async (m, p) => {
+      if (m === 'getChatMember' && once) {
+        once = false
+        await (back ? other.release() : other.take(records(h)))
+      }
+      return call(m, p)
+    }
+    await h.pc.handle(say(SCAM))
+    assert.equal(once, false)
+    assert.equal(h.disk().guard, back ? 'routerhousebot' : 'GullyLabsBot')
+    assert.equal(h.pc.setting().guard, h.disk().guard)
+  }
 })
 
 /* ------------------------------------------------------ through the real webhook --- */

@@ -66,7 +66,8 @@ export class TelegramApi {
     try {
       const r = await this.f(`https://api.telegram.org/bot${t}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(params), signal: AbortSignal.timeout(TIMEOUT) });
       const j = await r.json().catch(() => null);
-      return j && typeof j === 'object' ? { ok: !!j.ok, result: j.result, description: j.ok ? undefined : String(j.description ?? `HTTP ${r.status}`).slice(0, 120), ...(j.ok ? {} : { retryAfter: j.parameters?.retry_after }) } : { ok: false, net: true, description: `Telegram did not answer (HTTP ${r.status})` };
+      // 5xx = a gateway in front of Telegram, not Telegram: no answer
+      return j && typeof j === 'object' && (j.ok || !(r.status >= 500 || j.error_code >= 500)) ? { ok: !!j.ok, result: j.result, description: j.ok ? undefined : String(j.description ?? `HTTP ${r.status}`).slice(0, 120), ...(j.ok ? {} : { retryAfter: j.parameters?.retry_after }) } : { ok: false, net: true, description: `Telegram did not answer (HTTP ${r.status})` };
     } catch (e) { return { ok: false, net: true, description: e?.name === 'TimeoutError' ? 'Telegram did not answer' : 'network error' }; }
   }
 

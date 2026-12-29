@@ -28,6 +28,11 @@ export const RIGHTS_MS = 60_000
 export const TICK_MS = 30_000
 export const SETTLE_MS = 120_000
 export const GAP_MS = 180_000
+/** the other bot covers a lost admin place within GONE_MS, one lost right within PART_MS (its two reads and its wait, chat-guard-follow.mjs) */
+export const GONE_MS = 60_000
+export const PART_MS = 210_000
+/** what Telegram itself says about the bot. Anything else (a gateway, an unknown error) is no answer */
+const SAID = /not enough rights|user not found|participant|chat not found|kicked|not a member|admin.*required|unauthorized|forbidden/i
 const ASSETS = path.join(import.meta.dirname, 'assets')
 const same = (a, b) => String(a ?? '').toLowerCase() === b.toLowerCase()
 
@@ -42,6 +47,7 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
   let g = null
   let stamp = null
   let me = null
+  let toldBroken = false
 
   const mark = () => {
     try {
@@ -60,8 +66,15 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
       j = JSON.parse(fs.readFileSync(file, 'utf8'))
     } catch (e) {
       // a file that is there and cannot be read is never treated as "no records": nothing is overwritten
-      if (m !== 'none') throw new Error(`public chat: the records could not be read (${e.code ?? 'not JSON'})`)
+      if (m !== 'none') {
+        if (!toldBroken) {
+          toldBroken = true
+          say(`the records of the public chat (public-chat.json) could not be read, so @${BOT} does nothing there. The rest of the bot goes on. Way back: take its admin rights away in Telegram, then @${OTHER} guards within about a minute.`)
+        }
+        throw new Error(`public chat: the records could not be read (${e.code ?? 'not JSON'})`)
+      }
     }
+    toldBroken = false
     st = { guard: OTHER, since: null, rights: null, audit: [], tgGroup: {}, ...j }
     stamp = m
     g = createTgGroup({
@@ -69,6 +82,15 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
       files: { ...groupFiles(ASSETS, path), photo: path.join(ASSETS, 'gully-labs-640.png') },
       opsAlert: (t) => alert(t), passive: () => !acting(), ...(wait ? { wait } : {}), ...(later ? { later } : {}), ...(pace !== undefined ? { pace } : {}),
     })
+  }
+  /** a hand-over that another container of ours finished while this step ran is never written over: then this copy is dropped */
+  function overtaken() {
+    if (mark() === stamp) return false
+    try {
+      return String(JSON.parse(fs.readFileSync(file, 'utf8')).since ?? '') > String(st.since ?? '')
+    } catch {
+      return mark() !== 'none' // a file that is there and cannot be read is left alone
+    }
   }
   function save() {
     fs.mkdirSync(path.dirname(file), { recursive: true })
@@ -84,11 +106,11 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
       return await fn()
     } finally {
       // the minute's tick of a container that is on its way out never writes over what the new one just saved
-      if (yields && mark() !== stamp) st = null
+      if ((yields && mark() !== stamp) || overtaken()) st = null
       else save()
     }
   })
-  const say = (t) => {
+  function say(t) {
     log(`public chat: ${t}`)
     Promise.resolve(alert(`Gully Labs chat: ${t}`)).catch(() => undefined)
   }
@@ -101,16 +123,19 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
     if (me.ok) st.botId = me.result.id
     const m = me.ok ? await tgApi.read('getChatMember', { chat_id: `@${CHAT}`, user_id: me.result.id }) : me
     const t = now()
-    if (!m.ok && (m.net || m.retryAfter)) return { read: false, why: 'Telegram did not answer, try again' }
+    if (!m.ok && (m.net || m.retryAfter || !SAID.test(m.description ?? ''))) return { read: false, why: 'Telegram did not answer, try again' }
     const why = botRights(me, m)
     const was = st.rights
     const mine = same(st.guard, BOT)
     st.rights = { ok: !why, why, at: t, extra: m.ok ? extraRights(m.result) : [] }
+    if (mine && why && was?.ok) st.lost = { at: t, all: !m.ok || !['administrator', 'creator'].includes(m.result?.status) }
     if (mine && why && was?.ok) say(`@${BOT} cannot guard any more: ${why}. @${OTHER} takes over within a few minutes. Put it right in Telegram: Group > Administrators > @${BOT}.`)
     // back after a loss, or after nobody looked for a while: the other bot may be covering and needs a moment to stop
     if (mine && !why && (!was?.ok || t - was.at > GAP_MS)) {
       st.settle = t + SETTLE_MS
-      st.resumeFrom = t
+      // back before the other bot could step in: nobody acted since the loss, so that is gone through too
+      st.resumeFrom = st.lost && t - st.lost.at < (st.lost.all ? GONE_MS : PART_MS) ? st.lost.at : t
+      delete st.lost
     }
     return { read: true, why, chat: c.ok ? c.result : null }
   }
@@ -138,12 +163,21 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
     for (const u of recent.since(since)) await route(u).catch((e) => log(`public chat: ${e.description ?? e.message}`))
   }
 
+  /** only the public chat stops when its records cannot be read: every other update goes to the rest of the bot */
+  function readable() {
+    try {
+      open()
+      return true
+    } catch {
+      return false
+    }
+  }
   const chatOf = (u) => (u?.message ?? u?.edited_message ?? u?.callback_query?.message ?? u?.chat_join_request ?? u?.chat_member ?? u?.my_chat_member)?.chat
   function isHere(u) {
     const c = chatOf(u)
     if (!c) return false
     if (same(c.username, CHAT)) return true
-    if (!st) open()
+    if (!st && !readable()) return false
     return Boolean(st.tgGroup.chatId) && String(c.id) === String(st.tgGroup.chatId)
   }
   /** the private side: the join check and the product cards. Nothing else typed to the bot is ours */
@@ -162,7 +196,7 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
   async function handle(u) {
     const here = isHere(u)
     const priv = here ? null : privateRoute(u)
-    if (!here && !priv) return false
+    if (!here && (!priv || !readable())) return false
     await job(async () => {
       if (!here) return priv()
       const c = u.chat_member ?? u.my_chat_member

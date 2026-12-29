@@ -109,7 +109,8 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
   const act = (by, what, detail = {}, words = null) => { if (passive()) { if (words) would(words); return; } audit(state, by, what, detail, now()); if (words) { g.log.push({ at: iso(now()), what: words, ...(detail.uid ? { uid: detail.uid } : {}) }); if (g.log.length > 200) g.log.splice(0, g.log.length - 200); } };
   const alertOwner = (text) => { if (passive()) return; Promise.resolve(opsAlert?.(`Gully Labs chat: ${text}`)).catch(() => {}); };
   const rate = new Map();
-  const allow = (k, n, ms = 3600_000) => { const t = now(); const a = (rate.get(k) ?? []).filter((x) => t - x < ms); if (a.length >= n) { rate.set(k, a); return false; } a.push(t); rate.set(k, a); if (rate.size > 5000) rate.delete(rate.keys().next().value); return true; };
+  // t = when it happened: a late or replayed message counts at the time it was written, not at the time it reached us
+  const allow = (k, n, ms = 3600_000, t = now()) => { const a = (rate.get(k) ?? []).filter((x) => Math.abs(t - x) < ms); if (a.length >= n) { rate.set(k, a); return false; } a.push(t); rate.set(k, a); if (rate.size > 5000) rate.delete(rate.keys().next().value); return true; };
   const groupUrl = () => (g.username ? `https://t.me/${g.username}` : null);
   const isHere = (chat) => Boolean(g.chatId) && String(chat?.id) === String(g.chatId);
   const markup = (c) => ({ inline_keyboard: c.buttons });
@@ -481,9 +482,9 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
     const uid = uidKey(m.from.id); const fresh = Boolean(g.newbies[uid]) && now() - g.newbies[uid] < NEW_MEMBER_MS;
     const look = lookAlike(m.from); let v = look ? { rule: 'lookalike' } : judge(m, { fresh });
     if (!v && !edited) {
-      const text = String(m.text ?? m.caption ?? '').trim().toLowerCase();
-      if (!allow(`f${uid}`, 7, 10_000) || (text.length > 3 && !allow(`s${uid}:${hash(text)}`, 3, 300_000))) v = { rule: 'flood' };
-      else if (addressesIn(text).length) { let n = 0; for (const a of addressesIn(m.text ?? m.caption)) if (!allow(`a${uid}`, 3) || !allow(`a:${a}`, 5)) n += 1; if (n) v = { rule: 'address' }; }
+      const text = String(m.text ?? m.caption ?? '').trim().toLowerCase(); const at = m.date > 0 ? Math.min(now(), m.date * 1000) : now();
+      if (!allow(`f${uid}`, 7, 10_000, at) || (text.length > 3 && !allow(`s${uid}:${hash(text)}`, 3, 300_000, at))) v = { rule: 'flood' };
+      else if (addressesIn(text).length) { let n = 0; for (const a of addressesIn(m.text ?? m.caption)) if (!allow(`a${uid}`, 3, 3600_000, at) || !allow(`a:${a}`, 5, 3600_000, at)) n += 1; if (n) v = { rule: 'address' }; }
     }
     if (!v) return false;
     if (await isAdmin(m.from.id)) return false;
