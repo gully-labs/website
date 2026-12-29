@@ -25,8 +25,8 @@ const arg = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf
 const STAGE = arg('--stage')
 const DRY = process.argv.includes('--dry')
 // The source list (kit folders on the build laptop, approval notes) is kept out of this public repo, in the private
-// notes repo: gully-protocol design/team-library-2026-12-21/library-kits.json. Pass --conf <file> to use another.
-const CONF = JSON.parse(fs.readFileSync(arg('--conf') ?? path.join(here, '../../../gully-protocol/design/team-library-2026-12-21/library-kits.json'), 'utf8'))
+// notes repo: gully-protocol design/team-library-2026-12-29/library-kits.json. Pass --conf <file> to use another.
+const CONF = JSON.parse(fs.readFileSync(arg('--conf') ?? path.join(here, '../../../gully-protocol/design/team-library-2026-12-29/library-kits.json'), 'utf8'))
 const ROOT = CONF.roots
 const must = (k) => arg(k) ?? (() => { throw new Error(`${k} <file> is needed: without it nobody knows what is still true`) })()
 const FACTS = loadFacts(JSON.parse(fs.readFileSync(must('--chains'), 'utf8')))
