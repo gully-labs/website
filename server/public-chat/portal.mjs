@@ -38,6 +38,8 @@ const MAX_LIMITS = 200_000
 const TEAM_AGAIN_MS = 60_000
 /** two answers this far apart are two answers; one alone is remembered for nothing but "not now" */
 export const TWICE_MS = 20_000
+/** after any yes of the team portal nobody gets in for this long, whatever it says in between */
+export const YES_HOLDS_MS = 600_000
 /** the team portal is silent: the last no holds this long, then nobody gets in until it answers again */
 export const TEAM_SILENT_MS = 1800_000
 /** longer than one post can take with every retry: until then another container of a deploy may still be sending it */
@@ -215,15 +217,21 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     id = String(id)
     if (db.team.includes(id)) return true
     const is = await isTeamGroup(Number(id)).catch(() => null)
-    if (is === false) delete db.maybe[id]
+    // yes: { row: the first of the yes in a row, last: the newest one }
     if (is === true) {
-      db.maybe[id] ??= now()
-      if (now() - db.maybe[id] >= TWICE_MS && !db.team.includes(id)) {
+      const y = (db.maybe[id] = { row: db.maybe[id]?.row ?? now(), last: now() })
+      if (now() - y.row >= TWICE_MS && !db.team.includes(id)) {
         db.team.push(id)
         delete db.maybe[id]
       }
+      return true
     }
-    return is === true || is === false ? is : null
+    if (is !== false) return null
+    if (!db.maybe[id]) return false
+    db.maybe[id].row = null
+    if (now() - db.maybe[id].last < YES_HOLDS_MS) return null // yes and no by turns: not sure is a no
+    delete db.maybe[id]
+    return false
   }
   const ours = (uid) => mayRun(uid, `@${CHAT}`)
   const fits = (c, kind) => (kind === 'ch' ? c.type === 'channel' && Boolean(c.username) : c.type !== 'channel' && !c.username)
@@ -444,7 +452,7 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
       return false
     }
   }
-  /** Is the group still not the team's? Asked every minute. One yes: nobody more gets in; a second one: shut. No answer: the last no holds for half an hour */
+  /** Is the group still not the team's? Asked every minute. One yes: nobody more gets in for ten minutes; two in a row: shut. No answer: the last no holds for half an hour */
   async function stillFine(p) {
     if (!db.team.includes(String(p.gr)) && !db.maybe[p.gr] && now() - (p.teamAt ?? 0) < TEAM_AGAIN_MS) return true
     const is = await isTeam(p.gr)
