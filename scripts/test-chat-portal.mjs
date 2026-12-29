@@ -718,6 +718,34 @@ test('yes and no by turns: nobody gets in, however long it goes on, and such a g
   assert.match(h.toast(), /no for now/)
 })
 
+test('records of the release before (a yes kept as a plain time) are read: a no works, a second yes shuts, broken rows are dropped', async () => {
+  const before = async (team) => {
+    const h = await live()
+    h.pass(61_000)
+    h.tele.teamIs = GR
+    await h.portals.tick()
+    const d = h.disk()
+    d.maybe = { [GR]: d.maybe[GR].row, '-1': null, '-2': 'x' }
+    fs.writeFileSync(h.file, JSON.stringify(d))
+    h.portals = h.make()
+    h.tele.teamIs = team
+    h.pass(30_000)
+    await h.portals.tick()
+    return h
+  }
+  const no = await before(null)
+  assert.equal(no.disk().portals[no.id].open, true)
+  assert.deepEqual(Object.keys(no.disk().maybe), [GR])
+  no.pass(YES_HOLDS_MS)
+  await no.portals.tick()
+  assert.deepEqual(no.disk().maybe, {})
+  await no.say(BO, `/start gp-${no.id}`)
+  assert.match(no.words(), /Three steps/)
+  const yes = await before(GR)
+  assert.equal(yes.disk().portals[yes.id].open, false)
+  assert.deepEqual(yes.disk().team, [GR])
+})
+
 test('the team portal is silent: the last no holds half an hour, then nobody gets in until it answers', async () => {
   const h = await live()
   h.tele.teamDown = true

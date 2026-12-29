@@ -140,6 +140,8 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
     // a file that is there and cannot be read throws: the portal stops and nothing is written over it
     const j = m === 'none' ? {} : JSON.parse(fs.readFileSync(file, 'utf8'))
     db = { v: 1, chats: {}, portals: {}, wizards: {}, people: {}, files: {}, team: [], maybe: {}, ...j }
+    // #354 kept only the time of the first yes; anything else that is no yes is dropped
+    db.maybe = Object.fromEntries(Object.entries(db.maybe ?? {}).map(([k, v]) => [k, typeof v === 'number' ? { row: v, last: v } : v]).filter(([, v]) => typeof v?.last === 'number'))
     stamp = m
     saved = JSON.stringify(db)
     cards = createCards({ api, file: groupFiles(ASSETS, path).banner, have: db.files, log: (t) => log(`portal: ${t}`) })
