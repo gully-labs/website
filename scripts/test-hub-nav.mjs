@@ -56,15 +56,13 @@ test('tab bar: four sidebar pages (Overview, Activity, Analytics, Billing)', () 
   for (const id of nav.TAB_BAR_IDS) assert.ok(SIDEBAR_IDS.includes(id), `${id} is a sidebar page`)
 })
 
-test('removed pages: Products and the five HolderMaps / Gully Security tools leave for the web, each with a destination that says what it is', () => {
-  assert.deepEqual(nav.REMOVED_TABS.map((t) => t.id).sort(), ['alerts', 'products', 'score', 'telegram', 'tracker', 'widgets'])
+test('removed pages: Products and the three tools with a page on the web leave for the web, each with a destination that says what it is', () => {
+  assert.deepEqual(nav.REMOVED_TABS.map((t) => t.id).sort(), ['products', 'score', 'tracker', 'widgets'])
   const want = {
     products: ['https://gullylabs.xyz/projects', 'page'],
     tracker: ['https://gullylabs.xyz/tracker', 'page'],
-    alerts: ['https://askzayden.xyz/x/holders', 'home'],
     score: ['https://gullylabs.xyz/score', 'page'],
     widgets: ['https://gullylabs.xyz/widget', 'page'],
-    telegram: ['https://askzayden.xyz/x/holders', 'home'],
   }
   for (const t of nav.REMOVED_TABS) {
     assert.match(svgOf(t.icon), /^<svg\b/, `${t.id}: icon`)
@@ -79,6 +77,38 @@ test('removed pages: Products and the five HolderMaps / Gully Security tools lea
   // Zayden is not a page any more: the floating assistant opens instead.
   assert.equal(nav.AI_TAB.id, 'ai')
   assert.equal(nav.redirectFor('ai'), null)
+})
+
+// Owner bug 2026-12-28: the bot said "make a new link in the Alerts tab" and linked to #alerts, which this app sent away to
+// Zayden's holder maps, so nobody could connect Telegram. Connecting lives in Settings, Telegram; every old link lands there.
+test('Connect Telegram: #telegram and #alerts open Settings at Telegram, whatever follows them, and never leave the app', () => {
+  for (const h of ['telegram', '#telegram', 'alerts', '#alerts', '#alerts?connect', 'telegram/connect', 'alerts/new']) {
+    assert.equal(nav.redirectFor(h), null, `${h} stays`)
+    assert.equal(nav.settingsSectionFor(h), 'telegram', `${h} opens the Telegram section`)
+  }
+  for (const h of ['overview', 'settings', 'tracker', 'holders', '']) assert.equal(nav.settingsSectionFor(h), null, h)
+  const read = (f) => fs.readFileSync(path.join(ROOT, 'src/pages/developers', f), 'utf8')
+  assert.match(read('Settings.tsx'), /'telegram'/, 'Settings has the section')
+  assert.match(read('TelegramSection.tsx'), /\/api\/developer\/telegram\/connect/, 'and the section makes the one-time link')
+})
+
+test('every link to a page of the app, in the bot, the site and the docs, names a page the app still has', () => {
+  const files = []
+  const walk = (d) => {
+    for (const e of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) {
+      if (e.isDirectory()) walk(`${d}/${e.name}`)
+      else if (/\.(mjs|ts|tsx)$/.test(e.name)) files.push(`${d}/${e.name}`)
+    }
+  }
+  for (const d of ['server', 'src', 'team/server']) walk(d)
+  const gone = []
+  for (const f of files) {
+    const s = fs.readFileSync(path.join(ROOT, f), 'utf8')
+    for (const m of s.matchAll(/(?:app\.gullylabs\.xyz|\$\{APP_URL\}|\$\{PORTAL\})[^\s'"`#<]*#([a-z][a-z0-9-]*)/g)) if (nav.redirectFor(m[1])) gone.push(`${f}: #${m[1]}`)
+    // the words, too: the app has no Alerts tab
+    if (/\bAlerts tab\b/.test(s)) gone.push(`${f}: names the Alerts tab`)
+  }
+  assert.deepEqual(gone, [])
 })
 
 test('products: every product hash leaves for the product\'s own app; the app\'s pages stay', () => {
@@ -106,7 +136,7 @@ test('products: every product hash leaves for the product\'s own app; the app\'s
 })
 
 test('server: hosts.mjs APP_TABS is exactly the app\'s page ids (sidebar, the two leftover pages, the removed pages, Zayden, the products)', () => {
-  const ids = [...nav.SIDEBAR.map((s) => s.id), 'merchant', 'scans', ...nav.REMOVED_TABS.map((t) => t.id), nav.AI_TAB.id, ...nav.HANDOFF_TABS.map((h) => h.id)]
+  const ids = [...nav.SIDEBAR.map((s) => s.id), 'merchant', 'scans', ...nav.REMOVED_TABS.map((t) => t.id), ...nav.MOVED_TO_SETTINGS.map((t) => t.id), nav.AI_TAB.id, ...nav.HANDOFF_TABS.map((h) => h.id)]
   assert.deepEqual([...APP_TABS].sort(), [...new Set(ids)].sort())
 })
 

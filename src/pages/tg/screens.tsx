@@ -460,7 +460,7 @@ export function StockScreen({ wa, initData, row, me, ink, onAlertsChanged, onHol
           <p className="m-0 text-[13px] leading-[1.5] text-ink-2">
             Fires when {dirHint}. Delivered to {me.linked ? <b>{me.linked.chatTitle}</b> : 'your linked chat'}, at most once every 30 minutes.
           </p>
-          {!me.linked && <p className="m-0 text-[12px] leading-[1.5] text-faint">Link this Telegram account to a wallet once: app dashboard (app.gullylabs.xyz), Alerts tab, Connect Telegram.</p>}
+          {!me.linked && <p className="m-0 text-[12px] leading-[1.5] text-faint">Connect once in our app (app.gullylabs.xyz): Settings, Telegram.</p>}
           {result && (
             <p role="status" className="m-0 text-[13px]" style={{ color: result.ok ? UP : undefined }}>
               <span className={result.ok ? '' : 'text-error'}>{result.text}</span>
@@ -540,7 +540,7 @@ export function AlertsTab({ wa, initData, me, version, onOpenStock, exitsOnly = 
   if (!me.linked)
     return (
       <Notice title="Link your wallet for alerts" action={<Button onClick={() => wa.openLink(me.portal)}>Open the app dashboard ↗</Button>}>
-        Alerts belong to a wallet account. Link this Telegram account once: app dashboard (app.gullylabs.xyz), Alerts tab, <b>Connect Telegram</b>, then follow the link back to the bot. Your alerts show up here.
+        Alerts belong to your account. Open our app at Settings, Telegram, press <b>Connect Telegram</b> and follow the link back to the bot. Your alerts show up here.
       </Notice>
     )
 
@@ -672,7 +672,7 @@ export function HoldersScreen({ wa, initData, me, chain, token, onAlertsChanged 
         <div className={`${card} flex flex-col gap-3 p-4`}>
           <span className="text-[13px] text-muted">When the largest connected cluster holds at least</span>
           <Chips value={line} options={HOLDER_LINES.map((p) => ({ id: p, label: `${p}%` }))} onChange={setLine} label="Cluster share" />
-          {!me.linked && <p className="m-0 text-[12px] leading-[1.5] text-faint">Link this Telegram account to a wallet once: app dashboard (app.gullylabs.xyz), Alerts tab, Connect Telegram.</p>}
+          {!me.linked && <p className="m-0 text-[12px] leading-[1.5] text-faint">Connect once in our app (app.gullylabs.xyz): Settings, Telegram.</p>}
           <Button onClick={create} disabled={busy}>
             <span className="inline-flex items-center justify-center gap-2">
               {me.linked && <BellRing size={16} aria-hidden />}

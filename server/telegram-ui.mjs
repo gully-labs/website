@@ -44,7 +44,8 @@ import { holderHomeUrl, holderPageUrl, securityUrl } from './hosts.mjs'
 
 export const SITE = 'https://gullylabs.xyz'
 export const PORTAL = 'https://app.gullylabs.xyz'
-export const PORTAL_ALERTS = `${PORTAL}/#alerts`
+/** The app's Settings, Telegram section: connecting this chat and every alert live there (src/pages/developers/TelegramSection.tsx). */
+export const PORTAL_TELEGRAM = `${PORTAL}/#telegram`
 export const PORTAL_BILLING = `${PORTAL}/#billing`
 export const CHAIN_NAMES = { robinhood: 'Robinhood Chain', bsc: 'BNB Chain', solana: 'Solana' }
 /** Tracker chain key <-> two-letter route code. */
@@ -235,7 +236,7 @@ export const securityView = (linked) => ({
   text: '<b>Contract checks</b>\nWho controls a contract, its age, its holders and what changed, as a score from 0 to 100.\nMonitors tell you here when something changes.',
   keyboard: [
     [btn('Check a contract', 'scq')],
-    [linked ? btn('My monitors', 'mon') : ubtn('Set up monitors', `${PORTAL}/#security`), ubtn('Scan with AI', `${PORTAL}/#security`)],
+    [linked ? btn('My monitors', 'mon') : ubtn('Set up monitors', `${PORTAL}/#scans`), ubtn('Scan with AI', `${PORTAL}/#scans`)],
     [ubtn('Gully Security', securityHomeUrl())],
     nav('all'),
   ],
@@ -270,13 +271,13 @@ const monitorLabel = (m) => `${m.name || shortAddr(m.address)} · ${m.chain}`
 export function monitorsView(data, page = 1, now = Date.now()) {
   const list = data?.monitors ?? []
   const head = `<b>My monitors</b>${data?.limits ? ` · ${list.length} of ${data.limits.max} on ${esc(data.limits.planName)}` : ''}`
-  if (!list.length) return { text: `${head}\nNo contracts watched yet. Add one in our app: you hear here when its owner, code or funds change.`, keyboard: [[ubtn('Add a monitor', `${PORTAL}/#security`)], nav('sec')] }
+  if (!list.length) return { text: `${head}\nNo contracts watched yet. Add one in our app: you hear here when its owner, code or funds change.`, keyboard: [[ubtn('Add a monitor', `${PORTAL}/#scans`)], nav('sec')] }
   const pages = Math.max(1, Math.ceil(list.length / ALERTS_PAGE))
   const p = Math.min(Math.max(1, page), pages)
   const shown = list.slice((p - 1) * ALERTS_PAGE, p * ALERTS_PAGE)
   const keys = shown.map((m) => [btn(stateLabel(monitorLabel(m), monitorState(m, now)), `mo:${m.id}`)])
   const pager = pages > 1 ? [[btn('Previous', `mon:p${p === 1 ? pages : p - 1}`), btn(`Page ${p}/${pages}`, 'noop'), btn('Next', `mon:p${p === pages ? 1 : p + 1}`)]] : []
-  return { text: `${head}\nTap one to pause or mute it.`, keyboard: [...keys, ...pager, [ubtn('Manage in the app', `${PORTAL}/#security`)], nav('sec')] }
+  return { text: `${head}\nTap one to pause or mute it.`, keyboard: [...keys, ...pager, [ubtn('Manage in the app', `${PORTAL}/#scans`)], nav('sec')] }
 }
 
 export function monitorCardView(m, now = Date.now()) {
@@ -453,8 +454,8 @@ export function bothChainsView(ticker, found) {
 /* --------------------------------------------------------------- alerts --- */
 
 export const linkNeededView = (back, what = 'Alerts') => ({
-  text: `<b>${esc(what)} need a linked account</b>\nOpen Alerts in our app, press Connect Telegram and follow the link back here.`,
-  keyboard: [[ubtn('Link my account', PORTAL_ALERTS)], nav(back)],
+  text: `<b>${esc(what)} need a linked account</b>\nOpen our app at Settings, Telegram and press Connect Telegram. Its link brings you back here.`,
+  keyboard: [[ubtn('Connect Telegram', PORTAL_TELEGRAM)], nav(back)],
 })
 
 /** The direction step's buttons: route code -> label and alerts.mjs direction. */
@@ -572,7 +573,7 @@ export function myAlertsView(data, page, chains, now = Date.now()) {
   const keys = shown.map((a) => [btn(alertRow(alertLabel(a, chains), alertState(a, now)), `ac:${a.id}`)])
   const pager = pages > 1 ? [[btn('Previous', `ma:p${p === 1 ? pages : p - 1}`), btn(`Page ${p}/${pages}`, 'noop'), btn('Next', `ma:p${p === pages ? 1 : p + 1}`)]] : []
   const over = list.length > lim.max ? ` Only the oldest ${lim.max} run on your plan.` : ''
-  return { text: `${head}\nTap one to pause, mute, test or delete it.${over}`, keyboard: [...keys, ...pager, [ubtn('Manage in the app', PORTAL_ALERTS)], nav('stk')] }
+  return { text: `${head}\nTap one to pause, mute, test or delete it.${over}`, keyboard: [...keys, ...pager, [ubtn('Manage in the app', PORTAL_TELEGRAM)], nav('stk')] }
 }
 
 export function alertCardView(a, chains, now = Date.now()) {
@@ -652,7 +653,7 @@ const announceRow = (announce) => (announce === null || announce === undefined ?
 
 export function settingsView({ link, workspace, notify, alertsCount, announce = null }) {
   const news = announce === null || announce === undefined ? null : `Announcements: ${announce ? 'on' : 'off'}`
-  if (!link) return { text: ['<b>Settings</b>', 'This chat is not linked to an account. Link it to get alerts here.', news].filter(Boolean).join('\n'), keyboard: [[ubtn('Link my account', PORTAL_ALERTS)], ...announceRow(announce), nav('all')] }
+  if (!link) return { text: ['<b>Settings</b>', 'This chat is not linked to an account. Link it to get alerts here.', news].filter(Boolean).join('\n'), keyboard: [[ubtn('Connect Telegram', PORTAL_TELEGRAM)], ...announceRow(announce), nav('all')] }
   return {
     text: ['<b>Settings</b>', `Wallet: <code>${esc(shortAddr(link.address))}</code>${workspace ? ` · ${esc(String(workspace).slice(0, 40))}` : ''}`, [`Alerts: ${alertsCount === null ? 'not available right now' : alertsCount}`, news, notify ? `Usage notices: ${notify.telegramUsage ? 'on' : 'off'}` : null].filter(Boolean).join(' · ')].join('\n'),
     keyboard: [

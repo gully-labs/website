@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-28T23:45:08.732Z",
+ "updatedAt": "2026-12-29T00:35:48.029Z",
  "chunks": [
   {
    "id": "783da129e921",
@@ -764,8 +764,8 @@
    "title": "Plans & alerts",
    "url": "https://docs.gullylabs.xyz/plans-alerts#telegram",
    "section": "Telegram",
-   "text": "An alert can message a Telegram chat as well as, or instead of, calling a webhook. In the Alerts tab of the dashboard press Connect Telegram: it opens the bot with a one-time code (ten minutes, single use) that links the chat to your wallet account, so there is no chat id to copy. Add to a group does the same for a group; only the person who linked a group can unlink it. Then tick Telegram on any alert. Each message names the stock and chain, the gap, the onchain and fair prices, the status and the pool liquidity, with a link to the stock page. Open NVDA opens the stock page; Mute 24h pauses that alert, on every channel, for 24 hours. Resume in the dashboard ends a mute early. Deliveries appear in the alert's log like webhook ones, with the result Telegram gave. In the chat, /alerts lists your alerts and /stop unlinks. Anyone can ask the bot /gap NVDA (or /gap NVDA bsc) and /top for the five widest trusted gaps. A figure the tracker could not read is said to be unreadable, never shown as zero. Which channels the server offers is public at GET /api/alerts/channels.",
-   "updatedAt": "2026-10-18T23:19:51.457Z"
+   "text": "An alert can message a Telegram chat as well as, or instead of, calling a webhook. In the app, open Settings, Telegram and press Connect Telegram: it opens the bot with a one-time code (ten minutes, single use) that links the chat to your wallet account, so there is no chat id to copy. Add to a group does the same for a group; only the person who linked a group can unlink it. Alerts you add there arrive in that chat; a webhook address is optional. Each message names the stock and chain, the gap, the onchain and fair prices, the status and the pool liquidity, with a link to the stock page. Open NVDA opens the stock page; Mute 24h pauses that alert, on every channel, for 24 hours. Resume in the dashboard ends a mute early. Deliveries appear in the alert's log like webhook ones, with the result Telegram gave. In the chat, /alerts lists your alerts and /stop unlinks. Anyone can ask the bot /gap NVDA (or /gap NVDA bsc) and /top for the five widest trusted gaps. A figure the tracker could not read is said to be unreadable, never shown as zero. Which channels the server offers is public at GET /api/alerts/channels.",
+   "updatedAt": "2026-12-29T00:35:48.029Z"
   },
   {
    "id": "dba1ffe09bdb",
@@ -944,8 +944,8 @@
    "title": "Holder Map",
    "url": "https://docs.gullylabs.xyz/holder-map#alerts",
    "section": "Cluster alerts",
-   "text": "“Alert me” on a map opens the Alerts tab of the app with the token filled in. Pick what to watch (the largest cluster, the top 10, or the deployer’s share) and a threshold; deliveries go to Telegram and webhooks like every other alert, and count towards your plan’s alerts. See Plans & alerts.",
-   "updatedAt": "2026-10-18T18:07:12.144Z"
+   "text": "“Alert me” on a map opens a new alert in the app (Settings, Telegram) with the token filled in. Pick what to watch (the largest cluster, the top 10, or the deployer’s share) and a threshold; it is delivered to your connected Telegram chat like every other alert, and count towards your plan’s alerts. See Plans & alerts.",
+   "updatedAt": "2026-12-29T00:35:48.029Z"
   },
   {
    "id": "548323e9a125",
@@ -1457,8 +1457,8 @@
    "title": "Telegram bot",
    "url": "https://docs.gullylabs.xyz/telegram#connect",
    "section": "Connecting a chat",
-   "text": "Alerts belong to a wallet account in the app. You connect a Telegram chat to it once, with no chat id to copy: Open the app at app.gullylabs.xyz, go to Alerts and choose Connect Telegram. The app makes a one-time code (valid for 10 minutes, usable once; only its hash is stored) and opens the bot with it. Press Start. The bot confirms the link. New alerts deliver to that chat by default. One chat per account: a newer link replaces the older one. /stop or Settings → Unlink removes it. Alerts follow the same plan limits as in the app; see Plans & alerts.",
-   "updatedAt": "2026-10-18T19:46:28.270Z"
+   "text": "Alerts belong to a wallet account in the app. You connect a Telegram chat to it once, with no chat id to copy: Open the app at app.gullylabs.xyz, go to Settings, then Telegram, and press Connect Telegram. The app makes a one-time code (valid for 10 minutes, usable once; only its hash is stored) and opens the bot with it. Press Start. The bot confirms the link. New alerts deliver to that chat by default. One chat per account: a newer link replaces the older one. /stop or Settings → Unlink removes it. Alerts follow the same plan limits as in the app; see Plans & alerts.",
+   "updatedAt": "2026-12-29T00:35:48.029Z"
   },
   {
    "id": "d337ec19d080",
@@ -1673,8 +1673,8 @@
    "title": "Stock pages",
    "url": "https://docs.gullylabs.xyz/stock-pages#side",
    "section": "Swap, contracts and follow",
-   "text": "Swap: a swap card for the token, routed by RouterHouse on Robinhood Chain, BNB Chain and Solana. It stays closed where the region check says so. Your wallet signs everything; see Swaps. Contracts: the token, its fair-price feed (or the fair-price source) and its pool, each with a copy button and an explorer link (Blockscout, BscScan, Etherscan or Solscan, by chain). Follow: “Alert me when the gap moves” opens the app’s Alerts tab with this token ready in the new-alert dialog, a button that copies a live badge for your site, and the same token on other chains. The page also has a “Post on X” button that shares the token’s gap, and a link to the pool on DexScreener.",
-   "updatedAt": "2026-12-22T23:37:03.364Z"
+   "text": "Swap: a swap card for the token, routed by RouterHouse on Robinhood Chain, BNB Chain and Solana. It stays closed where the region check says so. Your wallet signs everything; see Swaps. Contracts: the token, its fair-price feed (or the fair-price source) and its pool, each with a copy button and an explorer link (Blockscout, BscScan, Etherscan or Solscan, by chain). Follow: “Alert me when the gap moves” opens a new alert in the app (Settings, Telegram) with this token filled in, a button that copies a live badge for your site, and the same token on other chains. The page also has a “Post on X” button that shares the token’s gap, and a link to the pool on DexScreener.",
+   "updatedAt": "2026-12-29T00:35:48.029Z"
   },
   {
    "id": "89b1731d3275",
@@ -3599,8 +3599,8 @@
    "title": "Gully Labs Mini App in Telegram",
    "url": "https://gullylabs.xyz/tg",
    "section": null,
-   "text": "The Gully Labs Mini App opens inside Telegram from @GullyLabsBot's \"Open app\" button. It shows the stock token gaps and your alerts. This is the Gully Labs Telegram app. Open it from the bot's menu button, or use the full tracker at gullylabs.xyz/tracker . The widest stock-token gaps, alerts in your chat and product drops. Join the channel, then tap I've joined. ↗ (opens outside the app) Gap = how far the token trades above or below the real share price. Information only, not advice. This stock token isn’t one we follow yet. Gap to the real share price Open the full page Custom threshold in percent% Fires when . Delivered to , at most once every 30 minutes. Alerts belong to a wallet account. Link this Telegram account once: app dashboard (app.gullylabs.xyz), Alerts tab, Connect Telegram, then follow the link back to the bot. Your alerts show up here. Manage in the app dashboard ↗ The biggest wallets on , sized by how much they hold. Wallets that sent tokens to each other are joined into a connected cluster, and a cluster is often one person or team. The deployer is the wallet that created the token. When the largest connected cluster holds at least Gully Labs announcements News in your chat with the bot. Alerts keep arriving either way.",
-   "updatedAt": "2026-11-09T01:22:51.928Z"
+   "text": "The Gully Labs Mini App opens inside Telegram from @GullyLabsBot's \"Open app\" button. It shows the stock token gaps and your alerts. This is the Gully Labs Telegram app. Open it from the bot's menu button, or use the full tracker at gullylabs.xyz/tracker . The widest stock-token gaps, alerts in your chat and product drops. Join the channel, then tap I've joined. ↗ (opens outside the app) Gap = how far the token trades above or below the real share price. Information only, not advice. This stock token isn’t one we follow yet. Gap to the real share price Open the full page Custom threshold in percent% Fires when . Delivered to , at most once every 30 minutes. Alerts belong to your account. Open our app at Settings, Telegram, press Connect Telegram and follow the link back to the bot. Your alerts show up here. Manage in the app dashboard ↗ The biggest wallets on , sized by how much they hold. Wallets that sent tokens to each other are joined into a connected cluster, and a cluster is often one person or team. The deployer is the wallet that created the token. When the largest connected cluster holds at least Gully Labs announcements News in your chat with the bot. Alerts keep arriving either way.",
+   "updatedAt": "2026-12-29T00:35:48.029Z"
   },
   {
    "id": "90312bbd13cb",
@@ -3873,8 +3873,8 @@
    "title": "Stock pages (Tracker)",
    "url": "https://gullylabs.xyz/tracker",
    "section": "Stock pages",
-   "text": "Stock pages is part of Tracker. Status: live now. Gives every tracked stock token its own page with price against fair price, the gap chart, pool depth, contracts, swap, alerts and its Holder Map. Pages live at /tracker/<chain>/<TICKER>; the chain keys are robinhood, bsc and solana. The gap chart shows 24 hours or 7 days from the tracker's five-minute snapshots, with drag-to-zoom. The page links to the app's Alerts tab with the token preset, and copies an embeddable badge. A value that could not be read shows a dash, never zero.",
-   "updatedAt": "2026-10-19T01:11:03.920Z",
+   "text": "Stock pages is part of Tracker. Status: live now. Gives every tracked stock token its own page with price against fair price, the gap chart, pool depth, contracts, swap, alerts and its Holder Map. Pages live at /tracker/<chain>/<TICKER>; the chain keys are robinhood, bsc and solana. The gap chart shows 24 hours or 7 days from the tracker's five-minute snapshots, with drag-to-zoom. The page links to a new alert in the app with the token preset, and copies an embeddable badge. A value that could not be read shows a dash, never zero.",
+   "updatedAt": "2026-12-29T00:35:48.029Z",
    "feature": "tracker-stock-pages",
    "status": "live"
   },

@@ -326,8 +326,14 @@ try {
   tg.expireLinkCodesForTest()
   await say(privateChat(222), `/start ${code2}`)
   check('/start with an expired code is refused', /expired or was already used/.test(lastText(222)) && (await dev2.call('/api/developer/telegram')).data.linked === null)
-  await say(privateChat(222), '/start nope')
-  check('/start with a malformed code says so', /not valid/.test(lastText(222)))
+  // Owner bug 2026-12-28: "make a new one" linked to a page the app does not have. The way on is Connect Telegram itself.
+  const CONNECT = 'https://app.gullylabs.xyz/#telegram'
+  check('an expired code says where to make a new one, and its button opens Connect Telegram', /Settings, Telegram/.test(lastText(222)) && !/Alerts tab/.test(lastText(222)) && button(view(222).kb, /Connect Telegram/)?.url === CONNECT, JSON.stringify(view(222)))
+  // The test message of the Connect Telegram section.
+  const t1 = await dev.post('/api/developer/telegram/test')
+  check('a test message goes to the linked chat', t1.status === 200 && t1.data.ok === true && /Test message/.test(lastText(111)), JSON.stringify(t1.data))
+  check('a test without a linked chat is refused in words', (await dev2.post('/api/developer/telegram/test')).status === 409)
+  check('a test needs POST', (await dev.call('/api/developer/telegram/test')).status === 405)
 
   /* ------------------------------------------------------- /start banner --- */
   await say(privateChat(800), '/start')
@@ -347,6 +353,16 @@ try {
   await say(privateChat(801), '/start')
   const an2 = calls.filter((c) => c.method === 'sendAnimation' && c.body.chat_id === '801').at(-1)
   check('a second person’s /start reuses the file_id (no upload)', an2 && !an2.body.multipart && an2.body.animation === BANNER_FILE_ID)
+  // A word in the link that is not a one-time code is not a wallet link: the home menu opens, no error.
+  let chat = 230
+  for (const word of ['nope', 'gullylabs', 'news-december-2026-launch']) {
+    const before = calls.length
+    await say(privateChat(++chat), `/start ${word}`)
+    const got = calls.slice(before).filter((c) => /^send/.test(c.method))
+    check(`/start ${word} opens the home menu, never a wallet-link error`, got.length === 1 && !/not valid|expired|link/i.test(got[0].body.caption ?? got[0].body.text ?? '') && /Gully Labs/.test(got[0].body.caption ?? got[0].body.text ?? ''), JSON.stringify(got[0]?.body).slice(0, 300))
+  }
+  await say(privateChat(240), '/start portal')
+  check('/start portal opens the team screen, never a wallet-link error', !/not valid|expired/.test(lastText(240)) && /team/i.test(lastText(240)), lastText(240))
   // Owner 2026-12-26: /start repeated the whole banner each time. Now: the menu alone, and the menu it replaces is removed.
   await say(privateChat(803), '/start')
   const start1 = view(803)
@@ -492,7 +508,7 @@ try {
   check('unknown chats: plain text is ignored', sent(444).length === 1)
   check('unknown chats: a Mute press is answered without acting', answers().length === nAns + 1 && /not linked/.test(lastAnswer().text) && apiCalls() === before + 1)
   await say(privateChat(444), '/alerts')
-  check('unknown chats: /alerts explains linking, with Link my account', /need a linked account/.test(view(444).text) && !!button(view(444).kb, /Link my account/)?.url)
+  check('unknown chats: /alerts explains linking, with Connect Telegram', /need a linked account/.test(view(444).text) && !!button(view(444).kb, /Connect Telegram/)?.url)
   await say(privateChat(445), '/help')
   check('unknown chats: /help is answered, with the menu', /<b>More<\/b>/.test(view(445).text) && data(view(445).kb).includes('m'))
   await say({ id: -100200, type: 'supergroup', title: 'Desk' }, '/gap@OtherBot NVDA', 9)
@@ -702,7 +718,7 @@ try {
 
   /* ------------------------------------------- alert stepper, unlinked --- */
   await press(privateChat(840), 'al:rh:NVDA:g1', { msgId: null })
-  check('Alert me in an unlinked chat explains, with Link my account to the portal Alerts tab', /need a linked account/.test(view(840).text) && button(view(840).kb, /Link my account/)?.url === 'https://app.gullylabs.xyz/#alerts' && button(view(840).kb, /Back/).callback_data === 'c:rh:NVDA:g1')
+  check('Alert me in an unlinked chat explains, with a button to Connect Telegram', /need a linked account/.test(view(840).text) && button(view(840).kb, /Connect Telegram/)?.url === 'https://app.gullylabs.xyz/#telegram' && button(view(840).kb, /Back/).callback_data === 'c:rh:NVDA:g1')
   await press(privateChat(840), 'ma', { msgId: null })
   check('My alerts in an unlinked chat explains, with Link my account', /need a linked account/.test(view(840).text))
 

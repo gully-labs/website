@@ -9,9 +9,12 @@ import type { ProductKey } from '../../../console/ui'
                  Labs itself sells or runs from this account (Create a chain, Gully IPFS, Gully Analytics, development
                  services, the Gully Labs API, billing through Tendra). The other Gully products live in their own
                  apps and on gullylabs.xyz/products (PRODUCTS_URL, one link in the sidebar footer).
-   REMOVED_TABS  pages this app used to have and does not any more: the Products launcher and the HolderMaps / Gully
-                 Security tools (Tracker, Alerts, Gully Score, Widgets, Telegram). Their hashes keep working: the app
-                 leaves for the page on the web where the feature lives now (redirectFor), so no old link dies.
+   REMOVED_TABS  pages this app used to have and does not any more: the Products launcher, the Tracker, Gully Score and
+                 Widgets. Their hashes keep working: the app leaves for the page on the web where the feature lives now
+                 (redirectFor), so no old link dies.
+   MOVED_TO_SETTINGS  #telegram and #alerts open Settings at its Telegram section (settingsSectionFor). They used to
+                 leave for Zayden's holder maps, where nobody can connect a chat: the bot sent people to #alerts to
+                 "make a new link" and they landed on another product (owner bug, 2026-12-28).
    HANDOFF_TABS  the products on their own domains. Their hashes (#chain, #pay, #rpc, #holders, #security, #studio)
                  keep working the same way. The old hashes of the Gully Chain features that moved (#chains/launch,
                  #chain-kit, #deepcore) go to Gully Chain's app too; #ipfs is this app's own page now.
@@ -51,18 +54,24 @@ export const AI_TAB = { id: 'ai', label: 'Zayden', icon: Bot } as const
     `where` says what the destination is, for the report and the tests:
       page      the feature's own page on the web (gullylabs.xyz keeps the public Tracker, Gully Score and widget
                 builder; the project list is gullylabs.xyz/projects)
-      home      the product's home, because the feature has no page of its own on the web yet (gap alerts and the
-                Telegram bot are HolderMaps features; their management UI moves there with HolderMaps' own app). */
-export type RemovedTab = 'products' | 'tracker' | 'alerts' | 'score' | 'widgets' | 'telegram'
+      home      the product's home, because the feature has no page of its own on the web yet. */
+export type RemovedTab = 'products' | 'tracker' | 'score' | 'widgets'
 export const REMOVED_TABS: { id: RemovedTab; label: string; icon: LucideIcon; of: 'Gully Labs' | 'Zayden' | 'Gully Security'; href: string; where: 'page' | 'home' }[] = [
   { id: 'products', label: 'Products', icon: Boxes, of: 'Gully Labs', href: PRODUCTS_URL, where: 'page' },
   { id: 'tracker', label: 'Tracker', icon: ChartCandlestick, of: 'Zayden', href: 'https://gullylabs.xyz/tracker', where: 'page' },
-  { id: 'alerts', label: 'Alerts', icon: BellRing, of: 'Zayden', href: 'https://askzayden.xyz/x/holders', where: 'home' },
   { id: 'score', label: 'Gully Score', icon: Gauge, of: 'Gully Security', href: 'https://gullylabs.xyz/score', where: 'page' },
   { id: 'widgets', label: 'Widgets', icon: AppWindow, of: 'Zayden', href: 'https://gullylabs.xyz/widget', where: 'page' },
-  { id: 'telegram', label: 'Telegram', icon: Send, of: 'Zayden', href: 'https://askzayden.xyz/x/holders', where: 'home' },
 ]
 export const isRemovedTab = (id: string): id is RemovedTab => REMOVED_TABS.some((s) => s.id === id)
+
+/** Old pages that are a section of Settings now: the hash opens Settings there. */
+export type MovedTab = 'telegram' | 'alerts'
+export const MOVED_TO_SETTINGS: { id: MovedTab; label: string; icon: LucideIcon; section: 'telegram' }[] = [
+  { id: 'telegram', label: 'Telegram', icon: Send, section: 'telegram' },
+  { id: 'alerts', label: 'Alerts', icon: BellRing, section: 'telegram' },
+]
+/** The Settings section an old hash opens (#telegram, #alerts, #alerts?connect, #telegram/connect), or null. */
+export const settingsSectionFor = (hash: string): 'telegram' | null => MOVED_TO_SETTINGS.find((m) => m.id === hash.replace(/^#/, '').split(/[/?&]/)[0])?.section ?? null
 
 /** The products on their own domains, each with the app the hub opens for it. */
 export type HandoffTab = 'chain' | 'pay' | 'rpc' | 'holders' | 'security' | 'studio'
@@ -92,7 +101,7 @@ export function leavingFor(id: string): { label: string; href: string; icon: Luc
     this app. The Oriden session is the product's own (one sign-in at gullyid.xyz), so the plain address is enough. */
 export function redirectFor(hash: string): string | null {
   const bare = hash.replace(/^#/, '')
-  const id = bare.split('/')[0]
+  const id = bare.split(/[/?&]/)[0]
   if ((LEGACY_CHAIN_HASHES as readonly string[]).includes(bare)) return HANDOFF_TABS[0].href
   return REMOVED_TABS.find((r) => r.id === id)?.href ?? HANDOFF_TABS.find((h) => h.id === id)?.href ?? null
 }

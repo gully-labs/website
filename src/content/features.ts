@@ -80,7 +80,7 @@ export const features: Feature[] = [
     facts: [
       "Pages live at /tracker/<chain>/<TICKER>; the chain keys are robinhood, bsc and solana.",
       "The gap chart shows 24 hours or 7 days from the tracker's five-minute snapshots, with drag-to-zoom.",
-      "The page links to the app's Alerts tab with the token preset, and copies an embeddable badge.",
+      "The page links to a new alert in the app with the token preset, and copies an embeddable badge.",
       "A value that could not be read shows a dash, never zero."
     ],
     url: "https://gullylabs.xyz/tracker",

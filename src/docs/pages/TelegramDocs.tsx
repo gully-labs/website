@@ -127,7 +127,7 @@ export function TelegramDocs() {
         <P>Alerts belong to a wallet account in the app. You connect a Telegram chat to it once, with no chat id to copy:</P>
         <List>
           <li>
-            Open the app at <Ext href="https://app.gullylabs.xyz/#alerts">app.gullylabs.xyz</Ext>, go to Alerts and choose <strong className="text-ink">Connect Telegram</strong>.
+            Open the app at <Ext href="https://app.gullylabs.xyz/#telegram">app.gullylabs.xyz</Ext>, go to Settings, then Telegram, and press <strong className="text-ink">Connect Telegram</strong>.
           </li>
           <li>The app makes a one-time code (valid for 10 minutes, usable once; only its hash is stored) and opens the bot with it. Press Start.</li>
           <li>The bot confirms the link. New alerts deliver to that chat by default.</li>

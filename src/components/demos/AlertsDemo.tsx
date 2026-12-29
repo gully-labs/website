@@ -20,7 +20,7 @@ import { newTab } from '../LayoutNav'
 const SITE_HOST = 'gullylabs.xyz'
 const CHAIN_NAMES: Record<string, string> = { robinhood: 'Robinhood Chain', bsc: 'BNB Chain' }
 const TRUSTED = new Set(['in-line', 'drifting', 'premium', 'discount'])
-const DEV_ALERTS = isLocalHost() ? '/app#alerts' : `${APP_URL}/#alerts`
+const DEV_ALERTS = isLocalHost() ? '/app#telegram' : `${APP_URL}/#telegram`
 // The app is another host in production, so the link opens in a new tab there.
 const DEV_ALERTS_EXT = /^https?:/.test(DEV_ALERTS)
 const EXAMPLE_WALLET = '0x0f83…e965'
@@ -433,7 +433,7 @@ export default function AlertsDemo(): JSX.Element {
               }}
               className="inline-flex min-h-11 items-center gap-1.5 text-ink-2 underline-offset-4 hover:text-gold hover:underline"
             >
-              Connect it in the app dashboard, Alerts tab {DEV_ALERTS_EXT ? <NewTabMark size={12} /> : <ExternalLink size={12} aria-hidden />}
+              Connect Telegram in the app {DEV_ALERTS_EXT ? <NewTabMark size={12} /> : <ExternalLink size={12} aria-hidden />}
             </a>
           </li>
         </ul>

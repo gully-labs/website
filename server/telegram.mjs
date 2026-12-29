@@ -718,6 +718,9 @@ function chatTitleOf(chat) {
   return String(chat.title ?? 'Group').slice(0, 64)
 }
 
+/** Shaped like the codes POST /api/developer/telegram/connect makes: randomToken(18), 24 base64url characters. */
+const isLinkCode = (code) => /^[A-Za-z0-9_-]{24}$/.test(code ?? '')
+
 async function linkWithCode(msg, code) {
   const chat = msg.chat
   const chatId = String(chat.id)
@@ -725,7 +728,7 @@ async function linkWithCode(msg, code) {
   const now = Date.now()
   const hash = sha256(code)
   const c = db.codes.find((x) => x.hash === hash)
-  if (!c || c.usedAt || Date.parse(c.expiresAt) <= now) return 'That link has expired or was already used. Make a new one in the app dashboard (Alerts tab, Connect Telegram).'
+  if (!c || c.usedAt || Date.parse(c.expiresAt) <= now) return 'That link has expired or was already used. Make a new one in our app: Settings, Telegram, Connect Telegram.'
   const fromId = msg.from?.id !== undefined ? String(msg.from.id) : null
   if (!fromId) return 'This chat could not be linked: Telegram did not say who sent the command.'
   const existing = linkOfChat(chatId)
@@ -1009,11 +1012,12 @@ async function onMessage(msg) {
     const code = args.split(/\s+/)[0]
     // a team link that got here: the portal did not answer
     if (isTeamStart(code)) return void (await showNew(chatId, products.teamView()))
-    if (code && /^[A-Za-z0-9_-]{16,64}$/.test(code)) {
+    // Only a word shaped like our one-time codes (24 characters) that we made is a wallet link. Any other word came from a
+    // post, an old link or a typo: it opens the home menu, never an error about a wallet nobody was linking.
+    if (isLinkCode(code)) {
       const text = await linkWithCode(msg, code)
-      if (text) view = !priv ? { text, keyboard: [] } : { text, keyboard: /^Linked/.test(text) ? [[btn('My alerts', 'ma')], ui.nav('m')] : [[ubtn('Link my account', ui.PORTAL_ALERTS)], ui.nav('m')] }
-    } else if (code) view = { text: 'That link is not valid. Make a new one in the app dashboard (Alerts tab, Connect Telegram).', keyboard: priv ? [[ubtn('Link my account', ui.PORTAL_ALERTS)], ui.nav('m')] : [] }
-    else return openMenu(chatId)
+      if (text) view = !priv ? { text, keyboard: [] } : { text, keyboard: /^Linked/.test(text) ? [[btn('My alerts', 'ma')], ui.nav('m')] : [[ubtn('Connect Telegram', ui.PORTAL_TELEGRAM)], ui.nav('m')] }
+    } else return openMenu(chatId)
   } else if (cmd === 'help') view = ui.helpView(!!link, miniAppUrl())
   else if (cmd === 'app') view = ui.appView(miniAppUrl())
   else if (cmd === 'stop' && priv && (/^announce/i.test(args) || !link)) {
@@ -1042,7 +1046,7 @@ async function onMessage(msg) {
     if (!mayAct(link, msg.from?.id)) view = { text: 'Only the person who linked this group can unlink it.', keyboard: [] }
     else {
       unlink(link)
-      view = { text: 'Unlinked. This chat no longer receives alerts. Link again from the app dashboard at any time.', keyboard: priv ? [[ubtn('Link again', ui.PORTAL_ALERTS)], ...(botUser(chatId)?.optedOut ? [] : [[btn('Stop announcements too', 'bco')]]), ui.nav('m')] : [] }
+      view = { text: 'Unlinked. This chat no longer receives alerts. Link again from the app dashboard at any time.', keyboard: priv ? [[ubtn('Link again', ui.PORTAL_TELEGRAM)], ...(botUser(chatId)?.optedOut ? [] : [[btn('Stop announcements too', 'bco')]]), ui.nav('m')] : [] }
     }
   } else return
   if (view) await showNew(chatId, view)
@@ -1237,7 +1241,7 @@ async function routeView(route, c) {
     if (route === 'suly') {
       unlink(link)
       c.answer('Unlinked')
-      return { text: '<b>Unlinked</b>\nThis chat no longer receives alerts. Link again at any time.', keyboard: [[ubtn('Link again', ui.PORTAL_ALERTS)], ui.nav('m')] }
+      return { text: '<b>Unlinked</b>\nThis chat no longer receives alerts. Link again at any time.', keyboard: [[ubtn('Link again', ui.PORTAL_TELEGRAM)], ui.nav('m')] }
     }
     if (route === 'smu') {
       let n = 0
@@ -1615,10 +1619,12 @@ export async function handleTelegramWebhook(req, res, url) {
 }
 
 const linkHits = new Map()
+const testHits = new Map()
 /**
  * /api/developer/telegram* for a signed-in wallet (developer.mjs has checked the session and CSRF).
  *   GET  /api/developer/telegram           -> { enabled, bot, linked }
  *   POST /api/developer/telegram/connect   -> { link, groupLink, expiresAt }   one-time, 10 minutes
+ *   POST /api/developer/telegram/test      one short message to the linked chat, five an hour
  *   POST /api/developer/telegram/unlink
  *   POST /api/developer/telegram/announcements { on }   the linked private chat's Gully Labs announcements
  */
@@ -1647,6 +1653,17 @@ export async function handleTelegramAccount(req, res, url, address) {
     if (typeof body?.on !== 'boolean') return json(res, 400, { error: 'Say on: true or on: false.' }), true
     setOptOut(l.chatId, !body.on)
     return json(res, 200, { ok: true, announcements: body.on }), true
+  }
+  if (p === '/api/developer/telegram/test') {
+    const l = linkedChat(address)
+    if (!l) return json(res, 409, { error: 'Connect Telegram first: no chat is linked to this account.' }), true
+    const now = Date.now()
+    const list = (testHits.get(address) ?? []).filter((t) => now - t < 3_600_000)
+    if (list.length >= 5) return json(res, 429, { error: 'Five test messages an hour. Try again later.' }), true
+    testHits.set(address, [...list, now])
+    const r = await sendText(l.chatId, '<b>Test message</b>\nThis chat is connected to your Gully Labs account. Your alerts arrive here.')
+    if (!r?.ok) return json(res, 502, { error: 'Telegram did not deliver it. Open the chat with the bot, press Start, and try again.' }), true
+    return json(res, 200, { ok: true }), true
   }
   if (p === '/api/developer/telegram/unlink') {
     const l = linkedChat(address)

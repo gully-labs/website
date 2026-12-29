@@ -604,8 +604,8 @@ export async function handleAlerts(req, res, url, address) {
     const wantsTelegram = body?.telegram === true || (body?.telegramChatId !== undefined && body?.telegramChatId !== null && body?.telegramChatId !== '')
     if (wantsTelegram) {
       if (!telegramEnabled()) return json(res, 400, { error: 'Telegram delivery is not available on this server.' }), true
-      if (body?.telegram !== true) return json(res, 400, { error: 'Chat ids are no longer pasted: press Connect Telegram in the Alerts tab, then tick Telegram.' }), true
-      if (!linkedChat(address)) return json(res, 400, { error: 'Connect Telegram first (Alerts tab), then tick Telegram.' }), true
+      if (body?.telegram !== true) return json(res, 400, { error: 'Chat ids are no longer pasted: press Connect Telegram in Settings, Telegram.' }), true
+      if (!linkedChat(address)) return json(res, 400, { error: 'Connect Telegram first: Settings, Telegram.' }), true
       telegram = { linked: true }
     }
     if (!webhook && !telegram) return json(res, 400, { error: 'Give a webhook URL, or tick Telegram, to deliver to.' }), true

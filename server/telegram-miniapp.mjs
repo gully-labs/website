@@ -161,7 +161,7 @@ export async function handleMiniApp(req, res, url) {
     const linked = link ? { chatType: link.chatType, chatTitle: link.chatTitle, account: `${link.address.slice(0, 6)}…${link.address.slice(-4)}`, blocked } : null
     // announcements: whether Gully Labs news reaches the user's private chat with the bot (bot-users.json).
     // holderChains: the stock chains whose Holder Map has data.
-    return json(res, 200, { user, gate, linked, portal: `${PORTAL}/#alerts`, announcements: !botUser(user.id)?.optedOut, holderChains: holderStockChains() }), true
+    return json(res, 200, { user, gate, linked, portal: `${PORTAL}/#telegram`, announcements: !botUser(user.id)?.optedOut, holderChains: holderStockChains() }), true
   }
   // Announcements on or off: account management, never gated (like the bot's Settings switch).
   if (p === '/api/tg/announcements') {
@@ -182,7 +182,7 @@ export async function handleMiniApp(req, res, url) {
   }
   if (p === '/api/tg/launches') return json(res, 410, { error: 'gone', code: 'RETIRED', message: 'DeepCore launch feeds were retired on 2026-11-08. Gully Core, Gully Labs’ own launchpad and DEX core, is at https://gullycore.xyz', gullyCore: 'https://gullycore.xyz' }), true // retired 2026-11-08
   if (p === '/api/tg/alerts' || p.startsWith('/api/tg/alerts/')) {
-    if (!link) return json(res, 409, { error: 'Link this Telegram account to a wallet first: in the app dashboard (app.gullylabs.xyz), Alerts tab, press Connect Telegram.', linkNeeded: true, portal: `${PORTAL}/#alerts` }), true
+    if (!link) return json(res, 409, { error: 'Connect this Telegram account first: in our app (app.gullylabs.xyz), Settings, Telegram, press Connect Telegram.', linkNeeded: true, portal: `${PORTAL}/#telegram` }), true
     if (p === '/api/tg/alerts' && req.method === 'GET') return json(res, 200, viewAlerts(await alertsOf(link.address))), true
     if (req.method !== 'POST') return json(res, 405, { error: 'POST only' }), true
     if (blocked) return json(res, 403, { error: 'This account is blocked from the developer programme.' }), true

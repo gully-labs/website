@@ -903,7 +903,7 @@ export async function handleMonitors(req, res, url, ctx) {
     let telegram = false
     if (body?.telegram === true) {
       if (!telegramEnabled()) return json(res, 400, { error: 'Telegram delivery is not available on this server.' }), true
-      if (!linkedChat(ws)) return json(res, 400, { error: 'Connect Telegram first (Alerts tab), then tick Telegram.' }), true
+      if (!linkedChat(ws)) return json(res, 400, { error: 'Connect Telegram first (Settings, Telegram), then tick Telegram.' }), true
       telegram = true
     }
     if (!webhook && !telegram) return json(res, 400, { error: 'Give a webhook URL, or tick Telegram, to deliver alerts to.' }), true
