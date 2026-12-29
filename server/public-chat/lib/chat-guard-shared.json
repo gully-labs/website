@@ -1,0 +1,39 @@
+{
+ "_": "sha256 of the files of the chat guard that are the same in gully-ops l3/routerhouse-bot/lib and gully-labs/website server/public-chat. Made by tools/chat-guard-shared.mjs --write",
+ "files": {
+  "tg-group.mjs": "563bcb811efa908eac06a6437dc5f9ebb50bf7e08ab56058d03303d08042534a",
+  "tg-chat-cards.mjs": "a3c17a7290c550541e7ae9d8e3292c64e28a5e0ce6c0f047ddefaf61512bb68a",
+  "tg-chat-guard.mjs": "d851a9c3976a6e39de347e741b65d1bd30a70e6e5df725afddf06f795ec01437",
+  "chat-guard-recent.mjs": "b23dad2e5086b1eaf6230c53f37546658c9add5bccb506058e895e531b236278",
+  "hub-data.mjs": "c5ff4a944c967a85ea8375cede389d64f6aff2a1cd80ea2f762e78dbce6ac312",
+  "links.mjs": "d04501bd60b00af0023ab4cce8fc942aa3b7b220c2d700e6633d876142a42414",
+  "tg.mjs": "d6d277fe5c03da5209af4717a9ee39f6042c9ba649d9bda637e48e7ec4a60497"
+ },
+ "lures": [
+  "dm me",
+  "support agent",
+  "claim",
+  "connect your wallet",
+  "walletconnect",
+  "validate your wallet",
+  "sync your wallet",
+  "verify your wallet",
+  "open a ticket here",
+  "free mint",
+  "giveaway"
+ ],
+ "commands": [
+  {
+   "command": "help",
+   "description": "What this bot can do"
+  },
+  {
+   "command": "products",
+   "description": "Every Gully Labs product: site, docs, news and help"
+  },
+  {
+   "command": "report",
+   "description": "Reply to a message to report it"
+  }
+ ]
+}

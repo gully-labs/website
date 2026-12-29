@@ -473,7 +473,9 @@ try {
   check(`plain words: no automatic post or button says "api.", "API", "RPC", "feed", "UTC", "pool", "on-chain" or a raw time (${autoTexts.length} texts)`, autoTexts.length >= 8 && !autoTexts.some((x) => JARGON.test(x)), autoTexts.filter((x) => JARGON.test(x)).slice(0, 3).join(' | '))
   const defaults = Object.values(ch.DEFAULT_TEMPLATES_FOR_TEST)
   check('plain words: every default template is free of them too', defaults.length === 4 && !defaults.some((x) => JARGON.test(x)), defaults.filter((x) => JARGON.test(x)).join(' | '))
-  check('every channel call went to the configured channel or the linked test chat', calls.filter((c) => c.body.chat_id !== undefined).every((c) => [CHANNEL, '4242'].includes(String(c.body.chat_id))))
+  // the guard of the public chat (public-chat/own.mjs) reads its own rights there and, while it only watches, sends nothing
+  const guardRead = (c) => c.body.chat_id === '@GullyLabsChat' && ['getChat', 'getChatMember', 'getChatAdministrators'].includes(c.method)
+  check('every channel call went to the configured channel or the linked test chat', calls.filter((c) => c.body.chat_id !== undefined && !guardRead(c)).every((c) => [CHANNEL, '4242'].includes(String(c.body.chat_id))))
   check('every keyboard sent has https URL buttons only', calls.filter((c) => c.body.reply_markup?.inline_keyboard && c.body.chat_id === CHANNEL).every((c) => c.body.reply_markup.inline_keyboard.flat().every((b) => /^https:\/\//.test(b.url))))
   const store = JSON.parse(fs.readFileSync(path.join(tmp, 'channel-posts.json'), 'utf8'))
   check('stored atomically in channel-posts.json (no leftover .tmp)', Array.isArray(store.posts) && !fs.existsSync(path.join(tmp, 'channel-posts.json.tmp')))

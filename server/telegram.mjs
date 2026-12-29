@@ -13,8 +13,8 @@
 //
 // Updates arrive by webhook: POST /api/telegram/<path>, where <path> is the first 32 hex of
 // sha256(token) and the secret header must match. On start (startTelegram) the server calls setWebhook
-// for https://gullylabs.xyz/api/telegram/<path> (allowed_updates message + callback_query + inline_query, and for the team group chat_join_request + chat_member +
-// my_chat_member, which are only passed on to the team portal: telegram-team.mjs), setMyCommands
+// for https://gullylabs.xyz/api/telegram/<path> (allowed_updates message + edited_message + callback_query + inline_query, and for groups chat_join_request + chat_member +
+// my_chat_member: the public chat's go to its guard, public-chat/own.mjs, the rest to the team portal, telegram-team.mjs), setMyCommands
 // per scope (the lists, like the bot's public texts, are data/telegram-bot.json; the team's own group has its own list, set by
 // the team portal; /menu, /team and /monitors work when typed), setChatMenuButton { type: 'commands' } so
 // the Menu button next to the text box lists those commands (inline mode, "@bot <address or ticker>": telegram-inline.mjs), and getMe; failures are logged (without the
@@ -82,6 +82,7 @@ import * as products from './telegram-products.mjs'
 import { createCards, fromStart, groupCardFor, GROUP_COMMANDS, startOfButton } from './telegram-group.mjs'
 import { onInlineQuery } from './telegram-inline.mjs'
 import { createRelay } from './telegram-relay.mjs'
+import { createPublicChat, signGuard } from './public-chat/own.mjs'
 import { forwardToTeam, isTeamStart, isTeamUpdate, quietGroup, TEAM_UPDATES, teamWaits } from './telegram-team.mjs'
 import { decideGroupMessage, groupSettings, parseSettingsArgs, tgModesEnabled, updateGroupSettings } from './surfaces/tg-modes.mjs'
 import { backfillFromLinks, botUser, noteFirstUse, noteGateShown, recordStart, setFollows, setLinked, setOptOut, takeFreeAction, touchUser } from './telegram-users.mjs'
@@ -392,8 +393,8 @@ function noteTeam(chatId, on) {
 }
 
 let startTimer = null
-/** What Telegram sends the webhook. The last three are for the team's own group and go to the team portal untouched. */
-export const ALLOWED_UPDATES = Object.freeze(['message', 'callback_query', 'inline_query', ...TEAM_UPDATES])
+/** What Telegram sends the webhook. The last three are for groups: the public chat's go to its guard (public-chat/own.mjs), all others to the team portal untouched. edited_message: the guard only. */
+export const ALLOWED_UPDATES = Object.freeze(['message', 'callback_query', 'inline_query', ...TEAM_UPDATES, 'edited_message'])
 
 /** Registers the webhook, the command list and the menu button. Safe to call more than once; never throws. */
 export async function startTelegram({ attempt = 0 } = {}) {
@@ -1482,6 +1483,50 @@ async function gate(u) {
   return false
 }
 
+/* ------------------------------------------------------ the public chat --- */
+
+// t.me/GullyLabsChat: this bot guards it, or watches while @routerhousebot does (public-chat/own.mjs has the whole story).
+const publicChat = createPublicChat({
+  file: path.join(DATA_DIR, 'public-chat.json'),
+  token: () => telegramToken(),
+  fetchImpl: (url, init) => fetch(String(url).replace('https://api.telegram.org', () => apiBase()), init),
+  log: (t) => console.log(redact(t)),
+  alert: (t) => sendAdminHtml(esc(t)),
+})
+/** Reads this bot's rights in the public chat and does the chat's minute jobs. Only the container that runs the loops. */
+export function startPublicChat() {
+  const go = () => telegramEnabled() && publicChat.tick()
+  setTimeout(go, 2_000).unref?.()
+  setInterval(go, 30_000).unref?.()
+}
+export const publicChatAdmin = { view: () => publicChat.view(), setup: (dry) => publicChat.setup(dry, 'admin'), decide: (o) => publicChat.decide({ ...o, by: 'admin' }), ready: () => publicChat.ready(), giveBack: () => publicChat.release('admin') }
+const MAX_RECORDS = 2_000_000
+/** GET: who guards the chat (public, @routerhousebot follows it). POST: the hand-over, signed inside this container only. */
+async function chatGuardRoute(req, res) {
+  try {
+    if (req.method === 'GET') return json(res, 200, publicChat.setting(), { 'Cache-Control': 'no-store' }), true
+    const token = telegramToken()
+    const ts = String(req.headers['x-gully-ts'] ?? '')
+    const sig = String(req.headers['x-gully-sig'] ?? '')
+    if (req.method !== 'POST' || !token || !/^[0-9a-f]{64}$/.test(sig) || !(Math.abs(Date.now() - Number(ts)) < 60_000)) return json(res, 404, { error: 'not found' }), true
+    const raw = await new Promise((resolve) => {
+      const parts = []
+      let n = 0
+      req.on('data', (c) => ((n += c.length), n > MAX_RECORDS ? req.destroy() : parts.push(c)))
+      req.on('end', () => resolve(Buffer.concat(parts).toString('utf8')))
+      req.on('error', () => resolve(null))
+    })
+    if (raw === null || !safeEqual(sig, signGuard(token, ts, raw))) return json(res, 404, { error: 'not found' }), true
+    const b = JSON.parse(raw)
+    if (b?.do === 'ready') return json(res, 200, await publicChat.ready()), true
+    if (b?.do === 'take') return json(res, 200, await publicChat.take(b.records, 'chat-guard.sh')), true
+    if (b?.do === 'release') return json(res, 200, await publicChat.release('chat-guard.sh')), true
+    return json(res, 400, { error: 'ready, take or release' }), true
+  } catch (e) {
+    return json(res, req.method === 'GET' ? 503 : 409, { error: redact(e?.message ?? e) }), true
+  }
+}
+
 const relay = createRelay({ send: sendToChat, tg, adminChatId, botUsername })
 
 /* --------------------------------------------------------------- groups --- */
@@ -1548,6 +1593,9 @@ async function onUpdate(u) {
     seenUpdates.add(u.update_id)
     if (seenUpdates.size > 1_000) seenUpdates.delete(seenUpdates.values().next().value)
   }
+  // The public chat t.me/GullyLabsChat and its join check: its guard is the only reader, nothing else of this bot answers there.
+  if (await publicChat.handle(u)) return
+  if (u?.edited_message) return // asked for the guard's sake; no other part of this bot reads edits
   // The team's group (telegram-team.mjs): join requests, member changes and its three commands belong to the team portal.
   // A join request or member change has no other reader here; a command or button the portal did not take goes on as any other.
   if (isTeamUpdate(u)) {
@@ -1598,6 +1646,7 @@ function safeEqual(a, b) {
 
 /** POST /api/telegram/<path>: Telegram's webhook. 404 unless the bot is on and the path matches. */
 export async function handleTelegramWebhook(req, res, url) {
+  if (url.pathname === '/api/telegram/chat-guard') return chatGuardRoute(req, res)
   const token = telegramToken()
   const m = url.pathname.match(/^\/api\/telegram\/([a-f0-9]{32})$/)
   if (!token || !m || !safeEqual(m[1], webhookPathFor(token))) return json(res, 404, { error: 'not found' }), true

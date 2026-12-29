@@ -26,11 +26,11 @@ test('both sides name the same commands, sign the same way, and the webhook asks
   assert.equal(portal.checkForward(TOKEN, ts, raw, signTeamForward(TOKEN, ts, raw)), true)
   assert.equal(portal.checkForward(TOKEN, ts, `${raw} `, signTeamForward(TOKEN, ts, raw)), false)
   const hub = fs.readFileSync(new URL('../server/telegram.mjs', import.meta.url), 'utf8')
-  assert.match(hub, /ALLOWED_UPDATES = Object\.freeze\(\['message', 'callback_query', 'inline_query', \.\.\.TEAM_UPDATES\]\)/)
+  assert.match(hub, /ALLOWED_UPDATES = Object\.freeze\(\['message', 'callback_query', 'inline_query', \.\.\.TEAM_UPDATES, 'edited_message'\]\)/)
   assert.deepEqual([...TEAM_UPDATES], ['chat_join_request', 'chat_member', 'my_chat_member'])
   // the portal image carries the kit picture it sets on the group
   assert.match(fs.readFileSync(new URL('../team/Dockerfile', import.meta.url), 'utf8'), /COPY public\/brand\/telegram\/avatar-640\.png \.\/public\/brand\/telegram\/avatar-640\.png/)
-  // the hub itself never lets anyone in or out of a group: that is the portal's call
+  // the hub itself never lets anyone in or out of a group: that is the portal's call, and in the public chat its guard's (public-chat/)
   for (const f of fs.readdirSync(new URL('../server/', import.meta.url)).filter((x) => /^telegram.*\.mjs$/.test(x))) assert.doesNotMatch(fs.readFileSync(new URL(`../server/${f}`, import.meta.url), 'utf8'), /approveChatJoinRequest|declineChatJoinRequest|banChatMember|createChatInviteLink/, f)
 })
 

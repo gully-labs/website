@@ -10,7 +10,7 @@ import { onSnapshot, readGapIndex, readHistory, readHistoryDays, readMovers, rea
 import { shapeMovers } from './movers.mjs'
 import { evaluateAlerts, startHolderAlerts } from './alerts.mjs'
 import { handleDeepcoreLaunches, handleDeepcoreQuote } from './deepcore.mjs' // retired 2026-11-08: both answer 410
-import { alertChannels, handleTelegramWebhook, startTelegram } from './telegram.mjs'
+import { alertChannels, handleTelegramWebhook, startPublicChat, startTelegram } from './telegram.mjs'
 import { handleMiniApp } from './telegram-miniapp.mjs'
 import { handleHolders, startHolderWarm } from './holders.mjs'
 import { readHero } from './holders-hero.mjs'
@@ -788,6 +788,7 @@ function startLoops() {
   startHolderWarm()
   // The Telegram bot registers its webhook and commands when TELEGRAM_BOT_TOKEN is set; otherwise it stays off.
   startTelegram().catch((e) => console.error('telegram start:', e?.message ?? e))
+  startPublicChat() // t.me/GullyLabsChat: the guard's rights, reminders and tidying (public-chat/own.mjs)
   startChannel() // @GullyLabsNews: scheduled posts and auto posts (telegram-channel.mjs)
   startBroadcasts() // bot DMs: scheduled broadcasts, and resuming one a restart interrupted (telegram-broadcast.mjs)
   // Gully Ask: log pruning, and the remote corpus refresh when ZAYDEN_API_KEY is set.

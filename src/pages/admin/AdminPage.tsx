@@ -10,6 +10,7 @@ import type { Invoice } from '../pay/invoice'
 import { adminCall } from './payAdmin'
 import { DeliveryLog, EmbedBox, PayLinks, SecretOnce, type Delivery, type Endpoint } from './PayLinks'
 import { AskStudio } from './AskStudio'
+import { PublicChatAdmin } from './PublicChatAdmin'
 import { TelegramChats } from './TelegramChats'
 import { MerchantsAdmin } from './MerchantsAdmin'
 import { SecurityCard } from './SecurityCard'
@@ -1174,6 +1175,7 @@ export function AdminPage() {
               <SecurityCard token={token} />
             </Sec>
             <Sec id="telegram" at={sec}>
+              <PublicChatAdmin token={token} />
               <TelegramChats token={token} />
               <TelegramChannel token={token} />
               <NewsGateFunnel token={token} />
