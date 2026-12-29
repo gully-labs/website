@@ -595,6 +595,29 @@ export async function handleAdmin(req, res, url) {
     const s = telegramStats()
     return json(res, 200, { enabled: s.enabled, links: s.links, canUnlink: typeof tgMod.adminUnlinkTelegram === 'function', chats: await telegramChats(db.accounts) }), true
   }
+  // The public chat t.me/GullyLabsChat (public-chat/own.mjs): who guards it, requests that wait for a person, reports. Ids and reasons only.
+  if (p === '/api/admin/public-chat') {
+    if (req.method !== 'GET') return json(res, 405, { error: 'GET only' }), true
+    try {
+      return json(res, 200, tgMod.publicChatAdmin.view()), true
+    } catch (e) {
+      return json(res, 503, { error: String(e?.message ?? e).slice(0, 160) }), true
+    }
+  }
+  m = p.match(/^\/api\/admin\/public-chat\/(setup|decide|ready|back)$/)
+  if (m) {
+    if (req.method !== 'POST') return json(res, 405, { error: 'POST only' }), true
+    const b = (await readJson(req, 2_000)) ?? {}
+    try {
+      if (m[1] === 'setup') return json(res, 200, await tgMod.publicChatAdmin.setup(b.dry !== false)), true
+      if (m[1] === 'ready') return json(res, 200, await tgMod.publicChatAdmin.ready()), true
+      if (m[1] === 'back') return await tgMod.publicChatAdmin.giveBack(), json(res, 200, { ok: true }), true
+      const r = await tgMod.publicChatAdmin.decide({ uid: String(b.uid ?? ''), action: ['approve', 'decline', 'ban'].includes(b.action) ? b.action : '' })
+      return json(res, r.status, r.body), true
+    } catch (e) {
+      return json(res, 409, { error: String(e?.message ?? e).slice(0, 200) }), true
+    }
+  }
   m = p.match(/^\/api\/admin\/telegram\/(0x[0-9a-f]{40})\/unlink$/)
   if (m) {
     if (req.method !== 'POST') return json(res, 405, { error: 'POST only' }), true

@@ -58,7 +58,7 @@ const groupOf = (u) => {
   const c = (u?.message ?? u?.edited_message ?? u?.callback_query?.message)?.chat
   return c && ['group', 'supergroup'].includes(c.type) ? c : null
 }
-/** Public groups where this bot must stay silent for now (owner 2026-12-28: another lane sets that group up). */
+/** The public chat belongs to its guard (public-chat/own.mjs), which sees every update of it first. Should one get past, nothing else answers there. */
 export const SILENT_GROUPS = Object.freeze(['gullylabschat'])
 const teamChats = new Map() // chat id -> { is, until }
 const YES_MS = 600_000
