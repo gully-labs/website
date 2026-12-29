@@ -122,6 +122,8 @@ button.tchip:hover, button.tchip:focus-visible { border-color: var(--accent); }
 .hf-chains .pcard { cursor: default; }
 .hf-chains .pcard .pc-k.hf { height: 52px; padding-bottom: 0; border-bottom: 0; }
 @media (max-width: 767px) { .hf-chains .pcard { padding: var(--s3) var(--s4); } }
+/* the counts under the opening keep their height while they are read, so the page does not move when they come */
+.hero-proof { min-height: 53px; }
 .hf-none { margin: 0; color: var(--ink-3); font-size: var(--f13); }
 dialog.hf-d { margin: auto; width: min(480px, calc(100vw - 32px)); max-height: 85vh; overflow: auto; border: 1px solid var(--line-2); border-radius: var(--r-sheet); background: var(--surface); color: var(--ink-2); padding: var(--s5); font: var(--f15)/1.5 var(--font); }
 dialog.hf-d::backdrop { background: var(--scrim); }

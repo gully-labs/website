@@ -78,7 +78,7 @@ test('a page drawn from an old board says nothing is live, and fills in with the
 })
 
 test('the first page after a restart has no board: it asks at once, fills in, and nothing moves', async () => {
-  for (const width of [390, 1440]) {
+  for (const width of [390, 768, 1024, 1440]) {
     const page = await open({ width, doc: null, feed: () => board() })
     await page.waitForFunction(() => document.querySelectorAll('#products .chip.good').length > 5, null, { timeout: 5_000 })
     assert.match(await page.locator('[data-proof]').innerText(), /\d+\s+live/)
