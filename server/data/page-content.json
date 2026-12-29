@@ -2404,7 +2404,7 @@
     },
     {
      "t": "Its lineage",
-     "d": "Built on PancakeSwap Infinity’s audited core."
+     "d": "Built from PancakeSwap Infinity’s open-source code."
     }
    ],
    "how": [
@@ -2425,7 +2425,7 @@
    "faq": [
     [
      "Who builds Gully Core?",
-     "Gully Labs. It is our own launchpad and DEX core, built on PancakeSwap Infinity’s audited core."
+     "Gully Labs. It is our own launchpad and DEX core, built from PancakeSwap Infinity’s open-source code."
     ],
     [
      "Where is it live?",
@@ -6523,7 +6523,7 @@
       "Your own site: Launchpads, DEXes and stock markets on the shared core, with no contracts to deploy.",
       "Zayden holder maps: Zayden maps who holds a token and checks its launch.",
       "For outside builders: A flat 0.30% of every trade on pools you create, and nothing else.",
-      "Its lineage: Built on PancakeSwap Infinity’s audited core."
+      "Its lineage: Built from PancakeSwap Infinity’s open-source code."
      ],
      "links": [],
      "qa": []
@@ -6559,7 +6559,7 @@
      "qa": [
       [
        "Who builds Gully Core?",
-       "Gully Labs. It is our own launchpad and DEX core, built on PancakeSwap Infinity’s audited core."
+       "Gully Labs. It is our own launchpad and DEX core, built from PancakeSwap Infinity’s open-source code."
       ],
       [
        "Where is it live?",
