@@ -40,7 +40,7 @@ export const LESSONS = Object.freeze([
   ] },
   { id: 'telegram', title: 'Answer from Telegram', icon: 'send', minutes: 2, go: ['Connect Telegram', '/me#telegram', 'messages'], steps: [
     { title: 'Connect it once', text: 'On Me, press "Connect Telegram". Use the Telegram app, not Telegram in a browser.', as: 'amb', path: '/me', at: '#telegram' },
-    { title: 'Check that it is linked', text: 'The page that opens in Telegram says "Linked". Alerts can be switched off there.', as: 'linked', path: '/tg', at: '.card .item' },
+    { title: 'Check that it is linked', text: 'The bot answers "Linked" in the chat, and this page says it too. Alerts can be switched off here.', as: 'linked', path: '/tg', at: '.card .item' },
     { title: 'Read what comes in', text: 'Announcements and messages reach you in Telegram, and stay here too.', as: 'amb', path: '/announcements', at: '.news' },
     { title: 'Answer in the portal', text: 'Press "Open in the team portal" under the message and write here. Nobody reads what you send to the bot.', as: 'amb', path: '/messages/1', at: '.cmp' },
   ] },

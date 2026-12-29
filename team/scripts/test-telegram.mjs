@@ -109,10 +109,11 @@ test('bot token: write-only file wins over env, format checked, never sent back'
 
 /** Runs the real web/tg.js against the test server, with just enough of a page around it. -> what it asked and drew */
 async function openTgPage(address, cookie) {
-  const src = fs.readFileSync(new URL('../web/tg.js', import.meta.url), 'utf8').replace(/^import .*$/gm, '')
+  const web = (f) => fs.readFileSync(new URL(`../web/${f}`, import.meta.url), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '')
+  const src = `${web('tgbridge.js')}\n${web('tg.js')}`
   const at = new URL(address)
   const store = new Map()
-  const root = { innerHTML: '<p>', addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] }
+  const root = { innerHTML: '<p>', dataset: {}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] }
   const asked = []
   let busy = 0
   const fetchHere = async (p, o = {}) => {
@@ -127,7 +128,7 @@ async function openTgPage(address, cookie) {
   const win = { external: {}, addEventListener() {} }
   win.parent = win
   const scope = {
-    ICONS: { 'circle-help': [] }, createElement: () => ({ setAttribute() {}, outerHTML: '' }), signInIcon: () => '',
+    ICONS: { 'circle-help': [] }, createElement: () => ({ setAttribute() {}, outerHTML: '' }), signInIcon: () => '', header() {}, MutationObserver: class { observe() {} }, getComputedStyle: () => ({ getPropertyValue: () => '' }),
     document: { getElementById: () => root, addEventListener() {}, documentElement: { dataset: {} } }, window: win, location: { hash: at.hash, search: at.search, pathname: at.pathname, origin: at.origin, replace() {} },
     history: { replaceState() {} }, sessionStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) }, fetch: fetchHere,
   }
