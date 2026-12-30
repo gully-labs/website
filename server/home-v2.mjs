@@ -14,13 +14,6 @@ import { STATE_WORD } from './product-state.mjs'
 
 export const V2 = '/gully-v3/'
 const M = '/corp/marks/'
-/** The mascot, from the vendored kit (brand/gully-labs-kit-2026-11/mascot), cropped and scaled by scripts/brand-kit-derive.py
- *  on 2026-11-05 (commit c102d019). 36 KB each; the kit's own PNGs are 1.26 MB and held the first view back on a slow phone line.
- *  scripts/test-corporate.mjs compares the files with these sums. */
-export const OWLS = {
-  laptop: { src: '/brand/kit/owl/owl-laptop-800.webp', w: 343, h: 800, sha256: '1868bf9860c0fe2cfd3ca1a2056d1d5d775bcf979f0f6244c98e4c45876d45ff' },
-  thumbsUp: { src: '/brand/kit/owl/owl-thumbs-up-800.webp', w: 311, h: 800, sha256: 'e71f700d63a9aed60988fbf9a09fe5e6dd7f622ecaf560f0ee2b718460d56ffe' },
-}
 // The public jobs page of the team portal, and the repeating jobs an ambassador takes: the same words as team/server/join.mjs
 // (scripts/test-landing-truth.mjs compares them). How many are open now is read live by home-v2.js, never typed here.
 export const JOIN_URL = HOME_MENU.flatMap((g) => g.rows).find((r) => r.id === 'ambassador').href
@@ -130,7 +123,7 @@ ${nav.drawer}</div>
       <div class="lv num">${nLive}</div>
       <div class="ll">products live now, ${nLater} on the way${chains.length ? `, on ${chains.length} chains` : ''}</div>
       <a class="btn" href="#products">${icon('boxes', 's16')}See the products</a>
-      <img class="hv-owl" loading="lazy" src="${OWLS.laptop.src}" alt="" width="${OWLS.laptop.w}" height="${OWLS.laptop.h}">
+      <img class="hv-owl" loading="lazy" src="${V2}assets/kit/owl-laptop.png" alt="" width="520" height="780">
     </div>
     <section class="pane hv-now" id="now" tabindex="-1" data-now aria-label="Railhaus requests, live"><div class="pane-h"><h2>${byId.gullyrpc?.mark ? markImg(byId.gullyrpc, 16) : icon('activity')}Railhaus right now</h2></div><div class="pane-b"><div class="cnow"><span class="cv">${rps == null ? 'Not read' : Math.round(rps)}</span><span class="cu">requests per second</span></div></div></section>
   </section>
@@ -171,7 +164,7 @@ ${nav.drawer}</div>
   </div></section>
 
   <section class="sec" id="contact"><div class="wrap contact">
-    <div class="owl-plate"><img src="${OWLS.thumbsUp.src}" alt="Gully Labs owl" width="${OWLS.thumbsUp.w}" height="${OWLS.thumbsUp.h}" loading="lazy"></div>
+    <div class="owl-plate"><img src="${V2}assets/kit/owl-thumbs-up.png" alt="Gully Labs owl" width="520" height="780" loading="lazy"></div>
     <div><h2>Talk to the team</h2><p class="lead">Questions, partnerships or a bug to report. We read every message.</p>
       <div class="cta"><a class="btn primary" href="mailto:team@gullylabs.xyz">${icon('mail', 's16')}team@gullylabs.xyz</a><a class="btn" href="${X}" target="_blank" rel="noopener">${xMark()}Follow on X</a></div></div>
   </div></section>
