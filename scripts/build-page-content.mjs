@@ -167,7 +167,7 @@ export async function build() {
   }
   // /projects: every Gully project and product that is not a service of the app, with the Peddle family.
   body['/projects'] = {
-    h1: 'Everything else we build and run.',
+    h1: 'Everything we build and run',
     sections: [
       sec(null, { p: ['Gully Core, Morion, kre8, payments, identity, RPC, data and games: each runs on its own site, and each is read live.'] }),
       sec('Products', { level: 3, links: C.PRODUCTS.filter((p) => !C.isTestnetOnly(p) && p.slug !== 'ipfs').map((p) => [linkOf(p), `${p.name}: ${p.line}`]) }),
@@ -180,7 +180,7 @@ export async function build() {
   const { downloadsManifest } = await import('../server/downloads.mjs')
   const DLM = downloadsManifest()
   body['/downloads'] = {
-    h1: 'Every download in one place.',
+    h1: 'Every download in one place',
     sections: DLM.groups.filter((g) => g.items.length).map((g) => sec(g.title, { level: 2, list: g.items.map((i) => `${i.name}: ${i.state === 'soon' ? 'coming soon. ' + i.willDo : (i.summary ?? i.install ?? '') + (i.version ? '. Version ' + i.version + '.' : '')}`) })),
   }
   body['/explain'] = {

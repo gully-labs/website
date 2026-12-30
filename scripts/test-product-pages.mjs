@@ -73,7 +73,7 @@ test('Core pages state the one fee', async () => {
 })
 
 test('kit colours only, times in PT, script budget', async () => {
-  const html = await P.renderProduct('', 'product', 'pay', data)
+  const html = await P.renderProduct('', 'product', 'gully-core', data)
   assert.ok(!/#00[bBfF][0-9a-fA-F]{4}|cyan/i.test(html.replace(/<script[\s\S]*?<\/script>/g, '')))
   assert.ok(/M PT</.test(html))
   const js = ['server/product-live.mjs', 'server/landing-graphs.mjs'].map((f) => fs.readFileSync(new URL(`../${f}`, import.meta.url)))
@@ -82,6 +82,3 @@ test('kit colours only, times in PT, script budget', async () => {
   assert.ok(L.landingAsset('/landing/product.js').includes('productView'))
 })
 
-  assert.ok(home.includes('href="/products/') && !pre.includes('href="/products/') && pre.includes('href="/preview/products/'))
-  assert.equal(pre.replaceAll('/preview/products/', '/products/').length, home.length)
-})

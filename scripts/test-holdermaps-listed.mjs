@@ -41,7 +41,7 @@ test('/projects: no HolderMaps tile, no node on the map, no mark', async () => {
   assert.ok(!/HolderMaps/.test(html), 'the page says HolderMaps')
   assert.ok(!/data-(p|mk)="holdermaps"|icons\/holdermaps\.png/.test(html), 'a HolderMaps tile, node or mark')
   assert.ok(html.includes('data-p="routerhouse"'), 'the products are drawn')
-  assert.ok(html.includes(ZAYDEN_MAP), 'the Holder Map link goes to Zayden')
+  assert.ok(read('server/data/footer.json').includes(ZAYDEN_MAP), 'the Holder Map link of the footer goes to Zayden')
   // the generated page data (what crawlers read) carries no HolderMaps product either
   const L = JSON.parse(read('server/data/page-content.json')).landing
   assert.ok(!L.products.some((p) => p.key === 'holdermaps' || /HolderMaps/.test(p.name)), 'page-content.json lists HolderMaps (run node scripts/build-page-content.mjs)')

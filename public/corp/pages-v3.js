@@ -76,9 +76,19 @@
       if (pts.length >= 3 && pts.some((v) => v !== pts[0])) G.spark(el, pts)
       else el.innerHTML = ''
     })
+    /* the figures: the same rule and words as server/pages-v3.mjs leadFigure(); a product missing from a reading keeps what stands */
+    const count = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : v >= 1e5 ? `${(v / 1e3).toFixed(0)}K` : Math.round(v).toLocaleString('en-US'))
+    const usd = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e4 ? `$${(v / 1e3).toFixed(1)}K` : `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)
+    const show = (f) => (f.unit === 'usd' ? usd(f.value) : f.unit === 'pct' ? `${f.value.toFixed(1)}%` : f.unit === 'rate' ? `${f.value.toFixed(1)}/s` : count(f.value))
+    const figures = (doc) => (doc?.products ?? []).forEach((p) => {
+      const el = $(`[data-f="${p.id}"]`), f = (p.figures ?? []).find((x) => x.key === B.lead?.[p.id]) ?? (p.figures ?? [])[0]
+      if (!el || !f) return
+      const ok = f.state === 'ok' && f.value != null, w = `${f.label}${!f.window || f.window === 'now' || f.label.includes(f.window) ? '' : `, ${f.window}`}`
+      el.innerHTML = `<b class="num${ok ? '' : ' na'}">${ok ? esc(show(f)) : ''}</b><small>${esc(ok ? w : `${w}: not read`)}</small>${ok && f.note ? `<small class="pr-note">${esc(f.note)}</small>` : ''}`
+    })
     answer(B.answer); sparks(B.doc)
     if (!B.answer) hub()
-    const stats = () => read('/api/labs/stats').then(sparks).catch(() => {})
+    const stats = () => read('/api/labs/stats').then((d) => { figures(d); sparks(d) }).catch(() => {})
     if (!B.doc) stats()
     every(() => { last = Date.now(); hub(); stats() })
   }

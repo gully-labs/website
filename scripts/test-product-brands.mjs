@@ -130,7 +130,7 @@ test('the landing draws every product node, tile and heading with its own regist
   for (const p of BOARD.filter((x) => x.home)) {
     const row = html.match(new RegExp(`class="pr" data-p="${p.id}"[\\s\\S]*?<span class="pr-n">`))?.[0]
     assert.ok(row, `${p.id}: a row`)
-    for (const f of new Set([p.mark.dark, p.mark.light])) assert.ok(row.includes(f), `${p.id}: ${f}`)
+    assert.ok(row.includes(p.mark.dark), `${p.id}: ${p.mark.dark} (the plate is dark in both themes)`)
   }
   for (const k of ['bridge', 'faucet', 'explorer']) assert.ok(!html.includes(`data-p="${k}"`), `${k} was retired with Gully Chain`)
 })
@@ -138,7 +138,8 @@ test('the landing draws every product node, tile and heading with its own regist
 test('the product pages draw the product mark; Gully Core and its builds draw the hex-C', async () => {
   const P = await import('../server/product-pages.mjs')
   const hero = async (kind, id) => (await P.renderProduct('', kind, id, data)).match(/<div class="pm"[^>]*><img src="([^"]+)"[^>]*data-brand="([^"]+)"/)
-  const want = { 'gully-core': 'core', safe: 'multisig', 'gully-id': 'id', pay: 'pay', rpc: 'rpc', security: 'security', studio: 'studio', ai: 'ai', ipfs: 'chain' }
+  // a renamed product's page is its own site (server/hosts.mjs RENAMED_PRODUCT_URLS), so it has none here
+  const want = { 'gully-core': 'core', security: 'security', ipfs: 'chain' }
   for (const [slug, k] of Object.entries(want)) {
     const m = await hero('product', slug)
     assert.ok(m, `${slug}: a hero mark`)

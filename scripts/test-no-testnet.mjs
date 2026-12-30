@@ -174,7 +174,7 @@ test('a test-network product is one labelled link to its own site: no page, no f
   // no row of /projects is a test network's (Gully Chain retired 2026-12-17)
   const rows = [...projects.matchAll(/class="pr" data-p="([^"]+)" href="([^"]+)"/g)]
   assert.ok(rows.length >= 14, `${rows.length} products`)
-  for (const [, id, href] of rows) assert.ok(!TESTNET_LINK_HOST.test(hostOf(href)) || /morionhq\.xyz$/.test(hostOf(href)), `${id}: ${href}`)
+  for (const [, id, href] of rows) assert.ok(!TESTNET_LINK_HOST.test(hostOf(href)) || hostOf(href) === 'kre8.fun', `${id}: ${href}`)
   // the map: a Testnet node has a stage word and no metric; Gully Core says how many mainnets
   const nodes = G.mapNodes({ ...data, stages: Object.fromEntries(L.TILES.map((p) => [p.key, p.label])), facts: { core: '5 mainnets' } })
   for (const k of ['chain', 'kre8']) { assert.doesNotMatch(nodes[k].tag, /testnet/i); assert.equal(nodes[k].metric, '') }

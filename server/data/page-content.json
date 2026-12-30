@@ -4916,7 +4916,7 @@
    ]
   },
   "/projects": {
-   "h1": "Everything else we build and run.",
+   "h1": "Everything we build and run",
    "sections": [
     {
      "h": null,
@@ -5030,7 +5030,7 @@
    ]
   },
   "/downloads": {
-   "h1": "Every download in one place.",
+   "h1": "Every download in one place",
    "sections": [
     {
      "h": "Gully Labs",

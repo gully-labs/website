@@ -17,7 +17,7 @@ const G = await import('../server/landing-graphs.mjs')
 const C = await import('../server/gully-core.mjs')
 const { PRODUCTS } = await import('../server/labs-stats.mjs')
 
-const svc = (key, state, ms) => ({ key, name: key, state, ms, history: [{ ms: 100 }, { ms: ms ?? null }] })
+const svc = (key, state, ms) => ({ key, name: key, url: `https://${key}.example`, up: state === 'up', state, ms, history: [{ ms: 100 }, { ms: ms ?? null }] })
 const data = {
   hub: { chain: { head: 4501 }, gateway: { ok: 5, total: 6, networks: [{ alias: 'gully-testnet', state: 'OK' }, { alias: 'base', state: 'DOWN' }] }, services: [svc('gully-id', 'up', 120), svc('safe', 'up', 180), svc('ai-api', 'coming', null), svc('pay', 'down', null)] },
   products: { chain: { hourly: [{ txs: 3 }, { txs: 0 }] }, activity: { hourly: [{ launches: 2, trades: 1, swaps: 0 }] }, holders: { daily: [{ maps: 5 }] }, security: { daily: [{ scans: 0 }], total: 0 } },
@@ -63,6 +63,8 @@ test('a source that cannot be read shows a dash, never a zero or an invented fig
   const noneP = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), { doc: null, hub: null })
   assert.match(noneP, /class="lv num words" data-lead>Not read</)
   assert.ok(!/data-f="[^"]*"><b class="num">/.test(noneP), 'no figure at all without a reading')
+  assert.match(noneP, /data-f="routerhouse"><b class="num na"><\/b><small>Not read right now</, 'a product with figures says they were not read')
+  assert.match(noneP, /data-f="morionsafe"><b class="num na"><\/b><small>No public figures yet</)
   const c = G.cards({})
   for (const [k, v] of Object.entries(c)) if (v.how == null) assert.equal(v.value, '–', k)
 })
@@ -139,7 +141,7 @@ test('the owl, logotype, badge and the Gully Core mark are the official files, b
   assert.ok(html.includes('/brand/kit/owl/owl-presenting.png') && !html.includes('owl-presenting-400.webp'), 'the page serves the kit owl')
   assert.ok(!html.includes('gully-core-emblem-192.png'), 'no old Gully Core emblem')
   // Gully Core's own kit (2026-11-08): the hex-C (scripts/test-product-brands.mjs checks every product mark).
-  assert.ok(phtml.includes('/brand/products/gully-core-icon-ink.svg'), 'Gully Core shows its own hex-C on /projects')
+  assert.ok(phtml.includes('/corp/marks/gully-core-icon-orange.svg'), 'Gully Core shows its own hex-C on /projects')
 })
 
 test('an all-zero chart keeps its resting line and says so; a chart with activity does not', () => {

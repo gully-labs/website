@@ -23,6 +23,7 @@ a.pr:hover { background: var(--raised); }
 .pr-n small { display: block; font-size: var(--f13); color: var(--ink-3); }
 .pr .pr-f { grid-column: 2 / 3; }
 .pr .pr-s:empty { display: none; }
+.pr .pr-f:has(+ .pr-s:empty) { grid-column: 2 / 5; }
 .pr .pr-s { grid-column: 3 / 5; width: 88px; height: 34px; justify-self: end; }
 .pr-f b { display: block; font-size: var(--f18); font-weight: 700; letter-spacing: -0.02em; }
 .pr-f b.na:empty { display: none; }
@@ -33,7 +34,7 @@ a.pr:hover { background: var(--raised); }
   .pr-area { break-inside: avoid; margin-bottom: 14px; }
   .pr > .i { grid-column: 6; }
   .pr { grid-template-columns: 44px minmax(0, 1fr) auto 118px 88px 16px; }
-  .pr .pr-f { grid-column: 4; }
+  .pr .pr-f, .pr .pr-f:has(+ .pr-s:empty) { grid-column: 4; }
   .pr .pr-s { grid-column: 5; }
 }
 
