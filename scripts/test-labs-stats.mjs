@@ -105,6 +105,13 @@ test('Fees received reconcile: the indexer mismatch, or more in the Safe than th
   const live = fx('fees')
   const mis = structuredClone(live); mis.reconcile.routerhouse = { ...mis.reconcile.routerhouse, ok: false, status: 'mismatch' }
   assert.equal(F(shapeDoc(raw({ fees: mis }), NOW), 'routerhouse', 'fees30d').state, 'held')
+  // "catching up" = still being read: Soon and no figure, and no release issue. Any other failed status stays held back.
+  const as = (status) => { const x = structuredClone(live); x.reconcile.routerhouse = { ok: false, status }; return shapeDoc(raw({ fees: x }), NOW) }
+  const late = as('catching up'), lf = F(late, 'routerhouse', 'fees30d')
+  assert.deepEqual([lf.state, lf.value], ['soon', null]); assert.match(lf.check, /catching up/); assert.doesNotMatch(lf.check, /does not reconcile/)
+  assert.ok(!late.totals.find((x) => x.label === 'Fees').covers.includes('routerhouse'))
+  assert.equal(F(late, 'gullycore', 'fees30d').state, 'ok', 'the other product keeps its figure')
+  for (const s of ['mismatch', 'not read', undefined]) assert.deepEqual([F(as(s), 'routerhouse', 'fees30d').state, F(as(s), 'routerhouse', 'fees30d').value], ['held', null], String(s))
   const earned = { ...fx('rh-fees'), complete: true, catchingUp: [], totalUsd: 1.25 }
   const ok = F(shapeDoc(raw({ rhFees: earned }), NOW), 'routerhouse', 'fees30d')
   assert.equal(ok.state, 'ok'); assert.equal(ok.earnedUsd, 1.25)
