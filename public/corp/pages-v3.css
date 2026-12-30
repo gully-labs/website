@@ -2,6 +2,9 @@
    and buttons come from /gully-v3 and /corp/home-v2.css. Tokens only: the v2-system check fails any raw colour, radius or font. */
 @media (min-width: 1100px) { .pg-top.hv { min-height: 340px; } .pg-top .pg-lead .hv-t { max-width: none; } }
 .pg-top .hv-now { min-height: 260px; }
+/* the answer times have their full height before the line is there, so nothing moves when it comes */
+.pg-top .hv-now[data-answer] { min-height: 304px; }
+@media (max-width: 359px) { .pg-top .hv-now[data-answer] { min-height: 322px; } }
 .pg-top .hv-now .pane-b { min-height: 0; }
 .pg-lead .lv { font-size: var(--f72); }
 .pg-lead .lv.words { font-size: var(--f38); }

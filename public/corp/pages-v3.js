@@ -55,9 +55,12 @@
   if (page === 'projects') {
     const host = $('[data-answer]')
     let line = null, cur = B.answer
-    const answer = (a) => {
-      if (!a || a.line.length < 3) { line?.down('The service check did not answer'); return }
+    const answer = (a, from) => {
+      /* a server that just started: this check's own mean, before there are three readings for a line */
+      if (a && a.line.length < 3 && !line) { const b = from && $('[data-answer] .pane-b', from); if (b) $('.pane-b', host).replaceWith(document.importNode(b, true)); return }
+      if (!a || a.line.length < 3) { line?.down(a ? 'The check has just started again' : 'The service check did not answer'); return }
       line ??= G.liveLine(host, { title: 'Average answer time', icon: 'activity', unit: 'ms', fmt: (v) => String(Math.round(v)), tip: (i, v) => `${Math.round(v)} ms, ${time(cur.line[i].t)}`, retry: () => refresh() })
+      $('.pane-b', host).dataset.mask = '' // live figures: the picture check compares the page around them
       cur = a
       line.push({ data: a.line.map((x) => x.ms), now: a.line.at(-1).ms, src: `Our own check of ${a.of} services, read ${time(a.line.at(-1).t)}` })
     }
@@ -73,7 +76,7 @@
       try { n = await again() } catch { line?.down('Could not refresh'); return failed() }
       const was = cur, a = n.boot.answer
       if (a) { put('[data-lead]', n.doc); put('[data-lead-label]', n.doc) } // no check this time: the old count stands, with its own time
-      answer(a)
+      answer(a, n.doc)
       if (was && a && a.up < was.up) G.toast({ title: 'A service stopped answering', body: `${a.up} of ${a.of} services answered.`, icon: 'wifi-off' })
       if (was && a && a.up > was.up) G.toast({ title: 'A service is answering again', body: `${a.up} of ${a.of} services answered.`, icon: 'circle-check' })
       if (a) cur = a

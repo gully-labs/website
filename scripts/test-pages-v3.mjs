@@ -101,6 +101,12 @@ test('a service that is not open is not counted; no services = no count', () => 
   h.services.push({ key: 'd', name: 'd', url: 'https://d.example', up: true, state: 'coming', history: [] })
   assert.deepEqual([answering(h).up, answering(h).of, answering(h).at], [3, 3, at(0)])
   assert.equal(answering({ services: [] }), null)
+  // a server that just started has one check and no line: its own mean is shown, never "Not read" beside a count
+  const one = { services: [{ name: 'a', url: 'https://a.example', up: true, state: 'live', ms: 100, history: [{ t: at(0), ms: 100 }] }, { name: 'b', url: 'https://b.example', up: true, state: 'live', ms: 201, history: [{ t: at(0), ms: 201 }] }, { name: 'c', url: 'https://c.example', up: false, state: 'live', ms: null, history: [] }] }
+  assert.deepEqual([answering(one).now, answering(one).line.length], [151, 0])
+  const first = renderProjectsV3('', { doc: null, hub: one, products: PRODUCTS }), side = first.slice(first.indexOf('data-answer'), first.indexOf('</section>', first.indexOf('data-answer')))
+  assert.match(side, />151<\/span>/); assert.match(side, /The line starts after three readings/); assert.doesNotMatch(side, /Not read/)
+  assert.match(renderProjectsV3('', { doc: null, hub: null, products: PRODUCTS }), /Not read/)
   assert.equal(answering(null), null)
 })
 
