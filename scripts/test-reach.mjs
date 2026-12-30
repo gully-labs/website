@@ -97,7 +97,7 @@ test('the home page in a real browser passes the reach gate (desktop 1440 and ph
   const { shapeDoc } = await import('../server/labs-stats.mjs')
   const fx = (n) => read(`scripts/fixtures/labs-stats/${n}.json`)
   const doc = shapeDoc({
-    rhVolume: fx('rh-volume'), rhAll: fx('rh-stats-all'), rh7: fx('rh-stats-7d'), rh30: fx('rh-stats-30d'), rhFills: fx('rh-fills'), rhFees: fx('rh-fees'), fees: fx('fees'),
+    rhDay: fx('rh-stats-24h'), rhAll: fx('rh-stats-all'), rh7: fx('rh-stats-7d'), rh30: fx('rh-stats-30d'), rhFills: fx('rh-fills'), rhFees: fx('rh-fees'), fees: fx('fees'),
     rhStatus: fx('rh-status'), core: fx('core-overview'), pay: fx('pay'), cairn: fx('cairn'), zayden: fx('zayden'), rpc: fx('rpc'), swoop: fx('swoop'), gid: fx('gid'),
     venues: fx('labs-stats'), oridenUp: false, rhChain: [],
   }, Date.parse('2026-12-20T04:01:00Z'))
