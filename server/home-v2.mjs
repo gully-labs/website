@@ -106,6 +106,7 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
   return `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head}
 <script src="${V2}theme-boot.js"></script>
 <link rel="preload" href="${V2}assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${V2}assets/kit/owl-laptop.png" as="image" media="(min-width: 768px)">
 <link rel="stylesheet" href="${V2}tokens.css"><link rel="stylesheet" href="${V2}assets/vendor/uPlot.min.css"><link rel="stylesheet" href="${V2}gl.css"><link rel="stylesheet" href="${V2}site.css"><link rel="stylesheet" href="/corp/gnav.css"><link rel="stylesheet" href="/corp/home-v2.css">${analytics}</head>
 <body class="v2">
 <a class="sr skip" href="#main">Skip to content</a>
