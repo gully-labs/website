@@ -1,0 +1,17 @@
+{
+  "$comment": "Gully V3 (Blocks, owner pick 2026-12-29) surfaces of this repo. Same contract as v2-surfaces.json, for the package gully-ops sites/_shared/gully-v3: the deploy (gully-ops deploy-gully-web-v2.sh) refuses a release whose public/gully-v3 is not byte-identical to it, or whose files here use a colour, radius or font outside its tokens.css. A surface moves from v2-surfaces.json to this list in the release that moves it; when the last one has moved, public/gully-v2 and v2-surfaces.json go.",
+  "copy": "public/gully-v3",
+  "surfaces": [
+    {
+      "id": "home",
+      "host": "gullylabs.xyz/",
+      "since": "2026-12-30",
+      "files": [
+        "server/home-v2.mjs",
+        "public/corp/home-v2.css",
+        "public/corp/home-v2.js",
+        "server/stat-tiles.mjs"
+      ]
+    }
+  ]
+}

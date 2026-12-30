@@ -1,5 +1,5 @@
-// gullylabs.xyz home, Gully Labs Design System v2 (owner approval 2026-12-21). The server draws the page from the board
-// document (server/home-v2.mjs); this script wires the shared parts (window.GL from /gully-v2) and keeps the figures
+// gullylabs.xyz home, Gully V3 "Blocks" (owner pick 2026-12-29). The server draws the page from the board
+// document (server/home-v2.mjs); this script wires the shared parts (window.GL from /gully-v3) and keeps the figures
 // live: it reads GET /api/labs/stats every 60 s. Real data only: a figure whose check did not pass says "Not read",
 // a chart needs three real points, a toast is a real on-chain event with its time. Nothing here invents a number.
 ;(() => {
@@ -16,8 +16,6 @@
   const CFILE = { 1: 'ethereum.svg', 42161: 'arbitrum.svg', 8453: 'base.svg', 56: 'bnb.svg', 4663: 'robinhood.svg', 99901: 'elysium.png', 6714: 'anubis.svg', solana: 'solana.svg' }
 
   G.boot()
-  /* hero art: four products with flows, from the page's own product list */
-  try { const hp = JSON.parse($('#labs-hero')?.textContent || '[]'); const h = $('[data-hero-ill]'); if (h && hp.length) h.innerHTML = G.ill.hero(hp) } catch {}
   $$('[data-ill]').forEach((el) => { el.outerHTML = G.ill[el.dataset.ill]?.() ?? '' })
 
   /* header menus, drawer, Stats rows */
@@ -89,6 +87,7 @@
       if (L?.line) { G.spark(slot, L.line.map((x) => x.v)); const g = slot.firstChild; g.setAttribute('preserveAspectRatio', 'none'); g.setAttribute('role', 'img'); g.setAttribute('aria-label', `Value locked since ${day(L.line[0].t.slice(0, 10))}`) } else slot.innerHTML = why(L?.why ?? 'Not read right now')
       const d = le.querySelector('[data-d]')
       if (d) d.textContent = L?.change7d ? `${L.change7d.usd >= 0 ? '+' : '-'}${usd(Math.abs(L.change7d.usd))} (${L.change7d.pct}%) vs 7 d ago` : L?.since ? `Recorded since ${day(L.since.slice(0, 10))}` : ''
+      le.querySelector('[data-chips]').innerHTML = (L?.parts ?? []).map((x) => chipHtml(x)).join('')
       const sp = le.querySelector('[data-split]')
       if (sp && L?.parts?.length) G.split(sp, { aria: 'Value locked by product', fmt: usd, items: L.parts.map((x) => ({ name: x.name, v: x.usd })) })
       setSrc(le, 'Each pool, read on chain')
@@ -180,6 +179,29 @@
     if (sp && by.length) G.split(sp, { aria: 'RouterHouse volume by chain, 30 days', fmt: usd, items: by.map((c) => ({ name: CHAIN[c.chainId], v: c.usd, mark: `${G.BASE}assets/chains/${CFILE[c.chainId]}` })) })
   }
 
+  /* the opening's live line: what Railhaus answers per second, its own public figures (30 s readings of the last 30 min).
+     A feed that is not ok, or older than ten minutes, is "Not connected" with Try again, never the old line as "Live" */
+  let now = null
+  function nowLine() {
+    const el = $('[data-now]'), p = P('gullyrpc')
+    if (!el) return
+    if (!now) now = G.liveLine(el, { title: 'Railhaus right now', icon: 'activity', unit: 'requests per second', fmt: (v) => v.toFixed(0), tip: (i, v) => `${v.toFixed(1)} per second, ${new Date(p2[i].t).toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' })} PT`, retry: () => refresh() })
+    if (p?.mark && !el.querySelector('.mark')) el.querySelector('h2 svg, h2 i')?.replaceWith(Object.assign(document.createElement('span'), { className: 'mark sm', innerHTML: `<img src="/corp/marks/${G.esc(p.mark.dark)}" alt="" width="16" height="16">` }))
+    const s = (p?.series ?? []).filter((x) => typeof x.v === 'number'), last = s.at(-1)
+    if (p?.state !== 'ok' || !last || Date.now() - Date.parse(last.t) > 10 * 60_000) return lost()
+    p2 = s
+    const f = p.figures.find((x) => x.key === 'requests24h' && x.state === 'ok')
+    now.push({ data: s.map((x) => x.v), note: f ? `${count(f.value)} in 24 h` : '', src: `${srcHost(p.figures[0]?.source)}, last reading ${pt(last.t)}` })
+  }
+  let p2 = []
+  /* not connected: the time shown is the last reading's own (PT), not when this page last drew it */
+  function lost() {
+    if (!now) return
+    now.down('Not connected')
+    const cd = $('[data-now] [data-cd]')
+    if (cd && p2.length) cd.textContent = `Last reading ${pt(p2.at(-1).t)}`
+  }
+
   /* live events: a toast for each new on-chain event (never on the first paint) */
   let seen = DOC?.events?.[0] ? Date.parse(DOC.events[0].at) : 0
   function events() {
@@ -194,12 +216,13 @@
   async function refresh() {
     try {
       const r = await fetch('/api/labs/stats', { cache: 'no-store' })
-      if (!r.ok) return
+      if (!r.ok) return lost()
       DOC = await r.json()
-      figures(); cards(); charts(); events()
-    } catch {}
+      nowLine(); figures(); cards(); charts(); events()
+    } catch { lost() }
   }
-  figures(); cards(); charts()
+  /* the opening's live line first: a fault in a tile below never leaves it empty */
+  nowLine(); figures(); cards(); charts()
   /* Join the team: how many jobs are open now and for which products, counts from the team portal's public page. Read
      once, when the section comes near; when it cannot be read the line stays empty. */
   const joinNow = $('[data-join-now]')

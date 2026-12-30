@@ -1,18 +1,18 @@
-// gullylabs.xyz home on the Gully Labs Design System v2 (owner approval 2026-12-21: "approved pixel perfect no design
-// gaps no ai text or look"; approved screen gully-protocol design/gullylabs-v2-2026-12-21/screen-site.html).
+// gullylabs.xyz home in Gully V3, "Blocks" (owner pick 2026-12-29 for every Gully Labs surface): the blue lead block with
+// one big figure and one action, the live volume beside it, big-figure tiles, tiles to press. The parts are the kit's.
 // Pure: the page from the board document (GET /api/labs/stats, server/labs-stats.mjs) and the resolved Company menu
 // (server/home-menu.mjs). Every figure is the board's own, with its source and read time; a figure that is not ok is a
 // word ("Not read", "Soon"), never 0 and never a sample. public/corp/home-v2.js draws the charts and refreshes every 60 s.
 // The header is the shared site navigation (server/site-nav.mjs: Products, Build, Company, Help, All + Open app); it
 // keeps the menu contract of the reach and nav gates (scripts/design/reach-check.mjs, nav-check.mjs):
 // header .nav .menu, header .acts, #drawer, [data-menu], [data-burger], #labs-boot.
-// Styles: public/gully-v2 (the shared package, byte-identical) + public/corp/home-v2.css (tokens only, v2-system check).
+// Styles: public/gully-v3 (the shared package, byte-identical) + public/corp/home-v2.css (tokens only, v2-system check).
 
 import { AREAS, HOME_MENU } from './home-menu.mjs'
 import { siteNav } from './site-nav.mjs'
 import { STATE_WORD } from './product-state.mjs'
 
-export const V2 = '/gully-v2/'
+export const V2 = '/gully-v3/'
 const M = '/corp/marks/'
 // The public jobs page of the team portal, and the repeating jobs an ambassador takes: the same words as team/server/join.mjs
 // (scripts/test-landing-truth.mjs compares them). How many are open now is read live by home-v2.js, never typed here.
@@ -71,7 +71,6 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
   const nLater = ps.length - nLive
   const chains = chainsOf(doc)
   const groups = GROUPS.filter((g) => ps.some((p) => p.group === g.id))
-  const hero = ['routerhouse', 'gullypay', 'kre8', 'cairn'].map((id) => ps.find((p) => p.id === id)).filter(Boolean)
 
   /* ---- header: the shared site navigation (server/site-nav.mjs; contract of the reach and nav gates) */
   const nav = siteNav({ products: (doc?.products ?? products).map(live), home: true })
@@ -91,7 +90,7 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
   const v0 = TL.volume?.['24h']
   const tileVolume = tile('volume', 'chart-line', 'Volume, 24 h', v0, `<div class="tc" data-tc="volume">${v0 && !v0.bars ? why(v0.why) : ''}</div><div class="tchips" data-chips="volume">${(v0?.parts ?? []).map(chip).join('')}</div>`, `Product indexers, read from chain${readAt ? ` · ${readAt}` : ''}`)
   const L = TL.locked
-  const tileLocked = tile('locked', 'lock', 'Value locked', L, `<span class="d" data-d>${L?.change7d ? `${L.change7d.usd >= 0 ? '+' : ''}${usd(L.change7d.usd)} (${L.change7d.pct}%) vs 7 d ago` : L?.since ? `Recorded since ${esc(new Date(L.since).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric' }))}` : ''}</span><div class="tc" data-tc="locked">${L && !L.line ? why(L.why) : ''}</div><div class="tsplit" data-split="locked"></div>`, `Each pool, read on chain${readAt ? ` · ${readAt}` : ''}`)
+  const tileLocked = tile('locked', 'lock', 'Value locked', L, `<span class="d" data-d>${L?.change7d ? `${L.change7d.usd >= 0 ? '+' : ''}${usd(L.change7d.usd)} (${L.change7d.pct}%) vs 7 d ago` : L?.since ? `Recorded since ${esc(new Date(L.since).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric' }))}` : ''}</span><div class="tc" data-tc="locked">${L && !L.line ? why(L.why) : ''}</div><div class="tsplit" data-split="locked"></div><div class="tchips" data-chips="locked">${(L?.parts ?? []).map(chip).join('')}</div>`, `Each pool, read on chain${readAt ? ` · ${readAt}` : ''}`)
   const F = TL.fees
   const tileFees = tile('fees', 'scale', 'Fees, 30 d', F, `<span class="d">Into each product's own Safe</span><div class="tc" data-tc="fees">${F && !F.bars ? why(F.why ?? 'No daily fee history yet') : ''}</div><div class="tchips" data-chips="fees">${(F?.parts ?? []).map((x) => `<button type="button" class="tchip" data-safe="${esc(x.id)}" aria-label="${esc(x.name)} fees ${usd(x.usd)}: see its Safe">${x.mark ? `<span class="mk"><img src="${M}${esc(x.mark)}" alt="" width="14" height="14"></span>` : ''}<span>${esc(x.name)}</span><b class="num">${usd(x.usd)}</b></button>`).join('')}</div>`, `Fee inflows, read from chain${readAt ? ` · ${readAt}` : ''}`)
   const LV = TL.live
@@ -100,6 +99,7 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
   const named = (t) => (t?.parts ?? []).map((x) => byId[x.id]?.name).filter(Boolean).join(', ')
   const v24 = T('Volume', '24 h'), tvl = T('Value locked', 'now'), fees = T('Fees', '30 d')
   const rh = byId.routerhouse
+  const rps = byId.gullyrpc?.state !== 'ok' ? null : byId.gullyrpc?.figures?.find((f) => f.key === 'rps' && f.state === 'ok')?.value ?? null
   const rhSeries = (rh?.series ?? []).filter((x) => typeof x.v === 'number')
   const rhByChain = (rh?.byChain30 ?? []).filter((c) => CHAINS[c.chainId] && c.usd > 0)
 
@@ -116,14 +116,16 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
 </div></header>
 ${nav.drawer}</div>
 <main id="main">
-  <section class="wrap hero site-hero" id="about">
-    <div>
-      <h1>${WORDS[ps.length] ?? ps.length} products, one team</h1>
-      <p>Trading, payments, identity, data and tools for creators. Each product is its own business, with its own Safe.</p>
-      <div class="cta"><a class="btn primary" href="#products">${icon('boxes', 's16')}See the products</a><a class="btn" href="#build">${icon('code', 's16')}Build with us</a></div>
-      <div class="hero-proof"><span><b class="num">${nLive}</b> live</span><span><b class="num">${nLater}</b> launching or soon</span><span><b class="num">${chains.length}</b> chains</span></div>
+  <section class="wrap hv" id="about">
+    <div class="head-block hv-lead">
+      <div class="hv-t"><h1>${WORDS[ps.length] ?? ps.length} products, one team</h1>
+      <p>Trading, payments, identity, data and tools for creators. Each product is its own business, with its own Safe.</p></div>
+      <div class="lv num">${nLive}</div>
+      <div class="ll">products live now, ${nLater} on the way${chains.length ? `, on ${chains.length} chains` : ''}</div>
+      <a class="btn" href="#products">${icon('boxes', 's16')}See the products</a>
+      <img class="hv-owl" src="${V2}assets/kit/owl-laptop.png" alt="" width="520" height="780">
     </div>
-    <div class="hero-art" aria-hidden="true"><div data-hero-ill></div><div class="owl-plate"><img src="${V2}assets/kit/owl-laptop.png" alt="" width="520" height="780"></div></div>
+    <section class="pane hv-now" id="now" tabindex="-1" data-now aria-label="Railhaus requests, live"><div class="pane-h"><h2>${byId.gullyrpc?.mark ? markImg(byId.gullyrpc, 16) : icon('activity')}Railhaus right now</h2></div><div class="pane-b"><div class="cnow"><span class="cv">${rps == null ? 'Not read' : Math.round(rps)}</span><span class="cu">requests per second</span></div></div></section>
   </section>
 
   <section class="sec" id="products"><div class="wrap">
@@ -137,7 +139,7 @@ ${nav.drawer}</div>
   <section class="sec" id="live"><div class="wrap">
     <div class="sec-h"><div><h2>Live across chains</h2><p class="lead">Read from each product and checked on chain${readAt ? `. Read <span data-read>${esc(readAt)}</span>` : ''}.</p></div>
       <div class="seg" role="group" aria-label="Volume window" data-vseg>${['24h', '7d', '30d'].map((k, i) => `<button type="button" data-vwin="${k}" aria-pressed="${i === 0}">${k.replace(/(\d+)/, '$1 ')}</button>`).join('')}</div></div>
-    <div class="grid figs">
+    <div class="grid hv-figs">
       ${doc?.tiles ? `${tileVolume}${tileLocked}${tileFees}${tileLive}` : `${kpi('volume', 'chart-line', 'Volume, 24 h', v24, v24?.parts?.length ? named(v24) : 'Not read')}
       ${kpi('locked', 'lock', 'Value locked', tvl, tvl?.parts?.length ? named(tvl) : 'Not read')}
       ${kpi('fees', 'scale', 'Fees, 30 d', fees, fees?.parts?.length ? `Into each product's own Safe` : 'Not read')}
@@ -149,11 +151,8 @@ ${nav.drawer}</div>
 
   <section class="sec" id="build"><div class="wrap">
     <div class="sec-h"><div><h2>Build with us</h2><p class="lead">Docs, status and packages for every product.</p></div></div>
-    <div class="bgrid">
-      <a href="https://docs.gullylabs.xyz/" class="bcard" target="_blank" rel="noopener"><span class="ic">${icon('book-open')}</span><b>Docs</b><small>Guides and API pages for each product</small></a>
-      <a href="https://status.gullylabs.xyz/" class="bcard" target="_blank" rel="noopener"><span class="ic">${icon('activity')}</span><b>Status</b><small>Live state of every service</small></a>
-      <a href="/downloads" class="bcard"><span class="ic">${icon('download')}</span><b>Downloads</b><small>Packages, plugins and apps</small></a>
-      <a href="/partners" class="bcard"><span class="ic">${icon('mail')}</span><b>Partner with us</b><small>For launchpads, wallets and chains</small></a>
+    <div class="press-grid hv-press">
+      ${[['https://docs.gullylabs.xyz/', 'book-open', 'Read the docs', 'Guides and API pages', 1], ['https://status.gullylabs.xyz/', 'activity', 'Check status', 'Live state of every service', 1], ['/downloads', 'download', 'Get the packages', 'SDKs, plugins and apps'], ['/partners', 'mail', 'Partner with us', 'Launchpads, wallets and chains']].map(([href, ic, t, sub, out]) => `<a class="press" href="${href}"${out ? ' target="_blank" rel="noopener"' : ''}>${icon(ic)}<span>${t}<small>${sub}</small></span>${icon('arrow-up-right', 'go')}</a>`).join('\n      ')}
     </div>
   </div></section>
 
@@ -176,7 +175,6 @@ ${nav.drawer}</div>
   <a href="/projects">${icon('boxes', 's16')}All projects</a><a href="https://docs.gullylabs.xyz/">${icon('book-open', 's16')}Docs</a><a href="https://status.gullylabs.xyz/">${icon('activity', 's16')}Status</a><a href="mailto:team@gullylabs.xyz">${icon('mail', 's16')}Email</a><a href="mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz">${icon('message-circle', 's16')}Report a problem</a>
   <nav aria-label="Legal" class="legal"><a href="/terms">${icon('file-text', 's16')}Terms</a><a href="/privacy">${icon('lock', 's16')}Privacy</a><a href="/legal">${icon('scale', 's16')}Legal</a></nav></div></footer>
 ${doc ? `<script type="application/json" id="labs-boot">${json(slim(doc))}</script>` : ''}
-<script type="application/json" id="labs-hero">${json(hero.map((p) => ({ name: p.name, area: GROUPS.find((g) => g.id === p.group)?.name ?? '', mark: M + p.mark.dark })))}</script>
 <script src="${V2}assets/vendor/lucide-icons.js"></script><script src="${V2}assets/vendor/uPlot.iife.min.js"></script><script src="${V2}gl.js"></script><script src="/corp/gnav.js"></script>
 <script src="/corp/home-v2.js"></script>
 </body></html>`
