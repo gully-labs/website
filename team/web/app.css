@@ -1035,7 +1035,6 @@ a.item:hover, button.item:hover { background: var(--hover); }
 .t-press .gls-press small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .t-press .gls-press > span { min-width: 0; max-width: 100%; }
 .pv-today > * { margin-bottom: 0; }
-.pv-today > .tgstrip { flex: none; min-height: max-content; }
 @media (min-width: 768px) {
   .gls-page:has(> .pv-today) { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; --r0: 2; }
   .gls-page:has(> .pv-today.has-news) { --r0: 3; }
@@ -1052,6 +1051,7 @@ a.item:hover, button.item:hover { background: var(--hover); }
 @media (max-width: 767px) {
   /* Now: the blue block takes the room the tiles leave, and is never smaller than what it holds */
   .pv-today.on[data-pv='now'] { align-content: stretch; grid-auto-rows: max-content; }
+  .pv-today.on[data-pv='latest'] { grid-auto-rows: max-content; }
   .pv-today.on[data-pv='now']:has(> .t-lead) { display: flex; flex-direction: column; }
   .pv-today.on[data-pv='now'] > * { flex: none; }
   .pv-today.on[data-pv='now'] > .t-lead { flex: 1 0 auto; min-height: max-content; max-height: 420px; }

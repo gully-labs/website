@@ -1,5 +1,5 @@
 {
-  "version": "3.0.3",
+  "version": "3.0.4",
   "source": "gully-ops sites/_shared/gully-v3 (tokens.css + gl.css), built by tools/build-shell.mjs",
   "desk": 1100,
   "open": {
