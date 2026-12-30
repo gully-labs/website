@@ -35,6 +35,7 @@ for (const width of WIDTHS) {
       const ctx = await browser.newContext({ viewport: { width, height: HEIGHT[width] }, colorScheme: theme, hasTouch: width < 768 })
       await ctx.addInitScript((t) => localStorage.setItem('team-theme', t), theme)
       const page = await ctx.newPage()
+      page.on('load', () => page.mouse.move((page.viewportSize()?.width ?? 1440) - 4, 300).catch(() => {})) // off the icon rail: a page draws with its pointer at 0,0, over it
       page.on('pageerror', (e) => fails.push(`${where()}: page error ${e.message}`))
       page.on('console', (m) => m.type() === 'error' && !/status of 4\d\d/.test(m.text()) && fails.push(`${where()}: console ${m.text()}`))
       page.on('requestfailed', (r) => !/x\.com|metamask|cb-w\.com|trustwallet/.test(r.url()) && fails.push(`${where()}: request failed ${r.url()}`))
@@ -256,6 +257,11 @@ for (const width of WIDTHS) {
         const me = await (await page.request.get(`${BASE}/api/me`)).json()
         if (me.member?.role !== 'ambassador') fails.push(`${where()}: approved as ${me.member?.role}, not ambassador`)
         if (me.areas?.people || me.areas?.settings || me.areas?.applications) fails.push(`${where()}: a new ambassador opens admin pages`)
+        if ((page.viewportSize()?.width ?? 1440) < 768) {
+          // the first sign-in tour opens over the page: put it away as a person does, then the first-day list is one tap away
+          await page.locator('dialog.tour[open]').waitFor({ timeout: 12_000 }).then(() => page.keyboard.press('Escape'), () => fails.push(`${where()}: the tour did not open for a new ambassador`))
+          await page.click('[data-pv-tab="day"]')
+        }
         await expect(page.getByRole('heading', { name: 'Your first day' }), 'the first-day list')
         if ((await page.locator('.gsi').count()) !== 4) fails.push(`${where()}: the first day is not four steps`)
         const mine = await (await page.request.get(`${BASE}/api/tasks?scope=mine`)).json()
@@ -265,6 +271,7 @@ for (const width of WIDTHS) {
         if (!(await page.locator('dialog[open]').count())) await page.locator('.gsi[data-tour]').click()
         await page.locator('dialog[open]').waitFor()
         await page.keyboard.press('Escape')
+        // ending the tour puts a phone back on the panel it was started from
         await expect(page.locator('.gsi.ok', { hasText: 'tour' }), 'the tour ticked once it was seen or skipped')
       } else {
         await expect(page.getByRole('heading', { name: 'Not accepted this time' }), 'the rejection on the status page')

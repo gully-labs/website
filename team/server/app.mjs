@@ -217,10 +217,19 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')))
       req.on('error', () => resolve(null))
     })
-  function file(res, dir, rel, cache = 'public, max-age=300') {
+  // `req` given: the file is checked with the server on every use (no-cache + ETag, a 304 when unchanged), so a release
+  // never meets an older copy of one of the portal's own scripts or styles in a browser.
+  function file(res, dir, rel, cache = 'public, max-age=300', req = null) {
     const full = path.normalize(path.join(dir, rel))
     if (!dir || !full.startsWith(path.normalize(dir) + path.sep) || !fs.existsSync(full) || !fs.statSync(full).isFile()) return send(res, 404, 'Not found', { 'Content-Type': TYPES.txt })
     const type = TYPES[path.extname(full).slice(1).toLowerCase()] ?? 'application/octet-stream'
+    if (req) {
+      const st = fs.statSync(full)
+      const etag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`
+      if (req.headers['if-none-match'] === etag) return res.writeHead(304, { ETag: etag, 'Cache-Control': 'no-cache' }).end()
+      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache', ETag: etag })
+      return fs.createReadStream(full).pipe(res)
+    }
     res.writeHead(200, { 'Content-Type': type, 'Cache-Control': cache })
     fs.createReadStream(full).pipe(res)
   }
@@ -436,7 +445,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (
       if (p.startsWith('/brand/owl/')) return file(res, OWL, p.slice('/brand/owl/'.length), 'public, max-age=86400')
       if (p.startsWith('/brand/oriden/')) return file(res, SIGNIN, p.slice('/brand/oriden/'.length), 'public, max-age=86400')
       if (p.startsWith('/fonts/')) return file(res, FONTS, p.slice('/fonts/'.length), 'public, max-age=31536000, immutable')
-      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|signin\.css|pub\.js|board\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|pay\.js|refer\.js|pay\.css|secrets\.js|tg\.js|tg\.css|tgbridge\.js|go\.js|go\.css|gowallet\.js|terms\.html|favicon\.svg)$/.test(p) || p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
+      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|signin\.css|pub\.js|board\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|pay\.js|refer\.js|pay\.css|secrets\.js|tg\.js|tg\.css|tgbridge\.js|go\.js|go\.css|gowallet\.js|terms\.html|favicon\.svg)$/.test(p)) return file(res, WEB, p.slice(1), '', req)
+      if (p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
       if (/^\/learn\/[a-z0-9-]+\.webp$/.test(p)) return file(res, WEB, p.slice(1), 'public, max-age=3600')
       if (p.startsWith('/gully-shell/')) return file(res, WEB, p.slice(1), 'public, max-age=3600')
     }

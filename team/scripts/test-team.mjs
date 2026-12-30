@@ -420,7 +420,9 @@ test('UI uses the kit tokens only: no colour or radius outside the token blocks 
     const m = /^([a-z-]+)\s*:\s*(.+)$/i.exec(decl)
     if (!m || m[1].startsWith('--')) continue
     if (/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i.test(m[2])) bad.push(`colour literal: ${decl}`)
-    if (m[1] === 'border-radius' && !/^(var\(--[a-z0-9-]+\)|50%|0|2px|4px|16px 16px 0 0)$/.test(m[2].trim())) bad.push(`radius off the scale: ${decl}`)
+    // A radius is on the scale when every corner is a token or 0 (rows of a table round only their outer corners).
+    // Corner longhands are held to the same rule, so nothing slips past as border-top-left-radius.
+    if (/^border(-[a-z]+){0,2}-radius$/.test(m[1]) && !/^(var\(--[a-z0-9-]+\)|50%|0|2px|4px|16px 16px 0 0|(var\(--[a-z0-9-]+\)|0)( (var\(--[a-z0-9-]+\)|0)){1,3})$/.test(m[2].trim())) bad.push(`radius off the scale: ${decl}`)
   }
   const js = fs.readFileSync(path.join(here, '../web/app.js'), 'utf8')
   for (const st of js.match(/style="[^"]*"/g) ?? []) if (/#[0-9a-f]{3,8}\b|rgba?\(|border-radius:\s*\d/i.test(st)) bad.push(`inline style: ${st}`)

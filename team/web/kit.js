@@ -29,7 +29,7 @@ export function toast(msg, { kind = 'info', ms = 6000, title = '' } = {}) {
   if (dlg) dlg.addEventListener('close', () => box.isConnected && document.body.append(box), { once: true })
   const [icon, cls] = TOAST[kind] ?? TOAST.info
   const t = document.createElement('div')
-  t.className = 'gls-toast'
+  t.className = title ? 'gls-toast' : 'gls-toast gls-pill'
   if (kind === 'critical') t.setAttribute('role', 'alert')
   t.innerHTML = `<span class="gls-ti ${cls}">${gi(icon)}</span><div>${title ? `<b>${esc(title)}</b><p>${esc(msg)}</p>` : `<p class="only">${esc(msg)}</p>`}</div><button type="button" class="gls-x" aria-label="Close">${gi('x', 'gls-s16')}</button><i class="gls-life"></i>`
   t.querySelector('.gls-life').style.animationDuration = `${ms}ms`

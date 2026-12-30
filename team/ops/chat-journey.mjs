@@ -20,6 +20,7 @@ async function person(email, name, { width, height, theme, phone }) {
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: !!phone, isMobile: !!phone })
   await ctx.addInitScript((t) => localStorage.setItem('team-theme', t), theme)
   const page = await ctx.newPage()
+  page.on('load', () => page.mouse.move((page.viewportSize()?.width ?? 1440) - 4, 300).catch(() => {})) // off the icon rail: a page draws with its pointer at 0,0, over it
   const p = { ctx, page, name, quiet: false }
   page.on('pageerror', (e) => bad(`${name}: page error ${e.message}`))
   page.on('console', (m) => m.type() === 'error' && !p.quiet && bad(`${name}: console ${m.text()}`))
