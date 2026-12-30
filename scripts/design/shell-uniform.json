@@ -1,5 +1,5 @@
 {
-  "$comment": "The one Gully Labs app shell (kit 2.2.0, owner 2026-12-24). BLOCKING in the deploy (gully-ops deploy-gully-web-v2.sh): for every surface below, public/gully-v3/shell.json is the spec and gully-ops sites/_shared/gully-v3/tools/shell-uniform.mjs measures the served pages at 1440, dark and light. `base` is the live host the gate opens; `selectors` maps the spec's parts to this surface's classes (a surface drawn with gl.css uses the un-prefixed names; a surface that draws the gls- markup needs only its own content parts). `themeKey` is the localStorage key the surface keeps the theme in. Add a surface here in the release that moves it to the shell. The byte-identical copy check for public/gully-v3 is the v2 drift check (scripts/design/v2-surfaces.json).",
+  "$comment": "The one Gully Labs app shell (Gully V3 3.0.4, owner 2026-12-29). BLOCKING in the deploy (gully-ops deploy-gully-web-v2.sh): for every surface below, public/gully-v3/shell.json is the spec and gully-ops sites/_shared/gully-v3/tools/shell-uniform.mjs measures the served pages at 1440, dark and light. `base` is the live host the gate opens; `selectors` maps the spec's parts to this surface's classes (a surface drawn with gl.css uses the un-prefixed names; a surface that draws the gls- markup needs only its own content parts). `themeKey` is the localStorage key the surface keeps the theme in. Add a surface here in the release that moves it to the shell. The byte-identical copy check for public/gully-v3 is the V3 drift check (scripts/design/v3-surfaces.json); `lead` = the page opens with the V3 lead block, which is measured in place of the page title.",
   "spec": "public/gully-v3/shell.json",
   "surfaces": [
     {
@@ -34,6 +34,7 @@
     },
     {
       "id": "hub",
+      "lead": true,
       "base": "https://app.gullylabs.xyz",
       "paths": ["/"],
       "preview": ["/app"],
