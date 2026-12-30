@@ -3,17 +3,6 @@
   "copy": "public/gully-v2",
   "surfaces": [
     {
-      "id": "home",
-      "host": "gullylabs.xyz/",
-      "since": "2026-12-21",
-      "files": [
-        "server/home-v2.mjs",
-        "public/corp/home-v2.css",
-        "public/corp/home-v2.js",
-        "server/stat-tiles.mjs"
-      ]
-    },
-    {
       "id": "docs",
       "host": "docs.gullylabs.xyz/ (home + /ui-kit)",
       "since": "2026-12-21",

@@ -1,14 +1,13 @@
-/* gullylabs.xyz home, Gully Labs Design System v2 (owner approval 2026-12-21). Page parts only: everything else comes
-   from /gully-v2 (tokens.css, gl.css, site.css). Tokens only: the v2-system check (deploy gate) fails any raw colour,
+/* gullylabs.xyz home, Gully V3 "Blocks" (owner pick 2026-12-29). Page parts only: everything else comes
+   from /gully-v3 (tokens.css, gl.css, site.css). Tokens only: the v2-system check (deploy gate) fails any raw colour,
    radius or font here. */
 .skip { position: absolute; left: var(--s4); top: var(--s2); z-index: 90; }
 .skip:focus { width: auto; height: auto; clip: auto; padding: var(--s2) var(--s3); background: var(--surface); border: 1px solid var(--accent); border-radius: var(--r-ctl); }
 main section[id], .pane[id] { scroll-margin-top: 80px; }
-.hero-art .owl-plate img { width: 100%; height: 100%; }
 .pcard[hidden] { display: none; }
 .pcard .pc-f .chip { flex: none; }
-.figs { margin-top: var(--s6); }
-.figs > .kpi { grid-column: span 3; }
+.hv-figs { margin-top: var(--s6); }
+.hv-figs > .kpi { grid-column: span 3; }
 .kpi .v .of { font: 500 var(--f13) var(--font); color: var(--ink-3); }
 .kpi .v.na { color: var(--ink-3); font-size: var(--f18); }
 .kpi .spk:empty { visibility: hidden; }
@@ -19,8 +18,8 @@ main section[id], .pane[id] { scroll-margin-top: 80px; }
 .foot .legal { display: flex; gap: var(--s3) var(--s6); flex-wrap: wrap; }
 .flash { animation: ring 2.4s var(--ease); }
 @keyframes ring { 0%, 70% { box-shadow: 0 0 0 2px var(--accent); } 100% { box-shadow: 0 0 0 0 var(--accent); } }
-@media (min-width: 768px) and (max-width: 1099px) { .figs > .kpi { grid-column: span 3; } .figs > .span-8, .figs > .span-4 { grid-column: 1 / -1; } }
-@media (max-width: 767px) { .figs > .kpi { grid-column: span 1; } .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs > .span-8, .figs > .span-4 { grid-column: 1 / -1; } .kpi .v { font-size: var(--f18); } }
+@media (min-width: 768px) and (max-width: 1099px) { .hv-figs > .kpi { grid-column: span 6; } .hv-figs > .span-8, .hv-figs > .span-4 { grid-column: 1 / -1; } }
+@media (max-width: 767px) { .hv-figs > .kpi { grid-column: span 1; } .hv-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hv-figs > .span-8, .hv-figs > .span-4 { grid-column: 1 / -1; } .kpi .v { font-size: var(--f18); } }
 @media (max-width: 1099px) { .sec-h [data-vseg] { order: 3; } }
 /* the four live tiles (owner 2026-12-21): value, a 44 px chart slot (fixed, so nothing moves when it draws), chips by
    product, source and read time */
@@ -91,3 +90,34 @@ button.tchip:hover, button.tchip:focus-visible { border-color: var(--accent); }
 .join-jobs li { display: flex; align-items: center; gap: var(--s4); min-height: 60px; padding: var(--s2) 0; border-bottom: 1px solid var(--line); font-size: var(--f15); }
 .join-jobs .ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-10); background: var(--accent-wash); color: var(--accent); }
 @media (min-width: 768px) { .join { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s16); } }
+/* ---------- Gully V3: the opening. Lead block (one figure, one action) beside the live volume ---------- */
+.v2 .gtop { border-bottom-color: transparent; }
+.hv { display: grid; gap: 14px; padding-top: var(--s4); }
+.hv-lead { overflow: hidden; }
+.head-block.hv-lead h1 { display: block; font-size: var(--f30); line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
+.head-block.hv-lead p { margin-top: var(--s2); font-size: var(--f15); line-height: 1.5; max-width: 44ch; }
+.hv-owl { display: none; }
+.hv-now { display: flex; flex-direction: column; min-height: 320px; border-color: transparent; }
+.hv-now .pane-b { flex: 1; display: flex; flex-direction: column; }
+.hv-now h2 { display: flex; align-items: center; gap: var(--s2); }
+.hv-now .cv { font-size: var(--f56); line-height: 60px; }
+.hv-now .cwrap { flex: 1; min-height: 132px; }
+.v2 .kpi .v { font-family: var(--font); font-weight: 800; letter-spacing: -0.035em; font-size: var(--f38); line-height: 42px; }
+.v2 .kpi .v.na { font-size: var(--f22); font-weight: 600; letter-spacing: 0; }
+.v2 .pcard, .v2 .hv-figs .pane, .v2 .tile { border-color: transparent; }
+.v2 .pcard:hover { border-color: var(--accent); }
+.v2 .sec-h h2, .v2 .join h2, .v2 .contact h2 { font-weight: 800; letter-spacing: -0.035em; }
+.hv-press { margin-top: var(--s6); }
+.v2 .foot, .v2 .sec { border-top-color: transparent; }
+.v2 .btn, .v2 .gtop .acts a { border-radius: var(--r-pill); }
+@media (min-width: 768px) {
+  .hv-owl { display: block; position: absolute; right: var(--s6); bottom: calc(-1 * var(--s8)); width: auto; height: 92%; pointer-events: none; }
+}
+@media (min-width: 1100px) {
+  .hv { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 460px; }
+  .hv-press { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hv-owl { height: 78%; }
+  .head-block.hv-lead { padding: var(--s6); }
+  .head-block.hv-lead .hv-t { max-width: 30rem; }
+}
+@media (max-width: 767px) { .hv-figs > .kpi { grid-column: span 1; } .v2 .hv-figs .kpi .v { font-size: var(--f30); line-height: 34px; } }

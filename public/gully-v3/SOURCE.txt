@@ -1,0 +1,3 @@
+Gully V3 (Blocks), version 3.0.4
+Copied byte-identical from gully-ops sites/_shared/gully-v3 at 9d4865392 by tools/sync.mjs (38 files, runtime only).
+Do not edit: change the package, bump its version, sync again. The deploy's drift check fails on any difference.

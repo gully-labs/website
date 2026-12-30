@@ -114,7 +114,7 @@ test('the page (v2, owner approval 2026-12-21): dark by default, Open app to app
   const doc = { generatedAt: '2026-12-18T04:01:00Z', products: [], totals: [], events: [], issues: [] }
   const html = await renderCorporate('<title>t</title>', { doc, analytics: false })
   assert.match(html, /<html lang="en" data-theme="dark">/)
-  assert.match(html, /<script src="\/gully-v2\/theme-boot\.js"><\/script>/, 'theme set before first paint')
+  assert.match(html, /<script src="\/gully-v3\/theme-boot\.js"><\/script>/, 'theme set before first paint')
   assert.match(html, /<script type="application\/json" id="labs-boot">/)
   const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/(ld\+)?json)[^>]*>/g)]
   assert.deepEqual(inline.map((m) => m[0]), [], 'the CSP allows no inline scripts')
@@ -157,8 +157,23 @@ test('v2 home: honest figures and live events (owner rules kept from the Shelf)'
 
 // Site audit 2026-12-19: tooltips showed raw checks ("30 d total (5210 c) = sum of daily…", API addresses), amber text was
 // 4.2:1 on white, and the tooltip box was an unnamed role=tooltip.
-test('the v2 home uses only v2 tokens and an unchanged copy of the package', () => {
+test('the home uses only Gully V3 tokens and an unchanged copy of the package', () => {
   const css = fs.readFileSync(new URL('../public/corp/home-v2.css', import.meta.url), 'utf8')
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-fA-F]{3,8}\b|rgba?\(/, 'no raw colours (the deploy runs the full v2-system check)')
-  assert.match(fs.readFileSync(new URL('../public/gully-v2/SOURCE.txt', import.meta.url), 'utf8'), /version 2\.\d+\.\d+/)
+  assert.match(fs.readFileSync(new URL('../public/gully-v3/SOURCE.txt', import.meta.url), 'utf8'), /version 3\.\d+\.\d+/)
+})
+
+test('Gully V3 opening (owner pick 2026-12-29): one figure and one action on kit blue, a real live line beside it, words when it is not read', async () => {
+  const rps = (state) => ({ id: 'gullyrpc', name: 'Railhaus', state, mark: { dark: 'railhaus-app-icon.svg' }, figures: [{ key: 'rps', state: 'ok', value: 54.4, unit: 'rate', window: 'now' }], series: [] })
+  const page = async (products) => await renderCorporate('<title>t</title>', { doc: { generatedAt: '2026-12-18T04:01:00Z', products, totals: [], events: [], issues: [] }, analytics: false })
+  const html = await page([rps('ok')])
+  assert.equal((html.match(/class="head-block /g) || []).length, 1, 'one lead block')
+  const lead = html.slice(html.indexOf('class="head-block '), html.indexOf('data-now'))
+  assert.equal((lead.match(/class="btn"/g) || []).length, 1, 'one action')
+  assert.equal((html.match(/<h1/g) || []).length, 1)
+  assert.match(html, /<span class="cv">54<\/span><span class="cu">requests per second/)
+  assert.match(await page([]), /<span class="cv">Not read<\/span>/, 'no feed: words, never 0')
+  const js = fs.readFileSync(new URL('../public/corp/home-v2.js', import.meta.url), 'utf8')
+  assert.match(js, /p\?\.state !== 'ok' \|\| !last \|\| Date\.now\(\) - Date\.parse\(last\.t\) > 10 \* 60_000\) return now\.down\('Not connected'\)/, 'an old line is never shown as Live')
+  assert.ok(!/gully-v2/.test(html), 'one kit on the page')
 })
