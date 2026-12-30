@@ -14,7 +14,7 @@ import { Card, createTgGroup } from '../server/public-chat/lib/tg-group.mjs'
 const GROUP = -1001234567890
 const TOKEN = '7012345678:AAH9-test_token_never_real_0123456789ab'
 const FOUR = { status: 'administrator', can_pin_messages: true, can_delete_messages: true, can_restrict_members: true, can_invite_users: true }
-const CHAT = { id: GROUP, type: 'supergroup', join_by_request: true, join_to_send_messages: true, title: 'Gully Labs', username: 'GullyLabsChat', description: Card.DESCRIPTION, photo: {}, permissions: {} }
+const CHAT = { id: GROUP, type: 'supergroup', join_by_request: true, join_to_send_messages: true, title: 'Gully Labs', username: 'GullyLabsChat', description: Card.DESCRIPTION, photo: {}, linked_chat_id: -1009999999999, permissions: {} }
 const WRITES = /^(send|edit|delete|pin|unpin|set|restrict|ban|approve|decline|create)/
 const wait = async () => undefined
 
@@ -410,6 +410,88 @@ test('9. two containers during a deploy: an update that was under way in one nev
     assert.equal(once, false)
     assert.equal(h.disk().guard, back ? 'routerhousebot' : 'GullyLabsBot')
     assert.equal(h.pc.setting().guard, h.disk().guard)
+  }
+})
+
+test('the welcome was deleted while two containers run: one new post, on the disk before it is sent, and neither writes over the other one', async () => {
+  for (const [first, killed] of [[true, false], [false, false], [true, true]]) {
+    const h = await guarding()
+    const other = h.make()
+    const old = h.disk().tgGroup.welcome.mid
+    const call = h.api.call
+    let sent = 0
+    h.api.call = async (m, p) => {
+      if (m === 'editMessageReplyMarkup' && p.message_id === old) throw Object.assign(new Error('x'), { description: 'Bad Request: message to edit not found' })
+      if (m === 'sendAnimation' && p.chat_id === GROUP) {
+        sent += 1
+        assert.ok(h.disk().tgGroup.welcomeUnclear, 'written down before the send')
+        if (killed) throw Object.assign(new Error('x'), { code: 'KILLED' })
+        await other.handle(say(SCAM)) // the other container writes the file in the middle of it
+        await other.tick()
+      }
+      return call(m, p)
+    }
+    if (!first) await h.pc.setup(false, 'admin')
+    for (let i = 0; i < 70 && !sent; i += 1) {
+      h.pass(60_000)
+      await h.pc.tick()
+    }
+    assert.equal(sent, 1)
+    if (!killed) {
+      const g = h.disk().tgGroup
+      assert.notEqual(g.welcome.mid, old)
+      assert.equal(g.welcomeUnclear, undefined)
+    }
+    for (let i = 0; i < 130; i += 1) {
+      h.pass(60_000)
+      await other.tick()
+      await h.pc.tick()
+      if (i % 40 === 0) await h.make().tick()
+    }
+    assert.equal(sent, 1)
+  }
+})
+
+test('the setting is asked for, or the chat is handed over, or Apply is pressed in the other container, while a welcome is being posted: never two', async () => {
+  for (const what of ['asked before', 'asked during', 'released', 'apply']) {
+    const h = await guarding()
+    h.pass(1000)
+    const other = h.make()
+    const old = h.disk().tgGroup.welcome.mid
+    const call = h.api.call
+    let sent = 0
+    let busy = false
+    h.api.call = async (m, p) => {
+      if (m === 'editMessageReplyMarkup' && p.message_id === old) {
+        if (what === 'asked before' && !busy) {
+          busy = true
+          await other.handle(say('hello there'))
+          h.pc.setting()
+          h.pc.view()
+        }
+        throw Object.assign(new Error('x'), { description: 'Bad Request: message to edit not found' })
+      }
+      const r = await call(m, p)
+      if (m === 'sendAnimation' && p.chat_id === GROUP) {
+        sent += 1
+        h.last = r.message_id
+        if (what === 'asked during') await other.handle(say('hello there'))
+        if (what === 'released') await other.release()
+        if (what === 'apply') await other.setup(false, 'admin')
+        assert.equal(h.pc.setting().guard, what === 'released' ? 'routerhousebot' : 'GullyLabsBot')
+      }
+      return r
+    }
+    await h.pc.setup(false, 'admin')
+    for (let i = 0; i < 70; i += 1) {
+      h.pass(60_000)
+      await other.tick()
+      await h.pc.tick()
+    }
+    assert.equal(sent, 1, what)
+    const gone = h.calls.some((c) => c.method === 'deleteMessage' && c.params.message_id === h.last)
+    if (what === 'released') assert.ok(gone, 'nobody would know of it')
+    else assert.deepEqual([gone, h.disk().tgGroup.welcome?.mid, h.disk().tgGroup.welcomeUnclear], [false, h.last, undefined], what)
   }
 })
 

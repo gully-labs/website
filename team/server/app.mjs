@@ -20,6 +20,7 @@ import * as refs from './referrals.mjs'
 import { inviteMail, mailConfigured, receiptMail, saveMailKey, sendMail, setMailDataDir } from './mail.mjs'
 import { OridenLogin, oidcConfig, TX_COOKIE } from './oidc.mjs'
 import { productById, publicProducts, SLUG_RENAMES } from './products.mjs'
+import { liveFetch } from './public-fetch.mjs'
 import { CHAIN_TEMPLATES, chainsFor, isChainTemplate } from './onchain.mjs'
 import { labsLinks, labsSafes } from './registry.mjs'
 import * as lst from './listings.mjs'
@@ -72,7 +73,7 @@ const nextPage = (x) => (typeof x === 'string' && (NEXTS.has(x) || (/^\/[a-z]/.t
 // One row is read for whoever holds its task (needListing checked it first); the whole list stays with the roles that open Listings.
 const rowReader = (me) => (core.AREAS.listings.includes(me.role) ? me : { ...me, role: 'staff' })
 
-export function createApp(env = process.env, { db, now = Date.now, fetchImpl = (...a) => fetch(...a), lookup } = {}) {
+export function createApp(env = process.env, { db, now = Date.now, fetchImpl = liveFetch, lookup } = {}) {
   const prod = env.NODE_ENV === 'production'
   const devLogin = env.TEAM_DEV_LOGIN === '1'
   if (prod && devLogin) throw new Error('TEAM_DEV_LOGIN must never be set in production')

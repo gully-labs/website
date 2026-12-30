@@ -20,7 +20,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createRecent, serial } from './lib/chat-guard-recent.mjs'
 import { BOT, OTHER } from './lib/chat-guard-names.mjs'
-import { botRights, Card, createTgGroup, extraRights, groupFiles } from './lib/tg-group.mjs'
+import { botRights, Card, createTgGroup, extraRights, groupFiles, WELCOME_FIELDS } from './lib/tg-group.mjs'
 import { TelegramApi } from './lib/tg.mjs'
 
 export { BOT, OTHER }
@@ -63,7 +63,9 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
       return 'none'
     }
   }
-  const acting = () => same(st?.guard, BOT) && st.rights?.ok === true && now() >= (st.settle ?? 0)
+  const actingBy = (s) => same(s?.guard, BOT) && s.rights?.ok === true && now() >= (s.settle ?? 0)
+  const acting = () => actingBy(st)
+  let running = false
   /** wait until the other bot has stopped. missed = nobody acted since then; null = the other one covers until HANDS_MS before the end */
   function settleFrom(t, missed) {
     st.settle = t + SETTLE_MS
@@ -71,7 +73,7 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
   }
   function open() {
     const m = mark()
-    if (st && m === stamp) return
+    if (st && (running || m === stamp)) return // a step under way keeps its own records to the end, whoever asks meanwhile
     let j = {}
     try {
       j = JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -94,7 +96,7 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
     brokenAt = 0
     opened = true
     g = createTgGroup({
-      state: st, api: tgApi, persist: () => {}, now, log: (t) => log(`public chat: ${t}`), token,
+      state: st, api: tgApi, persist: () => {}, saveNow: saveWelcome, now, log: (t) => log(`public chat: ${t}`), token,
       files: { ...groupFiles(ASSETS, path), photo: path.join(ASSETS, 'gully-labs-640.png') },
       opsAlert: (t) => alert(t), passive: () => !acting(), ...(wait ? { wait } : {}), ...(later ? { later } : {}), ...(pace !== undefined ? { pace } : {}),
     })
@@ -108,21 +110,71 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
       return mark() !== 'none' // a file that is there and cannot be read is left alone
     }
   }
-  function save() {
+  function write(o) {
     fs.mkdirSync(path.dirname(file), { recursive: true })
     const tmp = `${file}.${process.pid}.tmp`
-    fs.writeFileSync(tmp, JSON.stringify(st), { mode: 0o600 })
+    fs.writeFileSync(tmp, JSON.stringify(o), { mode: 0o600 })
     fs.renameSync(tmp, file)
+  }
+  /** the newest file on the disk, when another container of ours wrote it after this one read it; null = nobody did */
+  const others = () => (mark() === stamp || mark() === 'none' ? null : JSON.parse(fs.readFileSync(file, 'utf8')))
+  const rev = (o) => o?.tgGroup?.welcomeRev ?? 0
+  /** the file only knows that a welcome is being sent, and this copy knows what became of that very one: then ours is the newer record */
+  function answers(j) {
+    if (!j.tgGroup?.welcomeUnclear || j.tgGroup.welcomeUnclear.at !== st.tgGroup.welcome?.of) return false
+    st.tgGroup.welcomeRev = Math.max(rev(j), rev(st)) + 1
+    return true
+  }
+  function welcomeInto(to, from) {
+    to.tgGroup ??= {}
+    for (const k of WELCOME_FIELDS) {
+      if (from.tgGroup[k] === undefined) delete to.tgGroup[k]
+      else to.tgGroup[k] = from.tgGroup[k]
+    }
+  }
+  function save() {
+    let j = null
+    try {
+      j = others()
+    } catch {
+      /* overtaken() has looked: a file that cannot be read is left alone there */
+    }
+    if (j && rev(j) > rev(st) && !answers(j)) welcomeInto(st, j) // the other container posted the welcome meanwhile: its record stays
+    write(st)
     stamp = mark()
+  }
+  /** what is known about the pinned welcome, on the disk at once: before it is sent and right after. When another container wrote the file meanwhile,
+   *  only the welcome goes into its records. false = nothing may be sent: not saved, the other one is at the welcome too, or the chat was handed over */
+  function saveWelcome() {
+    try {
+      const j = others()
+      if (!j) {
+        write(st)
+        stamp = mark()
+        return true
+      }
+      if (String(j.since ?? '') > String(st.since ?? '') || (rev(j) >= rev(st) && !answers(j))) return false
+      welcomeInto(j, st)
+      write(j) // stamp stays as it was: the rest of this copy is older than the file
+      return true
+    } catch (e) {
+      log(`public chat: the welcome was not written down (${e.code ?? e.name})`)
+      return false
+    }
   }
   /** everything goes through here: one at a time, on the newest records, saved before the next one */
   const job = (fn, { yields = false } = {}) => turn(async () => {
     open()
+    running = true
     try {
       return await fn()
     } finally {
+      running = false
       // the minute's tick of a container that is on its way out never writes over what the new one just saved
-      if ((yields && mark() !== stamp) || overtaken()) st = null
+      if ((yields && mark() !== stamp) || overtaken()) {
+        saveWelcome() // all but what it knows about the welcome
+        st = null
+      }
       else save()
     }
   })
@@ -277,7 +329,13 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
   /** public: who guards, and what the other bot needs to follow. Nothing about members */
   function setting() {
     if (!readable()) return { chat: CHAT, broken: true, brokenFor: now() - brokenAt, acting: false, waits: null }
-    return { chat: CHAT, guard: st.guard, acting: acting(), waits: same(st.guard, BOT) && st.rights?.ok && !acting() ? st.settle - now() : null, since: st.since, botId: st.botId ?? null, welcome: st.tgGroup.welcome?.mid ?? null }
+    let s = st
+    try {
+      s = (running && others()) || st // another container may have handed the chat over while a step is under way here
+    } catch {
+      /* the next look reads it */
+    }
+    return { chat: CHAT, guard: s.guard, acting: actingBy(s), waits: same(s.guard, BOT) && s.rights?.ok && !actingBy(s) ? s.settle - now() : null, since: s.since, botId: s.botId ?? null, welcome: s.tgGroup?.welcome?.mid ?? null }
   }
   function view() {
     open()
