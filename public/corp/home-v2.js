@@ -57,6 +57,8 @@
   const why = (t) => `<p class="twhy">${G.ic('info', 's16')}${G.esc(t)}</p>`
   const chipHtml = (x, btn) => `${btn ? `<button type="button" class="tchip" data-safe="${G.esc(x.id)}" aria-label="${G.esc(x.name)} fees ${usd(x.usd)}: see its Safe">` : '<span class="tchip">'}${x.mark ? `<span class="mk"><img src="/corp/marks/${G.esc(x.mark)}" alt="" width="14" height="14"></span>` : ''}<span>${G.esc(x.name)}</span><b class="num">${usd(x.usd)}</b>${btn ? '</button>' : '</span>'}`
   const setV = (el, v, fmt) => { const n = el.querySelector('[data-v]'); if (!n) return; if (v == null) { n.textContent = 'Not read'; n.classList.add('na'); return } n.classList.remove('na'); G.roll(n, v, fmt) }
+  /* the feed's own sentence about a figure (RouterHouse volume counts our own swaps), beside that figure on every tile that shows it */
+  const setNote = (el, t) => { const n = el?.querySelector('[data-note]'); if (n) { n.textContent = t ?? ''; n.hidden = !t } }
   const setSrc = (el, s) => { const n = el.querySelector('[data-src]'); if (n) n.textContent = `${s}${DOC?.generatedAt ? ` · ${pt(DOC.generatedAt)}` : ''}` }
   const drawBars = (slot, b, label, fmtLabel) => {
     if (!b) return false
@@ -70,7 +72,7 @@
     if (!TL) return
     /* a page drawn while the board could not be read has the plain tiles: their figures are filled in, the charts come with the next visit */
     if (!$('[data-tc="volume"]')) {
-      for (const [id, t] of [['volume', TL.volume?.['24h']], ['locked', TL.locked], ['fees', TL.fees]]) { const e = document.getElementById(id); if (e) setV(e, t?.usd ?? null, usd) }
+      for (const [id, t] of [['volume', TL.volume?.['24h']], ['locked', TL.locked], ['fees', TL.fees]]) { const e = document.getElementById(id); if (e) { setV(e, t?.usd ?? null, usd); setNote(e, t?.usd != null ? t.note : null) } }
       return
     }
     /* Volume: hourly bars (24 h) or daily bars (7 d, 30 d), a chip per product */
@@ -81,6 +83,7 @@
       const slot = ve.querySelector('[data-tc]')
       if (!drawBars(slot, v?.bars, `Volume per ${vwin === '24h' ? 'hour' : 'day'}, ${VW[vwin]}`, vwin === '24h' ? hr : day)) slot.innerHTML = why(v?.why ?? 'Not read right now')
       ve.querySelector('[data-chips]').innerHTML = (v?.parts ?? []).map((x) => chipHtml(x)).join('')
+      setNote(ve, v?.usd != null ? v.note : null)
       setSrc(ve, 'Product indexers, read from chain')
     }
     /* Value locked: 30 d line, change vs 7 d ago, split by product */
@@ -163,8 +166,9 @@
       const p = P(el.dataset.k)
       if (!p) { el.innerHTML = '<span class="note">Not read right now</span>'; return }
       const figs = (LEAD[p.id] ?? []).map((k) => (p.figures ?? []).find((f) => f.key === k)).filter(Boolean).slice(0, p.apiPrice ? 1 : 2)
-      const html = figs.map(fig).join('') + price(p)
-      el.innerHTML = html || `<span class="note">${esc(p.state === 'error' ? 'Not answering right now' : NOTE[p.id] ?? 'No public figures yet')}</span>`
+      const own = figs.find((f) => f.note && f.state === 'ok' && f.value != null)
+      const html = figs.map(fig).join('') + price(p) + (own ? `<span class="note" data-note>${esc(own.note)}</span>` : '')
+      el.innerHTML = html || `<span class="note">${esc(p.state === 'error' ? 'Not read right now' : NOTE[p.id] ?? 'No public figures yet')}</span>`
     })
   }
 
@@ -179,8 +183,11 @@
       if (!chart) chart = G.line(host, { labels, h: 220, fmt: (v) => (v >= 1000 ? `$${(v / 1000).toFixed(1)}K` : `$${Math.round(v)}`), series: [{ name: 'Volume, USD', data }] })
       else if (chart.o.labels.join() !== labels.join() || chart.o.series[0].data.join() !== data.join()) { host.innerHTML = ''; chart = G.line(host, { labels, h: 220, fmt: chart.o.fmt, series: [{ name: 'Volume, USD', data }] }) }
     }
+    // a failed read keeps the last drawing, and its sentence with it
+    if (s.length >= 3) setNote(host?.parentNode, rh.note)
     const sp = $('[data-rh-split]')
     const by = (rh?.byChain30 ?? []).filter((c) => CHAIN[c.chainId] && c.usd > 0)
+    if (by.length) setNote(sp?.parentNode, rh.note)
     if (sp && by.length) G.split(sp, { aria: 'RouterHouse volume by chain, 30 days', fmt: usd, items: by.map((c) => ({ name: CHAIN[c.chainId], v: c.usd, mark: `${G.BASE}assets/chains/${CFILE[c.chainId]}` })) })
   }
 

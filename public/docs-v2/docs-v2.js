@@ -56,7 +56,7 @@
       const rh = (d.products || []).find((p) => p.id === 'routerhouse')
       const s = (rh?.series || []).filter((x) => typeof x.v === 'number').map((x) => x.v).slice(-14)
       if (s.length < 3) return none('The tile shows once RouterHouse answers with three days of fills.')
-      G.kpi(ex, { label: 'RouterHouse volume, per day', icon: 'chart-line', data: s, fmt: (v) => G.usd(v), sub: `Last ${s.length} days` })
+      G.kpi(ex, { label: 'RouterHouse volume, per day', icon: 'chart-line', data: s, fmt: (v) => G.usd(v), sub: `Last ${s.length} days.${rh.note ? ` ${rh.note}` : ''}` })
       if (src) src.textContent = `Live, read ${d.generatedAt ? pt(d.generatedAt) : 'just now'}`
     }).catch(() => none('The stats feed did not answer. The page tries again on the next visit.'))
   }

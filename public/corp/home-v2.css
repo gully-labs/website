@@ -43,6 +43,8 @@ button.tchip:hover, button.tchip:focus-visible { border-color: var(--accent); }
 .v2 .head-block .ll { margin-top: var(--s4); }
 .v2 .sec-h .seg button { min-width: 44px; }
 .tile .tsrc { margin-top: var(--s2); font-size: var(--f11); color: var(--ink-3); }
+.tnote { display: block; margin-top: var(--s1); font-size: var(--f12); line-height: 1.4; color: var(--ink-2); }
+.tnote[hidden] { display: none; }
 .tsplit { position: relative; margin-top: var(--s2); }
 .tsplit .split { height: 8px; }
 .tsplit .split-rows { display: none; position: absolute; left: 0; right: 0; bottom: calc(100% + var(--s2)); z-index: 6; margin: 0; padding: var(--s3); background: var(--raised); border: 1px solid var(--line-2); border-radius: var(--r-ctl); box-shadow: var(--shadow-sheet); }
