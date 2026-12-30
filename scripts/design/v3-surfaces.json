@@ -3,6 +3,7 @@
   "copy": "public/gully-v3",
   "surfaces": [
     {
+<<<<<<<< HEAD:scripts/design/v3-surfaces.json
       "id": "home",
       "host": "gullylabs.xyz/",
       "since": "2026-12-30",
@@ -14,6 +15,8 @@
       ]
     },
     {
+========
+>>>>>>>> origin/main:scripts/design/v2-surfaces.json
       "id": "docs",
       "host": "docs.gullylabs.xyz/ (home + /ui-kit)",
       "since": "2026-12-30",
