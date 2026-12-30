@@ -207,6 +207,8 @@ test('release gate: a figure that does not reconcile fails the hub release', asy
   const fails = (r) => heldFigures(shapeDoc(r, NOW)).some((x) => x.product === 'routerhouse' && x.key === 'fees30d')
   const late = answer({ status: 'catching up', feedComplete: false, alerts: [] })
   assert.deepEqual(feedContract(late, NOW), []); assert.equal(fails(late), false)
+  const gone = answer({ status: 'catching up', alerts: [] }); gone.fees.products = gone.fees.products.filter((x) => x.product !== 'routerhouse')
+  assert.equal(fails(gone), true, 'a product whose Safe is no longer watched is not "Soon"')
   assert.equal(fails(answer({ status: 'mismatch', alerts: ['Base: more arrived than was paid'] })), true)
   assert.equal(fails(answer({ status: 'catching up', alerts: ['Base: more arrived than was paid'] })), true, 'an alert is never passed over')
 })
