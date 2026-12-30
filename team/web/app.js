@@ -279,7 +279,7 @@ window.addEventListener('popstate', () => render())
 function go(path) {
   history.pushState(null, '', path)
   closeMore()
-  render().then(() => (location.hash ? document.getElementById(location.hash.slice(1))?.scrollIntoView() : chat.placed() || window.scrollTo(0, 0)))
+  render().then(() => (location.hash ? toHash() : chat.placed() || window.scrollTo(0, 0)))
 }
 // Ctrl K (or the Search button): find a page by name. Lists only the pages this role can open.
 function palette() {
@@ -344,6 +344,13 @@ const panels = (id, list, cls = '') => {
   const on = panelNow(id, list)
   return pvBar(id, list, on) + list.map(([k, , , html]) => pv(id, k, on, html, cls)).join('')
 }
+// A link or a tour step can point at a part that sits in a closed panel: open that panel first.
+const pvReveal = (el) => {
+  const p = el?.closest('.pv[id]')
+  if (p && !p.classList.contains('on')) $(`[data-pv-tab="${p.dataset.pv}"]`)?.click()
+  return el
+}
+const toHash = () => pvReveal(document.getElementById(location.hash.slice(1)))?.scrollIntoView()
 // A screen that is one real list (Tasks): the list is the one part that moves.
 const pvList = (html) => `<div class="pv pv-one on" data-pv="list">${html}</div>`
 document.addEventListener('click', (e) => {
@@ -434,11 +441,11 @@ function chart(id, title, series, { kind = 'bars', unit = '', height = 160, x = 
   // An all-zero range draws no axes: one flat line and one sentence, so a chart is never an empty 0 to 1 grid.
   if (!sum) {
     charts.delete(id)
-    return `<figure class="uc uc-none" data-live><figcaption><span class="t">${esc(title)}</span><span class="n mono">${fmtUnit(0, unit)}</span></figcaption><svg class="flat" viewBox="0 0 200 8" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="4" x2="200" y2="4"/></svg><p class="uc-empty">${ic('chart-bar')}${esc(emptyLine)}</p></figure>`
+    return `<figure class="uc uc-none" data-live><figcaption><span class="t">${esc(title)}</span><span class="n">${fmtUnit(0, unit)}</span></figcaption><svg class="flat" viewBox="0 0 200 8" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="4" x2="200" y2="4"/></svg><p class="uc-empty">${ic('chart-bar')}${esc(emptyLine)}</p></figure>`
   }
-  return `<figure class="uc" data-live><figcaption><span class="t">${esc(title)}</span><span class="n mono">${fmtUnit(sum, unit)}</span></figcaption>
+  return `<figure class="uc" data-live><figcaption><span class="t">${esc(title)}</span><span class="n">${fmtUnit(sum, unit)}</span></figcaption>
   <div class="uc-plot" id="${id}" style="height:${height}px" aria-hidden="true"><div class="sk" style="height:100%"></div></div>
-  <table class="sr-only"><caption>${esc(title)}</caption><tbody>${series.map(([k, v]) => `<tr><th>${fx(k)}</th><td>${fmtUnit(v, unit)}</td></tr>`).join('')}</tbody></table></figure>`
+  <div class="sr-only"><table><caption>${esc(title)}</caption><tbody>${series.map(([k, v]) => `<tr><th>${fx(k)}</th><td>${fmtUnit(v, unit)}</td></tr>`).join('')}</tbody></table></div></figure>`
 }
 function drawChart(id, args) {
   const el = document.getElementById(id)
@@ -681,7 +688,7 @@ const tile = (icon, label, value, sub, series, cls = '', fmt = 'int') => {
   const n = typeof value === 'number' ? value : null
   const shown = n == null ? value : fmt === 'usd' ? usd(Math.round(n * 100)) : n.toLocaleString('en-US')
   const spk = series ? (total(series) ? sparkSvg(series.map(([, v]) => v), label) : '<span class="flat-s" aria-hidden="true"></span>') : ''
-  return `<div class="card tile kpi ${cls}" ${series ? 'data-live' : ''}><span class="k">${ic(icon)}<span class="kl">${label}</span></span><span class="kpi-m"><b class="big mono" ${n != null ? `data-count="${n}" data-fmt="${fmt}"` : ''}>${shown}</b>${spk}</span><small>${sub}</small></div>`
+  return `<div class="card tile kpi ${cls}" ${series ? 'data-live' : ''}><span class="k">${ic(icon)}<span class="kl">${label}</span></span><span class="kpi-m"><b class="big" ${n != null ? `data-count="${n}" data-fmt="${fmt}"` : ''}>${shown}</b>${spk}</span><small>${sub}</small></div>`
 }
 // gl-stat callers now draw the same tile (one family across the portal)
 const stat = (label, value, spark, attrs = '') => tile(STAT_ICON[label] ?? 'activity', esc(label), value, spark ? (total(spark) ? 'Last 30 days' : 'None in the last 30 days') : '', spark ? spark.slice(-14) : null, '', /unit="usd"/.test(attrs) ? 'usd' : 'int')
@@ -754,6 +761,7 @@ const tourMark = (sel) => {
   const el = sel && $(`main ${sel.replaceAll(', ', ', main ')}`)
   $$('.gls-side .gls-nav a, .gls-ptabs a').filter((a) => sel && a.classList.contains('gls-on')).forEach((a) => a.classList.add('tour-hi'))
   if (!el) return
+  pvReveal(el)
   el.classList.add('tour-hi')
   el.scrollIntoView({ block: 'start', behavior: 'instant' })
   window.scrollBy({ top: -84, behavior: 'instant' })
@@ -932,7 +940,7 @@ async function pageHome() {
   const news = chat.homeStrip(home.news)
   return `${head('Today', '', state.areas.manage ? `<button class="btn" data-newtask>${ic('plus')}New task</button>` : '')}
   ${panels('today', [
-    ['now', 'Now', 'house', `${news}${leadBlock}${press}${tiles.replace('tiles t-figs', 'tiles t-figs-now')}`],
+    ['now', 'Now', 'house', `${news}${leadBlock}${press}`],
     ['day', 'My day', 'calendar', `${nextUp(next, home)}${home.fixed ? payui.mineCard(home.fixed) : ''}${dayCard(home)}${started(home.started)}`],
     ['week', 'Week', 'chart-bar', `${tiles}${week}<div class="card t-board"><h2>${ic('users')}Team this week</h2>${board}</div>`],
     ['latest', 'Latest', 'activity', `${groupStrip(tgg)}${rest.length ? `<div class="card t-rest"><h2>${ic('circle-check')}Also on your list <a class="sp btn sm" href="/tasks" data-link>${ic('arrow-right')}All tasks</a></h2><div class="list">${rest.slice(0, 6).map(taskRow).join('')}</div></div>` : ''}<div class="card feed t-feed"><h2>${ic('activity')}Latest</h2><div class="list" id="feed">${feedRows(home.events, true)}</div></div>`],
@@ -1964,17 +1972,18 @@ async function pagePoints() {
   const status = b.fixedPlan ? ['You are on weekly pay', 'Points are a record of your work. They do not change your pay.', chip('active', 'Weekly')] : !rateSet ? ['Points have no cash value today', 'They keep counting as a record of your work.', ''] : sw.open ? ['Payouts are open', `Ready points go into the ${monthName} run.`, chip('active', 'Open')] : [`${sw.steps.length - done} ${sw.steps.length - done === 1 ? 'step' : 'steps'} before payouts open`, 'Your points keep counting meanwhile.', '']
   const steps = sw.steps.map((x) => `<li class="${x.ok ? 'ok' : ''}">${ic(x.ok ? 'check' : 'clock')}<span>${esc(x.label)}${x.key === 'base' && !x.read ? ' <span class="muted">(not read yet)</span>' : ''}</span></li>`).join('')
   const pays = payRows(mine.payouts)
-  const PPV = [['bal', 'Balance', 'coins'], ['pay', 'Payouts', 'wallet'], ['hold', 'On hold', 'clock'], ['hist', 'History', 'receipt']]
+  // on weekly pay the first panel is the pay itself; the points follow in their own
+  const PPV = [...(mine.fixed?.plan ? [['mine', 'Pay', 'wallet'], ['bal', 'Points', 'coins']] : [['bal', 'Balance', 'coins']]), ['pay', mine.fixed?.plan ? 'Wallet' : 'Payouts', 'shield-check'], ['hold', 'On hold', 'clock'], ['hist', 'History', 'receipt']]
   const pon = panelNow('points', PPV)
   return `${head('Points and pay', b.fixedPlan ? 'Your weekly pay, and the points your work earned.' : `Points can turn into USDC on Base once the owner sets a rate. ${b.holdDays} days on hold first.`)}${pvBar('points', PPV, pon)}
-  ${pv('points', 'bal', pon, `${b.fixedPlan ? '' : howto('points')}${mine.fixed ? `<div style="margin-bottom:12px">${payui.mineCard(mine.fixed, { full: true })}</div>` : ''}
+  ${mine.fixed?.plan ? pv('points', 'mine', pon, `<div class="p-mine">${payui.mineCard(mine.fixed, { full: true })}</div>`) : ''}${pv('points', 'bal', pon, `${b.fixedPlan ? '' : howto('points')}
   <div class="grid ${b.fixedPlan ? 'g2 ' : ''}kpis">
     ${tile('coins', 'Points', b.total, week ? `+${week} in the last 7 days` : 'None in the last 7 days', d14)}
     <div class="card tile kpi split-t" data-live><span class="k">${ic('clock')}<span class="kl">Ready and on hold</span></span>
       <div class="sbar" role="img" aria-label="${b.available} ready, ${b.onHold} on hold">${both ? `<i class="r" style="--w:${readyPct}%"></i><i class="h" style="--w:${100 - readyPct}%"></i>` : ''}</div>
       <span class="sbar-l"><span><i class="dot r"></i>Ready <b class="mono">${b.available.toLocaleString('en-US')}</b></span><span><i class="dot h"></i>On hold <b class="mono">${b.onHold.toLocaleString('en-US')}</b></span></span>
       <small>${next ? `Next ${next.points} ready ${fmtDay(next.at)}` : 'Nothing on hold'}</small></div>
-    ${b.fixedPlan ? '' : `<div class="card tile kpi money" data-live><span class="k">${ic('wallet')}<span class="kl">Paid for points</span></span><span class="kpi-m"><b class="big mono" ${rateSet ? `data-count="${b.expectedCents / 100}" data-fmt="usd"` : ''}>${rateSet ? usd(b.expectedCents) : 'Rate not set'}</b></span>
+    ${b.fixedPlan ? '' : `<div class="card tile kpi money" data-live><span class="k">${ic('wallet')}<span class="kl">Paid for points</span></span><span class="kpi-m"><b class="big" ${rateSet ? `data-count="${b.expectedCents / 100}" data-fmt="usd"` : ''}>${rateSet ? usd(b.expectedCents) : 'Rate not set'}</b></span>
       ${rateSet && b.minPayoutCents ? `<div class="sbar" role="img" aria-label="${usd(b.expectedCents)} of the ${usd(b.minPayoutCents)} minimum"><i class="${b.expectedCents >= b.minPayoutCents ? 'r' : 'h'}" style="--w:${Math.min(100, Math.round((b.expectedCents / b.minPayoutCents) * 100))}%"></i></div>` : ''}<small>${expSub}</small></div>`}
   </div>`)}
   <div class="pp">
@@ -2013,9 +2022,8 @@ async function pageMe() {
   <div class="grid split"><div class="stack">
     ${pv('me', 'wallet', mon, `
     ${walletCard(w, { id: 'wallet' })}
-    ${payui.mineCard(w.fixed, { full: true })}
     ${emp && !w.fixed && m.payCentsMonth ? `<div class="grid g2 kpis">${tile('coins', 'Monthly pay', m.payCentsMonth ? m.payCentsMonth / 100 : 'Not set', m.payCentsMonth ? 'USDC on Base, in the monthly run' : 'The owner sets your monthly amount', null, 'money', 'usd')}${tile('wallet', 'Paid to you', w.payouts.filter((x) => x.status === 'paid').reduce((a, x) => a + x.cents, 0) / 100, w.payoutsOpen ? 'All time, read from Base' : 'Payouts open soon', null, 'money', 'usd')}</div>` : ''}
-    `)}${pv('me', 'paid', mon, `<div class="card"><h2>${ic('receipt')}Paid to you</h2>${chart('c-mepaid', 'USDC paid, last 6 months', months6(w.payouts), { unit: 'usd', x: 'month', height: 96, emptyLine: 'Nothing paid yet. Each payout shows here with its Base transaction.' })}${w.payouts.length ? payTable(payRows(w.payouts)) : ''}</div>
+    `)}${pv('me', 'paid', mon, `${payui.mineCard(w.fixed, { full: true })}<div class="card"><h2>${ic('receipt')}Paid to you</h2>${chart('c-mepaid', 'USDC paid, last 6 months', months6(w.payouts), { unit: 'usd', x: 'month', height: 96, emptyLine: 'Nothing paid yet. Each payout shows here with its Base transaction.' })}${w.payouts.length ? payTable(payRows(w.payouts)) : ''}</div>
     <div class="card"><h2>${ic('shield-check')}Wallet history</h2>${hist.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>Wallet</th><th></th><th>Proof</th></tr></thead>${body12(hist)}</table></div>${moreBtn(hist.length)}` : empty('No wallet signed yet.')}</div>`)}
   </div><div class="stack">
     ${pv('me', 'you', mon, `
@@ -2588,7 +2596,7 @@ async function pageClaims() {
     // Soon until Gully Labs deploys the claims contract on Base and the portal is given its address
     return `${head('Claim payouts', intro, `<span class="chip warn">${ic('clock')}Soon</span>`)}
     <div class="grid split"><div class="stack"><div class="card"><h2>${ic('gift')}Your claims<span class="chip warn sp">Soon</span></h2><div class="note warn">${ic('clock')}<span><b>Claims open soon.</b> ${esc(d.why)}</span></div></div></div>
-    <div class="stack"><div class="card">${chart('c-claimed', 'Claimed by you (USDC)', [], { unit: 'usd', x: 'month', emptyLine: 'Not connected: nothing is read until the claims contract is set.' }).replace(/<span class="n mono">[^<]*<\/span>/, '<span class="n mono" style="white-space:nowrap">Not read</span>')}</div></div></div>
+    <div class="stack"><div class="card">${chart('c-claimed', 'Claimed by you (USDC)', [], { unit: 'usd', x: 'month', emptyLine: 'Not connected: nothing is read until the claims contract is set.' }).replace(/<span class="n">[^<]*<\/span>/, '<span class="n" style="white-space:nowrap">Not read</span>')}</div></div></div>
     ${owner ? `<div class="card"><h2>${ic('upload')}Claims rounds</h2>${empty('Rounds open here once the claims contract is live.')}</div>` : ''}`
   }
   const rows = d.claims.map((c, i) => `<div class="item claimrow"><span class="ic">${ic(c.state === 'claimed' ? 'check' : 'gift')}</span><span class="grow"><span class="t">${amountText(c)} <span class="muted">· Round ${c.roundId}${c.label ? `, ${esc(c.label)}` : ''}</span></span><span class="s">To <code title="${esc(c.account)}">${short(c.account)}</code> · ${c.state === 'soon' && c.start ? 'opens ' + fmtTime(c.start * 1000) : 'ends ' + fmtTime(c.end * 1000)}</span></span><span class="row cact">${claimChip(c.state)}${c.state === 'open' ? `<button class="btn pri sm" data-claim="${i}">${ic('wallet')}Claim</button>` : c.state === 'not_read' ? `<a class="btn sm" href="/claims" data-link>${ic('refresh-cw')}Read again</a>` : ''}</span></div>`)
@@ -2771,6 +2779,7 @@ async function boot() {
     return
   }
   await render()
+  if (location.hash) toHash()
   pollFeed()
   chat.start()
   if (!state.me.tourDone && !$('#dlg')?.open) tour(0)

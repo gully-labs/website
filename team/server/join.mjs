@@ -200,10 +200,10 @@ export function renderJoin(d) {
 <link rel="icon" href="/brand/marks/labs-mark-color.svg" type="image/svg+xml">
 <script src="/boot.js"></script>
 <link rel="preload" href="/gully-shell/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/gully-shell/tokens.css?v=3.0.0">
-<link rel="stylesheet" href="/app.css?v=3.0.0">
+<link rel="stylesheet" href="/gully-shell/tokens.css?v=3.0.1">
+<link rel="stylesheet" href="/app.css?v=3.0.1">
 <link rel="stylesheet" href="/join.css">
-<link rel="stylesheet" href="/gully-shell/shell.css?v=3.0.0">
+<link rel="stylesheet" href="/gully-shell/shell.css?v=3.0.1">
 <script type="module" src="/join.js"></script>
 </head>
 <body class="join">

@@ -97,7 +97,22 @@ const CHECKS = () => {
     if (pvs.length > 1 && on[0] === pvs[0] && pvs[0].scrollHeight > pvs[0].clientHeight + 1) out.push(`the first panel does not fit one view: ${pvs[0].scrollHeight}px in ${pvs[0].clientHeight}px`)
     const tabs = document.querySelector('.gls-ptabs')
     const last = on[0] && [...on[0].children].filter(vis).pop()
-    if (tabs && vis(tabs) && last && on[0] === pvs[0] && last.getBoundingClientRect().bottom > tabs.getBoundingClientRect().top + 0.5) out.push('the tab bar covers the end of the first panel')
+    // read at the END of the panel: a list (Tasks) moves inside its panel, and its last row must come up clear of the bar
+    if (tabs && vis(tabs) && last) {
+      const was = on[0].scrollTop
+      on[0].scrollTop = on[0].scrollHeight
+      const edge = tabs.getBoundingClientRect().top + 0.5
+      if (last.getBoundingClientRect().bottom > edge) out.push('the tab bar covers the end of the open panel')
+      if (on[0].getBoundingClientRect().bottom > edge) out.push('the open panel runs under the tab bar')
+      on[0].scrollTop = was
+    }
+    // no part of a panel is squeezed under its own content, and none lies over the next one (2026-12-30: the blue block
+    // of Today had shrunk to its title, its button hidden behind the tiles, and every other rule passed)
+    const parts = on[0] ? [...on[0].children].filter(vis) : []
+    parts.forEach((p, i) => {
+      if (p.scrollHeight > p.clientHeight + 2 && getComputedStyle(p).display !== 'inline') out.push(`a part of the panel is squeezed: ${label(p)} (${p.scrollHeight}px in ${p.clientHeight}px)`)
+      if (parts[i + 1] && p.getBoundingClientRect().bottom > parts[i + 1].getBoundingClientRect().top + 1) out.push(`parts of the panel overlap: ${label(p)}`)
+    })
   }
   if (pvs.length && innerWidth >= 768 && (pvs.some((p) => getComputedStyle(p).display !== 'contents') || vis(document.querySelector('.pv-tabs') ?? document.createElement('i')))) out.push('panels are a phone layout: from 768 px every part shows and the bar is gone')
   const rail = document.querySelector('.gls-side')
@@ -191,8 +206,10 @@ const CHECKS = () => {
     if (/^[$0.,\s]+$/.test(c.closest('.uc')?.querySelector('figcaption .n')?.textContent ?? 'x')) out.push(`empty-axis chart: ${c.id}`)
   }
   if (innerWidth <= 400 && location.pathname === '/') {
-    const a = document.querySelector('.next .btn')
-    if (!a || a.getBoundingClientRect().bottom > innerHeight - 64) out.push('phone: the main action of Today is not in the first view')
+    const a = document.querySelector('.t-lead .gls-btn')
+    const ab = a?.getBoundingClientRect()
+    const on = ab?.height && document.elementFromPoint(ab.left + ab.width / 2, ab.top + ab.height / 2)
+    if (document.querySelector('[data-pv="now"].on') && !document.querySelector('dialog[open]') && (!ab?.height || ab.bottom > innerHeight - 64 || !a.contains(on))) out.push('phone: the main action of Today is not in the first view')
   }
   return out
 }
@@ -203,6 +220,8 @@ const emails = { owner: 'owner@gullylabs.xyz', amb: people.find((p) => p.role ==
 let shots = 0
 const open = async (path) => {
   await page.goto(BASE + path, { waitUntil: 'load', timeout: 45_000 })
+  // the pointer rests on the page, not at 0,0 over the icon rail (which opens under it and covers the page)
+  await page.mouse.move(page.viewportSize().width - 4, 300)
   await page.waitForSelector('main h1', { timeout: 20_000 })
   await page.waitForFunction(() => !document.querySelector('.skel'), null, { timeout: 20_000 })
   // charts draw a frame after the page: give them up to 5 s (a chart still empty then is reported)
