@@ -63,6 +63,7 @@ async function open(path_, width, theme = 'dark') {
   await ctx.addInitScript((t) => localStorage.setItem('gl-theme', t), theme)
   const page = await ctx.newPage()
   await page.goto(base + path_, { waitUntil: 'load' })
+  await page.mouse.move(700, 450) // a pointer at rest over the left edge opens the icon rail
   await page.locator('h1').first().waitFor({ timeout: 20_000 })
   await page.waitForTimeout(900)
   if (shotDir) await page.screenshot({ path: path.join(shotDir, `${path_.replace(/\W+/g, '-').slice(1)}-${width}-${theme}.png`) })

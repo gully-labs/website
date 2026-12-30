@@ -54,7 +54,7 @@ export function PwaCards({ kind, lift = false, docked = false }: { kind: 'site' 
   const away = docked && atFooter
   const place = docked
     ? `absolute right-0 bottom-[calc(100%+8px)] w-[min(300px,calc(100vw-32px))] print:hidden ${away ? 'pointer-events-none invisible' : 'pointer-events-auto'}`
-    : `pointer-events-auto fixed right-5 z-40 w-[min(300px,calc(100vw-32px))] max-[600px]:right-4 print:hidden ${lift ? 'bottom-[calc(132px+env(safe-area-inset-bottom))]' : 'bottom-[76px]'}`
+    : `pointer-events-auto fixed right-5 z-40 w-[min(300px,calc(100vw-32px))] max-[600px]:right-4 print:hidden ${lift ? 'bottom-[calc(148px+env(safe-area-inset-bottom))]' : 'bottom-[76px]'}`
   const card = 'flex items-center gap-2 rounded-full border border-gold-line bg-surface-deep py-1 pr-1 pl-4 shadow-[0_10px_28px_rgba(0,0,0,.45)] animate-[gl-fade_.3s_ease_both]'
   const btn = 'inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gold px-4 text-[13px] font-semibold text-[#06050d] transition-colors hover:bg-gold-hover'
   const close = 'inline-flex size-11 shrink-0 items-center justify-center rounded-full text-faint transition-colors hover:text-ink'
