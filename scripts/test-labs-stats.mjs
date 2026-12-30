@@ -105,6 +105,13 @@ test('Fees received reconcile: the indexer mismatch, or more in the Safe than th
   const live = fx('fees')
   const mis = structuredClone(live); mis.reconcile.routerhouse = { ...mis.reconcile.routerhouse, ok: false, status: 'mismatch' }
   assert.equal(F(shapeDoc(raw({ fees: mis }), NOW), 'routerhouse', 'fees30d').state, 'held')
+  // "catching up" = still being read: Soon and no figure, and no release issue. Any other failed status stays held back.
+  const as = (status) => { const x = structuredClone(live); x.reconcile.routerhouse = { ok: false, status }; return shapeDoc(raw({ fees: x }), NOW) }
+  const late = as('catching up'), lf = F(late, 'routerhouse', 'fees30d')
+  assert.deepEqual([lf.state, lf.value], ['soon', null]); assert.match(lf.check, /catching up/); assert.doesNotMatch(lf.check, /does not reconcile/)
+  assert.ok(!late.totals.find((x) => x.label === 'Fees').covers.includes('routerhouse'))
+  assert.equal(F(late, 'gullycore', 'fees30d').state, 'ok', 'the other product keeps its figure')
+  for (const s of ['mismatch', 'not read', undefined]) assert.deepEqual([F(as(s), 'routerhouse', 'fees30d').state, F(as(s), 'routerhouse', 'fees30d').value], ['held', null], String(s))
   const earned = { ...fx('rh-fees'), complete: true, catchingUp: [], totalUsd: 1.25 }
   const ok = F(shapeDoc(raw({ rhFees: earned }), NOW), 'routerhouse', 'fees30d')
   assert.equal(ok.state, 'ok'); assert.equal(ok.earnedUsd, 1.25)
@@ -194,6 +201,16 @@ test('release gate: a figure that does not reconcile fails the hub release', asy
   assert.deepEqual(heldFigures(shapeDoc(raw({ cairn: { ...fx('cairn'), block: null } }), NOW)).map((x) => `${x.product}.${x.key}`).includes('cairn.feeds'), true)
   const live = fx('rh-fees')
   assert.equal(F(shapeDoc(raw({ fees: { ...fx('fees'), complete: false, catchingUp: ['Base'] } }), NOW), 'routerhouse', 'fees30d').state, 'soon', 'a fee read still catching up is not published yet')
+  // The fee-inflow answer of 2026-12-30: "catching up" passes the feed contract and the gate as Soon; a mismatch still fails the gate.
+  const { feedContract } = await import('../server/labs-contract.mjs')
+  const answer = (rc) => { const x = structuredClone(fx('fees')); x.reconcile.routerhouse = { ...x.reconcile.routerhouse, ok: false, ...rc }; return raw({ fees: x, rhFees: live }) }
+  const fails = (r) => heldFigures(shapeDoc(r, NOW)).some((x) => x.product === 'routerhouse' && x.key === 'fees30d')
+  const late = answer({ status: 'catching up', feedComplete: false, alerts: [] })
+  assert.deepEqual(feedContract(late, NOW), []); assert.equal(fails(late), false)
+  const gone = answer({ status: 'catching up', alerts: [] }); gone.fees.products = gone.fees.products.filter((x) => x.product !== 'routerhouse')
+  assert.equal(fails(gone), true, 'a product whose Safe is no longer watched is not "Soon"')
+  assert.equal(fails(answer({ status: 'mismatch', alerts: ['Base: more arrived than was paid'] })), true)
+  assert.equal(fails(answer({ status: 'catching up', alerts: ['Base: more arrived than was paid'] })), true, 'an alert is never passed over')
 })
 
 test('soon products carry no figures', () => {
