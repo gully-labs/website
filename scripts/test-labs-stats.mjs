@@ -5,6 +5,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { collect, shapeDoc, labsWatchdogHealth, labsWatchdogTick, SOURCES, decodeSymbol, withRanges, rhHourly, derivedEvents, zaydenApiPrice, usdPrice } from '../server/labs-stats.mjs'
+import { statTiles } from '../server/stat-tiles.mjs'
 import { historyStore, range } from '../server/labs-history.mjs'
 
 const dir = new URL('./fixtures/labs-stats/', import.meta.url)
@@ -46,6 +47,7 @@ test('RouterHouse: every swap is counted, the figures carry the sentence, and th
   assert.equal(F(d, 'routerhouse', 'swaps24h').note, 'Includes our own test swaps.'); assert.equal(F(d, 'routerhouse', 'fees30d').note, undefined)
   for (const t of d.totals.filter((t) => t.covers.includes('routerhouse') && t.label === 'Volume')) assert.equal(t.note, 'Includes our own test swaps.', `${t.label} ${t.window}`)
   assert.equal(d.totals.find((t) => t.label === 'Fees').note, undefined)
+  const tiles = statTiles(d); for (const w of ['24h', '7d', '30d']) assert.equal(tiles.volume[w].note, 'Includes our own test swaps.', `tile ${w}`)
   assert.match(SOURCES.rhFills(), /wallets=all/); assert.equal(SOURCES.rhVolume, undefined)
 })
 
