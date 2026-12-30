@@ -1097,3 +1097,5 @@ button.gls-press { text-align: left; cursor: pointer; }
 .pp > .pv > .pe { grid-column: 1; grid-row: 2; }
 .pp > .pv > .ph { grid-column: 1; grid-row: 3; }
 @media (max-width: 1080px) { .pp > .pv > :is(.side, .pc, .pe, .ph) { grid-column: 1; grid-row: auto; } }
+/* The theme buttons take the same height on the shut rail (one button) as on the open one (three): fitSide() measures it shut */
+.gls-side-foot .gls-tgl { min-height: 52px; align-items: center; }
