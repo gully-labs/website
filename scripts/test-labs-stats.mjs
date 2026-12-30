@@ -201,6 +201,14 @@ test('release gate: a figure that does not reconcile fails the hub release', asy
   assert.deepEqual(heldFigures(shapeDoc(raw({ cairn: { ...fx('cairn'), block: null } }), NOW)).map((x) => `${x.product}.${x.key}`).includes('cairn.feeds'), true)
   const live = fx('rh-fees')
   assert.equal(F(shapeDoc(raw({ fees: { ...fx('fees'), complete: false, catchingUp: ['Base'] } }), NOW), 'routerhouse', 'fees30d').state, 'soon', 'a fee read still catching up is not published yet')
+  // The fee-inflow answer of 2026-12-30: "catching up" passes the feed contract and the gate as Soon; a mismatch still fails the gate.
+  const { feedContract } = await import('../server/labs-contract.mjs')
+  const answer = (rc) => { const x = structuredClone(fx('fees')); x.reconcile.routerhouse = { ...x.reconcile.routerhouse, ok: false, ...rc }; return raw({ fees: x, rhFees: live }) }
+  const fails = (r) => heldFigures(shapeDoc(r, NOW)).some((x) => x.product === 'routerhouse' && x.key === 'fees30d')
+  const late = answer({ status: 'catching up', feedComplete: false, alerts: [] })
+  assert.deepEqual(feedContract(late, NOW), []); assert.equal(fails(late), false)
+  assert.equal(fails(answer({ status: 'mismatch', alerts: ['Base: more arrived than was paid'] })), true)
+  assert.equal(fails(answer({ status: 'catching up', alerts: ['Base: more arrived than was paid'] })), true, 'an alert is never passed over')
 })
 
 test('soon products carry no figures', () => {
