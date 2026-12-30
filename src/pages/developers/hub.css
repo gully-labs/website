@@ -95,3 +95,7 @@ html.gl-hub [data-pill] { font-family: var(--font); font-size: var(--f12); font-
 /* Figures in the app take the V3 figure: Inter, heavy, tight. */
 html.gl-hub[data-theme] .gl-live { --gl-font-num: 800 var(--f30)/1.1 var(--font); }
 html.gl-hub gl-stat.gl-sm { --gl-font-num: 700 var(--f22)/1.2 var(--font); }
+/* The line under the big figure keeps clear of it (the kit's 4 px lets the figure's box reach the line). */
+.hub-lead .gls-ll { margin-top: var(--s4); }
+/* 44 px to touch, also for a short word and the badge. */
+.hub-legal a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
