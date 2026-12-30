@@ -102,6 +102,7 @@ button.tchip:hover, button.tchip:focus-visible { border-color: var(--accent); }
 .head-block.hv-lead h1 { display: block; font-size: var(--f30); line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
 .head-block.hv-lead p { margin-top: var(--s2); font-size: var(--f15); line-height: 1.5; max-width: 44ch; }
 .hv-owl { display: none; }
+.v2 .contact .owl-plate img { display: block; width: 60%; height: auto; margin: 0 auto; }
 .hv-now { display: flex; flex-direction: column; min-height: 320px; border-color: transparent; }
 .hv-now .pane-b { flex: 1; display: flex; flex-direction: column; }
 .hv-now h2 { display: flex; align-items: center; gap: var(--s2); }
