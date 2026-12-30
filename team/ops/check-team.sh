@@ -32,6 +32,17 @@ if [ "$MODE" = run ]; then
 fi
 
 # ---- the detached driver ----
+# The whole check takes ONE place in the box's job queue (a place per step would send it to the back eight times).
+# Exit 75 from the queue = a release holds the box: wait and ask again.
+if [ -x /srv/tmp/agent-slot.sh ] && [ -z "${CHECK_IN_SLOT:-}" ]; then
+  export CHECK_IN_SLOT=1
+  while :; do
+    rc=0; /srv/tmp/agent-slot.sh bash "$RUN/check-team.sh" --driver "$RUN" --src "$SRC" --sha "$SHA" || rc=$?
+    [ -s "$RUN/rc" ] && exit "$(cat "$RUN/rc")"
+    [ "$rc" = 75 ] || { echo "$rc" > "$RUN/rc"; exit "$rc"; }
+    sleep 60
+  done
+fi
 TAG=$SHA; LOCKED=0
 finish() { if [ "$LOCKED" = 1 ]; then docker rm -f "$UICAND" "$JCAND" >/dev/null 2>&1 || true; docker image rm "$REPO:$TAG" >/dev/null 2>&1 || true; fi; echo "$1" > "$RUN/rc.tmp" && mv -f "$RUN/rc.tmp" "$RUN/rc"; say "EXIT $1"; exit "$1"; }
 trap 'finish 1' ERR
@@ -43,7 +54,7 @@ LOCKED=1
 healthy() { for _ in $(seq 1 30); do docker exec "$1" wget -qO- -T 3 http://127.0.0.1:8080/healthz >/dev/null 2>&1 && return 0; sleep 2; done; return 1; }
 
 say "build $REPO:$TAG"
-SLOT=""; [ -x /srv/tmp/agent-slot.sh ] && SLOT="/srv/tmp/agent-slot.sh"
+SLOT=""
 $SLOT timeout -k 30 900 docker build --cpu-quota 100000 --memory 1g -f "$SRC/team/Dockerfile" -t "$REPO:$TAG" "$SRC" > "$RUN/build.log" 2>&1 || { tail -20 "$RUN/build.log"; finish 1; }
 
 say "tests inside the image"
