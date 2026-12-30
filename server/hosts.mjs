@@ -357,12 +357,27 @@ export const TESTNET_PRODUCT_URLS = {
 /* Products that are retired in the Gully registry and folded into another one: their old page here opens the new home. */
 export const RETIRED_PRODUCT_URLS = { holders: ZAYDEN_HOLDERS_HOME }
 
+/* Products that were renamed: their page here still carried the old name in its address and told the product's story a second
+   time. It opens the product's own site instead (owner 2026-12-20: no old names or addresses shown anywhere). The addresses are
+   the registry's (scripts/test-renamed-pages.mjs compares them). */
+export const RENAMED_PRODUCT_URLS = {
+  'gully-id': 'https://oriden.xyz/',
+  pay: `${GULLYPAY_URL}/`,
+  rpc: `${RPC_URL}/`,
+  ai: `${ZAYDEN_URL}/`,
+  safe: 'https://safe.morionhq.xyz/',
+  studio: `${STUDIO_URL}/`,
+}
+
 /** The new home of a moved main-site page (gullylabs.xyz), or null when the path still belongs to Gully Labs. */
 export function movedPageUrl(pathname) {
   const p = String(pathname ?? '').replace(/(.)\/+$/, '$1')
   const tn = /^\/(?:preview\/)?products\/([a-z0-9-]+)$/.exec(p)
   if (tn && Object.hasOwn(TESTNET_PRODUCT_URLS, tn[1])) return TESTNET_PRODUCT_URLS[tn[1]]
   if (tn && Object.hasOwn(RETIRED_PRODUCT_URLS, tn[1])) return RETIRED_PRODUCT_URLS[tn[1]]
+  if (tn && Object.hasOwn(RENAMED_PRODUCT_URLS, tn[1])) return RENAMED_PRODUCT_URLS[tn[1]]
+  // The statement that the sign-in site is ours (Safe Browsing review, 2026-10-31) stays on this domain, under the product's name.
+  if (p === '/gully-id') return 'https://gullylabs.xyz/oriden'
   // The DeepCore partnership ended on 2026-10-29: its old pages open Gully Core, Gully Chain's own launchpad and DEX core.
   if (p === '/products/deepcore' || p === '/projects/deepcore') return 'https://gullylabs.xyz/products/gully-core'
   // The product list moved to /projects (owner, 2026-11-20); each product keeps its own page at /products/<slug>.

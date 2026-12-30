@@ -48,7 +48,7 @@ test('every package is the registry\'s: on npm = its version and an npm link; no
 
 test('stores: no badge and no store link; every app card is Coming soon', () => {
   const apps = cards.filter((c) => /data-platform="(ios|android|chrome|edge|firefox|safari|macos|windows|linux|vscode)"/.test(c))
-  assert.ok(!/gdl-badge|badges\/|<img/.test(main), 'a store badge')
+  assert.ok(!/gdl-badge|badges\/|<img/.test(cards.join('')), 'a store badge')
   assert.ok(!/apps\.apple\.com|play\.google\.com|chromewebstore\.google\.com|addons\.mozilla\.org|microsoftedge\.microsoft\.com|marketplace\.visualstudio\.com/.test(html), 'a store link')
   assert.ok(apps.length >= 1, 'the registry lists apps that wait on a store')
   for (const c of apps) { assert.match(c, /data-state="soon"/); assert.match(c, /Not available yet/); assert.ok(!/gdl-btn/.test(c)) }
@@ -74,7 +74,7 @@ test('agent skills, MCP servers and bots are the registry\'s, with their state',
 
 test('no hand list: the old manifest is gone and a new registry package shows without another edit', async () => {
   assert.ok(!fs.existsSync(new URL('../server/data/gully-downloads.json', import.meta.url)), 'server/data/gully-downloads.json is the old hand list')
-  const src = fs.readFileSync(new URL('../server/downloads.mjs', import.meta.url), 'utf8') + fs.readFileSync(new URL('../server/extra-pages.mjs', import.meta.url), 'utf8').split('export function renderExplain')[0]
+  const src = fs.readFileSync(new URL('../server/downloads.mjs', import.meta.url), 'utf8') + fs.readFileSync(new URL('../server/extra-pages.mjs', import.meta.url), 'utf8').split('export function renderExplain')[0] + fs.readFileSync(new URL('../server/pages-v3.mjs', import.meta.url), 'utf8').split('/downloads ---')[1].split('/ai-tools ---')[0]
   for (const p of open.filter((x) => x.packages)) {
     for (const k of p.packages) assert.ok(!src.includes(k.name), `${k.name} is typed into the page code`)
     if (p.id !== 'gully-labs') assert.ok(!new RegExp(`['"\`>]${p.name}['"\`<]`).test(src), `${p.name} is typed into the page code`)

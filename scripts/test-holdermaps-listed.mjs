@@ -36,11 +36,11 @@ test('no product list, menu, map or status row names HolderMaps or links holderm
 })
 
 test('/projects: no HolderMaps tile, no node on the map, no mark', async () => {
-  const { renderProjects, GROUPS } = await import('../server/landing.mjs')
-  const html = await renderProjects('<title>Projects</title>', { hub: null, products: null, live: null, stats: null }, { preview: true })
+  const { renderProjects } = await import('../server/landing.mjs')
+  const html = await renderProjects('<title>Projects</title>', { doc: null, hub: null })
   assert.ok(!/HolderMaps/.test(html), 'the page says HolderMaps')
   assert.ok(!/data-(p|mk)="holdermaps"|icons\/holdermaps\.png/.test(html), 'a HolderMaps tile, node or mark')
-  assert.ok(!GROUPS.some((g) => g.keys.includes('holdermaps')))
+  assert.ok(html.includes('data-p="routerhouse"'), 'the products are drawn')
   assert.ok(html.includes(ZAYDEN_MAP), 'the Holder Map link goes to Zayden')
   // the generated page data (what crawlers read) carries no HolderMaps product either
   const L = JSON.parse(read('server/data/page-content.json')).landing
@@ -61,6 +61,6 @@ test('the hub (app) has no HolderMaps product, edge or handoff tab; the Holder M
 test('the $9 Deep check is not sold from a list', async () => {
   for (const f of LISTS.filter((x) => !x.endsWith('.json'))) assert.ok(!/Deep check: \$9|deep checks?\b/i.test(code(f).replace(/HOLDER_DEEP|priceCards[\s\S]*?\n\]/g, '')), `${f} offers the Deep check`)
   const { renderProjects } = await import('../server/landing.mjs')
-  const html = await renderProjects('<title>Projects</title>', { hub: null, products: null, live: null, stats: null }, { preview: true })
+  const html = await renderProjects('<title>Projects</title>', { doc: null, hub: null })
   assert.ok(!/Deep check/i.test(html), '/projects offers the Deep check')
 })

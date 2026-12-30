@@ -60,7 +60,7 @@ test('off: the registry, the names and the sentences are exactly today\'s', asyn
   assert.equal(B.payTextFor(false, s), s)
   // The pages that read the name.
   const N = await import('../src/content/nav.ts')
-  assert.ok(N.FOOTER_COLUMNS.find((c) => c.id === 'products').links.some((l) => l.label === 'Gully Pay' && l.to === '/products/pay'))
+  assert.ok(N.FOOTER_COLUMNS.find((c) => c.id === 'products').links.some((l) => l.label === 'Gully Pay' && l.href === 'https://tendrahq.xyz'))
   const C = await import('../src/terminal/catalog.ts')
   const cp = C.PRODUCTS.find((p) => p.slug === 'pay')
   assert.equal(cp.name, 'Gully Pay')

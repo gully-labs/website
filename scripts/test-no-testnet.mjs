@@ -116,7 +116,7 @@ const head = (p) => headTags(pageMeta(HOST, p))
 
 const pages = [] // [host, path, html]
 pages.push([HOST, '/', await L.renderLanding(head('/'), data)])
-pages.push([HOST, '/projects', await L.renderProjects(head('/projects'), data)])
+pages.push([HOST, '/projects', await L.renderProjects(head('/projects'), { doc: null, hub: data.hub })])
 pages.push([HOST, '/downloads', X.renderDownloads(head('/downloads'))])
 pages.push([HOST, '/explain', X.renderExplain(head('/explain'))])
 pages.push([HOST, '/ai-tools', X.renderAiTools(head('/ai-tools'))])
@@ -171,16 +171,10 @@ test('a test-network product is one labelled link to its own site: no page, no f
   }
   for (const p of C.PUBLIC_PRODUCTS) assert.equal(H.movedPageUrl(`/products/${p.slug}`), null, p.slug)
   assert.equal(H.movedPageUrl('/projects/gullychain'), 'https://morionhq.xyz/')
-  // every Testnet tile links to a testnet host and carries its stage word only, also after the page script redraws
-  const tiles = [...projects.matchAll(/<a class="tile" data-p="([^"]+)" data-state="[^"]*" href="([^"]+)"[^>]*>[\s\S]*?<span class="st" data-fb="([^"]*)" data-u>([^<]*)<\/span>/g)]
-  const testnet = tiles.filter((t) => /Testnet$/.test(t[3]))
-  assert.deepEqual(testnet.map((t) => t[1]).sort(), [], 'no test-network tile since Gully Chain retired (2026-12-17)')
-  for (const [, key, href, , shown] of testnet) {
-    assert.ok(TESTNET_LINK_HOST.test(hostOf(href)), `${key} links to its own site: ${href}`)
-    assert.match(shown, /^(?:Gully Chain · )?Testnet$/, `${key} shows no figure`)
-    const card = G.cards(data)[key]
-    assert.equal(card.value, '', `${key}: the page script has no figure to draw either`)
-  }
+  // no row of /projects is a test network's (Gully Chain retired 2026-12-17)
+  const rows = [...projects.matchAll(/class="pr" data-p="([^"]+)" href="([^"]+)"/g)]
+  assert.ok(rows.length >= 14, `${rows.length} products`)
+  for (const [, id, href] of rows) assert.ok(!TESTNET_LINK_HOST.test(hostOf(href)) || /morionhq\.xyz$/.test(hostOf(href)), `${id}: ${href}`)
   // the map: a Testnet node has a stage word and no metric; Gully Core says how many mainnets
   const nodes = G.mapNodes({ ...data, stages: Object.fromEntries(L.TILES.map((p) => [p.key, p.label])), facts: { core: '5 mainnets' } })
   for (const k of ['chain', 'kre8']) { assert.doesNotMatch(nodes[k].tag, /testnet/i); assert.equal(nodes[k].metric, '') }
@@ -189,14 +183,14 @@ test('a test-network product is one labelled link to its own site: no page, no f
   for (const html of [home, projects]) {
     assert.ok(!/4,501,777|4501777/.test(html), 'no block height, in the page or its data')
     assert.ok(!/\$17\.5K|17462/.test(html), 'no test-network value')
-    assert.ok(!/"activity"|"feed"|"head":|"chain":\{|"quests":\{/.test(html.slice(html.indexOf('id="boot"'))), 'the page data carries no test-network activity')
+    assert.ok(!/"activity"|"feed"|"head":|"chain":\{|"quests":\{/.test(html.slice(html.search(/id="(page-)?boot"/))), 'the page data carries no test-network activity')
     assert.ok(!html.includes('projects-live.js') && !html.includes('gl-live'), 'no test-network chart')
   }
   // the chain picker and "Where it runs" list mainnets only
   const chains = [...projects.matchAll(/data-chain="([^"]+)"/g)].map((m) => m[1])
   assert.ok(chains.length >= 5 && chains.every((k) => !/testnet/.test(k)), chains.join(','))
   assert.ok(L.mainnets().every((c) => c.kind === 'mainnet'))
-  assert.match(projects, /<b>Where it runs<\/b> · live on \d+ mainnets/)
+  assert.match(projects, /<h3>Where it runs<\/h3>[\s\S]{0,400}\d+ chains live/)
 })
 
 // 2026-12-23: the explainer is live on askzayden.xyz (mainnet chains only); this page opens it and still has no form,

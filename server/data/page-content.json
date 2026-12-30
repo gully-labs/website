@@ -636,7 +636,7 @@
     "Ask Zayden"
    ],
    [
-    "/gully-id",
+    "/oriden",
     "Oriden sign-in"
    ],
    [
@@ -689,15 +689,15 @@
       "Gully Core"
      ],
      [
-      "/products/gully-id",
+      "https://oriden.xyz",
       "Oriden"
      ],
      [
-      "/products/pay",
+      "https://tendrahq.xyz",
       "Gully Pay"
      ],
      [
-      "/products/rpc",
+      "https://railhaus.xyz",
       "Railhaus"
      ],
      [
@@ -709,15 +709,15 @@
       "Gully Security"
      ],
      [
-      "/products/ai",
+      "https://askzayden.xyz",
       "Zayden"
      ],
      [
-      "/products/safe",
+      "https://safe.morionhq.xyz",
       "Morion Safe"
      ],
      [
-      "/products/studio",
+      "https://icekut.xyz",
       "ICEKUT"
      ],
      [
@@ -835,7 +835,7 @@
    "Ecosystem: projects and integrations · Gully Labs",
    "Every Gully Labs project with its own live numbers, the third-party services the code integrates with, and the launchpads on the Zayden holder map."
   ],
-  "/gully-id": [
+  "/oriden": [
    "Oriden: the Gully Labs sign-in service · Gully Labs",
    "Oriden (oriden.xyz) is the sign-in and wallet service built and run by Gully Labs: one passkey for every Gully app, never a seed phrase or a key."
   ],
@@ -843,33 +843,9 @@
    "About · Gully Labs",
    "Gully Labs is a blockchain development company that designs, builds and releases Web3 products under its own name, and builds for other teams too."
   ],
-  "/products/gully-id": [
-   "Oriden · Gully Labs",
-   "Passwordless sign-in for any app: passkeys, wallets and email over OpenID Connect, with per-app consent. Live charts on this page."
-  ],
-  "/products/safe": [
-   "Morion Safe · Gully Labs",
-   "Team and treasury multisigs on Anubis Network, Robinhood Chain and Kinetiq Elysium, on the Safe 1.4.1 contracts, run by Gully Labs. Live charts on this page."
-  ],
-  "/products/pay": [
-   "Gully Pay · Gully Labs",
-   "x402 payments, hosted checkout and a merchant OS, settled on chain to your own wallet. Live charts, features, pricing and FAQ on this page."
-  ],
-  "/products/rpc": [
-   "Railhaus · Gully Labs",
-   "One key for every network: the node control plane and RPC gateway behind every chain we run. Live charts, features, pricing and FAQ on this page."
-  ],
   "/products/security": [
    "Gully Security · Gully Labs",
    "AI security scans, contract monitors and the Gully Score for any contract. Live charts, features, pricing and FAQ on this page."
-  ],
-  "/products/ai": [
-   "Zayden · Gully Labs",
-   "Explains anything on chain in plain words before you sign, with sources. The paid API is not open yet. Live charts on this page."
-  ],
-  "/products/studio": [
-   "ICEKUT · Gully Labs",
-   "Film, music and games from one studio. Coming soon: the first title is in development, with no date yet. Live charts on this page."
   ],
   "/products/ipfs": [
    "Gully IPFS · Gully Labs",
@@ -1891,261 +1867,6 @@
   "disclaimer": "Information only, not investment advice. Gaps can close or widen before a trade lands, and pools carry fees and slippage. Stock tokens are issued by third parties who can pause, block or change them, and may not be available where you live."
  },
  "product": {
-  "gully-id": {
-   "name": "Oriden",
-   "line": "Passwordless sign-in for any app: passkeys, wallets and email over OpenID Connect, with per-app consent.",
-   "url": "https://oriden.xyz",
-   "urlLabel": "oriden.xyz",
-   "cta": null,
-   "cta2": null,
-   "docs": "https://oriden.xyz/developers",
-   "group": "labs",
-   "hub": [
-    "gully-id"
-   ],
-   "og": "/brand/web/og/gully-labs.jpg",
-   "category": "SecurityApplication",
-   "features": [
-    {
-     "t": "Passkeys, wallets and email",
-     "d": "Sign in with a passkey, a wallet (SIWE) or an email code. No passwords."
-    },
-    {
-     "t": "Standard OpenID Connect",
-     "d": "Any app or website adds it like any OIDC provider, or with the Sign in with Oriden SDK."
-    },
-    {
-     "t": "Per-app consent",
-     "d": "People choose what each app receives; recovery is slow and visible."
-    },
-    {
-     "t": "Developer console",
-     "d": "Register apps, set redirect URIs and see sign-ins at oriden.xyz/developers/console."
-    }
-   ],
-   "how": [
-    [
-     "Register your app",
-     "Create it in the developer console and copy the client ID."
-    ],
-    [
-     "Add the button",
-     "Use the SDK, or any OpenID Connect library with the issuer named in the docs."
-    ],
-    [
-     "Read the claims",
-     "Get the person’s ID and only what they agreed to share."
-    ]
-   ],
-   "price": "Plans and fees are published on oriden.xyz, in USD.",
-   "faq": [
-    [
-     "Is it free?",
-     "Free up to 1,000 monthly active users; larger plans are billed through Gully Pay."
-    ],
-    [
-     "Which Gully products use it?",
-     "kre8, Swoop Ads, Gully Pay and the Gully Labs app sign in with it today, and every other Gully product is moving to it."
-    ],
-    [
-     "Google and X sign-in?",
-     "Coming soon."
-    ],
-    [
-     "Does Oriden work on Morion?",
-     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
-    ]
-   ]
-  },
-  "safe": {
-   "name": "Morion Safe",
-   "line": "Team and treasury multisigs on Anubis Network, Robinhood Chain and Kinetiq Elysium, on the Safe 1.4.1 contracts, run by Gully Labs.",
-   "url": "https://safe.morionhq.xyz",
-   "urlLabel": "safe.morionhq.xyz",
-   "cta": null,
-   "cta2": null,
-   "docs": "https://safe.morionhq.xyz",
-   "group": "chain",
-   "hub": [
-    "safe"
-   ],
-   "og": "/brand/web/og/gully-chain.png",
-   "category": "FinanceApplication",
-   "features": [
-    {
-     "t": "M-of-N signing",
-     "d": "Any number of owners and a threshold you choose."
-    },
-    {
-     "t": "Team treasuries",
-     "d": "Hold launch proceeds and protocol fees under shared control."
-    },
-    {
-     "t": "Where it runs",
-     "d": "Anubis Network, Robinhood Chain and Kinetiq Elysium: Gully runs its own Safe transaction service for each, with a chain switcher in the app."
-    },
-    {
-     "t": "Oriden as a signer",
-     "d": "An Oriden passkey wallet can sign as one of the owners."
-    }
-   ],
-   "how": [
-    [
-     "Create a multisig",
-     "Pick the chain, add owners and set the threshold."
-    ],
-    [
-     "Fund it",
-     "Send ETH or tokens to the Safe address."
-    ],
-    [
-     "Propose and sign",
-     "Owners sign until the threshold is met, then it executes."
-    ]
-   ],
-   "price": "Free to use. You pay only the chain’s gas.",
-   "faq": [
-    [
-     "Is Morion Safe live?",
-     "Yes, on Anubis Network, Robinhood Chain and Kinetiq Elysium. This page shows its real state, checked every minute at safe.morionhq.xyz."
-    ],
-    [
-     "Which contracts does it use?",
-     "Safe 1.4.1, with verified source on every chain it serves. Gully Labs runs the app and the services; Safe does not."
-    ],
-    [
-     "Does Morion Safe work on Morion?",
-     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
-    ]
-   ]
-  },
-  "pay": {
-   "name": "Gully Pay",
-   "line": "x402 payments, hosted checkout and a merchant OS, settled on chain to your own wallet.",
-   "url": "https://tendrahq.xyz",
-   "urlLabel": "tendrahq.xyz",
-   "cta": null,
-   "cta2": null,
-   "docs": "https://tendrahq.xyz/docs",
-   "group": "labs",
-   "hub": [
-    "pay",
-    "x402"
-   ],
-   "og": "/brand/web/og/gully-pay.jpg",
-   "category": "FinanceApplication",
-   "features": [
-    {
-     "t": "x402 facilitator",
-     "d": "Pay-per-request for APIs and agents on several networks."
-    },
-    {
-     "t": "Hosted checkout",
-     "d": "Pay links and invoices; payments go straight to the merchant wallet."
-    },
-    {
-     "t": "Merchant OS",
-     "d": "Stores, webhooks per step (paid, confirmed, settled) and receipts."
-    },
-    {
-     "t": "Gateway for every Gully product",
-     "d": "Every Gully product bills through Gully Pay."
-    },
-    {
-     "t": "Paid in stablecoins",
-     "d": "Checkout and x402 settle in USDC on the chains your buyers already use."
-    }
-   ],
-   "how": [
-    [
-     "Open a store",
-     "Sign up and name your store; payouts go to your own wallet."
-    ],
-    [
-     "Share a link or add x402",
-     "A pay link per order, or x402 in front of an API."
-    ],
-    [
-     "Get the webhook",
-     "One signed webhook per step, with receipts."
-    ]
-   ],
-   "price": "Plans and fees are published on tendrahq.xyz, in USD.",
-   "faq": [
-    [
-     "How many payments has Gully Pay processed?",
-     "None yet. Sign-up is open; this page shows the live networks and uptime instead of volume."
-    ],
-    [
-     "Is it custodial?",
-     "No. Funds settle to the merchant wallet."
-    ],
-    [
-     "Does Gully Pay work on Morion?",
-     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
-    ]
-   ]
-  },
-  "rpc": {
-   "name": "Railhaus",
-   "line": "One key for every network: the node control plane and RPC gateway behind every chain we run.",
-   "url": "https://railhaus.xyz",
-   "urlLabel": "railhaus.xyz",
-   "cta": null,
-   "cta2": null,
-   "docs": "https://railhaus.xyz/docs/",
-   "group": "labs",
-   "hub": [
-    "rpc-site",
-    "rpc-app",
-    "rpc-gateway"
-   ],
-   "og": "/brand/web/og/gully-rpc.jpg",
-   "category": "DeveloperApplication",
-   "features": [
-    {
-     "t": "One URL shape",
-     "d": "rpc.railhaus.xyz/<project>/evm/<chainId> for every network we serve."
-    },
-    {
-     "t": "Every chain we run",
-     "d": "Every chain Gully Labs runs is served through Railhaus, with the same key."
-    },
-    {
-     "t": "Usage per project",
-     "d": "Requests, errors and latency per key, in the portal."
-    },
-    {
-     "t": "Billed through Gully Pay",
-     "d": "Plans paid on chain; no cards on file."
-    }
-   ],
-   "how": [
-    [
-     "Get a key",
-     "Create a project in the Railhaus app."
-    ],
-    [
-     "Swap the URL",
-     "Use your project URL in viem, ethers or wagmi."
-    ],
-    [
-     "Watch usage",
-     "Requests, errors and latency per project."
-    ]
-   ],
-   "price": "Plans and fees are published on railhaus.xyz, in USD.",
-   "faq": [
-    [
-     "Which networks are served?",
-     "The live list is on this page, read from the gateway itself."
-    ],
-    [
-     "Does Railhaus work on Morion?",
-     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
-    ]
-   ]
-  },
   "security": {
    "name": "Gully Security",
    "line": "AI security scans, contract monitors and the Gully Score for any contract.",
@@ -2200,115 +1921,6 @@
     ],
     [
      "Does Gully Security work on Morion?",
-     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
-    ]
-   ]
-  },
-  "ai": {
-   "name": "Zayden",
-   "line": "Explains anything on chain in plain words before you sign, with sources. The paid API is not open yet.",
-   "url": "https://askzayden.xyz",
-   "urlLabel": "askzayden.xyz",
-   "cta": null,
-   "cta2": null,
-   "docs": "https://askzayden.xyz/docs/",
-   "group": "labs",
-   "hub": [
-    "gullyai",
-    "ai-api"
-   ],
-   "og": "/brand/web/og/gully-ai.jpg",
-   "category": "DeveloperApplication",
-   "features": [
-    {
-     "t": "Cited answers",
-     "d": "Every answer names its sources and quotes live figures where they matter."
-    },
-    {
-     "t": "Everywhere",
-     "d": "On the site, in the docs, in the app and in Telegram."
-    },
-    {
-     "t": "API (coming)",
-     "d": "The paid API is not open yet."
-    }
-   ],
-   "how": [
-    [
-     "Ask",
-     "Ask about any Gully product, plan or doc."
-    ],
-    [
-     "Check the sources",
-     "Each answer links what it read."
-    ],
-    [
-     "Build on it",
-     "The paid API is not open yet; the docs say when it is."
-    ]
-   ],
-   "price": "Plans and fees are published on askzayden.xyz, in USD.",
-   "faq": [
-    [
-     "Can you add AI to our product?",
-     "Yes. AI integration is one of our services."
-    ],
-    [
-     "Does Zayden work on Morion?",
-     "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
-    ]
-   ]
-  },
-  "studio": {
-   "name": "ICEKUT",
-   "line": "Film, music and games from one studio. Coming soon: the first title is in development, with no date yet.",
-   "url": "https://icekut.xyz",
-   "urlLabel": "icekut.xyz",
-   "cta": null,
-   "cta2": null,
-   "docs": null,
-   "group": "labs",
-   "hub": [
-    "studio"
-   ],
-   "og": "/brand/web/og/gully-labs.jpg",
-   "category": "EntertainmentApplication",
-   "features": [
-    {
-     "t": "Film",
-     "d": "Original shows and films. Coming soon."
-    },
-    {
-     "t": "Music",
-     "d": "Original music. Coming soon."
-    },
-    {
-     "t": "Games",
-     "d": "Original games. Coming soon."
-    }
-   ],
-   "how": [
-    [
-     "One studio",
-     "Film, music and games made in one place."
-    ],
-    [
-     "First title",
-     "In development, no release date yet."
-    ],
-    [
-     "Follow along",
-     "News lands on icekut.xyz first."
-    ]
-   ],
-   "price": "Quoted per project. Tell us what you need below.",
-   "faq": [
-    [
-     "When is the first title out?",
-     "It is in development. There is no release date yet."
-    ],
-    [
-     "Does ICEKUT work on Morion?",
      "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
     ]
    ]
@@ -2486,6 +2098,44 @@
   [
    "Peddles",
    "https://peddles.xyz/"
+  ]
+ ],
+ "productList": [
+  [
+   "Oriden",
+   "https://oriden.xyz"
+  ],
+  [
+   "Morion Safe",
+   "https://safe.morionhq.xyz"
+  ],
+  [
+   "Gully Pay",
+   "https://tendrahq.xyz"
+  ],
+  [
+   "Railhaus",
+   "https://railhaus.xyz"
+  ],
+  [
+   "Gully Security",
+   "/products/security"
+  ],
+  [
+   "Zayden",
+   "https://askzayden.xyz"
+  ],
+  [
+   "ICEKUT",
+   "https://icekut.xyz"
+  ],
+  [
+   "Gully IPFS",
+   "/products/ipfs"
+  ],
+  [
+   "Gully Core",
+   "/products/gully-core"
   ]
  ],
  "services": [
@@ -2855,7 +2505,7 @@
     "icon": "/brand/oriden/oriden-icon-square-light.svg",
     "label": "Live",
     "fact": "Passkeys, wallets, email",
-    "href": "/products/gully-id"
+    "href": "https://oriden.xyz"
    },
    {
     "key": "pay",
@@ -2864,7 +2514,7 @@
     "icon": "/brand/hub/icons/pay.png",
     "label": "Live",
     "fact": "Checkout and x402",
-    "href": "/products/pay"
+    "href": "https://tendrahq.xyz"
    },
    {
     "key": "chain",
@@ -2882,7 +2532,7 @@
     "icon": "/brand/hub/icons/railhaus.svg",
     "label": "Live",
     "fact": "One key, every network",
-    "href": "/products/rpc"
+    "href": "https://railhaus.xyz"
    },
    {
     "key": "security",
@@ -2900,7 +2550,7 @@
     "icon": "/brand/products/icekut-cold-seal-emblem-small-dark.svg",
     "label": "Soon",
     "fact": "Web and phone",
-    "href": "/products/studio"
+    "href": "https://icekut.xyz"
    },
    {
     "key": "ai",
@@ -2909,7 +2559,7 @@
     "icon": "/brand/zayden/icon-192.png",
     "label": "Live",
     "fact": "Zayden assistant",
-    "href": "/products/ai"
+    "href": "https://askzayden.xyz"
    },
    {
     "key": "multisig",
@@ -2918,7 +2568,7 @@
     "icon": "/brand/products/morion-mark-on-dark.svg",
     "label": "Live",
     "fact": "Anubis · Robinhood · Kinetiq Elysium",
-    "href": "/products/safe"
+    "href": "https://safe.morionhq.xyz"
    },
    {
     "key": "core",
@@ -3355,7 +3005,7 @@
     }
    ]
   },
-  "/gully-id": {
+  "/oriden": {
    "h1": "Oriden is our sign-in service",
    "sections": [
     {
@@ -3933,7 +3583,7 @@
      ],
      "links": [
       [
-       "/products/pay",
+       "https://tendrahq.xyz",
        "Our own product that proves it: Gully Pay"
       ]
      ],
@@ -3954,7 +3604,7 @@
      ],
      "links": [
       [
-       "/products/rpc",
+       "https://railhaus.xyz",
        "Our own product that proves it: Railhaus"
       ]
      ],
@@ -3996,7 +3646,7 @@
      ],
      "links": [
       [
-       "/products/ai",
+       "https://askzayden.xyz",
        "Our own product that proves it: Zayden"
       ]
      ],
@@ -5285,19 +4935,19 @@
      "list": [],
      "links": [
       [
-       "/products/gully-id",
+       "https://oriden.xyz",
        "Oriden: Passwordless sign-in for any app: passkeys, wallets and email over OpenID Connect, with per-app consent."
       ],
       [
-       "/products/safe",
+       "https://safe.morionhq.xyz",
        "Morion Safe: Team and treasury multisigs on Anubis Network, Robinhood Chain and Kinetiq Elysium, on the Safe 1.4.1 contracts, run by Gully Labs."
       ],
       [
-       "/products/pay",
+       "https://tendrahq.xyz",
        "Gully Pay: x402 payments, hosted checkout and a merchant OS, settled on chain to your own wallet."
       ],
       [
-       "/products/rpc",
+       "https://railhaus.xyz",
        "Railhaus: One key for every network: the node control plane and RPC gateway behind every chain we run."
       ],
       [
@@ -5305,11 +4955,11 @@
        "Gully Security: AI security scans, contract monitors and the Gully Score for any contract."
       ],
       [
-       "/products/ai",
+       "https://askzayden.xyz",
        "Zayden: Explains anything on chain in plain words before you sign, with sources. The paid API is not open yet."
       ],
       [
-       "/products/studio",
+       "https://icekut.xyz",
        "ICEKUT: Film, music and games from one studio. Coming soon: the first title is in development, with no date yet."
       ],
       [
@@ -5602,463 +5252,6 @@
     }
    ]
   },
-  "/products/gully-id": {
-   "h1": "Oriden",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Built and run by Gully Labs."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://oriden.xyz",
-       "Open oriden.xyz"
-      ],
-      [
-       "https://oriden.xyz/developers",
-       "Oriden docs"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Passkeys, wallets and email: Sign in with a passkey, a wallet (SIWE) or an email code. No passwords.",
-      "Standard OpenID Connect: Any app or website adds it like any OIDC provider, or with the Sign in with Oriden SDK.",
-      "Per-app consent: People choose what each app receives; recovery is slow and visible.",
-      "Developer console: Register apps, set redirect URIs and see sign-ins at oriden.xyz/developers/console."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Register your app: Create it in the developer console and copy the client ID.",
-      "Add the button: Use the SDK, or any OpenID Connect library with the issuer named in the docs.",
-      "Read the claims: Get the person’s ID and only what they agreed to share."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Prices in USD",
-     "level": 2,
-     "p": [
-      "Plans and fees are published on oriden.xyz, in USD."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "Is it free?",
-       "Free up to 1,000 monthly active users; larger plans are billed through Gully Pay."
-      ],
-      [
-       "Which Gully products use it?",
-       "kre8, Swoop Ads, Gully Pay and the Gully Labs app sign in with it today, and every other Gully product is moving to it."
-      ],
-      [
-       "Google and X sign-in?",
-       "Coming soon."
-      ],
-      [
-       "Does Oriden work on Morion?",
-       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/products/gully-core",
-       "Gully Core"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/safe",
-       "Morion Safe"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/products/safe": {
-   "h1": "Morion Safe",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Runs on Anubis Network, Robinhood Chain and Kinetiq Elysium."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://safe.morionhq.xyz",
-       "Open safe.morionhq.xyz"
-      ],
-      [
-       "https://safe.morionhq.xyz",
-       "Morion Safe docs"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "M-of-N signing: Any number of owners and a threshold you choose.",
-      "Team treasuries: Hold launch proceeds and protocol fees under shared control.",
-      "Where it runs: Anubis Network, Robinhood Chain and Kinetiq Elysium: Gully runs its own Safe transaction service for each, with a chain switcher in the app.",
-      "Oriden as a signer: An Oriden passkey wallet can sign as one of the owners."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Create a multisig: Pick the chain, add owners and set the threshold.",
-      "Fund it: Send ETH or tokens to the Safe address.",
-      "Propose and sign: Owners sign until the threshold is met, then it executes."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Prices in USD",
-     "level": 2,
-     "p": [
-      "Free to use. You pay only the chain’s gas."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "Is Morion Safe live?",
-       "Yes, on Anubis Network, Robinhood Chain and Kinetiq Elysium. This page shows its real state, checked every minute at safe.morionhq.xyz."
-      ],
-      [
-       "Which contracts does it use?",
-       "Safe 1.4.1, with verified source on every chain it serves. Gully Labs runs the app and the services; Safe does not."
-      ],
-      [
-       "Does Morion Safe work on Morion?",
-       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/services?service=contracts#contact",
-       "Service: Smart contract development"
-      ],
-      [
-       "/products/gully-id",
-       "Oriden"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/pay",
-       "Gully Pay"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/products/pay": {
-   "h1": "Gully Pay",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Built and run by Gully Labs."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://tendrahq.xyz",
-       "Open tendrahq.xyz"
-      ],
-      [
-       "https://tendrahq.xyz/docs",
-       "Gully Pay docs"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "x402 facilitator: Pay-per-request for APIs and agents on several networks.",
-      "Hosted checkout: Pay links and invoices; payments go straight to the merchant wallet.",
-      "Merchant OS: Stores, webhooks per step (paid, confirmed, settled) and receipts.",
-      "Gateway for every Gully product: Every Gully product bills through Gully Pay.",
-      "Paid in stablecoins: Checkout and x402 settle in USDC on the chains your buyers already use."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Open a store: Sign up and name your store; payouts go to your own wallet.",
-      "Share a link or add x402: A pay link per order, or x402 in front of an API.",
-      "Get the webhook: One signed webhook per step, with receipts."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Prices in USD",
-     "level": 2,
-     "p": [
-      "Plans and fees are published on tendrahq.xyz, in USD."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "How many payments has Gully Pay processed?",
-       "None yet. Sign-up is open; this page shows the live networks and uptime instead of volume."
-      ],
-      [
-       "Is it custodial?",
-       "No. Funds settle to the merchant wallet."
-      ],
-      [
-       "Does Gully Pay work on Morion?",
-       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/services?service=payments#contact",
-       "Service: Payments integration"
-      ],
-      [
-       "/products/safe",
-       "Morion Safe"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/rpc",
-       "Railhaus"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/products/rpc": {
-   "h1": "Railhaus",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Built and run by Gully Labs."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://railhaus.xyz",
-       "Open railhaus.xyz"
-      ],
-      [
-       "https://railhaus.xyz/docs/",
-       "Railhaus docs"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "One URL shape: rpc.railhaus.xyz/<project>/evm/<chainId> for every network we serve.",
-      "Every chain we run: Every chain Gully Labs runs is served through Railhaus, with the same key.",
-      "Usage per project: Requests, errors and latency per key, in the portal.",
-      "Billed through Gully Pay: Plans paid on chain; no cards on file."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Get a key: Create a project in the Railhaus app.",
-      "Swap the URL: Use your project URL in viem, ethers or wagmi.",
-      "Watch usage: Requests, errors and latency per project."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Prices in USD",
-     "level": 2,
-     "p": [
-      "Plans and fees are published on railhaus.xyz, in USD."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "Which networks are served?",
-       "The live list is on this page, read from the gateway itself."
-      ],
-      [
-       "Does Railhaus work on Morion?",
-       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/services?service=infra#contact",
-       "Service: RPC and infrastructure"
-      ],
-      [
-       "/products/pay",
-       "Gully Pay"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/security",
-       "Gully Security"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
   "/products/security": {
    "h1": "Gully Security",
    "crumbs": [
@@ -6144,220 +5337,8 @@
        "Service: Security reviews and monitoring"
       ],
       [
-       "/products/rpc",
-       "Railhaus"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/ai",
-       "Zayden"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/products/ai": {
-   "h1": "Zayden",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Built and run by Gully Labs."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://askzayden.xyz",
-       "Open askzayden.xyz"
-      ],
-      [
-       "https://askzayden.xyz/docs/",
-       "Zayden docs"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Cited answers: Every answer names its sources and quotes live figures where they matter.",
-      "Everywhere: On the site, in the docs, in the app and in Telegram.",
-      "API (coming): The paid API is not open yet."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Ask: Ask about any Gully product, plan or doc.",
-      "Check the sources: Each answer links what it read.",
-      "Build on it: The paid API is not open yet; the docs say when it is."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Prices in USD",
-     "level": 2,
-     "p": [
-      "Plans and fees are published on askzayden.xyz, in USD."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "Can you add AI to our product?",
-       "Yes. AI integration is one of our services."
-      ],
-      [
-       "Does Zayden work on Morion?",
-       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/services?service=ai#contact",
-       "Service: AI integration"
-      ],
-      [
-       "/products/security",
-       "Gully Security"
-      ],
-      [
-       "/products",
-       "All products"
-      ],
-      [
-       "/products/studio",
-       "ICEKUT"
-      ]
-     ],
-     "qa": []
-    }
-   ]
-  },
-  "/products/studio": {
-   "h1": "ICEKUT",
-   "crumbs": [
-    [
-     "/projects",
-     "Projects"
-    ]
-   ],
-   "sections": [
-    {
-     "h": null,
-     "level": 2,
-     "p": [
-      "Built and run by Gully Labs."
-     ],
-     "list": [],
-     "links": [
-      [
-       "https://icekut.xyz",
-       "Open icekut.xyz"
-      ]
-     ],
-     "qa": []
-    },
-    {
-     "h": "What it does",
-     "level": 2,
-     "p": [],
-     "list": [
-      "Film: Original shows and films. Coming soon.",
-      "Music: Original music. Coming soon.",
-      "Games: Original games. Coming soon."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Three steps",
-     "level": 2,
-     "p": [],
-     "list": [
-      "One studio: Film, music and games made in one place.",
-      "First title: In development, no release date yet.",
-      "Follow along: News lands on icekut.xyz first."
-     ],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Prices in USD",
-     "level": 2,
-     "p": [
-      "Quoted per project. Tell us what you need below."
-     ],
-     "list": [],
-     "links": [],
-     "qa": []
-    },
-    {
-     "h": "Questions",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [],
-     "qa": [
-      [
-       "When is the first title out?",
-       "It is in development. There is no release date yet."
-      ],
-      [
-       "Does ICEKUT work on Morion?",
-       "Not yet. Morion mainnet is not open. morionhq.xyz says where it stands."
-      ]
-     ]
-    },
-    {
-     "h": "Go further",
-     "level": 2,
-     "p": [],
-     "list": [],
-     "links": [
-      [
-       "/status",
-       "Status of every Gully service"
-      ],
-      [
-       "/products/ai",
-       "Zayden"
+       "/products/gully-core",
+       "Gully Core"
       ],
       [
        "/products",
@@ -6466,8 +5447,8 @@
        "Service: RPC and infrastructure"
       ],
       [
-       "/products/studio",
-       "ICEKUT"
+       "/products/security",
+       "Gully Security"
       ],
       [
        "/products",
@@ -6594,8 +5575,8 @@
        "All products"
       ],
       [
-       "/products/gully-id",
-       "Oriden"
+       "/products/security",
+       "Gully Security"
       ]
      ],
      "qa": []

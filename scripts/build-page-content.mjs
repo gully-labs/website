@@ -37,7 +37,7 @@ const JSX_PAGES = {
   '/links': 'src/pages/Links.tsx',
   '/score': 'src/pages/score/ScoreIndex.tsx',
   '/ecosystem': 'src/pages/Ecosystem.tsx',
-  '/gully-id': 'src/pages/GullyId.tsx',
+  '/oriden': 'src/pages/GullyId.tsx',
   '/tracker': 'src/pages/Tracker.tsx',
   '/services': 'src/pages/Services.tsx',
   '/legal': 'src/pages/legal/LegalIndex.tsx',
@@ -170,7 +170,7 @@ export async function build() {
     h1: 'Everything else we build and run.',
     sections: [
       sec(null, { p: ['Gully Core, Morion, kre8, payments, identity, RPC, data and games: each runs on its own site, and each is read live.'] }),
-      sec('Products', { level: 3, links: PUB.filter((p) => !['ipfs'].includes(p.slug)).map((p) => [`/products/${p.slug}`, `${p.name}: ${p.line}`]) }),
+      sec('Products', { level: 3, links: C.PRODUCTS.filter((p) => !C.isTestnetOnly(p) && p.slug !== 'ipfs').map((p) => [linkOf(p), `${p.name}: ${p.line}`]) }),
       sec('On their own sites', { level: 3, links: C.PRODUCTS.filter(C.isTestnetOnly).map((p) => [p.url, named(p)]) }),
       sec('Peddle family', { level: 3, links: H.PEDDLE_FAMILY.map((p) => [`/projects/${p.page}`, `${p.name} (${p.kind}): ${p.line}`]) }),
     ],
@@ -259,7 +259,7 @@ export async function build() {
   const productCard = (p) => ({ key: p.key, name: p.name, line: p.line, icon: p.icon, label: statusWord(p), fact: FACT[p.key], href: linkOf(C.productBySlug(p.page)) })
   const chainProduct = (slug, key, label, fact) => {
     const p = C.productBySlug(slug)
-    return { key, name: p.name, line: p.short, icon: B.PRODUCT_BRANDS[key].icon.src, label, fact, href: `/products/${slug}` }
+    return { key, name: p.name, line: p.short, icon: B.PRODUCT_BRANDS[key].icon.src, label, fact, href: linkOf(p) }
   }
   const landing = {
     headline: H.LANDING_HEADLINE,
@@ -277,10 +277,12 @@ export async function build() {
 
   // For JSON-LD: the landing's product list (name, own site) and the services (name, one line).
   const hub = [...H.HUB_PRODUCTS, ...H.PEDDLE_FAMILY].map((p) => [p.name, p.url])
+  // Every product with where it lives: its page here, or its own site (renamed products have no page here).
+  const productList = C.PRODUCTS.filter((p) => !C.isTestnetOnly(p)).map((p) => [p.name, linkOf(p)])
   const services = C.SERVICES.map((s) => [s.title, s.desc])
   // The product brand registry (src/data/productBrands.ts): the server-drawn pages and GET /api/brands read it here.
   // tendra: the Tendra entry the server swaps in for `pay` when TENDRA_BRAND is on (server/tendra-brand.mjs).
-  return { version: 1, brands: B.PRODUCT_BRANDS, tendra: { pay: B.TENDRA_PAY_BRAND }, nav, meta, stocks, stockCopy: K.STOCK_COPY, product, project, hub, services, landing, body }
+  return { version: 1, brands: B.PRODUCT_BRANDS, tendra: { pay: B.TENDRA_PAY_BRAND }, nav, meta, stocks, stockCopy: K.STOCK_COPY, product, project, hub, productList, services, landing, body }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
