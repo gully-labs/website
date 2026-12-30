@@ -48,7 +48,7 @@ test('every package is the registry\'s: on npm = its version and an npm link; no
 
 test('stores: no badge and no store link; every app card is Coming soon', () => {
   const apps = cards.filter((c) => /data-platform="(ios|android|chrome|edge|firefox|safari|macos|windows|linux|vscode)"/.test(c))
-  assert.ok(!/gdl-badge|badges\/|<img/.test(cards.join('')), 'a store badge')
+  assert.ok(!/gdl-badge|badges\//.test(main) && !/<img/.test(cards.join('')), 'a store badge')
   assert.ok(!/apps\.apple\.com|play\.google\.com|chromewebstore\.google\.com|addons\.mozilla\.org|microsoftedge\.microsoft\.com|marketplace\.visualstudio\.com/.test(html), 'a store link')
   assert.ok(apps.length >= 1, 'the registry lists apps that wait on a store')
   for (const c of apps) { assert.match(c, /data-state="soon"/); assert.match(c, /Not available yet/); assert.ok(!/gdl-btn/.test(c)) }

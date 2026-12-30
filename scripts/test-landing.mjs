@@ -19,7 +19,7 @@ const { PRODUCTS } = await import('../server/labs-stats.mjs')
 
 const svc = (key, state, ms) => ({ key, name: key, url: `https://${key}.example`, up: state === 'up', state, ms, history: [{ ms: 100 }, { ms: ms ?? null }] })
 const data = {
-  hub: { chain: { head: 4501 }, gateway: { ok: 5, total: 6, networks: [{ alias: 'gully-testnet', state: 'OK' }, { alias: 'base', state: 'DOWN' }] }, services: [svc('gully-id', 'up', 120), svc('safe', 'up', 180), svc('ai-api', 'coming', null), svc('pay', 'down', null)] },
+  hub: { generatedAt: '2026-12-30T17:00:00Z', chain: { head: 4501 }, gateway: { ok: 5, total: 6, networks: [{ alias: 'gully-testnet', state: 'OK' }, { alias: 'base', state: 'DOWN' }] }, services: [svc('gully-id', 'up', 120), svc('safe', 'up', 180), svc('ai-api', 'coming', null), svc('pay', 'down', null)] },
   products: { chain: { hourly: [{ txs: 3 }, { txs: 0 }] }, activity: { hourly: [{ launches: 2, trades: 1, swaps: 0 }] }, holders: { daily: [{ maps: 5 }] }, security: { daily: [{ scans: 0 }], total: 0 } },
   live: { id: { totals: { users: 35 }, dailySignins: [{ n: 4 }] }, pay: { services: { api: 'operational', webhooks: 'degraded' } } },
   stats: { totals: { tvlUsd: 64884 }, venues: [{ key: 'peddles', state: 'ok', tvlUsd: 64884, daily: [{ v: 1 }, { v: 2 }] }, { key: 'gullychain', state: 'ok', tvlUsd: null, chainTvl: { totalUsd: 17462.68 } }] },
@@ -59,7 +59,7 @@ test('a source that cannot be read shows a dash, never a zero or an invented fig
   const none = await L.renderLanding(headTags(meta), { hub: null, products: null, live: null, stats: null })
   assert.ok(none.includes('data-b="up">–<') && none.includes('data-b="ms">–<') && none.includes('data-b="tvl">–<'))
   assert.match(phtml, /data-f="zayden"><b class="num na"><\/b><small>Answers, 24 h: not read<\/small>/, 'a figure that was not read is words')
-  assert.match(phtml, /data-lead>2<\/div>\s*<div class="ll" data-lead-label>of 3 services answered in the last minute/, 'the count of services is the check itself; one that is not open yet is not counted')
+  assert.match(phtml, /data-lead>2<\/div>\s*<div class="ll" data-lead-label>of 3 services answered at 9:00 AM PT/, 'the count of services is the check itself; one that is not open yet is not counted')
   const noneP = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), { doc: null, hub: null })
   assert.match(noneP, /class="lv num words" data-lead>Not read</)
   assert.ok(!/data-f="[^"]*"><b class="num">/.test(noneP), 'no figure at all without a reading')

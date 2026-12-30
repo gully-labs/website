@@ -4,10 +4,12 @@
 //               services answer (GET /api/hub); what to build on Gully Core and on which chains (its manifest); what is new.
 //   /downloads  the registry's packages, skill packs, MCP servers and bots (server/downloads.mjs), drawn with the downloads kit.
 //   /ai-tools   what Zayden can be used from today, and what is not out yet.
-// A figure that was not read is a word, never 0 and never a sample. public/corp/pages-v3.js draws the charts and refreshes.
+// A figure that was not read is a word, never 0 and never a sample. public/corp/pages-v3.js draws the charts and, once a minute, reads
+// the page again and puts the fresh rows in place: the server is the only one that decides what a state or a figure says.
 import fs from 'node:fs'
 import { AREAS } from './home-menu.mjs'
 import { chainImg, chipOf, esc, host, icon, json, markImg, SITE_FOOT, siteTop, slim, statusOf, usd, V2 } from './home-v2.mjs'
+import { ptTime } from './landing-graphs.mjs'
 import { siteNav } from './site-nav.mjs'
 import { jsonLd, render as renderDl } from './vendor/gully-downloads/downloads.mjs'
 
@@ -57,8 +59,9 @@ const count = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : v >= 1e5 ? `${(v /
 export const figText = (f) => (f.unit === 'usd' ? usd(f.value) : f.unit === 'pct' ? `${f.value.toFixed(1)}%` : f.unit === 'rate' ? `${f.value.toFixed(1)}/s` : count(f.value))
 const figLabel = (f) => `${f.label}${!f.window || f.window === 'now' || f.label.includes(f.window) ? '' : `, ${f.window}`}`
 export function leadFigure(p) {
-  const f = (p.figures ?? []).find((x) => x.key === LEAD_FIGURE[p.id]) ?? (p.figures ?? [])[0]
-  if (!f) return { text: null, label: p.state === 'error' || (!p.figures && LEAD_FIGURE[p.id]) ? 'Not read right now' : statusOf(p) === 'live' ? 'No public figures yet' : 'Not open yet' }
+  const want = LEAD_FIGURE[p.id]
+  const f = want ? (p.figures ?? []).find((x) => x.key === want) : (p.figures ?? [])[0]
+  if (!f) return { text: null, label: p.state === 'error' || want ? 'Not read right now' : statusOf(p) === 'live' ? 'No public figures yet' : 'Not open yet' }
   return f.state === 'ok' && f.value != null ? { text: figText(f), label: figLabel(f), note: f.note ?? null } : { text: null, label: `${figLabel(f)}: not read` }
 }
 /** How the services answer: those with an address that are open, how many answered, and the mean time of each past minute. */
@@ -69,7 +72,7 @@ export function answering(hub) {
   const n = Math.min(...open.filter((s) => s.history?.length).map((s) => s.history.length), 60)
   const rows = open.filter((s) => (s.history?.length ?? 0) >= n && n >= 2)
   const line = rows.length ? Array.from({ length: n }, (_, i) => { const v = rows.map((s) => s.history.at(i - n)).filter((h) => typeof h?.ms === 'number'); return v.length ? { t: v[0].t, ms: Math.round(v.reduce((a, b) => a + b.ms, 0) / v.length) } : null }).filter(Boolean) : []
-  return { up, of: open.length, line, services: open.map((s) => ({ name: s.name, up: !!s.up, ms: s.ms ?? null })) }
+  return { up, of: open.length, at: hub.generatedAt ?? line.at(-1)?.t ?? null, line, services: open.map((s) => ({ name: s.name, up: !!s.up, ms: s.ms ?? null })) }
 }
 const STATE = { Live: 'good', Launching: 'soon', Soon: 'soon' }
 
@@ -82,22 +85,22 @@ export function renderProjectsV3(head, { doc, hub, products, latest = [], build 
   const row = (p) => {
     const f = leadFigure(p)
     const inner = `${markImg(p, 28)}<span class="pr-n"><b>${esc(p.name)}</b><small>${esc(p.line)}</small></span>${chipOf(p)}<span class="pr-f" data-f="${esc(p.id)}"><b class="num${f.text ? '' : ' na'}">${esc(f.text ?? '')}</b><small>${esc(f.label)}</small>${f.note ? `<small class="pr-note">${esc(f.note)}</small>` : ''}</span><span class="pr-s" data-s="${esc(p.id)}" aria-hidden="true"></span>`
-    return p.link === false ? `<div class="pr" data-p="${esc(p.id)}">${inner}<span></span></div>` : `<a class="pr" data-p="${esc(p.id)}" href="${esc(p.href)}" target="_blank" rel="noopener" aria-label="${esc(p.name)}, ${esc(host(p.href))}">${inner}${go(p.href)}</a>`
+    return p.link === false ? `<div class="pr" data-p="${esc(p.id)}">${inner}<span></span></div>` : `<a class="pr" data-p="${esc(p.id)}" href="${esc(p.href)}" target="_blank" rel="noopener">${inner}${go(p.href)}<span class="sr">Opens in a new tab</span></a>`
   }
   const markFor = (href) => { const h = host(href).split('/')[0]; return products.find((p) => { const x = host(p.href).split('/')[0]; return x && (h === x || h.endsWith(`.${x}`)) }) }
   const news = (n) => { const p = markFor(n.href); return `<a class="nw" href="${esc(n.href)}"${out(n.href)}>${p ? markImg(p, 28) : `<span class="mark lg"><img src="${esc(n.icon)}" alt="" width="28" height="28" loading="lazy"></span>`}<span class="pr-n"><b>${esc(n.name)}</b><small>${esc(n.line)}</small></span><span class="chip ${STATE[n.state] ?? 'soon'}">${icon(n.state === 'Live' ? 'circle-check' : 'clock')}${esc(n.state)}</span></a>` }
   const open = chains.filter((c) => c.status === 'live')
   const side = `<section class="pane hv-now" id="answer" tabindex="-1" data-answer aria-label="How fast our services answer"><div class="pane-h">${icon('activity')}<h2>Average answer time</h2></div><div class="pane-b"><div class="cnow"><span class="cv">${a?.line.length ? a.line.at(-1).ms : 'Not read'}</span><span class="cu">${a?.line.length ? 'ms' : ''}</span></div></div></section>`
   const body = [
-    sec('products', 'By area', 'Pick one to open its own site.', `<div class="pr-grid">${areas.map((g) => `<section class="pane pr-area" id="a-${g.id}" data-g="${g.id}"><div class="pane-h">${icon(g.icon)}<h3>${esc(g.name)}</h3></div><div class="pr-rows">${ps.filter((p) => p.group === g.id).map(row).join('')}</div></section>`).join('')}</div>`),
+    sec('products', 'By area', 'Pick one to open its own site.', `<div class="pr-grid">${areas.map((g) => `<section class="pane pr-area" id="a-${g.id}" data-g="${g.id}"><div class="pane-h">${icon(g.icon)}<h3>${esc(g.name)}</h3></div><div class="pr-rows">${ps.filter((p) => p.group === g.id).map(row).join('')}</div></section>`).join('')}</div>`, `<p class="pr-read" data-read aria-live="polite">${doc?.generatedAt ? `Figures read ${ptTime(doc.generatedAt)}` : 'The figures were not read'}</p>`),
     sec('build', 'Build on Gully Core', 'Launch your own market with no contracts to write.', `<div class="grid bd"><section class="pane bd-what"><div class="vtabs" role="tablist" aria-label="What to build">${build.map((t, i) => `<a href="#b-${t.key}" role="tab" id="t-${t.key}" aria-controls="b-${t.key}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" class="${i ? '' : 'on'}" data-tab="${t.key}">${icon(t.icon)}${esc(t.label)}</a>`).join('')}</div>${build.map((t, i) => `<div class="bd-p" role="tabpanel" id="b-${t.key}" aria-labelledby="t-${t.key}"${i ? ' hidden' : ''}><h3>${esc(t.title)}</h3><p>${esc(t.body)}</p><ol>${t.steps.map((x, n) => `<li><span class="stepn">${n + 1}</span>${esc(x)}</li>`).join('')}</ol><a class="btn primary" href="${esc(t.href)}"${out(t.href)}>${esc(t.cta)}${go(t.href)}</a></div>`).join('')}</section>
       <section class="pane bd-where"><div class="pane-h">${icon('link')}<h3>Where it runs</h3><span class="sp"></span>${open.length ? `<span class="chip good">${icon('circle-check')}${open.length} chains live</span>` : ''}</div><div class="ch-rows">${chains.map((c, i) => `<details class="ch" name="chain" data-chain="${esc(c.key)}"${i ? '' : ' open'}><summary>${chainImg(c.chainId) || `<img class="cmark" src="${esc(c.logo)}" alt="" width="24" height="24">`}<b>${esc(c.name)}</b><span class="chip ${c.status === 'live' ? 'good' : 'soon'}">${esc(c.state)}</span>${icon('chevron-down', 's16')}</summary><p>${esc(c.note)}</p><ul>${c.live.map((f) => `<li>${icon('check', 's16')}${esc(f)}</li>`).join('')}${c.planned.map((f) => `<li class="ink3">${icon('clock', 's16')}${esc(f)}, soon</li>`).join('')}</ul>${c.open && c.cta ? `<a class="btn" href="${esc(c.cta.href)}"${out(c.cta.href)}>${esc(c.cta.label)}${go(c.cta.href)}</a>` : ''}</details>`).join('') || '<p class="pane-note">The chain list could not be read right now.</p>'}</div><div class="bd-fee"><b class="num">0.30%</b><span>of every trade is all a builder pays.</span></div></section></div>`),
     latest.length ? sec('new', 'New and coming', 'Where each one stands today.', `<div class="nw-grid">${latest.slice(0, 4).map(news).join('')}</div>${latest.length > 4 ? `<details class="more"><summary class="btn">${icon('chevron-down', 's16')}Show ${latest.length - 4} more</summary><div class="nw-grid">${latest.slice(4).map(news).join('')}</div></details>` : ''}`) : '',
   ].join('\n')
-  return page(head, { products: ps, id: 'projects', h1: 'Everything we build and run', line: 'Trading, payments, identity, data, film and games. Each product runs on its own site.', value: a ? a.up : 'Not read', label: a ? `of ${a.of} services answered in the last minute` : 'The service check did not answer', action: { href: '#products', icon: 'boxes', label: 'See every product' }, side, body, boot: { doc: doc ? slimSeries(doc) : null, answer: a, lead: LEAD_FIGURE }, analytics })
+  return page(head, { products: ps, id: 'projects', h1: 'Everything we build and run', line: 'Trading, payments, identity, data, film and games. Each product runs on its own site.', value: a ? a.up : 'Not read', label: a ? `of ${a.of} services answered${a.at ? ` at ${ptTime(a.at)}` : ''}` : 'The service check did not answer', action: { href: '#products', icon: 'boxes', label: 'See every product' }, side, body, boot: { doc: doc ? slimSeries(doc) : null, answer: a }, analytics })
 }
 /** What the charts of /projects read: each product's own points and figures, nothing else. */
-const slimSeries = (doc) => ({ generatedAt: doc.generatedAt, products: slim(doc).products.map((p) => ({ id: p.id, state: p.state, status: p.status, paused: p.paused, figures: p.figures, series: (p.series ?? []).slice(-30) })) })
+const slimSeries = (doc) => ({ generatedAt: doc.generatedAt, products: slim(doc).products.map((p) => ({ id: p.id, series: (p.series ?? []).slice(-30) })) })
 
 /* ----------------------------------------------------------------------------------------------- /downloads --- */
 
@@ -112,11 +115,11 @@ export function renderDownloadsV3(head, { manifest: DL, products, analytics = ''
   const tally = (g) => { const all = [...g.items, ...g.extras], on = all.filter((i) => i.state !== 'soon').length; return `${on} of ${all.length} available` }
   // One row per product; the first is open. The address #dl-<product> is inside the row, so the browser opens the row it points at.
   const groups = DL.groups.map((g, i) => `<details class="pane dlg"${i ? '' : ' open'}><summary>${mark(g.id)}<h3>${esc(g.title)}</h3><span class="ink3">${tally(g)}</span>${icon('chevron-down')}</summary><div class="dlb" id="dl-${esc(g.id)}">${g.items.length ? renderDl({ product: DL.product, title: g.title, items: g.items }) : ''}${g.extras.length ? `<ul class="dlx">${g.extras.map(extraRow).join('')}</ul>` : ''}</div></details>`).join('\n    ')
-  const per = DL.groups.map((g) => ({ name: g.title, id: g.id, v: [...g.items, ...g.extras].filter((i) => i.state !== 'soon').length })).filter((x) => x.v).sort((x, y) => y.v - x.v)
-  const side = `<section class="pane hv-now" id="per" tabindex="-1" aria-label="What is available, by product"><div class="pane-h">${icon('chart-line')}<h2>Available now, by product</h2></div><div class="pane-b" data-per><ul class="dl-per">${per.map((x) => `<li>${esc(x.name)} <b class="num">${x.v}</b></li>`).join('')}</ul></div></section>`
+  const per = DL.groups.map((g) => ({ name: g.title, id: g.id, v: g.items.filter((i) => i.state !== 'soon').length })).filter((x) => x.v).sort((x, y) => y.v - x.v)
+  const side = `<section class="pane hv-now" id="per" tabindex="-1" aria-label="Packages and files, by product"><div class="pane-h">${icon('chart-line')}<h2>Packages and files, by product</h2></div><div class="pane-b" data-per><ul class="dl-per">${per.map((x) => `<li>${esc(x.name)} <b class="num">${x.v}</b></li>`).join('')}</ul></div></section>`
   const body = sec('all', 'By product', 'Packages, agent skills, MCP servers and bots.', `<div class="dl-list">${groups}</div><p class="pg-note">${icon('info', 's16')}<span>No app is in an app store yet. Package versions are the ones on npm. Checksums let you verify files.</span></p>`)
   const ld = `<script type="application/ld+json">${JSON.stringify(jsonLd({ ...DL, items })).replace(/</g, '\\u003c')}</script>`
-  return page(head, { products, id: 'downloads', h1: 'Every download in one place', line: `Packages and files, read from the product registry. ${live} available today; the rest say Coming soon.`, value: live, label: 'ready to install, no account needed', action: { href: '#all', icon: 'download', label: 'Pick a product' }, side, body, boot: { per }, css: DL_CSS, extra: ld, analytics })
+  return page(head, { products, id: 'downloads', h1: 'Every download in one place', line: `Packages and files, read from the product registry. ${live} available today; the rest say Coming soon.`, value: live, label: 'packages and files ready to install', action: { href: '#all', icon: 'download', label: 'Pick a product' }, side, body, boot: { per }, css: DL_CSS, extra: ld, analytics })
 }
 
 /* ------------------------------------------------------------------------------------------------ /ai-tools --- */
