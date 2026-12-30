@@ -54,14 +54,14 @@
 
   if (page === 'projects') {
     const host = $('[data-answer]')
-    let line = null, cur = B.answer
+    let line = null, drawn = null, cur = B.answer
     const answer = (a, from) => {
       /* a server that just started: this check's own mean, before there are three readings for a line */
       if (a && a.line.length < 3 && !line) { const b = from && $('[data-answer] .pane-b', from); if (b) $('.pane-b', host).replaceWith(document.importNode(b, true)); return }
       if (!a || a.line.length < 3) { line?.down(a ? 'The check has just started again' : 'The service check did not answer'); return }
-      line ??= G.liveLine(host, { title: 'Average answer time', icon: 'activity', unit: 'ms', fmt: (v) => String(Math.round(v)), tip: (i, v) => `${Math.round(v)} ms, ${time(cur.line[i].t)}`, retry: () => refresh() })
+      line ??= G.liveLine(host, { title: 'Average answer time', icon: 'activity', unit: 'ms', fmt: (v) => String(Math.round(v)), tip: (i, v) => `${Math.round(v)} ms, ${time(drawn[i].t)}`, retry: () => refresh() })
       $('.pane-b', host).dataset.mask = '' // live figures: the picture check compares the page around them
-      cur = a
+      cur = a; drawn = a.line
       line.push({ data: a.line.map((x) => x.ms), now: a.line.at(-1).ms, src: `Our own check of ${a.of} services, read ${time(a.line.at(-1).t)}` })
     }
     const sparks = (doc) => $$('[data-s]').forEach((el) => {

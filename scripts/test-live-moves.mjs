@@ -97,9 +97,17 @@ test('a new reading glides, the same one is still, a toast is a real event, a fa
   r = await watch(page)
   assert.equal(r.toasts, 1)
   assert.match(await page.textContent('.toast'), /New account on Oriden.*Oriden count, just now/)
+  // RouterHouse alone fails: the board answers, its old line stays, and nothing calls it Live
+  now = board(2); now.products[1] = { ...now.products[1], state: 'error', series: [] }
+  r = await watch(page)
+  assert.match(r.read, /^Read \d+ seconds? ago$/); assert.equal(await page.isVisible('[data-live-chip]'), false, 'RouterHouse did not answer')
+  // the server hands out an old board: the dot is out and nothing is Live
+  now = { ...board(2), generatedAt: iso(Date.now() - 40 * 60_000) }
+  r = await watch(page)
+  assert.equal(r.read, 'Read 40 minutes ago'); assert.equal(await page.isVisible('[data-live-chip]'), false, 'an old board'); assert.equal(await page.locator('[data-readago] .livedot.ok').count(), 0)
   now = null
   r = await watch(page)
-  assert.match(r.read, /^Not connected\. Last read \d+ seconds? ago$/)
+  assert.match(r.read, /^Not connected\. Last read 40 minutes ago$/)
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('[data-readago] i')).animationName), 'none')
   assert.equal(await page.isVisible('[data-live-chip]'), false, 'an old line is never Live')
   now = board(3)

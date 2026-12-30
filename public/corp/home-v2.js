@@ -51,7 +51,12 @@
   /* figures */
   /* "Read 12 seconds ago", from the board's own time; the dot goes out when a reading fails */
   const readEl = $('[data-readago]'), read = readEl ? G.readAgo(readEl) : null
-  const readOk = () => { if (DOC?.generatedAt) read?.ok(DOC.generatedAt); const c = $('[data-live-chip]'); if (c) c.hidden = false }
+  /* the RouterHouse chart says Live only when its line is from this answer, RouterHouse itself answered and the board is no old one */
+  const readOk = () => {
+    if (DOC?.generatedAt) read?.ok(DOC.generatedAt)
+    const c = $('[data-live-chip]'), rh = P('routerhouse')
+    if (c) c.hidden = !(read?.live() && rh?.state === 'ok' && (rh.series ?? []).filter((x) => typeof x.v === 'number').length >= 3)
+  }
   let vwin = '24h'
   const VW = { '24h': '24 h', '7d': '7 d', '30d': '30 d' }
   const T = (label, win) => DOC?.totals?.find((t) => t.label === label && t.window === win)
@@ -59,7 +64,7 @@
   const hr = (iso) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric' })
   const why = (t) => `<p class="twhy">${G.ic('info', 's16')}${G.esc(t)}</p>`
   const chipHtml = (x, btn) => `${btn ? `<button type="button" class="tchip" data-safe="${G.esc(x.id)}" aria-label="${G.esc(x.name)} fees ${usd(x.usd)}: see its Safe">` : '<span class="tchip">'}${x.mark ? `<span class="mk"><img src="/corp/marks/${G.esc(x.mark)}" alt="" width="14" height="14"></span>` : ''}<span>${G.esc(x.name)}</span><b class="num">${usd(x.usd)}</b>${btn ? '</button>' : '</span>'}`
-  const setV = (el, v, fmt) => { const n = el.querySelector('[data-v]'); if (!n) return; if (v == null) { n.textContent = 'Not read'; n.classList.add('na'); return } n.classList.remove('na'); G.roll(n, v, fmt) }
+  const setV = (el, v, fmt) => { const n = el.querySelector('[data-v]'); if (!n) return; if (v == null) { G.roll(n, 'Not read'); n.classList.add('na'); return } n.classList.remove('na'); G.roll(n, v, fmt) }
   /* the feed's own sentence about a figure (RouterHouse volume counts our own swaps), beside that figure on every tile that shows it */
   const setNote = (el, t) => { const n = el?.querySelector('[data-note]'); if (n) { n.textContent = t ?? ''; n.hidden = !t } }
   const setSrc = (el, s) => { const n = el.querySelector('[data-src]'); if (n) n.textContent = `${s}${DOC?.generatedAt ? ` · ${pt(DOC.generatedAt)}` : ''}` }
@@ -83,7 +88,7 @@
       ve.querySelector('[data-tl]').textContent = `Volume, ${VW[vwin]}`
       setV(ve, v?.usd ?? null, usd)
       const slot = ve.querySelector('[data-tc]')
-      if (!drawBars(slot, v?.bars, `Volume per ${vwin === '24h' ? 'hour' : 'day'}, ${VW[vwin]}`, vwin === '24h' ? hr : day)) slot.innerHTML = why(v?.why ?? 'Not read right now')
+      if (!drawBars(slot, v?.bars, `Volume per ${vwin === '24h' ? 'hour' : 'day'}, ${VW[vwin]}`, vwin === '24h' ? hr : day)) G.say(slot, why(v?.why ?? 'Not read right now'))
       ve.querySelector('[data-chips]').innerHTML = (v?.parts ?? []).map((x) => chipHtml(x)).join('')
       setNote(ve, v?.usd != null ? v.note : null)
       setSrc(ve, 'Product indexers, read from chain')
@@ -94,7 +99,7 @@
       if (!le._t) { le._t = 1; le.addEventListener('click', () => le.classList.toggle('open')) }
       setV(le, L?.usd ?? null, usd)
       const slot = le.querySelector('[data-tc]')
-      if (L?.line) { G.spark(slot, L.line.map((x) => x.v)); const g = slot.firstChild; g.setAttribute('preserveAspectRatio', 'none'); g.setAttribute('role', 'img'); g.setAttribute('aria-label', `Value locked since ${day(L.line[0].t.slice(0, 10))}`) } else slot.innerHTML = why(L?.why ?? 'Not read right now')
+      if (L?.line) { G.spark(slot, L.line.map((x) => x.v)); const g = slot.firstChild; g.setAttribute('preserveAspectRatio', 'none'); g.setAttribute('role', 'img'); g.setAttribute('aria-label', `Value locked since ${day(L.line[0].t.slice(0, 10))}`) } else G.say(slot, why(L?.why ?? 'Not read right now'))
       const d = le.querySelector('[data-d]')
       if (d) d.textContent = L?.change7d ? `${L.change7d.usd >= 0 ? '+' : '-'}${usd(Math.abs(L.change7d.usd))} (${L.change7d.pct}%) vs 7 d ago` : L?.since ? `Recorded since ${day(L.since.slice(0, 10))}` : ''
       le.querySelector('[data-chips]').innerHTML = (L?.parts ?? []).map((x) => chipHtml(x)).join('')
@@ -107,7 +112,7 @@
     if (fe) {
       setV(fe, F?.usd ?? null, usd)
       const slot = fe.querySelector('[data-tc]')
-      if (!drawBars(slot, F?.bars, 'Fees per day into each Safe, 30 d', day)) slot.innerHTML = why(F?.why ?? 'Not read right now')
+      if (!drawBars(slot, F?.bars, 'Fees per day into each Safe, 30 d', day)) G.say(slot, why(F?.why ?? 'Not read right now'))
       fe.querySelector('[data-chips]').innerHTML = (F?.parts ?? []).map((x) => chipHtml(x, true)).join('')
       setSrc(fe, 'Fee inflows, read from chain')
     }
@@ -237,9 +242,11 @@
   let last = Date.now()
   async function refresh() {
     try {
-      const r = await fetch('/api/labs/stats', { cache: 'no-store' })
+      const r = await fetch('/api/labs/stats', { cache: 'no-store', signal: AbortSignal.timeout(15_000) })
       if (!r.ok) return lost()
+      const first = !DOC
       DOC = await r.json()
+      if (first && DOC?.events?.[0]) seen = Date.parse(DOC.events[0].at) // the first board of this page: what is on it is not news
       last = Date.now(); readOk()
       nowLine(); figures(); cards(); charts(); events()
     } catch { lost() }

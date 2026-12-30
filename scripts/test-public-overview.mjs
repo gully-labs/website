@@ -38,3 +38,11 @@ test('it is live: Gully Live UI stat tiles and charts with honest empty lines, t
   assert.ok(pub.includes('data-testid="public-overview"') && pub.includes('data-testid="public-kpis"') && pub.includes('data-testid="public-services"'))
   assert.ok(pub.includes('rel="noopener noreferrer"') && pub.includes('(opens in a new tab)'), 'external links open in a new tab and say so')
 })
+
+test('the line that says when it was read covers every feed of the page, and a source the server could not read is named', () => {
+  const line = pub.slice(pub.indexOf('<ReadAgo'), pub.indexOf('/>', pub.indexOf('<ReadAgo')))
+  for (const d of ['hub', 'prod', 'live']) assert.ok(line.includes(`${d}.data?.generatedAt`) && line.includes(`${d}.error`) && line.includes(`${d}.timedOut`), d)
+  assert.ok(line.includes("live.data?.unread?.includes('id') ? 'Oriden'"), 'the server keeps the last figures of a source that failed, under a new time')
+  const ra = read('src/pages/developers/ReadAgo.tsx')
+  assert.ok(ra.includes('did not answer') && /live \? 'gls-ok'/.test(ra) && /MAX_AGE = 300_000/.test(ra), 'an old or failed reading has no live dot')
+})
