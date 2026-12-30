@@ -4,6 +4,7 @@
 //   - no page errors, console errors or failed requests; no broken image; no sideways scroll
 //   - every button/link/field has a 44 px hit area (a ::before that widens the hit area counts; inline text links excepted)
 //   - an icon on every nav item; no letter placeholder where a product mark belongs (.pmark and Sign-up reports are images)
+//   - (Gully V3) a phone screen in panels: no page scroll, one open panel, the first panel fits one view
 //   - one page scroll only: no element scrolls vertically inside the page (the rail fits without scrolling at >= 720 px
 //     tall; tables may scroll sideways)
 //   - no clipped or cut text in the rail, header, tab bar, page heads, buttons, chips, field labels and tiles
@@ -77,10 +78,43 @@ const CHECKS = () => {
   for (const t of document.querySelectorAll('.pt')) if (!t.querySelector('.pm img')) out.push(`product without its mark: ${label(t)}`)
   // one page scroll only
   for (const e of document.querySelectorAll('body *')) {
-    if (!vis(e) || e.matches('textarea, select, .gls-sheet .gls-sb, dialog, dialog *')) continue
+    // (Gully V3) a phone screen in panels has no page scroll at all: its open panel is the one part that may move
+    if (!vis(e) || e.matches('textarea, select, .gls-sheet .gls-sb, dialog, dialog *') || (innerWidth < 768 && e.matches('main.gls-page .pv.on'))) continue
     const oy = getComputedStyle(e).overflowY
     if ((oy === 'auto' || oy === 'scroll') && e.scrollHeight > e.clientHeight + 1) out.push(`inner scrollbar: ${e.className || e.tagName} (${e.scrollHeight}px in ${e.clientHeight}px)`)
   }
+  // (Gully V3, owner 2026-12-27 'main screens never scroll') a phone screen in panels: the page does not scroll, the
+  // frame ends at the bottom of the window, the first panel (the main action) fits whole, and the tab bar hides none of it
+  const pvs = [...document.querySelectorAll('main.gls-page .pv')]
+  if (pvs.length && innerWidth < 768) {
+    const over = document.documentElement.scrollHeight - innerHeight
+    if (over > 1) out.push(`a screen in panels scrolls ${Math.round(over)}px as a page`)
+    const on = pvs.filter((p) => p.classList.contains('on'))
+    if (on.length !== 1) out.push(`${on.length} panels open at once`)
+    const bar = document.querySelector('.pv-tabs')
+    if (pvs.length > 1 && (!bar || !vis(bar))) out.push('panels without their bar')
+    else if (pvs.length > 1 && [...bar.querySelectorAll('[role=tab]')].filter((t) => t.getAttribute('aria-selected') === 'true').length !== 1) out.push('the panel bar does not mark one open panel')
+    if (pvs.length > 1 && on[0] === pvs[0] && pvs[0].scrollHeight > pvs[0].clientHeight + 1) out.push(`the first panel does not fit one view: ${pvs[0].scrollHeight}px in ${pvs[0].clientHeight}px`)
+    const tabs = document.querySelector('.gls-ptabs')
+    const last = on[0] && [...on[0].children].filter(vis).pop()
+    // read at the END of the panel: a list (Tasks) moves inside its panel, and its last row must come up clear of the bar
+    if (tabs && vis(tabs) && last) {
+      const was = on[0].scrollTop
+      on[0].scrollTop = on[0].scrollHeight
+      const edge = tabs.getBoundingClientRect().top + 0.5
+      if (last.getBoundingClientRect().bottom > edge) out.push('the tab bar covers the end of the open panel')
+      if (on[0].getBoundingClientRect().bottom > edge) out.push('the open panel runs under the tab bar')
+      on[0].scrollTop = was
+    }
+    // no part of a panel is squeezed under its own content, and none lies over the next one (2026-12-30: the blue block
+    // of Today had shrunk to its title, its button hidden behind the tiles, and every other rule passed)
+    const parts = on[0] ? [...on[0].children].filter(vis) : []
+    parts.forEach((p, i) => {
+      if (p.scrollHeight > p.clientHeight + 2 && getComputedStyle(p).display !== 'inline') out.push(`a part of the panel is squeezed: ${label(p)} (${p.scrollHeight}px in ${p.clientHeight}px)`)
+      if (parts[i + 1] && p.getBoundingClientRect().bottom > parts[i + 1].getBoundingClientRect().top + 1) out.push(`parts of the panel overlap: ${label(p)}`)
+    })
+  }
+  if (pvs.length && innerWidth >= 768 && (pvs.some((p) => getComputedStyle(p).display !== 'contents') || vis(document.querySelector('.pv-tabs') ?? document.createElement('i')))) out.push('panels are a phone layout: from 768 px every part shows and the bar is gone')
   const rail = document.querySelector('.gls-side')
   if (rail && vis(rail) && innerHeight >= 460 && rail.scrollHeight > rail.clientHeight + 1) out.push(`rail does not fit: ${rail.scrollHeight}px in ${rail.clientHeight}px`)
   // chips and badges sized to their text: never stretched across a card
@@ -172,8 +206,11 @@ const CHECKS = () => {
     if (/^[$0.,\s]+$/.test(c.closest('.uc')?.querySelector('figcaption .n')?.textContent ?? 'x')) out.push(`empty-axis chart: ${c.id}`)
   }
   if (innerWidth <= 400 && location.pathname === '/') {
-    const a = document.querySelector('.next .btn')
-    if (!a || a.getBoundingClientRect().bottom > innerHeight - 64) out.push('phone: the main action of Today is not in the first view')
+    const a = document.querySelector('.t-lead .gls-btn')
+    const ab = a?.getBoundingClientRect()
+    const on = ab?.height && document.elementFromPoint(ab.left + ab.width / 2, ab.top + ab.height / 2)
+    // other panels of Today do not hold the action; the first pass is always the Now panel (checked where the pass is made)
+    if (document.querySelector('[data-pv="now"].on') && !document.querySelector('dialog[open]') && (!ab?.height || ab.bottom > innerHeight - 64 || !a.contains(on))) out.push('phone: the main action of Today is not in the first view')
   }
   return out
 }
@@ -182,8 +219,27 @@ await page.goto(`${BASE}/auth/dev?as=owner@gullylabs.xyz`)
 const people = (await (await page.request.get(`${BASE}/api/people`)).json()).people
 const emails = { owner: 'owner@gullylabs.xyz', amb: people.find((p) => p.role === 'ambassador').email, staff: people.find((p) => p.role === 'staff').email }
 let shots = 0
+// The rail rests shut and opens under the pointer: it must fit both ways, with no scrollbar of its own when open.
+async function railOpen() {
+  const r = await page.$('.gls-side')
+  if (!r || !(await r.isVisible()) || (await page.$('dialog[open]'))) return
+  await page.mouse.move(30, 200)
+  await page.waitForTimeout(400)
+  const f = await page.evaluate(() => {
+    const s = document.querySelector('.gls-side')
+    const in1 = [...s.querySelectorAll('*')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1)
+    return { w: s.offsetWidth, sh: s.scrollHeight, ch: s.clientHeight, inner: in1.map((e) => e.className || e.tagName), tall: innerHeight >= 460 }
+  })
+  if (f.w < 200) fails.push(`${cur}: the rail does not open under the pointer (${f.w}px)`)
+  if (f.tall && f.sh > f.ch + 1) fails.push(`${cur}: open rail does not fit: ${f.sh}px in ${f.ch}px`)
+  for (const i of f.inner) fails.push(`${cur}: open rail: inner scrollbar: ${i}`)
+  await page.mouse.move(page.viewportSize().width - 4, 300)
+  await page.waitForTimeout(300)
+}
 const open = async (path) => {
   await page.goto(BASE + path, { waitUntil: 'load', timeout: 45_000 })
+  // the pointer rests on the page, not at 0,0 over the icon rail (which opens under it and covers the page)
+  await page.mouse.move(page.viewportSize().width - 4, 300)
   await page.waitForSelector('main h1', { timeout: 20_000 })
   await page.waitForFunction(() => !document.querySelector('.skel'), null, { timeout: 20_000 })
   // charts draw a frame after the page: give them up to 5 s (a chart still empty then is reported)
@@ -297,6 +353,19 @@ for (const [who, list] of Object.entries(SCREENS)) {
         }
         if (Date.now() - t0 > 8000) console.log(`  slow: ${cur} ${Date.now() - t0} ms`)
         for (const f of await page.evaluate(CHECKS)) fails.push(`${cur}: ${f}`)
+        await railOpen()
+        // the first pass of Today on a phone is the Now panel with nothing over it, or the main-action rule would not look
+        if (w <= 400 && path === '/' && !(await page.evaluate(() => document.querySelector('[data-pv="now"].on') && !document.querySelector('dialog[open]')))) fails.push(`${cur}: Today does not open on Now, or a dialog lies over it`)
+        if (w < 768) {
+          for (const k of (await page.$$eval('[data-pv-tab]', (l) => l.map((x) => x.dataset.pvTab))).slice(1)) {
+            await page.click(`[data-pv-tab="${k}"]`)
+            await page.waitForTimeout(350)
+            for (const f of await page.evaluate(CHECKS)) fails.push(`${cur} panel ${k}: ${f}`)
+            await page.screenshot({ path: `${OUT}/${name}-${k}-${w}-${theme}.jpg`, type: 'jpeg', quality: 72, scale: 'css' })
+            shots++
+          }
+          await page.$('[data-pv-tab]').then((b) => b?.click())
+        }
         if (LIVE.has(name) && !(await page.$('main [data-live], main .uc-plot canvas, main .ring, main .dayline, main .spk, main .cx'))) fails.push(`${cur}: a money or activity screen without a live component`)
         if (w === 1440 && theme === 'dark') {
           // keyboard: the first stops each show a focus ring
@@ -332,6 +401,7 @@ for (const [who, list] of Object.entries(SCREENS)) {
       continue
     }
     for (const f of await page.evaluate(CHECKS)) fails.push(`${cur}: ${f}`)
+    await railOpen()
     await page.screenshot({ path: `${OUT}/${name}-${w}x${h}-${theme}.jpg`, type: 'jpeg', quality: 72, scale: 'css' })
     shots++
   }
