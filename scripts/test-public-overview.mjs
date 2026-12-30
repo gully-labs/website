@@ -43,6 +43,14 @@ test('the line that says when it was read covers every feed of the page, and a s
   const line = pub.slice(pub.indexOf('<ReadAgo'), pub.indexOf('/>', pub.indexOf('<ReadAgo')))
   for (const d of ['hub', 'prod', 'live']) assert.ok(line.includes(`${d}.data?.generatedAt`) && line.includes(`${d}.error`) && line.includes(`${d}.timedOut`), d)
   assert.ok(line.includes("live.data?.unread?.includes('id') ? 'Oriden'"), 'the server keeps the last figures of a source that failed, under a new time')
-  const ra = read('src/pages/developers/ReadAgo.tsx')
-  assert.ok(ra.includes('did not answer') && /live \? 'gls-ok'/.test(ra) && /MAX_AGE = 300_000/.test(ra), 'an old or failed reading has no live dot')
+})
+
+test('the read line: an age only for a reading that is there; the dot is out before the first one, after a failure and after five minutes', async () => {
+  const { isLive, readLine } = await import('../src/pages/developers/readLine.ts')
+  const now = Date.parse('2026-12-30T20:00:00Z'), t = (s) => new Date(now - s * 1000).toISOString()
+  assert.deepEqual([readLine([undefined, null], false, now), isLive([undefined, null], false, now)], ['Reading', false])
+  assert.deepEqual([readLine([t(12), t(3)], false, now), isLive([t(12), t(3)], false, now)], ['Read 12 seconds ago', true], 'the oldest one counts')
+  assert.deepEqual([readLine([t(3), t(1)], true, now), isLive([t(3)], true, now)], ['Not connected. Last read 3 seconds ago', false])
+  assert.deepEqual([readLine([t(3)], 'Oriden', now), isLive([t(3)], 'Oriden', now)], ['Oriden did not answer', false])
+  assert.deepEqual([readLine([t(420)], false, now), isLive([t(420)], false, now)], ['Read 7 minutes ago', false])
 })
