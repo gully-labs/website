@@ -98,7 +98,7 @@ export function PublicOverview() {
           line="Sign in for your own keys, usage, billing and team."
           value={up}
           words={out ? 'Not connected' : null}
-          label={out ? 'The live status did not answer. It is asked again by itself.' : asked.length ? `of ${asked.length} Gully services answering${unread ? `, ${unread} not read yet` : ', checked each minute'}` : 'the live status'}
+          label={out && hub.data && !hub.error ? 'No service has been read yet. They are asked again each minute.' : out ? 'The live status did not answer. It is asked again by itself.' : asked.length ? `of ${asked.length} Gully services answering${unread ? `, ${unread} not read yet` : ', checked each minute'}` : 'the live status'}
         >
           {null}
         </LeadBlock>

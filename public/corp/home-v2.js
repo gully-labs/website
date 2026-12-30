@@ -68,6 +68,11 @@
     $$('[data-vwin]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vwin === vwin)))
     const r = $('[data-read]'); if (r && DOC?.generatedAt) r.textContent = pt(DOC.generatedAt)
     if (!TL) return
+    /* a page drawn while the board could not be read has the plain tiles: their figures are filled in, the charts come with the next visit */
+    if (!$('[data-tc="volume"]')) {
+      for (const [id, t] of [['volume', TL.volume?.['24h']], ['locked', TL.locked], ['fees', TL.fees]]) { const e = document.getElementById(id); if (e) setV(e, t?.usd ?? null, usd) }
+      return
+    }
     /* Volume: hourly bars (24 h) or daily bars (7 d, 30 d), a chip per product */
     const ve = document.getElementById('volume'), v = TL.volume?.[vwin]
     if (ve) {

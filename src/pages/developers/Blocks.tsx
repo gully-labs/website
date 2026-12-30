@@ -90,7 +90,10 @@ export function BaseNow({ read = readBase }: { read?: (after?: number) => Promis
     }, 15_000)
     // back in front, or back online: read at once (not twice within 5 s: a chain needs time for a newer block)
     const back = () => {
-      if (!document.hidden && Date.now() - last.current > 5000) void tick()
+      if (document.hidden || Date.now() - last.current < 5000) return
+      // away for longer than two reads: the old line goes until the new one is here
+      if (Date.now() - last.current > 30_000) setD(null)
+      void tick()
     }
     document.addEventListener('visibilitychange', back)
     window.addEventListener('online', back)
