@@ -257,6 +257,19 @@ function checkLayout({ phone }) {
   const H = Math.min(mainEl ? mainTop + mainEl.getBoundingClientRect().height : de.scrollHeight, 9000)
   const STEP = 32
   const nx = Math.floor((right - left) / STEP)
+  const known = new Map()
+  const filled = (box) => {
+    if (known.has(box)) return known.get(box)
+    const b = box.getBoundingClientRect(), y = []
+    const seen = (r) => { if (r.width > 0 && r.height > 0) y.push(r.top, r.bottom) }
+    for (const x of box.querySelectorAll('svg, img, canvas, video, input, button')) if (vis(x)) seen(x.getBoundingClientRect())
+    const words = document.createTreeWalker(box, NodeFilter.SHOW_TEXT)
+    for (let n = words.nextNode(); n; n = words.nextNode()) if (n.textContent.trim() && vis(n.parentElement)) { const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) seen(r) }
+    const free = y.length ? Math.max(Math.min(...y) - b.top, b.bottom - Math.max(...y)) : b.height
+    const ok = !(free > 160 && free > b.height / 2)
+    known.set(box, ok)
+    return ok
+  }
   const plain = (el) => {
     if (!el) return true
     for (let e = el, d = 0; e && d < 3; e = e.parentElement, d++) {
@@ -276,8 +289,9 @@ function checkLayout({ phone }) {
       if (cs.backgroundImage !== 'none') return false
       // The "no fill" of the rule above. It was never tested, because every v2 card also had a border; a Gully V3 card has
       // none, so the solid blue lead block and a card around a drawn chart counted as blank ground. A rounded box in a colour
-      // of its own that holds words or a drawing is a card, as a bordered one is. An empty one, and bare ground, stay blank.
-      if (parseFloat(cs.borderTopLeftRadius) >= 8 && !/^(transparent|rgba\(.*, 0\))$/.test(cs.backgroundColor) && cs.backgroundColor !== getComputedStyle(document.body).backgroundColor && (e.innerText?.trim() || e.querySelector('svg, img, canvas'))) return false
+      // of its own that its content fills is a card, as a bordered one is. Filled = the fit check's own measure: no free ground at
+      // the top or the foot that is both over 160 px and over half the box. A mostly empty card, and bare ground, stay blank.
+      if (parseFloat(cs.borderTopLeftRadius) >= 8 && !/^(transparent|rgba\(.*, 0\))$/.test(cs.backgroundColor) && cs.backgroundColor !== getComputedStyle(document.body).backgroundColor && filled(e)) return false
       if (d === 0 && /^(HTML|BODY|MAIN|SECTION|DIV|ARTICLE|HEADER|FOOTER|NAV|UL|OL)$/.test(t) === false) return false
     }
     return true
