@@ -274,6 +274,10 @@ function checkLayout({ phone }) {
       if (d === 0 && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false
       if (parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0) return false
       if (cs.backgroundImage !== 'none') return false
+      // The "no fill" of the rule above. It was never tested, because every v2 card also had a border; a Gully V3 card has
+      // none, so the solid blue lead block and a card around a drawn chart counted as blank ground. A rounded box in a colour
+      // of its own that holds words or a drawing is a card, as a bordered one is. An empty one, and bare ground, stay blank.
+      if (parseFloat(cs.borderTopLeftRadius) >= 8 && !/^(transparent|rgba\(.*, 0\))$/.test(cs.backgroundColor) && cs.backgroundColor !== getComputedStyle(document.body).backgroundColor && (e.innerText?.trim() || e.querySelector('svg, img, canvas'))) return false
       if (d === 0 && /^(HTML|BODY|MAIN|SECTION|DIV|ARTICLE|HEADER|FOOTER|NAV|UL|OL)$/.test(t) === false) return false
     }
     return true
