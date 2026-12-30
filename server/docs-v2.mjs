@@ -11,6 +11,8 @@ import { ANALYTICS } from './corporate.mjs'
 import { STATE_WORD } from './product-state.mjs'
 
 const V2 = '/gully-v3/'
+/** The kit's own version, from the files the guide hands out. */
+const KIT = JSON.parse(readFileSync(new URL('../public/gully-v3/shell.json', import.meta.url), 'utf8')).version
 const M = '/corp/marks/'
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c')
@@ -126,7 +128,7 @@ export function renderDocsHomeV2(head, { map = docsMap(), analytics = true } = {
 }
 
 /** The UI kit guide (the approved docs screen). Every word is about files that ship in public/gully-v3. */
-export function renderUiKitGuide(head, { map = docsMap(), analytics = true, version = '2' } = {}) {
+export function renderUiKitGuide(head, { map = docsMap(), analytics = true, version = KIT } = {}) {
   const list = items(map, 'ui-kit')
   const code = (lang, txt) => `<div class="code"><div class="code-h"><span>${lang}</span><button type="button" class="btn ghost cp" aria-label="Copy code">${ic('copy', 's16')}Copy</button></div><pre><code>${esc(txt)}</code></pre></div>`
   const opts = [['label', 'Text', 'What the number is, in plain words'], ['data', 'Number list', 'Recent values, oldest first'], ['fmt', 'Function', 'Turns a value into text'], ['icon', 'Icon name', 'Lucide name shown before the label'], ['sub', 'Text', 'One line under the value'], ['spark', 'Yes or no', 'Hide the sparkline with false']]

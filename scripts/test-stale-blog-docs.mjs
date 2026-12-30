@@ -76,6 +76,7 @@ test('docs home: dark by default, toggle, theme boot before paint, routed on the
 
 test('docs UI kit guide (v2): real data only, no preview figures, every snippet points at files that ship', () => {
   const html = renderUiKitGuide('', { analytics: false })
+  assert.match(html, /Version 3\.\d+\.\d+</, 'the version of the files the guide links')
   assert.ok(!/Preview data|Sign-ups today/.test(html), 'no preview data')
   for (const m of html.matchAll(/\/gully-v3\/([\w./-]+\.(?:css|js))/g)) assert.ok(fs.existsSync(new URL(`../public/gully-v3/${m[1]}`, import.meta.url)), `${m[1]} ships`)
   assert.match(html, /<html lang="en" data-theme="dark">/)
