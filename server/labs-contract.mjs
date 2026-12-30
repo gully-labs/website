@@ -43,7 +43,7 @@ export function feedContract(raw, now = Date.now()) {
     else out[k] = record(raw[k], k, missing)
   }
   shapeDoc(out, now)
-  rhHourly(out, now)
+  rhHourly(out)
   const list = [...missing].filter((p) => ![...OPTIONAL].some((o) => p === o || p.endsWith(`.${o}`))).sort()
   return [...errors, ...list.map((p) => ({ feed: p.split(/[.[]/)[0], path: p, url: SOURCES[p.split(/[.[]/)[0]]?.() }))]
 }
