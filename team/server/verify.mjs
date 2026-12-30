@@ -15,6 +15,7 @@
 //
 // Anti-cheat: one X handle per member (unique), a post id counts once ever (used_posts), a task whose verified post was
 // deleted is closed for good (a deleted-then-reposted post is never counted twice), and members are rate limited.
+import { linkTexts, noCode, noTags } from './html.mjs'
 import { all, one, run, tx } from './db.mjs'
 import { checkPage, safeFetch } from './listings.mjs'
 import { productById } from './products.mjs'
@@ -59,7 +60,7 @@ export function normHandle(v) {
 }
 
 const decode = (s) => String(s).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&mdash;/g, '—')
-const visible = (html) => decode(String(html).replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
+const visible = (html) => decode(noTags(noCode(String(html), ['script']))).replace(/\s+/g, ' ').trim()
 const bare = (u) => lc(u).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '')
 
 /**
@@ -77,8 +78,8 @@ export function carries(html, need) {
   const b = bare(want)
   if (text.includes(b)) return true
   const host = b.split('/')[0]
-  const shown = [...String(html).matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)].map((m) => bare(visible(m[1]).replace(/…$|\.\.\.$/, '')))
-  const hrefs = [...String(html).matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map((m) => bare(decode(m[1])))
+  const shown = linkTexts(String(html)).map((t) => bare(visible(t).replace(/…$|\.\.\.$/, '')))
+  const hrefs = [...String(html).matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map((m) => bare(decode(m[1].slice(0, 4096))))
   return [...shown, ...hrefs].some((s) => s && s.length > host.length && (s === b || b.startsWith(s) || s.startsWith(b)))
 }
 
