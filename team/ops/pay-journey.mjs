@@ -56,6 +56,7 @@ async function person(run, email, key, width, theme) {
     window.ethereum = { request: async ({ method, params }) => { const r = await window.__wallet(method, params); if (r.err) throw Object.assign(new Error(r.err.message), { code: r.err.code }); return r.out } }
   })
   const page = await ctx.newPage()
+  page.on('load', () => page.mouse.move((page.viewportSize()?.width ?? 1440) - 4, 300).catch(() => {})) // off the icon rail: a page draws with its pointer at 0,0, over it
   const o = { w, page, step: 'start' }
   const where = () => `${run} ${email.split('@')[0]} ${o.step}`
   page.on('pageerror', (e) => fails.push(`${where()}: page error ${e.message}`))

@@ -119,11 +119,29 @@ export async function measure({ playwright, spec, urls, selectors = {}, themeKey
         const page = await ctx.newPage()
         await page.goto(url, { waitUntil: 'load', timeout: 45000 })
         await page.waitForSelector(wait || sel.side || 'body', { timeout: 20000 }).catch(() => {})
+        // a headless page draws with its pointer at 0,0, over the rail, which opens under it: move it off once the page is
+        // there (a move made before the load is forgotten by some builds) and measure the shell at rest
+        await page.mouse.move(width - 40, Math.round(height / 2))
+        await page.mouse.move(width - 41, Math.round(height / 2))
         await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {})
-        await page.waitForTimeout(400)
+        await page.waitForTimeout(700)
         const drawn = await page.evaluate(() => document.documentElement.dataset.theme || 'dark')
         const m = await page.evaluate(`(${PROBE})(${JSON.stringify(sel)})`)
-        results.push({ url, theme, drawn, measured: m })
+        // and it opens under the pointer, to the width of the spec (a rail that never opens hides every name)
+        let open = null, kb = null
+        if (spec.open && sel.side && await page.$(sel.side)) {
+          const box = await page.locator(sel.side).first().boundingBox()
+          await page.mouse.move((box?.x ?? 0) + 30, Math.round(height / 2))
+          await page.waitForTimeout(700)
+          open = await page.locator(sel.side).first().boundingBox()
+          // the keyboard opens it too: pointer away, focus on its first link as Tab gives it
+          await page.mouse.move(width - 40, Math.round(height / 2))
+          await page.waitForTimeout(500)
+          await page.evaluate((s) => document.querySelector(s)?.querySelector('a[href], button')?.focus({ focusVisible: true }), sel.side)
+          await page.waitForTimeout(700)
+          kb = await page.locator(sel.side).first().boundingBox()
+        }
+        results.push({ url, theme, drawn, measured: m, open: open && `${Math.round(open.width)}px`, openKeyboard: kb && `${Math.round(kb.width)}px` })
         await page.close()
       }
       await ctx.close()
@@ -156,6 +174,8 @@ async function main() {
     const F = []
     for (const r of results) {
       if (r.drawn !== r.theme) F.push({ where: r.url, theme: r.theme, part: 'theme', prop: 'data-theme', want: r.theme, got: r.drawn })
+      if (spec.open && r.open !== spec.open.width) F.push({ where: r.url, theme: r.theme, part: 'side', prop: 'width when open', want: spec.open.width, got: r.open ?? 'not read' })
+      if (spec.open && r.openKeyboard !== spec.open.width) F.push({ where: r.url, theme: r.theme, part: 'side', prop: 'width with keyboard focus', want: spec.open.width, got: r.openKeyboard ?? 'not read' })
       F.push(...compare(r.measured, spec, r.theme, r.url))
       if (audit) { console.log(`\n${r.url} (${r.theme})`); for (const t of table(r.measured, spec, r.theme)) console.log(`${t.ok ? 'ok  ' : 'DIFF'} ${t.part}.${t.prop}: approved ${t.want}, drawn ${t.got}`) }
     }
