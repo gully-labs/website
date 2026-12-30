@@ -6,10 +6,10 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import http from 'node:http'
 import net from 'node:net'
-import os from 'node:os'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { tempDir } from './_temp-dir.mjs'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const version = JSON.parse(fs.readFileSync(path.join(root, 'public/gully-v3/shell.json'), 'utf8')).version
@@ -38,7 +38,7 @@ function image(dir) {
 }
 
 async function start(withKit) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gl-image-'))
+  const dir = tempDir('gl-image-')
   image(dir)
   fs.mkdirSync(path.join(dir, 'dist/gully-v3'), { recursive: true })
   fs.writeFileSync(path.join(dir, 'dist/index.html'), '<!doctype html><title>x</title>')
@@ -49,7 +49,7 @@ async function start(withKit) {
   const p = spawn(process.execPath, ['server.mjs'], { cwd: dir, env })
   let log = '', code = null
   p.stdout.on('data', (d) => (log += d)); p.stderr.on('data', (d) => (log += d)); const gone = new Promise((ok) => p.on('exit', (c) => { code = c; ok() }))
-  const stop = async () => { p.kill(); await gone; fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }) }
+  const stop = async () => { p.kill(); await gone }
   for (let i = 0; i < 150; i++) {
     if (code !== null) break
     const r = await get(port, 'gullylabs.xyz', '/healthz').catch(() => null)
