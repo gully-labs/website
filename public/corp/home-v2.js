@@ -218,10 +218,11 @@
       const r = await fetch('/api/labs/stats', { cache: 'no-store' })
       if (!r.ok) return lost()
       DOC = await r.json()
-      figures(); cards(); charts(); nowLine(); events()
+      nowLine(); figures(); cards(); charts(); events()
     } catch { lost() }
   }
-  figures(); cards(); charts(); nowLine()
+  /* the opening's live line first: a fault in a tile below never leaves it empty */
+  nowLine(); figures(); cards(); charts()
   /* Join the team: how many jobs are open now and for which products, counts from the team portal's public page. Read
      once, when the section comes near; when it cannot be read the line stays empty. */
   const joinNow = $('[data-join-now]')
