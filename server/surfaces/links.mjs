@@ -16,6 +16,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { botSetting } from '../bot-settings.mjs'
 import { DATA_DIR, json, readJson } from '../http.mjs'
+import { roleIn } from '../workspaces.mjs'
 
 const env = (k) => botSetting(k) // a key saved on admin Integrations first, then the environment (bot-settings.mjs)
 export const linkingEnabled = () => env('AI_LINKING') === '1'
@@ -40,7 +41,8 @@ export function linkOf(platform, platformId) {
 /** The Gully session context of a linked platform user (for a private place), or null. */
 export function ctxOfLink(platform, platformId) {
   const l = linkOf(platform, platformId)
-  return l ? { user: l.user, workspace: l.workspace, role: 'linked account' } : null
+  // a link ends with the membership: asked at every use
+  return l && roleIn(l.user, l.workspace ?? l.user) ? { user: l.user, workspace: l.workspace, role: 'linked account' } : null
 }
 export function addLink({ platform, platformId, user, workspace, now = Date.now() }) {
   if (!PLATFORMS.includes(platform) || !platformId || !user) return null

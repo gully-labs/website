@@ -74,7 +74,8 @@ import { askConfigured, askForChat, MAX_QUESTION } from './ask.mjs'
 /** Chain names for alerts created before 2026-11-08 (the retired launch kind); nothing is read from these chains for it. */
 const LEGACY_LAUNCH_CHAINS = { 56: { name: 'BNB Chain' }, 999: { name: 'HyperEVM' }, 4663: { name: 'Robinhood Chain' }, 8453: { name: 'Base' } }
 import { handleProfileRoutes, profileOf } from './profile.mjs'
-import { workspaceName } from './workspaces.mjs'
+import { memberChanged } from './member-changes.mjs'
+import { canWrite, roleIn, workspaceName } from './workspaces.mjs'
 import * as ui from './telegram-ui.mjs'
 import { fitRows, isWide } from './telegram-fit.mjs'
 import { productById } from './bot-products.mjs'
@@ -116,7 +117,7 @@ try {
 } catch {
   db = {}
 }
-db.links ??= [] // { address, chatId, chatType, chatTitle, linkedBy, linkedAt }
+db.links ??= [] // { address, by, chatId, chatType, chatTitle, linkedBy, linkedAt }: by = the member who asked for the link (none on links from before 2026-12-31)
 db.codes ??= [] // { hash, address, expiresAt, usedAt }
 db.menus ??= {} // chatId -> message id of the chat's last main menu
 db.cards ??= [] // the bot's own cards on show in groups (telegram-group.mjs)
@@ -137,8 +138,19 @@ function save() {
 }
 
 /** The chat linked to a wallet account, or null. */
-export const linkedChat = (address) => db.links.find((l) => l.address === address) ?? null
-const linkOfChat = (chatId) => db.links.find((l) => l.chatId === String(chatId)) ?? null
+export const linkedChat = (address) => links().find((l) => l.address === address) ?? null
+const linkOfChat = (chatId) => links().find((l) => l.chatId === String(chatId)) ?? null
+/** Only links whose maker may still manage this workspace's Telegram. */
+const links = () => db.links.filter((l) => !l.by || mayLink(roleIn(l.by, l.address)))
+const mayLink = (role) => !!role && canWrite(role, '/api/developer/telegram')
+/** A chat linked by a member ends with the membership. An older link does not say who made it, so it ends too: the owner links again. */
+memberChanged.add((id, user, role) => {
+  if (mayLink(role)) return
+  for (const l of db.links.filter((x) => x.address === id && (!x.by || x.by === user))) unlink(l)
+  const open = db.codes.length
+  db.codes = db.codes.filter((c) => !(c.address === id && !c.usedAt && c.by === user))
+  if (db.codes.length !== open) save()
+})
 
 /**
  * The link a Telegram user acts through in the Mini App: their private chat with the bot when it is
@@ -147,7 +159,7 @@ const linkOfChat = (chatId) => db.links.find((l) => l.chatId === String(chatId))
 export function linkForTelegramUser(userId) {
   const id = String(userId ?? '')
   if (!/^\d{1,20}$/.test(id)) return null
-  return db.links.find((l) => l.chatType === 'private' && l.chatId === id) ?? db.links.find((l) => l.linkedBy === id) ?? null
+  return links().find((l) => l.chatType === 'private' && l.chatId === id) ?? links().find((l) => l.linkedBy === id) ?? null
 }
 
 /* ---------------------------------------------------------------- config --- */
@@ -772,7 +784,7 @@ async function linkWithCode(msg, code) {
   if (existing && existing.address !== c.address && chat.type !== 'private') return 'This group is already linked to another account. The person who linked it can send /stop first.'
   c.usedAt = new Date(now).toISOString()
   db.links = db.links.filter((l) => l.address !== c.address && l.chatId !== chatId)
-  db.links.push({ address: c.address, chatId, chatType: chat.type, chatTitle: chatTitleOf(chat), linkedBy: fromId, linkedAt: new Date(now).toISOString() })
+  db.links.push({ address: c.address, ...(c.by ? { by: c.by } : {}), chatId, chatType: chat.type, chatTitle: chatTitleOf(chat), linkedBy: fromId, linkedAt: new Date(now).toISOString() })
   save()
   if (chat.type === 'private') setLinked(chatId, true)
   return `Linked to <b>${esc(shortAddr(c.address))}</b>. Alerts with Telegram delivery arrive here.${chat.type === 'private' ? '\nOpen My alerts under Stock tokens, or press Alert me on any stock.' : ' Only you can unlink this group, with /stop.'}`
@@ -1723,7 +1735,7 @@ const testHits = new Map()
  *   POST /api/developer/telegram/unlink
  *   POST /api/developer/telegram/announcements { on }   the linked private chat's Gully Labs announcements
  */
-export async function handleTelegramAccount(req, res, url, address) {
+export async function handleTelegramAccount(req, res, url, address, user = address) {
   const p = url.pathname
   if (p === '/api/developer/telegram' && req.method === 'GET') return json(res, 200, await telegramInfo(address)), true
   if (req.method !== 'POST') return json(res, 405, { error: 'POST only' }), true
@@ -1737,7 +1749,7 @@ export async function handleTelegramAccount(req, res, url, address) {
     linkHits.set(address, [...list, now])
     const code = randomToken(18) // 24 base64url characters
     db.codes = db.codes.filter((c) => !(c.address === address && !c.usedAt)) // one open code per account
-    db.codes.push({ hash: sha256(code), address, expiresAt: new Date(now + CODE_TTL_MS).toISOString(), usedAt: null })
+    db.codes.push({ hash: sha256(code), address, by: user, expiresAt: new Date(now + CODE_TTL_MS).toISOString(), usedAt: null })
     save()
     return json(res, 200, { link: `https://t.me/${bot}?start=${code}`, groupLink: `https://t.me/${bot}?startgroup=${code}`, expiresAt: new Date(now + CODE_TTL_MS).toISOString() }), true
   }

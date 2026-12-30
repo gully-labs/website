@@ -1240,6 +1240,39 @@ try {
     await new Promise((ok) => portal.close(ok))
   }
 
+  /* ------------------------------------------- a member's link ends with the membership --- */
+  {
+    const mail = async (link) => link.split('invite=')[1]
+    const wsOwner = makeClient(BASE), member = makeClient(BASE)
+    const ow = privateKeyToAccount(generatePrivateKey()), mw = privateKeyToAccount(generatePrivateKey())
+    const oa = ow.address.toLowerCase(), ma = mw.address.toLowerCase()
+    await wsOwner.signIn(ow)
+    await member.signIn(mw)
+    const join = async (role) => {
+      const inv = await wsOwner.post('/api/developer/team/invite', { role })
+      return member.post('/api/developer/invite/accept', { token: await mail(inv.data.link) })
+    }
+    const linkAs = async (client, chat) => {
+      const l = await client.post('/api/developer/telegram/connect')
+      return l.status === 200 ? say(privateChat(chat), `/start ${l.data.link.split('start=')[1]}`) : null
+    }
+    check('member link: joined as developer', (await join('developer')).status === 200)
+    await linkAs(member, 5151)
+    check('member link: works while a member', tg.linkedChat(oa)?.chatId === '5151' && tg.linkForTelegramUser(5151)?.address === oa)
+    const code5 = (await member.post('/api/developer/telegram/connect')).data.link.split('start=')[1]
+    check('member link: removed', (await wsOwner.post(`/api/developer/team/members/${ma}/remove`)).status === 200)
+    check('member link: the chat of a removed member no longer reaches the workspace', tg.linkedChat(oa) === null && tg.linkForTelegramUser(5151) === null && tg.linkedChatById(5151) === null)
+    await say(privateChat(5151), `/start ${code5}`)
+    check('member link: nor does a code the member made before', tg.linkedChat(oa) === null)
+    await join('developer')
+    await linkAs(member, 5151)
+    await wsOwner.post(`/api/developer/team/members/${ma}/role`, { role: 'viewer' })
+    check('member link: ends when the new role may not manage Telegram', tg.linkedChat(oa) === null)
+    await linkAs(wsOwner, 5152)
+    await member.post('/api/developer/team/leave', { id: oa })
+    check('member link: the owner\'s own chat stays when a member leaves', tg.linkedChat(oa)?.chatId === '5152')
+  }
+
   /* ------------------------------------------------------------ token off --- */
   delete process.env.TELEGRAM_BOT_TOKEN
   check('token removed: the webhook is 404 again', (await postUpdate({ message: { chat: ada, text: '/help' } })) === 404)

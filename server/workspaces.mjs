@@ -17,6 +17,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { recordEvent } from './activity.mjs'
+import { tellMemberChange } from './member-changes.mjs'
 import { APP_URL } from './hosts.mjs'
 import { clientIp, DATA_DIR, json, readJson } from './http.mjs'
 import { getAccount, lastSeenOf, randomToken, resetSessionsWorkspace, safeEqual, setSessionWorkspace, sha256 } from './store.mjs'
@@ -347,6 +348,7 @@ export async function handleWorkspaceRoutes(req, res, url, ctx) {
       if (from !== newRole) {
         member.role = newRole
         save()
+        tellMemberChange(ws, target, newRole)
         ev(ws, 'team.role_changed', target, { from, to: newRole })
       }
       return json(res, 200, { member: { address: target, role: newRole, joinedAt: member.joinedAt } }), true
@@ -354,6 +356,7 @@ export async function handleWorkspaceRoutes(req, res, url, ctx) {
     delete w.members[target]
     save()
     resetSessionsWorkspace(target, ws)
+    tellMemberChange(ws, target, null)
     ev(ws, 'team.removed', target, { role: member.role })
     return json(res, 200, { ok: true }), true
   }
@@ -368,6 +371,7 @@ export async function handleWorkspaceRoutes(req, res, url, ctx) {
     delete w.members[user]
     save()
     resetSessionsWorkspace(user, id)
+    tellMemberChange(id, user, null)
     recordEvent(id, { actor: user, action: 'team.left', target: user, detail: { role: member.role } })
     return json(res, 200, { ok: true, active: workspaceRef(user, user) }), true
   }

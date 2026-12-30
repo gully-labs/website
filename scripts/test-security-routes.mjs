@@ -417,6 +417,15 @@ try {
     check('CORS: /api/security/reports/:id has Access-Control-Allow-Origin: *', rr.headers.get('access-control-allow-origin') === '*', `${rr.status} ${rr.headers.get('access-control-allow-origin')}`)
     const pre = await fetch(`${BASE}/api/security/reports/${one}`, { method: 'OPTIONS', headers: { origin: 'https://docs.gullylabs.xyz', 'access-control-request-method': 'GET' } })
     check('CORS: OPTIONS on a public security read is 204 with Allow and the CORS headers', pre.status === 204 && /GET/.test(pre.headers.get('allow') ?? '') && pre.headers.get('access-control-allow-origin') === '*' && /GET/.test(pre.headers.get('access-control-allow-methods') ?? ''), `${pre.status} ${pre.headers.get('allow')}`)
+    {
+      // every new wallet has a free scan: all of them together stop at the day's number
+      const fresh = makeClient(BASE)
+      await fresh.signIn(privateKeyToAccount(generatePrivateKey()))
+      process.env.SECURITY_FREE_SCANS_PER_DAY = '1'
+      const no = await create(fresh, { kind: 'address', chain: 'base', address: '0x' + '4d'.repeat(20) })
+      check('free scans: a new wallet is told to come back tomorrow once all free accounts used up the day', no.status === 429 && no.data.code === 'free-scans-used-up', JSON.stringify(no.data))
+      delete process.env.SECURITY_FREE_SCANS_PER_DAY
+    }
     const preStats = await fetch(`${BASE}/api/security/stats`, { method: 'OPTIONS' })
     check('CORS: OPTIONS /api/security/stats is 204', preStats.status === 204 && preStats.headers.get('access-control-allow-origin') === '*')
     const preReview = await fetch(`${BASE}/api/security/review-requests`, { method: 'OPTIONS', headers: { origin: 'https://evil.example' } })
