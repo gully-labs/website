@@ -37,6 +37,11 @@ main section[id], .pane[id] { scroll-margin-top: 80px; }
 .tchip .mk img { width: 14px; height: 14px; object-fit: contain; }
 button.tchip { cursor: pointer; transition: border-color var(--t) var(--ease); }
 button.tchip:hover, button.tchip:focus-visible { border-color: var(--accent); }
+/* the source line sits on the foot of every card, so four cards of one row end on one line */
+.v2 .tile .tsrc { margin-top: auto; padding-top: var(--s2); }
+.v2 .tile .v .of { letter-spacing: 0; }
+.v2 .head-block .ll { margin-top: var(--s4); }
+.v2 .sec-h .seg button { min-width: 44px; }
 .tile .tsrc { margin-top: var(--s2); font-size: var(--f11); color: var(--ink-3); }
 .tsplit { position: relative; margin-top: var(--s2); }
 .tsplit .split { height: 8px; }

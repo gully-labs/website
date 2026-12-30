@@ -87,6 +87,7 @@
       if (L?.line) { G.spark(slot, L.line.map((x) => x.v)); const g = slot.firstChild; g.setAttribute('preserveAspectRatio', 'none'); g.setAttribute('role', 'img'); g.setAttribute('aria-label', `Value locked since ${day(L.line[0].t.slice(0, 10))}`) } else slot.innerHTML = why(L?.why ?? 'Not read right now')
       const d = le.querySelector('[data-d]')
       if (d) d.textContent = L?.change7d ? `${L.change7d.usd >= 0 ? '+' : '-'}${usd(Math.abs(L.change7d.usd))} (${L.change7d.pct}%) vs 7 d ago` : L?.since ? `Recorded since ${day(L.since.slice(0, 10))}` : ''
+      le.querySelector('[data-chips]').innerHTML = (L?.parts ?? []).map((x) => chipHtml(x)).join('')
       const sp = le.querySelector('[data-split]')
       if (sp && L?.parts?.length) G.split(sp, { aria: 'Value locked by product', fmt: usd, items: L.parts.map((x) => ({ name: x.name, v: x.usd })) })
       setSrc(le, 'Each pool, read on chain')
@@ -187,12 +188,19 @@
     if (!now) now = G.liveLine(el, { title: 'Railhaus right now', icon: 'activity', unit: 'requests per second', fmt: (v) => v.toFixed(0), tip: (i, v) => `${v.toFixed(1)} per second, ${new Date(p2[i].t).toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' })} PT`, retry: () => refresh() })
     if (p?.mark && !el.querySelector('.mark')) el.querySelector('h2 svg, h2 i')?.replaceWith(Object.assign(document.createElement('span'), { className: 'mark sm', innerHTML: `<img src="/corp/marks/${G.esc(p.mark.dark)}" alt="" width="16" height="16">` }))
     const s = (p?.series ?? []).filter((x) => typeof x.v === 'number'), last = s.at(-1)
-    if (p?.state !== 'ok' || !last || Date.now() - Date.parse(last.t) > 10 * 60_000) return now.down('Not connected')
+    if (p?.state !== 'ok' || !last || Date.now() - Date.parse(last.t) > 10 * 60_000) return lost()
     p2 = s
     const f = p.figures.find((x) => x.key === 'requests24h' && x.state === 'ok')
     now.push({ data: s.map((x) => x.v), note: f ? `${count(f.value)} in 24 h` : '', src: `${srcHost(p.figures[0]?.source)}, last reading ${pt(last.t)}` })
   }
   let p2 = []
+  /* not connected: the time shown is the last reading's own (PT), not when this page last drew it */
+  function lost() {
+    if (!now) return
+    now.down('Not connected')
+    const cd = $('[data-now] [data-cd]')
+    if (cd && p2.length) cd.textContent = `Last reading ${pt(p2.at(-1).t)}`
+  }
 
   /* live events: a toast for each new on-chain event (never on the first paint) */
   let seen = DOC?.events?.[0] ? Date.parse(DOC.events[0].at) : 0
@@ -208,10 +216,10 @@
   async function refresh() {
     try {
       const r = await fetch('/api/labs/stats', { cache: 'no-store' })
-      if (!r.ok) return now?.down('Not connected')
+      if (!r.ok) return lost()
       DOC = await r.json()
       figures(); cards(); charts(); nowLine(); events()
-    } catch { now?.down('Not connected') }
+    } catch { lost() }
   }
   figures(); cards(); charts(); nowLine()
   /* Join the team: how many jobs are open now and for which products, counts from the team portal's public page. Read
