@@ -56,6 +56,7 @@ class SavedSessions extends AdminSessions {
     } catch {
       /* no file yet, or unreadable: start empty */
     }
+    for (const [id, s] of this.map) if (s.via !== 'gully_id' || listed(s.sub) === false) this.map.delete(id)
     this.sweep()
   }
 
@@ -89,8 +90,9 @@ class SavedSessions extends AdminSessions {
     }
     // An Oriden session counts only while its account is on the list. Read at every request, so taking an id off ends its
     // open sessions, also those saved before a restart.
-    if (s.via !== 'gully_id' || !this.listed(s.sub)) {
-      this.destroy(token)
+    const on = s.via === 'gully_id' && this.listed(s.sub)
+    if (!on) {
+      if (on !== null) this.destroy(token)
       return null
     }
     s.csrf ??= csrfOf(token)
@@ -147,10 +149,11 @@ function state() {
 }
 
 const CONFIG = { clientId: 'gully-labs', sessionHours: 8, idleMinutes: 120 }
-/** Is this Oriden id on ADMIN_GULLY_SUBS (or its file) right now? */
+/** Is this Oriden id on ADMIN_GULLY_SUBS (or its file) right now? null = the list is empty or cannot be read: nobody gets in, nothing is deleted. */
 const listed = (sub) => {
   const c = adminAuthConfig(process.env, CONFIG)
-  return c.gullyId && !!sub && c.subs.has(sub)
+  if (!c.gullyId || !c.subs.size) return null
+  return !!sub && c.subs.has(sub)
 }
 
 /** (Re)reads the settings. Tests pass a fetch for a mock Oriden and a clock. */
