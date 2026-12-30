@@ -171,6 +171,37 @@ try {
     const csrf = cookie && (await call('/api/admin/auth/session', { cookie })).data.csrf
     check('off: an allowlisted Oriden still gets in', !!cookie && (await call('/api/admin/overview', { cookie, bearer: csrf })).status === 200)
   }
+  // ---- taken off the list: an open session ends at the next request, also one read back from disk after a restart
+  {
+    const cookie = sessionCookie((await signIn()).r)?.split(';')[0]
+    const csrf = cookie && (await call('/api/admin/auth/session', { cookie })).data.csrf
+    check('listed: the session opens the API', !!cookie && (await call('/api/admin/overview', { cookie, bearer: csrf })).status === 200)
+    const listed = process.env.ADMIN_GULLY_SUBS
+    process.env.ADMIN_GULLY_SUBS = 'other-admin-2'
+    check('taken off the list, no restart: refused (401) at the next request', (await call('/api/admin/overview', { cookie, bearer: csrf })).status === 401)
+    auth.configureAdminAuth({ now: () => clock })
+    check('taken off the list, after a restart: refused (401)', (await call('/api/admin/auth/session', { cookie })).status === 401)
+    process.env.ADMIN_GULLY_SUBS = listed
+    auth.configureAdminAuth({ now: () => clock })
+    check('put back on the list: the old session stays ended', (await call('/api/admin/auth/session', { cookie })).status === 401)
+  }
+  // ---- the list cannot be read for a moment: refused, but the session is not deleted; a restart while off the list ends it
+  {
+    const cookie = sessionCookie((await signIn()).r)?.split(';')[0]
+    const status = async () => (await call('/api/admin/auth/session', { cookie })).status
+    const listed = process.env.ADMIN_GULLY_SUBS
+    delete process.env.ADMIN_GULLY_SUBS
+    process.env.ADMIN_GULLY_SUBS_FILE = '/nonexistent/subs'
+    const off = await status()
+    process.env.ADMIN_GULLY_SUBS = listed
+    check('the list cannot be read: refused, and in again once it can', off !== 200 && (await status()) === 200, String(off))
+    process.env.ADMIN_GULLY_SUBS = 'other-admin-2'
+    auth.configureAdminAuth({ now: () => clock })
+    process.env.ADMIN_GULLY_SUBS = listed
+    check('a restart while off the list ends the session', (await status()) === 401)
+    delete process.env.ADMIN_GULLY_SUBS_FILE
+    auth.configureAdminAuth({ now: () => clock })
+  }
   // ---- no way in: password off and an empty list -> 503 everywhere
   process.env.ADMIN_GULLY_SUBS = ''
   auth.configureAdminAuth({ now: () => clock })
