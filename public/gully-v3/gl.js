@@ -52,44 +52,92 @@
     };
   }
 
-  /* ---------- sparkline ---------- */
+  /* ---------- movement of a chart ----------
+     glider(paint): to(target) moves the numbers a chart shows now to a new real reading in small steps, and draws them with
+     paint(numbers). The same numbers again draw nothing. With reduced motion, or while the page is hidden, the new reading
+     is there at once. now() = the numbers on screen, mid-way too, so a second reading never jumps back. */
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden === true;
+  function glider(paint, ms = 800) {
+    let cur = null, goal = null, raf = 0;
+    const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+    return {
+      now: () => cur,
+      to(target, from) {
+        if (goal && !from && same(goal, target)) return;
+        cancelAnimationFrame(raf); goal = target;
+        const a = from || cur;
+        if (!a || a.length !== target.length || still()) { cur = target; paint(cur); return; }
+        let t0 = null;
+        const step = (t) => { if (t0 == null) t0 = t; const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); cur = k < 1 ? a.map((v, i) => v + (target[i] - v) * e) : target; paint(cur); if (k < 1) raf = requestAnimationFrame(step); };
+        raf = requestAnimationFrame(step);
+      }
+    };
+  }
+  /* the drawing sweeps in once, when it is first seen (it is whole before that: a page that is printed or pictured is never empty) */
+  function sweep(host, target) {
+    if (still() || typeof IntersectionObserver !== "function") return;
+    new IntersectionObserver((es, ob) => { if (!es.some((e) => e.isIntersecting)) return; ob.disconnect(); target.classList.add("drawin"); }).observe(host);
+  }
+  /* the arrow keys, Home and End read every point of a chart, like the pointer does; Escape or leaving hides the value */
+  function keys(host, label, count, show, hide) {
+    let i = -1;
+    host.setAttribute("tabindex", "0"); host.setAttribute("role", "group"); host.setAttribute("aria-label", label);
+    if (host._glKeys) return; host._glKeys = true;
+    host.addEventListener("keydown", (e) => {
+      const n = count(), k = e.key; if (!n) return;
+      if (k === "Escape") { i = -1; return hide(); }
+      const to = k === "ArrowRight" ? (i < 0 ? 0 : i + 1) : k === "ArrowLeft" ? (i < 0 ? n - 1 : i - 1) : k === "Home" ? 0 : k === "End" ? n - 1 : null;
+      if (to == null) return; e.preventDefault(); i = Math.max(0, Math.min(n - 1, to)); show(i);
+    });
+    host.addEventListener("blur", () => { i = -1; hide(); });
+  }
+
+  /* ---------- sparkline ----------
+     Calling it again on the same element with a new reading glides the line there. */
   function spark(el, arr) {
+    if (el._spark && el.contains(el._spark.svg)) { el._spark.draw(arr); return el._spark; }
     const W = 88, H = 34, P = 3;
-    function draw(a) {
-      const mn = Math.min(...a), mx = Math.max(...a), r = mx - mn || 1;
-      const pts = a.map((v, i) => [P + (i * (W - 2 * P)) / (a.length - 1), H - P - ((v - mn) / r) * (H - 2 * P)]);
-      const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
-      const last = pts[pts.length - 1];
-      const keep = el.firstChild && el.firstChild.getAttribute && el.firstChild.getAttribute("preserveAspectRatio");
-      el.innerHTML = `<svg class="spark" ${keep ? `preserveAspectRatio="${keep}"` : ""} viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="ar" d="${d} L${last[0]} ${H} L${P} ${H} Z"/><path class="ln" d="${d}"/></svg>`;
-    }
-    draw(arr); return { draw };
+    const keep = el.firstChild && el.firstChild.getAttribute && el.firstChild.getAttribute("preserveAspectRatio");
+    el.innerHTML = `<svg class="spark" ${keep ? `preserveAspectRatio="${esc(keep)}"` : ""} viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="ar" d=""/><path class="ln" d=""/></svg>`;
+    const svg = $(".spark", el), ln = $(".ln", el), ar = $(".ar", el);
+    const g = glider((ys) => { const d = ys.map((y, i) => (i ? "L" : "M") + (P + (i * (W - 2 * P)) / (ys.length - 1)).toFixed(1) + " " + y.toFixed(1)).join(" "); ln.setAttribute("d", d); ar.setAttribute("d", `${d} L${W - P} ${H} L${P} ${H} Z`); });
+    function draw(a) { const mn = Math.min(...a), r = Math.max(...a) - mn || 1; g.to(a.map((v) => H - P - ((v - mn) / r) * (H - 2 * P))); }
+    draw(arr); sweep(el, svg);
+    return (el._spark = { draw, svg });
   }
 
   /* ---------- mini bars for a stat tile: one bar per point, stacked when there are several series ----------
      bars(el, { labels, series: [{ name, data }], fmt, aria }): hover or tap a bar for its value (tip); colours follow
      the series palette, so a stacked bar reads with the tile's split chips. A zero bar keeps a 1 px floor: real zeros
-     stay visible as zeros, never hidden. */
+     stay visible as zeros, never hidden. Calling it again on the same element glides the bars to the new reading. */
   function bars(el, o) {
-    const W = 240, H = 44, G = 2;
+    if (el._bars && el.contains(el._bars.svg())) { el._bars.set(o); return el._bars; }
+    const W = 240, H = 44, G = 2; let svg = null, rects = [], zeros = [], g = null, shape = "", t = null;
+    const shapeOf = () => o.labels.length + "x" + o.series.length;
+    const total = (i) => o.series.reduce((s, x) => s + (x.data[i] || 0), 0);
+    const show = (i) => { const f = o.fmt || ((v) => String(v)); const n = $$("g[data-i]", el)[i]; if (!n) return; const r = n.getBoundingClientRect(), hr = el.getBoundingClientRect(); t.show(`<b>${esc(o.labels[i])}</b>${o.series.map((s) => `<div>${o.series.length > 1 ? esc(s.name) + " " : ""}${esc(f(s.data[i] || 0))}</div>`).join("")}`, r.left - hr.left + r.width / 2, 0); };
+    function paint(hs) { const m = o.series.length; rects.forEach((r, j) => { const i = Math.floor(j / m); let y = H; for (let k = 0; k <= j % m; k++) y -= hs[i * m + k]; r.setAttribute("y", y.toFixed(2)); r.setAttribute("height", Math.max(0, hs[j]).toFixed(2)); }); }
+    function heights() { const mx = Math.max(...o.labels.map((_, i) => total(i))) || 1; return o.labels.flatMap((_, i) => o.series.map((s) => Math.max(0, ((s.data[i] || 0) / mx) * (H - 2)))); }
+    function values() { zeros.forEach((z, i) => z.setAttribute("height", total(i) ? "0" : "1")); if (svg) svg.setAttribute("aria-label", o.aria || ""); g.to(heights()); }
     function draw() {
-      const cols = series(); const n = o.labels.length; const tot = o.labels.map((_, i) => o.series.reduce((s, x) => s + (x.data[i] || 0), 0));
-      const mx = Math.max(...tot) || 1; const bw = (W - G * (n - 1)) / n;
-      el.innerHTML = `<svg class="mbars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(o.aria || "")}">${o.labels.map((_, i) => { let y = H; return `<g data-i="${i}"><rect class="hit" x="${(i * (bw + G)).toFixed(2)}" y="0" width="${bw.toFixed(2)}" height="${H}"/>${o.series.map((s, k) => { const h = tot[i] ? Math.max(0, ((s.data[i] || 0) / mx) * (H - 2)) : 0; y -= h; return h ? `<rect x="${(i * (bw + G)).toFixed(2)}" y="${y.toFixed(2)}" width="${bw.toFixed(2)}" height="${h.toFixed(2)}" fill="${cols[k % cols.length]}"/>` : ""; }).join("")}${tot[i] ? "" : `<rect class="zero" x="${(i * (bw + G)).toFixed(2)}" y="${H - 1}" width="${bw.toFixed(2)}" height="1"/>`}</g>`; }).join("")}</svg>`;
-      const t = tip(el); const f = o.fmt || ((v) => String(v));
-      const show = (g) => { const i = +g.dataset.i; const r = g.getBoundingClientRect(), hr = el.getBoundingClientRect(); t.show(`<b>${esc(o.labels[i])}</b>${o.series.map((s) => `<div>${o.series.length > 1 ? esc(s.name) + " " : ""}${esc(f(s.data[i] || 0))}</div>`).join("")}`, r.left - hr.left + r.width / 2, 0); };
-      $$("g[data-i]", el).forEach((g) => { g.addEventListener("pointerenter", () => show(g)); g.addEventListener("click", () => show(g)); });
+      const cols = series(), n = o.labels.length, bw = ((W - G * (n - 1)) / n).toFixed(2); shape = shapeOf();
+      el.innerHTML = `<svg class="mbars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(o.aria || "")}">${o.labels.map((_, i) => { const x = (i * (W + G) / n).toFixed(2); return `<g data-i="${i}"><rect class="hit" x="${x}" y="0" width="${bw}" height="${H}"/>${o.series.map((s, k) => `<rect class="v" x="${x}" y="${H}" width="${bw}" height="0" fill="${cols[k % cols.length]}"/>`).join("")}<rect class="zero" x="${x}" y="${H - 1}" width="${bw}" height="0"/></g>`; }).join("")}</svg>`;
+      svg = $(".mbars", el); rects = $$("rect.v", el); zeros = $$("rect.zero", el); g = glider(paint); values(); t = tip(el);
+      $$("g[data-i]", el).forEach((b, i) => { b.addEventListener("pointerenter", () => show(i)); b.addEventListener("click", () => show(i)); });
       el.onpointerleave = () => t.hide();
+      keys(el, (o.aria || "Chart") + ". Arrow keys read each bar", () => o.labels.length, show, () => t.hide());
     }
-    draw(); hooks.theme.push(draw); return { draw, o };
+    draw(); sweep(el, svg);
+    hooks.theme.push(() => { if (el.contains(svg)) draw(); });
+    return (el._bars = { draw, o, svg: () => svg, set(n) { Object.assign(o, n); if (shapeOf() !== shape) draw(); else values(); } });
   }
 
   /* ---------- a number that rolls to its new value (instant with reduced motion) ---------- */
   function roll(el, to, fmt, from) {
     const start = from ?? +(el.dataset.n ?? to); el.dataset.n = String(to);
-    if (start === to || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = fmt(to); return; }
-    const t0 = performance.now(), d = 700;
-    const step = (t) => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(start + (to - start) * e); if (k < 1) requestAnimationFrame(step); };
+    if (start === to || still()) { el._roll = (el._roll || 0) + 1; el.textContent = fmt(to); return; }
+    const d = 700; let t0 = null; const run = (el._roll = (el._roll || 0) + 1);
+    const step = (t) => { if (el._roll !== run) return; if (t0 == null) t0 = t; const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(start + (to - start) * e); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
 
@@ -169,7 +217,9 @@
 
   /* ---------- live line chart (uPlot) ---------- */
   function line(el, o) {
-    el.classList.add("uplot-host"); let u = null;
+    el.classList.add("uplot-host"); let u = null, t = null;
+    const read = (i) => `<b>${esc(o.labels[i])}</b>` + o.series.map((s, si) => `<div><span class="k"><i class="sw" style="background:${series()[si % series().length]}"></i>${esc(s.name)}</span><span class="num">${esc(o.fmt(s.data[i]))}</span></div>`).join("");
+    const xs = () => o.labels.map((_, i) => i), g = glider((v) => u && u.setData([xs()].concat(o.series.map((_, k) => v.slice(k * o.labels.length, (k + 1) * o.labels.length)))));
     function make() {
       if (u) u.destroy(); const cols = series(); const w = Math.max(200, el.clientWidth), h = o.h || 240;
       const axis = { stroke: css("--ink-3"), grid: { stroke: css("--line"), width: 1 }, ticks: { stroke: css("--line"), width: 1, size: 4 }, font: "500 11px " + css("--font"), size: 36 };
@@ -179,14 +229,22 @@
         axes: [Object.assign({}, axis, { values: (s, v) => v.map((i) => o.labels[i] ?? "") , space: 64 }), Object.assign({}, axis, { values: (s, v) => v.map(o.fmt), size: 52 })],
         series: [{}].concat(o.series.map((s, i) => ({ label: s.name, stroke: cols[i % cols.length], width: 2, points: { show: false }, fill: o.series.length === 1 ? cols[0] + "1F" : undefined })))
       }, [o.labels.map((_, i) => i)].concat(o.series.map((s) => s.data)), el);
-      const t = tip(el);
-      u.over.addEventListener("mousemove", () => { const i = u.cursor.idx; if (i == null) return t.hide(); t.show(`<b>${esc(o.labels[i])}</b>` + o.series.map((s, si) => `<div><span class="k"><i class="sw" style="background:${cols[si % cols.length]}"></i>${esc(s.name)}</span><span class="num">${esc(o.fmt(s.data[i]))}</span></div>`).join(""), u.cursor.left + 52, u.cursor.top); });
+      t = tip(el);
+      u.over.addEventListener("mousemove", () => { const i = u.cursor.idx; if (i == null) return t.hide(); t.show(read(i), u.cursor.left + 52, u.cursor.top); });
       u.over.addEventListener("mouseleave", () => t.hide());
       if (o.legend) o.legend.innerHTML = o.series.map((s, i) => `<span><i class="sw" style="background:${cols[i % cols.length]}"></i>${s.mark ? `<span class="mark sm" style="width:16px;height:16px;border-radius:4px"><img src="${url(s.mark)}" alt="" style="width:11px;height:11px"></span>` : ""}${esc(s.name)}</span>`).join("");
     }
-    make(); hooks.theme.push(make);
+    make(); hooks.theme.push(make); g.to(o.series.flatMap((s) => s.data)); sweep(el, el);
+    if (o.aria) keys(el, o.aria + ". Arrow keys read each point", () => o.labels.length, (i) => t.show(read(i), 52 + u.valToPos(i, "x"), u.valToPos(o.series[0].data[i], "y")), () => t.hide());
+    /* a new reading: each day keeps its own value and moves from it; a day that is new starts at the last one */
+    function set(labels, data) {
+      const was = g.now(), n0 = o.labels.length, at = new Map(o.labels.map((l, i) => [l, i])), n = labels.length;
+      const from = was && data.length === o.series.length && was.length === n0 * data.length ? data.flatMap((_, k) => labels.map((l) => was[k * n0 + (at.has(l) ? at.get(l) : n0 - 1)])) : null;
+      const same = n === n0 && labels.every((l, i) => l === o.labels[i]);
+      o.labels = labels; o.series.forEach((s, i) => { s.data = data[i]; }); g.to(data.flat(), same ? undefined : from);
+    }
     let rw = 0; new ResizeObserver(() => { if (Math.abs(el.clientWidth - rw) > 4) { rw = el.clientWidth; u && u.setSize({ width: Math.max(200, el.clientWidth), height: o.h || 240 }); } }).observe(el);
-    return { push(vals, label) { o.labels = o.labels.slice(1).concat(label); o.series.forEach((s, i) => { s.data = s.data.slice(1).concat(vals[i]); }); u.setData([o.labels.map((_, i) => i)].concat(o.series.map((s) => s.data))); }, o };
+    return { set, push(vals, label) { set(o.labels.slice(1).concat(label), o.series.map((s, i) => s.data.slice(1).concat(vals[i]))); }, o };
   }
 
   /* ---------- drill-down bar chart ---------- */
@@ -424,19 +482,24 @@
     el.innerHTML = `<div class="pane-h"><h2>${ic(o.icon || "activity")}${esc(o.title)}</h2><span class="sp"></span><span class="livedot" data-ld><i></i><span>Reading</span></span></div><div class="pane-b"><div class="cnow"><span class="cv" data-cv></span><span class="cu">${esc(o.unit || "")}</span><span class="cd" data-cd></span></div><div class="cwrap" data-cw><svg class="cline" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"><path class="area" d=""/><path class="ln" d=""/></svg><span class="cdot" hidden></span><span class="ctip" hidden></span><div class="cerr" hidden>${ic("wifi-off")}<span data-ce>${NC}</span>${o.retry ? `<button type="button" class="btn" data-retry>${ic("refresh-cw")}Try again</button>` : ""}</div></div>${o.sub ? `<div class="csub"><span class="sl">${ic("chart-column")}<span data-sl>${esc(o.sub.label)}</span></span><svg viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true" data-sb></svg></div>` : ""}<div class="src">${ic("database")}<span data-src>Not read</span>${o.retry ? `<button type="button" class="btn" data-again hidden>${ic("refresh-cw")}Try again</button>` : ""}</div></div>`;
     const q = (s) => $(s, el), wrap = q("[data-cw]"), tip = q(".ctip"), fmt = o.fmt || ((v) => String(v));
     let first = true, D = null, at = 0;
+    const g = glider((v) => { const n = v.length / 2, pts = Array.from({ length: n }, (_, i) => v[i].toFixed(1) + "," + v[n + i].toFixed(1)); q(".ln").setAttribute("d", "M" + pts.join("L")); q(".area").setAttribute("d", "M" + v[0].toFixed(1) + ",110L" + pts.join("L") + "L" + v[n - 1].toFixed(1) + ",110Z"); q(".cdot").style.top = (v[2 * n - 1] / 110) * 100 + "%"; });
+    const show = (i) => { if (!D) return; const n = D.data.length; tip.hidden = false; tip.textContent = o.tip ? o.tip(i, D.data[i]) : fmt(D.data[i]); tip.style.left = Math.max(8, Math.min(wrap.getBoundingClientRect().width - 8, (i / (n - 1)) * wrap.getBoundingClientRect().width)) + "px"; tip.dataset.side = i > n / 2 ? "l" : "r"; };
+    /* how many readings the window moved on: the old line then slides left and the new readings come in at its end */
+    const moved = (a, b) => { for (let k = 0; k < Math.min(a.length - 1, 12); k++) { const m = Math.min(a.length - k, b.length); let ok = m > 1; for (let i = 0; ok && i < m; i++) ok = a[i + k] === b[i]; if (ok) return k; } return -1; };
     if (o.retry) { q("[data-retry]").addEventListener("click", o.retry); q("[data-again]").addEventListener("click", o.retry); }
-    wrap.addEventListener("pointermove", (e) => { if (!D) return; const n = D.data.length, r = wrap.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width) * (n - 1)))); tip.hidden = false; tip.textContent = o.tip ? o.tip(i, D.data[i]) : fmt(D.data[i]); tip.style.left = Math.max(8, Math.min(r.width - 8, (i / (n - 1)) * r.width)) + "px"; tip.dataset.side = i > n / 2 ? "l" : "r"; });
+    wrap.addEventListener("pointermove", (e) => { if (!D) return; const n = D.data.length, r = wrap.getBoundingClientRect(); show(Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width) * (n - 1))))); });
+    keys(wrap, (o.title || "Chart") + ". Arrow keys read each reading", () => (D ? D.data.length : 0), show, () => { tip.hidden = true; });
     wrap.addEventListener("pointerleave", () => { tip.hidden = true; });
     const self = {
       /* a read with fewer than two readings is no line: the part says so, it never stays "Live" on the old one */
       push(d) {
-        const f = d.data || [], n = f.length; if (n < 2) { self.down("No new readings"); return; } D = d; at = Date.now();
+        const f = d.data || [], n = f.length, old = D && D.data, was = g.now(); if (n < 2) { self.down("No new readings"); return; } D = d; at = Date.now();
         const lo = Math.min(...f), hi = Math.max(...f), span = hi - lo || hi || 1, x = (i) => (i / (n - 1)) * 400, y = (v) => 100 - ((v - lo) / span) * 86;
-        const pts = f.map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1));
-        q(".ln").setAttribute("d", "M" + pts.join("L")); q(".area").setAttribute("d", "M0,110L" + pts.join("L") + "L400,110Z");
-        if (first && !RM) q(".cline").classList.add("drawin"); first = false;
-        q("[data-cv]").textContent = d.now != null ? d.now : fmt(f[n - 1]); q("[data-cd]").textContent = d.note || "";
-        const dot = q(".cdot"); dot.hidden = false; dot.style.top = (y(f[n - 1]) / 110) * 100 + "%";
+        const k = old && was ? moved(old, f) : -1, m = was ? was.length / 2 : 0, at0 = (i) => Math.min(i + Math.max(k, 0), m - 1);
+        const from = was && (k > 0 || m !== n) ? f.map((_, i) => was[at0(i)]).concat(f.map((_, i) => was[m + at0(i)])) : undefined;
+        q(".cdot").hidden = false; g.to(f.map((_, i) => x(i)).concat(f.map(y)), from);
+        if (first) sweep(wrap, q(".cline")); first = false;
+        if (d.now != null) q("[data-cv]").textContent = d.now; else roll(q("[data-cv]"), f[n - 1], fmt); q("[data-cd]").textContent = d.note || "";
         if (o.sub) { const s = d.sub && d.sub.length === n ? d.sub : null, mx = s ? Math.max(...s) || 1 : 1; q("[data-sl]").textContent = s ? o.sub.label : o.sub.label + ": not read"; q("[data-sb]").innerHTML = (s || []).map((t, i) => { const h = Math.max(1.5, (t / mx) * 28); return `<rect x="${(i * (400 / n) + 1).toFixed(1)}" y="${(30 - h).toFixed(1)}" width="${(400 / n - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="1"/>`; }).join(""); }
         q("[data-src]").textContent = d.src || ""; q(".cerr").hidden = true; const rt = q("[data-again]"); if (rt) rt.hidden = true;
         const ld = q("[data-ld]"); ld.className = "livedot ok"; ld.lastElementChild.textContent = "Live";
@@ -446,11 +509,22 @@
     return self;
   }
 
+  /* readAgo(el): one line that says when the figures beside it were read, "Read 12 seconds ago", counted every second from the
+     reading's own time. ok(time) = a reading came; fail(text) = it did not: the dot goes out and the last reading's age stays. */
+  function readAgo(el) {
+    el.classList.add("readago"); el.innerHTML = '<span class="livedot" data-rs><i></i><span data-rt></span></span>';
+    const dot = $("[data-rs]", el), txt = $("[data-rt]", el); let at = null, bad = null;
+    const age = () => { const s = Math.max(0, Math.round((Date.now() - at) / 1000)), w = (n, u) => n + " " + u + (n === 1 ? "" : "s") + " ago"; return s < 60 ? w(s, "second") : s < 3600 ? w(Math.floor(s / 60), "minute") : w(Math.floor(s / 3600), "hour"); };
+    const say = () => { dot.className = "livedot " + (bad ? "out" : at ? "ok" : ""); const t = bad ? bad + (at ? ". Last read " + age() : "") : at ? "Read " + age() : "Reading"; if (txt.textContent !== t) txt.textContent = t; };
+    say(); setInterval(say, 1000);
+    return { ok(time) { const t = typeof time === "number" ? time : Date.parse(time); if (Number.isFinite(t)) { at = t; bad = null; } else bad = NC; say(); }, fail(text) { bad = text || NC; say(); } };
+  }
+
   /* ---------- page boot ---------- */
   function boot() {
     icons(); $$("[data-theme-toggle]").forEach(themeToggle); theme.apply(theme.mode(), false);
     matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (theme.mode() === "system") theme.apply("system", false); });
   }
 
-  window.GL = { version: "3.0.4", BASE, $, $$, ic, esc, url, usd, int, mark, cmark, css, theme, themeToggle, icons, tip, lit, cheer, mark3d, spark, bars, roll, kpi, stack, split, donut, ring, line, drill, timeline, table, toast, modal, palette, sidebar, phoneNav, shell, atlas, ill, hooks, boot, RM, headBlock, fig, press, density, barList, liveLine };
+  window.GL = { version: "3.1.0", BASE, $, $$, ic, esc, url, usd, int, mark, cmark, css, theme, themeToggle, icons, tip, lit, cheer, mark3d, spark, bars, roll, kpi, stack, split, donut, ring, line, drill, timeline, table, toast, modal, palette, sidebar, phoneNav, shell, atlas, ill, hooks, boot, RM, headBlock, fig, press, density, barList, liveLine, readAgo };
 })();

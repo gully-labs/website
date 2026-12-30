@@ -9,6 +9,7 @@ import { usePoll } from './poll'
 import { mono, panel, panelTitle } from './styles'
 import { Lit } from './kit'
 import { BaseNow, LeadBlock } from './Blocks'
+import { ReadAgo } from './ReadAgo'
 
 /* The public Overview of the Gully Labs App (owner, 2026-11-09: every Gully app is public by default; read views work
    signed out, the wallet or Oriden is asked at the action). Signed out, app.gullylabs.xyz shows what is public about
@@ -104,6 +105,7 @@ export function PublicOverview() {
         </LeadBlock>
         <BaseNow />
       </div>
+      <ReadAgo times={[hub.data?.generatedAt, live.data?.generatedAt]} failed={!!(hub.error || hub.timedOut || prod.error || prod.timedOut || live.error || live.timedOut)} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="public-kpis">
         <Tile icon={Fingerprint} label="Oriden sign-ins" value={live.data?.id?.signins24h ?? null} note={live.data?.id ? 'last 24 hours, every app' : live.error ? 'Oriden stats unreadable right now' : 'Reading…'} spark={(live.data?.id?.hourly ?? []).slice(-12).map((h) => h.n)} loading={loading.live} />
         <Tile icon={MapIcon} label="Holder maps today" value={maps ? maps.today : null} note={maps ? `${fmt(maps.tokens)} tokens mapped today` : prod.error ? 'Map counter unreadable right now' : 'Reading…'} spark={maps?.daily.slice(-12).map((d) => d.maps)} loading={loading.prod} />

@@ -750,6 +750,9 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: var(--f13); }
 .livedot.ok { color: var(--good); }
 .livedot.ok i { animation: b-pulse 1.6s ease-in-out infinite; }
 .livedot.bad { color: var(--bad); }
+.livedot.out { color: var(--ink-2); }
+.livedot.out i { background: none; box-shadow: inset 0 0 0 2px var(--ink-3); }
+.readago { font-variant-numeric: tabular-nums; }
 @keyframes b-pulse { 50% { opacity: 0.35; } }
 .cnow { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
 .cnow .cv { font-size: var(--f38); line-height: 42px; font-weight: 800; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
@@ -760,7 +763,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: var(--f13); }
 .cwrap .cline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .cwrap .ln { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .cwrap .area { fill: var(--accent-wash); stroke: none; }
-.cwrap .cline.drawin { animation: b-reveal 900ms var(--ease) both; }
+.cwrap .cline.drawin, .spark.drawin, .mbars.drawin, .uplot-host.drawin .u-wrap { animation: b-reveal 900ms var(--ease) both; }
 @keyframes b-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .cwrap .cdot { position: absolute; right: -4px; width: 8px; height: 8px; margin-top: -4px; border-radius: var(--r-round); background: var(--accent); box-shadow: 0 0 0 3px var(--surface); animation: b-pulse 1.6s ease-in-out infinite; transition: top var(--t-slow) var(--ease); }
 .cwrap .ctip { position: absolute; top: -6px; z-index: 2; transform: translateX(8px); padding: var(--s1) var(--s2); border: 1px solid var(--line-2); border-radius: var(--r-8); background: var(--raised); font: 500 var(--f12) var(--mono); white-space: nowrap; pointer-events: none; }
@@ -784,6 +787,6 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: var(--f13); }
 @keyframes b-grow { from { transform: scaleX(0); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .livedot.ok i, .cwrap .cdot, .cwrap .cline.drawin, .bar .bf, .fig .fv.tick { animation: none; }
+  .livedot.ok i, .cwrap .cdot, .cwrap .cline.drawin, .spark.drawin, .mbars.drawin, .uplot-host.drawin .u-wrap, .bar .bf, .fig .fv.tick { animation: none; }
   .side, .side:hover, .press, .press .go { transition: none; }
 }
