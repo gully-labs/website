@@ -385,3 +385,10 @@ test('stopped in the middle of a send: the owner is told once, nothing goes out 
 test('a dry run after the news channel was connected shows it at once', async () => {
   const h = await applied({ chat: { linked_chat_id: undefined } }); assert.equal(only(h, /news channel/i)[0].action, 'failed'); h.api.chat.linked_chat_id = NEWS; await h.g.setup({ dry: true }); assert.equal(only(h, /news channel/i)[0].action, 'keep');
 });
+test('a hand-over that is not finished keeps "it may be up"; a welcome that cannot be written down after the send is taken away again', async () => {
+  const h = await applied(); delete h.state.tgGroup.welcome; h.state.tgGroup.welcomeUnclear = { at: h.now() - HOUR, told: 1 }; await h.g.stoppedHere(); await h.g.setup({ dry: false, by: 'chat guard' }); assert.equal(posted(h), 0);
+  let n = 0; const k = make({ saveNow: () => (n += 1) < 2 }); await added(k); const s = await k.g.setup({ dry: false }); assert.equal(posted(k), 1); assert.equal(k.api.named('deleteMessage').length, 1); assert.equal(k.state.tgGroup.welcome, undefined); assert.equal(s.steps.find((x) => x.what === 'the pinned welcome').action, 'failed');
+});
+test('after a dry run that said "missing", the page says "keep" once the check has put it back', async () => {
+  const h = await applied(); h.api.vanish(h.state.tgGroup.welcome.mid); await h.g.setup({ dry: true }); h.tick(HOUR); await h.g.sweep(); assert.equal(welcomeRow(h.g.view()).action, 'keep');
+});

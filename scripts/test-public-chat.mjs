@@ -452,6 +452,49 @@ test('the welcome was deleted while two containers run: one new post, on the dis
   }
 })
 
+test('the setting is asked for, or the chat is handed over, or Apply is pressed in the other container, while a welcome is being posted: never two', async () => {
+  for (const what of ['asked before', 'asked during', 'released', 'apply']) {
+    const h = await guarding()
+    h.pass(1000)
+    const other = h.make()
+    const old = h.disk().tgGroup.welcome.mid
+    const call = h.api.call
+    let sent = 0
+    let busy = false
+    h.api.call = async (m, p) => {
+      if (m === 'editMessageReplyMarkup' && p.message_id === old) {
+        if (what === 'asked before' && !busy) {
+          busy = true
+          await other.handle(say('hello there'))
+          h.pc.setting()
+          h.pc.view()
+        }
+        throw Object.assign(new Error('x'), { description: 'Bad Request: message to edit not found' })
+      }
+      const r = await call(m, p)
+      if (m === 'sendAnimation' && p.chat_id === GROUP) {
+        sent += 1
+        h.last = r.message_id
+        if (what === 'asked during') await other.handle(say('hello there'))
+        if (what === 'released') await other.release()
+        if (what === 'apply') await other.setup(false, 'admin')
+        assert.equal(h.pc.setting().guard, what === 'released' ? 'routerhousebot' : 'GullyLabsBot')
+      }
+      return r
+    }
+    await h.pc.setup(false, 'admin')
+    for (let i = 0; i < 70; i += 1) {
+      h.pass(60_000)
+      await other.tick()
+      await h.pc.tick()
+    }
+    assert.equal(sent, 1, what)
+    const gone = h.calls.some((c) => c.method === 'deleteMessage' && c.params.message_id === h.last)
+    if (what === 'released') assert.ok(gone, 'nobody would know of it')
+    else assert.deepEqual([gone, h.disk().tgGroup.welcome?.mid, h.disk().tgGroup.welcomeUnclear], [false, h.last, undefined], what)
+  }
+})
+
 /* ------------------------------------------------------ through the real webhook --- */
 
 test('the webhook: the public setting names the guard and no member; a hand-over needs a call signed inside the container', async () => {
