@@ -560,6 +560,15 @@ test('the second try fails: the button of the first post still works, and an old
   }
 })
 
+test('an error of a server on the way, whatever its words, is no clear answer to the first Publish: the row stays', async () => {
+  const h = rig()
+  await wizard(h)
+  h.tele.fail.sendAnimation = (p) => (String(p.chat_id) === CH ? { message: 'telegram sendAnimation 502', description: 'The server is having a moment' } : null)
+  await h.tap(ADMIN, 'gp:pub', h.w())
+  assert.match(h.words(), /Is the post in the channel\?/)
+  assert.equal(Object.keys(h.disk().portals).length, 1)
+})
+
 test('no answer to the first Publish: the row stays and can be closed; refused by Telegram: nothing stays', async () => {
   const h = rig()
   await wizard(h)
