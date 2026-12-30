@@ -163,15 +163,11 @@ function fitSide() {
   const side = $('.gls-side')
   if (!side || getComputedStyle(side).display === 'none') return
   const nav = $('.gls-nav', side)
-  const sys = $('.gls-sys', side)
   const cur = curGroup()
   const st = (sideSt = sideStart())
   const draw = () => (nav.innerHTML = sideNav(st))
   const over = () => side.scrollHeight > side.clientHeight + 1
-  if (sys) sys.hidden = false
   draw()
-  if (!over()) return
-  if (sys) sys.hidden = true
   if (!over()) return
   const have = new Set(sideGroups().map(([g]) => g))
   for (const g of ['Pay', 'Team', 'Work']) {
@@ -198,9 +194,6 @@ function openGroup(g) {
     b.nextElementSibling.toggleAttribute('inert', !on)
     b.classList.toggle('cur', !on && !!$('.gls-on', b.nextElementSibling))
   }
-  const side = $('.gls-side')
-  const sys = $('.gls-sys', side)
-  if (g && sys && !sys.hidden) setTimeout(() => side.scrollHeight > side.clientHeight + 1 && (sys.hidden = true), 360)
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('.gls-side button.gls-g')
@@ -233,7 +226,7 @@ function frame(inner) {
   <aside class="gls-side"><a class="gls-brand" href="/" data-link aria-label="Gully Labs team, Today"><img class="gls-logo-d" src="${KIT}/mark-reversed.svg" alt="Gully Labs" width="29" height="28"><img class="gls-logo-l" src="${KIT}/mark-color.svg" alt="Gully Labs" width="29" height="28"></a>
     <button type="button" class="gls-search" data-palette aria-label="Search pages" title="Search pages">${gi('search')}<span>Search</span><kbd class="gls-kbd">Ctrl K</kbd></button>
     <nav class="gls-nav" aria-label="Main">${sideNav(sideStart())}</nav>
-    <div class="gls-side-foot"><div class="gls-sys"><b><span class="gls-dot gls-live"></span>Signed in</b><span>Role <i>${role}</i></span></div><div class="gls-tgl">${themeSeg(false)}</div></div>
+    <div class="gls-side-foot"><div class="gls-tgl">${themeSeg(false)}</div></div>
   </aside>
   <div class="gls-main"><header class="gls-top${scrollY > 8 ? ' gls-stuck' : ''}"><a class="gls-brand-sm gls-phone-only" href="/" data-link aria-label="Gully Labs team, Today"><img class="gls-logo-d" src="${KIT}/mark-reversed.svg" alt="Gully Labs"><img class="gls-logo-l" src="${KIT}/mark-color.svg" alt="Gully Labs"><b>Team</b></a>
     <span class="gls-crumb gls-desk-only"><b class="gls-tool">Team</b>${gi('chevron-right', 'gls-s16')}<span>${crumb[1]}</span></span><span class="gls-sp"></span>
@@ -275,7 +268,7 @@ document.addEventListener('click', async (e) => {
     go(a.getAttribute('href'))
   }
 })
-window.addEventListener('popstate', () => render())
+window.addEventListener('popstate', () => render().then(() => location.hash && toHash()))
 function go(path) {
   history.pushState(null, '', path)
   closeMore()
@@ -756,6 +749,11 @@ const TOUR = () => [
   state.areas.points ? ['coins', 'Points', 'Approved work can earn points. They wait out a hold, then count towards the monthly run.', '/points', '.card'] : ['wallet', 'Your pay', 'You have a monthly amount in place of points. Prove your payout wallet here.', '/me', '#wallet'],
 ]
 let tourFrom = null
+// the panels a phone had open before the tour: its steps open others, and ending it puts these back
+let tourPv = null
+const pvKeys = () => Object.keys(sessionStorage).filter((k) => k.startsWith('team-pv:'))
+const pvSaved = () => { try { return pvKeys().map((k) => [k, sessionStorage.getItem(k)]) } catch { return [] } }
+const pvRestore = (l) => { try { pvKeys().forEach((k) => sessionStorage.removeItem(k)); l.forEach(([k, v]) => sessionStorage.setItem(k, v)) } catch { /* private mode */ } }
 const tourMark = (sel) => {
   $$('.tour-hi').forEach((x) => x.classList.remove('tour-hi'))
   const el = sel && $(`main ${sel.replaceAll(', ', ', main ')}`)
@@ -769,7 +767,10 @@ const tourMark = (sel) => {
 function tour(i = 0) {
   const steps = TOUR()
   const [icon, title, text, path, sel] = steps[i]
-  if (i === 0 && tourFrom == null) tourFrom = location.pathname + location.search + location.hash
+  if (i === 0 && tourFrom == null) {
+    tourFrom = location.pathname + location.search + location.hash
+    tourPv = pvSaved()
+  }
   const d = dialog(`${ic(icon)}${title}`, `<p class="tour-t">${text}</p><div class="tour-dots" role="img" aria-label="Step ${i + 1} of ${steps.length}">${steps.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`, `<button class="btn" data-tskip>Skip the tour</button><span class="sp"></span>${i ? `<button class="btn" data-tprev>${ic('arrow-left')}Back</button>` : ''}<button class="btn pri" data-tnext>${i === steps.length - 1 ? `${ic('check')}Done` : `${ic('arrow-right')}Next`}</button>`)
   d.classList.add('tour')
   d.dataset.step = i
@@ -786,7 +787,8 @@ function tour(i = 0) {
     delete d.dataset.step
     state.me.tourDone = true
     history.replaceState(null, '', tourFrom ?? '/')
-    tourFrom = null
+    if (tourPv) pvRestore(tourPv)
+    tourFrom = tourPv = null
     // the first-day list ticks it at once
     api('/api/me/onboarding', { tour: true }).catch(() => {}).then(() => render()).then(() => window.scrollTo(0, 0))
   }
@@ -918,7 +920,7 @@ async function pageHome() {
   const lead = d.total ? (left ? [left, left === 1 ? 'task left today' : 'tasks left today'] : [d.done, d.done === 1 ? 'task sent in today' : 'tasks sent in today']) : [open, open === 1 ? 'task open to take' : 'tasks open to take']
   const leadAct = next ? `<button type="button" class="gls-btn" data-task="${next.id}">${gi('arrow-right')}${next.status === 'rejected' ? 'Fix and send again' : 'Open my next task'}</button>` : `<a class="gls-btn" href="/tasks/open" data-link>${gi('circle-check')}${open ? 'Pick a task' : 'See open tasks'}</a>`
   const dayName = new Intl.DateTimeFormat('en-US', { timeZone: LA, weekday: 'long', month: 'short', day: 'numeric' }).format(Date.now())
-  const leadBlock = `<section class="gls-head-block t-lead" aria-labelledby="lead-h" data-live><h2 id="lead-h">${gi('calendar', 'gls-s16')}${dayName}</h2><p>${home.tasks.overdue ? `${home.tasks.overdue} overdue. ` : ''}Times are Pacific.</p><div class="gls-lv" data-count="${lead[0]}" data-fmt="int">${lead[0].toLocaleString('en-US')}</div><div class="gls-ll">${lead[1]}</div>${leadAct}</section>`
+  const leadBlock = `<section class="gls-head-block t-lead" aria-labelledby="lead-h" data-live><h2 id="lead-h">${gi('calendar', 'gls-s16')}${dayName}</h2><p>${home.tasks.overdue ? `${home.tasks.overdue} overdue. ` : ''}Times are Pacific.</p><div class="gls-lv" data-count="${lead[0]}" data-fmt="int">${lead[0].toLocaleString('en-US')}</div><div class="gls-ll">${lead[1]}${home.tasks.overdue ? `<span class="t-late">, ${home.tasks.overdue} overdue</span>` : ''}</div>${leadAct}</section>`
   const PRESS = [
     state.areas.manage ? ['!new', 'plus', 'New task', 'Make one for the team'] : null,
     state.areas.manage && home.toReview ? ['/tasks/review', 'eye', 'Review work', `${home.toReview} waiting`] : null,

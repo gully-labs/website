@@ -271,8 +271,7 @@ for (const width of WIDTHS) {
         if (!(await page.locator('dialog[open]').count())) await page.locator('.gsi[data-tour]').click()
         await page.locator('dialog[open]').waitFor()
         await page.keyboard.press('Escape')
-        // ending the tour puts a phone back on Now; the first-day list is under My day
-        if ((page.viewportSize()?.width ?? 1440) < 768) await page.waitForLoadState('networkidle').then(() => page.click('[data-pv-tab="day"]'))
+        // ending the tour puts a phone back on the panel it was started from
         await expect(page.locator('.gsi.ok', { hasText: 'tour' }), 'the tour ticked once it was seen or skipped')
       } else {
         await expect(page.getByRole('heading', { name: 'Not accepted this time' }), 'the rejection on the status page')

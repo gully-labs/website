@@ -209,6 +209,7 @@ const CHECKS = () => {
     const a = document.querySelector('.t-lead .gls-btn')
     const ab = a?.getBoundingClientRect()
     const on = ab?.height && document.elementFromPoint(ab.left + ab.width / 2, ab.top + ab.height / 2)
+    // other panels of Today do not hold the action; the first pass is always the Now panel (checked where the pass is made)
     if (document.querySelector('[data-pv="now"].on') && !document.querySelector('dialog[open]') && (!ab?.height || ab.bottom > innerHeight - 64 || !a.contains(on))) out.push('phone: the main action of Today is not in the first view')
   }
   return out
@@ -218,6 +219,23 @@ await page.goto(`${BASE}/auth/dev?as=owner@gullylabs.xyz`)
 const people = (await (await page.request.get(`${BASE}/api/people`)).json()).people
 const emails = { owner: 'owner@gullylabs.xyz', amb: people.find((p) => p.role === 'ambassador').email, staff: people.find((p) => p.role === 'staff').email }
 let shots = 0
+// The rail rests shut and opens under the pointer: it must fit both ways, with no scrollbar of its own when open.
+async function railOpen() {
+  const r = await page.$('.gls-side')
+  if (!r || !(await r.isVisible()) || (await page.$('dialog[open]'))) return
+  await page.mouse.move(30, 200)
+  await page.waitForTimeout(400)
+  const f = await page.evaluate(() => {
+    const s = document.querySelector('.gls-side')
+    const in1 = [...s.querySelectorAll('*')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1)
+    return { w: s.offsetWidth, sh: s.scrollHeight, ch: s.clientHeight, inner: in1.map((e) => e.className || e.tagName), tall: innerHeight >= 460 }
+  })
+  if (f.w < 200) fails.push(`${cur}: the rail does not open under the pointer (${f.w}px)`)
+  if (f.tall && f.sh > f.ch + 1) fails.push(`${cur}: open rail does not fit: ${f.sh}px in ${f.ch}px`)
+  for (const i of f.inner) fails.push(`${cur}: open rail: inner scrollbar: ${i}`)
+  await page.mouse.move(page.viewportSize().width - 4, 300)
+  await page.waitForTimeout(300)
+}
 const open = async (path) => {
   await page.goto(BASE + path, { waitUntil: 'load', timeout: 45_000 })
   // the pointer rests on the page, not at 0,0 over the icon rail (which opens under it and covers the page)
@@ -335,6 +353,9 @@ for (const [who, list] of Object.entries(SCREENS)) {
         }
         if (Date.now() - t0 > 8000) console.log(`  slow: ${cur} ${Date.now() - t0} ms`)
         for (const f of await page.evaluate(CHECKS)) fails.push(`${cur}: ${f}`)
+        await railOpen()
+        // the first pass of Today on a phone is the Now panel with nothing over it, or the main-action rule would not look
+        if (w <= 400 && path === '/' && !(await page.evaluate(() => document.querySelector('[data-pv="now"].on') && !document.querySelector('dialog[open]')))) fails.push(`${cur}: Today does not open on Now, or a dialog lies over it`)
         if (w < 768) {
           for (const k of (await page.$$eval('[data-pv-tab]', (l) => l.map((x) => x.dataset.pvTab))).slice(1)) {
             await page.click(`[data-pv-tab="${k}"]`)
@@ -380,6 +401,7 @@ for (const [who, list] of Object.entries(SCREENS)) {
       continue
     }
     for (const f of await page.evaluate(CHECKS)) fails.push(`${cur}: ${f}`)
+    await railOpen()
     await page.screenshot({ path: `${OUT}/${name}-${w}x${h}-${theme}.jpg`, type: 'jpeg', quality: 72, scale: 'css' })
     shots++
   }
