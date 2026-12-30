@@ -14,7 +14,7 @@ const NOW = Date.parse('2026-12-18T04:01:00Z')
 const okChain = [{ chainId: 4663, tx: '0x1', found: true, ok: true, logs: 4 }]
 function raw(over = {}) {
   return {
-    rhDay: fx('rh-stats-24h'), rhAll: fx('rh-stats-all'), rh7: fx('rh-stats-7d'), rh30: fx('rh-stats-30d'), rhFills: fx('rh-fills'), rhFees: { __status: 404, __body: {} }, fees: fx('fees'),
+    rhDay: fx('rh-stats-24h'), rhAll: fx('rh-stats-all'), rh7: fx('rh-stats-7d'), rh30: fx('rh-stats-30d'), rhFills: { ...fx('rh-fills'), excludesOwn: false }, rhOut: fx('rh-fills'), rhFees: { __status: 404, __body: {} }, fees: fx('fees'),
     rhStatus: fx('rh-status'), core: fx('core-overview'), pay: fx('pay'), cairn: fx('cairn'), zayden: fx('zayden'), rpc: fx('rpc'), swoop: fx('swoop'), gid: fx('gid'),
     zaydenPricing: fx('zayden-pricing'), readAt: { zaydenPricing: NOW - 20_000 },
     venues: fx('labs-stats'), oridenUp: false, rhChain: okChain, ...over,
@@ -205,6 +205,15 @@ test('soon products carry no figures', () => {
   for (const p of d.products) if (p.state === 'soon' || p.state === 'nofigures') assert.equal(p.figures.length, 0)
 })
 
+test('our own test swaps are never a live event, and the split by chain adds up to the 30 d total', () => {
+  const ev = (rhOut) => shapeDoc(raw({ rhOut }), NOW).events.filter((e) => e.product === 'routerhouse').length
+  assert.ok(ev(fx('rh-fills')) > 0)
+  assert.equal(ev({ ...fx('rh-fills'), excludesOwn: false }), 0, 'a list that holds our own swaps gives no event')
+  assert.equal(ev({ __error: 'timeout' }), 0)
+  const p = shapeDoc(raw(), NOW).products.find((x) => x.id === 'routerhouse')
+  assert.ok(Math.abs(p.byChain30.reduce((a, c) => a + c.usd, 0) - p.figures.find((f) => f.key === 'volume30d').value) < 0.05, 'Solana is in the split too')
+})
+
 test('events are real fills and Core trades, newest first, mainnets only', () => {
   const d = shapeDoc(raw(), NOW)
   assert.ok(d.events.length > 0)
@@ -215,7 +224,7 @@ test('events are real fills and Core trades, newest first, mainnets only', () =>
 test('collect: a source that throws becomes __error; chain check reads receipts', async () => {
   const get = async (u) => {
     if (u === SOURCES.rpc()) throw new Error('boom')
-    if (u === SOURCES.rhFills()) return fx('rh-fills')
+    if (u === SOURCES.rhFills() || u === SOURCES.rhOut()) return fx('rh-fills')
     return {}
   }
   const r = await collect({ get, getReceipt: async () => ({ status: '0x1', logs: [1] }), samples: 2, readVenues: async () => fx('labs-stats'), probe: async () => false, getSymbol: async () => null })
@@ -329,9 +338,9 @@ test('tape: a token the listing does not name is named from chain, never "a toke
   f.chainId = 99901
   f.in = { token: '0xB47C4C8F73F009cC0c0d3f92B388d13e293f0B65', symbol: null }
   f.out = { token: '0x0000000000000000000000000000000000000000', symbol: 'HYPE' }
-  const named = shapeDoc(raw({ rhFills: fills, symbols: { '99901:0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65': 'USDC' } }), NOW)
+  const named = shapeDoc(raw({ rhOut: fills, symbols: { '99901:0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65': 'USDC' } }), NOW)
   assert.ok(named.events.some((e) => /^USDC to HYPE via /.test(e.text)), JSON.stringify(named.events.map((e) => e.text)))
-  const unnamed = shapeDoc(raw({ rhFills: fills }), NOW)
+  const unnamed = shapeDoc(raw({ rhOut: fills }), NOW)
   assert.ok(unnamed.events.some((e) => /^0xB47C…0B65 to HYPE/.test(e.text)), 'no symbol anywhere: a short address')
   for (const d of [named, unnamed]) assert.ok(!d.events.some((e) => /a token/.test(e.text)))
 })
@@ -341,7 +350,7 @@ test('collect: unnamed tokens are read from chain once (symbol()), cached', asyn
   const T = '0x00000000000000000000000000000000000c0ffe' // not cached by any other test
   for (const f of fills.fills) { f.chainId = 99901; f.in = { token: T, symbol: null }; f.out = { ...f.out, symbol: 'HYPE' } }
   let calls = 0
-  const opts = { get: async (u) => (u === SOURCES.rhFills() ? fills : {}), getReceipt: async () => ({ status: '0x1', logs: [1] }), samples: 0, readVenues: async () => ({}), probe: async () => false, getSymbol: async () => (calls++, 'USDC') }
+  const opts = { get: async (u) => (u === SOURCES.rhOut() ? fills : {}), getReceipt: async () => ({ status: '0x1', logs: [1] }), samples: 0, readVenues: async () => ({}), probe: async () => false, getSymbol: async () => (calls++, 'USDC') }
   const r = await collect(opts)
   assert.equal(r.symbols[`99901:${T}`], 'USDC')
   await collect(opts)

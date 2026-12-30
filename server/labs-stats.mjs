@@ -49,6 +49,7 @@ export const SOURCES = {
   rh7: () => `${RH()}/v1/stats?period=7d`,
   rh30: () => `${RH()}/v1/stats?period=30d`,
   rhFills: () => `${RH()}/v1/stats/fills?limit=50&wallets=all`,
+  rhOut: () => `${RH()}/v1/stats/fills?limit=50`, // without our own wallets: the live events, so a test swap never pops up as someone's trade
   rhFees: () => `${RH()}/v1/stats/fees?period=30d`,
   rhStatus: () => `${RH()}/v1/status`,
   // Fees that ARRIVED in each product's own fee Safe, read from chain (gully-ops l3/fee-inflows)
@@ -168,7 +169,7 @@ export async function collect({ get = getJson, getReceipt = receipt, samples = 3
   // Token names the listing does not know: read from chain once, then cached.
   out.symbols = {}
   const want = new Set()
-  for (const f of out.rhFills?.fills ?? []) for (const side of [f.in, f.out]) if (side && !side.symbol && /^0x[0-9a-f]{40}$/i.test(side.token ?? '') && MAINNETS.has(f.chainId)) want.add(`${f.chainId}:${side.token.toLowerCase()}`)
+  for (const f of outsideFills(out)) for (const side of [f.in, f.out]) if (side && !side.symbol && /^0x[0-9a-f]{40}$/i.test(side.token ?? '') && MAINNETS.has(f.chainId)) want.add(`${f.chainId}:${side.token.toLowerCase()}`)
   await Promise.all(
     [...want].map(async (k) => {
       if (!SYMBOLS.has(k)) {
@@ -234,6 +235,8 @@ export function feesReceived(raw, product, earned = null) {
 
 /** Owner 2026-12-29: RouterHouse volume counts every swap, ours included, and the same tile says so. One figure on every surface. */
 export const RH_NOTE = 'Includes our own test swaps.'
+/** Pure: swaps by outside users, only from an answer that says it leaves our own out. */
+export const outsideFills = (raw) => (raw.rhOut?.excludesOwn === true ? raw.rhOut.fills ?? [] : [])
 /** Pure: the listing's full figure (`all`), only when every chain behind it was read. Anything else is an error ("Not read"), never a zero
     and never the figure without our wallets. */
 export function rhFull(d) {
@@ -278,7 +281,7 @@ function routerhouse(raw, now) {
   ].map((x) => (/^(?:volume|swaps)/.test(x.key) ? { ...x, note: RH_NOTE } : x))
   const series = cAll.ok ? (all.series ?? []).slice(-30).map((d) => ({ t: d.day, v: +(num(d.usd) ?? 0).toFixed(2) })) : []
   // 30 d split by chain and by venue
-  const byChain30 = bad(m30) ? [] : (m30.byChain ?? []).filter((c) => MAINNETS.has(c.chainId)).map((c) => ({ chainId: c.chainId, name: CHAIN_NAMES[c.chainId] ?? c.name, usd: num(c.usd), fills: num(c.fills) }))
+  const byChain30 = bad(m30) ? [] : (m30.byChain ?? []).filter((c) => MAINNETS.has(c.chainId) || c.chainId === 'solana').map((c) => ({ chainId: c.chainId, name: CHAIN_NAMES[c.chainId] ?? c.name, usd: num(c.usd), fills: num(c.fills) }))
   const venues = new Map()
   for (const x of bad(m30) ? [] : m30.byVenue ?? []) {
     if (!MAINNETS.has(x.chainId)) continue
@@ -552,7 +555,7 @@ export function shapeDoc(raw, now = Date.now()) {
   // Live events for toasts: real, on-chain, newest first. Token names: the listing's, else the chain's, else a short address.
   const sym = (c, side) => side?.symbol || raw.symbols?.[`${c}:${String(side?.token ?? '').toLowerCase()}`] || shortAddr(side?.token)
   const events = [
-    ...(raw.rhFills?.fills ?? []).filter((f) => MAINNETS.has(f.chainId)).map((f) => ({ product: 'routerhouse', kind: 'swap', at: new Date(f.ts * 1000).toISOString(), chainId: f.chainId, chain: f.chain, text: `${sym(f.chainId, f.in)} to ${sym(f.chainId, f.out)} via ${f.venue}`, usd: num(f.usd), tx: f.tx })),
+    ...outsideFills(raw).filter((f) => MAINNETS.has(f.chainId)).map((f) => ({ product: 'routerhouse', kind: 'swap', at: new Date(f.ts * 1000).toISOString(), chainId: f.chainId, chain: f.chain, text: `${sym(f.chainId, f.in)} to ${sym(f.chainId, f.out)} via ${f.venue}`, usd: num(f.usd), tx: f.tx })),
     ...(raw.core?.data?.items ?? []).filter((i) => MAINNETS.has(i.chainId)).flatMap((i) => (i.feed ?? []).map((e) => ({ product: 'gullycore', kind: e.kind, at: e.at, chainId: i.chainId, chain: CHAIN_NAMES[i.chainId], text: e.kind === 'trade' ? `${e.symbolIn} swapped` : e.kind, usd: num(e.usd), tx: e.txHash }))),
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 20)
   const issues = []

@@ -98,7 +98,9 @@ export function readActivity(doc) {
     return usd > 0 ? [{ id: p.id, name: p.name, mark: `/brand/marks/${p.mark.dark}`, markLight: `/brand/marks/${p.mark.light}`, usd, data: s.data.map((n) => Math.round(n * 100) / 100) }] : []
   }).sort((a, b) => b.usd - a.usd).slice(0, 5)
   const readAt = Date.parse(v.readAt ?? doc.generatedAt)
-  return series.length && readAt ? { days: labels, series, usd: Math.round(series.reduce((a, s) => a + s.usd, 0) * 100) / 100, source: 'gullylabs.xyz', readAt } : null
+  // the board's own sentence about RouterHouse's volume goes wherever that volume goes
+  const note = series.some((s) => s.id === 'routerhouse') && typeof v.note === 'string' ? v.note.slice(0, 120) : ''
+  return series.length && readAt ? { ...(note ? { note } : {}), days: labels, series, usd: Math.round(series.reduce((a, s) => a + s.usd, 0) * 100) / 100, source: 'gullylabs.xyz', readAt } : null
 }
 
 /** The public answer, counts read at most every 30 s and the board at most every 5 minutes. */
