@@ -50,15 +50,24 @@ const at = (ms: number) => `${new Date(ms).toLocaleTimeString('en-US', { timeZon
 
 /** "Base right now": read when the page opens and every 15 s while it is in front. Two failed reads take the line away: an
     old line is never shown as Live. */
-export function BaseNow({ read = readBase }: { read?: () => Promise<BlockHistory> }) {
+export function BaseNow({ read = readBase }: { read?: (after?: number) => Promise<BlockHistory> }) {
   const [d, setD] = useState<{ h: BlockHistory; at: number } | null>(null)
   const [down, setDown] = useState(false)
   const [tip, setTip] = useState<number | null>(null)
   const fails = useRef(0)
+  const head = useRef(0)
+  const busy = useRef(false)
+  const last = useRef(0)
   const wrap = useRef<HTMLDivElement>(null)
   const tick = useCallback(async () => {
+    if (busy.current) return
+    busy.current = true
+    last.current = Date.now()
     try {
-      const h = await read()
+      // offline is a read that failed, not a read to skip: the old line must not stay "Live"
+      if (!navigator.onLine) throw new Error('offline')
+      const h = await read(head.current)
+      head.current = h.block
       fails.current = 0
       setD({ h, at: Date.now() })
       setDown(false)
@@ -66,6 +75,8 @@ export function BaseNow({ read = readBase }: { read?: () => Promise<BlockHistory
       fails.current++
       if (fails.current > 1) setD(null)
       setDown((was) => was || fails.current > 1)
+    } finally {
+      busy.current = false
     }
   }, [read])
   useEffect(() => {
@@ -75,11 +86,19 @@ export function BaseNow({ read = readBase }: { read?: () => Promise<BlockHistory
       if (fails.current) first = window.setTimeout(() => void tick(), 1500)
     }, 0)
     const id = window.setInterval(() => {
-      if (!document.hidden && navigator.onLine) void tick()
+      if (!document.hidden) void tick()
     }, 15_000)
+    // back in front, or back online: read at once (not twice within 5 s: a chain needs time for a newer block)
+    const back = () => {
+      if (!document.hidden && Date.now() - last.current > 5000) void tick()
+    }
+    document.addEventListener('visibilitychange', back)
+    window.addEventListener('online', back)
     return () => {
       window.clearTimeout(first)
       window.clearInterval(id)
+      document.removeEventListener('visibilitychange', back)
+      window.removeEventListener('online', back)
     }
   }, [tick])
 
@@ -132,7 +151,7 @@ export function BaseNow({ read = readBase }: { read?: () => Promise<BlockHistory
               </svg>
               <i className="gls-cdot" style={{ top: `${y(newest)}%` }} />
               {tip !== null && (
-                <div className="gls-ctip" data-side={tip > n / 2 ? 'l' : 'r'} style={{ left: `${x(tip)}%` }}>
+                <div className="gls-ctip" aria-live="polite" data-side={tip > n / 2 ? 'l' : 'r'} style={{ left: `${x(tip)}%` }}>
                   Block {(h.block - n + 1 + tip).toLocaleString('en-US')}, {h.full[tip].toFixed(0)}% full
                 </div>
               )}

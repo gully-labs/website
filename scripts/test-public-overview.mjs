@@ -31,7 +31,7 @@ test('the public Overview reads public endpoints only and shows no account data'
 
 test('it is live: Gully Live UI stat tiles and charts with honest empty lines, the Labs services with their state', () => {
   assert.ok(pub.includes('<LiveStat ') && (pub.match(/<LiveChart /g) || []).length >= 2)
-  assert.ok(pub.includes('<LeadBlock') && pub.includes('Gully services answering, checked each minute') && pub.includes('<BaseNow />'), 'V3: the lead block says how many services answer, beside the live Base card')
+  assert.ok(pub.includes('<LeadBlock') && pub.includes('Gully services answering') && pub.includes('not read yet') && pub.includes('<BaseNow />'), 'V3: the lead block says how many services answer, beside the live Base card')
   assert.ok(/const asked = svcs\.filter\(\(s\) => \['up', 'down'\]\.includes\(hubState\(s\)\)\)/.test(pub), 'a service that is still being read counts as neither')
   assert.ok(/empty=\{/.test(pub) && !/empty=""/.test(pub), 'every chart names what an empty series means')
   assert.ok(pub.includes("filter((s) => s.group === 'labs')"), 'the services Gully Labs runs')

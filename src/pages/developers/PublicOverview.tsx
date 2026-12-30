@@ -79,7 +79,10 @@ export function PublicOverview() {
   const svcs = (hub.data?.services ?? []).filter((s) => s.state !== 'coming')
   // only what was really asked counts: a service still being read is neither up nor down
   const asked = svcs.filter((s) => ['up', 'down'].includes(hubState(s)))
-  const up = asked.length ? asked.filter((s) => hubState(s) === 'up').length : null
+  const unread = svcs.length - asked.length
+  // the page's main figure is never an old one: no answer now = "Not connected", none of the services read = the same
+  const out = !!(hub.error || hub.timedOut) || (!!hub.data && !asked.length)
+  const up = !out && asked.length ? asked.filter((s) => hubState(s) === 'up').length : null
   const signins: LivePoint[] = (live.data?.id?.hourly ?? []).map((h) => [hourMs(h.hour), h.n] as LivePoint).filter(([t]) => Number.isFinite(t))
   const maps = prod.data?.holders ?? null
   const mapsDaily: LivePoint[] = (maps?.daily ?? []).map((d) => [Date.parse(d.day), d.maps] as LivePoint).filter(([t]) => Number.isFinite(t))
@@ -94,8 +97,8 @@ export function PublicOverview() {
           title="What is running right now"
           line="Sign in for your own keys, usage, billing and team."
           value={up}
-          words={hub.data || !(hub.error || hub.timedOut) ? null : 'Not connected'}
-          label={asked.length ? `of ${asked.length} Gully services answering, checked each minute` : hub.error || hub.timedOut ? 'The live status did not answer. It is asked again by itself.' : 'the live status'}
+          words={out ? 'Not connected' : null}
+          label={out ? 'The live status did not answer. It is asked again by itself.' : asked.length ? `of ${asked.length} Gully services answering${unread ? `, ${unread} not read yet` : ', checked each minute'}` : 'the live status'}
         >
           {null}
         </LeadBlock>

@@ -281,7 +281,7 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
             </span>
           }
           value={usage ? usage.rangeTotals.total : null}
-          words={usage && !usage.rangeTotals.total ? 'No calls yet' : usageErr ? 'Not connected' : null}
+          words={usage && !usage.rangeTotals.total ? 'No calls' : usageErr ? 'Not connected' : null}
           label={usageErr ? 'Your usage could not be read' : usage && !usage.rangeTotals.total ? (live.length ? `in the last ${RANGE_WORDS[range]}` : 'Create a key to start') : `requests in the last ${RANGE_WORDS[range]}`}
         >
           {usageErr ? (

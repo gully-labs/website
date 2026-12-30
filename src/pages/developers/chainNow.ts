@@ -17,14 +17,17 @@ export function feeHistory(r: { gasUsedRatio?: number[]; baseFeePerGas?: string[
 
 export const gwei = (g: number | null) => (g === null ? 'not read' : `${g >= 10 ? g.toFixed(0) : g >= 1 ? g.toFixed(2) : g >= 0.0001 ? g.toFixed(4) : 'under 0.0001'} gwei`)
 
-/** Base, from Railhaus first and the chain's own public endpoint when that does not answer. */
-export async function readBase(): Promise<BlockHistory> {
+/** Base, from Railhaus first and the chain's own public endpoint when that does not answer. `after` = the newest block the
+    last read had: Base makes a block every 2 s, so a node with nothing newer is stuck and counts as not answering. */
+export async function readBase(after = 0): Promise<BlockHistory> {
   let last: unknown
   for (const url of URLS) {
     try {
-      const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_feeHistory', params: [`0x${BLOCKS.toString(16)}`, 'latest', [50]] }), signal: AbortSignal.timeout(8000) })
+      const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_feeHistory', params: [`0x${BLOCKS.toString(16)}`, 'latest', [50]] }), signal: AbortSignal.timeout(6000) })
       if (!r.ok) throw new Error(`answered ${r.status}`)
-      return feeHistory((await r.json()).result)
+      const h = feeHistory((await r.json()).result)
+      if (h.block <= after) throw new Error(`no block after ${after}`)
+      return h
     } catch (e) {
       last = e
     }

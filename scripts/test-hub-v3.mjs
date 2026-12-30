@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
-import { feeHistory, gwei } from '../src/pages/developers/chainNow.ts'
+import { feeHistory, gwei, readBase } from '../src/pages/developers/chainNow.ts'
 
 const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
 
@@ -19,6 +19,23 @@ test('a fee history becomes figures; anything else is refused, never filled in',
 test('the card reads our own RPC first and takes its line away after two failed reads', () => {
   assert.match(read('src/pages/developers/chainNow.ts'), /URLS = \['https:\/\/rpc\.railhaus\.xyz\//)
   assert.match(read('src/pages/developers/Blocks.tsx'), /if \(fails\.current > 1\) setD\(null\)/)
+})
+
+test('a node with no newer block counts as not answering, and the next one is asked', async (t) => {
+  const ans = (hex) => new Response(JSON.stringify({ result: { oldestBlock: hex, gasUsedRatio: [0.1, 0.2] } }))
+  const asked = []
+  t.mock.method(globalThis, 'fetch', async (url) => (asked.push(new URL(url).host), ans(asked.length === 1 ? '0x64' : '0x70')))
+  assert.equal((await readBase(101)).block, 113)
+  assert.deepEqual(asked, ['rpc.railhaus.xyz', 'mainnet.base.org'])
+  await assert.rejects(readBase(113), /no block after 113/)
+})
+
+test('offline is a failed read, and no old figure leads the signed-out page', () => {
+  const b = read('src/pages/developers/Blocks.tsx'), p = read('src/pages/developers/PublicOverview.tsx')
+  assert.match(b, /if \(!navigator\.onLine\) throw/)
+  assert.match(b, /if \(!document\.hidden\) void tick\(\)/)
+  assert.match(p, /const up = !out && asked\.length/)
+  assert.match(p, /const out = !!\(hub\.error \|\| hub\.timedOut\)/)
 })
 
 test('the app and the docs are on V3 only', () => {
