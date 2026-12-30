@@ -5,7 +5,8 @@
 // Set-up (admin -> Bot -> Telegram group -> Dry run -> Apply; idempotent):
 //   checks Topics off, Approve new members on, Only members can write on, the bot's four rights, and names every other admin bot
 //   (one bot guards the chat, never two); sets the description, the member rights and the command menu; posts the welcome ONCE,
-//   pins it and edits it in place from then on; tidies what the old topics left behind.
+//   pins it and edits it in place from then on; tidies what the old topics left behind. Telegram never says that somebody deleted it, so
+//   Apply and an hourly look ask (welcomeState): gone = posted and pinned again, no clear answer = never a second one.
 // In the chat: Products and Help answer in a message only the person who tapped can see (Bot API ephemeral messages), so the chat
 //   stays quiet; when Telegram refuses that, the button opens the bot's private chat on the same card. No message ever carries a
 //   thread id and no code here can make a topic.
@@ -23,11 +24,11 @@
 //   (join rows) or 60 days (joined / wrote again after a week). No names, bios or messages are stored.
 import crypto from 'node:crypto';
 import { telegramMenu } from './commands.mjs';
-import { sleep, withRetry } from './tg.mjs';
+import { reachFirst, sleep, withRetry } from './tg.mjs';
 import { audit } from './store.mjs';
 import { verifyInitData } from './swaps.mjs';
 import * as Card from './tg-chat-cards.mjs';
-import { createCards, markup } from './tg-video-card.mjs';
+import { createCards, markup, noAnswer } from './tg-video-card.mjs';
 import { BOT, OTHER, OTHER_URL, ADMIN_PAGE } from './chat-guard-names.mjs';
 import { joinSignals, lookAlike, judge, fold, addressesIn, isQuestion, WHY, LOG_WORDS } from './tg-chat-guard.mjs';
 
@@ -52,6 +53,10 @@ export const HAND_OVER_MAX_AGE_MS = 60_000;
 const DAY = 24 * 3600_000; const WEEK = 7 * DAY;
 const TAP = Card.TAP;
 
+/** the owner's taps that connect the news channel, and what to do when nobody knows if the welcome is up */
+export const NEWS_TAPS = `Telegram > @${Card.NEWS_URL.split('/').pop()} > tap its name > Edit > Discussion > Gully Labs Community > Link Group. Its posts then arrive in the chat by themselves.`;
+export const UNCLEAR = 'The welcome may be up or not. Look in the chat and delete it if it is there. Then press Apply twice: the first time only shows this text.';
+const WELCOME_EVERY_MS = 3600_000;
 export const NO_ANSWER = 'Telegram did not answer, try again';
 /** the fewest rights that run the chat; anything more is named in the set-up so the owner can switch it off */
 export const RIGHTS = [['can_pin_messages', 'Pin messages'], ['can_delete_messages', 'Delete messages'], ['can_restrict_members', 'Ban users'], ['can_invite_users', 'Invite users via link']];
@@ -128,23 +133,48 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
   }
 
   // ------------------------------------------------------------------ set-up
-  async function pinWelcome({ dry }) {
-    const what = 'the pinned welcome'; const c = Card.welcome(); const b = banner(c.banner); const h = hash([c, b?.sha ?? null]); const W = g.welcome;
-    if (W?.mid && W.hash === h) return { what, action: 'keep' };
-    if (dry) return { what, action: W?.mid ? 'update' : 'create', why: W?.mid ? 'edited in place' : `posted once and pinned; buttons: ${c.buttons.flat().map((x) => x.text).join(', ')}` };
+  /** a message a person deleted. Every other refusal, or no answer, says nothing about it */
+  const GONE = /message to edit not found|MESSAGE_ID_INVALID/i;
+  const reason = (e) => String(e.description || (e.notSent ? e.message : NO_ANSWER)).slice(0, 120);
+  /** is our welcome still in the chat? Telegram tells a bot nothing when somebody deletes a message, and a bot cannot read one. Pinned on top = there;
+   *  otherwise its own buttons are set once more, which changes nothing ("not modified"). -> 'there' | 'gone' | the reason why nobody knows */
+  async function welcomeState(pinned) {
+    if (pinned && pinned === g.welcome.mid) return 'there';
+    try { await api.call('editMessageReplyMarkup', { chat_id: g.chatId, message_id: g.welcome.mid, reply_markup: markup(Card.welcome()) }); return 'there'; } catch (e) { return /not modified/i.test(e.description ?? '') ? 'there' : GONE.test(e.description ?? '') ? 'gone' : reason(e); }
+  }
+  const lost = () => { delete g.welcome; g.welcomeMissing ??= now(); persist(); };
+  /** by: 'check' (every hour) and 'chat guard' go on by themselves; anybody else is a person who pressed Apply. pinned = the message on top of the chat now */
+  async function pinWelcome({ dry, by = 'admin', pinned = null }) {
+    const what = 'the pinned welcome'; const c = Card.welcome(); const b = banner(c.banner); const h = hash([c, b?.sha ?? null]); const W = g.welcome; const alone = by === 'check' || by === 'chat guard';
+    if (W?.mid && W.hash === h && !(dry && passive())) {
+      const s = await welcomeState(pinned); if (s === 'there') return { what, action: 'keep' };
+      if (s !== 'gone') return { what, action: 'failed', why: `not checked: ${s}` }; lost();
+    }
+    if (dry) return { what, action: g.welcome?.mid ? 'update' : 'create', why: g.welcome?.mid ? 'edited in place' : `${g.welcomeMissing ? 'missing, somebody deleted it in Telegram; ' : ''}posted once and pinned; buttons: ${c.buttons.flat().map((x) => x.text).join(', ')}` };
     await spaced();
     try {
-      if (W?.mid) {
-        try { await editCard('editMessageMedia', { chat_id: g.chatId, message_id: W.mid }, c); g.welcome = { mid: W.mid, hash: h }; persist(); return { what, action: 'update', why: 'edited in place' }; }
-        catch (e) { if (/not modified/i.test(e.description ?? '')) { g.welcome = { mid: W.mid, hash: h }; persist(); return { what, action: 'keep' }; } if (!/message to edit not found|message can't be edited|MESSAGE_ID_INVALID/i.test(e.description ?? '')) throw e; delete g.welcome; }
+      if (g.welcome?.mid) {
+        try { await editCard('editMessageMedia', { chat_id: g.chatId, message_id: W.mid }, c); g.welcome = { ...W, hash: h }; persist(); return { what, action: 'update', why: 'edited in place' }; }
+        catch (e) { if (/not modified/i.test(e.description ?? '')) { g.welcome = { ...W, hash: h }; persist(); return { what, action: 'keep' }; } if (!GONE.test(e.description ?? '')) return { what, action: 'failed', why: reason(e) }; lost(); }
       }
-      const m = await sendCard({ chat_id: g.chatId, disable_notification: true }, c);
-      if (!m?.message_id) return { what, action: 'create', why: 'dry sending mode: nothing was sent' };
-      g.welcome = { mid: m.message_id, hash: h }; persist(); // written before the pin: a failed pin never leads to a second copy
-      await api.call('pinChatMessage', { chat_id: g.chatId, message_id: m.message_id, disable_notification: true }); g.welcome.pinned = true; persist();
-      return { what, action: 'create', why: 'posted and pinned' };
-    } catch (e) { return { what, action: 'failed', why: String(e.description ?? e.message).slice(0, 120) }; }
+      // a send without a clear answer may be up: only a person who has looked says "send it again"
+      if (g.welcomeUnclear) { const asked = g.welcomeUnclear.asked; if (!alone) { g.welcomeUnclear.asked = true; persist(); } if (alone || !asked) return { what, action: 'failed', why: UNCLEAR }; }
+      const backs = (g.welcomeBack ?? []).filter((t) => now() - t < DAY);
+      if (by === 'check' && backs.length >= 3) { if (!g.toldDeleted) { g.toldDeleted = now(); persist(); alertOwner('the pinned welcome keeps being deleted: it was put back three times in a day and is gone again. Somebody with the right to delete messages, or another bot, removes it. Look at Group > Recent actions, then press Apply in the admin (Bot, Telegram group).'); } return { what, action: 'failed', why: 'deleted again and again' }; }
+      const back = g.welcomeMissing; let m;
+      try { await reachFirst(rawApi); g.welcomeUnclear = { at: now() }; persist(); m = await sendCard({ chat_id: g.chatId, disable_notification: true }, c); } catch (e) {
+        if (g.welcomeUnclear && noAnswer(e)) { persist(); alertOwner(`Telegram gave no clear answer when the welcome was posted. ${UNCLEAR}`); return { what, action: 'failed', why: UNCLEAR }; }
+        delete g.welcomeUnclear; persist(); return { what, action: 'failed', why: reason(e) };
+      }
+      delete g.welcomeUnclear;
+      if (!m?.message_id) { persist(); return { what, action: 'create', why: 'dry sending mode: nothing was sent' }; }
+      g.welcome = { mid: m.message_id, hash: h }; delete g.welcomeMissing; g.welcomeCheckedAt = now(); if (back) g.welcomeBack = [...backs, now()]; if (backs.length < 3) delete g.toldDeleted; persist(); // written before the pin: a failed pin never leads to a second copy
+      let no = null; try { await api.call('pinChatMessage', { chat_id: g.chatId, message_id: m.message_id, disable_notification: true }); g.welcome.pinned = true; persist(); } catch (e) { no = reason(e); }
+      if (back) alertOwner(`the pinned welcome was deleted in Telegram. It is posted${no ? `, but not pinned: ${no}` : ' and pinned again'}.`);
+      return no ? { what, action: 'failed', why: `posted, not pinned: ${no}` } : { what, action: 'create', why: back ? 'it was missing: posted and pinned again' : 'posted and pinned' };
+    } catch (e) { return { what, action: 'failed', why: reason(e) }; }
   }
+  const newsStep = (linked) => (linked ? { what: 'the news channel', action: 'keep' } : { what: 'the news channel', action: 'failed', why: NEWS_TAPS });
 
   async function setup({ dry = true, by = 'admin' } = {}) {
     const steps = []; const out = (s) => { steps.push(s); return s; };
@@ -187,7 +217,8 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
 
     const cmdHash = hash([GROUP_COMMANDS]);
     await step('the command menu', g.cmdHash === cmdHash, async () => { await api.call('setMyCommands', { commands: GROUP_COMMANDS, scope: { type: 'chat', chat_id: g.chatId } }); g.cmdHash = cmdHash; persist(); }, GROUP_COMMANDS.map((x) => `/${x.command}`).join(' '));
-    out(await pinWelcome({ dry }));
+    out(await pinWelcome({ dry, by, pinned: chat.pinned_message?.message_id }));
+    out(newsStep(chat.linked_chat_id != null));
     // the welcome of the bot that guarded before: taken away only when ours is up
     if (g.oldWelcome && !dry && g.welcome?.pinned) { await api.call('deleteMessage', { chat_id: g.chatId, message_id: g.oldWelcome }).catch(() => {}); delete g.oldWelcome; persist(); out({ what: 'the welcome of the bot before', action: 'update', why: 'deleted' }); }
 
@@ -416,7 +447,13 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
       chatAt = t; const r = await rawApi.read('getChat', { chat_id: g.chatId }); if (!r.ok) return;
       const was = `${g.title}|${g.username}|${g.linked}`; keepChat(r.result); if (was !== `${g.title}|${g.username}|${g.linked}`) persist();
       const top = r.result.pinned_message; if (top?.is_automatic_forward) await unpin(top.message_id);
-      if (g.welcome?.mid && !top) await api.call('pinChatMessage', { chat_id: g.chatId, message_id: g.welcome.mid, disable_notification: true }).catch(() => {});
+      if (g.linked == null && !g.toldNoNews) { g.toldNoNews = t; persist(); alertOwner(`no news channel is connected to the group, so no news arrives there. ${NEWS_TAPS}`); } else if (g.linked != null && g.toldNoNews) { delete g.toldNoNews; persist(); }
+      const had = g.welcome?.mid;
+      if ((had || g.welcomeMissing) && t - (g.welcomeCheckedAt ?? 0) >= WELCOME_EVERY_MS) {
+        g.welcomeCheckedAt = t; persist();
+        if (!had || had !== top?.message_id) { const s = await pinWelcome({ dry: false, by: 'check', pinned: top?.message_id }); if (s.action === 'failed') log(`the welcome: ${s.why}`); }
+      }
+      if (had && had === g.welcome?.mid && !top) await api.call('pinChatMessage', { chat_id: g.chatId, message_id: g.welcome.mid, disable_notification: true }).catch(() => {});
     }
   }
 
@@ -554,7 +591,7 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
     if (!g.chatId || String(doc.chatId) !== String(g.chatId)) throw new Error('These records are of another chat');
     if (!(now() - doc.at >= -15_000 && now() - doc.at <= HAND_OVER_MAX_AGE_MS)) throw new Error('These records are too old: release again');
     for (const k of HAND_OVER) if (doc.state[k] !== undefined) g[k] = copy(doc.state[k]);
-    if (doc.welcome) g.oldWelcome = doc.welcome; delete g.welcome; delete g.cmdHash; started();
+    if (doc.welcome) g.oldWelcome = doc.welcome; delete g.welcome; delete g.welcomeMissing; delete g.cmdHash; started();
   }
   /** this bot starts to act: open checks go out again under its name with a full day to answer, and nothing it only watched counts as a flood */
   function started() {
@@ -565,7 +602,7 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
    *  it there: one command stays, /help, and the other bot answers it */
   const stoppedHere = () => { delete g.cmdHash; persist(); return rawApi.call('setMyCommands', { commands: GROUP_COMMANDS.filter((c) => c.command === 'help').map(({ command, description }) => ({ command, description })), scope: { type: 'chat', chat_id: g.chatId } }).catch(() => null); };
   /** the other bot's welcome is up (mid = null: ours is gone) or is to be taken away once ours is up */
-  const replaces = (mid) => { delete g.welcome; if (mid) g.oldWelcome = mid; else delete g.oldWelcome; persist(); };
+  const replaces = (mid) => { delete g.welcome; delete g.welcomeMissing; if (mid) g.oldWelcome = mid; else delete g.oldWelcome; persist(); };
   /** the chat this copy looks after, learned from its public address before any set-up */
   function know(chat) { if (g.chatId || !chat?.id) return; g.chatId = chat.id; keepChat(chat); persist(); }
 
@@ -574,15 +611,21 @@ export function createTgGroup({ state, api: rawApi, wait = sleep, pace = 1100, p
     const t = now(); const P = Object.values(g.people); const old = P.filter((p) => t - p.j >= WEEK); const Q = g.questions; const mins = Q.filter((q) => q.done).map((q) => Math.round((q.done - q.at) / 60_000)).sort((a, b) => a - b);
     return { new7d: P.filter((p) => t - p.j < WEEK).length, new30d: P.filter((p) => t - p.j < 30 * DAY).length, afterWeek: { of: old.length, active: old.filter((p) => p.a).length }, questions: { asked: Q.length, answered: mins.length, medianMinutes: mins.length ? mins[Math.floor(mins.length / 2)] : null } };
   }
+  /** the last set-up as the page shows it. What changed in Telegram since then is said, not the "keep" of that day */
+  function setupNow() {
+    if (!g.setup || !g.chatId || passive()) return g.setup ?? null; const bad = g.welcomeUnclear ? { what: 'Welcome message: not sure it is there', action: 'failed', why: UNCLEAR } : g.welcomeMissing ? { what: 'Welcome message: missing', action: 'failed', why: 'Somebody deleted it in Telegram. It is put back within the hour, or press Apply.' } : null;
+    const rest = g.setup.steps.filter((s) => s.what !== 'the news channel' && !(bad && s.what === 'the pinned welcome')); if (!rest.length || rest[0].action === 'failed') return g.setup; // the group itself was not right: nothing after it was read
+    return { ...g.setup, steps: [...rest, ...(bad ? [bad] : []), g.linked != null ? newsStep(true) : { ...newsStep(false), what: 'News channel: not connected' }] };
+  }
   function view() {
     const held = Object.entries(g.join).filter(([, e]) => e.status === 'held').map(([uid, e]) => ({ uid, at: iso(e.heldAt ?? e.at), reasons: e.reasons ?? [] }));
     return {
-      set: Boolean(g.chatId), title: g.title ?? null, link: groupUrl(), newsLinked: g.linked != null, candidate: g.chatId ? null : g.candidate ?? null, pins: g.welcome?.mid ? ['welcome'] : [], topics: [],
+      set: Boolean(g.chatId), title: g.title ?? null, link: groupUrl(), newsLinked: g.linked != null, candidate: g.chatId ? null : g.candidate ?? null, pins: g.welcome?.mid ? ['welcome'] : [], welcome: passive() ? 'other bot' : g.welcomeUnclear ? 'unclear' : g.welcome?.mid ? 'there' : 'missing', topics: [],
       counts: { ...g.counts, waiting: Object.values(g.join).filter((e) => e.status === 'asked').length }, held,
       pending: Object.entries(g.join).filter(([, e]) => e.status === 'asked').map(([uid, e]) => ({ uid, ageMin: Math.floor((now() - e.at) / 60_000), nudges: e.nudges ?? 0, path: e.path ?? 'request' })),
       paths: { direct: g.counts.viaDirect ?? 0, request: g.counts.viaRequest ?? 0, callback: g.counts.viaCallback ?? 0 },
       numbers: numbers(), unanswered: g.questions.filter((x) => !x.done && now() - x.at > UNANSWERED_MS).slice(-20).reverse().map((x) => ({ at: iso(x.at), link: x.link })), log: g.log.slice(-50).reverse(),
-      watch: g.watch ? { since: g.watch.since, n: { ...g.watch.n }, last: g.watch.last.slice(-30).reverse() } : null, ideas: (g.ideas ?? []).slice(-50).reverse(), reports: g.reports.slice(-20).reverse().map((r) => ({ at: r.at, link: r.link })), setup: g.setup ?? null,
+      watch: g.watch ? { since: g.watch.since, n: { ...g.watch.n }, last: g.watch.last.slice(-30).reverse() } : null, ideas: (g.ideas ?? []).slice(-50).reverse(), reports: g.reports.slice(-20).reverse().map((r) => ({ at: r.at, link: r.link })), setup: setupNow(),
     };
   }
 

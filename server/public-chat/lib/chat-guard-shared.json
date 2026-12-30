@@ -1,8 +1,8 @@
 {
  "_": "sha256 of the files of the chat guard that are the same in gully-ops l3/routerhouse-bot/lib and gully-labs/website server/public-chat. Made by tools/chat-guard-shared.mjs --write",
  "files": {
-  "tg-group.mjs": "c677e0948a1887004161e109fda760ea1b8d87ace78c0e3d67ecd6f5b14cfd36",
-  "tg-video-card.mjs": "0631e6bb5a7b11768451759a2856db15caba61775f2ca052d47ef460ddcdf604",
+  "tg-group.mjs": "b12ce6700b0afec32e69c314b8541511a81ba48fd3cc98e352ca9801c60c7408",
+  "tg-video-card.mjs": "16d59a403582c763956454d88403e19cf05f8d0d15d26a26391f163fbe66261e",
   "tg-chat-cards.mjs": "92a674b0d3cf00d9d3111aed3e686159ab1738a875bbcbd8e0216fbcd6267a27",
   "tg-chat-guard.mjs": "d851a9c3976a6e39de347e741b65d1bd30a70e6e5df725afddf06f795ec01437",
   "chat-guard-recent.mjs": "b23dad2e5086b1eaf6230c53f37546658c9add5bccb506058e895e531b236278",

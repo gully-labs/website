@@ -14,7 +14,7 @@ import { Card, createTgGroup } from '../server/public-chat/lib/tg-group.mjs'
 const GROUP = -1001234567890
 const TOKEN = '7012345678:AAH9-test_token_never_real_0123456789ab'
 const FOUR = { status: 'administrator', can_pin_messages: true, can_delete_messages: true, can_restrict_members: true, can_invite_users: true }
-const CHAT = { id: GROUP, type: 'supergroup', join_by_request: true, join_to_send_messages: true, title: 'Gully Labs', username: 'GullyLabsChat', description: Card.DESCRIPTION, photo: {}, permissions: {} }
+const CHAT = { id: GROUP, type: 'supergroup', join_by_request: true, join_to_send_messages: true, title: 'Gully Labs', username: 'GullyLabsChat', description: Card.DESCRIPTION, photo: {}, linked_chat_id: -1009999999999, permissions: {} }
 const WRITES = /^(send|edit|delete|pin|unpin|set|restrict|ban|approve|decline|create)/
 const wait = async () => undefined
 
