@@ -221,6 +221,8 @@ export function feesReceived(raw, product, earned = null) {
   if (d.complete !== true) return { ...base, value: null, state: 'soon', check: `fee read catching up (${(d.catchingUp ?? []).join(', ') || 'a read failed'})` }
   const row = (d.products ?? []).find((x) => x.product === product)
   const rc = d.reconcile?.[product] ?? null
+  // The product's own fee feed is still being read back: nothing to compare with yet, so "Soon", like an unfinished read above.
+  if (row && rc && rc.ok !== true && rc.status === 'catching up' && !rc.alerts?.length) return { ...base, value: null, state: 'soon', check: 'fee read catching up (the product\'s own fee feed)' }
   const usd = row ? num(row.usd) : null
   const within = earned === null || usd === null || usd <= earned * 1.1 + 0.5
   const ok = !!row && (rc === null || rc.ok === true) && within
