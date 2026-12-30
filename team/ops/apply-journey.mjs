@@ -35,7 +35,7 @@ for (const width of WIDTHS) {
       const ctx = await browser.newContext({ viewport: { width, height: HEIGHT[width] }, colorScheme: theme, hasTouch: width < 768 })
       await ctx.addInitScript((t) => localStorage.setItem('team-theme', t), theme)
       const page = await ctx.newPage()
-      await page.mouse.move((page.viewportSize()?.width ?? 1440) - 4, 300) // off the icon rail: a fresh page has its pointer at 0,0, over it
+      page.on('load', () => page.mouse.move((page.viewportSize()?.width ?? 1440) - 4, 300).catch(() => {})) // off the icon rail: a page draws with its pointer at 0,0, over it
       page.on('pageerror', (e) => fails.push(`${where()}: page error ${e.message}`))
       page.on('console', (m) => m.type() === 'error' && !/status of 4\d\d/.test(m.text()) && fails.push(`${where()}: console ${m.text()}`))
       page.on('requestfailed', (r) => !/x\.com|metamask|cb-w\.com|trustwallet/.test(r.url()) && fails.push(`${where()}: request failed ${r.url()}`))
@@ -271,6 +271,8 @@ for (const width of WIDTHS) {
         if (!(await page.locator('dialog[open]').count())) await page.locator('.gsi[data-tour]').click()
         await page.locator('dialog[open]').waitFor()
         await page.keyboard.press('Escape')
+        // ending the tour puts a phone back on Now; the first-day list is under My day
+        if ((page.viewportSize()?.width ?? 1440) < 768) await page.waitForLoadState('networkidle').then(() => page.click('[data-pv-tab="day"]'))
         await expect(page.locator('.gsi.ok', { hasText: 'tour' }), 'the tour ticked once it was seen or skipped')
       } else {
         await expect(page.getByRole('heading', { name: 'Not accepted this time' }), 'the rejection on the status page')

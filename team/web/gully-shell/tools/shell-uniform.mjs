@@ -117,12 +117,14 @@ export async function measure({ playwright, spec, urls, selectors = {}, themeKey
       if (init) await ctx.addInitScript({ content: init })
       for (const url of urls) {
         const page = await ctx.newPage()
-        // the pointer of a fresh headless page rests at 0,0, over the rail, which opens under it: measure the shell at rest
-        await page.mouse.move(width - 40, Math.round(height / 2))
         await page.goto(url, { waitUntil: 'load', timeout: 45000 })
         await page.waitForSelector(wait || sel.side || 'body', { timeout: 20000 }).catch(() => {})
+        // a headless page draws with its pointer at 0,0, over the rail, which opens under it: move it off once the page is
+        // there (a move made before the load is forgotten by some builds) and measure the shell at rest
+        await page.mouse.move(width - 40, Math.round(height / 2))
+        await page.mouse.move(width - 41, Math.round(height / 2))
         await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {})
-        await page.waitForTimeout(400)
+        await page.waitForTimeout(700)
         const drawn = await page.evaluate(() => document.documentElement.dataset.theme || 'dark')
         const m = await page.evaluate(`(${PROBE})(${JSON.stringify(sel)})`)
         // and it opens under the pointer, to the width of the spec (a rail that never opens hides every name)

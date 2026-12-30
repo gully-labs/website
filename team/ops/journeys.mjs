@@ -32,7 +32,7 @@ for (const j of journeyPicks()) {
   const ctx = await browser.newContext({ viewport: { width: j.width, height: HEIGHT[j.width] }, colorScheme: j.theme })
   await ctx.addInitScript((t) => localStorage.setItem('team-theme', t), j.theme)
   const page = await ctx.newPage()
-  await page.mouse.move((page.viewportSize()?.width ?? 1440) - 4, 300) // off the icon rail: a fresh page has its pointer at 0,0, over it
+  page.on('load', () => page.mouse.move((page.viewportSize()?.width ?? 1440) - 4, 300).catch(() => {})) // off the icon rail: a page draws with its pointer at 0,0, over it
   let step = 'start'
   const where = () => `${j.run} ${step}`
   page.on('pageerror', (e) => fails.push(`${where()}: page error ${e.message}`))
@@ -143,7 +143,7 @@ for (const j of windowRuns()) {
   const ctx = await browser.newContext({ viewport: { width: j.width, height: HEIGHT[j.width] }, colorScheme: j.theme })
   await ctx.addInitScript((t) => localStorage.setItem('team-theme', t), j.theme)
   const page = await ctx.newPage()
-  await page.mouse.move((page.viewportSize()?.width ?? 1440) - 4, 300) // off the icon rail: a fresh page has its pointer at 0,0, over it
+  page.on('load', () => page.mouse.move((page.viewportSize()?.width ?? 1440) - 4, 300).catch(() => {})) // off the icon rail: a page draws with its pointer at 0,0, over it
   page.setDefaultTimeout(15_000)
   let step = 'start'
   const bad = (m) => fails.push(`${run} ${step}: ${m}`)
