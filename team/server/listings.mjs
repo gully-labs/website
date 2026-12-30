@@ -13,6 +13,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { all, one, run, tx } from './db.mjs'
 import { PRODUCTS, productById } from './products.mjs'
+import { isPrivate, liveFetch } from './public-fetch.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pick = (...c) => c.find((p) => p && fs.existsSync(p))
@@ -86,7 +87,7 @@ export function x402Chains(j) {
   return [...new Set(kinds.filter((k) => k?.x402Version === 2 && k.scheme === 'exact' && Object.hasOwn(X402_CHAINS, k.network)).map((k) => X402_CHAINS[k.network]))]
 }
 /** Reads every gate. An answer that is not a supported list closes the gate at once; no answer keeps the last one for a day. */
-export async function readGates(db, now, { fetchImpl = fetch, lookup } = {}) {
+export async function readGates(db, now, { fetchImpl = liveFetch, lookup } = {}) {
   for (const id of Object.keys(CATALOG.gates ?? {})) {
     let chains = null
     let why = null
@@ -124,20 +125,22 @@ export const siteTexts = (site, gate) => (site?.texts ?? []).map((t) => ({ label
 
 /* ------------------------------------------------------------------ safe fetch */
 // Only public addresses: a pasted link can never make the server read its own network.
-const PRIVATE = [/^0\./, /^10\./, /^127\./, /^169\.254\./, /^172\.(1[6-9]|2\d|3[01])\./, /^192\.168\./, /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./, /^::1$/, /^f[cd]/i, /^fe80/i, /^::ffff:(10|127|192\.168|169\.254)\./i, /^::$/]
-export const isPrivate = (ip) => PRIVATE.some((r) => r.test(ip))
-export async function safeFetch(url, { fetchImpl = fetch, lookup = dns.lookup, max = 2_000_000, timeout = 10_000, accept = 'text/html' } = {}) {
+export { isPrivate }
+export async function safeFetch(url, { fetchImpl = liveFetch, lookup = dns.lookup, max = 2_000_000, timeout = 10_000, accept = 'text/html' } = {}) {
+  // tests hand in a stand-in; the real fetch looks names up again by itself, so it is never used for these links
+  const send = fetchImpl === globalThis.fetch ? liveFetch.page : fetchImpl.page ?? fetchImpl
   let u = new URL(url)
   for (let hop = 0; hop < 5; hop++) {
     if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error('only web links')
+    if (u.port || u.username || u.password) throw new Error('only plain web links')
     const host = u.hostname.replace(/^\[|\]$/g, '')
-    const ips = net.isIP(host) ? [host] : (await lookup(host, { all: true })).map((a) => a.address)
-    if (!ips.length || ips.some(isPrivate)) throw new Error('not a public address')
+    const ips = net.isIP(host) ? [{ address: host }] : await lookup(host, { all: true })
+    if (!ips.length || ips.some((a) => isPrivate(a.address))) throw new Error('not a public address')
     const ctl = new AbortController()
     const timer = setTimeout(() => ctl.abort(), timeout)
     let r
     try {
-      r = await fetchImpl(u.href, { redirect: 'manual', signal: ctl.signal, headers: { 'user-agent': 'Mozilla/5.0 (compatible; GullyLabsTeamCheck/1.0; +https://team.gullylabs.xyz)', accept } })
+      r = await send(u.href, { redirect: 'manual', addresses: ips, max, signal: ctl.signal, headers: { 'user-agent': 'Mozilla/5.0 (compatible; GullyLabsTeamCheck/1.0; +https://team.gullylabs.xyz)', accept } })
     } finally {
       clearTimeout(timer)
     }
@@ -158,7 +161,7 @@ export function readMeta(html) {
   return { title: meta(html, /<title[^>]*>([^<]*)<\/title>/i), description: tag('description') || tag('og:description'), image: tag('og:image') }
 }
 /** The product's own words from its home page, read at most once a day. */
-export async function productCopy(db, now, p, { fetchImpl = fetch, lookup, force = false } = {}) {
+export async function productCopy(db, now, p, { fetchImpl = liveFetch, lookup, force = false } = {}) {
   const have = one(db, 'select * from product_copy where product = ?', p.id)
   if (have && !force && now - have.at < DAY) return have
   let row
@@ -272,7 +275,7 @@ const CATEGORY = { routerhouse: 'DeFi, DEX aggregator', 'gully-core': 'DeFi, DEX
 /* ---------------------------------------------------------------- the check */
 const strip = (s) => s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')
 /** Reads one listing page. -> { state: 'live' | 'missing' | 'error', dofollow, note } */
-export async function checkPage(url, p, { fetchImpl = fetch, lookup } = {}) {
+export async function checkPage(url, p, { fetchImpl = liveFetch, lookup } = {}) {
   let r
   try {
     r = await safeFetch(url, { fetchImpl, lookup })
@@ -351,7 +354,7 @@ export async function runChecks(db, now, { award, audit, ids = null, fetchImpl, 
 
 /* --------------------------------------------------------------- site marks */
 /** The site's own icon (its favicon or touch icon, the file as the site serves it), cached; null when it has none. */
-export async function siteMark(db, now, dataDir, domain, { fetchImpl = fetch, lookup } = {}) {
+export async function siteMark(db, now, dataDir, domain, { fetchImpl = liveFetch, lookup } = {}) {
   const have = one(db, 'select * from site_marks where domain = ?', domain)
   if (have && now - have.at < 30 * DAY) return have.file ? { file: path.join(dataDir, 'sitemarks', have.file), type: have.type } : null
   const host = domain.split('/')[0]
