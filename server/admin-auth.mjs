@@ -45,8 +45,9 @@ const csrfOf = (token) => createHash('sha256').update('csrf:' + token).digest('b
  * token is derived from the cookie token, so it is never stored either.
  */
 class SavedSessions extends AdminSessions {
-  constructor(opts, file) {
+  constructor(opts, file, listed) {
     super(opts)
+    this.listed = listed
     this.file = file
     this.saved = 0
     try {
@@ -84,6 +85,12 @@ class SavedSessions extends AdminSessions {
     const s = super.get(token)
     if (!s) {
       if (this.map.size !== n) this.persist()
+      return null
+    }
+    // An Oriden session counts only while its account is on the list. Read at every request, so taking an id off ends its
+    // open sessions, also those saved before a restart.
+    if (s.via !== 'gully_id' || !this.listed(s.sub)) {
+      this.destroy(token)
       return null
     }
     s.csrf ??= csrfOf(token)
@@ -139,16 +146,23 @@ function state() {
   return st
 }
 
+const CONFIG = { clientId: 'gully-labs', sessionHours: 8, idleMinutes: 120 }
+/** Is this Oriden id on ADMIN_GULLY_SUBS (or its file) right now? */
+const listed = (sub) => {
+  const c = adminAuthConfig(process.env, CONFIG)
+  return c.gullyId && !!sub && c.subs.has(sub)
+}
+
 /** (Re)reads the settings. Tests pass a fetch for a mock Oriden and a clock. */
 export function configureAdminAuth({ fetchImpl, now = Date.now } = {}) {
-  const c = adminAuthConfig(process.env, { clientId: 'gully-labs', sessionHours: 8, idleMinutes: 120 })
+  const c = adminAuthConfig(process.env, CONFIG)
   st = {
     c,
     origin: String(process.env.ADMIN_ORIGIN || 'https://admin.gullylabs.xyz').replace(/\/+$/, ''),
     login: new GullyIdAdminLogin(c, { ...(fetchImpl ? { fetchImpl } : {}), now }),
     stepUp: new StepUpLogin(c, { ...(fetchImpl ? { fetchImpl } : {}), now }),
     now,
-    sessions: new SavedSessions({ ttlMs: c.sessionMs, idleMs: c.idleMs, now }, path.join(process.env.DATA_DIR ?? DATA_DIR, 'admin-sessions.json')),
+    sessions: new SavedSessions({ ttlMs: c.sessionMs, idleMs: c.idleMs, now }, path.join(process.env.DATA_DIR ?? DATA_DIR, 'admin-sessions.json'), listed),
     popups: new Set(),
   }
   return st

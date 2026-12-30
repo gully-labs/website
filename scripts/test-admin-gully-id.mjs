@@ -171,6 +171,20 @@ try {
     const csrf = cookie && (await call('/api/admin/auth/session', { cookie })).data.csrf
     check('off: an allowlisted Oriden still gets in', !!cookie && (await call('/api/admin/overview', { cookie, bearer: csrf })).status === 200)
   }
+  // ---- taken off the list: an open session ends at the next request, also one read back from disk after a restart
+  {
+    const cookie = sessionCookie((await signIn()).r)?.split(';')[0]
+    const csrf = cookie && (await call('/api/admin/auth/session', { cookie })).data.csrf
+    check('listed: the session opens the API', !!cookie && (await call('/api/admin/overview', { cookie, bearer: csrf })).status === 200)
+    const listed = process.env.ADMIN_GULLY_SUBS
+    process.env.ADMIN_GULLY_SUBS = 'other-admin-2'
+    check('taken off the list, no restart: refused (401) at the next request', (await call('/api/admin/overview', { cookie, bearer: csrf })).status === 401)
+    auth.configureAdminAuth({ now: () => clock })
+    check('taken off the list, after a restart: refused (401)', (await call('/api/admin/auth/session', { cookie })).status === 401)
+    process.env.ADMIN_GULLY_SUBS = listed
+    auth.configureAdminAuth({ now: () => clock })
+    check('put back on the list: the old session stays ended', (await call('/api/admin/auth/session', { cookie })).status === 401)
+  }
   // ---- no way in: password off and an empty list -> 503 everywhere
   process.env.ADMIN_GULLY_SUBS = ''
   auth.configureAdminAuth({ now: () => clock })
