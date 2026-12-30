@@ -8,6 +8,8 @@ import fs from 'node:fs';
 /** what is wrong with the chat or the moment, not with the picture: a second try with less would fail too, or send twice */
 const NOT_THE_PICTURE = /not modified|blocked|chat not found|not enough rights|kicked|not a member|deactivated|too many requests|asked us to wait|message to edit not found|can't be edited|MESSAGE_ID_INVALID|chat_write_forbidden|have no rights|upgraded to a supergroup|ephemeral|query is too old/i;
 export const markup = (c) => ({ inline_keyboard: c.buttons ?? [] });
+/** nobody knows whether it went out: no words from Telegram, or an error of a server on the way */
+export const noAnswer = (e) => !e?.notSent && (!e?.description || / 5\d\d$/.test(e.message ?? '')) && !(e?.retryAfter > 0);
 const words = (c) => ({ text: c.text, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, ...(c.buttons ? { reply_markup: markup(c) } : {}) });
 
 export function createCards({ api, file = null, have = {}, persist = () => {}, log = () => {} }) {
@@ -22,7 +24,8 @@ export function createCards({ api, file = null, have = {}, persist = () => {}, l
   const remember = (id, sha, m) => { const f = m?.animation?.file_id ?? m?.document?.file_id; if (f && have[id]?.id !== f) { have[id] = { id: f, sha }; persist(); } };
   // A message only one person sees has its own way out (the caller opens the private chat).
   // No words from Telegram = nobody knows whether it went out: said again only in a private chat, where a second copy does no harm
-  const less = (e, where) => !where.ephemeral_message_parameters && !where.receiver_user_id && (e.description ? !NOT_THE_PICTURE.test(e.description) : Number(where.chat_id) > 0) && !(e.retryAfter > 0);
+  // (an edit may be tried with less at any time: done twice it does no harm)
+  const less = (e, where, edit = false) => !where.ephemeral_message_parameters && !where.receiver_user_id && ((edit ? !e.description : noAnswer(e)) ? Number(where.chat_id) > 0 : !NOT_THE_PICTURE.test(e.description ?? '')) && !(e.retryAfter > 0);
 
   /** a new message */
   async function sendCard(where, c) {
@@ -45,7 +48,7 @@ export function createCards({ api, file = null, have = {}, persist = () => {}, l
     try {
       if (old?.sha === b.sha) { try { return await api.call(method, { ...where, media: media(old.id), reply_markup: markup(c) }); } catch (e) { if (!/file/i.test(e.description ?? '')) throw e; delete have[c.banner]; } }
       const m = await api.upload(method, { ...where, media: media('attach://banner'), reply_markup: markup(c) }, 'banner', b.file, 'video/mp4', `${c.banner}.mp4`); remember(c.banner, b.sha, m); return m;
-    } catch (e) { if (!less(e, where)) throw e; log(`card ${c.banner}: the video was not changed (${e.description ?? 'no answer'})`); return caption(); }
+    } catch (e) { if (!less(e, where, true)) throw e; log(`card ${c.banner}: the video was not changed (${e.description ?? 'no answer'})`); return caption(); }
   }
   return { banner, sendCard, editCard };
 }

@@ -23,7 +23,7 @@ import { BOT, BOT_URL } from './lib/chat-guard-names.mjs'
 import { NEVER_FIRST, NEWS_URL, TAP } from './lib/tg-chat-cards.mjs'
 import { joinSignals } from './lib/tg-chat-guard.mjs'
 import { groupFiles } from './lib/tg-group.mjs'
-import { createCards } from './lib/tg-video-card.mjs'
+import { createCards, noAnswer } from './lib/tg-video-card.mjs'
 import { TelegramApi, withRetry } from './lib/tg.mjs'
 import { CHAT } from './own.mjs'
 
@@ -108,7 +108,7 @@ export function createPortals({ file, token, fetchImpl = fetch, now = Date.now, 
   const raw = given ?? new TelegramApi({ token, mode: () => 'live', fetchImpl })
   const opts = { tries: 2, capMs: 8_000, log, ...(wait ? { wait } : {}) }
   const clear = (e) => {
-    if (NO_ANSWER.test(e.description ?? '')) e.description = ''
+    if (NO_ANSWER.test(e.description ?? '') || (e.description && noAnswer(e))) e.description = ''
     throw e
   }
   const api = { call: (m, p) => withRetry(() => raw.call(m, p), opts).catch(clear), upload: (m, ...r) => withRetry(() => raw.upload(m, ...r), opts).catch(clear), read: (m, p) => raw.read(m, p) }

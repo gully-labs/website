@@ -543,7 +543,7 @@ test('a restart in the middle of Publish: nothing is posted twice by itself; an 
 })
 
 test('the second try fails: the button of the first post still works, and an old tap on "publish" sends nothing', async () => {
-  for (const bad of ['Bad Request: not enough rights to send', true, 'Bad Gateway']) {
+  for (const bad of ['Bad Request: not enough rights to send', true, 'Bad Gateway', { message: 'telegram sendAnimation 502', description: 'The server is having a moment' }]) {
     const h = await halfway()
     h.pass(SENDING_MS + 1000)
     await h.tap(ADMIN, 'gp:pub', h.w())
@@ -558,6 +558,15 @@ test('the second try fails: the button of the first post still works, and an old
     await h.say(ANA, `/start gp-${h.id}`)
     assert.match(h.words(), /Three steps to Builders/)
   }
+})
+
+test('an error of a server on the way, whatever its words, is no clear answer to the first Publish: the row stays', async () => {
+  const h = rig()
+  await wizard(h)
+  h.tele.fail.sendAnimation = (p) => (String(p.chat_id) === CH ? { message: 'telegram sendAnimation 502', description: 'The server is having a moment' } : null)
+  await h.tap(ADMIN, 'gp:pub', h.w())
+  assert.match(h.words(), /Is the post in the channel\?/)
+  assert.equal(Object.keys(h.disk().portals).length, 1)
 })
 
 test('no answer to the first Publish: the row stays and can be closed; refused by Telegram: nothing stays', async () => {
