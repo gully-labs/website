@@ -1,4 +1,4 @@
-/* Class strings shared by the app's pages. On app.gullylabs.xyz the gls- classes of the shared kit (public/gully-v2
+/* Class strings shared by the app's pages. On app.gullylabs.xyz the gls- classes of the shared kit (public/gully-v3
    shell.css, outside Tailwind's layers, so it wins) draw them; the utilities after them are what the few other hosts
    that reuse these parts (the checkout, chain orders, admin) draw, where the kit sheet is not loaded. */
 

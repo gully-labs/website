@@ -1,9 +1,9 @@
 /* The kit's files on the app: linked in the head by server/seo.mjs on app.gullylabs.xyz; in development (and wherever the
    app runs on another host) this adds the same three links once. The kit's own names and rules: gully-ops
-   sites/_shared/gully-v2 README, "One app shell". */
+   sites/_shared/gully-v3 README, "One app shell". */
 import { syncChartTheme } from '../../components/charts/chartTheme'
 
-const BASE = '/gully-v2/'
+const BASE = '/gully-v3/'
 
 export function ensureHubKit() {
   if (typeof document === 'undefined') return

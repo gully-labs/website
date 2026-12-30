@@ -1,4 +1,4 @@
-import { Activity, ArrowUpRight, Fingerprint, LayoutDashboard, Map as MapIcon, Radio, type LucideIcon } from 'lucide-react'
+import { ArrowUpRight, Fingerprint, LayoutDashboard, Map as MapIcon, ShieldCheck, type LucideIcon } from 'lucide-react'
 import { LiveChart, LiveStat, type LivePoint, type LiveUnit } from '../../components/live/GlLive'
 import { hubState, type HubBody } from '../../console/live'
 import { SITE_URL } from '../../site-host'
@@ -8,6 +8,7 @@ import { ExtLink } from './ExtLink'
 import { usePoll } from './poll'
 import { mono, panel, panelTitle } from './styles'
 import { Lit } from './kit'
+import { BaseNow, LeadBlock } from './Blocks'
 
 /* The public Overview of the Gully Labs App (owner, 2026-11-09: every Gully app is public by default; read views work
    signed out, the wallet or Oriden is asked at the action). Signed out, app.gullylabs.xyz shows what is public about
@@ -76,25 +77,34 @@ export function PublicOverview() {
   const prod = usePoll<HubProducts>('/api/hub/products', 60_000)
   const live = usePoll<HubLive>('/api/hub/live', 60_000)
   const svcs = (hub.data?.services ?? []).filter((s) => s.state !== 'coming')
-  const up = hub.data ? svcs.filter((s) => hubState(s) === 'up').length : null
+  // only what was really asked counts: a service still being read is neither up nor down
+  const asked = svcs.filter((s) => ['up', 'down'].includes(hubState(s)))
+  const up = asked.length ? asked.filter((s) => hubState(s) === 'up').length : null
   const signins: LivePoint[] = (live.data?.id?.hourly ?? []).map((h) => [hourMs(h.hour), h.n] as LivePoint).filter(([t]) => Number.isFinite(t))
   const maps = prod.data?.holders ?? null
   const mapsDaily: LivePoint[] = (maps?.daily ?? []).map((d) => [Date.parse(d.day), d.maps] as LivePoint).filter(([t]) => Number.isFinite(t))
   const scans = prod.data?.security ?? null
-  const loading = { hub: !hub.data && !hub.error && !hub.timedOut, prod: !prod.data && !prod.error && !prod.timedOut, live: !live.data && !live.error && !live.timedOut }
+  const loading = { prod: !prod.data && !prod.error && !prod.timedOut, live: !live.data && !live.error && !live.timedOut }
   return (
     <div className="flex min-w-0 flex-col gap-5" data-testid="public-overview">
-      <header className="gls-page-h">
-        <h1 className="m-0">
-          <LayoutDashboard className="gls-i" aria-hidden />
-          What is running right now
-        </h1>
-        <p className="m-0">Read live from the Gully Labs services. Sign in for your own keys, usage, billing and team.</p>
-      </header>
+      <div className="hub-lead">
+        <LeadBlock
+          testId="overview-lead"
+          icon={LayoutDashboard}
+          title="What is running right now"
+          line="Sign in for your own keys, usage, billing and team."
+          value={up}
+          words={hub.data || !(hub.error || hub.timedOut) ? null : 'Not connected'}
+          label={asked.length ? `of ${asked.length} Gully services answering, checked each minute` : hub.error || hub.timedOut ? 'The live status did not answer. It is asked again by itself.' : 'the live status'}
+        >
+          {null}
+        </LeadBlock>
+        <BaseNow />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="public-kpis">
-        <Tile icon={Radio} label="Services answering" value={up !== null && svcs.length ? Math.round((up / svcs.length) * 1000) / 10 : null} unit="percent" note={hub.data ? `${up} of ${svcs.length} services, checked each minute` : hub.error ? 'Status unreadable right now' : 'Reading…'} loading={loading.hub} />
         <Tile icon={Fingerprint} label="Oriden sign-ins" value={live.data?.id?.signins24h ?? null} note={live.data?.id ? 'last 24 hours, every app' : live.error ? 'Oriden stats unreadable right now' : 'Reading…'} spark={(live.data?.id?.hourly ?? []).slice(-12).map((h) => h.n)} loading={loading.live} />
         <Tile icon={MapIcon} label="Holder maps today" value={maps ? maps.today : null} note={maps ? `${fmt(maps.tokens)} tokens mapped today` : prod.error ? 'Map counter unreadable right now' : 'Reading…'} spark={maps?.daily.slice(-12).map((d) => d.maps)} loading={loading.prod} />
+        <Tile icon={ShieldCheck} label={scans ? `Security scans, ${scans.daily.length} days` : 'Security scans'} value={scans ? scans.daily.reduce((s, d) => s + d.scans, 0) : null} note={scans ? `${fmt(scans.published)} published reports` : prod.error ? 'Scan counter unreadable right now' : 'Reading…'} spark={scans?.daily.some((d) => d.scans > 0) ? scans.daily.slice(-12).map((d) => d.scans) : undefined} loading={loading.prod} />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <section className={panel} aria-labelledby="pub-maps">
@@ -113,12 +123,6 @@ export function PublicOverview() {
         </section>
       </div>
       <Services hub={hub.data} />
-      {scans && (
-        <p className={`m-0 ${mono}`}>
-          <Activity size={12} className="mr-1 inline" aria-hidden />
-          {fmt(scans.daily.reduce((s, d) => s + d.scans, 0))} security scans in the last {scans.daily.length} days · {fmt(scans.published)} published reports
-        </p>
-      )}
       <p className="m-0 text-[13px] leading-[1.5] text-muted">
         The other Gully products live in their own apps:{' '}
         <ExtLink href={`${SITE_URL}/products`} arrow={false} className="text-ink underline underline-offset-2 hover:text-gold">

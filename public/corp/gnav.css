@@ -1,7 +1,7 @@
 /* Gully Labs site navigation (owner 2026-12-21: "all menus are too big or too long, update navigation menus with a good
    UX"). One stylesheet for every header that draws server/site-nav.mjs: the home page (Design System v2), the
    server-drawn pages (server/landing.mjs frame) and the React pages. No raw colour, radius or font here: each frame maps
-   its own tokens onto the --gn-* names below (v2: public/gully-v2/tokens.css; pages: server/gl-tokens.mjs; React:
+   its own tokens onto the --gn-* names below (v2: public/gully-v3/tokens.css; pages: server/gl-tokens.mjs; React:
    src/index.css), so the light theme and the B · Ink dark come from the frame. No gradients, glow or glass.
    Limits (scripts/test-menu-limits.mjs measures them in a browser): a menu is two columns at most and never taller than
    60 % of the window; targets are 44 px on touch screens; motion is one short fade, off under reduced motion. */

@@ -84,7 +84,7 @@ test('L13: docs search finds pages and headings, not only product names', () => 
     assert.ok(!p.some((x) => /holder ?map|deepcore|gully pay|gully rpc|\(retired\)/i.test(x.label)), 'no retired or old name')
     assert.equal(new Set(p.map((x) => x.href + x.label)).size, p.length, 'nothing twice')
   }
-  assert.match(read('public/gully-v2/gl.js'), /x\.deep/, 'headings show once you type, not in the opening list')
+  assert.match(read('public/gully-v3/gl.js'), /x\.deep/, 'headings show once you type, not in the opening list')
 })
 
 test('L15: the Zayden docs page says where answers come from when the helper here is down', async () => {

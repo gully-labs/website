@@ -34,7 +34,7 @@ applyDocumentBrand(isHolderMapsHost() ? 'holdermaps' : isSecurityHost() || isPay
 // HolderMaps has its own light palette in src/holdermaps/hm.css.
 if (!isHolderMapsHost() && !isPayHost() && !isEmbedHost() && !isAdminHost()) document.documentElement.classList.add('gl-main')
 
-// The Gully Labs App and the docs (/app and /docs on localhost) are on the shared kit's shell (src/pages/developers/hub.css, public/gully-v2).
+// The Gully Labs App and the docs (/app and /docs on localhost) are on the shared kit's shell (src/pages/developers/hub.css, public/gully-v3).
 if (isAppHost() ? !location.pathname.startsWith('/create-chain') : isDocsHost() || /^\/((app|developers)\/?$|docs(\/|$))/.test(location.pathname)) document.documentElement.classList.add('gl-hub')
 
 // Owner rule: every link to another origin opens in a new tab (src/lib/externalLinks.ts), on every host.

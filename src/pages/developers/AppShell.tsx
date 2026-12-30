@@ -1,4 +1,4 @@
-import { Activity, ArrowUpRight, BookOpen, Boxes, Building2, Check, ChevronRight, ChevronsUpDown, Copy, CreditCard, History, House, LogOut, Mail, Menu as MenuIcon, Plus, Search, ShieldCheck, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { Activity, ArrowUpRight, BookOpen, Boxes, Building2, Check, ChevronRight, ChevronsUpDown, Copy, CreditCard, History, LogOut, Mail, Menu as MenuIcon, Plus, Search, ShieldCheck, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { AskLauncher } from '../../components/ask/AskLauncher'
 import { Finder, productEntries, useFinder, type Found } from '../../shell/Finder'
@@ -19,7 +19,7 @@ import { HUB_NAV_IDS, PRODUCTS_URL, TAB_BAR_IDS } from './services/nav'
 import { StatusDialog } from './services/StatusDialog'
 
 /* The developer hub's frame (app.gullylabs.xyz) in the shared Gully Labs shell: the same markup and classes as docs, admin
-   and the Team app (gully-ops sites/_shared/gully-v2 README "One app shell"; public/gully-v2/shell.css draws it, the
+   and the Team app (gully-ops sites/_shared/gully-v3 README "One app shell"; public/gully-v3/shell.css draws it, the
    deploy's shell-uniform gate measures it).
 
    Sidebar (from 1100 px), top to bottom: the logotype, the workspace switcher, search (Ctrl K or "/"), the ten pages
@@ -257,6 +257,8 @@ function NavLinks<T extends string>({ items, current, go }: { items: NavItem<T>[
             href={t.href ?? `#${t.id}`}
             id={`nav-${t.id.replace(/\W+/g, '-')}`}
             aria-current={on ? 'page' : undefined}
+            aria-label={t.count ? `${t.label}, ${t.count}` : t.label}
+            title={t.label}
             onClick={(e) => {
               if (t.href || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
               e.preventDefault()
@@ -278,12 +280,12 @@ function NavLinks<T extends string>({ items, current, go }: { items: NavItem<T>[
 function OutLinks() {
   return (
     <>
-      <ExtLink href={`${DOCS_URL}/api`} arrow={false} data-testid="docs-link">
+      <ExtLink href={`${DOCS_URL}/api`} arrow={false} aria-label="Docs (opens in a new tab)" title="Docs" data-testid="docs-link">
         <BookOpen className="gls-i" aria-hidden />
         <span>Docs</span>
         <ArrowUpRight className="gls-i gls-ext" aria-hidden />
       </ExtLink>
-      <ExtLink href={PRODUCTS_URL} arrow={false} data-testid="products-link">
+      <ExtLink href={PRODUCTS_URL} arrow={false} aria-label="All Gully projects (opens in a new tab)" title="All Gully projects" data-testid="products-link">
         <Boxes className="gls-i" aria-hidden />
         <span>All Gully projects</span>
         <ArrowUpRight className="gls-i gls-ext" aria-hidden />
@@ -359,13 +361,13 @@ export function Frame<T extends string>({
     <div className="gls-app" data-testid="app-shell" data-sidebar={narrow ? 'sheet' : 'open'}>
       <aside aria-label="App" className="gls-side print:hidden" data-testid="app-sidebar">
         <a className="gls-brand" href={SITE_URL} target="_blank" rel="noopener noreferrer" aria-label="Gully Labs (opens in a new tab)" data-testid="home-link">
-          <KitLogo part="logotype" width={133} height={24} />
+          <KitLogo part="mark" width={29} height={28} />
         </a>
-        <div className="gls-surface">Developer hub</div>
+        <div className="gls-surface">Gully app</div>
         {side}
-        <button type="button" className="gls-search" onClick={() => setFinding(true)} data-testid="search-button">
-          <Search className="gls-i gls-s16" aria-hidden />
-          Search
+        <button type="button" className="gls-search" onClick={() => setFinding(true)} aria-label="Search" title="Search (Ctrl K)" data-testid="search-button">
+          <Search className="gls-i" aria-hidden />
+          <span>Search</span>
           <kbd className="gls-kbd">Ctrl K</kbd>
         </button>
         {!narrow && (
@@ -374,13 +376,13 @@ export function Frame<T extends string>({
           </nav>
         )}
         <div className="gls-side-foot" data-testid="sidebar-footer">
+          {!narrow && <StatusBox onOpen={status} />}
           <nav className="gls-nav" aria-label="More">
             <OutLinks />
           </nav>
           <div className="gls-tgl">
             <ThemeSeg />
           </div>
-          {!narrow && <StatusBox onOpen={status} />}
         </div>
       </aside>
 
@@ -388,13 +390,12 @@ export function Frame<T extends string>({
         <header className={`gls-top print:hidden ${stuck ? 'gls-stuck' : ''}`}>
           <a className="gls-phone-only gls-brand-sm min-h-11" href={SITE_URL} target="_blank" rel="noopener noreferrer" aria-label="Gully Labs (opens in a new tab)" data-testid="home-link-header">
             <KitLogo part="mark" width={25} height={24} />
-            <b className="max-[359px]:hidden">Developer hub</b>
+            <b className="max-[359px]:hidden">Gully app</b>
           </a>
           <nav aria-label="Breadcrumb" className="gls-crumb gls-desk-only" data-testid="breadcrumb">
-            <House className="gls-i gls-s16" aria-hidden />
-            Developer hub
+            <b className="gls-tool">Gully app</b>
             <ChevronRight className="gls-i gls-s16" aria-hidden />
-            <b aria-current="page">{crumb}</b>
+            <span aria-current="page">{crumb}</span>
           </nav>
           <span className="gls-sp" />
           {right}
@@ -430,7 +431,7 @@ export function Frame<T extends string>({
       )}
 
       {/* Zayden everywhere in the app: the floating assistant button (bottom right, opens the drawer). Ctrl K is the search. */}
-      <div className={`pointer-events-none fixed right-5 z-40 max-[600px]:right-4 print:hidden ${narrow ? 'bottom-[calc(76px+env(safe-area-inset-bottom))]' : 'bottom-5'}`} data-testid="corner-dock">
+      <div className={`pointer-events-none fixed right-5 z-40 max-[600px]:right-4 print:hidden ${narrow ? 'bottom-[calc(92px+env(safe-area-inset-bottom))]' : 'bottom-5'}`} data-testid="corner-dock">
         <AskLauncher variant="floating" />
       </div>
 

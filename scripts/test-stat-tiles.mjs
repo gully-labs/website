@@ -105,5 +105,5 @@ test('the page draws the four tiles, each with its source and read time, and the
   const js = fs.readFileSync(new URL('../public/corp/home-v2.js', import.meta.url), 'utf8')
   assert.ok(!/Math\.random/.test(js))
   assert.match(js, /G\.roll\(/, 'figures roll (instant with reduced motion, in the package)')
-  assert.match(fs.readFileSync(new URL('../public/gully-v2/gl.js', import.meta.url), 'utf8'), /prefers-reduced-motion: reduce\)"\)\.matches\) \{ el\.textContent = fmt\(to\)/)
+  assert.match(fs.readFileSync(new URL('../public/gully-v3/gl.js', import.meta.url), 'utf8'), /prefers-reduced-motion: reduce\)"\)\.matches\) \{ el\.textContent = fmt\(to\)/)
 })

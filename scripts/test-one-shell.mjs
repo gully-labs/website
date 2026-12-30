@@ -24,7 +24,7 @@ test('the docs menu: every docs page once, nothing that does not exist, the same
   const side = renderDocsHomeV2('', { analytics: false }).match(/<aside class="side"[\s\S]*?<\/aside>/)[0]
   for (const p of menuPages) assert.equal(side.includes(`href="/${p.slug}"`), !p.hidden, `docs home menu: ${p.label}`)
   assert.match(read('src/docs/DocsLayout.tsx'), /from '..\/..\/server\/data\/docs-nav\.json'/)
-  const lucide = read('public/gully-v2/assets/vendor/lucide-icons.js')
+  const lucide = read('public/gully-v3/assets/vendor/lucide-icons.js')
   const layout = read('src/docs/DocsLayout.tsx')
   for (const n of [...menuPages, ...nav.groups, nav.products, ...nav.end, ...nav.foot].map((x) => x.icon)) {
     assert.ok(lucide.includes(`"${n}"`) || lucide.includes(`'${n}'`) || new RegExp(`[{,]${n}:`).test(lucide), `the kit has no icon "${n}"`)
@@ -104,9 +104,9 @@ test('app and docs pages: the kit shell, the same sidebar parts', { skip: !built
       const side = q('side')
       const brand = [...side.querySelectorAll('.gls-brand img, .brand img')].find((e) => h(e))
       const title = document.querySelector('.gls-page-h h1, .page-h h1')
-      return { side: Math.round(side.getBoundingClientRect().width), brand: h(brand), file: brand.getAttribute('src').split('/').pop(), search: side.querySelector('.gls-search, .search').innerText.replace(/\s+/g, ' ').trim(), theme: side.querySelectorAll('.gls-seg button, .seg button').length, title: getComputedStyle(title).fontSize, foot: !!document.querySelector('footer a[href$="/terms"]') && !!document.querySelector('footer img[alt="Powered by Gully Labs"]'), wide: document.documentElement.scrollWidth - innerWidth }
+      return { side: Math.round(side.getBoundingClientRect().width), brand: h(brand), file: brand.getAttribute('src').split('/').pop(), search: [side.querySelector('.gls-search > span, .search > span').textContent.trim(), side.querySelector('kbd').textContent.trim()].join(' '), named: [...side.querySelectorAll('nav a, nav button')].every((e) => e.title && (e.getAttribute('aria-label') || e.innerText.trim() || e.textContent.trim())), theme: side.querySelectorAll('.gls-seg button, .seg button').length, title: getComputedStyle(title).fontSize, foot: !!document.querySelector('footer a[href$="/terms"]') && !!document.querySelector('footer img[alt="Powered by Gully Labs"]'), wide: document.documentElement.scrollWidth - innerWidth }
     })
-    assert.deepEqual(m, { side: 248, brand: 26, file: 'logotype-reversed.svg', search: 'Search Ctrl K', theme: 3, title: '30px', foot: true, wide: m.wide }, p)
+    assert.deepEqual(m, { side: 72, brand: 28, file: 'mark-reversed.svg', search: 'Search Ctrl K', named: true, theme: 3, title: '30px', foot: true, wide: m.wide }, p)
     assert.ok(m.wide <= 0, `${p}: ${m.wide} px wider than the window`)
     await page.context().close()
   }

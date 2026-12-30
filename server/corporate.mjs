@@ -4,7 +4,7 @@
 // chains, build links and contact. The page itself is server/home-v2.mjs (pure); this file feeds it the cached board
 // document (GET /api/labs/stats, server/labs-stats.mjs) and the resolved Company menu, inlined as JSON (not a script:
 // the CSP allows no inline scripts) so the first paint has real figures; public/corp/home-v2.js refreshes every 60 s.
-// Shared parts: public/gully-v2 (byte-identical copy of gully-ops sites/_shared/gully-v2, drift-checked in the deploy).
+// Shared parts: public/gully-v3 (byte-identical copy of gully-ops sites/_shared/gully-v3, drift-checked in the deploy).
 // Previous home (Shelf, 2026-12-18): public/corp/shelf.js, shelf.css and stage.js, kept for one release as the rollback
 // source; the deploy rollback puts the previous image back.
 

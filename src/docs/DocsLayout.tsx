@@ -16,7 +16,7 @@ import { NARROW, Sheet, useMedia } from '../shell/Sheet'
 import { DOC_KEYWORDS, DocsBase, SITE, type DocSlug } from './nav'
 
 /* The docs in the one Gully Labs shell (UX audit Dec 24, L19): the same markup, classes and menu as the docs home, which
-   the server draws (server/docs-v2.mjs), and as the app (pages/developers/AppShell.tsx). public/gully-v2/shell.css draws
+   the server draws (server/docs-v2.mjs), and as the app (pages/developers/AppShell.tsx). public/gully-v3/shell.css draws
    it. The menu is one list, server/data/docs-nav.json; the product docs come from the Gully registry (site-nav.json). */
 ensureHubKit()
 
@@ -33,7 +33,7 @@ const PAGES: (Page & { group: string })[] = [{ ...NAV.start, server: true, group
 /** A page of these docs. The docs home and the UI kit guide are drawn by the server: a normal page load. */
 function PageLink({ page, base, current, onPick }: { page: Page; base: string; current: string; onPick?: () => void }) {
   const on = page.slug === current
-  const props = { className: on ? 'gls-on' : '', 'aria-current': on ? ('page' as const) : undefined, onClick: onPick }
+  const props = { className: on ? 'gls-on' : '', 'aria-current': on ? ('page' as const) : undefined, title: page.label, 'aria-label': page.label, onClick: onPick }
   const body = (
     <>
       <Icon name={page.icon} />
@@ -54,7 +54,7 @@ function PageLink({ page, base, current, onPick }: { page: Page; base: string; c
 
 function OutLink({ label, icon, mark, href }: { label: string; icon?: string; mark?: string; href: string }) {
   return (
-    <a href={href} {...newTab}>
+    <a href={href} title={label} aria-label={`${label} (opens in a new tab)`} {...newTab}>
       {mark ? (
         <span className="gls-mark gls-sm">
           <img src={mark} alt="" />
@@ -74,7 +74,7 @@ function Group({ id, title, icon, open, children }: { id: string; title: string;
   const shown = wanted ?? open
   return (
     <>
-      <button type="button" className="gls-g" aria-expanded={shown} aria-controls={id} onClick={() => setWanted(!shown)}>
+      <button type="button" className="gls-g" title={title} aria-label={title} aria-expanded={shown} aria-controls={id} onClick={() => setWanted(!shown)}>
         <Icon name={icon} />
         <span>{title}</span>
         <ChevronRight className="gls-i gls-chev gls-s16" aria-hidden />
@@ -196,12 +196,12 @@ export function DocsLayout() {
       <div className="gls-app" data-testid="docs-shell">
         <aside aria-label="Docs menu" className="gls-side print:hidden">
           <a className="gls-brand" href={`${SITE}/`} {...newTab} aria-label="Gully Labs home">
-            <KitLogo part="logotype" width={133} height={24} />
+            <KitLogo part="mark" width={29} height={28} />
           </a>
           <div className="gls-surface">Docs</div>
-          <button type="button" className="gls-search" onClick={() => setFinding(true)} data-testid="search-button">
-            <Search className="gls-i gls-s16" aria-hidden />
-            Search
+          <button type="button" className="gls-search" onClick={() => setFinding(true)} aria-label="Search" title="Search (Ctrl K)" data-testid="search-button">
+            <Search className="gls-i" aria-hidden />
+            <span>Search</span>
             <kbd className="gls-kbd">Ctrl K</kbd>
           </button>
           {!narrow && <DocsMenu base={home} current={current} prefix="dg" />}
@@ -220,10 +220,9 @@ export function DocsLayout() {
               <b>Docs</b>
             </a>
             <nav aria-label="Breadcrumb" className="gls-crumb gls-desk-only">
-              <BookOpen className="gls-i gls-s16" aria-hidden />
-              Docs
+              <b className="gls-tool">Docs</b>
               <ChevronRight className="gls-i gls-s16" aria-hidden />
-              <b aria-current="page">{page?.label ?? 'Not found'}</b>
+              <span aria-current="page">{page?.label ?? 'Not found'}</span>
             </nav>
             <span className="gls-sp" />
             <button type="button" className="gls-btn gls-icon gls-ghost gls-phone-only" onClick={() => setFinding(true)} aria-label="Search">
@@ -255,7 +254,7 @@ export function DocsLayout() {
             </button>
           </nav>
         )}
-        <div className={`pointer-events-none fixed right-5 z-40 max-[600px]:right-4 print:hidden ${narrow ? 'bottom-[calc(76px+env(safe-area-inset-bottom))]' : 'bottom-5'}`}>
+        <div className={`pointer-events-none fixed right-5 z-40 max-[600px]:right-4 print:hidden ${narrow ? 'bottom-[calc(92px+env(safe-area-inset-bottom))]' : 'bottom-5'}`}>
           <AskLauncher variant="floating" />
         </div>
         {finding && <Finder entries={entries} onClose={() => setFinding(false)} onSearch={(q, results) => track('docs-search', { q, results })} />}

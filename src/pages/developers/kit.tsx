@@ -3,11 +3,11 @@ import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from '
 import { createPortal } from 'react-dom'
 import { applyTheme, themeMode, watchTheme, type ThemeMode } from './hubKit'
 
-/* The kit's warm parts as React (gully-ops sites/_shared/gully-v2 gl.js: theme toggle, cheer, mark3d, lit). Same markup
+/* The kit's warm parts as React (gully-ops sites/_shared/gully-v3 gl.js: theme toggle, cheer, mark3d, lit). Same markup
    and classes, so the shared stylesheet draws them. They run on real events only: a key that was made, a payment that
    confirmed, a figure that changed. */
 
-const KIT = '/gully-v2/assets/kit/'
+const KIT = '/gully-v3/assets/kit/'
 
 export function KitLogo({ part, height, width }: { part: 'logotype' | 'mark'; height: number; width: number }) {
   return (

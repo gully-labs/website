@@ -6,7 +6,7 @@
 // Theme (owner 2026-12-17/18, "always make dark mode default"): no saved choice = Dark, never the device; the toggle goes
 // Dark -> Light -> System and is remembered (localStorage gl-theme = dark | light | system).
 // Dark surfaces = "B · Ink" (owner 2026-12-21, "B · Ink go the entire stack"; the values are the v2 token file's,
-// public/gully-v2/tokens.css): near-black ground #06080D, sunk #040509, card #0C0F16, raised #11151E, line #1E2431.
+// public/gully-v3/tokens.css): near-black ground #06080D, sunk #040509, card #0C0F16, raised #11151E, line #1E2431.
 // Logo, the four kit colours and the light theme did not change; the kit navy #0E1C38 stays as the text on white
 // buttons and the mark plate. AA re-checked: scripts/test-gl-tokens.mjs; no old navy value may return: scripts/test-ink-dark.mjs.
 export const TOKENS = {

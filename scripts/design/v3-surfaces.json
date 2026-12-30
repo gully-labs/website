@@ -12,6 +12,30 @@
         "public/corp/home-v2.js",
         "server/stat-tiles.mjs"
       ]
+    },
+    {
+      "id": "docs",
+      "host": "docs.gullylabs.xyz/ (home + /ui-kit)",
+      "since": "2026-12-30",
+      "files": [
+        "server/docs-v2.mjs",
+        "public/docs-v2/docs-v2.css",
+        "public/docs-v2/docs-v2.js"
+      ]
+    },
+    {
+      "id": "hub",
+      "host": "app.gullylabs.xyz (the frame and the colour map)",
+      "since": "2026-12-30",
+      "files": [
+        "src/pages/developers/hub.css",
+        "src/pages/developers/AppShell.tsx",
+        "src/pages/developers/kit.tsx",
+        "src/shell/Finder.tsx",
+        "src/shell/Sheet.tsx",
+        "src/docs/DocsLayout.tsx",
+        "src/pages/developers/Blocks.tsx"
+      ]
     }
   ]
 }
