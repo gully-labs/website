@@ -4,13 +4,27 @@
 // registry, server/docs-home.mjs docsMap) and the guide "Use the Gully Labs UI kit" (/ui-kit). Pure: the HTML is drawn
 // here so the first paint has the whole shell (no layout shift); public/docs-v2/docs-v2.js adds the phone tabs, the
 // palette, copy buttons and the guide's live example tile (RouterHouse volume per day from /api/labs/stats, real data).
-// Styles: public/gully-v2 (byte-identical package) + public/docs-v2/docs-v2.css (tokens only, v2-system check).
+// Styles: public/gully-v3 (byte-identical package) + public/docs-v2/docs-v2.css (tokens only, v2-system check).
 import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { docsMap } from './docs-home.mjs'
 import { ANALYTICS } from './corporate.mjs'
 import { STATE_WORD } from './product-state.mjs'
 
-const V2 = '/gully-v2/'
+const V2 = '/gully-v3/'
+/** The kit's own version, from the files the guide hands out: the built site in the image, public/ in a checkout.
+    Not readable = '' and the guide leaves the version out; it must never stop the server from starting. */
+const KIT = (() => {
+  for (const f of [process.env.DIST_DIR && path.resolve(process.env.DIST_DIR, 'gully-v3/shell.json'), new URL('../public/gully-v3/shell.json', import.meta.url)].filter(Boolean)) {
+    try {
+      const v = JSON.parse(readFileSync(f, 'utf8')).version
+      if (v) return String(v)
+    } catch {
+      /* next */
+    }
+  }
+  return ''
+})()
 const M = '/corp/marks/'
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c')
@@ -65,10 +79,10 @@ function items(map, on) {
 
 /** Server port of GL.sidebar (same markup, so gl.css styles it and nothing moves when the script runs). */
 function sidebar(list) {
-  const item = (x) => `<a href="${esc(x.href)}"${x.ext ? ' target="_blank" rel="noopener"' : ''} class="${x.on ? 'on' : ''}"${x.on ? ' aria-current="page"' : ''}>${x.mark ? `<span class="mark sm"><img src="${esc(x.mark)}" alt=""></span>` : ic(x.icon)}<span>${esc(x.label)}</span>${x.ext ? ic('external-link', 'ext') : ''}</a>`
+  const item = (x) => `<a href="${esc(x.href)}"${x.ext ? ' target="_blank" rel="noopener"' : ''} class="${x.on ? 'on' : ''}"${x.on ? ' aria-current="page"' : ''} aria-label="${esc(x.label)}${x.ext ? ' (opens in a new tab)' : ''}" title="${esc(x.label)}">${x.mark ? `<span class="mark sm"><img src="${esc(x.mark)}" alt=""></span>` : ic(x.icon)}<span>${esc(x.label)}</span>${x.ext ? ic('external-link', 'ext') : ''}</a>`
   const main = list.filter((x) => !x.foot), foot = list.filter((x) => x.foot)
-  return `<a class="brand" href="https://gullylabs.xyz/" aria-label="Gully Labs home"><img src="${V2}assets/kit/logotype-reversed.svg" alt="Gully Labs" class="logo-d" width="133" height="24"><img src="${V2}assets/kit/logotype-color.svg" alt="Gully Labs" class="logo-l" width="133" height="24"></a><div class="surface">Docs</div><button type="button" class="search" data-palette>${ic('search', 's16')}Search<kbd>Ctrl K</kbd></button>
-<nav class="nav" aria-label="Docs">${main.map((x, gi) => (x.group ? `<button type="button" class="g" aria-expanded="${!!x.open}" aria-controls="sg-${gi}">${ic(x.icon)}<span>${esc(x.group)}</span>${ic('chevron-right', 'chev s16')}</button><div class="sub" id="sg-${gi}"><div>${x.children.map(item).join('')}</div></div>` : item(x))).join('')}</nav><div class="side-foot"><nav class="nav" aria-label="Help">${foot.map(item).join('')}</nav><div class="tgl" data-theme-toggle data-compact></div></div>`
+  return `<a class="brand" href="https://gullylabs.xyz/" aria-label="Gully Labs home"><img src="${V2}assets/kit/mark-reversed.svg" alt="Gully Labs" class="logo-d" width="29" height="28"><img src="${V2}assets/kit/mark-color.svg" alt="Gully Labs" class="logo-l" width="29" height="28"></a><div class="surface">Docs</div><button type="button" class="search" data-palette aria-label="Search" title="Search (Ctrl K)">${ic('search')}<span>Search</span><kbd>Ctrl K</kbd></button>
+<nav class="nav" aria-label="Docs">${main.map((x, gi) => (x.group ? `<button type="button" class="g" aria-expanded="${!!x.open}" aria-controls="sg-${gi}" aria-label="${esc(x.group)}" title="${esc(x.group)}">${ic(x.icon)}<span>${esc(x.group)}</span>${ic('chevron-right', 'chev s16')}</button><div class="sub" id="sg-${gi}"><div>${x.children.map(item).join('')}</div></div>` : item(x))).join('')}</nav><div class="side-foot"><nav class="nav" aria-label="Help">${foot.map(item).join('')}</nav><div class="tgl" data-theme-toggle data-compact></div></div>`
 }
 
 function shell(head, { on, crumb, list, body, analytics, boot }) {
@@ -80,7 +94,7 @@ function shell(head, { on, crumb, list, body, analytics, boot }) {
 <a class="sr skip" href="#main">Skip to content</a>
 <div class="app"><aside class="side" id="side">${sidebar(list)}</aside><div class="main"><header class="top">
   <a class="phone-only brand-sm" href="/" aria-label="Docs home"><img class="logo-d" src="${V2}assets/kit/mark-reversed.svg" alt="" width="25" height="24"><img class="logo-l" src="${V2}assets/kit/mark-color.svg" alt="" width="25" height="24"><b>Docs</b></a>
-  <span class="crumb desk-only">${ic('book-open', 's16')}Docs${crumb ? `${ic('chevron-right', 's16')}<b>${esc(crumb)}</b>` : ''}</span><span class="sp"></span>
+  <span class="crumb desk-only"><b class="tool">Docs</b>${crumb ? `${ic('chevron-right', 's16')}<span aria-current="page">${esc(crumb)}</span>` : ''}</span><span class="sp"></span>
   <button type="button" class="btn icon ghost phone-only" data-palette aria-label="Search">${ic('search')}</button>
   <a class="btn primary desk-only" href="https://app.gullylabs.xyz/" target="_blank" rel="noopener">${ic('arrow-up-right', 's16')}Open app</a>
 </header><main class="page" id="main">${body}</main>
@@ -125,8 +139,8 @@ export function renderDocsHomeV2(head, { map = docsMap(), analytics = true } = {
   return shell(head, { on: 'home', crumb: 'Start here', list, body, analytics, boot: bootOf(list, 'home') }).replace('<body class="v2"', `<body class="v2" data-registry-sha="${esc(String(map.sha ?? '').slice(0, 12))}"`)
 }
 
-/** The UI kit guide (the approved docs screen). Every word is about files that ship in public/gully-v2. */
-export function renderUiKitGuide(head, { map = docsMap(), analytics = true, version = '2' } = {}) {
+/** The UI kit guide (the approved docs screen). Every word is about files that ship in public/gully-v3. */
+export function renderUiKitGuide(head, { map = docsMap(), analytics = true, version = KIT } = {}) {
   const list = items(map, 'ui-kit')
   const code = (lang, txt) => `<div class="code"><div class="code-h"><span>${lang}</span><button type="button" class="btn ghost cp" aria-label="Copy code">${ic('copy', 's16')}Copy</button></div><pre><code>${esc(txt)}</code></pre></div>`
   const opts = [['label', 'Text', 'What the number is, in plain words'], ['data', 'Number list', 'Recent values, oldest first'], ['fmt', 'Function', 'Turns a value into text'], ['icon', 'Icon name', 'Lucide name shown before the label'], ['sub', 'Text', 'One line under the value'], ['spark', 'Yes or no', 'Hide the sparkline with false']]
@@ -134,13 +148,13 @@ export function renderUiKitGuide(head, { map = docsMap(), analytics = true, vers
   <article class="doc-main">
     <div class="crumbs ink3">${ic('book-open', 's16')}Design system${ic('chevron-right', 's16')}<b>UI kit</b></div>
     <div class="page-h"><h1>Use the Gully Labs UI kit</h1><p>Add the kit to a page, then build with its parts. Every Gully Labs surface uses the same files.</p></div>
-    <div class="meta"><span class="chip">${ic('clock')}4 min read</span><span class="chip">${ic('package')}Version ${esc(version)}</span></div>
+    <div class="meta"><span class="chip">${ic('clock')}4 min read</span>${version ? `<span class="chip">${ic('package')}Version ${esc(version)}</span>` : ''}</div>
     <h2 id="s1"><span class="stepn">1</span>Add the files</h2>
     <p>Link the stylesheets and the scripts. They work offline, with no build step.</p>
-    ${code('HTML', `<link rel="stylesheet" href="/gully-v2/tokens.css">\n<link rel="stylesheet" href="/gully-v2/gl.css">\n<script src="/gully-v2/assets/vendor/lucide-icons.js"></script>\n<script src="/gully-v2/gl.js"></script>`)}
+    ${code('HTML', `<link rel="stylesheet" href="/gully-v3/tokens.css">\n<link rel="stylesheet" href="/gully-v3/gl.css">\n<script src="/gully-v3/assets/vendor/lucide-icons.js"></script>\n<script src="/gully-v3/gl.js"></script>`)}
     <h2 id="s2"><span class="stepn">2</span>Set the theme before paint</h2>
     <p>Dark is the default. Load this first in the head so the page never flashes.</p>
-    ${code('HTML', '<script src="/gully-v2/theme-boot.js"></script>')}
+    ${code('HTML', '<script src="/gully-v3/theme-boot.js"></script>')}
     <div class="callout">${ic('info')}<div><b>Show the toggle</b><p>Every surface shows Dark, Light and System. Add <code>data-theme-toggle</code> to any element, then call <code>GL.boot()</code>.</p></div></div>
     <h2 id="s3"><span class="stepn">3</span>Add a live stat tile</h2>
     <p>A tile takes a label, a series and a format. Push a new value and the sparkline moves.</p>

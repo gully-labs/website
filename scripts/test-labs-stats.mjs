@@ -5,6 +5,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { collect, shapeDoc, labsWatchdogHealth, labsWatchdogTick, SOURCES, decodeSymbol, withRanges, rhHourly, derivedEvents, zaydenApiPrice, usdPrice } from '../server/labs-stats.mjs'
+import { statTiles } from '../server/stat-tiles.mjs'
 import { historyStore, range } from '../server/labs-history.mjs'
 
 const dir = new URL('./fixtures/labs-stats/', import.meta.url)
@@ -13,7 +14,7 @@ const NOW = Date.parse('2026-12-18T04:01:00Z')
 const okChain = [{ chainId: 4663, tx: '0x1', found: true, ok: true, logs: 4 }]
 function raw(over = {}) {
   return {
-    rhVolume: fx('rh-volume'), rhAll: fx('rh-stats-all'), rh7: fx('rh-stats-7d'), rh30: fx('rh-stats-30d'), rhFills: fx('rh-fills'), rhFees: { __status: 404, __body: {} }, fees: fx('fees'),
+    rhDay: fx('rh-stats-24h'), rhAll: fx('rh-stats-all'), rh7: fx('rh-stats-7d'), rh30: fx('rh-stats-30d'), rhFills: { ...fx('rh-fills'), excludesOwn: false }, rhOut: fx('rh-fills'), rhFees: { __status: 404, __body: {} }, fees: fx('fees'),
     rhStatus: fx('rh-status'), core: fx('core-overview'), pay: fx('pay'), cairn: fx('cairn'), zayden: fx('zayden'), rpc: fx('rpc'), swoop: fx('swoop'), gid: fx('gid'),
     zaydenPricing: fx('zayden-pricing'), readAt: { zaydenPricing: NOW - 20_000 },
     venues: fx('labs-stats'), oridenUp: false, rhChain: okChain, ...over,
@@ -29,7 +30,7 @@ test('every read of this file is a fixture: the network is off', () => assert.re
 test('RouterHouse: 24 h volume reconciles with chains and the chain check', () => {
   const d = shapeDoc(raw(), NOW)
   assert.equal(F(d, 'routerhouse', 'volume24h').state, 'ok')
-  assert.equal(F(d, 'routerhouse', 'volume24h').value, fx('rh-volume').routed.usd24h)
+  assert.equal(F(d, 'routerhouse', 'volume24h').value, fx('rh-stats-24h').all.totals.usd)
 })
 
 test('RouterHouse: a fill the chain does not know holds the volume back', () => {
@@ -39,21 +40,35 @@ test('RouterHouse: a fill the chain does not know holds the volume back', () => 
   assert.ok(d.issues.some((i) => i.product === 'routerhouse' && i.kind === 'check'))
 })
 
-test('RouterHouse: zero swaps is shown only when the listing leaves our own out, says so, and every total agrees', () => {
-  const zero = structuredClone(fx('rh-volume'))
-  Object.assign(zero.routed, { usd24h: 0, fills24h: 0, byChain: {} })
-  const none = { excludesOwn: true, fills: [] }
-  const vol = (over) => F(shapeDoc(raw({ rhVolume: zero, rhFills: none, rhChain: [], ...over }), NOW), 'routerhouse', 'volume24h')
+// Owner 2026-12-29/30: one figure on every surface. gullylabs.xyz showed $0.00 (24 h) while RouterHouse showed every swap.
+test('RouterHouse: every swap is counted, the figures carry the sentence, and the figure without our wallets is never shown', () => {
+  const d = shapeDoc(raw(), NOW)
+  for (const [k, n] of [['volume24h', '24h'], ['volume7d', '7d'], ['volume30d', '30d'], ['volumeAll', 'all']]) { const f = F(d, 'routerhouse', k); assert.equal(f.value, fx(`rh-stats-${n}`).all.totals.usd, k); assert.equal(f.note, 'Includes our own test swaps.', k); assert.equal(fx(`rh-stats-${n}`).totals.usd, 0) }
+  assert.equal(F(d, 'routerhouse', 'swaps24h').note, 'Includes our own test swaps.'); assert.equal(F(d, 'routerhouse', 'fees30d').note, undefined)
+  for (const t of d.totals.filter((t) => t.covers.includes('routerhouse') && t.label === 'Volume')) assert.equal(t.note, 'Includes our own test swaps.', `${t.label} ${t.window}`)
+  assert.equal(d.totals.find((t) => t.label === 'Fees').note, undefined)
+  const tiles = statTiles(d); for (const w of ['24h', '7d', '30d']) assert.equal(tiles.volume[w].note, 'Includes our own test swaps.', `tile ${w}`)
+  assert.match(SOURCES.rhFills(), /wallets=all/); assert.equal(SOURCES.rhVolume, undefined)
+})
+
+test('RouterHouse: late, short or an older listing = not read, never a zero and never the smaller figure', () => {
+  const cut = (n, f) => { const j = structuredClone(fx(n)); f(j); return j }
+  for (const f of [(j) => { j.read.ok = false }, (j) => { delete j.read }, (j) => { delete j.all }, (j) => { j.all = null }]) {
+    const rh = P(shapeDoc(raw({ rhDay: cut('rh-stats-24h', f) }), NOW), 'routerhouse'); assert.equal(rh.state, 'error'); assert.deepEqual(rh.figures, [])
+    const m = F(shapeDoc(raw({ rh30: cut('rh-stats-30d', f) }), NOW), 'routerhouse', 'volume30d'); assert.deepEqual([m.state, m.value], ['held', null])
+  }
+  assert.equal(F(shapeDoc(raw({ rhDay: cut('rh-stats-24h', (j) => { j.all.reconciled.ok = false }) }), NOW), 'routerhouse', 'volume24h').state, 'held')
+})
+
+test('RouterHouse: an empty swap list is right only with no swap, or only Solana swaps, in the 24 h', () => {
+  const none = { excludesOwn: false, fills: [] }
+  const day = (byChain) => { const j = structuredClone(fx('rh-stats-24h')); const usd = byChain.reduce((a, c) => a + c.usd, 0), fills = byChain.reduce((a, c) => a + c.fills, 0); Object.assign(j.all, { byChain, totals: { usd, fills, unpriced: 0 } }); return j }
+  const vol = (over) => F(shapeDoc(raw({ rhDay: day([]), rhFills: none, rhChain: [], ...over }), NOW), 'routerhouse', 'volume24h')
   assert.deepEqual([vol({}).state, vol({}).value], ['ok', 0])
-  assert.equal(vol({ rhFills: { fills: [] } }).state, 'held', 'an empty list that explains nothing')
-  assert.equal(vol({ rhFills: { __error: 'timeout' } }).state, 'held', 'no answer is never a zero')
-  assert.equal(vol({ rhVolume: fx('rh-volume') }).state, 'held', 'the totals name swaps the list does not have')
-  const one = structuredClone(zero)
-  one.routed.byChain = { 8453: { usd: 12, fills: 1 } }
-  Object.assign(one.routed, { usd24h: 12, fills24h: 1 })
-  assert.equal(vol({ rhVolume: one }).state, 'held', 'a figure above zero with no swap behind it')
-  const old = structuredClone(fx('rh-status'))
-  for (const c of old.chains) c.at = new Date(NOW - 6 * 3_600_000).toISOString()
+  assert.deepEqual([vol({ rhDay: day([{ chainId: 'solana', usd: 4, fills: 3 }]) }).state, vol({ rhDay: day([{ chainId: 'solana', usd: 4, fills: 3 }]) }).value], ['ok', 4])
+  assert.equal(vol({ rhDay: day([{ chainId: 8453, usd: 12, fills: 1 }]) }).state, 'held', 'a figure above zero with no swap behind it')
+  assert.equal(vol({ rhFills: { fills: [] } }).state, 'held', 'an empty list that explains nothing'); assert.equal(vol({ rhFills: { __error: 'timeout' } }).state, 'held', 'no answer is never a zero')
+  const old = structuredClone(fx('rh-status')); for (const c of old.chains) c.at = new Date(NOW - 6 * 3_600_000).toISOString()
   assert.equal(vol({ rhStatus: old }).state, 'held', 'a feed that stopped reading is never a zero')
 })
 
@@ -61,9 +76,9 @@ test('RouterHouse: all-time volume = the listing total when it reconciles, and n
   const d = shapeDoc(raw(), NOW)
   const f = F(d, 'routerhouse', 'volumeAll')
   assert.equal(f.state, 'ok')
-  assert.equal(f.value, fx('rh-stats-all').totals.usd)
+  assert.equal(f.value, fx('rh-stats-all').all.totals.usd)
   assert.match(f.window, /^since \d{4}-\d{2}-\d{2}$/)
-  const off = structuredClone(fx('rh-stats-all')); off.reconciled.ok = false
+  const off = structuredClone(fx('rh-stats-all')); off.all.reconciled.ok = false
   assert.equal(F(shapeDoc(raw({ rhAll: off }), NOW), 'routerhouse', 'volumeAll').state, 'held', 'not reconciled = not shown')
 })
 
@@ -190,6 +205,15 @@ test('soon products carry no figures', () => {
   for (const p of d.products) if (p.state === 'soon' || p.state === 'nofigures') assert.equal(p.figures.length, 0)
 })
 
+test('our own test swaps are never a live event, and the split by chain adds up to the 30 d total', () => {
+  const ev = (rhOut) => shapeDoc(raw({ rhOut }), NOW).events.filter((e) => e.product === 'routerhouse').length
+  assert.ok(ev(fx('rh-fills')) > 0)
+  assert.equal(ev({ ...fx('rh-fills'), excludesOwn: false }), 0, 'a list that holds our own swaps gives no event')
+  assert.equal(ev({ __error: 'timeout' }), 0)
+  const p = shapeDoc(raw(), NOW).products.find((x) => x.id === 'routerhouse')
+  assert.ok(Math.abs(p.byChain30.reduce((a, c) => a + c.usd, 0) - p.figures.find((f) => f.key === 'volume30d').value) < 0.05, 'Solana is in the split too')
+})
+
 test('events are real fills and Core trades, newest first, mainnets only', () => {
   const d = shapeDoc(raw(), NOW)
   assert.ok(d.events.length > 0)
@@ -200,7 +224,7 @@ test('events are real fills and Core trades, newest first, mainnets only', () =>
 test('collect: a source that throws becomes __error; chain check reads receipts', async () => {
   const get = async (u) => {
     if (u === SOURCES.rpc()) throw new Error('boom')
-    if (u === SOURCES.rhFills()) return fx('rh-fills')
+    if (u === SOURCES.rhFills() || u === SOURCES.rhOut()) return fx('rh-fills')
     return {}
   }
   const r = await collect({ get, getReceipt: async () => ({ status: '0x1', logs: [1] }), samples: 2, readVenues: async () => fx('labs-stats'), probe: async () => false, getSymbol: async () => null })
@@ -314,9 +338,9 @@ test('tape: a token the listing does not name is named from chain, never "a toke
   f.chainId = 99901
   f.in = { token: '0xB47C4C8F73F009cC0c0d3f92B388d13e293f0B65', symbol: null }
   f.out = { token: '0x0000000000000000000000000000000000000000', symbol: 'HYPE' }
-  const named = shapeDoc(raw({ rhFills: fills, symbols: { '99901:0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65': 'USDC' } }), NOW)
+  const named = shapeDoc(raw({ rhOut: fills, symbols: { '99901:0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65': 'USDC' } }), NOW)
   assert.ok(named.events.some((e) => /^USDC to HYPE via /.test(e.text)), JSON.stringify(named.events.map((e) => e.text)))
-  const unnamed = shapeDoc(raw({ rhFills: fills }), NOW)
+  const unnamed = shapeDoc(raw({ rhOut: fills }), NOW)
   assert.ok(unnamed.events.some((e) => /^0xB47C…0B65 to HYPE/.test(e.text)), 'no symbol anywhere: a short address')
   for (const d of [named, unnamed]) assert.ok(!d.events.some((e) => /a token/.test(e.text)))
 })
@@ -326,7 +350,7 @@ test('collect: unnamed tokens are read from chain once (symbol()), cached', asyn
   const T = '0x00000000000000000000000000000000000c0ffe' // not cached by any other test
   for (const f of fills.fills) { f.chainId = 99901; f.in = { token: T, symbol: null }; f.out = { ...f.out, symbol: 'HYPE' } }
   let calls = 0
-  const opts = { get: async (u) => (u === SOURCES.rhFills() ? fills : {}), getReceipt: async () => ({ status: '0x1', logs: [1] }), samples: 0, readVenues: async () => ({}), probe: async () => false, getSymbol: async () => (calls++, 'USDC') }
+  const opts = { get: async (u) => (u === SOURCES.rhOut() ? fills : {}), getReceipt: async () => ({ status: '0x1', logs: [1] }), samples: 0, readVenues: async () => ({}), probe: async () => false, getSymbol: async () => (calls++, 'USDC') }
   const r = await collect(opts)
   assert.equal(r.symbols[`99901:${T}`], 'USDC')
   await collect(opts)
@@ -389,14 +413,24 @@ test('ranges: the history store keeps real reads across restarts and fills the l
   assert.equal(range([{ t: hour(1), v: 1 }, { t: hour(2), v: 1 }], { now: NOW, window: '24h', unit: 'count', label: 'x', step: 'hour' }), null)
 })
 
-test('RouterHouse hourly: only when the fill list is complete and adds up to the 24 h figure', () => {
-  const now = Date.parse('2026-12-18T12:00:00Z')
-  const fill = (h, usd) => ({ chainId: 56, ts: Math.floor((now - h * 3600_000) / 1000), usd })
-  const r = { rhVolume: { routed: { usd24h: 3, fills24h: 2 } }, rhFills: { fills: [fill(1, 1), fill(5, 2), fill(30, 9)] } }
-  const h = rhHourly(r, now)
-  assert.equal(h.length, 24)
-  assert.equal(+h.reduce((a, b) => a + b.v, 0).toFixed(2), 3)
-  assert.equal(rhHourly({ ...r, rhVolume: { routed: { usd24h: 4, fills24h: 2 } } }, now), null, 'does not add up: no hourly chart')
+test('RouterHouse hourly: the listing\'s own hours, only when they add up to the 24 h figure', () => {
+  const h = rhHourly(raw())
+  assert.equal(h.length, 24); assert.equal(h[0].t, '2026-12-17T05:00:00.000Z')
+  assert.equal(+h.reduce((a, b) => a + b.v, 0).toFixed(2), fx('rh-stats-24h').all.totals.usd)
+  const off = structuredClone(fx('rh-stats-24h')); off.all.hourly[20].usd += 1
+  assert.equal(rhHourly({ rhDay: off }), null, 'does not add up: no hourly chart')
+})
+
+test('RouterHouse hours that do not add up now draw no hour chart, although an earlier read is stored', () => {
+  const st = historyStore({ file: null, now: () => NOW })
+  const ok = shapeDoc(raw(), NOW)
+  withRanges(ok, raw(), st, NOW)
+  assert.ok(P(ok, 'routerhouse').ranges['24h']?.points.length >= 3, 'the good read draws and is stored')
+  const off = structuredClone(fx('rh-stats-24h')); off.all.hourly[20].usd += 1
+  const d = shapeDoc(raw({ rhDay: off }), NOW)
+  withRanges(d, raw({ rhDay: off }), st, NOW)
+  assert.equal(P(d, 'routerhouse').ranges['24h'], null)
+  assert.ok(P(d, 'routerhouse').ranges['30d'], 'the days stay')
 })
 
 test('live events: a rise in Oriden accounts or Swoop completed offers between two reads is an event; no rise, no event', () => {
@@ -541,14 +575,14 @@ test('RouterHouse 7 d volume = /v1/stats?period=7d total, shown only when it rec
   const m7 = fx('rh-stats-7d')
   const f = F(shapeDoc(raw(), NOW), 'routerhouse', 'volume7d')
   assert.equal(f.state, 'ok')
-  assert.equal(f.value, m7.totals.usd)
+  assert.equal(f.value, m7.all.totals.usd)
   assert.equal(f.window, '7 d')
-  const off = structuredClone(m7); off.reconciled.ok = false
+  const off = structuredClone(m7); off.all.reconciled.ok = false
   const held = F(shapeDoc(raw({ rh7: off }), NOW), 'routerhouse', 'volume7d')
   assert.equal(held.state, 'held'); assert.equal(held.value, null)
   const t = shapeDoc(raw(), NOW).totals.find((x) => x.label === 'Volume' && x.window === '7 d')
   assert.deepEqual(t.covers, ['routerhouse'])
-  assert.equal(t.usd, m7.totals.usd)
+  assert.equal(t.usd, m7.all.totals.usd)
 })
 
 // Contract (owner 2026-12-20: "a rename must break the build, not show Held"): every field the hub reads exists in each
@@ -556,9 +590,9 @@ test('RouterHouse 7 d volume = /v1/stats?period=7d total, shown only when it rec
 test('feed contract: the recorded real answers carry every field the hub reads; a rename is caught', async () => {
   const { feedContract } = await import('../server/labs-contract.mjs')
   assert.deepEqual(feedContract(raw({ rhFees: fx('rh-fees') }), NOW), [])
-  const v = structuredClone(fx('rh-volume')); v.routed.volume24h = v.routed.usd24h; delete v.routed.usd24h
-  const miss = feedContract(raw({ rhVolume: v }), NOW).map((x) => x.path)
-  assert.ok(miss.includes('rhVolume.routed.usd24h'), JSON.stringify(miss))
+  const v = structuredClone(fx('rh-stats-24h')); v.all.sum = v.all.totals; delete v.all.totals
+  const miss = feedContract(raw({ rhDay: v }), NOW).map((x) => x.path)
+  assert.ok(miss.includes('rhDay.all.totals'), JSON.stringify(miss))
   const fe = structuredClone(fx('fees')); fe.items = fe.products; delete fe.products
   assert.ok(feedContract(raw({ fees: fe }), NOW).some((x) => x.path === 'fees.products'), 'a renamed field of the fee-inflow answer is caught')
   assert.ok(feedContract(raw({ fees: { __error: 'fetch failed' } }), NOW).some((x) => x.feed === 'fees'), 'the fee-inflow feed not answering fails the contract')

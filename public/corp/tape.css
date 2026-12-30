@@ -1,6 +1,6 @@
 /* The project tape under the gullylabs.xyz header (public/corp/tape.js, server/tape.mjs; design gully-protocol
    design/gullylabs-tape-2026-12-21). One stylesheet for every page that has the site header. No raw colour here: each
-   frame maps its own tokens onto the --tp-* names (v2: public/gully-v2/tokens.css; page: server/gl-tokens.mjs; lc: the
+   frame maps its own tokens onto the --tp-* names (v2: public/gully-v3/tokens.css; page: server/gl-tokens.mjs; lc: the
    React pages, src/index.css), so dark and light come from the frame. The height is fixed: nothing below ever moves. */
 
 [data-tape-frame] {

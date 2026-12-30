@@ -178,5 +178,6 @@ test('Gully V3 opening (owner pick 2026-12-29): one figure and one action on kit
   assert.match(js, /function lost\(\) \{\s+if \(!now\) return\s+now\.down\('Not connected'\)/)
   assert.match(await page([rps('stale')]), /<span class="cv">Not read<\/span>/, 'a product that is not read prints no figure')
   assert.ok(!/gully-v2/.test(html), 'one kit on the page')
+  assert.match(html, /<link rel="preload" href="\/gully-v3\/assets\/kit\/owl-laptop\.png" as="image" media="\(min-width: 768px\)">/, 'from 768 px, where the owl is shown, it loads at once')
   assert.match(html, /<img class="hv-owl" loading="lazy"/, 'a phone never shows the owl, so it never downloads its 1.26 MB')
 })

@@ -49,7 +49,7 @@ export function statTiles(doc, now = Date.parse(doc.generatedAt)) {
       })
       bars = series.length ? { labels, series } : null
     }
-    return { usd: vol.usd, parts, bars, why: missing.length ? `No ${step === HOUR ? 'hourly' : 'daily'} history yet for ${missing.map((h) => P(h.id)?.name ?? h.id).join(' and ')}` : null }
+    return { usd: vol.usd, ...(vol.note ? { note: vol.note } : {}), parts, bars, why: missing.length ? `No ${step === HOUR ? 'hourly' : 'daily'} history yet for ${missing.map((h) => P(h.id)?.name ?? h.id).join(' and ')}` : null }
   }
   const volume = { '24h': volWin('24 h', '24h', HOUR), '7d': volWin('7 d', '7d', DAY), '30d': volWin('30 d', '30d', DAY), readAt }
 

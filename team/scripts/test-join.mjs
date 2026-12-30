@@ -101,6 +101,16 @@ test('the board feed: registry names, checked numbers, no unknown product, no ze
   for (const bad of [null, {}, { tiles: { volume: { '30d': { bars: { labels: ['<b>', 'x', 'y'], series: [] } } } } }]) assert.equal(readActivity(bad), null)
 })
 
+test('RouterHouse volume carries the board\'s own sentence, and the page shows it under the chart', () => {
+  const SAY = 'Includes our own test swaps.'
+  const doc = structuredClone(GOOD); doc.tiles.volume['30d'].note = SAY
+  assert.equal(readActivity(doc).note, SAY)
+  assert.equal(readActivity(GOOD).note, undefined, 'nothing is made up')
+  doc.tiles.volume['30d'].bars.series = doc.tiles.volume['30d'].bars.series.filter((s) => s.id !== 'routerhouse')
+  assert.equal(readActivity(doc)?.note, undefined, 'no RouterHouse on the chart, no sentence about it')
+  assert.match(fs.readFileSync(new URL('../web/join.js', import.meta.url), 'utf8'), /a\.note \? `<p class="j-note">RouterHouse: \$\{esc\(a\.note\)\}/)
+})
+
 test('the board is read once for many visitors, a failure keeps the last answer, a day-old answer is not shown', async () => {
   let t = T0, reads = 0, up = true
   const j = createJoin(openDb(), { now: () => t, fetchImpl: async () => { reads++; if (!up) throw new Error('down'); return new Response(JSON.stringify(GOOD)) } })

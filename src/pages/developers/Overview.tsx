@@ -1,5 +1,5 @@
 import { TZ } from '../../lib/time'
-import { Activity, ArrowUpRight, ChartNoAxesCombined, ChartPie, CircleSlash, CreditCard, HardDrive, History, Info, KeyRound, LayoutDashboard, Network, Plus, Wrench, type LucideIcon } from 'lucide-react'
+import { Activity, ArrowUpRight, ChartNoAxesCombined, ChartPie, CircleSlash, CreditCard, HardDrive, History, Info, KeyRound, LayoutDashboard, Network, Plus, RefreshCw, Wrench, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { describeEvent, KIND_COLOR, kindOf } from './Activity'
 import { EventsMeter } from './Analytics'
@@ -8,8 +8,7 @@ import { defaultAsset, keyColors, priceText, siteMeta } from './helpers'
 import { ago, api, shortAddress, usdOf, type Account, type ActivityPage, type AnalyticsUsage, type AnalyticsView, type BillingView, type PlanId, type Range, type UsageV2 } from './api'
 import { Lit } from './kit'
 import { DoubleRing, GhostCurves, Meter } from './charts'
-import { ServiceHeader } from './services/ServiceHeader'
-import { docsPage } from './services/links'
+import { BaseNow, LeadBlock, PressTile } from './Blocks'
 import { usePoll, type Poll } from './poll'
 import { usePortal } from './portal'
 import { useSubTab } from './subtab'
@@ -53,6 +52,7 @@ function toLoad<T>(p: Poll<T>): Load<T> {
 
 type OvTab = 'requests' | 'answers' | 'analytics' | 'plan'
 const OV_TABS: readonly OvTab[] = ['requests', 'answers', 'analytics', 'plan']
+const RANGE_WORDS: Record<Range, string> = { '24h': '24 hours', '7d': '7 days', '30d': '30 days' }
 const RANGE_MS: Record<Range, number> = { '24h': 86_400_000, '7d': 7 * 86_400_000, '30d': 30 * 86_400_000 }
 
 export type OverviewGo = 'keys' | 'analytics' | 'billing' | 'activity' | 'chains' | 'ipfs' | 'services'
@@ -139,24 +139,18 @@ function Periods({ value, onChange }: { value: Range; onChange: (r: Range) => vo
 
 /** The four Gully Labs services this account can use, one card each, opening its page. */
 const SERVICES: { id: OverviewGo; label: string; icon: LucideIcon; line: string }[] = [
-  { id: 'chains', label: 'Chains', icon: Network, line: 'Order your own L2/L3 chain; follow each order.' },
-  { id: 'ipfs', label: 'Gully IPFS', icon: HardDrive, line: 'Pin and upload with your own keys; your pins and usage.' },
-  { id: 'analytics', label: 'Gully Analytics', icon: ChartNoAxesCombined, line: 'Cookie-free analytics for your sites.' },
-  { id: 'services', label: 'Development', icon: Wrench, line: 'Request a build or a quote; your projects.' },
+  { id: 'chains', label: 'Chains', icon: Network, line: 'Order your own chain' },
+  { id: 'ipfs', label: 'Gully IPFS', icon: HardDrive, line: 'Store and pin files' },
+  { id: 'analytics', label: 'Gully Analytics', icon: ChartNoAxesCombined, line: 'Visits to your sites' },
+  { id: 'services', label: 'Development', icon: Wrench, line: 'Ask us to build for you' },
 ]
 function ServicesRow({ go }: { go: (t: OverviewGo) => void }) {
   return (
     <section aria-labelledby="ov-services" data-testid="services-row" className="@container flex flex-col gap-3">
       <h2 id="ov-services" className="m-0 text-[15px] font-semibold text-ink">Gully Labs services</h2>
-      <div className="grid grid-cols-2 gap-3 @min-[740px]:grid-cols-4 @min-[740px]:gap-4">
-        {SERVICES.map((s, i) => (
-          <button key={s.id} type="button" onClick={() => go(s.id)} className="gls-pane hub-svc" style={rise(i)} data-service-card={s.id}>
-            <span className="hub-ic">
-              <s.icon size={20} aria-hidden />
-            </span>
-            <span className="text-[15px] font-semibold text-ink">{s.label}</span>
-            <span className="text-[13px] leading-[1.45] text-muted">{s.line}</span>
-          </button>
+      <div className="gls-press-grid hub-press">
+        {SERVICES.map((s) => (
+          <PressTile key={s.id} id={s.id} icon={s.icon} label={s.label} sub={s.line} onClick={() => go(s.id)} />
         ))}
       </div>
     </section>
@@ -274,19 +268,41 @@ export function Overview({ account, go, createKey, checkout }: { account: Accoun
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <div className="min-w-0">
-        <ServiceHeader
+      <div className="hub-lead">
+        <LeadBlock
+          testId="overview-lead"
           icon={LayoutDashboard}
           title="Overview"
-          status={{ tone: live.length ? 'live' : 'idle', text: live.length ? `${live.length} live key${live.length === 1 ? '' : 's'}` : 'no key yet' }}
-          docs={docsPage('api-keys')}
+          line={
+            <span className="inline-flex flex-wrap items-center gap-2" data-testid="you-title">
+              <span>Your workspace only</span>
+              <span aria-hidden>·</span>
+              <span>{live.length ? `${live.length} live key${live.length === 1 ? '' : 's'}` : 'No key yet'}</span>
+            </span>
+          }
+          value={usage ? usage.rangeTotals.total : null}
+          words={usage && !usage.rangeTotals.total ? 'No calls' : usageErr ? 'Not connected' : null}
+          label={usageErr ? 'Your usage could not be read' : usage && !usage.rangeTotals.total ? (live.length ? `in the last ${RANGE_WORDS[range]}` : 'Create a key to start') : `requests in the last ${RANGE_WORDS[range]}`}
         >
-          <span className="inline-flex items-center gap-2" data-testid="you-title">
-            <span className="text-[13px] text-faint">Your workspace only</span>
-            <RefreshChip error={shown ? up.error : null} onRetry={reloadUsage} />
-          </span>
-        </ServiceHeader>
+          {usageErr ? (
+            <button type="button" className="gls-btn" onClick={() => void reloadUsage()}>
+              <RefreshCw className="gls-i" aria-hidden /> Try again
+            </button>
+          ) : (
+            <Can cat="keys" what="create keys">
+              <button type="button" className="gls-btn" onClick={createKey} data-testid="lead-create-key">
+                <Plus className="gls-i" aria-hidden /> Create a key
+              </button>
+            </Can>
+          )}
+        </LeadBlock>
+        <BaseNow />
       </div>
+      {shown && up.error && (
+        <span className="self-start">
+          <RefreshChip error={up.error} onRetry={reloadUsage} />
+        </span>
+      )}
       <PendingInvites />
       <GetStarted account={account} analytics={gaS.state === 'ok' ? gaS.data : gaS.state === 'error' ? 'error' : null} go={go} createKey={createKey} />
       <ServicesRow go={go} />

@@ -7,7 +7,9 @@
   let B = {}
   try { B = JSON.parse($('#docs-boot')?.textContent || '{}') } catch {}
   G.boot()
-  $$('#side button.g').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'))))
+  /* a closed group is out of the tab order too, as in GL.sidebar */
+  const fold = (b) => { const d = document.getElementById(b.getAttribute('aria-controls')); if (d) d.inert = b.getAttribute('aria-expanded') !== 'true' }
+  $$('#side button.g').forEach((b) => { fold(b); b.addEventListener('click', () => { b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')); fold(b) }) })
   if (B.tabs) G.phoneNav({ tabs: B.tabs, menu: { items: B.items } })
   if (B.palette) {
     G.palette(B.palette)
@@ -22,7 +24,7 @@
   }
   /* kit 2.2.0: the top bar takes its line once the page title has scrolled under it (as GL.shell does) */
   const top = $('.app .top'), h1 = $('.page-h h1')
-  if (top) { const stick = () => top.classList.toggle('stuck', h1 ? h1.getBoundingClientRect().bottom < 52 : scrollY > 8); addEventListener('scroll', stick, { passive: true }); stick() }
+  if (top) { const stick = () => top.classList.toggle('stuck', h1 ? h1.getBoundingClientRect().bottom < 64 : scrollY > 8); addEventListener('scroll', stick, { passive: true }); stick() }
 
   $$('.cp').forEach((b) => b.addEventListener('click', () => {
     const t = b.closest('.code').querySelector('code').textContent
@@ -54,7 +56,7 @@
       const rh = (d.products || []).find((p) => p.id === 'routerhouse')
       const s = (rh?.series || []).filter((x) => typeof x.v === 'number').map((x) => x.v).slice(-14)
       if (s.length < 3) return none('The tile shows once RouterHouse answers with three days of fills.')
-      G.kpi(ex, { label: 'RouterHouse volume, per day', icon: 'chart-line', data: s, fmt: (v) => G.usd(v), sub: `Last ${s.length} days` })
+      G.kpi(ex, { label: 'RouterHouse volume, per day', icon: 'chart-line', data: s, fmt: (v) => G.usd(v), sub: `Last ${s.length} days.${rh.note ? ` ${rh.note}` : ''}` })
       if (src) src.textContent = `Live, read ${d.generatedAt ? pt(d.generatedAt) : 'just now'}`
     }).catch(() => none('The stats feed did not answer. The page tries again on the next visit.'))
   }

@@ -24,7 +24,7 @@ test('the docs menu: every docs page once, nothing that does not exist, the same
   const side = renderDocsHomeV2('', { analytics: false }).match(/<aside class="side"[\s\S]*?<\/aside>/)[0]
   for (const p of menuPages) assert.equal(side.includes(`href="/${p.slug}"`), !p.hidden, `docs home menu: ${p.label}`)
   assert.match(read('src/docs/DocsLayout.tsx'), /from '..\/..\/server\/data\/docs-nav\.json'/)
-  const lucide = read('public/gully-v2/assets/vendor/lucide-icons.js')
+  const lucide = read('public/gully-v3/assets/vendor/lucide-icons.js')
   const layout = read('src/docs/DocsLayout.tsx')
   for (const n of [...menuPages, ...nav.groups, nav.products, ...nav.end, ...nav.foot].map((x) => x.icon)) {
     assert.ok(lucide.includes(`"${n}"`) || lucide.includes(`'${n}'`) || new RegExp(`[{,]${n}:`).test(lucide), `the kit has no icon "${n}"`)
@@ -63,6 +63,7 @@ async function open(path_, width, theme = 'dark') {
   await ctx.addInitScript((t) => localStorage.setItem('gl-theme', t), theme)
   const page = await ctx.newPage()
   await page.goto(base + path_, { waitUntil: 'load' })
+  await page.mouse.move(700, 450) // a pointer at rest over the left edge opens the icon rail
   await page.locator('h1').first().waitFor({ timeout: 20_000 })
   await page.waitForTimeout(900)
   if (shotDir) await page.screenshot({ path: path.join(shotDir, `${path_.replace(/\W+/g, '-').slice(1)}-${width}-${theme}.png`) })
@@ -103,10 +104,11 @@ test('app and docs pages: the kit shell, the same sidebar parts', { skip: !built
       const h = (e) => Math.round(e?.getBoundingClientRect().height ?? 0)
       const side = q('side')
       const brand = [...side.querySelectorAll('.gls-brand img, .brand img')].find((e) => h(e))
-      const title = document.querySelector('.gls-page-h h1, .page-h h1')
-      return { side: Math.round(side.getBoundingClientRect().width), brand: h(brand), file: brand.getAttribute('src').split('/').pop(), search: side.querySelector('.gls-search, .search').innerText.replace(/\s+/g, ' ').trim(), theme: side.querySelectorAll('.gls-seg button, .seg button').length, title: getComputedStyle(title).fontSize, foot: !!document.querySelector('footer a[href$="/terms"]') && !!document.querySelector('footer img[alt="Powered by Gully Labs"]'), wide: document.documentElement.scrollWidth - innerWidth }
+      // the app's Overview opens with the V3 lead block: its big line stands where the page title stands elsewhere
+      const lead = document.querySelector('.gls-head-block'), title = document.querySelector('.gls-page-h h1, .page-h h1') ?? lead?.querySelector('h1')
+      return { side: Math.round(side.getBoundingClientRect().width), brand: h(brand), file: brand.getAttribute('src').split('/').pop(), search: [side.querySelector('.gls-search > span, .search > span').textContent.trim(), side.querySelector('kbd').textContent.trim()].join(' '), named: [...side.querySelectorAll('nav a, nav button')].every((e) => e.title && (e.getAttribute('aria-label') || e.innerText.trim() || e.textContent.trim())), theme: side.querySelectorAll('.gls-seg button, .seg button').length, title: lead ? (parseFloat(getComputedStyle(lead.querySelector('.gls-lv')).fontSize) >= 40 && getComputedStyle(title).fontSize === '15px' ? '30px' : 'the lead block is not the kit\'s') : getComputedStyle(title).fontSize, foot: !!document.querySelector('footer a[href$="/terms"]') && !!document.querySelector('footer img[alt="Powered by Gully Labs"]'), wide: document.documentElement.scrollWidth - innerWidth }
     })
-    assert.deepEqual(m, { side: 248, brand: 26, file: 'logotype-reversed.svg', search: 'Search Ctrl K', theme: 3, title: '30px', foot: true, wide: m.wide }, p)
+    assert.deepEqual(m, { side: 72, brand: 28, file: 'mark-reversed.svg', search: 'Search Ctrl K', named: true, theme: 3, title: '30px', foot: true, wide: m.wide }, p)
     assert.ok(m.wide <= 0, `${p}: ${m.wide} px wider than the window`)
     await page.context().close()
   }

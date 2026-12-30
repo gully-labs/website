@@ -31,7 +31,8 @@
     a.append(m, el('b', '', i.name))
     if (i.figure) {
       a.append(el('span', 'tp-n', i.figure.text), el('span', 'tp-l', i.figure.label))
-      a.title = `${i.name}: ${i.figure.text} ${i.figure.label}. Read ${clock(i.figure.at)} from ${i.figure.source}.`
+      if (i.figure.note) a.append(el('span', 'tp-l', i.figure.note))
+      a.title = `${i.name}: ${i.figure.text} ${i.figure.label}. Read ${clock(i.figure.at)} from ${i.figure.source}.${i.figure.note ? ` ${i.figure.note}` : ''}`
     } else {
       a.append(el('span', `tp-s ${i.tone}`, i.status))
       a.title = i.tone === 'none' || !readAt ? `${i.name}: ${i.status.toLowerCase()}.` : `${i.name}: ${i.status}. Read ${clock(readAt)}.`

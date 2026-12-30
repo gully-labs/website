@@ -552,17 +552,17 @@ export function headTags(meta) {
   return `<title>${t}</title><meta name="description" content="${d}">${meta.noindex ? '<meta name="robots" content="noindex">' : ''}${meta.canonical ? `<link rel="canonical" href="${esc(meta.canonical)}"><meta property="og:url" content="${esc(meta.canonical)}">` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="Gully Labs"><meta property="og:title" content="${t}"><meta property="og:description" content="${d}"><meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@Gully_Labs"><meta name="twitter:image" content="${img}"><meta name="twitter:title" content="${t}"><meta name="twitter:description" content="${d}"><meta name="theme-color" content="#06080D"><link rel="icon" type="image/svg+xml" href="/brand/kit/mark-color.svg"><link rel="icon" type="image/png" sizes="32x32" href="/brand/kit/icon/icon-32.png"><link rel="apple-touch-icon" href="/brand/kit/icon/icon-180.png"><link rel="manifest" href="/manifest.json">${[meta.ld ?? []].flat().map((ld) => `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`).join('')}`
 }
 
-/* The Gully Labs App and the docs on the shared kit (public/gully-v2, byte-identical): its tokens, its fonts and its theme before the
+/* The Gully Labs App and the docs on the shared kit (public/gully-v3, byte-identical): its tokens, its fonts and its theme before the
    first paint, and its shell after the app's own CSS. The older faces the other hosts preload are not fetched there. */
-const KIT_FONTS = ['inter-latin-wght-normal', 'jetbrains-mono-latin-wght-normal'].map((f) => `<link rel="preload" href="/gully-v2/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin />`).join('')
+const KIT_FONTS = ['inter-latin-wght-normal', 'jetbrains-mono-latin-wght-normal'].map((f) => `<link rel="preload" href="/gully-v3/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin />`).join('')
 function hubHead(html) {
   return html
     .replace(/\s*<!-- Figtree is fetched[^>]*-->/, '')
     .replace(/\s*<link rel="preload" href="\/fonts\/figtree[^>]*>/g, '')
     .replace(/<link rel="preload" href="\/assets\/ibm-plex-mono[^>]*>/g, '')
     // Again after /landing/fx.js, which writes the picked word ("system") where the kit writes what is drawn.
-    .replace('<script src="/landing/fx.js"></script>', '<script src="/landing/fx.js"></script><script src="/gully-v2/theme-boot.js"></script>')
-    .replace('</head>', `    <script src="/gully-v2/theme-boot.js"></script>${KIT_FONTS}<link rel="stylesheet" href="/gully-v2/tokens.css" /><link rel="stylesheet" href="/gully-v2/shell.css" />\n  </head>`)
+    .replace('<script src="/landing/fx.js"></script>', '<script src="/landing/fx.js"></script><script src="/gully-v3/theme-boot.js"></script>')
+    .replace('</head>', `    <script src="/gully-v3/theme-boot.js"></script>${KIT_FONTS}<link rel="stylesheet" href="/gully-v3/tokens.css" /><link rel="stylesheet" href="/gully-v3/shell.css" />\n  </head>`)
 }
 
 /** Rewrites index.html's head for one page. */

@@ -45,3 +45,9 @@ Reference update 2026-12-25 (one shell on every page, deliberate, PR #310; pixel
 d5fa8852): all 120 files are that run's pictures. Over 8 % in it: pricing, status, ask, terms, services, downloads, ai-tools at 390,
 services at 768, 1440 and 1920. The old light services pictures showed a dark header by mistake. On phones the status ring
 now stands above its words, so its first screen ends in an empty panel (the ring is masked).
+
+Reference update 2026-12-30 (Gully V3 "Blocks", deliberate, PRs #363, #364, #366): home, docs-home and docs-ui-kit, all 24
+files. Changed: home opens with the blue block (products live now) beside the live Railhaus line; the docs wear the V3 rail and
+blocks. The 8 home files are the pictures of the live release run 20261230T114639Z; the 16 docs files are from the box gate on
+the PR head. Each was looked at before it was committed. The gate now rests the mouse on the right margin: at 0,0 it lay on the
+V3 rail and opened it over the page, so the older docs pictures from that day are not used. Every other screen keeps its files.

@@ -66,7 +66,7 @@ test('every {{asset}} path exists', () => {
 })
 
 test('only kit colours: no gold, no cyan, no hex outside the kit set', () => {
-  // The kit colours plus the B · Ink dark surfaces (owner 2026-12-21, public/gully-v2/tokens.css) and light-theme steps of the website's server/gl-tokens.mjs (stale audit 2026-12-20).
+  // The kit colours plus the B · Ink dark surfaces (owner 2026-12-21, public/gully-v3/tokens.css) and light-theme steps of the website's server/gl-tokens.mjs (stale audit 2026-12-20).
   const kit = new Set(['#0e1c38', '#3754a0', '#6f8ddf', '#f1f3f8', '#c9d2e8', '#d6dce8', '#06080d', '#040509', '#0c0f16', '#171c28', '#1e2431', '#2a3142', '#3a4358', '#ffffff', '#33415f', '#46557a', '#e4e9f4'])
   for (const f of text.filter((x) => !x.includes('reframe'))) {
     const src = fs.readFileSync(f, 'utf8')

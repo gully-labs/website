@@ -45,14 +45,14 @@ test('a row whose source is missing throws: no guessed links', () => {
 })
 
 test('every row has a label, a short line, an icon the page can draw, and a link or a Soon chip', () => {
-  const icons = fs.readFileSync(path.join(ROOT, 'public/gully-v2/assets/vendor/lucide-icons.js'), 'utf8')
+  const icons = fs.readFileSync(path.join(ROOT, 'public/gully-v3/assets/vendor/lucide-icons.js'), 'utf8')
   const ids = new Set()
   for (const g of HOME_MENU) {
-    assert.ok(icons.includes(`"${g.icon}":`), `group ${g.id}: icon ${g.icon} is in public/gully-v2/assets/vendor/lucide-icons.js`)
+    assert.ok(icons.includes(`"${g.icon}":`), `group ${g.id}: icon ${g.icon} is in public/gully-v3/assets/vendor/lucide-icons.js`)
     for (const r of g.rows) {
       assert.ok(!ids.has(r.id), `${r.id} twice`); ids.add(r.id)
       assert.ok(r.label && r.line && r.line.split(/\s+/).length <= 7, `${r.id}: label and a line of 7 words or fewer`)
-      assert.ok(icons.includes(`"${r.icon}":`), `${r.id}: icon ${r.icon} is in public/gully-v2/assets/vendor/lucide-icons.js`)
+      assert.ok(icons.includes(`"${r.icon}":`), `${r.id}: icon ${r.icon} is in public/gully-v3/assets/vendor/lucide-icons.js`)
       assert.ok(r.href || r.status === 'soon', `${r.id}: a link or Soon`)
       assert.ok(!r.href || !/^#|^$/.test(r.href), `${r.id}: no dead link`)
       assert.ok(!/Gully Pay|Gully ID|Gully RPC|Gully AI\b|Gully Chain|Gully Studio|Gully Multisig/.test(`${r.label} ${r.line}`), `${r.id}: no retired name`)
@@ -97,7 +97,7 @@ test('the home page in a real browser passes the reach gate (desktop 1440 and ph
   const { shapeDoc } = await import('../server/labs-stats.mjs')
   const fx = (n) => read(`scripts/fixtures/labs-stats/${n}.json`)
   const doc = shapeDoc({
-    rhVolume: fx('rh-volume'), rhAll: fx('rh-stats-all'), rh7: fx('rh-stats-7d'), rh30: fx('rh-stats-30d'), rhFills: fx('rh-fills'), rhFees: fx('rh-fees'), fees: fx('fees'),
+    rhDay: fx('rh-stats-24h'), rhAll: fx('rh-stats-all'), rh7: fx('rh-stats-7d'), rh30: fx('rh-stats-30d'), rhFills: { ...fx('rh-fills'), excludesOwn: false }, rhOut: fx('rh-fills'), rhFees: fx('rh-fees'), fees: fx('fees'),
     rhStatus: fx('rh-status'), core: fx('core-overview'), pay: fx('pay'), cairn: fx('cairn'), zayden: fx('zayden'), rpc: fx('rpc'), swoop: fx('swoop'), gid: fx('gid'),
     venues: fx('labs-stats'), oridenUp: false, rhChain: [],
   }, Date.parse('2026-12-20T04:01:00Z'))

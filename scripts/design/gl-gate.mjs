@@ -129,6 +129,9 @@ for (const theme of themes) {
         const cls = shifts.reduce((a, e) => a + e.v, 0)
         if (cls > CLS_LIMIT) { const top = [...shifts].sort((a, b) => b.v - a.v)[0]; findings.push({ at, rule: 'cls', note: `page layout shift ${cls.toFixed(4)} (limit ${CLS_LIMIT}); largest ${top.v.toFixed(4)} from ${top.src || '?'}` }) }
         if (s.ask) await askShown(page, s.ask)
+        // The pointer starts at 0,0, on top of the V3 side rail, and opens it over the page: the gate then judged and kept a
+        // hovered menu. It rests on the right margin instead (after the shift reading, which must see no input).
+        if (width > 430) { await page.mouse.move(width - 2, 450); await page.waitForTimeout(400) }
         const r = await page.evaluate(checkLayout, { phone: width <= 430 })
         for (const f of r) findings.push({ at, ...f })
         // text-fit (owner 2026-12-23): no control narrower than its text, no text cut by its box (text-fits.mjs)

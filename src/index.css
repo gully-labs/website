@@ -159,7 +159,7 @@
 @font-face { font-family: Figtree; src: url(/fonts/figtree-latin-700.woff2) format('woff2'); font-weight: 600 800; font-display: swap; }
 :root[data-product-brand='gullylabs'] {
   /* dark surfaces = "B · Ink" (owner 2026-12-21, "B · Ink go the entire stack"): the v2 token values
-     (public/gully-v2/tokens.css); kit navy, blues and marks unchanged */
+     (public/gully-v3/tokens.css); kit navy, blues and marks unchanged */
   --color-bg: #06080D;
   --color-bg-alt: #0c0f16;
   --color-bg-footer: #040509;

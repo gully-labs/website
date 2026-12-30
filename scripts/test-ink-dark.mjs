@@ -15,7 +15,7 @@ const OLD = ['081329', '060F22', '0E1A34', '13203D', '18284A', '273248', '33405C
 const OLD_RGB = OLD.map((h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ?'))
 const OLD_RE = new RegExp(`#(?:${OLD.join('|')})\\b|rgba?\\( ?(?:${OLD_RGB.join('|')})\\b`, 'gi')
 // every folder a Gully Labs page, app, e-mail, share image or theme is drawn from; tests, design references and history are not surfaces
-const SURFACES = ['src', 'server', 'public/corp', 'public/gully-v2', 'team/web', 'team/server', 'ghost/theme/gully', 'index.html']
+const SURFACES = ['src', 'server', 'public/corp', 'public/gully-v3', 'team/web', 'team/server', 'ghost/theme/gully', 'index.html']
 const TEXT = /\.(css|mjs|js|ts|tsx|html|hbs|json|webmanifest|svg|txt)$/
 // server/badges.mjs is the badge palette: kit badge files and their colours are not page colours (unchanged by the choice)
 const SKIP = /(^|\/)(node_modules|fixtures|dist)\/|^server\/badges\.mjs$|\.zip$/
@@ -36,7 +36,7 @@ test('no Gully Labs surface carries an old navy dark value', () => {
 })
 
 test('v2 tokens: the dark set is B · Ink, exactly as approved', () => {
-  const css = read('public/gully-v2/tokens.css')
+  const css = read('public/gully-v3/tokens.css')
   const dark = css.slice(css.indexOf(':root {'), css.indexOf(':root[data-theme="light"]'))
   const want = { bg: '#06080D', sunk: '#040509', surface: '#0C0F16', raised: '#11151E', hover: '#171C28', line: '#1E2431', 'line-2': '#2A3142', ink: '#FFFFFF', 'ink-2': '#C9D2E8', 'ink-3': '#9CA6BC', accent: '#6F8DDF', 'on-accent': '#06080D', 'on-status': '#06080D', 'accent-wash': '#121A2E', plate: '#0E1C38' }
   for (const [k, v] of Object.entries(want)) assert.match(dark, new RegExp(`--${k}: ${v};`), `--${k} is not ${v}`)
@@ -44,7 +44,7 @@ test('v2 tokens: the dark set is B · Ink, exactly as approved', () => {
 })
 
 test('the light theme and the four kit colours did not change', () => {
-  const css = read('public/gully-v2/tokens.css')
+  const css = read('public/gully-v3/tokens.css')
   const light = css.slice(css.indexOf(':root[data-theme="light"]'))
   assert.match(light, /--bg: #F1F3F8; --sunk: #E9EDF5; --surface: #FFFFFF; --raised: #EEF1F8; --hover: #E4E9F4; --line: #D3DAEA; --line-2: #BCC6DD;/)
   assert.match(light, /--ink: #0E1C38; --ink-2: #33415F; --ink-3: #46557A;/)
@@ -52,7 +52,7 @@ test('the light theme and the four kit colours did not change', () => {
 })
 
 test('every dark text and background pair of the v2 tokens is AA', () => {
-  const css = read('public/gully-v2/tokens.css')
+  const css = read('public/gully-v3/tokens.css')
   const dark = css.slice(css.indexOf(':root {'), css.indexOf(':root[data-theme="light"]'))
   const tok = Object.fromEntries([...dark.matchAll(/--([a-z0-9-]+): (#[0-9A-Fa-f]{6});/g)].map((m) => [m[1], m[2]]))
   const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
