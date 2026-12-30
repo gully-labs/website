@@ -6,13 +6,25 @@
 // palette, copy buttons and the guide's live example tile (RouterHouse volume per day from /api/labs/stats, real data).
 // Styles: public/gully-v3 (byte-identical package) + public/docs-v2/docs-v2.css (tokens only, v2-system check).
 import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { docsMap } from './docs-home.mjs'
 import { ANALYTICS } from './corporate.mjs'
 import { STATE_WORD } from './product-state.mjs'
 
 const V2 = '/gully-v3/'
-/** The kit's own version, from the files the guide hands out. */
-const KIT = JSON.parse(readFileSync(new URL('../public/gully-v3/shell.json', import.meta.url), 'utf8')).version
+/** The kit's own version, from the files the guide hands out: the built site in the image, public/ in a checkout.
+    Not readable = '' and the guide leaves the version out; it must never stop the server from starting. */
+const KIT = (() => {
+  for (const f of [process.env.DIST_DIR && path.resolve(process.env.DIST_DIR, 'gully-v3/shell.json'), new URL('../public/gully-v3/shell.json', import.meta.url)].filter(Boolean)) {
+    try {
+      const v = JSON.parse(readFileSync(f, 'utf8')).version
+      if (v) return String(v)
+    } catch {
+      /* next */
+    }
+  }
+  return ''
+})()
 const M = '/corp/marks/'
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c')
@@ -136,7 +148,7 @@ export function renderUiKitGuide(head, { map = docsMap(), analytics = true, vers
   <article class="doc-main">
     <div class="crumbs ink3">${ic('book-open', 's16')}Design system${ic('chevron-right', 's16')}<b>UI kit</b></div>
     <div class="page-h"><h1>Use the Gully Labs UI kit</h1><p>Add the kit to a page, then build with its parts. Every Gully Labs surface uses the same files.</p></div>
-    <div class="meta"><span class="chip">${ic('clock')}4 min read</span><span class="chip">${ic('package')}Version ${esc(version)}</span></div>
+    <div class="meta"><span class="chip">${ic('clock')}4 min read</span>${version ? `<span class="chip">${ic('package')}Version ${esc(version)}</span>` : ''}</div>
     <h2 id="s1"><span class="stepn">1</span>Add the files</h2>
     <p>Link the stylesheets and the scripts. They work offline, with no build step.</p>
     ${code('HTML', `<link rel="stylesheet" href="/gully-v3/tokens.css">\n<link rel="stylesheet" href="/gully-v3/gl.css">\n<script src="/gully-v3/assets/vendor/lucide-icons.js"></script>\n<script src="/gully-v3/gl.js"></script>`)}

@@ -421,6 +421,18 @@ test('RouterHouse hourly: the listing\'s own hours, only when they add up to the
   assert.equal(rhHourly({ rhDay: off }), null, 'does not add up: no hourly chart')
 })
 
+test('RouterHouse hours that do not add up now draw no hour chart, although an earlier read is stored', () => {
+  const st = historyStore({ file: null, now: () => NOW })
+  const ok = shapeDoc(raw(), NOW)
+  withRanges(ok, raw(), st, NOW)
+  assert.ok(P(ok, 'routerhouse').ranges['24h']?.points.length >= 3, 'the good read draws and is stored')
+  const off = structuredClone(fx('rh-stats-24h')); off.all.hourly[20].usd += 1
+  const d = shapeDoc(raw({ rhDay: off }), NOW)
+  withRanges(d, raw({ rhDay: off }), st, NOW)
+  assert.equal(P(d, 'routerhouse').ranges['24h'], null)
+  assert.ok(P(d, 'routerhouse').ranges['30d'], 'the days stay')
+})
+
 test('live events: a rise in Oriden accounts or Swoop completed offers between two reads is an event; no rise, no event', () => {
   const doc = (users, done) => ({ generatedAt: '2026-12-18T12:00:00Z', products: [{ id: 'oriden', figures: [{ key: 'users', state: 'ok', value: users }] }, { id: 'swoop', figures: [{ key: 'completions24h', state: 'ok', value: done }, { key: 'paid24h', state: 'ok', value: 0.1 }] }] })
   assert.deepEqual(derivedEvents(null, doc(1, 1)), [])

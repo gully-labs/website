@@ -633,7 +633,8 @@ export function withRanges(doc, raw, store, now = Date.parse(doc.generatedAt)) {
     const p = P('routerhouse')
     if (p && p.state !== 'error') {
       const hourly = rhHourly(raw)
-      const h = keep('routerhouse:volumeHour', hourly ?? [])
+      // Hours not reconciled now = no hour chart (the tile says why); hours kept from an earlier read never stand beside a new total.
+      const h = hourly ? keep('routerhouse:volumeHour', hourly) : []
       const daily = (p.series ?? []).filter((x) => x.t)
       set('routerhouse', RR({ h24: h, d7: daily, d30: daily }, { unit: 'usd', source: SOURCES.rhAll(), h24: { label: 'Volume per hour, USD', step: 'hour', source: SOURCES.rhDay() }, d7: { label: 'Volume per day, USD', step: 'day' }, d30: { label: 'Volume per day, USD', step: 'day' } }), ['24h', '7d', '30d'])
     }
