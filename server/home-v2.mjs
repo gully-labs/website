@@ -90,7 +90,7 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
   const v0 = TL.volume?.['24h']
   const tileVolume = tile('volume', 'chart-line', 'Volume, 24 h', v0, `<div class="tc" data-tc="volume">${v0 && !v0.bars ? why(v0.why) : ''}</div><div class="tchips" data-chips="volume">${(v0?.parts ?? []).map(chip).join('')}</div>`, `Product indexers, read from chain${readAt ? ` · ${readAt}` : ''}`)
   const L = TL.locked
-  const tileLocked = tile('locked', 'lock', 'Value locked', L, `<span class="d" data-d>${L?.change7d ? `${L.change7d.usd >= 0 ? '+' : ''}${usd(L.change7d.usd)} (${L.change7d.pct}%) vs 7 d ago` : L?.since ? `Recorded since ${esc(new Date(L.since).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric' }))}` : ''}</span><div class="tc" data-tc="locked">${L && !L.line ? why(L.why) : ''}</div><div class="tsplit" data-split="locked"></div>`, `Each pool, read on chain${readAt ? ` · ${readAt}` : ''}`)
+  const tileLocked = tile('locked', 'lock', 'Value locked', L, `<span class="d" data-d>${L?.change7d ? `${L.change7d.usd >= 0 ? '+' : ''}${usd(L.change7d.usd)} (${L.change7d.pct}%) vs 7 d ago` : L?.since ? `Recorded since ${esc(new Date(L.since).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric' }))}` : ''}</span><div class="tc" data-tc="locked">${L && !L.line ? why(L.why) : ''}</div><div class="tsplit" data-split="locked"></div><div class="tchips" data-chips="locked">${(L?.parts ?? []).map(chip).join('')}</div>`, `Each pool, read on chain${readAt ? ` · ${readAt}` : ''}`)
   const F = TL.fees
   const tileFees = tile('fees', 'scale', 'Fees, 30 d', F, `<span class="d">Into each product's own Safe</span><div class="tc" data-tc="fees">${F && !F.bars ? why(F.why ?? 'No daily fee history yet') : ''}</div><div class="tchips" data-chips="fees">${(F?.parts ?? []).map((x) => `<button type="button" class="tchip" data-safe="${esc(x.id)}" aria-label="${esc(x.name)} fees ${usd(x.usd)}: see its Safe">${x.mark ? `<span class="mk"><img src="${M}${esc(x.mark)}" alt="" width="14" height="14"></span>` : ''}<span>${esc(x.name)}</span><b class="num">${usd(x.usd)}</b></button>`).join('')}</div>`, `Fee inflows, read from chain${readAt ? ` · ${readAt}` : ''}`)
   const LV = TL.live
@@ -99,7 +99,7 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
   const named = (t) => (t?.parts ?? []).map((x) => byId[x.id]?.name).filter(Boolean).join(', ')
   const v24 = T('Volume', '24 h'), tvl = T('Value locked', 'now'), fees = T('Fees', '30 d')
   const rh = byId.routerhouse
-  const rps = byId.gullyrpc?.figures?.find((f) => f.key === 'rps' && f.state === 'ok')?.value ?? null
+  const rps = byId.gullyrpc?.state !== 'ok' ? null : byId.gullyrpc?.figures?.find((f) => f.key === 'rps' && f.state === 'ok')?.value ?? null
   const rhSeries = (rh?.series ?? []).filter((x) => typeof x.v === 'number')
   const rhByChain = (rh?.byChain30 ?? []).filter((c) => CHAINS[c.chainId] && c.usd > 0)
 
