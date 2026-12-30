@@ -413,6 +413,45 @@ test('9. two containers during a deploy: an update that was under way in one nev
   }
 })
 
+test('the welcome was deleted while two containers run: one new post, on the disk before it is sent, and neither writes over the other one', async () => {
+  for (const [first, killed] of [[true, false], [false, false], [true, true]]) {
+    const h = await guarding()
+    const other = h.make()
+    const old = h.disk().tgGroup.welcome.mid
+    const call = h.api.call
+    let sent = 0
+    h.api.call = async (m, p) => {
+      if (m === 'editMessageReplyMarkup' && p.message_id === old) throw Object.assign(new Error('x'), { description: 'Bad Request: message to edit not found' })
+      if (m === 'sendAnimation' && p.chat_id === GROUP) {
+        sent += 1
+        assert.ok(h.disk().tgGroup.welcomeUnclear, 'written down before the send')
+        if (killed) throw Object.assign(new Error('x'), { code: 'KILLED' })
+        await other.handle(say(SCAM)) // the other container writes the file in the middle of it
+        await other.tick()
+      }
+      return call(m, p)
+    }
+    if (!first) await h.pc.setup(false, 'admin')
+    for (let i = 0; i < 70 && !sent; i += 1) {
+      h.pass(60_000)
+      await h.pc.tick()
+    }
+    assert.equal(sent, 1)
+    if (!killed) {
+      const g = h.disk().tgGroup
+      assert.notEqual(g.welcome.mid, old)
+      assert.equal(g.welcomeUnclear, undefined)
+    }
+    for (let i = 0; i < 130; i += 1) {
+      h.pass(60_000)
+      await other.tick()
+      await h.pc.tick()
+      if (i % 40 === 0) await h.make().tick()
+    }
+    assert.equal(sent, 1)
+  }
+})
+
 /* ------------------------------------------------------ through the real webhook --- */
 
 test('the webhook: the public setting names the guard and no member; a hand-over needs a call signed inside the container', async () => {

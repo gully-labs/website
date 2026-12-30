@@ -543,7 +543,7 @@ test('a restart in the middle of Publish: nothing is posted twice by itself; an 
 })
 
 test('the second try fails: the button of the first post still works, and an old tap on "publish" sends nothing', async () => {
-  for (const bad of ['Bad Request: not enough rights to send', true, 'Bad Gateway']) {
+  for (const bad of ['Bad Request: not enough rights to send', true, 'Bad Gateway', { message: 'telegram sendAnimation 502', description: 'The server is having a moment' }]) {
     const h = await halfway()
     h.pass(SENDING_MS + 1000)
     await h.tap(ADMIN, 'gp:pub', h.w())

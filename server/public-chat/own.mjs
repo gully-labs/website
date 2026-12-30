@@ -20,7 +20,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createRecent, serial } from './lib/chat-guard-recent.mjs'
 import { BOT, OTHER } from './lib/chat-guard-names.mjs'
-import { botRights, Card, createTgGroup, extraRights, groupFiles } from './lib/tg-group.mjs'
+import { botRights, Card, createTgGroup, extraRights, groupFiles, WELCOME_FIELDS } from './lib/tg-group.mjs'
 import { TelegramApi } from './lib/tg.mjs'
 
 export { BOT, OTHER }
@@ -94,7 +94,7 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
     brokenAt = 0
     opened = true
     g = createTgGroup({
-      state: st, api: tgApi, persist: () => {}, now, log: (t) => log(`public chat: ${t}`), token,
+      state: st, api: tgApi, persist: () => {}, saveNow: saveWelcome, now, log: (t) => log(`public chat: ${t}`), token,
       files: { ...groupFiles(ASSETS, path), photo: path.join(ASSETS, 'gully-labs-640.png') },
       opsAlert: (t) => alert(t), passive: () => !acting(), ...(wait ? { wait } : {}), ...(later ? { later } : {}), ...(pace !== undefined ? { pace } : {}),
     })
@@ -108,12 +108,51 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
       return mark() !== 'none' // a file that is there and cannot be read is left alone
     }
   }
-  function save() {
+  function write(o) {
     fs.mkdirSync(path.dirname(file), { recursive: true })
     const tmp = `${file}.${process.pid}.tmp`
-    fs.writeFileSync(tmp, JSON.stringify(st), { mode: 0o600 })
+    fs.writeFileSync(tmp, JSON.stringify(o), { mode: 0o600 })
     fs.renameSync(tmp, file)
+  }
+  /** the newest file on the disk, when another container of ours wrote it after this one read it; null = nobody did */
+  const others = () => (mark() === stamp || mark() === 'none' ? null : JSON.parse(fs.readFileSync(file, 'utf8')))
+  const rev = (o) => o?.tgGroup?.welcomeRev ?? 0
+  function welcomeInto(to, from) {
+    to.tgGroup ??= {}
+    for (const k of WELCOME_FIELDS) {
+      if (from.tgGroup[k] === undefined) delete to.tgGroup[k]
+      else to.tgGroup[k] = from.tgGroup[k]
+    }
+  }
+  function save() {
+    let j = null
+    try {
+      j = others()
+    } catch {
+      /* overtaken() has looked: a file that cannot be read is left alone there */
+    }
+    if (j && rev(j) > rev(st)) welcomeInto(st, j) // the other container posted the welcome meanwhile: its record stays
+    write(st)
     stamp = mark()
+  }
+  /** what is known about the pinned welcome, on the disk at once: before it is sent and right after. When another container wrote the file meanwhile,
+   *  only the welcome goes into its records. false = nothing may be sent: not saved, the other one is at the welcome too, or the chat was handed over */
+  function saveWelcome() {
+    try {
+      const j = others()
+      if (!j) {
+        write(st)
+        stamp = mark()
+        return true
+      }
+      if (String(j.since ?? '') > String(st.since ?? '') || rev(j) >= rev(st)) return false
+      welcomeInto(j, st)
+      write(j) // stamp stays as it was: the rest of this copy is older than the file
+      return true
+    } catch (e) {
+      log(`public chat: the welcome was not written down (${e.code ?? e.name})`)
+      return false
+    }
   }
   /** everything goes through here: one at a time, on the newest records, saved before the next one */
   const job = (fn, { yields = false } = {}) => turn(async () => {
@@ -122,7 +161,10 @@ export function createPublicChat({ file, token, fetchImpl = fetch, now = Date.no
       return await fn()
     } finally {
       // the minute's tick of a container that is on its way out never writes over what the new one just saved
-      if ((yields && mark() !== stamp) || overtaken()) st = null
+      if ((yields && mark() !== stamp) || overtaken()) {
+        saveWelcome() // all but what it knows about the welcome
+        st = null
+      }
       else save()
     }
   })

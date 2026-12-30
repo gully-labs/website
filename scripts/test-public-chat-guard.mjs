@@ -58,7 +58,7 @@ function fakeApi({ chat = {}, me = {}, admins = [], fail = {} } = {}) {
 function make(o = {}) {
   let t = o.t ?? Date.parse('2026-12-28T20:00:00Z'); // noon Pacific
   const state = { audit: [], ...(o.group ? { tgGroup: o.group } : {}) }; const api = o.api ?? fakeApi(o); const alerts = []; const waits = []; const laters = [];
-  const g = createTgGroup({ state, api, wait: async (ms) => { waits.push(ms); }, now: () => t, token: () => TOKEN, files: groupFiles(ASSETS, path), opsAlert: async (x) => { alerts.push(x); }, later: (fn, ms) => laters.push([fn, ms]) });
+  const g = createTgGroup({ state, api, wait: async (ms) => { waits.push(ms); }, now: () => t, token: () => TOKEN, files: groupFiles(ASSETS, path), opsAlert: async (x) => { alerts.push(x); }, later: (fn, ms) => laters.push([fn, ms]), ...(o.covering ? { covering: o.covering } : {}), ...(o.saveNow ? { saveNow: () => o.saveNow(state) } : {}) });
   return { g, state, api, alerts, waits, laters, tick: (ms) => { t += ms; }, now: () => t };
 }
 const mine = (chat = {}) => ({ my_chat_member: { chat: { id: GROUP, type: 'supergroup', title: 'Gully Labs Community', username: 'GullyLabsChat', ...chat }, old_chat_member: { status: 'left' }, new_chat_member: { status: 'administrator' } } });
@@ -335,7 +335,7 @@ test('the new welcome is sent and Telegram gives no clear answer: it may be up, 
     const h = await applied(); h.api.vanish(h.state.tgGroup.welcome.mid); h.api.fail = { sendAnimation: message ? { message, ...answer } : answer };
     h.tick(HOUR); await h.g.sweep(); assert.equal(posted(h), 1, 'one try, and no picture or words after it'); h.api.fail = {}; for (let i = 0; i < 4; i += 1) { h.tick(HOUR); await h.g.sweep(); } await h.g.setup({ dry: false, by: 'chat guard' }); assert.equal(posted(h), 1);
     assert.equal(h.alerts.filter((a) => /no clear answer/.test(a)).length, 1); assert.match(welcomeRow(h.g.view()).what, /not sure/);
-    const s = await h.g.setup({ dry: false }); assert.match(s.steps.find((x) => x.what === 'the pinned welcome').why, /Look in the chat/); assert.equal(posted(h), 1); await h.g.setup({ dry: false }); assert.equal(posted(h), 2, 'the owner looked and pressed Apply again');
+    const s = await h.g.setup({ dry: false }); assert.match(s.steps.find((x) => x.what === 'the pinned welcome').why, /Look in the chat/); assert.equal(posted(h), 1); h.tick(20_000); await h.g.setup({ dry: false }); assert.equal(posted(h), 2, 'the owner looked and pressed Apply again');
   }
 });
 test('a clear refusal of the new welcome is tried again an hour later; somebody who keeps deleting it is named to the owner, not answered for ever', async () => {
@@ -352,4 +352,36 @@ test('no news channel connected: said once with the taps, shown on the page, and
 test('a record from before this check that says the welcome is there and pinned is looked at, not believed (the live state of 2026-12-30)', async () => {
   const h = make({ chat: { linked_chat_id: undefined }, group: { chatId: GROUP, title: 'Gully Labs Community', username: 'GullyLabsChat', linked: null, welcome: { mid: 58, hash: 'of 2026-12-28', pinned: true }, setup: { dry: true, at: '2026-12-28T21:00:00Z', steps: [{ what: 'the pinned welcome', action: 'keep' }] } } }); h.api.vanish(58);
   await h.g.sweep(); assert.equal(posted(h), 1); assert.equal(h.api.chat.pinned_message.message_id, h.state.tgGroup.welcome.mid); assert.equal(h.alerts.length, 2);
+});
+
+// ---- the independent read of 2026-12-30
+const only = (h, what) => h.g.view().setup.steps.filter((x) => what.test(x.what));
+test('posted but not pinned: said so, and pinned later by the check or by Apply without a second copy; the old welcome goes only then', async () => {
+  for (const by of ['check', 'apply']) {
+    const h = await applied(); h.api.vanish(h.state.tgGroup.welcome.mid); h.state.tgGroup.oldWelcome = 77; h.api.fail = { pinChatMessage: 'Bad Request: not enough rights to manage pinned messages' };
+    h.tick(HOUR); await h.g.sweep(); assert.equal(posted(h), 1); assert.match(welcomeRow(h.g.view()).what, /not pinned/); assert.equal(h.api.named('deleteMessage').length, 0); assert.match(h.alerts.join(), /but not pinned/);
+    const s = await h.g.setup({ dry: false }); assert.equal(s.steps.find((x) => x.what === 'the pinned welcome').action, 'failed'); h.api.fail = {}; h.tick(HOUR);
+    if (by === 'check') await h.g.sweep(); else await h.g.setup({ dry: false });
+    assert.equal(h.api.chat.pinned_message.message_id, h.state.tgGroup.welcome.mid); assert.equal(h.api.named('deleteMessage')[0].params.message_id, 77); assert.equal(posted(h), 1); assert.equal(only(h, /welcome/i).filter((x) => x.action === 'failed').length, 0);
+  }
+});
+test('this bot becomes the guard and its first welcome is refused: tried again every hour, told once', async () => {
+  const h = await applied(); h.g.replaces(77); h.api.fail = { sendAnimation: 'Bad Request: not enough rights' }; await h.g.setup({ dry: false, by: 'chat guard' }); assert.match(welcomeRow(h.g.view()).what, /missing/);
+  for (let i = 0; i < 3; i += 1) { h.tick(HOUR); await h.g.sweep(); } assert.equal(h.alerts.filter((a) => /could not be put back/.test(a)).length, 1);
+  h.api.fail = {}; h.tick(HOUR); await h.g.sweep(); assert.ok(h.state.tgGroup.welcome.pinned); assert.ok(h.api.named('deleteMessage').some((c) => c.params.message_id === 77)); const n = posted(h); h.tick(HOUR); await h.g.sweep(); assert.equal(posted(h), n);
+});
+test('only standing in for the other bot: no welcome from Apply or the check; "no clear answer" does not outlive a hand-over', async () => {
+  let cover = true; const h = make({ covering: () => cover }); await added(h); const s = await h.g.setup({ dry: false }); assert.equal(s.steps.find((x) => x.what === 'the pinned welcome').action, 'skip'); h.tick(HOUR); await h.g.sweep(); assert.equal(posted(h), 0); assert.equal(h.g.view().welcome, 'other bot');
+  cover = false; h.state.tgGroup.welcomeUnclear = { at: h.now() }; await h.g.stoppedHere(); h.g.replaces(null); await h.g.setup({ dry: false, by: 'chat guard' }); assert.equal(posted(h), 1);
+});
+test('the records are on the disk before the welcome is sent; not saved = not sent', async () => {
+  const saves = []; let ok = true; const h = make({ saveNow: (state) => { saves.push(JSON.parse(JSON.stringify(state.tgGroup))); return ok; } }); await added(h); await h.g.setup({ dry: false }); assert.ok(saves[0].welcomeUnclear && !saves[0].welcome); assert.ok(saves[1].welcome?.mid && !saves[1].welcomeUnclear);
+  h.api.vanish(h.state.tgGroup.welcome.mid); ok = false; h.api.calls.length = 0; h.tick(HOUR); await h.g.sweep(); assert.equal(posted(h), 0); ok = true; h.tick(HOUR); await h.g.sweep(); assert.equal(posted(h), 1);
+});
+test('stopped in the middle of a send: the owner is told once, nothing goes out by itself, and two quick taps on Apply send nothing', async () => {
+  const h = await applied(); delete h.state.tgGroup.welcome; Object.assign(h.state.tgGroup, { welcomeMissing: { at: h.now(), mid: 1 }, welcomeUnclear: { at: h.now() } }); for (let i = 0; i < 3; i += 1) { h.tick(HOUR); await h.g.sweep(); }
+  assert.equal(h.alerts.filter((a) => /no clear answer/.test(a)).length, 1); await h.g.setup({ dry: false }); h.tick(2000); await h.g.setup({ dry: false }); assert.equal(posted(h), 0); h.tick(DAY); await h.g.setup({ dry: false }); assert.equal(posted(h), 0, 'the Apply of another day is a first one'); h.tick(20_000); await h.g.setup({ dry: false }); assert.equal(posted(h), 1);
+});
+test('a dry run after the news channel was connected shows it at once', async () => {
+  const h = await applied({ chat: { linked_chat_id: undefined } }); assert.equal(only(h, /news channel/i)[0].action, 'failed'); h.api.chat.linked_chat_id = NEWS; await h.g.setup({ dry: true }); assert.equal(only(h, /news channel/i)[0].action, 'keep');
 });
