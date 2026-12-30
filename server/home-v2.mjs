@@ -14,7 +14,7 @@ import { STATE_WORD } from './product-state.mjs'
 
 export const V2 = '/gully-v3/'
 const M = '/corp/marks/'
-/** The mascot, from the vendored kit (brand/gully-labs-kit-2026-11/mascot), cropped and scaled by scripts/brand-kit-derive.py
+/** The mascot: resized copies of the kit art (brand/gully-labs-kit-2026-11/mascot), cropped and scaled by scripts/brand-kit-derive.py
  *  on 2026-11-05 (commit c102d019). 36 KB each; the kit's own PNGs are 1.26 MB and held the first view back on a slow phone line.
  *  scripts/test-corporate.mjs compares the files with these sums. */
 export const OWLS = {

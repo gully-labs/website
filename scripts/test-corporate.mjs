@@ -183,6 +183,6 @@ test('Gully V3 opening (owner pick 2026-12-29): one figure and one action on kit
   assert.ok(!/owl-[a-z-]+\.png/.test(html), 'the 1.26 MB owl files stay off the page')
   for (const o of Object.values(OWLS)) {
     assert.ok(html.includes(`src="${o.src}"`), o.src)
-    assert.equal(sha(fs.readFileSync(new URL('../public' + o.src, import.meta.url))), o.sha256, `${o.src}: the kit's file, unchanged`)
+    assert.equal(sha(fs.readFileSync(new URL('../public' + o.src, import.meta.url))), o.sha256, `${o.src}: the vendored resized copy, unchanged`)
   }
 })
