@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Check a branch of the team portal on the gully box WITHOUT releasing it: build the image, the tests inside it, the UI
-# gate on a seeded candidate (every screen, 6 widths x 2 themes: its pictures are the pixel references) and the
-# shell-uniform gate. Nothing that serves people is touched: own image repository (gullylabs-team-chk), own containers
+# gate on a seeded candidate (every screen, 6 widths x 2 themes: its pictures are the pixel references), the
+# shell-uniform gate and the four journeys of a release. Nothing that serves people is touched: own image repository (gullylabs-team-chk), own containers
 # (gullylabs-team-chk*), the project's own gate network, no host port. Everything it made is removed at the end; the
 # run folder (logs and pictures) stays until the caller deletes it.
 #
@@ -11,7 +11,7 @@
 #   ssh <gully box> "bash <run>/check-team.sh --attach <run>"        # prints the end of the log and exits with its code
 set -euo pipefail
 HOME_DIR=/srv/gullylabs-team
-REPO=gullylabs-team-chk; UICAND=gullylabs-team-chkui; GNET=gullylabs-team-gate
+REPO=gullylabs-team-chk; UICAND=gullylabs-team-chkui; JCAND=gullylabs-team-chkj; GNET=gullylabs-team-gate
 SRC=""; SHA=""; MODE=run; RUN=""
 while [ $# -gt 0 ]; do case "$1" in
   --src) SRC=$2; shift ;; --sha) SHA=$2; shift ;; --attach) MODE=attach; RUN=$2; shift ;; --driver) MODE=driver; RUN=$2; shift ;;
@@ -33,7 +33,7 @@ fi
 
 # ---- the detached driver ----
 TAG=$SHA; LOCKED=0
-finish() { if [ "$LOCKED" = 1 ]; then docker rm -f "$UICAND" >/dev/null 2>&1 || true; docker image rm "$REPO:$TAG" >/dev/null 2>&1 || true; fi; echo "$1" > "$RUN/rc.tmp" && mv -f "$RUN/rc.tmp" "$RUN/rc"; say "EXIT $1"; exit "$1"; }
+finish() { if [ "$LOCKED" = 1 ]; then docker rm -f "$UICAND" "$JCAND" >/dev/null 2>&1 || true; docker image rm "$REPO:$TAG" >/dev/null 2>&1 || true; fi; echo "$1" > "$RUN/rc.tmp" && mv -f "$RUN/rc.tmp" "$RUN/rc"; say "EXIT $1"; exit "$1"; }
 trap 'finish 1' ERR
 USED=$(df --output=pcent / | tail -1 | tr -dc 0-9)
 [ "$USED" -le 89 ] || { say "disk is ${USED} % used (guard 89 %)"; finish 1; }
@@ -90,7 +90,29 @@ timeout -k 30 600 docker run --rm --init --memory 2g --cpus 2 --network "contain
   || { tail -40 "$RUN/shell-uniform.log"; say "shell-uniform gate red"; SHOK=1; }
 say "$(tail -1 "$RUN/shell-uniform.log")"
 
+# The journeys of a release, on the same candidates a release uses (recorded transactions, stand-in X, simulated Base).
+# Each one runs even when another is red, so one run lists everything.
+JOK=0
+pw() { # $1 name, $2 seconds, rest: the script and its options
+  local n=$1 t=$2; shift 2; mkdir -p "$RUN/$n"; chmod 777 "$RUN/$n"
+  $SLOT timeout -k 30 "$t" docker run --rm --init --memory 3g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
+    -v "$SRC/team/ops:/gate:ro" -v "$SRC:/src:ro" -v "$RUN/$n:/out" "$IMG" node "$@" --out /out > "$RUN/$n.log" 2>&1 || { JOK=1; say "$n red"; tail -25 "$RUN/$n.log" | cut -c1-400; }
+  say "$n: $(tail -1 "$RUN/$n.log" | cut -c1-200)"
+}
+say "journeys"
+pw chat-journey 900 /gate/chat-journey.mjs --base "http://$UICAND:8080"
+docker rm -f "$JCAND" >/dev/null 2>&1 || true
+docker run -d --name "$JCAND" --init --memory 768m --cpus 1 --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 --network "$GNET" \
+  -v "$SRC/team/scripts:/app/team/scripts:ro" -e NODE_ENV=test -e TEAM_DEV_LOGIN=1 -e TEAM_OWNER_SUB=design-owner -e TEAM_HASH_SALT=journeys -e TEAM_BASE_URL=http://$JCAND:8080 \
+  -e 'TEAM_RPC_TEMPLATE=http://127.0.0.1:8545/evm/{chainId}' -e TEAM_BASE_RPC=http://127.0.0.1:8796/evm/8453 \
+  "$REPO:$TAG" sh -c 'node team/scripts/seed-journeys.mjs /data && (node team/scripts/fixture-rpc.mjs --port 8545 &) && (node team/scripts/fake-base.mjs --port 8796 --host 0.0.0.0 &) && exec node team/server/app.mjs' >/dev/null
+if healthy "$JCAND"; then
+  pw journeys 900 /gate/journeys.mjs --base "http://$JCAND:8080" --src /src
+  pw apply-journey 1200 /gate/apply-journey.mjs --base "http://$JCAND:8080" --src /src
+  pw pay-journey 600 /gate/pay-journey.mjs --base "http://$JCAND:8080" --rpc "http://$JCAND:8796" --src /src
+else docker logs --tail 30 "$JCAND"; say "journey candidate did not start"; JOK=1; fi
+
 if [ "$UIOK" != 0 ]; then say "UI gate red: findings"; grep -hE '^(FAIL|  - | {2}[a-z])' "$RUN/ui-gate.log" "$RUN/ui-gate-team.log" | sort | uniq -c | sort -rn | head -80 || true; fi
-[ "$UIOK" = 0 ] && [ "$SHOK" = 0 ] || finish 1
+[ "$UIOK" = 0 ] && [ "$SHOK" = 0 ] && [ "$JOK" = 0 ] || finish 1
 say "all green: $(ls "$RUN/ui" | wc -l) pictures in $RUN/ui"
 finish 0
