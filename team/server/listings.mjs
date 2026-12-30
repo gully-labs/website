@@ -13,6 +13,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { all, one, run, tx } from './db.mjs'
 import { PRODUCTS, productById } from './products.mjs'
+import { noCode, noTags, tagsOf } from './html.mjs'
 import { isPrivate, liveFetch } from './public-fetch.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -273,7 +274,6 @@ const CHAIN_NAMES = { 1: 'Ethereum', 56: 'BNB Chain', 4663: 'Robinhood Chain', 8
 const CATEGORY = { routerhouse: 'DeFi, DEX aggregator', 'gully-core': 'DeFi, DEX', peddleswap: 'DeFi, DEX', 'gully-id': 'Wallet, sign-in', 'gully-pay': 'Payments', 'gully-rpc': 'Developer tools, RPC', multisig: 'Wallet, multisig', cairn: 'Oracle', 'gully-ai': 'AI assistant', swoop: 'Advertising', 'gully-security': 'Security', kre8: 'Creator platform', morion: 'Blockchain', peddles: 'Games', 'gully-labs': 'Company' }
 
 /* ---------------------------------------------------------------- the check */
-const strip = (s) => s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')
 /** Reads one listing page. -> { state: 'live' | 'missing' | 'error', dofollow, note } */
 export async function checkPage(url, p, { fetchImpl = liveFetch, lookup } = {}) {
   let r
@@ -284,11 +284,11 @@ export async function checkPage(url, p, { fetchImpl = liveFetch, lookup } = {}) 
   }
   if (r.status === 403 || r.status === 429) return { state: 'error', dofollow: null, note: `The site refused the check (${r.status}). Someone reviews it by hand.` }
   if (r.status !== 200) return { state: 'missing', dofollow: null, note: `The page answered ${r.status}.` }
-  const html = strip(r.body.toString('utf8'))
+  const html = noCode(r.body.toString('utf8'))
   const domain = new URL(p.url).hostname.replace(/^www\./, '')
-  const text = html.replace(/<[^>]+>/g, ' ')
+  const text = noTags(html)
   const named = text.toLowerCase().includes(p.name.toLowerCase())
-  const anchors = [...html.matchAll(/<a\b[^>]*>/gi)].map((m) => m[0])
+  const anchors = tagsOf(html, 'a')
   const ours = anchors.filter((a) => {
     const h = /href\s*=\s*["']([^"']+)["']/i.exec(a)?.[1]
     try {
@@ -362,7 +362,7 @@ export async function siteMark(db, now, dataDir, domain, { fetchImpl = liveFetch
   try {
     const page = await safeFetch(`https://${host}/`, { fetchImpl, lookup, max: 400_000 })
     const html = page.body.toString('utf8')
-    const links = [...html.matchAll(/<link\b[^>]*>/gi)].map((m) => m[0]).filter((t) => /rel\s*=\s*["'][^"']*(apple-touch-icon|icon)[^"']*["']/i.test(t))
+    const links = tagsOf(html, 'link').filter((t) => /rel\s*=\s*["'][^"']*(apple-touch-icon|icon)[^"']*["']/i.test(t))
     const hrefs = [...links.filter((t) => /apple-touch-icon/i.test(t)), ...links].map((t) => /href\s*=\s*["']([^"']+)["']/i.exec(t)?.[1]).filter(Boolean)
     for (const h of [...hrefs, '/favicon.ico']) {
       try {
