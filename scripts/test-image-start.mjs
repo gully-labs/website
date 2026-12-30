@@ -44,7 +44,7 @@ async function start(withKit) {
   fs.writeFileSync(path.join(dir, 'dist/index.html'), '<!doctype html><title>x</title>')
   if (withKit) fs.copyFileSync(path.join(root, 'public/gully-v3/shell.json'), path.join(dir, 'dist/gully-v3/shell.json'))
   const port = await freePort()
-  const env = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP, NODE_ENV: 'production', PORT: String(port), DIST_DIR: path.join(dir, 'dist'), DATA_DIR: path.join(dir, 'data-rw') }
+  const env = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP, NODE_ENV: 'production', GULLY_STANDBY: '1', PORT: String(port), DIST_DIR: path.join(dir, 'dist'), DATA_DIR: path.join(dir, 'data-rw') }
   fs.mkdirSync(env.DATA_DIR)
   const p = spawn(process.execPath, ['server.mjs'], { cwd: dir, env })
   let log = '', code = null
