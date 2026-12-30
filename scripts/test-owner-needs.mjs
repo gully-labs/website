@@ -17,7 +17,7 @@ test('a desk with no keys, no accounts and no alert chat: each is a row with a d
 test('no Telegram key: said first and once, the form it is saved in also holds the chat', () => {
   const rows = deskNeeds({ ...FULL, telegramKey: false, alertChat: false })
   assert.deepEqual(rows.map((r) => r.id), ['desk-telegram'])
-  assert.match(rows[0].detail, /Nothing is posted on Telegram/)
+  assert.match(rows[0].detail, /posts nothing on Telegram/)
   // a desk from before this answer: nothing is claimed about the key
   const { telegramKey, ...old } = FULL
   assert.deepEqual(deskNeeds(old), [])
@@ -25,10 +25,11 @@ test('no Telegram key: said first and once, the form it is saved in also holds t
 const T = Date.parse('2026-12-30T18:00:00Z')
 const names = (...n) => ({ ranAt: '2026-12-30T15:40:00Z', names: n })
 test('Telegram names: a bare channel and a silent bot each get their exact step', () => {
-  const rows = nameNeeds(names({ name: '@oridenhq', kind: 'channel', faults: ['picture', 'description'] }, { name: '@peddlesnews', kind: 'channel', faults: ['description'] },
+  const rows = nameNeeds(names({ name: '@oridenhq', kind: 'channel', faults: ['picture', 'description'] }, { name: '@peddlesnews', kind: 'channel', admin: '@kre8_bot', faults: ['description'] },
     { name: '@OridenBot', kind: 'bot', answers: false, faults: ['picture', 'answers'] }, { name: '@kre8_bot', kind: 'bot', answers: null, faults: [] }, { name: '@Router_House', kind: 'channel', faults: ['posts'] }), T)
   assert.deepEqual(rows.map((r) => r.title), ['@oridenhq has no picture and no description', '@peddlesnews has no description', '@Router_House: no post for two days', '@OridenBot does not answer'])
   assert.match(rows[0].detail, /Add Admin, @GullyLabsBot/)
+  assert.match(rows[1].detail, /Add Admin, @kre8_bot\./)
   assert.equal(rows[3].href, 'https://admin.oriden.xyz/integrations')
 })
 test('Telegram names: in order = no row; no file or an old one = its own row; a name that is no Telegram name is never a link', () => {
