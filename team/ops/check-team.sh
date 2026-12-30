@@ -9,6 +9,7 @@
 #   git -C <website> archive <commit> | ssh <gully box> 'D=/srv/gullylabs-team/checks/<commit>; mkdir -p $D/src && tar -xf - -C $D/src'
 #   ssh <gully box> "bash /srv/gullylabs-team/checks/<commit>/src/team/ops/check-team.sh --src /srv/gullylabs-team/checks/<commit>/src --sha <commit>"
 #   ssh <gully box> "bash <run>/check-team.sh --attach <run>"        # prints the end of the log and exits with its code
+# Codes: 75 = still running (ask again), 76 = another team check held the lock (start again later), 143 = stopped by a signal.
 set -euo pipefail
 HOME_DIR=/srv/gullylabs-team
 REPO=gullylabs-team-chk; UICAND=gullylabs-team-chkui; JCAND=gullylabs-team-chkj; GNET=gullylabs-team-gate
@@ -44,12 +45,14 @@ if [ -x /srv/tmp/agent-slot.sh ] && [ -z "${CHECK_IN_SLOT:-}" ]; then
   done
 fi
 TAG=$SHA; LOCKED=0
-finish() { if [ "$LOCKED" = 1 ]; then docker rm -f "$UICAND" "$JCAND" >/dev/null 2>&1 || true; docker image rm "$REPO:$TAG" >/dev/null 2>&1 || true; fi; echo "$1" > "$RUN/rc.tmp" && mv -f "$RUN/rc.tmp" "$RUN/rc"; say "EXIT $1"; exit "$1"; }
+finish() { trap - ERR TERM INT HUP; if [ "$LOCKED" = 1 ]; then docker rm -f "$UICAND" "$JCAND" $(docker ps -aq --filter "name=^${REPO}-step-") >/dev/null 2>&1 || true; docker image rm "$REPO:$TAG" >/dev/null 2>&1 || true; fi; echo "$1" > "$RUN/rc.tmp" && mv -f "$RUN/rc.tmp" "$RUN/rc"; say "EXIT $1"; exit "$1"; }
 trap 'finish 1' ERR
+# a kill or a dropped session cleans up too and leaves its code, so --attach never says "still running" for ever
+trap 'say "stopped by a signal"; finish 143' TERM INT HUP
 USED=$(df --output=pcent / | tail -1 | tr -dc 0-9)
 [ "$USED" -le 89 ] || { say "disk is ${USED} % used (guard 89 %)"; finish 1; }
 # one check at a time; a release always wins (its lock is .deploy.lock, never taken here)
-exec 9>"$HOME_DIR/.check.lock"; flock -n 9 || { say "another team check is running"; finish 75; }
+exec 9>"$HOME_DIR/.check.lock"; flock -n 9 || { say "another team check is running: start this one again when it has ended"; finish 76; }
 LOCKED=1
 healthy() { for _ in $(seq 1 30); do docker exec "$1" wget -qO- -T 3 http://127.0.0.1:8080/healthz >/dev/null 2>&1 && return 0; sleep 2; done; return 1; }
 
@@ -58,12 +61,12 @@ SLOT=""
 $SLOT timeout -k 30 900 docker build --cpu-quota 100000 --memory 1g -f "$SRC/team/Dockerfile" -t "$REPO:$TAG" "$SRC" > "$RUN/build.log" 2>&1 || { tail -20 "$RUN/build.log"; finish 1; }
 
 say "tests inside the image"
-docker run --rm --init --memory 512m --cpus 1 --network none -e NODE_ENV=test -v "$SRC/team/scripts:/app/team/scripts:ro" "$REPO:$TAG" \
+docker run --rm --name "$REPO-step-tests" --init --memory 512m --cpus 1 --network none -e NODE_ENV=test -v "$SRC/team/scripts:/app/team/scripts:ro" "$REPO:$TAG" \
   sh -c 'node --test --test-force-exit --test-reporter=tap team/scripts/test-*.mjs' > "$RUN/test.log" 2>&1 || { grep -E '^not ok|^# ' "$RUN/test.log" | tail -30; finish 1; }
 say "$(grep -E '^# (pass|fail)' "$RUN/test.log" | tr '\n' ' ')"
 
 say "the website's own rules on the whole source"
-docker run --rm --init --memory 512m --cpus 1 --network none -e REPO_SOURCE=1 -v "$SRC:/src:ro" -w /src "$REPO:$TAG" \
+docker run --rm --name "$REPO-step-rules" --init --memory 512m --cpus 1 --network none -e REPO_SOURCE=1 -v "$SRC:/src:ro" -w /src "$REPO:$TAG" \
   node --test --test-force-exit --test-reporter=tap team/scripts/test-source-rules.mjs > "$RUN/source-rules.log" 2>&1 || { tail -40 "$RUN/source-rules.log"; finish 1; }
 
 docker network inspect "$GNET" >/dev/null 2>&1 || docker network create "$GNET" >/dev/null
@@ -78,7 +81,7 @@ docker run -d --name "$UICAND" --init --memory 768m --cpus 1 --tmpfs /tmp --tmpf
 healthy "$UICAND" || { docker logs --tail 30 "$UICAND"; say "UI candidate did not start"; finish 1; }
 mkdir -p "$RUN/ui"; chmod 777 "$RUN/ui"
 uigate() { # $1 who, $2 log
-  $SLOT timeout -k 30 1800 docker run --rm --init --memory 3g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
+  $SLOT timeout -k 30 1800 docker run --rm --name "$REPO-step-ui" --init --memory 3g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
     -v "$SRC/team/ops:/gate:ro" -v "$SRC/server/data:/reg:ro" -v "$RUN/ui:/out" "$IMG" node /gate/ui-gate.mjs --base "http://$UICAND:8080" --out /out --who "$1" > "$2" 2>&1
 }
 UIOK=0
@@ -90,12 +93,12 @@ say "team: $(tail -1 "$RUN/ui-gate-team.log")"
 say "shell-uniform gate"
 mkdir -p "$RUN/shell"; chmod 777 "$RUN/shell"
 SHOK=0
-docker run --rm --network none --memory 256m --cpus 1 "$REPO:$TAG" node team/web/gully-shell/tools/shell-uniform.mjs copy team/web/gully-shell > "$RUN/shell-copy.log" 2>&1 \
+docker run --rm --name "$REPO-step-shellcopy" --network none --memory 256m --cpus 1 "$REPO:$TAG" node team/web/gully-shell/tools/shell-uniform.mjs copy team/web/gully-shell > "$RUN/shell-copy.log" 2>&1 \
   || { tail -20 "$RUN/shell-copy.log"; say "shell-uniform: the copy of the shell is not the package"; SHOK=1; }
 SHCK=$(docker exec "$UICAND" node -e 'fetch("http://127.0.0.1:8080/auth/dev?as=owner@gullylabs.xyz",{redirect:"manual"}).then(r=>console.log((r.headers.get("set-cookie")||"").split(";")[0]),()=>console.log(""))')
 [ -n "$SHCK" ] || { say "shell-uniform: no test sign-in on the UI candidate"; finish 1; }
 printf '%s' '{"button":".btn","primary":".btn.pri","card":".card","figures":".mono"}' > "$RUN/shell/selectors.json"
-timeout -k 30 600 docker run --rm --init --memory 2g --cpus 2 --network "container:$UICAND" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT=/usr/lib/node_modules/playwright/index.mjs \
+timeout -k 30 600 docker run --rm --name "$REPO-step-shell" --init --memory 2g --cpus 2 --network "container:$UICAND" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT=/usr/lib/node_modules/playwright/index.mjs \
   -v "$SRC/team/web/gully-shell:/shell:ro" -v "$RUN/shell:/out" "$IMG" node /shell/tools/shell-uniform.mjs measure --spec /shell/shell.json \
   --url "http://127.0.0.1:8080/" --url "http://127.0.0.1:8080/tasks" --selectors /out/selectors.json --theme-key team-theme --cookie "$SHCK" --wait ".gls-page-h h1" --report /out/shell-uniform.json > "$RUN/shell-uniform.log" 2>&1 \
   || { tail -40 "$RUN/shell-uniform.log"; say "shell-uniform gate red"; SHOK=1; }
@@ -106,7 +109,7 @@ say "$(tail -1 "$RUN/shell-uniform.log")"
 JOK=0
 pw() { # $1 name, $2 seconds, rest: the script and its options
   local n=$1 t=$2; shift 2; mkdir -p "$RUN/$n"; chmod 777 "$RUN/$n"
-  $SLOT timeout -k 30 "$t" docker run --rm --init --memory 3g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
+  $SLOT timeout -k 30 "$t" docker run --rm --name "$REPO-step-$n" --init --memory 3g --cpus 2 --network "$GNET" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PLAYWRIGHT_MODULE=/usr/lib/node_modules/playwright/index.mjs \
     -v "$SRC/team/ops:/gate:ro" -v "$SRC:/src:ro" -v "$RUN/$n:/out" "$IMG" node "$@" --out /out > "$RUN/$n.log" 2>&1 || { JOK=1; say "$n red"; tail -25 "$RUN/$n.log" | cut -c1-400; }
   say "$n: $(tail -1 "$RUN/$n.log" | cut -c1-200)"
 }

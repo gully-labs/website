@@ -1018,6 +1018,12 @@ a.item:hover, button.item:hover { background: var(--hover); }
   .pv.on { display: grid; flex: 1; min-height: 0; gap: 10px; align-content: start; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: var(--s2); }
   .pv.on > * { margin-bottom: 0; }
 }
+/* below the smallest phone height we fit (568): a phone on its side. The panel keeps a usable height and the page moves instead,
+   so the list can always be reached. */
+@media (max-width: 767px) and (max-height: 479px) {
+  .gls-page:has(.pv) { overflow-y: auto; }
+  .pv.on { flex: none; min-height: 240px; overflow: visible; }
+}
 @media (max-width: 400px) { .pv-tabs a .gls-i { display: none; } }
 
 /* ---------- Today in Blocks ---------- */
