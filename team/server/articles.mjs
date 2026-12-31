@@ -142,7 +142,7 @@ const slugOf = (a) => new URL(a.url).pathname.split('/').filter(Boolean).at(-1) 
 const MARKDIR = path.join(here, '../data/site-marks')
 /** The official mark of a writing site: the file for this theme, else the one that works on both; null = not in our folder. */
 export function siteMarkFile(id, theme) {
-  const f = [`${id}-${theme === 'light' ? 'light' : 'dark'}`, id].flatMap((n) => [`${n}.svg`, `${n}.png`]).find((n) => fs.existsSync(path.join(MARKDIR, n)))
+  const f = [`${id}-${theme === 'light' ? 'light' : 'dark'}`, id].flatMap((n) => [`${n}.svg`, `${n}.png`, `${n}.ico`]).find((n) => fs.existsSync(path.join(MARKDIR, n)))
   return f ? { file: f, dir: MARKDIR } : null
 }
 const linkOf = (product, s) => regOf(productById(product))?.links?.[s.link] ?? null

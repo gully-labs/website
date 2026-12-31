@@ -188,7 +188,7 @@ test('marks: the official files, unchanged, for both themes; a product whose sit
   const sums = [...fs.readFileSync(new URL('SOURCE.md', dir), 'utf8').matchAll(/^([0-9a-f]{64}) \*(\S+)$/gm)]
   assert.equal(sums.length, fs.readdirSync(dir).length - 1)
   for (const [, sum, f] of sums) assert.equal(sha256(fs.readFileSync(new URL(f, dir))), sum, f)
-  for (const s of art.SITES.filter((x) => x.id !== 'linkedin')) for (const t of ['dark', 'light']) assert.ok(art.siteMarkFile(s.id, t), `${s.id} ${t}`)
+  for (const s of art.SITES) for (const t of ['dark', 'light']) assert.ok(art.siteMarkFile(s.id, t), `${s.id} ${t}`)
   const { db } = await setup()
   assert.equal(one(db, "select why from article_feeds where product = 'oriden'").why, 'no blog')
   assert.match(one(db, "select why from article_feeds where product = 'peddles'").why, /404/, 'a blog the registry names and that does not answer is a failed reading')

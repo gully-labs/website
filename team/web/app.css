@@ -1149,7 +1149,15 @@ button.gls-press { text-align: left; cursor: pointer; }
   .ar-thumb { width: 72px; height: 42px; align-self: start; }
   .ar-marks, .ar-s { grid-column: 2; justify-self: start; }
   .ar-form { grid-template-columns: minmax(0, 1fr); }
+  .gls-vtabs.ar-tabs { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .gls-vtabs.ar-tabs a { flex-direction: column; gap: 2px; min-height: 52px; padding: 4px 2px; font-size: 12px; justify-content: center; }
   .ar-site.off { flex-wrap: wrap; padding: 6px 0; }
   .ar-bars.pgs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .ar-chev { transition: none; } }
+@media (max-width: 359px) {
+  .ar-bars .pg .mono { grid-column: 2; }
+  .ar-bars .pgn { grid-column: 2 / -1; overflow: visible; }
+  .ar-bars .pg .smark { grid-row: 1 / 3; }
+  .ar-m { gap: 8px; }
+}

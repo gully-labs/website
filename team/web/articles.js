@@ -11,13 +11,13 @@ export function setup(o) {
 const nOf = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const STATE = {
   open: ['Open to take', 'acc', 'play'], taken: ['Being posted', '', 'user'], sent: ['In review', 'warn', 'clock'], done: ['Done', 'good', 'check'],
-  waits: ['Our page first', '', 'clock'], notready: ['Text and banner not ready yet', '', 'image'], noaccount: ['No accounts yet', 'warn', 'user'],
+  waits: ['Our page first', '', 'clock'], notready: ['Not ready yet', '', 'image'], noaccount: ['No accounts yet', 'warn', 'user'],
 }
-const ROW = { live: ['Checked', 'good', 'check'], hand: ['Confirmed by hand', 'good', 'eye'], wrong: ['Not right yet', 'bad', 'circle-alert'], unread: ['A lead has to look', 'warn', 'eye'] }
+const ROW = { live: ['Checked', 'good', 'check'], hand: ['Confirmed by hand', 'good', 'eye'], wrong: ['Not right yet', 'bad', 'circle-alert'], unread: ['Lead checks', 'warn', 'eye'] }
 const chip = ([l, k, i]) => `<span class="chip ${k}">${ic(i)}${l}</span>`
 const file = (f) => `/files/library/${f.split('/').map(encodeURIComponent).join('/')}`
-// the official mark for each theme (CSS shows one); LinkedIn's comes the way a listing site's does
-const mark = (s) => (s.id === 'linkedin' ? x.sitemark(s.domain) : ['dark', 'light'].map((t) => `<img class="smark wm wm-${t} wm-${s.id}" src="/writingmark/${s.id}?t=${t}" alt="" width="28" height="28" loading="lazy">`).join(''))
+// the official mark for each theme (CSS shows one)
+const mark = (s) => (['dark', 'light'].map((t) => `<img class="smark wm wm-${t} wm-${s.id}" src="/writingmark/${s.id}?t=${t}" alt="" width="28" height="28" loading="lazy">`).join(''))
 // a blog that gives only the day (midnight UTC) means that day everywhere
 const day = (t) => (t % 86_400_000 === 0 ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(t) : x.fmtDay(t))
 const good = (s) => s === 'live' || s === 'hand'
@@ -26,7 +26,7 @@ let cur = null // the article page as the server last answered it
 const openRows = new Set()
 
 /* ------------------------------------------------------------------ the list */
-const TABS = { open: ['To do', 'circle-check', (a) => ['open', 'taken', 'sent'].includes(a.state)], next: ['Coming up', 'clock', (a) => a.state === 'waits' || a.state === 'notready'], done: ['Done', 'check', (a) => a.state === 'done'], all: ['All', 'layers', () => true], accounts: ['Accounts', 'users', () => false] }
+const TABS = { open: ['To do', 'circle-check', (a) => ['open', 'taken', 'sent'].includes(a.state)], next: ['Later', 'clock', (a) => a.state === 'waits' || a.state === 'notready'], done: ['Done', 'check', (a) => a.state === 'done'], all: ['All', 'layers', () => true], accounts: ['Accounts', 'users', () => false] }
 /** One small mark a site: filled when the post is up, ringed when there is an account, crossed out when there is none. */
 const marks = (a, sites) => `<span class="ar-marks" role="img" aria-label="${esc(a.sites.map((s) => `${sites.find((y) => y.id === s.id).name}: ${good(s.state) ? 'posted' : s.has ? 'not posted' : 'no account'}`).join(', '))}">${a.sites.map((s) => `<span class="ar-m ${good(s.state) ? 'on' : s.has ? '' : 'none'}">${mark(sites.find((y) => y.id === s.id))}</span>`).join('')}</span>`
 const rowOf = (a, d) => `<a class="ar-row" href="/articles/${a.id}" data-link>${a.picture ? `<img class="ar-thumb" src="${file(a.picture)}" alt="" width="96" height="54" loading="lazy">` : `<span class="ar-thumb none">${x.pmark(a.product)}</span>`}
@@ -43,7 +43,7 @@ function accountsTab(d) {
     const made = acc.filter((a) => a.url).length
     return `<section class="card"><h2>${x.pmark(p)}${esc(x.product(p).name)}<span class="chip sp">${made} of ${acc.length} made</span></h2><div class="list">${acc.map((a) => {
       const s = d.sites.find((y) => y.id === a.site)
-      if (a.url) return `<div class="ar-acc">${mark(s)}<span class="ln"><b>${esc(s.name)}</b><small>${a.team ? 'Team invited' : 'Only the owner posts here'}</small></span><a class="btn sm" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}Open</a>${owner ? `<label class="tickbox"><input type="checkbox" data-ar-team="${p}:${a.site}" ${a.team ? 'checked' : ''}><span>Team invited</span></label><details class="howto"><summary>${ic('users')}How to invite</summary><ol>${s.team.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></details>` : ''}</div>`
+      if (a.url) return `<div class="ar-acc">${mark(s)}<span class="ln"><b>${esc(s.name)}</b><small>${owner ? esc(a.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) : a.team ? 'Team invited' : 'Only the owner posts here'}</small></span><a class="btn sm" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}Open</a>${owner ? `<label class="tickbox"><input type="checkbox" data-ar-team="${p}:${a.site}" ${a.team ? 'checked' : ''}><span>Team invited</span></label><details class="howto"><summary>${ic('users')}How to invite</summary><ol>${s.team.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></details>` : ''}</div>`
       return `<div class="ar-acc">${mark(s)}<span class="ln"><b>${esc(s.name)}</b><small>Account not made yet</small></span>${owner && a.site === next ? `<span class="chip acc">${ic('arrow-right')}Next</span><a class="btn sm" href="${esc(s.make.url)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}Open the site</a><details class="howto" open><summary>${ic('info')}How to make it</summary><ol>${s.make.steps.map((t) => `<li>${esc(t)}</li>`).join('')}<li>Send the address of the account for the Gully registry. The row opens after the next release.</li></ol></details>` : ''}</div>`
     }).join('')}</div></section>`
   }).join('') || `<div class="card">${x.empty('No article is published yet.')}</div>`}</div>`
@@ -67,10 +67,10 @@ export async function page(id) {
   const bad = d.blogs.filter((b) => b.why)
   const none = { open: 'Nothing to post right now. An article opens two days after it is on our own blog, once its text and banner are ready.', next: 'Nothing is coming up.', done: 'No article is finished yet.', all: 'No article is published yet.' }[show]
   const rows = list.map((a) => rowOf(a, d))
-  return `${x.head('Articles', 'Put our articles on other sites, each with a link back.', '')}
+  return `${x.head('Articles', 'Put our articles on other sites, each with a link back.', `<a class="btn" href="/articles?show=accounts" data-link${show === 'accounts' ? ' aria-current="page"' : ''}>${ic('users')}Accounts</a>`)}
   <div class="pgs ar-bars">${bars.join('')}</div>
   ${bad.length ? `<p class="note warn">${ic('circle-alert')}<span>Not read: ${bad.map((b) => `${esc(x.product(b.product).name)} (${esc(b.why)})`).join(', ')}. ${bad.some((b) => b.okAt) ? 'The list shows the last reading.' : ''}</span></p>` : ''}
-  <nav class="gls-vtabs" aria-label="Show">${Object.entries(TABS).map(([k, [label, icon, f]]) => `<a href="${esc(href({ show: k }))}" data-link ${k === show ? 'class="gls-on" aria-current="page"' : ''}>${ic(icon)}${label}${k === 'accounts' ? '' : ` ${inP.filter(f).length}`}</a>`).join('')}</nav>
+  <nav class="gls-vtabs ar-tabs" aria-label="Show">${Object.entries(TABS).filter(([k]) => k !== 'accounts').map(([k, [label, icon, f]]) => `<a href="${esc(href({ show: k }))}" data-link ${k === show ? 'class="gls-on" aria-current="page"' : ''}>${ic(icon)}${label} ${inP.filter(f).length}</a>`).join('')}</nav>
   ${prods.length > 1 && show !== 'accounts' ? `<div class="row chips" role="group" aria-label="Product"><a class="chip ${sel ? '' : 'acc'}" href="/articles?show=${show}" data-link>${ic('layers')}All</a>${prods.map((p) => `<a class="chip ${p === sel ? 'acc' : ''}" href="/articles?show=${show}&product=${p}" data-link>${x.pmark(p)}${esc(x.product(p).name)}</a>`).join('')}</div>` : ''}
   ${show === 'accounts' ? accountsTab(d) : `<div class="card">${rows.length ? `<div class="ar-list">${rows.slice(0, 12).join('')}</div>${rows.length > 12 ? `<div class="ar-list" data-rest hidden>${rows.slice(12).join('')}</div>` : ''}` : x.empty(none, show === 'open' ? `<a class="btn sm" href="/articles?show=next" data-link>${ic('clock')}See what is coming</a>` : '')}${x.moreBtn(rows.length)}</div>`}`
 }
@@ -117,7 +117,7 @@ async function one(id) {
   cur = a
   sitesNow = l.sites
   const why = a.state === 'waits' ? `<p class="note">${ic('clock')}<span><b>Our own page goes first.</b> This opens on ${x.fmtTime(a.opensAt)}.</span></p>`
-    : a.state === 'notready' ? `<div class="note">${ic('image')}<div><b>Text and banner not ready yet.</b> ${a.packWhy.length ? `<ul>${a.packWhy.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : 'They are written and reviewed first.'}</div></div>`
+    : a.state === 'notready' ? `<div class="note">${ic('image')}<div><b>Not ready yet.</b> ${a.packWhy.length ? `<ul>${a.packWhy.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : 'They are written and reviewed first.'}</div></div>`
     : a.state === 'noaccount' ? `<p class="note warn">${ic('user')}<span>${esc(x.product(a.product).name)} has no account on these sites yet.</span></p>`
     : a.taskStatus === 'rejected' ? `<div class="note warn">${ic('circle-alert')}<div><b>Sent back.</b> ${esc(a.rejectReason)} Correct the post, then press Check again.</div></div>` : ''
   const main = a.canTake && !(state.me.role === 'owner' && a.ownerOnly) ? `<button class="btn pri" data-ar-take="${a.taskId}">${ic('plus')}Take this task</button>` : ''
