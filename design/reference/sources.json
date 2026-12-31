@@ -4,16 +4,19 @@
   "pictures": "385ab3d5d1c899d4"
  },
  "projects": {
-  "sources": "969d74dfdff9135e",
-  "pictures": "89e3c12c382243ea"
+  "sources": "13fcfda8596d5e8d",
+  "pictures": "89e3c12c382243ea",
+  "same": "Only /downloads changed, below 380 px and on the width of the Docs link: the pictures start at 390 px and end above that list"
  },
  "downloads": {
-  "sources": "969d74dfdff9135e",
-  "pictures": "43f77b80b5e318d7"
+  "sources": "13fcfda8596d5e8d",
+  "pictures": "43f77b80b5e318d7",
+  "same": "Only /downloads changed, below 380 px and on the width of the Docs link: the pictures start at 390 px and end above that list"
  },
  "ai-tools": {
-  "sources": "969d74dfdff9135e",
-  "pictures": "fcbc3307f4930dc9"
+  "sources": "13fcfda8596d5e8d",
+  "pictures": "fcbc3307f4930dc9",
+  "same": "Only /downloads changed, below 380 px and on the width of the Docs link: the pictures start at 390 px and end above that list"
  },
  "docs-home": {
   "sources": "7ab7130f25e4dd62",
