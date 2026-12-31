@@ -53,6 +53,7 @@ import { renderDocsHomeV2 as renderDocsHome, renderUiKitGuide } from './docs-v2.
 import { handleProductStatus } from './product-status.mjs'
 import { API_URL, APP_URL, appTabUrl, holderApiNotice, holderMapsRetired, holderMapsRetiredIcon, ZAYDEN_HOLDERS_HOME, ZAYDEN_URL, zaydenMovedUrl, holderMapsPrimary, holderMapsRoute, holderShortPath, HOLDERMAPS_URL, hostPolicy, isApiHost, isAppHost, isEmbedHost, isHolderMapsHost, isPayHost, isSecurityHost, legalCanonicalPath, MAIN_URL, movedDocsUrl, movedPageUrl, PAY_URL, securityPrimary, securityRoute, SECURITY_URL } from './hosts.mjs'
 import { gullyIdConfig } from './gully-id.mjs'
+import { startLockChecks } from './oriden-lock.mjs'
 import { handleManifest, HOLDERMAPS_MANIFEST } from './pwa.mjs'
 import { brandRootIcon } from './product-brand.mjs'
 import { handlePay } from './invoices.mjs'
@@ -800,6 +801,7 @@ function startLoops() {
   // Every 15 min: are the home ledger's venue feeds and series sane? The verdict is on the admin Health card, no message (stats-watchdog.mjs).
   if (process.env.STATS_WATCHDOG !== 'off' && process.env.TRACKER_LOOP !== 'off') startStatsWatchdog()
   if (process.env.STATS_WATCHDOG !== 'off' && process.env.TRACKER_LOOP !== 'off') startLabsStatsWatchdog()
+  startLockChecks() // accounts locked in Oriden (oriden-lock.mjs); nothing without ORIDEN_STATUS_KEY
   // Gully Security's scan queue (server/security): requeues interrupted scans and starts the runner.
   startSecurityEngine()
   startDeepRunner() // Holder Map Deep checks interrupted by a restart run again

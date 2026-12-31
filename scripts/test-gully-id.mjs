@@ -90,7 +90,19 @@ const PROFILES = {
   other: { sub: 'u-2', client: 'gully-app', wallet: { chainId: 485590, address: WALLET, kind: 'kernel-v3.3' } },
   nowallet: { sub: 'u-3', client: 'gully-labs', wallet: null },
 }
+// Oriden's answer about locks: only with the key, and only about people it knows here
+const LOCK_KEY = crypto.randomBytes(24).toString('hex')
+const locked = new Set()
+let lockDown = false
 const mock = http.createServer((req, res) => {
+  if (req.url === '/v1/clients/account-status') {
+    let raw = ''
+    return void req.on('data', (d) => (raw += d)).on('end', () => {
+      if (lockDown) return res.writeHead(503).end()
+      if (req.headers.authorization !== `Bearer ${LOCK_KEY}`) return res.writeHead(401).end('{}')
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ at: new Date().toISOString(), accounts: JSON.parse(raw).subs.map((sub) => (sub === 'u-1' ? { sub, known: true, locked: locked.has(sub) } : { sub, known: false })) }))
+    })
+  }
   const tok = String(req.headers.authorization ?? '').replace(/^Bearer /, '')
   if (req.url !== '/v1/profile' || !PROFILES[tok]) return res.writeHead(401, { 'content-type': 'application/json' }).end('{"code":"unauthorized"}')
   res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(PROFILES[tok]))
@@ -148,6 +160,34 @@ check('the session is signed in', s.data?.signedIn === true)
 check('the session probe shows the Oriden account flag (on)', s.data?.gullyId?.enabled === true && s.data?.gullyId?.clientId === 'gully-labs')
 const acct = await c.call('/api/developer/account')
 check('/account answers for the Oriden wallet', acct.status === 200 && String(acct.data?.address ?? '').toLowerCase() === WALLET, `${acct.status}`)
+
+// a lock in Oriden ends access here, and only that
+{
+  const { checkLocks } = await import('../server/oriden-lock.mjs')
+  const { findKey, getAccount, issueKey, setBlocked } = await import('../server/store.mjs')
+  const { secret } = issueKey({ owner: WALLET, name: 'k' })
+  const inNow = async () => (await c.call('/api/developer/session')).data?.signedIn === true
+  check('no key set: Oriden is not asked', (await checkLocks({ key: '' })) === null)
+  await checkLocks({ key: LOCK_KEY })
+  check('an account that is not locked goes on', (await inNow()) && !!findKey(secret))
+  locked.add('u-1')
+  lockDown = true
+  check('no answer changes nothing', (await checkLocks({ key: LOCK_KEY })) === null && (await inNow()))
+  lockDown = false
+  check('a wrong key changes nothing', (await checkLocks({ key: 'wrong' })) === null && (await inNow()))
+  const r = await checkLocks({ key: LOCK_KEY })
+  check('a locked account is signed out and its API key stops', r?.blocked === 1 && !(await inNow()) && findKey(secret) === null)
+  const again = await signIn('good')
+  check('it can not sign in again, by its wallet either (403)', again.status === 403 && getAccount(WALLET).blocked === true, `${again.status}`)
+  locked.clear()
+  await checkLocks({ key: LOCK_KEY })
+  const back = await signIn('good')
+  check('the lock taken off in Oriden opens it again', back.status === 200 && !!findKey(secret), `${back.status}`)
+  setBlocked(WALLET, true)
+  await checkLocks({ key: LOCK_KEY })
+  check("an admin's own block here stays", getAccount(WALLET).blocked === true)
+  setBlocked(WALLET, false)
+}
 
 process.env.GULLY_ID_SIGNIN = 'off'
 const off = await signIn('good')
