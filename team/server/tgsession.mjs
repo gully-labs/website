@@ -38,18 +38,20 @@ export function signIn(db, now, raw, botToken, current = null) {
 /** What a Telegram session may ask for. Everything else is held back; test-tgsession.mjs fails on a route of the portal
  *  that is neither here nor on its list of held ones, so somebody has to decide about each new one. */
 export const READ_OK = Object.freeze([
-  /^\/api\/(?:me|me\/pay|home|tasks|listings|texts|share|library|week|learn|routines|points|questions|claims|tg|qr|seo|seo\/report|announcements)$/,
-  /^\/api\/(?:tasks|proof)\/\d+$/,
+  /^\/api\/(?:me|me\/pay|home|tasks|listings|texts|share|library|week|learn|routines|points|questions|claims|tg|qr|seo|seo\/report|announcements|articles)$/,
+  /^\/api\/(?:tasks|proof|articles)\/\d+$/,
   /^\/api\/library\/[a-z0-9-]+$/,
   /^\/api\/listings\/\d+\/kit$/,
   /^\/api\/chat(?:\/(?:stream|changes|choices|rooms\/\d+|task\/\d+))?$/,
-  /^\/(?:files\/library|kit|sitemark)\//,
+  /^\/(?:files\/library|kit|sitemark|writingmark)\//,
 ])
 /** Their own page only: the owner's answer on the same address is team admin. */
 const READ_OWN = /^\/api\/(?:refer|tg\/group)$/
 export const WRITE_OK = Object.freeze([
   /^\/api\/tasks\/\d+\/(?:proof|tick)$/,
   /^\/api\/listings\/\d+\/(?:claim|url|check)$/,
+  // an article on another site: tick a step, paste the address. Confirming it and the accounts are a lead's: held
+  /^\/api\/articles\/\d+\/(?:tick|link)$/,
   /^\/api\/chat\/(?:here|choices|direct|(?:rooms|task)\/\d+\/send|messages\/\d+\/(?:edit|delete)|rooms\/\d+\/(?:read|mute))$/,
   /^\/api\/announcements\/\d+\/read$/,
   /^\/api\/(?:learn|practice|texts\/start|me\/onboarding|questions\/ask|tg\/alerts|tg\/unlink|tg\/group\/join)$/,

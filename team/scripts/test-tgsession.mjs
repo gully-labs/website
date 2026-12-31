@@ -175,13 +175,13 @@ test('the page: one main button in every state, no "Soon", and the server decide
 /* Every address app.mjs and chat-http.mjs answer to a signed-in person, sorted by hand. A new one fails here until
    somebody puts it on a list: open to a Telegram session (tgsession.mjs) or held back (below). */
 const HELD_READS = ['/api/applications', '/api/assignable', '/api/payplans', '/api/claims/rounds', '/api/runs', '/api/runs/7', '/api/runs/7/safe.json', '/api/runs/preview', '/api/accounting', '/api/accounting.csv', '/api/register', '/api/people', '/api/people/7', '/api/people/7/fixed', '/api/payrun', '/api/payrun/7', '/api/pay/assets', '/api/payouts/state', '/api/settings', '/api/settings/live', '/api/audit']
-const OPEN_READS = ['/api/me', '/api/me/pay', '/api/home', '/api/tasks', '/api/tasks/7', '/api/listings', '/api/listings/7/kit', '/api/texts', '/api/share', '/api/library', '/api/library/a', '/api/week', '/api/learn', '/api/routines', '/api/refer', '/api/points', '/api/questions', '/api/claims', '/api/tg', '/api/tg/group', '/api/qr', '/api/proof/7', '/api/seo', '/api/seo/report', '/api/announcements', '/api/chat', '/api/chat/stream', '/api/chat/changes', '/api/chat/choices', '/api/chat/rooms/7', '/api/chat/task/7', '/files/library/zips/a.zip', '/files/library/', '/kit/', '/sitemark/a']
+const OPEN_READS = ['/api/me', '/api/me/pay', '/api/home', '/api/tasks', '/api/tasks/7', '/api/listings', '/api/listings/7/kit', '/api/texts', '/api/share', '/api/library', '/api/library/a', '/api/week', '/api/learn', '/api/routines', '/api/refer', '/api/points', '/api/questions', '/api/claims', '/api/tg', '/api/tg/group', '/api/qr', '/api/proof/7', '/api/seo', '/api/seo/report', '/api/announcements', '/api/chat', '/api/chat/stream', '/api/chat/changes', '/api/chat/choices', '/api/chat/rooms/7', '/api/chat/task/7', '/files/library/zips/a.zip', '/files/library/', '/kit/', '/sitemark/a', '/api/articles', '/api/articles/7', '/writingmark/a']
 const HELD_CHAT = ['/api/announcements', '/api/announcements/7/delete']
 const OPEN_CHAT = ['/api/chat/here', '/api/chat/choices', '/api/chat/direct', '/api/chat/rooms/7/send', '/api/chat/rooms/7/read', '/api/chat/rooms/7/mute', '/api/chat/task/7/send', '/api/chat/messages/7/edit', '/api/chat/messages/7/delete', '/api/announcements/7/read']
 
 /** A route pattern of the source as one address: digits 7, a name "a", each choice of (x|y) on its own. */
 function addresses(re) {
-  let list = [re.replace(/^\^/, '').replace(/\$$/, '').replace(/\\([/.])/g, '$1').replace(/\(\[a-z0-9\.-\]\+\(\?:.*$/, 'a').replace(/\(\[a-z0-9-\]\+\)/g, 'a')]
+  let list = [re.replace(/^\^/, '').replace(/\$$/, '').replace(/\\([/.])/g, '$1').replace(/\(\[a-z0-9\.-\]\+\(\?:.*$/, 'a').replace(/\(\[a-z(?:0-9-)?\]\+\)/g, 'a')]
   list = list.flatMap((x) => (x.includes('(?:/(\\d+))?') ? [x.replace('(?:/(\\d+))?', ''), x.replace('(?:/(\\d+))?', '/7')] : [x]))
   return list.map((x) => x.replace(/\(\\d\+\)|\\d\+/g, '7'))
 }
@@ -206,6 +206,9 @@ test('every route of the portal is sorted: open to a Telegram session, or held b
   assert.deepEqual([...said].filter((x) => !HELD_CHAT.includes(x) && !OPEN_CHAT.includes(x)), [], 'new chat write: put it on a list')
   for (const p of HELD_CHAT) assert.equal(needsOriden(sess('owner'), 'POST', p), true, p)
   for (const p of OPEN_CHAT) assert.equal(needsOriden(sess('ambassador'), 'POST', p), false, p)
+  // articles on other sites: a person's own steps are open, a lead's look and the accounts are held
+  for (const x of ['tick', 'link']) assert.equal(needsOriden(sess('staff'), 'POST', `/api/articles/7/${x}`), false, x)
+  for (const x of ['/api/articles/7/confirm', '/api/articles/team']) assert.equal(needsOriden(sess('owner'), 'POST', x), true, x)
   // anything nobody has named is held, reads and writes
   for (const how of ['GET', 'POST']) for (const p of ['/api/new', '/api/tasks/7/new', '/api/chat/new', '/api/me/new', '/files/other']) assert.equal(needsOriden(sess('ambassador'), how, p), true, `${how} ${p}`)
 })

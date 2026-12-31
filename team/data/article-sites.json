@@ -1,0 +1,123 @@
+{
+  "read": "2026-12-30",
+  "note": "How each writing site takes an article of ours again. Every step was read on the site's own help pages on the date above; where no official page says it, 'unsure' says so.",
+  "sites": [
+    {
+      "id": "medium", "name": "Medium", "domain": "medium.com", "link": "medium", "hosts": ["medium.com"], "original": "import", "maxTags": 5, "copy": "rich",
+      "open": "https://medium.com/p/import",
+      "image": { "file": "still" },
+      "steps": [
+        { "text": "Copy the address of our article.", "do": "url" },
+        { "text": "Open Medium's import page on a computer, paste the address and press Import. Medium keeps our address as the original one.", "do": "open" },
+        { "text": "Open the imported draft and compare it with our article. The words stay as they are.", "do": "" },
+        { "text": "Put the banner at the top.", "do": "banner" },
+        { "text": "Choose our publication, add the tags and publish.", "do": "tags" },
+        { "text": "Paste the address of the published story below." }
+      ],
+      "team": { "how": "a publication with invited writers", "steps": ["Make a publication for the product on Medium.", "In the publication, press Add a writer and type the person's Medium name."] },
+      "make": { "url": "https://medium.com/", "steps": ["Sign up with the product's own email address.", "Set the name, the logo and the link to the product."] },
+      "help": [
+        { "label": "Importing a post", "url": "https://help.medium.com/hc/en-us/articles/214550207-Importing-a-post-to-Medium" },
+        { "label": "Original address", "url": "https://help.medium.com/hc/en-us/articles/360033930293-Set-a-canonical-link" },
+        { "label": "Publications", "url": "https://help.medium.com/hc/en-us/articles/115004681607-Getting-started-with-a-Medium-publication" }
+      ]
+    },
+    {
+      "id": "hashnode", "name": "Hashnode", "domain": "hashnode.com", "link": "hashnode", "hosts": ["hashnode.com", "hashnode.dev"], "original": "field", "maxTags": 5, "copy": "markdown",
+      "open": "https://hashnode.com/",
+      "image": { "file": "still-1600x840", "w": 1600, "h": 840 },
+      "steps": [
+        { "text": "Open Hashnode and start a new article.", "do": "open" },
+        { "text": "Paste the title and the text.", "do": "title,text" },
+        { "text": "Add the banner as the cover, and the tags.", "do": "banner,tags" },
+        { "text": "Add our address as the original URL.", "do": "url" },
+        { "text": "Publish. As an invited writer, send the draft for review.", "do": "" },
+        { "text": "Paste the address of the published article below." }
+      ],
+      "team": { "how": "a team blog with invited members", "steps": ["Open the blog's settings on Hashnode and add the person as a member.", "A contributor sends drafts; an owner or admin of the blog publishes them."] },
+      "make": { "url": "https://hashnode.com/", "steps": ["Sign up with the product's own email address.", "Make a blog with the product's name, logo and link."] },
+      "help": [
+        { "label": "Publishing an article again", "url": "https://townhall.hashnode.com/why-you-should-republish-your-devblog-posts-and-how-to-do-it" },
+        { "label": "Team drafts", "url": "https://hashnode.com/blog/hashnode-cli" }
+      ],
+      "unsure": "Hashnode's own pages say to add the original URL, and do not say where the field is."
+    },
+    {
+      "id": "devto", "name": "DEV", "domain": "dev.to", "link": "devto", "hosts": ["dev.to"], "original": "field", "maxTags": 4, "copy": "markdown",
+      "open": "https://dev.to/new",
+      "image": { "file": "still-1000x420", "w": 1000, "h": 420 },
+      "steps": [
+        { "text": "Open a new post on DEV and choose our organization.", "do": "open" },
+        { "text": "Paste the title and the text. Add up to four tags.", "do": "title,text,tags" },
+        { "text": "Add the banner as the cover.", "do": "banner" },
+        { "text": "Press the gear next to Save draft and paste our address into Canonical URL.", "do": "url" },
+        { "text": "Publish." },
+        { "text": "Paste the address of the published post below." }
+      ],
+      "team": { "how": "an organization with invited members", "steps": ["Open the organization's settings on DEV.", "Add the person by DEV user name, or send the code under Grow the Team."] },
+      "make": { "url": "https://dev.to/settings/organization/new", "steps": ["Sign in to DEV and open the new organization page.", "Set the name, the logo and the link to the product."] },
+      "help": [
+        { "label": "Writing and the original address", "url": "https://dev.to/help/writing-editing-scheduling" },
+        { "label": "Organizations", "url": "https://dev.to/help/organizations/creating-and-managing-organizations" },
+        { "label": "Editor guide", "url": "https://dev.to/p/editor_guide" }
+      ]
+    },
+    {
+      "id": "substack", "name": "Substack", "domain": "substack.com", "link": "substack", "hosts": ["substack.com"], "original": null, "maxTags": 5, "copy": "rich",
+      "open": "https://substack.com/home",
+      "image": { "file": "still" },
+      "steps": [
+        { "text": "Open Substack, go to our publication and start a new text post.", "do": "open" },
+        { "text": "Paste the title and the text. The first line links to our article: leave it at the top.", "do": "title,text" },
+        { "text": "Put the banner under that line and add the tags.", "do": "banner,tags" },
+        { "text": "Publish." },
+        { "text": "Paste the address of the published post below." }
+      ],
+      "team": { "how": "the publication's team", "steps": ["Open Settings, then Team, and press Invite.", "When the person has accepted, change Byline to Contributor."] },
+      "make": { "url": "https://substack.com/", "steps": ["Sign up with the product's own email address.", "Make a publication with the product's name, logo and link."] },
+      "help": [
+        { "label": "Writers in a publication", "url": "https://support.substack.com/hc/en-us/articles/360039016832-Can-my-Substack-publication-have-multiple-authors-or-contributors" },
+        { "label": "Tags", "url": "https://support.substack.com/hc/en-us/articles/15325400348948-How-do-I-add-tags-to-Substack-posts" }
+      ],
+      "unsure": "Substack's help pages name no field for the original address, so the link stands at the top of the text."
+    },
+    {
+      "id": "linkedin", "name": "LinkedIn", "domain": "linkedin.com", "link": "linkedin", "hosts": ["linkedin.com"], "original": null, "maxTags": 3, "copy": "rich",
+      "open": "https://www.linkedin.com/article/new/",
+      "image": { "file": "still", "w": 1920, "h": 1080, "still": true },
+      "steps": [
+        { "text": "Open a new article and choose our Page at the top left.", "do": "open" },
+        { "text": "Press Upload from computer and add the still banner.", "do": "banner" },
+        { "text": "Paste the title and the text. The first line links to our article: leave it at the top.", "do": "title,text" },
+        { "text": "Press Next, add the tags to the short description and publish.", "do": "tags" },
+        { "text": "Paste the address of the published article below." }
+      ],
+      "team": { "how": "content admins of the Page", "steps": ["Open the Page as super admin and go to its admin list.", "Add the person as content admin."] },
+      "make": { "url": "https://www.linkedin.com/company/setup/new/", "steps": ["Sign in to LinkedIn and make a Page for the product.", "Set the name, the logo and the link to the product."] },
+      "help": [
+        { "label": "Articles as a Page", "url": "https://www.linkedin.com/help/linkedin/answer/a569569" },
+        { "label": "Cover pictures", "url": "https://www.linkedin.com/help/linkedin/answer/a518855/" }
+      ],
+      "unsure": "LinkedIn's help page names no field for the original address, so the link stands at the top of the text."
+    },
+    {
+      "id": "tumblr", "name": "Tumblr", "domain": "tumblr.com", "link": "tumblr", "hosts": ["tumblr.com"], "original": null, "maxTags": 10, "copy": "rich",
+      "open": "https://www.tumblr.com/new/text",
+      "image": { "file": "gif" },
+      "steps": [
+        { "text": "Open a new text post and choose our blog at the top.", "do": "open" },
+        { "text": "Paste the title and the text. The first line links to our article: leave it at the top.", "do": "title,text" },
+        { "text": "Add the banner, and the tags at the bottom.", "do": "banner,tags" },
+        { "text": "Publish." },
+        { "text": "Paste the address of the published post below." }
+      ],
+      "team": { "how": "a second blog with invited members", "steps": ["This works only for a second blog; the main blog of an account takes no members.", "On the web, open the blog, press Members and invite the person by email."] },
+      "make": { "url": "https://www.tumblr.com/register", "steps": ["Sign up with the product's own email address, then make a second blog for the product.", "Set the name, the logo and the link to the product."] },
+      "help": [
+        { "label": "Blogs with members", "url": "https://help.tumblr.com/hc/en-us/articles/226452848-Group-blogs" },
+        { "label": "Tags", "url": "https://help.tumblr.com/knowledge-base/tagging-your-posts/" }
+      ],
+      "unsure": "Tumblr's help pages name no field for the original address, so the link stands at the top of the text."
+    }
+  ]
+}

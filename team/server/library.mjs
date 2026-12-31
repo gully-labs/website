@@ -41,6 +41,8 @@ export function createLibrary(dir) {
     }
     const allowed = new Map()
     for (const p of lib.products ?? []) for (const it of p.items ?? []) allowed.set(it.file, it)
+    // the banners of articles (articlepack.mjs): served like any library file, listed on the Articles page only
+    for (const a of lib.articles ?? []) for (const f of Object.values(a.files ?? {})) allowed.set(f.file, { ...f, status: 'approved' })
     cache = { mtime: st.mtimeMs, lib, allowed }
     return lib
   }
@@ -55,6 +57,8 @@ export function createLibrary(dir) {
       products: lib.products.map((p) => ({ id: p.id, name: p.name, counts: Object.fromEntries(KINDS.map((k) => [k, p.items.filter((i) => i.kind === k).length])), bytes: p.items.reduce((a, i) => a + (i.bytes || 0), 0), zip: p.zip ? { ...p.zip, bytes: zipBytes(p.items) } : null, cover: p.items.find((i) => i.kind === 'logo' && i.bg !== 'light')?.file ?? null, coverLight: p.items.find((i) => i.kind === 'logo' && i.bg === 'light')?.file ?? null })),
     }
   }
+  /** The texts and banners of one article: { product, slug, pack, files }, or null. */
+  const article = (id, slug) => (load()?.articles ?? []).find((a) => a.product === id && a.slug === slug) ?? null
   const product = (id) => load()?.products.find((p) => p.id === id) ?? null
   /** The product as members see it: the kit's rules added; no paths of our machines and no notes of ours. */
   const view = (id) => {
@@ -143,5 +147,5 @@ export function createLibrary(dir) {
     }
     run().catch(() => res.destroy())
   }
-  return { summary, product, view, shareItems, dates: () => (load() ? dates(load()) : null), serve, zip, ready: () => !!load() }
+  return { article, summary, product, view, shareItems, dates: () => (load() ? dates(load()) : null), serve, zip, ready: () => !!load() }
 }

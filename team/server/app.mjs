@@ -24,6 +24,7 @@ import { liveFetch } from './public-fetch.mjs'
 import { CHAIN_TEMPLATES, chainsFor, isChainTemplate } from './onchain.mjs'
 import { labsLinks, labsSafes } from './registry.mjs'
 import * as lst from './listings.mjs'
+import * as articles from './articles.mjs'
 import { MAX_PROOF_BYTES, PROOF_TYPES, proofPath, scanProof, storeProof } from './proof.mjs'
 import { createStatsCache, isInternalRequest } from './stats.mjs'
 import * as vf from './verify.mjs'
@@ -61,7 +62,7 @@ const chainTaskTypes = () =>
     const p = productById(c.product)
     return { template, label: c.label, product: p?.id ?? c.product, productName: p?.name ?? c.product, proof: c.proof, chains: chainsFor(template), open: chainsFor(template).length > 0 }
   })
-const PAGE = /^\/(messages|announcements|group|learn|tasks|applications|routines|listings|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
+const PAGE = /^\/(messages|announcements|group|learn|tasks|applications|routines|listings|articles|posts|share|brand|week|pay|points|claims|seo|me|people|payouts|accounting|settings|audit|terms)?(\/[a-z0-9-]+)?\/?$/
 const NEXT_COOKIE = 'team_next'
 const REF_COOKIE = '__Host-team_ref' // whose link brought this visitor to Apply (referrals.mjs)
 const APPLY_COOKIE = '__Host-team_apply'
@@ -129,6 +130,12 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = l
   routineTick()
   const checkListings = (ids) => lst.runChecks(db, now(), { ids, award: core.award, audit: core.audit, fetchImpl, lookup })
   const readGates = () => lst.readGates(db, now(), { fetchImpl, lookup })
+  const articleSweep = () => articles.sweep(db, now(), library)
+  const articleTick = async () => {
+    await articles.readBlogs(db, now(), { fetchImpl, lookup })
+    articleSweep()
+    await articles.recheck(db, now(), library, { fetchImpl, lookup })
+  }
   // Live checks for Settings, at most once a minute: Oriden answers its discovery document, Base answers its block
   // number on the Base chain id, the email key is set. Each carries the time it was read.
   let liveCache = null
@@ -446,7 +453,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = l
       if (p.startsWith('/brand/owl/')) return file(res, OWL, p.slice('/brand/owl/'.length), 'public, max-age=86400')
       if (p.startsWith('/brand/oriden/')) return file(res, SIGNIN, p.slice('/brand/oriden/'.length), 'public, max-age=86400')
       if (p.startsWith('/fonts/')) return file(res, FONTS, p.slice('/fonts/'.length), 'public, max-age=31536000, immutable')
-      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|signin\.css|pub\.js|board\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|pay\.js|refer\.js|pay\.css|secrets\.js|tg\.js|tg\.css|tgbridge\.js|go\.js|go\.css|gowallet\.js|terms\.html|favicon\.svg)$/.test(p)) return file(res, WEB, p.slice(1), '', req)
+      if (/^\/(app\.css|app\.js|boot\.js|signin\.js|signin\.css|pub\.js|board\.js|join\.js|join\.css|apply\.js|apply\.css|kit\.js|chat\.js|chat\.css|pay\.js|refer\.js|articles\.js|pay\.css|secrets\.js|tg\.js|tg\.css|tgbridge\.js|go\.js|go\.css|gowallet\.js|terms\.html|favicon\.svg)$/.test(p)) return file(res, WEB, p.slice(1), '', req)
       if (p.startsWith('/vendor/')) return file(res, WEB, p.slice(1))
       if (/^\/learn\/[a-z0-9-]+\.webp$/.test(p)) return file(res, WEB, p.slice(1), 'public, max-age=3600')
       if (p.startsWith('/gully-shell/')) return file(res, WEB, p.slice(1), 'public, max-age=3600')
@@ -643,12 +650,18 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = l
         core.need(me, 'share')
         return file(res, KIT, p.slice(5), 'private, max-age=3600')
       }
+      const wm = /^\/writingmark\/([a-z]+)$/.exec(p)
+      if (wm) {
+        core.need(me, 'articles')
+        const m = articles.siteMarkFile(wm[1], url.searchParams.get('t'))
+        return m ? file(res, m.dir, m.file, 'private, max-age=86400') : json(res, 404, { code: 'not_found', message: 'Not found.' })
+      }
       const sm = /^\/sitemark\/([a-z0-9.-]+(?:\/[a-z0-9._-]+)*)$/i.exec(p)
       if (sm) {
         if (!one(db, 'select 1 from tasks where listing_id is not null and assignee_id = ? and closed_at is null', me.id)) core.need(me, 'listings')
         // Only sites on the list: the server never fetches a domain a person typed into this path.
         const d = sm[1].toLowerCase().split('/')[0]
-        if (!one(db, "select 1 from listings where site = ? or site like ? || '/%'", d, d)) return json(res, 404, { code: 'not_found', message: 'Not on the list.' })
+        if (!articles.SITES.some((s) => s.domain === d) && !one(db, "select 1 from listings where site = ? or site like ? || '/%'", d, d)) return json(res, 404, { code: 'not_found', message: 'Not on the list.' })
         // A mark not read yet answers at once with the Gully Labs mark (short cache) and is fetched in the background,
         // so a page of new sites never waits on slow favicons.
         const cached = one(db, 'select at from site_marks where domain = ?', d)
@@ -726,6 +739,7 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = l
         '/api/tasks': () => core.listTasks(db, t, me, { scope: q.scope }),
         '/api/assignable': () => core.assignable(db, me),
         '/api/listings': () => core.listListings(db, me, { ...q, now: t }),
+        '/api/articles': () => articles.list(db, t, me, library),
         '/api/texts': () => core.listTexts(db, me, q),
         '/api/share': () => ({ links: core.myLinks(db, me, BASE), assets: core.listAssets(db, me, q), clicks30: core.myHome(db, t, me).clicks30, library: library.shareItems(), libraryDates: library.dates() }),
         '/api/library': () => (core.need(me, 'share'), library.summary()),
@@ -754,6 +768,8 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = l
         '/api/audit': () => core.auditLog(db, me, q),
       }
       if (get[p]) return json(res, 200, await get[p]())
+      const art = /^\/api\/articles\/(\d+)$/.exec(p)
+      if (art) return json(res, 200, articles.view(db, t, me, library, art[1]))
       if (person) return json(res, 200, core.personDashboard(db, t, me, person[1]))
       if (task) return json(res, 200, { ...core.getTask(db, t, me, task[1]), guide: guideOf(db, one(db, 'select * from tasks where id = ?', Number(task[1]))) })
       return p.startsWith('/api/') ? json(res, 404, { code: 'not_found', message: 'Not found.' }) : file(res, WEB, 'index.html', 'no-store')
@@ -832,6 +848,10 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = l
       if (pl) return json(res, 200, fixed.leaveOut(db, t, me, pl[1]))
       return json(res, 404, { code: 'not_found', message: 'Not found.' })
     }
+    // Our articles on other sites: the ticks, the address of the post (read at once), a lead's own look, who is invited
+    const ar = /^\/api\/articles\/(\d+)\/(tick|link|confirm)$/.exec(p)
+    if (ar) return json(res, 200, await { tick: articles.tick, link: articles.setLink, confirm: articles.confirm }[ar[2]](db, t, me, library, ar[1], body, { fetchImpl, lookup }))
+    if (p === '/api/articles/team') return json(res, 200, articles.setTeam(db, t, me, library, body))
     const lu = /^\/api\/listings\/(\d+)\/(url|check)$/.exec(p)
     if (lu) {
       // The person who has the listing pastes its link: it is sent in as proof and read at once.
@@ -1157,11 +1177,11 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = l
     return { connected: true, queued, ...out }
   }
   server.on('close', chat.stop)
-  return { server, db, chat, chatCleanup: () => chatRules.cleanup(db, now()), xl, routineTick, connections, syncLedger, payrunTick, groupSweep, checkListings, readGates, dueChecks, alerts, seed: () => lst.seedCatalog(db, now()) }
+  return { server, db, chat, chatCleanup: () => chatRules.cleanup(db, now()), xl, routineTick, connections, syncLedger, payrunTick, groupSweep, checkListings, readGates, articleTick, articleSweep, dueChecks, alerts, seed: () => lst.seedCatalog(db, now()) }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { server, db, syncLedger, payrunTick, checkListings, readGates, dueChecks, alerts, seed, routineTick, chatCleanup } = createApp()
+  const { server, db, syncLedger, payrunTick, checkListings, readGates, articleTick, articleSweep, dueChecks, alerts, seed, routineTick, chatCleanup } = createApp()
   // The Monday pay run: built at 00:00 Pacific on Mondays, and a payment waiting on Base is followed (every minute)
   setInterval(() => payrunTick().catch((e) => console.error('[team] pay run', e.message)), 60_000).unref()
   // Routines every minute: new tasks at midnight Pacific, unfinished ones closed, the 8 AM list when it is switched on
@@ -1193,6 +1213,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // Sites that wait for a product's own public answer (listing-sites.json gates): read every 30 minutes.
   setInterval(() => readGates().catch((e) => console.error('[team] listing gates', e.message)), 1_800_000).unref()
   setTimeout(() => readGates().catch(() => {}), 20_000).unref()
+  // Our blogs every 30 minutes, the tasks they give every 5 minutes; published posts are read again every 7 days.
+  setInterval(() => articleTick().catch((e) => console.error('[team] articles', e.message)), 1_800_000).unref()
+  setTimeout(() => articleTick().catch((e) => console.error('[team] articles', e.message)), 30_000).unref()
+  setInterval(articleSweep, 300_000).unref()
   setInterval(seed, 86_400_000).unref()
   // The ledger follows Base every 10 minutes once payouts are open (a read; nothing is sent).
   setInterval(() => syncLedger().catch((e) => console.error('[team] ledger sync', e.message)), 600_000).unref()
