@@ -95,7 +95,7 @@ a.pr:hover { background: var(--raised); }
 [data-page] .gdl .gdl-card h3 { font-size: var(--f15); overflow-wrap: anywhere; }
 [data-page] .gdl .gdl-btn { border-radius: var(--r-pill); color: var(--on-accent); }
 [data-page] .gdl .gdl-ico, [data-page] .gdl .gdl-tile { border-radius: var(--r-12); }
-[data-page] .gdl a:not(.gdl-btn), [data-page] .gdl summary { color: var(--accent-ink); display: inline-flex; align-items: center; min-height: 44px; }
+[data-page] .gdl a:not(.gdl-btn), [data-page] .gdl summary { color: var(--accent-ink); display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
 [data-page] .gdl .gdl-priv { display: none; }
 [data-page] .gdl code { font-family: var(--mono); }
 .dlx { list-style: none; margin: var(--s4) 0 0; padding: 0; }
@@ -128,5 +128,11 @@ a.pr:hover { background: var(--raised); }
   .nw { grid-template-columns: 44px minmax(0, 1fr); }
   .nw .chip { grid-column: 2; justify-self: start; }
   .dlg > summary { padding: var(--s3) var(--s4); }
+}
+/* smallest phones: the count goes under the name, a long name and "11 of 12 available" do not fit side by side */
+@media (max-width: 379px) {
+  .dlg > summary { grid-template-columns: 44px minmax(0, 1fr) 20px; row-gap: 0; }
+  .dlg > summary > :first-child, .dlg > summary > .i:last-child { grid-row: 1 / 3; }
+  .dlg > summary .ink3 { grid-column: 2; grid-row: 2; text-align: left; }
   .dlb { padding: 0 var(--s4) var(--s4); }
 }
