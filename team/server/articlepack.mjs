@@ -8,6 +8,14 @@ export const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex')
 export const textSha = (texts) => sha256(JSON.stringify(texts))
 export const PICTURES = Object.freeze({ still: 'still.png', 'still-1600x840': 'still-1600x840.png', 'still-1000x420': 'still-1000x420.png', gif: 'banner.gif', mp4: 'banner.mp4' })
 
+const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** Does the text itself name this day (2026-12-26)? In the ways our articles write it. */
+export function namesDay(text, day) {
+  const [, m, d] = day.split('-').map(Number)
+  const mon = MON[m - 1]
+  return new RegExp(`\\b(${d} (${mon}|${mon.slice(0, 3)})|(${mon}|${mon.slice(0, 3)}) ${d})\\b`).test(text) || String(text).includes(day)
+}
+
 const sentences = (t) => String(t).split(/(?<=[.!?])\s+|\n+/)
 /** What a product's texts may not say for now (coordinator 2026-12-30): RouterHouse fee figures, and Elysium as open. */
 export function productHits(product, text) {
@@ -41,6 +49,9 @@ export function packProblems(pack, { sites, files }) {
     else if (!t?.title || !t.text) out.push(`${s.name}: title or text missing`)
     else {
       if (!Array.isArray(t.tags) || t.tags.length > s.maxTags) out.push(`${s.name}: more than ${s.maxTags} tags`)
+      // figures of one day go out only with their day in the same text
+      if (t.figuresOf === undefined || (t.figuresOf !== null && !/^\d{4}-\d\d-\d\d$/.test(t.figuresOf))) out.push(`${s.name}: nobody checked whether its figures are of one day`)
+      else if (t.figuresOf && !namesDay(t.text, t.figuresOf)) out.push(`${s.name}: its figures are of ${t.figuresOf} and the text does not say so`)
       const all = `${t.title}\n${t.text}\n${(t.tags ?? []).join(' ')}`
       for (const h of [...new Set([...wordHits(all), ...productHits(pack.product, all)])]) out.push(`${s.name}: ${h}`)
     }
@@ -64,7 +75,9 @@ export function toHtml(md) {
     if (!b) continue
     const h = /^(#{1,4})\s+(.+)$/.exec(b)
     const lines = b.split('\n')
-    if (h && lines.length === 1) out.push(`<h${Math.max(2, h[1].length)}>${inline(h[2])}</h${Math.max(2, h[1].length)}>`)
+    const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((x) => inline(x.trim()))
+    if (lines.length > 2 && lines.every((l) => /^\|.*\|$/.test(l.trim())) && /^[\s|:-]+$/.test(lines[1])) out.push(`<table><tr>${cells(lines[0]).map((x) => `<th>${x}</th>`).join('')}</tr>${lines.slice(2).map((l) => `<tr>${cells(l).map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`)
+    else if (h && lines.length === 1) out.push(`<h${Math.max(2, h[1].length)}>${inline(h[2])}</h${Math.max(2, h[1].length)}>`)
     else if (lines.every((l) => /^[-*]\s+/.test(l))) out.push(`<ul>${lines.map((l) => `<li>${inline(l.replace(/^[-*]\s+/, ''))}</li>`).join('')}</ul>`)
     else if (lines.every((l) => /^\d+\.\s+/.test(l))) out.push(`<ol>${lines.map((l) => `<li>${inline(l.replace(/^\d+\.\s+/, ''))}</li>`).join('')}</ol>`)
     else out.push(`<p>${lines.map(inline).join('<br>')}</p>`)
@@ -75,5 +88,5 @@ export function toHtml(md) {
 export function siteText(site, t, article) {
   const first = site.original ? '' : `First published on [${new URL(article.url).host}](${article.url}).\n\n`
   const text = first + t.text.trim()
-  return { title: t.title, text, html: site.copy === 'rich' ? toHtml(text) : null, tags: t.tags ?? [] }
+  return { title: t.title, text, html: site.copy === 'rich' ? toHtml(text) : null, tags: t.tags ?? [], figuresOf: t.figuresOf ?? null }
 }

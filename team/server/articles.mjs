@@ -14,6 +14,7 @@ import { audit, canOpen, DAY, fail, httpUrl } from './core.mjs'
 import { all, one, run, tx } from './db.mjs'
 import { noCode, noTags, tagsOf } from './html.mjs'
 import { regOf, safeFetch } from './listings.mjs'
+import { callName } from './telegram.mjs'
 import { PRODUCTS, productById } from './products.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -91,6 +92,7 @@ async function feedOf(p, opt) {
  * Reads every blog. New articles are added, changed ones updated; one that left the feed stays (feeds list only the newest).
  * Older ones come from the blog's sitemap of posts, a few each time.
  */
+const leftOut = (url) => CATALOG.leaveOut.some((x) => new URL(url).pathname.includes(x.path))
 export async function readBlogs(db, now, opt = {}) {
   for (const p of PRODUCTS.filter((x) => x.status === 'live' || x.status === 'launching')) {
     let f = null
@@ -102,7 +104,7 @@ export async function readBlogs(db, now, opt = {}) {
       else {
         const host = new URL(f.home).hostname
         for (const e of readFeed((await text(f.feed, opt, 'application/rss+xml, application/atom+xml')).body)) {
-          if (new URL(e.url, f.home).hostname !== host) continue
+          if (new URL(e.url, f.home).hostname !== host || leftOut(new URL(e.url, f.home).href)) continue
           save(db, now, p.id, { ...e, url: new URL(e.url, f.home).href })
           n++
         }
@@ -128,7 +130,7 @@ async function older(db, now, p, f, opt) {
   const posts = [...map.body.matchAll(/<loc>\s*([^<\s]+)/g)].map((m) => unent(m[1])).find((u) => /posts/.test(u) && new URL(u).hostname === new URL(f.home).hostname)
   if (!posts) return
   const urls = [...(await text(posts, opt, 'application/xml')).body.matchAll(/<loc>\s*([^<\s]+)/g)].map((m) => unent(m[1])).filter((u) => new URL(u).hostname === new URL(f.home).hostname)
-  const fresh = urls.filter((u) => !one(db, 'select 1 from articles where url = ?', u)).slice(0, 8)
+  const fresh = urls.filter((u) => !leftOut(u) && !one(db, 'select 1 from articles where url = ?', u)).slice(0, 8)
   for (const u of fresh) {
     const { body } = await text(u, opt)
     const at = Date.parse(metaOf(body, 'article:published_time'))
@@ -156,10 +158,11 @@ export function accounts(db, product) {
 /** The pack of an article: { state: 'ready' | 'none' | 'changed' | 'refused', pack, files, why }. */
 export function packOf(library, a) {
   const e = library.article(a.product, slugOf(a))
-  if (!e || plainUrl(e.pack?.url) !== plainUrl(a.url)) return { state: 'none', why: [] }
+  if (!e || plainUrl(e.pack?.url) !== plainUrl(a.url)) return { state: 'none', why: [], needs: 'both' }
   const why = packProblems(e.pack, { sites: SITES, files: e.files })
-  if (why.length) return { state: 'refused', why }
-  if (a.sha && e.pack.sourceSha256 !== a.sha) return { state: 'changed', why: ['the article changed after the texts were written'] }
+  const r = e.pack?.reviews
+  if (why.length) return { state: 'refused', why, needs: !e.files['still.png'] ? 'banner' : r?.words?.ok !== true || r?.picture?.ok !== true ? 'review' : 'fix' }
+  if (a.sha && e.pack.sourceSha256 !== a.sha) return { state: 'changed', why: ['the article changed after the texts were written'], needs: 'text' }
   return { state: 'ready', why: [], pack: e.pack, files: e.files }
 }
 const postsOf = (db, a) => all(db, 'select ap.*, m.name as by_name from article_posts ap left join members m on m.id = ap.by_id where article_id = ?', a.id)
@@ -174,13 +177,14 @@ function stateOf(db, now, library, a) {
   const done = posts.filter((x) => DONE.has(x.state) && mine.some((y) => y.site === x.site)).length
   const task = one(db, 'select t.*, m.name as assignee_name from tasks t left join members m on m.id = t.assignee_id where t.article_id = ?', a.id)
   const opens = a.published_at + WAIT
-  const state = !mine.length ? 'noaccount' : task?.status === 'approved' ? 'done' : task?.status === 'submitted' ? 'sent' : opens > now ? 'waits' : pack.state !== 'ready' ? 'notready' : task?.assignee_id ? 'taken' : 'open'
+  const state = !mine.length ? 'noaccount' : task?.status === 'approved' ? (posts.some((x) => x.state === 'wrong') ? 'repair' : 'done') : task?.status === 'submitted' ? 'sent' : opens > now ? 'waits' : pack.state !== 'ready' ? 'notready' : task?.assignee_id ? 'taken' : 'open'
   return { acc, mine, usable, posts, pack, done, task, opens, state }
 }
 const base = (a, s) => ({
   id: a.id, product: a.product, title: a.title, summary: a.summary, url: a.url, publishedAt: a.published_at, state: s.state, opensAt: s.opens, done: s.done, of: s.usable.length,
   sites: s.acc.map((x) => ({ id: x.site, has: !!x.url, state: s.posts.find((y) => y.site === x.site)?.state ?? null })),
   taskId: s.task?.id ?? null, assigneeId: s.task?.assignee_id ?? null, assignee: s.task?.assignee_name ?? null,
+  needs: s.state === 'notready' ? s.pack.needs : null,
   picture: s.pack.files ? s.pack.files['still.png'].file : null,
 })
 const publicSite = (s) => ({ id: s.id, name: s.name, domain: s.domain, original: !!s.original, team: s.team, make: s.make, help: s.help, unsure: s.unsure ?? null })
@@ -196,6 +200,15 @@ export function list(db, now, me, library) {
   }
 }
 const canWrite = (me, x, s) => me.role === 'owner' || (x.team && s.task?.assignee_id === me.id)
+/** Who did what on this article, newest first: names only, never an address. */
+function activity(db, a, task) {
+  const rows = all(db, "select ts, actor_id, action, detail from audit where (action in ('article.link', 'article.confirm') and target = ?) or (action in ('task.assign', 'task.submit', 'task.approve', 'task.reject') and target = ?) order by id desc limit 6", String(a.id), String(task?.id ?? 0))
+  const name = (id) => { const m = one(db, 'select id, name, email from members where id = ?', id); return m ? callName(m) : 'A teammate' }
+  return rows.map((r) => {
+    const d = JSON.parse(r.detail ?? '{}') ?? {}
+    return { at: r.ts, who: name(r.actor_id), what: r.action, site: d.site ?? null, ok: d.ok ?? null, to: r.action === 'task.assign' && d.to && d.to !== r.actor_id ? name(d.to) : null, off: r.action === 'task.assign' && !d.to }
+  })
+}
 export function view(db, now, me, library, id) {
   if (!canOpen(me, 'articles')) fail(403, 'forbidden', 'Your role does not open this page.')
   const a = one(db, 'select * from articles where id = ?', Number(id)) ?? fail(404, 'not_found', 'No such article.')
@@ -205,6 +218,10 @@ export function view(db, now, me, library, id) {
   const pic = (k) => (k && f[PICTURES[k]] ? { name: PICTURES[k], ...f[PICTURES[k]] } : null)
   return {
     ...base(a, s),
+    video: f['banner.mp4']?.file ?? null,
+    downloads: open || s.state === 'done' ? ['still', 'mp4', 'gif'].map(pic).filter(Boolean) : [],
+    next: s.state === 'done' || s.state === 'sent' ? null : s.usable.filter((x) => !s.posts.some((y) => y.site === x.site && y.state !== 'wrong')).map((x) => ({ site: x.site, from: s.opens }))[0] ?? null,
+    log: activity(db, a, s.task),
     packState: s.pack.state,
     packWhy: me.role === 'owner' || me.role === 'lead' ? s.pack.why : [],
     canTake: s.state === 'open' && !!s.task && (me.role === 'owner' || s.mine.some((x) => x.team)),
@@ -222,7 +239,7 @@ export function view(db, now, me, library, id) {
         steps: site.steps, open: site.open,
         ticks: all(db, 'select step from article_ticks where article_id = ? and site = ? and member_id = ? order by step', a.id, x.site, me.id).map((r) => r.step),
         copy: open && x.url && t ? siteText(site, t, a) : null,
-        pictures: open && x.url && t ? [...new Map([still, site.image.still ? null : pic('mp4'), site.image.still ? null : pic('gif')].filter(Boolean).map((q) => [q.name, q])).values()] : [],
+        pictures: open && x.url && t ? [...new Map([still, site.image.still || site.image.video === false ? null : pic('mp4'), site.image.still ? null : pic('gif')].filter(Boolean).map((q) => [q.name, q])).values()] : [],
         post: post ? { url: post.live_url, state: post.state, note: post.note, at: post.checked_at, by: post.by_name, checks: JSON.parse(post.checks ?? '{}') } : null,
       }
     }),
@@ -268,6 +285,8 @@ function rowFor(db, now, me, library, id, site, { write = true } = {}) {
   const x = s.mine.find((y) => y.site === site1.id) ?? fail(409, 'no_account', `${productById(a.product)?.name ?? a.product} has no ${site1.name} account yet.`)
   if (s.opens > now) fail(409, 'too_early', 'Our own page goes first. This opens two days after the article was published.')
   if (s.state === 'done') fail(400, 'closed', 'This article is finished.')
+  if (write && s.task?.status === 'submitted') fail(409, 'in_review', 'This article is in review. It can be changed once it is sent back.')
+  if (write && s.pack.state !== 'ready' && s.state !== 'repair') fail(409, 'not_ready', 'The text and the banner of this article have to pass their reviews first.')
   if (write && !canWrite(me, x, s)) fail(403, 'not_yours', x.team ? 'Take the task first.' : `The owner posts on ${site1.name}: the team is not invited there yet.`)
   return { a, s, site: site1, x }
 }
@@ -291,6 +310,18 @@ const leadsTo = (html) =>
     }
     return out
   })
+/** Whose post is it? true = on the account of the registry, false = on somebody else's, null = the address does not tell. */
+export function onAccount(url, site, account) {
+  const [u, a] = [new URL(url), new URL(account)]
+  const host = (x) => x.hostname.replace(/^www\./, '')
+  const seg = (x) => x.pathname.split('/').filter(Boolean)[0]?.replace(/^@/, '').toLowerCase() ?? ''
+  const sub = (x, d) => (host(x).endsWith(`.${d}`) ? host(x).slice(0, -d.length - 1) : '')
+  if (site.id === 'devto') return seg(u) === seg(a)
+  if (site.id === 'substack') return host(u) === host(a)
+  if (site.id === 'tumblr') return (sub(u, 'tumblr.com') || seg(u)) === (sub(a, 'tumblr.com') || seg(a))
+  // a publication, a team blog or an article of a Page has an address of its own: a lead looks
+  return host(u) === host(a) && seg(u) === seg(a) ? true : null
+}
 /** Reads the published post. -> { state: 'live' | 'wrong' | 'unread', checks: { title, link, original }, note } */
 export async function readPost(url, site, article, titles, opt = {}) {
   const want = plainUrl(article.url)
@@ -305,13 +336,15 @@ export async function readPost(url, site, article, titles, opt = {}) {
   if ([401, 403, 429, 999].includes(r.status) || r.status >= 500) {
     const viaFeed = site.id === 'medium' ? await mediumFeed(url, opt) : null
     const checks = viaFeed ? has(viaFeed) : {}
-    return { state: 'unread', checks, note: `${site.name} does not let us open the post (${r.status}).${viaFeed ? ' Its feed was read instead.' : ''} A lead opens it and confirms.` }
+    return { state: 'unread', checks, note: `${site.name} blocks our automatic check.${viaFeed ? ' Its feed was read instead.' : ''} A lead opens the post and confirms.` }
   }
   if (r.status !== 200) return { state: 'wrong', checks: {}, note: `The address answered ${r.status}.` }
+  const mine = article.account ? onAccount(r.url, site, article.account) : null
   const html = noCode(r.body.toString('utf8'))
   const checks = { ...has(html), ...(site.original ? { original: plainUrl(canonical(html)) === want } : {}) }
-  const bad = [checks.title ? null : 'our title is not on the page', checks.link ? null : 'there is no link to our article', checks.original === false ? 'the original address is not ours' : null].filter(Boolean)
-  return { state: bad.length ? 'wrong' : 'live', checks, note: bad.length ? `Not right yet: ${bad.join(', ')}.` : null }
+  const bad = [checks.title ? null : 'our title is not on the page', checks.link ? null : 'there is no link to our article', checks.original === false ? 'the original address is not ours' : null, mine === false ? `it is not on our account ${article.account}` : null].filter(Boolean)
+  if (!bad.length && mine === null) return { state: 'unread', checks, note: `The address does not show whose post it is. Our account is ${article.account ?? 'not in the registry'}. A lead opens the post and confirms.` }
+  return { state: bad.length ? 'wrong' : 'live', checks: { ...checks, account: mine }, note: bad.length ? `Not right yet: ${bad.join(', ')}.` : null }
 }
 /** Medium closes its pages to us and leaves its feeds open: the entry of this post, or null. */
 async function mediumFeed(url, opt) {
@@ -337,7 +370,7 @@ export async function setLink(db, now, me, library, id, { site, url }, opt = {})
   if (Number(one(db, "select count(*) n from audit where actor_id = ? and action = 'article.link' and ts > ?", me.id, now - HOUR).n) >= 40) fail(429, 'slow_down', 'That is 40 checks in an hour. Try again later.')
   audit(db, now, me.id, 'article.link', r.a.id, { site: r.site.id })
   const t = r.s.pack.pack?.texts[r.site.id]
-  const c = await readPost(u.href, r.site, r.a, [r.a.title, t?.title].filter(Boolean), opt)
+  const c = await readPost(u.href, r.site, { ...r.a, account: r.x.url }, [r.a.title, t?.title].filter(Boolean), opt)
   tx(db, () => {
     run(
       db,
@@ -366,7 +399,7 @@ export function confirm(db, now, me, library, id, { site, ok }) {
 /** Every row done: the task goes to review with its links. The owner's own work is done at once, as everywhere. */
 function finish(db, now, me, library, a) {
   const s = stateOf(db, now, library, a)
-  if (!s.task || !s.usable.length || !['open', 'rejected'].includes(s.task.status)) return
+  if (!s.task || s.pack.state !== 'ready' || !s.usable.length || !['open', 'rejected'].includes(s.task.status)) return
   const posts = s.usable.map((x) => s.posts.find((p) => p.site === x.site))
   if (!posts.every((p) => p && DONE.has(p.state))) return
   const who = s.task.assignee_id ?? me.id
@@ -380,10 +413,13 @@ function finish(db, now, me, library, a) {
 }
 /** Live posts are read again every 7 days; one that lost its link or its original address says so. */
 export async function recheck(db, now, library, opt = {}, limit = 20) {
-  for (const p of all(db, "select ap.*, a.url, a.title, a.product from article_posts ap join articles a on a.id = ap.article_id where ap.state = 'live' and ap.checked_at < ? order by ap.checked_at limit ?", now - 7 * DAY, limit)) {
+  for (const p of all(db, "select ap.*, a.url, a.title, a.product from article_posts ap join articles a on a.id = ap.article_id where ap.state in ('live', 'hand') and ap.checked_at < ? order by ap.checked_at limit ?", now - 7 * DAY, limit)) {
+    const site = SITES.find((s) => s.id === p.site)
+    if (!site) continue // the site left our list; its row stays as it is
     const pack = packOf(library, one(db, 'select * from articles where id = ?', p.article_id))
-    const c = await readPost(p.live_url, siteById(p.site), p, [p.title, pack.pack?.texts[p.site]?.title].filter(Boolean), opt)
+    const c = await readPost(p.live_url, site, { ...p, account: linkOf(p.product, site) }, [p.title, pack.pack?.texts[p.site]?.title].filter(Boolean), opt)
     if (c.state === 'unread') run(db, 'update article_posts set checked_at = ? where article_id = ? and site = ?', now - 6 * DAY, p.article_id, p.site) // tomorrow again
+    else if (p.state === 'hand' && c.state === 'live') run(db, 'update article_posts set checked_at = ? where article_id = ? and site = ?', now, p.article_id, p.site)
     else run(db, 'update article_posts set state = ?, checks = ?, note = ?, checked_at = ? where article_id = ? and site = ?', c.state, JSON.stringify(c.checks), c.note, now, p.article_id, p.site)
   }
 }

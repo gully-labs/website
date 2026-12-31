@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import * as art from '../server/articles.mjs'
-import { packProblems, productHits, sha256, siteText, textSha, toHtml } from '../server/articlepack.mjs'
+import { packProblems, namesDay, productHits, sha256, siteText, textSha, toHtml } from '../server/articlepack.mjs'
 import * as c from '../server/core.mjs'
 import { all, one, openDb, run } from '../server/db.mjs'
 import { createLibrary } from '../server/library.mjs'
@@ -19,12 +19,13 @@ const URL1 = 'https://blog.routerhouse.xyz/plans/'
 const BODY = '<p>Quotes &amp; orders</p>'
 const atom = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>RouterHouse blog</title><entry><title>Plans: free &amp; paid</title><link rel="alternate" type="text/html" href="${URL1}"/><published>2026-12-27T00:00:00Z</published><category term="Developers"/><summary>Plans.</summary><content type="html">${BODY.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</content></entry>
 <entry><title>Too new</title><link rel="alternate" href="https://blog.routerhouse.xyz/new/"/><published>2026-12-30T00:00:00Z</published><content type="html">x</content></entry>
+<entry><title>Daily routing report: 26 December 2026</title><link rel="alternate" href="https://blog.routerhouse.xyz/daily-routing-report-2026-12-26/"/><published>2026-12-26T00:00:00Z</published></entry>
 <entry><title>Elsewhere</title><link rel="alternate" href="https://evil.example/x/"/><published>2026-12-20T00:00:00Z</published></entry></feed>`
 const BLOG = { 'https://blog.routerhouse.xyz/': '<link rel="alternate" type="application/atom+xml" href="/feed.xml">', 'https://blog.routerhouse.xyz/feed.xml': atom }
 
 const png = (w, h) => { const b = Buffer.alloc(33); b.write('\x89PNG', 0, 'latin1'); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); return b }
 const STILL = png(1920, 1080)
-const texts = Object.fromEntries(['medium', 'hashnode', 'devto', 'substack', 'tumblr'].map((s) => [s, { title: 'What the plans give you', text: `Quotes need no key.\n\n- one\n- two`, tags: ['defi'] }]))
+const texts = Object.fromEntries(['medium', 'hashnode', 'devto', 'substack', 'tumblr'].map((s) => [s, { title: 'What the plans give you', text: `Quotes need no key.\n\n- one\n- two`, tags: ['defi'], figuresOf: null }]))
 const goodPack = (o = {}) => ({ v: 1, product: 'routerhouse', url: URL1, sourceSha256: sha256(BODY), kind: 'screen', sources: [{ figure: '2 a second', url: URL1, readAt: '2026-12-30T00:00:00Z' }], texts, reviews: { words: { ok: true, by: 'reader-1', textSha256: textSha(texts) }, picture: { ok: true, by: 'reader-2', pictureSha256: { 'still.png': sha256(STILL) } } }, ...o })
 const FILES = { 'still.png': { file: 'routerhouse/article/plans/still.png', ext: 'png', bytes: 33, sha256: sha256(STILL), w: 1920, h: 1080 } }
 function library(pack = goodPack()) {
@@ -109,8 +110,9 @@ test('the text of a site: link line where there is no field for the original add
 test('the check: title, link and original address; a wrong one is named; a closed site needs a lead', async () => {
   const site = art.SITES.find((s) => s.id === 'devto')
   const at = 'https://dev.to/routerhouse/plans-1'
-  const read = (html, s = site, u = at, more = {}) => art.readPost(u, s, { url: URL1 }, ['Plans: free & paid'], web({ [u]: html, ...more }))
-  assert.deepEqual((await read(SITE_POST())).checks, { title: true, link: true, original: true })
+  const ACC = { devto: 'https://dev.to/routerhouse', tumblr: 'https://www.tumblr.com/routerhouse', medium: 'https://medium.com/@routerhouse' }
+  const read = (html, s = site, u = at, more = {}) => art.readPost(u, s, { url: URL1, account: ACC[s.id] }, ['Plans: free & paid'], web({ [u]: html, ...more }))
+  assert.deepEqual((await read(SITE_POST())).checks, { title: true, link: true, original: true, account: true })
   assert.equal((await read(SITE_POST())).state, 'live')
   assert.match((await read(SITE_POST({ canonical: at }))).note, /original address is not ours/)
   assert.match((await read(SITE_POST({ link: 'https://blog.routerhouse.xyz.evil.io/plans/' }))).note, /no link to our article/)
@@ -118,7 +120,7 @@ test('the check: title, link and original address; a wrong one is named; a close
   assert.equal((await read(404)).state, 'wrong')
   const tum = art.SITES.find((s) => s.id === 'tumblr')
   const wrapped = await read(SITE_POST({ canonical: 'https://www.tumblr.com/x/1', link: `https://href.li/?z=${encodeURIComponent(URL1)}` }), tum, 'https://www.tumblr.com/routerhouse/1/plans')
-  assert.deepEqual([wrapped.state, wrapped.checks], ['live', { title: true, link: true }], 'a site without the field is not asked for it, and a wrapped link counts')
+  assert.deepEqual([wrapped.state, wrapped.checks], ['live', { title: true, link: true, account: true }], 'a site without the field is not asked for it, and a wrapped link counts')
   const med = art.SITES.find((s) => s.id === 'medium')
   const mu = 'https://medium.com/routerhouse/plans-1'
   const closed = await read(403, med, mu, { 'https://medium.com/feed/routerhouse': `<rss><item><title><![CDATA[Plans: free & paid]]></title><link>${mu}?source=rss</link><content:encoded><![CDATA[<a href="${URL1}">x</a>]]></content:encoded></item></rss>` })
@@ -147,6 +149,8 @@ test('from take to done: ticks per person, team only where invited, one address 
   let v = await art.setLink(db, T, staff, lib, a.id, { site: 'devto', url: at.devto }, web({ [at.devto]: SITE_POST({ canonical: at.devto }) }))
   assert.equal(v.rows.find((r) => r.site === 'devto').post.state, 'wrong')
   for (const [site, u] of Object.entries(at)) v = await art.setLink(db, T, staff, lib, a.id, { site, url: u }, web({ [u]: SITE_POST() }))
+  assert.equal(v.rows.find((r) => r.site === 'hashnode').post.state, 'unread', 'a blog address of its own does not show whose it is')
+  v = art.confirm(db, T, lead, lib, a.id, { site: 'hashnode', ok: true })
   assert.equal(v.done, 4)
   assert.equal(v.taskStatus, 'open', 'one site is still missing')
   const mu = 'https://medium.com/routerhouse/plans-1'
@@ -161,7 +165,7 @@ test('from take to done: ticks per person, team only where invited, one address 
   // a post that later loses its original address says so
   await art.recheck(db, T + 8 * DAY, lib, web(Object.fromEntries(Object.values(at).map((u) => [u, u === at.devto ? SITE_POST({ canonical: u }) : SITE_POST()]))))
   assert.equal(one(db, "select state from article_posts where site = 'devto'").state, 'wrong')
-  assert.equal(one(db, "select state from article_posts where site = 'hashnode'").state, 'live')
+  assert.equal(one(db, "select state from article_posts where site = 'hashnode'").state, 'hand', 'what a lead confirmed stays confirmed')
 })
 
 test('a text whose article changed later, or too early, cannot be used; ambassadors do not see the page', async () => {
@@ -211,3 +215,79 @@ test('over HTTP: every script the app imports is served, and the page answers by
     assert.equal((await fetch(`${base}/writingmark/devto`, { headers: { cookie } })).headers.get('content-type'), 'image/svg+xml')
   }
 })
+
+test('figures of one day: the text must name the day, and nobody may forget to say', () => {
+  const day = (o) => { const t = { ...texts, substack: { ...texts.substack, ...o } }; return packProblems(goodPack({ texts: t, reviews: { words: { ok: true, by: 'a', textSha256: textSha(t) }, picture: goodPack().reviews.picture } }), { sites: art.SITES, files: FILES }) }
+  assert.deepEqual(day({ figuresOf: '2026-12-26', text: 'Read on 26 December 2026: 5 venues.' }), [])
+  assert.match(day({ figuresOf: '2026-12-26' })[0], /does not say so/)
+  assert.match(day({ figuresOf: undefined })[0], /nobody checked/)
+  for (const t of ['December 26', 'Dec 26, 2026', '26 Dec', '2026-12-26']) assert.ok(namesDay(t, '2026-12-26'), t)
+  assert.ok(!namesDay('December 2, 2026 and 126 December', '2026-12-26'))
+})
+
+test('the page says what is missing, what comes next and who did what, with names only', async () => {
+  const none = await setup(null)
+  assert.equal(art.list(none.db, T0, none.owner, none.lib).articles.find((x) => x.id === none.a.id).needs, 'both')
+  const { db, lib, a, owner, staff } = await setup()
+  art.setTeam(db, T0, owner, lib, { product: 'routerhouse', site: 'medium', on: true })
+  c.assignTask(db, T0, staff, one(db, 'select id from tasks where article_id = ?', a.id).id, staff.id)
+  run(db, "update members set name = '' where id = ?", staff.id)
+  await art.setLink(db, T0 + 5, staff, lib, a.id, { site: 'medium', url: 'https://medium.com/routerhouse/x-1' }, web({ 'https://medium.com/routerhouse/x-1': 403 }))
+  const v = art.view(db, T0 + 6, owner, lib, a.id)
+  assert.deepEqual([v.needs, v.next.site], [null, 'hashnode'], 'Medium waits for a lead, so the next one is Hashnode')
+  assert.match(v.rows.find((r) => r.site === 'medium').post.note, /^Medium blocks our automatic check\./)
+  assert.deepEqual(v.log.map((r) => [r.who, r.what]), [[`Member without a name (${String(staff.id).padStart(3, '0')})`, 'article.link'], [`Member without a name (${String(staff.id).padStart(3, '0')})`, 'task.assign']])
+  assert.ok(!JSON.stringify(v.log).includes('@'))
+})
+
+/* ------------------------------------------------- found by the independent read, 2026-12-31 */
+const POSTS = { devto: 'https://dev.to/routerhouse/x-1', hashnode: 'https://hashnode.com/@routerhouse/x-1', substack: 'https://routerhouse.substack.com/p/x-1', tumblr: 'https://www.tumblr.com/routerhouse/1/x-1', medium: 'https://medium.com/@routerhouse/x-1' }
+async function sent() {
+  const w = await setup()
+  const { db, lib, a, owner, staff } = w
+  for (const s of Object.keys(POSTS)) art.setTeam(db, T0, owner, lib, { product: 'routerhouse', site: s, on: true })
+  const id = one(db, 'select id from tasks where article_id = ?', a.id).id
+  c.assignTask(db, T0, staff, id, staff.id)
+  const pages = web(Object.fromEntries(Object.values(POSTS).map((u) => [u, SITE_POST()])))
+  for (const [site, url] of Object.entries(POSTS)) await art.setLink(db, T0 + 1, staff, lib, a.id, { site, url }, pages)
+  return { ...w, id, pages }
+}
+test('a post on somebody else\'s account never counts by itself', async () => {
+  const site = (id) => art.SITES.find((s) => s.id === id)
+  const acc = { devto: 'https://dev.to/routerhouse', hashnode: 'https://hashnode.com/@routerhouse', substack: 'https://routerhouse.substack.com', tumblr: 'https://www.tumblr.com/routerhouse', medium: 'https://medium.com/@routerhouse' }
+  for (const [id, url] of Object.entries(POSTS)) assert.equal(art.onAccount(url, site(id), acc[id]), true, id)
+  for (const [id, url, want] of [['devto', 'https://dev.to/stranger/x', false], ['substack', 'https://stranger.substack.com/p/x', false], ['tumblr', 'https://stranger.tumblr.com/post/1', false], ['tumblr', 'https://routerhouse.tumblr.com/post/1', true], ['hashnode', 'https://stranger.hashnode.dev/x', null], ['medium', 'https://medium.com/someone-else/x', null]]) {
+    assert.equal(art.onAccount(url, site(id), acc[id]), want, url)
+    const r = await art.readPost(url, site(id), { url: URL1, account: acc[id] }, ['Plans: free & paid'], web({ [url]: SITE_POST() }))
+    assert.equal(r.state, want === true ? 'live' : want === false ? 'wrong' : 'unread', url)
+  }
+})
+test('in review nothing can be swapped, and a post that broke stops the approval', async () => {
+  const { db, lib, a, staff, lead, id, pages } = await sent()
+  assert.equal(one(db, 'select status from tasks where id = ?', id).status, 'submitted')
+  await assert.rejects(art.setLink(db, T0 + 2, staff, lib, a.id, { site: 'devto', url: 'https://dev.to/routerhouse/other' }, pages), { code: 'in_review' })
+  assert.throws(() => art.tick(db, T0 + 2, staff, lib, a.id, { site: 'devto', step: 0, on: true }), { code: 'in_review' })
+  run(db, "update article_posts set state = 'wrong' where article_id = ? and site = 'devto'", a.id)
+  assert.throws(() => c.decideTask(db, T0 + 3, lead, id, { approve: true }), { code: 'not_verified' })
+})
+test('sent back: the address can be checked again and the task goes to review again', async () => {
+  const { db, lib, a, staff, lead, id, pages } = await sent()
+  c.decideTask(db, T0 + 3, lead, id, { approve: false, reason: 'Wrong cover on DEV.' })
+  await art.setLink(db, T0 + 4, staff, lib, a.id, { site: 'devto', url: POSTS.devto }, pages)
+  assert.equal(one(db, 'select status from tasks where id = ?', id).status, 'submitted')
+})
+test('a post that breaks after the approval shows as a repair and can be repaired; one by hand is read again too', async () => {
+  const { db, lib, a, staff, lead, id, pages } = await sent()
+  run(db, "update article_posts set state = 'hand' where site = 'medium'")
+  c.decideTask(db, T0 + 3, lead, id, { approve: true })
+  assert.equal(art.view(db, T0 + 4, staff, lib, a.id).state, 'done')
+  await art.recheck(db, T0 + 8 * DAY, lib, web({ ...Object.fromEntries(Object.values(POSTS).map((u) => [u, SITE_POST()])), [POSTS.medium]: 404 }))
+  assert.equal(art.view(db, T0 + 8 * DAY, staff, lib, a.id).state, 'repair')
+  await art.setLink(db, T0 + 8 * DAY, staff, lib, a.id, { site: 'medium', url: POSTS.medium }, pages)
+  assert.equal(art.view(db, T0 + 8 * DAY, staff, lib, a.id).state, 'done')
+})
+test('no text without its reviews: ticks and addresses are refused when the pack is gone', async () => {
+  const { db, a, owner } = await setup()
+  assert.throws(() => art.tick(db, T0, owner, library(null), a.id, { site: 'devto', step: 0, on: true }), { code: 'not_ready' })
+})
+test('a table in a text is copied as a table', () => assert.match(toHtml('| A | B |\n| --- | --- |\n| 1 | <b> |'), /<tr><th>A<\/th><th>B<\/th><\/tr><tr><td>1<\/td><td>&lt;b&gt;<\/td><\/tr>/))

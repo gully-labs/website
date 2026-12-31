@@ -1,17 +1,19 @@
 {
   "read": "2026-12-30",
   "note": "How each writing site takes an article of ours again. Every step was read on the site's own help pages on the date above; where no official page says it, 'unsure' says so.",
+  "leaveOut": [{ "path": "/daily-routing-report-", "why": "a report of one day, not for other sites" }],
   "sites": [
     {
       "id": "medium", "name": "Medium", "domain": "medium.com", "link": "medium", "hosts": ["medium.com"], "original": "import", "maxTags": 5, "copy": "rich",
       "open": "https://medium.com/p/import",
-      "image": { "file": "still" },
+      "image": { "file": "still", "video": false },
       "steps": [
         { "text": "Copy the address of our article.", "do": "url" },
         { "text": "Open Medium's import page on a computer, paste the address and press Import. Medium keeps our address as the original one.", "do": "open" },
         { "text": "Open the imported draft and compare it with our article. The words stay as they are.", "do": "" },
         { "text": "Put the banner at the top.", "do": "banner" },
-        { "text": "Choose our publication, add the tags and publish.", "do": "tags" },
+        { "text": "Copy the tags and add them.", "do": "tags" },
+        { "text": "Choose our publication and publish.", "do": "" },
         { "text": "Paste the address of the published story below." }
       ],
       "team": { "how": "a publication with invited writers", "steps": ["Make a publication for the product on Medium.", "In the publication, press Add a writer and type the person's Medium name."] },

@@ -489,6 +489,11 @@ export function decideTask(db, now, actor, id, { approve, reason }) {
   if (t.assignee_id === actor.id && !isOwner(actor)) fail(403, 'own_task', 'Someone else has to review your own task.')
   // An on-chain task is approved only after the chain check proved it: nobody approves it on trust, the owner included.
   if (approve && isChainTemplate(t.template) && t.verify_state !== 'verified') fail(409, 'not_verified', 'The chain check has not proved this transaction, so it cannot be approved. Send it back or wait for the check.')
+  // Articles on other sites: every post has to be right at this moment, not only when the task was sent.
+  if (approve && t.article_id) {
+    const posts = all(db, 'select state from article_posts where article_id = ?', t.article_id)
+    if (!posts.length || posts.some((p) => p.state !== 'live' && p.state !== 'hand')) fail(409, 'not_verified', 'A post of this article is not right any more. Send the task back with what has to be repaired.')
+  }
   if (approve && t.verify_state === 'holding') fail(409, 'holding', `This X post is read again on ${new Date(t.recheck_at).toISOString().slice(0, 10)}. Points are paid then if it is still up.`)
   return tx(db, () => {
     if (approve) {

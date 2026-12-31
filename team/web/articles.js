@@ -11,7 +11,7 @@ export function setup(o) {
 const nOf = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const STATE = {
   open: ['Open to take', 'acc', 'play'], taken: ['Being posted', '', 'user'], sent: ['In review', 'warn', 'clock'], done: ['Done', 'good', 'check'],
-  waits: ['Our page first', '', 'clock'], notready: ['Not ready yet', '', 'image'], noaccount: ['No accounts yet', 'warn', 'user'],
+  repair: ['Needs a repair', 'bad', 'circle-alert'], waits: ['Our page first', '', 'clock'], notready: ['Not ready yet', '', 'image'], noaccount: ['No accounts yet', 'warn', 'user'],
 }
 const ROW = { live: ['Checked', 'good', 'check'], hand: ['Confirmed by hand', 'good', 'eye'], wrong: ['Not right yet', 'bad', 'circle-alert'], unread: ['Lead checks', 'warn', 'eye'] }
 const chip = ([l, k, i]) => `<span class="chip ${k}">${ic(i)}${l}</span>`
@@ -20,18 +20,22 @@ const file = (f) => `/files/library/${f.split('/').map(encodeURIComponent).join(
 const mark = (s) => (['dark', 'light'].map((t) => `<img class="smark wm wm-${t} wm-${s.id}" src="/writingmark/${s.id}?t=${t}" alt="" width="28" height="28" loading="lazy">`).join(''))
 // a blog that gives only the day (midnight UTC) means that day everywhere
 const day = (t) => (t % 86_400_000 === 0 ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(t) : x.fmtDay(t))
+// what an article that is not ready still waits for
+const NEEDS = { both: 'Needs text and banner', banner: 'Needs a banner', review: 'Needs a review', text: 'Needs new text', fix: 'Needs a correction' }
+const stateChip = (a) => chip(a.needs ? [NEEDS[a.needs], '', 'image'] : STATE[a.state])
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const good = (s) => s === 'live' || s === 'hand'
 
 let cur = null // the article page as the server last answered it
 const openRows = new Set()
 
 /* ------------------------------------------------------------------ the list */
-const TABS = { open: ['To do', 'circle-check', (a) => ['open', 'taken', 'sent'].includes(a.state)], next: ['Later', 'clock', (a) => a.state === 'waits' || a.state === 'notready'], done: ['Done', 'check', (a) => a.state === 'done'], all: ['All', 'layers', () => true], accounts: ['Accounts', 'users', () => false] }
+const TABS = { open: ['To do', 'circle-check', (a) => ['open', 'taken', 'sent', 'repair'].includes(a.state)], next: ['Later', 'clock', (a) => a.state === 'waits' || a.state === 'notready'], done: ['Done', 'check', (a) => a.state === 'done'], all: ['All', 'layers', () => true], accounts: ['Accounts', 'users', () => false] }
 /** One small mark a site: filled when the post is up, ringed when there is an account, crossed out when there is none. */
 const marks = (a, sites) => `<span class="ar-marks" role="img" aria-label="${esc(a.sites.map((s) => `${sites.find((y) => y.id === s.id).name}: ${good(s.state) ? 'posted' : s.has ? 'not posted' : 'no account'}`).join(', '))}">${a.sites.map((s) => `<span class="ar-m ${good(s.state) ? 'on' : s.has ? '' : 'none'}">${mark(sites.find((y) => y.id === s.id))}</span>`).join('')}</span>`
 const rowOf = (a, d) => `<a class="ar-row" href="/articles/${a.id}" data-link>${a.picture ? `<img class="ar-thumb" src="${file(a.picture)}" alt="" width="96" height="54" loading="lazy">` : `<span class="ar-thumb none">${x.pmark(a.product)}</span>`}
   <span class="ar-t"><b>${esc(a.title)}</b><small>${esc(x.product(a.product).name)}, ${day(a.publishedAt)}${a.assignee ? `, ${esc(a.assignee)}` : ''}</small></span>
-  ${marks(a, d.sites)}<span class="ar-s">${chip(a.state === 'waits' ? [`Opens ${x.fmtDay(a.opensAt)}`, '', 'clock'] : STATE[a.state])}</span></a>`
+  ${marks(a, d.sites)}<span class="ar-s">${a.state === 'waits' ? chip([`Opens ${x.fmtDay(a.opensAt)}`, '', 'clock']) : stateChip(a)}</span></a>`
 
 function accountsTab(d) {
   // one site at a time: only the first account that is missing shows its steps
@@ -77,33 +81,46 @@ export async function page(id) {
 
 /* --------------------------------------------------------------- one article */
 const WHAT = { title: ['Copy title', 'copy'], text: ['Copy text', 'copy'], tags: ['Copy tags', 'copy'], url: ['Copy our address', 'link'], open: ['Open the site', 'external-link'], banner: ['Download banner', 'download'] }
-function stepButtons(r, s, step) {
+const dlBtn = (p, tick = '') => `<a class="btn sm" href="${file(p.file)}?dl=1" download ${tick}>${ic('download')}${p.name.endsWith('mp4') ? 'Video (MP4)' : p.name.endsWith('gif') ? 'Moving GIF' : p.w ? `Still ${p.w} x ${p.h}` : 'Still'}</a>`
+function nextBox(a) {
+  if (!a.next) return ''
+  const s = sitesNow.find((y) => y.id === a.next.site)
+  const open = a.next.from <= Date.now()
+  return `<div class="ar-next"><h2>${ic('arrow-right')}Next</h2><div class="ar-line">${mark(s)}<span><b>${esc(s.name)}</b><small>${open ? (a.state === 'notready' ? `${NEEDS[a.needs]} first` : 'May be posted now') : `From ${x.fmtTime(a.next.from)}`}</small></span></div></div>`
+}
+const DID = { 'task.assign': (r) => (r.off ? 'gave the task back' : r.to ? `gave the task to ${r.to}` : 'took the task'), 'task.submit': () => 'finished every site', 'task.approve': () => 'approved it', 'task.reject': () => 'sent it back', 'article.link': (r, s) => `sent the ${s} address`, 'article.confirm': (r, s) => (r.ok ? `confirmed ${s}` : `said ${s} is not right`) }
+const logBox = (a) => (a.log.length ? `<div class="ar-next"><h2>${ic('activity')}Who did what</h2><ul class="ar-log">${a.log.map((r) => `<li><span><b>${esc(r.who)}</b> ${esc(DID[r.what](r, sitesNow.find((y) => y.id === r.site)?.name))}</span><small>${x.ago(r.at)}</small></li>`).join('')}</ul></div>` : '')
+// a step ticks itself when all it asks for is a press of its buttons; pasting, opening and publishing are ticked by hand
+const AUTO = new Set(['url', 'tags', 'banner'])
+const autoStep = (r, i) => { const k = (r.steps[i].do ?? '').split(',').filter(Boolean); return k.length > 0 && k.every((y) => AUTO.has(y)) }
+function stepButtons(r, s, step, i) {
+  const at = r.mayWrite && autoStep(r, i) ? (k) => `data-ar-press="${r.site}:${i}:${k}"` : () => ''
   return (step.do ?? '').split(',').filter(Boolean).map((k) => {
     const [label, icon] = WHAT[k]
     if (k === 'open') return `<a class="btn sm" href="${esc(r.open)}" target="_blank" rel="noopener noreferrer">${ic(icon)}Open ${esc(s.name)}</a>`
-    if (k === 'url') return `<button class="btn sm" data-ar-copy="${r.site}:url">${ic(icon)}${label}</button>`
+    if (k === 'url') return `<button class="btn sm" data-ar-copy="${r.site}:url" ${at('url')}>${ic(icon)}${label}</button>`
     if (!r.copy) return ''
-    if (k === 'banner') return r.pictures.map((p) => `<a class="btn sm" href="${file(p.file)}?dl=1" download>${ic(icon)}${p.name.endsWith('mp4') ? 'Video' : p.name.endsWith('gif') ? 'Moving GIF' : 'Still'}${p.w ? ` ${p.w} x ${p.h}` : ''}</a>`).join('')
+    if (k === 'banner') return r.pictures.map((p) => dlBtn(p, at('banner'))).join('')
     if (k === 'tags' && !r.copy.tags.length) return ''
-    return `<button class="btn sm" data-ar-copy="${r.site}:${k}">${ic(icon)}${label}</button>`
+    return `<button class="btn sm" data-ar-copy="${r.site}:${k}" ${at(k)}>${ic(icon)}${label}</button>`
   }).join('')
 }
-const CHECK = { title: 'Title', link: 'Link to our article', original: 'Original address' }
+const CHECK = { title: 'Title', link: 'Link to our article', original: 'Original address', account: 'Our account' }
 function postBox(r, s, a) {
   const p = r.post
-  const checks = p ? Object.entries(CHECK).filter(([k]) => k !== 'original' || s.original).map(([k, l]) => `<span class="chip ${p.checks[k] === true || p.state === 'hand' ? 'good' : p.checks[k] === false ? 'bad' : ''}">${ic(p.checks[k] === true || p.state === 'hand' ? 'check' : p.checks[k] === false ? 'x' : 'circle-help')}${l}</span>`).join('') : ''
+  const checks = p ? Object.entries(CHECK).filter(([k]) => (k !== 'original' || s.original) && (k !== 'account' || p.checks.account != null || p.state === 'unread')).map(([k, l]) => `<span class="chip ${p.checks[k] === true || p.state === 'hand' ? 'good' : p.checks[k] === false ? 'bad' : ''}">${ic(p.checks[k] === true || p.state === 'hand' ? 'check' : p.checks[k] === false ? 'x' : 'circle-help')}${l}</span>`).join('') : ''
   const seen = p ? `<div class="stack ar-post" role="status"><div class="copy"><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.url)}</a></div><div class="row">${checks}</div>${p.note ? `<p class="note ${good(p.state) ? 'good' : p.state === 'wrong' ? 'bad' : 'warn'}">${ic(good(p.state) ? 'check' : 'circle-alert')}<span>${esc(p.note)}</span></p>` : ''}<p class="hint">Read ${x.ago(p.at)}${p.by ? `, posted by ${esc(p.by)}` : ''}.</p>${p.state === 'unread' && a.canConfirm ? `<div class="row"><button class="btn sm" data-ar-yes="${r.site}">${ic('check')}I opened it, all is right</button><button class="btn sm danger" data-ar-no="${r.site}">${ic('x')}It is not right</button></div>` : ''}</div>` : ''
-  const form = r.mayWrite && !(p && good(p.state)) ? `<form class="ar-form" data-ar-form="${r.site}"><label class="f">Address of the post on ${esc(s.name)}<input name="url" type="url" inputmode="url" placeholder="https://" required value="${esc(p?.url ?? '')}"></label><button class="btn pri">${ic('search')}Check</button></form>` : ''
+  const form = r.mayWrite && (!(p && good(p.state)) || a.taskStatus === 'rejected') ? `<form class="ar-form" data-ar-form="${r.site}"><label class="f">Address of the post on ${esc(s.name)}<input name="url" type="url" inputmode="url" placeholder="https://" required value="${esc(p?.url ?? '')}"></label><button class="btn pri">${ic('search')}Check</button></form>` : ''
   return seen + form
 }
 function siteRow(r, a, sites) {
   const s = sites.find((y) => y.id === r.site)
   const n = r.steps.length
   const done = r.post && good(r.post.state)
-  const right = !r.account ? '<span class="chip">Account not made yet</span>' : r.post ? chip(ROW[r.post.state]) : !r.team ? `<span class="chip">${ic('lock')}Owner posts here</span>` : `<span class="chip" data-ar-count="${r.site}">${r.ticks.length} of ${n}</span>`
+  const right = !r.account ? '<span class="chip">No account yet</span>' : r.post ? chip(ROW[r.post.state]) : !r.team ? `<span class="chip">${ic('lock')}Owner posts here</span>` : `<span class="chip" data-ar-count="${r.site}">${r.ticks.length} of ${n}</span>`
   if (!r.account) return `<div class="ar-site off">${mark(s)}<b>${esc(s.name)}</b><span class="sp">${right}</span>${state.me.role === 'owner' ? `<a class="btn sm" href="/articles?show=accounts" data-link>${ic('users')}Set up</a>` : ''}</div>`
-  const steps = `<ol class="ticks">${r.steps.map((t, i) => `<li><label class="tickbox"><input type="checkbox" data-ar-step="${r.site}:${i}" ${r.ticks.includes(i) ? 'checked' : ''} ${r.mayWrite ? '' : 'disabled'}><span>${esc(t.text)}</span></label>${a.state === 'waits' || a.state === 'notready' ? '' : `<div class="row ar-do">${stepButtons(r, s, t)}</div>`}</li>`).join('')}</ol>`
-  return `<details class="ar-site" data-ar-site="${r.site}" ${openRows.has(r.site) ? 'open' : ''}><summary>${mark(s)}<b>${esc(s.name)}</b><span class="sp">${right}</span><span class="ar-chev">${ic('chevron-down')}</span></summary><div class="stack">${done ? '' : steps}${postBox(r, s, a)}
+  const steps = `<ol class="ticks">${r.steps.map((t, i) => `<li><label class="tickbox"><input type="checkbox" data-ar-step="${r.site}:${i}" ${r.ticks.includes(i) ? 'checked' : ''} ${r.mayWrite ? '' : 'disabled'}><span>${esc(t.text)}</span></label>${a.state === 'waits' || a.state === 'notready' ? '' : `<div class="row ar-do">${stepButtons(r, s, t, i)}</div>`}</li>`).join('')}</ol>`
+  return `<details class="ar-site" data-ar-site="${r.site}" ${openRows.has(r.site) ? 'open' : ''}><summary>${mark(s)}<b>${esc(s.name)}</b><span class="sp">${right}</span><span class="ar-chev">${ic('chevron-down')}</span></summary><div class="stack">${!done && r.copy?.figuresOf ? `<p class="note">${ic('calendar')}<span>The figures are of ${new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric' }).format(Date.parse(r.copy.figuresOf))}, and the text says so. Leave that line in.</span></p>` : ''}${done && a.taskStatus !== 'rejected' ? '' : steps}${postBox(r, s, a)}
     <p class="hint ar-help">${ic('info')}<span>${s.unsure ? `${esc(s.unsure)} ` : ''}Official help: ${s.help.map((h) => `<a href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">${esc(h.label)}</a>`).join(', ')}.</span></p></div></details>`
 }
 let sitesNow = []
@@ -117,16 +134,17 @@ async function one(id) {
   cur = a
   sitesNow = l.sites
   const why = a.state === 'waits' ? `<p class="note">${ic('clock')}<span><b>Our own page goes first.</b> This opens on ${x.fmtTime(a.opensAt)}.</span></p>`
-    : a.state === 'notready' ? `<div class="note">${ic('image')}<div><b>Not ready yet.</b> ${a.packWhy.length ? `<ul>${a.packWhy.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : 'They are written and reviewed first.'}</div></div>`
+    : a.state === 'notready' ? `<div class="note">${ic('image')}<div><b>${NEEDS[a.needs]}.</b> ${a.packWhy.length ? `<ul>${a.packWhy.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : 'Both are made and reviewed before this opens.'}</div></div>`
     : a.state === 'noaccount' ? `<p class="note warn">${ic('user')}<span>${esc(x.product(a.product).name)} has no account on these sites yet.</span></p>`
+    : a.state === 'repair' ? `<p class="note warn">${ic('circle-alert')}<span><b>A post changed after it was approved.</b> Repair it, then press Check again.</span></p>`
     : a.taskStatus === 'rejected' ? `<div class="note warn">${ic('circle-alert')}<div><b>Sent back.</b> ${esc(a.rejectReason)} Correct the post, then press Check again.</div></div>` : ''
   const main = a.canTake && !(state.me.role === 'owner' && a.ownerOnly) ? `<button class="btn pri" data-ar-take="${a.taskId}">${ic('plus')}Take this task</button>` : ''
   const review = a.state === 'sent' && a.canConfirm ? `<button class="btn pri" data-task="${a.taskId}">${ic('eye')}Review</button>` : ''
   return `${x.head(esc(a.title), '', main || review)}
-  <div class="grid ar-one"><section class="card ar-info">${a.picture ? `<img class="ar-pic" src="${file(a.picture)}" alt="Banner of this article" width="1920" height="1080">` : `<span class="ar-pic none">${x.pmark(a.product)}</span>`}
-    <div class="row">${chip(STATE[a.state])}<span class="chip">${ic('calendar')}${day(a.publishedAt)}</span>${a.assignee ? `<span class="chip">${ic('user')}${esc(a.assignee)}</span>` : ''}</div>
+  <div class="grid ar-one"><section class="card ar-info">${a.video && !still() ? `<video class="ar-pic" src="${file(a.video)}" poster="${file(a.picture)}" autoplay muted loop playsinline aria-label="Banner of this article"></video>` : a.picture ? `<img class="ar-pic" src="${file(a.picture)}" alt="Banner of this article" width="1920" height="1080">` : `<span class="ar-pic none">${x.pmark(a.product)}</span>`}
+    <div class="row">${stateChip(a)}<span class="chip">${ic('calendar')}${day(a.publishedAt)}</span>${a.assignee ? `<span class="chip">${ic('user')}${esc(a.assignee)}</span>` : ''}</div>
     ${a.of ? `<div class="ar-prog" role="img" aria-label="${a.done} of ${a.of} sites done"><span class="mono">${a.done} of ${nOf(a.of, 'site', 'sites')}</span><span class="meter"><i style="width:${(a.done / a.of) * 100}%"></i></span></div>` : ''}
-    <div class="copy"><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.url)}</a></div></section>
+    <div class="copy"><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.url)}</a></div>${a.downloads.length ? `<div class="row ar-dl">${a.downloads.map((p) => dlBtn(p)).join('')}</div>` : ''}${nextBox(a)}${logBox(a)}</section>
   <section class="card ar-sites" aria-label="Sites">${why}${a.rows.filter((r) => r.account).map((r) => siteRow(r, a, sitesNow)).join('')}${a.rows.filter((r) => !r.account).map((r) => siteRow(r, a, sitesNow)).join('')}</section></div>`
 }
 document.addEventListener('toggle', (e) => {
@@ -142,14 +160,32 @@ async function copy(site, k) {
     if (k === 'text' && c.html && window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([c.html], { type: 'text/html' }), 'text/plain': new Blob([c.text], { type: 'text/plain' }) })])
     else await navigator.clipboard.writeText(plain)
     x.toast('Copied', { kind: 'good', ms: 1800 })
+    return true
   } catch {
     x.dialog('Copy it by hand', `<label class="f">Select the text and copy it<textarea rows="10" readonly>${esc(plain)}</textarea></label>`, '')
   }
 }
+const pressed = new Set()
+/** Remembers the press; the step is ticked once each of its buttons was used. */
+function press(v) {
+  const [site, i, k] = v.split(':')
+  pressed.add(`${cur.id}:${v}`)
+  const r = cur.rows.find((y) => y.site === site)
+  if (r.steps[i].do.split(',').every((y) => pressed.has(`${cur.id}:${site}:${i}:${y}`) || (y === 'tags' && !r.copy?.tags.length))) {
+    const box = $(`[data-ar-step="${site}:${i}"]`)
+    if (box && !box.checked) box.click()
+  }
+  return k
+}
 async function onClick(e) {
+  const pr = e.target.closest('[data-ar-press]')
+  if (pr && !pr.dataset.arCopy) press(pr.dataset.arPress)
   const t = e.target.closest('[data-ar-copy], [data-ar-take], [data-ar-yes], [data-ar-no]')
   if (!t) return
-  if (t.dataset.arCopy) return copy(...t.dataset.arCopy.split(':'))
+  if (t.dataset.arCopy) {
+    if ((await copy(...t.dataset.arCopy.split(':'))) && t.dataset.arPress) press(t.dataset.arPress)
+    return
+  }
   t.disabled = true
   if (t.dataset.arTake) await act(() => api(`/api/tasks/${t.dataset.arTake}/assign`, { assigneeId: state.me.id }), 'It is yours', () => ((cur = null), x.render()))
   else await act(() => api(`/api/articles/${cur.id}/confirm`, { site: t.dataset.arYes ?? t.dataset.arNo, ok: !!t.dataset.arYes }), t.dataset.arYes ? 'Confirmed' : 'Marked as not right', () => x.render())

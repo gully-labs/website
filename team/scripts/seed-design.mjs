@@ -262,7 +262,7 @@ function seedChat(db, now, { owner, lead, staff, staff2, seo, amb, amb2 }) {
   const post = (site, url, state, checks, note) => run(db, 'insert into article_posts (article_id, site, live_url, url_key, state, checks, note, checked_at, by_id, at) values (1,?,?,?,?,?,?,?,?,?)', site, url, url, state, JSON.stringify(checks), note, now, staff.id, now)
   post('devto', 'https://dev.to/routerhouse/example-post', 'live', { title: true, link: true, original: true }, null)
   post('hashnode', 'https://routerhouse.hashnode.dev/example-post', 'wrong', { title: true, link: true, original: false }, 'Not right yet: the original address is not ours.')
-  post('medium', 'https://medium.com/routerhouse/example-post', 'unread', { title: true, link: true }, 'Medium does not let us open the post (403). Its feed was read instead. A lead opens it and confirms.')
+  post('medium', 'https://medium.com/routerhouse/example-post', 'unread', { title: true, link: true }, 'Medium blocks our automatic check. Its feed was read instead. A lead opens the post and confirms.')
 }
 
 // run as a script only (seed-journeys.mjs imports seed() without running it)
