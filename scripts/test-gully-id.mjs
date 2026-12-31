@@ -89,6 +89,7 @@ const PROFILES = {
   good: { sub: 'u-1', client: 'gully-labs', gullyName: 'tester.gully', wallet: { chainId: 485590, address: WALLET.toUpperCase().replace('0X', '0x'), kind: 'kernel-v3.3' } },
   other: { sub: 'u-2', client: 'gully-app', wallet: { chainId: 485590, address: WALLET, kind: 'kernel-v3.3' } },
   nowallet: { sub: 'u-3', client: 'gully-labs', wallet: null },
+  testwallet: { sub: 'u-4', client: 'gully-labs', wallet: { chainId: 8453, address: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266', kind: 'eoa' } },
 }
 const mock = http.createServer((req, res) => {
   const tok = String(req.headers.authorization ?? '').replace(/^Bearer /, '')
@@ -133,6 +134,8 @@ const other = await signIn('other')
 check('a token made for another Gully app is refused (401)', other.status === 401 && other.data?.code === 'gully-wrong-client', `${other.status}`)
 const none = await signIn('nowallet')
 check('an Oriden account without a wallet gets a clear 409', none.status === 409 && /wallet/.test(none.data?.error ?? ''), `${none.status}`)
+const pub = await signIn('testwallet')
+check('an Oriden account whose main wallet is a public test wallet is refused (403)', pub.status === 403 && pub.data?.code === 'gully-test-wallet', `${pub.status}`)
 const xsite = await c.call('/api/developer/gully', { method: 'POST', body: { accessToken: 'good' } })
 check('without X-Requested-With (cross-site) it is refused (403)', xsite.status === 403, `${xsite.status}`)
 const foreign = await signIn('good', { headers: { origin: 'https://evil.example' } })

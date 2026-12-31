@@ -15,7 +15,7 @@
 import { tempDir } from './_temp-dir.mjs'
 import { createSiweMessage } from 'viem/siwe'
 import { concat, encodeAbiParameters, encodeDeployData, encodeFunctionData, erc6492SignatureValidatorByteCode, hashMessage, parseAbi, toHex } from 'viem'
-import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
+import { generatePrivateKey, mnemonicToAccount, privateKeyToAccount } from 'viem/accounts'
 import { contractCheckCall, hashPersonalMessage, parseSiwe, recoverAddress } from '../server/siwe.mjs'
 import { hostRequest, hostSignIn, makeClient } from './test-helpers.mjs'
 
@@ -91,6 +91,18 @@ const { call, post } = client
 const account = privateKeyToAccount(generatePrivateKey())
 const stranger = privateKeyToAccount(generatePrivateKey())
 const message = (overrides = {}) => client.siweMessage(account, overrides)
+
+{
+  // the wallets of the public development phrase: anybody has these keys
+  let refused = 0
+  for (const addressIndex of [0, 7, 19]) {
+    const open = mnemonicToAccount('test test test test test test test test test test test junk', { addressIndex })
+    const m = await client.siweMessage(open)
+    const r = await post('/api/developer/siwe', { message: m, signature: await open.signMessage({ message: m }) })
+    if (r.status === 401 && /public test wallet/.test(r.data?.error ?? '')) refused++
+  }
+  check('a public test wallet can not sign in, though its signature is right', refused === 3, `${refused} of 3`)
+}
 
 {
   const n = await call('/api/developer/nonce')

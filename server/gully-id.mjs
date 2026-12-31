@@ -11,6 +11,8 @@
 //   GULLY_ID_SIGNIN     on (default) / off: off hides the button (GET /api/developer/session says so) and the route
 //                       answers 404, without a rebuild
 
+import { isPublicTestWallet } from './test-wallets.mjs'
+
 export const GULLY_ID_DEFAULT_URL = 'https://gullyid.xyz'
 
 export function gullyIdConfig(env = process.env) {
@@ -53,5 +55,6 @@ export async function gullyIdWallet(accessToken, { config = gullyIdConfig(), fet
   if (!/^0x[0-9a-f]{40}$/.test(address)) {
     return fail(409, 'gully-no-wallet', 'Your Oriden account has no wallet yet. Open gullyid.xyz, add a passkey wallet, then sign in again.')
   }
+  if (isPublicTestWallet(address)) return fail(403, 'gully-test-wallet', 'The main wallet of this Oriden account is a public test wallet: anyone can use its key. Sign in with another account.')
   return { ok: true, sub: p.sub, address, name: typeof p.gullyName === 'string' ? p.gullyName : null }
 }

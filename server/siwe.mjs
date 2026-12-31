@@ -11,6 +11,7 @@
 
 import crypto from 'node:crypto'
 import { erc6492SignatureValidatorByteCode, keccak_256, secp256k1 } from './vendor/noble.mjs'
+import { isPublicTestWallet } from './test-wallets.mjs'
 
 const NONCE_TTL_MS = 10 * 60_000
 const MAX_NONCES = 20_000
@@ -181,6 +182,8 @@ export async function verifySiwe({ message, signature, host, secureOrigin }) {
   if (!consumeNonce(msg.nonce)) return { ok: false, error: 'This sign-in request has expired or was already used. Sign again.' }
 
   const address = msg.address.toLowerCase()
+  // The key of these wallets is public, so a signature says nothing about who signs.
+  if (isPublicTestWallet(address) && !(!secureOrigin && process.env.ALLOW_TEST_WALLETS === '1')) return { ok: false, error: 'This is a public test wallet: anyone can use its key. Sign in with your own wallet.' }
   const digest = hashPersonalMessage(message)
   const recovered = recoverAddress(digest, signature)
   if (recovered === address) return { ok: true, address, chainId: msg.chainId }
