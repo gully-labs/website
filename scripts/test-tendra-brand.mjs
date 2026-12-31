@@ -60,7 +60,7 @@ test('off: the registry, the names and the sentences are exactly today\'s', asyn
   assert.equal(B.payTextFor(false, s), s)
   // The pages that read the name.
   const N = await import('../src/content/nav.ts')
-  assert.ok(N.FOOTER_COLUMNS.find((c) => c.id === 'products').links.some((l) => l.label === 'Gully Pay' && l.to === '/products/pay'))
+  assert.ok(N.FOOTER_COLUMNS.find((c) => c.id === 'products').links.some((l) => l.label === 'Gully Pay' && l.href === 'https://tendrahq.xyz'))
   const C = await import('../src/terminal/catalog.ts')
   const cp = C.PRODUCTS.find((p) => p.slug === 'pay')
   assert.equal(cp.name, 'Gully Pay')
@@ -108,17 +108,13 @@ test('on: the server content names Tendra on the payment product only; links, le
   assert.equal(CONTENT.brands.pay.name, 'Gully Pay', 'the input is not changed')
   assert.equal(c.brands.pay.name, 'Tendra')
   assert.equal(c.brands.pay.icon.src, '/brand/tendra/icon/app-icon.svg')
-  assert.equal(c.product.pay.name, 'Tendra')
-  assert.ok(!JSON.stringify(c.product.pay).includes('Gully Pay'))
-  for (const k of ['url', 'urlLabel', 'docs']) assert.equal(c.product.pay[k], CONTENT.product.pay[k], `${k} unchanged`)
-  assert.equal(c.product.pay.url, 'https://tendrahq.xyz')
-  assert.equal(c.meta['/products/pay'][0], 'Tendra · Gully Labs')
+  assert.equal(c.product.pay, undefined, 'the payment product has no page here: its own site is tendrahq.xyz')
   assert.deepEqual(c.meta['/legal/merchant-terms'], CONTENT.meta['/legal/merchant-terms'], 'legal pages are a counsel item')
-  assert.deepEqual(c.product.studio, CONTENT.product.studio, 'other products\' sentences are not rewritten')
+  assert.deepEqual(c.product.security, CONTENT.product.security, 'other products\' sentences are not rewritten')
   assert.ok(c.hub.some(([n, u]) => n === 'Tendra' && u === 'https://tendrahq.xyz'))
   assert.ok(JSON.stringify(c.nav).includes('"Tendra"') && !JSON.stringify(c.nav).includes('"Gully Pay"'))
   const card = c.landing.products.find((p) => p.key === 'pay')
-  assert.deepEqual([card.name, card.icon, card.href], ['Tendra', '/brand/tendra/icon/app-icon.svg', '/products/pay'])
+  assert.deepEqual([card.name, card.icon, card.href], ['Tendra', '/brand/tendra/icon/app-icon.svg', 'https://tendrahq.xyz'])
   const latest = c.landing.latest.find((p) => p.key === 'pay')
   assert.deepEqual([latest.name, latest.href], ['Tendra at 0.85%', 'https://tendrahq.xyz/pricing'])
   const board = T.tendraBoardProducts(BOARD, true)
@@ -133,17 +129,17 @@ function render(flag) {
   const env = { ...process.env, DATA_DIR: process.env.DATA_DIR, GULLY_CORE_STATIC: '1' }
   if (flag === undefined) delete env.TENDRA_BRAND
   else env.TENDRA_BRAND = flag
-  const P = pathToFileURL(path.join(ROOT, 'server/product-pages.mjs')).href
+  const P = pathToFileURL(path.join(ROOT, 'server/landing.mjs')).href
   const R = pathToFileURL(path.join(ROOT, 'server/brand-registry.mjs')).href
   const S = pathToFileURL(path.join(ROOT, 'server/labs-stats.mjs')).href
   const code = `const P = await import(${JSON.stringify(P)}); const R = await import(${JSON.stringify(R)}); const S = await import(${JSON.stringify(S)});
 const data = { hub: { chain: { head: 1 }, gateway: { ok: 5, total: 6, networks: [] }, services: [] }, products: { chain: { recent: [] }, activity: { hourly: [] }, holders: { daily: [] }, security: { total: 0 } }, live: { id: { totals: { users: 1 } }, pay: { services: { api: 'operational' } } }, stats: { venues: [] } };
-const html = await P.renderProduct('', 'product', 'pay', data);
+const html = await P.renderLanding('', data, { preview: true });
 process.stdout.write(JSON.stringify({ html, brand: R.brandsJson().brands.pay, board: S.PRODUCTS.find((p) => p.id === 'gullypay') }))`
   return JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { cwd: ROOT, env, maxBuffer: 64 << 20 }).toString())
 }
 
-test('server-drawn product page, /api/brands and the board, switch off then on', () => {
+test('server-drawn page, /api/brands and the board, switch off then on', () => {
   const off = render(undefined)
   const off2 = render('off')
   assert.equal(off.html, off2.html, 'unset and off draw the same page')

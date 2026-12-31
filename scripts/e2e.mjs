@@ -3041,7 +3041,7 @@ await step('no admin hosts on public pages', async () => {
   const named = [...seen].filter((f) => ADMIN_HOSTS.test(fs.readFileSync(path.join(ASSETS, f), 'utf8')))
   check(`no public JS chunk names an admin host${named.length ? ` (${named.join(', ')})` : ''}`, named.length === 0)
   // Server-rendered HTML and the public hub answer (the Umami data-domains attribute included).
-  const pages = [['gullylabs.xyz', '/'], ['gullylabs.xyz', '/products/pay'], ['gullylabs.xyz', '/status'], ['app.gullylabs.xyz', '/'], ['holdermaps.xyz', '/'], ['docs.gullylabs.xyz', '/']]
+  const pages = [['gullylabs.xyz', '/'], ['gullylabs.xyz', '/products/gully-core'], ['gullylabs.xyz', '/status'], ['app.gullylabs.xyz', '/'], ['holdermaps.xyz', '/'], ['docs.gullylabs.xyz', '/']]
   for (const [h, p] of pages) {
     const r = await hostRequest(BASE, h, p)
     check(`${h}${p}: server HTML links no admin host`, r.status < 500 && !ADMIN_HOSTS.test(r.text))
@@ -3395,7 +3395,7 @@ await step('preview pages: landing and product template', async () => {
     for (const h of tiles.filter((x) => x.startsWith('/'))) if ((await fetch(BASE + h, { redirect: 'manual' })).status >= 400) dead.push(h)
     check(`preview landing ${width}: a product opens its own site or its page`, tiles.length > 5 && tiles.every((h) => /^(https:\/\/|\/products\/)/.test(h)) && dead.length === 0, JSON.stringify({ tiles, dead }))
     await noHorizontalScroll(page, `preview landing ${width}`)
-    for (const p of ['/preview/products/gully-core', '/preview/products/safe', '/preview/products/rpc', '/preview/build/dex']) {
+    for (const p of ['/preview/products/gully-core', '/preview/products/security', '/preview/build/dex']) {
       await page.goto(BASE + p)
       await page.locator('h1').waitFor()
       check(`${p} ${width}: live figures, steps and footer`, (await page.locator('[data-v="latency"]').count()) === 1 && (await page.locator('.steps li').count()) >= 3 && (await page.locator('footer').count()) === 1)

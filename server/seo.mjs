@@ -475,7 +475,7 @@ function pageMetaFor(host, pathname) {
     : p === '/'
       ? [ORG, WEBSITE_LD, APP_LD, HUB_LD]
       : p === '/projects'
-        ? [PROJECTS_LD, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Gully Labs products', itemListElement: Object.entries(CONTENT.product).map(([slug, d], i) => ({ '@type': 'ListItem', position: i + 1, name: d.name, url: `${SITE}/products/${slug}` })) }, crumbsLd([HOME_CRUMB, [name, url]])]
+        ? [PROJECTS_LD, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Gully Labs products', itemListElement: CONTENT.productList.map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, url: to.startsWith('/') ? SITE + to : to })) }, crumbsLd([HOME_CRUMB, [name, url]])]
         : p === '/services'
           ? [ORG, SERVICES_LD, crumbsLd([HOME_CRUMB, [name, url]])]
           : p === '/tracker'

@@ -38,7 +38,7 @@ test('offline is a failed read, and no old figure leads the signed-out page', ()
   assert.match(p, /const out = !!\(hub\.error \|\| hub\.timedOut\)/)
 })
 
-test('the app and the docs are on V3 only', () => {
-  for (const f of ['src/pages/developers/hubKit.ts', 'src/pages/developers/kit.tsx', 'server/seo.mjs', 'server/docs-v2.mjs']) assert.ok(!/gully-v2/.test(read(f)), f)
-  assert.deepEqual(JSON.parse(read('scripts/design/v3-surfaces.json')).surfaces.map((s) => s.id).sort(), ['docs', 'home', 'hub'])
+test('the app, the docs and the inner pages are on V3 only', () => {
+  for (const f of ['src/pages/developers/hubKit.ts', 'src/pages/developers/kit.tsx', 'server/seo.mjs', 'server/docs-v2.mjs', 'server/pages-v3.mjs']) assert.ok(!/gully-v2/.test(read(f)), f)
+  assert.deepEqual(JSON.parse(read('scripts/design/v3-surfaces.json')).surfaces.map((s) => s.id).sort(), ['docs', 'home', 'hub', 'inner'])
 })

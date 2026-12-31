@@ -758,6 +758,11 @@ export async function labsStats({ fresh = false, now = Date.now() } = {}) {
 }
 
 /** The project tape (tape.mjs) from the board as it is now. Never waits: an old board starts a read for the next call. */
+/** The board document held now, or null; a read is started, never waited for. */
+export function labsDoc() {
+  labsStats().catch(() => undefined)
+  return cache?.doc ?? null
+}
 export function labsTape() {
   labsStats().catch(() => undefined)
   return tapeDoc(cache?.doc ?? null, PRODUCTS)

@@ -96,7 +96,7 @@ before(async () => {
       if (feed && u.searchParams.get('view') === 'tape') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(feed())) }
       return handleLabsStats(req, res, u, (r, code, body, h) => { r.writeHead(code, h); r.end(body) })
     }
-    const html = u.pathname === '/home' ? withTape(await renderCorporate('<title>t</title>', { doc: boardAt(Date.now()), analytics: false }), 'v2', feed ? feed() : labsTape()) : u.pathname === '/downloads' ? withTape(renderDownloads('<title>t</title>'), 'page', feed ? feed() : labsTape()) : null
+    const html = u.pathname === '/home' ? withTape(await renderCorporate('<title>t</title>', { doc: boardAt(Date.now()), analytics: false }), 'v2', feed ? feed() : labsTape()) : u.pathname === '/downloads' ? withTape(renderDownloads('<title>t</title>'), 'v2', feed ? feed() : labsTape()) : null
     if (html) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(html) }
     const f = path.join(PUB, path.normalize(u.pathname))
     if (!f.startsWith(PUB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end() }

@@ -101,7 +101,7 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
     title: 'Ecosystem: projects and integrations',
     description: 'Every Gully Labs project with its own live numbers, the third-party services the code integrates with, and the launchpads on the Zayden holder map.',
   },
-  '/gully-id': {
+  '/oriden': {
     title: 'Oriden: the Gully Labs sign-in service',
     description: 'Oriden (oriden.xyz) is the sign-in and wallet service built and run by Gully Labs: one passkey for every Gully app, never a seed phrase or a key.',
   },

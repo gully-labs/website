@@ -12,7 +12,7 @@ import { Seo } from '../../components/Seo'
 import { fmtInt, fmtPct, fmtUsd } from '../../console/charts'
 import { chainHead, useLive, type Live } from '../../console/live'
 import '../../terminal/terminal.css'
-import { isTestnetOnly, pricingNote, PRODUCT_SECTIONS, productFaq, PUBLIC_PRODUCTS as PRODUCTS, productBySlug, runsLine, SERVICE_FOR, SERVICES, type ProductDef } from '../../terminal/catalog'
+import { isTestnetOnly, pricingNote, PRODUCT_SECTIONS, productFaq, PUBLIC_PRODUCTS as PRODUCTS, productBySlug, RENAMED_SITES, runsLine, SERVICE_FOR, SERVICES, type ProductDef } from '../../terminal/catalog'
 import { GULLY_CORE } from '../../content/gullyCore.generated'
 import { GoTo } from '../GoTo'
 import { productSeo } from '../../content/seoPages'
@@ -863,5 +863,7 @@ export function ProductPage() {
   // A product that runs only on a test network has no page here: it opens its own site (the server answers the same
   // address with a 301; this is the in-app navigation). Owner, 2026-12-01: no testnet on this site.
   if (isTestnetOnly(p)) return <GoTo url={p.url} />
+  // A renamed product lives on its own site: the same address the server's 301 gives.
+  if (RENAMED_SITES[p.slug]) return <GoTo url={RENAMED_SITES[p.slug]} />
   return <ProductView key={p.slug} p={p} />
 }

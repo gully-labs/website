@@ -592,10 +592,20 @@ export const productBySlug = (s: string | undefined) => PRODUCTS.find((p) => p.s
    movedPageUrl reads the same list from server/data/page-content.json), and every link to it on this site goes
    straight to that site, labelled Testnet. Its copy below stays for the product's own site and the docs. */
 export const isTestnetOnly = (p: Pick<ProductDef, 'pricing'>) => p.pricing === 'free-testnet'
+/** Renamed products (owner 2026-12-20: no old names or addresses shown anywhere): the product's own site is its page, and the old
+    address here answers 301 to it (server/hosts.mjs RENAMED_PRODUCT_URLS; scripts/test-renamed-pages.mjs compares the two). */
+export const RENAMED_SITES: Record<string, string> = {
+  'gully-id': 'https://oriden.xyz',
+  pay: 'https://tendrahq.xyz',
+  rpc: 'https://railhaus.xyz',
+  ai: 'https://askzayden.xyz',
+  safe: 'https://safe.morionhq.xyz',
+  studio: 'https://icekut.xyz',
+}
 /** The products with a page on gullylabs.xyz. */
-export const PUBLIC_PRODUCTS: ProductDef[] = PRODUCTS.filter((p) => !isTestnetOnly(p))
-/** Where a link to a product goes: its page here, or its own site when it is testnet-only. */
-export const productLink = (p: Pick<ProductDef, 'pricing' | 'slug' | 'url'>) => (isTestnetOnly(p) ? p.url : `/products/${p.slug}`)
+export const PUBLIC_PRODUCTS: ProductDef[] = PRODUCTS.filter((p) => !isTestnetOnly(p) && !RENAMED_SITES[p.slug])
+/** Where a link to a product goes: its page here, or its own site when it has no page here. */
+export const productLink = (p: Pick<ProductDef, 'pricing' | 'slug' | 'url'>) => RENAMED_SITES[p.slug] ?? (isTestnetOnly(p) ? p.url : `/products/${p.slug}`)
 
 /** The product page's section headings (src/pages/products/ProductPage.tsx), also drawn in the page the server
     sends before scripts run (scripts/build-page-content.mjs). */

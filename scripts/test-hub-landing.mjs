@@ -161,8 +161,9 @@ test('product count: nine projects (seven Gully-named + PeddleSwap and Peddles) 
     assert.ok(t.includes('- [PeddleSwap](https://peddleswap.xyz/): A Gully Labs project (Peddle family, DEX).'), f)
     assert.ok(t.includes('- [Peddles](https://peddles.xyz/): A Gully Labs project (Peddle family, Launchpad).'), f)
   }
-  // /projects (server-drawn, server/landing.mjs), /ecosystem and the footer present them
-  assert.ok(read('server/landing.mjs').includes("keys: ['peddleswap', 'peddles']"))
+  // /projects (server-drawn, server/pages-v3.mjs), /ecosystem and the footer present them
+  const { PRODUCTS } = await import('../server/labs-stats.mjs')
+  for (const id of ['peddleswap', 'peddles']) assert.ok(PRODUCTS.some((p) => p.id === id && p.home), `${id} is a row of /projects`)
   assert.ok(read('src/pages/Ecosystem.tsx').includes('FAMILY'))
   // the site footer lists PeddleSwap and Peddles under Products, from the one footer catalog (server/data/footer.json)
   const footer = JSON.parse(read('server/data/footer.json'))

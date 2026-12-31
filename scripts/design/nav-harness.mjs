@@ -25,9 +25,9 @@ export async function startNavHarness(port = 0) {
   const html = (res, body) => { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(body) }
   const pages = {
     '/': () => renderCorporate('<title>Gully Labs</title>', { doc, analytics: false }),
-    '/projects': () => renderProjects('<title>Projects</title>', { hub: null, products: null, live: null, stats: null }, { preview: true }),
+    '/projects': () => renderProjects('<title>Projects</title>', { doc, hub: null }, { analytics: false }),
     '/downloads': () => renderDownloads('<title>Downloads</title>'),
-    '/ai-tools': () => renderAiTools('<title>AI tools</title>'),
+    '/ai-tools': () => renderAiTools('<title>AI tools</title>', { doc }),
     '/explain': () => renderExplain('<title>Explain</title>'),
   }
   const server = http.createServer(async (req, res) => {
