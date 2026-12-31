@@ -136,13 +136,14 @@ async function one(id) {
   const why = a.state === 'waits' ? `<p class="note">${ic('clock')}<span><b>Our own page goes first.</b> This opens on ${x.fmtTime(a.opensAt)}.</span></p>`
     : a.state === 'notready' ? `<div class="note">${ic('image')}<div><b>${NEEDS[a.needs]}.</b> ${a.packWhy.length ? `<ul>${a.packWhy.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : 'Both are made and reviewed before this opens.'}</div></div>`
     : a.state === 'noaccount' ? `<p class="note warn">${ic('user')}<span>${esc(x.product(a.product).name)} has no account on these sites yet.</span></p>`
+    : a.state === 'repair' && a.waitsLead ? `<p class="note warn">${ic('eye')}<span><b>The repaired post waits for a lead.</b> The site does not let us read it, so a lead opens it and confirms.</span></p>`
     : a.state === 'repair' ? `<p class="note warn">${ic('circle-alert')}<span><b>A post changed after it was approved.</b> Repair it, then press Check again.</span></p>`
     : a.taskStatus === 'rejected' ? `<div class="note warn">${ic('circle-alert')}<div><b>Sent back.</b> ${esc(a.rejectReason)} Correct the post, then press Check again.</div></div>` : ''
   const main = a.canTake && !(state.me.role === 'owner' && a.ownerOnly) ? `<button class="btn pri" data-ar-take="${a.taskId}">${ic('plus')}Take this task</button>` : ''
   const review = a.state === 'sent' && a.canConfirm ? `<button class="btn pri" data-task="${a.taskId}">${ic('eye')}Review</button>` : ''
   return `${x.head(esc(a.title), '', main || review)}
   <div class="grid ar-one"><section class="card ar-info">${a.video && !still() ? `<video class="ar-pic" src="${file(a.video)}" poster="${file(a.picture)}" autoplay muted loop playsinline aria-label="Banner of this article"></video>` : a.picture ? `<img class="ar-pic" src="${file(a.picture)}" alt="Banner of this article" width="1920" height="1080">` : `<span class="ar-pic none">${x.pmark(a.product)}</span>`}
-    <div class="row">${stateChip(a)}<span class="chip">${ic('calendar')}${day(a.publishedAt)}</span>${a.assignee ? `<span class="chip">${ic('user')}${esc(a.assignee)}</span>` : ''}</div>
+    <div class="row">${stateChip(a)}<span class="chip">${ic('calendar')}${day(a.publishedAt)}</span>${a.assignee ? `<span class="chip">${ic('user')}${esc(a.assignee)}</span>` : ''}${a.unpaid ? '<span class="chip">Task without pay</span>' : ''}</div>
     ${a.of ? `<div class="ar-prog" role="img" aria-label="${a.done} of ${a.of} sites done"><span class="mono">${a.done} of ${nOf(a.of, 'site', 'sites')}</span><span class="meter"><i style="width:${(a.done / a.of) * 100}%"></i></span></div>` : ''}
     <div class="copy"><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.url)}</a></div>${a.downloads.length ? `<div class="row ar-dl">${a.downloads.map((p) => dlBtn(p)).join('')}</div>` : ''}${nextBox(a)}${logBox(a)}</section>
   <section class="card ar-sites" aria-label="Sites">${why}${a.rows.filter((r) => r.account).map((r) => siteRow(r, a, sitesNow)).join('')}${a.rows.filter((r) => !r.account).map((r) => siteRow(r, a, sitesNow)).join('')}</section></div>`

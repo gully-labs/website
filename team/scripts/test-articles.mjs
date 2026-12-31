@@ -7,6 +7,7 @@ import { test } from 'node:test'
 import * as art from '../server/articles.mjs'
 import { packProblems, namesDay, productHits, sha256, siteText, textSha, toHtml } from '../server/articlepack.mjs'
 import * as c from '../server/core.mjs'
+import * as pay from '../server/pay.mjs'
 import { all, one, openDb, run } from '../server/db.mjs'
 import { createLibrary } from '../server/library.mjs'
 
@@ -291,3 +292,72 @@ test('no text without its reviews: ticks and addresses are refused when the pack
   assert.throws(() => art.tick(db, T0, owner, library(null), a.id, { site: 'devto', step: 0, on: true }), { code: 'not_ready' })
 })
 test('a table in a text is copied as a table', () => assert.match(toHtml('| A | B |\n| --- | --- |\n| 1 | <b> |'), /<tr><th>A<\/th><th>B<\/th><\/tr><tr><td>1<\/td><td>&lt;b&gt;<\/td><\/tr>/))
+
+test('an approved article is not paid per task, and says so to the people it concerns', async () => {
+  const { db, lib, a, owner, lead, staff, other, id } = await sent()
+  pay.setPlans(db, T0, owner, [staff.id], { schedule: 'per_task', amountType: 'per_task', amountUsd: 18, holdDays: 0 })
+  run(db, "update members set payout_wallet = '0x1111111111111111111111111111111111111111', payout_wallet_at = 1 where id = ?", staff.id)
+  c.decideTask(db, T0 + 3, lead, id, { approve: true })
+  const now = T0 + 2 * DAY
+  const cents = () => { const p = pay.previewRun(db, now, owner, '2026-12-30'); return [...p.lines, ...p.held].filter((l) => l.memberId === staff.id).reduce((n, l) => n + (l.cents ?? 0), 0) }
+  assert.equal(cents(), 0, 'only the article is approved: nothing to pay')
+  run(db, "insert into tasks (template, title, product, created_by, created_at, assignee_id, status, decided_at) values ('custom', 'A normal task', 'routerhouse', ?, ?, ?, 'approved', ?)", owner.id, T0, staff.id, T0 + 4)
+  assert.equal(cents(), 1800, 'a normal task still counts')
+  assert.deepEqual([art.view(db, now, staff, lib, a.id).unpaid, art.view(db, now, other, lib, a.id).unpaid], [true, false])
+})
+
+/* ------------------------------------------------- found by the second read */
+test('a repair stays open until its new post is checked, and a lead can still say yes or no', async () => {
+  const { db, lib, a, staff, lead, id, pages } = await sent()
+  c.decideTask(db, T0 + 3, lead, id, { approve: true })
+  run(db, "update article_posts set state = 'wrong' where site = 'hashnode'")
+  const strange = 'https://stranger.hashnode.dev/x-1'
+  await art.setLink(db, T0 + 4, staff, lib, a.id, { site: 'hashnode', url: strange }, web({ [strange]: SITE_POST() }))
+  const v = art.view(db, T0 + 5, staff, lib, a.id)
+  assert.deepEqual([v.state, v.waitsLead, v.rows.find((r) => r.site === 'hashnode').post.state], ['repair', true, 'unread'])
+  assert.equal(art.confirm(db, T0 + 6, lead, lib, a.id, { site: 'hashnode', ok: false }).waitsLead, false)
+  await art.setLink(db, T0 + 7, staff, lib, a.id, { site: 'hashnode', url: POSTS.hashnode }, pages)
+  assert.equal(art.view(db, T0 + 8, staff, lib, a.id).state, 'done')
+})
+test('a repair has its form while the text is being renewed, and a finished task goes to review once the pack is back', async () => {
+  const w = await sent()
+  const { db, lib, a, staff, lead, id } = w
+  run(db, "update tasks set status = 'open' where id = ?", id)
+  art.sweep(db, T0 + 2, library(null))
+  assert.equal(one(db, 'select status from tasks where id = ?', id).status, 'open', 'no pack: it waits')
+  art.sweep(db, T0 + 3, lib)
+  assert.equal(one(db, 'select status from tasks where id = ?', id).status, 'submitted')
+  c.decideTask(db, T0 + 4, lead, id, { approve: true })
+  run(db, "update article_posts set state = 'wrong' where site = 'devto'")
+  const v = art.view(db, T0 + 5, staff, library(null), a.id)
+  assert.deepEqual([v.state, v.rows.find((r) => r.site === 'devto').mayWrite], ['repair', true])
+})
+test('sent back stays sent back: the hourly look does not send it in again', async () => {
+  const { db, lib, lead, id } = await sent()
+  c.decideTask(db, T0 + 3, lead, id, { approve: false, reason: 'Wrong cover on DEV.' })
+  art.sweep(db, T0 + 4, lib)
+  assert.equal(one(db, 'select status from tasks where id = ?', id).status, 'rejected')
+})
+test('a row of a site the article no longer goes to does not stop the approval', async () => {
+  const { db, a, owner, lead, staff, id } = await sent()
+  run(db, "insert into article_posts (article_id, site, live_url, url_key, state, checked_at, by_id, at) values (?, 'oldsite', 'https://old.example/x', 'old', 'wrong', 1, ?, 1)", a.id, staff.id)
+  assert.throws(() => c.decideTask(db, T0 + 3, lead, id, { approve: true }), { code: 'not_verified' })
+  art.sweep(db, T0 + 4, library(goodPack()))
+  c.decideTask(db, T0 + 5, lead, id, { approve: true })
+  assert.equal(art.view(db, T0 + 6, owner, library(goodPack()), a.id).state, 'done')
+})
+test('a blocked site does not hide a wrong account, and a front page is not a post', async () => {
+  const site = (id) => art.SITES.find((s) => s.id === id)
+  const r = await art.readPost('https://dev.to/stranger/x', site('devto'), { url: URL1, account: 'https://dev.to/routerhouse' }, ['x'], web({ 'https://dev.to/stranger/x': 403 }))
+  assert.deepEqual([r.state, r.note.includes('https://dev.to/routerhouse')], ['wrong', true])
+  for (const [id, u] of Object.entries(POSTS)) assert.ok(art.isPost(u, site(id)), u)
+  for (const [id, u] of [['tumblr', 'https://www.tumblr.com/routerhouse'], ['tumblr', 'https://routerhouse.tumblr.com/archive'], ['devto', 'https://dev.to/routerhouse'], ['medium', 'https://medium.com/@routerhouse'], ['hashnode', 'https://hashnode.com/@routerhouse'], ['hashnode', 'https://routerhouse.hashnode.dev/'], ['substack', 'https://routerhouse.substack.com/archive']]) assert.ok(!art.isPost(u, site(id)), u)
+  assert.ok(art.isPost('https://routerhouse.hashnode.dev/x-1', site('hashnode')))
+})
+test('a day that does not exist is a problem of the pack, not a crash', () => {
+  for (const d of ['2026-13-01', '2026-02-31']) {
+    const t = { ...texts, substack: { ...texts.substack, figuresOf: d } }
+    assert.ok(packProblems(goodPack({ texts: t }), { sites: art.SITES, files: FILES }).some((x) => /nobody checked/.test(x)), d)
+    assert.equal(namesDay('any text', '2026-13-01'), false)
+  }
+})

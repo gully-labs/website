@@ -676,6 +676,7 @@ ol.todo li::marker { color: var(--accent); font: 500 13px var(--mono); }
 .tickbox input:checked { background: var(--accent); border-color: var(--accent); }
 .tickbox input:checked::before { transform: rotate(-45deg) scale(1); }
 .tickbox input:disabled { opacity: .45; cursor: default; }
+@media (forced-colors: active) { .tickbox input { appearance: auto; } .tickbox input::before { content: none; } }
 .ticks .tickbox:has(input:checked) > span { color: var(--muted); text-decoration: line-through; }
 fieldset.roles { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 8px 14px; border: 1px solid var(--line-2); border-radius: var(--r-m); }
 fieldset.roles[hidden], #rt-wd[hidden] { display: none; }

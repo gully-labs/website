@@ -10,9 +10,11 @@ export const PICTURES = Object.freeze({ still: 'still.png', 'still-1600x840': 's
 
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 /** Does the text itself name this day (2026-12-26)? In the ways our articles write it. */
+const isDay = (d) => /^\d{4}-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d
 export function namesDay(text, day) {
   const [, m, d] = day.split('-').map(Number)
   const mon = MON[m - 1]
+  if (!mon) return false
   return new RegExp(`\\b(${d} (${mon}|${mon.slice(0, 3)})|(${mon}|${mon.slice(0, 3)}) ${d})\\b`).test(text) || String(text).includes(day)
 }
 
@@ -50,7 +52,7 @@ export function packProblems(pack, { sites, files }) {
     else {
       if (!Array.isArray(t.tags) || t.tags.length > s.maxTags) out.push(`${s.name}: more than ${s.maxTags} tags`)
       // figures of one day go out only with their day in the same text
-      if (t.figuresOf === undefined || (t.figuresOf !== null && !/^\d{4}-\d\d-\d\d$/.test(t.figuresOf))) out.push(`${s.name}: nobody checked whether its figures are of one day`)
+      if (t.figuresOf === undefined || (t.figuresOf !== null && !isDay(t.figuresOf))) out.push(`${s.name}: nobody checked whether its figures are of one day`)
       else if (t.figuresOf && !namesDay(t.text, t.figuresOf)) out.push(`${s.name}: its figures are of ${t.figuresOf} and the text does not say so`)
       const all = `${t.title}\n${t.text}\n${(t.tags ?? []).join(' ')}`
       for (const h of [...new Set([...wordHits(all), ...productHits(pack.product, all)])]) out.push(`${s.name}: ${h}`)

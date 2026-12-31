@@ -14,6 +14,7 @@ import { audit, canOpen, DAY, fail, httpUrl } from './core.mjs'
 import { all, one, run, tx } from './db.mjs'
 import { noCode, noTags, tagsOf } from './html.mjs'
 import { regOf, safeFetch } from './listings.mjs'
+import { planFor } from './pay.mjs'
 import { callName } from './telegram.mjs'
 import { PRODUCTS, productById } from './products.mjs'
 
@@ -174,10 +175,12 @@ function stateOf(db, now, library, a) {
   const posts = postsOf(db, a)
   const pack = packOf(library, a)
   const usable = mine.filter((x) => pack.state !== 'ready' || pack.pack.texts[x.site])
+  // rows of a site this article no longer goes to count for nothing
+  const counting = posts.filter((x) => usable.some((y) => y.site === x.site))
   const done = posts.filter((x) => DONE.has(x.state) && mine.some((y) => y.site === x.site)).length
   const task = one(db, 'select t.*, m.name as assignee_name from tasks t left join members m on m.id = t.assignee_id where t.article_id = ?', a.id)
   const opens = a.published_at + WAIT
-  const state = !mine.length ? 'noaccount' : task?.status === 'approved' ? (posts.some((x) => x.state === 'wrong') ? 'repair' : 'done') : task?.status === 'submitted' ? 'sent' : opens > now ? 'waits' : pack.state !== 'ready' ? 'notready' : task?.assignee_id ? 'taken' : 'open'
+  const state = !mine.length ? 'noaccount' : task?.status === 'approved' ? (counting.some((x) => !DONE.has(x.state)) ? 'repair' : 'done') : task?.status === 'submitted' ? 'sent' : opens > now ? 'waits' : pack.state !== 'ready' ? 'notready' : task?.assignee_id ? 'taken' : 'open'
   return { acc, mine, usable, posts, pack, done, task, opens, state }
 }
 const base = (a, s) => ({
@@ -219,6 +222,8 @@ export function view(db, now, me, library, id) {
   return {
     ...base(a, s),
     video: f['banner.mp4']?.file ?? null,
+    // a repair can wait for the person who posts, or for a lead who opens the new address
+    waitsLead: s.state === 'repair' && !s.posts.some((x) => x.state === 'wrong' && s.usable.some((y) => y.site === x.site)),
     downloads: open || s.state === 'done' ? ['still', 'mp4', 'gif'].map(pic).filter(Boolean) : [],
     next: s.state === 'done' || s.state === 'sent' ? null : s.usable.filter((x) => !s.posts.some((y) => y.site === x.site && y.state !== 'wrong')).map((x) => ({ site: x.site, from: s.opens }))[0] ?? null,
     log: activity(db, a, s.task),
@@ -226,6 +231,7 @@ export function view(db, now, me, library, id) {
     packWhy: me.role === 'owner' || me.role === 'lead' ? s.pack.why : [],
     canTake: s.state === 'open' && !!s.task && (me.role === 'owner' || s.mine.some((x) => x.team)),
     ownerOnly: s.mine.length > 0 && !s.mine.some((x) => x.team),
+    unpaid: planFor(db, me).amountType === 'per_task', // said to the people who are paid per task: this one is not
     canConfirm: me.role === 'owner' || me.role === 'lead',
     taskStatus: s.task?.status ?? null,
     rejectReason: s.task?.reject_reason ?? null,
@@ -235,7 +241,7 @@ export function view(db, now, me, library, id) {
       const t = s.pack.pack?.texts[x.site]
       const still = f['still.png'] ? pic(site.image.file.startsWith('still') ? site.image.file : null) ?? pic('still') : null
       return {
-        site: x.site, account: x.url, team: x.team, mayWrite: open && !!x.url && !!t && canWrite(me, x, s),
+        site: x.site, account: x.url, team: x.team, mayWrite: !!x.url && canWrite(me, x, s) && ((open && s.state !== 'sent' && !!t) || (s.state === 'repair' && !!post)),
         steps: site.steps, open: site.open,
         ticks: all(db, 'select step from article_ticks where article_id = ? and site = ? and member_id = ? order by step', a.id, x.site, me.id).map((r) => r.step),
         copy: open && x.url && t ? siteText(site, t, a) : null,
@@ -256,6 +262,9 @@ export function sweep(db, now, library) {
     const team = s.mine.some((x) => x.team)
     if (s.task) {
       if (s.task.status === 'open' && s.task.assignee_id == null && s.task.for_roles !== (team ? WHO : 'owner')) run(db, 'update tasks set for_roles = ? where id = ?', team ? WHO : 'owner', s.task.id)
+      markOff(db, a, s)
+      // the last row was right while the pack was being renewed: the task goes to review now
+      if (s.task.status === 'open' && s.task.assignee_id != null) finish(db, now, { id: s.task.assignee_id }, library, a)
       continue
     }
     if (s.state !== 'open' || !s.usable.length) continue
@@ -286,7 +295,8 @@ function rowFor(db, now, me, library, id, site, { write = true } = {}) {
   if (s.opens > now) fail(409, 'too_early', 'Our own page goes first. This opens two days after the article was published.')
   if (s.state === 'done') fail(400, 'closed', 'This article is finished.')
   if (write && s.task?.status === 'submitted') fail(409, 'in_review', 'This article is in review. It can be changed once it is sent back.')
-  if (write && s.pack.state !== 'ready' && s.state !== 'repair') fail(409, 'not_ready', 'The text and the banner of this article have to pass their reviews first.')
+  // a post that is already out can be repaired while the text is being renewed; a new one needs its reviews
+  if (write && s.pack.state !== 'ready' && !(s.state === 'repair' && s.posts.some((y) => y.site === site1.id))) fail(409, 'not_ready', 'The text and the banner of this article have to pass their reviews first.')
   if (write && !canWrite(me, x, s)) fail(403, 'not_yours', x.team ? 'Take the task first.' : `The owner posts on ${site1.name}: the team is not invited there yet.`)
   return { a, s, site: site1, x }
 }
@@ -322,28 +332,40 @@ export function onAccount(url, site, account) {
   // a publication, a team blog or an article of a Page has an address of its own: a lead looks
   return host(u) === host(a) && seg(u) === seg(a) ? true : null
 }
+/** The address of a post, not of the account or the site itself. */
+export function isPost(url, site) {
+  const u = new URL(url)
+  const seg = u.pathname.split('/').filter(Boolean)
+  if (site.id === 'tumblr') return seg.some((x) => /^\d+$/.test(x))
+  if (site.id === 'substack') return seg.includes('p') && seg.length > 1
+  return seg.length >= (site.hosts.includes(u.hostname.replace(/^www\./, '')) ? 2 : 1)
+}
 /** Reads the published post. -> { state: 'live' | 'wrong' | 'unread', checks: { title, link, original }, note } */
 export async function readPost(url, site, article, titles, opt = {}) {
   const want = plainUrl(article.url)
   const has = (html) => ({ title: titles.some((t) => words(unent(noTags(html))).includes(words(t))), link: leadsTo(html).some((h) => plainUrl(h) === want) })
+  const ours = `Our account is ${article.account ?? 'not in the registry'}.`
+  // somebody else's account is wrong whatever the site answers, also when it answers nothing
+  if (article.account && onAccount(url, site, article.account) === false) return { state: 'wrong', checks: { account: false }, note: `Not right yet: it is not on our account ${article.account}.` }
   let r
   try {
     r = await safeFetch(url, opt)
   } catch (e) {
-    return { state: 'unread', checks: {}, note: `The post could not be opened: ${e.message}.` }
+    return { state: 'unread', checks: {}, note: `The post could not be opened: ${e.message}. ${ours} A lead opens the post and confirms.` }
   }
   if (!site.hosts.some((h) => new URL(r.url).hostname === h || new URL(r.url).hostname.endsWith(`.${h}`))) return { state: 'wrong', checks: {}, note: `The address leads away from ${site.name}.` }
   if ([401, 403, 429, 999].includes(r.status) || r.status >= 500) {
     const viaFeed = site.id === 'medium' ? await mediumFeed(url, opt) : null
     const checks = viaFeed ? has(viaFeed) : {}
-    return { state: 'unread', checks, note: `${site.name} blocks our automatic check.${viaFeed ? ' Its feed was read instead.' : ''} A lead opens the post and confirms.` }
+    return { state: 'unread', checks, note: `${site.name} blocks our automatic check.${viaFeed ? ' Its feed was read instead.' : ''} ${ours} A lead opens the post and confirms.` }
   }
   if (r.status !== 200) return { state: 'wrong', checks: {}, note: `The address answered ${r.status}.` }
+  if (!isPost(r.url, site)) return { state: 'wrong', checks: {}, note: 'The address leads to a front page, not to the post.' }
   const mine = article.account ? onAccount(r.url, site, article.account) : null
   const html = noCode(r.body.toString('utf8'))
   const checks = { ...has(html), ...(site.original ? { original: plainUrl(canonical(html)) === want } : {}) }
   const bad = [checks.title ? null : 'our title is not on the page', checks.link ? null : 'there is no link to our article', checks.original === false ? 'the original address is not ours' : null, mine === false ? `it is not on our account ${article.account}` : null].filter(Boolean)
-  if (!bad.length && mine === null) return { state: 'unread', checks, note: `The address does not show whose post it is. Our account is ${article.account ?? 'not in the registry'}. A lead opens the post and confirms.` }
+  if (!bad.length && mine === null) return { state: 'unread', checks, note: `The address does not show whose post it is. ${ours} A lead opens the post and confirms.` }
   return { state: bad.length ? 'wrong' : 'live', checks: { ...checks, account: mine }, note: bad.length ? `Not right yet: ${bad.join(', ')}.` : null }
 }
 /** Medium closes its pages to us and leaves its feeds open: the entry of this post, or null. */
@@ -365,7 +387,7 @@ export async function setLink(db, now, me, library, id, { site, url }, opt = {})
   const u = httpUrl(url, 'The address of the post')
   if (!r.site.hosts.some((h) => u.hostname === h || u.hostname.endsWith(`.${h}`))) fail(400, 'bad_url', `Paste the address of the post on ${r.site.name}.`)
   const key = plainUrl(u.href)
-  if (!new URL(u.href).pathname.replace(/\/+$/, '')) fail(400, 'bad_url', 'Paste the address of the post itself, not of the site.')
+  if (!isPost(u.href, r.site)) fail(400, 'bad_url', 'Paste the address of the post itself, not of the site.')
   if (one(db, 'select 1 from article_posts where url_key = ? and not (article_id = ? and site = ?)', key, r.a.id, r.site.id)) fail(409, 'used', 'This address already counts for another article.')
   if (Number(one(db, "select count(*) n from audit where actor_id = ? and action = 'article.link' and ts > ?", me.id, now - HOUR).n) >= 40) fail(429, 'slow_down', 'That is 40 checks in an hour. Try again later.')
   audit(db, now, me.id, 'article.link', r.a.id, { site: r.site.id })
@@ -396,10 +418,19 @@ export function confirm(db, now, me, library, id, { site, ok }) {
   })
   return view(db, now, me, library, r.a.id)
 }
+/** Marks the rows of sites this article no longer goes to, so that they cannot hold up an approval. */
+function markOff(db, a, s) {
+  if (s.pack.state !== 'ready') return
+  for (const p of s.posts) {
+    const off = s.usable.some((x) => x.site === p.site) ? 0 : 1
+    if (p.off !== off) run(db, 'update article_posts set off = ? where article_id = ? and site = ?', off, a.id, p.site)
+  }
+}
 /** Every row done: the task goes to review with its links. The owner's own work is done at once, as everywhere. */
 function finish(db, now, me, library, a) {
   const s = stateOf(db, now, library, a)
   if (!s.task || s.pack.state !== 'ready' || !s.usable.length || !['open', 'rejected'].includes(s.task.status)) return
+  markOff(db, a, s)
   const posts = s.usable.map((x) => s.posts.find((p) => p.site === x.site))
   if (!posts.every((p) => p && DONE.has(p.state))) return
   const who = s.task.assignee_id ?? me.id
