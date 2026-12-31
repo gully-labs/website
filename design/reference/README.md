@@ -51,3 +51,8 @@ files. Changed: home opens with the blue block (products live now) beside the li
 blocks. The 8 home files are the pictures of the live release run 20261230T114639Z; the 16 docs files are from the box gate on
 the PR head. Each was looked at before it was committed. The gate now rests the mouse on the right margin: at 0,0 it lay on the
 V3 rail and opened it over the page, so the older docs pictures from that day are not used. Every other screen keeps its files.
+
+Reference update 2026-12-30 (Gully V3 "Blocks" on the inner pages, deliberate, PR #370): projects, downloads and ai-tools, all 24
+files, from the box gate on commit b7585e0d. Changed: each opens with the blue block (one figure and its main button) beside a
+live card. Figures that move between two runs (answer times, questions answered) are masked. Each was looked at before the
+commit. Every other screen keeps its files.
