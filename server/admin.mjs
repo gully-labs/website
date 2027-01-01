@@ -94,7 +94,7 @@ import { umamiConfigured } from './umami.mjs'
 import { linkedChat, telegramStats } from './telegram.mjs'
 import { handleChannelAdmin } from './telegram-channel.mjs'
 import { handleBroadcastAdmin } from './telegram-broadcast.mjs'
-import { deleteSessionsOf, developers, listEnquiries, listLaunch, markEnquiry, saveDevelopers, setBlocked } from './store.mjs'
+import { deleteSessionsOf, developers, getAccount, listEnquiries, listLaunch, markEnquiry, saveDevelopers, setBlocked } from './store.mjs'
 import { trackerHealth } from './tracker.mjs'
 import * as holdersMod from './holders.mjs'
 import * as secMon from './sec-monitor.mjs'
@@ -507,6 +507,8 @@ export async function handleAdmin(req, res, url) {
   m = p.match(/^\/api\/admin\/accounts\/(0x[0-9a-f]{40})\/(block|unblock)$/)
   if (m) {
     if (req.method !== 'POST') return json(res, 405, { error: 'POST only' }), true
+    // the next check would block it again within five minutes (oriden-lock.mjs)
+    if (m[2] === 'unblock' && process.env.ORIDEN_STATUS_KEY && getAccount(m[1])?.blockedBy === 'oriden') return json(res, 409, { error: 'This account is locked in Oriden. Take the lock off there; it opens here within five minutes.', code: 'locked-in-oriden' }), true
     const a = setBlocked(m[1], m[2] === 'block')
     if (!a) return json(res, 404, { error: 'No such account.' }), true
     // A blocked wallet is signed out everywhere; its keys stop working while it stays blocked.

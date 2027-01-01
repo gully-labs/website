@@ -125,9 +125,13 @@ export const SESSION_TTL_MS = 30 * 86_400_000
 const MAX_SESSIONS_PER_ACCOUNT = 20
 let sessions = readFile(SESSIONS, {})
 // oridenSub on an account = the Oriden account it signs in with (oriden-lock.mjs). Sessions from before it was kept name it too.
-for (const s of Object.values(sessions)) {
-  const a = s.gullySub ? getAccount(s.address) : null
-  if (a && !a.oridenSub) a.oridenSub = s.gullySub
+{
+  let found = false
+  for (const s of Object.values(sessions)) {
+    const a = s.gullySub ? getAccount(s.address) : null
+    if (a && !a.oridenSub) (a.oridenSub = s.gullySub), (found = true)
+  }
+  if (found) saveDevelopers()
 }
 
 function saveSessions() {
