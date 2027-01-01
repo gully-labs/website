@@ -271,12 +271,12 @@ export async function handleGullyAdminRoute(req, res, url) {
   const st8 = url.searchParams.get('state') ?? ''
   const clearTx = () => (login.holds(tx) ? [] : stepUp.clearTx(tx, TX_PATH)) // another sign-in of this browser that still runs stays
   if (stepUp.owns(st8, tx) || popups.has(st8)) {
-    // Back from a passkey step-up: the same admin, a passkey, a fresh auth_time.
+    // Back from a passkey step-up: the same admin, a passkey, a new sign-in (signInTime).
     const again = sessions.get(cookieOf(req)) ? null : bounceTo(url)
     if (again) return page(res, 200, 'One moment', `<meta http-equiv="refresh" content="0;url=${esc(again)}"><p><a href="${esc(again)}">Go on</a></p>`), true
     const r = await stepUp.finish(url.searchParams, tx)
     const s = sessions.get(cookieOf(req))
-    const chk = !r.ok ? { ok: false, why: r.code } : s && s.via === 'gully_id' && s.sub === r.sub ? stepUpClaimsOk(r.claims, s.sub, now()) : { ok: false, why: 'other_account' }
+    const chk = !r.ok ? { ok: false, why: r.code } : s && s.via === 'gully_id' && s.sub === r.sub ? stepUpClaimsOk(r.claims, s.sub, now(), STEP_UP_MAX_AGE_S, c.signinTimeClaim) : { ok: false, why: 'other_account' }
     logAuth(console, 'step_up', { result: chk.ok ? 'ok' : 'fail', via: 'gully_id', code: chk.ok ? undefined : chk.why, sub: s?.sub ?? r.sub })
     if (chk.ok) {
       s.su = chk.at

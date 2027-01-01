@@ -58,6 +58,9 @@ function fileOrEmpty(path) {
  *   ADMIN_PASSWORD_LOGIN    on (default for this release) | off: the old password / token / basic-auth login.
  *   ADMIN_GULLY_ID          on (default) | off: hides the Gully ID button and refuses its routes.
  *   ADMIN_SESSION_HOURS     8, ADMIN_IDLE_MINUTES 60
+ *   ADMIN_SIGNIN_TIME_CLAIM on (default) | off: a step-up is timed by the id token's oriden_auth_time (the real sign-in on
+ *                           the device); a token without it is refused as not new. off = auth_time alone (Oriden must
+ *                           send the claim before this is on in production).
  */
 export function adminAuthConfig(env, { clientId, sessionHours = 8, idleMinutes = 60 } = {}) {
   let issuer = String(env.GULLY_ID_ISSUER || 'https://gullyid.xyz').trim().replace(/\/+$/, '');
@@ -72,6 +75,7 @@ export function adminAuthConfig(env, { clientId, sessionHours = 8, idleMinutes =
     subs: parseSubs(env.ADMIN_GULLY_SUBS ?? fileOrEmpty(env.ADMIN_GULLY_SUBS_FILE)),
     passwordLogin: onOff(env.ADMIN_PASSWORD_LOGIN, true),
     gullyId: onOff(env.ADMIN_GULLY_ID, true),
+    signinTimeClaim: onOff(env.ADMIN_SIGNIN_TIME_CLAIM, true),
     sessionMs: int('ADMIN_SESSION_HOURS', sessionHours) * 3_600_000,
     idleMs: int('ADMIN_IDLE_MINUTES', idleMinutes) * 60_000,
   });

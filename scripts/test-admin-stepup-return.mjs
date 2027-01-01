@@ -33,7 +33,7 @@ const idp = http.createServer(async (q, r) => {
   r.setHeader('content-type', 'application/json')
   if (u.pathname !== '/oauth2/token') return r.end(JSON.stringify({ sub: OWNER, client: 'gully-labs' }))
   const now = Math.floor(Date.now() / 1000)
-  r.end(JSON.stringify({ access_token: 'at', id_token: `x.${b64u({ iss: `${issuer}/`, aud: ['gully-labs'], sub: OWNER, nonce: nonces.get(new URLSearchParams(body).get('code')), exp: now + 600, auth_time: now, amr: ['passkey'] })}.x` }))
+  r.end(JSON.stringify({ access_token: 'at', id_token: `x.${b64u({ iss: `${issuer}/`, aud: ['gully-labs'], sub: OWNER, nonce: nonces.get(new URLSearchParams(body).get('code')), exp: now + 600, auth_time: now, oriden_auth_time: now, amr: ['passkey'] })}.x` }))
 })
 const issuer = `http://127.0.0.1:${await listen(idp, '127.0.0.1')}`
 
