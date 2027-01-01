@@ -78,6 +78,8 @@ export function roleIn(user, id) {
   return db[id]?.members?.[user]?.role ?? null
 }
 
+export const hasMembers = (id) => Object.keys(db[id]?.members ?? {}).length > 0
+
 export const workspaceRef = (id, user) => ({ id, name: workspaceName(id), role: roleIn(user, id), owner: id })
 
 /** Every workspace `user` belongs to: their own first, then the others by name. */

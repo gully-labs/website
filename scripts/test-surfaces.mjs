@@ -16,6 +16,7 @@ const D = await import('../server/surfaces/discord.mjs')
 const F = await import('../server/surfaces/farcaster.mjs')
 const E = await import('../server/surfaces/embed.mjs')
 const L = await import('../server/surfaces/links.mjs')
+const ST = await import('../server/store.mjs')
 const M = await import('../server/surfaces/tg-modes.mjs')
 const A = await import('../server/surfaces/tg-ask.mjs')
 
@@ -373,13 +374,14 @@ test('telegram groups: only addressed messages, cooldown, admin-only settings, t
 
 /* --------------------------------------------------------------- links --- */
 
+const OWN = '0x' + '1a'.repeat(20)
 test('links: state is bound to the user and expires; telegram link needs session + initData + confirm; groups never use links', async () => {
-  const st = L.signState('0xu', 1_000)
-  assert.equal(L.readState(st, 2_000), '0xu')
+  const st = L.signState(OWN, 1_000)
+  assert.equal(L.readState(st, 2_000), OWN)
   assert.equal(L.readState(st, 1_000 + 700_000), null)
   assert.equal(L.readState(st.slice(0, -2) + 'xx', 2_000), null)
   process.env.AI_LINKING = '1'
-  const deps = { sessionContext: () => ({ user: '0xu', workspace: '0xu', role: 'owner' }), validateInitData: (raw) => (raw === 'good' ? { ok: true, user: { id: '9', username: 'bob' } } : { ok: false, error: 'bad' }), token: 'T' }
+  const deps = { sessionContext: () => ({ user: OWN, workspace: OWN, role: 'owner' }), validateInitData: (raw) => (raw === 'good' ? { ok: true, user: { id: '9', username: 'bob' } } : { ok: false, error: 'bad' }), token: 'T' }
   const call = async (body, auth = 'tma good') => {
     const out = res()
     await L.handleLinks(req('POST', { 'x-requested-with': 'gully', authorization: auth }, JSON.stringify(body)), out, new URL('http://x/api/surfaces/link/telegram'), deps)
@@ -390,7 +392,17 @@ test('links: state is bound to the user and expires; telegram link needs session
   assert.equal(JSON.parse(prev.body).platformName, '@bob')
   assert.equal(L.ctxOfLink('telegram', '9'), null, 'a preview links nothing')
   assert.equal((await call({ confirm: true })).status, 200)
-  assert.equal(L.ctxOfLink('telegram', '9').workspace, '0xu')
+  assert.equal(L.ctxOfLink('telegram', '9').workspace, OWN)
+  // a link into somebody else's workspace lives as long as the membership, and not while the person is blocked
+  const boss = '0x' + '2b'.repeat(20)
+  for (const a of [OWN, boss]) ST.touchAccount(a)
+  L.addLink({ platform: 'discord', platformId: '77', user: OWN, workspace: boss })
+  assert.equal(L.ctxOfLink('discord', '77'), null, 'not a member')
+  const own = L.ctxOfLink('telegram', '9')
+  ST.setBlocked(OWN, true)
+  assert.equal(L.ctxOfLink('telegram', '9'), null, 'blocked')
+  ST.setBlocked(OWN, false)
+  assert.deepEqual(L.ctxOfLink('telegram', '9'), own)
   const none = res()
   await L.handleLinks(req('GET', {}), none, new URL('http://x/api/surfaces/link/telegram'), { ...deps, sessionContext: () => null })
   assert.equal(none.status, 401)
@@ -398,7 +410,7 @@ test('links: state is bound to the user and expires; telegram link needs session
   const gone = res()
   await L.handleLinks(req('GET', {}), gone, new URL('http://x/api/surfaces/link/telegram'), deps)
   assert.equal(gone.status, 404)
-  assert.match(L.discordAuthorizeUrl('0xu', 'https://gullylabs.xyz/cb'), /scope=identify/)
+  assert.match(L.discordAuthorizeUrl(OWN, 'https://gullylabs.xyz/cb'), /scope=identify/)
 })
 
 test('status rows: one per surface, counts only', () => {

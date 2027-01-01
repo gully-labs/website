@@ -90,6 +90,9 @@ export function recordEvent(ws, { actor, action, target = null, detail = null, a
   return e
 }
 
+/** A workspace's events, oldest first. */
+export const eventsOf = (ws) => load(ws)
+
 /**
  * A page of a workspace's log, newest first: { events, nextCursor }. `cursor` is the id of the last event
  * of the previous page (nextCursor); an unknown cursor answers null.

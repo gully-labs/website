@@ -117,7 +117,7 @@ try {
 } catch {
   db = {}
 }
-db.links ??= [] // { address, by, chatId, chatType, chatTitle, linkedBy, linkedAt }: by = the member who asked for the link (none on links from before 2026-12-31)
+db.links ??= [] // { address, by, chatId, chatType, chatTitle, linkedBy, linkedAt }: by = the member who asked for the link (links from before it was kept: settleOldLinks)
 db.codes ??= [] // { hash, address, expiresAt, usedAt }
 db.menus ??= {} // chatId -> message id of the chat's last main menu
 db.cards ??= [] // the bot's own cards on show in groups (telegram-group.mjs)
@@ -140,17 +140,41 @@ function save() {
 /** The chat linked to a wallet account, or null. */
 export const linkedChat = (address) => links().find((l) => l.address === address) ?? null
 const linkOfChat = (chatId) => links().find((l) => l.chatId === String(chatId)) ?? null
-/** Only links whose maker may still manage this workspace's Telegram. */
-const links = () => db.links.filter((l) => !l.by || mayLink(roleIn(l.by, l.address)))
+/** Only links whose maker may still manage this workspace's Telegram and is not blocked (a blocked owner is told so: blocked() below). */
+const links = () => db.links.filter((l) => !l.by || l.by === l.address || (mayLink(roleIn(l.by, l.address)) && !getAccount(l.by)?.blocked))
 const mayLink = (role) => !!role && canWrite(role, '/api/developer/telegram')
-/** A chat linked by a member ends with the membership. An older link does not say who made it, so it ends too: the owner links again. */
+/** A chat linked by a member ends with the membership. */
 memberChanged.add((id, user, role) => {
   if (mayLink(role)) return
-  for (const l of db.links.filter((x) => x.address === id && (!x.by || x.by === user))) unlink(l)
+  for (const l of db.links.filter((x) => x.address === id && x.by === user)) unlink(l)
   const open = db.codes.length
   db.codes = db.codes.filter((c) => !(c.address === id && !c.usedAt && c.by === user))
   if (db.codes.length !== open) save()
 })
+
+/**
+ * Links from before `by` was kept, once, at the start. eventsOf(workspace) = its activity, oldest first. Nobody else was ever in the
+ * workspace: the owner made it. Otherwise the activity names who linked it. When it does not, or that person may not any more, the
+ * chat is unlinked and told so, and the activity says it too. Returns the links that ended.
+ */
+export function settleOldLinks(eventsOf, hasMembers, record = () => {}) {
+  const ended = []
+  let named = 0
+  for (const l of db.links.filter((x) => !x.by)) {
+    const ev = eventsOf(l.address)
+    const others = hasMembers(l.address) || ev.some((e) => ['team.joined', 'team.removed', 'team.left', 'team.role_changed'].includes(e.action))
+    const by = others ? ev.findLast((e) => e.action === 'telegram.linked')?.actor : l.address
+    if (by && mayLink(roleIn(by, l.address))) { l.by = by; named++ } else ended.push(l)
+  }
+  for (const l of ended) {
+    unlink(l)
+    record(l.address, { actor: 'system', action: 'telegram.unlinked', target: l.chatTitle ?? null, detail: { reason: 'nobody is on record for this link' } })
+    if (telegramEnabled()) sendText(l.chatId, `This chat is no longer linked to ${esc(workspaceName(l.address))}. We have no record of who linked it, and that workspace has had other members. To link it again: our app, Settings, Telegram.`).catch(() => {})
+  }
+  if (named && !ended.length) save()
+  if (named || ended.length) console.log(JSON.stringify({ evt: 'telegram_old_links', named, ended: ended.length }))
+  return ended
+}
 
 /**
  * The link a Telegram user acts through in the Mini App: their private chat with the bot when it is
