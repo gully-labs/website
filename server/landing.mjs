@@ -10,14 +10,15 @@ import { hubProducts } from './hub-products.mjs'
 import { hubLive } from './hub-live.mjs'
 import { readStats } from './stats.mjs'
 import { readTracker } from './tracker.mjs'
-import { board, cards, constellation, diagrams, ptTime, serviceView, STATUS_WORD, toolLine, trackerView } from './landing-graphs.mjs'
+import { board, cards, diagrams, ptTime, serviceView, STATUS_WORD, toolLine, trackerView } from './landing-graphs.mjs'
 import { ANALYTICS_PLANS, ANALYTICS_TRIAL_DAYS, PERIOD_DAYS, PLANS, SECURITY } from './plans.mjs'
 import { ICONS } from './landing-icons.mjs'
 import { gullyCore } from './gully-core.mjs'
 import { TOKEN_CSS, THEME_BOOT } from './gl-tokens.mjs'
 import { siteNav } from './site-nav.mjs'
 import { stateWord } from './product-state.mjs'
-import { PRODUCTS } from './labs-stats.mjs'
+import { labsStats, PRODUCTS } from './labs-stats.mjs'
+import { renderProjectsV3 } from './pages-v3.mjs'
 
 const CONTENT = tendraContent(JSON.parse(fs.readFileSync(new URL('./data/page-content.json', import.meta.url), 'utf8')))
 const L = CONTENT.landing
@@ -125,33 +126,8 @@ footer{margin-top:36px;padding:18px 0 16px;border-top:1px solid var(--blue)}foot
 @media (max-width:520px){.top nav{flex-basis:calc(100% - 52px)}}
 @media (prefers-reduced-motion:reduce){.spark{display:none}.nd2 .ping{opacity:.4}*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}`
 
-/** What is new across Gully Labs, each with its honest state (src/pages/hub/hubData.ts LATEST via page-content.json). */
-const STATE_KEY = { Live: 'live', Launching: 'build', Soon: 'plan' }
-const newRow = (n) => `<li><a href="${esc(n.href)}"${ext(n.href) ? ' target="_blank" rel="noopener noreferrer"' : ''}><img src="${esc(n.icon)}" alt="" width="36" height="36" loading="lazy"><span class="nw-t"><b>${esc(n.name)}</b><span>${esc(n.line)}</span></span><span class="chip" data-s="${STATE_KEY[n.state] ?? 'plan'}">${esc(n.state)}</span></a></li>`
-/** The four newest, then the rest behind one row (UX audit Dec 24, L18: the list alone was two phone screens). */
-const NEW_SHOWN = 4
-export const latest = (title = 'New across Gully Labs', line = 'The newest products and features, with where each one stands today.') => {
-  const all = L.latest ?? [], rest = all.slice(NEW_SHOWN)
-  return `<section class="s" id="new"><div class="w"><h2 class="t">${esc(title)}</h2><p class="sub">${esc(line)}</p><ul class="nw">${all.slice(0, NEW_SHOWN).map(newRow).join('')}</ul>${rest.length ? `<details class="fold"><summary>${icon('chevron-down')}<span>Show ${rest.length} more</span></summary><ul class="nw">${rest.map(newRow).join('')}</ul></details>` : ''}</div></section>`
-}
-const tile = (p, v) => `<a class="tile" data-p="${p.key}" data-state="${v.state}" href="${esc(p.href)}"${ext(p.href) ? ' target="_blank" rel="noopener noreferrer"' : ''}><img${insetIcon(p) ? ' class="pad"' : ''} src="${esc(iconOf(p))}" alt="" width="40" height="40" loading="lazy"><span><b>${esc(p.name)}</b><span class="st" data-fb="${esc(p.kind ?? p.label)}" data-u>${esc(v.value && !isTestnet(p) ? `${v.value} ${v.unit}` : p.kind ?? p.label)}</span></span></a>`
 const byKey = Object.fromEntries(L.products.map((p) => [p.key, p]))
 export const TILES = [byKey.core, byKey.chain, KRE8, ...L.products.filter((p) => !['core', 'chain'].includes(p.key)), ...MORE, ...L.peddle]
-/** The /projects page: every Gully project and product that is not a service of the app, in groups. */
-export const GROUPS = [
-  { key: 'chain', title: 'Launch and trade', line: 'The launchpad and DEX core, the consumer app, the multisig and our own chain.', keys: ['core', 'kre8', 'multisig', 'chain'] },
-  { key: 'pay', title: 'Payments, identity and RPC', line: 'Checkout, sign-in, one API key for every network, and ads that pay creators.', keys: ['pay', 'id', 'rpc', 'swoop'] },
-  { key: 'data', title: 'Data and security', line: 'Contract scans and prices on chain.', keys: ['security', 'cairn'] },
-  { key: 'play', title: 'Film, games and AI', line: 'ICEKUT (film, music and games) and Zayden, the Gully Labs assistant.', keys: ['studio', 'ai'] },
-  { key: 'peddle', title: 'Peddle family', line: 'Gully Labs projects for trading and DeFi, each on its own site.', keys: ['peddleswap', 'peddles'] },
-]
-
-const MAP_NODES = ['id', 'pay', 'rpc', 'security', 'studio', 'ai', 'chain', 'core', 'kre8', 'multisig'].map((k) => {
-  const p = TILES.find((q) => q.key === k)
-  return { key: k, name: p.name, href: p.href, icon: iconOf(p), inset: k === 'multisig' ? 8 : 0 }
-})
-const STAGES = Object.fromEntries(TILES.map((p) => [p.key, p.label]))
-
 /** Only what the graphics read: the first HTML stays small. (No chain head, feed, launches or trades: those are the
     test network's, and this site carries mainnet data only.) */
 function slim({ hub: h, products: p, live: l, stats: s, tracker: t }) {
@@ -177,35 +153,11 @@ export const pageFoot = () => `<footer><div class="w"><div class="fbr"><img clas
 /** The whole page. `meta`: title, description and head tags, already rendered for this path by seo.mjs. */
 /** The home page counts page views like the one it replaces (Gully Analytics, cookie-free, production hosts only); the preview does not. */
 const ANALYTICS = '<script defer src="https://analytics.gullylabs.xyz/script.js" data-website-id="78f29233-9f70-4c45-a440-35d1457d2207" data-domains="gullylabs.xyz,docs.gullylabs.xyz,app.gullylabs.xyz,blog.gullylabs.xyz,holdermaps.xyz,gullysecurity.xyz" data-web3="true"></script>'
-export async function renderProjects(head, given = null, { preview = false } = {}) {
-  // The chain picker: every mainnet the Gully Core manifest lists, in its state today (server/gully-core.mjs).
-  const CHAINS = mainnets()
-  const RUNS = CHAINS.filter((c) => c.status === 'live')
-  const coreFact = RUNS.length ? `${RUNS.length} mainnet${RUNS.length === 1 ? '' : 's'}` : ''
-  const [hubB, products, live, stats] = given ? [given.hub, given.products, given.live, given.stats] : await Promise.all([within(hub(), 250), within(hubProducts(), 250), within(hubLive(), 250), within(readStats(), 250)])
-  const data = { hub: hubB, products, live, stats, stages: STAGES, facts: { core: coreFact } }
-  const c = cards(data)
-  const b = board(data)
-  const boot = JSON.stringify({ ...slim(data), stages: STAGES, facts: data.facts }).replace(/</g, '\\u003c')
-  const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head}<link rel="preload" href="/fonts/figtree-latin-700.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="/landing/graphs.mjs"><script src="/landing/fx.js"></script><style>${CSS}${LCSS}</style>${preview ? '' : ANALYTICS}</head><body>
-${pageTop()}
-<main>
-<section class="hero"><div class="w"><div><p class="eye">Projects by Gully Labs</p><h1>Everything else we build and run.</h1><p class="lede">Gully Core, kre8, payments, identity, RPC, data and games: each runs on its own site, and each is read live below.</p><div class="cta">${cap('#groups', 'Browse the projects', 'solid')}${cap('/', 'What the app offers')}${cap('/downloads', 'Downloads')}</div></div>
-<div class="cmap" data-anim><img class="cfield" src="/brand/hub/art/hero-field-kit.svg" alt="" width="1200" height="760">${constellation('wide', MAP_NODES, data)}${constellation('tall', MAP_NODES, data)}</div></div></section>
-<section class="s" aria-label="Live numbers" style="margin-top:8px"><div class="w"><div class="kpis"><div><small>Value locked · PeddleSwap + Peddles</small><b data-b="tvl">${esc(b.tvl)}</b></div><div><small>All-time volume · Peddles</small><b data-b="vol">${esc(b.vol)}</b></div><div><small>Services up</small><b data-b="up">${esc(b.up)}</b></div><div><small>Mean response</small><b data-b="ms">${esc(b.ms)}</b></div></div><a class="bar-l" href="/status">${icon('activity')}<span>Every public surface, checked each minute</span></a><div class="cells" data-b="cells">${b.cells}</div></div></section>
-<section class="s" id="build"><div class="w"><div class="hd"><img src="${esc(BR.core.icon.src)}" alt="" width="34" height="34" data-brand="core"><h2 class="t">Build on Gully Core</h2></div><div class="tabs" role="tablist" aria-label="What to build">${BUILD.map((t, i) => `<button type="button" class="tb" role="tab" id="t-${t.key}" aria-controls="p-${t.key}" aria-selected="${i === 0}" data-tab="${t.key}">${icon(t.icon)}${esc(t.label)}</button>`).join('')}</div><div class="two" data-anim><div class="box">${BUILD.map((t, i) => `<div role="tabpanel" id="p-${t.key}" aria-labelledby="t-${t.key}"${i ? ' hidden' : ''}><h3>${esc(t.title)}</h3><p>${esc(t.body)}</p><ol class="steps">${t.steps.map((x, n) => `<li><i>0${n + 1}</i>${esc(x)}</li>`).join('')}</ol>${cap(t.href, t.cta, 'solid')}</div>`).join('')}</div><div class="box"><span class="capt"><b>Where it runs</b> · ${RUNS.length ? `live on ${esc(coreFact)}, one fee on each` : 'the chain list could not be read right now'}</span><ul class="runs">${RUNS.map((c) => `<li data-state="live">${c.logo ? `<img src="${esc(c.logo)}" alt="" width="28" height="28" loading="lazy">` : ''}<span><b>${esc(c.name)}</b><span class="st">${esc(c.state)}</span></span></li>`).join('')}</ul>${a(gullyCore().links.site, `${icon('arrow-up-right')}<span>Open gullycore.xyz</span>`, 'bar-l')}</div></div></div></section>
-<section class="s" id="chains"><div class="w"><h2 class="t" style="margin-bottom:12px">Chains</h2><div class="pick" data-anim><ul>${CHAINS.map((c, i) => `<li><button type="button" class="ch" data-chain="${c.key}" aria-pressed="${i === 0}"><span>${c.logo ? `<img src="${esc(c.logo)}" alt="" width="24" height="24" loading="lazy">` : ''}${esc(c.name)}</span><span>${esc(c.state)}</span></button></li>`).join('')}</ul>
-<svg class="orbit" viewBox="0 0 460 460" role="img" aria-label="Chains orbiting Gully Core" style="max-height:400px"><circle class="ring" cx="230" cy="230" r="190"/><circle class="ring" cx="230" cy="230" r="110"/><defs><clipPath id="corec"><rect x="182" y="182" width="96" height="96" rx="26"/></clipPath></defs><rect x="182" y="182" width="96" height="96" rx="26" style="fill:var(--disc)"/><image href="${esc(BR.core.icon.src)}" x="182" y="182" width="96" height="96" clip-path="url(#corec)" data-brand="core"/><rect x="182" y="182" width="96" height="96" rx="26" class="tileb" style="fill:none"/>${['spin', 'spin-r'].map((cls, ring) => `<g class="${cls}">${CHAINS.map((c, i) => { if (i % 2 !== ring) return ''; const r = ring ? 110 : 190; const t = (i / CHAINS.length) * Math.PI * 2; return `<g class="nd${i === 0 ? ' on' : ''}" data-node="${c.key}" transform="translate(${(230 + r * Math.cos(t)).toFixed(1)} ${(230 + r * Math.sin(t)).toFixed(1)})"><g class="node"><circle class="bd" r="26"/>${c.logo ? `<image href="${esc(c.logo)}" x="-19" y="-19" width="38" height="38"/>` : `<text class="bt" y="5">${esc(c.short)}</text>`}</g></g>` }).join('')}</g>`).join('')}</svg>
-<div class="box">${CHAINS.map((c, i) => `<div data-detail="${c.key}"${i ? ' hidden' : ''}><h3 style="font-size:22px">${esc(c.name)}</h3><p>${esc(c.note)}</p><ul class="feats">${c.live.map((f) => `<li>${esc(f)}</li>`).join('')}${c.planned.map((f) => `<li class="soon">${esc(f)} <small>soon</small></li>`).join('')}</ul>${c.cta ? cap(c.cta.href, c.cta.label, 'solid') : ''}</div>`).join('')}</div></div>
-<div class="box fee"><img src="/brand/kit/owl/owl-presenting.png" alt="The Gully Labs owl presenting" width="96" height="144" decoding="async" loading="lazy"><div><h2>One simple fee</h2><p>Builders pay 0.30% of every trade. Nothing else.</p></div><b>0.30%</b></div></div></section>
-${latest('New and coming', 'What shipped lately and what is being built, with its state today.')}
-<section class="s" id="groups"><div class="w">${GROUPS.map((g) => `<div class="grp"><h2 class="t" id="g-${g.key}">${esc(g.title)}</h2><p class="gl">${esc(g.line)}</p><div class="tiles">${g.keys.map((k) => TILES.find((p) => p.key === k)).filter(Boolean).map((p) => tile(p, c[p.key])).join('')}</div></div>`).join('')}</div></section>
-</main>
-${pageFoot()}
-<div id="toasts" role="status" aria-live="polite"></div>
-<script type="application/json" id="boot">${boot}</script><script type="module" src="/landing/live.js"></script></body></html>`
-  // On the preview, products open their preview pages; the home page keeps the current ones until the owner flips it.
-  return preview ? page.replaceAll('href="/products/', 'href="/preview/products/') : page
+/** /projects, on Gully V3 since 2026-12-30 (server/pages-v3.mjs draws it): the registry board, how our services answer, the
+    Gully Core builds and mainnets, the news list. `given` = { doc, hub } for tests. */
+export async function renderProjects(head, given = null, { analytics = true } = {}) {
+  const [doc, hubB] = given ? [given.doc ?? null, given.hub ?? null] : await Promise.all([within(labsStats(), 250), within(hub(), 250)])
+  return renderProjectsV3(head, { doc, hub: hubB, products: PRODUCTS, latest: L.latest ?? [], build: BUILD, chains: mainnets(), analytics: analytics ? ANALYTICS : '' })
 }
 
 

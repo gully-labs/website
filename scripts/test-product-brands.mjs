@@ -123,31 +123,23 @@ const marksIn = (html) => [...html.matchAll(/(?:src|href)="(\/brand\/[^"]+)"/g)]
 test('the landing draws every product node, tile and heading with its own registry mark', async () => {
   const { headTags, pageMeta } = await import('../server/seo.mjs')
   const L = await import('../server/landing.mjs')
-  const html = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), data)
+  const html = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), { doc: null, hub: data.hub })
   for (const p of marksIn(html)) assert.ok(PATHS.has(p), `${p} is not a registry file`)
-  // The constellation (both layouts), the "Everything in orbit" tiles.
-  const TOOLS = ['bridge', 'faucet', 'explorer']
-  for (const k of ['id', 'pay', 'rpc', 'security', 'studio', 'ai', 'chain', 'core', 'kre8', 'multisig']) {
-    const nodes = [...html.matchAll(new RegExp(`data-mk="${k}"[^>]*>(?:<[^>]+>){3}<image href="([^"]+)"`, 'g'))].map((m) => m[1])
-    assert.equal(nodes.length, 2, `${k}: one node per map layout`)
-    for (const n of nodes) assert.equal(n, icon(k), `${k} node`)
-    const tile = html.match(new RegExp(`data-p="${k}"[^>]*><img[^>]* src="([^"]+)"`))
-    assert.ok(tile, `${k}: a tile`)
-    assert.equal(tile[1], icon(k), `${k} tile`)
+  // One row per product, each with the mark files of its own list entry (server/labs-stats.mjs PRODUCTS; drift-checked there).
+  const { PRODUCTS: BOARD } = await import('../server/labs-stats.mjs')
+  for (const p of BOARD.filter((x) => x.home)) {
+    const row = html.match(new RegExp(`class="pr" data-p="${p.id}"[\\s\\S]*?<span class="pr-n">`))?.[0]
+    assert.ok(row, `${p.id}: a row`)
+    assert.ok(row.includes(p.mark.dark), `${p.id}: ${p.mark.dark} (the plate is dark in both themes)`)
   }
-  for (const k of TOOLS) assert.ok(!html.includes(`data-p="${k}"`), `${k} was retired with Gully Chain`)
-  // "Build on Gully Core" and the chains orbiting it.
-  const heads = [...html.matchAll(/<img src="([^"]+)"[^>]*data-brand="core"><h2 class="t">Build on Gully Core<\/h2>/g)]
-  assert.equal(heads.length, 1)
-  assert.equal(heads[0][1], icon('core'))
-  assert.ok(html.includes(`<image href="${icon('core')}" x="182" y="182" width="96" height="96" clip-path="url(#corec)" data-brand="core"/>`), 'the orbit centre is the Gully Core tile')
-  assert.ok(!/data-mk="core"[^>]*>(?:<[^>]+>){3}<image href="\/brand\/web\/logos\/gc-icon\.svg"/.test(html))
+  for (const k of ['bridge', 'faucet', 'explorer']) assert.ok(!html.includes(`data-p="${k}"`), `${k} was retired with Gully Chain`)
 })
 
 test('the product pages draw the product mark; Gully Core and its builds draw the hex-C', async () => {
   const P = await import('../server/product-pages.mjs')
   const hero = async (kind, id) => (await P.renderProduct('', kind, id, data)).match(/<div class="pm"[^>]*><img src="([^"]+)"[^>]*data-brand="([^"]+)"/)
-  const want = { 'gully-core': 'core', safe: 'multisig', 'gully-id': 'id', pay: 'pay', rpc: 'rpc', security: 'security', studio: 'studio', ai: 'ai', ipfs: 'chain' }
+  // a renamed product's page is its own site (server/hosts.mjs RENAMED_PRODUCT_URLS), so it has none here
+  const want = { 'gully-core': 'core', security: 'security', ipfs: 'chain' }
   for (const [slug, k] of Object.entries(want)) {
     const m = await hero('product', slug)
     assert.ok(m, `${slug}: a hero mark`)
@@ -213,12 +205,12 @@ test('Zayden is the robot face: no Z mark and no old robot anywhere in public/, 
 test('/projects: no tile of a retired Gully Chain tool; Morion wears its own mark; no PeddleQuest', async () => {
   const { headTags, pageMeta } = await import('../server/seo.mjs')
   const L = await import('../server/landing.mjs')
-  const html = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), data)
+  const html = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), { doc: null, hub: data.hub })
   for (const k of ['quests', 'chainapp', 'bridge', 'faucet', 'explorer']) assert.ok(!html.includes(`data-p="${k}"`), `${k} is retired with Gully Chain`)
-  assert.equal(html.match(/data-p="chain"[^>]*><img[^>]* src="([^"]+)"/)?.[1], icon('chain'), 'Morion tile')
-  assert.equal(html.match(/data-p="multisig"[^>]*><img[^>]* src="([^"]+)"/)[1], icon('chain'), 'Morion Safe wears the Morion mark, as its own site does')
-  for (const k of ['swoop', 'cairn']) assert.equal(html.match(new RegExp(`data-p="${k}"[^>]*><img[^>]* src="([^"]+)"`))?.[1], icon(k), `${k} tile`)
+  for (const k of ['morion', 'morionsafe']) assert.match(html.match(new RegExp(`class="pr" data-p="${k}"[\\s\\S]*?<span class="pr-n">`))[0], /morion-mark-on-dark\.svg/, `${k} wears the Morion mark, as its own site does`)
   assert.ok(!/peddlequest/i.test(html), 'PeddleQuest is retired from this site')
   // Every "New and coming" card draws a registry mark.
-  for (const m of html.matchAll(/<ul class="nw">([\s\S]*?)<\/ul>/g)) for (const i of m[1].matchAll(/<img src="([^"]+)"/g)) assert.ok(PATHS.has(i[1]), `${i[1]} is not a registry file`)
+  const cards = [...html.matchAll(/<a class="nw"[^>]*><span class="mark[^"]*"[^>]*>([\s\S]*?)<\/span>/g)]
+  assert.ok(cards.length >= 8, `${cards.length} cards`)
+  for (const m of cards) for (const i of m[1].matchAll(/<img[^>]* src="([^"]+)"/g)) assert.ok(PATHS.has(i[1]) || /^\/corp\/marks\//.test(i[1]), `${i[1]} is not a registry file`)
 })

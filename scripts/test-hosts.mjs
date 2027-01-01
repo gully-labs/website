@@ -259,7 +259,7 @@ try {
     const man = await get(HM, '/manifest.webmanifest')
     check('holdermaps manifest: installs as HolderMaps, with its own icons and colours', man.status === 200 && man.data?.name === 'HolderMaps' && man.data.theme_color === '#0A0A0A' && man.data.background_color === '#0A0A0A' && man.data.icons.length === 2 && man.data.icons.every((i) => i.src.startsWith('/brand/holdermaps/')), man.text.slice(0, 120))
     // The main site's head keeps the Gully Labs brand.
-    const mainHome = await get(MAIN, '/products/pay')
+    const mainHome = await get(MAIN, '/products/gully-core')
     check('main /products: still Gully Labs theme-color, icons and site name', mainHome.text.includes('<meta name="theme-color" content="#0E1C38" />') && mainHome.text.includes('href="/brand/icon/favicon-16.png"') && mainHome.text.includes('<meta property="og:site_name" content="Gully Labs" />'))
     // Zayden: its own share image and theme colour on /ask; the site's tab icon and site name are kept.
     const ask = await get(MAIN, '/ask')
@@ -287,7 +287,7 @@ try {
       check('primary: a token page names its own holdermaps.xyz address as canonical (never "holdermaps.xyznull")', hp.text.includes(`<link rel="canonical" href="https://holdermaps.xyz/base/${TOKEN}" />`) && !hp.text.includes('xyznull'), hp.text.match(/<link rel="canonical"[^>]*>/)?.[0])
       const hsm = (await get(HM, '/sitemap.xml')).text
       check('primary: the holdermaps.xyz sitemap lists the home page and has no broken <loc>', hsm.includes('<loc>https://holdermaps.xyz/</loc>') && !hsm.includes('null'))
-      check('primary: pages carry the holdermaps-primary tag (the browser follows it)', hp.text.includes('<meta name="holdermaps-primary" content="1" />') && (await get(MAIN, '/products/pay')).text.includes('holdermaps-primary'))
+      check('primary: pages carry the holdermaps-primary tag (the browser follows it)', hp.text.includes('<meta name="holdermaps-primary" content="1" />') && (await get(MAIN, '/products/gully-core')).text.includes('holdermaps-primary'))
       const msm = (await get(MAIN, '/sitemap.xml')).text
       check('primary: the main sitemap no longer lists Holder Map pages', !msm.includes(`${MAIN}/holders`) && msm.includes(`<loc>https://${MAIN}/tracker</loc>`))
       check('primary: links the server writes name holdermaps.xyz', holderPageUrl('base', TOKEN) === `https://holdermaps.xyz/base/${TOKEN}` && holderHomeUrl() === 'https://holdermaps.xyz/')
@@ -383,7 +383,7 @@ try {
       check('primary: localhost, docs. and app. keep their /security behaviour (development, other hosts)', (await get(`localhost:${PORT}`, '/security')).status === 200 && (await get('docs.gullylabs.xyz', '/security')).headers.location !== 'https://gullysecurity.xyz/')
       const sp = await get(SEC, '/reports')
       check('primary: gully-web no longer serves gullysecurity.xyz (421, the standalone app does)', sp.status === 421 && (await get(`www.${SEC}`, '/')).status === 421 && (await get(SEC, '/api/security/reports')).status === 421, `${sp.status}`)
-      check('primary: main pages carry the security-primary tag (the browser follows it)', (await get(MAIN, '/products/pay')).text.includes('<meta name="security-primary" content="1" />'))
+      check('primary: main pages carry the security-primary tag (the browser follows it)', (await get(MAIN, '/products/gully-core')).text.includes('<meta name="security-primary" content="1" />'))
       // /api/score* is answered by the Security app until clients migrate: GET proxied, POST a 308.
       const stub = http.createServer((q, r) => { r.writeHead(200, { 'Content-Type': 'application/json' }); r.end(JSON.stringify({ proxied: q.url })) })
       await new Promise((ok) => stub.listen(0, '127.0.0.1', ok))

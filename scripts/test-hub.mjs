@@ -3,7 +3,7 @@
 import './_retired-env.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { _expireHub, _resetHub, DOWN_AFTER, handleHub, readGateway, readQuests, readStatusPage, readX402, SURFACES, surfaceState } from '../server/hub.mjs'
+import { _expireHub, _resetHub, DOWN_AFTER, handleHub, inLanes, readGateway, readQuests, readStatusPage, readX402, SURFACES, surfaceState } from '../server/hub.mjs'
 
 const X402 = { facilitator: 'gullypay', x402Version: 1, supportedSchemes: ['exact'], supportedNetworks: ['base', 'base-sepolia', 'ethereum', 'bsc', 'solana', 'gully-chain-testnet'], supportedAssets: ['USDC', 'USDT', 'ETH', 'WETH'], networks: { 'gully-chain-testnet': { chainId: 485590, name: 'Gully Chain Testnet' } } }
 const GATEWAY = { public: [{ id: 'evm:8453', alias: 'base', blockTimeMs: 2000, state: 'OK' }, { id: 'evm:485590', alias: 'gully-testnet', blockTimeMs: 105299, state: 'OK' }, { id: 'evm:56', alias: 'bsc', state: 'DEGRADED' }] }
@@ -20,6 +20,14 @@ const STATS = {
 }
 const LIST = { total: 1, quests: [{ id: '1', title: 'Claim your .gully name', state: 'active', verifierKind: 'name', completions: 1, maxCompletions: 4, spotsLeft: 3, rewardAsset: '0x0000000000000000000000000000000000000000', rewardAmount: '100000000000000', end: '1795573442' }] }
 const STATUS_HTML = '<div class="banner ok">All systems operational</div><section class="svc"><div class="top"><span class="nm">Website</span>\n<span class="pill up">Operational</span></div></section><section class="svc"><span class="nm">Pay</span><span class="pill down">Down</span></section>'
+
+// The answer time is the surface's own: 25 probes at once waited for each other, so the time grew with the place in the list.
+test('probes run four at a time and keep their order', async () => {
+  let now = 0, most = 0
+  const got = await inLanes([5, 1, 3, 2, 4, 1, 2], async (ms) => { most = Math.max(most, ++now); await new Promise((r) => setTimeout(r, ms)); now--; return ms * 10 })
+  assert.deepEqual(got, [50, 10, 30, 20, 40, 10, 20])
+  assert.equal(most, 4)
+})
 
 test('x402: networks, assets and Gully Chain', () => {
   const x = readX402(X402)

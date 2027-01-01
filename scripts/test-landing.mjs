@@ -15,17 +15,20 @@ const { headTags, pageMeta, sitemapFor, robotsFor } = await import('../server/se
 const L = await import('../server/landing.mjs')
 const G = await import('../server/landing-graphs.mjs')
 const C = await import('../server/gully-core.mjs')
+const { PRODUCTS } = await import('../server/labs-stats.mjs')
 
-const svc = (key, state, ms) => ({ key, name: key, state, ms, history: [{ ms: 100 }, { ms: ms ?? null }] })
+const svc = (key, state, ms) => ({ key, name: key, url: `https://${key}.example`, up: state === 'up', state, ms, history: [{ ms: 100 }, { ms: ms ?? null }] })
 const data = {
-  hub: { chain: { head: 4501 }, gateway: { ok: 5, total: 6, networks: [{ alias: 'gully-testnet', state: 'OK' }, { alias: 'base', state: 'DOWN' }] }, services: [svc('gully-id', 'up', 120), svc('safe', 'up', 180), svc('ai-api', 'coming', null), svc('pay', 'down', null)] },
+  hub: { generatedAt: '2026-12-30T17:00:00Z', chain: { head: 4501 }, gateway: { ok: 5, total: 6, networks: [{ alias: 'gully-testnet', state: 'OK' }, { alias: 'base', state: 'DOWN' }] }, services: [svc('gully-id', 'up', 120), svc('safe', 'up', 180), svc('ai-api', 'coming', null), svc('pay', 'down', null)] },
   products: { chain: { hourly: [{ txs: 3 }, { txs: 0 }] }, activity: { hourly: [{ launches: 2, trades: 1, swaps: 0 }] }, holders: { daily: [{ maps: 5 }] }, security: { daily: [{ scans: 0 }], total: 0 } },
   live: { id: { totals: { users: 35 }, dailySignins: [{ n: 4 }] }, pay: { services: { api: 'operational', webhooks: 'degraded' } } },
   stats: { totals: { tvlUsd: 64884 }, venues: [{ key: 'peddles', state: 'ok', tvlUsd: 64884, daily: [{ v: 1 }, { v: 2 }] }, { key: 'gullychain', state: 'ok', tvlUsd: null, chainTvl: { totalUsd: 17462.68 } }] },
 }
 const meta = pageMeta('gullylabs.xyz', '/preview/landing')
 const html = await L.renderLanding(headTags(meta), data)
-const phtml = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), data)
+// the registry board as GET /api/labs/stats gives it: one product read, one not
+const board = { generatedAt: '2026-12-30T17:00:00Z', products: [{ id: 'peddles', state: 'ok', figures: [{ key: 'tvl', label: 'Value locked', value: 64884, unit: 'usd', window: 'now', state: 'ok' }], series: [] }, { id: 'zayden', state: 'error', figures: [{ key: 'answers24h', label: 'Answers', value: null, unit: 'count', window: '24 h', state: 'error' }], series: [] }] }
+const phtml = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), { doc: board, hub: data.hub })
 const APPS = (await import('../src/content/appServices.ts')).APP_SERVICES
 
 test('the first response is the page: one h1, products, footer and figures, no loader', () => {
@@ -48,16 +51,20 @@ test('the first response is the page: one h1, products, footer and figures, no l
 // (scripts/test-no-testnet.mjs holds the whole rule).
 test('/projects shows mainnet figures only: no Gully Chain test-network value, block or activity chart', () => {
   assert.ok(!phtml.includes('data-chain-stat') && !/\$17\.5K/.test(phtml) && !phtml.includes('gl-live') && !phtml.includes('projects-live.js'))
-  assert.match(phtml, /<small>Value locked · PeddleSwap \+ Peddles<\/small><b data-b="tvl">\$64\.9K<\/b>/, 'the figure says whose value it is')
-  assert.match(phtml, /<small>All-time volume · Peddles<\/small>/)
+  assert.match(phtml, /data-f="peddles"><b class="num">\$64\.9K<\/b><small>Value locked<\/small>/, 'the figure stands in its own product row')
   assert.ok(!html.includes('data-b="block"') && html.includes('<small>Value locked · Peddle family</small><b data-b="tvl">$64.9K</b>'), 'the home page proof row reads value locked, not a block height')
 })
 
 test('a source that cannot be read shows a dash, never a zero or an invented figure', async () => {
   const none = await L.renderLanding(headTags(meta), { hub: null, products: null, live: null, stats: null })
   assert.ok(none.includes('data-b="up">–<') && none.includes('data-b="ms">–<') && none.includes('data-b="tvl">–<'))
-  const noneP = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), { hub: null, products: null, live: null, stats: null })
-  assert.ok(noneP.includes('data-b="up">–<') && noneP.includes('data-b="tvl">–<'))
+  assert.match(phtml, /data-f="zayden"><b class="num na"><\/b><small>Answers, 24 h: not read<\/small>/, 'a figure that was not read is words')
+  assert.match(phtml, /data-lead>2<\/div>\s*<div class="ll" data-lead-label>of 3 services answered at 9:00 AM PT/, 'the count of services is the check itself; one that is not open yet is not counted')
+  const noneP = await L.renderProjects(headTags(pageMeta('gullylabs.xyz', '/projects')), { doc: null, hub: null })
+  assert.match(noneP, /class="lv num words" data-lead>Not read</)
+  assert.ok(!/data-f="[^"]*"><b class="num">/.test(noneP), 'no figure at all without a reading')
+  assert.match(noneP, /data-f="routerhouse"><b class="num na"><\/b><small>Not read right now</, 'a product with figures says they were not read')
+  assert.match(noneP, /data-f="morionsafe"><b class="num na"><\/b><small>No public figures yet</)
   const c = G.cards({})
   for (const [k, v] of Object.entries(c)) if (v.how == null) assert.equal(v.value, '–', k)
 })
@@ -134,7 +141,7 @@ test('the owl, logotype, badge and the Gully Core mark are the official files, b
   assert.ok(html.includes('/brand/kit/owl/owl-presenting.png') && !html.includes('owl-presenting-400.webp'), 'the page serves the kit owl')
   assert.ok(!html.includes('gully-core-emblem-192.png'), 'no old Gully Core emblem')
   // Gully Core's own kit (2026-11-08): the hex-C (scripts/test-product-brands.mjs checks every product mark).
-  assert.ok(phtml.includes('/brand/products/gully-core-icon-ink.svg'), 'Gully Core shows its own hex-C on /projects')
+  assert.ok(phtml.includes('/corp/marks/gully-core-icon-orange.svg'), 'Gully Core shows its own hex-C on /projects')
 })
 
 test('an all-zero chart keeps its resting line and says so; a chart with activity does not', () => {
@@ -160,7 +167,7 @@ test('the footer is the one catalog (server/data/footer.json): compact, no link 
   assert.ok(F.columns[0].links.some((l) => l.label === 'Morion' && l.href === 'https://morionhq.xyz'), 'Morion')
   assert.ok(!/gullychain/i.test(JSON.stringify(F)), 'nothing of the retired chain')
   assert.match(F.brand.figures, /^Figures are read live from each service; a source that cannot be read says so\.$/)
-  for (const [name, page] of [['landing', html], ['/projects', phtml]]) {
+  for (const [name, page] of [['landing', html]]) {
     const foot = page.slice(page.indexOf('<footer'), page.indexOf('</footer>'))
     const links = [...foot.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], m[2].replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g, '').trim(), m[0]])
     for (const l of all) assert.ok(foot.includes(`href="${l.href}"`) && foot.includes(`<span>${l.label}</span>`), `${name}: ${l.label} is in the footer`)
@@ -181,9 +188,10 @@ test('the footer is the one catalog (server/data/footer.json): compact, no link 
   const navItems = [...top.matchAll(/<button type="button"[^>]*data-menu="m\d"[^>]*>(.*?)<\/button>/g)].map((m) => m[1])
   assert.ok(navItems.length === 6 && navItems.every((t) => /<svg class="gi"/.test(t) && t.replace(/<svg[\s\S]*?<\/svg>/g, '').trim().length >= 3), 'five menus and All, each an icon and a name (the shared site navigation)')
   assert.ok(html.slice(html.indexOf('<footer')).includes('href="/projects"'), 'the footer links /projects')
-  const grouped = new Set(L.GROUPS.flatMap((g) => g.keys))
-  assert.deepEqual([...grouped].sort(), L.TILES.map((t) => t.key).sort(), 'every tile is in a group of /projects and every group member has a tile')
-  for (const t of L.TILES) assert.ok(phtml.includes(`data-p="${t.key}"`), `${t.name} is on /projects`)
+  for (const p of PRODUCTS.filter((x) => x.home)) assert.ok(phtml.includes(`data-p="${p.id}"`), `${p.name} is on /projects`)
+  // /projects is on Gully V3 and wears the home's short footer
+  const pfoot = phtml.slice(phtml.indexOf('<footer'), phtml.indexOf('</footer>'))
+  for (const h of ['https://docs.gullylabs.xyz', 'https://status.gullylabs.xyz', '/terms', '/privacy']) assert.ok(pfoot.includes(`href="${h}`), `/projects footer: ${h}`)
   assert.ok(!/Offerwall|Copy Trading|Gully Social/.test(phtml.slice(phtml.indexOf('<footer'))), 'features are not footer items')
 })
 
@@ -211,8 +219,7 @@ test('the chain picker is the Gully Core manifest reading: every mainnet, its st
   for (const c of every.filter((x) => x.kind === 'testnet')) assert.ok(!phtml.includes(`data-chain="${c.key}"`) && !phtml.includes(c.cta?.href ?? 'no testnet app'), `${c.key} is not in the picker`)
   for (const c of chains) {
     assert.ok(phtml.includes(`data-chain="${c.key}"`), c.key)
-    assert.ok(phtml.includes(`data-detail="${c.key}"`), `${c.key} detail`)
-    assert.ok(phtml.includes(`<span>${c.state}</span>`), `${c.key}: ${c.state}`)
+    assert.match(phtml.slice(phtml.indexOf(`data-chain="${c.key}"`)), new RegExp(`^[\\s\\S]*?<b>${c.name}</b><span class="chip [a-z]+">${c.state}</span>`), `${c.key}: ${c.state}`)
     if (!c.open) assert.equal(c.cta, null, `${c.key} is not open: no button`)
     else assert.ok(c.cta && phtml.includes(c.cta.href), `${c.key}: a button to ${c.cta?.href}`)
     assert.ok(c.logo && fs.existsSync(new URL(`../public${c.logo}`, import.meta.url)), `${c.key}: a real mark served by this site (${c.logo})`)

@@ -19,7 +19,7 @@ const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
 const text = (html) => html.replace(/<svg[\s\S]*?<\/svg>|<i [^>]*><\/i>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
 const registry = JSON.parse(read('server/data/registry-products.json'))
 const WORDS = Object.values(STATE_WORD)
-/** Card key on /projects -> registry id. */
+/** Card key of the app's product list -> registry id. */
 const KEY = { id: 'gully-id', pay: 'gully-pay', chain: 'morion', rpc: 'gully-rpc', security: 'gully-security', studio: 'icekut', ai: 'gully-ai', core: 'gully-core', multisig: 'multisig', kre8: 'kre8', swoop: 'swoop', cairn: 'cairn' }
 
 test('four words, and every registry state is one of them', () => {
@@ -33,7 +33,7 @@ test('the React pages carry the same states as the server', () => {
   assert.equal(read('src/data/productStates.generated.ts'), statesTs(registry), 'run: node scripts/sync-registry-products.mjs <gully-ops>')
 })
 
-test('one product, one word: home, /projects (tiles and map), both docs homes and the header menus agree', async () => {
+test('one product, one word: home, /projects, both docs homes and the header menus agree', async () => {
   const said = new Map() // registry id -> { page: word }
   const say = (id, page, word) => said.set(id, { ...(said.get(id) ?? {}), [page]: word })
 
@@ -47,10 +47,8 @@ test('one product, one word: home, /projects (tiles and map), both docs homes an
     if (row) say(p.registry, 'menu', row.slice(p.name.length).trim() || 'Live')
   }
 
-  const projects = await renderProjects('<title>t</title>', { hub: null, products: null, live: null, stats: null })
-  for (const [, key, fb] of projects.matchAll(/data-p="([\w-]+)"[\s\S]*?data-fb="([^"]*)"/g)) if (KEY[key]) say(KEY[key], 'projects', fb)
-  const stages = JSON.parse(projects.match(/id="boot">([\s\S]*?)<\/script>/)[1]).stages
-  for (const [key, word] of Object.entries(stages)) if (KEY[key]) say(KEY[key], 'map', word)
+  const projects = await renderProjects('<title>t</title>', { doc: null, hub: null }, { analytics: false })
+  for (const [, id, row] of projects.matchAll(/class="pr" data-p="([\w-]+)"([\s\S]*?<span class="chip[\s\S]*?<\/span>)/g)) say(PRODUCTS.find((p) => p.id === id).registry, 'projects', WORDS.find((w) => text(row).endsWith(w)))
 
   for (const [page, html] of [['docs', renderDocsHomeV2('', { analytics: false })], ['docs-old', renderDocsHome('', { analytics: false })]])
     for (const [, id, card] of html.matchAll(/data-product="([\w-]+)"([\s\S]*?class="chip[\s\S]*?<\/span>)/g)) say(id, page, WORDS.find((w) => text(card).endsWith(w)))

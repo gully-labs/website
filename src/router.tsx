@@ -90,7 +90,7 @@ const mainRoutes = [
       { path: '/products/:key', lazy: () => import('./pages/products/ProductPage').then((m) => ({ Component: m.ProductPage })) },
       // Our own projects with live numbers, what the code integrates with, and the partner programme on Zayden's site.
       { path: '/ecosystem', lazy: () => import('./pages/Ecosystem').then((m) => ({ Component: m.Ecosystem })) },
-      { path: '/gully-id', lazy: () => import('./pages/GullyId').then((m) => ({ Component: m.GullyId })) },
+      { path: '/oriden', lazy: () => import('./pages/GullyId').then((m) => ({ Component: m.GullyId })) },
       // The server answers both with a 301 first (server/hosts.mjs movedPageUrl); these are for clicks inside the app.
       { path: '/partners', element: <GoTo url="https://askzayden.xyz/partners" /> },
       { path: '/contact', element: <Navigate to="/services#contact" replace /> },

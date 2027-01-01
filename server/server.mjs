@@ -46,7 +46,7 @@ import { handleIpfsPins, startIpfsPins } from './ipfs-pins.mjs'
 import { handleHub } from './hub.mjs'
 import { handleHubProducts } from './hub-products.mjs'
 import { handleHubLive } from './hub-live.mjs'
-import { handleLabsStats, labsTape, startLabsStatsWatchdog } from './labs-stats.mjs'
+import { handleLabsStats, labsDoc, labsTape, startLabsStatsWatchdog } from './labs-stats.mjs'
 import { withTape } from './tape.mjs'
 import { renderCorporate } from './corporate.mjs'
 import { renderDocsHomeV2 as renderDocsHome, renderUiKitGuide } from './docs-v2.mjs'
@@ -438,14 +438,14 @@ async function handleRequest(req, res) {
   // like the home page. Local runs (and the suite) serve it too; the other hosts send /projects to the main site.
   if (url.pathname.replace(/(.)\/+$/, '$1') === '/projects' && (req.method === 'GET' || req.method === 'HEAD') && !isAppHost(host) && !isHolderMapsHost(host) && !isSecurityHost(host) && !host.startsWith('docs.') && !host.startsWith('admin.')) {
     const meta = pageMeta(host, '/projects')
-    if (meta.found) return send(res, 200, withTape(tendraPage(await renderProjects(headTags(meta), null, { preview: false }), url.pathname), 'page', labsTape()), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
+    if (meta.found) return send(res, 200, withTape(tendraPage(await renderProjects(headTags(meta)), url.pathname), 'v2', labsTape()), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
   }
   // /downloads, /explain, /ai-tools (2026-11-27, design lane): server-drawn on the same frame (server/extra-pages.mjs).
   const extraPath = url.pathname.replace(/(.)\/+$/, '$1')
   const extra = { '/downloads': renderDownloads, '/explain': renderExplain, '/ai-tools': renderAiTools }[extraPath]
   if (extra && (req.method === 'GET' || req.method === 'HEAD') && !isAppHost(host) && !isHolderMapsHost(host) && !isSecurityHost(host) && !host.startsWith('docs.') && !host.startsWith('admin.')) {
     const meta = pageMeta(host, extraPath)
-    if (meta.found) return send(res, 200, withTape(tendraPage(extra(headTags(meta)), url.pathname), 'page', labsTape()), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
+    if (meta.found) return send(res, 200, withTape(tendraPage(extra(headTags(meta), { doc: labsDoc() }), url.pathname), extraPath === '/explain' ? 'page' : 'v2', labsTape()), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
   }
   // One page per product and per Gully Core build, on the shared template: preview only, noindex, until the owner flips them.
   const preview = /^\/preview\/(products|build)\/([a-z0-9-]+)$/.exec(url.pathname)

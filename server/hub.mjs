@@ -141,9 +141,16 @@ export async function probe(s, timeout = TIMEOUT) {
   }
 }
 
-/** One round: every surface at once, then one more try, with more time, for each that did not answer. */
+/** One round: four surfaces at a time, then one more try, with more time, for each that did not answer. All at once made each
+    probe wait for the ones before it (the time shown grew with the place in the list, 0.2 s to 1.3 s), so the time was ours. */
+export async function inLanes(list, fn, lanes = 4) {
+  const out = new Array(list.length)
+  let next = 0
+  await Promise.all(Array.from({ length: lanes }, async () => { while (next < list.length) { const i = next++; out[i] = await fn(list[i]) } }))
+  return out
+}
 async function probeAll() {
-  const first = await Promise.all(SURFACES.map((s) => probe(s)))
+  const first = await inLanes(SURFACES, (s) => probe(s))
   return Promise.all(first.map((p, i) => (p.up || SURFACES[i].soon ? p : probe(SURFACES[i], RETRY_TIMEOUT))))
 }
 

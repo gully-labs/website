@@ -4,7 +4,7 @@ import { btnOutline, eyebrow, h2 } from '../components/ui'
 import { newTab } from '../components/LayoutNav'
 import { PRODUCT_BRANDS } from '../data/productBrands.ts'
 
-/* /gully-id: the official statement, from the established gullylabs.xyz domain, that gullyid.xyz is Gully Labs' own
+/* /oriden (was /gully-id, which 301s here): the official statement, from the established gullylabs.xyz domain, that gullyid.xyz is Gully Labs' own
    sign-in service (Safe Browsing review, 2026-10-31). gullyid.xyz/about links back here. The logo is the Oriden
    Oriden kit lockup file, byte-identical (public/brand/oriden/oriden-lockup-horizontal-on-dark.svg), never typed. */
 
@@ -46,7 +46,7 @@ const extLink = 'inline-flex min-h-11 items-center gap-1 text-[14px] text-ink un
 export function GullyId() {
   return (
     <div className="flex flex-col gap-12 px-page pt-[72px] pb-24">
-      <Seo page="/gully-id" />
+      <Seo page="/oriden" />
       <section className="grid items-start gap-8 min-[1180px]:grid-cols-[minmax(0,760px)_minmax(340px,1fr)]">
         <div className="flex max-w-[760px] flex-col gap-5">
         <span className={eyebrow}>GULLY LABS · SIGN-IN SERVICE</span>
