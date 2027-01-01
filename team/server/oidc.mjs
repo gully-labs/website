@@ -3,10 +3,10 @@
 // code, checks the id_token (iss, aud, nonce, exp), then asks GET /v1/profile who the token belongs to and requires
 // that it was issued to this client. What comes back: the sub, the VERIFIED email (Oriden only returns a verified
 // address), the display name and the account's wallet. Who gets in is decided by core.memberForSignIn, not here.
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
+import { SignInCookie } from './signin-cookie.mjs'
 
 const b64u = (b) => Buffer.from(b).toString('base64url')
-const TX_TTL_MS = 10 * 60_000
 export const TX_COOKIE = '__Host-team_tx'
 const fail = (status, code, message) => ({ ok: false, status, code, message })
 
@@ -25,27 +25,23 @@ export function oidcConfig(env = process.env) {
 export class OridenLogin {
   constructor(config, { fetchImpl = (...a) => fetch(...a), now = Date.now } = {}) {
     Object.assign(this, { c: config, fetch: fetchImpl, now })
-    this.tx = new Map()
+    this.open = new SignInCookie(now)
   }
+  /** -> { location, state, tx }: tx is the value of the TX_COOKIE */
   start(redirectUri) {
-    const t = this.now()
-    for (const [k, v] of this.tx) if (t - v.t > TX_TTL_MS) this.tx.delete(k)
-    while (this.tx.size >= 500) this.tx.delete(this.tx.keys().next().value)
     const state = b64u(randomBytes(24))
     const verifier = b64u(randomBytes(32))
     const nonce = b64u(randomBytes(16))
-    this.tx.set(state, { verifier, nonce, redirectUri, t })
     const q = new URLSearchParams({ response_type: 'code', client_id: this.c.clientId, redirect_uri: redirectUri, scope: 'openid profile email', state, nonce, code_challenge: b64u(createHash('sha256').update(verifier).digest()), code_challenge_method: 'S256' })
-    return { location: `${this.c.issuer}/oauth2/auth?${q}`, state }
+    return { location: `${this.c.issuer}/oauth2/auth?${q}`, state, tx: this.open.seal({ state, verifier, nonce, redirectUri }) }
   }
   /** -> { ok: true, sub, email, name, wallet } | { ok: false, status, code, message } */
-  async finish(query, txState) {
+  async finish(query, tx) {
     const state = query.get('state') ?? ''
-    const entry = state ? this.tx.get(state) : null
-    if (entry) this.tx.delete(state)
+    const { entry, late } = this.open.take(state, tx)
     if (query.get('error')) return fail(401, 'idp_error', 'Oriden did not complete the sign-in.')
-    if (!entry || typeof txState !== 'string' || txState.length !== state.length || !timingSafeEqual(Buffer.from(txState), Buffer.from(state))) return fail(400, 'bad_state', 'This sign-in link is stale or was not started here. Start again.')
-    if (this.now() - entry.t > TX_TTL_MS) return fail(400, 'bad_state', 'This sign-in took too long. Start again.')
+    if (late) return fail(400, 'bad_state', 'This sign-in took too long. Start again.')
+    if (!entry) return fail(400, 'bad_state', 'This sign-in link is stale or was not started here. Start again.')
     const code = query.get('code')
     if (!code || code.length > 2048) return fail(400, 'no_code', 'Oriden sent no code. Start again.')
     let tok
@@ -79,6 +75,7 @@ export class OridenLogin {
     if (prof.client !== this.c.clientId) return fail(401, 'wrong_client', 'This Oriden sign-in was not made for the team portal.')
     if (idt.sub !== prof.sub) return fail(401, 'bad_id_token', 'The Oriden token did not match this sign-in.')
     const wallet = typeof prof.wallet?.address === 'string' && /^0x[0-9a-fA-F]{40}$/.test(prof.wallet.address) ? prof.wallet.address : null
+    this.open.gotIn(state)
     return { ok: true, sub: prof.sub, email: typeof prof.email === 'string' ? prof.email.trim().toLowerCase() : null, name: String(prof.displayName || prof.name || '').slice(0, 80), wallet }
   }
 }

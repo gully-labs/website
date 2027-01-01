@@ -114,6 +114,31 @@ try {
     const b = await signIn({ state: 'forged-state-value-0000000000000000' })
     check('callback without the state cookie, or with another state: 400, no session', a.r.status === 400 && b.r.status === 400 && !sessionCookie(a.r) && !sessionCookie(b.r))
   }
+  // A stranger needs no account to start sign-ins: however many, the owner's own one still finishes (read 2027-01-01, F2).
+  {
+    const begin = async () => {
+      const s = await get('/auth/gully/start')
+      const q = new URL(s.headers.location).searchParams
+      return { q, tx: cookies(s).find((c) => c.startsWith('gid_admin_tx=')).split(';')[0] }
+    }
+    const end = (b, { tx = b.tx, state = b.q.get('state') } = {}) => {
+      const code = crypto.randomBytes(8).toString('hex')
+      codes.set(code, { sub: OWNER, client: 'gully-labs', nonce: b.q.get('nonce'), challenge: b.q.get('code_challenge'), redirectUri: b.q.get('redirect_uri') })
+      return get(`/auth/gully/callback?code=${code}&state=${state}`, { headers: { cookie: tx } })
+    }
+    const mine = await begin()
+    for (let i = 0; i < 600; i++) await begin()
+    const foreign = await begin()
+    check('a cookie and a state of two different sign-ins open nothing', (await end(mine, { tx: foreign.tx })).status === 400)
+    const made = await get('/auth/gully/callback?code=x&state=made-up', { headers: { cookie: mine.tx } })
+    check('a made-up callback does not take the running sign-in away', made.status === 400 && cookies(made).length === 0)
+    const r = await end(mine)
+    check('600 sign-ins started by strangers: the one that was open before them still gets in', r.status === 302 && !!sessionCookie(r), String(r.status))
+    check('the same sign-in a second time: refused', (await end(mine)).status === 400)
+    const late = await begin()
+    clock += 11 * 60_000
+    check('a sign-in older than 10 minutes: refused', (await end(late)).status === 400)
+  }
   {
     const { r } = await signIn()
     const sc = sessionCookie(r)

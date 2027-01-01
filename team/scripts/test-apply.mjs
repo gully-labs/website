@@ -38,7 +38,7 @@ function world() {
 /** Connects X through the real OAuth code path of XLogin, against the stand-in. */
 async function connect(w, app, codeName, now = T0) {
   const s = w.xl.start(app.id, `${BASE}/apply/x/callback`)
-  const out = await w.xl.finish(new URLSearchParams({ state: s.state, code: codeName }), s.state, app.id)
+  const out = await w.xl.finish(new URLSearchParams({ state: s.state, code: codeName }), s.tx, app.id)
   assert.equal(out.ok, true, out.message)
   return a.linkX(w.db, now, app, out.user)
 }
@@ -101,16 +101,19 @@ test('X sign-in: PKCE, a state bound to the cookie and the application, used onc
   assert.equal(q.get('redirect_uri'), `${BASE}/apply/x/callback`)
   const cb = (state, c2 = 'ok-alice') => new URLSearchParams({ state, code: c2 })
   assert.equal((await w.xl.finish(cb(s.state), 'someone-elses-cookie-value-xxxxxxxx', app.id)).code, 'x_state')
-  // the state died with that try: a replay with the right cookie is refused too
+  // the cookie of another sign-in does not fit this state, and the state alone is not a cookie
+  assert.equal((await w.xl.finish(cb(s.state), w.xl.start(app.id, `${BASE}/apply/x/callback`).tx, app.id)).code, 'x_state')
   assert.equal((await w.xl.finish(cb(s.state), s.state, app.id)).code, 'x_state')
   const s2 = w.xl.start(app.id, `${BASE}/apply/x/callback`)
-  assert.equal((await w.xl.finish(cb(s2.state), s2.state, app.id + 1)).code, 'x_state') // another application's session
+  assert.equal((await w.xl.finish(cb(s2.state), s2.tx, app.id + 1)).code, 'x_state') // another application's session
+  assert.equal((await w.xl.finish(cb(s2.state), s2.tx, app.id)).code, 'x_state') // the state died with that try: one use
   const s3 = w.xl.start(app.id, `${BASE}/apply/x/callback`)
-  assert.equal((await w.xl.finish(new URLSearchParams({ state: s3.state, error: 'access_denied' }), s3.state, app.id)).code, 'x_denied')
+  assert.equal((await w.xl.finish(new URLSearchParams({ state: s3.state, error: 'access_denied' }), s3.tx, app.id)).code, 'x_denied')
   assert.equal(w.x.calls.token, 0) // none of the refused tries reached X
   const s4 = w.xl.start(app.id, `${BASE}/apply/x/callback`)
-  const ok = await w.xl.finish(cb(s4.state), s4.state, app.id)
+  const ok = await w.xl.finish(cb(s4.state), s4.tx, app.id)
   assert.equal(ok.ok, true)
+  assert.equal((await w.xl.finish(cb(s4.state), s4.tx, app.id)).code, 'x_state') // one use
   assert.equal(ok.user.handle, 'alice')
   assert.equal(JSON.stringify(ok).includes('tok-'), false) // the token never leaves XLogin
   // the token is in memory only: no table holds it

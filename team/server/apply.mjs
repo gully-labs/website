@@ -21,6 +21,7 @@ import { all, getSettings, one, run, tx } from './db.mjs'
 import { audit, Fail, fail, sha, tag } from './core.mjs'
 import { normHandle, readX, xPostId } from './verify.mjs'
 import { recoverPersonalSign, toChecksum } from './vendor/evm-sig.mjs'
+import { SignInCookie } from './signin-cookie.mjs'
 
 const DAY = 86_400_000
 const lc = (s) => String(s ?? '').trim().toLowerCase()
@@ -112,7 +113,6 @@ export const spendView = (db, now) => ({ day: utcDay(now), spentUsd: spentMicros
 /* ---------------------------------------------------------------- X OAuth --- */
 
 export const X_COOKIE = '__Host-team_xtx'
-const X_TX_TTL = 10 * 60_000
 const xfail = (code, message) => ({ ok: false, code, message })
 
 /**
@@ -123,7 +123,7 @@ export class XLogin {
   constructor({ keys, fetchImpl = (...a) => fetch(...a), now = Date.now, urls = {} } = {}) {
     Object.assign(this, { keys, fetch: fetchImpl, now })
     this.urls = { authorize: 'https://x.com/i/oauth2/authorize', api: 'https://api.x.com', ...urls }
-    this.tx = new Map() // state -> { verifier, appId, redirectUri, t }
+    this.open = new SignInCookie(now)
     this.tokens = new Map() // application id -> { token, exp }: memory only, never written anywhere
   }
   get configured() {
@@ -132,23 +132,17 @@ export class XLogin {
   start(appId, redirectUri) {
     const k = this.keys()
     if (!k) return null
-    const t = this.now()
-    for (const [s, v] of this.tx) if (t - v.t > X_TX_TTL) this.tx.delete(s)
-    while (this.tx.size >= 2000) this.tx.delete(this.tx.keys().next().value)
     const state = b64u(crypto.randomBytes(24))
     const verifier = b64u(crypto.randomBytes(32))
-    this.tx.set(state, { verifier, appId, redirectUri, t })
     // tweet.read + users.read only: read who this is and their own posts. No offline.access, so no refresh token.
     const q = new URLSearchParams({ response_type: 'code', client_id: k.clientId, redirect_uri: redirectUri, scope: 'tweet.read users.read', state, code_challenge: b64u(crypto.createHash('sha256').update(verifier).digest()), code_challenge_method: 'S256' })
-    return { location: `${this.urls.authorize}?${q}`, state }
+    return { location: `${this.urls.authorize}?${q}`, state, tx: this.open.seal({ state, verifier, appId, redirectUri }) }
   }
   /** -> { ok: true, user: { id, handle, name, createdAt, followers } } | { ok: false, code, message } */
-  async finish(query, cookieState, appId) {
+  async finish(query, tx, appId) {
     const state = String(query.get('state') ?? '')
-    const entry = state ? this.tx.get(state) : null
-    if (entry) this.tx.delete(state)
-    const same = typeof cookieState === 'string' && cookieState.length === state.length && state.length > 0 && crypto.timingSafeEqual(Buffer.from(cookieState), Buffer.from(state))
-    if (!entry || !same || entry.appId !== appId || this.now() - entry.t > X_TX_TTL) return xfail('x_state', 'That X link was stale or was not started on this page. Connect X again.')
+    const { entry } = this.open.take(state, tx)
+    if (!entry || entry.appId !== appId) return xfail('x_state', 'That X link was stale or was not started on this page. Connect X again.')
     if (query.get('error')) return xfail('x_denied', 'You did not allow the connection on X, so nothing was linked.')
     const code = String(query.get('code') ?? '')
     if (!code || code.length > 2048) return xfail('x_state', 'X sent no code. Connect X again.')
@@ -188,6 +182,7 @@ export class XLogin {
       this.revoke(tok.access_token)
       return xfail('x_unavailable', 'X sent an answer we could not read. Try again.')
     }
+    this.open.gotIn(state)
     this.tokens.set(appId, { token: tok.access_token, exp: this.now() + Math.min(RULES.tokenMs, (Number(tok.expires_in) || 7200) * 1000) })
     return { ok: true, user: { id: String(me.id), handle, shown: String(me.username), name: String(me.name ?? '').slice(0, 80), createdAt, followers } }
   }

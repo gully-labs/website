@@ -21,7 +21,7 @@
 //      window that closes itself, so the page and anything typed stay. The break-glass token can never step up.
 //
 // The dashboard is off (503) unless one way in exists. Logs: one JSON line per sign-in, the sub as a 12-hex tag only.
-import { AdminSessions, GullyIdAdminLogin, TX_COOKIE, adminAuthConfig, clearTxCookie, logAuth, parseCookies, publicAuthConfig, same, txCookie } from './admin-gully-id.mjs'
+import { AdminSessions, GullyIdAdminLogin, TX_COOKIE, adminAuthConfig, logAuth, parseCookies, publicAuthConfig, same, txCookie } from './admin-gully-id.mjs'
 import { STEP_UP_MAX_AGE_S, stepUpClaimsOk, stepUpFresh } from './integrations-guard.mjs'
 import { DATA_DIR, bearer, json } from './http.mjs'
 import { createHash } from 'node:crypto'
@@ -40,7 +40,7 @@ const hashOf = (token) => createHash('sha256').update(token).digest('hex')
 const csrfOf = (token) => createHash('sha256').update('csrf:' + token).digest('base64url')
 
 /**
- * The shared session store (admin-gully-id.mjs, kept byte-identical), saved to a file so a restart keeps everyone
+ * The shared session store (admin-gully-id.mjs), saved to a file so a restart keeps everyone
  * signed in. Only the sha256 of the cookie token is saved, with via, sub, times and the passkey time `su`. The CSRF
  * token is derived from the cookie token, so it is never stored either.
  */
@@ -106,39 +106,14 @@ class SavedSessions extends AdminSessions {
   }
 }
 
-const claimsOf = (jwt) => {
-  try {
-    return JSON.parse(Buffer.from(String(jwt).split('.')[1], 'base64url').toString('utf8'))
-  } catch {
-    return null
-  }
-}
-
-/**
- * The step-up sign-in: the shared login (admin-gully-id.mjs, kept byte-identical) with prompt=login + max_age, and the
- * id_token's claims (amr, auth_time) handed back. The token answer is read through a per-call fetch, so two step-ups at
- * once cannot see each other's token.
- */
+/** The step-up sign-in: the same login with prompt=login + max_age. finish() hands back the id_token's claims (amr, auth_time). */
 class StepUpLogin extends GullyIdAdminLogin {
   start(redirectUri) {
     const r = super.start(redirectUri)
     const u = new URL(r.location)
     u.searchParams.set('prompt', 'login')
     u.searchParams.set('max_age', String(STEP_UP_MAX_AGE_S))
-    return { location: u.href, state: r.state }
-  }
-
-  async finish(query, txState) {
-    let idToken = null
-    const inner = this.fetch
-    const call = Object.create(this)
-    call.fetch = async (u, o) => {
-      const r = await inner(u, o)
-      if (/\/oauth2\/token$/.test(String(u)) && r.ok) idToken = (await r.clone().json().catch(() => null))?.id_token ?? null
-      return r
-    }
-    const out = await GullyIdAdminLogin.prototype.finish.call(call, query, txState)
-    return out.ok ? { ...out, claims: claimsOf(idToken) } : out
+    return { ...r, location: u.href }
   }
 }
 let lastTokenLog = 0
@@ -250,6 +225,18 @@ function page(res, status, title, body, headers = {}) {
   res.end(html)
 }
 
+/**
+ * The session cookie is SameSite=Strict: the browser leaves it off when Oriden sends the person back from a step-up. One page
+ * here loads the same address again, and that visit carries it (as in gully-ops sites/_shared/admin-stepup). null = it was
+ * loaded again already.
+ */
+function bounceTo(url) {
+  if (url.searchParams.get('again') === '1') return null
+  const q = new URLSearchParams(url.searchParams)
+  q.set('again', '1')
+  return `${url.pathname}?${q}`
+}
+
 /** GET /auth/gully/start and /auth/gully/callback on the admin host. Returns true when handled. */
 export async function handleGullyAdminRoute(req, res, url) {
   const p = url.pathname
@@ -263,24 +250,31 @@ export async function handleGullyAdminRoute(req, res, url) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'GET only' }), true
   if (!login.enabled) return json(res, 404, { error: 'Sign in with Oriden is turned off on this dashboard.' }), true
   if (p === '/auth/gully/start') {
-    const { location, state: s } = login.start(`${origin}/auth/gully/callback`)
-    res.writeHead(302, { Location: location, 'Set-Cookie': txCookie(s, TX_PATH), 'Cache-Control': 'no-store' })
+    const { location, tx } = login.start(`${origin}/auth/gully/callback`)
+    res.writeHead(302, { Location: location, 'Set-Cookie': txCookie(tx, TX_PATH), 'Cache-Control': 'no-store' })
     return res.end(), true
   }
   if (p === '/auth/gully/stepup') {
     const s = sessions.get(cookieOf(req))
     if (!s || s.via !== 'gully_id' || !s.sub) return page(res, 401, 'Sign in with Oriden first', '<p>Confirming with a passkey needs an Oriden admin session. The admin token cannot do it.</p>'), true
-    const { location, state: tx } = stepUp.start(`${origin}/auth/gully/callback`)
+    const { location, state: started, tx } = stepUp.start(`${origin}/auth/gully/callback`)
     if (url.searchParams.get('popup') === '1') {
-      popups.add(tx)
+      popups.add(started)
       while (popups.size > 200) popups.delete(popups.values().next().value)
     }
     res.writeHead(302, { Location: location, 'Set-Cookie': txCookie(tx, TX_PATH), 'Cache-Control': 'no-store' })
     return res.end(), true
   }
-  if (stepUp.tx.has(url.searchParams.get('state') ?? '')) {
+  // Which of the two started it is told by whose signature the cookie carries. A popup's state is known here too, so a popup
+  // whose cookie is gone still ends in its own small window.
+  const tx = parseCookies(req.headers.cookie)[TX_COOKIE]
+  const st8 = url.searchParams.get('state') ?? ''
+  const clearTx = () => (login.holds(tx) ? [] : stepUp.clearTx(tx, TX_PATH)) // another sign-in of this browser that still runs stays
+  if (stepUp.owns(st8, tx) || popups.has(st8)) {
     // Back from a passkey step-up: the same admin, a passkey, a fresh auth_time.
-    const r = await stepUp.finish(url.searchParams, parseCookies(req.headers.cookie)[TX_COOKIE])
+    const again = sessions.get(cookieOf(req)) ? null : bounceTo(url)
+    if (again) return page(res, 200, 'One moment', `<meta http-equiv="refresh" content="0;url=${esc(again)}"><p><a href="${esc(again)}">Go on</a></p>`), true
+    const r = await stepUp.finish(url.searchParams, tx)
     const s = sessions.get(cookieOf(req))
     const chk = !r.ok ? { ok: false, why: r.code } : s && s.via === 'gully_id' && s.sub === r.sub ? stepUpClaimsOk(r.claims, s.sub, now()) : { ok: false, why: 'other_account' }
     logAuth(console, 'step_up', { result: chk.ok ? 'ok' : 'fail', via: 'gully_id', code: chk.ok ? undefined : chk.why, sub: s?.sub ?? r.sub })
@@ -288,23 +282,22 @@ export async function handleGullyAdminRoute(req, res, url) {
       s.su = chk.at
       sessions.persist()
     }
-    const st8 = url.searchParams.get('state') ?? ''
     if (popups.delete(st8)) {
       const why = { not_passkey: 'Use a passkey, not another sign-in method.', stale: 'That sign-in was too old. Try again.', other_account: 'Confirm with the same Oriden account you are signed in with.' }[chk.why] ?? 'Close this window and press Confirm again.'
-      return page(res, 200, chk.ok ? 'Confirmed' : 'Not confirmed', chk.ok ? '<p>Confirmed. This window closes by itself; you can go back to the dashboard.</p><script src="/auth/gully/confirmed.js"></script>' : `<p>Your passkey was not confirmed. ${esc(why)}</p>`, { 'Set-Cookie': clearTxCookie(TX_PATH) }), true
+      return page(res, 200, chk.ok ? 'Confirmed' : 'Not confirmed', chk.ok ? '<p>Confirmed. This window closes by itself; you can go back to the dashboard.</p><script src="/auth/gully/confirmed.js"></script>' : `<p>Your passkey was not confirmed. ${esc(why)}</p>`, { 'Set-Cookie': clearTx() }), true
     }
-    res.writeHead(302, { Location: `/?stepup=${encodeURIComponent(chk.ok ? 'ok' : (chk.why ?? 'denied'))}#integrations`, 'Cache-Control': 'no-store', 'Set-Cookie': clearTxCookie(TX_PATH) })
+    res.writeHead(302, { Location: `/?stepup=${encodeURIComponent(chk.ok ? 'ok' : (chk.why ?? 'denied'))}#integrations`, 'Cache-Control': 'no-store', 'Set-Cookie': clearTx() })
     return res.end(), true
   }
-  const r = await login.finish(url.searchParams, parseCookies(req.headers.cookie)[TX_COOKIE])
+  const r = await login.finish(url.searchParams, tx)
   if (!r.ok) {
     logAuth(console, 'login', { result: 'fail', via: 'gully_id', code: r.code, sub: r.sub })
     // A refused account sees its own sub, so the owner can copy theirs into ADMIN_GULLY_SUBS (ops/DEPLOY.md).
     const own = r.code === 'not_allowlisted' && r.sub ? `<p>Your Oriden account id (sub):</p><code>${esc(r.sub)}</code><p>If this is the owner's account, add it to ADMIN_GULLY_SUBS in the server's .env and restart it.</p>` : ''
-    return page(res, r.status, r.code === 'not_allowlisted' ? 'Not on the admin list' : 'Sign-in failed', `<p>${esc(r.message)}</p>${own}`, { 'Set-Cookie': clearTxCookie(TX_PATH) }), true
+    return page(res, r.status, r.code === 'not_allowlisted' ? 'Not on the admin list' : 'Sign-in failed', `<p>${esc(r.message)}</p>${own}`, { 'Set-Cookie': clearTx() }), true
   }
   const s = sessions.create('gully_id', r.sub)
   logAuth(console, 'login', { result: 'ok', via: 'gully_id', sub: r.sub })
-  res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store', 'Set-Cookie': [clearTxCookie(TX_PATH), sessionCookie(s.token, c)] })
+  res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store', 'Set-Cookie': [...clearTx(), sessionCookie(s.token, c)] })
   return res.end(), true
 }

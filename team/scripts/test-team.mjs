@@ -250,13 +250,52 @@ test('Oriden sign-in accepts both issuers (gullyid.xyz and oriden.xyz) and nothi
     let started
     const login = new OridenLogin(cfg, { fetchImpl: fake, now: () => now })
     started = login.start('https://team.gullylabs.xyz/auth/gully/callback')
-    const { state } = started
-    return login.finish(new URLSearchParams({ state, code: 'c' }), state)
+    const { state, tx } = started
+    return login.finish(new URLSearchParams({ state, code: 'c' }), tx)
   }
   assert.equal((await run('https://gullyid.xyz/')).ok, true)
   assert.equal((await run('https://oriden.xyz/')).ok, true)
   assert.equal((await run('https://oriden.xyz')).ok, true)
   assert.equal((await run('https://evil.example/')).code, 'bad_id_token')
+})
+
+test('strangers cannot push a started sign-in out: Oriden and X, many started later, one use, 10 minutes, own browser', async () => {
+  const { OridenLogin, oidcConfig } = await import('../server/oidc.mjs')
+  const { XLogin } = await import('../server/apply.mjs')
+  let now = Date.now()
+  let nonce
+  const fake = async (u) => {
+    if (u.endsWith('/oauth2/token')) return { ok: true, json: async () => ({ access_token: 'at', id_token: `h.${Buffer.from(JSON.stringify({ iss: 'https://oriden.xyz/', aud: ['gully-team'], nonce, exp: Math.floor(now / 1000) + 600, sub: 'sub-1' })).toString('base64url')}.s` }) }
+    return { ok: true, status: 200, json: async () => ({ sub: 'sub-1', client: 'gully-team', email: 'a@x.org' }) }
+  }
+  const login = new OridenLogin(oidcConfig({}), { fetchImpl: fake, now: () => now })
+  const begin = () => login.start('https://team.gullylabs.xyz/auth/gully/callback')
+  const end = (s, tx = s.tx) => {
+    nonce = new URL(s.location).searchParams.get('nonce')
+    return login.finish(new URLSearchParams({ state: s.state, code: 'c' }), tx)
+  }
+  const mine = begin()
+  for (let i = 0; i < 600; i++) begin()
+  for (let i = 0; i < 1100; i++) {
+    const s = begin()
+    await login.finish(new URLSearchParams({ state: s.state, error: 'x' }), s.tx) // refused ones, all used up
+  }
+  assert.equal((await end(mine, begin().tx)).code, 'bad_state', 'the cookie of another sign-in')
+  assert.equal((await end(mine, mine.state)).code, 'bad_state', 'the state is not a cookie')
+  assert.equal(login.open.holds(mine.tx), true, 'none of that used it up')
+  assert.equal((await end(mine)).ok, true)
+  assert.equal(login.open.holds(mine.tx), false)
+  assert.equal((await end(mine)).code, 'bad_state', 'one use')
+  const late = begin()
+  now += 10 * 60_000 + 1
+  assert.match((await end(late)).message, /too long/)
+
+  const x = new XLogin({ keys: () => ({ clientId: 'i', clientSecret: 's' }), now: () => now, fetchImpl: async () => ({ ok: false }) })
+  const own = x.start(7, 'https://team.gullylabs.xyz/apply/x/callback')
+  for (let i = 0; i < 2100; i++) x.start(8, 'https://team.gullylabs.xyz/apply/x/callback')
+  const q = new URLSearchParams({ state: own.state, code: 'c' })
+  assert.equal((await x.finish(q, own.tx, 7)).code, 'x_refused', 'it reached X')
+  assert.equal((await x.finish(q, own.tx, 7)).code, 'x_state', 'one use')
 })
 
 test('proof screenshots are size-limited and scanned', () => {

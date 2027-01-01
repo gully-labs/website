@@ -66,6 +66,7 @@
     "test:holdermaps-retired": "node scripts/test-holdermaps-retired.mjs",
     "test:admin-gully-id": "node scripts/test-admin-gully-id.mjs",
     "test:admin-integrations": "node scripts/test-admin-integrations.mjs",
+    "test:admin-stepup-return": "node --test scripts/test-admin-stepup-return.mjs",
     "test:admin-revenue": "node scripts/test-admin-revenue.mjs",
     "test:legal": "node scripts/test-legal.mjs",
     "test:nav-icons": "node scripts/test-nav-icons.mjs",
