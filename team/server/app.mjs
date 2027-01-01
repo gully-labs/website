@@ -356,12 +356,13 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = l
       // "Join with an invite" says so (?as=team): an account with no invite is then told that, not sent to the ambassador form
       const team = url.searchParams.get('as') === 'team'
       const nx = nextPage(url.searchParams.get('next'))
-      const ck = [`${TX_COOKIE}=${s.state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`, `${AS_COOKIE}=${team ? 'team' : ''}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${team ? 600 : 0}`, ...(nx ? [`${NEXT_COOKIE}=${encodeURIComponent(nx)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`] : [])]
+      const ck = [`${TX_COOKIE}=${s.tx}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`, `${AS_COOKIE}=${team ? 'team' : ''}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${team ? 600 : 0}`, ...(nx ? [`${NEXT_COOKIE}=${encodeURIComponent(nx)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`] : [])]
       return send(res, 302, '', { Location: s.location, 'Set-Cookie': ck })
     }
     if (p === '/auth/gully/callback') {
       const out = await login.finish(url.searchParams, cookies(req)[TX_COOKIE])
-      const clear = `${TX_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`
+      // another sign-in of this browser that still runs stays (a newer tab, or a made-up callback)
+      const clear = login.open.holds(cookies(req)[TX_COOKIE]) ? [] : [`${TX_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`]
       if (!out.ok) return send(res, 302, '', { Location: `/signin?e=${out.code}`, 'Set-Cookie': clear })
       // The owner is the fixed Oriden account; everyone else needs an invite for their verified email.
       const m = core.memberForSignIn(db, t, { sub: out.sub, email: out.email, emailVerified: !!out.email, name: out.name })
@@ -382,14 +383,14 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = l
         // whose link: the one opened in this browser, else the one this person opened in the bot (?start=ref-<code>)
         if (first) refs.recordApplicant(db, t, a.id, cookies(req)[ckName(REF_COOKIE)] || (g && applybot.refOf(db, t, g.tg_user_id)))
         const as = apply.createSession(db, t, a.id)
-        return send(res, 302, '', { Location: g ? '/go' : '/apply', 'Set-Cookie': [clear, ck(APPLY_COOKIE, as.token, 12 * 3600), `${NEXT_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`] })
+        return send(res, 302, '', { Location: g ? '/go' : '/apply', 'Set-Cookie': [...clear, ck(APPLY_COOKIE, as.token, 12 * 3600), `${NEXT_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`] })
       }
       if (out.wallet) core.setVerifiedWallet(db, t, m.id, out.wallet)
       db.prepare('update members set last_ip_hash = ?, last_device_hash = ? where id = ?').run(core.tag(ipOf(req)), core.tag(deviceOf(req)), m.id)
       const s = core.createSession(db, t, m.id)
       // back to the Telegram Mini App when the sign-in started there (only listed pages, never a free URL)
       const nx = nextPage(decodeURIComponent(cookies(req)[NEXT_COOKIE] ?? ''))
-      return send(res, 302, '', { Location: nx ?? '/', 'Set-Cookie': [clear, sessionCookie(s.token, 12 * 3600), `${NEXT_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`] })
+      return send(res, 302, '', { Location: nx ?? '/', 'Set-Cookie': [...clear, sessionCookie(s.token, 12 * 3600), `${NEXT_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`] })
     }
     if (p === '/auth/dev' && devLogin) {
       // Local design shots and browser tests only. createApp refuses to start with this switch in production.
@@ -542,11 +543,12 @@ export function createApp(env = process.env, { db, now = Date.now, fetchImpl = l
         }
         const s = xl.start(app.id, `${BASE}/apply/x/callback`)
         const dev = devLogin && url.searchParams.get('dev') ? `&dev=${encodeURIComponent(url.searchParams.get('dev'))}` : ''
-        return send(res, 302, '', { Location: s.location + dev, 'Set-Cookie': ck(apply.X_COOKIE, s.state, 600) })
+        return send(res, 302, '', { Location: s.location + dev, 'Set-Cookie': ck(apply.X_COOKIE, s.tx, 600) })
       }
       if (p === '/apply/x/callback' && isGet) {
-        const clearX = ck(apply.X_COOKIE, '', 0)
-        const out = await xl.finish(url.searchParams, cookies(req)[ckName(apply.X_COOKIE)], app.id)
+        const xTx = cookies(req)[ckName(apply.X_COOKIE)]
+        const out = await xl.finish(url.searchParams, xTx, app.id)
+        const clearX = xl.open.holds(xTx) ? [] : [ck(apply.X_COOKIE, '', 0)]
         let code = 'linked'
         if (!out.ok) {
           code = out.code

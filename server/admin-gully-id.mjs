@@ -14,12 +14,14 @@
 //
 // Logs: one JSON line per sign-in attempt, { evt: 'admin_auth', action, result, via, sub: <12-hex tag> }. The tag is a
 // salted sha256 of the sub, enough to tell accounts apart in the log, never the sub, name, email, wallet or IP.
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 export const VERSION = 'admin-gully-id/1';
 export const TX_COOKIE = 'gid_admin_tx';
 const TX_TTL_MS = 10 * 60_000;
+const TX_MAX = 3800; // a browser drops a cookie above 4096 bytes
+const USED_MAX = 1000;
 const b64u = (b) => Buffer.from(b).toString('base64url');
 const sha256 = (s) => createHash('sha256').update(s).digest();
 
@@ -99,30 +101,87 @@ function decodeJwtPayload(jwt) {
 
 const fail = (status, code, message) => ({ ok: false, status, code, message });
 
-/** The OIDC half: start a sign-in, finish it. Sessions are the caller's. */
+/**
+ * The OIDC half: start a sign-in, finish it. Sessions are the caller's.
+ *
+ * A started sign-in lives in the browser that started it, never here (read 2027-01-01, F2: a list of 500 in this process let
+ * anybody push the owner's out by starting 500 of his own). start() gives `tx`: state, verifier, nonce, redirect address, time
+ * and the caller's own small `data`, signed with a key of this instance only. txCookie() puts it into a 10-minute HttpOnly cookie.
+ *   bound to the browser  finish() needs the cookie AND the state of the same sign-in; a cookie signed by another console,
+ *                         by another instance (sign-in or step-up) or before a restart opens nothing
+ *   one use               a state that came back is remembered for 10 minutes: USED_MAX of them, and USED_MAX of those that got
+ *                         in, kept apart so that refused callbacks cannot push them out. A full list forgets the oldest: that
+ *                         shuts nobody out, and the issuer takes each code once anyway.
+ */
 export class GullyIdAdminLogin {
+  #key = randomBytes(32);
+  #came = new Map(); // state -> time it came back, whatever the answer
+  #gotIn = new Map(); // state -> time it got in
+
   constructor(config, { fetchImpl = (...a) => fetch(...a), now = Date.now, log = console, scope = 'openid profile' } = {}) {
     Object.assign(this, { c: config, fetch: fetchImpl, now, log, scope });
-    this.tx = new Map(); // state -> { verifier, nonce, redirectUri, t }
   }
 
   get enabled() {
     return this.c.gullyId && !!this.c.clientId;
   }
 
-  sweep() {
-    const t = this.now();
-    for (const [k, v] of this.tx) if (t - v.t > TX_TTL_MS) this.tx.delete(k);
-    while (this.tx.size >= 500) this.tx.delete(this.tx.keys().next().value);
+  #mac(body) {
+    return createHmac('sha256', this.#key).update(body).digest('base64url');
   }
 
-  /** -> { location, state }. Bind `state` to the browser with a short SameSite=Lax cookie (txCookie). */
-  start(redirectUri) {
-    this.sweep();
+  #seal(entry) {
+    const body = b64u(JSON.stringify(entry));
+    return `${body}.${this.#mac(body)}`;
+  }
+
+  /** the sign-in in a cookie value, when this instance signed it; else null */
+  #open(tx) {
+    if (typeof tx !== 'string' || tx.length > TX_MAX) return null;
+    const [body, mac, more] = tx.split('.');
+    if (!body || !mac || more !== undefined || !same(mac, this.#mac(body))) return null;
+    try { return JSON.parse(Buffer.from(body, 'base64url').toString('utf8')); } catch { return null; }
+  }
+
+  #live(e) {
+    return !!e && this.now() - e.t <= TX_TTL_MS && !this.#came.has(e.s) && !this.#gotIn.has(e.s);
+  }
+
+  #remember(list, state) {
+    const t = this.now();
+    for (const [k, at] of list) { if (t - at <= TX_TTL_MS && list.size < USED_MAX) break; list.delete(k); } // oldest first
+    list.set(state, t);
+  }
+
+  /** was the sign-in with this state started here, by the browser that holds this cookie? (also when it is used or too old) */
+  owns(state, tx) {
+    const e = this.#open(tx);
+    return !!e && same(e.s, state);
+  }
+
+  /** the same, and it can still be finished */
+  pending(state, tx) {
+    return this.owns(state, tx) && this.#live(this.#open(tx));
+  }
+
+  /** does this cookie hold a sign-in that can still be finished, whatever its state? */
+  holds(tx) {
+    return this.#live(this.#open(tx));
+  }
+
+  /** After a callback: the cookie to clear. None while it holds ANOTHER sign-in that still runs (a newer tab, or a made-up callback). */
+  clearTx(tx, path) {
+    return this.holds(tx) ? [] : [clearTxCookie(path)];
+  }
+
+  /** -> { location, state, tx }. Give the browser txCookie(tx, path). data: a small value that finish() gives back (dropped when the cookie would be too long). */
+  start(redirectUri, data) {
     const state = b64u(randomBytes(24));
     const verifier = b64u(randomBytes(32));
     const nonce = b64u(randomBytes(16));
-    this.tx.set(state, { verifier, nonce, redirectUri, t: this.now() });
+    const entry = { s: state, v: verifier, n: nonce, u: redirectUri, t: this.now() };
+    let tx = this.#seal({ ...entry, d: data });
+    if (tx.length > TX_MAX) tx = this.#seal(entry);
     const q = new URLSearchParams({
       response_type: 'code',
       client_id: this.c.clientId,
@@ -133,22 +192,22 @@ export class GullyIdAdminLogin {
       code_challenge: b64u(sha256(verifier)),
       code_challenge_method: 'S256',
     });
-    return { location: `${this.c.issuer}/oauth2/auth?${q}`, state };
+    return { location: `${this.c.issuer}/oauth2/auth?${q}`, state, tx };
   }
 
   /**
-   * Finish at the callback. query: URLSearchParams of the callback URL; txState: the state from the tx cookie.
-   * -> { ok: true, sub, name } | { ok: false, status, code, message }
+   * Finish at the callback. query: URLSearchParams of the callback URL; tx: the value of the tx cookie.
+   * -> { ok: true, sub, name, data, claims } | { ok: false, status, code, message }
    */
-  async finish(query, txState) {
+  async finish(query, tx) {
     const state = query.get('state') ?? '';
-    const entry = state ? this.tx.get(state) : null;
-    if (entry) this.tx.delete(state); // one use, whatever happens next
+    const own = this.owns(state, tx) ? this.#open(tx) : null;
+    const live = this.#live(own);
+    if (live) this.#remember(this.#came, state); // one use, whatever happens next
     if (query.get('error')) return fail(401, 'idp_error', 'Oriden did not complete the sign-in.');
-    if (!entry || typeof txState !== 'string' || txState.length !== state.length || !timingSafeEqual(Buffer.from(txState), Buffer.from(state))) {
-      return fail(400, 'bad_state', 'This sign-in link is stale or was not started here. Start again.');
-    }
-    if (this.now() - entry.t > TX_TTL_MS) return fail(400, 'bad_state', 'This sign-in took too long. Start again.');
+    if (own && this.now() - own.t > TX_TTL_MS) return fail(400, 'bad_state', 'This sign-in took too long. Start again.');
+    if (!live) return fail(400, 'bad_state', 'This sign-in link is stale or was not started here. Start again.');
+    const entry = { verifier: own.v, nonce: own.n, redirectUri: own.u, t: own.t };
     const code = query.get('code');
     if (!code || code.length > 2048) return fail(400, 'no_code', 'Oriden sent no code. Start again.');
 
@@ -187,11 +246,13 @@ export class GullyIdAdminLogin {
     if (prof.client !== this.c.clientId) return { ...fail(401, 'wrong_client', 'This Oriden sign-in was not made for this console.'), sub: prof.sub };
     if (idt.sub !== prof.sub) return { ...fail(401, 'bad_id_token', 'The Oriden token did not match this sign-in.'), sub: prof.sub };
     if (!this.c.subs.has(prof.sub)) return { ...fail(403, 'not_allowlisted', 'This Oriden account is not on the admin allowlist.'), sub: prof.sub };
-    return { ok: true, sub: prof.sub, name: typeof (prof.gullyName || prof.name) === 'string' ? String(prof.gullyName || prof.name).slice(0, 64) : null };
+    this.#remember(this.#gotIn, state);
+    // claims: the checked id token, for the caller's step-up (amr, auth_time)
+    return { ok: true, sub: prof.sub, data: own.d, claims: idt, name: typeof (prof.gullyName || prof.name) === 'string' ? String(prof.gullyName || prof.name).slice(0, 64) : null };
   }
 }
 
-export const txCookie = (state, path) => `${TX_COOKIE}=${state}; Path=${path}; HttpOnly; Secure; SameSite=Lax; Max-Age=${TX_TTL_MS / 1000}`;
+export const txCookie = (tx, path) => `${TX_COOKIE}=${tx}; Path=${path}; HttpOnly; Secure; SameSite=Lax; Max-Age=${TX_TTL_MS / 1000}`;
 export const clearTxCookie = (path) => `${TX_COOKIE}=; Path=${path}; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
 
 export function parseCookies(header) {
