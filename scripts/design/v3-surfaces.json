@@ -14,6 +14,16 @@
       ]
     },
     {
+      "id": "inner",
+      "host": "gullylabs.xyz/projects, /downloads, /ai-tools",
+      "since": "2026-12-30",
+      "files": [
+        "server/pages-v3.mjs",
+        "public/corp/pages-v3.css",
+        "public/corp/pages-v3.js"
+      ]
+    },
+    {
       "id": "docs",
       "host": "docs.gullylabs.xyz/ (home + /ui-kit)",
       "since": "2026-12-30",

@@ -40,13 +40,13 @@ const ORDER = [8453, 56, 4663, 99901, 1, 42161, 6714, 'solana']
 export const WORD = { ...STATE_WORD, renaming: 'Renaming', paused: 'Paused', stale: 'Stale', error: 'Not answering', held: 'Not shown yet' }
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c')
+export const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c')
 export const usd = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e4 ? `$${(v / 1e3).toFixed(1)}K` : `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)
-const icon = (n, cls = '') => `<i data-i="${n}"${cls ? ` class="${cls}"` : ''}></i>`
+export const icon = (n, cls = '') => `<i data-i="${n}"${cls ? ` class="${cls}"` : ''}></i>`
 export const host = (u) => String(u || '').replace(/^https?:\/\/|\/$/g, '')
 export const statusOf = (p) => (p.state === 'error' ? 'error' : p.state === 'stale' ? 'stale' : p.paused ? 'paused' : p.status)
 export const tone = (s) => (s === 'live' ? 'good' : s === 'error' || s === 'stale' || s === 'paused' ? 'warn' : 'soon')
-const chipOf = (p) => { const s = statusOf(p); return `<span class="chip ${tone(s)}">${icon(s === 'live' ? 'circle-check' : s === 'soon' || s === 'launching' ? 'clock' : 'info')}${esc(s === 'renaming' && p.was ? `Was ${p.was}` : WORD[s] || s)}</span>` }
+export const chipOf = (p) => { const s = statusOf(p); return `<span class="chip ${tone(s)}">${icon(s === 'live' ? 'circle-check' : s === 'soon' || s === 'launching' ? 'clock' : 'info')}${esc(s === 'renaming' && p.was ? `Was ${p.was}` : WORD[s] || s)}</span>` }
 export const markImg = (p, size = 20, cls = '') => `<span class="mark${size >= 28 ? ' lg' : size <= 16 ? ' sm' : ''}${cls ? ' ' + cls : ''}"><img src="${M}${esc(p.mark?.dark)}" alt="" width="${size}" height="${size}" decoding="async"></span>`
 export const chainImg = (id, cls = '') => { const c = CHAINS[id]; return c ? `<img class="cmark ${cls}${c.onlight ? ' onlight' : ''}" src="${V2}assets/chains/${c.file}" alt="" width="24" height="24">` : '' }
 
@@ -60,6 +60,20 @@ export function chainsOf(doc) {
 /** The board as the first paint needs it: each product without its `extra` block, and ranges only for RouterHouse (the
     volume window). Keeps the page light on slow phones (phone gate, slow 4G); the 60 s refresh reads the full board. */
 export const slim = (doc) => ({ ...doc, products: (doc.products ?? []).map(({ extra, ranges, ...p }) => (p.id === 'routerhouse' ? { ...p, ranges } : p)) })
+
+/* ---- the frame every Gully V3 page of this site shares (server/pages-v3.mjs draws the inner pages with it) */
+const logo = (w, h) => `<img class="logo-d" src="${V2}assets/kit/logotype-reversed.svg" alt="Gully Labs" width="${w}" height="${h}"><img class="logo-l" src="${V2}assets/kit/logotype-color.svg" alt="Gully Labs" width="${w}" height="${h}">`
+/** The header: logo, the site navigation (server/site-nav.mjs), search, theme, Open app and the phone menu. */
+export const siteTop = (nav) => `<div class="gn-frame" data-gn-frame="v2">${nav.sprite}<header class="gtop" data-top><div class="wrap gn-wrap">
+  <a class="brand" href="/" aria-label="Gully Labs home">${logo(146, 26)}</a>
+  ${nav.nav}
+  <div class="acts">${nav.search}${nav.theme}${nav.action}${nav.burger}</div>
+</div></header>
+${nav.drawer}</div>`
+/** The short footer. */
+export const SITE_FOOT = `<footer class="foot"><div class="wrap">${logo(146, 26)}<span>© 2026 Gully Labs</span>
+  <a href="/projects">${icon('boxes', 's16')}All projects</a><a href="https://docs.gullylabs.xyz/">${icon('book-open', 's16')}Docs</a><a href="https://status.gullylabs.xyz/">${icon('activity', 's16')}Status</a><a href="mailto:team@gullylabs.xyz">${icon('mail', 's16')}Email</a><a href="mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz">${icon('message-circle', 's16')}Report a problem</a>
+  <nav aria-label="Legal" class="legal"><a href="/terms">${icon('file-text', 's16')}Terms</a><a href="/privacy">${icon('lock', 's16')}Privacy</a><a href="/legal">${icon('scale', 's16')}Legal</a></nav></div></footer>`
 
 /** Pure: the page. `doc` may be null (the board could not be read): figures then say "Not read" and the script retries. */
 export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
@@ -76,7 +90,6 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
   const nav = siteNav({ products: (doc?.products ?? products).map(live), home: true })
   const X = 'https://x.com/Gully_Labs'
   const xMark = (w = 16) => `<img class="logo-d" src="${V2}assets/social/x-white.png" alt="" width="${w}" height="${w}"><img class="logo-l" src="${V2}assets/social/x-black.png" alt="" width="${w}" height="${w}">`
-  const logo = (w, h) => `<img class="logo-d" src="${V2}assets/kit/logotype-reversed.svg" alt="Gully Labs" width="${w}" height="${h}"><img class="logo-l" src="${V2}assets/kit/logotype-color.svg" alt="Gully Labs" width="${w}" height="${h}">`
 
   /* ---- figures (server-drawn so the first paint has them; home-v2.js adds sparklines and refreshes) */
   const T = (label, win) => doc?.totals?.find((t) => t.label === label && t.window === win)
@@ -112,12 +125,7 @@ export function renderHomeV2(head, { doc, menu, products, analytics = '' }) {
 <link rel="stylesheet" href="${V2}tokens.css"><link rel="stylesheet" href="${V2}assets/vendor/uPlot.min.css"><link rel="stylesheet" href="${V2}gl.css"><link rel="stylesheet" href="${V2}site.css"><link rel="stylesheet" href="/corp/gnav.css"><link rel="stylesheet" href="/corp/home-v2.css">${analytics}</head>
 <body class="v2">
 <a class="sr skip" href="#main">Skip to content</a>
-<div class="gn-frame" data-gn-frame="v2">${nav.sprite}<header class="gtop" data-top><div class="wrap gn-wrap">
-  <a class="brand" href="/" aria-label="Gully Labs home">${logo(146, 26)}</a>
-  ${nav.nav}
-  <div class="acts">${nav.search}${nav.theme}${nav.action}${nav.burger}</div>
-</div></header>
-${nav.drawer}</div>
+${siteTop(nav)}
 <main id="main">
   <section class="wrap hv" id="about">
     <div class="head-block hv-lead">
@@ -174,9 +182,7 @@ ${nav.drawer}</div>
 </main>
 <div class="scrim" id="dlg-live" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-live-h"><div class="mh">${icon('circle-check')}<h2 id="dlg-live-h">Products, live and soon</h2><span class="sp"></span><button type="button" class="btn icon ghost" data-close aria-label="Close">${icon('x')}</button></div><div class="mb" data-live-list></div><div class="mf ink3">From the Gully registry</div></div></div>
 <div class="scrim" id="dlg-safe" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-safe-h"><div class="mh">${icon('shield-check')}<h2 id="dlg-safe-h">Safe</h2><span class="sp"></span><button type="button" class="btn icon ghost" data-close aria-label="Close">${icon('x')}</button></div><div class="mb" data-safe-list></div><div class="mf ink3" data-safe-src></div></div></div>
-<footer class="foot"><div class="wrap">${logo(146, 26)}<span>© 2026 Gully Labs</span>
-  <a href="/projects">${icon('boxes', 's16')}All projects</a><a href="https://docs.gullylabs.xyz/">${icon('book-open', 's16')}Docs</a><a href="https://status.gullylabs.xyz/">${icon('activity', 's16')}Status</a><a href="mailto:team@gullylabs.xyz">${icon('mail', 's16')}Email</a><a href="mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz">${icon('message-circle', 's16')}Report a problem</a>
-  <nav aria-label="Legal" class="legal"><a href="/terms">${icon('file-text', 's16')}Terms</a><a href="/privacy">${icon('lock', 's16')}Privacy</a><a href="/legal">${icon('scale', 's16')}Legal</a></nav></div></footer>
+${SITE_FOOT}
 ${doc ? `<script type="application/json" id="labs-boot">${json(slim(doc))}</script>` : ''}
 <script src="${V2}assets/vendor/lucide-icons.js"></script><script src="${V2}assets/vendor/uPlot.iife.min.js"></script><script src="${V2}gl.js"></script><script src="/corp/gnav.js"></script>
 <script src="/corp/home-v2.js"></script>

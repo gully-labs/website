@@ -18,7 +18,7 @@ const skipPage = isLegalPath
 const movesToZayden = (p) => zaydenMovedUrl(p, false) !== null
 // Sign-in itself stays on gullyid.xyz (passkeys are tied to it), so the page that tells people how to spot a fake sign-in names the
 // address they see in the address bar. This one sentence, nothing else.
-const ALLOWED = { '/gully-id': 'The sign-in window opens on gullyid.xyz, the address your passkeys are tied to' }
+const ALLOWED = { '/oriden': 'The sign-in window opens on gullyid.xyz, the address your passkeys are tied to' }
 
 test('the rules come from the registry and match names the way people write them', () => {
   const rules = retiredRules()
@@ -58,7 +58,7 @@ test('every page of the sitemap, as sent and as drawn', { skip: !built && 'dist/
   const all = [...sitemapFor('gullylabs.xyz').matchAll(/<loc>https:\/\/gullylabs\.xyz([^<]*)<\/loc>/g)].map((m) => m[1] || '/')
   // the stock pages are one template: two of them stand for the rest
   const stock = all.filter((p) => /^\/tracker\/.+\/.+/.test(p))
-  const pages = [...new Set([...all.filter((p) => !stock.includes(p)), ...stock.slice(0, 2), '/status', '/pricing', '/ecosystem', '/gully-id'])].filter((p) => !skipPage(p) && !movesToZayden(p))
+  const pages = [...new Set([...all.filter((p) => !stock.includes(p)), ...stock.slice(0, 2), '/status', '/pricing', '/ecosystem', '/oriden'])].filter((p) => !skipPage(p) && !movesToZayden(p))
   assert.ok(pages.length > 25, `${pages.length} pages`)
   const ctx = await env.browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   await ctx.route((u) => u.origin !== new URL(base).origin, (r) => r.abort())

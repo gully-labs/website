@@ -49,7 +49,7 @@ export const SCREENS = [
   { key: 'tracker', path: '/tracker' },
   { key: 'pricing', path: '/pricing' },
   { key: 'status', path: '/status' },
-  { key: 'gully-id', path: '/gully-id' },
+  { key: 'gully-id', path: '/oriden' },
   { key: 'ecosystem', path: '/ecosystem' },
   // HolderMaps folded into Zayden (2026-12-20, PRs #232 + #235): /holders 301s to Zayden's own page. A moved screen is
   // not drawn here (Zayden's page has its own gate in its own repo); the gate checks the redirect itself instead, so a

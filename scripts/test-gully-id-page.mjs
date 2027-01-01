@@ -1,4 +1,4 @@
-// /gully-id: the official cross-link from gullylabs.xyz to gullyid.xyz (Safe Browsing review, 2026-10-31).
+// /oriden (was /gully-id, 301 since 2026-12-30): the official cross-link from gullylabs.xyz to gullyid.xyz (Safe Browsing review, 2026-10-31).
 //
 //   npm run test:gully-id-page     (no build, no server, no network)
 //
@@ -62,11 +62,11 @@ try {
 }
 
 const { pageMeta, sitemapFor } = await import('../server/seo.mjs')
-const m = pageMeta('gullylabs.xyz', '/gully-id')
-check('/gully-id has its own head tags', m.found && m.canonical === 'https://gullylabs.xyz/gully-id' && /Oriden/.test(m.title) && m.description.length > 60, JSON.stringify(m).slice(0, 200))
-check('/gully-id is in the sitemap', sitemapFor('gullylabs.xyz').includes('<loc>https://gullylabs.xyz/gully-id</loc>'))
-check('the router has the page', fs.readFileSync(path.join(root, 'src/router.tsx'), 'utf8').includes("path: '/gully-id'"))
-check('the footer links it (site footer + the hub footer)', /<Link to="\/gully-id"/.test(fs.readFileSync(path.join(root, 'src/components/Footer.tsx'), 'utf8')) && /'Oriden sign-in': KeyRound/.test(fs.readFileSync(path.join(root, 'src/console/Chrome.tsx'), 'utf8')))
+const m = pageMeta('gullylabs.xyz', '/oriden')
+check('/oriden has its own head tags', m.found && m.canonical === 'https://gullylabs.xyz/oriden' && /Oriden/.test(m.title) && m.description.length > 60, JSON.stringify(m).slice(0, 200))
+check('/oriden is in the sitemap', sitemapFor('gullylabs.xyz').includes('<loc>https://gullylabs.xyz/oriden</loc>'))
+check('the router has the page', fs.readFileSync(path.join(root, 'src/router.tsx'), 'utf8').includes("path: '/oriden'"))
+check('the footer links it (site footer + the hub footer)', /<Link to="\/oriden"/.test(fs.readFileSync(path.join(root, 'src/components/Footer.tsx'), 'utf8')) && /'Oriden sign-in': KeyRound/.test(fs.readFileSync(path.join(root, 'src/console/Chrome.tsx'), 'utf8')))
 
 console.log(`\n${t.passed} passed, ${t.failed} failed`)
 process.exit(t.failed ? 1 : 0)
