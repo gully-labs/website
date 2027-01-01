@@ -47,7 +47,7 @@ const mock = http.createServer((req, res) => {
       if (!ok) return send(400, { error: 'invalid_grant' })
       const at = crypto.randomBytes(16).toString('hex')
       tokens.set(at, c)
-      return send(200, { access_token: at, token_type: 'bearer', id_token: `${b64u({ alg: 'RS256' })}.${b64u({ iss: `${ISSUER}/`, aud: ['gully-labs'], sub: c.sub, nonce: c.nonce, exp: Math.floor(clock / 1000) + 3600, amr: c.amr, auth_time: c.authTime })}.sig` })
+      return send(200, { access_token: at, token_type: 'bearer', id_token: `${b64u({ alg: 'RS256' })}.${b64u({ iss: `${ISSUER}/`, aud: ['gully-labs'], sub: c.sub, nonce: c.nonce, exp: Math.floor(clock / 1000) + 3600, amr: c.amr, auth_time: c.authTime, ...(c.signedInAt === null ? {} : { oriden_auth_time: c.signedInAt ?? c.authTime }) })}.sig` })
     }
     if (u.pathname === '/v1/profile') {
       const t = tokens.get(String(req.headers.authorization ?? '').replace(/^Bearer /, ''))
@@ -92,14 +92,14 @@ const cookies = (r) => [r.headers['set-cookie'] ?? []].flat()
 const sessionCookie = (r) => cookies(r).find((c) => c.startsWith('__Host-gl_admin=') && !/Max-Age=0/.test(c))
 
 /** Start (or step up) -> simulated authorize at the mock -> callback. */
-async function round(startPath, { sub = OWNER, amr = ['passkey'], authTime = Math.floor(clock / 1000), cookie } = {}) {
+async function round(startPath, { sub = OWNER, amr = ['passkey'], authTime = Math.floor(clock / 1000), signedInAt, cookie } = {}) {
   const s = await get(startPath, { headers: cookie ? { cookie } : {} })
   if (s.status !== 302) return { start: s }
   const loc = new URL(s.headers.location)
   const q = loc.searchParams
   const tx = cookies(s).find((c) => c.startsWith('gid_admin_tx=')).split(';')[0]
   const code = crypto.randomBytes(8).toString('hex')
-  codes.set(code, { sub, nonce: q.get('nonce'), challenge: q.get('code_challenge'), redirectUri: q.get('redirect_uri'), amr, authTime })
+  codes.set(code, { sub, nonce: q.get('nonce'), challenge: q.get('code_challenge'), redirectUri: q.get('redirect_uri'), amr, authTime, signedInAt })
   const r = await get(`/auth/gully/callback?code=${code}&state=${encodeURIComponent(q.get('state'))}`, { headers: { cookie: [tx, cookie].filter(Boolean).join('; ') } })
   return { start: s, q, r }
 }
@@ -145,6 +145,16 @@ try {
     check('step-up: a password sign-in is not a passkey (not_passkey), still locked', pwd.r.status === 302 && /stepup=not_passkey/.test(pwd.r.headers.location) && (await put(owner, 'OVH_APPLICATION_KEY', KEY)).status === 401)
     const stale = await round('/auth/gully/stepup', { cookie: owner.cookie, authTime: Math.floor(clock / 1000) - 600 })
     check('step-up: a passkey sign-in 10 minutes old is stale', /stepup=stale/.test(stale.r.headers.location) && (await put(owner, 'OVH_APPLICATION_KEY', KEY)).status === 401)
+    const open = await round('/auth/gully/stepup', { cookie: owner.cookie, signedInAt: Math.floor(clock / 1000) - 3 * 86400 })
+    check('step-up: an Oriden session that was open for three days is stale, whatever auth_time says', /stepup=stale/.test(open.r.headers.location) && (await put(owner, 'OVH_APPLICATION_KEY', KEY)).status === 401)
+    const unsaid = await round('/auth/gully/stepup', { cookie: owner.cookie, signedInAt: null })
+    check('step-up: a token that does not say when the sign-in was made is stale', /stepup=stale/.test(unsaid.r.headers.location) && (await put(owner, 'OVH_APPLICATION_KEY', KEY)).status === 401)
+    process.env.ADMIN_SIGNIN_TIME_CLAIM = 'off'
+    auth.configureAdminAuth({ now: () => clock })
+    const back = await round('/auth/gully/stepup', { cookie: (await signIn(OTHER)).cookie, sub: OTHER, signedInAt: null })
+    check('step-up: ADMIN_SIGNIN_TIME_CLAIM=off is the way back to auth_time alone', /stepup=ok/.test(back.r.headers.location))
+    delete process.env.ADMIN_SIGNIN_TIME_CLAIM
+    auth.configureAdminAuth({ now: () => clock })
     const other = await round('/auth/gully/stepup', { cookie: owner.cookie, sub: OTHER })
     check('step-up: another admin account cannot confirm for this session', /stepup=other_account/.test(other.r.headers.location) && (await put(owner, 'OVH_APPLICATION_KEY', KEY)).status === 401)
     const ok = await round('/auth/gully/stepup', { cookie: owner.cookie })
