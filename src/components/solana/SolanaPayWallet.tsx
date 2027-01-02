@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { Quote } from '../../pages/developers/api'
 import { btnGold } from '../ui'
 import { latestBlockhash, lamportsOf, tokenBalance } from './rpc'
+import { askOnce } from './hold'
 import { askWallet, NotSent } from './send'
 import { WalletChooser } from './SolanaWallet'
 import { shortKey, useSolanaWallet } from './useSolanaWallet'
@@ -26,7 +27,7 @@ function friendly(e: unknown, q: Quote): string {
   return m.slice(0, 220)
 }
 
-export default function SolanaPayWallet({ quote, onSent, onUnknown, onError, disabled }: { quote: SolQuote; onSent: (signature: string) => void; /** it may have been sent and no signature came back: the page looks for it and holds Pay */ onUnknown: () => void; onError: (message: string) => void; disabled: boolean }) {
+export default function SolanaPayWallet({ quote, holdKey, onAsked, onError, disabled }: { quote: SolQuote; /** what is being paid: one order at a time for it (hold.ts) */ holdKey: string; /** the wallet is asked now, or an order is open already: the page follows it and holds Pay */ onAsked: () => void; onError: (message: string) => void; disabled: boolean }) {
   const w = useSolanaWallet()
   const [busy, setBusy] = useState<string | null>(null)
 
@@ -54,9 +55,12 @@ export default function SolanaPayWallet({ quote, onSent, onUnknown, onError, dis
       const { blockhash } = await latestBlockhash()
       const tx = buildLegacyTx(payer, blockhash, ixs)
       setBusy('Confirm in your wallet…')
-      const sig = await askWallet(w.conn.wallet, w.conn.account, tx)
-      if (sig) onSent(sig)
-      else onUnknown()
+      const { wallet, account: from } = w.conn
+      const asked = await askOnce(holdKey, quote, () => {
+        onAsked()
+        return askWallet(wallet, from, tx)
+      })
+      if (!asked) onAsked()
     } catch (e) {
       onError(friendly(e, quote))
     } finally {

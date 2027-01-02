@@ -4,6 +4,7 @@ import { afterEach, test } from 'node:test'
 import { askWallet, declined, follow, NotSent } from '../src/components/solana/send.ts'
 import { b58encode } from '../src/components/solana/tx.ts'
 import { verdict } from '../src/components/solana/payWait.ts'
+import { askOnce, openOrder, watchOrder } from '../src/components/solana/hold.ts'
 import { impactPct } from '../src/components/swap/routerhouse.ts'
 
 const real = globalThis.fetch
@@ -104,4 +105,23 @@ test('only paid, failed or the wrong payment ends the wait for a payment', () =>
   assert.equal(v(409, 'This transaction is being checked already.'), 'wait')
   assert.equal(v(409, 'This invoice is paid already.'), 'already')
   for (const x of [400, 404, 422]) assert.equal(v(x), 'ended', String(x))
+})
+
+test('an order is written down before the wallet is asked; only "not sent" lets another one be asked', async () => {
+  let answer
+  const first = askOnce('t', 1, () => new Promise((ok) => (answer = ok)))
+  await new Promise((ok) => setTimeout(ok, 5))
+  assert.equal(openOrder('t').s, 'asking')
+  const never = () => assert.fail('asked twice')
+  assert.equal(await askOnce('t', 2, never), null)
+  answer(own)
+  assert.deepEqual([(await first).sig, openOrder('t').s], [own, 'open'])
+  assert.equal(await askOnce('t', 2, never), null)
+  globalThis.fetch = chain({ height: 1, s: { confirmationStatus: 'confirmed', err: null } })
+  assert.equal((await watchOrder('t', () => true, () => {})).s, 'landed')
+  assert.equal(openOrder('t'), null)
+  await assert.rejects(askOnce('t', 3, () => Promise.reject(new NotSent('no'))), NotSent)
+  assert.equal(openOrder('t'), null)
+  assert.equal((await askOnce('t', 4, () => Promise.reject(new Error('?')))).sig, null)
+  assert.equal(await askOnce('t', 5, never), null)
 })

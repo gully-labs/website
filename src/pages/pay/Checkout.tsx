@@ -12,7 +12,8 @@ import { fmtTime, type Invoice } from './invoice'
 import { QrCode } from './QrCode'
 import { copyWithToast, toastError, toastInfo, toastSuccess } from '../../components/ui/toast'
 import { feedExplorer, isSolanaChain, isSolanaSignature, priceSource } from '../../components/solana/constants'
-import { FAILED, LOOKING, lookForPayment, NOT_FOUND, RAN_OUT, verdict } from '../../components/solana/payWait'
+import { closeOrder, openOrder } from '../../components/solana/hold'
+import { ASKING, awaitPayment, FAILED, LOOKING, NOT_FOUND, RAN_OUT, verdict } from '../../components/solana/payWait'
 import { follow } from '../../components/solana/send'
 import { SolanaReferenceWatch } from '../../components/solana/SolanaReferenceWatch'
 import { accentOf, GULLY_BRAND, storeName, type Brand } from './brand'
@@ -35,7 +36,7 @@ const NetworkFee = lazy(() => import('./PayCharts').then((m) => ({ default: m.Ne
 const PriceChart = lazy(() => import('./PayCharts').then((m) => ({ default: m.PriceChart })))
 const chartWait = <span className="block h-[88px] animate-pulse rounded-input bg-surface-deep" />
 
-type Check = { s: 'idle' } | { s: 'looking' } | { s: 'checking'; hash: string } | { s: 'pending'; hash: string; confirmations: number; needed: number; message: string } | { s: 'error'; message: string; hash?: string; /** paying again would be a second payment */ closed?: boolean } | { s: 'done'; hash: string }
+type Check = { s: 'idle' } | { s: 'looking'; asking: boolean } | { s: 'checking'; hash: string } | { s: 'pending'; hash: string; confirmations: number; needed: number; message: string } | { s: 'error'; message: string; hash?: string; /** paying again would be a second payment */ closed?: boolean } | { s: 'done'; hash: string }
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
 const mmss = (ms: number) => {
@@ -284,9 +285,12 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
   const [showWallet, setShowWallet] = useState(false)
   const [tab, setTab] = useState<'wallet' | 'qr'>('wallet')
   const [check, setCheck] = useState<Check>({ s: 'idle' })
+  const holdKey = `pay:${api}`
   const now = useNow(!!quote)
   const asideNode = useAside()
   const run = useRef(0)
+  /** the run that follows an open order */
+  const holding = useRef(-1)
   const quoteRun = useRef(0)
   const walletSlot = useRef<HTMLDivElement>(null)
   const pickerSlot = useRef<HTMLDivElement>(null)
@@ -342,7 +346,8 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
   }
 
   useEffect(() => {
-    if (start) fetchQuote(start)
+    if (openOrder(holdKey)) void Promise.resolve().then(resume)
+    else if (start) fetchQuote(start)
     // Only on mount (loading starts true for it): later choices go through the picker.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -350,19 +355,22 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
   // Checks the hash and asks again every six seconds until it is known: paid, failed or not this payment. An answer that
   // says nothing (no connection, 429, 5xx) is not a no. On Solana the wait ends when the transaction can no longer get
   // into a block; on the other chains after ten minutes.
-  const verify = async (q: Quote, txHash: string) => {
+  const verify = async (q: Quote, txHash: string, orderId?: string) => {
     const me = ++run.current
+    const over = (s: 'landed' | 'failed' | 'gone') => orderId && closeOrder(holdKey, orderId, s)
     setCheck({ s: 'checking', hash: txHash })
     const fate = isSolanaChain(q.chainId) ? follow(txHash) : null
     // One toast per transaction, replaced as it moves on: detected, then confirmed (or not).
     const tid = `pay:tx:${txHash}`
     const paid = (i: Invoice) => {
+      over('landed')
       setCheck({ s: 'done', hash: txHash })
       toastSuccess('Payment confirmed', { id: tid, detail: `${q.amount} ${q.asset.symbol} on ${q.asset.chain}.`, duration: 8000 })
       track('checkout-paid', { kind, chain: q.asset.chain, asset: q.asset.symbol })
       onPaid(i)
     }
     const end = (message: string, closed = false) => {
+      over(closed ? 'landed' : message === RAN_OUT ? 'gone' : 'failed')
       setCheck({ s: 'error', hash: txHash, message, closed })
       toastError('Payment not confirmed', { id: tid, detail: message })
     }
@@ -379,7 +387,8 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
         if (now.ok && now.data?.invoice?.status === 'paid') return paid(now.data.invoice)
         return end(said, true)
       }
-      if (v === 'ended') return end(said)
+      // for an order the wallet was asked for, only a checked payment counts as over: "no such quote" does not
+      if (v === 'ended') return end(said, !!orderId && r.status !== 422)
       const f = await fate?.()
       if (me !== run.current) return
       if (f?.k === 'gone') return end(RAN_OUT)
@@ -396,16 +405,36 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
     }
   }
 
-  /** The wallet may have sent it and gave no signature: look for it, and offer no second payment meanwhile. */
-  const look = async (q: Quote) => {
+  /** An order the wallet was asked for, here, before a reload or in another tab: follow it to its end, and offer no second payment meanwhile. */
+  const resume = async () => {
+    const open = openOrder<Quote>(holdKey)
+    if (!open || holding.current === run.current) return
     const me = ++run.current
-    setCheck({ s: 'looking' })
-    const sig = await lookForPayment(q.id, !!(q as { reference?: string | null }).reference, () => me === run.current)
-    if (me !== run.current) return
-    if (!sig) return setCheck({ s: 'error', message: NOT_FOUND })
-    setHash(sig)
-    void verify(q, sig)
+    holding.current = me
+    quoteRun.current++ // a quote still on its way would replace the one being paid
+    const q = open.about
+    setLoading(false)
+    setQuoteErr(null)
+    setWalletErr('')
+    setAssetId(q.asset.id)
+    setQuote((was) => (was?.id === q.id ? was : q))
+    setShowWallet(true)
+    setCheck({ s: 'looking', asking: open.s === 'asking' })
+    const o = await awaitPayment<Quote>(holdKey, () => me === run.current, (asking) => setCheck({ s: 'looking', asking }))
+    if (!o || me !== run.current) return
+    if (o.sig) {
+      setHash(o.sig)
+      return verify(q, o.sig, o.id)
+    }
+    if (o.s === 'none') setWalletErr('The wallet request was declined. Nothing was sent.')
+    setCheck(o.s === 'none' ? { s: 'idle' } : { s: 'error', message: NOT_FOUND })
+    run.current++
   }
+  useEffect(() => {
+    const look = () => void resume()
+    window.addEventListener('storage', look)
+    return () => window.removeEventListener('storage', look)
+  })
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -436,11 +465,8 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
               quote={quote}
               disabled={expired || locked}
               onError={setWalletErr}
-              onUnknown={() => void look(quote)}
-              onSent={(h) => {
-                setHash(h)
-                verify(quote, h)
-              }}
+              holdKey={holdKey}
+              onAsked={() => void resume()}
             />
           ) : (
             <PayWallet
@@ -667,7 +693,7 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
             {!asideNode && <div className="rounded-input border border-line bg-bg p-3">{liveCharts}</div>}
             {check.s === 'looking' && (
               <p className="m-0 inline-flex items-start gap-2 rounded-input border border-line bg-bg px-4 py-3 text-[13px] leading-[1.6] text-ink-2" role="alert">
-                <Loader2 size={14} className="mt-[3px] shrink-0 animate-spin" aria-hidden /> {LOOKING}
+                <Loader2 size={14} className="mt-[3px] shrink-0 animate-spin" aria-hidden /> {check.asking ? ASKING : LOOKING}
               </p>
             )}
             {(check.s === 'checking' || check.s === 'pending') && (

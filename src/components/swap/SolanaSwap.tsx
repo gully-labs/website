@@ -3,7 +3,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { TrackerRow } from '../../lib/tracker'
 import { SOLSCAN } from '../solana/constants'
 import { lamportsOf, solRpc, testRun, tokenBalance } from '../solana/rpc'
-import { askWallet, follow } from '../solana/send'
+import { askOnce, openOrder, watchOrder, type Order } from '../solana/hold'
+import { askWallet } from '../solana/send'
 import { WalletChooser } from '../solana/SolanaWallet'
 import { useSolanaWallet } from '../solana/useSolanaWallet'
 import { fromBase64 } from '../solana/tx'
@@ -46,15 +47,17 @@ type Quote = {
   slippageBps: number
 }
 type QState = { k: 'idle' } | { k: 'loading' } | { k: 'ok'; q: Quote } | { k: 'error'; message: string }
-type Tx = { k: 'idle' } | { k: 'busy'; message: string } | { k: 'sent'; sig: string; status: string } | { k: 'unknown' } | { k: 'done'; sig: string } | { k: 'error'; message: string; sig?: string }
+type Tx = { k: 'idle' } | { k: 'busy'; message: string } | { k: 'sent'; sig: string; status: string } | { k: 'asking' } | { k: 'unknown' } | { k: 'done'; sig: string } | { k: 'error'; message: string; sig?: string }
 type Coin = 'SOL' | 'USDC'
 /** An order that pays less than the screen said: shown and agreed to before the wallet opens. */
 type Held = { q: Quote; taker: string; at: number; order: SolanaOrderRead }
 /** How long a built order is handed to the wallet; older ones are built again. */
 const HELD_MS = 30_000
 
-/** An order a wallet was asked for and whose end is not known: it outlives the card, so leaving the page and coming back does not free Confirm. */
-let openOrder: { sig: string | null; fate: ReturnType<typeof follow> } | null = null
+/** One swap at a time on this site: the key of the order kept by solana/hold.ts. */
+const HOLD = 'swap'
+type About = { what: string }
+const txOf = (o: Order<About> | null, seen = false): Tx => (!o ? { k: 'idle' } : o.s === 'asking' ? { k: 'asking' } : o.sig ? { k: 'sent', sig: o.sig, status: seen ? 'seen on chain' : 'sent' } : { k: 'unknown' })
 
 const USDC_MINT = USDC_SOLANA
 const COIN_DEC: Record<Coin, number> = { SOL: 9, USDC: 6 }
@@ -139,7 +142,9 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
   const [coin, setCoin] = useState<Coin>('USDC')
   const [amount, setAmount] = useState('10')
   const [qs, setQs] = useState<QState>({ k: 'idle' })
-  const [tx, setTx] = useState<Tx>(() => (!openOrder ? { k: 'idle' } : openOrder.sig ? { k: 'sent', sig: openOrder.sig, status: 'sent' } : { k: 'unknown' }))
+  const [tx, setTx] = useState<Tx>(() => txOf(openOrder<About>(HOLD)))
+  /** the order shown was asked for by another card, page or tab: what it was */
+  const [earlier, setEarlier] = useState<string | null>(() => openOrder<About>(HOLD)?.about.what ?? null)
   const [set, setSet] = useState(readSettings)
   const [showSet, setShowSet] = useState(false)
   const [confirmExpert, setConfirmExpert] = useState(false)
@@ -154,6 +159,7 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
   const reqId = useRef(0)
   const quoted = useRef(false)
   const running = useRef(false)
+  const watching = useRef(false)
   const alive = useRef(true)
   const popRef = useRef<HTMLDivElement>(null)
   const gearRef = useRef<HTMLButtonElement>(null)
@@ -252,7 +258,7 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
 
   const amountOk = /^\d+(\.\d+)?$/.test(amount.trim()) && Number(amount) > 0
   const q = amountOk && qs.k === 'ok' && qs.q.key === cardKey ? qs.q : null
-  const busy = tx.k === 'busy' || tx.k === 'sent' || tx.k === 'unknown'
+  const busy = tx.k === 'busy' || tx.k === 'sent' || tx.k === 'asking' || tx.k === 'unknown'
   const ask = held && held.q === q ? held : null
   const reserve = side === 'buy' && coin === 'SOL' ? SOL_RESERVE : 0n
   const insufficient = rawIn !== null && balIn !== null && rawIn > balIn
@@ -262,33 +268,33 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
   const cta = swapCta({ connected: !!w.conn, hasAmount: amountOk, insufficient, symbolIn: side === 'buy' ? coin : sym, quote: q ? 'ok' : qs.k === 'error' ? 'error' : 'loading', impactPct: impact, expert: set.expert, busy, side })
   const rate = q && Number(q.inAmount) > 0 && Number(q.outAmount) > 0 ? (inverted ? Number(q.inAmount) / Number(q.outAmount) : Number(q.outAmount) / Number(q.inAmount)) : null
 
-  /** Nothing more to sign until the chain says what became of the order, or it has run out. */
-  const watchOrder = async () => {
-    const o = openOrder
+  /** Nothing more to sign until the chain says what became of the order, or it has run out. `mine`: this card asked for it. */
+  const watch = async (mine: boolean) => {
+    const first = openOrder<About>(HOLD)
+    if (!first || watching.current) return
+    watching.current = true
+    setEarlier(mine ? null : first.about.what)
+    const o = await watchOrder<About>(HOLD, () => alive.current, (x, seen) => setTx(txOf(x, seen)))
+    watching.current = false
     if (!o) return
-    const end = (t: Tx) => {
-      if (openOrder === o) openOrder = null
-      bal.refresh()
-      setTx(t)
-    }
-    while (alive.current && openOrder === o) {
-      const f = await o.fate()
-      if (!alive.current) return
-      if (o.sig && f.k === 'landed') return end({ k: 'done', sig: o.sig })
-      if (o.sig && f.k === 'failed') return end({ k: 'error', sig: o.sig, message: 'The swap failed on chain (often the price moved past the slippage limit). Nothing was swapped; only the network fee was spent.' })
-      if (f.k === 'gone') {
-        setAgain((x) => x + 1)
-        return end(o.sig ? { k: 'error', sig: o.sig, message: 'The swap never reached a block and has run out. Nothing was swapped. You can try again.' } : { k: 'error', message: 'This order has run out. Your wallet did not say whether it was sent: look at its activity and your balance before you swap again.' })
-      }
-      if (o.sig && f.k === 'waiting' && f.seen) setTx({ k: 'sent', sig: o.sig, status: 'seen on chain' })
-      await new Promise((ok) => setTimeout(ok, 3_000))
-    }
+    bal.refresh()
+    if (o.s === 'landed' && o.sig) return setTx({ k: 'done', sig: o.sig })
+    if (o.s === 'failed' && o.sig) return setTx({ k: 'error', sig: o.sig, message: 'The swap failed on chain (often the price moved past the slippage limit). Nothing was swapped; only the network fee was spent.' })
+    setAgain((x) => x + 1)
+    if (o.s === 'none') return setTx({ k: 'error', message: 'The wallet request was declined. Nothing was sent.' })
+    setTx(o.sig ? { k: 'error', sig: o.sig, message: 'The swap never reached a block and has run out. Nothing was swapped. You can try again.' } : { k: 'error', message: 'This order has run out. Your wallet did not say whether it was sent: look at its activity and your balance before you swap again.' })
   }
   useEffect(() => {
     alive.current = true
-    void Promise.resolve().then(() => watchOrder())
-    return () => void (alive.current = false)
-    // once: an order left open by an earlier card
+    // an order left open by an earlier card or page, or opened in another tab
+    const look = () => void (running.current || watch(false))
+    void Promise.resolve().then(look)
+    window.addEventListener('storage', look)
+    return () => {
+      alive.current = false
+      window.removeEventListener('storage', look)
+    }
+    // once: it reads nothing of this render
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -296,10 +302,12 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
 
   const swap = async () => {
     if (!q || !w.conn || running.current) return
+    if (openOrder(HOLD)) return watch(false)
     const tooMuch = (p: number | null) => impactBlocks(p, set.expert) && new Error(`Nothing was sent to your wallet. Price impact is ${p!.toFixed(2)}%, over the 15% limit. Trade a smaller amount, or turn on expert mode in settings.`)
     const stop = tooMuch(q.priceImpactPct)
     if (stop) return setTx({ k: 'error', message: stop.message })
     running.current = true
+    setEarlier(null)
     setTx({ k: 'busy', message: 'Building the swap…' })
     let asked = false
     try {
@@ -331,14 +339,19 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
       const deposit = opens.length ? `. Opens ${opens.length === 1 ? 'an account' : 'accounts'} for ${opens.join(' and ')}: deposit ${ACCOUNT_DEPOSIT}${opens.length === 1 ? '' : ' each'}` : ''
       setTx({ k: 'busy', message: `Confirm in your wallet: at least ${leastText(order.minOut, q)}. Network fee ${toInput(order.networkLamports, 9)} SOL${deposit}` })
       asked = true
-      const sig = await askWallet(w.conn.wallet, w.conn.account, fromBase64(order.transaction))
+      const { wallet, account } = w.conn
+      const asking = await askOnce<About>(HOLD, { what: `${q.side} ${sym}` }, () => askWallet(wallet, account, fromBase64(order.transaction)))
+      if (!asking) {
+        // another card or tab was first: this wallet was not asked
+        setTx(txOf(openOrder<About>(HOLD)))
+        return await watch(false)
+      }
       setHeld(null)
       track('swap-submitted', { venue: 'routerhouse', chain: row.chain, ticker: row.ticker })
-      setTx(sig ? { k: 'sent', sig, status: 'sent' } : { k: 'unknown' })
-      openOrder = { sig, fate: follow(sig) }
-      await watchOrder()
+      setTx(txOf(asking))
+      await watch(true)
     } catch (e) {
-      // from here on only errors that mean nothing was sent: see askWallet
+      // from here on only errors that mean nothing was sent: see askOnce
       setTx({ k: 'error', message: String((e as Error)?.message ?? e).slice(0, 260) })
       // before the wallet was asked the price or the order was the reason: a new quote, really asked for
       if (!asked) {
@@ -649,7 +662,7 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
           className={`mt-1 inline-flex min-h-14 items-center justify-center gap-2 rounded-[16px] px-5 text-[16px] font-semibold disabled:cursor-not-allowed ${cta.disabled ? (cta.tone === 'danger' ? 'bg-error/10 text-error' : 'bg-surface-deep text-muted') : cta.tone === 'danger' ? 'bg-error text-bg' : cta.tone === 'warn' ? 'bg-[#f5b942] text-bg' : 'bg-gold text-bg hover:bg-gold-hover'}`}
         >
           {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
-          {tx.k === 'busy' ? tx.message : tx.k === 'sent' ? `Sent · ${tx.status}…` : tx.k === 'unknown' ? 'Check your wallet first…' : cta.label}
+          {tx.k === 'busy' ? tx.message : tx.k === 'sent' ? `Sent · ${tx.status}…` : tx.k === 'asking' ? 'Answer in your wallet…' : tx.k === 'unknown' ? 'Check your wallet first…' : cta.label}
         </button>
       )}
       {w.error && (
@@ -683,7 +696,7 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
           {detailRows}
           <ol className="m-0 flex list-none gap-3 p-0 text-[12.5px]" aria-label="Progress">
             {['Build', 'Sign', 'Confirmed'].map((s, i) => {
-              const at = tx.k === 'idle' || tx.k === 'error' ? -1 : tx.k === 'busy' ? (tx.message.startsWith('Confirm') ? 1 : 0) : tx.k === 'sent' || tx.k === 'unknown' ? 2 : 3
+              const at = tx.k === 'idle' || tx.k === 'error' ? -1 : tx.k === 'busy' ? (tx.message.startsWith('Confirm') ? 1 : 0) : tx.k === 'asking' ? 1 : tx.k === 'sent' || tx.k === 'unknown' ? 2 : 3
               const st = i < at ? 'done' : i === at ? 'active' : 'todo'
               return (
                 <li key={s} aria-current={st === 'active' ? 'step' : undefined} className={`inline-flex items-center gap-1.5 ${st === 'done' ? 'text-green' : st === 'active' ? 'text-ink' : 'text-faint'}`}>
@@ -696,7 +709,7 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
           {tx.k !== 'done' && !(ask && !busy) && (
             <button type="button" onClick={() => void swap()} disabled={busy || blocked} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-gold px-5 text-[15px] font-semibold text-bg hover:bg-gold-hover disabled:opacity-60">
               {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
-              {tx.k === 'busy' ? tx.message : tx.k === 'sent' ? `Sent · ${tx.status}…` : tx.k === 'unknown' ? 'Check your wallet first…' : blocked ? 'Price impact too high' : `Confirm ${side}`}
+              {tx.k === 'busy' ? tx.message : tx.k === 'sent' ? `Sent · ${tx.status}…` : tx.k === 'asking' ? 'Answer in your wallet…' : tx.k === 'unknown' ? 'Check your wallet first…' : blocked ? 'Price impact too high' : `Confirm ${side}`}
             </button>
           )}
         </section>
@@ -707,6 +720,13 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
           {tx.k === 'done' ? <CheckCircle2 size={14} aria-hidden /> : <ArrowUpRight size={14} aria-hidden />}
           {tx.k === 'done' ? 'Swap confirmed · view on Solscan' : 'View the transaction on Solscan'}
         </a>
+      )}
+      {earlier && tx.k !== 'idle' && tx.k !== 'busy' && <p className="m-0 mt-1 text-[13px] leading-[1.55] text-ink-2">About your earlier order: {earlier}.</p>}
+      {tx.k === 'asking' && (
+        <p className="m-0 mt-1 flex items-start gap-2 text-[13px] leading-[1.55] text-ink-2" role="alert">
+          <TriangleAlert size={14} className="mt-[3px] shrink-0 text-[#f5b942]" aria-hidden />
+          <span>Your wallet is still asking about this order. Confirm or decline it there; until then nothing else can be swapped here. If your wallet shows no request, reload this page.</span>
+        </p>
       )}
       {tx.k === 'unknown' && (
         <p className="m-0 mt-1 inline-flex items-start gap-2 rounded-[12px] border border-[#f5b942]/40 p-3 text-[13px] text-[#f5b942]" role="alert">

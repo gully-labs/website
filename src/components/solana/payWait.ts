@@ -2,6 +2,7 @@
    verify endpoint means, and how a payment is looked for when the wallet gave no signature. While either is undecided nobody
    is offered the Pay button. No React here: tested by scripts/test-solana-send.mjs. */
 
+import { closeOrder, nap, openOrder, prompting, readOrder, signOrder, type Order } from './hold.ts'
 import { follow } from './send.ts'
 
 /** paid. wait: not known yet, ask again. already: this payment or checkout is closed, paying again would be a second payment. ended: checked, and it is not this payment. */
@@ -12,6 +13,7 @@ export function verdict(r: { ok: boolean; status: number; error?: string }): 'pa
   return [400, 404, 422].includes(r.status) ? 'ended' : 'wait'
 }
 
+export const ASKING = 'Your wallet is still asking about this payment. Confirm or decline it there; until then you cannot pay here again. If your wallet shows no request, reload this page.'
 export const LOOKING = 'Your wallet gave no clear answer, so this payment may have been sent. Check your wallet first. This page is looking for it on Solana; you can pay here again once the order has run out, in about a minute and a half.'
 export const NOT_FOUND = 'No payment has arrived and the order has run out. Your wallet did not say whether it was sent: look at its activity before you pay again.'
 export const RAN_OUT = 'This transaction never reached a block on Solana and has run out, so nothing was paid. You can pay again.'
@@ -28,13 +30,33 @@ async function find(quoteId: string): Promise<string | null | undefined> {
   }
 }
 
-/** Looks for a payment the wallet may have sent. Its signature, or null once the order has run out and a good look found none. */
-export async function lookForPayment(quoteId: string, hasReference: boolean, live: () => boolean): Promise<string | null> {
-  const fate = follow(null)
+/** Waits for the order kept under `key`: until its signature is known (from the wallet, or found by the quote's reference key), or it is over. Null: the caller left. */
+export async function awaitPayment<Q extends { id: string }>(key: string, live: () => boolean, say: (asking: boolean) => void): Promise<Order<Q> | null> {
+  let o = openOrder<Q>(key)
+  if (!o) return null
+  const hasReference = !!(o.about as { reference?: string | null }).reference
+  let fate: ReturnType<typeof follow> | null = null
   for (;;) {
-    const over = (await fate()).k === 'gone'
-    const sig = hasReference ? await find(quoteId) : null
-    if (sig || !live() || (over && sig === null)) return sig ?? null
-    await new Promise((ok) => setTimeout(ok, 5_000))
+    const now = readOrder<Q>(key)
+    if (now?.id === o.id) o = now
+    if (o.sig || (o.s !== 'asking' && o.s !== 'open')) return o
+    const asking = o.s === 'asking' && (await prompting(key, o.id))
+    if (!live()) return null
+    say(asking)
+    const over = !asking && (await (fate ??= follow(null))()).k === 'gone'
+    const sig = hasReference ? await find(o.about.id) : null
+    if (!live()) return null
+    const late = readOrder<Q>(key)
+    if (late?.id === o.id && (late.s !== o.s || late.sig)) continue // the wallet answered while we looked
+    if (sig) {
+      signOrder(key, o.id, sig)
+      return { ...o, s: 'open', sig }
+    }
+    if (over && sig === null) {
+      closeOrder(key, o.id, 'gone')
+      return { ...o, s: 'gone' }
+    }
+    await nap(5_000)
+    if (!live()) return null
   }
 }
