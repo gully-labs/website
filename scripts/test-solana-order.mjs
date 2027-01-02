@@ -115,7 +115,7 @@ test('only venues the reader knows are asked for; the card reads the order and r
   const q = rhQuery({ chainId: 'solana', inputToken: 'a', outputToken: 'b', amount: '1', dexes: SOLANA_DEXES })
   assert.equal(q.get('dexes'), SOLANA_DEXES)
   const card = fs.readFileSync(at('../src/components/swap/SolanaSwap.tsx'), 'utf8')
-  const steps = ['await rhOrder(', 'await readSolanaOrder(', 'await testRun(', 'await askWallet('].map((s) => card.indexOf(s))
+  const steps = ['await rhOrder(', 'await readSolanaOrder(', 'await testRun(', 'askWallet(wallet, account'].map((s) => card.indexOf(s))
   assert.ok(steps.every((v) => v > 0) && steps.every((v, i) => !i || v > steps[i - 1]), String(steps))
   assert.ok(card.includes('fromBase64(order.transaction)'), 'the wallet gets the bytes that were read')
 })

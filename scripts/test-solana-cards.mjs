@@ -26,10 +26,11 @@ after(async () => {
 })
 
 /** A page with one card, a chain at c.height and answers the test can change. */
-async function open(does, { card = 'swap', quote = {}, order: orderOver = {}, expert = false } = {}) {
-  const page = await browser.newPage()
+async function open(does, { card = 'swap', quote = {}, order: orderOver = {}, expert = false, context = null } = {}) {
+  const page = await (context ?? browser).newPage()
   const c = { height: 1000, status: null, send: { result: 'x' }, sendHttp: 200, sends: 0, orders: [], quote, orderOver }
-  await page.clock.install()
+  if (!context?.clocked) await page.clock.install() // one clock for all tabs of a context
+  if (context) context.clocked = true
   await page.addInitScript(
     ([d, payer, mint, ex]) => {
       Object.assign(window, { does: d, payer, mint })
@@ -85,7 +86,7 @@ async function open(does, { card = 'swap', quote = {}, order: orderOver = {}, ex
 }
 
 const review = (p) => p.page.getByRole('button', { name: 'Review buy' })
-const confirm = (p) => p.page.locator('section').getByRole('button', { name: /Confirm buy|Sent|Check your wallet|Confirm in|Building|Testing|Price impact/ })
+const confirm = (p) => p.page.locator('section').getByRole('button', { name: /Confirm buy|Sent|Answer in|Check your wallet|Confirm in|Building|Testing|Price impact/ })
 async function toReview(p) {
   await p.page.getByRole('button', { name: 'Test wallet' }).click()
   await p.page.locator('input[inputmode=decimal]').first().fill('100')
@@ -205,4 +206,70 @@ test('swap: an unknown price impact is said as unknown; the accounts the order o
   await confirm(p).click()
   await p.until(/Confirm in your wallet: at least .* TESTx\. Network fee 0\.0000052 SOL\. Opens an account for TESTx: deposit about/)
   await p.page.close()
+})
+
+const back = async (p) => {
+  const leave = p.page.getByRole('button', { name: 'Leave or return' })
+  await leave.click()
+  await leave.click()
+}
+
+test('swap: leaving while the wallet is still asking, and coming back, asks no second time', async () => {
+  const p = await open({ kind: 'send', open: true })
+  await toReview(p)
+  await confirm(p).click()
+  await p.until(/Confirm in your wallet: at least/)
+  await back(p)
+  await p.until(/earlier order: buy TESTx[^]*Your wallet is still asking about this order/)
+  await toReview(p)
+  assert.ok(await confirm(p).isDisabled())
+  p.c.height += 5000 // however long it takes
+  await p.pass(10)
+  assert.ok(await confirm(p).isDisabled())
+  await p.page.evaluate(() => window.answerNow())
+  await p.until(/Sent ·/)
+  assert.ok(await confirm(p).isDisabled())
+  p.c.status = { confirmationStatus: 'confirmed', err: null }
+  await p.until(/Swap confirmed/)
+  assert.deepEqual([await p.asked(), p.c.orders.length], [1, 1])
+  await p.page.close()
+})
+
+test('swap: declined after leaving and coming back: free', async () => {
+  const p = await open({ kind: 'send', open: true })
+  await toReview(p)
+  await confirm(p).click()
+  await p.until(/Confirm in your wallet: at least/)
+  await back(p)
+  await p.until(/Your wallet is still asking/)
+  await p.page.evaluate(() => {
+    window.does.fail = { message: 'User rejected the request.', code: 4001 }
+    window.answerNow()
+  })
+  await p.until(/declined\. Nothing was sent/)
+  await toReview(p)
+  assert.ok(await confirm(p).isEnabled())
+  await p.page.close()
+})
+
+test('swap: a reload does not forget an order, and a second tab cannot ask for another', async () => {
+  const context = await browser.newContext()
+  const p = await open({ kind: 'send', open: true }, { context })
+  const two = await open({ kind: 'send' }, { context })
+  await toReview(two) // ready to confirm before the first tab asks
+  await toReview(p)
+  await confirm(p).click()
+  await p.until(/Confirm in your wallet: at least/)
+  await confirm(two).click({ timeout: 2_000 }).catch(() => {}) // disabled by then, or refused
+  await two.until(/Your wallet is still asking about this order/)
+  assert.equal(await two.asked(), 0)
+  await p.page.reload() // the prompt is gone and nobody knows what was answered
+  await p.until(/Check your wallet first\. You can swap here again/)
+  await two.until(/Check your wallet first\. You can swap here again/)
+  p.c.height += 400
+  await p.until(/This order has run out\. Your wallet did not say/)
+  two.c.height += 400
+  await two.until(/This order has run out\. Your wallet did not say/)
+  assert.deepEqual([await p.asked(), await two.asked()], [0, 0]) // the count began again with the reload
+  await context.close()
 })

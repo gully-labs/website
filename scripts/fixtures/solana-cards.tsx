@@ -11,14 +11,16 @@ declare global {
     asked: number
     payer: string
     mint: string
+    /** ends the open prompt the way `does` says now */
+    answerNow: () => void
   }
 }
 window.asked = 0
 const signed = Uint8Array.from({ length: 200 }, (_, i) => (i === 0 ? 1 : i))
 const answer = <T,>(value: T) => {
   window.asked++
-  if (window.does.open) return new Promise<T[]>(() => {}) // the prompt stays open
-  return window.does.fail ? Promise.reject(Object.assign(new Error(window.does.fail.message), { code: window.does.fail.code })) : Promise.resolve([value])
+  const end = () => (window.does.fail ? Promise.reject(Object.assign(new Error(window.does.fail.message), { code: window.does.fail.code })) : Promise.resolve([value]))
+  return window.does.open ? new Promise<T[]>((ok) => (window.answerNow = () => ok(end()))) : end() // open: the prompt stays open
 }
 const account = { address: window.payer, publicKey: new Uint8Array(32), chains: ['solana:mainnet'], features: [] }
 const wallet = {
