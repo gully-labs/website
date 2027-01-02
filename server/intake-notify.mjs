@@ -45,6 +45,8 @@ export const KINDS = {
   ecosystem: { emoji: '🚀', label: 'Launchpad submission', section: 'chainkit', thanks: 'we got your launchpad submission. We review each one by hand and nothing is listed automatically; we will reply with the result.' },
   contact: { emoji: '✉️', label: 'Contact form', section: 'inbox', thanks: 'we got your message and will reply as soon as we can.' },
   security: { emoji: '🛡️', label: 'Security review request', section: 'security', thanks: 'we got your security review request. We will reply with scope, price and timing.' },
+  // not an intake: a payment the check could not settle (billing.mjs); left out of the daily digest
+  'payment-unclear': { emoji: '⏳', label: 'Payment not confirmed', section: 'pay', digest: false },
 }
 
 /* ------------------------------------------------------------- helpers --- */
@@ -260,7 +262,7 @@ export const setDigestSourcesForTest = (fn) => (sourcesOverride = fn)
 export async function digestMessage({ now = Date.now() } = {}) {
   const src = await (sourcesOverride ?? defaultSources)()
   let fresh = 0
-  const lines = Object.entries(KINDS).map(([kind, k]) => {
+  const lines = Object.entries(KINDS).filter(([, k]) => k.digest !== false).map(([kind, k]) => {
     const all = src[kind] ?? []
     const n = all.filter((t) => now - Date.parse(t) < DAY_MS && Date.parse(t) <= now + 60_000).length
     fresh += n

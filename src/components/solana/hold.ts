@@ -107,6 +107,17 @@ export function signOrder(key: string, id: string, sig: string) {
   if (o?.id === id && isOpen(o)) write(key, { ...o, s: 'open', sig })
 }
 
+/** A payment another wallet has sent already (its hash is known): kept the same way. Null: an order is open, and it stays. */
+export function sentOrder(key: string, about: unknown, sig: string): string | null {
+  if (openOrder(key)) return null
+  const id = `${Date.now()}-${Math.random()}`
+  write(key, { id, s: 'open', sig, about })
+  return id
+}
+
+/** When the order was written down. */
+export const orderTime = (id: string) => Number.parseInt(id, 10)
+
 /** Follows the open order to its end and returns it; null when there is none or the caller left. `say` hears every step. */
 export async function watchOrder<T>(key: string, live: () => boolean, say: (o: Order<T>, seen: boolean) => void): Promise<Order<T> | null> {
   let o = openOrder<T>(key)

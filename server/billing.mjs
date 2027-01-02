@@ -38,6 +38,7 @@ import { PAID_PLAN_IDS, PERIOD_MS, planOf, PLANS, treasury } from './plans.mjs'
 import { getAccount, randomToken, saveDevelopers } from './store.mjs'
 import { isSolanaAsset, solanaPayUrl, solanaTreasury } from './solana-pay.mjs'
 import { isSolanaSignature, newReference } from './solana.mjs'
+import { notifyIntake } from './intake-notify.mjs'
 
 /** The treasury a payment in this asset goes to: GULLY_SOLANA_TREASURY on Solana, else the EVM treasury. */
 const treasuryFor = (asset) => (isSolanaAsset(asset) ? solanaTreasury() : treasury())
@@ -239,13 +240,40 @@ export const findQuote = (id) => db.quotes.find((q) => q.id === id) ?? null
 
 const verifying = new Set()
 
+/* A payment somebody has been asking about for ten minutes without a clear answer (no node knows it, the chain cannot be
+   read, too few confirmations): one note to the operators' chat per quote. The page keeps Pay closed meanwhile. */
+const unclear = new Map() // quote id -> { since, told }
+let unclearMs = 10 * 60_000
+/** Test hook. */
+export const setUnclearMsForTest = (ms) => (unclearMs = ms)
+function noteUnclear(quote, asset, txHash, r, now = Date.now()) {
+  if (!r.pending && !(r.status >= 500)) return void unclear.delete(quote.id)
+  const u = unclear.get(quote.id) ?? { since: now, told: false }
+  if (!unclear.has(quote.id)) {
+    for (const [id, x] of unclear) if (unclear.size >= 2_000 || now - x.since > 86_400_000) unclear.delete(id)
+    unclear.set(quote.id, u)
+  }
+  if (u.told || now - u.since < unclearMs) return
+  u.told = true
+  void notifyIntake({
+    kind: 'payment-unclear',
+    title: 'Payment not confirmed after ten minutes',
+    fields: [['Amount', `${fmtUnits(quote.amountRaw, asset.decimals)} ${asset.symbol} on ${CHAINS[asset.chainId].name}`], ['Transaction', txUrl(asset.chainId, txHash)], ['To', quote.treasury], ['Invoice', quote.invoiceId], ['Quote', quote.id], ['Last answer', r.error]],
+  })
+}
+
 /**
  * The shared check of a transaction against a quote (or, for the legacy plan flow, against a price in
  * USDC on Base with no quote). `signer` is the signed-in wallet, or null on a public pay page.
  * When everything holds, `run({ match, read, asset })` records the payment and its answer is returned;
  * otherwise resolves to { ok: false, status, error, pending?, confirmations?, needed? }.
  */
-export async function checkTx({ quote, asset, txHash, signer, minRaw, label, run, recipient = null }) {
+export async function checkTx(a) {
+  const r = await checkOnce(a)
+  if (a.quote) noteUnclear(a.quote, a.asset, a.txHash, r)
+  return r
+}
+async function checkOnce({ quote, asset, txHash, signer, minRaw, label, run, recipient = null }) {
   if (!recipient && !treasury()) return noTreasury
   const t = recipient ?? treasuryFor(asset) // a merchant quote (merchants.mjs) names its own recipient
   if (!t) return noSolanaTreasury

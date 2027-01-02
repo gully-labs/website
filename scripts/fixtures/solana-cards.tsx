@@ -55,6 +55,10 @@ function Page({ children }: { children: ReactNode }) {
 const asset = { id: 'solana-sol', chainId: 0, chain: 'Solana', chainKey: 'solana', symbol: 'SOL', kind: 'native', address: null, decimals: 9, explorer: 'https://solscan.io', confirmations: 1, feed: null }
 const quote = { id: 'q1', kind: 'invoice', plan: null, invoiceId: 'inv1', asset, usd: '1.00', amount: '0.01', amountRaw: '10000000', minAmount: '0.01', treasury: window.mint, chainId: SOLANA_CHAIN_ID, token: null, confirmations: 1, priceUsdc: null, price: null, createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 20 * 60_000).toISOString(), reference: window.mint, uri: 'solana:x' }
 asset.chainId = SOLANA_CHAIN_ID
+if (new URLSearchParams(location.search).has('evm')) {
+  Object.assign(asset, { id: 'base-eth', chainId: 8453, chain: 'Base', chainKey: 'base', symbol: 'ETH', decimals: 18, explorer: 'https://basescan.org', confirmations: 10 })
+  Object.assign(quote, { chainId: 8453, treasury: '0x1111111111111111111111111111111111111111', reference: null, confirmations: 10, uri: 'ethereum:x', expiresAt: new Date(Date.now() + 3 * 3_600_000).toISOString() })
+}
 Object.assign(window, { quote })
 const call = (body: unknown) => fetch('/api/pay/inv1/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
 function Plan() {

@@ -205,6 +205,21 @@ try {
   check('pending: 4 of 6 confirmations on Ethereum (202)', r.status === 202 && r.data?.confirmations === 4 && r.data?.needed === 6, r.data?.error)
   r = await verify(q1.id, randHash())
   check('pending: a hash no chain knows yet (202)', r.status === 202 && r.data?.pending === true)
+  {
+    const notes = []
+    const { setUnclearMsForTest } = await import('../server/billing.mjs')
+    const N = await import('../server/intake-notify.mjs')
+    N.setIntakeNotifyForTest({ send: { admin: async (h) => (notes.push(h), { ok: true }), chat: async () => ({ ok: true }) } })
+    const lost = randHash()
+    await verify(q1.id, lost)
+    check('unclear payment: no note to staff before ten minutes', notes.length === 0)
+    setUnclearMsForTest(0)
+    await verify(q1.id, lost)
+    await verify(q1.id, lost)
+    check('unclear payment: then one note, with the amount, the transaction and the last answer', notes.length === 1 && notes[0].includes(q1.amount) && notes[0].includes(lost) && /does not know/.test(notes[0]), notes[0])
+    setUnclearMsForTest(600_000)
+    N.setIntakeNotifyForTest({ send: null })
+  }
   r = await verify(q1.id, eth.add({ from: me, value: amt1 }), dev2)
   check('refused: another wallet cannot use my quote (bound to the account)', r.status === 404, r.data?.error)
 

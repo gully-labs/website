@@ -13,6 +13,15 @@ export function verdict(r: { ok: boolean; status: number; error?: string }): 'pa
   return [400, 404, 422].includes(r.status) ? 'ended' : 'wait'
 }
 
+/** The money arrived but does not fit this quote (too late, too little): the answer says to write to us or to the store. Paying again would be a second payment. */
+export const arrived = (said: string) => /write to team@|contact the store/i.test(said)
+
+/** On a chain other than Solana a payment has no last block, so the wait has no end; after this long it is asked for less often. */
+export const SLOW_MS = 10 * 60_000
+/** Said by the server when no node has seen the transaction (an unreadable chain says something else). */
+export const unknown = (said: string) => /does not know/i.test(said)
+export const SLOW = 'We are still checking this payment. Do not pay again: it can still arrive. You can come back to this page later. If your wallet replaced it with a new transaction, paste the new hash here.'
+
 export const ASKING = 'Your wallet is still asking about this payment. Confirm or decline it there; until then you cannot pay here again. If your wallet shows no request, reload this page.'
 export const LOOKING = 'Your wallet gave no clear answer, so this payment may have been sent. Check your wallet first. This page is looking for it on Solana; you can pay here again once the order has run out, in about a minute and a half.'
 export const NOT_FOUND = 'No payment has arrived and the order has run out. Your wallet did not say whether it was sent: look at its activity before you pay again.'
