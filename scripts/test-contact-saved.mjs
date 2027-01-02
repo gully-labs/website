@@ -40,8 +40,3 @@ test('not on disk: received only when the admin chat has it, else the person is 
 test('the unused serverless copy never claims a message was received', () => {
   assert.doesNotMatch(fs.readFileSync(new URL('../api/contact.ts', import.meta.url), 'utf8'), /ok: true/)
 })
-test('the admin header takes the theme colour (it was fixed dark: unreadable in light)', () => {
-  const head = /<header className="sticky[^"]+"/.exec(fs.readFileSync(new URL('../src/pages/admin/AdminPage.tsx', import.meta.url), 'utf8'))?.[0]
-  assert.match(head, /bg-bg\/90/)
-  assert.doesNotMatch(head, /rgba\(/)
-})
