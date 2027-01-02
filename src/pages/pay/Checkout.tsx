@@ -345,13 +345,6 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
     fetchQuote(id, refresh)
   }
 
-  useEffect(() => {
-    if (openOrder(holdKey)) void Promise.resolve().then(resume)
-    else if (start) fetchQuote(start)
-    // Only on mount (loading starts true for it): later choices go through the picker.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
   // Checks the hash and asks again every six seconds until it is known: paid, failed or not this payment. An answer that
   // says nothing (no connection, 429, 5xx) is not a no. On Solana the wait ends when the transaction can no longer get
   // into a block; on the other chains after ten minutes.
@@ -435,6 +428,13 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
     window.addEventListener('storage', look)
     return () => window.removeEventListener('storage', look)
   })
+
+  useEffect(() => {
+    if (openOrder(holdKey)) void Promise.resolve().then(resume)
+    else if (start) fetchQuote(start)
+    // Only on mount (loading starts true for it): later choices go through the picker.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
