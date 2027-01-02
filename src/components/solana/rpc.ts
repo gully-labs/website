@@ -35,4 +35,11 @@ export async function tokenBalance(owner: string, mint: string): Promise<{ raw: 
   return { raw, account: best?.k ?? null, best: best?.v ?? 0n }
 }
 
+/** A test run on the chain's current state, signed by nobody. Resolves when it passes; throws in plain words when it fails or cannot run. */
+export async function testRun(b64: string): Promise<void> {
+  const r = await solRpc<{ value: { err: unknown } }>('simulateTransaction', [b64]).catch(() => null)
+  if (!r?.value || !('err' in r.value)) throw new Error('Nothing was sent to your wallet. The test run of this swap gave no answer. Try again in a moment.')
+  if (r.value.err) throw new Error('Nothing was sent to your wallet. In a test run this swap failed. Check that you have enough of the coin and about 0.01 SOL for fees, then try again.')
+}
+
 export const sendRaw = (b64: string) => solRpc<string>('sendTransaction', [b64, { encoding: 'base64' }])

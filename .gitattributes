@@ -3,3 +3,6 @@
 *.svg -text
 # Gully Live UI: vendored byte-identical, never edited (gully-ops sites/_shared/gully-live-ui).
 src/vendor/gully-live-ui/** -text
+# RouterHouse's order reader: vendored byte-identical, never edited (routerhouse-sdk tools/solana-check-file.mjs).
+src/components/swap/vendor/** -text
+scripts/fixtures/routerhouse-solana-orders.json -text

@@ -45,6 +45,8 @@ export interface RhParams {
   amount: string
   slippageBps?: number | null
   taker?: string
+  /** Solana: the venues a route may use, comma separated */
+  dexes?: string
 }
 
 /** The query RouterHouse gets. Exported for the tests: the fee goes only to the Gully Labs Safe, only on EVM. */
@@ -55,6 +57,7 @@ export function rhQuery(p: RhParams, fee: GlFee = GL_FEE): URLSearchParams {
     q.set('platformFeeBps', String(fee.bps))
     q.set('integrator', fee.recipient)
   }
+  if (p.dexes) q.set('dexes', p.dexes)
   if (p.taker) {
     q.set('taker', p.taker)
     q.set('checkFunds', 'true')
@@ -76,7 +79,7 @@ export interface RhAnswer {
   routePlan?: { venue?: string }[]
   venues?: { venue: string; name?: string; chosen?: boolean; outAmount?: string }[]
   routerFee?: { bps?: number; amount?: string }
-  gullyFee?: { feeBps?: number; amount?: string }
+  gullyFee?: { status?: string; feeBps?: number; amount?: string; mode?: string; mint?: string; paidAs?: string }
   platformFee?: { supported?: boolean; bps?: number; amount?: string; recipient?: string } | null
   fairPrice?: FairPrice
   tradable?: boolean

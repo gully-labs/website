@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUpRight, CheckCircle2, ChevronDown, Loader2, Settings2,
 import { useEffect, useId, useRef, useState } from 'react'
 import type { TrackerRow } from '../../lib/tracker'
 import { SOLSCAN } from '../solana/constants'
-import { lamportsOf, signatureStatus, sendRaw, solRpc, tokenBalance } from '../solana/rpc'
+import { lamportsOf, signatureStatus, sendRaw, solRpc, testRun, tokenBalance } from '../solana/rpc'
 import { WalletChooser } from '../solana/SolanaWallet'
 import { useSolanaWallet } from '../solana/useSolanaWallet'
 import { b58encode, fromBase64, toBase64 } from '../solana/tx'
@@ -10,6 +10,7 @@ import { signAndSend } from '../solana/walletStandard'
 import { servable } from '../tracker/servable'
 import { TokenLogo } from '../logos/TokenLogo'
 import { feeText, impactPct, routeText, rhOrder, rhQuote, SOL_MINT, USDC_SOLANA, type FairPrice, type RhParams } from './routerhouse'
+import { readSolanaOrder, SOLANA_DEXES } from './solanaOrder'
 import { track } from '../../lib/track'
 import { AUTO_SLIPPAGE_BPS, impactLevel, parseSlippage, PCTS, pctAmount, SLIPPAGE_PRESETS, slippageWarning, SOL_RESERVE, swapCta, toInput, toRaw, type ImpactLevel } from './swapMath'
 
@@ -30,6 +31,8 @@ type Quote = {
   inAmount: string
   outAmount: string
   minOut: string
+  minOutRaw: string
+  decimals: { input: number; output: number }
   priceImpactPct: number
   route: string
   routerFee: string | null
@@ -156,11 +159,15 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
       if (raw === null || outD === null) return setQs({ k: 'error', message: inD === null || outD === null ? 'Reading the token from Solana…' : `At most ${inD} decimals.` })
       setQs({ k: 'loading' })
       const coinMint = coin === 'SOL' ? SOL_MINT : USDC_MINT
-      const params: RhParams = { chainId: 'solana', inputToken: side === 'buy' ? coinMint : row.token, outputToken: side === 'buy' ? row.token : coinMint, amount: raw.toString(), slippageBps: set.auto ? null : slip }
+      const params: RhParams = { chainId: 'solana', inputToken: side === 'buy' ? coinMint : row.token, outputToken: side === 'buy' ? row.token : coinMint, amount: raw.toString(), slippageBps: set.auto ? null : slip, dexes: SOLANA_DEXES }
       try {
         const o = await rhQuote(params)
         if (me !== reqId.current) return
-        const rf = o.gullyFee?.amount ?? o.routerFee?.amount
+        const fee = o.gullyFee?.status === 'charged' ? o.gullyFee : null
+        // the fee is in the coin sold, the coin bought, SOL or a coin in between: only a coin known here is shown as an amount
+        const feeCoin = fee?.mint === SOL_MINT ? { s: 'SOL', d: 9 } : fee?.mint === USDC_MINT ? { s: 'USDC', d: 6 } : fee?.mint === row.token ? { s: sym, d: side === 'buy' ? outD : inD! } : null
+        const minRaw = String(o.minOutAmount ?? o.otherAmountThreshold ?? '')
+        if (!/^\d+$/.test(minRaw)) throw new Error('The quote has no minimum you are sure to get. Try again in a moment.')
         const quote: Quote = {
           params,
           side,
@@ -168,10 +175,12 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
           outSymbol: side === 'buy' ? sym : coin,
           inAmount: toInput(BigInt(o.inAmount), inD!) || '0',
           outAmount: toInput(BigInt(o.outAmount), outD) || '0',
-          minOut: toInput(BigInt(o.minOutAmount ?? o.otherAmountThreshold ?? o.outAmount), outD) || '0',
+          minOut: toInput(BigInt(minRaw), outD) || '0',
+          minOutRaw: minRaw,
+          decimals: { input: inD!, output: outD },
           priceImpactPct: impactPct(o) ?? 0,
           route: routeText(o),
-          routerFee: rf && /^\d+$/.test(rf) ? `${toInput(BigInt(rf), inD!) || '0'} ${side === 'buy' ? coin : sym}` : null,
+          routerFee: !fee ? null : feeCoin && /^\d+$/.test(fee.amount ?? '') ? `${toInput(BigInt(fee.amount!), feeCoin.d) || '0'} ${feeCoin.s}` : `${(fee.feeBps ?? 0) / 100}%`,
           fair: o.fairPrice ?? null,
           slippageBps: Number(o.slippageBps ?? slip),
         }
@@ -209,10 +218,13 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
     try {
       const o = await rhOrder({ ...q.params, taker: w.conn.account.address })
       const issue = o.issues && Object.values(o.issues).find((x) => x?.text)?.text
-      if (typeof o.transaction !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(o.transaction)) throw new Error(issue ?? 'RouterHouse could not build the swap just now.')
-      const j = { swapTransaction: o.transaction }
-      setTx({ k: 'busy', message: 'Confirm in your wallet…' })
-      const out = await signAndSend(w.conn.wallet, w.conn.account, fromBase64(j.swapTransaction), (signed) => sendRaw(toBase64(signed)))
+      if (issue && typeof o.transaction !== 'string') throw new Error(issue)
+      // what the transaction itself does, then a test run: only then the wallet
+      const order = await readSolanaOrder(o, { taker: w.conn.account.address, inputMint: q.params.inputToken, outputMint: q.params.outputToken, amount: q.params.amount, shownMin: q.minOutRaw, decimals: q.decimals })
+      setTx({ k: 'busy', message: 'Testing the swap…' })
+      await testRun(order.transaction)
+      setTx({ k: 'busy', message: `Confirm in your wallet: at least ${fmtAmt(toInput(order.minOut, q.decimals.output))} ${q.outSymbol}` })
+      const out = await signAndSend(w.conn.wallet, w.conn.account, fromBase64(order.transaction), (signed) => sendRaw(toBase64(signed)))
       const sig = typeof out === 'string' ? out : b58encode(out)
       track('swap-submitted', { venue: 'routerhouse', chain: row.chain, ticker: row.ticker })
       setTx({ k: 'sent', sig, status: 'sent' })

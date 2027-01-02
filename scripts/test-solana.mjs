@@ -127,6 +127,7 @@ setAccount(FEE_WALLET, '11111111111111111111111111111111', Buffer.alloc(0))
 
 const enc = (a, encoding) => (encoding === 'jsonParsed' && a.parsed ? { owner: a.owner, lamports: 1, executable: false, data: { parsed: a.parsed, program: 'spl-token-2022' } } : { owner: a.owner, lamports: 1, executable: false, data: [a.data.toString('base64'), 'base64'] })
 
+let simAsked = null
 function solanaAnswer(q) {
   const p = q.params ?? []
   switch (q.method) {
@@ -147,6 +148,11 @@ function solanaAnswer(q) {
       return { context: { slot: 1 }, value: { blockhash: rand32(), lastValidBlockHeight: 100 } }
     case 'getBalance':
       return { context: { slot: 1 }, value: 5 }
+    case 'getTokenSupply':
+      return { context: { slot: 1 }, value: { amount: '1', decimals: 8 } }
+    case 'simulateTransaction':
+      simAsked = p[1]
+      return { context: { slot: 1 }, value: { err: null, logs: ['x'] } }
     case 'getSlot':
       return 1
     default:
@@ -363,6 +369,13 @@ try {
   check('the RPC proxy answers an allowed read', rp.status === 200 && typeof rp.data?.result?.value?.blockhash === 'string')
   rp = await post('/api/solana/rpc', { jsonrpc: '2.0', id: 1, method: 'getProgramAccounts', params: [TOKEN] })
   check('the RPC proxy refuses other methods (400)', rp.status === 400)
+  // the stock swap card asks these two: without the first it has no decimals and never shows a quote (broken from #224 until 2027-01-01)
+  rp = await post('/api/solana/rpc', { jsonrpc: '2.0', id: 1, method: 'getTokenSupply', params: [s0.token] })
+  check('the RPC proxy gives a stock token\'s decimals', rp.status === 200 && rp.data?.result?.value?.decimals === 8)
+  rp = await post('/api/solana/rpc', { jsonrpc: '2.0', id: 1, method: 'getTokenSupply', params: ['x'] })
+  check('the RPC proxy refuses a bad address (400)', rp.status === 400)
+  rp = await post('/api/solana/rpc', { jsonrpc: '2.0', id: 1, method: 'simulateTransaction', params: ['AQID', { accounts: { addresses: [TOKEN] }, sigVerify: true }] })
+  check('the RPC proxy runs a test with its own options and answers only whether it passed', rp.status === 200 && JSON.stringify(rp.data?.result) === '{"value":{"err":null}}' && JSON.stringify(simAsked) === '{"encoding":"base64","sigVerify":false,"replaceRecentBlockhash":true,"commitment":"confirmed"}')
 
   /* --------------------------------------------------------- Solana Pay --- */
   check('amount decimals are exact (no exponent, no trailing zeros)', unitsToDecimal(1_500_000_123n, 6) === '1500.000123' && unitsToDecimal(1n, 9) === '0.000000001' && unitsToDecimal(2_000_000_000n, 9) === '2')

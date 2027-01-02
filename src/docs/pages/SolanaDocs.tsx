@@ -105,7 +105,7 @@ export function SolanaDocs() {
 
       <Section id="swaps" title="Swaps">
         <P>
-          On a Solana stock page the swap card is routed by RouterHouse: buy the xStock with SOL or USDC, or sell it back. RouterHouse checks the price against the stock’s reference and builds the unsigned transaction, behind the same region check as every swap; your wallet signs it. See{' '}
+          On a Solana stock page the swap card is routed by RouterHouse: buy the xStock with SOL or USDC, or sell it back. RouterHouse checks the price against the stock’s reference and builds the unsigned transaction, behind the same region check as every swap. Before your wallet opens, the page reads that transaction itself (what leaves, the least you get, who is paid) and has Solana test it; if either fails, nothing is sent. Your wallet signs it. See{' '}
           <DocLink to="swaps">Swaps</DocLink>.
         </P>
       </Section>
@@ -113,7 +113,7 @@ export function SolanaDocs() {
       <Section id="rpc" title="The RPC proxy">
         <P>
           Pages talk to Solana only through this site. <C>POST /api/solana/rpc</C> is a narrow JSON-RPC proxy for wallet payments and swap status: it allows <C>getLatestBlockhash</C>, <C>getSignatureStatuses</C>, <C>getBalance</C>,{' '}
-          <C>getTokenAccountsByOwner</C>, <C>getAccountInfo</C> (120 a minute per IP) and <C>sendTransaction</C> (10 a minute per IP). <C>GET /api/solana/pay/find?quote=&lt;id&gt;</C> lists signatures that touched a quote’s reference key (40 a minute
+          <C>getTokenAccountsByOwner</C>, <C>getAccountInfo</C>, <C>getTokenSupply</C> (120 a minute per IP), <C>simulateTransaction</C> and <C>sendTransaction</C> (20 a minute per IP together). <C>GET /api/solana/pay/find?quote=&lt;id&gt;</C> lists signatures that touched a quote’s reference key (40 a minute
           per IP).
         </P>
         <P>
