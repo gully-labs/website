@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { Layout } from './components/Layout'
 import { docsRoutes } from './docs/routes'
+import { BUILD_PATH, buildOn } from './lib/buildSwitch'
 import { AboutRoute, AdminRoute, AnalyticsRoute, AskRoute, DevelopersRoute, EmbedHoldersRoute, HmLandingRoute, HmNotFoundRoute, HoldersDeepRoute, HoldersLandingRoute, HoldersRoute, LinksRoute, NotFoundRoute, PayLinkRoute, PayRoute, PricingRoute, ProjectDetailRoute, ReceiptRoute, SecurityReportRoute, SecurityReportsRoute, SecurityRoute, SecuritySampleRoute, ServicesRoute, StockRoute, TgRoute, TrackerRoute, WidgetRoute } from './pages/LazyRoutes'
 import { GoTo, LocalHome, ToSite } from './pages/GoTo'
 import { CheckoutRoot } from './pages/pay/CheckoutFrame'
@@ -69,6 +70,8 @@ const mainRoutes = [
       // A client-side visit reloads the path from the server; local runs show a pointer instead of looping.
       { path: '/', element: isLocalHost() ? <LocalHome /> : <GoTo url="/" /> },
       { path: '/projects', element: <GoTo url="/projects" /> },
+      // The server draws this one too, while the switch is on; off, the path is nobody's (a reload would only come back here).
+      { path: BUILD_PATH, element: buildOn() ? <GoTo url={BUILD_PATH} /> : <NotFoundRoute /> },
       { path: '/projects/:slug', element: <ProjectDetailRoute /> },
       { path: '/services', element: <ServicesRoute /> },
       { path: '/about', element: <AboutRoute /> },

@@ -3,6 +3,7 @@
    nothing, so scripts/build-page-content.mjs can read the same lists for the page a crawler is served: the header,
    the footer and its product list are then the same links before and after scripts run. */
 import { PAY_NAME } from '../data/productBrands.ts'
+import { buildOn } from '../lib/buildSwitch.ts'
 import SITE_NAV from './site-nav.json' with { type: 'json' }
 
 export interface NavLinkDef {
@@ -109,6 +110,10 @@ export const FOOTER_COLUMNS: FooterColumnDef[] = [
     ],
   },
 ]
+
+/** The columns on this page: while "Build with us" is on (src/lib/buildSwitch.ts) it replaces Contact, like server/build-switch.mjs footerWithBuild. */
+export const footerColumns = (): FooterColumnDef[] =>
+  buildOn() ? FOOTER_COLUMNS.map((c) => (c.id === 'company' ? { ...c, links: [{ label: 'Build with us', to: '/build-with-us', icon: 'rocket' }, ...c.links.filter((l) => l.label !== 'Contact')] } : c)) : FOOTER_COLUMNS
 
 /** Every page: the Terms, the Privacy Policy and the index of every Gully product's (2026-11-03). */
 export const FOOTER_LEGAL: NavLinkDef[] = [

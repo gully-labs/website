@@ -4,7 +4,8 @@ import '../terminal/terminal.css'
 import { SERVICES } from '../terminal/catalog'
 import { SecHead, useReveal } from '../terminal/kit'
 import { payText } from '../data/productBrands'
-import { CaseStudies, ContactForm, Process, ServicesList } from '../terminal/sections'
+import { buildOn } from '../lib/buildSwitch'
+import { BuildCard, CaseStudies, ContactForm, Process, ServicesList } from '../terminal/sections'
 
 /* /services, landing v3 (2026-10-26): every service we sell to other teams (description, deliverables, typical
    timeline, the Gully product that proves it, "Start a project"), the case studies, the process and the intake
@@ -83,7 +84,7 @@ export function Services() {
             <p className="gt-next-mail">Rather write? <a href="mailto:team@gullylabs.xyz">team@gullylabs.xyz</a></p>
           </div>
           <div className="rv">
-            <ContactForm />
+            {buildOn() ? <BuildCard /> : <ContactForm />}
           </div>
         </div>
       </section>
