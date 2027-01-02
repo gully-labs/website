@@ -130,7 +130,7 @@ function handleContact(req, res) {
     body += chunk
     if (body.length > MAX_BODY) req.destroy()
   })
-  req.on('end', () => {
+  req.on('end', async () => {
     let data
     try {
       data = JSON.parse(body)
@@ -151,9 +151,11 @@ function handleContact(req, res) {
     if (!enq.email) enq.message = `Telegram: @${handle.replace(/^@/, '')}
 
 ${enq.message}`.slice(0, 5000)
-    addEnquiry(enq)
-    void notifyIntake({ kind: 'contact', title: `New contact form message${enq.name ? ` from ${enq.name}` : ''}`, fields: [['Email', enq.email || '(Telegram, see message)'], ['Interested in', enq.types.join(', ')], ['Budget', enq.budget], ['Message', enq.message]], contact: enq.email || '@' + handle.replace(/^@/, '') })
-    console.log('New enquiry saved')
+    const saved = addEnquiry(enq)
+    const told = notifyIntake({ kind: 'contact', title: `New contact form message${enq.name ? ` from ${enq.name}` : ''}`, fields: [['Email', enq.email || '(Telegram, see message)'], ['Interested in', enq.types.join(', ')], ['Budget', enq.budget], ['Message', enq.message]], contact: enq.email || '@' + handle.replace(/^@/, '') })
+    // Not on disk: it counts as received only when it reached the operators' chat; otherwise the person is told, and can send it another way.
+    if (!saved && !(await told.catch(() => null))?.sent) return send(res, 503, JSON.stringify({ ok: false, error: 'Your message could not be saved. Please write to team@gullylabs.xyz instead.' }), { 'Content-Type': 'application/json' })
+    console.log(saved ? 'New enquiry saved' : 'New enquiry not saved on disk, sent to the admin chat')
     send(res, 200, JSON.stringify({ ok: true }), { 'Content-Type': 'application/json' })
   })
 }
