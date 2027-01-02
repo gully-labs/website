@@ -3,6 +3,7 @@
    data-in     where it may show: "telegram", "installed" (both by default)
    data-host   the hosts it belongs to, when one build serves several sites; empty = every host
    data-home   the paths the app opens on by itself; any other path was reached by a link
+   data-hash   the address part after # of a plain opening (an app whose start address has one)
    data-query  search names that belong to a plain opening; any other one means a link
    data-picture  address of the drawing (a website: its visitors never load it); without it the drawing is in the page
    data-until  selector of the first real content; empty = the document is read
@@ -19,7 +20,7 @@
     if (list(o.home, '/').indexOf(loc.pathname) < 0) return false
     var own = list(o.query, ''), ok = true
     new URLSearchParams(loc.search).forEach(function (v, k) { if (own.indexOf(k) < 0) ok = false })
-    if (!ok || /[#&]tgWebAppStartParam=[^&]/.test(hash) || (hash.length > 1 && !telegram)) return false
+    if (!ok || /[#&]tgWebAppStartParam=[^&]/.test(hash) || (hash.length > 1 && !telegram && hash !== o.hash)) return false
     var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]
     if (nav && nav.type !== 'navigate') return false
     try { if (sessionStorage.getItem('start-picture')) return false; sessionStorage.setItem('start-picture', '1') } catch (e) { /* no storage: show it */ }
@@ -40,7 +41,7 @@
   if (!on) return
   setTimeout(done, Math.max(0, LIMIT - (o.picture ? performance.now() : 0)))
   addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') done() }, true)
-  if (o.until) { watch = new MutationObserver(look); watch.observe(page, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-ready', 'data-tab'] }) } else root.addEventListener('DOMContentLoaded', done)
+  if (o.until) { watch = new MutationObserver(look); watch.observe(page, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-ready', 'data-tab', 'style'] }) } else root.addEventListener('DOMContentLoaded', done)
   if (!o.picture) return show()
   fetch(o.picture).then(function (r) { return r.ok ? r.text() : '' }).then(function (t) {
     var p = t.trim().split('\n---\n'); if (gone || p.length < 4 || here()) return done()
