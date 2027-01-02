@@ -311,7 +311,8 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
     },
   })
 
-  const asset = assets.find((a) => a.id === (quote?.asset.id ?? assetId)) ?? null
+  // a closed checkout may list no assets any more: the one being paid is in its quote
+  const asset = assets.find((a) => a.id === (quote?.asset.id ?? assetId)) ?? quote?.asset ?? null
   const left = quote ? Date.parse(quote.expiresAt) - now : 0
   const expired = !!quote && left <= 0
   const phase: Phase = check.state === 'done' ? 'paid' : locked ? 'confirming' : quote ? 'send' : 'choose'

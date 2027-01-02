@@ -314,7 +314,7 @@ for (const card of ['plan', 'invoice']) {
       assert.ok(await pay(p).isDisabled(), String(v))
       assert.match(await p.text(), /Checking every few seconds/)
     }
-    p.c.verify = [200, { invoice: { id: 'inv1' }, payment: {} }]
+    p.c.verify = [200, { invoice: { id: 'inv1', status: 'paid' }, payment: {} }]
     await p.until(/PAID IN FULL/)
     assert.deepEqual([await p.asked(), p.c.sends], [1, 1])
     await p.page.close()
@@ -343,7 +343,7 @@ for (const card of ['plan', 'invoice']) {
     await p.until(/Check your wallet first/)
     await p.pass(20)
     assert.ok(await pay(p).isDisabled())
-    p.c.verify = [200, { invoice: { id: 'inv1' }, payment: {} }]
+    p.c.verify = [200, { invoice: { id: 'inv1', status: 'paid' }, payment: {} }]
     p.c.found = [OWN]
     await p.until(/PAID IN FULL/)
     assert.equal(await p.asked(), 1)
@@ -402,7 +402,7 @@ for (const card of ['plan', 'invoice']) {
     await shut(p)
     await shut(two)
     for (const x of [p, two]) {
-      x.c.verify = [200, { invoice: { id: 'inv1' }, payment: {} }]
+      x.c.verify = [200, { invoice: { id: 'inv1', status: 'paid' }, payment: {} }]
       x.c.found = [OWN]
     }
     await p.until(/PAID IN FULL/)
@@ -441,7 +441,7 @@ for (const card of ['plan', 'invoice']) {
     await p.page.reload()
     await p.until(/We are still checking\. Do not pay again/)
     assert.ok(await evmPay(p).isDisabled())
-    p.c.verify = [200, { invoice: { id: 'inv1' }, payment: {} }]
+    p.c.verify = [200, { invoice: { id: 'inv1', status: 'paid' }, payment: {} }]
     await p.until(/PAID IN FULL/, 130)
     assert.equal(await p.asked(), 0) // the count began again with the reload
     await p.page.close()
@@ -457,7 +457,7 @@ for (const card of ['plan', 'invoice']) {
     await p.until(/The hash you pasted: This transaction sent the payment to another address/)
     assert.ok(await evmPay(p).isDisabled())
     assert.deepEqual(p.c.verify, first)
-    p.c.byHash = { [pasted]: [200, { invoice: { id: 'inv1' }, payment: {} }] }
+    p.c.byHash = { [pasted]: [200, { invoice: { id: 'inv1', status: 'paid' }, payment: {} }] }
     await paste(p)
     await p.until(/PAID IN FULL/)
     assert.equal(await p.asked(), 1)
@@ -505,7 +505,7 @@ for (const card of ['plan', 'invoice']) {
     await p.page.reload()
     await p.until(/Do not pay again/)
     assert.ok(await evmPay(p).isDisabled())
-    p.c.verify = [200, { invoice: { id: 'inv1' }, payment: {} }]
+    p.c.verify = [200, { invoice: { id: 'inv1', status: 'paid' }, payment: {} }]
     await p.until(/PAID IN FULL/, 130) // asked every two minutes by now
     await p.page.close()
   })
@@ -532,7 +532,7 @@ for (const card of ['plan', 'invoice']) {
     await paste(p)
     await p.until(/The hash you gave is not this payment/)
     assert.ok(await evmPay(p).isDisabled())
-    p.c.byHash = { [pasted]: [200, { invoice: { id: 'inv1' }, payment: {} }] }
+    p.c.byHash = { [pasted]: [200, { invoice: { id: 'inv1', status: 'paid' }, payment: {} }] }
     await paste(p)
     await p.until(/PAID IN FULL/)
     await p.page.close()
@@ -612,7 +612,7 @@ for (const card of ['plan', 'invoice']) {
     const p = await open({ kind: 'send' }, { card, evm: true })
     const wrong = '0x' + 'c'.repeat(64)
     const right = '0x' + 'd'.repeat(64)
-    p.c.byHash = { [right]: [200, { invoice: { id: 'inv1' }, payment: {} }] }
+    p.c.byHash = { [right]: [200, { invoice: { id: 'inv1', status: 'paid' }, payment: {} }] }
     await typed(p, wrong)
     await p.until(/Checking every few seconds/)
     await p.until(/compare it with your wallet/, 90)
@@ -630,6 +630,118 @@ for (const card of ['plan', 'invoice']) {
     await p.page.close()
   })
 }
+
+for (const store of [false, true]) {
+  const name = store ? 'store invoice page' : 'invoice page'
+  const at = store ? '/pay/m/inv1' : '/pay/inv1'
+  const api = store ? '/api/pay/m/i/inv1' : '/api/pay/inv1'
+  const merchant = { id: 'shop', name: 'Test shop', displayName: 'Test shop', accent: null, logo: null, website: null, supportEmail: null }
+  /** The page on its own invoice, which the test may close, and a payment the wallet sent and nobody can confirm. */
+  const paying = async () => {
+    const context = await browser.newContext()
+    const inv = { status: 'open', checkout: { enabled: true, treasury: null } }
+    const p = await open({ kind: 'send' }, { card: 'plan', evm: true, context })
+    const q = await p.page.evaluate(() => window.quote)
+    const asset = { ...q.asset, name: 'Ether', feeSplit: false, feed: { address: '0x1111111111111111111111111111111111111111', description: 'ETH / USD' } }
+    const link = { id: 'link1', title: 'Test', description: null, amount: { type: 'fixed', usd: '1.00', usdCents: '100' }, assets: [asset], state: 'active', stateText: null, expiresAt: null, merchant, nonCustodial: '', checkout: { enabled: true, treasury: null } }
+    const invoice = () => ({ id: 'inv1', number: 'T-1', title: 'Test', note: null, usd: '1.00', usdCents: '100', createdAt: q.createdAt, expiresAt: q.createdAt, paidAt: null, cancelledAt: q.createdAt, payment: null, linkId: 'link1', assets: [asset], items: [], recipients: {}, customer: null, dueAt: null, overdue: false, merchant, nonCustodial: '', ...inv })
+    const say = (r, v) => r.fulfill({ status: v[0], contentType: 'application/json', body: typeof v[1] === 'string' ? v[1] : JSON.stringify(v[1]) })
+    await p.page.route(`**${api}`, (r) => say(r, [200, { invoice: invoice(), viewer: null }]))
+    await p.page.route(`**${api}/quote`, (r) => say(r, [200, { quote: { ...q, asset } }]))
+    await p.page.route(`**${api}/verify`, (r) => (p.c.verified++, say(r, p.c.verify === 'paid' ? [200, { invoice: { ...invoice(), status: 'paid', paidAt: q.createdAt } }] : p.c.verify)))
+    await p.page.route(store ? '**/api/pay/m/l/link1' : '**/api/pay/l/link1', (r) => say(r, [200, { link, viewer: null }]))
+    p.c.verify = [202, { error: 'Base does not know this transaction yet.' }]
+    const go = (to) => p.page.goto(`${base}/scripts/fixtures/solana-cards.html?evm=1&card=${to}`)
+    await go(at)
+    await p.page.getByTestId('pay-with-wallet').click()
+    await p.page.getByRole('button', { name: 'Pay by EVM wallet' }).click()
+    await p.until(/Checking every few seconds/)
+    return { p, inv, go, context, link }
+  }
+
+  for (const [what, over] of [
+    ['expired', { status: 'expired' }],
+    ['cancelled', { status: 'cancelled' }],
+    ['closed', { checkout: { enabled: false, treasury: null, reason: 'closed' } }],
+    ...(store ? [['paused', { checkout: { enabled: false, paused: true, treasury: null } }]] : []),
+  ])
+    test(`${name}: ${what} while a payment is not confirmed: it is followed on, and nothing sends the person to a second one`, async () => {
+      const { p, inv, go, context } = await paying()
+      Object.assign(inv, over, what === 'closed' ? { assets: [] } : {})
+      await go(at)
+      await p.until(/Your payment is still being checked here\. Do not pay again/)
+      p.c.verified = 0
+      await p.pass(8)
+      assert.ok(p.c.verified > 0)
+      assert.doesNotMatch(await p.text(), /without a payment|Open the payment link again|Ask for a new one|isn't available|is paused|cannot be paid/)
+      assert.ok(await p.page.getByRole('button', { name: 'Pay by EVM wallet' }).isDisabled())
+      p.c.verify = 'paid'
+      await p.until(/Payment received/)
+      await context.close()
+    })
+
+  test(`${name}: expired: the normal words are back once the person says nothing was paid`, async () => {
+    const { p, inv, go, context } = await paying()
+    inv.status = 'expired'
+    await go(at)
+    await p.until(/still being checked here/)
+    await p.page.clock.fastForward(11 * 60_000)
+    await p.until(/I did not pay/)
+    assert.doesNotMatch(await p.text(), /without a payment/)
+    await p.page.getByRole('button', { name: 'I did not pay' }).click()
+    await p.page.getByRole('button', { name: 'Yes, nothing was paid' }).click()
+    await p.until(/This invoice expired on/)
+    await context.close()
+  })
+
+  test(`${name}: back on its pay link with that payment open: a warning with a way to it, and Continue still works`, async () => {
+    const { p, go, context, link } = await paying()
+    const to = store ? '/pay/m/l/link1' : '/pay/l/link1'
+    await go(to)
+    await p.until(/You have a payment from this link that is still being checked/)
+    assert.ok(await p.page.getByTestId('link-continue').isEnabled())
+    link.state = 'used-up' // also where the link takes no more payments
+    await go(to)
+    await p.until(/You have a payment from this link that is still being checked/)
+    await p.page.getByRole('link', { name: 'See that payment' }).click()
+    await p.until(/Checking every few seconds/)
+    p.c.verify = 'paid'
+    await p.until(/Payment received/)
+    link.state = 'active'
+    await go(to)
+    await p.until(/Continue to payment/)
+    assert.doesNotMatch(await p.text(), /still being checked/)
+    await context.close()
+  })
+
+  test(`${name}: an "OK" nobody can read, or without the payment in it, is not "paid"`, async () => {
+    const { p, context } = await paying()
+    for (const body of ['<html>', 'null', '{}', { invoice: { id: 'inv1', status: 'open' } }]) {
+      p.c.verify = [200, body]
+      p.c.verified = 0
+      await p.pass(14)
+      assert.ok(p.c.verified > 0)
+      assert.match(await p.text(), /The payment could not be checked just now/)
+      assert.ok(await p.page.getByRole('button', { name: 'Pay by EVM wallet' }).isDisabled())
+    }
+    p.c.verify = 'paid'
+    await p.until(/Payment received/)
+    await context.close()
+  })
+}
+
+test('plan: an "OK" without the payment in it is not "paid"', async () => {
+  const p = await open({ kind: 'send' }, { card: 'plan', evm: true })
+  await p.page.getByRole('button', { name: /^Pay with (a )?wallet$/ }).click()
+  await p.page.getByRole('button', { name: 'Pay by EVM wallet' }).click()
+  p.c.verify = [200, {}]
+  await p.pass(8)
+  assert.doesNotMatch(await p.text(), /PAID IN FULL/)
+  assert.ok(await p.page.getByRole('button', { name: 'Pay by EVM wallet' }).isDisabled())
+  p.c.verify = [200, { payment: {} }]
+  await p.until(/PAID IN FULL/)
+  await p.page.close()
+})
 
 test('plan: an hour of waiting stays under the 60 questions the site takes', async () => {
   const p = await open({ kind: 'send' }, { card: 'plan', evm: true })

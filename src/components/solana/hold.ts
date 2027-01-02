@@ -14,7 +14,13 @@ const memory = new Map<string, string>()
 const prompts = new Set<string>()
 /** Who waits for the next step; woken when an order here or in another tab changes. */
 const naps = new Set<() => void>()
-const wake = () => [...naps].forEach((f) => f())
+/** Pages that show whether an order is open. */
+const watchers = new Set<() => void>()
+const wake = () => [...naps, ...watchers].forEach((f) => f())
+export const onOrders = (f: () => void) => {
+  watchers.add(f)
+  return () => void watchers.delete(f)
+}
 globalThis.window?.addEventListener('storage', wake)
 export const nap = (ms: number) =>
   new Promise<void>((ok) => {
@@ -106,6 +112,30 @@ export function signOrder(key: string, id: string, sig: string | null, typed = f
   const o = readOrder(key)
   if (o?.id === id && isOpen(o)) write(key, { ...o, s: 'open', sig, typed })
 }
+
+/* A pay link makes a new invoice each time, so the order of an earlier one is not seen on the new one. Which invoice's order
+   belongs to which link is kept here, for the warning on the link's page. */
+type FromLink = { key: string; path: string }
+const linkName = (link: string) => `gully-link-orders:${link}`
+const fromLink = (link: string): FromLink[] => {
+  try {
+    const l = JSON.parse(localStorage.getItem(linkName(link)) ?? '[]') as FromLink[]
+    return Array.isArray(l) ? l.filter((x) => typeof x?.key === 'string' && typeof x.path === 'string') : []
+  } catch {
+    return []
+  }
+}
+export function noteLinkOrder(link: string, key: string, path: string) {
+  // ended ones are dropped, an open one never is
+  const rest = fromLink(link).filter((x) => x.key !== key && openOrder(x.key))
+  try {
+    localStorage.setItem(linkName(link), JSON.stringify([...rest, { key, path }]))
+  } catch {
+    /* storage is off: no warning */
+  }
+}
+/** The page of a payment from this link that is still open, if any. */
+export const openLinkOrder = (link: string): string | null => fromLink(link).findLast((x) => openOrder(x.key))?.path ?? null
 
 /** When the order was written down. */
 export const orderTime = (id: string) => Number.parseInt(id, 10)

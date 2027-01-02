@@ -1,11 +1,15 @@
 /* The real cards on a bare page for scripts/test-solana-cards.mjs, with a wallet that does what the test says. Never part of the site's build. */
 import { createRoot } from 'react-dom/client'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { useEffect, useState, type ReactNode } from 'react'
 import '../../src/index.css'
 import { QuotePay } from '../../src/components/pay/QuotePay'
 import { Checkout } from '../../src/pages/pay/Checkout'
 import { api, SESSION_ENDED } from '../../src/pages/developers/api'
 import { SOLANA_CHAIN_ID } from '../../src/components/solana/constants'
+import { LinkPage } from '../../src/pages/pay/LinkPage'
+import { PayPage } from '../../src/pages/pay/PayPage'
+import { MerchantInvoicePage, MerchantLinkPage } from '../../src/pages/merchant-pay/MerchantPay'
 import SolanaSwap from '../../src/components/swap/SolanaSwap'
 
 type Does = { kind: 'sign' | 'send'; open?: boolean; fail?: { message: string; code?: number } }
@@ -105,5 +109,16 @@ function Invoice() {
   const [paid, setPaid] = useState(false)
   return paid ? <p>PAID IN FULL</p> : <Checkout invoice={{ id: 'inv1', assets: [asset], checkout: { enabled: true, treasury: null } } as never} initialAsset={asset.id} onPaid={() => setPaid(true)} />
 }
+/** The real pages; what /api/pay/* answers about the invoice or the link is the test's. */
+const Site = ({ at }: { at: string }) => (
+  <MemoryRouter initialEntries={[at]}>
+    <Routes>
+      <Route path="/pay/l/:id" element={<LinkPage />} />
+      <Route path="/pay/m/l/:id" element={<MerchantLinkPage />} />
+      <Route path="/pay/m/:id" element={<MerchantInvoicePage />} />
+      <Route path="/pay/:id" element={<PayPage />} />
+    </Routes>
+  </MemoryRouter>
+)
 const card = new URLSearchParams(location.search).get('card')
-createRoot(document.getElementById('root')!).render(<Page>{card === 'plan' ? <Plan /> : card === 'console' ? <Console /> : card === 'invoice' ? <Invoice /> : <SolanaSwap row={row} />}</Page>)
+createRoot(document.getElementById('root')!).render(<Page>{card?.startsWith('/') ? <Site at={card} /> : card === 'plan' ? <Plan /> : card === 'console' ? <Console /> : card === 'invoice' ? <Invoice /> : <SolanaSwap row={row} />}</Page>)

@@ -3,6 +3,7 @@ import { ArrowLeft, Ban, Copy, Globe, Lock, Printer, RefreshCw, RotateCcw } from
 import { useState } from 'react'
 import { ChainLogo } from '../../../components/logos/ChainLogo'
 import { QuotePay } from '../../../components/pay/QuotePay'
+import { StillFollowed, useFollowed } from '../../../components/pay/followed'
 import { EngineStatus } from '../../../components/security/EngineStatus'
 import { ReportBody } from '../../../components/security/ReportBody'
 import { ScanProgress } from '../../../components/security/ScanProgress'
@@ -45,8 +46,10 @@ export function TargetMark({ scan, size = 20 }: { scan: Pick<ScanView, 'input'>;
 export function PayStep({ scan, onPaid }: { scan: ScanView; onPaid: () => void }) {
   const [plans, retry] = usePlans()
   const p = scan.payment
+  const over = p?.status === 'expired' || p?.status === 'cancelled'
+  const followed = useFollowed(`pay:/api/pay/${p?.invoiceId}`, p?.status === 'paid', onPaid)
   if (!p) return null
-  if (p.status === 'expired' || p.status === 'cancelled')
+  if (over && !followed)
     return <ErrorLine>This scan's invoice is {p.status}. Cancel the scan and start a new one to get a fresh invoice.</ErrorLine>
   if (plans.k === 'loading') return <Skeleton h={160} />
   if (plans.k === 'error') return <ErrorLine onRetry={retry}>The payment options could not be read: {plans.message}</ErrorLine>
@@ -62,7 +65,7 @@ export function PayStep({ scan, onPaid }: { scan: ScanView; onPaid: () => void }
           Open the invoice page
         </ExtLink>
       </div>
-      <EngineStatus testId="engine-status-pay" />
+      {over ? <StillFollowed state={`This invoice ${p.status === 'expired' ? 'has expired' : 'was cancelled'}.`} /> : <EngineStatus testId="engine-status-pay" />}
       <QuotePay holdKey={`pay:/api/pay/${p.invoiceId}`} assets={plans.offer.assets} label={`AI Security Scan: ${scan.title}`} match="exact" getQuote={quote} verify={verify} trackAs={{ kind: 'scan' }} onPaid={() => {
         track('scan-paid', { tier: 'ai-scan' })
         onPaid()

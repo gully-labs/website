@@ -23,6 +23,12 @@ export function verdict(r: Answer): 'paid' | 'wait' | 'held' | 'ended' {
   return r.status === 400 ? 'ended' : 'wait'
 }
 
+/** "OK" counts as paid only when the answer says what was paid. One that cannot be read, or says something else, is no answer. */
+export const saysPaid = (data: unknown): boolean => {
+  const d = data as { invoice?: { status?: string } | null; payment?: unknown } | null
+  return d?.invoice ? d.invoice.status === 'paid' : !!d?.payment
+}
+
 /** What the page says for a payment that is held. The server's own words only when they say where the money is: "start a new one" would ask for a second payment. */
 export const heldWords = (r: Answer) =>
   r.status === 422 ? (r.error ?? '') : r.status === 401 ? 'You are signed out, and this may be paid already. Sign in again; this page goes on checking by itself.' : 'This may be paid already.'

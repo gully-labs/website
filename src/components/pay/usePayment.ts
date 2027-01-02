@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Quote, Result } from '../../pages/developers/api'
 import { isSolanaChain } from '../solana/constants'
 import { closeOrder, openOrder, orderTime, readOrder, signOrder, type Order } from '../solana/hold'
-import { awaitPayment, FAILED, heldWords, NOT_FOUND, pauseMs, RAN_OUT, SLOW_MS, unknown, verdict } from '../solana/payWait'
+import { awaitPayment, FAILED, heldWords, NOT_FOUND, pauseMs, RAN_OUT, saysPaid, SLOW_MS, unknown, verdict } from '../solana/payWait'
 import { follow } from '../solana/send'
 import { toastError, toastInfo, toastSuccess } from '../ui/toast'
 
@@ -22,7 +22,7 @@ export type Check =
 
 type Waiting = { error?: string; confirmations?: number; needed?: number } | null
 
-export function usePayment<Q extends Quote, D>({ holdKey, ask, paidNow, onPaid, onFollow }: {
+export function usePayment<Q extends Quote, D>({ holdKey, ask: askServer, paidNow, onPaid, onFollow }: {
   /** What is being paid, the same on every page that sells it: one order at a time for it. */
   holdKey: string
   ask: (q: Q, hash: string) => Promise<Result<D>>
@@ -50,6 +50,12 @@ export function usePayment<Q extends Quote, D>({ holdKey, ask, paidNow, onPaid, 
     const r = run
     return () => void r.current++
   }, [])
+
+  /** An "OK" without the payment in it (cut off on the way, a stand-in page) says nothing: as if there was no answer. */
+  const ask = async (q: Q, h: string): Promise<Result<D>> => {
+    const r = await askServer(q, h)
+    return r.ok && (r.status === 202 ? r.data == null : !saysPaid(r.data)) ? { ok: false, status: 0, error: 'The answer could not be read.' } : r
+  }
 
   const wordsOf = (r: Result<D>) => (r.ok ? ((r.data as Waiting)?.error ?? 'Waiting for confirmations.') : r.error)
 

@@ -2,6 +2,7 @@ import { ArrowRight, Loader2 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { AssetPicker } from '../../components/pay/AssetPicker'
+import { LinkStillPaying } from '../../components/pay/followed'
 import { SecuredBy } from '../../components/pay/SecuredBy'
 import { PAY_NAME, payText } from '../../data/productBrands.ts'
 import { Seo } from '../../components/Seo'
@@ -161,6 +162,7 @@ function LinkView({ link, viewer = null }: { link: PayLink; viewer?: Viewer | nu
       }
     >
       <PayPanel title="Pay Gully Labs" copyLink={`${window.location.host}/pay/l/${link.id}`} pill={pill} label="Start a payment">
+        <LinkStillPaying link={link.id} />
         {link.state !== 'active' && <LinkClosed state={link.state} text={link.stateText} brand={GULLY_BRAND} viewer={viewer} />}
         {link.state === 'active' && !link.checkout.enabled && <Unavailable brand={GULLY_BRAND} reason={link.checkout.reason} viewer={viewer} />}
         {live && <LinkForm link={link} api={`/api/pay/l/${link.id}/invoice`} brand={GULLY_BRAND} treasury={link.checkout.enabled ? link.checkout.treasury : null} />}
