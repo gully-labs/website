@@ -8,6 +8,8 @@ import { btnOutline } from '../ui'
 import { toastError, toastInfo, toastSuccess } from '../ui/toast'
 import { AssetMark, AssetPicker } from './AssetPicker'
 import { feedExplorer, isSolanaChain, isSolanaSignature, priceSource } from '../solana/constants'
+import { FAILED, LOOKING, lookForPayment, NOT_FOUND, RAN_OUT, verdict } from '../solana/payWait'
+import { follow } from '../solana/send'
 import { SolanaReferenceWatch } from '../solana/SolanaReferenceWatch'
 import { track } from '../../lib/track'
 
@@ -19,7 +21,7 @@ import { track } from '../../lib/track'
 const PayWallet = lazy(() => import('./PayWallet'))
 const SolanaPayWallet = lazy(() => import('../solana/SolanaPayWallet'))
 
-type Check = { state: 'idle' } | { state: 'checking'; hash: string } | { state: 'pending'; hash: string; message: string } | { state: 'done'; hash: string } | { state: 'error'; message: string; hash?: string }
+type Check = { state: 'idle' } | { state: 'looking' } | { state: 'checking'; hash: string } | { state: 'pending'; hash: string; message: string } | { state: 'done'; hash: string } | { state: 'error'; message: string; hash?: string; /** paying again would be a second payment */ closed?: boolean }
 
 export function Field({ label, value, copy, what }: { label: string; value: string; copy?: string; what?: string }) {
   return (
@@ -67,9 +69,11 @@ export interface QuotePayProps {
   showPicker?: boolean
   /** Analytics (checkout-started / checkout-paid): what is being bought. Never ids, wallets or hashes. */
   trackAs?: { kind: string; plan?: string }
+  /** A payment may be under way: the caller must not offer another one. */
+  onLocked?: (locked: boolean) => void
 }
 
-export function QuotePay({ assets, label, getQuote, verify, onPaid, match, initialAsset = null, showPicker = true, trackAs }: QuotePayProps) {
+export function QuotePay({ onLocked, assets, label, getQuote, verify, onPaid, match, initialAsset = null, showPicker = true, trackAs }: QuotePayProps) {
   const [assetId, setAssetId] = useState<string | null>(initialAsset)
   const [quote, setQuote] = useState<Quote | null>(null)
   const [quoteErr, setQuoteErr] = useState<string | null>(null)
@@ -124,39 +128,60 @@ export function QuotePay({ assets, label, getQuote, verify, onPaid, match, initi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Checks the hash; while the chain answers "not confirmed yet" (202) it asks again every six seconds, for up to ten minutes.
+  // Checks the hash and asks again every six seconds until it is known: paid, failed or not this payment. An answer that
+  // says nothing (no connection, 429, 5xx) is not a no. On Solana the wait ends when the transaction can no longer get
+  // into a block; on the other chains after ten minutes.
   const doVerify = async (q: Quote, txHash: string) => {
     const me = ++run.current
     setCheck({ state: 'checking', hash: txHash })
+    const fate = isSolanaChain(q.chainId) ? follow(txHash) : null
+    // One toast per transaction, replaced as it moves on: found, then confirmed (or not).
+    const tid = `pay:tx:${txHash}`
+    const end = (message: string, closed = false) => {
+      setCheck({ state: 'error', hash: txHash, message, closed })
+      toastError('Payment not confirmed', { id: tid, detail: message })
+    }
+    let lost = false
     for (let tries = 0; ; tries++) {
       const r = await verify(q, txHash)
       if (me !== run.current) return
-      // 202 "not confirmed yet" is a 2xx, so api() answers it as ok: it is not a payment yet.
-      // One toast per transaction, replaced as it moves on: found, then confirmed (or not).
-      const tid = `pay:tx:${txHash}`
-      if (r.ok && r.status !== 202) {
+      const v = verdict(r)
+      if (r.ok && v === 'paid') {
         setCheck({ state: 'done', hash: txHash })
         toastSuccess('Payment confirmed', { id: tid, detail: `${q.amount} ${q.asset.symbol} on ${q.asset.chain}.`, duration: 8000 })
         if (trackAs) track('checkout-paid', { ...trackAs, chain: q.asset.chain, asset: q.asset.symbol })
         onPaid(r.data, q, txHash)
         return
       }
-      const message = r.ok ? ((r.data as { error?: string } | null)?.error ?? 'Waiting for confirmations.') : r.error
-      if (r.status !== 202 || tries >= 100) {
-        const final = r.status === 202 ? `${message} Still not confirmed after ten minutes: check again later with the same hash.` : message
-        setCheck({ state: 'error', hash: txHash, message: final })
-        toastError('Payment not confirmed', { id: tid, detail: final })
-        return
-      }
+      const said = r.ok ? ((r.data as { error?: string } | null)?.error ?? 'Waiting for confirmations.') : r.error
+      if (v === 'already') return end(lost ? `${said} An earlier check may have counted it: reload this page to see.` : said, true)
+      if (v === 'ended') return end(said)
+      const f = await fate?.()
+      if (me !== run.current) return
+      if (f?.k === 'gone') return end(RAN_OUT)
+      if (f?.k === 'failed') return end(FAILED)
+      if (!fate && tries >= 100) return end(`${said} Still not confirmed after ten minutes: check again later with the same hash.`)
+      if (!r.ok) lost = true
       // The chain knows the transaction (in the mempool or mined, awaiting confirmations).
-      if (!seen.current.has(txHash) && !/does not know/i.test(message)) {
+      if (r.ok && !seen.current.has(txHash) && !/does not know/i.test(said)) {
         seen.current.add(txHash)
-        toastInfo('Transaction detected', { id: tid, detail: message })
+        toastInfo('Transaction detected', { id: tid, detail: said })
       }
-      setCheck({ state: 'pending', hash: txHash, message })
+      setCheck({ state: 'pending', hash: txHash, message: r.ok ? said : 'The payment could not be checked just now.' })
       await new Promise((ok) => setTimeout(ok, 6_000))
       if (me !== run.current) return
     }
+  }
+
+  /** The wallet may have sent it and gave no signature: look for it, and offer no second payment meanwhile. */
+  const look = async (q: Quote) => {
+    const me = ++run.current
+    setCheck({ state: 'looking' })
+    const sig = await lookForPayment(q.id, !!(q as { reference?: string | null }).reference, () => me === run.current)
+    if (me !== run.current) return
+    if (!sig) return setCheck({ state: 'error', message: NOT_FOUND })
+    setHash(sig)
+    void doVerify(q, sig)
   }
 
   const submit = (e: FormEvent) => {
@@ -166,7 +191,9 @@ export function QuotePay({ assets, label, getQuote, verify, onPaid, match, initi
     else setCheck({ state: 'error', message: isSolanaChain(quote.chainId) ? 'A Solana transaction signature is 87 or 88 base58 characters.' : 'A transaction hash is 0x followed by 64 hexadecimal characters.' })
   }
 
-  const busy = check.state === 'checking' || check.state === 'pending'
+  const busy = check.state === 'looking' || check.state === 'checking' || check.state === 'pending'
+  const locked = busy || (check.state === 'error' && !!check.closed)
+  useEffect(() => onLocked?.(locked), [locked, onLocked])
   const left = quote ? Date.parse(quote.expiresAt) - now : 0
   const expired = !!quote && left <= 0
 
@@ -181,7 +208,7 @@ export function QuotePay({ assets, label, getQuote, verify, onPaid, match, initi
       {showPicker && (
         <div className="flex flex-col gap-3">
           <span className="font-mono text-[11px] tracking-[1px] text-faint">PAY WITH</span>
-          <AssetPicker assets={assets} value={assetId} onChange={load} disabled={busy} />
+          <AssetPicker assets={assets} value={assetId} onChange={load} disabled={locked} />
         </div>
       )}
 
@@ -207,7 +234,7 @@ export function QuotePay({ assets, label, getQuote, verify, onPaid, match, initi
               </span>
             </span>
             {expired ? (
-              <button type="button" onClick={() => load(asset.id)} disabled={busy} className="inline-flex min-h-10 items-center gap-2 rounded-btn border border-gold-line px-3 font-mono text-[12px] text-gold hover:border-gold disabled:opacity-50">
+              <button type="button" onClick={() => load(asset.id)} disabled={locked} className="inline-flex min-h-10 items-center gap-2 rounded-btn border border-gold-line px-3 font-mono text-[12px] text-gold hover:border-gold disabled:opacity-50">
                 <RefreshCw size={13} aria-hidden /> Quote ran out · get a new one
               </button>
             ) : (
@@ -264,8 +291,9 @@ export function QuotePay({ assets, label, getQuote, verify, onPaid, match, initi
                   {isSolanaChain(quote.chainId) ? (
                     <SolanaPayWallet
                       quote={quote}
-                      disabled={expired || busy}
+                      disabled={expired || locked}
                       onError={setWalletErr}
+                      onUnknown={() => void look(quote)}
                       onSent={(h) => {
                         setHash(h)
                         doVerify(quote, h)
@@ -274,7 +302,7 @@ export function QuotePay({ assets, label, getQuote, verify, onPaid, match, initi
                   ) : (
                     <PayWallet
                       quote={quote}
-                      disabled={expired || busy}
+                      disabled={expired || locked}
                       onError={setWalletErr}
                       onSent={(h) => {
                         setHash(h)
@@ -294,7 +322,7 @@ export function QuotePay({ assets, label, getQuote, verify, onPaid, match, initi
                 <SolanaReferenceWatch
                   quoteId={quote.id}
                   reference={(quote as { reference?: string | null }).reference}
-                  active={!busy && check.state !== 'done'}
+                  active={!locked && check.state !== 'done'}
                   onFound={(h) => {
                     setHash(h)
                     doVerify(quote, h)
@@ -314,6 +342,11 @@ export function QuotePay({ assets, label, getQuote, verify, onPaid, match, initi
             </form>
           </div>
 
+          {check.state === 'looking' && (
+            <p className="m-0 inline-flex items-start gap-2 text-[13px] leading-[1.6] text-ink-2" role="alert">
+              <Loader2 size={14} className="mt-[3px] shrink-0 animate-spin" aria-hidden /> {LOOKING}
+            </p>
+          )}
           {check.state === 'checking' && (
             <p className="m-0 inline-flex items-center gap-2 font-mono text-[12px] text-muted" role="status">
               <Loader2 size={14} className="animate-spin" aria-hidden /> Reading the transaction on {quote.asset.chain}…

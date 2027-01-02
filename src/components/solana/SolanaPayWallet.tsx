@@ -2,11 +2,11 @@ import { Loader2, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import type { Quote } from '../../pages/developers/api'
 import { btnGold } from '../ui'
-import { latestBlockhash, lamportsOf, sendSigned, tokenBalance } from './rpc'
+import { latestBlockhash, lamportsOf, tokenBalance } from './rpc'
+import { askWallet, NotSent } from './send'
 import { WalletChooser } from './SolanaWallet'
 import { shortKey, useSolanaWallet } from './useSolanaWallet'
-import { associatedTokenAddress, b58encode, buildLegacyTx, createAtaIdempotentIx, solTransferIx, transferCheckedIx } from './tx'
-import { signAndSend } from './walletStandard'
+import { associatedTokenAddress, buildLegacyTx, createAtaIdempotentIx, solTransferIx, transferCheckedIx } from './tx'
 
 /* One-click payment of a Gully Pay quote on Solana, the Solana twin of pay/PayWallet.tsx (same props):
    connect a Wallet Standard wallet, then sign one transaction that pays the treasury exactly the quoted
@@ -18,15 +18,15 @@ type SolQuote = Quote & { reference?: string | null }
 /** A little SOL is left for the network fee (5000 lamports a signature, plus priority). */
 const FEE_RESERVE = 50_000n
 
+/** Why nothing was sent: an error from before the wallet was asked, or a clear no. */
 function friendly(e: unknown, q: Quote): string {
+  if (e instanceof NotSent) return e.message
   const m = String((e as Error)?.message ?? e)
-  if (/reject|denied|cancel|declined/i.test(m)) return 'The wallet request was declined. Nothing was sent.'
   if (/insufficient|0x1\b|debit an account/i.test(m)) return `This wallet does not hold enough ${q.asset.symbol} on Solana${q.asset.kind === 'token' ? ' (or SOL for the network fee)' : ' for the amount plus the network fee'}.`
-  if (/blockhash/i.test(m)) return 'The transaction took too long to sign and ran out. Try again.'
   return m.slice(0, 220)
 }
 
-export default function SolanaPayWallet({ quote, onSent, onError, disabled }: { quote: SolQuote; onSent: (signature: string) => void; onError: (message: string) => void; disabled: boolean }) {
+export default function SolanaPayWallet({ quote, onSent, onUnknown, onError, disabled }: { quote: SolQuote; onSent: (signature: string) => void; /** it may have been sent and no signature came back: the page looks for it and holds Pay */ onUnknown: () => void; onError: (message: string) => void; disabled: boolean }) {
   const w = useSolanaWallet()
   const [busy, setBusy] = useState<string | null>(null)
 
@@ -54,8 +54,9 @@ export default function SolanaPayWallet({ quote, onSent, onError, disabled }: { 
       const { blockhash } = await latestBlockhash()
       const tx = buildLegacyTx(payer, blockhash, ixs)
       setBusy('Confirm in your wallet…')
-      const sig = await signAndSend(w.conn.wallet, w.conn.account, tx, sendSigned)
-      onSent(typeof sig === 'string' ? sig : b58encode(sig))
+      const sig = await askWallet(w.conn.wallet, w.conn.account, tx)
+      if (sig) onSent(sig)
+      else onUnknown()
     } catch (e) {
       onError(friendly(e, quote))
     } finally {

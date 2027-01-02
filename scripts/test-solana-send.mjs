@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 import { askWallet, declined, follow, NotSent } from '../src/components/solana/send.ts'
 import { b58encode } from '../src/components/solana/tx.ts'
+import { verdict } from '../src/components/solana/payWait.ts'
 import { impactPct } from '../src/components/swap/routerhouse.ts'
 
 const real = globalThis.fetch
@@ -94,4 +95,13 @@ test('a price impact nobody gave is unknown, not zero', () => {
   for (const o of [{}, { priceImpactBps: null }, { priceImpactBps: '', priceImpactPct: null }]) assert.equal(impactPct(o), null)
   assert.equal(impactPct({ priceImpactBps: 0 }), 0)
   assert.equal(impactPct({ priceImpactBps: 150 }), 1.5)
+})
+
+test('only paid, failed or the wrong payment ends the wait for a payment', () => {
+  const v = (status, error = '') => verdict({ ok: status < 300 && status > 0, status, error })
+  assert.equal(v(200), 'paid')
+  for (const x of [202, 0, 429, 500, 502, 503, 504, 401, 408]) assert.equal(v(x), 'wait', String(x))
+  assert.equal(v(409, 'This transaction is being checked already.'), 'wait')
+  assert.equal(v(409, 'This invoice is paid already.'), 'already')
+  for (const x of [400, 404, 422]) assert.equal(v(x), 'ended', String(x))
 })

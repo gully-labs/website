@@ -105,6 +105,7 @@ export function PayFlow({
 }) {
   const [asset, setAsset] = useState<string | null>(() => defaultAsset(offer.assets, initialAsset))
   const [quoting, setQuoting] = useState(autoQuote && !!asset)
+  const [locked, setLocked] = useState(false)
   const cur = offer.assets.find((a) => a.id === asset) ?? null
 
   if (quoting && asset && cur)
@@ -114,11 +115,11 @@ export function PayFlow({
           <span className="text-[14px] text-muted">
             Paying with <b className="font-medium text-ink">{cur.symbol}</b> on <b className="font-medium text-ink">{cur.chain}</b>
           </span>
-          <button type="button" onClick={() => setQuoting(false)} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-[12px] text-muted tabular-nums hover:text-ink">
+          <button type="button" disabled={locked} onClick={() => setQuoting(false)} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-[12px] text-muted tabular-nums hover:text-ink disabled:opacity-50">
             <ArrowLeft size={14} aria-hidden /> Change chain or asset
           </button>
         </div>
-        <QuotePay key={asset} assets={offer.assets} label={label} match="wallet" initialAsset={asset} showPicker={false} getQuote={getQuote} verify={verify} onPaid={(d) => onPaid(d)} trackAs={trackAs} />
+        <QuotePay key={asset} assets={offer.assets} label={label} match="wallet" initialAsset={asset} showPicker={false} getQuote={getQuote} verify={verify} onPaid={(d) => onPaid(d)} trackAs={trackAs} onLocked={setLocked} />
       </div>
     )
 

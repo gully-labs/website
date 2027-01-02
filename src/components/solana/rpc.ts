@@ -1,8 +1,6 @@
 /* Solana JSON-RPC through this site's narrow proxy (POST /api/solana/rpc, server/solana-routes.mjs), so
    the page talks only to its own origin. Only the methods the proxy allows are used here. */
 
-import { b58encode, toBase64 } from './tx.ts'
-
 export async function solRpc<T>(method: string, params: unknown[]): Promise<T> {
   let r: Response
   try {
@@ -47,11 +45,3 @@ export function failedWords(err: unknown): string {
   if (code === '17') return 'The issuer of one of these tokens has frozen this wallet\u2019s account.'
   return 'In a test run this swap failed just now: the price may have moved. Get a new quote and try again.'
 }
-
-export const sendRaw = (b64: string) => solRpc<string>('sendTransaction', [b64, { encoding: 'base64' }])
-/** Sends what a wallet only signed (one signature). A lost answer gives the transaction's own signature, so the caller looks for it. */
-export const sendSigned = (signed: Uint8Array): Promise<string> =>
-  sendRaw(toBase64(signed)).catch((e) => {
-    if (maybeSent(e)) return b58encode(signed.slice(1, 65))
-    throw e
-  })

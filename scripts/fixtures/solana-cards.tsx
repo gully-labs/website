@@ -2,6 +2,9 @@
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
 import '../../src/index.css'
+import { QuotePay } from '../../src/components/pay/QuotePay'
+import { Checkout } from '../../src/pages/pay/Checkout'
+import { SOLANA_CHAIN_ID } from '../../src/components/solana/constants'
 import SolanaSwap from '../../src/components/swap/SolanaSwap'
 
 type Does = { kind: 'sign' | 'send'; open?: boolean; fail?: { message: string; code?: number } }
@@ -45,4 +48,36 @@ function Swap() {
     </>
   )
 }
-createRoot(document.getElementById('root')!).render(<Swap />)
+
+/* One quote in SOL, on the two checkouts; /api/pay/* is answered by the test. */
+const asset = { id: 'solana-sol', chainId: 0, chain: 'Solana', chainKey: 'solana', symbol: 'SOL', kind: 'native', address: null, decimals: 9, explorer: 'https://solscan.io', confirmations: 1, feed: null }
+const quote = { id: 'q1', kind: 'invoice', plan: null, invoiceId: 'inv1', asset, usd: '1.00', amount: '0.01', amountRaw: '10000000', minAmount: '0.01', treasury: window.mint, chainId: SOLANA_CHAIN_ID, token: null, confirmations: 1, priceUsdc: null, price: null, createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 20 * 60_000).toISOString(), reference: window.mint, uri: 'solana:x' }
+asset.chainId = SOLANA_CHAIN_ID
+Object.assign(window, { quote })
+const call = (body: unknown) => fetch('/api/pay/inv1/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+function Plan() {
+  const [paid, setPaid] = useState(false)
+  if (paid) return <p>PAID IN FULL</p>
+  return (
+    <QuotePay
+      assets={[asset] as never}
+      label="Pro"
+      match="wallet"
+      initialAsset={asset.id}
+      getQuote={() => Promise.resolve({ ok: true, status: 200, data: { quote } } as never)}
+      verify={(_q, txHash) =>
+        call({ txHash }).then(
+          async (r) => (r.ok ? { ok: true, status: r.status, data: await r.json() } : { ok: false, status: r.status, error: (await r.json()).error }) as never,
+          () => ({ ok: false, status: 0, error: 'The server could not be reached.' }),
+        )
+      }
+      onPaid={() => setPaid(true)}
+    />
+  )
+}
+function Invoice() {
+  const [paid, setPaid] = useState(false)
+  return paid ? <p>PAID IN FULL</p> : <Checkout invoice={{ id: 'inv1', assets: [asset] } as never} initialAsset={asset.id} onPaid={() => setPaid(true)} />
+}
+const card = new URLSearchParams(location.search).get('card')
+createRoot(document.getElementById('root')!).render(card === 'plan' ? <Plan /> : card === 'invoice' ? <Invoice /> : <Swap />)

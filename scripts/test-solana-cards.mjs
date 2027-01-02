@@ -9,6 +9,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
+import { b58encode } from '../src/components/solana/tx.ts'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const order = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/fixtures/routerhouse-solana-orders.json'), 'utf8')).good.find((x) => x.name === 'hop')
@@ -28,7 +29,7 @@ after(async () => {
 /** A page with one card, a chain at c.height and answers the test can change. */
 async function open(does, { card = 'swap', quote = {}, order: orderOver = {}, expert = false } = {}) {
   const page = await browser.newPage()
-  const c = { height: 1000, status: null, send: { result: 'x' }, sendHttp: 200, sends: 0, orders: [], quote, orderOver }
+  const c = { height: 1000, status: null, send: { result: 'x' }, sendHttp: 200, sends: 0, orders: [], quote, orderOver, verify: [202, { error: 'Solana does not know this transaction yet.' }], verified: 0, found: [], invoice: 'open' }
   await page.clock.install()
   await page.addInitScript(
     ([d, payer, mint, ex]) => {
@@ -40,6 +41,13 @@ async function open(does, { card = 'swap', quote = {}, order: orderOver = {}, ex
   const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) })
   await page.route((u) => u.origin !== base, (r) => r.abort())
   await page.route('**/api/**', (r) => json(r, { error: 'not here' }, 404))
+  await page.route('**/api/solana/pay/find*', (r) => json(r, { signatures: c.found.map((signature) => ({ signature })) }))
+  await page.route('**/api/pay/inv1', (r) => json(r, { invoice: { id: 'inv1', status: c.invoice } }))
+  await page.route('**/api/pay/inv1/quote', async (r) => json(r, { quote: await page.evaluate(() => window.quote) }))
+  await page.route('**/api/pay/inv1/verify', (r) => {
+    c.verified++
+    return c.verify === 'down' ? r.abort() : json(r, c.verify[1], c.verify[0])
+  })
   await page.route('**/api/solana/rpc', (r) => {
     const { method, params } = r.request().postDataJSON()
     const fin = params.at(-1)?.commitment === 'finalized' ? 32 : 0
@@ -206,3 +214,89 @@ test('swap: an unknown price impact is said as unknown; the accounts the order o
   await p.until(/Confirm in your wallet: at least .* TESTx\. Network fee 0\.0000052 SOL\. Opens an account for TESTx: deposit about/)
   await p.page.close()
 })
+
+const OWN = b58encode(Uint8Array.from({ length: 64 }, (_, i) => i + 1))
+for (const card of ['plan', 'invoice']) {
+  const pay = (p) => p.page.getByRole('button', { name: /^Pay 0\.01 SOL$|Confirm in your wallet|Preparing/ }).first()
+  const toPay = async (does) => {
+    const p = await open(does, { card })
+    await p.page.getByRole('button', { name: /^Pay with (a )?wallet$/ }).click()
+    await p.page.getByRole('button', { name: 'Test wallet' }).click()
+    await pay(p).click()
+    await p.pass(1)
+    return p
+  }
+
+  test(`${card}: no connection, 429 and 5xx from the check are not a no: it keeps asking and Pay stays closed`, async () => {
+    const p = await toPay({ kind: 'sign' })
+    for (const v of ['down', [429, { error: 'Too many checks.' }], [502, { error: 'Solana could not be read just now.' }], [409, { error: 'This transaction is being checked already.' }]]) {
+      p.c.verify = v
+      const before = p.c.verified
+      await p.pass(14)
+      assert.ok(p.c.verified > before, String(v))
+      assert.ok(await pay(p).isDisabled(), String(v))
+      assert.match(await p.text(), /Checking every few seconds/)
+    }
+    p.c.verify = [200, { invoice: { id: 'inv1' }, payment: {} }]
+    await p.until(/PAID IN FULL/)
+    assert.deepEqual([await p.asked(), p.c.sends], [1, 1])
+    await p.page.close()
+  })
+
+  test(`${card}: failed on chain or the wrong payment ends the wait`, async () => {
+    const p = await toPay({ kind: 'sign' })
+    p.c.verify = [422, { error: 'This transaction failed on Solana, so nothing was paid.' }]
+    await p.until(/failed on Solana, so nothing was paid/)
+    assert.ok(await pay(p).isEnabled())
+    await p.page.close()
+  })
+
+  test(`${card}: the wait ends when the transaction can no longer get into a block, not after ten minutes`, async () => {
+    const p = await toPay({ kind: 'sign' })
+    await p.pass(20)
+    assert.ok(await pay(p).isDisabled())
+    p.c.height += 400
+    await p.until(/never reached a block on Solana and has run out/)
+    assert.ok(await pay(p).isEnabled())
+    await p.page.close()
+  })
+
+  test(`${card}: a wallet that sends by itself and gives no signature: Pay is held while the payment is looked for, then it is found`, async () => {
+    const p = await toPay({ kind: 'send', fail: { message: 'Blockhash not found' } })
+    await p.until(/Check your wallet first/)
+    await p.pass(20)
+    assert.ok(await pay(p).isDisabled())
+    p.c.verify = [200, { invoice: { id: 'inv1' }, payment: {} }]
+    p.c.found = [OWN]
+    await p.until(/PAID IN FULL/)
+    assert.equal(await p.asked(), 1)
+    await p.page.close()
+  })
+
+  test(`${card}: nothing found by the time it has run out: said so, and only then Pay opens`, async () => {
+    const p = await toPay({ kind: 'send', fail: { message: 'Internal error' } })
+    await p.until(/Check your wallet first/)
+    p.c.height += 400
+    await p.until(/No payment has arrived and the order has run out/)
+    assert.ok(await pay(p).isEnabled())
+    await p.page.close()
+  })
+
+  test(`${card}: declined by the person: nothing was sent, Pay is free at once`, async () => {
+    const p = await toPay({ kind: 'send', fail: { message: 'User rejected the request.', code: 4001 } })
+    await p.until(/declined\. Nothing was sent/)
+    assert.ok(await pay(p).isEnabled())
+    await p.page.close()
+  })
+
+  test(`${card}: paid already, after an answer got lost: never a second Pay`, async () => {
+    const p = await toPay({ kind: 'sign' })
+    p.c.verify = 'down'
+    await p.pass(7)
+    p.c.invoice = 'paid'
+    p.c.verify = [409, { error: 'This invoice is paid already.' }]
+    await p.until(card === 'invoice' ? /PAID IN FULL/ : /paid already\. An earlier check may have counted it/)
+    if (card === 'plan') assert.ok(await pay(p).isDisabled())
+    await p.page.close()
+  })
+}
