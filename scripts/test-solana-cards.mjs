@@ -199,11 +199,10 @@ test('swap: over 15 % price impact stops in the open review, and when only the o
 })
 
 test('swap: an unknown price impact is said as unknown; the accounts the order opens are named', async () => {
-  const p = await open({ kind: 'send', fail: { message: 'x' } }, { quote: { priceImpactBps: null } })
+  const p = await open({ kind: 'send', open: true }, { quote: { priceImpactBps: null } })
   await toReview(p)
   assert.match(await p.text(), /Price impact\s+unknown/)
-  const said = p.page.evaluate(() => new Promise((ok) => new MutationObserver(() => /Opens an account for TESTx: deposit/.test(document.body.innerText) && ok(true)).observe(document.body, { subtree: true, childList: true, characterData: true })))
   await confirm(p).click()
-  assert.equal(await Promise.race([said, p.pass(10).then(() => false)]), true)
+  await p.until(/Confirm in your wallet: at least .* TESTx\. Network fee 0\.0000052 SOL\. Opens an account for TESTx: deposit about/)
   await p.page.close()
 })
