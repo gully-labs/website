@@ -9,7 +9,7 @@ import { usePayment, type Check } from '../../components/pay/usePayment'
 import { SecuredBy } from '../../components/pay/SecuredBy'
 import { TokenLogo } from '../../components/logos/TokenLogo'
 import { btnOutline } from '../../components/ui'
-import { payApi, type Quote } from './api'
+import { payApi, type PayAsset, type Quote } from './api'
 import { fmtTime, type Invoice } from './invoice'
 import { QrCode } from './QrCode'
 import { copyWithToast, toastInfo, toastSuccess } from '../../components/ui/toast'
@@ -311,8 +311,8 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
     },
   })
 
-  // a closed checkout may list no assets any more: the one being paid is in its quote
-  const asset = assets.find((a) => a.id === (quote?.asset.id ?? assetId)) ?? quote?.asset ?? null
+  // a closed checkout may list no assets any more: the one being paid is in its quote, without its explorer
+  const asset: (Quote['asset'] & Partial<PayAsset>) | null = assets.find((a) => a.id === (quote?.asset.id ?? assetId)) ?? quote?.asset ?? null
   const left = quote ? Date.parse(quote.expiresAt) - now : 0
   const expired = !!quote && left <= 0
   const phase: Phase = check.state === 'done' ? 'paid' : locked ? 'confirming' : quote ? 'send' : 'choose'
@@ -367,7 +367,7 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
     else fail(isSolanaChain(quote.chainId) ? 'A Solana transaction signature is 87 or 88 base58 characters.' : 'A transaction hash is 0x followed by 64 hexadecimal characters.')
   }
 
-  const txLink = (h: string) => (asset ? `${asset.explorer}/tx/${h}` : null)
+  const txLink = (h: string) => (asset?.explorer ? `${asset.explorer}/tx/${h}` : null)
 
   /** The sticky bar's button: shows the wallet button (first time) or presses it, and brings it into view. */
   const payNow = () => {
@@ -441,7 +441,7 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
   const treasuryAddr = brand.gully ? (quote?.treasury ?? (invoice.checkout.enabled ? invoice.checkout.treasury : null)) : null
   const sealAsset = asset ?? assets[0]
   const sealSolana = isSolanaChain(sealAsset?.chainId)
-  const seal = <SecuredBy merchant={brand.gully ? null : storeName(brand)} treasury={treasuryAddr} treasuryHref={treasuryAddr && sealAsset ? `${sealAsset.explorer}/${sealSolana ? 'account' : 'address'}/${treasuryAddr}` : null} safe={!sealSolana} />
+  const seal = <SecuredBy merchant={brand.gully ? null : storeName(brand)} treasury={treasuryAddr} treasuryHref={treasuryAddr && sealAsset?.explorer ? `${sealAsset.explorer}/${sealSolana ? 'account' : 'address'}/${treasuryAddr}` : null} safe={!sealSolana} />
 
   const tabBtn = (id: 'wallet' | 'qr', label: string, icon: ReactNode, testId: string) => (
     <button
@@ -642,7 +642,7 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
                 <>
                   {' '}
                   · price from the{' '}
-                  <a href={`${feedExplorer(quote.chainId, asset.explorer)}/address/${quote.price.feed}`} target="_blank" rel="noopener noreferrer" className="text-dim underline-offset-4 hover:underline">
+                  <a href={feedExplorer(quote.chainId, asset.explorer ?? '') ? `${feedExplorer(quote.chainId, asset.explorer ?? '')}/address/${quote.price.feed}` : undefined} target="_blank" rel="noopener noreferrer" className="text-dim underline-offset-4 hover:underline">
                     {priceSource(quote.chainId)} {quote.price.description} feed
                   <span aria-hidden> ↗</span><span className="sr-only"> (opens in a new tab)</span></a>
                   , round {quote.price.roundId.length > 12 ? `…${quote.price.roundId.slice(-8)}` : quote.price.roundId}

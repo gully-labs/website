@@ -135,7 +135,7 @@ export function noteLinkOrder(link: string, key: string, path: string) {
   }
 }
 /** The page of a payment from this link that is still open, if any. */
-export const openLinkOrder = (link: string): string | null => fromLink(link).findLast((x) => openOrder(x.key))?.path ?? null
+export const openLinkOrder = (link: string): string | null => fromLink(link).filter((x) => openOrder(x.key)).at(-1)?.path ?? null
 
 /** When the order was written down. */
 export const orderTime = (id: string) => Number.parseInt(id, 10)
