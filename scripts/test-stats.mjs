@@ -392,6 +392,18 @@ test('watchdog: a flat series with moving totals is caught on the next pass', as
   assert.deepEqual(W.statsWatchdogHealth().issues.map((i) => i.kind), ['flat'])
 })
 
+test('the list of open problems for admin Health: read from the shared sender, absent or broken = not read', () => {
+  const f = path.join(tmp, 'owner-list.json')
+  assert.equal(O.ownerList(), null)
+  fs.writeFileSync(f, '{')
+  assert.equal(O.ownerList(), null)
+  fs.writeFileSync(f, JSON.stringify({ at: 1798189200, needs: [{ what: 'A wallet is empty', todo: 'To do: send 1 HYPE.', level: 'now', since: 1798100000 }], open: [{ what: 'A bot is slow', level: 'daily', since: 1798100000 }, { bad: 1 }] }))
+  const l = O.ownerList()
+  assert.equal(l.at, '2026-12-25T09:00:00.000Z')
+  assert.deepEqual([l.needs[0].what, l.needs[0].todo, l.open.length, l.fixed.length], ['A wallet is empty', 'To do: send 1 HYPE.', 1, 0])
+  fs.rmSync(f)
+})
+
 // The owner's chat is for what he must act on now (owner, 2026-12-25). Only these files may send to it.
 test('only new contacts, the relay and an admin\'s own test send reach the operators\' chat', () => {
   const dir = new URL('../server/', import.meta.url)

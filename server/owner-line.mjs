@@ -42,6 +42,18 @@ export function reportFigures(source, names, now = Date.now()) {
   return save({ ...seen, [source]: Object.fromEntries([...new Set(names)].map((n) => [n, was[n] ?? now])) }, lines, now)
 }
 
+/** Everything the shared sender has open, from every server: it puts owner-list.json here every 5 minutes. null = not read. */
+export function ownerList() {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'owner-list.json'), 'utf8'))
+    const rows = (a) => (Array.isArray(a) ? a : []).filter((p) => p && typeof p.what === 'string').slice(0, 100)
+      .map((p) => ({ what: p.what, todo: String(p.todo ?? ''), level: p.level === 'now' ? 'now' : 'daily', since: new Date(p.since * 1000).toISOString() }))
+    return { at: new Date(j.at * 1000).toISOString(), needs: rows(j.needs), open: rows(j.open), fixed: rows(j.fixed) }
+  } catch {
+    return null
+  }
+}
+
 /** One event for the next summary; it counts as over a day later. */
 export function ownerLine(key, what, now = Date.now()) {
   const { seen = {}, lines = {} } = read()

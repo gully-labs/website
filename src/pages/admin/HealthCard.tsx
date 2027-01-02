@@ -1,7 +1,7 @@
 import { TZ } from '../../lib/time'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { Bot, BrainCircuit, ChartLine, Network, Radar, ScanSearch } from 'lucide-react'
+import { Bot, BrainCircuit, ChartLine, ListChecks, Network, Radar, ScanSearch } from 'lucide-react'
 import { EChart } from '../../components/charts/EChart'
 import { C, CHART_H, sparklinePreset } from '../../components/charts/chartPresets'
 import { ChartSkeleton } from '../../components/charts/ChartSkeleton'
@@ -80,7 +80,15 @@ interface Health {
   stats?: { at: string | null; issues: { venue: string; kind: string; detail: string }[] } | null
   /** The product board's check (server/labs-stats.mjs); absent on an older server. */
   board?: { at: string | null; issues: { product: string; kind: string; detail: string }[] } | null
+  /** Every open problem on our servers (the 9 AM summary counts the small ones); absent on an older server. */
+  owner?: { at: string; needs: Problem[]; open: Problem[]; fixed: Problem[] } | null
   history: Record<string, number | string | null>[]
+}
+interface Problem {
+  what: string
+  todo: string
+  level: 'now' | 'daily'
+  since: string
 }
 
 const card = 'flex min-w-0 flex-col gap-4 rounded-card border border-line bg-surface p-6 max-[600px]:p-4'
@@ -189,6 +197,50 @@ function Item({
   )
 }
 
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' })
+
+/** What the shared sender has open, from every server: what needs the owner first, then the small things. */
+function OpenProblems({ list, now }: { list: NonNullable<Health['owner']>; now: string }) {
+  const old = Date.parse(now) - Date.parse(list.at) > 30 * 60_000
+  const rows = (items: Problem[], tone: Tone) =>
+    items.map((p) => (
+      <li key={p.what + p.since} className="flex min-w-0 items-baseline gap-2 text-[14px]">
+        <Dot tone={tone} />
+        <span className="min-w-0 text-ink-2 [overflow-wrap:anywhere]">
+          {p.what} {p.todo} <span className={small}>since {day(p.since)}</span>
+        </span>
+      </li>
+    ))
+  return (
+    <section className="flex min-w-0 flex-col gap-3 rounded-input border border-line bg-surface-deep p-4" aria-labelledby="health-open" data-testid="health-open">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id="health-open" className="m-0 flex items-center gap-2 text-[15px] font-medium">
+          <ListChecks size={16} className="shrink-0 text-gold" aria-hidden /> Open problems
+        </h3>
+        <span className={old ? 'font-mono text-[12px] text-gold' : small}>
+          {old ? 'old list, ' : ''}read {ago(list.at)}
+        </span>
+      </div>
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {rows(list.needs, 'down')}
+        {!list.needs.length && <li className="text-[14px] text-ink-2">Nothing needs you.</li>}
+      </ul>
+      {list.open.length > 0 && (
+        <details>
+          <summary className="min-h-[44px] cursor-pointer content-center text-[14px]">{list.open.length} small things</summary>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0 pt-2">{rows(list.open, 'warn')}</ul>
+        </details>
+      )}
+      {list.fixed.length > 0 && (
+        <details>
+          <summary className="min-h-[44px] cursor-pointer content-center text-[14px]">{list.fixed.length} fixed since yesterday</summary>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0 pt-2">{rows(list.fixed, 'ok')}</ul>
+        </details>
+      )}
+    </section>
+  )
+}
+
 export function HealthCard({ token }: { token: string }) {
   const [h, setH] = useState<Health | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -249,6 +301,8 @@ export function HealthCard({ token }: { token: string }) {
         </span>
       </div>
       {err && <p className="m-0 font-mono text-[12px] text-error">Last refresh failed: {errText(err)}. Showing the previous read.</p>}
+
+      {h.owner && <OpenProblems list={h.owner} now={h.at} />}
 
       <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-3 p-0">
         <Item icon={Network} title="Holder Map data" tone={holdersTone} status={`${holdersOn} of ${h.holders.length} chains`} rows={[]} testId="health-holders">
