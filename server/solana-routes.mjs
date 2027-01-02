@@ -4,7 +4,8 @@
 //                                              swap status), so the page talks only to this site.
 //                                              Allowed: getLatestBlockhash, getSignatureStatuses,
 //                                              getBalance, getTokenAccountsByOwner, getAccountInfo,
-//                                              sendTransaction. Rate limited per IP.
+//                                              simulateTransaction, sendTransaction.
+//                                              Rate limited per IP.
 //   GET  /api/solana/pay/find?quote=<id>       Solana Pay: signatures that touched the quote's reference
 //                                              key (newest first); the page then posts one to the usual
 //                                              verify endpoint. Rate limited per IP.
@@ -17,9 +18,10 @@ import { findByReference } from './solana-pay.mjs'
 import { isSolanaAddress, solanaRpc } from './solana.mjs'
 
 const READ_METHODS = new Set(['getLatestBlockhash', 'getSignatureStatuses', 'getBalance', 'getTokenAccountsByOwner', 'getAccountInfo'])
-const SEND_METHODS = new Set(['sendTransaction'])
+// The test run before the wallet opens counts as a send: it costs the node as much.
+const SEND_METHODS = new Set(['sendTransaction', 'simulateTransaction'])
 export const RPC_READS_PER_MIN = 120
-export const RPC_SENDS_PER_MIN = 10
+export const RPC_SENDS_PER_MIN = 20
 export const FINDS_PER_MIN = 40
 
 const hits = new Map() // `${bucket}:${ip}` -> timestamps
@@ -57,10 +59,13 @@ function cleanParams(method, params) {
       const filter = f.mint && isSolanaAddress(f.mint) ? { mint: f.mint } : f.programId && isSolanaAddress(f.programId) ? { programId: f.programId } : null
       return filter ? [params[0], filter, { commitment: commitment(params[2]), encoding: 'jsonParsed' }] : null
     }
+    case 'simulateTransaction':
     case 'sendTransaction': {
       const tx = params[0]
       // A serialized transaction is at most 1232 bytes: about 1644 base64 characters.
       if (typeof tx !== 'string' || tx.length > 1700 || !/^[A-Za-z0-9+/]+={0,2}$/.test(tx)) return null
+      // The full answer carries logs and accounts nobody here reads: see handleRpc.
+      if (method === 'simulateTransaction') return [tx, { encoding: 'base64', sigVerify: false, replaceRecentBlockhash: true, commitment: 'confirmed' }]
       return [tx, { encoding: 'base64', skipPreflight: false, preflightCommitment: 'confirmed', maxRetries: 3 }]
     }
     default:
@@ -81,6 +86,7 @@ async function handleRpc(req, res) {
   if (!allow(send ? 'send' : 'read', ip, send ? RPC_SENDS_PER_MIN : RPC_READS_PER_MIN)) return json(res, 429, { jsonrpc: '2.0', id, error: { code: 429, message: 'Too many requests from this address. Wait a minute.' } }, { 'Retry-After': '30' }), true
   try {
     const result = await solanaRpc(method, params, { timeoutMs: send ? 15_000 : 8_000 })
+    if (method === 'simulateTransaction') return json(res, 200, { jsonrpc: '2.0', id, result: { value: { err: result?.value?.err === undefined ? 'no answer' : result.value.err } } }), true
     return json(res, 200, { jsonrpc: '2.0', id, result }), true
   } catch (e) {
     // A node's own refusal (e.g. a failed preflight) goes back as JSON-RPC; an outage is a 502.

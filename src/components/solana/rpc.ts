@@ -9,16 +9,12 @@ export async function solRpc<T>(method: string, params: unknown[]): Promise<T> {
     throw new Error('Solana could not be reached through this site just now.')
   }
   const j = (await r.json().catch(() => null)) as { result?: T; error?: { message?: string } } | null
-  if (!j || j.error || !r.ok) throw new Error(j?.error?.message ?? `Solana RPC answered ${r.status}.`)
+  if (!j || j.error || !r.ok) throw Object.assign(new Error(j?.error?.message ?? `Solana RPC answered ${r.status}.`), { status: r.status })
   return j.result as T
 }
 
 export const latestBlockhash = () => solRpc<{ value: { blockhash: string; lastValidBlockHeight: number } }>('getLatestBlockhash', [{ commitment: 'confirmed' }]).then((r) => r.value)
 
-export async function signatureStatus(sig: string): Promise<{ confirmationStatus: string | null; err: unknown } | null> {
-  const r = await solRpc<{ value: ({ confirmationStatus: string | null; err: unknown } | null)[] }>('getSignatureStatuses', [[sig], { searchTransactionHistory: false }])
-  return r.value[0] ?? null
-}
 
 export const lamportsOf = (owner: string) => solRpc<{ value: number }>('getBalance', [owner, { commitment: 'confirmed' }]).then((r) => BigInt(r.value))
 
@@ -33,6 +29,21 @@ export async function tokenBalance(owner: string, mint: string): Promise<{ raw: 
     if (!best || v > best.v) best = { k: a.pubkey, v }
   }
   return { raw, account: best?.k ?? null, best: best?.v ?? 0n }
+}
+
+/** A test run on the chain's current state, signed by nobody. Resolves when it passes; throws in plain words when it fails or cannot run. */
+export async function testRun(b64: string): Promise<void> {
+  const r = await solRpc<{ value: { err: unknown } }>('simulateTransaction', [b64]).catch(() => null)
+  if (!r?.value || !('err' in r.value)) throw new Error('Nothing was sent to your wallet. The test run of this swap gave no answer. Try again in a moment.')
+  if (r.value.err) throw new Error(`Nothing was sent to your wallet. ${failedWords(r.value.err)}`)
+}
+/** Why a test run failed, from Solana's own error. */
+export function failedWords(err: unknown): string {
+  const t = JSON.stringify(err)
+  const code = /"Custom":(\d+)/.exec(t)?.[1]
+  if (code === '1' || /InsufficientFunds|AccountNotFound/.test(t)) return 'This wallet does not hold enough for the swap and about 0.01 SOL for fees.'
+  if (code === '17') return 'The issuer of one of these tokens has frozen this wallet\u2019s account.'
+  return 'In a test run this swap failed just now: the price may have moved. Get a new quote and try again.'
 }
 
 export const sendRaw = (b64: string) => solRpc<string>('sendTransaction', [b64, { encoding: 'base64' }])

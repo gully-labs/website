@@ -1,0 +1,282 @@
+// The real Solana cards in a real browser: what the person can press after the wallet, a node or this site gave a bad answer.
+// Solana, RouterHouse and the wallet are stand-ins; the order is a recorded RouterHouse order. Nothing is signed or sent.
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { after, before, test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import { chromium } from 'playwright'
+import { createServer } from 'vite'
+
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
+const order = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/fixtures/routerhouse-solana-orders.json'), 'utf8')).good.find((x) => x.name === 'hop')
+const TOKEN = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
+let vite, browser, base
+before(async () => {
+  vite = await createServer({ root: ROOT, configFile: false, logLevel: 'error', plugins: [react(), tailwindcss()], server: { port: 0, host: '127.0.0.1', watch: null }, optimizeDeps: { entries: ['scripts/fixtures/solana-cards.html'] } })
+  await vite.listen()
+  base = `http://127.0.0.1:${vite.httpServer.address().port}`
+  browser = await chromium.launch()
+})
+after(async () => {
+  await browser?.close()
+  await vite?.close()
+})
+
+/** A page with one card, a chain at c.height and answers the test can change. */
+async function open(does, { card = 'swap', quote = {}, order: orderOver = {}, expert = false, context = null } = {}) {
+  const page = await (context ?? browser).newPage()
+  const c = { height: 1000, status: null, send: { result: 'x' }, sendHttp: 200, sends: 0, orders: [], quote, orderOver }
+  if (!context?.clocked) await page.clock.install() // one clock for all tabs of a context
+  if (context) context.clocked = true
+  await page.addInitScript(
+    ([d, payer, mint, ex]) => {
+      Object.assign(window, { does: d, payer, mint })
+      localStorage.setItem('gully-swap-settings-v1', JSON.stringify({ auto: true, bps: 50, expert: ex }))
+    },
+    [does, order.ask.taker, order.ask.outputMint, expert],
+  )
+  const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) })
+  await page.route((u) => u.origin !== base, (r) => r.abort())
+  await page.route('**/api/**', (r) => json(r, { error: 'not here' }, 404))
+  await page.route('**/api/solana/rpc', (r) => {
+    const { method, params } = r.request().postDataJSON()
+    const fin = params.at(-1)?.commitment === 'finalized' ? 32 : 0
+    const at = { slot: c.height + 1000 - fin }
+    const ok = (result) => json(r, { jsonrpc: '2.0', id: 1, result })
+    if (method === 'getLatestBlockhash') return ok({ context: at, value: { blockhash: TOKEN, lastValidBlockHeight: c.height + 150 - fin } })
+    if (method === 'getSignatureStatuses') return ok({ context: at, value: [c.status] })
+    if (method === 'getBalance') return ok({ context: at, value: 5_000_000_000 })
+    if (method === 'getAccountInfo') return ok({ context: at, value: { owner: TOKEN, data: { parsed: { type: 'mint', info: { decimals: 5 } } } } })
+    if (method === 'getTokenAccountsByOwner') return ok({ context: at, value: params[1].mint === order.ask.inputMint ? [{ pubkey: TOKEN, account: { data: { parsed: { info: { tokenAmount: { amount: '1000000000' } } } } } }] : [] })
+    if (method === 'simulateTransaction') return ok({ context: at, value: { err: null } })
+    c.sends++
+    return json(r, { jsonrpc: '2.0', id: 1, ...c.send }, c.sendHttp)
+  })
+  const rh = (r, over) => {
+    const amount = new URL(r.request().url()).searchParams.get('amount')
+    const out = String((BigInt(order.ask.minOutAmount) * BigInt(amount)) / BigInt(order.ask.amount))
+    return json(r, { inAmount: amount, outAmount: out, minOutAmount: out, priceImpactBps: 1, gullyFee: order.ask.routerFee, platformFee: null, ...over })
+  }
+  await page.route('https://api.routerhouse.xyz/v1/quote*', (r) => rh(r, c.quote))
+  await page.route('https://api.routerhouse.xyz/v1/order*', (r) => {
+    c.orders.push(new URL(r.request().url()).searchParams.get('amount'))
+    return rh(r, { transaction: order.transaction, ...c.orderOver })
+  })
+  await page.goto(`${base}/scripts/fixtures/solana-cards.html?card=${card}`)
+  /** lets `s` seconds pass on the page, with real moments for the answers */
+  const pass = async (s) => {
+    for (let i = 0; i < s * 2; i++) {
+      await page.clock.runFor(500)
+      await page.waitForTimeout(15)
+    }
+  }
+  const text = () => page.locator('#root').innerText()
+  const until = async (re, s = 30) => {
+    for (let i = 0; i < s; i++) {
+      if (re.test(await text())) return
+      await pass(1)
+    }
+    assert.match(await text(), re)
+  }
+  const asked = () => page.evaluate(() => window.asked)
+  return { page, c, pass, text, until, asked }
+}
+
+const review = (p) => p.page.getByRole('button', { name: 'Review buy' })
+const confirm = (p) => p.page.locator('section').getByRole('button', { name: /Confirm buy|Sent|Answer in|Check your wallet|Confirm in|Building|Testing|Price impact/ })
+async function toReview(p) {
+  await p.page.getByRole('button', { name: 'Test wallet' }).click()
+  await p.page.locator('input[inputmode=decimal]').first().fill('100')
+  await p.pass(2)
+  await review(p).click({ timeout: 10_000 })
+}
+
+test('swap: node 1 took it and node 2 says "Blockhash not found": it is looked for, not offered again', async () => {
+  const p = await open({ kind: 'sign' })
+  p.c.send = { error: { code: -32002, message: 'Transaction simulation failed: Blockhash not found' } }
+  await toReview(p)
+  await confirm(p).click()
+  await p.until(/Sent ·/)
+  assert.equal(p.c.sends, 1)
+  assert.ok(await confirm(p).isDisabled())
+  await p.pass(20)
+  assert.ok(await confirm(p).isDisabled())
+  p.c.status = { confirmationStatus: 'confirmed', err: null }
+  await p.until(/Swap confirmed/)
+  assert.deepEqual([await p.asked(), p.c.orders.length], [1, 1])
+  await p.page.close()
+})
+
+test('swap: a wallet that sends by itself and fails: check your wallet first, and nothing to press until the order has run out', async () => {
+  const p = await open({ kind: 'send', fail: { message: 'Blockhash not found' } })
+  await toReview(p)
+  await confirm(p).click()
+  await p.until(/Check your wallet first\. You can swap here again/)
+  assert.doesNotMatch(await p.text(), /Nothing was sent|Nothing was swapped/)
+  await p.pass(30)
+  assert.ok(await confirm(p).isDisabled())
+  // leaving the card and coming back does not free it
+  const leave = p.page.getByRole('button', { name: 'Leave or return' })
+  await leave.click()
+  await leave.click()
+  await p.until(/Check your wallet first\. You can swap here again/)
+  p.c.height += 214 // one block short of the end
+  await p.pass(8)
+  assert.match(await p.text(), /Check your wallet first\. You can swap here again/)
+  p.c.height += 1
+  await p.until(/This order has run out\. Your wallet did not say/)
+  assert.equal(await p.asked(), 1)
+  await p.page.close()
+})
+
+test('swap: declined, and refused by this site (429), are not sent: free at once', async () => {
+  const no = await open({ kind: 'send', fail: { message: 'User rejected the request.', code: 4001 } })
+  await toReview(no)
+  await confirm(no).click()
+  await no.until(/declined\. Nothing was sent/)
+  assert.ok(await confirm(no).isEnabled())
+  await no.page.close()
+  const busy = await open({ kind: 'sign' })
+  Object.assign(busy.c, { sendHttp: 429, send: { error: { code: 429, message: 'Too many requests from this address. Wait a minute.' } } })
+  await toReview(busy)
+  await confirm(busy).click()
+  await busy.until(/so nothing was sent/)
+  assert.ok(await confirm(busy).isEnabled())
+  await busy.page.close()
+})
+
+test('swap: a signed order that reached no block runs out, and only then can it be tried again', async () => {
+  const p = await open({ kind: 'sign' })
+  await toReview(p)
+  await confirm(p).click()
+  await p.until(/Sent ·/)
+  await p.pass(100)
+  assert.match(await p.text(), /Sent ·/)
+  p.c.height += 400
+  await p.until(/never reached a block and has run out/)
+  await p.page.close()
+})
+
+test('swap: 100 changed to 1 and Buy pressed at once never orders 100', async () => {
+  const p = await open({ kind: 'sign' }, { expert: true })
+  await p.page.getByRole('button', { name: 'Test wallet' }).click()
+  const amount = p.page.locator('input[inputmode=decimal]').first()
+  await amount.fill('100')
+  await p.pass(2)
+  const buy = p.page.getByRole('button', { name: 'Buy', exact: true })
+  await buy.waitFor({ timeout: 10_000 })
+  assert.ok(await buy.isEnabled())
+  await amount.fill('1')
+  assert.equal(await buy.count(), 0, 'no Buy while the quote is for 100')
+  await p.page.getByRole('button', { name: /Fetching best price/ }).click({ force: true })
+  await p.page.waitForTimeout(100)
+  assert.deepEqual(p.c.orders, [])
+  await p.pass(2)
+  await buy.click()
+  await p.pass(1)
+  assert.deepEqual(p.c.orders, ['1000000'])
+  assert.equal(await p.asked(), 0, 'the recorded order sells 100, so the reader refuses it for 1')
+  await p.page.close()
+})
+
+test('swap: over 15 % price impact stops in the open review, and when only the order says so', async () => {
+  const p = await open({ kind: 'sign' })
+  await toReview(p)
+  p.c.quote = { priceImpactBps: 2000 }
+  await p.page.locator('input[inputmode=decimal]').first().fill('101')
+  await p.pass(2)
+  assert.match(await p.text(), /over the 15% limit/)
+  assert.ok(await confirm(p).isDisabled())
+  await p.page.close()
+  const late = await open({ kind: 'sign' }, { order: { priceImpactBps: 2000 } })
+  await toReview(late)
+  await confirm(late).click()
+  await late.until(/Nothing was sent to your wallet\. Price impact is 20\.00%/)
+  assert.equal(await late.asked(), 0)
+  await late.page.close()
+})
+
+test('swap: an unknown price impact is said as unknown; the accounts the order opens are named', async () => {
+  const p = await open({ kind: 'send', open: true }, { quote: { priceImpactBps: null } })
+  await toReview(p)
+  assert.match(await p.text(), /Price impact\s+unknown/)
+  await confirm(p).click()
+  await p.until(/Confirm in your wallet: at least .* TESTx\. Network fee 0\.0000052 SOL\. Opens an account for TESTx: deposit about/)
+  await p.page.close()
+})
+
+const back = async (p) => {
+  const leave = p.page.getByRole('button', { name: 'Leave or return' })
+  await leave.click()
+  await leave.click()
+}
+
+test('swap: leaving while the wallet is still asking, and coming back, asks no second time', async () => {
+  const p = await open({ kind: 'send', open: true })
+  await toReview(p)
+  await confirm(p).click()
+  await p.until(/Confirm in your wallet: at least/)
+  await back(p)
+  await p.until(/earlier order: buy TESTx[^]*Your wallet is still asking about this order/)
+  await p.page.getByRole('button', { name: 'Test wallet' }).click()
+  await p.pass(2)
+  const shut = async () => {
+    assert.ok(await p.page.locator('input[inputmode=decimal]').first().isDisabled())
+    const swapButtons = p.page.getByRole('button', { name: /Review|Confirm|^Buy|Answer in|Sent|Fetching/ })
+    assert.ok((await swapButtons.count()) > 0)
+    for (const x of await swapButtons.all()) assert.ok(await x.isDisabled(), await x.innerText())
+  }
+  await shut()
+  p.c.height += 5000 // however long it takes
+  await p.pass(10)
+  await shut()
+  await p.page.evaluate(() => window.answerNow())
+  await p.until(/Sent ·/)
+  await shut()
+  p.c.status = { confirmationStatus: 'confirmed', err: null }
+  await p.until(/Swap confirmed/)
+  assert.deepEqual([await p.asked(), p.c.orders.length], [1, 1])
+  await p.page.close()
+})
+
+test('swap: declined after leaving and coming back: free', async () => {
+  const p = await open({ kind: 'send', open: true })
+  await toReview(p)
+  await confirm(p).click()
+  await p.until(/Confirm in your wallet: at least/)
+  await back(p)
+  await p.until(/Your wallet is still asking/)
+  await p.page.evaluate(() => {
+    window.does.fail = { message: 'User rejected the request.', code: 4001 }
+    window.answerNow()
+  })
+  await p.until(/declined\. Nothing was sent/)
+  await toReview(p)
+  assert.ok(await confirm(p).isEnabled())
+  await p.page.close()
+})
+
+test('swap: a reload does not forget an order, and a second tab cannot ask for another', async () => {
+  const context = await browser.newContext()
+  const p = await open({ kind: 'send', open: true }, { context })
+  const two = await open({ kind: 'send' }, { context })
+  await toReview(two) // ready to confirm before the first tab asks
+  await toReview(p)
+  await confirm(p).click()
+  await p.until(/Confirm in your wallet: at least/)
+  await confirm(two).click({ timeout: 2_000 }).catch(() => {}) // disabled by then, or refused
+  await two.until(/Your wallet is still asking about this order/)
+  assert.equal(await two.asked(), 0)
+  await p.page.reload() // the prompt is gone and nobody knows what was answered
+  await p.until(/Check your wallet first\. You can swap here again/)
+  await two.until(/Check your wallet first\. You can swap here again/)
+  p.c.height += 400
+  await p.until(/This order has run out\. Your wallet did not say/)
+  two.c.height += 400
+  await two.until(/This order has run out\. Your wallet did not say/)
+  assert.deepEqual([await p.asked(), await two.asked()], [0, 0]) // the count began again with the reload
+  await context.close()
+})

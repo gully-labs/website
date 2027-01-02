@@ -418,7 +418,7 @@ export function ApiReference() {
           head={['Path', 'Answers', 'Limits']}
           variant="routes"
           rows={[
-            ['POST /api/solana/rpc', <>JSON-RPC 2.0 for six methods only: <C>getLatestBlockhash</C>, <C>getSignatureStatuses</C>, <C>getBalance</C>, <C>getAccountInfo</C>, <C>getTokenAccountsByOwner</C>, <C>sendTransaction</C> (base64, 1,700 characters at most). Params are rebuilt and checked; anything else is <C>-32601</C>. Body 4,000 bytes at most.</>, <>120 reads and 10 sends a minute per address (<C>429</C> as a JSON-RPC error with <C>Retry-After</C>). <C>502</C> when Solana cannot be reached.</>],
+            ['POST /api/solana/rpc', <>JSON-RPC 2.0 for seven methods only: <C>getLatestBlockhash</C>, <C>getSignatureStatuses</C>, <C>getBalance</C>, <C>getAccountInfo</C>, <C>getTokenAccountsByOwner</C>, <C>simulateTransaction</C> (answers only <C>err</C>) and <C>sendTransaction</C> (base64, 1,700 characters at most). Params are rebuilt and checked; anything else is <C>-32601</C>. Body 4,000 bytes at most.</>, <>120 reads and 20 sends or test runs a minute per address (<C>429</C> as a JSON-RPC error with <C>Retry-After</C>). <C>502</C> when Solana cannot be reached.</>],
             ['GET /api/solana/pay/find?quote=', <>Whether a Solana Pay quote has been paid: <C>{'{ reference, paid, signatures[] }'}</C> (signature, slot, confirmationStatus, blockTime), failed transactions left out. <C>404</C> for an unknown quote.</>, '40 a minute per address.'],
           ]}
         />

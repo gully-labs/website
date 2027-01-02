@@ -45,6 +45,8 @@ export interface RhParams {
   amount: string
   slippageBps?: number | null
   taker?: string
+  /** Solana: the venues a route may use, comma separated */
+  dexes?: string
 }
 
 /** The query RouterHouse gets. Exported for the tests: the fee goes only to the Gully Labs Safe, only on EVM. */
@@ -55,6 +57,7 @@ export function rhQuery(p: RhParams, fee: GlFee = GL_FEE): URLSearchParams {
     q.set('platformFeeBps', String(fee.bps))
     q.set('integrator', fee.recipient)
   }
+  if (p.dexes) q.set('dexes', p.dexes)
   if (p.taker) {
     q.set('taker', p.taker)
     q.set('checkFunds', 'true')
@@ -76,7 +79,7 @@ export interface RhAnswer {
   routePlan?: { venue?: string }[]
   venues?: { venue: string; name?: string; chosen?: boolean; outAmount?: string }[]
   routerFee?: { bps?: number; amount?: string }
-  gullyFee?: { feeBps?: number; amount?: string }
+  gullyFee?: { status?: string; feeBps?: number; amount?: string; mode?: string; mint?: string; paidAs?: string }
   platformFee?: { supported?: boolean; bps?: number; amount?: string; recipient?: string } | null
   fairPrice?: FairPrice
   tradable?: boolean
@@ -103,6 +106,8 @@ export class RhError extends Error {
 export function rhMessage(status: number, body: { error?: { code?: string; message?: string } } | null): RhError {
   const code = body?.error?.code ?? `HTTP_${status}`
   if (status === 429) return new RhError('RATE_LIMITED', 'RouterHouse is busy for a moment. Try again in a few seconds.')
+  // Solana's answer is often this one: nothing is wrong with the swap, so say busy and not the reason inside RouterHouse
+  if (/^SOLANA_(UNAVAILABLE|READ_BUDGET|TOO_FAST)$|^BUSY$|^HTTP_5/.test(code)) return new RhError('BUSY', 'RouterHouse is busy and gave no price. Nothing is wrong with your swap: try again in a few seconds.')
   if (code === 'FAIR_PRICE_REFUSED') return new RhError(code, `RouterHouse will not trade this right now: ${body?.error?.message ?? 'the price is too far from the stock’s reference price.'}`)
   if (code === 'NO_ROUTE' || code === 'NO_LIQUIDITY') return new RhError(code, 'No route for this amount right now. Try a smaller amount.')
   return new RhError(code, body?.error?.message ? String(body.error.message).slice(0, 240) : `RouterHouse could not answer just now (${status}).`)
@@ -150,8 +155,9 @@ export function routeText(o: RhAnswer): string {
 
 /** Price impact in percent (EVM answers bps, Solana a fraction string and bps). */
 export const impactPct = (o: RhAnswer): number | null => {
-  const b = Number(o.priceImpactBps)
+  const num = (v: unknown) => (v === null || v === undefined || v === '' ? NaN : Number(v)) // an empty answer is not 0 %
+  const b = num(o.priceImpactBps)
   if (Number.isFinite(b)) return b / 100
-  const f = Number(o.priceImpactPct)
+  const f = num(o.priceImpactPct)
   return Number.isFinite(f) ? f * 100 : null
 }
