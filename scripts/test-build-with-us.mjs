@@ -126,7 +126,7 @@ const wait = (ms = 60) => new Promise((r) => setTimeout(r, ms))
 const MON = Date.parse('2027-02-01T17:00:00Z')
 const HOURS = { mon: ['10:00', '12:00'], tue: ['10:00', '12:00'], wed: ['10:00', '12:00'], thu: ['10:00', '12:00'], fri: ['10:00', '12:00'], sat: null, sun: null }
 const SETTINGS = { hours: HOURS, minutes: 30, buffer: 0, notice: 24, ahead: 21, perDay: 4, off: [], link: 'https://meet.example.com/abc' }
-const BRIEF = { what: ['dex', 'wallet'], chains: ['base'], state: 'idea', budget: 'u50', timing: 'quarter', details: 'A swap page\nhttps://files.example.com/spec', name: 'Ada Example', contactKind: 'email', contact: 'ada@example.com', consent: true, website: '' }
+const BRIEF = { what: ['dex', 'wallet'], chains: ['base'], state: 'idea', budget: 'u50', timing: 'quarter', details: 'A swap page\nhttps://files.example.com/spec', name: 'Ada Example', contactKind: 'email', contact: 'ada@example.com', consent: true, x9: '' }
 const start = async () => (await hostRequest(BASE, SITE, '/api/build/start')).data.form
 const ask1 = async (over = {}) => pub('request', { ...BRIEF, form: await start(), ...over })
 const saveKey = (name, v) => { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(path.join(DIR, name), v, { mode: 0o600 }) }
@@ -208,7 +208,11 @@ try {
     check('brief: sent within a blink is refused', (await ask1()).data.code === 'too_fast')
     setNow(MON)
     const before = (await board()).leads.length
-    check('brief: the hidden field catches a bot, which is told nothing and saved nowhere', (await ask1({ website: 'https://spam.example' })).data.r === null && (await board()).leads.length === before)
+    const filled = await ask1({ x9: 'https://ada.example', name: 'Password Manager' }), kept = (await board()).leads[0]
+    check('brief: a filled hidden field loses no request: it is kept, marked, and the sender gets the normal answer', filled.status === 200 && /^[\w-]{12}\./.test(filled.data.r ?? '') && kept.name === 'Password Manager' && kept.flagged === true)
+    const js = fs.readFileSync(new URL('../public/corp/build-with-us.js', import.meta.url), 'utf8')
+    check('brief: no form field has a name a password manager fills', !/name="(website|url|company|address|phone)"/.test(js))
+    await pub('forget', { r: filled.data.r }); setNow(MON)
     const form = await start()
     r1 = (await pub('request', { ...BRIEF, form })).data.r
     check('brief: saved, answered with a private token', /^[\w-]{12}\.[\w-]{43}$/.test(r1))
@@ -263,6 +267,7 @@ try {
     check('move: same call, new time; the old time is free again', moved.data.call.start === tues + HOUR && (await pub('times', { r: r2 })).data.times.includes(tues))
     const f = await pub('ics', { r: r1 })
     check('calendar file: the move raised its number, CRLF lines, 75 octets at most', /SEQUENCE:1\r\n/.test(f.text) && /DTSTART:20270202T190000Z\r\n/.test(f.text) && f.text.split('\r\n').every((l) => Buffer.byteLength(l) <= 75) && !/[^\r]\n/.test(f.text) && !/ada@/.test(f.text))
+    check('calendar file: never holds the private link', !/#r=/.test(f.text.replace(/\r\n /g, '')))
     check('owner: a request with a call ahead is not deleted before the call is cancelled', (await api(`/api/admin/build/lead/${r1.split('.')[0]}/delete`, { ...owner, method: 'POST', body: {} })).status === 409)
     check('owner: the call as a calendar file', /BEGIN:VEVENT/.test((await api(`/api/admin/build/calls.ics?id=${(await board()).leads.find((l) => l.call).call.id}`, owner)).text))
   }
@@ -286,7 +291,7 @@ try {
     check('mail: booked, with the calendar file, from our address, with a key that stops a double send', b3.status === 200 && mails.length === 1 && m.url === 'https://api.resend.com/emails' && m.to[0] === 'bo@example.com' && /@gullylabs\.xyz>$/.test(m.from) && m.attachments[0].filename.endsWith('.ics') && /^build-/.test(m.key))
     check('mail: holds no word the visitor typed', !/Bo |Example|swap page|files\.example/.test(m.subject + m.text))
     const cal = Buffer.from(m.attachments[0].content, 'base64').toString()
-    check('mail: the calendar file is an invitation to that address', /METHOD:REQUEST/.test(cal) && cal.replace(/\r\n /g, '').includes('mailto:bo@example.com'))
+    check('mail: the calendar file is an invitation to that address', /METHOD:REQUEST/.test(cal) && cal.replace(/\r\n /g, '').includes('mailto:bo@example.com') && !/#r=/.test(cal.replace(/\r\n /g, '')))
     check('mail: the private link is after the #', /https:\/\/gullylabs\.xyz\/build-with-us#r=/.test(m.text))
     setNow(MON + 11 * 60_000); await desk.sendDue()
     check('mail: booked in time, so "we have it" is not sent', mails.length === 1)
@@ -310,6 +315,83 @@ try {
     const file = fs.readFileSync(path.join(tmp, 'build', 'requests.db'))
     check('deleted means gone from the file too', !file.includes('bo@example.com') && file.includes('ada@example.com'))
     if (posix) check('the file is readable by this process only', (fs.statSync(path.join(tmp, 'build', 'requests.db')).mode & 0o777) === 0o600)
+  }
+
+  /* ---- email limits: in the database, for every kind of mail */
+  {
+    await save({ ...SETTINGS, perDay: 20 })
+    const T0 = MON + 2 * HOUR, victim = 'victim@example.com', to = (a) => mails.filter((m) => m.to[0] === a).length
+    setNow(T0)
+    const r = (await ask1({ contact: victim })).data.r
+    const go = async (t, n) => {
+      const got = []
+      for (let i = 0; i < n; i++) {
+        setNow(T0 + i * 1000) // also empties every limiter in memory, as a restart does
+        got.push((await pub(i % 2 ? 'cancel' : 'call', { r: t, start: tues + DAY + (i % 4 ? HOUR : 0) })).status)
+        await desk.sendDue(); await wait(5)
+      }
+      return got
+    }
+    const got = await go(r, 40)
+    check('mail: booking and cancelling 40 times sends one address at most four, also after a restart', to(victim) <= 4 && to(victim) >= 2, `${to(victim)} sent`)
+    check('book: the ninth change of a call in a day is refused', got.includes(429))
+    check('page: does not promise an email that was not sent', (await pub('mine', { r })).data.mailed === false)
+    check('board: an email held back by the limit is said on the card', (await board()).leads.find((l) => l.id === r.split('.')[0]).history.some((h) => h.kind === 'mail' && /limit/.test(h.text)))
+    await pub('forget', { r })
+    check('mail: after a deletion the count is kept without the address', !fs.readFileSync(path.join(tmp, 'build', 'requests.db')).includes(victim) && store.all('select * from mail_log').length >= 4)
+    setNow(T0 + 2 * HOUR)
+    const again = (await ask1({ contact: victim.toUpperCase() })).data.r
+    await pub('call', { r: again, start: tues + DAY }); await desk.sendDue(); await wait()
+    check('mail: a new request for the same address does not start the count again', to(victim) + to(victim.toUpperCase()) <= 4)
+    await pub('forget', { r: again })
+    // ours have their own places: a cancel by us still reaches somebody who used up the visitor's share
+    setNow(T0 + 3 * HOUR)
+    Object.assign(owner, await signIn()) // the admin session has run out by this clock
+    const c = (await ask1({ contact: 'cy@example.com' })).data.r
+    for (let i = 0; i < 4; i++) { await pub('call', { r: c, start: tues + 2 * DAY + (i % 2) * HOUR }); await desk.sendDue(); await wait(5) }
+    const n = to('cy@example.com')
+    await api(`/api/admin/build/lead/${c.split('.')[0]}/cancel`, { ...owner, method: 'POST', body: {} }); await desk.sendDue(); await wait()
+    check('mail: a cancel by us is still told', to('cy@example.com') === n + 1 && /cancelled/.test(mails.at(-1).subject))
+    await pub('forget', { r: c })
+    // the daily total
+    setNow(T0 + 4 * HOUR)
+    for (let i = store.one('select count(*) n from mail_log').n; i < desk.MAIL_MAX.allDay[0]; i++) store.run("insert into mail_log (who, at) values (?, ?)", `x${i}`, clock)
+    const d = (await ask1({ contact: 'dee@example.com' })).data.r
+    await pub('call', { r: d, start: tues + DAY }); await desk.sendDue(); await wait()
+    check('mail: the daily total holds for an address never seen, and the owner is told', to('dee@example.com') === 0 && desk.buildNeeds().some((x) => x.id === 'build-mail-limit'))
+    await pub('forget', { r: d })
+    store.run('delete from mail_log')
+    const { RateLimit } = await import('../server/integrations-guard.mjs')
+    const l = new RateLimit(1, HOUR)
+    l.take('me', 1000)
+    for (let i = 0; i < 4999; i++) l.take(`k${i}`, 1000)
+    l.take('me', 2000); l.take('one more', 2000)
+    check('limiter: more than 5,000 callers do not hand everybody a fresh limit', !l.take('k4000', 3000) && l.hits.size <= 5000)
+    setNow(MON + 40 * 60_000); Object.assign(owner, await signIn()); await save(SETTINGS)
+  }
+
+  /* ---- one source for how long work takes, and no promise nobody keeps */
+  {
+    const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
+    const w = JSON.parse(read('server/data/page-content.json')).timelines, cat = read('src/terminal/catalog.ts')
+    const page = await hostRequest(BASE, SITE, '/build-with-us')
+    check('times: the page, /services and the services list say the same', [w.apps, w.payments, w.ai].every((x) => page.text.includes(x)) && ['apps', 'payments', 'ai'].every((k) => new RegExp(`key: '${k}',.*timeline: '${w[k]}'`).test(cat)) && read('src/content/services.ts').split("name: 'dApps & Frontends'")[1].split('description')[0].includes(`'${w.apps}'`))
+    check('page: no promised answer time', !/working day/.test(page.text + read('public/corp/build-with-us.js')))
+    check('deletion: the page and the privacy text say what backups keep', ['public/corp/build-with-us.js', 'src/pages/legal/Privacy.tsx'].every((f) => /[Cc]opies in backups go within about 8 days/.test(read(f))) && page.text.includes('opies in backups go within about 8 days') && !/Nothing of it is left/.test(read('public/corp/build-with-us.js')))
+  }
+
+  /* ---- switched off with requests kept: the promises hold, the rest is gone */
+  {
+    const gone = (await ask1({ contactKind: 'telegram', contact: 'leaves_now' })).data.r
+    process.env.BUILD_WITH_US = ''
+    const r = await Promise.all([...['mine', 'times', 'call', 'cancel', 'ics', 'request'].map((a) => pub(a, { r: gone })), hostRequest(BASE, SITE, '/api/build/start')])
+    check('off, kept: every other address is 404', r.every((x) => x.status === 404), r.map((x) => x.status).join())
+    const page = await hostRequest(BASE, SITE, '/build-with-us')
+    check('off, kept: the private link still has its page, not for search engines and without the form', page.status === 200 && /noindex/.test(page.text) && /"closed":true/.test(page.text) && !/Seven short questions/.test(page.text))
+    check('off, kept: the privacy page still knows', /build-with-us-kept/.test((await hostRequest(BASE, SITE, '/privacy')).text))
+    check('off, kept: a wrong link deletes nothing', (await pub('forget', { r: gone.slice(0, -2) + 'zz' })).status === 404 && store.all('select id from leads').length === 3)
+    check('off, kept: the private link deletes', (await pub('forget', { r: gone })).status === 200 && store.all('select id from leads').length === 2)
+    process.env.BUILD_WITH_US = 'on'
   }
 
   /* ---- the board */
@@ -341,8 +423,8 @@ try {
   {
     setNow(MON + 364 * DAY); desk.purge()
     check('kept: 364 days after the last change', store.all('select id from leads').length === 2)
-    setNow(MON + 366 * DAY + HOUR); desk.purge()
-    check('deleted: a year after the last change', store.all('select id from leads').length === 0 && store.all('select * from events').length === 0)
+    setNow(MON + 366 * DAY + HOUR); process.env.BUILD_WITH_US = ''; desk.startBuild(); desk.stopBuild(); process.env.BUILD_WITH_US = 'on'
+    check('deleted: a year after the last change, also while switched off', store.all('select id from leads').length === 0 && store.all('select * from events').length === 0)
   }
 
   /* ---- a full or broken disk */

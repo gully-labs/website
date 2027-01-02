@@ -24,6 +24,7 @@ interface Lead {
   state: string
   budget: string
   timing: string
+  flagged: boolean
   details: string
   name: string
   contactKind: 'email' | 'telegram' | 'discord'
@@ -71,6 +72,7 @@ function Card({ l, asOf, open, onOpen }: { l: Lead; asOf: Board['asOf']; open: b
       <span className="text-[14px] font-semibold text-ink">{l.what.join(', ')}</span>
       <span className="truncate text-[13px] text-ink-2">{l.name || l.contact}</span>
       <span className="text-[13px] text-muted">{l.budget}</span>
+      {l.flagged && <span className="flex items-center gap-2 text-[13px] text-error"><CircleAlert size={16} aria-hidden className="shrink-0" /> May be spam</span>}
       {l.call && (
         <span className="flex items-center gap-2 text-[13px] text-gold">
           <CalendarClock size={16} aria-hidden className="shrink-0" /> {dateTimePT(l.call.start)}
@@ -101,6 +103,7 @@ function Detail({ token, l, b, act, onClose }: { token: string; l: Lead; b: Boar
         <div className="min-w-0">
           <h2 id="request-open" className="m-0 text-[20px] font-bold break-words">{l.name || 'No name'}</h2>
           <p className="m-0 text-[13px] text-muted">Sent {dateTimePT(l.createdAt)}. Deleted on {l.deleteOn} if nothing changes.</p>
+          {l.flagged && <p className="m-0 mt-1 flex items-start gap-2 text-[13px] text-error"><CircleAlert size={16} aria-hidden className="mt-0.5 shrink-0" /> May be spam: a hidden field was filled. A password manager can do that too.</p>}
         </div>
         <button type="button" className={ctl} onClick={onClose}><X size={16} aria-hidden /> Close</button>
       </div>

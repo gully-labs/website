@@ -280,9 +280,11 @@ export async function build() {
   // Every product with where it lives: its page here, or its own site (renamed products have no page here).
   const productList = C.PRODUCTS.filter((p) => !C.isTestnetOnly(p)).map((p) => [p.name, linkOf(p)])
   const services = C.SERVICES.map((s) => [s.title, s.desc])
+  // How long work takes, for /build-with-us (server/build-page.mjs): the catalogue's own words.
+  const timelines = Object.fromEntries(C.SERVICES.map((s) => [s.key, s.timeline]))
   // The product brand registry (src/data/productBrands.ts): the server-drawn pages and GET /api/brands read it here.
   // tendra: the Tendra entry the server swaps in for `pay` when TENDRA_BRAND is on (server/tendra-brand.mjs).
-  return { version: 1, brands: B.PRODUCT_BRANDS, tendra: { pay: B.TENDRA_PAY_BRAND }, nav, meta, stocks, stockCopy: K.STOCK_COPY, product, project, hub, productList, services, landing, body }
+  return { version: 1, brands: B.PRODUCT_BRANDS, tendra: { pay: B.TENDRA_PAY_BRAND }, nav, meta, stocks, stockCopy: K.STOCK_COPY, product, project, hub, productList, services, timelines, landing, body }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -17,7 +17,8 @@ create table if not exists leads (
   what text not null, chains text not null, state text not null, budget text not null, timing text not null,
   details text not null default '', name text not null default '',
   contact_kind text not null check (contact_kind in ('email','telegram','discord')), contact text not null, email text not null default '',
-  next_step text not null default '', next_at text not null default ''
+  next_step text not null default '', next_at text not null default '',
+  flagged integer not null default 0
 );
 create table if not exists events (id integer primary key, lead_id text not null references leads(id) on delete cascade, at integer not null, kind text not null, text text not null);
 create index if not exists events_lead on events (lead_id, id);
@@ -34,7 +35,12 @@ create table if not exists mails (
   status text not null default 'queued' check (status in ('queued','sending','sent','failed','skipped'))
 );
 create index if not exists mails_due on mails (status, next_at);
+-- one line per email, for the limits (build-desk.mjs mayMail): a keyed hash of the address, never the address. Gone after seven days.
+create table if not exists mail_log (who text not null, at integer not null);
+create index if not exists mail_log_who on mail_log (who, at);
 `
+/** There is a file, so there may be people's data in it: the yearly deletion and the private delete link hold, also with the switch off. */
+export const buildKept = () => fs.existsSync(path.join(process.env.DATA_DIR ?? DATA_DIR, 'build', 'requests.db'))
 let db = null
 let at = ''
 export function buildDb() {

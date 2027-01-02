@@ -49,6 +49,7 @@ import { handleHubLive } from './hub-live.mjs'
 import { handleLabsStats, labsDoc, labsTape, PRODUCTS, startLabsStatsWatchdog } from './labs-stats.mjs'
 import { handleBuild, handleBuildCc, startBuild } from './build-desk.mjs'
 import { buildMeta, renderBuild } from './build-page.mjs'
+import { buildKept } from './build-store.mjs'
 import { BUILD_PATH, buildOn } from './build-switch.mjs'
 import { withTape } from './tape.mjs'
 import { renderCorporate } from './corporate.mjs'
@@ -451,9 +452,10 @@ async function handleRequest(req, res) {
     const meta = pageMeta(host, extraPath)
     if (meta.found) return send(res, 200, withTape(tendraPage(extra(headTags(meta), { doc: labsDoc() }), url.pathname), extraPath === '/explain' ? 'page' : 'v2', labsTape()), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
   }
-  // /build-with-us (BUILD_WITH_US, off by default): the brief form and the booking. A path nobody owns while it is off. no-transform and
+  // /build-with-us (BUILD_WITH_US, off by default): the brief form and the booking. Off: nobody owns the path, unless requests are
+  // still kept: then it is the page where a private link deletes one. no-transform and
   // no-store: nothing between us and the visitor adds a script to a page where people type their contact details.
-  if (extraPath === BUILD_PATH && buildOn() && (req.method === 'GET' || req.method === 'HEAD') && (host === 'gullylabs.xyz' || isLocal)) {
+  if (extraPath === BUILD_PATH && (buildOn() || buildKept()) && (req.method === 'GET' || req.method === 'HEAD') && (host === 'gullylabs.xyz' || isLocal)) {
     return send(res, 200, renderBuild(headTags(buildMeta()), { doc: labsDoc(), products: PRODUCTS }), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store, no-transform' })
   }
   // One page per product and per Gully Core build, on the shared template: preview only, noindex, until the owner flips them.
@@ -737,7 +739,7 @@ async function handleRequest(req, res) {
       // pay. and embed. carry no analytics beacon (their CSP would refuse it anyway).
       // The browser learns that holdermaps.xyz is the Holder Map's home from this tag (src/site-host.ts holderMapsPrimary).
       // Likewise gullysecurity.xyz for Gully Security (src/site-host.ts securityPrimary).
-      const flags = [holderMapsPrimary() && '  <meta name="holdermaps-primary" content="1" />\n', securityPrimary() && '  <meta name="security-primary" content="1" />\n', buildOn() && '  <meta name="build-with-us" content="1" />\n'].filter(Boolean).join('')
+      const flags = [holderMapsPrimary() && '  <meta name="holdermaps-primary" content="1" />\n', securityPrimary() && '  <meta name="security-primary" content="1" />\n', buildOn() && '  <meta name="build-with-us" content="1" />\n', buildKept() && '  <meta name="build-with-us-kept" content="1" />\n'].filter(Boolean).join('')
       const page = tendraPage(renderHead(flags ? html.replace('</head>', `${flags}  </head>`) : html, meta), url.pathname)
       res.end(req.method === 'HEAD' ? undefined : isPayHost(host) || isEmbedHost(host) ? page.replace(/\s*<script defer src="https:\/\/analytics\.gullylabs\.xyz[^>]*><\/script>/, '') : page)
     })

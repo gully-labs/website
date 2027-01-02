@@ -20,11 +20,12 @@
 //   GET  /api/cc/build                 Bearer BUILD_CC_TOKEN (admin > Integrations). Counts only.
 //
 // Kept: what the form asks, and nothing else. No IP address, no browser, no referrer. A request is deleted KEEP_DAYS after the last
-// thing that happened on it. Log lines carry no personal data.
+// thing that happened on it. For the email limits a keyed hash of the address is kept for seven days. Log lines carry no personal data.
+// With the switch off the deletion after KEEP_DAYS and POST /api/build/forget go on for as long as the file exists.
 import crypto from 'node:crypto'
 import { adminSessionOf } from './admin-auth.mjs'
 import { integrationsDir } from './ai-settings.mjs'
-import { all, getSetting, linkKey, newId, one, putSetting, run, tx } from './build-store.mjs'
+import { all, buildKept, getSetting, linkKey, newId, one, putSetting, run, tx } from './build-store.mjs'
 import { DAYS, DEFAULTS, addDays, clock, freeSlots, hoursSet, readSettings } from './build-slots.mjs'
 import { icsOf, mailReady, sendMail, whenPT, words } from './build-mail.mjs'
 import { BUILD_PATH, buildOn } from './build-switch.mjs'
@@ -50,7 +51,7 @@ export const STAGES = { new: 'New', talked: 'Talked', quoted: 'Quote sent', won:
 
 let clockNow = Date.now
 let minFormMs = 4000
-export const setBuildForTest = (o = {}) => { clockNow = o.now ?? Date.now; minFormMs = o.minFormMs ?? 4000; for (const l of Object.values(limits)) l.hits.clear() }
+export const setBuildForTest = (o = {}) => { clockNow = o.now ?? Date.now; minFormMs = o.minFormMs ?? 4000; stopBuild(); for (const l of Object.values(limits)) l.hits.clear() }
 
 const limits = { ask: new RateLimit(3, HOUR), askAll: new RateLimit(60, HOUR), use: new RateLimit(60, 10 * MIN), address: new RateLimit(3, DAY), cc: new RateLimit(60, MIN) }
 const settings = () => ({ ...DEFAULTS, ...(getSetting('desk') ?? {}) })
@@ -102,29 +103,55 @@ const callOf = (leadId) => one("select * from calls where lead_id = ? and state 
 const busy = (now, exceptLead = '') => all("select start_at start, end_at end from calls where state = 'booked' and end_at > ? and lead_id != ?", now - DAY, exceptLead)
 const timesFor = (lead, now) => freeSlots(settings(), busy(now, lead.id), now).filter((t) => t !== callOf(lead.id)?.start_at)
 const event = (id, kind, text, now) => { run('insert into events (lead_id, at, kind, text) values (?, ?, ?, ?)', id, now, kind, text); run('update leads set updated_at = ? where id = ?', now, id) }
-const queue = (lead, kind, call, now, wait = 0) => { if (lead.email && mailReady()) run('insert into mails (id, lead_id, call_id, kind, seq, created_at, next_at) values (?, ?, ?, ?, ?, ?, ?)', newId(), lead.id, call?.id ?? '', kind, call?.seq ?? 0, now, now + wait) }
+
+/* ---- how many emails may go out. Anyone can type a stranger's address, so every kind counts, in the database: a restart, a second
+   container or a full limiter forgets nothing. [what a visitor's own clicks may use, with what we start: reminders, a cancel by us] */
+export const MAIL_MAX = { requestDay: [4, 6], request: [10, 12], addressDay: [4, 6], addressWeek: [10, 12], allDay: [150, 200] }
+const mailsToday = (now) => Number(one('select count(*) n from mail_log where at > ?', now - DAY).n)
+function mayMail(lead, ours, now) {
+  const i = ours ? 1 : 0, n = (sql, ...a) => Number(one(sql, ...a).n), who = mac('mail:' + lead.email.toLowerCase())
+  if (n('select count(*) n from mails where lead_id = ? and created_at > ?', lead.id, now - DAY) >= MAIL_MAX.requestDay[i]
+    || n('select count(*) n from mails where lead_id = ?', lead.id) >= MAIL_MAX.request[i]
+    || n('select count(*) n from mail_log where who = ? and at > ?', who, now - DAY) >= MAIL_MAX.addressDay[i]
+    || n('select count(*) n from mail_log where who = ? and at > ?', who, now - 7 * DAY) >= MAIL_MAX.addressWeek[i]
+    || mailsToday(now) >= MAIL_MAX.allDay[i]) return false
+  run('insert into mail_log (who, at) values (?, ?)', who, now)
+  return true
+}
+const notMailed = (id, kind, why, now) => run("insert into events (lead_id, at, kind, text) values (?, ?, 'mail', ?)", id, now, `The ${kind} email did not go out${why}`)
+/** Always inside the write transaction of what it reports, so two at once cannot both take the last place. */
+function queue(lead, kind, call, now, { wait = 0, ours = false } = {}) {
+  if (!lead.email || !mailReady()) return
+  if (!mayMail(lead, ours, now)) return void notMailed(lead.id, kind, ': the limit for emails is reached', now)
+  run('insert into mails (id, lead_id, call_id, kind, seq, created_at, next_at) values (?, ?, ?, ?, ?, ?, ?)', newId(), lead.id, call?.id ?? '', kind, call?.seq ?? 0, now, now + wait)
+}
 
 /** What the private link shows: no name, no contact detail, so a link that leaks tells nobody who sent it. */
 function mine(lead, now) {
   const s = settings(), c = callOf(lead.id)
   const call = c && c.end_at > now ? { start: c.start_at, end: c.end_at, link: s.link || null } : null
-  return { what: JSON.parse(lead.what).map((k) => WHAT[k]), sentAt: lead.created_at, call, minutes: s.minutes, times: hoursSet(s), email: !!lead.email && mailReady(), canEmail: mailReady() }
+  // the page says "on its way by email" only when it is
+  const mailed = !!call && !!one("select 1 from mails where call_id = ? and seq = ? and kind in ('booked','moved') and status not in ('failed','skipped')", c.id, c.seq)
+  return { mailed, what: JSON.parse(lead.what).map((k) => WHAT[k]), sentAt: lead.created_at, call, minutes: s.minutes, times: hoursSet(s), email: !!lead.email && mailReady(), canEmail: mailReady() }
 }
 
+const CHANGES_A_DAY = 8
 function book(lead, start, email, now) {
   return tx(() => {
     const s = settings()
     if (!freeSlots(s, busy(now, lead.id), now).includes(start)) return { taken: true }
-    if (email && !lead.email) { run('update leads set email = ? where id = ?', email, lead.id); lead.email = email }
     const end = start + s.minutes * MIN
     const old = callOf(lead.id)
     const live = old && old.start_at > now ? old : null
     if (old && !live) run("update calls set state = 'cancelled' where id = ? and end_at <= ?", old.id, now)
     if (old && !live && old.end_at > now) return { taken: true } // the call is running: not the moment to move it
     if (live?.start_at === start) return { call: live, same: true }
+    // every change tells the owner's chat too
+    if (Number(one("select count(*) n from events where lead_id = ? and kind = 'call' and at > ?", lead.id, now - DAY).n) >= CHANGES_A_DAY) return { often: true }
     const call = live ? { ...live, start_at: start, end_at: end, seq: live.seq + 1 } : { id: newId(), start_at: start, end_at: end, seq: 0 }
     if (live) run('update calls set start_at = ?, end_at = ?, seq = ?, set_at = ?, reminded = 0 where id = ?', start, end, call.seq, now, call.id)
     else run('insert into calls (id, lead_id, start_at, end_at, set_at) values (?, ?, ?, ?, ?)', call.id, lead.id, start, end, now)
+    if (email && !lead.email) { run('update leads set email = ? where id = ?', email, lead.id); lead.email = email }
     event(lead.id, 'call', `${live ? 'Call moved to' : 'Call booked:'} ${whenPT(start)}`, now)
     queue(lead, live ? 'moved' : 'booked', call, now)
     return { call, moved: !!live }
@@ -136,7 +163,7 @@ function cancel(lead, by, now) {
     if (!c || c.end_at <= now) return null
     run("update calls set state = 'cancelled', seq = seq + 1, set_at = ? where id = ?", now, c.id)
     event(lead.id, 'call', `Call on ${whenPT(c.start_at)} cancelled by ${by}`, now)
-    queue(lead, 'cancelled', { ...c, seq: c.seq + 1 }, now)
+    queue(lead, 'cancelled', { ...c, seq: c.seq + 1 }, now, { ours: by !== 'the sender' })
     return c
   })
 }
@@ -164,11 +191,11 @@ export async function sendDue() {
       const stale = m.kind === 'saved' ? !!callOf(lead.id) : !call || call.seq !== m.seq || (m.kind !== 'cancelled' && call.start_at <= now)
       if (stale || !lead.email || !mailReady()) { run("update mails set status = 'skipped' where id = ?", m.id); continue }
       const link = settings().link, manage = manageLink(lead.id)
-      const ics = m.kind === 'saved' || m.kind === 'reminder' ? null : icsOf({ call, link, manage, to: lead.email, now, cancelled: m.kind === 'cancelled' })
+      const ics = m.kind === 'saved' || m.kind === 'reminder' ? null : icsOf({ call, link, to: lead.email, now, cancelled: m.kind === 'cancelled' })
       const got = await sendMail({ to: lead.email, ...words(m.kind, { call, link, manage, minutes: call ? Math.round((call.end_at - call.start_at) / MIN) : 0 }), ics, key: `build-${m.id}` })
       if (got === 'sent') { n++; run("update mails set status = 'sent' where id = ?", m.id) }
       else if (got === 'retry' && m.tries + 1 < WAITS.length) run("update mails set status = 'queued', tries = tries + 1, next_at = ? where id = ?", now + WAITS[m.tries] * MIN, m.id)
-      else { run("update mails set status = 'failed' where id = ?", m.id); if (one('select 1 from leads where id = ?', lead.id)) run('insert into events (lead_id, at, kind, text) values (?, ?, ?, ?)', lead.id, now, 'mail', `The ${m.kind} email did not go out`) }
+      else { run("update mails set status = 'failed' where id = ?", m.id); if (one('select 1 from leads where id = ?', lead.id)) notMailed(lead.id, m.kind, '', now) }
     }
   } catch (e) {
     console.error('build mail:', String(e?.code ?? 'failed'))
@@ -186,7 +213,7 @@ export function queueReminders(now = clockNow()) {
     if (!early && c.start_at - now > HOUR) continue
     tx(() => {
       if (!run('update calls set reminded = 1 where id = ? and reminded = 0', c.id).changes) return
-      queue(one('select * from leads where id = ?', c.lead_id), 'reminder', c, now)
+      queue(one('select * from leads where id = ?', c.lead_id), 'reminder', c, now, { ours: true })
       n++
     })
   }
@@ -195,9 +222,10 @@ export function queueReminders(now = clockNow()) {
 /** A request goes KEEP_DAYS after its last change. */
 export const purge = (now = clockNow()) => run("delete from leads where updated_at < ? and id not in (select lead_id from calls where state = 'booked' and end_at > ?)", now - KEEP_DAYS * DAY, now).changes
 let timer = null
+export const stopBuild = () => { clearInterval(timer); timer = null }
 export function startBuild() {
-  if (timer || !buildOn()) return
-  const pass = () => { try { purge(); queueReminders() } catch (e) { console.error('build loop:', String(e?.code ?? 'failed')) } void sendDue() }
+  if (timer) return
+  const pass = () => { try { if (buildKept()) { purge(); run('delete from mail_log where at < ?', clockNow() - 7 * DAY) } if (buildOn()) queueReminders() } catch (e) { console.error('build loop:', String(e?.code ?? 'failed')) } void sendDue() }
   pass()
   timer = setInterval(pass, MIN)
   timer.unref?.()
@@ -209,8 +237,10 @@ const gone = (res) => json(res, 404, { code: 'gone', error: 'This link does not 
 
 export async function handleBuild(req, res, url) {
   const p = url.pathname
-  if (!p.startsWith('/api/build/') || !buildOn()) return false
+  if (!p.startsWith('/api/build/')) return false
   const act = p.slice('/api/build/'.length)
+  // switched off: nothing but the deletion people were promised, while there is something to delete
+  if (!buildOn() && !(act === 'forget' && buildKept())) return false
   const who = rateKey(clientIp(req)), now = clockNow()
   if (act === 'start') {
     if (req.method !== 'GET') return json(res, 405, { error: 'GET only' }, { Allow: 'GET' }), true
@@ -235,6 +265,7 @@ export async function handleBuild(req, res, url) {
       if (email && !limits.address.take(email.toLowerCase())) return json(res, 429, { error: 'This address has had several requests today. Try again tomorrow.' }), true
       const r = Number.isSafeInteger(b.start) ? book(lead, b.start, email, now) : { taken: true }
       if (r.taken) return json(res, 409, { code: 'taken', error: 'That time has just gone. Pick another one.', times: timesFor(lead, now).slice(0, 400) }), true
+      if (r.often) return json(res, 429, { error: `You have changed this call many times today. ${TRY_MAIL}` }), true
       if (!r.same) { tell(`${r.moved ? 'Project call moved to' : 'Project call booked:'} ${whenPT(r.call.start_at)}`); void sendDue() }
       return json(res, 200, mine(leadOf(b.r), now)), true
     }
@@ -246,7 +277,7 @@ export async function handleBuild(req, res, url) {
     if (act === 'ics') {
       const c = callOf(lead.id)
       if (!c) return json(res, 404, { error: 'There is no booked call.' }), true
-      return ics(res, icsOf({ call: c, link: settings().link, manage: manageLink(lead.id), now }).text), true
+      return ics(res, icsOf({ call: c, link: settings().link, now }).text), true
     }
     const c = callOf(lead.id)
     run('delete from leads where id = ?', lead.id)
@@ -260,8 +291,8 @@ export async function handleBuild(req, res, url) {
 }
 
 async function request(res, b, who, now) {
-  // a field people never see: a bot that fills it gets a normal answer and is saved nowhere
-  if (line(b.website, 10)) return json(res, 200, { r: null })
+  // a field people never see. A bot fills it, but so may a password manager: the request is kept and marked, and the owner looks
+  const flagged = line(b.x9, 10) ? 1 : 0
   const f = readForm(b.form)
   if (!f || f.age > DAY) return json(res, 400, { code: 'form_old', error: 'This form was open for a long time. Press send once more.', form: formToken() })
   if (f.age < minFormMs) return json(res, 400, { code: 'too_fast', error: 'That was very quick. Wait a few seconds and press send again.' })
@@ -274,13 +305,13 @@ async function request(res, b, who, now) {
   if (!limits.askAll.take('all')) return json(res, 503, { error: `We are getting too many requests right now. ${TRY_MAIL}` })
   const id = newId()
   tx(() => {
-    run('insert into leads (id, form_id, created_at, updated_at, what, chains, state, budget, timing, details, name, contact_kind, contact, email) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      id, f.id, now, now, JSON.stringify(lead.what), JSON.stringify(lead.chains), lead.state, lead.budget, lead.timing, lead.details, lead.name, lead.kind, lead.contact, lead.email)
+    run('insert into leads (id, form_id, created_at, updated_at, what, chains, state, budget, timing, details, name, contact_kind, contact, email, flagged) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      id, f.id, now, now, JSON.stringify(lead.what), JSON.stringify(lead.chains), lead.state, lead.budget, lead.timing, lead.details, lead.name, lead.kind, lead.contact, lead.email, flagged)
     event(id, 'created', 'Request sent from the website', now)
     // most people pick a time at once and then get the booking email; this one is for those who leave without
-    queue({ id, email: lead.email }, 'saved', null, now, 10 * MIN)
+    if (!flagged) queue({ id, email: lead.email }, 'saved', null, now, { wait: 10 * MIN })
   })
-  tell('New project request', [['To build', lead.what.map((k) => WHAT[k]).join(', ')], ['Budget', BUDGET[lead.budget]], ['When', TIMING[lead.timing]]])
+  tell(flagged ? 'New project request, may be spam' : 'New project request', [['To build', lead.what.map((k) => WHAT[k]).join(', ')], ['Budget', BUDGET[lead.budget]], ['When', TIMING[lead.timing]]])
   return json(res, 200, { r: privateToken(id) })
 }
 function ics(res, text) {
@@ -309,6 +340,7 @@ export function buildNeeds(now = clockNow()) {
     if (c.requests.new) rows.push({ id: 'build-new', title: s1(c.requests.new, 'new project request', 'new project requests'), detail: 'Not answered yet.', href, action: 'Open requests' })
     if (!hoursSet(s)) rows.push({ id: 'build-hours', title: 'Set your times for project calls', detail: 'Until then nobody can book a call.', href, action: 'Set times' })
     else if (!s.link) rows.push({ id: 'build-link', title: 'Add your meeting link', detail: 'People who book a call do not see where to join yet.', href, action: 'Add the link' })
+    if (mailsToday(now) >= MAIL_MAX.allDay[0]) rows.push({ id: 'build-mail-limit', title: 'Email limit for project requests reached', detail: 'New bookings get no email for now. Look for spam on the board.', href, action: 'Open requests' })
     if (!mailReady()) rows.push({ id: 'build-mail', title: 'Email is not set up', detail: 'Bookings and reminders are not emailed.', href: '#integrations', action: 'Open integrations' })
     return rows
   } catch {
@@ -335,7 +367,7 @@ function board(now) {
   const leads = all('select * from leads order by created_at desc').map((l) => {
     const c = (calls.get(l.id) ?? []).find((x) => x.state === 'booked')
     return {
-      id: l.id, stage: l.stage, createdAt: l.created_at, updatedAt: l.updated_at, deleteOn: dayLA(l.updated_at + KEEP_DAYS * DAY),
+      id: l.id, stage: l.stage, flagged: !!l.flagged, createdAt: l.created_at, updatedAt: l.updated_at, deleteOn: dayLA(l.updated_at + KEEP_DAYS * DAY),
       what: JSON.parse(l.what).map((k) => WHAT[k] ?? k), chains: JSON.parse(l.chains).map((k) => CHAINS[k] ?? k), state: STATE[l.state], budget: BUDGET[l.budget], timing: TIMING[l.timing],
       details: l.details, name: l.name, contactKind: l.contact_kind, contact: l.contact, email: l.email, nextStep: l.next_step, nextAt: l.next_at,
       call: c ? { id: c.id, start: c.start_at, end: c.end_at, past: c.end_at <= now } : null,
@@ -365,7 +397,7 @@ export async function handleBuildAdmin(req, res, url) {
     if (p === '/api/admin/build/calls.ics') {
       const c = one("select * from calls where id = ? and state = 'booked'", String(url.searchParams.get('id') ?? ''))
       if (!c) return json(res, 404, { error: 'No such call.' }), true
-      return ics(res, icsOf({ call: c, link: settings().link, manage: '', now }).text), true
+      return ics(res, icsOf({ call: c, link: settings().link, now }).text), true
     }
     return json(res, 404, { error: 'not found' }), true
   }

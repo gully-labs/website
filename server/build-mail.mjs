@@ -46,10 +46,11 @@ function fold(line) {
   }
   return [...out, cur].join('\r\n ')
 }
-/** `to`: the visitor's email, left out of the file the owner downloads. method: REQUEST (new or moved) or CANCEL. */
-export function icsOf({ call, link, manage, to, now, cancelled = false }) {
+/** `to`: the visitor's email, left out of the file the owner downloads. method: REQUEST (new or moved) or CANCEL.
+    Never the private link: a calendar is shared with colleagues and assistants, and that link can delete the request. */
+export function icsOf({ call, link, to, now, cancelled = false }) {
   const method = cancelled ? 'CANCEL' : to ? 'REQUEST' : 'PUBLISH'
-  const notes = [link && !cancelled ? `Join: ${link}` : '', manage ? `Move or cancel: ${manage}` : ''].filter(Boolean).join('\n')
+  const notes = [link && !cancelled ? `Join: ${link}` : '', cancelled ? '' : 'To move or cancel, open your private link or write to ' + TEAM].filter(Boolean).join('\n')
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gully Labs//Build with us//EN', 'CALSCALE:GREGORIAN', `METHOD:${method}`, 'BEGIN:VEVENT',
     `UID:${call.id}@gullylabs.xyz`, `SEQUENCE:${call.seq}`, `DTSTAMP:${stamp(now)}`, `DTSTART:${stamp(call.start_at)}`, `DTEND:${stamp(call.end_at)}`,
