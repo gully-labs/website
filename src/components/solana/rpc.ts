@@ -50,4 +50,7 @@ export function failedWords(err: unknown): string {
   return 'In a test run this swap failed just now: the price may have moved. Get a new quote and try again.'
 }
 
+/** After a wallet signed: an answer that got lost says nothing about the payment, so it counts as sent and is looked for on chain.
+    Only a clear no from Solana or this site means it was not sent. */
+export const maybeSent = (e: unknown) => /could not be reached|RPC answered|already been processed/i.test(String((e as Error)?.message ?? e))
 export const sendRaw = (b64: string) => solRpc<string>('sendTransaction', [b64, { encoding: 'base64' }])

@@ -4,9 +4,10 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import { test } from 'node:test'
-import { MAX_ROUTER_FEE_BPS, readSolanaOrder, SOLANA_DEXES } from '../src/components/swap/solanaOrder.ts'
-import { failedWords } from '../src/components/solana/rpc.ts'
-import { rhQuery } from '../src/components/swap/routerhouse.ts'
+import { MAX_ROUTER_FEE_BPS, readSolanaOrder, refusedWords, SOLANA_DEXES } from '../src/components/swap/solanaOrder.ts'
+import { failedWords, maybeSent } from '../src/components/solana/rpc.ts'
+import { fmtLeast, mintFacts, SAME, sameScale, shownPerToken, toRawAmount, toShown } from '../src/components/swap/shownAmount.ts'
+import { rhMessage, rhQuery } from '../src/components/swap/routerhouse.ts'
 
 const at = (p) => new URL(p, import.meta.url)
 const sha = (p) => createHash('sha256').update(fs.readFileSync(at(p))).digest('hex')
@@ -48,14 +49,67 @@ test('the words of the answer are held to the screen', async () => {
   await no({ transaction: null }, /could not build/)
   await no({ minOutAmount: undefined }, /no minimum/)
   await no({ minOutAmount: '0' }, /no minimum/)
-  await no({}, /less than shown/, { ...q, shownMin: String((BigInt(q.shownMin) * 1006n) / 1000n) })
   await no({ gullyFee: { ...order.ask.routerFee, feeBps: undefined } }, /0\.15 %/)
   await no({ gullyFee: { ...order.ask.routerFee, feeBps: MAX_ROUTER_FEE_BPS + 1 } }, /0\.15 %/)
   await no({}, /Nothing was sent/, { ...q, amount: String(BigInt(q.amount) - 1n) })
   await no({}, /Nothing was sent/, { ...q, taker: '11111111111111111111111111111112' })
-  // a price that moved a little goes on, with its own minimum for the screen
-  const r = await readSolanaOrder(answer(order), { ...q, shownMin: String((BigInt(q.shownMin) * 1003n) / 1000n) })
+  // RouterHouse answers a price it will not trade with an amount and a transaction: its own no counts
+  await no({ fairPrice: { verdict: 'refuse', text: 'This token trades 9 % over its fair price.' } }, /will not trade this.*9 % over/)
+  await no({ tradable: false }, /will not trade this/)
+  for (const verdict of ['ok', 'warn', undefined]) assert.equal(refusedWords({ fairPrice: { verdict } }), null)
+  // one unit under the minimum on the screen is said, so the card can ask again; the same or more is not
+  const at = (d) => readSolanaOrder(answer(order), { ...q, shownMin: String(BigInt(q.shownMin) + d) })
+  assert.deepEqual(await Promise.all([1n, 0n, -1n].map(async (d) => (await at(d)).lower)), [true, false, false])
+  const r = await at(1n)
   assert.equal(r.minOut, BigInt(order.ask.minOutAmount))
+  assert.ok(r.networkLamports >= 5000n && r.networkLamports <= 5_005_000n, String(r.networkLamports))
+  assert.equal(typeof r.opensAccount, 'boolean')
+})
+
+const mint = (state, over = {}) => ({ owner: 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb', data: { parsed: { type: 'mint', info: { decimals: 8, extensions: state ? [{ extension: 'scaledUiAmountConfig', state }] : [] } } }, ...over })
+
+test('a stock wallets show as x10: one typed is a tenth of a token, all is all', () => {
+  const due = { multiplier: '1.0', newMultiplier: '10.0', newMultiplierEffectiveTimestamp: 1763337300 }
+  const ten = mintFacts(mint(due), 1798848000).scale // NFLXx as it was on 2027-01-01
+  const bal = 100_000_000n // one token on chain
+  assert.equal(shownPerToken(ten), 10)
+  assert.equal(toShown(bal, ten), 1_000_000_000n) // the wallet shows 10
+  assert.equal(toRawAmount(100_000_000n, ten, bal), 10_000_000n) // "sell 1" of 10 sells a tenth, not all
+  assert.equal(toRawAmount(1_000_000_000n, ten, bal), bal) // Max
+  assert.equal(shownPerToken(mintFacts(mint(due), 1763337299).scale), null) // before the split
+  assert.ok(!sameScale(mintFacts(mint(due), 1763337299).scale, ten))
+})
+
+test('a multiplier under one, one with many digits, and balances that do not divide: never more than typed or held', () => {
+  const half = mintFacts(mint({ multiplier: '0.5111362527152737', newMultiplier: '0.5111362527152737', newMultiplierEffectiveTimestamp: 0 }), 1).scale
+  for (const held of [1n, 3n, 99_999_999n, 123_456_789_012n]) {
+    assert.equal(toRawAmount(toShown(held, half), half, held), held)
+    for (const typed of [1n, 7n, 50_000_001n]) {
+      const raw = toRawAmount(typed, half, held)
+      assert.ok(raw === held || toShown(raw, half) <= typed)
+    }
+  }
+  assert.equal(shownPerToken(mintFacts(mint({ multiplier: '1.001117043409694' })).scale), null) // NVDAx: under 1 %, no note
+})
+
+test('a token whose shown amount cannot be told is not traded; ordinary ones are one to one', () => {
+  assert.deepEqual(mintFacts(mint(null)), { dec: 8, scale: SAME })
+  assert.deepEqual(mintFacts(mint(null, { owner: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' })), { dec: 8, scale: SAME })
+  const ext = (extension) => ({ ...mint(null), data: { parsed: { type: 'mint', info: { decimals: 8, extensions: [{ extension }] } } } })
+  for (const bad of [null, undefined, {}, mint(null, { owner: '11111111111111111111111111111111' }), ext('interestBearingConfig'), ext('unparseableExtension'), ext('scaledUiAmountConfig'), mint({ multiplier: '0' }), mint({ multiplier: '-1' }), mint({ multiplier: 'NaN' }), mint({ multiplier: '1e3' }), { ...mint(null), data: { parsed: { type: 'account', info: { decimals: 8 } } } }]) assert.equal(mintFacts(bad), null, JSON.stringify(bad))
+})
+
+test('a minimum is cut, never rounded up', () => {
+  assert.equal(fmtLeast('1234.99999'), '1,234.9999')
+  assert.equal(fmtLeast('0.0229999'), '0.022999')
+  assert.equal(fmtLeast('0.00000009'), '0.00000009')
+  assert.equal(fmtLeast('5'), '5')
+})
+
+test('a busy RouterHouse is said as busy; a lost answer after signing counts as sent', () => {
+  for (const c of ['SOLANA_UNAVAILABLE', 'SOLANA_READ_BUDGET', 'SOLANA_TOO_FAST']) assert.match(rhMessage(503, { error: { code: c } }).message, /busy.*try again in a few seconds/i, c)
+  for (const m of ['Solana could not be reached through this site just now.', 'Solana RPC answered 502.', 'This transaction has already been processed']) assert.ok(maybeSent(new Error(m)), m)
+  for (const m of ['Transaction simulation failed: custom program error', 'Too many requests from this address. Wait a minute.', 'Blockhash not found']) assert.ok(!maybeSent(new Error(m)), m)
 })
 
 test('only venues the reader knows are asked for; the card reads the order and runs it before the wallet', () => {

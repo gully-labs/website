@@ -17,6 +17,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
 import { makeChecker, makeClient } from './test-helpers.mjs'
+import { mintFacts } from '../src/components/swap/shownAmount.ts'
 
 const PORT = Number(process.env.TEST_PORT) || 8797
 const BASE = `http://localhost:${PORT}`
@@ -148,8 +149,6 @@ function solanaAnswer(q) {
       return { context: { slot: 1 }, value: { blockhash: rand32(), lastValidBlockHeight: 100 } }
     case 'getBalance':
       return { context: { slot: 1 }, value: 5 }
-    case 'getTokenSupply':
-      return { context: { slot: 1 }, value: { amount: '1', decimals: 8 } }
     case 'simulateTransaction':
       simAsked = p[1]
       return { context: { slot: 1 }, value: { err: null, logs: ['x'] } }
@@ -369,10 +368,10 @@ try {
   check('the RPC proxy answers an allowed read', rp.status === 200 && typeof rp.data?.result?.value?.blockhash === 'string')
   rp = await post('/api/solana/rpc', { jsonrpc: '2.0', id: 1, method: 'getProgramAccounts', params: [TOKEN] })
   check('the RPC proxy refuses other methods (400)', rp.status === 400)
-  // the stock swap card asks these two: without the first it has no decimals and never shows a quote (broken from #224 until 2027-01-01)
-  rp = await post('/api/solana/rpc', { jsonrpc: '2.0', id: 1, method: 'getTokenSupply', params: [s0.token] })
-  check('the RPC proxy gives a stock token\'s decimals', rp.status === 200 && rp.data?.result?.value?.decimals === 8)
-  rp = await post('/api/solana/rpc', { jsonrpc: '2.0', id: 1, method: 'getTokenSupply', params: ['x'] })
+  // the stock swap card reads the coin itself: without it the card has no decimals and no multiplier, and never shows a quote
+  rp = await post('/api/solana/rpc', { jsonrpc: '2.0', id: 1, method: 'getAccountInfo', params: [s0.token, { encoding: 'jsonParsed' }] })
+  check('the RPC proxy gives a stock token with its decimals and multiplier', rp.status === 200 && mintFacts(rp.data?.result?.value)?.dec === 8, JSON.stringify(rp.data).slice(0, 300))
+  rp = await post('/api/solana/rpc', { jsonrpc: '2.0', id: 1, method: 'getAccountInfo', params: ['x'] })
   check('the RPC proxy refuses a bad address (400)', rp.status === 400)
   rp = await post('/api/solana/rpc', { jsonrpc: '2.0', id: 1, method: 'simulateTransaction', params: ['AQID', { accounts: { addresses: [TOKEN] }, sigVerify: true }] })
   check('the RPC proxy runs a test with its own options and answers only whether it passed', rp.status === 200 && JSON.stringify(rp.data?.result) === '{"value":{"err":null}}' && JSON.stringify(simAsked) === '{"encoding":"base64","sigVerify":false,"replaceRecentBlockhash":true,"commitment":"confirmed"}')

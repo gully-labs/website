@@ -2718,7 +2718,7 @@ await step('analytics events', async () => {
     await ctx.route(`${BASE}/api/security/review-requests`, (route) => json(route, { request: { id: 'rr_e2e' } }))
     // Swaps are quoted by RouterHouse (docs/swaps): raw amounts, USDC 6 decimals, the xStock 8.
     await ctx.route(/^https:\/\/api\.routerhouse\.xyz\/v1\/quote/, (route) => route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ inAmount: '10000000', outAmount: '2310000', minOutAmount: '2290000', priceImpactBps: 2, slippageBps: 50, routePlan: [{ venue: 'RAYDIUM' }] }) }))
-    await ctx.route(`${BASE}/api/solana/rpc`, (route) => (/getTokenSupply/.test(route.request().postData() ?? '') ? json(route, { jsonrpc: '2.0', id: 1, result: { value: { amount: '100000000000', decimals: 8 } } }) : route.fallback()))
+    await ctx.route(`${BASE}/api/solana/rpc`, (route) => (/getAccountInfo/.test(route.request().postData() ?? '') ? json(route, { jsonrpc: '2.0', id: 1, result: { value: { owner: 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb', data: { parsed: { type: 'mint', info: { decimals: 8, extensions: [] } } } } } }) : route.fallback()))
     const page = await ctx.newPage()
     const w = watch(page, 'product events')
     const pev = []

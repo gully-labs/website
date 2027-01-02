@@ -4,7 +4,7 @@
 //                                              swap status), so the page talks only to this site.
 //                                              Allowed: getLatestBlockhash, getSignatureStatuses,
 //                                              getBalance, getTokenAccountsByOwner, getAccountInfo,
-//                                              getTokenSupply, simulateTransaction, sendTransaction.
+//                                              simulateTransaction, sendTransaction.
 //                                              Rate limited per IP.
 //   GET  /api/solana/pay/find?quote=<id>       Solana Pay: signatures that touched the quote's reference
 //                                              key (newest first); the page then posts one to the usual
@@ -17,7 +17,7 @@ import { findQuote } from './billing.mjs'
 import { findByReference } from './solana-pay.mjs'
 import { isSolanaAddress, solanaRpc } from './solana.mjs'
 
-const READ_METHODS = new Set(['getLatestBlockhash', 'getSignatureStatuses', 'getBalance', 'getTokenAccountsByOwner', 'getAccountInfo', 'getTokenSupply'])
+const READ_METHODS = new Set(['getLatestBlockhash', 'getSignatureStatuses', 'getBalance', 'getTokenAccountsByOwner', 'getAccountInfo'])
 // The test run before the wallet opens counts as a send: it costs the node as much.
 const SEND_METHODS = new Set(['sendTransaction', 'simulateTransaction'])
 export const RPC_READS_PER_MIN = 120
@@ -53,8 +53,6 @@ function cleanParams(method, params) {
     case 'getAccountInfo':
       if (!isSolanaAddress(params[0])) return null
       return method === 'getBalance' ? [params[0], { commitment: commitment(params[1]) }] : [params[0], { commitment: commitment(params[1]), encoding: params[1]?.encoding === 'jsonParsed' ? 'jsonParsed' : 'base64' }]
-    case 'getTokenSupply':
-      return isSolanaAddress(params[0]) ? [params[0], { commitment: commitment(params[1]) }] : null
     case 'getTokenAccountsByOwner': {
       const f = params[1]
       if (!isSolanaAddress(params[0]) || !f || typeof f !== 'object') return null

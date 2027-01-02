@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUpRight, CheckCircle2, ChevronDown, Loader2, Settings2,
 import { useEffect, useId, useRef, useState } from 'react'
 import type { TrackerRow } from '../../lib/tracker'
 import { SOLSCAN } from '../solana/constants'
-import { lamportsOf, signatureStatus, sendRaw, solRpc, testRun, tokenBalance } from '../solana/rpc'
+import { lamportsOf, maybeSent, signatureStatus, sendRaw, solRpc, testRun, tokenBalance } from '../solana/rpc'
 import { WalletChooser } from '../solana/SolanaWallet'
 import { useSolanaWallet } from '../solana/useSolanaWallet'
 import { b58encode, fromBase64, toBase64 } from '../solana/tx'
@@ -10,7 +10,8 @@ import { signAndSend } from '../solana/walletStandard'
 import { servable } from '../tracker/servable'
 import { TokenLogo } from '../logos/TokenLogo'
 import { feeText, impactPct, routeText, rhOrder, rhQuote, SOL_MINT, USDC_SOLANA, type FairPrice, type RhParams } from './routerhouse'
-import { readSolanaOrder, SOLANA_DEXES } from './solanaOrder'
+import { readSolanaOrder, refusedWords, SOLANA_DEXES, type SolanaOrderRead } from './solanaOrder'
+import { fmtLeast, mintFacts, SAME, sameScale, shownPerToken, toRawAmount, toShown, type MintAccount, type Scale } from './shownAmount'
 import { track } from '../../lib/track'
 import { AUTO_SLIPPAGE_BPS, impactLevel, parseSlippage, PCTS, pctAmount, SLIPPAGE_PRESETS, slippageWarning, SOL_RESERVE, swapCta, toInput, toRaw, type ImpactLevel } from './swapMath'
 
@@ -18,7 +19,7 @@ import { AUTO_SLIPPAGE_BPS, impactLevel, parseSlippage, PCTS, pctAmount, SLIPPAG
    sell it back, in the same Uniswap-style layout as the Gully swap kits: Buy / Sell tabs, You pay / You receive
    panels with a flip button, 25 / 50 / 75 % / Max of the wallet's balance (Max keeps 0.01 SOL for fees), the rate
    line, price impact (amber from 1 %, red from 5 %, blocked from 15 % unless expert mode), minimum received, route,
-   fee, a settings popover (slippage Auto / 0.1 / 0.5 / 1 % / custom up to 5 %, expert mode) and a review step.
+   fee, network fee and account deposit, a settings popover (slippage Auto / 0.1 / 0.5 / 1 % / custom up to 5 %, expert mode) and a review step.
    The quote (GET /v1/quote) and the unsigned transaction (GET /v1/order with the wallet as taker) come straight from
    api.routerhouse.xyz (routerhouse.ts), which refuses a stock order outside the fair-price band; the visitor's own
    wallet signs and sends it. Its own lazy chunk, loaded after the region check and the "I understand" tick. */
@@ -33,6 +34,8 @@ type Quote = {
   minOut: string
   minOutRaw: string
   decimals: { input: number; output: number }
+  /** the coin bought: raw -> what the wallet shows */
+  outScale: Scale
   priceImpactPct: number
   route: string
   routerFee: string | null
@@ -42,6 +45,10 @@ type Quote = {
 type QState = { k: 'idle' } | { k: 'loading' } | { k: 'ok'; q: Quote } | { k: 'error'; message: string }
 type Tx = { k: 'idle' } | { k: 'busy'; message: string } | { k: 'sent'; sig: string; status: string } | { k: 'done'; sig: string } | { k: 'error'; message: string; sig?: string }
 type Coin = 'SOL' | 'USDC'
+/** An order that pays less than the screen said: shown and agreed to before the wallet opens. */
+type Held = { q: Quote; taker: string; at: number; order: SolanaOrderRead }
+/** How long a built order is handed to the wallet; older ones are built again. */
+const HELD_MS = 30_000
 
 const USDC_MINT = USDC_SOLANA
 const COIN_DEC: Record<Coin, number> = { SOL: 9, USDC: 6 }
@@ -51,6 +58,10 @@ const fmtAmt = (s: string | number) => {
   const n = Number(s)
   return Number.isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: n < 1 ? 6 : 4 }) : String(s)
 }
+/** The least an order pays, as the wallet will show it. */
+const leastText = (raw: bigint, q: Quote) => `${fmtLeast(toInput(toShown(raw, q.outScale), q.decimals.output) || '0')} ${q.outSymbol}`
+/** Rent of a token account: 0.00204 SOL for USDC, 0.00214 SOL for a stock (Token-2022). */
+const ACCOUNT_DEPOSIT = 'about 0.0021 SOL'
 const toneText: Record<ImpactLevel, string> = { unknown: '', low: '', warn: 'text-[#f5b942]', high: 'text-error', blocked: 'text-error' }
 
 function readSettings(): { auto: boolean; bps: number; expert: boolean } {
@@ -63,34 +74,42 @@ function readSettings(): { auto: boolean; bps: number; expert: boolean } {
   return { auto: true, bps: AUTO_SLIPPAGE_BPS, expert: false }
 }
 
-/** The wallet's balance of SOL, USDC and the stock token (raw units), and the stock's decimals. */
+/** The stock's decimals and scale, read from Solana. Thrown when they cannot be told: then nothing is traded. */
+async function readMint(mint: string) {
+  const f = mintFacts((await solRpc<{ value: MintAccount | null }>('getAccountInfo', [mint, { encoding: 'jsonParsed' }])).value)
+  if (!f) throw new Error('Nothing was sent to your wallet. This token could not be read from Solana.')
+  return f
+}
+
+/** The wallet's balance of SOL, USDC and the stock token (raw units), whether it has an account for each, and the stock's decimals and scale. */
 function useBalances(owner: string | null, mint: string) {
-  const [b, setB] = useState<{ SOL: bigint | null; USDC: bigint | null; stock: bigint | null }>({ SOL: null, USDC: null, stock: null })
-  const [dec, setDec] = useState<number | null>(null)
+  const [b, setB] = useState<{ SOL: bigint | null; USDC: bigint | null; stock: bigint | null; has: { USDC: boolean | null; stock: boolean | null } }>({ SOL: null, USDC: null, stock: null, has: { USDC: null, stock: null } })
+  const [info, setInfo] = useState<{ mint: string; f: { dec: number; scale: Scale } | null } | null>(null)
   const [n, setN] = useState(0)
   useEffect(() => {
     let live = true
-    void solRpc<{ value: { decimals: number } }>('getTokenSupply', [mint])
-      .then((r) => live && setDec(r.value.decimals))
-      .catch(() => undefined)
+    void readMint(mint)
+      .then((f) => live && setInfo({ mint, f }))
+      .catch(() => live && setInfo({ mint, f: null }))
     return () => {
       live = false
     }
-  }, [mint])
+  }, [mint, n])
   useEffect(() => {
     let live = true
     if (!owner) {
-      void Promise.resolve().then(() => live && setB({ SOL: null, USDC: null, stock: null }))
+      void Promise.resolve().then(() => live && setB({ SOL: null, USDC: null, stock: null, has: { USDC: null, stock: null } }))
       return () => {
         live = false
       }
     }
-    void Promise.all([lamportsOf(owner).catch(() => null), tokenBalance(owner, USDC_MINT).then((r) => r.raw).catch(() => null), tokenBalance(owner, mint).then((r) => r.raw).catch(() => null)]).then(([s, u, t]) => live && setB({ SOL: s, USDC: u, stock: t }))
+    void Promise.all([lamportsOf(owner).catch(() => null), tokenBalance(owner, USDC_MINT).catch(() => null), tokenBalance(owner, mint).catch(() => null)]).then(([s, u, t]) => live && setB({ SOL: s, USDC: u?.raw ?? null, stock: t?.raw ?? null, has: { USDC: u && u.account !== null, stock: t && t.account !== null } }))
     return () => {
       live = false
     }
   }, [owner, mint, n])
-  return { ...b, dec, refresh: () => setN((x) => x + 1) }
+  const mine = info?.mint === mint ? info : null
+  return { ...b, dec: mine?.f?.dec ?? null, scale: mine?.f?.scale ?? SAME, unread: !!mine && !mine.f, refresh: () => setN((x) => x + 1) }
 }
 
 function CoinToggle({ coin, onChange, disabled, label }: { coin: Coin; onChange: (c: Coin) => void; disabled?: boolean; label: string }) {
@@ -119,6 +138,8 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
   const [custom, setCustom] = useState('')
   const [inverted, setInverted] = useState(false)
   const [review, setReview] = useState(false)
+  const [held, setHeld] = useState<Held | null>(null)
+  const [again, setAgain] = useState(0)
   const w = useSolanaWallet()
   const owner = w.conn?.account.address ?? null
   const bal = useBalances(owner, row.token)
@@ -147,6 +168,19 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
     return () => window.removeEventListener('pointerdown', down)
   }, [showSet])
 
+  // Every amount of the stock on this card is the one a wallet shows; raw is what the swap counts.
+  const inDec = side === 'buy' ? COIN_DEC[coin] : bal.dec
+  const outDec = side === 'buy' ? bal.dec : COIN_DEC[coin]
+  const inScale = side === 'buy' ? SAME : bal.scale
+  const outScale = side === 'buy' ? bal.scale : SAME
+  const balIn = side === 'buy' ? bal[coin] : bal.stock
+  const balOut = side === 'buy' ? bal.stock : bal[coin]
+  const typed = inDec !== null ? toRaw(amount, inDec) : null
+  const rawIn = typed !== null ? toRawAmount(typed, inScale, balIn) || null : null
+  const rawKey = rawIn?.toString() ?? null
+  const scaleN = bal.scale.n.toString()
+  const scaleD = bal.scale.d.toString()
+
   // Debounced quote on every change; the answer of a superseded request is dropped.
   useEffect(() => {
     const amt = amount.trim()
@@ -155,17 +189,22 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
     const t = setTimeout(async () => {
       const inD = side === 'buy' ? COIN_DEC[coin] : bal.dec
       const outD = side === 'buy' ? bal.dec : COIN_DEC[coin]
-      const raw = inD !== null ? toRaw(amt, inD) : null
-      if (raw === null || outD === null) return setQs({ k: 'error', message: inD === null || outD === null ? 'Reading the token from Solana…' : `At most ${inD} decimals.` })
+      const stock: Scale = { n: BigInt(scaleN), d: BigInt(scaleD) }
+      const [inS, outS] = side === 'buy' ? [SAME, stock] : [stock, SAME]
+      if (inD === null || outD === null) return setQs({ k: 'error', message: bal.unread ? 'This token could not be read from Solana, so it cannot be swapped here right now.' : 'Reading the token from Solana…' })
+      if (rawKey === null) return setQs({ k: 'error', message: toRaw(amt, inD) === null ? `At most ${inD} decimals.` : 'This amount is too small.' })
       setQs({ k: 'loading' })
       const coinMint = coin === 'SOL' ? SOL_MINT : USDC_MINT
-      const params: RhParams = { chainId: 'solana', inputToken: side === 'buy' ? coinMint : row.token, outputToken: side === 'buy' ? row.token : coinMint, amount: raw.toString(), slippageBps: set.auto ? null : slip, dexes: SOLANA_DEXES }
+      const params: RhParams = { chainId: 'solana', inputToken: side === 'buy' ? coinMint : row.token, outputToken: side === 'buy' ? row.token : coinMint, amount: rawKey, slippageBps: set.auto ? null : slip, dexes: SOLANA_DEXES }
       try {
         const o = await rhQuote(params)
         if (me !== reqId.current) return
+        const closed = refusedWords(o)
+        if (closed) throw new Error(closed)
+        if (String(o.inAmount) !== rawKey) throw new Error('The quote is for another amount. Try again in a moment.')
         const fee = o.gullyFee?.status === 'charged' ? o.gullyFee : null
         // the fee is in the coin sold, the coin bought, SOL or a coin in between: only a coin known here is shown as an amount
-        const feeCoin = fee?.mint === SOL_MINT ? { s: 'SOL', d: 9 } : fee?.mint === USDC_MINT ? { s: 'USDC', d: 6 } : fee?.mint === row.token ? { s: sym, d: side === 'buy' ? outD : inD! } : null
+        const feeCoin = fee?.mint === SOL_MINT ? { s: 'SOL', d: 9, x: SAME } : fee?.mint === USDC_MINT ? { s: 'USDC', d: 6, x: SAME } : fee?.mint === row.token ? { s: sym, d: side === 'buy' ? outD : inD, x: stock } : null
         const minRaw = String(o.minOutAmount ?? o.otherAmountThreshold ?? '')
         if (!/^\d+$/.test(minRaw)) throw new Error('The quote has no minimum you are sure to get. Try again in a moment.')
         const quote: Quote = {
@@ -173,14 +212,15 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
           side,
           inSymbol: side === 'buy' ? coin : sym,
           outSymbol: side === 'buy' ? sym : coin,
-          inAmount: toInput(BigInt(o.inAmount), inD!) || '0',
-          outAmount: toInput(BigInt(o.outAmount), outD) || '0',
-          minOut: toInput(BigInt(minRaw), outD) || '0',
+          inAmount: toInput(toShown(BigInt(o.inAmount), inS), inD) || '0',
+          outAmount: toInput(toShown(BigInt(o.outAmount), outS), outD) || '0',
+          minOut: toInput(toShown(BigInt(minRaw), outS), outD) || '0',
           minOutRaw: minRaw,
-          decimals: { input: inD!, output: outD },
+          decimals: { input: inD, output: outD },
+          outScale: outS,
           priceImpactPct: impactPct(o) ?? 0,
           route: routeText(o),
-          routerFee: !fee ? null : feeCoin && /^\d+$/.test(fee.amount ?? '') ? `${toInput(BigInt(fee.amount!), feeCoin.d) || '0'} ${feeCoin.s}` : `${(fee.feeBps ?? 0) / 100}%`,
+          routerFee: !fee ? null : feeCoin && /^\d+$/.test(fee.amount ?? '') ? `${toInput(toShown(BigInt(fee.amount!), feeCoin.x), feeCoin.d) || '0'} ${feeCoin.s}` : `${(fee.feeBps ?? 0) / 100}%`,
           fair: o.fairPrice ?? null,
           slippageBps: Number(o.slippageBps ?? slip),
         }
@@ -195,17 +235,13 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
       }
     }, 500)
     return () => clearTimeout(t)
-  }, [row.ticker, row.chain, row.token, side, coin, amount, slip, set.auto, bal.dec, sym])
+  }, [row.ticker, row.chain, row.token, side, coin, amount, rawKey, slip, set.auto, bal.dec, bal.unread, scaleN, scaleD, sym, again])
 
   const amountOk = /^\d+(\.\d+)?$/.test(amount.trim()) && Number(amount) > 0
   const q = amountOk && qs.k === 'ok' ? qs.q : null
   const busy = tx.k === 'busy' || tx.k === 'sent'
-  const inDec = side === 'buy' ? COIN_DEC[coin] : bal.dec
-  const balIn = side === 'buy' ? bal[coin] : bal.stock
-  const balOut = side === 'buy' ? bal.stock : bal[coin]
-  const outDec = side === 'buy' ? bal.dec : COIN_DEC[coin]
+  const ask = held && held.q === q ? held : null
   const reserve = side === 'buy' && coin === 'SOL' ? SOL_RESERVE : 0n
-  const rawIn = inDec !== null ? toRaw(amount, inDec) : null
   const insufficient = rawIn !== null && balIn !== null && rawIn > balIn
   const impact = q ? q.priceImpactPct : null
   const lvl = impactLevel(impact)
@@ -215,16 +251,40 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
   const swap = async () => {
     if (!q || !w.conn) return
     setTx({ k: 'busy', message: 'Building the swap…' })
+    let asked = false
     try {
-      const o = await rhOrder({ ...q.params, taker: w.conn.account.address })
-      const issue = o.issues && Object.values(o.issues).find((x) => x?.text)?.text
-      if (issue && typeof o.transaction !== 'string') throw new Error(issue)
-      // what the transaction itself does, then a test run: only then the wallet
-      const order = await readSolanaOrder(o, { taker: w.conn.account.address, inputMint: q.params.inputToken, outputMint: q.params.outputToken, amount: q.params.amount, shownMin: q.minOutRaw, decimals: q.decimals })
+      // an order the person just agreed to is used as it is; one that waited too long is built again, held to the same minimum
+      let order = ask && ask.taker === w.conn.account.address && Date.now() - ask.at < HELD_MS ? ask.order : null
+      if (!order) {
+        const now = await readMint(row.token)
+        if (now.dec !== bal.dec || !sameScale(now.scale, bal.scale)) {
+          bal.refresh()
+          throw new Error(`Nothing was sent to your wallet. The amount wallets show for ${sym} just changed: look at the new amounts.`)
+        }
+        const o = await rhOrder({ ...q.params, taker: w.conn.account.address })
+        const issue = o.issues && Object.entries(o.issues).find(([, x]) => x?.text)
+        // RouterHouse counts a stock in raw amounts, so its own sentence about it would not match this card
+        if (issue && typeof o.transaction !== 'string') throw new Error(issue[0] === 'balance' && side === 'sell' ? `This wallet does not hold enough ${sym}.` : issue[1].text)
+        // what the transaction itself does
+        order = await readSolanaOrder(o, { taker: w.conn.account.address, inputMint: q.params.inputToken, outputMint: q.params.outputToken, amount: q.params.amount, shownMin: ask ? ask.order.minOut.toString() : q.minOutRaw, decimals: q.decimals })
+        if (order.lower) {
+          setHeld({ q, taker: w.conn.account.address, at: Date.now(), order })
+          return setTx({ k: 'idle' })
+        }
+      }
+      // a test run: only then the wallet
       setTx({ k: 'busy', message: 'Testing the swap…' })
       await testRun(order.transaction)
-      setTx({ k: 'busy', message: `Confirm in your wallet: at least ${fmtAmt(toInput(order.minOut, q.decimals.output))} ${q.outSymbol}` })
-      const out = await signAndSend(w.conn.wallet, w.conn.account, fromBase64(order.transaction), (signed) => sendRaw(toBase64(signed)))
+      const deposit = order.opensAccount ? `, deposit ${ACCOUNT_DEPOSIT}` : ''
+      setTx({ k: 'busy', message: `Confirm in your wallet: at least ${leastText(order.minOut, q)}. Network fee ${toInput(order.networkLamports, 9)} SOL${deposit}` })
+      asked = true
+      const out = await signAndSend(w.conn.wallet, w.conn.account, fromBase64(order.transaction), (signed) =>
+        sendRaw(toBase64(signed)).catch((e) => {
+          if (maybeSent(e)) return b58encode(signed.slice(1, 65)) // the one signature of this transaction: looked for on chain below
+          throw e
+        }),
+      )
+      setHeld(null)
       const sig = typeof out === 'string' ? out : b58encode(out)
       track('swap-submitted', { venue: 'routerhouse', chain: row.chain, ticker: row.ticker })
       setTx({ k: 'sent', sig, status: 'sent' })
@@ -241,8 +301,18 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
       setTx({ k: 'error', sig, message: 'Not confirmed after 80 seconds. Check the transaction on Solscan before trying again.' })
     } catch (e) {
       const m = String((e as Error)?.message ?? e)
-      setTx({ k: 'error', message: /reject|denied|cancel|declined/i.test(m) ? 'The wallet request was declined. Nothing was sent.' : m.slice(0, 220) })
+      setTx({ k: 'error', message: /reject|denied|cancel|declined/i.test(m) ? 'The wallet request was declined. Nothing was sent.' : m.slice(0, 260) })
+      // before the wallet was asked the price or the order was the reason: a new quote, really asked for
+      if (!asked) {
+        setHeld(null)
+        setAgain((x) => x + 1)
+      }
     }
+  }
+
+  const tryAgain = () => {
+    if (bal.unread) bal.refresh()
+    setAgain((x) => x + 1)
   }
 
   const switchSide = (s: 'buy' | 'sell') => {
@@ -260,18 +330,23 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
   )
   const panel = 'flex flex-col gap-1.5 rounded-[16px] border border-line bg-surface-deep px-4 py-3 focus-within:border-line-strong'
   const amountCls = 'min-w-0 flex-1 border-0 bg-transparent p-0 font-display text-[32px] leading-tight font-semibold text-ink outline-none placeholder:text-faint'
+  // an account for the coin bought holds a deposit; the wallet gets it back when it closes the account
+  const hasOut = q?.outSymbol === 'SOL' ? true : q?.side === 'buy' ? bal.has.stock : bal.has.USDC
+  const deposit = (ask ? !ask.order.opensAccount : hasOut) ? null : `${ask || hasOut === false ? '' : 'if it is your first: '}${ACCOUNT_DEPOSIT}, back when you close it`
   const rows: { k: string; v: string; tone?: string }[] = q
     ? [
         { k: 'Price impact', v: `${q.priceImpactPct < 0.01 ? '<0.01' : q.priceImpactPct.toFixed(2)}%`, tone: toneText[lvl] },
-        { k: 'Minimum received', v: `${fmtAmt(q.minOut)} ${q.outSymbol}` },
+        { k: 'Minimum received', v: ask ? leastText(ask.order.minOut, q) : `${fmtLeast(q.minOut)} ${q.outSymbol}` },
         { k: 'Max slippage', v: `${set.auto ? 'Auto · ' : ''}${(q.slippageBps / 100).toFixed(2)}%` },
         { k: 'Fair price', v: q.fair?.text ?? 'not checked', tone: q.fair?.verdict && q.fair.verdict !== 'ok' ? 'text-[#f5b942]' : undefined },
         { k: 'RouterHouse fee', v: q.routerFee ?? 'none' },
         { k: 'Gully Labs fee', v: 'none' },
         { k: 'Route', v: q.route },
-        { k: 'Network fee', v: 'paid in SOL, shown by your wallet' },
+        { k: 'Network fee', v: ask ? `${toInput(ask.order.networkLamports, 9)} SOL` : 'at most 0.005005 SOL' },
+        ...(deposit ? [{ k: `New ${q.outSymbol} account`, v: deposit }] : []),
       ]
     : []
+  const perToken = shownPerToken(bal.scale)
   const banner =
     q && (lvl === 'warn' || lvl === 'high' || lvl === 'blocked')
       ? lvl === 'blocked'
@@ -287,7 +362,7 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
       {rows.map((r) => (
         <div key={r.k} className="contents">
           <dt className="font-sans text-faint">{r.k}</dt>
-          <dd className={`m-0 truncate text-right text-ink ${r.tone ?? ''}`}>{r.v}</dd>
+          <dd className={`m-0 min-w-0 break-words text-right text-ink ${r.tone ?? ''}`}>{r.v}</dd>
         </div>
       ))}
     </dl>
@@ -412,7 +487,7 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
           {balIn !== null && inDec !== null && (
             <>
               <span>
-                Balance: <span className="text-ink">{fmtAmt(toInput(balIn, inDec) || '0')}</span>
+                Balance: <span className="text-ink">{fmtAmt(toInput(toShown(balIn, inScale), inDec) || '0')}</span>
               </span>
               {balIn > 0n &&
                 PCTS.map((p) => {
@@ -422,9 +497,9 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
                       key={p}
                       type="button"
                       disabled={busy}
-                      aria-pressed={rawIn !== null && rawIn === v && v > 0n}
+                      aria-pressed={rawIn !== null && toShown(rawIn, inScale) === toShown(v, inScale) && v > 0n}
                       aria-label={p === 100 ? `Max: use your whole ${side === 'buy' ? coin : sym} balance${reserve ? ', minus 0.01 SOL kept for fees' : ''}` : `Use ${p}% of your ${side === 'buy' ? coin : sym} balance`}
-                      onClick={() => setAmount(toInput(v, inDec))}
+                      onClick={() => setAmount(toInput(toShown(v, inScale), inDec))}
                       className="min-h-7 min-w-10 rounded-full border border-line-strong px-2 font-sans text-[12px] font-semibold hover:border-gold hover:text-gold aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:text-bg"
                     >
                       {p === 100 ? 'Max' : `${p}%`}
@@ -457,7 +532,7 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
           <span>{qs.k === 'loading' ? 'Asking RouterHouse for the best route…' : ''}</span>
           {balOut !== null && outDec !== null && (
             <span>
-              Balance: <span className="text-ink">{fmtAmt(toInput(balOut, outDec) || '0')}</span>
+              Balance: <span className="text-ink">{fmtAmt(toInput(toShown(balOut, outScale), outDec) || '0')}</span>
             </span>
           )}
         </div>
@@ -465,7 +540,13 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
 
       {qs.k === 'error' && amountOk && (
         <p className="m-0 mt-1 inline-flex items-start gap-2 rounded-[12px] border border-error/40 p-3 text-[13px] text-error" role="alert">
-          <TriangleAlert size={14} className="mt-[2px] shrink-0" aria-hidden /> {qs.message}
+          <TriangleAlert size={14} className="mt-[2px] shrink-0" aria-hidden />
+          <span>
+            {qs.message}{' '}
+            <button type="button" onClick={tryAgain} className="min-h-7 font-semibold underline">
+              Try again
+            </button>
+          </span>
         </p>
       )}
       {q && (
@@ -480,6 +561,33 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
           </div>
         </div>
       )}
+      {perToken !== null && (
+        <p className="m-0 mt-1 rounded-[12px] border border-line p-3 text-[13px] text-muted">
+          Wallets show one {sym} token as {perToken.toLocaleString('en-US', { maximumFractionDigits: 4 })}. Every amount on this card is the one your wallet shows; the price on this page is for one token.
+        </p>
+      )}
+      {ask && !busy && tx.k !== 'done' && (
+        <div className="mt-1 flex flex-col gap-2 rounded-[12px] border border-[#f5b942]/40 p-3 text-[13px] text-[#f5b942]" role="alert">
+          <p className="m-0">
+            The price moved. You now get at least {leastText(ask.order.minOut, ask.q)}, not {fmtLeast(ask.q.minOut)} {ask.q.outSymbol}. Nothing was sent to your wallet.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => void swap()} className="min-h-11 rounded-[12px] bg-[#f5b942] px-4 font-semibold text-bg">
+              Accept at least {leastText(ask.order.minOut, ask.q)}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setHeld(null)
+                setAgain((x) => x + 1)
+              }}
+              className="min-h-11 rounded-[12px] border border-line-strong px-4 font-semibold text-ink"
+            >
+              Get a new quote
+            </button>
+          </div>
+        </div>
+      )}
       {banner && (
         <p className={`m-0 mt-1 inline-flex items-start gap-2 rounded-[12px] border p-3 text-[13px] ${lvl === 'warn' ? 'border-[#f5b942]/40 text-[#f5b942]' : 'border-error/40 text-error'}`} role={lvl === 'warn' ? 'status' : 'alert'}>
           <TriangleAlert size={14} className="mt-[2px] shrink-0" aria-hidden /> {banner}
@@ -489,7 +597,7 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
       <div className="mt-2 flex flex-col gap-2">
         <WalletChooser state={w} compact />
       </div>
-      {w.conn && (!review || set.expert) && (
+      {w.conn && !(ask && !busy) && (!review || set.expert) && (
         <button
           type="button"
           onClick={() => (cta.action === 'review' ? setReview(true) : cta.action === 'swap' ? void swap() : undefined)}
@@ -541,7 +649,7 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
               )
             })}
           </ol>
-          {tx.k !== 'done' && (
+          {tx.k !== 'done' && !(ask && !busy) && (
             <button type="button" onClick={() => void swap()} disabled={busy} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-gold px-5 text-[15px] font-semibold text-bg hover:bg-gold-hover disabled:opacity-60">
               {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
               {tx.k === 'busy' ? tx.message : tx.k === 'sent' ? `Sent · ${tx.status}…` : `Confirm ${side}`}

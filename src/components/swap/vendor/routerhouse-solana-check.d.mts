@@ -5,6 +5,10 @@ export interface SolanaCheck {
   /** why it was refused, in plain words; empty when ok */
   problems: string[]
   getsAtLeast: bigint
+  /** the network fee of the transaction, priority fee included, in lamports */
+  networkLamports: bigint
+  /** coins it opens an account for; each account holds a deposit of the wallet */
+  opens: string[]
 }
 export const SOLANA_CHECKED_VENUES: readonly string[]
 export function checkSolanaOrder(

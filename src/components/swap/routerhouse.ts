@@ -106,6 +106,8 @@ export class RhError extends Error {
 export function rhMessage(status: number, body: { error?: { code?: string; message?: string } } | null): RhError {
   const code = body?.error?.code ?? `HTTP_${status}`
   if (status === 429) return new RhError('RATE_LIMITED', 'RouterHouse is busy for a moment. Try again in a few seconds.')
+  // Solana's answer is often this one: nothing is wrong with the swap, so say busy and not the reason inside RouterHouse
+  if (/^SOLANA_(UNAVAILABLE|READ_BUDGET|TOO_FAST)$|^BUSY$|^HTTP_5/.test(code)) return new RhError('BUSY', 'RouterHouse is busy and gave no price. Nothing is wrong with your swap: try again in a few seconds.')
   if (code === 'FAIR_PRICE_REFUSED') return new RhError(code, `RouterHouse will not trade this right now: ${body?.error?.message ?? 'the price is too far from the stock’s reference price.'}`)
   if (code === 'NO_ROUTE' || code === 'NO_LIQUIDITY') return new RhError(code, 'No route for this amount right now. Try a smaller amount.')
   return new RhError(code, body?.error?.message ? String(body.error.message).slice(0, 240) : `RouterHouse could not answer just now (${status}).`)
