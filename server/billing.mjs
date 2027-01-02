@@ -234,6 +234,9 @@ export async function createQuote({ kind, assetId, usdCents, address = null, pla
 }
 
 export const findQuote = (id) => db.quotes.find((q) => q.id === id) ?? null
+/** A paid quote is dropped from the list at once; its payment still names it. */
+const paidQuote = (id, address) => db.payments.some((p) => p.quoteId && p.quoteId === String(id) && p.address === address)
+const paidAlready = { ok: false, status: 409, error: 'This checkout has been paid already.' }
 
 /* --------------------------------------------------------- verification --- */
 
@@ -362,6 +365,7 @@ export async function verifyPayment(address, planIdIn, txHashIn, quoteId = null)
   let quote = null
   if (quoteId) {
     quote = findQuote(String(quoteId))
+    if (!quote && paidQuote(quoteId, address)) return paidAlready
     if (!quote || quote.kind !== 'plan' || quote.address !== address) return { ok: false, status: 404, error: 'No such checkout for this wallet. Start a new one.' }
     if (quote.paidAt) return { ok: false, status: 409, error: 'This checkout has been paid already.' }
     planId = quote.plan
@@ -415,6 +419,7 @@ export async function verifyProductPayment({ kind, address, quoteId, txHashIn, l
   if (!treasury()) return noTreasury
   const txHash = normHash(txHashIn)
   const quote = quoteId ? findQuote(String(quoteId)) : null
+  if (!quote && paidQuote(quoteId, address)) return paidAlready
   if (!quote || quote.kind !== kind || quote.address !== address) return { ok: false, status: 404, error: 'No such checkout for this wallet. Start a new one.' }
   if (quote.paidAt) return { ok: false, status: 409, error: 'This checkout has been paid already.' }
   if (!isHash(txHash)) return badHash

@@ -226,13 +226,13 @@ async function quoteFor(inv, assetId) {
 }
 
 async function verifyFor(inv, quoteId, txHashIn) {
+  // first: the quote of a paid invoice is dropped, and "get a new quote" would ask for a second payment
+  if (invoiceStatus(inv) === 'paid') return { ok: false, status: 409, error: 'This invoice is paid already.' }
   const quote = findQuote(String(quoteId ?? ''))
   if (!quote || quote.kind !== 'invoice' || quote.invoiceId !== inv.id) return { ok: false, status: 404, error: 'No such quote for this invoice. Get a new quote.' }
   const txHash = normHash(txHashIn)
   if (!isHash(txHash)) return badHash
-  const s = invoiceStatus(inv)
-  if (s === 'paid') return { ok: false, status: 409, error: 'This invoice is paid already.' }
-  if (s === 'cancelled') return { ok: false, status: 409, error: 'This invoice was cancelled. Write to team@gullylabs.xyz if you paid it.' }
+  if (invoiceStatus(inv) === 'cancelled') return { ok: false, status: 409, error: 'This invoice was cancelled. Write to team@gullylabs.xyz if you paid it.' }
   // An expired invoice still accepts a payment for a quote made while it was open (the quote's own
   // window is checked against the block time).
   return checkInvoiceTx({

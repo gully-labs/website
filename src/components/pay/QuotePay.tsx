@@ -9,7 +9,7 @@ import { toastError, toastInfo, toastSuccess } from '../ui/toast'
 import { AssetMark, AssetPicker } from './AssetPicker'
 import { feedExplorer, isSolanaChain, isSolanaSignature, priceSource } from '../solana/constants'
 import { SolanaReferenceWatch } from '../solana/SolanaReferenceWatch'
-import { DO_NOT_PAY_AGAIN, unclear } from './unclear'
+import { DO_NOT_PAY_AGAIN, opensPay, waitText } from './unclear'
 import { track } from '../../lib/track'
 
 /* Gully Pay checkout, shared by the dashboard's Plan & billing tab and the public /pay/<invoice> page:
@@ -142,8 +142,8 @@ export function QuotePay({ assets, label, getQuote, verify, onPaid, match, initi
         onPaid(r.data, q, txHash)
         return
       }
-      const said = r.ok ? ((r.data as { error?: string } | null)?.error ?? 'Waiting for confirmations.') : r.error
-      if (!r.ok && !unclear(r)) {
+      const said = r.ok ? ((r.data as { error?: string } | null)?.error ?? 'Waiting for confirmations.') : opensPay(r) ? r.error : waitText(r)
+      if (!r.ok && opensPay(r)) {
         setCheck({ state: 'error', hash: txHash, message: said })
         toastError('Payment not confirmed', { id: tid, detail: said })
         return

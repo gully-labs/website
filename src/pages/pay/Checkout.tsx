@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type React
 import { Link } from 'react-router'
 import { GhostChart } from '../../components/charts/GhostChart'
 import { AssetPicker } from '../../components/pay/AssetPicker'
-import { DO_NOT_PAY_AGAIN, unclear } from '../../components/pay/unclear'
+import { DO_NOT_PAY_AGAIN, opensPay, waitText } from '../../components/pay/unclear'
 import { SecuredBy } from '../../components/pay/SecuredBy'
 import { TokenLogo } from '../../components/logos/TokenLogo'
 import { btnOutline } from '../../components/ui'
@@ -361,8 +361,8 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
         onPaid(r.data.invoice)
         return
       }
-      if (r.ok ? r.status === 202 : unclear(r)) {
-        const said = r.ok ? (r.data.error ?? 'Waiting for confirmations.') : r.error
+      if (r.ok ? r.status === 202 : !opensPay(r)) {
+        const said = r.ok ? (r.data.error ?? 'Waiting for confirmations.') : waitText(r)
         // The chain knows the transaction (in the mempool or mined, awaiting confirmations).
         if (r.ok && !seen.current.has(txHash) && !/does not know/i.test(said)) {
           seen.current.add(txHash)

@@ -1,4 +1,4 @@
-// The two real checkouts in a real browser: after a wallet sent, an unclear answer from the payment check never offers Pay again.
+// The two real checkouts in a real browser: after a wallet sent, an anything but a checked no never offers Pay again.
 // The wallet button and the server are stand-ins; nothing is signed or sent.
 import assert from 'node:assert/strict'
 import path from 'node:path'
@@ -52,12 +52,14 @@ for (const card of ['plan', 'invoice']) {
     const pay = page.getByRole('button', { name: 'Pay by EVM wallet' })
     await page.getByRole('button', { name: /^Pay with (a )?wallet$/ }).click()
     await pay.click()
-    for (const a of ['down', [429, { error: 'Too many payment checks.' }], [502, { error: 'Base could not be read just now.' }], [409, { error: 'This transaction is being checked already.' }]]) {
+    for (const a of ['down', [429, { error: 'Too many payment checks.' }], [502, { error: 'Base could not be read just now.' }], [409, { error: 'This transaction is being checked already.' }], 'down', [404, { error: 'No such quote for this invoice. Get a new quote.' }], [409, { error: 'This invoice is paid already.' }], [401, { error: 'Sign in first.' }], [422, { error: 'This payment was mined after its quote ran out. Write to team@gullylabs.xyz with the hash.' }]]) {
       answer = a
       const before = asked
       await pass(14)
       assert.ok(asked > before, String(a))
       assert.ok(await pay.isDisabled(), String(a))
+      if ([401, 404].includes(a[0])) assert.match(await text(), /may be paid already\. Do not pay again/)
+      assert.doesNotMatch(await text(), /Get a new quote\./)
     }
     answer = [502, { error: 'Base could not be read just now.' }]
     await pass(620)
