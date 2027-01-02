@@ -21,7 +21,7 @@
 //      window that closes itself, so the page and anything typed stay. The break-glass token can never step up.
 //
 // The dashboard is off (503) unless one way in exists. Logs: one JSON line per sign-in, the sub as a 12-hex tag only.
-import { AdminSessions, GullyIdAdminLogin, TX_COOKIE, adminAuthConfig, logAuth, parseCookies, publicAuthConfig, same, txCookie } from './admin-gully-id.mjs'
+import { AdminSessions, GullyIdAdminLogin, TX_COOKIE, adminAuthConfig, logAuth, parseCookies, publicAuthConfig, same, txCookie, refusedAccount } from './admin-gully-id.mjs'
 import { STEP_UP_MAX_AGE_S, stepUpClaimsOk, stepUpFresh } from './integrations-guard.mjs'
 import { DATA_DIR, bearer, json } from './http.mjs'
 import { createHash } from 'node:crypto'
@@ -219,8 +219,8 @@ export function handleAdminAuth(req, res, url) {
 }
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch])
-function page(res, status, title, body, headers = {}) {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>${esc(title)} · Gully Labs admin</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0E1C38;color:#F4F1FF;font:15px/1.5 Inter,system-ui,sans-serif;padding:24px}main{max-width:440px;border:1px solid #2A2540;border-radius:16px;padding:28px;background:#0E0B1A}h1{margin:0 0 8px;font-size:24px}code{display:block;word-break:break-all;background:#0E1C38;border:1px solid #2A2540;border-radius:8px;padding:8px 10px;margin:6px 0}a{display:inline-flex;margin-top:12px;color:#F9AE1B}</style></head><body><main><h1>${esc(title)}</h1>${body}<a href="/">Back to the admin sign-in</a></main></body></html>`
+function page(res, status, title, body, headers = {}, back = true) {
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>${esc(title)} · Gully Labs admin</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0E1C38;color:#F4F1FF;font:15px/1.5 Inter,system-ui,sans-serif;padding:24px}main{max-width:440px;border:1px solid #2A2540;border-radius:16px;padding:28px;background:#0E0B1A}h1{margin:0 0 8px;font-size:24px}code{display:block;word-break:break-all;background:#0E1C38;border:1px solid #2A2540;border-radius:8px;padding:8px 10px;margin:6px 0}a{display:inline-flex;margin-top:12px;color:#F9AE1B}a.main{display:flex;justify-content:center;align-items:center;min-height:44px;border-radius:999px;background:#F9AE1B;color:#0E0B1A;font-weight:600;text-decoration:none}.fine{font-size:13px;opacity:.75}</style></head><body><main><h1>${esc(title)}</h1>${body}${back ? '<a href="/">Back to the admin sign-in</a>' : ''}</main></body></html>`
   res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...headers })
   res.end(html)
 }
@@ -250,7 +250,7 @@ export async function handleGullyAdminRoute(req, res, url) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'GET only' }), true
   if (!login.enabled) return json(res, 404, { error: 'Sign in with Oriden is turned off on this dashboard.' }), true
   if (p === '/auth/gully/start') {
-    const { location, tx } = login.start(`${origin}/auth/gully/callback`)
+    const { location, tx } = login.start(`${origin}/auth/gully/callback`, undefined, { other: url.searchParams.get('other') === '1' })
     res.writeHead(302, { Location: location, 'Set-Cookie': txCookie(tx, TX_PATH), 'Cache-Control': 'no-store' })
     return res.end(), true
   }
@@ -292,9 +292,8 @@ export async function handleGullyAdminRoute(req, res, url) {
   const r = await login.finish(url.searchParams, tx)
   if (!r.ok) {
     logAuth(console, 'login', { result: 'fail', via: 'gully_id', code: r.code, sub: r.sub })
-    // A refused account sees its own sub, so the owner can copy theirs into ADMIN_GULLY_SUBS (ops/DEPLOY.md).
-    const own = r.code === 'not_allowlisted' && r.sub ? `<p>Your Oriden account id (sub):</p><code>${esc(r.sub)}</code><p>If this is the owner's account, add it to ADMIN_GULLY_SUBS in the server's .env and restart it.</p>` : ''
-    return page(res, r.status, r.code === 'not_allowlisted' ? 'Not on the admin list' : 'Sign-in failed', `<p>${esc(r.message)}</p>${own}`, { 'Set-Cookie': clearTx() }), true
+    const no = r.code === 'not_allowlisted' ? refusedAccount({ sub: r.sub, who: r.who, start: '/auth/gully/start', button: 'main' }) : null
+    return page(res, r.status, no ? no.title : 'Sign-in failed', no ? no.html : `<p>${esc(r.message)}</p>`, { 'Set-Cookie': clearTx() }, !no), true
   }
   const s = sessions.create('gully_id', r.sub)
   logAuth(console, 'login', { result: 'ok', via: 'gully_id', sub: r.sub })

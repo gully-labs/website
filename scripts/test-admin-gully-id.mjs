@@ -103,7 +103,7 @@ try {
   }
   {
     const { r } = await signIn({ sub: 'stranger-sub-9' })
-    check('not on the list: 403, no session, the page shows the account its own sub', r.status === 403 && !sessionCookie(r) && r.text.includes('Not on the admin list') && r.text.includes('stranger-sub-9'), String(r.status))
+    check('not on the list: 403, no session, the page shows the account its own sub', r.status === 403 && !sessionCookie(r) && r.text.includes('No access with this account') && r.text.includes('/auth/gully/start?other=1">Use another account<') && !/ADMIN_GULLY_SUBS|\.env|container|restart/.test(r.text) && r.text.includes('stranger-sub-9'), String(r.status))
   }
   {
     const { r } = await signIn({ client: 'gully-faucet' })
