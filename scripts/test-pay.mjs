@@ -463,7 +463,7 @@ try {
   for (const a of allFeeProxies()) {
     process.env.GULLY_TREASURY_ADDRESS = a
     const res = await anon.call('/api/plans')
-    const q = await checkout('pro', 'base-usdc')
+    const q = await checkout('pro', 'base-usdc', dev2) // another account: thirty checkouts an hour each
     if (!refused(res) || !refused(q)) everyProxy = false
   }
   check(`guard: every known proxy address (${allFeeProxies().size}) is refused as the treasury`, everyProxy)
