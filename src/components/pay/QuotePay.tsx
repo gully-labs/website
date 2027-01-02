@@ -23,8 +23,6 @@ import { track } from '../../lib/track'
 const PayWallet = lazy(() => import('./PayWallet'))
 const SolanaPayWallet = lazy(() => import('../solana/SolanaPayWallet'))
 
-/** no node has seen it */ lost?: boolean } | { state: 'done'; hash: string } | { state: 'error'; message: string; hash?: string; /** paying again would be a second payment */ closed?: boolean }
-
 export function Field({ label, value, copy, what }: { label: string; value: string; copy?: string; what?: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
