@@ -59,11 +59,12 @@ for (const card of ['plan', 'invoice']) {
       assert.ok(asked > before, String(a))
       assert.ok(await pay.isDisabled(), String(a))
       if ([401, 404].includes(a[0])) assert.match(await text(), /may be paid already\. Do not pay again/)
+      if (a[0] === 401 && card === 'plan') assert.ok(await page.getByRole('link', { name: /^Sign in/ }).isVisible())
       assert.doesNotMatch(await text(), /Get a new quote\./)
     }
     answer = [502, { error: 'Base could not be read just now.' }]
     await pass(620)
-    assert.match(await text(), /We could not confirm it yet\. Do not pay again\. Write to team@gullylabs\.xyz with this hash\./)
+    assert.match(await text(), /We could not confirm it yet\. Do not pay again\. Write to team@gullylabs\.xyz with this hash: 0xa{64}/)
     assert.ok(await pay.isDisabled())
     answer = [422, { error: 'This transaction failed on Base, so nothing was paid.' }]
     await until(/failed on Base/, 70)

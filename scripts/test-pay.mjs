@@ -212,8 +212,12 @@ try {
   r = await verify(q1.id, goodEth)
   check('an exact ETH payment from the signed-in wallet buys Pro', r.status === 200 && r.data.plan.id === 'pro' && r.data.payment.symbol === 'ETH' && r.data.payment.chainId === 1 && r.data.payment.price?.answer === '2500', r.data?.error)
   check('the payment links to Etherscan', /^https:\/\/etherscan\.io\/tx\/0x/.test(r.data?.payment?.txUrl ?? ''))
+  const was = (await dev.call('/api/developer/billing')).data
   r = await verify(q1.id, goodEth)
-  check('refused: the same quote again (paid)', r.status === 409 && /paid already/.test(r.data?.error), r.data?.error)
+  const is = (await dev.call('/api/developer/billing')).data
+  check('the same hash again (the first answer got lost): the same payment, counted once', r.status === 200 && is.payments.length === was.payments.length && is.plan.expiresAt === was.plan.expiresAt, r.data?.error)
+  r = await verify(q1.id, eth.add({ from: me, value: amt1 }))
+  check('refused: another payment for a paid quote says paid already, not "start a new one"', r.status === 409 && /paid already/.test(r.data?.error), r.data?.error)
   const q1b = (await checkout('pro', 'eth-eth')).data.intent
   r = await verify(q1b.id, goodEth)
   check('refused: a reused hash (chainId:hash)', r.status === 409 && /already been used/.test(r.data?.error), r.data?.error)

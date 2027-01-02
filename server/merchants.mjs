@@ -816,7 +816,7 @@ function recordMerchantPayment(inv, quote, match, read, asset, txHash) {
 
 async function verifyFor(inv, quoteId, txHashIn) {
   const s = invoiceState(inv)
-  if (s === 'paid') return { ok: false, status: 409, error: 'This invoice is paid already.' }
+  if (s === 'paid') return db.payments.some((p) => p.id === inv.paymentId && p.txHash === normHash(txHashIn)) ? { ok: true } : { ok: false, status: 409, error: 'This invoice is paid already.' }
   if (s === 'cancelled') return { ok: false, status: 409, error: 'This invoice was cancelled by the store. Contact the store if you paid it.' }
   const quote = db.quotes.find((q) => q.id === String(quoteId ?? '')) ?? null
   if (!quote || quote.invoiceId !== inv.id) return { ok: false, status: 404, error: 'No such quote for this invoice. Get a new quote.' }

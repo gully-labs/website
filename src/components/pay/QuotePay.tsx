@@ -9,7 +9,7 @@ import { toastError, toastInfo, toastSuccess } from '../ui/toast'
 import { AssetMark, AssetPicker } from './AssetPicker'
 import { feedExplorer, isSolanaChain, isSolanaSignature, priceSource } from '../solana/constants'
 import { SolanaReferenceWatch } from '../solana/SolanaReferenceWatch'
-import { DO_NOT_PAY_AGAIN, opensPay, waitText } from './unclear'
+import { notYet, opensPay, waitText } from './unclear'
 import { track } from '../../lib/track'
 
 /* Gully Pay checkout, shared by the dashboard's Plan & billing tab and the public /pay/<invoice> page:
@@ -20,7 +20,7 @@ import { track } from '../../lib/track'
 const PayWallet = lazy(() => import('./PayWallet'))
 const SolanaPayWallet = lazy(() => import('../solana/SolanaPayWallet'))
 
-type Check = { state: 'idle' } | { state: 'checking'; hash: string } | { state: 'pending'; hash: string; message: string } | { state: 'done'; hash: string } | { state: 'error'; message: string; hash?: string }
+type Check = { state: 'idle' } | { state: 'checking'; hash: string } | { state: 'pending'; hash: string; message: string; signedOut?: boolean } | { state: 'done'; hash: string } | { state: 'error'; message: string; hash?: string }
 
 export function Field({ label, value, copy, what }: { label: string; value: string; copy?: string; what?: string }) {
   return (
@@ -142,19 +142,19 @@ export function QuotePay({ assets, label, getQuote, verify, onPaid, match, initi
         onPaid(r.data, q, txHash)
         return
       }
-      const said = r.ok ? ((r.data as { error?: string } | null)?.error ?? 'Waiting for confirmations.') : opensPay(r) ? r.error : waitText(r)
+      const said = r.ok ? ((r.data as { error?: string } | null)?.error ?? 'Waiting for confirmations.') : opensPay(r) ? r.error : waitText(r, txHash)
       if (!r.ok && opensPay(r)) {
         setCheck({ state: 'error', hash: txHash, message: said })
         toastError('Payment not confirmed', { id: tid, detail: said })
         return
       }
-      const message = tries >= 100 ? `${said} ${DO_NOT_PAY_AGAIN}` : said
+      const message = tries >= 100 ? `${said} ${notYet(txHash)}` : said
       // The chain knows the transaction (in the mempool or mined, awaiting confirmations).
       if (r.ok && !seen.current.has(txHash) && !/does not know/i.test(message)) {
         seen.current.add(txHash)
         toastInfo('Transaction detected', { id: tid, detail: message })
       }
-      setCheck({ state: 'pending', hash: txHash, message })
+      setCheck({ state: 'pending', hash: txHash, message, signedOut: r.status === 401 })
       await new Promise((ok) => setTimeout(ok, tries >= 100 ? 60_000 : 6_000))
       if (me !== run.current) return
     }
@@ -323,6 +323,11 @@ export function QuotePay({ assets, label, getQuote, verify, onPaid, match, initi
           {check.state === 'pending' && (
             <p className="m-0 inline-flex flex-wrap items-center gap-2 font-mono text-[12px] text-muted" role="status">
               <Loader2 size={14} className="animate-spin" aria-hidden /> Pending: {check.message} Checking every few seconds.{' '}
+              {check.signedOut && (
+                <a href="/developers" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-gold underline underline-offset-4">
+                  Sign in<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
               {txLink(check.hash) && (
                 <a href={txLink(check.hash)!} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ink-2 underline-offset-4 hover:underline">
                   View on explorer <ArrowUpRight size={11} aria-hidden />

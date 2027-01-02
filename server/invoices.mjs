@@ -227,7 +227,7 @@ async function quoteFor(inv, assetId) {
 
 async function verifyFor(inv, quoteId, txHashIn) {
   // first: the quote of a paid invoice is dropped, and "get a new quote" would ask for a second payment
-  if (invoiceStatus(inv) === 'paid') return { ok: false, status: 409, error: 'This invoice is paid already.' }
+  if (invoiceStatus(inv) === 'paid') return ledger().payments.some((p) => p.id === inv.paymentId && p.txHash === normHash(txHashIn)) ? { ok: true } : { ok: false, status: 409, error: 'This invoice is paid already.' }
   const quote = findQuote(String(quoteId ?? ''))
   if (!quote || quote.kind !== 'invoice' || quote.invoiceId !== inv.id) return { ok: false, status: 404, error: 'No such quote for this invoice. Get a new quote.' }
   const txHash = normHash(txHashIn)

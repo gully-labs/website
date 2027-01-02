@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type React
 import { Link } from 'react-router'
 import { GhostChart } from '../../components/charts/GhostChart'
 import { AssetPicker } from '../../components/pay/AssetPicker'
-import { DO_NOT_PAY_AGAIN, opensPay, waitText } from '../../components/pay/unclear'
+import { notYet, opensPay, waitText } from '../../components/pay/unclear'
 import { SecuredBy } from '../../components/pay/SecuredBy'
 import { TokenLogo } from '../../components/logos/TokenLogo'
 import { btnOutline } from '../../components/ui'
@@ -362,13 +362,13 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
         return
       }
       if (r.ok ? r.status === 202 : !opensPay(r)) {
-        const said = r.ok ? (r.data.error ?? 'Waiting for confirmations.') : waitText(r)
+        const said = r.ok ? (r.data.error ?? 'Waiting for confirmations.') : waitText(r, txHash)
         // The chain knows the transaction (in the mempool or mined, awaiting confirmations).
         if (r.ok && !seen.current.has(txHash) && !/does not know/i.test(said)) {
           seen.current.add(txHash)
           toastInfo('Transaction detected', { id: tid, detail: said })
         }
-        setCheck({ s: 'pending', hash: txHash, confirmations: (r.ok && r.data.confirmations) || 0, needed: (r.ok && r.data.needed) || q.confirmations, message: tries >= 100 ? `${said} ${DO_NOT_PAY_AGAIN}` : said })
+        setCheck({ s: 'pending', hash: txHash, confirmations: (r.ok && r.data.confirmations) || 0, needed: (r.ok && r.data.needed) || q.confirmations, message: tries >= 100 ? `${said} ${notYet(txHash)}` : said })
         await new Promise((ok) => setTimeout(ok, tries >= 100 ? 60_000 : 6_000))
         if (me !== run.current) return
         continue
