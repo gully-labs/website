@@ -6,8 +6,8 @@
 
 import { follow, NotSent } from './send.ts'
 
-/** asking: the wallet's prompt is open. open: it may have been sent (sig null: the wallet gave no signature). The rest is over; none: not sent. */
-export type Order<T> = { id: string; s: 'asking' | 'open' | 'landed' | 'failed' | 'gone' | 'none'; sig: string | null; about: T }
+/** asking: the wallet's prompt is open. open: it may have been sent (sig null: the wallet gave no signature). The rest is over; none: not sent, waived: the person says it was not paid. `typed`: the person gave the hash, so a "no" about it says nothing about the payment. */
+export type Order<T> = { id: string; s: 'asking' | 'open' | 'landed' | 'failed' | 'gone' | 'none' | 'waived'; sig: string | null; typed?: boolean; about: T }
 
 const memory = new Map<string, string>()
 /** Prompts of this page. */
@@ -96,23 +96,15 @@ export async function prompting(key: string, id: string): Promise<boolean> {
 }
 
 /** The caller knows how it ended. */
-export function closeOrder(key: string, id: string, s: 'landed' | 'failed' | 'gone') {
+export function closeOrder(key: string, id: string, s: 'landed' | 'failed' | 'gone' | 'waived') {
   const o = readOrder(key)
   if (o?.id === id) write(key, { ...o, s })
 }
 
-/** The signature of an order the wallet named none for, found on chain. */
-export function signOrder(key: string, id: string, sig: string) {
+/** The hash of an order the wallet named none for: found on chain, or given by the person (`typed`). Null: that hash was not it. */
+export function signOrder(key: string, id: string, sig: string | null, typed = false) {
   const o = readOrder(key)
-  if (o?.id === id && isOpen(o)) write(key, { ...o, s: 'open', sig })
-}
-
-/** A payment another wallet has sent already (its hash is known): kept the same way. Null: an order is open, and it stays. */
-export function sentOrder(key: string, about: unknown, sig: string): string | null {
-  if (openOrder(key)) return null
-  const id = `${Date.now()}-${Math.random()}`
-  write(key, { id, s: 'open', sig, about })
-  return id
+  if (o?.id === id && isOpen(o)) write(key, { ...o, s: 'open', sig, typed })
 }
 
 /** When the order was written down. */

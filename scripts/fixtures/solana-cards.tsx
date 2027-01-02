@@ -66,6 +66,7 @@ function Plan() {
   if (paid) return <p>PAID IN FULL</p>
   return (
     <QuotePay
+      holdKey={`pay:0xme:plan:${new URLSearchParams(location.search).get('plan') ?? 'pro'}`}
       assets={[asset] as never}
       label="Pro"
       match="wallet"

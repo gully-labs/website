@@ -218,6 +218,8 @@ try {
     await verify(q1.id, lost)
     check('unclear payment: then one note, with the amount, the transaction and the last answer', notes.length === 1 && notes[0].includes(q1.amount) && notes[0].includes(lost) && /does not know/.test(notes[0]), notes[0])
     setUnclearMsForTest(600_000)
+    const again = await checkout('pro', q1.asset.id)
+    check('unclear payment: no second quote for the same plan meanwhile', again.status === 409 && /Do not pay again/.test(again.data?.error), again.data?.error)
     N.setIntakeNotifyForTest({ send: null })
   }
   r = await verify(q1.id, eth.add({ from: me, value: amt1 }), dev2)
@@ -227,8 +229,15 @@ try {
   r = await verify(q1.id, goodEth)
   check('an exact ETH payment from the signed-in wallet buys Pro', r.status === 200 && r.data.plan.id === 'pro' && r.data.payment.symbol === 'ETH' && r.data.payment.chainId === 1 && r.data.payment.price?.answer === '2500', r.data?.error)
   check('the payment links to Etherscan', /^https:\/\/etherscan\.io\/tx\/0x/.test(r.data?.payment?.txUrl ?? ''))
+  const was = (await dev.call('/api/developer/billing')).data
   r = await verify(q1.id, goodEth)
-  check('refused: the same quote again (paid)', r.status === 404 || r.status === 409, r.data?.error)
+  const is = (await dev.call('/api/developer/billing')).data
+  check('the same hash again (the first answer got lost): the same payment, counted once', r.status === 200 && is.payments.length === was.payments.length && is.plan.expiresAt === was.plan.expiresAt, r.data?.error)
+  r = await verify(q1.id, eth.add({ from: me, value: amt1 }))
+  await new Promise((ok) => setTimeout(ok, 300))
+  const { strayPayments } = await import('../server/billing.mjs')
+  check('a second payment for a paid quote is on the staff list', strayPayments().some((s) => s.quoteId === q1.id && /second payment/.test(s.why) && s.amount === q1.amount), JSON.stringify(strayPayments()))
+  check('refused: another payment for a paid quote says paid already, not "start a new one"', r.status === 409 && /paid already/.test(r.data?.error), r.data?.error)
   const q1b = (await checkout('pro', 'eth-eth')).data.intent
   r = await verify(q1b.id, goodEth)
   check('refused: a reused hash (chainId:hash)', r.status === 409 && /already been used/.test(r.data?.error), r.data?.error)

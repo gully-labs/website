@@ -21,7 +21,8 @@
 // A paid invoice sends invoice.paid to its merchant webhooks (pay-webhooks.mjs); one an admin cancels sends
 // invoice.cancelled.
 
-import { checkInvoiceTx, createQuote, findQuote, isHash, badHash, ledger, normHash, paymentView, quoteView, recordPayment, save } from './billing.mjs'
+import { checkInvoiceTx, createQuote, findQuote, isHash, badHash, ledger, normHash, paymentView, quoteView, recordPayment, save, secondPayment } from './billing.mjs'
+import { payHeld } from './pay-hold.mjs'
 import { checkEndpoint, deliveries, emitInvoiceCancelled, emitInvoicePaid, endpointView, makeEndpoint, newSecret, sendTest } from './pay-webhooks.mjs'
 import { clientIp, json, readJson } from './http.mjs'
 import { assetById, ASSET_IDS, ASSETS, CHAINS, fmtUnits, fmtUsd, parseUsdCents, publicAssets, readFeed, rpc, blockTime } from './payments.mjs'
@@ -218,6 +219,8 @@ async function quoteFor(inv, assetId) {
   const s = invoiceStatus(inv)
   if (s !== 'open') return { ok: false, status: 409, error: s === 'paid' ? 'This invoice is paid already.' : s === 'cancelled' ? 'This invoice was cancelled.' : 'This invoice has expired. Ask Gully Labs for a new one.' }
   if (!inv.assets.includes(assetId)) return { ok: false, status: 400, error: 'This invoice cannot be paid in that asset.' }
+  const busy = payHeld({ invoiceId: inv.id })
+  if (busy) return busy
   // A quote never outlives its invoice by more than its own 20 minutes; reuse one with time left.
   const live = ledger().quotes.find((q) => q.kind === 'invoice' && q.invoiceId === inv.id && q.assetId === assetId && !q.paidAt && Date.parse(q.expiresAt) - Date.now() > 5 * 60_000)
   if (live) return { ok: true, quote: live }
@@ -225,14 +228,16 @@ async function quoteFor(inv, assetId) {
   return createQuote({ kind: 'invoice', assetId, usdCents: BigInt(inv.usdCents), invoiceId: inv.id })
 }
 
+const quoteOf = (inv, id) => ledger().quotes.find((q) => q.id === String(id ?? '') && q.invoiceId === inv.id) ?? null
+
 async function verifyFor(inv, quoteId, txHashIn) {
+  // first: the quote of a paid invoice is dropped, and "get a new quote" would ask for a second payment
+  if (invoiceStatus(inv) === 'paid') return ledger().payments.some((p) => p.id === inv.paymentId && p.txHash === normHash(txHashIn)) ? { ok: true } : secondPayment(quoteOf(inv, quoteId), normHash(txHashIn), { ok: false, status: 409, error: 'This invoice is paid already.' })
   const quote = findQuote(String(quoteId ?? ''))
   if (!quote || quote.kind !== 'invoice' || quote.invoiceId !== inv.id) return { ok: false, status: 404, error: 'No such quote for this invoice. Get a new quote.' }
   const txHash = normHash(txHashIn)
   if (!isHash(txHash)) return badHash
-  const s = invoiceStatus(inv)
-  if (s === 'paid') return { ok: false, status: 409, error: 'This invoice is paid already.' }
-  if (s === 'cancelled') return { ok: false, status: 409, error: 'This invoice was cancelled. Write to team@gullylabs.xyz if you paid it.' }
+  if (invoiceStatus(inv) === 'cancelled') return { ok: false, status: 409, error: 'This invoice was cancelled. Write to team@gullylabs.xyz if you paid it.' }
   // An expired invoice still accepts a payment for a quote made while it was open (the quote's own
   // window is checked against the block time).
   return checkInvoiceTx({

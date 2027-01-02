@@ -62,7 +62,7 @@ import { adminCharts } from './admin-charts.mjs'
 import { handleAskAdmin } from './ask.mjs'
 import { adminAnalyticsAccounts, adminAnalyticsDelete, adminAnalyticsSetPlan } from './analytics-accounts.mjs'
 import { alertStats, alertsOf } from './alerts.mjs'
-import { adminSetPlan, allPayments } from './billing.mjs'
+import { adminSetPlan, allPayments, strayPayments } from './billing.mjs'
 import { adminCancelInvoice, adminCreateInvoice, adminInvoiceDeliveries, adminListInvoices, adminRotateInvoiceWebhook, adminSetInvoiceWebhook, adminTestInvoiceWebhook } from './invoices.mjs'
 import { adminCreateLink, adminLinkDetail, adminListLinks, adminRotateLinkSecret, adminSetLinkActive, adminTestLinkWebhook, adminUpdateLink } from './paylinks.mjs'
 import { defaultEndpoint, deliveries, redeliver, rotateDefaultSecret, sendTest, setDefaultEndpoint, webhookStats } from './pay-webhooks.mjs'
@@ -529,7 +529,7 @@ export async function handleAdmin(req, res, url) {
         return { address: a.address, plan: a.plan.id, since: a.plan.since ?? null, expiresAt: a.plan.expiresAt, source: a.plan.source ?? null, active: live.id === a.plan.id && !!live.expiresAt }
       })
       .sort((x, y) => y.expiresAt.localeCompare(x.expiresAt))
-    return json(res, 200, { subscriptions, payments: allPayments(), offer: adminOffer(), alerts: alertStats(), treasury: treasuryStatus(CHAIN_LIST, treasury()) }), true
+    return json(res, 200, { subscriptions, payments: allPayments(), stray: strayPayments(), offer: adminOffer(), alerts: alertStats(), treasury: treasuryStatus(CHAIN_LIST, treasury()) }), true
   }
 
   m = p.match(/^\/api\/admin\/accounts\/(0x[0-9a-f]{40})\/plan$/)

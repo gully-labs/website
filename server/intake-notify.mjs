@@ -47,6 +47,7 @@ export const KINDS = {
   security: { emoji: '🛡️', label: 'Security review request', section: 'security', thanks: 'we got your security review request. We will reply with scope, price and timing.' },
   // not an intake: a payment the check could not settle (billing.mjs); left out of the daily digest
   'payment-unclear': { emoji: '⏳', label: 'Payment not confirmed', section: 'pay', digest: false },
+  'payment-stray': { emoji: '💸', label: 'Payment that paid for nothing', section: 'pay', digest: false },
 }
 
 /* ------------------------------------------------------------- helpers --- */

@@ -394,6 +394,7 @@ function Checkout({ plan, view, account, onPaid, onCancel }: { plan: AnalyticsPl
       {switching && account.plan && <p className="m-0 rounded-[10px] border border-gold-line bg-[var(--color-wash)] px-4 py-3 text-[14px] text-ink-2">You are on {account.plan.name} until {fmtDate(account.expiresAt)}. A different plan starts today; the days left on {account.plan.name} are not carried over.</p>}
       <PayFlow
         offer={view.offer}
+        account={account.username}
         usd={plan.priceUsdc}
         label={`Gully Analytics ${plan.name}, ${view.offer.analytics.periodDays} days`}
         getQuote={(asset) => api<{ intent: Quote }>('/api/developer/analytics/checkout', { method: 'POST', body: { plan: plan.id, asset } }).then((r) => (r.ok ? { ...r, data: { quote: r.data.intent } } : r))}

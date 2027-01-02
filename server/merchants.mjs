@@ -74,7 +74,8 @@ import https from 'node:https'
 import path from 'node:path'
 import { recordEvent } from './activity.mjs'
 import { checkWebhookForm, resolvePublic } from './alerts.mjs'
-import { badHash, checkTx, externalHashUsed, hashUsed, isHash, ledger, normHash, paymentView, QUOTE_GRACE_MS, QUOTE_TTL_MS, quoteView, save as saveLedger } from './billing.mjs'
+import { badHash, checkTx, externalHashUsed, hashUsed, isHash, ledger, normHash, paymentView, QUOTE_GRACE_MS, QUOTE_TTL_MS, quoteView, save as saveLedger, secondPayment } from './billing.mjs'
+import { payHeld } from './pay-hold.mjs'
 import { toCsv } from './exports.mjs'
 import { clientIp, DATA_DIR, json, readJson } from './http.mjs'
 import { createInvoiceRecord, invoicePaidHooks, invoiceStatus } from './invoices.mjs'
@@ -485,7 +486,8 @@ async function viewerOf(req, ws, { inv = null, link = null } = {}) {
 function pruneQuotes() {
   const now = Date.now()
   const before = db.quotes.length
-  db.quotes = db.quotes.filter((q) => !q.paidAt && Date.parse(q.expiresAt) + QUOTE_RETAIN_MS > now)
+  // a paid quote is kept as long as an unpaid one: a question about it then answers "paid", not "no such quote"
+  db.quotes = db.quotes.filter((q) => Date.parse(q.expiresAt) + QUOTE_RETAIN_MS > now)
   return before !== db.quotes.length
 }
 
@@ -778,6 +780,8 @@ async function quoteFor(inv, assetId) {
   if (!asset || !inv.assets.includes(asset.id)) return { ok: false, status: 400, error: 'This invoice cannot be paid in that asset.' }
   const recipient = recipientOn(inv.ws, asset.chainId)
   if (!recipient) return { ok: false, status: 409, error: `This store takes no payments on ${CHAINS[asset.chainId].name} right now.` }
+  const busy = payHeld({ invoiceId: inv.id })
+  if (busy) return busy
   // A split quote made for an earlier treasury is not reused (pay-guard.mjs would refuse its fee address).
   const live = db.quotes.find((q) => q.invoiceId === inv.id && q.assetId === asset.id && q.treasury === recipient && (!q.feeTo || q.feeTo === treasury()) && !q.paidAt && Date.parse(q.expiresAt) - Date.now() > 5 * 60_000)
   if (live) return { ok: true, quote: live }
@@ -816,7 +820,7 @@ function recordMerchantPayment(inv, quote, match, read, asset, txHash) {
 
 async function verifyFor(inv, quoteId, txHashIn) {
   const s = invoiceState(inv)
-  if (s === 'paid') return { ok: false, status: 409, error: 'This invoice is paid already.' }
+  if (s === 'paid') return db.payments.some((p) => p.id === inv.paymentId && p.txHash === normHash(txHashIn)) ? { ok: true } : secondPayment(db.quotes.find((q) => q.id === String(quoteId ?? '') && q.invoiceId === inv.id) ?? null, normHash(txHashIn), { ok: false, status: 409, error: 'This invoice is paid already.' })
   if (s === 'cancelled') return { ok: false, status: 409, error: 'This invoice was cancelled by the store. Contact the store if you paid it.' }
   const quote = db.quotes.find((q) => q.id === String(quoteId ?? '')) ?? null
   if (!quote || quote.invoiceId !== inv.id) return { ok: false, status: 404, error: 'No such quote for this invoice. Get a new quote.' }

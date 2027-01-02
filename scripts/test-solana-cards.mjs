@@ -29,7 +29,7 @@ after(async () => {
 })
 
 /** A page with one card, a chain at c.height and answers the test can change. */
-async function open(does, { card = 'swap', quote = {}, order: orderOver = {}, expert = false, context = null, evm = false } = {}) {
+async function open(does, { card = 'swap', plan = null, quote = {}, order: orderOver = {}, expert = false, context = null, evm = false } = {}) {
   const page = await (context ?? browser).newPage()
   const c = { height: 1000, status: null, send: { result: 'x' }, sendHttp: 200, sends: 0, orders: [], quote, orderOver, verify: [202, { error: 'Solana does not know this transaction yet.' }], verified: 0, found: [], invoice: 'open' }
   if (!context?.clocked) await page.clock.install() // one clock for all tabs of a context
@@ -44,7 +44,7 @@ async function open(does, { card = 'swap', quote = {}, order: orderOver = {}, ex
   const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) })
   await page.route((u) => u.origin !== base, (r) => r.abort())
   await page.route('**/api/**', (r) => json(r, { error: 'not here' }, 404))
-  await page.route('**/api/solana/pay/find*', (r) => json(r, { signatures: c.found.map((signature) => ({ signature })) }))
+  await page.route('**/api/solana/pay/find*', (r) => c.forgot ? json(r, { error: 'No such Solana quote.' }, 404) : json(r, { signatures: c.found.map((signature) => ({ signature })) }))
   await page.route('**/api/pay/inv1', (r) => json(r, { invoice: { id: 'inv1', status: c.invoice } }))
   await page.route('**/api/pay/inv1/quote', async (r) => json(r, { quote: await page.evaluate(() => window.quote) }))
   await page.route('**/api/pay/inv1/verify', (r) => {
@@ -76,7 +76,7 @@ async function open(does, { card = 'swap', quote = {}, order: orderOver = {}, ex
     c.orders.push(new URL(r.request().url()).searchParams.get('amount'))
     return rh(r, { transaction: order.transaction, ...c.orderOver })
   })
-  await page.goto(`${base}/scripts/fixtures/solana-cards.html?card=${card}${evm ? '&evm=1' : ''}`)
+  await page.goto(`${base}/scripts/fixtures/solana-cards.html?card=${card}${evm ? '&evm=1' : ''}${plan ? `&plan=${plan}` : ''}`)
   /** lets `s` seconds pass on the page, with real moments for the answers */
   const pass = async (s) => {
     for (let i = 0; i < s * 2; i++) {
@@ -372,7 +372,7 @@ for (const card of ['plan', 'invoice']) {
     await p.pass(7)
     p.c.invoice = 'paid'
     p.c.verify = [409, { error: 'This invoice is paid already.' }]
-    await p.until(card === 'invoice' ? /PAID IN FULL/ : /paid already\. If this was your payment, it may be counted already/)
+    await p.until(card === 'invoice' ? /PAID IN FULL/ : /This may be paid already[^]*Do not pay again/)
     if (card === 'plan') assert.ok(await pay(p).isDisabled())
     await p.page.close()
   })
@@ -406,15 +406,15 @@ for (const card of ['plan', 'invoice']) {
       x.c.found = [OWN]
     }
     await p.until(/PAID IN FULL/)
-    await two.until(/PAID IN FULL|No payment has arrived|counted already/)
+    await two.until(/PAID IN FULL|No payment has arrived|paid in another tab/)
     assert.deepEqual([await p.asked(), await two.asked()], [0, 0]) // the count began again with the reload
     await context.close()
   })
 
   /* The other chains: a payment there has no last block, so nothing but a clear answer opens Pay again. */
   const evmPay = (p) => p.page.getByRole('button', { name: 'Pay by EVM wallet' })
-  const toEvm = async () => {
-    const p = await open({ kind: 'send' }, { card, evm: true })
+  const toEvm = async (more = {}) => {
+    const p = await open({ kind: 'send' }, { card, evm: true, ...more })
     p.c.verify = [202, { error: 'Base does not know this transaction yet.', pending: true, confirmations: 0, needed: 10 }]
     await p.page.getByRole('button', { name: /^Pay with (a )?wallet$/ }).click()
     await evmPay(p).click()
@@ -434,12 +434,12 @@ for (const card of ['plan', 'invoice']) {
     for (const v of [p.c.verify, 'down', [502, { error: 'Base could not be read just now.' }], [429, { error: 'Too many payment checks.' }]]) {
       p.c.verify = v
       await p.page.clock.fastForward(11 * 60_000)
-      await p.until(/We are still checking this payment\. Do not pay again/)
+      await p.until(/We are still checking\. Do not pay again[^]*team@gullylabs\.xyz[^]*0xa{64}/)
       assert.ok(await evmPay(p).isDisabled(), String(v))
     }
-    assert.equal(await p.page.getByRole('button', { name: /shows it was cancelled/ }).count(), 0) // an unreadable chain is not "never seen"
+    assert.equal(await p.page.getByRole('button', { name: 'I did not pay' }).count(), 0) // an unreadable chain is not "never seen"
     await p.page.reload()
-    await p.until(/We are still checking this payment\. Do not pay again/)
+    await p.until(/We are still checking\. Do not pay again/)
     assert.ok(await evmPay(p).isDisabled())
     p.c.verify = [200, { invoice: { id: 'inv1' }, payment: {} }]
     await p.until(/PAID IN FULL/, 70)
@@ -464,12 +464,15 @@ for (const card of ['plan', 'invoice']) {
     await p.page.close()
   })
 
-  test(`${card}: another chain: only "my wallet shows it was cancelled" opens Pay for a payment no node knows`, async () => {
+  test(`${card}: another chain: only a deliberate "I did not pay" opens Pay for a payment no node knows`, async () => {
     const p = await toEvm()
     await p.page.clock.fastForward(11 * 60_000)
     await p.until(/Do not pay again/)
-    await p.page.getByRole('button', { name: /shows it was cancelled/ }).click()
+    await p.page.getByRole('button', { name: 'I did not pay' }).click()
+    assert.ok(await evmPay(p).isDisabled())
+    await p.page.getByRole('button', { name: 'Yes, nothing was paid' }).click()
     await p.pass(2)
+    assert.ok(await evmPay(p).isEnabled())
     assert.doesNotMatch(await p.text(), /Do not pay again/)
     await p.page.reload()
     await p.pass(3)
@@ -485,6 +488,107 @@ for (const card of ['plan', 'invoice']) {
     await p.page.close()
   })
 
+  test(`${card}: another chain: the answer "paid" got lost, and then the quote is unknown, closed or the person is signed out: Pay stays closed`, async () => {
+    const p = await toEvm()
+    for (const a of [[404, { error: 'No such quote for this invoice. Get a new quote.' }], [409, { error: 'This checkout has been paid already.' }], [401, { error: 'Sign in first.' }]]) {
+      p.c.verify = 'down'
+      await p.pass(62)
+      const before = p.c.verified
+      p.c.verify = a
+      await p.pass(62)
+      assert.ok(p.c.verified > before, String(a))
+      assert.ok(await evmPay(p).isDisabled(), String(a))
+      assert.match(await p.text(), /may be paid already[^]*Do not pay again[^]*team@gullylabs\.xyz[^]*0xa{64}/)
+      assert.doesNotMatch(await p.text(), /Get a new quote\./)
+    }
+    assert.ok(await p.page.getByRole('link', { name: /^Sign in/ }).isVisible())
+    await p.page.reload()
+    await p.until(/Do not pay again/)
+    assert.ok(await evmPay(p).isDisabled())
+    p.c.verify = [200, { invoice: { id: 'inv1' }, payment: {} }]
+    await p.until(/PAID IN FULL/)
+    await p.page.close()
+  })
+
+  const unclearEvm = async (more = {}) => {
+    const p = await open({ kind: 'send', fail: { message: 'transaction rejected: connection lost' } }, { card, evm: true, ...more })
+    await p.page.getByRole('button', { name: /^Pay with (a )?wallet$/ }).click()
+    await evmPay(p).click()
+    await p.until(/may have been sent\. Do not pay again/)
+    return p
+  }
+
+  test(`${card}: another chain: the wallet gave an unclear error: it may have been sent, also an hour and a reload later`, async () => {
+    const p = await unclearEvm()
+    await p.page.clock.fastForward(60 * 60_000)
+    p.c.height += 5000
+    await p.pass(8)
+    assert.ok(await evmPay(p).isDisabled())
+    await p.page.reload()
+    await p.until(/may have been sent\. Do not pay again[^]*team@gullylabs\.xyz/)
+    assert.ok(await evmPay(p).isDisabled())
+    // a wrong hash says nothing about the payment; the right one ends it
+    p.c.byHash = { [pasted]: [422, { error: 'This transaction sent the payment to another address.' }] }
+    await paste(p)
+    await p.until(/The hash you gave is not this payment/)
+    assert.ok(await evmPay(p).isDisabled())
+    p.c.byHash = { [pasted]: [200, { invoice: { id: 'inv1' }, payment: {} }] }
+    await paste(p)
+    await p.until(/PAID IN FULL/)
+    await p.page.close()
+  })
+
+  test(`${card}: another chain: a given hash that turns out wrong later does not open Pay either`, async () => {
+    const p = await unclearEvm()
+    p.c.byHash = { [pasted]: [202, { error: 'Waiting for confirmations: 1 of 10.', pending: true, confirmations: 1, needed: 10 }] }
+    await paste(p)
+    await p.until(/Waiting for confirmations: 1 of 10/)
+    p.c.byHash = { [pasted]: [422, { error: 'This transaction failed on Base, so nothing was paid.' }] }
+    await p.until(/The hash you gave is not this payment[^]*failed on Base/)
+    assert.ok(await evmPay(p).isDisabled())
+    await p.page.close()
+  })
+
+  test(`${card}: another chain: no hash at all: "I did not pay" opens Pay, here and in a second tab`, async () => {
+    const context = await browser.newContext()
+    const p = await unclearEvm({ context })
+    const two = await open({ kind: 'send' }, { card, context, evm: true })
+    await two.until(/may have been sent\. Do not pay again/)
+    assert.ok(await evmPay(two).isDisabled())
+    await p.page.getByRole('button', { name: 'I did not pay' }).click()
+    await p.page.getByRole('button', { name: 'Yes, nothing was paid' }).click()
+    await p.pass(2)
+    await two.pass(7)
+    for (const x of [p, two]) {
+      assert.ok(await evmPay(x).isEnabled())
+      assert.doesNotMatch(await x.text(), /Do not pay again|run out/)
+    }
+    await context.close()
+  })
+
+  test(`${card}: another chain: declined by the person: nothing was sent, Pay is free at once`, async () => {
+    const p = await open({ kind: 'send', fail: { message: 'User rejected the request.', code: 4001 } }, { card, evm: true })
+    await p.page.getByRole('button', { name: /^Pay with (a )?wallet$/ }).click()
+    await evmPay(p).click()
+    await p.until(/declined\. Nothing was sent/)
+    assert.ok(await evmPay(p).isEnabled())
+    await p.page.close()
+  })
+
+  test(`${card}: Solana: the server no longer knows the quote: said so, and only the person opens Pay`, async () => {
+    const p = await toPay({ kind: 'send', fail: { message: 'Internal error' } })
+    p.c.forgot = true
+    p.c.height += 400
+    await p.until(/may have been sent\. Do not pay again/)
+    await p.pass(20)
+    assert.ok(await pay(p).isDisabled())
+    await p.page.getByRole('button', { name: 'I did not pay' }).click()
+    await p.page.getByRole('button', { name: 'Yes, nothing was paid' }).click()
+    await p.pass(2)
+    assert.ok(await pay(p).isEnabled())
+    await p.page.close()
+  })
+
   test(`${card}: a payment already sent is followed after a reload`, async () => {
     const p = await toPay({ kind: 'sign' })
     await p.until(/Checking every few seconds/)
@@ -496,3 +600,15 @@ for (const card of ['plan', 'invoice']) {
     await p.page.close()
   })
 }
+
+test('plan: an unclear payment for one plan does not shut another plan', async () => {
+  const context = await browser.newContext()
+  const pro = await open({ kind: 'send', fail: { message: 'timeout' } }, { card: 'plan', context, evm: true })
+  await pro.page.getByRole('button', { name: /^Pay with (a )?wallet$/ }).click()
+  await pro.page.getByRole('button', { name: 'Pay by EVM wallet' }).click()
+  await pro.until(/Do not pay again/)
+  const team = await open({ kind: 'send' }, { card: 'plan', context, evm: true, plan: 'team' })
+  await team.page.getByRole('button', { name: /^Pay with (a )?wallet$/ }).click()
+  assert.ok(await team.page.getByRole('button', { name: 'Pay by EVM wallet' }).isEnabled())
+  await context.close()
+})

@@ -63,7 +63,7 @@ export function PayStep({ scan, onPaid }: { scan: ScanView; onPaid: () => void }
         </ExtLink>
       </div>
       <EngineStatus testId="engine-status-pay" />
-      <QuotePay assets={plans.offer.assets} label={`AI Security Scan: ${scan.title}`} match="exact" getQuote={quote} verify={verify} trackAs={{ kind: 'scan' }} onPaid={() => {
+      <QuotePay holdKey={`pay:/api/pay/${p.invoiceId}`} assets={plans.offer.assets} label={`AI Security Scan: ${scan.title}`} match="exact" getQuote={quote} verify={verify} trackAs={{ kind: 'scan' }} onPaid={() => {
         track('scan-paid', { tier: 'ai-scan' })
         onPaid()
       }} />

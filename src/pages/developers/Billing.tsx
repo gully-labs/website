@@ -74,7 +74,7 @@ function Limits({ p }: { p: Plan }) {
   )
 }
 
-function PlanCheckout({ plan, view, initialAsset, autoQuote, onPaid, onCancel }: { plan: Plan; view: BillingView; initialAsset: string | null; autoQuote: boolean; onPaid: () => void; onCancel: () => void }) {
+function PlanCheckout({ address, plan, view, initialAsset, autoQuote, onPaid, onCancel }: { address: string; plan: Plan; view: BillingView; initialAsset: string | null; autoQuote: boolean; onPaid: () => void; onCancel: () => void }) {
   const [done, setDone] = useState<Payment | null>(null)
   const [cheered, setCheered] = useState(false)
   const cur = view.plan
@@ -129,6 +129,7 @@ function PlanCheckout({ plan, view, initialAsset, autoQuote, onPaid, onCancel }:
       )}
       <PayFlow
         offer={offer}
+        account={address}
         usd={plan.priceUsdc}
         label={`${plan.name}, ${offer.periodDays} days`}
         initialAsset={initialAsset}
@@ -296,6 +297,7 @@ export function Billing({ account, reload, intent, onIntentDone }: { account: Ac
             {active ? (
               <PlanCheckout
                 key={`${active.plan.id}:${active.asset}`}
+                address={account.address}
                 plan={active.plan}
                 view={view}
                 initialAsset={active.asset}
