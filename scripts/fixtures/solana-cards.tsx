@@ -77,7 +77,7 @@ function Plan() {
 }
 function Invoice() {
   const [paid, setPaid] = useState(false)
-  return paid ? <p>PAID IN FULL</p> : <Checkout invoice={{ id: 'inv1', assets: [asset] } as never} initialAsset={asset.id} onPaid={() => setPaid(true)} />
+  return paid ? <p>PAID IN FULL</p> : <Checkout invoice={{ id: 'inv1', assets: [asset], checkout: { enabled: true, treasury: null } } as never} initialAsset={asset.id} onPaid={() => setPaid(true)} />
 }
 const card = new URLSearchParams(location.search).get('card')
 createRoot(document.getElementById('root')!).render(card === 'plan' ? <Plan /> : card === 'invoice' ? <Invoice /> : <Swap />)
