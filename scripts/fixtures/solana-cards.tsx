@@ -4,7 +4,7 @@ import { useState } from 'react'
 import '../../src/index.css'
 import SolanaSwap from '../../src/components/swap/SolanaSwap'
 
-type Does = { kind: 'sign' | 'send'; fail?: { message: string; code?: number } }
+type Does = { kind: 'sign' | 'send'; open?: boolean; fail?: { message: string; code?: number } }
 declare global {
   interface Window {
     does: Does
@@ -17,6 +17,7 @@ window.asked = 0
 const signed = Uint8Array.from({ length: 200 }, (_, i) => (i === 0 ? 1 : i))
 const answer = <T,>(value: T) => {
   window.asked++
+  if (window.does.open) return new Promise<T[]>(() => {}) // the prompt stays open
   return window.does.fail ? Promise.reject(Object.assign(new Error(window.does.fail.message), { code: window.does.fail.code })) : Promise.resolve([value])
 }
 const account = { address: window.payer, publicKey: new Uint8Array(32), chains: ['solana:mainnet'], features: [] }

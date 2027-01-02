@@ -286,7 +286,7 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
   }
   useEffect(() => {
     alive.current = true
-    void watchOrder()
+    void Promise.resolve().then(() => watchOrder())
     return () => void (alive.current = false)
     // once: an order left open by an earlier card
     // eslint-disable-next-line react-hooks/exhaustive-deps
