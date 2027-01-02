@@ -9,16 +9,12 @@ export async function solRpc<T>(method: string, params: unknown[]): Promise<T> {
     throw new Error('Solana could not be reached through this site just now.')
   }
   const j = (await r.json().catch(() => null)) as { result?: T; error?: { message?: string } } | null
-  if (!j || j.error || !r.ok) throw new Error(j?.error?.message ?? `Solana RPC answered ${r.status}.`)
+  if (!j || j.error || !r.ok) throw Object.assign(new Error(j?.error?.message ?? `Solana RPC answered ${r.status}.`), { status: r.status })
   return j.result as T
 }
 
 export const latestBlockhash = () => solRpc<{ value: { blockhash: string; lastValidBlockHeight: number } }>('getLatestBlockhash', [{ commitment: 'confirmed' }]).then((r) => r.value)
 
-export async function signatureStatus(sig: string): Promise<{ confirmationStatus: string | null; err: unknown } | null> {
-  const r = await solRpc<{ value: ({ confirmationStatus: string | null; err: unknown } | null)[] }>('getSignatureStatuses', [[sig], { searchTransactionHistory: false }])
-  return r.value[0] ?? null
-}
 
 export const lamportsOf = (owner: string) => solRpc<{ value: number }>('getBalance', [owner, { commitment: 'confirmed' }]).then((r) => BigInt(r.value))
 
@@ -50,7 +46,4 @@ export function failedWords(err: unknown): string {
   return 'In a test run this swap failed just now: the price may have moved. Get a new quote and try again.'
 }
 
-/** After a wallet signed: an answer that got lost says nothing about the payment, so it counts as sent and is looked for on chain.
-    Only a clear no from Solana or this site means it was not sent. */
-export const maybeSent = (e: unknown) => /could not be reached|RPC answered|already been processed/i.test(String((e as Error)?.message ?? e))
 export const sendRaw = (b64: string) => solRpc<string>('sendTransaction', [b64, { encoding: 'base64' }])

@@ -37,8 +37,8 @@ export interface SolanaOrderRead {
   /** less than the minimum on the screen: it must be shown and agreed to before the wallet opens */
   lower: boolean
   networkLamports: bigint
-  /** it opens an account for the coin bought: a deposit of the wallet's */
-  opensAccount: boolean
+  /** the coins it opens an account for, each with a deposit of the wallet's */
+  opens: string[]
 }
 
 /** What the order does, or the reason it may not be signed (thrown, in plain words). */
@@ -61,5 +61,5 @@ export async function readSolanaOrder(o: RhAnswer, ask: SolanaAsk): Promise<Sola
   }
   const r = await checkSolanaOrder(bytes, { taker: ask.taker, inputMint: ask.inputMint, outputMint: ask.outputMint, amount: ask.amount, minOutAmount: least, routerFee: fee as SolanaFee | null, siteFee: null, decimals: ask.decimals })
   if (!r.ok) throw no(r.problems[0] ?? 'The transaction could not be read.')
-  return { transaction: tx, minOut: BigInt(least), lower: BigInt(least) < BigInt(ask.shownMin), networkLamports: r.networkLamports, opensAccount: r.opens.includes(ask.outputMint) }
+  return { transaction: tx, minOut: BigInt(least), lower: BigInt(least) < BigInt(ask.shownMin), networkLamports: r.networkLamports, opens: r.opens }
 }

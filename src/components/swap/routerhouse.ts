@@ -155,8 +155,9 @@ export function routeText(o: RhAnswer): string {
 
 /** Price impact in percent (EVM answers bps, Solana a fraction string and bps). */
 export const impactPct = (o: RhAnswer): number | null => {
-  const b = Number(o.priceImpactBps)
+  const num = (v: unknown) => (v === null || v === undefined || v === '' ? NaN : Number(v)) // an empty answer is not 0 %
+  const b = num(o.priceImpactBps)
   if (Number.isFinite(b)) return b / 100
-  const f = Number(o.priceImpactPct)
+  const f = num(o.priceImpactPct)
   return Number.isFinite(f) ? f * 100 : null
 }

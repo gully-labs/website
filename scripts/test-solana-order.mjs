@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import { test } from 'node:test'
 import { MAX_ROUTER_FEE_BPS, readSolanaOrder, refusedWords, SOLANA_DEXES } from '../src/components/swap/solanaOrder.ts'
-import { failedWords, maybeSent } from '../src/components/solana/rpc.ts'
+import { failedWords } from '../src/components/solana/rpc.ts'
 import { fmtLeast, mintFacts, SAME, sameScale, shownPerToken, toRawAmount, toShown } from '../src/components/swap/shownAmount.ts'
 import { rhMessage, rhQuery } from '../src/components/swap/routerhouse.ts'
 
@@ -63,7 +63,7 @@ test('the words of the answer are held to the screen', async () => {
   const r = await at(1n)
   assert.equal(r.minOut, BigInt(order.ask.minOutAmount))
   assert.ok(r.networkLamports >= 5000n && r.networkLamports <= 5_005_000n, String(r.networkLamports))
-  assert.equal(typeof r.opensAccount, 'boolean')
+  assert.ok(Array.isArray(r.opens))
 })
 
 const mint = (state, over = {}) => ({ owner: 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb', data: { parsed: { type: 'mint', info: { decimals: 8, extensions: state ? [{ extension: 'scaledUiAmountConfig', state }] : [] } } }, ...over })
@@ -106,10 +106,8 @@ test('a minimum is cut, never rounded up', () => {
   assert.equal(fmtLeast('5'), '5')
 })
 
-test('a busy RouterHouse is said as busy; a lost answer after signing counts as sent', () => {
+test('a busy RouterHouse is said as busy', () => {
   for (const c of ['SOLANA_UNAVAILABLE', 'SOLANA_READ_BUDGET', 'SOLANA_TOO_FAST']) assert.match(rhMessage(503, { error: { code: c } }).message, /busy.*try again in a few seconds/i, c)
-  for (const m of ['Solana could not be reached through this site just now.', 'Solana RPC answered 502.', 'This transaction has already been processed']) assert.ok(maybeSent(new Error(m)), m)
-  for (const m of ['Transaction simulation failed: custom program error', 'Too many requests from this address. Wait a minute.', 'Blockhash not found']) assert.ok(!maybeSent(new Error(m)), m)
 })
 
 test('only venues the reader knows are asked for; the card reads the order and runs it before the wallet', () => {
@@ -117,7 +115,7 @@ test('only venues the reader knows are asked for; the card reads the order and r
   const q = rhQuery({ chainId: 'solana', inputToken: 'a', outputToken: 'b', amount: '1', dexes: SOLANA_DEXES })
   assert.equal(q.get('dexes'), SOLANA_DEXES)
   const card = fs.readFileSync(at('../src/components/swap/SolanaSwap.tsx'), 'utf8')
-  const steps = ['await rhOrder(', 'await readSolanaOrder(', 'await testRun(', 'await signAndSend('].map((s) => card.indexOf(s))
+  const steps = ['await rhOrder(', 'await readSolanaOrder(', 'await testRun(', 'await askWallet('].map((s) => card.indexOf(s))
   assert.ok(steps.every((v) => v > 0) && steps.every((v, i) => !i || v > steps[i - 1]), String(steps))
   assert.ok(card.includes('fromBase64(order.transaction)'), 'the wallet gets the bytes that were read')
 })
