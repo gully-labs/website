@@ -2,10 +2,10 @@ import { ArrowDown, ArrowUpRight, CheckCircle2, ChevronDown, Loader2, Settings2,
 import { useEffect, useId, useRef, useState } from 'react'
 import type { TrackerRow } from '../../lib/tracker'
 import { SOLSCAN } from '../solana/constants'
-import { lamportsOf, maybeSent, signatureStatus, sendRaw, solRpc, testRun, tokenBalance } from '../solana/rpc'
+import { lamportsOf, sendSigned, signatureStatus, solRpc, testRun, tokenBalance } from '../solana/rpc'
 import { WalletChooser } from '../solana/SolanaWallet'
 import { useSolanaWallet } from '../solana/useSolanaWallet'
-import { b58encode, fromBase64, toBase64 } from '../solana/tx'
+import { b58encode, fromBase64 } from '../solana/tx'
 import { signAndSend } from '../solana/walletStandard'
 import { servable } from '../tracker/servable'
 import { TokenLogo } from '../logos/TokenLogo'
@@ -278,12 +278,7 @@ export default function SolanaSwap({ row }: { row: TrackerRow }) {
       const deposit = order.opensAccount ? `, deposit ${ACCOUNT_DEPOSIT}` : ''
       setTx({ k: 'busy', message: `Confirm in your wallet: at least ${leastText(order.minOut, q)}. Network fee ${toInput(order.networkLamports, 9)} SOL${deposit}` })
       asked = true
-      const out = await signAndSend(w.conn.wallet, w.conn.account, fromBase64(order.transaction), (signed) =>
-        sendRaw(toBase64(signed)).catch((e) => {
-          if (maybeSent(e)) return b58encode(signed.slice(1, 65)) // the one signature of this transaction: looked for on chain below
-          throw e
-        }),
-      )
+      const out = await signAndSend(w.conn.wallet, w.conn.account, fromBase64(order.transaction), sendSigned) // a lost answer is looked for on chain below
       setHeld(null)
       const sig = typeof out === 'string' ? out : b58encode(out)
       track('swap-submitted', { venue: 'routerhouse', chain: row.chain, ticker: row.ticker })

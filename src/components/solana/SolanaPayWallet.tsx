@@ -2,10 +2,10 @@ import { Loader2, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import type { Quote } from '../../pages/developers/api'
 import { btnGold } from '../ui'
-import { latestBlockhash, lamportsOf, sendRaw, tokenBalance } from './rpc'
+import { latestBlockhash, lamportsOf, sendSigned, tokenBalance } from './rpc'
 import { WalletChooser } from './SolanaWallet'
 import { shortKey, useSolanaWallet } from './useSolanaWallet'
-import { associatedTokenAddress, b58encode, buildLegacyTx, createAtaIdempotentIx, solTransferIx, toBase64, transferCheckedIx } from './tx'
+import { associatedTokenAddress, b58encode, buildLegacyTx, createAtaIdempotentIx, solTransferIx, transferCheckedIx } from './tx'
 import { signAndSend } from './walletStandard'
 
 /* One-click payment of a Gully Pay quote on Solana, the Solana twin of pay/PayWallet.tsx (same props):
@@ -54,7 +54,7 @@ export default function SolanaPayWallet({ quote, onSent, onError, disabled }: { 
       const { blockhash } = await latestBlockhash()
       const tx = buildLegacyTx(payer, blockhash, ixs)
       setBusy('Confirm in your wallet…')
-      const sig = await signAndSend(w.conn.wallet, w.conn.account, tx, (signed) => sendRaw(toBase64(signed)))
+      const sig = await signAndSend(w.conn.wallet, w.conn.account, tx, sendSigned)
       onSent(typeof sig === 'string' ? sig : b58encode(sig))
     } catch (e) {
       onError(friendly(e, quote))

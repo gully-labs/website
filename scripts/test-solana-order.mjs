@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import { test } from 'node:test'
 import { MAX_ROUTER_FEE_BPS, readSolanaOrder, refusedWords, SOLANA_DEXES } from '../src/components/swap/solanaOrder.ts'
-import { failedWords, maybeSent } from '../src/components/solana/rpc.ts'
+import { b58encode } from '../src/components/solana/tx.ts'
+import { failedWords, maybeSent, sendSigned } from '../src/components/solana/rpc.ts'
 import { fmtLeast, mintFacts, SAME, sameScale, shownPerToken, toRawAmount, toShown } from '../src/components/swap/shownAmount.ts'
 import { rhMessage, rhQuery } from '../src/components/swap/routerhouse.ts'
 
@@ -127,4 +128,24 @@ test('a failed test run is said in the words of its cause', () => {
   assert.match(failedWords('AccountNotFound'), /not hold enough/)
   assert.match(failedWords({ InstructionError: [3, { Custom: 17 }] }), /frozen/)
   assert.match(failedWords({ InstructionError: [4, { Custom: 6022 }] }), /price may have moved/)
+})
+
+test('a signed payment whose answer is lost gives its own signature to look for; a clear no is an error', async () => {
+  const signed = Uint8Array.from({ length: 200 }, (_, i) => (i === 0 ? 1 : i))
+  const own = b58encode(signed.slice(1, 65))
+  const real = globalThis.fetch
+  const answer = (status, body) => () => Promise.resolve(new Response(body, { status }))
+  try {
+    for (const lost of [() => Promise.reject(new TypeError('offline')), answer(502, JSON.stringify({ error: { message: 'Solana could not be reached just now.' } })), answer(504, '<html>')]) {
+      globalThis.fetch = lost
+      assert.equal(await sendSigned(signed), own)
+    }
+    globalThis.fetch = answer(200, JSON.stringify({ result: 'sig' }))
+    assert.equal(await sendSigned(signed), 'sig')
+    globalThis.fetch = answer(200, JSON.stringify({ error: { message: 'Transaction simulation failed: insufficient funds' } }))
+    await assert.rejects(sendSigned(signed), /insufficient funds/)
+  } finally {
+    globalThis.fetch = real
+  }
+  for (const f of ['solana/SolanaPayWallet.tsx', 'swap/SolanaSwap.tsx']) assert.match(fs.readFileSync(at(`../src/components/${f}`), 'utf8'), /, sendSigned\)/, f)
 })
