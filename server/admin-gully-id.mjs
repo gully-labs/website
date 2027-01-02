@@ -101,6 +101,38 @@ function decodeJwtPayload(jwt) {
 
 const fail = (status, code, message) => ({ ok: false, status, code, message });
 
+const escText = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/** How a refused person knows the account again: its name, else its email address with most of it hidden, else a short wallet address. */
+export function accountLabel(prof) {
+  const name = typeof prof?.gullyName === 'string' && prof.gullyName ? prof.gullyName : typeof prof?.name === 'string' ? prof.name : '';
+  // a name somebody typed may be an email address or a wallet address itself: it is hidden the same way
+  for (const v of [name, prof?.email, prof?.wallet?.address ?? prof?.wallet, prof?.account?.address]) {
+    if (typeof v !== 'string' || !v.trim()) continue;
+    const t = v.replace(/[\p{Cc}\p{Cf}]/gu, '').trim();
+    const mail = /^([^@\s]+)@([^@\s]+)$/.exec(t);
+    if (mail) return `${mail[1].slice(0, 1)}***@${mail[2].slice(0, 40)}`;
+    if (/^(0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(t)) return `${t.slice(0, 6)}...${t.slice(-4)}`;
+    if (t) return t.slice(0, 40);
+  }
+  return null;
+}
+
+/**
+ * (Same text as gully-ops l3/admin/admin-gully-id.mjs.) The page for an account that is not on the list (owner 2027-01-01: every console ended here without a way on). One wording
+ * for every console: who is signed in, "Use another account", the id. `start` = the console's own sign-in address; other=1
+ * makes start() ask Oriden for a new sign-in with every way to choose from, so the account that was refused does not answer
+ * again. No setting, file, server or person is named: a stranger learns nothing to act on (security check 2026-12-31).
+ * -> { title, html }. html uses the classes the consoles' sheets know: .fine, .pw / .btn (button), code.
+ */
+export function refusedAccount({ sub, who = null, start, button = 'pw' }) {
+  const href = `${start}${start.includes('?') ? '&' : '?'}other=1`;
+  return {
+    title: 'No access with this account',
+    html: `<p>${who ? `You are signed in as <strong>${escText(who)}</strong>. ` : ''}This Oriden account has no access here.</p><p><a class="${button}" href="${escText(href)}">Use another account</a></p>${sub ? `<p class="fine">Account id (click to select, then copy)</p><code style="user-select:all;-webkit-user-select:all">${escText(sub)}</code>` : ''}<p class="fine">Access is not given on request, and nobody from the team will ask you for a code, a passkey, a key or a payment to get it.</p>`,
+  };
+}
+
 /**
  * The OIDC half: start a sign-in, finish it. Sessions are the caller's.
  *
@@ -175,7 +207,7 @@ export class GullyIdAdminLogin {
   }
 
   /** -> { location, state, tx }. Give the browser txCookie(tx, path). data: a small value that finish() gives back (dropped when the cookie would be too long). */
-  start(redirectUri, data) {
+  start(redirectUri, data, { other = false } = {}) {
     const state = b64u(randomBytes(24));
     const verifier = b64u(randomBytes(32));
     const nonce = b64u(randomBytes(16));
@@ -191,6 +223,7 @@ export class GullyIdAdminLogin {
       nonce,
       code_challenge: b64u(sha256(verifier)),
       code_challenge_method: 'S256',
+      ...(other ? { prompt: 'login' } : {}),
     });
     return { location: `${this.c.issuer}/oauth2/auth?${q}`, state, tx };
   }
@@ -245,7 +278,7 @@ export class GullyIdAdminLogin {
     if (!prof || typeof prof.sub !== 'string' || !prof.sub || prof.sub.length > 128) return fail(401, 'token_invalid', 'Gully sign-in failed or expired.');
     if (prof.client !== this.c.clientId) return { ...fail(401, 'wrong_client', 'This Oriden sign-in was not made for this console.'), sub: prof.sub };
     if (idt.sub !== prof.sub) return { ...fail(401, 'bad_id_token', 'The Oriden token did not match this sign-in.'), sub: prof.sub };
-    if (!this.c.subs.has(prof.sub)) return { ...fail(403, 'not_allowlisted', 'This Oriden account is not on the admin allowlist.'), sub: prof.sub };
+    if (!this.c.subs.has(prof.sub)) return { ...fail(403, 'not_allowlisted', 'This Oriden account has no access here.'), sub: prof.sub, who: accountLabel(prof) };
     this.#remember(this.#gotIn, state);
     // claims: the checked id token, for the caller's step-up (amr, auth_time)
     return { ok: true, sub: prof.sub, data: own.d, claims: idt, name: typeof (prof.gullyName || prof.name) === 'string' ? String(prof.gullyName || prof.name).slice(0, 64) : null };
