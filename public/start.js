@@ -28,6 +28,7 @@
   }
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document, watch, gone = false, shown = false
   function here() { return o.until ? !!root.querySelector(o.until) : root.readyState !== 'loading' }
+  function drawn() { return performance.getEntriesByType('paint').some(function (e) { return e.name === 'first-contentful-paint' }) } // never over a page that can be read already
   function show() { shown = true; page.setAttribute('data-start', 'on') }
   function done() {
     if (gone) return; gone = true
@@ -39,13 +40,13 @@
   function look() { if (here()) done() }
   var on = false; try { on = !here() && plain() } catch (e) { /* an old browser opens without it */ }
   if (!on) return
-  setTimeout(done, Math.max(0, LIMIT - (o.picture ? performance.now() : 0)))
+  setTimeout(function () { if (!shown || !o.picture) done() }, LIMIT)
   addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') done() }, true)
   if (o.until) { watch = new MutationObserver(look); watch.observe(page, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-ready', 'data-tab', 'style'] }) } else root.addEventListener('DOMContentLoaded', done)
   if (!o.picture) return show()
   fetch(o.picture).then(function (r) { return r.ok ? r.text() : '' }).then(function (t) {
-    var p = t.trim().split('\n---\n'); if (gone || p.length < 4 || here()) return done()
+    var p = t.trim().split('\n---\n'); if (gone || p.length < 4 || here() || drawn()) return done()
     var css = new CSSStyleSheet(); css.replaceSync(p[0]); root.adoptedStyleSheets = root.adoptedStyleSheets.concat(css)
-    var el = root.createElement('div'); el.id = 'start'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = p[1].split('{{mark}}').join(p[2]).split('{{light}}').join(p[3]); page.appendChild(el); show()
+    var el = root.createElement('div'); el.id = 'start'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = p[1].split('{{mark}}').join(p[2]).split('{{light}}').join(p[3]); page.appendChild(el); show(); setTimeout(done, LIMIT)
   }).catch(done)
 })()
