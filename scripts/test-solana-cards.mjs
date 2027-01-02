@@ -506,7 +506,7 @@ for (const card of ['plan', 'invoice']) {
     await p.until(/Do not pay again/)
     assert.ok(await evmPay(p).isDisabled())
     p.c.verify = [200, { invoice: { id: 'inv1' }, payment: {} }]
-    await p.until(/PAID IN FULL/)
+    await p.until(/PAID IN FULL/, 130) // asked every two minutes by now
     await p.page.close()
   })
 
