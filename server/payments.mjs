@@ -412,6 +412,9 @@ const isHexQty = (v) => typeof v === 'string' && /^0x[0-9a-fA-F]+$/.test(v)
 /** A payment sent straight to a fee-proxy contract: it never counts and cannot be recovered (contracts/CHOICE.md). */
 export const PROXY_MIS_SEND = "This transaction sent funds straight to Request Network's fee proxy contract, not to the recipient. That contract has no owner, so nobody (Gully Labs included) can recover them. Never send to the proxy address; pay with the wallet button or to the address shown on the quote."
 
+/** SafeReceived(address indexed sender, uint256 value): a Safe logs every coin it receives, also from inside another contract's call. */
+const SAFE_RECEIVED = '0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d'
+
 /** Looks for a hash on the other chains, to explain "wrong chain" instead of "not found". */
 async function findElsewhere(chainId, txHash) {
   const others = CHAIN_LIST.filter((c) => c.id !== chainId)
@@ -457,6 +460,13 @@ export async function readPayment(asset, txHash, treasury, opts = {}) {
     const to = lower(tx.to)
     const value = isHexQty(tx.value) ? BigInt(tx.value) : 0n
     if (to !== treasury && isFeeProxy(to ?? '')) return { ok: false, status: 422, error: PROXY_MIS_SEND }
+    if (to !== treasury) {
+      // A contract wallet (Safe, Coinbase smart wallet) pays from inside a call, so the transaction itself goes to another address:
+      // what counts is what our address says it received. Without that, a call is not a "no": the coin may have arrived.
+      const got = (receipt.logs ?? []).filter((l) => Array.isArray(l.topics) && lower(l.address) === treasury && lower(l.topics[0]) === SAFE_RECEIVED && l.topics.length === 2 && isHexQty(l.data))
+      if (got.length) return { ...base, credits: got.map((l) => ({ from: topicAddress(l.topics[1]), value: BigInt(l.data) })) }
+      if (to && typeof tx.input === 'string' && tx.input.length > 2) return { ok: false, status: 422, unclear: true, error: `This transaction went through a contract, so this check cannot tell whether the ${asset.symbol} arrived. Do not pay again. Write to team@gullylabs.xyz with the hash.` }
+    }
     if (to !== treasury) return { ok: false, status: 422, error: to ? `This transaction sent ${asset.symbol} to another address, not to the Gully Labs treasury.` : 'This transaction created a contract; it paid nothing to the treasury.' }
     if (value === 0n) return { ok: false, status: 422, error: `This transaction sent no ${asset.symbol} to the treasury. Paying in ${asset.symbol} is a plain transfer of the coin, not a token.` }
     return { ...base, credits: [{ from: lower(tx.from), value }] }

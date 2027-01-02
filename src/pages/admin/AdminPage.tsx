@@ -103,6 +103,8 @@ interface DevAccount {
 interface Billing {
   subscriptions: { address: string; plan: string; since: string | null; expiresAt: string; source: string | null; active: boolean }[]
   payments: { txHash: string; kind: 'plan' | 'invoice' | 'analytics'; address: string | null; plan: string | null; invoiceId: string | null; amount: string; symbol: string; chain: string; usd: string | null; txUrl: string | null; from: string; at: string; expiresAt: string | null }[]
+  /** Money that arrived and paid for nothing (server/billing.mjs recordStray). */
+  stray?: { id: string; at: string; chain: string; amount: string; symbol: string; from: string | null; kind: string; invoiceId: string | null; address: string | null; plan: string | null; why: string; txHash: string; txUrl: string | null }[]
   offer: { plans: { id: string; name: string; priceUsdc: number }[]; checkout: { enabled: boolean; treasury: string | null; reason?: string } }
   alerts: { total: number; enabled: number; owners: number }
   /** The treasury deployment gate (server/treasury-chains.mjs): which chains the Safe treasury exists on. */
@@ -417,6 +419,32 @@ function Subscriptions({ billing, accounts, act, invoices }: { billing: Billing;
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {!!billing.stray?.length && (
+        <div className="flex flex-col gap-2 rounded-input border border-gold-line p-3" data-testid="stray-payments">
+          <h3 className="m-0 font-mono text-[12px] tracking-[1px] text-gold">ARRIVED, PAID FOR NOTHING ({billing.stray.length})</h3>
+          <p className="m-0 text-[13px] text-muted">A second payment, or one that does not fit its quote. Settle it with the sender.</p>
+          <ul className="m-0 flex list-none flex-col p-0 text-[13px]">
+            {billing.stray.map((s) => (
+              <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line py-2">
+                <span className="font-mono text-ink">
+                  {s.amount} {s.symbol} on {s.chain}
+                </span>
+                <span className="text-muted">{s.invoiceId ? `Invoice ${invoiceNumber(s.invoiceId)}` : `${s.kind} ${s.plan ?? ''} of ${s.address ?? 'unknown'}`}</span>
+                <span className="font-mono text-[12px] break-all text-faint">from {s.from ?? 'unknown'}</span>
+                {s.txUrl && (
+                  <a href={s.txUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-mono text-ink-2 hover:text-gold">
+                    {s.txHash.slice(0, 10)}…
+                    <ArrowMark />
+                  </a>
+                )}
+                <span className="w-full text-[12px] leading-[1.5] text-faint">
+                  {when(s.at)} · {s.why}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       <h3 className="m-0 font-mono text-[12px] tracking-[1px] text-faint">PAYMENTS ({billing.payments.length})</h3>

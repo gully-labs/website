@@ -45,5 +45,3 @@ export function failedWords(err: unknown): string {
   if (code === '17') return 'The issuer of one of these tokens has frozen this wallet\u2019s account.'
   return 'In a test run this swap failed just now: the price may have moved. Get a new quote and try again.'
 }
-
-export const sendRaw = (b64: string) => solRpc<string>('sendTransaction', [b64, { encoding: 'base64' }])

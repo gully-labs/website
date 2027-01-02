@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 import { askWallet, declined, follow, NotSent } from '../src/components/solana/send.ts'
 import { b58encode } from '../src/components/solana/tx.ts'
+import { pauseMs, verdict } from '../src/components/solana/payWait.ts'
+import { askEvm, contractWallet } from '../src/components/pay/sendEvm.ts'
 import { askOnce, openOrder, watchOrder } from '../src/components/solana/hold.ts'
 import { impactPct } from '../src/components/swap/routerhouse.ts'
 
@@ -97,6 +99,27 @@ test('a price impact nobody gave is unknown, not zero', () => {
   assert.equal(impactPct({ priceImpactBps: 150 }), 1.5)
 })
 
+test('only paid, failed or the wrong payment ends the wait for a payment', () => {
+  const v = (status, error = '') => verdict({ ok: status < 300 && status > 0, status, error })
+  assert.equal(v(200), 'paid')
+  for (const x of [202, 0, 429, 500, 502, 503, 504, 408]) assert.equal(v(x), 'wait', String(x))
+  assert.equal(v(409, 'This transaction is being checked already.'), 'wait')
+  assert.equal(v(409, 'This invoice is paid already.'), 'held')
+  for (const x of [401, 404]) assert.equal(v(x), 'held', String(x))
+  assert.equal(v(422, 'Too late. Write to team@gullylabs.xyz with the hash.'), 'held')
+  for (const x of [400, 422]) assert.equal(v(x), 'ended', String(x))
+})
+
+test('an EVM wallet: only a clear no, or an error from before the prompt, is "not sent"', async () => {
+  const err = (name, message, more = {}) => Object.assign(new Error(message), { name, ...more })
+  const ask = (e) => askEvm(() => Promise.reject(e))
+  const hash = '0x' + 'a'.repeat(64)
+  assert.equal(await askEvm(async () => hash), hash)
+  assert.equal(await askEvm(async () => undefined), null)
+  for (const e of [err('Error', 'x', { code: 4001 }), err('TransactionExecutionError', 'x', { cause: err('UserRejectedRequestError', 'y') }), err('ChainMismatchError', 'x'), err('ConnectorNotConnectedError', 'x')]) await assert.rejects(ask(e), NotSent, e.name)
+  for (const m of ['transaction rejected by the node', 'Request cancelled: connection lost', 'replacement denied', 'insufficient funds', 'timeout']) assert.equal(await ask(err('TransactionExecutionError', m, { cause: err('InternalRpcError', m, { code: -32603 }) })), null, m)
+})
+
 test('an order is written down before the wallet is asked; only "not sent" lets another one be asked', async () => {
   let answer
   const first = askOnce('t', 1, () => new Promise((ok) => (answer = ok)))
@@ -114,4 +137,16 @@ test('an order is written down before the wallet is asked; only "not sent" lets 
   assert.equal(openOrder('t'), null)
   assert.equal((await askOnce('t', 4, () => Promise.reject(new Error('?')))).sig, null)
   assert.equal(await askOnce('t', 5, never), null)
+})
+
+test('a contract wallet is told from an ordinary one, also from one that lends itself code', () => {
+  assert.deepEqual([undefined, null, '0x', '0xef0100' + '1'.repeat(40), '0x6080604052'].map(contractWallet), [false, false, false, false, true])
+})
+
+test('an hour of asking about one payment stays under 60 questions', () => {
+  let t = 0
+  let n = 0
+  for (; t < 3_600_000; n++) t += pauseMs(t, t >= 600_000, false)
+  assert.ok(n > 30 && n < 60, String(n))
+  assert.equal(pauseMs(90_000, false, true), 6_000)
 })

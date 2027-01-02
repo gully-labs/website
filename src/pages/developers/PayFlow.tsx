@@ -4,6 +4,7 @@ import { TokenLogo } from '../../components/logos/TokenLogo'
 import { tokenMark } from '../../components/logos/registry'
 import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { QuotePay } from '../../components/pay/QuotePay'
+import { openOrder } from '../../components/solana/hold'
 import type { Offer, PayAsset, Quote, Result } from './api'
 import { defaultAsset, priceText } from './helpers'
 import { chip, pillGold } from './styles'
@@ -83,6 +84,7 @@ function Radio({ on, onPick, children, mono, disabled }: { on: boolean; onPick: 
  */
 export function PayFlow({
   offer,
+  account,
   usd,
   label,
   initialAsset,
@@ -90,9 +92,11 @@ export function PayFlow({
   getQuote,
   verify,
   onPaid,
-  trackAs = { kind: 'plan' },
+  trackAs,
 }: {
   offer: Offer
+  /** Whose plan is bought: one payment at a time for this account, product and plan. */
+  account: string
   usd: number
   label: string
   initialAsset?: string | null
@@ -101,10 +105,13 @@ export function PayFlow({
   verify: (q: Quote, txHash: string) => Promise<Result<unknown>>
   onPaid: (data: unknown) => void
   /** Analytics: what is being bought (checkout-started / checkout-paid). */
-  trackAs?: { kind: string; plan?: string }
+  trackAs: { kind: string; plan: string }
 }) {
   const [asset, setAsset] = useState<string | null>(() => defaultAsset(offer.assets, initialAsset))
-  const [quoting, setQuoting] = useState(autoQuote && !!asset)
+  const holdKey = `pay:${account}:${trackAs.kind}:${trackAs.plan}`
+  // a payment that is not settled yet is shown at once
+  const [quoting, setQuoting] = useState(() => !!asset && (autoQuote || !!openOrder(holdKey)))
+  const [locked, setLocked] = useState(false)
   const cur = offer.assets.find((a) => a.id === asset) ?? null
 
   if (quoting && asset && cur)
@@ -114,11 +121,11 @@ export function PayFlow({
           <span className="text-[14px] text-muted">
             Paying with <b className="font-medium text-ink">{cur.symbol}</b> on <b className="font-medium text-ink">{cur.chain}</b>
           </span>
-          <button type="button" onClick={() => setQuoting(false)} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-[12px] text-muted tabular-nums hover:text-ink">
+          <button type="button" disabled={locked} onClick={() => setQuoting(false)} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-[12px] text-muted tabular-nums hover:text-ink disabled:opacity-50">
             <ArrowLeft size={14} aria-hidden /> Change chain or asset
           </button>
         </div>
-        <QuotePay key={asset} assets={offer.assets} label={label} match="wallet" initialAsset={asset} showPicker={false} getQuote={getQuote} verify={verify} onPaid={(d) => onPaid(d)} trackAs={trackAs} />
+        <QuotePay key={asset} holdKey={holdKey} assets={offer.assets} label={label} match="wallet" initialAsset={asset} showPicker={false} getQuote={getQuote} verify={verify} onPaid={(d) => onPaid(d)} trackAs={trackAs} onLocked={setLocked} />
       </div>
     )
 

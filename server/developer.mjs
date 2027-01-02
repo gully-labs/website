@@ -454,7 +454,7 @@ async function ownerRoutes(req, res, url, address, p, post) {
       if (!allow('verify', address, 60, 3_600_000)) return json(res, 429, { error: 'Too many payment checks in the last hour. Try again later.' }), true
       const body = await readJson(req, 1_000)
       const r = await verifyPayment(address, String(body?.plan ?? ''), body?.txHash, body?.quoteId ? String(body.quoteId) : null)
-      if (r.ok) return json(res, 200, { payment: r.payment, plan: r.plan }), true
+      if (r.ok) return json(res, 200, { payment: r.payment, plan: r.plan, ...(r.again ? { again: true } : {}) }), true
       return json(res, r.status, { error: r.error, ...(r.pending ? { pending: true, confirmations: r.confirmations, needed: r.needed } : {}) }), true
     }
 

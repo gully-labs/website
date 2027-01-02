@@ -67,10 +67,7 @@ jobs:
         run: node --test --test-force-exit scripts/test-phone-heights.mjs
       - name: Solana cards, no second payment after a bad answer
         if: ${{ !cancelled() }}
-        run: node --test --test-force-exit scripts/test-solana-send.mjs scripts/test-solana-order.mjs scripts/test-solana-cards.mjs
-      - name: checkouts, no second payment after an unclear answer
-        if: ${{ !cancelled() }}
-        run: node --test --test-force-exit scripts/test-pay-unclear.mjs
+        run: node --test --test-force-exit scripts/test-pay-hold.mjs scripts/test-solana-send.mjs scripts/test-solana-order.mjs scripts/test-solana-cards.mjs
       - name: unit tests
         if: ${{ !cancelled() }}
         run: node --test scripts/test-redact.mjs scripts/test-time.mjs scripts/test-swap-math.mjs scripts/test-gl-tokens.mjs scripts/test-token-logos.mjs scripts/test-chart-kit.mjs scripts/test-dockerfile-copies.mjs scripts/test-openapi.mjs scripts/test-ux-audit-1224.mjs scripts/test-product-states.mjs scripts/test-status-chip.mjs scripts/test-hub-landing.mjs scripts/test-retired-products.mjs

@@ -6,16 +6,37 @@
 
 import { follow, NotSent } from './send.ts'
 
-/** asking: the wallet's prompt is open. open: it may have been sent (sig null: the wallet gave no signature). The rest is over; none: not sent. */
-export type Order<T> = { id: string; s: 'asking' | 'open' | 'landed' | 'failed' | 'gone' | 'none'; sig: string | null; about: T }
+/** asking: the wallet's prompt is open. open: it may have been sent (sig null: the wallet gave no signature). The rest is over; none: not sent, waived: the person says it was not paid. `typed`: the person gave the hash, so a "no" about it says nothing about the payment. */
+export type Order<T> = { id: string; s: 'asking' | 'open' | 'landed' | 'failed' | 'gone' | 'none' | 'waived'; sig: string | null; typed?: boolean; about: T }
 
 const memory = new Map<string, string>()
 /** Prompts of this page. */
 const prompts = new Set<string>()
+/** Who waits for the next step; woken when an order here or in another tab changes. */
+const naps = new Set<() => void>()
+/** Pages that show whether an order is open. */
+const watchers = new Set<() => void>()
+const wake = () => [...naps, ...watchers].forEach((f) => f())
+export const onOrders = (f: () => void) => {
+  watchers.add(f)
+  return () => void watchers.delete(f)
+}
+globalThis.window?.addEventListener('storage', wake)
+export const nap = (ms: number) =>
+  new Promise<void>((ok) => {
+    const done = () => {
+      naps.delete(done)
+      clearTimeout(t)
+      ok()
+    }
+    const t = setTimeout(done, ms)
+    naps.add(done)
+  })
+
 const name = (key: string) => `gully-solana-order:${key}`
 const isOpen = (o: Order<unknown>) => o.s === 'asking' || o.s === 'open'
 
-function read<T>(key: string): Order<T> | null {
+export function readOrder<T>(key: string): Order<T> | null {
   let raw: string | null = null
   try {
     raw = localStorage.getItem(name(key))
@@ -38,11 +59,12 @@ function write(key: string, o: Order<unknown>) {
   } catch {
     /* this page only */
   }
+  wake()
 }
 
 /** The order that is still open, if any. */
 export function openOrder<T>(key: string): Order<T> | null {
-  const o = read<T>(key)
+  const o = readOrder<T>(key)
   return o && isOpen(o) ? o : null
 }
 
@@ -73,17 +95,50 @@ export async function askOnce<T>(key: string, about: T, ask: () => Promise<strin
 }
 
 /** Is the prompt still open, here or in another tab? */
-async function prompting(key: string, id: string): Promise<boolean> {
+export async function prompting(key: string, id: string): Promise<boolean> {
   if (prompts.has(id)) return true
   const held = await globalThis.navigator?.locks?.query().catch(() => null)
   return !!held?.held?.some((l) => l.name === name(key))
 }
 
 /** The caller knows how it ended. */
-export function closeOrder(key: string, id: string, s: 'landed' | 'failed' | 'gone') {
-  const o = read(key)
+export function closeOrder(key: string, id: string, s: 'landed' | 'failed' | 'gone' | 'waived') {
+  const o = readOrder(key)
   if (o?.id === id) write(key, { ...o, s })
 }
+
+/** The hash of an order the wallet named none for: found on chain, or given by the person (`typed`). Null: that hash was not it. */
+export function signOrder(key: string, id: string, sig: string | null, typed = false) {
+  const o = readOrder(key)
+  if (o?.id === id && isOpen(o)) write(key, { ...o, s: 'open', sig, typed })
+}
+
+/* A pay link makes a new invoice each time, so the order of an earlier one is not seen on the new one. Which invoice's order
+   belongs to which link is kept here, for the warning on the link's page. */
+type FromLink = { key: string; path: string }
+const linkName = (link: string) => `gully-link-orders:${link}`
+const fromLink = (link: string): FromLink[] => {
+  try {
+    const l = JSON.parse(localStorage.getItem(linkName(link)) ?? '[]') as FromLink[]
+    return Array.isArray(l) ? l.filter((x) => typeof x?.key === 'string' && typeof x.path === 'string') : []
+  } catch {
+    return []
+  }
+}
+export function noteLinkOrder(link: string, key: string, path: string) {
+  // ended ones are dropped, an open one never is
+  const rest = fromLink(link).filter((x) => x.key !== key && openOrder(x.key))
+  try {
+    localStorage.setItem(linkName(link), JSON.stringify([...rest, { key, path }]))
+  } catch {
+    /* storage is off: no warning */
+  }
+}
+/** The page of a payment from this link that is still open, if any. */
+export const openLinkOrder = (link: string): string | null => fromLink(link).filter((x) => openOrder(x.key)).at(-1)?.path ?? null
+
+/** When the order was written down. */
+export const orderTime = (id: string) => Number.parseInt(id, 10)
 
 /** Follows the open order to its end and returns it; null when there is none or the caller left. `say` hears every step. */
 export async function watchOrder<T>(key: string, live: () => boolean, say: (o: Order<T>, seen: boolean) => void): Promise<Order<T> | null> {
@@ -91,7 +146,7 @@ export async function watchOrder<T>(key: string, live: () => boolean, say: (o: O
   if (!o) return null
   let fate: { sig: string | null; ask: ReturnType<typeof follow> } | null = null
   for (;;) {
-    const now = read<T>(key)
+    const now = readOrder<T>(key)
     if (now?.id === o.id) o = now // else it was wiped: go on with what is known
     if (!isOpen(o)) return o
     if (o.s === 'asking' && (await prompting(key, o.id))) {
@@ -103,14 +158,14 @@ export async function watchOrder<T>(key: string, live: () => boolean, say: (o: O
       const f = await fate.ask()
       if (!live()) return null
       if (f.k !== 'waiting') {
-        const late = read<T>(key)
+        const late = readOrder<T>(key)
         if (late?.id === o.id && late.sig !== o.sig) continue // the signature came in while we looked
         closeOrder(key, o.id, f.k)
         return { ...o, s: f.k }
       }
       say({ ...o, s: 'open' }, f.seen)
     }
-    await new Promise((ok) => setTimeout(ok, 3_000))
+    await nap(3_000)
     if (!live()) return null
   }
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { useParams, useSearchParams } from 'react-router'
 import { EChart } from '../../components/charts/EChart'
 import { itemTooltip, PALETTE, ringPreset, tipHtml } from '../../components/charts/chartPresets'
+import { LinkStillPaying, StillFollowed, useFollowed } from '../../components/pay/followed'
 import { ChainLogo } from '../../components/logos/ChainLogo'
 import { Seo } from '../../components/Seo'
 import { payApi, type PayAsset } from '../pay/api'
@@ -101,19 +102,21 @@ export function MerchantInvoicePage() {
       {state.k === 'loading' && <Reading what="invoice" />}
       {state.k === 'missing' && <Missing what="invoice" text="This link does not match an invoice. Check that it was copied whole, or ask the store that sent it." />}
       {state.k === 'error' && <LoadFailed what="invoice" message={state.message} retry={load} />}
-      {state.k === 'ok' && <StoreInvoiceView invoice={state.invoice} viewer={state.viewer} onPaid={(i) => setState({ k: 'ok', invoice: i as unknown as StoreInvoice, viewer: state.viewer })} />}
+      {state.k === 'ok' && <StoreInvoiceView invoice={state.invoice} viewer={state.viewer} reread={load} onPaid={(i) => setState({ k: 'ok', invoice: i as unknown as StoreInvoice, viewer: state.viewer })} />}
     </>
   )
 }
 
-function StoreInvoiceView({ invoice, viewer, onPaid }: { invoice: StoreInvoice; viewer: Viewer | null; onPaid: (i: Invoice) => void }) {
+function StoreInvoiceView({ invoice, viewer, onPaid, reread }: { invoice: StoreInvoice; viewer: Viewer | null; onPaid: (i: Invoice) => void; reread: () => void }) {
   const [params] = useSearchParams()
   const [phase, setPhase] = useState<Phase>('choose')
   const brand = invoice.merchant
   const accent = accentOf(brand)
   const open = invoice.status === 'open'
-  const live = open && invoice.checkout.enabled
-  const pill = invoice.status === 'paid' ? pills.paid : invoice.status === 'expired' ? pills.expired : invoice.status === 'cancelled' ? pills.cancelled : invoice.checkout.paused ? pills.paused : !invoice.checkout.enabled ? pills.closed : phase === 'confirming' ? pills.confirming : invoice.overdue ? pills.overdue : pills.waiting
+  const payable = open && invoice.checkout.enabled
+  const followed = useFollowed(`pay:/api/pay/m/i/${invoice.id}`, invoice.status === 'paid', reread, invoice.linkId ? { id: `m/${invoice.linkId}`, path: `/pay/m/${invoice.id}` } : null)
+  const live = payable || followed
+  const pill = invoice.status === 'paid' ? pills.paid : followed ? pills.confirming : invoice.status === 'expired' ? pills.expired : invoice.status === 'cancelled' ? pills.cancelled : invoice.checkout.paused ? pills.paused : !invoice.checkout.enabled ? pills.closed : phase === 'confirming' ? pills.confirming : invoice.overdue ? pills.overdue : pills.waiting
   const chains = Object.keys(invoice.recipients)
   const meta: [string, ReactNode][] = []
   if (invoice.customer) meta.push(['BILLED TO', invoice.customer.name])
@@ -147,10 +150,11 @@ function StoreInvoiceView({ invoice, viewer, onPaid }: { invoice: StoreInvoice; 
     >
       <PayPanel title={`Pay ${storeName(brand)}`} copyLink={`${window.location.host}/pay/m/${invoice.id}`} pill={pill}>
         {invoice.status === 'paid' && <PaidPanel invoice={invoice as unknown as Invoice} brand={brand} receiptPath={`/pay/m/${invoice.id}/receipt`} />}
-        {invoice.status === 'expired' && <Expired when={fmtDay(invoice.expiresAt)} brand={brand} fromLink={!!invoice.linkId} />}
-        {invoice.status === 'cancelled' && <Cancelled when={fmtDay(invoice.cancelledAt)} brand={brand} />}
-        {open && invoice.checkout.paused && <Paused brand={brand} viewer={viewer} />}
-        {open && !invoice.checkout.enabled && !invoice.checkout.paused && <Unavailable brand={brand} reason={invoice.checkout.reason} viewer={viewer} />}
+        {followed && !payable && <StillFollowed state={invoice.status === 'expired' ? 'This invoice has expired.' : invoice.status === 'cancelled' ? 'This invoice was cancelled.' : 'This checkout is closed right now.'} />}
+        {!followed && invoice.status === 'expired' && <Expired when={fmtDay(invoice.expiresAt)} brand={brand} fromLink={!!invoice.linkId} />}
+        {!followed && invoice.status === 'cancelled' && <Cancelled when={fmtDay(invoice.cancelledAt)} brand={brand} />}
+        {!followed && open && invoice.checkout.paused && <Paused brand={brand} viewer={viewer} />}
+        {!followed && open && !invoice.checkout.enabled && !invoice.checkout.paused && <Unavailable brand={brand} reason={invoice.checkout.reason} viewer={viewer} />}
         {live && <Checkout invoice={invoice as unknown as Invoice} initialAsset={params.get('asset')} onPaid={onPaid} onPhase={setPhase} api={`/api/pay/m/i/${invoice.id}`} brand={brand} />}
       </PayPanel>
     </CheckoutFrame>
@@ -204,6 +208,7 @@ function StoreLinkView({ link, viewer }: { link: StoreLink; viewer: Viewer | nul
       }
     >
       <PayPanel title={`Pay ${storeName(brand)}`} copyLink={`${window.location.host}/pay/m/l/${link.id}`} pill={pill} label="Start a payment">
+        <LinkStillPaying link={`m/${link.id}`} />
         {link.state !== 'active' && <LinkClosed state={link.state} text={link.stateText} brand={brand} viewer={viewer} />}
         {link.state === 'active' && link.checkout.paused && <Paused brand={brand} viewer={viewer} />}
         {link.state === 'active' && !link.checkout.enabled && !link.checkout.paused && <Unavailable brand={brand} reason={link.checkout.reason} viewer={viewer} />}
