@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import { test } from 'node:test'
 import { MAX_ROUTER_FEE_BPS, readSolanaOrder, SOLANA_DEXES } from '../src/components/swap/solanaOrder.ts'
+import { failedWords } from '../src/components/solana/rpc.ts'
 import { rhQuery } from '../src/components/swap/routerhouse.ts'
 
 const at = (p) => new URL(p, import.meta.url)
@@ -65,4 +66,11 @@ test('only venues the reader knows are asked for; the card reads the order and r
   const steps = ['await rhOrder(', 'await readSolanaOrder(', 'await testRun(', 'await signAndSend('].map((s) => card.indexOf(s))
   assert.ok(steps.every((v) => v > 0) && steps.every((v, i) => !i || v > steps[i - 1]), String(steps))
   assert.ok(card.includes('fromBase64(order.transaction)'), 'the wallet gets the bytes that were read')
+})
+
+test('a failed test run is said in the words of its cause', () => {
+  assert.match(failedWords({ InstructionError: [3, { Custom: 1 }] }), /not hold enough/)
+  assert.match(failedWords('AccountNotFound'), /not hold enough/)
+  assert.match(failedWords({ InstructionError: [3, { Custom: 17 }] }), /frozen/)
+  assert.match(failedWords({ InstructionError: [4, { Custom: 6022 }] }), /price may have moved/)
 })

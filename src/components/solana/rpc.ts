@@ -39,7 +39,15 @@ export async function tokenBalance(owner: string, mint: string): Promise<{ raw: 
 export async function testRun(b64: string): Promise<void> {
   const r = await solRpc<{ value: { err: unknown } }>('simulateTransaction', [b64]).catch(() => null)
   if (!r?.value || !('err' in r.value)) throw new Error('Nothing was sent to your wallet. The test run of this swap gave no answer. Try again in a moment.')
-  if (r.value.err) throw new Error('Nothing was sent to your wallet. In a test run this swap failed. Check that you have enough of the coin and about 0.01 SOL for fees, then try again.')
+  if (r.value.err) throw new Error(`Nothing was sent to your wallet. ${failedWords(r.value.err)}`)
+}
+/** Why a test run failed, from Solana's own error. */
+export function failedWords(err: unknown): string {
+  const t = JSON.stringify(err)
+  const code = /"Custom":(\d+)/.exec(t)?.[1]
+  if (code === '1' || /InsufficientFunds|AccountNotFound/.test(t)) return 'This wallet does not hold enough for the swap and about 0.01 SOL for fees.'
+  if (code === '17') return 'The issuer of one of these tokens has frozen this wallet\u2019s account.'
+  return 'In a test run this swap failed just now: the price may have moved. Get a new quote and try again.'
 }
 
 export const sendRaw = (b64: string) => solRpc<string>('sendTransaction', [b64, { encoding: 'base64' }])
