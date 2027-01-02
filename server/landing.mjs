@@ -5,6 +5,7 @@
 // public/brand/kit (the 2026-11 kit, byte-identical) and each product's own kit.
 import { tendraContent } from './tendra-brand.mjs'
 import fs from 'node:fs'
+import { buildOn, footerWithBuild } from './build-switch.mjs'
 import { hub } from './hub.mjs'
 import { hubProducts } from './hub-products.mjs'
 import { hubLive } from './hub-live.mjs'
@@ -146,9 +147,10 @@ export const pageTop = () => `<div class="fx" id="fx"><a href="https://x.com/Gul
     pages (src/content/nav.ts) and the blog theme draw the same columns. A column with a tag (Testnet) has its heading
     as the link to that product's own site, so the tag is only ever the label of a link. */
 const FOOT = JSON.parse(fs.readFileSync(new URL('./data/footer.json', import.meta.url), 'utf8'))
+const footNow = () => (buildOn() ? footerWithBuild(FOOT) : FOOT)
 const footLink = (l) => `<li>${a(l.href, `${icon(l.icon)}<span>${esc(l.label)}</span>`)}</li>`
 const footHead = (c) => (c.href ? `<a class="lab" id="ft-${c.id}" href="${esc(c.href)}" target="_blank" rel="noopener noreferrer">${esc(c.title)}${c.tag ? `<span class="tg">${esc(c.tag)}</span>` : ''}${icon('arrow-up-right')}</a>` : `<span class="lab" id="ft-${c.id}">${esc(c.title)}</span>`)
-export const pageFoot = () => `<footer><div class="w"><div class="fbr"><img class="on-dark" src="/brand/kit/logotype-reversed.svg" alt="Gully Labs" width="146" height="26" loading="lazy"><img class="on-light" src="/brand/kit/logotype-color.svg" alt="Gully Labs" width="146" height="26" loading="lazy"><p>${esc(FOOT.brand.tagline)}</p><a class="pb" href="/" aria-label="Powered by Gully Labs"><img class="on-dark" src="/brand/kit/powered-by-clear-white.svg" alt="Powered by Gully Labs" width="105" height="36" loading="lazy"><img class="on-light" src="/brand/kit/powered-by-clear-navy.svg" alt="Powered by Gully Labs" width="105" height="36" loading="lazy"></a></div><div class="f">${FOOT.columns.map((c) => `<nav aria-labelledby="ft-${c.id}"${c.wide ? ' class="wide"' : ''} data-col="${c.id}">${footHead(c)}<ul>${c.links.map(footLink).join('')}</ul></nav>`).join('')}</div><div class="fb"><p>${esc(FOOT.brand.copy)} · ${esc(FOOT.brand.figures)}</p><nav aria-label="Legal"><ul>${FOOT.legal.map(footLink).join('')}</ul></nav></div></div></footer>`
+export const pageFoot = () => `<footer><div class="w"><div class="fbr"><img class="on-dark" src="/brand/kit/logotype-reversed.svg" alt="Gully Labs" width="146" height="26" loading="lazy"><img class="on-light" src="/brand/kit/logotype-color.svg" alt="Gully Labs" width="146" height="26" loading="lazy"><p>${esc(FOOT.brand.tagline)}</p><a class="pb" href="/" aria-label="Powered by Gully Labs"><img class="on-dark" src="/brand/kit/powered-by-clear-white.svg" alt="Powered by Gully Labs" width="105" height="36" loading="lazy"><img class="on-light" src="/brand/kit/powered-by-clear-navy.svg" alt="Powered by Gully Labs" width="105" height="36" loading="lazy"></a></div><div class="f">${footNow().columns.map((c) => `<nav aria-labelledby="ft-${c.id}"${c.wide ? ' class="wide"' : ''} data-col="${c.id}">${footHead(c)}<ul>${c.links.map(footLink).join('')}</ul></nav>`).join('')}</div><div class="fb"><p>${esc(FOOT.brand.copy)} · ${esc(FOOT.brand.figures)}</p><nav aria-label="Legal"><ul>${FOOT.legal.map(footLink).join('')}</ul></nav></div></div></footer>`
 
 /** The whole page. `meta`: title, description and head tags, already rendered for this path by seo.mjs. */
 /** The home page counts page views like the one it replaces (Gully Analytics, cookie-free, production hosts only); the preview does not. */

@@ -1,6 +1,7 @@
 import { Ban, Clock, Cookie, Eye, KeyRound, UserCheck } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
+import { buildKept } from '../../lib/buildSwitch'
 import { Seo } from '../../components/Seo'
 import { EChart } from '../../components/charts/EChart'
 import { axisTooltip, barsPreset, C, PALETTE, tipHtml } from '../../components/charts/chartPresets'
@@ -171,8 +172,13 @@ export function PrivacyPage() {
             <b>Voluntary correspondence: contact and waitlists.</b> When you write to us through the contact form: your name, email, message, the kind of project and budget you pick. When you join the Gully Chains waitlist: the contact you give (an email or a Telegram @username), your project’s name, the answers you choose and any notes. The Chain Kit and devnet waitlists in the app keep your email, your wallet and workspace, and for Chain Kit the chain you name. A project or launchpad submitted for the ecosystem page keeps its website, contact, chains, factory address and note.
           </P>
           <P>
-            Each of these also goes to our operators’ Telegram chat as a short message with the details, and once a day the chat gets a count of what is new. Operators can export the lists as CSV files. If the contact you give is a Telegram @username and that account has started @GullyLabsBot, the bot sends you one short thank-you. Our server sends no email.
+            Each of these also goes to our operators’ Telegram chat as a short message with the details, and once a day the chat gets a count of what is new. Operators can export the lists as CSV files. If the contact you give is a Telegram @username and that account has started @GullyLabsBot, the bot sends you one short thank-you. Our server sends no email for these.
           </P>
+          {buildKept() && (
+            <P>
+              <b>Project requests and calls.</b> When you send a brief on gullylabs.xyz/build-with-us we keep your answers, your name if you give one, the email, Telegram or Discord name you choose, the call time you book and our notes on the request. We use them to answer you and to prepare a quote. Only our team can read them. Our operators’ chat is told that a request came in, what is to be built and the budget range, never your name or contact. If you give an email we send the booking, a calendar file and a reminder through Resend, our email provider. We do not store your IP address or browser with the request, and that page has no analytics. A request is deleted 12 months after the last change to it, or at once when you press Delete on your private link. Copies in backups go within about 8 days. So that nobody can flood an address with our emails, we keep a scrambled form of the address for seven days after each email.
+            </P>
+          )}
           <P>
             <b>Chains you launch.</b> The app’s chain launch flow (testnet only) keeps the chain’s name, chain id, type and gas token, its owner, validator and batch-poster addresses, the deployment transaction and contract addresses, and which wallet recorded it. It never receives a private key or seed phrase and refuses any request that looks like one.
           </P>

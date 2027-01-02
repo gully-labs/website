@@ -29,6 +29,7 @@
 import { dayLA, minuteOfDayLA, timeLA } from './time-la.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
+import { buildOn } from './build-switch.mjs'
 import { DATA_DIR } from './http.mjs'
 
 export const ADMIN_BASE = 'https://admin.gullylabs.xyz/'
@@ -44,6 +45,7 @@ export const KINDS = {
   'chains-devnet': { emoji: '🧪', label: 'Devnet waitlist', section: 'chainkit', thanks: 'you are on the Gully Chains devnet waitlist. We will write when devnet access opens.' },
   ecosystem: { emoji: '🚀', label: 'Launchpad submission', section: 'chainkit', thanks: 'we got your launchpad submission. We review each one by hand and nothing is listed automatically; we will reply with the result.' },
   contact: { emoji: '✉️', label: 'Contact form', section: 'inbox', thanks: 'we got your message and will reply as soon as we can.' },
+  build: { emoji: '🔨', label: 'Project request', section: 'projects', thanks: 'we got your project request.' },
   security: { emoji: '🛡️', label: 'Security review request', section: 'security', thanks: 'we got your security review request. We will reply with scope, price and timing.' },
 }
 
@@ -249,6 +251,7 @@ async function defaultSources() {
     ecosystem: await safe(async () => (await import('./ecosystem.mjs')).listSubmissions().map((r) => r.createdAt)),
     // Enquiries also hold the security and Chain Kit rows (counted under their own kinds).
     contact: await safe(async () => (await import('./store.mjs')).listEnquiries().filter((e) => !e.securityReviewId && !/^Topic: Chain Kit/.test(e.message ?? '')).map((e) => e.receivedAt)),
+    ...(buildOn() ? { build: await safe(async () => (await import('./build-desk.mjs')).requestTimes()) } : {}),
     security: await safe(async () => (await import('./security-routes.mjs')).securityReviewRows().map((r) => r.createdAt)),
   }
 }
@@ -260,7 +263,7 @@ export const setDigestSourcesForTest = (fn) => (sourcesOverride = fn)
 export async function digestMessage({ now = Date.now() } = {}) {
   const src = await (sourcesOverride ?? defaultSources)()
   let fresh = 0
-  const lines = Object.entries(KINDS).map(([kind, k]) => {
+  const lines = Object.entries(KINDS).filter(([kind]) => kind !== 'build' || buildOn()).map(([kind, k]) => {
     const all = src[kind] ?? []
     const n = all.filter((t) => now - Date.parse(t) < DAY_MS && Date.parse(t) <= now + 60_000).length
     fresh += n

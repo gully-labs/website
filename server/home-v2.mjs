@@ -8,6 +8,7 @@
 // header .nav .menu, header .acts, #drawer, [data-menu], [data-burger], #labs-boot.
 // Styles: public/gully-v3 (the shared package, byte-identical) + public/corp/home-v2.css (tokens only, v2-system check).
 
+import { BUILD_PATH, buildOn } from './build-switch.mjs'
 import { AREAS, HOME_MENU } from './home-menu.mjs'
 import { siteNav } from './site-nav.mjs'
 import { STATE_WORD } from './product-state.mjs'
@@ -71,8 +72,8 @@ export const siteTop = (nav) => `<div class="gn-frame" data-gn-frame="v2">${nav.
 </div></header>
 ${nav.drawer}</div>`
 /** The short footer. */
-export const SITE_FOOT = `<footer class="foot"><div class="wrap">${logo(146, 26)}<span>© 2026 Gully Labs</span>
-  <a href="/projects">${icon('boxes', 's16')}All projects</a><a href="https://docs.gullylabs.xyz/">${icon('book-open', 's16')}Docs</a><a href="https://status.gullylabs.xyz/">${icon('activity', 's16')}Status</a><a href="mailto:team@gullylabs.xyz">${icon('mail', 's16')}Email</a><a href="mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz">${icon('message-circle', 's16')}Report a problem</a>
+export const siteFoot = () => `<footer class="foot"><div class="wrap">${logo(146, 26)}<span>© 2026 Gully Labs</span>
+  ${buildOn() ? `<a href="${BUILD_PATH}">${icon('hammer', 's16')}Build with us</a>` : ''}<a href="/projects">${icon('boxes', 's16')}All projects</a><a href="https://docs.gullylabs.xyz/">${icon('book-open', 's16')}Docs</a><a href="https://status.gullylabs.xyz/">${icon('activity', 's16')}Status</a><a href="mailto:team@gullylabs.xyz">${icon('mail', 's16')}Email</a><a href="mailto:team@gullylabs.xyz?subject=Problem%20on%20gullylabs.xyz">${icon('message-circle', 's16')}Report a problem</a>
   <nav aria-label="Legal" class="legal"><a href="/terms">${icon('file-text', 's16')}Terms</a><a href="/privacy">${icon('lock', 's16')}Privacy</a><a href="/legal">${icon('scale', 's16')}Legal</a></nav></div></footer>`
 
 /** Pure: the page. `doc` may be null (the board could not be read): figures then say "Not read" and the script retries. */
@@ -161,7 +162,7 @@ ${siteTop(nav)}
   </div></section>
 
   <section class="sec" id="build"><div class="wrap">
-    <div class="sec-h"><div><h2>Build with us</h2><p class="lead">Docs, status and packages for every product.</p></div></div>
+    <div class="sec-h"><div><h2>Build with us</h2><p class="lead">${buildOn() ? 'Hire the team, or use our docs and packages.' : 'Docs, status and packages for every product.'}</p></div>${buildOn() ? `<a class="btn primary" href="${BUILD_PATH}">${icon('hammer', 's16')}Hire the team</a>` : ''}</div>
     <div class="press-grid hv-press">
       ${[['https://docs.gullylabs.xyz/', 'book-open', 'Read the docs', 'Guides and API pages', 1], ['https://status.gullylabs.xyz/', 'activity', 'Check status', 'Live state of every service', 1], ['/downloads', 'download', 'Get the packages', 'SDKs, plugins and apps'], ['/partners', 'mail', 'Partner with us', 'Launchpads, wallets and chains']].map(([href, ic, t, sub, out]) => `<a class="press" href="${href}"${out ? ' target="_blank" rel="noopener"' : ''}>${icon(ic)}<span>${t}<small>${sub}</small></span>${icon('arrow-up-right', 'go')}</a>`).join('\n      ')}
     </div>
@@ -177,12 +178,12 @@ ${siteTop(nav)}
   <section class="sec" id="contact"><div class="wrap contact">
     <div class="owl-plate"><img src="${V2}assets/kit/owl-thumbs-up.png" alt="Gully Labs owl" width="520" height="780" loading="lazy"></div>
     <div><h2>Talk to the team</h2><p class="lead">Questions, partnerships or a bug to report. We read every message.</p>
-      <div class="cta"><a class="btn primary" href="mailto:team@gullylabs.xyz">${icon('mail', 's16')}team@gullylabs.xyz</a><a class="btn" href="${X}" target="_blank" rel="noopener">${xMark()}Follow on X</a></div></div>
+      <div class="cta">${buildOn() ? `<a class="btn primary" href="${BUILD_PATH}">${icon('hammer', 's16')}Tell us your project</a>` : ''}<a class="btn${buildOn() ? '' : ' primary'}" href="mailto:team@gullylabs.xyz">${icon('mail', 's16')}team@gullylabs.xyz</a><a class="btn" href="${X}" target="_blank" rel="noopener">${xMark()}Follow on X</a></div></div>
   </div></section>
 </main>
 <div class="scrim" id="dlg-live" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-live-h"><div class="mh">${icon('circle-check')}<h2 id="dlg-live-h">Products, live and soon</h2><span class="sp"></span><button type="button" class="btn icon ghost" data-close aria-label="Close">${icon('x')}</button></div><div class="mb" data-live-list></div><div class="mf ink3">From the Gully registry</div></div></div>
 <div class="scrim" id="dlg-safe" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-safe-h"><div class="mh">${icon('shield-check')}<h2 id="dlg-safe-h">Safe</h2><span class="sp"></span><button type="button" class="btn icon ghost" data-close aria-label="Close">${icon('x')}</button></div><div class="mb" data-safe-list></div><div class="mf ink3" data-safe-src></div></div></div>
-${SITE_FOOT}
+${siteFoot()}
 ${doc ? `<script type="application/json" id="labs-boot">${json(slim(doc))}</script>` : ''}
 <script src="${V2}assets/vendor/lucide-icons.js"></script><script src="${V2}assets/vendor/uPlot.iife.min.js"></script><script src="${V2}gl.js"></script><script src="/corp/gnav.js"></script>
 <script src="/corp/home-v2.js"></script>

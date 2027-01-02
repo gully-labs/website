@@ -46,7 +46,11 @@ import { handleIpfsPins, startIpfsPins } from './ipfs-pins.mjs'
 import { handleHub } from './hub.mjs'
 import { handleHubProducts } from './hub-products.mjs'
 import { handleHubLive } from './hub-live.mjs'
-import { handleLabsStats, labsDoc, labsTape, startLabsStatsWatchdog } from './labs-stats.mjs'
+import { handleLabsStats, labsDoc, labsTape, PRODUCTS, startLabsStatsWatchdog } from './labs-stats.mjs'
+import { handleBuild, handleBuildCc, startBuild } from './build-desk.mjs'
+import { buildMeta, renderBuild } from './build-page.mjs'
+import { buildKept } from './build-store.mjs'
+import { BUILD_PATH, buildOn } from './build-switch.mjs'
 import { withTape } from './tape.mjs'
 import { renderCorporate } from './corporate.mjs'
 import { renderDocsHomeV2 as renderDocsHome, renderUiKitGuide } from './docs-v2.mjs'
@@ -448,6 +452,12 @@ async function handleRequest(req, res) {
     const meta = pageMeta(host, extraPath)
     if (meta.found) return send(res, 200, withTape(tendraPage(extra(headTags(meta), { doc: labsDoc() }), url.pathname), extraPath === '/explain' ? 'page' : 'v2', labsTape()), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
   }
+  // /build-with-us (BUILD_WITH_US, off by default): the brief form and the booking. Off: nobody owns the path, unless requests are
+  // still kept: then it is the page where a private link deletes one. no-transform and
+  // no-store: nothing between us and the visitor adds a script to a page where people type their contact details.
+  if (extraPath === BUILD_PATH && (buildOn() || buildKept()) && (req.method === 'GET' || req.method === 'HEAD') && (host === 'gullylabs.xyz' || isLocal)) {
+    return send(res, 200, renderBuild(headTags(buildMeta()), { doc: labsDoc(), products: PRODUCTS }), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store, no-transform' })
+  }
   // One page per product and per Gully Core build, on the shared template: preview only, noindex, until the owner flips them.
   const preview = /^\/preview\/(products|build)\/([a-z0-9-]+)$/.exec(url.pathname)
   if (preview && (req.method === 'GET' || req.method === 'HEAD')) {
@@ -607,6 +617,8 @@ async function handleRequest(req, res) {
     const added = addToLaunchList(email, slot)
     return send(res, 200, JSON.stringify({ ok: true, alreadyOnList: !added }), { 'Content-Type': 'application/json' })
   }
+  // "Build with us" (build-desk.mjs): the brief, the booking and the counts for Gully Command Center. Main site only, off = 404 below.
+  if ((host === 'gullylabs.xyz' || isLocal) && ((await handleBuild(req, res, url)) || handleBuildCc(req, res, url))) return
   // Ecosystem page: the launchpad registry and "List your launchpad" submissions (ecosystem.mjs; stored, never auto-listed).
   if (url.pathname === '/api/ecosystem' || url.pathname.startsWith('/api/ecosystem/')) {
     if (await handleEcosystem(req, res, url)) return
@@ -727,7 +739,7 @@ async function handleRequest(req, res) {
       // pay. and embed. carry no analytics beacon (their CSP would refuse it anyway).
       // The browser learns that holdermaps.xyz is the Holder Map's home from this tag (src/site-host.ts holderMapsPrimary).
       // Likewise gullysecurity.xyz for Gully Security (src/site-host.ts securityPrimary).
-      const flags = [holderMapsPrimary() && '  <meta name="holdermaps-primary" content="1" />\n', securityPrimary() && '  <meta name="security-primary" content="1" />\n'].filter(Boolean).join('')
+      const flags = [holderMapsPrimary() && '  <meta name="holdermaps-primary" content="1" />\n', securityPrimary() && '  <meta name="security-primary" content="1" />\n', buildOn() && '  <meta name="build-with-us" content="1" />\n', buildKept() && '  <meta name="build-with-us-kept" content="1" />\n'].filter(Boolean).join('')
       const page = tendraPage(renderHead(flags ? html.replace('</head>', `${flags}  </head>`) : html, meta), url.pathname)
       res.end(req.method === 'HEAD' ? undefined : isPayHost(host) || isEmbedHost(host) ? page.replace(/\s*<script defer src="https:\/\/analytics\.gullylabs\.xyz[^>]*><\/script>/, '') : page)
     })
@@ -788,6 +800,8 @@ function startLoops() {
   startHolderAlerts()
   // Stock Holder Maps are read ahead so a first visit is not a cold build (holders.mjs warmStockMaps).
   startHolderWarm()
+  // Project requests: reminders, emails waiting to go out, and the deletion after a year (build-desk.mjs).
+  startBuild()
   // The Telegram bot registers its webhook and commands when TELEGRAM_BOT_TOKEN is set; otherwise it stays off.
   startTelegram().catch((e) => console.error('telegram start:', e?.message ?? e))
   startPublicChat() // t.me/GullyLabsChat: the guard's rights, reminders and tidying (public-chat/own.mjs)

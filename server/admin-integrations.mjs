@@ -35,6 +35,8 @@ import { DATA_DIR, json, readJson } from './http.mjs'
 import { AI_FIELD_NAMES, AI_GROUPS, aiProviderStatus, forgetAiCheck, runAiCheck } from './admin-integrations-ai.mjs'
 import { DEVTOOLS_GROUPS, pemShape, progressOf, runDevtoolsTest } from './admin-integrations-devtools.mjs'
 import { runSecurityCheck, SECURITY_FIELD, SECURITY_GROUPS } from './admin-integrations-security.mjs'
+import { MAIL_GROUPS, runMailCheck } from './admin-integrations-mail.mjs'
+import { buildOn } from './build-switch.mjs'
 import { aiSettingsChanged, integrationsDir } from './ai-settings.mjs'
 import { BOT_FIELD_NAMES, BOT_GROUPS, runBotAction, runBotCheck } from './admin-integrations-bots.mjs'
 import { botSetting, botSettingSource, botSettingsChanged } from './bot-settings.mjs'
@@ -64,7 +66,7 @@ export const INTEGRATION_GROUPS = [
     fields: [{ name: 'GULLYPAY_CHAINKIT_WEBHOOK_SECRET', label: 'Webhook signing key', hint: 'shown once by Gully Pay', format: /^[A-Za-z0-9_-]{16,128}$/, hexKeyOk: true }],
   },
 ]
-INTEGRATION_GROUPS.push(...DEVTOOLS_GROUPS, ...AI_GROUPS, ...SECURITY_GROUPS, ...BOT_GROUPS)
+INTEGRATION_GROUPS.push(...DEVTOOLS_GROUPS, ...AI_GROUPS, ...SECURITY_GROUPS, ...BOT_GROUPS, ...(buildOn() ? MAIL_GROUPS : []))
 const FIELDS = new Map(INTEGRATION_GROUPS.flatMap((g) => g.fields.map((f) => [f.name, f])))
 
 export { integrationsDir }
@@ -229,14 +231,14 @@ export async function handleIntegrationsAdmin(req, res, url) {
     audit(s.sub, act, 'action', r.result)
     return json(res, r.status, { ok: r.ok, result: r.result, detail: r.detail }), true
   }
-  const chk = /^\/api\/admin\/integrations\/check\/((?:dt|ai|sec|bot)_[a-z0-9_]{2,40})$/.exec(p)?.[1]
+  const chk = /^\/api\/admin\/integrations\/check\/((?:dt|ai|sec|bot|mail)_[a-z0-9_]{2,40})$/.exec(p)?.[1]
   if (chk) {
     if (req.method !== 'POST') return json(res, 405, { error: 'POST only' }, { Allow: 'POST' }), true
     if (!checks.take(s?.sub ?? 'token')) return json(res, 429, { code: 'rate_limited', error: 'Too many checks. Wait a few minutes.' }), true
     const ai = AI_GROUPS.some((g) => g.id === chk)
     const bot = BOT_GROUPS.some((g) => g.id === chk)
     const sec = SECURITY_GROUPS.some((g) => g.id === chk)
-    const r = sec ? await runSecurityCheck(readStored(SECURITY_FIELD), checkFetch()) : ai ? await runAiCheck(() => checkProvider({ fetchImpl: checkFetch() })) : bot ? await runBotCheck(chk, (n) => botSetting(n), checkFetch()) : await runDevtoolsTest(chk, readStored, checkFetch())
+    const r = chk === 'mail_resend' && buildOn() ? await runMailCheck(readStored('RESEND_API_KEY'), checkFetch()) : sec ? await runSecurityCheck(readStored(SECURITY_FIELD), checkFetch()) : ai ? await runAiCheck(() => checkProvider({ fetchImpl: checkFetch() })) : bot ? await runBotCheck(chk, (n) => botSetting(n), checkFetch()) : await runDevtoolsTest(chk, readStored, checkFetch())
     audit(s?.sub, chk, 'check', r.result)
     return json(res, r.status, { ok: r.ok, result: r.result, detail: r.detail }), true
   }

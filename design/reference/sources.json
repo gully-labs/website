@@ -1,22 +1,23 @@
 {
  "home": {
-  "sources": "3884d99fb3f39bf6",
-  "pictures": "385ab3d5d1c899d4"
+  "sources": "713bf0975deab861",
+  "pictures": "385ab3d5d1c899d4",
+  "same": "Build with us is off by default: with the switch off these pages are the same HTML as before (compared with main, only the live figures differ)"
  },
  "projects": {
-  "sources": "13fcfda8596d5e8d",
+  "sources": "8b63ea30fb22ba25",
   "pictures": "89e3c12c382243ea",
-  "same": "Only /downloads changed, below 380 px and on the width of the Docs link: the pictures start at 390 px and end above that list"
+  "same": "Build with us is off by default: with the switch off these pages are the same HTML as before (compared with main, only the live figures differ)"
  },
  "downloads": {
-  "sources": "13fcfda8596d5e8d",
+  "sources": "8b63ea30fb22ba25",
   "pictures": "43f77b80b5e318d7",
-  "same": "Only /downloads changed, below 380 px and on the width of the Docs link: the pictures start at 390 px and end above that list"
+  "same": "Build with us is off by default: with the switch off these pages are the same HTML as before (compared with main, only the live figures differ)"
  },
  "ai-tools": {
-  "sources": "13fcfda8596d5e8d",
+  "sources": "8b63ea30fb22ba25",
   "pictures": "fcbc3307f4930dc9",
-  "same": "Only /downloads changed, below 380 px and on the width of the Docs link: the pictures start at 390 px and end above that list"
+  "same": "Build with us is off by default: with the switch off these pages are the same HTML as before (compared with main, only the live figures differ)"
  },
  "docs-home": {
   "sources": "7ab7130f25e4dd62",
@@ -47,8 +48,9 @@
   "pictures": "0345353af08c893d"
  },
  "services": {
-  "sources": "b80f8f61443a15eb",
-  "pictures": "b8dbfd3ab718b58d"
+  "sources": "ea4c81964fc1f904",
+  "pictures": "b8dbfd3ab718b58d",
+  "same": "Build with us is off by default: with the switch off these pages are the same HTML as before (compared with main, only the live figures differ)"
  },
  "status": {
   "sources": "5687e5a20d765233",
