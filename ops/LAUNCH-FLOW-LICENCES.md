@@ -44,7 +44,6 @@ licence file. See `ops/OFFCHAIN-LABS-LICENCE-REQUEST.md` for the request to Offc
 
 ## Install note
 
-`@arbitrum/chain-sdk` declares `peerDependencies: { viem: ^1.20.0 }`, but the app uses viem 2. `package.json`
-`overrides` maps the SDK's viem to the app's (`"$viem"`); the flow is covered by `npm run test:chains-launch`
-and an e2e that stub the SDK's prepare step, and the real prepare call was run against the Arbitrum Sepolia RPC
-(read-only, nothing sent) to confirm the SDK works with viem 2.
+`@arbitrum/chain-sdk` is no longer installed here (2027-01-02): the launch flow moved off this site and nothing imported the
+package any more. If the flow comes back, add it again with an override that maps the SDK's viem to the app's (`"$viem"`): the
+SDK asks for viem 1, the app uses viem 2.
