@@ -890,7 +890,7 @@ export function AdminPage() {
 
   return (
     <div className="min-h-screen bg-bg text-ink">
-      <header className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-[rgba(6,5,13,.9)] px-page py-4 backdrop-blur">
+      <header className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-bg/90 px-page py-4 backdrop-blur">
         <div className="flex items-center gap-4">
           <Link to="/" aria-label="Gully Labs home" className="text-ink">
             <Wordmark height={26} />
