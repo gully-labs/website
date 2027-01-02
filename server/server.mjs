@@ -10,7 +10,9 @@ import { onSnapshot, readGapIndex, readHistory, readHistoryDays, readMovers, rea
 import { shapeMovers } from './movers.mjs'
 import { evaluateAlerts, startHolderAlerts } from './alerts.mjs'
 import { handleDeepcoreLaunches, handleDeepcoreQuote } from './deepcore.mjs' // retired 2026-11-08: both answer 410
-import { alertChannels, handleTelegramWebhook, startPublicChat, startTelegram } from './telegram.mjs'
+import { alertChannels, handleTelegramWebhook, settleOldLinks, startPublicChat, startTelegram } from './telegram.mjs'
+import { eventsOf, recordEvent } from './activity.mjs'
+import { hasMembers } from './workspaces.mjs'
 import { handleMiniApp } from './telegram-miniapp.mjs'
 import { handleHolders, startHolderWarm } from './holders.mjs'
 import { readHero } from './holders-hero.mjs'
@@ -786,6 +788,7 @@ function startLoops() {
   startHolderAlerts()
   // Stock Holder Maps are read ahead so a first visit is not a cold build (holders.mjs warmStockMaps).
   startHolderWarm()
+  settleOldLinks(eventsOf, hasMembers, recordEvent) // chats linked before we kept who linked them (telegram.mjs)
   // The Telegram bot registers its webhook and commands when TELEGRAM_BOT_TOKEN is set; otherwise it stays off.
   startTelegram().catch((e) => console.error('telegram start:', e?.message ?? e))
   startPublicChat() // t.me/GullyLabsChat: the guard's rights, reminders and tidying (public-chat/own.mjs)

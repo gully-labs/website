@@ -393,7 +393,7 @@ export async function handleDeveloper(req, res, url) {
         return end.call(this, chunk, ...rest)
       }
     }
-    const handled = await ownerRoutes(req, res, url, workspace, p, post)
+    const handled = await ownerRoutes(req, res, url, workspace, p, post, user)
     try {
       if (post) {
         if (p === '/api/developer/telegram/connect' && res.statusCode === 200) noteTelegramConnect(workspace, user)
@@ -417,7 +417,7 @@ export async function handleDeveloper(req, res, url) {
 }
 
 /** The account routes as they were before workspaces, for the wallet `address` (the workspace owner). */
-async function ownerRoutes(req, res, url, address, p, post) {
+async function ownerRoutes(req, res, url, address, p, post, user) {
   {
     const mine = keysOf(address)
 
@@ -437,7 +437,7 @@ async function ownerRoutes(req, res, url, address, p, post) {
     if (p === '/api/developer/alerts' || p.startsWith('/api/developer/alerts/')) return handleAlerts(req, res, url, address)
 
     if (p === '/api/developer/analytics' || p.startsWith('/api/developer/analytics/')) return handleAnalyticsAccount(req, res, url, address)
-    if (p === '/api/developer/telegram' || p.startsWith('/api/developer/telegram/')) return handleTelegramAccount(req, res, url, address)
+    if (p === '/api/developer/telegram' || p.startsWith('/api/developer/telegram/')) return handleTelegramAccount(req, res, url, address, user)
 
     if (p === '/api/developer/billing') return json(res, 200, { ...billingOf(address), offer: publicPlans() }), true
 

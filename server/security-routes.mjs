@@ -95,6 +95,10 @@ const monthStart = (now = new Date()) => Date.UTC(now.getUTCFullYear(), now.getU
 const nextMonth = (now = new Date()) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString()
 const usd = (cents) => Number(cents) / 100
 
+/** SECURITY_FREE_SCANS_PER_DAY: free scans of all accounts without a paid plan, together, in 24 hours (default 20). */
+const freePerDay = () => { const n = Number(process.env.SECURITY_FREE_SCANS_PER_DAY || 20); return Number.isFinite(n) && n >= 0 ? n : 20 }
+const freeToday = () => jobs().filter((j) => j.free && j.freePlan && Date.now() - Date.parse(j.createdAt) < 86_400_000).length
+
 /** The workspace's free scans this month and what one more costs. */
 export function quotaOf(workspace) {
   const plan = planOf(workspace)
@@ -369,6 +373,8 @@ async function createJob(req, res, ctx) {
   // After the free quota, a re-run credit (a paid scan that failed earlier) pays for this one.
   const viaCredit = !free && q.credits > 0
   const priceUsd = free || viaCredit ? 0 : SECURITY.scan.priceUsd
+  // Every new wallet has a free scan and each one costs us model time: all free accounts together get so many a day. Paid plans are not in it.
+  if (free && q.plan.id === 'free' && freeToday() >= freePerDay()) return json(res, 429, { error: 'Today\u2019s free scans are used up. Try again tomorrow. Nothing was charged.', code: 'free-scans-used-up' }), true
   // The price the person confirmed must still be the price: a quota used up meanwhile is not a silent charge.
   if (body.expect && Number(body.expect.priceUsd) !== priceUsd) return json(res, 409, { error: priceUsd ? `Your free scans for this month are used up meanwhile: this scan costs $${priceUsd}. Confirm again.` : 'This scan is free after all. Confirm again.', code: 'price-changed', quota: q }), true
   // Never sell a scan that cannot run: with both engines off a contract address still reads its bytecode, but only free.
@@ -376,7 +382,7 @@ async function createJob(req, res, ctx) {
   if (!free && !viaCredit && !treasury()) return json(res, 402, { error: 'Scans beyond the free quota cannot be bought yet: no treasury wallet is configured. Nothing was charged.', code: 'checkout-off' }), true
 
   const now = new Date().toISOString()
-  const job = { id: 'sec_' + randomToken(12), workspace, createdBy: user, createdAt: now, input: n.input, upload: upload ? { name: upload.name, size: upload.bytes.length } : null, free, priceCents: String(priceUsd * 100), invoiceId: null, state: free || viaCredit ? 'starting' : 'awaiting_payment', scanId: null, status: null, published: false, indexable: false, ...(viaCredit ? { creditUsed: true } : {}) }
+  const job = { id: 'sec_' + randomToken(12), workspace, createdBy: user, createdAt: now, input: n.input, upload: upload ? { name: upload.name, size: upload.bytes.length } : null, free, ...(free && q.plan.id === 'free' ? { freePlan: true } : {}), priceCents: String(priceUsd * 100), invoiceId: null, state: free || viaCredit ? 'starting' : 'awaiting_payment', scanId: null, status: null, published: false, indexable: false, ...(viaCredit ? { creditUsed: true } : {}) }
   if (viaCredit) addCredits(workspace, -1)
   if (upload) {
     fs.mkdirSync(UPLOADS, { recursive: true })
