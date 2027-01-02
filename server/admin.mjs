@@ -101,6 +101,7 @@ import * as secMon from './sec-monitor.mjs'
 import * as tgMod from './telegram.mjs'
 import * as storeMod from './store.mjs'
 import { ownerNeeds } from './owner-needs.mjs'
+import { buildNeeds, handleBuildAdmin } from './build-desk.mjs'
 import { status as scanEngineStatus } from './security-engine.mjs'
 import { askStatus } from './ask.mjs'
 import { embedStatus } from './ask-embed.mjs'
@@ -432,7 +433,7 @@ export async function handleAdmin(req, res, url) {
     const enquiries = listEnquiries()
     return json(res, 200, {
       generatedAt: new Date().toISOString(),
-      needs: await ownerNeeds(),
+      needs: [...buildNeeds(), ...(await ownerNeeds())],
       tracker: trackerHealth(),
       api: accessStats(),
       venues,
@@ -661,6 +662,7 @@ export async function handleAdmin(req, res, url) {
   }
 
   if (p === '/api/admin/chains/waitlist') return handleChainsAdmin(req, res)
+  if (p === '/api/admin/build' || p.startsWith('/api/admin/build/')) return handleBuildAdmin(req, res, url)
   if (p === '/api/admin/chain-orders' || p.startsWith('/api/admin/chain-orders/')) return handleChainOrdersAdmin(req, res, url)
   if (p === '/api/admin/enquiries') return json(res, 200, { enquiries: [...listEnquiries()].reverse() }), true
 

@@ -36,6 +36,7 @@ import { AlertsAdmin, ChainKitAdmin, WorkspacesAdmin } from './OpsAdmin'
 import { ChainsWaitlist } from './ChainsWaitlist'
 import { ChainOrdersAdmin } from './ChainOrdersAdmin'
 import { ArrowMark } from './newTab'
+import { buildOn } from '../../lib/buildSwitch'
 import { EcosystemSubmissions } from './EcosystemSubmissions'
 import { IpfsReviewAdmin } from './IpfsReviewAdmin'
 
@@ -43,6 +44,7 @@ import { IpfsReviewAdmin } from './IpfsReviewAdmin'
 const AdminCharts = lazy(() => import('./AdminCharts'))
 const RevenueAdmin = lazy(() => import('./RevenueAdmin'))
 // Write-only Chain Kit settings: its own chunk, fetched only when the section opens.
+const ProjectsAdmin = lazy(() => import('./ProjectsAdmin'))
 const IntegrationsAdmin = lazy(() => import('./IntegrationsAdmin'))
 
 /* The private admin dashboard. Everything comes from /api/admin/* behind ADMIN_TOKEN; the token is
@@ -1222,6 +1224,13 @@ export function AdminPage() {
             <Sec id="analytics" at={sec}>
               <AnalyticsAccounts data={data.analytics} act={act} />
             </Sec>
+            {buildOn() && (
+              <Sec id="projects" at={sec}>
+                <Suspense fallback={<span className="font-mono text-[12px] text-faint">Loading…</span>}>
+                  <ProjectsAdmin token={token} />
+                </Suspense>
+              </Sec>
+            )}
             <Sec id="chainorders" at={sec}>
               <ChainOrdersAdmin token={token} />
             </Sec>

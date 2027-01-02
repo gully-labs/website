@@ -52,6 +52,6 @@ test('read from our own network at most once a minute; a failed read is not "not
   assert.deepEqual(await ownerNeeds({ fetchImpl: both, now: () => t }), [])
 })
 test('the Overview route sends the list and the Overview section draws it', () => {
-  assert.match(read('server/admin.mjs'), /needs: await ownerNeeds\(\)/)
+  assert.match(read('server/admin.mjs'), /needs: \[\.\.\.buildNeeds\(\), \.\.\.\(await ownerNeeds\(\)\)\]/)
   assert.match(read('src/pages/admin/AdminPage.tsx'), /<Sec id="overview" at=\{sec\}>\s*<NeedsYou items=\{o\.needs\} \/>/)
 })
