@@ -26,7 +26,7 @@ import crypto from 'node:crypto'
 import { adminSessionOf } from './admin-auth.mjs'
 import { integrationsDir } from './ai-settings.mjs'
 import { all, buildKept, getSetting, linkKey, newId, one, putSetting, run, tx } from './build-store.mjs'
-import { DAYS, DEFAULTS, addDays, clock, freeSlots, hoursSet, readSettings } from './build-slots.mjs'
+import { DAYS, DEFAULTS, addDays, clock, freeSlots, hoursSet, notTaken, openSlots, readSettings } from './build-slots.mjs'
 import { icsOf, mailReady, sendMail, whenPT, words } from './build-mail.mjs'
 import { BUILD_PATH, buildOn } from './build-switch.mjs'
 import { bearer, clientIp, json, rateKey, readJson } from './http.mjs'
@@ -107,9 +107,14 @@ const event = (id, kind, text, now) => { run('insert into events (lead_id, at, k
 /* ---- how many emails may go out. Anyone can type a stranger's address, so every kind counts, in the database: a restart, a second
    container or a full limiter forgets nothing. [what a visitor's own clicks may use, with what we start: reminders, a cancel by us] */
 export const MAIL_MAX = { requestDay: [4, 6], request: [10, 12], addressDay: [4, 6], addressWeek: [10, 12], allDay: [150, 200] }
+/** The mailbox behind an address, for counting only: a "+tag" and, at Gmail, dots and the second domain all reach the same person. */
+export function mailbox(address) {
+  const [name, domain] = address.toLowerCase().split('@'), plain = name.split('+')[0] || name
+  return ['gmail.com', 'googlemail.com'].includes(domain) ? `${plain.replaceAll('.', '')}@gmail.com` : `${plain}@${domain}`
+}
 const mailsToday = (now) => Number(one('select count(*) n from mail_log where at > ?', now - DAY).n)
 function mayMail(lead, ours, now) {
-  const i = ours ? 1 : 0, n = (sql, ...a) => Number(one(sql, ...a).n), who = mac('mail:' + lead.email.toLowerCase())
+  const i = ours ? 1 : 0, n = (sql, ...a) => Number(one(sql, ...a).n), who = mac('mail:' + mailbox(lead.email))
   if (n('select count(*) n from mails where lead_id = ? and created_at > ?', lead.id, now - DAY) >= MAIL_MAX.requestDay[i]
     || n('select count(*) n from mails where lead_id = ?', lead.id) >= MAIL_MAX.request[i]
     || n('select count(*) n from mail_log where who = ? and at > ?', who, now - DAY) >= MAIL_MAX.addressDay[i]
@@ -137,9 +142,11 @@ function mine(lead, now) {
 
 const CHANGES_A_DAY = 8
 function book(lead, start, email, now) {
-  return tx(() => {
-    const s = settings()
-    if (!freeSlots(s, busy(now, lead.id), now).includes(start)) return { taken: true }
+  // the owner's times are worked out before the write lock; under it only the booked calls are read and this one time compared
+  const s = settings(), open = openSlots(s, now)
+  const taken = () => ({ taken: true, times: notTaken(s, open, busy(now, lead.id)).filter((t) => t !== callOf(lead.id)?.start_at) })
+  const r = !open.includes(start) ? { taken: true } : tx(() => {
+    if (!notTaken(s, [start], busy(now, lead.id)).length) return { taken: true }
     const end = start + s.minutes * MIN
     const old = callOf(lead.id)
     const live = old && old.start_at > now ? old : null
@@ -156,6 +163,7 @@ function book(lead, start, email, now) {
     queue(lead, live ? 'moved' : 'booked', call, now)
     return { call, moved: !!live }
   })
+  return r.taken ? taken() : r
 }
 function cancel(lead, by, now) {
   return tx(() => {
@@ -262,9 +270,9 @@ export async function handleBuild(req, res, url) {
     if (act === 'call') {
       const email = lead.email ? '' : line(b.email, 254)
       if (email && !EMAIL.test(email)) return json(res, 400, { error: 'That email address does not look right.' }), true
-      if (email && !limits.address.take(email.toLowerCase())) return json(res, 429, { error: 'This address has had several requests today. Try again tomorrow.' }), true
-      const r = Number.isSafeInteger(b.start) ? book(lead, b.start, email, now) : { taken: true }
-      if (r.taken) return json(res, 409, { code: 'taken', error: 'That time has just gone. Pick another one.', times: timesFor(lead, now).slice(0, 400) }), true
+      if (email && !limits.address.take(mailbox(email))) return json(res, 429, { error: 'This address has had several requests today. Try again tomorrow.' }), true
+      const r = book(lead, b.start, email, now)
+      if (r.taken) return json(res, 409, { code: 'taken', error: 'That time has just gone. Pick another one.', times: r.times.slice(0, 400) }), true
       if (r.often) return json(res, 429, { error: `You have changed this call many times today. ${TRY_MAIL}` }), true
       if (!r.same) { tell(`${r.moved ? 'Project call moved to' : 'Project call booked:'} ${whenPT(r.call.start_at)}`); void sendDue() }
       return json(res, 200, mine(leadOf(b.r), now)), true
@@ -301,7 +309,7 @@ async function request(res, b, who, now) {
   // the same form sent twice (a double press, a lost answer) is one request
   const before = one('select id from leads where form_id = ?', f.id)
   if (before) return json(res, 200, { r: privateToken(before.id) })
-  if (!limits.ask.take(who) || (lead.email && !limits.address.take(lead.email.toLowerCase()))) return json(res, 429, { error: `You have sent several requests already. ${TRY_MAIL}` })
+  if (!limits.ask.take(who) || (lead.email && !limits.address.take(mailbox(lead.email)))) return json(res, 429, { error: `You have sent several requests already. ${TRY_MAIL}` })
   if (!limits.askAll.take('all')) return json(res, 503, { error: `We are getting too many requests right now. ${TRY_MAIL}` })
   const id = newId()
   tx(() => {

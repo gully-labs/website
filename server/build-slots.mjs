@@ -10,6 +10,16 @@ const HOUR = 60 * MIN
 
 /** The instant of a Los Angeles wall-clock minute, or null when that day skips it. */
 export function instantOf(day, minute) {
+  const key = `${day} ${minute}`
+  if (!known.has(key)) {
+    if (known.size >= 20_000) known.clear()
+    known.set(key, findInstant(day, minute))
+  }
+  return known.get(key)
+}
+// The answer for a day and a minute never changes, and anyone with a private link can ask for the list: it is worked out once.
+const known = new Map()
+function findInstant(day, minute) {
   const utc = Date.parse(`${day}T00:00:00Z`) + minute * MIN
   for (const h of [7, 8]) { const t = utc + h * HOUR; if (dayLA(t) === day && minuteOfDayLA(t) === minute) return t }
   return null
@@ -18,21 +28,28 @@ export const addDays = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n *
 const weekday = (day) => DAYS[new Date(`${day}T12:00:00Z`).getUTCDay()]
 export const hoursSet = (s) => DAYS.some((d) => s.hours[d])
 
-/** `busy`: [{ start, end }] of the booked calls. Returns the starts that can be booked now, oldest first. */
-export function freeSlots(s, busy, now) {
+/** The starts the owner's hours allow, oldest first, booked or not. The long part: work it out before taking any lock. */
+export function openSlots(s, now) {
   const out = []
-  const len = s.minutes * MIN, gap = s.buffer * MIN
   const first = now + s.notice * HOUR
   for (let i = 0, day = dayLA(now); i <= s.ahead; i++, day = addDays(day, 1)) {
     const w = s.hours[weekday(day)]
-    if (!w || s.off.includes(day) || busy.filter((b) => dayLA(b.start) === day).length >= s.perDay) continue
+    if (!w || s.off.includes(day)) continue
     for (let m = w[0]; m + s.minutes <= w[1]; m += s.minutes) {
       const t = instantOf(day, m)
-      if (t !== null && t >= first && busy.every((b) => t >= b.end + gap || t + len + gap <= b.start)) out.push(t)
+      if (t !== null && t >= first) out.push(t)
     }
   }
   return out
 }
+/** Of those, what the booked calls leave. `busy`: [{ start, end }]. */
+export function notTaken(s, open, busy) {
+  const len = s.minutes * MIN, gap = s.buffer * MIN, n = {}
+  for (const b of busy) { const d = dayLA(b.start); n[d] = (n[d] ?? 0) + 1 }
+  const full = Object.keys(n).filter((d) => n[d] >= s.perDay)
+  return open.filter((t) => busy.every((b) => t >= b.end + gap || t + len + gap <= b.start) && !(full.length && full.includes(dayLA(t))))
+}
+export const freeSlots = (s, busy, now) => notTaken(s, openSlots(s, now), busy)
 
 const time = (v) => { const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(v ?? '')); return m ? Number(m[1]) * 60 + Number(m[2]) : null }
 export const clock = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`

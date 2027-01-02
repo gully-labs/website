@@ -163,7 +163,7 @@ function Detail({ token, l, b, act, onClose }: { token: string; l: Lead; b: Boar
       </div>
       {sure ? (
         <div role="alertdialog" aria-label={sure === 'delete' ? 'Delete this request?' : 'Cancel this call?'} className="flex flex-wrap items-center gap-2 rounded-input border border-error px-3 py-3">
-          <span className="min-w-0 flex-1 basis-[220px] text-[14px]">{sure === 'delete' ? 'Delete this request, its notes and history? This cannot be undone.' : l.email && b.mail ? 'Cancel this call? An email tells them.' : 'Cancel this call? They get no email, so write to them yourself.'}</span>
+          <span className="min-w-0 flex-1 basis-[220px] text-[14px]">{sure === 'delete' ? 'Delete this request, its notes and history? This cannot be undone.' : l.email && b.mail ? 'Cancel this call? We email them. If that email does not go out, the history below says so.' : 'Cancel this call? They get no email, so write to them yourself.'}</span>
           <button type="button" autoFocus className={`${ctl} text-error`} onClick={async () => { if (await act(`${at}/${sure}`, {}, sure === 'delete' ? 'Request deleted' : 'Call cancelled')) setSure('') }}><Check size={16} aria-hidden /> {sure === 'delete' ? 'Delete it' : 'Cancel the call'}</button>
           <button type="button" className={ctl} onClick={() => setSure('')}><X size={16} aria-hidden /> No</button>
         </div>
@@ -331,6 +331,7 @@ export default function ProjectsAdmin({ token }: { token: string }) {
                   ))}
                 </ul>
               ) : <p className="m-0 text-[14px] text-muted">{b.free.count ? 'No call booked.' : 'No call booked, and no free time is open. Set your call times.'}</p>}
+              {calls.length > 0 && <p className="m-0 flex items-start gap-2 text-[13px] text-muted"><CircleAlert size={16} aria-hidden className="mt-0.5 shrink-0" /> Cancel open calls before this page is switched off. While it is off you do not see them here and no reminder goes out.</p>}
               {b.settings.link ? <a href={b.settings.link} target="_blank" rel="noopener noreferrer" className={`${ctl} self-start no-underline`}><Link2 size={16} aria-hidden /> Open the meeting link</a> : <button type="button" className={`${ctl} self-start`} onClick={() => setView('times')}><Link2 size={16} aria-hidden /> Add a meeting link</button>}
             </section>
             <section className={card} aria-labelledby="perday-h">

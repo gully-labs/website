@@ -344,6 +344,21 @@ try {
     await pub('call', { r: again, start: tues + DAY }); await desk.sendDue(); await wait()
     check('mail: a new request for the same address does not start the count again', to(victim) + to(victim.toUpperCase()) <= 4)
     await pub('forget', { r: again })
+    // the same mailbox under other spellings
+    const spelled = ['m.ary.example@gmail.com', 'maryexample+1@gmail.com', 'mary.example+two@googlemail.com', 'Mary.Example@gmail.com', 'm.a.r.y.example@gmail.com', 'maryexample+x.y@gmail.com']
+    for (const [i, contact] of spelled.entries()) {
+      setNow(T0 + 2.5 * HOUR + i * 1000)
+      const r1b = (await ask1({ contact })).data.r
+      await pub('call', { r: r1b, start: tues + DAY }); await desk.sendDue(); await wait(5)
+      await pub('forget', { r: r1b })
+    }
+    const mary = spelled.reduce((n, a) => n + to(a), 0)
+    check('mail: +tags and Gmail dots are one mailbox, with one limit', mary >= 1 && mary <= 4, `${mary} sent`)
+    check('mail: two people are not one mailbox', desk.mailbox('a.b@example.com') !== desk.mailbox('ab@example.com') && desk.mailbox('a+x@Example.com') === 'a@example.com')
+    setNow(T0 + 2.6 * HOUR)
+    const tries = []
+    for (let i = 0; i < 4; i++) { const r = await pub('request', { ...BRIEF, form: await start(), contact: `nia+${i}@example.com` }, { 'cf-connecting-ip': `10.9.9.${i}` }); tries.push(r.status); if (r.data.r) await pub('forget', { r: r.data.r }) }
+    check('rate limit: a +tag is not a new address for requests either', tries.join() === '200,200,200,429', tries.join())
     // ours have their own places: a cancel by us still reaches somebody who used up the visitor's share
     setNow(T0 + 3 * HOUR)
     Object.assign(owner, await signIn()) // the admin session has run out by this clock
@@ -445,6 +460,17 @@ try {
     check('spring: Monday 10:00 is 10:00', spring.includes('Mon 10:00'))
     const autumn = slots.freeSlots(s, [], Date.parse('2027-11-06T20:00:00Z'))
     check('autumn: no time twice', new Set(autumn).size === autumn.length && autumn.slice(0, 6).map(la).join() === 'Sun 01:00,Sun 01:30,Sun 02:00,Sun 02:30,Sun 03:00,Sun 03:30', autumn.slice(0, 7).map(la).join())
+  }
+
+  /* ---- the list of times is cheap: it runs on the one thread that serves every page */
+  {
+    const s = { ...slots.DEFAULTS, hours: Object.fromEntries(slots.DAYS.map((d) => [d, [0, 1440]])), minutes: 15, buffer: 0, notice: 1, ahead: 60, perDay: 20 }
+    const ms = (f) => { const a = performance.now(); f(); return performance.now() - a }
+    const first = ms(() => slots.freeSlots(s, [], MON)), again = Math.min(...[1, 2, 3].map(() => ms(() => slots.freeSlots(s, [], MON + 60_000))))
+    check('times: the longest list an owner can set takes under 500 ms once and under 30 ms after that', first < 500 && again < 30, `${first.toFixed()} ms, then ${again.toFixed(1)} ms`)
+    console.log(`times: ${first.toFixed()} ms, then ${again.toFixed(1)} ms`)
+    const src = fs.readFileSync(new URL('../server/build-desk.mjs', import.meta.url), 'utf8'), locked = src.slice(src.indexOf(': tx(() => {', src.indexOf('function book(')), src.indexOf('return r.taken ? taken()'))
+    check('book: the list is not worked out under the write lock', locked.length > 100 && !/openSlots|freeSlots|timesFor/.test(locked))
   }
 
   /* ---- the Resend check: reads, sends nothing */
