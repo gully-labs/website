@@ -113,6 +113,10 @@ button.tchip:hover, button.tchip:focus-visible { border-color: var(--accent); }
 .v2 .kpi .v.na { font-size: var(--f22); font-weight: 600; letter-spacing: 0; }
 .v2 .pcard, .v2 .hv-figs .pane, .v2 .tile { border-color: transparent; }
 .v2 .pcard:hover { border-color: var(--accent); }
+/* when the figures below were read: one line, counted every second (GL.readAgo) */
+.hv-read { min-height: 20px; margin-top: var(--s2); font-size: var(--f13); color: var(--ink-3); }
+.hv-read .livedot { font-size: inherit; }
+[data-live-chip][hidden] { display: none; }
 .v2 .sec-h h2, .v2 .join h2, .v2 .contact h2 { font-weight: 800; letter-spacing: -0.035em; }
 .hv-press { margin-top: var(--s6); }
 .v2 .foot, .v2 .sec { border-top-color: transparent; }

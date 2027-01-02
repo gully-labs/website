@@ -49,6 +49,14 @@
   if (area0) pickArea(area0)
 
   /* figures */
+  /* "Read 12 seconds ago", from the board's own time; the dot goes out when a reading fails */
+  const readEl = $('[data-readago]'), read = readEl ? G.readAgo(readEl) : null
+  /* the RouterHouse chart says Live only when its line is from this answer, RouterHouse itself answered and the board is no old one */
+  const readOk = () => {
+    if (DOC?.generatedAt) read?.ok(DOC.generatedAt)
+    const c = $('[data-live-chip]'), rh = P('routerhouse')
+    if (c) c.hidden = !(read?.live() && rh?.state === 'ok' && (rh.series ?? []).filter((x) => typeof x.v === 'number').length >= 3)
+  }
   let vwin = '24h'
   const VW = { '24h': '24 h', '7d': '7 d', '30d': '30 d' }
   const T = (label, win) => DOC?.totals?.find((t) => t.label === label && t.window === win)
@@ -56,7 +64,7 @@
   const hr = (iso) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric' })
   const why = (t) => `<p class="twhy">${G.ic('info', 's16')}${G.esc(t)}</p>`
   const chipHtml = (x, btn) => `${btn ? `<button type="button" class="tchip" data-safe="${G.esc(x.id)}" aria-label="${G.esc(x.name)} fees ${usd(x.usd)}: see its Safe">` : '<span class="tchip">'}${x.mark ? `<span class="mk"><img src="/corp/marks/${G.esc(x.mark)}" alt="" width="14" height="14"></span>` : ''}<span>${G.esc(x.name)}</span><b class="num">${usd(x.usd)}</b>${btn ? '</button>' : '</span>'}`
-  const setV = (el, v, fmt) => { const n = el.querySelector('[data-v]'); if (!n) return; if (v == null) { n.textContent = 'Not read'; n.classList.add('na'); return } n.classList.remove('na'); G.roll(n, v, fmt) }
+  const setV = (el, v, fmt) => { const n = el.querySelector('[data-v]'); if (!n) return; if (v == null) { G.roll(n, 'Not read'); n.classList.add('na'); return } n.classList.remove('na'); G.roll(n, v, fmt) }
   /* the feed's own sentence about a figure (RouterHouse volume counts our own swaps), beside that figure on every tile that shows it */
   const setNote = (el, t) => { const n = el?.querySelector('[data-note]'); if (n) { n.textContent = t ?? ''; n.hidden = !t } }
   const setSrc = (el, s) => { const n = el.querySelector('[data-src]'); if (n) n.textContent = `${s}${DOC?.generatedAt ? ` · ${pt(DOC.generatedAt)}` : ''}` }
@@ -68,7 +76,6 @@
   function figures() {
     const TL = DOC?.tiles
     $$('[data-vwin]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vwin === vwin)))
-    const r = $('[data-read]'); if (r && DOC?.generatedAt) r.textContent = pt(DOC.generatedAt)
     if (!TL) return
     /* a page drawn while the board could not be read has the plain tiles: their figures are filled in, the charts come with the next visit */
     if (!$('[data-tc="volume"]')) {
@@ -81,7 +88,7 @@
       ve.querySelector('[data-tl]').textContent = `Volume, ${VW[vwin]}`
       setV(ve, v?.usd ?? null, usd)
       const slot = ve.querySelector('[data-tc]')
-      if (!drawBars(slot, v?.bars, `Volume per ${vwin === '24h' ? 'hour' : 'day'}, ${VW[vwin]}`, vwin === '24h' ? hr : day)) slot.innerHTML = why(v?.why ?? 'Not read right now')
+      if (!drawBars(slot, v?.bars, `Volume per ${vwin === '24h' ? 'hour' : 'day'}, ${VW[vwin]}`, vwin === '24h' ? hr : day)) G.say(slot, why(v?.why ?? 'Not read right now'))
       ve.querySelector('[data-chips]').innerHTML = (v?.parts ?? []).map((x) => chipHtml(x)).join('')
       setNote(ve, v?.usd != null ? v.note : null)
       setSrc(ve, 'Product indexers, read from chain')
@@ -92,7 +99,7 @@
       if (!le._t) { le._t = 1; le.addEventListener('click', () => le.classList.toggle('open')) }
       setV(le, L?.usd ?? null, usd)
       const slot = le.querySelector('[data-tc]')
-      if (L?.line) { G.spark(slot, L.line.map((x) => x.v)); const g = slot.firstChild; g.setAttribute('preserveAspectRatio', 'none'); g.setAttribute('role', 'img'); g.setAttribute('aria-label', `Value locked since ${day(L.line[0].t.slice(0, 10))}`) } else slot.innerHTML = why(L?.why ?? 'Not read right now')
+      if (L?.line) { G.spark(slot, L.line.map((x) => x.v)); const g = slot.firstChild; g.setAttribute('preserveAspectRatio', 'none'); g.setAttribute('role', 'img'); g.setAttribute('aria-label', `Value locked since ${day(L.line[0].t.slice(0, 10))}`) } else G.say(slot, why(L?.why ?? 'Not read right now'))
       const d = le.querySelector('[data-d]')
       if (d) d.textContent = L?.change7d ? `${L.change7d.usd >= 0 ? '+' : '-'}${usd(Math.abs(L.change7d.usd))} (${L.change7d.pct}%) vs 7 d ago` : L?.since ? `Recorded since ${day(L.since.slice(0, 10))}` : ''
       le.querySelector('[data-chips]').innerHTML = (L?.parts ?? []).map((x) => chipHtml(x)).join('')
@@ -105,7 +112,7 @@
     if (fe) {
       setV(fe, F?.usd ?? null, usd)
       const slot = fe.querySelector('[data-tc]')
-      if (!drawBars(slot, F?.bars, 'Fees per day into each Safe, 30 d', day)) slot.innerHTML = why(F?.why ?? 'Not read right now')
+      if (!drawBars(slot, F?.bars, 'Fees per day into each Safe, 30 d', day)) G.say(slot, why(F?.why ?? 'Not read right now'))
       fe.querySelector('[data-chips]').innerHTML = (F?.parts ?? []).map((x) => chipHtml(x, true)).join('')
       setSrc(fe, 'Fee inflows, read from chain')
     }
@@ -180,8 +187,8 @@
     const host = $('[data-rh-chart]')
     if (host && s.length >= 3 && window.uPlot) {
       const labels = s.map((x) => day(x.t)), data = s.map((x) => x.v)
-      if (!chart) chart = G.line(host, { labels, h: 220, fmt: (v) => (v >= 1000 ? `$${(v / 1000).toFixed(1)}K` : `$${Math.round(v)}`), series: [{ name: 'Volume, USD', data }] })
-      else if (chart.o.labels.join() !== labels.join() || chart.o.series[0].data.join() !== data.join()) { host.innerHTML = ''; chart = G.line(host, { labels, h: 220, fmt: chart.o.fmt, series: [{ name: 'Volume, USD', data }] }) }
+      if (!chart) chart = G.line(host, { labels, h: 220, aria: 'RouterHouse volume per day', fmt: (v) => (v >= 1000 ? `$${(v / 1000).toFixed(1)}K` : v < 10 && v % 1 ? `$${v.toFixed(2)}` : `$${Math.round(v)}`), series: [{ name: 'Volume, USD', data }] })
+      else chart.set(labels, [data]) // the same line glides to the new reading
     }
     // a failed read keeps the last drawing, and its sentence with it
     if (s.length >= 3) setNote(host?.parentNode, rh.note)
@@ -200,18 +207,25 @@
     if (!now) now = G.liveLine(el, { title: 'Railhaus right now', icon: 'activity', unit: 'requests per second', fmt: (v) => v.toFixed(0), tip: (i, v) => `${v.toFixed(1)} per second, ${new Date(p2[i].t).toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' })} PT`, retry: () => refresh() })
     if (p?.mark && !el.querySelector('.mark')) el.querySelector('h2 svg, h2 i')?.replaceWith(Object.assign(document.createElement('span'), { className: 'mark sm', innerHTML: `<img src="/corp/marks/${G.esc(p.mark.dark)}" alt="" width="16" height="16">` }))
     const s = (p?.series ?? []).filter((x) => typeof x.v === 'number'), last = s.at(-1)
-    if (p?.state !== 'ok' || !last || Date.now() - Date.parse(last.t) > 10 * 60_000) return lost()
+    if (p?.state !== 'ok' || !last || Date.now() - Date.parse(last.t) > 10 * 60_000) return nowLost()
     p2 = s
     const f = p.figures.find((x) => x.key === 'requests24h' && x.state === 'ok')
     now.push({ data: s.map((x) => x.v), note: f ? `${count(f.value)} in 24 h` : '', src: `${srcHost(p.figures[0]?.source)}, last reading ${pt(last.t)}` })
   }
   let p2 = []
   /* not connected: the time shown is the last reading's own (PT), not when this page last drew it */
-  function lost() {
+  function nowLost() {
     if (!now) return
     now.down('Not connected')
     const cd = $('[data-now] [data-cd]')
     if (cd && p2.length) cd.textContent = `Last reading ${pt(p2.at(-1).t)}`
+  }
+
+  /* the board itself did not answer: every figure is an old one, so nothing says Live */
+  function lost() {
+    read?.fail('Not connected')
+    const c = $('[data-live-chip]'); if (c) c.hidden = true
+    nowLost()
   }
 
   /* live events: a toast for each new on-chain event (never on the first paint) */
@@ -220,21 +234,25 @@
     const fresh = (DOC?.events ?? []).filter((e) => Date.parse(e.at) > seen && Date.now() - Date.parse(e.at) < 10 * 60_000).slice(0, 2)
     for (const e of fresh.reverse()) {
       const p = P(e.product)
-      G.toast({ mark: p ? `/corp/marks/${p.mark.dark}` : null, icon: 'activity', title: `${e.kind === 'swap' ? 'Swap' : e.kind === 'trade' ? 'Trade' : e.kind === 'account' ? 'New account' : 'Event'}${e.usd != null ? ` ${usd(e.usd)}` : ''}${p ? ` on ${p.name}` : ''}`, body: `${e.text ?? ''}${e.chain ? ` · ${CHAIN[e.chainId] ?? e.chain}` : ''}`, meta: `On chain, ${ago(e.at)}` })
+      G.toast({ mark: p ? `/corp/marks/${p.mark.dark}` : null, icon: 'activity', title: `${e.kind === 'swap' ? 'Swap' : e.kind === 'trade' ? 'Trade' : e.kind === 'account' ? 'New account' : e.kind === 'offer' ? 'Offer completed' : 'Event'}${e.usd != null ? ` ${usd(e.usd)}` : ''}${p ? ` on ${p.name}` : ''}`, body: `${e.text ?? ''}${e.chain ? ` · ${CHAIN[e.chainId] ?? e.chain}` : ''}`, meta: `${e.kind === 'account' || e.kind === 'offer' ? `${p?.name ?? 'Its'} count` : 'On chain'}, ${ago(e.at)}` })
     }
     if (DOC?.events?.[0]) seen = Math.max(seen, Date.parse(DOC.events[0].at))
   }
 
+  let last = Date.now()
   async function refresh() {
     try {
-      const r = await fetch('/api/labs/stats', { cache: 'no-store' })
+      const r = await fetch('/api/labs/stats', { cache: 'no-store', signal: AbortSignal.timeout(15_000) })
       if (!r.ok) return lost()
+      const first = !DOC
       DOC = await r.json()
+      if (first && DOC?.events?.[0]) seen = Date.parse(DOC.events[0].at) // the first board of this page: what is on it is not news
+      last = Date.now(); readOk()
       nowLine(); figures(); cards(); charts(); events()
     } catch { lost() }
   }
   /* the opening's live line first: a fault in a tile below never leaves it empty */
-  nowLine(); figures(); cards(); charts()
+  readOk(); nowLine(); figures(); cards(); charts()
   /* Join the team: how many jobs are open now and for which products, counts from the team portal's public page. Read
      once, when the section comes near; when it cannot be read the line stays empty. */
   const joinNow = $('[data-join-now]')
@@ -249,6 +267,13 @@
     }, () => {})
   }, { rootMargin: '300px' }).observe(joinNow)
 
+  /* the server reads the board again when somebody comes: after a quiet spell the first answer is an old one, so ask again at once */
+  const old = () => !DOC?.generatedAt || Date.now() - Date.parse(DOC.generatedAt) > 90_000
   if (!DOC) refresh()
+  let tries = 0
+  const catchUp = () => { if (old() && tries++ < 4) refresh().then(() => setTimeout(catchUp, 6000)) }
+  if (DOC && old()) setTimeout(catchUp, 3000)
   setInterval(() => { if (!document.hidden) refresh() }, 60_000)
+  /* back in front after more than a minute: read at once */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 60_000) refresh() })
 })()

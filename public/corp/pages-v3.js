@@ -106,7 +106,7 @@
       if (z?.value != null) $('.cv', b).textContent = Math.round(z.value).toLocaleString('en-US')
       let c = $('.live-c', b)
       if (!c) { c = document.createElement('div'); c.className = 'live-c'; b.appendChild(c); const p = document.createElement('p'); p.className = 'live-src'; b.appendChild(p) }
-      if (s.length >= 3) { c.innerHTML = ''; G.bars(c, { labels: s.map((x) => time(x.t, { hour: 'numeric' })), series: [{ name: 'Questions', data: s.map((x) => x.v) }], fmt: (v) => `${v} questions`, aria: 'Questions per hour' }); $('.live-src', b).textContent = `Per hour, from Zayden's own count, read ${time(z.generatedAt)}` }
+      if (s.length >= 3) { G.bars(c, { labels: s.map((x) => time(x.t, { hour: 'numeric' })), series: [{ name: 'Questions', data: s.map((x) => x.v) }], fmt: (v) => `${v} questions`, aria: 'Questions per hour' }); $('.live-src', b).textContent = `Per hour, from Zayden's own count, read ${time(z.generatedAt)}` }
       else if (!c.firstChild) $('.live-src', b).textContent = 'The hourly count was not read. Trying again every minute.'
     }
     draw(B.zayden)
