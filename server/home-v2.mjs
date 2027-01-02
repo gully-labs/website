@@ -162,7 +162,7 @@ ${siteTop(nav)}
   </div></section>
 
   <section class="sec" id="build"><div class="wrap">
-    <div class="sec-h"><div><h2>Build with us</h2><p class="lead">${buildOn() ? 'Hire the team, or use our docs and packages.' : 'Docs, status and packages for every product.'}</p></div>${buildOn() ? `<a class="btn primary" href="${BUILD_PATH}">${icon('hammer', 's16')}Hire the team</a>` : ''}</div>
+    <div class="sec-h"><div><h2>For developers</h2><p class="lead">${buildOn() ? 'Hire the team, or use our docs and packages.' : 'Docs, status and packages for every product.'}</p></div>${buildOn() ? `<a class="btn primary" href="${BUILD_PATH}">${icon('hammer', 's16')}Hire the team</a>` : ''}</div>
     <div class="press-grid hv-press">
       ${[['https://docs.gullylabs.xyz/', 'book-open', 'Read the docs', 'Guides and API pages', 1], ['https://status.gullylabs.xyz/', 'activity', 'Check status', 'Live state of every service', 1], ['/downloads', 'download', 'Get the packages', 'SDKs, plugins and apps'], ['/partners', 'mail', 'Partner with us', 'Launchpads, wallets and chains']].map(([href, ic, t, sub, out]) => `<a class="press" href="${href}"${out ? ' target="_blank" rel="noopener"' : ''}>${icon(ic)}<span>${t}<small>${sub}</small></span>${icon('arrow-up-right', 'go')}</a>`).join('\n      ')}
     </div>
