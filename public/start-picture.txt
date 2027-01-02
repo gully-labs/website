@@ -9,6 +9,7 @@ html[data-start=off] #start{animation:start-off .16s linear forwards}
 @keyframes start-end{to{opacity:0;visibility:hidden}}
 @keyframes start-off{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){html[data-start] #start{animation:start-end 1ms 1.19s linear forwards}html[data-start=off] #start{display:none}#start *{animation:none!important}}
+html[data-start-wait] body>:not(#start){visibility:hidden!important}
 #start{--start-bg:#06080D;--l:#6F8DDF}[data-theme=light] #start{--start-bg:#fff;--l:#3a59b0}
 #start .sp{height:126.7px}
 #start .c{clip-path:polygon(0 0,100% 0,100% 30%,33% 30%,33% 72%,67% 72%,67% 100%,0 100%);animation:lc .3s .42s linear backwards}
