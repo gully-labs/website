@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 import { askWallet, declined, follow, NotSent } from '../src/components/solana/send.ts'
 import { b58encode } from '../src/components/solana/tx.ts'
-import { verdict } from '../src/components/solana/payWait.ts'
-import { askEvm } from '../src/components/pay/sendEvm.ts'
+import { pauseMs, verdict } from '../src/components/solana/payWait.ts'
+import { askEvm, contractWallet } from '../src/components/pay/sendEvm.ts'
 import { askOnce, openOrder, watchOrder } from '../src/components/solana/hold.ts'
 import { impactPct } from '../src/components/swap/routerhouse.ts'
 
@@ -137,4 +137,16 @@ test('an order is written down before the wallet is asked; only "not sent" lets 
   assert.equal(openOrder('t'), null)
   assert.equal((await askOnce('t', 4, () => Promise.reject(new Error('?')))).sig, null)
   assert.equal(await askOnce('t', 5, never), null)
+})
+
+test('a contract wallet is told from an ordinary one, also from one that lends itself code', () => {
+  assert.deepEqual([undefined, null, '0x', '0xef0100' + '1'.repeat(40), '0x6080604052'].map(contractWallet), [false, false, false, false, true])
+})
+
+test('an hour of asking about one payment stays under 60 questions', () => {
+  let t = 0
+  let n = 0
+  for (; t < 3_600_000; n++) t += pauseMs(t, t >= 600_000, false)
+  assert.ok(n > 30 && n < 60, String(n))
+  assert.equal(pauseMs(90_000, false, true), 6_000)
 })

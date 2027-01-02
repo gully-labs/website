@@ -511,7 +511,7 @@ export async function handleAnalyticsAccount(req, res, url, address) {
       label: (q) => `Gully Analytics ${ANALYTICS_PLANS[q.plan]?.name ?? q.plan}`,
       apply: (q) => (ANALYTICS_PLANS[q.plan] ? applyPlan(acc, q.plan, 'payment') : { ok: false, status: 409, error: 'That plan is no longer offered. Write to team@gullylabs.xyz with the hash.' }),
     })
-    if (r.ok) return json(res, 200, { payment: r.payment, account: accountView(acc) }), true
+    if (r.ok) return json(res, 200, { payment: r.payment, account: accountView(acc), ...(r.again ? { again: true } : {}) }), true
     return json(res, r.status, { error: r.error, ...(r.pending ? { pending: true, confirmations: r.confirmations, needed: r.needed } : {}) }), true
   }
 

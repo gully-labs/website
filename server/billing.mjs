@@ -254,17 +254,17 @@ let unclearMs = 10 * 60_000
 /** Test hook. */
 export const setUnclearMsForTest = (ms) => (unclearMs = ms)
 function noteUnclear(quote, asset, txHash, r, now = Date.now()) {
-  if (!r.pending && !(r.status >= 500)) return void unclear.delete(quote.id)
+  if (!r.pending && !r.unclear && !(r.status >= 500)) return void unclear.delete(quote.id)
   const u = unclear.get(quote.id) ?? { since: now, told: false }
   if (!unclear.has(quote.id)) {
     for (const [id, x] of unclear) if (unclear.size >= 2_000 || now - x.since > 86_400_000) unclear.delete(id)
     unclear.set(quote.id, u)
   }
-  if (u.told || now - u.since < unclearMs) return
+  if (u.told || (!r.unclear && now - u.since < unclearMs)) return // r.unclear: asking again will not make it clearer
   u.told = true
   void notifyIntake({
     kind: 'payment-unclear',
-    title: 'Payment not confirmed after ten minutes',
+    title: r.unclear ? 'Payment from a contract wallet: please look whether it arrived' : 'Payment not confirmed after ten minutes',
     fields: [['Amount', `${fmtUnits(quote.amountRaw, asset.decimals)} ${asset.symbol} on ${CHAINS[asset.chainId].name}`], ['Transaction', txUrl(asset.chainId, txHash)], ['To', quote.treasury], ['Invoice', quote.invoiceId], ['Quote', quote.id], ['Last answer', r.error]],
   })
 }
@@ -449,7 +449,7 @@ export async function verifyPayment(address, planIdIn, txHashIn, quoteId = null)
   if (quoteId) {
     quote = findQuote(String(quoteId))
     const paid = paidQuote(quoteId, address)
-    if (paid) return paid.txHash === txHash ? { ok: true, payment: paymentView(paid), plan: planOf(address) } : secondPayment(quote, txHash, paidAlready)
+    if (paid) return paid.txHash === txHash ? { ok: true, again: true, payment: paymentView(paid), plan: planOf(address) } : secondPayment(quote, txHash, paidAlready)
     if (!quote || quote.kind !== 'plan' || quote.address !== address) return { ok: false, status: 404, error: 'No such checkout for this wallet. Start a new one.' }
     if (quote.paidAt) return { ok: false, status: 409, error: 'This checkout has been paid already.' }
     planId = quote.plan
@@ -506,7 +506,7 @@ export async function verifyProductPayment({ kind, address, quoteId, txHashIn, l
   const txHash = normHash(txHashIn)
   const quote = quoteId ? findQuote(String(quoteId)) : null
   const paid = paidQuote(quoteId, address)
-  if (paid) return paid.txHash === txHash ? { ok: true, payment: paymentView(paid) } : secondPayment(quote, txHash, paidAlready)
+  if (paid) return paid.txHash === txHash ? { ok: true, again: true, payment: paymentView(paid) } : secondPayment(quote, txHash, paidAlready)
   if (!quote || quote.kind !== kind || quote.address !== address) return { ok: false, status: 404, error: 'No such checkout for this wallet. Start a new one.' }
   if (quote.paidAt) return { ok: false, status: 409, error: 'This checkout has been paid already.' }
   if (!isHash(txHash)) return badHash

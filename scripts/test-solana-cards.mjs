@@ -47,7 +47,7 @@ async function open(does, { card = 'swap', plan = null, quote = {}, order: order
   await page.route('**/api/solana/pay/find*', (r) => c.forgot ? json(r, { error: 'No such Solana quote.' }, 404) : json(r, { signatures: c.found.map((signature) => ({ signature })) }))
   await page.route('**/api/pay/inv1', (r) => json(r, { invoice: { id: 'inv1', status: c.invoice } }))
   await page.route('**/api/pay/inv1/quote', async (r) => json(r, { quote: await page.evaluate(() => window.quote) }))
-  await page.route('**/api/pay/inv1/verify', (r) => {
+  await page.route(/\/api\/(pay\/inv1|developer\/checkout)\/verify$/, (r) => {
     c.verified++
     const v = c.byHash?.[r.request().postDataJSON().txHash] ?? c.verify
     return v === 'down' ? r.abort() : json(r, v[1], v[0])
@@ -85,7 +85,7 @@ async function open(does, { card = 'swap', plan = null, quote = {}, order: order
     }
   }
   const text = () => page.locator('#root').innerText()
-  const until = async (re, s = 30) => {
+  const until = async (re, s = 40) => {
     for (let i = 0; i < s; i++) {
       if (re.test(await text())) return
       await pass(1)
@@ -442,7 +442,7 @@ for (const card of ['plan', 'invoice']) {
     await p.until(/We are still checking\. Do not pay again/)
     assert.ok(await evmPay(p).isDisabled())
     p.c.verify = [200, { invoice: { id: 'inv1' }, payment: {} }]
-    await p.until(/PAID IN FULL/, 70)
+    await p.until(/PAID IN FULL/, 130)
     assert.equal(await p.asked(), 0) // the count began again with the reload
     await p.page.close()
   })
@@ -492,10 +492,10 @@ for (const card of ['plan', 'invoice']) {
     const p = await toEvm()
     for (const a of [[404, { error: 'No such quote for this invoice. Get a new quote.' }], [409, { error: 'This checkout has been paid already.' }], [401, { error: 'Sign in first.' }]]) {
       p.c.verify = 'down'
-      await p.pass(62)
+      await p.pass(125)
       const before = p.c.verified
       p.c.verify = a
-      await p.pass(62)
+      await p.pass(125)
       assert.ok(p.c.verified > before, String(a))
       assert.ok(await evmPay(p).isDisabled(), String(a))
       assert.match(await p.text(), /may be paid already[^]*Do not pay again[^]*team@gullylabs\.xyz[^]*0xa{64}/)
@@ -600,6 +600,67 @@ for (const card of ['plan', 'invoice']) {
     await p.page.close()
   })
 }
+
+for (const card of ['plan', 'invoice']) {
+  const typed = async (p, h) => {
+    const field = p.page.getByPlaceholder('0x…')
+    if (!(await field.isVisible())) await p.page.getByText(/Paid from another wallet/).click()
+    await field.fill(h)
+    await p.page.getByRole('button', { name: 'Check payment' }).click()
+  }
+  test(`${card}: a mistyped hash can be corrected after a minute, and Pay opened again`, async () => {
+    const p = await open({ kind: 'send' }, { card, evm: true })
+    const wrong = '0x' + 'c'.repeat(64)
+    const right = '0x' + 'd'.repeat(64)
+    p.c.byHash = { [right]: [200, { invoice: { id: 'inv1' }, payment: {} }] }
+    await typed(p, wrong)
+    await p.until(/Checking every few seconds/)
+    await p.until(/compare it with your wallet/, 90)
+    assert.ok(await p.page.getByRole('button', { name: 'I did not pay' }).isVisible())
+    await typed(p, right)
+    await p.until(/PAID IN FULL/)
+    await p.page.close()
+  })
+  test(`${card}: a payment through a contract nobody can read: not called arrived, Pay stays closed`, async () => {
+    const p = await open({ kind: 'send' }, { card, evm: true })
+    p.c.verify = [422, { error: 'This transaction went through a contract, so this check cannot tell whether the ETH arrived. Do not pay again. Write to team@gullylabs.xyz with the hash.' }]
+    await typed(p, '0x' + 'e'.repeat(64))
+    await p.until(/We are still checking\. Do not pay again/)
+    assert.doesNotMatch(await p.text(), /Your payment arrived/)
+    await p.page.close()
+  })
+}
+
+test('plan: an hour of waiting stays under the 60 questions the site takes', async () => {
+  const p = await open({ kind: 'send' }, { card: 'plan', evm: true })
+  await p.page.getByRole('button', { name: /^Pay with (a )?wallet$/ }).click()
+  await p.page.getByRole('button', { name: 'Pay by EVM wallet' }).click()
+  await p.until(/Checking every few seconds/)
+  for (let i = 0; i < 360; i++) {
+    await p.page.clock.runFor(10_000)
+    await p.page.waitForTimeout(10)
+  }
+  assert.ok(p.c.verified >= 30 && p.c.verified <= 59, String(p.c.verified))
+  await p.page.close()
+})
+
+test('plan: signed out while a payment is checked: the console goes away, and after signing in the payment is still followed', async () => {
+  const p = await open({ kind: 'send' }, { card: 'console', evm: true })
+  const pay = () => p.page.getByRole('button', { name: 'Pay by EVM wallet' })
+  await p.page.getByRole('button', { name: /^Pay with (a )?wallet$/ }).click()
+  await pay().click()
+  await p.until(/Checking every few seconds/)
+  p.c.verify = [401, { error: 'Not signed in.' }]
+  await p.until(/SIGNED OUT/)
+  p.c.verify = [202, { error: 'Base does not know this transaction yet.' }]
+  await p.page.getByRole('button', { name: 'Sign in' }).click()
+  await p.until(/Checking every/)
+  assert.ok(await pay().isDisabled())
+  p.c.verify = [200, { payment: {} }]
+  await p.until(/PAID IN FULL/)
+  assert.equal(await p.asked(), 1)
+  await p.page.close()
+})
 
 test('plan: an unclear payment for one plan does not shut another plan', async () => {
   const context = await browser.newContext()

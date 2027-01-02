@@ -29,6 +29,9 @@ export const heldWords = (r: Answer) =>
 
 /** On a chain other than Solana a payment has no last block, so the wait has no end; after this long it is asked for less often. */
 export const SLOW_MS = 10 * 60_000
+/** How long until a payment is asked about again. The site takes 60 questions an hour for a plan, and a slow payment must not use
+    them up: 10 in the first minute, 18 until ten minutes, then 30 an hour. On Solana the wait ends by itself after two minutes. */
+export const pauseMs = (waited: number, slow: boolean, solana: boolean) => (slow ? 120_000 : solana || waited < 60_000 ? 6_000 : 30_000)
 /** Said by the server when no node has seen the transaction (an unreadable chain says something else). */
 export const unknown = (said: string) => /does not know/i.test(said)
 

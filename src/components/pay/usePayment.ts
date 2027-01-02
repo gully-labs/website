@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Quote, Result } from '../../pages/developers/api'
 import { isSolanaChain } from '../solana/constants'
 import { closeOrder, openOrder, orderTime, readOrder, signOrder, type Order } from '../solana/hold'
-import { awaitPayment, FAILED, heldWords, NOT_FOUND, RAN_OUT, SLOW_MS, unknown, verdict } from '../solana/payWait'
+import { awaitPayment, FAILED, heldWords, NOT_FOUND, pauseMs, RAN_OUT, SLOW_MS, unknown, verdict } from '../solana/payWait'
 import { follow } from '../solana/send'
 import { toastError, toastInfo, toastSuccess } from '../ui/toast'
 
@@ -15,8 +15,8 @@ export type Check =
   /** no hash yet. unsure: nothing ends this by itself */
   | { state: 'looking'; asking: boolean; unsure: boolean; note: string }
   | { state: 'checking'; hash: string }
-  /** slow: asked once a minute now. lost: no node has seen it. held: may be paid already, or the money arrived and does not fit */
-  | { state: 'pending'; hash: string; message: string; confirmations: number; needed: number; slow: boolean; lost: boolean; held: boolean; signedOut: boolean }
+  /** every: how often it is asked about now. slow: ten minutes without an answer. typed: the person gave this hash and no wallet was asked here. lost: no node has seen it. held: may be paid already, or the money arrived and does not fit */
+  | { state: 'pending'; hash: string; message: string; confirmations: number; needed: number; every: string; slow: boolean; typed: boolean; lost: boolean; held: boolean; signedOut: boolean }
   | { state: 'done'; hash: string }
   | { state: 'error'; message: string; hash?: string }
 
@@ -60,9 +60,9 @@ export function usePayment<Q extends Quote, D>({ holdKey, ask, paidNow, onPaid, 
     onPaid(data, q, h)
   }
 
-  // Asks about the hash every six seconds until it is known: paid, failed or not this payment. An answer that says nothing
+  // Asks about the hash, less often as time goes by (pauseMs), until it is known: paid, failed or not this payment. An answer that says nothing
   // (no connection, 429, 5xx) is not a no. On Solana the wait ends when the transaction can no longer get into a block.
-  // The other chains have no such end: after ten minutes it asks once a minute, and Pay stays closed.
+  // The other chains have no such end: Pay stays closed.
   const verify = async (q: Q, txHash: string, order?: Order<Q>): Promise<void> => {
     const me = ++run.current
     if (order) holding.current = me
@@ -114,7 +114,9 @@ export function usePayment<Q extends Quote, D>({ holdKey, ask, paidNow, onPaid, 
       if (f?.k === 'failed') return end(FAILED)
       const held = v === 'held'
       const signedOut = !r.ok && r.status === 401
-      const slow = (held && !signedOut) || (!fate && Date.now() - since >= SLOW_MS)
+      const waited = Date.now() - since
+      const slow = (held && !signedOut) || (!fate && waited >= SLOW_MS)
+      const pause = pauseMs(waited, slow, !!fate)
       // The chain knows the transaction (in the mempool or mined, awaiting confirmations).
       if (r.ok && !seen.current.has(txHash) && !unknown(said)) {
         seen.current.add(txHash)
@@ -122,9 +124,9 @@ export function usePayment<Q extends Quote, D>({ holdKey, ask, paidNow, onPaid, 
       }
       const d = r.ok ? (r.data as Waiting) : null
       const words = r.ok ? said : held ? heldWords({ ...r, error: said }) : 'The payment could not be checked just now.'
-      setCheck({ state: 'pending', hash: txHash, message: `${words} ${about}`.trim(), confirmations: d?.confirmations ?? 0, needed: d?.needed ?? q.confirmations, slow, lost: r.ok && unknown(said), held, signedOut })
+      setCheck({ state: 'pending', hash: txHash, message: `${words} ${about}`.trim(), confirmations: d?.confirmations ?? 0, needed: d?.needed ?? q.confirmations, every: pause > 60_000 ? 'two minutes' : pause > 6_000 ? 'half minute' : 'few seconds', slow, typed: !order && waited >= 60_000, lost: r.ok && unknown(said), held, signedOut })
       await new Promise<void>((ok) => {
-        const t = setTimeout(ok, slow ? 60_000 : 6_000)
+        const t = setTimeout(ok, pause)
         hurry.current = () => (clearTimeout(t), ok())
       })
       if (me !== run.current) return
@@ -204,6 +206,6 @@ export function usePayment<Q extends Quote, D>({ holdKey, ask, paidNow, onPaid, 
   }
 
   const locked = check.state === 'looking' || check.state === 'checking' || check.state === 'pending'
-  const mayGive = !locked || (check.state === 'looking' && !check.asking && check.unsure) || (check.state === 'pending' && check.slow)
+  const mayGive = !locked || (check.state === 'looking' && !check.asking && check.unsure) || (check.state === 'pending' && (check.slow || (check.typed && check.lost)))
   return { check, locked, mayGive, hash, setHash, walletErr, setWalletErr, fail: (message: string) => setCheck({ state: 'error', message }), verify, resume, give, notPaid, reset }
 }

@@ -620,7 +620,7 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
               <div className="flex flex-col gap-3 rounded-input border border-line bg-bg px-4 py-3" role="status" aria-live="polite">
                 <span className="inline-flex flex-wrap items-center gap-2 font-mono text-[12px] text-muted">
                   <Loader2 size={14} className="animate-spin" aria-hidden />
-                  {check.state === 'checking' ? `Reading the transaction on ${quote.asset.chain}…` : `${check.message} Checking every ${check.slow ? 'minute' : 'few seconds'}.`}
+                  {check.state === 'checking' ? `Reading the transaction on ${quote.asset.chain}…` : `${check.message} Checking every ${check.every}.`}
                   {txLink(check.hash) && (
                     <a href={txLink(check.hash)!} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ink-2 underline-offset-4 hover:underline">
                       View on explorer <ArrowUpRight size={11} aria-hidden />

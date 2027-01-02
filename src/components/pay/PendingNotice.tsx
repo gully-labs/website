@@ -10,9 +10,9 @@ const button = `${btnOutline} inline-flex min-h-11 items-center justify-center p
 export function PendingNotice({ check, onNotPaid }: { check: Check; onNotPaid: () => void }) {
   const [sure, setSure] = useState(false)
   const looking = check.state === 'looking' && !check.asking && check.unsure
-  const pending = check.state === 'pending' && (check.slow || check.held) ? check : null
+  const pending = check.state === 'pending' && (check.slow || check.held || (check.typed && check.lost)) ? check : null
   if (!looking && !pending) return null
-  const settled = !!pending?.held && /write to team@|contact the store/i.test(pending.message)
+  const settled = !!pending?.held && !/cannot tell/.test(pending.message) && /write to team@|contact the store/i.test(pending.message)
   // a payment the chain has seen is not ended by saying it was not made
   const out = looking || !!pending?.lost || !!pending?.held
   return (
@@ -22,7 +22,8 @@ export function PendingNotice({ check, onNotPaid }: { check: Check; onNotPaid: (
           'Your payment arrived but does not fit this quote. Do not pay again: we settle it with you.'
         ) : (
           <>
-            We are still checking. Do not pay again. {pending && !pending.held && 'If your wallet replaced the transaction, paste the new hash here. '}If this does not clear up, write to{' '}
+            We are still checking. Do not pay again. {pending?.typed && pending.lost && 'Nobody on the chain has seen this hash yet: compare it with your wallet, and paste it again if a character is wrong. '}
+            {pending && !pending.held && !pending.typed && 'If your wallet replaced the transaction, paste the new hash here. '}If this does not clear up, write to{' '}
             <a href={`mailto:${TEAM}`} className="text-gold underline underline-offset-4">
               {TEAM}
             </a>

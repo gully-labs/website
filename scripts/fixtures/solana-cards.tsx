@@ -1,9 +1,10 @@
 /* The real cards on a bare page for scripts/test-solana-cards.mjs, with a wallet that does what the test says. Never part of the site's build. */
 import { createRoot } from 'react-dom/client'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import '../../src/index.css'
 import { QuotePay } from '../../src/components/pay/QuotePay'
 import { Checkout } from '../../src/pages/pay/Checkout'
+import { api, SESSION_ENDED } from '../../src/pages/developers/api'
 import { SOLANA_CHAIN_ID } from '../../src/components/solana/constants'
 import SolanaSwap from '../../src/components/swap/SolanaSwap'
 
@@ -61,7 +62,25 @@ if (new URLSearchParams(location.search).has('evm')) {
 }
 Object.assign(window, { quote })
 const call = (body: unknown) => fetch('/api/pay/inv1/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
-function Plan() {
+/** The console as DevelopersPage.tsx does it: a 401 on a signed-in request takes everything away until the person signs in again. */
+function Console() {
+  const [inside, setInside] = useState(true)
+  useEffect(() => {
+    const ended = () => setInside(false)
+    window.addEventListener(SESSION_ENDED, ended)
+    return () => window.removeEventListener(SESSION_ENDED, ended)
+  }, [])
+  if (inside) return <Plan viaApi />
+  return (
+    <p>
+      SIGNED OUT{' '}
+      <button type="button" onClick={() => setInside(true)}>
+        Sign in
+      </button>
+    </p>
+  )
+}
+function Plan({ viaApi = false }) {
   const [paid, setPaid] = useState(false)
   if (paid) return <p>PAID IN FULL</p>
   return (
@@ -73,7 +92,7 @@ function Plan() {
       initialAsset={asset.id}
       getQuote={() => Promise.resolve({ ok: true, status: 200, data: { quote } } as never)}
       verify={(_q, txHash) =>
-        call({ txHash }).then(
+        viaApi ? (api('/api/developer/checkout/verify', { method: 'POST', body: { txHash } }) as never) : call({ txHash }).then(
           async (r) => (r.ok ? { ok: true, status: r.status, data: await r.json() } : { ok: false, status: r.status, error: (await r.json()).error }) as never,
           () => ({ ok: false, status: 0, error: 'The server could not be reached.' }),
         )
@@ -87,4 +106,4 @@ function Invoice() {
   return paid ? <p>PAID IN FULL</p> : <Checkout invoice={{ id: 'inv1', assets: [asset], checkout: { enabled: true, treasury: null } } as never} initialAsset={asset.id} onPaid={() => setPaid(true)} />
 }
 const card = new URLSearchParams(location.search).get('card')
-createRoot(document.getElementById('root')!).render(<Page>{card === 'plan' ? <Plan /> : card === 'invoice' ? <Invoice /> : <SolanaSwap row={row} />}</Page>)
+createRoot(document.getElementById('root')!).render(<Page>{card === 'plan' ? <Plan /> : card === 'console' ? <Console /> : card === 'invoice' ? <Invoice /> : <SolanaSwap row={row} />}</Page>)

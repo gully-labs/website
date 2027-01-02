@@ -27,7 +27,7 @@ export function notePayHold(quote, txHash, r, now = Date.now()) {
   const key = quote && holdKey(quote)
   if (!key) return
   const was = held.get(key)
-  if (!r.pending && !(r.status >= 500)) {
+  if (!r.pending && !r.unclear && !(r.status >= 500)) {
     // a clear answer about the transaction that holds it; an answer about another one says nothing
     if (r.ok || (was?.hash === txHash && (r.status === 422 || r.status === 400))) {
       if (was) held.set(key, { ...was, hash: null })

@@ -17,6 +17,9 @@ function causes(e: unknown): unknown[] {
 /** The person said no, as wallets and viem say it. Words of a node ("transaction rejected") are not enough. */
 export const saidNo = (e: unknown) => causes(e).some((x) => (x as Error).name === 'UserRejectedRequestError' || declined(x))
 
+/** An address with code of its own. An ordinary wallet that only lends itself code (EIP-7702) is not one. */
+export const contractWallet = (code: string | null | undefined) => !!code && code.length > 2 && !/^0xef0100/i.test(code)
+
 /** The payment's hash, or null when it may have been sent and no hash came back. Throws NotSent when it was not. */
 export async function askEvm(send: () => Promise<string>): Promise<string | null> {
   try {

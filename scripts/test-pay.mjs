@@ -233,6 +233,7 @@ try {
   r = await verify(q1.id, goodEth)
   const is = (await dev.call('/api/developer/billing')).data
   check('the same hash again (the first answer got lost): the same payment, counted once', r.status === 200 && is.payments.length === was.payments.length && is.plan.expiresAt === was.plan.expiresAt, r.data?.error)
+  check('... and written in the activity log once', (await dev.call('/api/developer/activity')).data.events.filter((e) => e.action === 'billing.paid' && e.detail?.txHash === goodEth).length === 1)
   r = await verify(q1.id, eth.add({ from: me, value: amt1 }))
   await new Promise((ok) => setTimeout(ok, 300))
   const { strayPayments } = await import('../server/billing.mjs')
@@ -266,6 +267,42 @@ try {
   const qc = (await checkout('pro', 'base-usdc')).data.intent
   r = await verify(qc.id, base.add({ from: me, value: 49_000_000n, token: TOKENS.baseUsdc, block: base.head - 5 }))
   check('pending: 6 of 10 confirmations on Base', r.status === 202 && r.data?.needed === 10 && r.data?.confirmations === 6, r.data?.error)
+  const { setPayHoldForTest } = await import('../server/pay-hold.mjs')
+  setPayHoldForTest(true) // forget that one: more quotes for Pro follow
+
+  /* ---------------------------------- the chain's coin from a contract wallet --- */
+  {
+    const SAFE_RECEIVED = '0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d'
+    const entryPoint = '0x0000000071727de22e5e9d8baf0edac6f37da032'
+    // the transaction goes to the entry point with no coin of its own; the money moves inside
+    const smart = (q, logs) => {
+      const hash = base.add({ from: stranger, to: entryPoint, value: 0n })
+      base.txs.get(hash).input = '0x765e827f00'
+      base.receipts.get(hash).logs = logs(BigInt(q.amountRaw))
+      return hash
+    }
+    const received = (to, v) => ({ address: to, topics: [SAFE_RECEIVED, pad(me)], data: pad(hex(v)) })
+    const notes = []
+    const N = await import('../server/intake-notify.mjs')
+    N.setIntakeNotifyForTest({ send: { admin: async (h) => (notes.push(h), { ok: true }), chat: async () => ({ ok: true }) } })
+    const qs = (await checkout('pro', 'base-eth')).data.intent
+    const quiet = smart(qs, () => [])
+    for (let i = 0; i < 2; i++) r = await verify(qs.id, quiet)
+    check('ETH through a contract that our address did not log: not called a wrong payment', r.status === 422 && /cannot tell whether the ETH arrived\. Do not pay again\. Write to team@/.test(r.data?.error), r.data?.error)
+    check('... staff hear of it once, at once', notes.length === 1 && notes[0].includes(quiet), JSON.stringify(notes))
+    const held = await checkout('pro', 'base-eth')
+    check('... and no second quote meanwhile', held.status === 409 && /Do not pay again/.test(held.data?.error), held.data?.error)
+    setPayHoldForTest(true)
+    r = await verify(qs.id, smart(qs, (v) => [received(entryPoint, v)]))
+    check('the same log from another address counts for nothing', r.status === 422 && /cannot tell/.test(r.data?.error), r.data?.error)
+    const plain = base.add({ from: me, to: stranger, value: BigInt(qs.amountRaw) })
+    r = await verify(qs.id, plain)
+    check('a plain transfer to another address is still a clear no', r.status === 422 && /another address/.test(r.data?.error), r.data?.error)
+    setPayHoldForTest(true)
+    r = await verify(qs.id, smart(qs, (v) => [received(TREASURY, v)]))
+    check('ETH from a contract wallet that our Safe logged pays the plan', r.status === 200 && r.data.payment.symbol === 'ETH' && !r.data.again, r.data?.error)
+    N.setIntakeNotifyForTest({ send: null })
+  }
 
   const bill = (await dev.call('/api/developer/billing')).data
   check('billing lists every chain paid on', new Set(bill.payments.map((p) => p.chainId)).size === 4, JSON.stringify(bill.payments.map((p) => p.chainId)))

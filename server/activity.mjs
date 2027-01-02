@@ -141,6 +141,7 @@ export function eventFor(method, sub, status, body, pre = {}) {
     const change = m[2] === 'rotate' ? 'webhook-secret-rotated' : m[2] === 'telegram' ? (body?.alert?.telegram ? 'telegram-on' : 'telegram-off') : m[2] === 'pause' ? 'paused' : 'resumed'
     return { action: 'alert.updated', target: body?.alert?.name || m[1], detail: { id: m[1], change } }
   }
+  if (body?.again) return null // the answer "paid" given a second time: written down the first time
   if (sub === '/analytics/start') return { action: 'analytics.trial', target: null, detail: null }
   if (sub === '/analytics/sites') return { action: 'analytics.site_added', target: body?.site?.domain ?? null, detail: pick(body?.site, ['id', 'name']) }
   if ((m = sub.match(/^\/analytics\/sites\/([0-9a-f-]{36})\/delete$/))) return { action: 'analytics.site_removed', target: m[1], detail: { id: m[1] } }

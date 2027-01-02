@@ -11,7 +11,7 @@ import { queryClient, wagmiConfig, walletTheme } from '../../pages/developers/wa
 import { askOnce } from '../solana/hold'
 import { NotSent } from '../solana/send'
 import { btnGold } from '../ui'
-import { askEvm, saidNo } from './sendEvm'
+import { askEvm, contractWallet, saidNo } from './sendEvm'
 
 /* One-click payment of a Gully Pay quote from whichever wallet is connected: a plain transfer of the
    native coin (sendTransaction) or an ERC-20 transfer(treasury, exact amount) (writeContract), after
@@ -107,6 +107,12 @@ function PayButton({ quote, holdKey, onAsked, onError, disabled }: Props) {
     if (have != null && have < need) throw new NotSent(`This wallet holds less ${q.asset.symbol} than the ${q.amount} this payment needs on ${q.asset.chain}. Nothing was sent.`)
   }
 
+  /** The chain's own coin from a contract wallet moves inside a call, where the check cannot always see it. Tokens are always seen. */
+  const ordinary = async (q: Quote, owner: `0x${string}`) => {
+    if (q.asset.kind !== 'native') return
+    if (contractWallet(await client?.getCode({ address: owner }).catch(() => undefined))) throw new NotSent(`This is a contract wallet, and ${q.asset.symbol} sent from one cannot always be matched to its payment. Nothing was sent. Choose USDC instead, or pay from an ordinary wallet.`)
+  }
+
   const pay = async () => {
     onError('')
     if (!isConnected) return openConnectModal?.()
@@ -127,6 +133,7 @@ function PayButton({ quote, holdKey, onAsked, onError, disabled }: Props) {
       else {
         setBusy('Checking the payment…')
         await enough(quote, address)
+        await ordinary(quote, address)
         tx = quote.asset.kind === 'native' ? { to, value } : { to: quote.asset.address as `0x${string}`, data: encodeFunctionData({ abi: erc20Abi, functionName: 'transfer', args: [to, value] }), value: 0n }
         setBusy('Confirm in your wallet…')
       }

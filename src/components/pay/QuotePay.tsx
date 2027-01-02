@@ -296,7 +296,7 @@ export function QuotePay({ holdKey, onLocked, assets, label, getQuote, verify, o
           )}
           {check.state === 'pending' && (
             <p className="m-0 inline-flex flex-wrap items-center gap-2 font-mono text-[12px] text-muted" role="status">
-              <Loader2 size={14} className="animate-spin" aria-hidden /> Pending: {check.message} Checking every {check.slow ? 'minute' : 'few seconds'}.{' '}
+              <Loader2 size={14} className="animate-spin" aria-hidden /> Pending: {check.message} Checking every {check.every}.{' '}
               {txLink(check.hash) && (
                 <a href={txLink(check.hash)!} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ink-2 underline-offset-4 hover:underline">
                   View on explorer <ArrowUpRight size={11} aria-hidden />
