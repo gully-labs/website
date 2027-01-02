@@ -9,6 +9,7 @@ import { toastError, toastInfo, toastSuccess } from '../ui/toast'
 import { AssetMark, AssetPicker } from './AssetPicker'
 import { feedExplorer, isSolanaChain, isSolanaSignature, priceSource } from '../solana/constants'
 import { SolanaReferenceWatch } from '../solana/SolanaReferenceWatch'
+import { DO_NOT_PAY_AGAIN, unclear } from './unclear'
 import { track } from '../../lib/track'
 
 /* Gully Pay checkout, shared by the dashboard's Plan & billing tab and the public /pay/<invoice> page:
@@ -141,20 +142,20 @@ export function QuotePay({ assets, label, getQuote, verify, onPaid, match, initi
         onPaid(r.data, q, txHash)
         return
       }
-      const message = r.ok ? ((r.data as { error?: string } | null)?.error ?? 'Waiting for confirmations.') : r.error
-      if (r.status !== 202 || tries >= 100) {
-        const final = r.status === 202 ? `${message} Still not confirmed after ten minutes: check again later with the same hash.` : message
-        setCheck({ state: 'error', hash: txHash, message: final })
-        toastError('Payment not confirmed', { id: tid, detail: final })
+      const said = r.ok ? ((r.data as { error?: string } | null)?.error ?? 'Waiting for confirmations.') : r.error
+      if (!r.ok && !unclear(r)) {
+        setCheck({ state: 'error', hash: txHash, message: said })
+        toastError('Payment not confirmed', { id: tid, detail: said })
         return
       }
+      const message = tries >= 100 ? `${said} ${DO_NOT_PAY_AGAIN}` : said
       // The chain knows the transaction (in the mempool or mined, awaiting confirmations).
-      if (!seen.current.has(txHash) && !/does not know/i.test(message)) {
+      if (r.ok && !seen.current.has(txHash) && !/does not know/i.test(message)) {
         seen.current.add(txHash)
         toastInfo('Transaction detected', { id: tid, detail: message })
       }
       setCheck({ state: 'pending', hash: txHash, message })
-      await new Promise((ok) => setTimeout(ok, 6_000))
+      await new Promise((ok) => setTimeout(ok, tries >= 100 ? 60_000 : 6_000))
       if (me !== run.current) return
     }
   }
