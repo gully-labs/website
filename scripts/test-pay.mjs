@@ -345,7 +345,9 @@ try {
   r = await payPost(`/api/pay/${inv.id}/quote`, { asset: 'bnb-bnb' })
   check('refused: a quote on a paid invoice', r.status === 409)
   r = await payPost(`/api/pay/${inv.id}/verify`, { quoteId: iq.id, txHash: invHash })
-  check('refused: paying a paid invoice again', r.status === 409 || r.status === 404, r.data?.error)
+  check('the same hash again (the first answer got lost) answers with the same payment', r.status === 200 && r.data.invoice.payment.txHash === invHash, r.data?.error)
+  r = await payPost(`/api/pay/${inv.id}/verify`, { quoteId: iq.id, txHash: randHash() })
+  check('refused: paying a paid invoice again', r.status === 409 && /paid already/.test(r.data?.error), r.data?.error)
   const qp = (await checkout('pro', 'base-usdc')).data.intent
   r = await verify(qp.id, invHash)
   check('refused: an invoice payment hash reused for a plan', r.status === 409, r.data?.error)
