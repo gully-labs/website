@@ -41,7 +41,7 @@ export function safeEqual(a, b) {
 
 // { requests: [{ id, email, project, url, use, claimHash, status, createdAt, decidedAt, keyId, claimedAt }],   (legacy, manual approval)
 //   keys: [{ id, hash, prefix, name, owner, requestId, project, email, limit, createdAt, rotatedAt, revokedAt }],
-//   accounts: [{ address, createdAt, lastLoginAt, blocked, blockedAt }] }
+//   accounts: [{ address, createdAt, lastLoginAt, blocked, blockedAt, blockedBy?, oridenSub? }] }
 // A key issued through the old request flow has requestId/project/email and no owner; a key created
 // in the wallet dashboard has owner (a lower-case wallet address) and name.
 let db = readFile(FILE, { requests: [], keys: [] })
@@ -111,6 +111,7 @@ export function setBlocked(address, blocked) {
   if (!a) return null
   a.blocked = !!blocked
   a.blockedAt = blocked ? new Date().toISOString() : null
+  a.blockedBy = null // an admin's own decision: oriden-lock.mjs never takes it back
   saveDevelopers()
   return a
 }
@@ -123,6 +124,15 @@ const SESSIONS = path.join(DATA_DIR, 'sessions.json')
 export const SESSION_TTL_MS = 30 * 86_400_000
 const MAX_SESSIONS_PER_ACCOUNT = 20
 let sessions = readFile(SESSIONS, {})
+// oridenSub on an account = the Oriden account it signs in with (oriden-lock.mjs). Sessions from before it was kept name it too.
+{
+  let found = false
+  for (const s of Object.values(sessions)) {
+    const a = s.gullySub ? getAccount(s.address) : null
+    if (a && !a.oridenSub) (a.oridenSub = s.gullySub), (found = true)
+  }
+  if (found) saveDevelopers()
+}
 
 function saveSessions() {
   try {
@@ -148,6 +158,11 @@ export function createSession(address, { userAgent = null, via = null, gullySub 
   const id = randomToken(32)
   const now = Date.now()
   sessions[sha256(id)] = { address, ...(via ? { via, gullySub } : {}), createdAt: new Date(now).toISOString(), expiresAt: new Date(now + SESSION_TTL_MS).toISOString(), lastSeenAt: new Date(now).toISOString(), userAgent: typeof userAgent === 'string' ? userAgent.slice(0, 200) : null, activeWorkspace: null }
+  const a = gullySub ? getAccount(address) : null
+  if (a && a.oridenSub !== gullySub) {
+    a.oridenSub = gullySub
+    saveDevelopers()
+  }
   saveSessions()
   return id
 }

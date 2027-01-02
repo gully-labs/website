@@ -85,12 +85,32 @@ for (const [t, sha] of Object.entries(KIT_SHA)) {
 /* ------------------------------------------------- the server --- */
 
 const WALLET = '0x' + crypto.randomBytes(20).toString('hex')
+const [U1, U2, U3] = [1, 2, 3].map(() => crypto.randomUUID())
 const PROFILES = {
-  good: { sub: 'u-1', client: 'gully-labs', gullyName: 'tester.gully', wallet: { chainId: 485590, address: WALLET.toUpperCase().replace('0X', '0x'), kind: 'kernel-v3.3' } },
-  other: { sub: 'u-2', client: 'gully-app', wallet: { chainId: 485590, address: WALLET, kind: 'kernel-v3.3' } },
-  nowallet: { sub: 'u-3', client: 'gully-labs', wallet: null },
+  good: { sub: U1, client: 'gully-labs', gullyName: 'tester.gully', wallet: { chainId: 485590, address: WALLET.toUpperCase().replace('0X', '0x'), kind: 'kernel-v3.3' } },
+  other: { sub: U2, client: 'gully-app', wallet: { chainId: 485590, address: WALLET, kind: 'kernel-v3.3' } },
+  nowallet: { sub: U3, client: 'gully-labs', wallet: null },
 }
+// Oriden's answer about locks: only with the key, and only about people it knows here
+const LOCK_KEY = crypto.randomBytes(24).toString('hex')
+const locked = new Set()
+let lockDown = false
+let lockRows = (subs) => subs.map((sub) => (sub === U1 ? { sub, known: true, locked: locked.has(sub) } : { sub, known: false }))
+const lockRowsOk = lockRows
+const asked = []
 const mock = http.createServer((req, res) => {
+  if (req.url === '/v1/clients/account-status') {
+    let raw = ''
+    return void req.on('data', (d) => (raw += d)).on('end', () => {
+      if (lockDown) return res.writeHead(503).end()
+      if (req.headers.authorization !== `Bearer ${LOCK_KEY}`) return res.writeHead(401).end('{}')
+      const { subs } = JSON.parse(raw)
+      asked.push(subs.length)
+      // as the real one: one id that is not an account id, or more than 200, and nobody is answered
+      if (!subs.length || subs.length > 200 || !subs.every((x) => /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(x))) return res.writeHead(400).end('{}')
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ at: new Date().toISOString(), accounts: lockRows(subs) }))
+    })
+  }
   const tok = String(req.headers.authorization ?? '').replace(/^Bearer /, '')
   if (req.url !== '/v1/profile' || !PROFILES[tok]) return res.writeHead(401, { 'content-type': 'application/json' }).end('{"code":"unauthorized"}')
   res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(PROFILES[tok]))
@@ -148,6 +168,71 @@ check('the session is signed in', s.data?.signedIn === true)
 check('the session probe shows the Oriden account flag (on)', s.data?.gullyId?.enabled === true && s.data?.gullyId?.clientId === 'gully-labs')
 const acct = await c.call('/api/developer/account')
 check('/account answers for the Oriden wallet', acct.status === 200 && String(acct.data?.address ?? '').toLowerCase() === WALLET, `${acct.status}`)
+
+// a lock in Oriden ends access here, and only that
+{
+  const { checkLocks } = await import('../server/oriden-lock.mjs')
+  const { findKey, getAccount, issueKey, setBlocked, touchAccount } = await import('../server/store.mjs')
+  const { secret } = issueKey({ owner: WALLET, name: 'k' })
+  const inNow = async () => (await c.call('/api/developer/session')).data?.signedIn === true
+  check('no key set: Oriden is not asked', (await checkLocks({ key: '' })) === null)
+  await checkLocks({ key: LOCK_KEY })
+  check('an account that is not locked goes on', (await inNow()) && !!findKey(secret))
+  locked.add(U1)
+  lockDown = true
+  check('no answer changes nothing', (await checkLocks({ key: LOCK_KEY })) === null && (await inNow()))
+  lockDown = false
+  check('a wrong key changes nothing', (await checkLocks({ key: 'wrong' })) === null && (await inNow()))
+  const r = await checkLocks({ key: LOCK_KEY })
+  check('a locked account is signed out and its API key stops', r?.blocked === 1 && !(await inNow()) && findKey(secret) === null)
+  const again = await signIn('good')
+  check('it can not sign in again, by its wallet either (403)', again.status === 403 && getAccount(WALLET).blocked === true, `${again.status}`)
+  locked.clear()
+  await checkLocks({ key: LOCK_KEY })
+  const back = await signIn('good')
+  check('the lock taken off in Oriden opens it again', back.status === 200 && !!findKey(secret), `${back.status}`)
+  setBlocked(WALLET, true)
+  await checkLocks({ key: LOCK_KEY })
+  check("an admin's own block here stays", getAccount(WALLET).blocked === true)
+  setBlocked(WALLET, false)
+
+  // closed by its owner in Oriden: not a lock
+  lockRows = (subs) => subs.map((sub) => ({ sub, known: true, locked: false, closed: true, since: new Date().toISOString() }))
+  check('an account its owner closed in Oriden is not blocked here', (await checkLocks({ key: LOCK_KEY }))?.blocked === 0 && !getAccount(WALLET).blocked)
+
+  // an answer that can not be read lifts no lock and sets none
+  lockRows = lockRowsOk
+  locked.add(U1)
+  await checkLocks({ key: LOCK_KEY })
+  for (const [name, rows] of Object.entries({
+    'without locked': (subs) => subs.map((sub) => ({ sub, known: true })),
+    'about somebody else': (subs) => subs.map(() => ({ sub: U2, known: true, locked: false })),
+    'too short': () => [],
+    'with an empty row': (subs) => subs.map(() => null),
+  })) {
+    lockRows = rows
+    check(`an answer ${name} changes nothing`, (await checkLocks({ key: LOCK_KEY })) === null && getAccount(WALLET).blocked === true)
+  }
+  lockRows = lockRowsOk
+
+  // a second wallet of the same person, 450 other people, and one id from before Oriden
+  const second = '0x' + crypto.randomBytes(20).toString('hex')
+  touchAccount(second).oridenSub = U1
+  for (let i = 0; i < 450; i++) touchAccount('0x' + crypto.randomBytes(20).toString('hex')).oridenSub = crypto.randomUUID()
+  touchAccount('0x' + crypto.randomBytes(20).toString('hex')).oridenSub = 'old-id'
+  asked.length = 0
+  const many = await checkLocks({ key: LOCK_KEY })
+  check('every wallet of a locked person is blocked; more than 200 people are asked in parts; people Oriden does not know are counted', many?.blocked === 1 && getAccount(second).blocked === true && asked.join() === '200,200,51' && many.unknown === 450, `${asked} ${JSON.stringify(many)}`)
+
+  // the admin page can not take off what Oriden would put back
+  const admin = (what) => fetch(`${BASE}/api/admin/accounts/${WALLET}/${what}`, { method: 'POST', headers: { authorization: `Bearer ${process.env.ADMIN_TOKEN}`, 'content-type': 'application/json', 'x-requested-with': 'gully' }, body: '{}' }).then((r) => r.status)
+  process.env.ORIDEN_STATUS_KEY = LOCK_KEY
+  check('admin: unblock of an account locked in Oriden is refused with the reason (409)', (await admin('unblock')) === 409 && getAccount(WALLET).blocked === true)
+  delete process.env.ORIDEN_STATUS_KEY
+  check('admin: without the lock check the block can be taken off here', (await admin('unblock')) === 200 && getAccount(WALLET).blocked === false)
+  locked.clear()
+  await checkLocks({ key: LOCK_KEY })
+}
 
 process.env.GULLY_ID_SIGNIN = 'off'
 const off = await signIn('good')
