@@ -229,14 +229,21 @@ test('swap: leaving while the wallet is still asking, and coming back, asks no s
   await p.until(/Confirm in your wallet: at least/)
   await back(p)
   await p.until(/earlier order: buy TESTx[^]*Your wallet is still asking about this order/)
-  await toReview(p)
-  assert.ok(await confirm(p).isDisabled())
+  await p.page.getByRole('button', { name: 'Test wallet' }).click()
+  await p.pass(2)
+  const shut = async () => {
+    assert.ok(await p.page.locator('input[inputmode=decimal]').first().isDisabled())
+    const swapButtons = p.page.getByRole('button', { name: /Review|Confirm|^Buy|Answer in|Sent|Fetching/ })
+    assert.ok((await swapButtons.count()) > 0)
+    for (const x of await swapButtons.all()) assert.ok(await x.isDisabled(), await x.innerText())
+  }
+  await shut()
   p.c.height += 5000 // however long it takes
   await p.pass(10)
-  assert.ok(await confirm(p).isDisabled())
+  await shut()
   await p.page.evaluate(() => window.answerNow())
   await p.until(/Sent ·/)
-  assert.ok(await confirm(p).isDisabled())
+  await shut()
   p.c.status = { confirmationStatus: 'confirmed', err: null }
   await p.until(/Swap confirmed/)
   assert.deepEqual([await p.asked(), p.c.orders.length], [1, 1])
