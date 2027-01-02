@@ -252,6 +252,17 @@ function seedChat(db, now, { owner, lead, staff, staff2, seo, amb, amb2 }) {
   const fresh = chat.announce(db, now - 130 * M, lead, { title: 'Weekly call moves to Thursday', text: 'From this week the team call is on Thursday at 9:00 AM Pacific.\n\nThe link stays the same: https://gullylabs.xyz' })
   for (const m of [staff2, seo]) chat.readNews(db, now - 100 * M, m, fresh.id)
   for (const [m, min] of [[lead, 0], [staff2, 0], [amb, 0], [staff, 14], [seo, 190], [amb2, 1700]]) chat.here(db, now - min * M, m)
+
+  // Our articles on other sites: real articles of two blogs, with posts in each state a row can be in
+  const D = 86_400_000
+  const add = (product, url, title, days) => run(db, 'insert into articles (product, url, title, published_at, first_seen, read_at) values (?,?,?,?,?,?)', product, url, title, now - days * D, now, now)
+  add('routerhouse', 'https://blog.routerhouse.xyz/feature-widgets-2026-12-23/', 'The swap widget: a swap box on your site in one script tag', 7)
+  add('routerhouse', 'https://blog.routerhouse.xyz/feature-plans-2026-12-29/', 'Plans: free without a key, higher limits on a Railhaus plan', 1)
+  add('peddleswap', 'https://blog.peddleswap.xyz/peddleswap-on-base/', 'PeddleSwap on Base: swap, launch, lock and trade stocks', 4)
+  const post = (site, url, state, checks, note) => run(db, 'insert into article_posts (article_id, site, live_url, url_key, state, checks, note, checked_at, by_id, at) values (1,?,?,?,?,?,?,?,?,?)', site, url, url, state, JSON.stringify(checks), note, now, staff.id, now)
+  post('devto', 'https://dev.to/routerhouse/example-post', 'live', { title: true, link: true, original: true }, null)
+  post('hashnode', 'https://routerhouse.hashnode.dev/example-post', 'wrong', { title: true, link: true, original: false }, 'Not right yet: the original address is not ours.')
+  post('medium', 'https://medium.com/routerhouse/example-post', 'unread', { title: true, link: true }, 'Medium blocks our automatic check. Its feed was read instead. A lead opens the post and confirms.')
 }
 
 // run as a script only (seed-journeys.mjs imports seed() without running it)

@@ -255,6 +255,7 @@ export function dayView(db, now, actor) {
     openToday: open.filter((t) => t.routine?.period === 'day').length,
     openWeek: open.filter((t) => t.routine?.period === 'week').length,
     openLaunch: open.filter((t) => t.routine?.period === 'launch').length,
+    openAny: open.filter((t) => !t.routine).length, // no fixed day: articles for other sites and tasks a lead wrote
     // three to start with, so a person with nothing yet has a button and not an empty page
     suggest: left.length ? [] : open.filter((t) => t.routine).sort((a, b) => SOON[a.routine.period] - SOON[b.routine.period] || a.overdue - b.overdue || a.dueAt - b.dueAt).slice(0, 3),
     nextAt: end,

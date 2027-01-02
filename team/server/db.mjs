@@ -655,6 +655,13 @@ create table if not exists x_spend (day text primary key, micros integer not nul
   // and one new table only, so the release before this one runs on the same file unchanged (rollback).
   for (const [t, c] of [['routines', 'links'], ['routines', 'soon_links'], ['tasks', 'step_links']]) if (!db.prepare(`pragma table_info(${t})`).all().some((r) => r.name === c)) db.exec(`alter table ${t} add column ${c} text`)
   db.exec('create table if not exists task_ticks (task_id integer not null, member_id integer not null, step integer not null, at integer not null, primary key (task_id, member_id, step))')
+  // 2026-12-30 our articles on other writing sites (articles.mjs): new tables and one new column only (rollback)
+  db.exec(`create table if not exists articles (id integer primary key autoincrement, product text not null, url text not null unique, title text not null, summary text not null default '', tags text not null default '[]', published_at integer not null, sha text, first_seen integer not null, read_at integer not null);
+create table if not exists article_posts (article_id integer not null references articles(id), site text not null, live_url text not null, url_key text not null unique, state text not null, checks text not null default '{}', note text, checked_at integer not null, by_id integer not null, at integer not null, off integer not null default 0, primary key (article_id, site));
+create table if not exists article_ticks (article_id integer not null, site text not null, member_id integer not null, step integer not null, at integer not null, primary key (article_id, site, member_id, step));
+create table if not exists article_accounts (product text not null, site text not null, team_ok integer not null default 0, by_id integer not null, at integer not null, primary key (product, site));
+create table if not exists article_feeds (product text primary key, home text, read_at integer not null, ok_at integer, why text);`)
+  if (!db.prepare('pragma table_info(tasks)').all().some((r) => r.name === 'article_id')) db.exec('alter table tasks add column article_id integer')
   // 2026-12-28 applying and linking from the bot: new tables only (tgschema.mjs)
   db.exec(TG_SCHEMA)
   // a database made before the short form (2026-12-22) has the table without its column

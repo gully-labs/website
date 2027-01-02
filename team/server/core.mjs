@@ -81,6 +81,7 @@ export const AREAS = Object.freeze({
   tasks: ROLES,
   learn: ROLES,
   listings: ['owner', 'lead', 'staff', 'seo'],
+  articles: ['owner', 'lead', 'staff', 'seo'],
   posts: ['owner', 'lead', 'staff', 'ambassador'],
   share: ROLES,
   refer: ROLES,
@@ -283,6 +284,7 @@ const taskView = (t, now) =>
     rejectReason: t.reject_reason,
     textId: t.text_id,
     listingId: t.listing_id,
+    articleId: t.article_id ?? null,
     requireText: t.require_text ?? null,
     verifyKind: t.verify_kind ?? (t.proof_url ? kindFor(t.template, t.proof_url) : null),
     verifyState: t.verify_state ?? null,
@@ -351,7 +353,7 @@ function rawTask(db, id) {
 export const seesTask = (m, t) => isManager(m) || t.assignee_id === m.id || (t.assignee_id == null && t.status === 'open' && !t.closed_at && roleFits(m, t))
 // Unassigned work is offered only to roles that do that kind of work: the ones the routine names, and only where the
 // role opens the page the work is done on.
-const WORKS_ON = { seo_fix: 'seo', listing: 'listings', submission: 'listings' }
+const WORKS_ON = { seo_fix: 'seo', listing: 'listings', submission: 'listings', article: 'articles' }
 const roleFits = (m, t) => (t.for_roles ? t.for_roles.split(',').includes(m.role) && (t.period === 'launch' || !WORKS_ON[t.template] || canOpen(m, WORKS_ON[t.template])) : m.role === 'ambassador' ? t.template === 'social_share' || t.template === 'forum_post' || isChainTemplate(t.template) : m.role === 'seo' ? t.template === 'seo_fix' || t.template === 'listing' || t.template === 'submission' : true)
 // A daily task nobody took is over at its due time (the tick closes it within a minute; until then it is not offered).
 const dayOver = (t, now) => t.period === 'day' && t.assignee_id == null && t.status === 'open' && t.due_at != null && t.due_at <= now
@@ -416,6 +418,7 @@ export function submitProof(db, now, actor, id, { url, note, file, connection })
   if (!t || t.assignee_id !== actor.id) fail(404, 'not_found', 'No such task.')
   if (t.closed_at) fail(409, 'missed', 'The day for this task is over, so it is closed. Take one from today.')
   if (t.status !== 'open' && t.status !== 'rejected') fail(400, 'closed', 'This task is already sent in.')
+  if (t.article_id || t.template === 'article_accounts') fail(400, 'own_page', 'This task is done on the Articles page: each site has its own link there.')
   if (t.listing_id) needGateOpen(db, now, one(db, 'select * from listings where id = ?', t.listing_id))
   if (t.posts && connection !== true) fail(400, 'say_connection', t.posts === 2 ? 'Tick the box first: you wrote from the product account.' : `Tick the box first. ${CONNECTION_LINE}`)
   if (t.verify_state === 'gone') fail(409, 'post_gone', 'The post for this task was deleted before its 7-day check, so this task is closed. A new post does not count for it.')
@@ -486,6 +489,11 @@ export function decideTask(db, now, actor, id, { approve, reason }) {
   if (t.assignee_id === actor.id && !isOwner(actor)) fail(403, 'own_task', 'Someone else has to review your own task.')
   // An on-chain task is approved only after the chain check proved it: nobody approves it on trust, the owner included.
   if (approve && isChainTemplate(t.template) && t.verify_state !== 'verified') fail(409, 'not_verified', 'The chain check has not proved this transaction, so it cannot be approved. Send it back or wait for the check.')
+  // Articles on other sites: every post has to be right at this moment, not only when the task was sent.
+  if (approve && t.article_id) {
+    const posts = all(db, 'select state from article_posts where article_id = ? and off = 0', t.article_id)
+    if (!posts.length || posts.some((p) => p.state !== 'live' && p.state !== 'hand')) fail(409, 'not_verified', 'A post of this article is not right any more. Send the task back with what has to be repaired.')
+  }
   if (approve && t.verify_state === 'holding') fail(409, 'holding', `This X post is read again on ${new Date(t.recheck_at).toISOString().slice(0, 10)}. Points are paid then if it is still up.`)
   return tx(db, () => {
     if (approve) {

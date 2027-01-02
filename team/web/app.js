@@ -6,6 +6,7 @@ import { toast, cheer, lit, mark3d, gi } from '/kit.js'
 import * as chat from '/chat.js'
 import * as payui from '/pay.js'
 import * as referui from '/refer.js'
+import * as artui from '/articles.js'
 import { ICONS as BRANDS } from '/vendor/signin-icons/signin-icons.js'
 import { inTelegram, openOut } from '/tgbridge.js'
 
@@ -111,7 +112,7 @@ document.addEventListener('click', (e) => {
 // kit's fold-out group. Each row names itself (aria-label, title): its word is hidden while the rail is shut.
 // Help, terms and sign-out sit in the top bar.
 const NAV = [
-  ['Work', [['home', '/', 'Today', 'house'], ['tasks', '/tasks', 'Tasks', 'circle-check'], ['listings', '/listings', 'Listings', 'globe'], ['posts', '/posts', 'Forum posts', 'message-circle'], ['share', '/share', 'Share kit', 'share-2'], ['seo', '/seo', 'SEO', 'search']]],
+  ['Work', [['home', '/', 'Today', 'house'], ['tasks', '/tasks', 'Tasks', 'circle-check'], ['listings', '/listings', 'Listings', 'globe'], ['articles', '/articles', 'Articles', 'book-open'], ['posts', '/posts', 'Forum posts', 'message-circle'], ['share', '/share', 'Share kit', 'share-2'], ['seo', '/seo', 'SEO', 'search']]],
   ['Team', [['messages', '/messages', 'Messages', 'messages-square'], ['announcements', '/announcements', 'Announcements', 'megaphone'], ['group', '/group', 'Team group', 'send'], ['ask', '/ask', 'Questions', 'circle-help'], ['learn', '/learn', 'Learn', 'graduation-cap'], ['week', '/week', 'Weekly', 'chart-bar'], ['brand', '/brand', 'Brand library', 'package']]],
   ['Pay', [['points', '/points', 'Points and pay', 'coins'], ['refer', '/refer', 'Referrals', 'users'], ['claims', '/claims', 'Claim payouts', 'gift'], ['pay', '/pay', 'Pay settings', 'sliders-horizontal']]],
   ['Admin', [['people', '/people', 'People', 'users'], ['applications', '/applications', 'Applications', 'badge-check'], ['routines', '/routines', 'Routines', 'calendar'], ['payouts', '/payouts', 'Pay runs', 'wallet'], ['accounting', '/accounting', 'Accounting', 'receipt'], ['settings', '/settings', 'Settings', 'settings'], ['audit', '/audit', 'Audit log', 'shield-check']]],
@@ -399,7 +400,7 @@ const chip = (s, label) => {
   const [l, k, i] = STATUS[s] ?? [s, '', 'info']
   return `<span class="chip ${k}">${ic(i)}${esc(label ?? l)}</span>`
 }
-const TEMPLATE = { submission: ['Submission', 'upload'], listing: ['Listing', 'globe'], forum_post: ['Forum post', 'message-circle'], sign_up: ['Sign-up', 'log-in'], data_entry: ['Data entry', 'table'], social_share: ['Social share', 'share-2'], seo_fix: ['SEO fix', 'search'], core_launch: ['Token launch', 'rocket'], rh_swap: ['Swap', 'arrow-left-right'], core_liquidity: ['Pool or liquidity', 'droplet'], kre8_launch: ['kre8 launch', 'rocket'], team_work: ['Team work', 'users'] }
+const TEMPLATE = { article: ['Article', 'book-open'], article_accounts: ['Accounts', 'users'], submission: ['Submission', 'upload'], listing: ['Listing', 'globe'], forum_post: ['Forum post', 'message-circle'], sign_up: ['Sign-up', 'log-in'], data_entry: ['Data entry', 'table'], social_share: ['Social share', 'share-2'], seo_fix: ['SEO fix', 'search'], core_launch: ['Token launch', 'rocket'], rh_swap: ['Swap', 'arrow-left-right'], core_liquidity: ['Pool or liquidity', 'droplet'], kre8_launch: ['kre8 launch', 'rocket'], team_work: ['Team work', 'users'] }
 // On-chain task types: proof is a transaction hash that the portal reads on chain (never a screenshot).
 const CHAIN_T = new Set(['core_launch', 'rh_swap', 'core_liquidity', 'kre8_launch'])
 // Empty states: one line and a small moving drawing (a dotted path with a marker riding it), never a blank box.
@@ -915,7 +916,7 @@ async function pageHome() {
   // Every figure is this member's own, from /api/home.
   const d = home.day
   const left = d.total - d.done
-  const open = d.openToday + d.openWeek + d.openLaunch
+  const open = d.openToday + d.openWeek + d.openLaunch + (d.openAny ?? 0)
   const next = todo[0]
   const lead = d.total ? (left ? [left, left === 1 ? 'task left today' : 'tasks left today'] : [d.done, d.done === 1 ? 'task sent in today' : 'tasks sent in today']) : [open, open === 1 ? 'task open to take' : 'tasks open to take']
   const leadAct = next ? `<button type="button" class="gls-btn" data-task="${next.id}">${gi('arrow-right')}${next.status === 'rejected' ? 'Fix and send again' : 'Open my next task'}</button>` : `<a class="gls-btn" href="/tasks/open" data-link>${gi('circle-check')}${open ? 'Pick a task' : 'See open tasks'}</a>`
@@ -934,7 +935,7 @@ async function pageHome() {
   const press = `<nav class="gls-press-grid t-press" aria-label="Do">${PRESS.map(([href, icon, label, sub]) => (href === '!new' ? `<button type="button" class="gls-press t-new" data-newtask>${gi(icon)}<span>${label}<small>${sub}</small></span>${gi('arrow-up-right', 'gls-go')}</button>` : `<a class="gls-press" href="${href}" data-link>${gi(icon)}<span>${label}<small>${sub}</small></span>${gi('arrow-up-right', 'gls-go')}</a>`)).join('')}</nav>`
   const week = `<div class="card t-chart">${chart('c-week', amb ? 'Your points this week' : 'Your tasks approved this week', home.week, { height: 132, emptyLine: amb ? 'No points this week yet. They count as work is approved.' : 'Nothing approved this week yet. It fills in as work is approved.' })}</div>`
   const tiles = `<div class="grid g4 tiles t-figs">
-    ${tile('search', 'Open to take', open, `${d.openToday} today, ${d.openWeek} this week${d.openLaunch ? `, ${d.openLaunch} for launch` : ''}`)}
+    ${tile('search', 'Open to take', open, `${d.openToday} today, ${d.openWeek} this week${d.openLaunch ? `, ${d.openLaunch} for launch` : ''}${d.openAny ? `, ${d.openAny} any time` : ''}`)}
     ${tile('eye', 'In review', home.tasks.submitted, home.tasks.submitted ? 'Waiting for a reviewer' : 'Nothing sent for review')}
     ${tile('circle-alert', 'Overdue', home.tasks.overdue, home.tasks.overdue ? 'Finish or send these first' : 'Nothing is late')}
     ${tile(amb ? 'coins' : 'circle-check', amb ? 'Points this week' : 'Approved this week', weekTotal, amb ? `${home.balance?.total ?? 0} points in total` : weekTotal ? 'Last 7 days' : 'None in the last 7 days', home.week)}
@@ -1200,6 +1201,9 @@ async function openTask(id, focus = '') {
   } catch (err) {
     return toast(err.message, { kind: 'critical' })
   }
+  // articles have a page of their own, one row a site; only the review of a sent one is done in this window
+  if (t.template === 'article_accounts') return closeDialog(), go('/articles?show=accounts')
+  if (t.articleId && !(state.areas.manage && t.status === 'submitted' && location.pathname.startsWith('/articles/'))) return closeDialog(), go(`/articles/${t.articleId}`)
   const [tl, ti] = TEMPLATE[t.template] ?? [t.template, 'circle-check']
   const owner = state.me.role === 'owner'
   const mine = t.assigneeId === state.me.id
@@ -2739,7 +2743,7 @@ document.addEventListener('keydown', (e) => {
   const i = rows.indexOf(document.activeElement)
   rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === 'j' ? 1 : -1)))].focus()
 })
-const PAGES = { '': ['home', pageHome], messages: ['messages', chat.pageMessages], announcements: ['announcements', chat.pageNews], group: ['group', pageGroup], ask: ['ask', pageAsk], learn: ['learn', pageLearn], tasks: ['tasks', pageTasks], listings: ['listings', pageListings], posts: ['posts', pagePosts], share: ['share', pageShare], brand: ['brand', pageBrand], week: ['week', pageWeek], pay: ['pay', pagePay], points: ['points', pagePoints], claims: ['claims', pageClaims], refer: ['refer', referui.pageRefer], seo: ['seo', pageSeo], people: ['people', pagePeople], applications: ['applications', pageApplications], routines: ['routines', pageRoutines], me: ['me', pageMe], payouts: ['payouts', pagePayouts], accounting: ['accounting', pageAccounting], settings: ['settings', pageSettings], audit: ['audit', pageAudit], terms: ['home', pageTerms] }
+const PAGES = { '': ['home', pageHome], messages: ['messages', chat.pageMessages], announcements: ['announcements', chat.pageNews], group: ['group', pageGroup], ask: ['ask', pageAsk], learn: ['learn', pageLearn], tasks: ['tasks', pageTasks], listings: ['listings', pageListings], articles: ['articles', artui.page], posts: ['posts', pagePosts], share: ['share', pageShare], brand: ['brand', pageBrand], week: ['week', pageWeek], pay: ['pay', pagePay], points: ['points', pagePoints], claims: ['claims', pageClaims], refer: ['refer', referui.pageRefer], seo: ['seo', pageSeo], people: ['people', pagePeople], applications: ['applications', pageApplications], routines: ['routines', pageRoutines], me: ['me', pageMe], payouts: ['payouts', pagePayouts], accounting: ['accounting', pageAccounting], settings: ['settings', pageSettings], audit: ['audit', pageAudit], terms: ['home', pageTerms] }
 let renderSeq = 0
 async function render() {
   const seq = ++renderSeq
@@ -2770,6 +2774,7 @@ async function render() {
 }
 
 payui.setup({ esc, ic, api, act, toast, cheer, $, $$, usd, short, fmtDay, fmtTime, head, tile, chart, empty, body12, moreBtn, dialog, closeDialog, formData, txLink, avatar, ring, payTabs, go: (p) => go(p), render: () => render() })
+artui.setup({ esc, ic, api, act, toast, cheer, $, state, ago, fmtDay, fmtTime, head, empty, moreBtn, dialog, product, pmark, sitemark, go: (p) => go(p), render: () => render() })
 referui.setup({ esc, ic, api, act, $, usd, fmtDay, head, tile, chart, empty, moreBtn, copyBtn, formData, productName: (id) => product(id)?.name ?? id, render: () => render() })
 chat.setup({ state, esc, ic, gi, api, act, toast, $, $$, laDay, ago, fmtTime, avatar, ROLE, head, empty, moreBtn, dialog, go: (p) => go(p), render: () => render(), openTask: (id) => openTask(id) })
 async function boot() {
