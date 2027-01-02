@@ -6,9 +6,10 @@ import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Activity, ArrowLeftRight, ArrowUpRight, BookOpen, Box, Boxes, Briefcase, ChartCandlestick, ChartLine, CodeXml, CreditCard, FileText, FingerprintPattern, Gamepad2, Gauge, Gift, HardDrive, KeyRound, Layers, LayoutGrid, Link as LinkIcon, Lock, Mail, Map as MapIcon, MessageCircle, Play, Radar, Rocket, Scale, Send, Server, ShieldCheck, Sparkles, Tag, Trophy, type LucideProps, Vault, Zap, Users } from 'lucide-react'
 import type { ComponentType } from 'react'
-import { FOOTER_COLUMNS, FOOTER_COPY, FOOTER_FIGURES, FOOTER_LEGAL, FOOTER_TAGLINE, type FooterColumnDef, type NavLinkDef } from '../content/nav'
+import { footerColumns, FOOTER_COPY, FOOTER_FIGURES, FOOTER_LEGAL, FOOTER_TAGLINE, type FooterColumnDef, type NavLinkDef } from '../content/nav'
 import SITE_NAV from '../content/site-nav.json'
 import { ic } from './ui'
+import { buildOn } from '../lib/buildSwitch'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { askStatusNow } from '../components/ask/askApi'
 import { openAsk } from '../components/ask/openAsk'
@@ -132,7 +133,9 @@ function ColumnHead({ c, id, onClick }: { c: FooterColumnDef; id: string; onClic
    styles and script as the server-drawn pages (server/site-nav.mjs -> src/content/site-nav.json, /corp/gnav.css,
    /corp/gnav.js): Products, Build, Company, Help and All, search, the theme button and ONE action. Below 1024 px the
    menus become one full-screen sheet with search on top and collapsed groups. Ctrl K opens the search here as on every other page, with Ask Zayden as one of its rows. */
-const html = (__html: string) => ({ dangerouslySetInnerHTML: { __html } })
+// While "Build with us" is on, its menu rows take the place of two others (the pairs come with the generated menu).
+const menuNow = (h: string) => (buildOn() ? (SITE_NAV.build as string[][]).reduce((t, [off, on]) => t.replaceAll(off, on), h) : h)
+const html = (h: string) => ({ dangerouslySetInnerHTML: { __html: menuNow(h) } })
 interface GLNavApi { destroy: () => void }
 declare global {
   interface Window { GLNav?: { init: (o: { onAsk?: () => boolean }) => GLNavApi } }
@@ -203,7 +206,7 @@ export function ConsoleFooter() {
           </a>
         </div>
         <div className="fcols" data-testid="footer-columns">
-          {FOOTER_COLUMNS.map((c) => (
+          {footerColumns().map((c) => (
             <nav key={c.id} aria-labelledby={`lc-foot-${c.id}`} className={`fcol${c.wide ? ' wide' : ''}`} data-col={c.id}>
               <ColumnHead c={c} id={`lc-foot-${c.id}`} />
               <ul>

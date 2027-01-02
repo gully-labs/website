@@ -241,13 +241,15 @@ export function deleteSessionsOf(address) {
 let enquiries = readFile(ENQUIRIES, [])
 export const listEnquiries = () => enquiries
 
+/** true = on disk. The caller that answers a person must not say "received" on false (server.mjs handleContact). */
 export function addEnquiry(e) {
   enquiries.push({ id: randomToken(9), receivedAt: new Date().toISOString(), ...e })
   if (enquiries.length > 5000) enquiries = enquiries.slice(-5000)
   try {
     writeFile(ENQUIRIES, enquiries)
+    return true
   } catch {
-    /* kept in memory */
+    return false // in memory only: gone with the next deploy
   }
 }
 

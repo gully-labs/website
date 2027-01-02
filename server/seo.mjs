@@ -8,6 +8,7 @@
 
 import { tendraContent } from './tendra-brand.mjs'
 import fs from 'node:fs'
+import { BUILD_PATH, buildOn } from './build-switch.mjs'
 import { APP_HOST, APP_URL, holderInternalPath, holderMapsPrimary, holderShortPath, HOLDERMAPS_URL, isApiHost, isAppHost, isEmbedHost, isHolderMapsHost, isPayHost, isSecurityHost, movedDocsUrl, movedPageUrl, PAY_URL, securityInternalPath, securityPrimary, securityShortPath, SECURITY_URL } from './hosts.mjs'
 import { published, publishedJobs } from './security-store.mjs'
 import { headBrand, PRODUCT_BRANDS } from './product-brand.mjs'
@@ -657,6 +658,7 @@ export function sitemapFor(host) {
       p === '/' ? '1.0' : p === '/tracker' || p === '/projects' ? '0.9' : p.startsWith('/projects/') ? '0.8' : '0.7',
       p === '/tracker' ? 'hourly' : p.startsWith('/tracker/') ? 'daily' : p === '/' || p === '/projects' || p === '/score' || p === '/ecosystem' || p.startsWith('/projects/') ? 'daily' : 'monthly',
     ])
+  if (buildOn() && !host.startsWith('docs.') && !isAppHost(host) && !isHolderMapsHost(host) && !isSecurityHost(host)) urls.push([SITE + BUILD_PATH, '0.9', 'monthly'])
   // Listed Gully Score pages (a watched contract that allows listing, or one with a published report).
   if (!host.startsWith('docs.') && !isAppHost(host) && !isHolderMapsHost(host) && !isSecurityHost(host)) for (const p of scoreSitemapPaths()) urls.push([SITE + p, '0.5', 'daily'])
   // Every <loc> is a real absolute address: nothing built from a missing (null/undefined) path gets listed.

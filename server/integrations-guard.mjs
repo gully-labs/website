@@ -55,8 +55,13 @@ export class RateLimit {
       return false
     }
     arr.push(nowMs)
+    this.hits.delete(key) // set again below, so the map runs from the least to the most recently used
     this.hits.set(key, arr)
-    if (this.hits.size > 5000) this.hits.clear()
+    // full: what has run out goes first, then the least recently used. Never everything: that would hand every caller a fresh limit
+    if (this.hits.size > 5000) {
+      for (const [k, v] of this.hits) if (nowMs - v.at(-1) >= this.windowMs) this.hits.delete(k)
+      for (const k of this.hits.keys()) { if (this.hits.size <= 5000) break; this.hits.delete(k) }
+    }
     return true
   }
 }

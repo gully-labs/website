@@ -7,6 +7,7 @@
 // The limits (items in the header, rows per menu, words per line) are data too: checkLimits() is the judge that
 // scripts/test-menu-limits.mjs runs, so a menu that grows past them fails the build instead of shipping.
 import fs from 'node:fs'
+import { buildOn, menuWithBuild } from './build-switch.mjs'
 
 const read = (f) => JSON.parse(fs.readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8'))
 export const MAIL = 'team@gullylabs.xyz'
@@ -66,7 +67,7 @@ export function areaRow(area, products, limit = 5, chars = 34) {
 
 /** Pure: the whole menu as the pages draw it. `products` = the product list (server/labs-stats.mjs PRODUCTS, or the
     board's products on the home page). top = the header menus; all = every group of the All panel and the phone sheet. */
-export function siteMenu(products, groups = HOME_MENU, raw = RAW) {
+export function siteMenu(products, groups = buildOn() ? BUILD_MENU : HOME_MENU, raw = RAW) {
   const areas = AREAS.filter((a) => products.some((p) => p.group === a.id))
   const top = groups.filter((g) => g.top).map((g) => (g.areas ? { ...g, rows: [...areas.map((a) => areaRow(a, products, raw.limits.words)), ...g.rows] } : g))
   const productGroups = areas.map((a) => ({ id: `p-${a.id}`, title: a.name, icon: a.icon, kind: 'products', rows: products.filter((p) => p.group === a.id) }))
@@ -104,3 +105,5 @@ export function checkLimits(m) {
 const RAW = read('home-menu.json')
 export const MENU_LIMITS = RAW.limits
 export const HOME_MENU = resolveMenu(RAW)
+/** The same menu with "Build with us" on (BUILD_WITH_US, server/build-switch.mjs). */
+export const BUILD_MENU = resolveMenu(menuWithBuild(RAW))

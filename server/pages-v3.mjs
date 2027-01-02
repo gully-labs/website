@@ -1,5 +1,5 @@
 // The inner pages of gullylabs.xyz in Gully V3 "Blocks" (owner pick 2026-12-29 for every Gully Labs surface), on the home's own
-// frame (server/home-v2.mjs siteTop and SITE_FOOT): /projects, /downloads and /ai-tools. Pure: data in, page out.
+// frame (server/home-v2.mjs siteTop and siteFoot): /projects, /downloads and /ai-tools. Pure: data in, page out.
 //   /projects   every product of the registry board (GET /api/labs/stats) by area, with its state and live figures; how fast the
 //               services answer (GET /api/hub); what to build on Gully Core and on which chains (its manifest); what is new.
 //   /downloads  the registry's packages, skill packs, MCP servers and bots (server/downloads.mjs), drawn with the downloads kit.
@@ -8,7 +8,7 @@
 // the page again and puts the fresh rows in place: the server is the only one that decides what a state or a figure says.
 import fs from 'node:fs'
 import { AREAS } from './home-menu.mjs'
-import { chainImg, chipOf, esc, host, icon, json, markImg, SITE_FOOT, siteTop, slim, statusOf, usd, V2 } from './home-v2.mjs'
+import { chainImg, chipOf, esc, host, icon, json, markImg, siteFoot, siteTop, slim, statusOf, usd, V2 } from './home-v2.mjs'
 import { ptTime } from './landing-graphs.mjs'
 import { siteNav } from './site-nav.mjs'
 import { jsonLd, render as renderDl } from './vendor/gully-downloads/downloads.mjs'
@@ -18,13 +18,13 @@ const out = (href) => (/^https?:/.test(href) ? ' target="_blank" rel="noopener n
 const go = (href) => icon(/^https?:/.test(href) ? 'arrow-up-right' : 'chevron-right', 's16')
 
 /** One page: the lead block (one figure, one action) beside one live part, then the sections. */
-function page(head, { products, id, h1, line, value, label, action, side, body, boot = {}, css = '', extra = '', analytics = '' }) {
+export function page(head, { products, id, h1, line, value, label, action, side, body, boot = {}, css = '', extra = '', analytics = '', own = '' }) {
   const nav = siteNav({ products })
   const words = !/^[\d$]/.test(String(value))
   return `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head}
 <script src="${V2}theme-boot.js"></script>
 <link rel="preload" href="${V2}assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${V2}tokens.css"><link rel="stylesheet" href="${V2}gl.css"><link rel="stylesheet" href="${V2}site.css"><link rel="stylesheet" href="/corp/gnav.css"><link rel="stylesheet" href="/corp/home-v2.css"><link rel="stylesheet" href="/corp/pages-v3.css">${css ? `<style>${css}</style>` : ''}${analytics}</head>
+<link rel="stylesheet" href="${V2}tokens.css"><link rel="stylesheet" href="${V2}gl.css"><link rel="stylesheet" href="${V2}site.css"><link rel="stylesheet" href="/corp/gnav.css"><link rel="stylesheet" href="/corp/home-v2.css"><link rel="stylesheet" href="/corp/pages-v3.css">${own ? `<link rel="stylesheet" href="/corp/${own}.css">` : ''}${css ? `<style>${css}</style>` : ''}${analytics}</head>
 <body class="v2">
 <a class="sr skip" href="#main">Skip to content</a>
 ${siteTop(nav)}
@@ -40,13 +40,13 @@ ${siteTop(nav)}
   </section>
 ${body}
 </main>
-${SITE_FOOT}
+${siteFoot()}
 <script type="application/json" id="page-boot">${json(boot)}</script>${extra}
 <script src="${V2}assets/vendor/lucide-icons.js"></script><script src="${V2}gl.js"></script><script src="/corp/gnav.js"></script>
-<script src="/corp/pages-v3.js"></script>
+<script src="/corp/pages-v3.js"></script>${own ? `<script src="/corp/${own}.js"></script>` : ''}
 </body></html>`
 }
-const sec = (id, h2, lead, inner, tools = '') => `  <section class="sec" id="${id}"><div class="wrap">
+export const sec = (id, h2, lead, inner, tools = '') => `  <section class="sec" id="${id}"><div class="wrap">
     <div class="sec-h"><div><h2>${esc(h2)}</h2>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}</div>${tools}</div>
     ${inner}
   </div></section>`

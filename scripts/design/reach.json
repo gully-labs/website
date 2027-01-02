@@ -11,7 +11,7 @@
   { "id": "email", "name": "Contact email", "href": "^mailto:team@gullylabs\\.xyz$" },
   { "id": "report", "name": "Report a problem", "href": "^mailto:team@gullylabs\\.xyz\\?subject=" },
   { "id": "help", "name": "Help (Ask Zayden)", "href": "^https://gullylabs\\.xyz/ask$" },
-  { "id": "contact-form", "name": "Project enquiry form", "href": "^https://gullylabs\\.xyz/services#contact$" },
+  { "id": "contact-form", "name": "Project enquiry form", "href": "^https://gullylabs\\.xyz/(services#contact|build-with-us)$" },
   { "id": "telegram", "name": "Telegram news", "href": "^https://t\\.me/GullyLabsNews$" },
   { "id": "bot", "name": "Telegram bot", "href": "^https://t\\.me/GullyLabsBot$" },
   { "id": "x", "name": "X", "href": "^https://x\\.com/Gully_Labs$" },

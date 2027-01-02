@@ -8,7 +8,11 @@ export const TZ = 'America/Los_Angeles'
 const HOUR = 3_600_000
 
 /** The Los Angeles calendar day of an instant: 2026-11-06. */
-export const dayLA = (t = Date.now()) => new Date(t).toLocaleDateString('en-CA', { timeZone: TZ })
+// One formatter each, made once: toLocale*String makes a new one on every call, about a millisecond of the only thread each time.
+const DAY_FMT = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' })
+const CLOCK_FMT = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false })
+const put = (fmt, t) => { const d = new Date(t); return Number.isNaN(d.getTime()) ? 'Invalid Date' : fmt.format(d) }
+export const dayLA = (t = Date.now()) => put(DAY_FMT, t)
 
 /** The instant Los Angeles day `key` begins. */
 function startOf(key) {
@@ -40,8 +44,8 @@ export function lastDaysLA(n, now = Date.now()) {
 }
 /** Minutes after midnight in Los Angeles. */
 export function minuteOfDayLA(t = Date.now()) {
-  const [h, m] = new Date(t).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).split(':').map(Number)
+  const [h, m] = put(CLOCK_FMT, t).split(':').map(Number)
   return (h % 24) * 60 + m
 }
 /** 14:05 PT */
-export const timeLA = (t = Date.now()) => `${new Date(t).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false })} PT`
+export const timeLA = (t = Date.now()) => `${put(CLOCK_FMT, t)} PT`

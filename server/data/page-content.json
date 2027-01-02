@@ -2172,6 +2172,16 @@
    "Assistants that cite their sources and read live on-chain data, like Zayden."
   ]
  ],
+ "timelines": {
+  "chain": "Testnet in 2–4 weeks · mainnet 6–10 weeks",
+  "contracts": "2–8 weeks",
+  "security": "Scan same day · review 1–3 weeks",
+  "apps": "8–16 weeks",
+  "payments": "1–3 weeks",
+  "infra": "1–4 weeks",
+  "launch": "1–4 weeks",
+  "ai": "2–6 weeks"
+ },
  "landing": {
   "headline": [
    "Chains, storage, analytics",
@@ -3552,7 +3562,7 @@
      "level": 3,
      "p": [
       "Front ends, wallets and apps like kre8.fun: passkeys, feeds, trading.",
-      "Typical timeline: 4–12 weeks."
+      "Typical timeline: 8–16 weeks."
      ],
      "list": [
       "React / Next.js web app",
@@ -3970,7 +3980,7 @@
       "Workspaces and teams. A workspace’s name, its members’ wallet addresses and roles, who invited whom and when, and invites (an invite link is kept only as a hash). If you add them: a display name, an email address, notification choices, and company details (name, postal address, tax ID) for invoices. To show your ENS or Basename we look your address up through public Ethereum and Base nodes and keep the answer for 24 hours. An activity log records who changed what in the workspace (for example a key created or a plan paid), without IP addresses.",
       "API keys and usage. We keep a hash of each key (never the key itself), its prefix and name, and count requests per key: per hour by result and endpoint, per day, and the last 50 requests (time, method, path, status and response time). Anonymous requests are limited per IP address in memory only; we don’t store those IPs.",
       "Voluntary correspondence: contact and waitlists. When you write to us through the contact form: your name, email, message, the kind of project and budget you pick. When you join the Gully Chains waitlist: the contact you give (an email or a Telegram @username), your project’s name, the answers you choose and any notes. The Chain Kit and devnet waitlists in the app keep your email, your wallet and workspace, and for Chain Kit the chain you name. A project or launchpad submitted for the ecosystem page keeps its website, contact, chains, factory address and note.",
-      "Each of these also goes to our operators’ Telegram chat as a short message with the details, and once a day the chat gets a count of what is new. Operators can export the lists as CSV files. If the contact you give is a Telegram @username and that account has started @GullyLabsBot, the bot sends you one short thank-you. Our server sends no email.",
+      "Each of these also goes to our operators’ Telegram chat as a short message with the details, and once a day the chat gets a count of what is new. Operators can export the lists as CSV files. If the contact you give is a Telegram @username and that account has started @GullyLabsBot, the bot sends you one short thank-you. Our server sends no email for these.",
       "Chains you launch. The app’s chain launch flow (testnet only) keeps the chain’s name, chain id, type and gas token, its owner, validator and batch-poster addresses, the deployment transaction and contract addresses, and which wallet recorded it. It never receives a private key or seed phrase and refuses any request that looks like one."
      ],
      "list": [],

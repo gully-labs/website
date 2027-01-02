@@ -159,6 +159,20 @@ export function Process() {
 
 /* ---------------------------------------------------------------- contact ---- */
 type Sent = 'idle' | 'sending' | 'sent' | 'error'
+/** In place of the form while "Build with us" is on: one brief, one place. A full page load, the server draws that page. */
+export function BuildCard() {
+  return (
+    <div className="gt-form gt-sent">
+      <h3>Send a short brief</h3>
+      <p>Seven questions, about three minutes. Then pick a time for a call.</p>
+      <a href="/build-with-us" className="gt-btn pri">
+        Start your brief
+        <ArrowRight className="gt-ic" aria-hidden />
+      </a>
+    </div>
+  )
+}
+
 export function ContactForm() {
   // A link like /services?service=chain#contact preselects the project type.
   const [type, setType] = useState<string>(() => {
