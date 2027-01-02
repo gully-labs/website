@@ -380,7 +380,7 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
       if (me !== run.current) return
       const v = verdict(r)
       if (r.ok && v === 'paid' && r.data?.invoice) return paid(r.data.invoice)
-      const swap = other.current
+      const swap: string | null = other.current
       if (swap) {
         const r2 = await ask(swap)
         if (me !== run.current) return

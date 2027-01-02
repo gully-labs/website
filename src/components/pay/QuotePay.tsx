@@ -160,7 +160,7 @@ export function QuotePay({ onLocked, assets, label, getQuote, verify, onPaid, ma
       if (me !== run.current) return
       const v = verdict(r)
       if (r.ok && v === 'paid') return paid(r.data, txHash)
-      const swap = other.current
+      const swap: string | null = other.current
       if (swap) {
         const r2 = await verify(q, swap)
         if (me !== run.current) return

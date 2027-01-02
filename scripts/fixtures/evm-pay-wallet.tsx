@@ -1,12 +1,14 @@
-/* Stands in for src/components/pay/PayWallet.tsx in scripts/test-solana-cards.mjs: one press, one hash. Never part of the site's build. */
-export default function PayWallet({ onSent, disabled }: { onSent: (hash: string) => void; disabled: boolean }) {
+/* PROOF ONLY: what the PayWallet.tsx of this commit does with a wallet's answer (onSent, or onError with its own words). */
+export default function PayWallet({ onSent, onError, disabled }: { onSent: (hash: string) => void; onError: (m: string) => void; disabled: boolean }) {
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={() => {
         window.asked++
-        onSent('0x' + 'a'.repeat(64))
+        const f = window.does.fail
+        if (!f) return onSent('0x' + 'a'.repeat(64))
+        onError(/reject|denied|cancel/i.test(f.message) ? 'The wallet request was declined. Nothing was sent.' : f.message)
       }}
     >
       Pay by EVM wallet
