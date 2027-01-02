@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type React
 import { Link } from 'react-router'
 import { GhostChart } from '../../components/charts/GhostChart'
 import { AssetPicker } from '../../components/pay/AssetPicker'
+import { notYet, opensPay, waitText } from '../../components/pay/unclear'
 import { SecuredBy } from '../../components/pay/SecuredBy'
 import { TokenLogo } from '../../components/logos/TokenLogo'
 import { btnOutline } from '../../components/ui'
@@ -360,18 +361,19 @@ export function Checkout({ invoice, initialAsset, onPaid, onPhase, api = `/api/p
         onPaid(r.data.invoice)
         return
       }
-      if (r.ok && r.status === 202 && tries < 100) {
+      if (r.ok ? r.status === 202 : !opensPay(r)) {
+        const said = r.ok ? (r.data.error ?? 'Waiting for confirmations.') : waitText(r, txHash)
         // The chain knows the transaction (in the mempool or mined, awaiting confirmations).
-        if (!seen.current.has(txHash) && !/does not know/i.test(r.data.error ?? '')) {
+        if (r.ok && !seen.current.has(txHash) && !/does not know/i.test(said)) {
           seen.current.add(txHash)
-          toastInfo('Transaction detected', { id: tid, detail: r.data.error ?? 'Waiting for confirmations.' })
+          toastInfo('Transaction detected', { id: tid, detail: said })
         }
-        setCheck({ s: 'pending', hash: txHash, confirmations: r.data.confirmations ?? 0, needed: r.data.needed ?? q.confirmations, message: r.data.error ?? 'Waiting for confirmations.' })
-        await new Promise((ok) => setTimeout(ok, 6_000))
+        setCheck({ s: 'pending', hash: txHash, confirmations: (r.ok && r.data.confirmations) || 0, needed: (r.ok && r.data.needed) || q.confirmations, message: tries >= 100 ? `${said} ${notYet(txHash)}` : said })
+        await new Promise((ok) => setTimeout(ok, tries >= 100 ? 60_000 : 6_000))
         if (me !== run.current) return
         continue
       }
-      const message = r.ok ? `${r.data.error ?? 'Not confirmed yet.'} Still not confirmed after ten minutes: check again later with the same hash.` : r.error
+      const message = r.ok ? 'The answer could not be read. Reload this page before you pay again.' : r.error
       setCheck({ s: 'error', hash: txHash, message })
       toastError('Payment not confirmed', { id: tid, detail: message })
       return

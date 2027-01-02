@@ -351,7 +351,9 @@ try {
   const v1 = await payPost(`/api/pay/m/i/${inv1.id}/verify`, { quoteId: q1.id, txHash: goodHash })
   check("paying the store's wallet the exact amount marks the invoice paid", v1.status === 200 && v1.data.invoice.status === 'paid' && v1.data.invoice.payment.to === MW, v1.data?.error)
   const twice = await payPost(`/api/pay/m/i/${inv1.id}/verify`, { quoteId: q1.id, txHash: goodHash })
-  check('paying it twice is refused', twice.status === 409, `${twice.status} ${twice.data?.error}`)
+  check('the same hash again (the first answer got lost) answers with the same payment', twice.status === 200 && twice.data.invoice.payment.txHash === goodHash, `${twice.status} ${twice.data?.error}`)
+  const second = await payPost(`/api/pay/m/i/${inv1.id}/verify`, { quoteId: q1.id, txHash: sendUsdc(q1) })
+  check('paying it twice is refused', second.status === 409 && /paid already/.test(second.data?.error), `${second.status} ${second.data?.error}`)
 
   // Webhook: invoice.paid, signed with the store's secret, payment to the store's wallet.
   await processDue(Date.now() + 1000)

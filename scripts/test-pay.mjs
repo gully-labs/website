@@ -212,8 +212,12 @@ try {
   r = await verify(q1.id, goodEth)
   check('an exact ETH payment from the signed-in wallet buys Pro', r.status === 200 && r.data.plan.id === 'pro' && r.data.payment.symbol === 'ETH' && r.data.payment.chainId === 1 && r.data.payment.price?.answer === '2500', r.data?.error)
   check('the payment links to Etherscan', /^https:\/\/etherscan\.io\/tx\/0x/.test(r.data?.payment?.txUrl ?? ''))
+  const was = (await dev.call('/api/developer/billing')).data
   r = await verify(q1.id, goodEth)
-  check('refused: the same quote again (paid)', r.status === 404 || r.status === 409, r.data?.error)
+  const is = (await dev.call('/api/developer/billing')).data
+  check('the same hash again (the first answer got lost): the same payment, counted once', r.status === 200 && is.payments.length === was.payments.length && is.plan.expiresAt === was.plan.expiresAt, r.data?.error)
+  r = await verify(q1.id, eth.add({ from: me, value: amt1 }))
+  check('refused: another payment for a paid quote says paid already, not "start a new one"', r.status === 409 && /paid already/.test(r.data?.error), r.data?.error)
   const q1b = (await checkout('pro', 'eth-eth')).data.intent
   r = await verify(q1b.id, goodEth)
   check('refused: a reused hash (chainId:hash)', r.status === 409 && /already been used/.test(r.data?.error), r.data?.error)
@@ -341,7 +345,9 @@ try {
   r = await payPost(`/api/pay/${inv.id}/quote`, { asset: 'bnb-bnb' })
   check('refused: a quote on a paid invoice', r.status === 409)
   r = await payPost(`/api/pay/${inv.id}/verify`, { quoteId: iq.id, txHash: invHash })
-  check('refused: paying a paid invoice again', r.status === 409 || r.status === 404, r.data?.error)
+  check('the same hash again (the first answer got lost) answers with the same payment', r.status === 200 && r.data.invoice.payment.txHash === invHash, r.data?.error)
+  r = await payPost(`/api/pay/${inv.id}/verify`, { quoteId: iq.id, txHash: randHash() })
+  check('refused: paying a paid invoice again', r.status === 409 && /paid already/.test(r.data?.error), r.data?.error)
   const qp = (await checkout('pro', 'base-usdc')).data.intent
   r = await verify(qp.id, invHash)
   check('refused: an invoice payment hash reused for a plan', r.status === 409, r.data?.error)
